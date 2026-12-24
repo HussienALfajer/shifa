@@ -18201,6 +18201,10 @@
   "@commonNavQueue": {
     "description": "common.navQueue"
   },
+  "commonNavReports": "التقارير",
+  "@commonNavReports": {
+    "description": "common.navReports"
+  },
   "commonNavScheduling": "إعدادات المواعيد",
   "@commonNavScheduling": {
     "description": "common.navScheduling"
@@ -31203,6 +31207,2038 @@
   "queueSetupWidthLabel": "عرض لفّة الطابعة",
   "@queueSetupWidthLabel": {
     "description": "queueSetup.widthLabel"
+  },
+  "reportingAges0": "حتى {to} يومًا",
+  "@reportingAges0": {
+    "description": "reporting.ages0",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAges1": "من {from} إلى {to}",
+  "@reportingAges1": {
+    "description": "reporting.ages1",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAges2": "أكثر من {from} يومًا",
+  "@reportingAges2": {
+    "description": "reporting.ages2",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAgesChart": "الذمم حسب عمرها",
+  "@reportingAgesChart": {
+    "description": "reporting.agesChart"
+  },
+  "reportingAgesOld": "متأخرة أكثر من {from} يومًا",
+  "@reportingAgesOld": {
+    "description": "reporting.agesOld",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAllBranches": "كل الفروع ({n})",
+  "@reportingAllBranches": {
+    "description": "reporting.allBranches",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAllDoctors": "كل الأطباء",
+  "@reportingAllDoctors": {
+    "description": "reporting.allDoctors"
+  },
+  "reportingAmount": "المبلغ",
+  "@reportingAmount": {
+    "description": "reporting.amount"
+  },
+  "reportingAppointmentsText": "نسبة عدم الحضور من مواعيد انتهت: لم يحضر ÷ (حضر + لم يحضر).",
+  "@reportingAppointmentsText": {
+    "description": "reporting.appointmentsText"
+  },
+  "reportingAppointmentsTitle": "المواعيد والحضور",
+  "@reportingAppointmentsTitle": {
+    "description": "reporting.appointmentsTitle"
+  },
+  "reportingAttended": "حضر",
+  "@reportingAttended": {
+    "description": "reporting.attended"
+  },
+  "reportingAttentionOverdue": "{count, plural, zero {لا أقساط متأخرة} one {قسط واحد متأخر} two {قسطان متأخران} few {{n} أقساط متأخرة} many {{n} قسطًا متأخرًا} other {{n} قسط متأخر}}",
+  "@reportingAttentionOverdue": {
+    "description": "reporting.attentionOverdue",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAttentionSessions": "{count, plural, zero {لا فروق تنتظر الموافقة} one {فرق صندوق ينتظر الموافقة} two {فرقا صندوق ينتظران الموافقة} few {{n} فروق صناديق تنتظر الموافقة} many {{n} فرق صندوق ينتظر الموافقة} other {{n} فرق صندوق ينتظر الموافقة}}",
+  "@reportingAttentionSessions": {
+    "description": "reporting.attentionSessions",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingAttentionTitle": "يحتاج انتباهك",
+  "@reportingAttentionTitle": {
+    "description": "reporting.attentionTitle"
+  },
+  "reportingAttentionUnbooked": "{count, plural, zero {لا متابعات دون موعد} one {متابعة واحدة لم تُحجز} two {متابعتان لم تُحجزا} few {{n} متابعات لم تُحجز} many {{n} متابعة لم تُحجز} other {{n} متابعة لم تُحجز}}",
+  "@reportingAttentionUnbooked": {
+    "description": "reporting.attentionUnbooked",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingBack": "رجوع إلى التقارير",
+  "@reportingBack": {
+    "description": "reporting.back"
+  },
+  "reportingBasisDue": "ما يستحق في المدة",
+  "@reportingBasisDue": {
+    "description": "reporting.basisDue"
+  },
+  "reportingBasisOverdue": "كل المتأخر الآن",
+  "@reportingBasisOverdue": {
+    "description": "reporting.basisOverdue"
+  },
+  "reportingBooked": "محجوز",
+  "@reportingBooked": {
+    "description": "reporting.booked"
+  },
+  "reportingBookedTile": "مواعيد محجوزة",
+  "@reportingBookedTile": {
+    "description": "reporting.bookedTile"
+  },
+  "reportingBranch": "الفرع",
+  "@reportingBranch": {
+    "description": "reporting.branch"
+  },
+  "reportingBusyText": "انتظر دقيقة ثم أعد المحاولة.",
+  "@reportingBusyText": {
+    "description": "reporting.busyText"
+  },
+  "reportingBusyTitle": "طلبات كثيرة في وقت قصير",
+  "@reportingBusyTitle": {
+    "description": "reporting.busyTitle"
+  },
+  "reportingBy": "حسب",
+  "@reportingBy": {
+    "description": "reporting.by"
+  },
+  "reportingByBranch": "الفرع",
+  "@reportingByBranch": {
+    "description": "reporting.byBranch"
+  },
+  "reportingByCategory": "الفئة",
+  "@reportingByCategory": {
+    "description": "reporting.byCategory"
+  },
+  "reportingByDay": "اليوم",
+  "@reportingByDay": {
+    "description": "reporting.byDay"
+  },
+  "reportingByDoctor": "الطبيب",
+  "@reportingByDoctor": {
+    "description": "reporting.byDoctor"
+  },
+  "reportingByLeadTime": "كم سبق الحجز",
+  "@reportingByLeadTime": {
+    "description": "reporting.byLeadTime"
+  },
+  "reportingByMonth": "الشهر",
+  "@reportingByMonth": {
+    "description": "reporting.byMonth"
+  },
+  "reportingByService": "الخدمة",
+  "@reportingByService": {
+    "description": "reporting.byService"
+  },
+  "reportingBySource": "طريقة الحجز",
+  "@reportingBySource": {
+    "description": "reporting.bySource"
+  },
+  "reportingByWeekday": "يوم الأسبوع",
+  "@reportingByWeekday": {
+    "description": "reporting.byWeekday"
+  },
+  "reportingCallFailed": "لم يُسجَّل الاتصال. أعد المحاولة.",
+  "@reportingCallFailed": {
+    "description": "reporting.callFailed"
+  },
+  "reportingCallOffline": "لم يصل التسجيل إلى الخادم. أعد المحاولة.",
+  "@reportingCallOffline": {
+    "description": "reporting.callOffline"
+  },
+  "reportingCallPaid": "دُفع هذا القسط قبل قليل، فلا حاجة إلى الاتصال.",
+  "@reportingCallPaid": {
+    "description": "reporting.callPaid"
+  },
+  "reportingCallPast": "اختر اليوم أو يومًا بعده.",
+  "@reportingCallPast": {
+    "description": "reporting.callPast"
+  },
+  "reportingCallPhone": "اتصل بـ{name} على {phone}",
+  "@reportingCallPhone": {
+    "description": "reporting.callPhone",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingCallPromiseDay": "وعد أن يدفع يوم",
+  "@reportingCallPromiseDay": {
+    "description": "reporting.callPromiseDay"
+  },
+  "reportingCallResult": "النتيجة",
+  "@reportingCallResult": {
+    "description": "reporting.callResult"
+  },
+  "reportingCallSave": "حفظ",
+  "@reportingCallSave": {
+    "description": "reporting.callSave"
+  },
+  "reportingCallTitle": "تسجيل اتصال",
+  "@reportingCallTitle": {
+    "description": "reporting.callTitle"
+  },
+  "reportingCallsText": "الأقدم أولًا. نتيجة كل اتصال تبقى في الصف ليراها زملاؤك.",
+  "@reportingCallsText": {
+    "description": "reporting.callsText"
+  },
+  "reportingCallsTitle": "للاتصال",
+  "@reportingCallsTitle": {
+    "description": "reporting.callsTitle"
+  },
+  "reportingCancel": "رجوع",
+  "@reportingCancel": {
+    "description": "reporting.cancel"
+  },
+  "reportingCancelled": "أُلغي",
+  "@reportingCancelled": {
+    "description": "reporting.cancelled"
+  },
+  "reportingCardNoTotal": "بعملة كل فاتورة، دون مجموع للعيادة",
+  "@reportingCardNoTotal": {
+    "description": "reporting.cardNoTotal"
+  },
+  "reportingCardNow": "على المرضى الآن، بسعر كل فاتورة يوم صدورها",
+  "@reportingCardNow": {
+    "description": "reporting.cardNow"
+  },
+  "reportingCardOpen": "افتح التقرير",
+  "@reportingCardOpen": {
+    "description": "reporting.cardOpen"
+  },
+  "reportingCardOverdue": "متأخرة حتى اليوم",
+  "@reportingCardOverdue": {
+    "description": "reporting.cardOverdue"
+  },
+  "reportingCashier": "الكاشير",
+  "@reportingCashier": {
+    "description": "reporting.cashier"
+  },
+  "reportingChangeDown": "أقل بـ {n} بالمئة",
+  "@reportingChangeDown": {
+    "description": "reporting.changeDown",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingChangeNone": "كما كان",
+  "@reportingChangeNone": {
+    "description": "reporting.changeNone"
+  },
+  "reportingChangeUp": "أعلى بـ {n} بالمئة",
+  "@reportingChangeUp": {
+    "description": "reporting.changeUp",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingChartHint": "مرّر على يوم لتقرأ أرقامه، واضغطه لترى صفوفه.",
+  "@reportingChartHint": {
+    "description": "reporting.chartHint"
+  },
+  "reportingChartHintTouch": "اضغط يومًا لترى أرقامه وصفوفه.",
+  "@reportingChartHintTouch": {
+    "description": "reporting.chartHintTouch"
+  },
+  "reportingChartTop": "أول {n} من {all}. الباقي في الجدول.",
+  "@reportingChartTop": {
+    "description": "reporting.chartTop",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingClose": "إغلاق",
+  "@reportingClose": {
+    "description": "reporting.close"
+  },
+  "reportingCollected": "التحصيل",
+  "@reportingCollected": {
+    "description": "reporting.collected"
+  },
+  "reportingComing": "قادم",
+  "@reportingComing": {
+    "description": "reporting.coming"
+  },
+  "reportingCountInstallments": "عدد الأقساط",
+  "@reportingCountInstallments": {
+    "description": "reporting.countInstallments"
+  },
+  "reportingCoverage": "يشمل {n} من {of} من فروع العيادة.",
+  "@reportingCoverage": {
+    "description": "reporting.coverage",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingCredit": "رصيد للمرضى عندنا",
+  "@reportingCredit": {
+    "description": "reporting.credit"
+  },
+  "reportingCreditColumn": "رصيده عندنا",
+  "@reportingCreditColumn": {
+    "description": "reporting.creditColumn"
+  },
+  "reportingCreditNote": "لا يُطرح من الذمم",
+  "@reportingCreditNote": {
+    "description": "reporting.creditNote"
+  },
+  "reportingCurrency": "العملة",
+  "@reportingCurrency": {
+    "description": "reporting.currency"
+  },
+  "reportingCurrencyBase": "{name} (عملة الأساس)",
+  "@reportingCurrencyBase": {
+    "description": "reporting.currencyBase",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingCutText": "تظهر أول {shown} من {all}. قصّر المدة أو صفِّ التقرير لترى الباقي، أو خذه ملفًا.",
+  "@reportingCutText": {
+    "description": "reporting.cutText",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingCutTitle": "التقرير أطول مما تعرضه الصفحة",
+  "@reportingCutTitle": {
+    "description": "reporting.cutTitle"
+  },
+  "reportingDeniedBranchGo": "كل فروعي",
+  "@reportingDeniedBranchGo": {
+    "description": "reporting.deniedBranchGo"
+  },
+  "reportingDeniedBranchText": "اعرضه لكل الفروع المفتوحة لك، أو اختر فرعًا آخر.",
+  "@reportingDeniedBranchText": {
+    "description": "reporting.deniedBranchText"
+  },
+  "reportingDeniedBranchTitle": "هذا التقرير غير مفتوح لك في هذا الفرع",
+  "@reportingDeniedBranchTitle": {
+    "description": "reporting.deniedBranchTitle"
+  },
+  "reportingDeniedText": "يفتحه المالك من صفحتك في «الفريق».",
+  "@reportingDeniedText": {
+    "description": "reporting.deniedText"
+  },
+  "reportingDeniedTitle": "هذا التقرير غير مفتوح لك",
+  "@reportingDeniedTitle": {
+    "description": "reporting.deniedTitle"
+  },
+  "reportingDiscounts": "الخصم",
+  "@reportingDiscounts": {
+    "description": "reporting.discounts"
+  },
+  "reportingDoctor": "الطبيب",
+  "@reportingDoctor": {
+    "description": "reporting.doctor"
+  },
+  "reportingDoctorPayouts": "دفعات حصص الأطباء",
+  "@reportingDoctorPayouts": {
+    "description": "reporting.doctorPayouts"
+  },
+  "reportingDoctorPayoutsBeside": "دُفع من حصص الأطباء في هذه المدة {amount}، وهو خارج هذه الأرقام.",
+  "@reportingDoctorPayoutsBeside": {
+    "description": "reporting.doctorPayoutsBeside",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingDoctorPayoutsNote": "لا تدخل في المصاريف",
+  "@reportingDoctorPayoutsNote": {
+    "description": "reporting.doctorPayoutsNote"
+  },
+  "reportingDue": "القيمة",
+  "@reportingDue": {
+    "description": "reporting.due"
+  },
+  "reportingEmptyAppointments": "لا مواعيد بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptyAppointments": {
+    "description": "reporting.emptyAppointments"
+  },
+  "reportingEmptyExpenses": "لم يُسجَّل مصروف بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptyExpenses": {
+    "description": "reporting.emptyExpenses"
+  },
+  "reportingEmptyFollowUps": "لا متابعات بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptyFollowUps": {
+    "description": "reporting.emptyFollowUps"
+  },
+  "reportingEmptyInstallments": "لا أقساط باقية هنا.",
+  "@reportingEmptyInstallments": {
+    "description": "reporting.emptyInstallments"
+  },
+  "reportingEmptyNewPatients": "لم يُسجَّل ملف ولم يأتِ مريض بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptyNewPatients": {
+    "description": "reporting.emptyNewPatients"
+  },
+  "reportingEmptyNowTitle": "لا شيء هنا الآن",
+  "@reportingEmptyNowTitle": {
+    "description": "reporting.emptyNowTitle"
+  },
+  "reportingEmptyReceivables": "لا مبالغ باقية على المرضى الآن.",
+  "@reportingEmptyReceivables": {
+    "description": "reporting.emptyReceivables"
+  },
+  "reportingEmptyRevenue": "لم تصدر فاتورة ولم يُقبض مال بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptyRevenue": {
+    "description": "reporting.emptyRevenue"
+  },
+  "reportingEmptyRounding": "لم يحدث تقريب ولا فرق صرف بين هذين اليومين.",
+  "@reportingEmptyRounding": {
+    "description": "reporting.emptyRounding"
+  },
+  "reportingEmptySessions": "لم يُغلق صندوق بين هذين اليومين. اختر مدة أخرى.",
+  "@reportingEmptySessions": {
+    "description": "reporting.emptySessions"
+  },
+  "reportingEmptyTitle": "لا بيانات في هذه المدة",
+  "@reportingEmptyTitle": {
+    "description": "reporting.emptyTitle"
+  },
+  "reportingErrorText": "لم يصل الرد من الخادم. جرّب مدة أقصر أو أعد المحاولة.",
+  "@reportingErrorText": {
+    "description": "reporting.errorText"
+  },
+  "reportingErrorTitle": "تعذّر حساب التقرير",
+  "@reportingErrorTitle": {
+    "description": "reporting.errorTitle"
+  },
+  "reportingExpenses": "المصاريف",
+  "@reportingExpenses": {
+    "description": "reporting.expenses"
+  },
+  "reportingExpensesText": "ما صُرف من الصناديق. الإيداع في الخزنة ليس مصروفًا.",
+  "@reportingExpensesText": {
+    "description": "reporting.expensesText"
+  },
+  "reportingExpensesTitle": "المصاريف",
+  "@reportingExpensesTitle": {
+    "description": "reporting.expensesTitle"
+  },
+  "reportingExport": "تصدير",
+  "@reportingExport": {
+    "description": "reporting.export"
+  },
+  "reportingExportBusy": "ما زالت ملفاتك السابقة تُجهَّز. انتظر أن ينتهي أحدها.",
+  "@reportingExportBusy": {
+    "description": "reporting.exportBusy"
+  },
+  "reportingExportFailed": "لم يصل الطلب إلى الخادم. أعد المحاولة.",
+  "@reportingExportFailed": {
+    "description": "reporting.exportFailed"
+  },
+  "reportingExportGo": "جهّز الملف",
+  "@reportingExportGo": {
+    "description": "reporting.exportGo"
+  },
+  "reportingExportHolds": "يحوي الملف ما تراه الآن: المدة والتصفية والعملة والصفوف نفسها. يُحذف بعد {hours} ساعة، ولا يفتحه غيرك.",
+  "@reportingExportHolds": {
+    "description": "reporting.exportHolds",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingExportKind": "نوع الملف",
+  "@reportingExportKind": {
+    "description": "reporting.exportKind"
+  },
+  "reportingExportNoPdfText": "اطبع التقرير من المتصفح، أو خذه ملف Excel.",
+  "@reportingExportNoPdfText": {
+    "description": "reporting.exportNoPdfText"
+  },
+  "reportingExportNoPdfTitle": "ملفات PDF متوقفة الآن",
+  "@reportingExportNoPdfTitle": {
+    "description": "reporting.exportNoPdfTitle"
+  },
+  "reportingExportOpenFiles": "افتح ملفاتي",
+  "@reportingExportOpenFiles": {
+    "description": "reporting.exportOpenFiles"
+  },
+  "reportingExportOverPdf": "ملف PDF يحمل حتى {max}. اختر Excel أو قصّر المدة.",
+  "@reportingExportOverPdf": {
+    "description": "reporting.exportOverPdf",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingExportOverTitle": "{count, plural, zero {لا صفوف في التقرير} one {في التقرير صف واحد} two {في التقرير صفان} few {في التقرير {n} صفوف} many {في التقرير {n} صفًا} other {في التقرير {n} صف}}",
+  "@reportingExportOverTitle": {
+    "description": "reporting.exportOverTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingExportOverXlsx": "الحد {max} في الملف الواحد. قصّر المدة، مثلًا ستة أشهر في كل ملف.",
+  "@reportingExportOverXlsx": {
+    "description": "reporting.exportOverXlsx",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingExportPdf": "ملف PDF",
+  "@reportingExportPdf": {
+    "description": "reporting.exportPdf"
+  },
+  "reportingExportPdfText": "للطباعة على ورق العيادة. حتى {max} صف.",
+  "@reportingExportPdfText": {
+    "description": "reporting.exportPdfText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingExportPreparing": "يُجهَّز الملف",
+  "@reportingExportPreparing": {
+    "description": "reporting.exportPreparing"
+  },
+  "reportingExportPreparingText": "يصير جاهزًا في ملفاتي، ويمكنك متابعة العمل.",
+  "@reportingExportPreparingText": {
+    "description": "reporting.exportPreparingText"
+  },
+  "reportingExportRefused": "لم يُقبل الطلب. حدّث الصفحة ثم أعد المحاولة.",
+  "@reportingExportRefused": {
+    "description": "reporting.exportRefused"
+  },
+  "reportingExportStorage": "خدمة التخزين لا تجيب. التقارير على الشاشة تعمل كالمعتاد.",
+  "@reportingExportStorage": {
+    "description": "reporting.exportStorage"
+  },
+  "reportingExportStorageTitle": "تجهيز الملفات متوقف الآن",
+  "@reportingExportStorageTitle": {
+    "description": "reporting.exportStorageTitle"
+  },
+  "reportingExportTitle": "تصدير التقرير",
+  "@reportingExportTitle": {
+    "description": "reporting.exportTitle"
+  },
+  "reportingExportXlsx": "ملف Excel",
+  "@reportingExportXlsx": {
+    "description": "reporting.exportXlsx"
+  },
+  "reportingExportXlsxText": "أرقام تُجمع وتُرتَّب. حتى {max} صف.",
+  "@reportingExportXlsxText": {
+    "description": "reporting.exportXlsxText",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileAgain": "جهّزه ثانية",
+  "@reportingFileAgain": {
+    "description": "reporting.fileAgain"
+  },
+  "reportingFileAgainOf": "جهّزه ثانية: {title}",
+  "@reportingFileAgainOf": {
+    "description": "reporting.fileAgainOf",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileAsked": "طُلب {time}",
+  "@reportingFileAsked": {
+    "description": "reporting.fileAsked",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileBranches": "{count, plural, zero {كل الفروع} one {فرع واحد} two {فرعان} few {{n} فروع} many {{n} فرعًا} other {{n} فرع}}",
+  "@reportingFileBranches": {
+    "description": "reporting.fileBranches",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileBytesK": "{n} كيلوبايت",
+  "@reportingFileBytesK": {
+    "description": "reporting.fileBytesK",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileBytesM": "{n} ميغابايت",
+  "@reportingFileBytesM": {
+    "description": "reporting.fileBytesM",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileDeleted": "حُذف {day} الساعة {time}",
+  "@reportingFileDeleted": {
+    "description": "reporting.fileDeleted",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileDeletes": "يُحذف {day} الساعة {time}",
+  "@reportingFileDeletes": {
+    "description": "reporting.fileDeletes",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileDoctors": "{count, plural, zero {كل الأطباء} one {طبيب واحد} two {طبيبان} few {{n} أطباء} many {{n} طبيبًا} other {{n} طبيب}}",
+  "@reportingFileDoctors": {
+    "description": "reporting.fileDoctors",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileDownload": "نزّل",
+  "@reportingFileDownload": {
+    "description": "reporting.fileDownload"
+  },
+  "reportingFileDownloadFailed": "لم يُنزَّل الملف. أعد المحاولة.",
+  "@reportingFileDownloadFailed": {
+    "description": "reporting.fileDownloadFailed"
+  },
+  "reportingFileDownloadOf": "نزّل ملف {title}",
+  "@reportingFileDownloadOf": {
+    "description": "reporting.fileDownloadOf",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileExpired": "انتهت مدته",
+  "@reportingFileExpired": {
+    "description": "reporting.fileExpired"
+  },
+  "reportingFileFailed": "تعذّر التجهيز",
+  "@reportingFileFailed": {
+    "description": "reporting.fileFailed"
+  },
+  "reportingFileGone": "حُذف هذا الملف. جهّزه ثانية.",
+  "@reportingFileGone": {
+    "description": "reporting.fileGone"
+  },
+  "reportingFileNow": "حتى الآن",
+  "@reportingFileNow": {
+    "description": "reporting.fileNow"
+  },
+  "reportingFilePreparing": "يُجهَّز",
+  "@reportingFilePreparing": {
+    "description": "reporting.filePreparing"
+  },
+  "reportingFilePrintOf": "اطبع من المتصفح: {title}",
+  "@reportingFilePrintOf": {
+    "description": "reporting.filePrintOf",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFileReady": "جاهز",
+  "@reportingFileReady": {
+    "description": "reporting.fileReady"
+  },
+  "reportingFileToday": "اليوم",
+  "@reportingFileToday": {
+    "description": "reporting.fileToday"
+  },
+  "reportingFileTomorrow": "غدًا",
+  "@reportingFileTomorrow": {
+    "description": "reporting.fileTomorrow"
+  },
+  "reportingFileYesterday": "أمس",
+  "@reportingFileYesterday": {
+    "description": "reporting.fileYesterday"
+  },
+  "reportingFilesEmptyGo": "افتح التقارير",
+  "@reportingFilesEmptyGo": {
+    "description": "reporting.filesEmptyGo"
+  },
+  "reportingFilesEmptyText": "افتح تقريرًا واضغط «تصدير»، فيظهر ملفه هنا.",
+  "@reportingFilesEmptyText": {
+    "description": "reporting.filesEmptyText"
+  },
+  "reportingFilesEmptyTitle": "لا ملفات الآن",
+  "@reportingFilesEmptyTitle": {
+    "description": "reporting.filesEmptyTitle"
+  },
+  "reportingFilesErrorText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@reportingFilesErrorText": {
+    "description": "reporting.filesErrorText"
+  },
+  "reportingFilesErrorTitle": "تعذّر فتح الصفحة",
+  "@reportingFilesErrorTitle": {
+    "description": "reporting.filesErrorTitle"
+  },
+  "reportingFilesOffline": "القائمة كما وصلت {time}. التنزيل يحتاج اتصالًا.",
+  "@reportingFilesOffline": {
+    "description": "reporting.filesOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFilesPdfText": "يمكنك طباعة التقرير من المتصفح الآن، أو انتظار الملف.",
+  "@reportingFilesPdfText": {
+    "description": "reporting.filesPdfText"
+  },
+  "reportingFilesPdfTitle": "ملفات PDF تتأخر",
+  "@reportingFilesPdfTitle": {
+    "description": "reporting.filesPdfTitle"
+  },
+  "reportingFilesRefresh": "حدّث القائمة",
+  "@reportingFilesRefresh": {
+    "description": "reporting.filesRefresh"
+  },
+  "reportingFilesStoreText": "خدمة التخزين لا تجيب. ملفاتك محفوظة، والتقارير على الشاشة تعمل كالمعتاد.",
+  "@reportingFilesStoreText": {
+    "description": "reporting.filesStoreText"
+  },
+  "reportingFilesStoreTitle": "التنزيل متوقف الآن",
+  "@reportingFilesStoreTitle": {
+    "description": "reporting.filesStoreTitle"
+  },
+  "reportingFilesText": "ملفات التقارير التي طلبتها. لا يفتحها غيرك، وتُحذف بعد {hours} ساعة.",
+  "@reportingFilesText": {
+    "description": "reporting.filesText",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingFilters": "تصفية التقرير",
+  "@reportingFilters": {
+    "description": "reporting.filters"
+  },
+  "reportingFirstVisits": "زيارتهم الأولى",
+  "@reportingFirstVisits": {
+    "description": "reporting.firstVisits"
+  },
+  "reportingFollowUpsText": "ما حُجز من الزيارات وما وُصف ولم يُحجز. لا يظهر هنا شيء مما كُتب في الزيارة.",
+  "@reportingFollowUpsText": {
+    "description": "reporting.followUpsText"
+  },
+  "reportingFollowUpsTitle": "المتابعات",
+  "@reportingFollowUpsTitle": {
+    "description": "reporting.followUpsTitle"
+  },
+  "reportingFriday": "الجمعة",
+  "@reportingFriday": {
+    "description": "reporting.friday"
+  },
+  "reportingFrom": "من",
+  "@reportingFrom": {
+    "description": "reporting.from"
+  },
+  "reportingGroupCurrency": "عملة القبض",
+  "@reportingGroupCurrency": {
+    "description": "reporting.groupCurrency"
+  },
+  "reportingHomeErrorText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@reportingHomeErrorText": {
+    "description": "reporting.homeErrorText"
+  },
+  "reportingHomeErrorTitle": "تعذّر فتح التقارير",
+  "@reportingHomeErrorTitle": {
+    "description": "reporting.homeErrorTitle"
+  },
+  "reportingHomeFreshText": "تظهر الأرقام بعد أول فاتورة وأول موعد. افتح الصندوق وسجّل أول زيارة.",
+  "@reportingHomeFreshText": {
+    "description": "reporting.homeFreshText"
+  },
+  "reportingHomeFreshTitle": "لا بيانات بعد",
+  "@reportingHomeFreshTitle": {
+    "description": "reporting.homeFreshTitle"
+  },
+  "reportingHomeKept": "تفتح التقارير على المدة التي اخترتها: {period}.",
+  "@reportingHomeKept": {
+    "description": "reporting.homeKept",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingHomeNoneText": "يفتحها المالك من صفحتك في «الفريق»: تقارير المال، أو تقارير النشاط.",
+  "@reportingHomeNoneText": {
+    "description": "reporting.homeNoneText"
+  },
+  "reportingHomeNoneTitle": "لا تقارير مفتوحة لك",
+  "@reportingHomeNoneTitle": {
+    "description": "reporting.homeNoneTitle"
+  },
+  "reportingHomeOffline": "الأرقام كما وصلت {time}. فتح تقرير آخر يحتاج اتصالًا.",
+  "@reportingHomeOffline": {
+    "description": "reporting.homeOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingHomePeriod": "من {from} إلى {to}. حتى يوم {day} من الشهر تفتح الصفحة على الشهر الماضي.",
+  "@reportingHomePeriod": {
+    "description": "reporting.homePeriod",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingHomeUseThis": "استعمل مدة هذه الصفحة",
+  "@reportingHomeUseThis": {
+    "description": "reporting.homeUseThis"
+  },
+  "reportingInstallmentAhead": "لم يحن",
+  "@reportingInstallmentAhead": {
+    "description": "reporting.installmentAhead"
+  },
+  "reportingInstallmentDone": "مدفوع",
+  "@reportingInstallmentDone": {
+    "description": "reporting.installmentDone"
+  },
+  "reportingInstallmentInvoice": "فاتورة {n} · يستحق {day}",
+  "@reportingInstallmentInvoice": {
+    "description": "reporting.installmentInvoice",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingInstallmentPaid": "دُفع {paid} من {due}",
+  "@reportingInstallmentPaid": {
+    "description": "reporting.installmentPaid",
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingInstallmentsText": "ما يستحق في المدة وما تأخر، مع الهاتف للاتصال.",
+  "@reportingInstallmentsText": {
+    "description": "reporting.installmentsText"
+  },
+  "reportingInstallmentsTitle": "الأقساط",
+  "@reportingInstallmentsTitle": {
+    "description": "reporting.installmentsTitle"
+  },
+  "reportingIssued": "الإيراد",
+  "@reportingIssued": {
+    "description": "reporting.issued"
+  },
+  "reportingLateText": "هذه كما وصلت {time}.",
+  "@reportingLateText": {
+    "description": "reporting.lateText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingLateTitle": "لم تتحدّث الأرقام",
+  "@reportingLateTitle": {
+    "description": "reporting.lateTitle"
+  },
+  "reportingLeadDays": "قبل {from} إلى {to} أيام",
+  "@reportingLeadDays": {
+    "description": "reporting.leadDays",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingLeadMore": "قبل {from} يومًا أو أكثر",
+  "@reportingLeadMore": {
+    "description": "reporting.leadMore",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingLeadRange": "قبل {from} إلى {to} يومًا",
+  "@reportingLeadRange": {
+    "description": "reporting.leadRange",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingLeadSameDay": "في اليوم نفسه",
+  "@reportingLeadSameDay": {
+    "description": "reporting.leadSameDay"
+  },
+  "reportingLoading": "جارٍ حساب الأرقام…",
+  "@reportingLoading": {
+    "description": "reporting.loading"
+  },
+  "reportingLogCall": "سجّل اتصالًا",
+  "@reportingLogCall": {
+    "description": "reporting.logCall"
+  },
+  "reportingLogCallFor": "سجّل اتصالًا مع {name}",
+  "@reportingLogCallFor": {
+    "description": "reporting.logCallFor",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingMismatchText": "الفرق في أسفل الصفحة. الأرقام معروضة كما هي، وسُجّل الخلل عندنا لنصلحه. لا توافق على كشوف هذا الشهر قبل ذلك.",
+  "@reportingMismatchText": {
+    "description": "reporting.mismatchText"
+  },
+  "reportingMismatchTitle": "المقبوض لا يساوي ما وُزّع منه",
+  "@reportingMismatchTitle": {
+    "description": "reporting.mismatchTitle"
+  },
+  "reportingMissed": "فاتت",
+  "@reportingMissed": {
+    "description": "reporting.missed"
+  },
+  "reportingMonday": "الاثنين",
+  "@reportingMonday": {
+    "description": "reporting.monday"
+  },
+  "reportingNewPatientsText": "ملفات سُجّلت في المدة. الملف المدموج يُحسب مرة واحدة.",
+  "@reportingNewPatientsText": {
+    "description": "reporting.newPatientsText"
+  },
+  "reportingNewPatientsTitle": "المرضى الجدد",
+  "@reportingNewPatientsTitle": {
+    "description": "reporting.newPatientsTitle"
+  },
+  "reportingNoAnswer": "لم يرد",
+  "@reportingNoAnswer": {
+    "description": "reporting.noAnswer"
+  },
+  "reportingNoBranch": "دون فرع",
+  "@reportingNoBranch": {
+    "description": "reporting.noBranch"
+  },
+  "reportingNoCategory": "دون فئة",
+  "@reportingNoCategory": {
+    "description": "reporting.noCategory"
+  },
+  "reportingNoDoctor": "دون طبيب",
+  "@reportingNoDoctor": {
+    "description": "reporting.noDoctor"
+  },
+  "reportingNoName": "دون اسم",
+  "@reportingNoName": {
+    "description": "reporting.noName"
+  },
+  "reportingNoService": "دون خدمة",
+  "@reportingNoService": {
+    "description": "reporting.noService"
+  },
+  "reportingNoShow": "لم يحضر",
+  "@reportingNoShow": {
+    "description": "reporting.noShow"
+  },
+  "reportingNoShowRate": "نسبة عدم الحضور",
+  "@reportingNoShowRate": {
+    "description": "reporting.noShowRate"
+  },
+  "reportingOfflineEmpty": "الأرقام تُحسب على الخادم. تظهر حين يعود الاتصال.",
+  "@reportingOfflineEmpty": {
+    "description": "reporting.offlineEmpty"
+  },
+  "reportingOfflineReport": "التقرير كما وصل {time}. تغيير المدة والتصدير يحتاجان اتصالًا.",
+  "@reportingOfflineReport": {
+    "description": "reporting.offlineReport",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingOfflineTitle": "لا اتصال بالإنترنت",
+  "@reportingOfflineTitle": {
+    "description": "reporting.offlineTitle"
+  },
+  "reportingOver": "الزيادة",
+  "@reportingOver": {
+    "description": "reporting.over"
+  },
+  "reportingOverdueDays": "{count, plural, zero {يستحق اليوم} one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر {n} أيام} many {متأخر {n} يومًا} other {متأخر {n} يوم}}",
+  "@reportingOverdueDays": {
+    "description": "reporting.overdueDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingOwnNone": "لم يُقبض مال في هذه المدة.",
+  "@reportingOwnNone": {
+    "description": "reporting.ownNone"
+  },
+  "reportingOwnRows": "أظهر إيصالاتها",
+  "@reportingOwnRows": {
+    "description": "reporting.ownRows"
+  },
+  "reportingOwnText": "ما دخل الصناديق فعلًا، مع عربون ورصيد. لا تُجمع عملتان معًا.",
+  "@reportingOwnText": {
+    "description": "reporting.ownText"
+  },
+  "reportingOwnTitle": "المقبوض بعملاته",
+  "@reportingOwnTitle": {
+    "description": "reporting.ownTitle"
+  },
+  "reportingOwnTotals": "بعملاتها: {amounts}",
+  "@reportingOwnTotals": {
+    "description": "reporting.ownTotals",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingPaid": "المدفوع",
+  "@reportingPaid": {
+    "description": "reporting.paid"
+  },
+  "reportingPatient": "المريض",
+  "@reportingPatient": {
+    "description": "reporting.patient"
+  },
+  "reportingPercent": "{n} بالمئة",
+  "@reportingPercent": {
+    "description": "reporting.percent",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingPeriod": "المدة",
+  "@reportingPeriod": {
+    "description": "reporting.period"
+  },
+  "reportingPeriodCustom": "مدة مختارة",
+  "@reportingPeriodCustom": {
+    "description": "reporting.periodCustom"
+  },
+  "reportingPeriodLastMonth": "الشهر الماضي",
+  "@reportingPeriodLastMonth": {
+    "description": "reporting.periodLastMonth"
+  },
+  "reportingPeriodMissing": "اختر اليومين ليُحسب التقرير.",
+  "@reportingPeriodMissing": {
+    "description": "reporting.periodMissing"
+  },
+  "reportingPeriodMonth": "هذا الشهر",
+  "@reportingPeriodMonth": {
+    "description": "reporting.periodMonth"
+  },
+  "reportingPeriodReversed": "«إلى» قبل «من». اختر يومًا بعده.",
+  "@reportingPeriodReversed": {
+    "description": "reporting.periodReversed"
+  },
+  "reportingPeriodToday": "اليوم",
+  "@reportingPeriodToday": {
+    "description": "reporting.periodToday"
+  },
+  "reportingPeriodTooLong": "أطول مدة {n} يومًا. قصّر المدة.",
+  "@reportingPeriodTooLong": {
+    "description": "reporting.periodTooLong",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingPrintBrowser": "اطبع من المتصفح",
+  "@reportingPrintBrowser": {
+    "description": "reporting.printBrowser"
+  },
+  "reportingPrintCut": "{title}، أول {shown} من {all}",
+  "@reportingPrintCut": {
+    "description": "reporting.printCut",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingPrintFailed": "لم تُفتح الطباعة. أعد المحاولة.",
+  "@reportingPrintFailed": {
+    "description": "reporting.printFailed"
+  },
+  "reportingPromised": "وعد بالدفع",
+  "@reportingPromised": {
+    "description": "reporting.promised"
+  },
+  "reportingPromisedOn": "وعد أن يدفع {day}",
+  "@reportingPromisedOn": {
+    "description": "reporting.promisedOn",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRateGain": "فرق الصرف",
+  "@reportingRateGain": {
+    "description": "reporting.rateGain"
+  },
+  "reportingRateOf": "{rate} · لم يحضر {n}",
+  "@reportingRateOf": {
+    "description": "reporting.rateOf",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingReasonClinic": "ملغى: العيادة",
+  "@reportingReasonClinic": {
+    "description": "reporting.reasonClinic"
+  },
+  "reportingReasonLeave": "ملغى: إجازة الطبيب",
+  "@reportingReasonLeave": {
+    "description": "reporting.reasonLeave"
+  },
+  "reportingReasonOther": "ملغى: سبب آخر",
+  "@reportingReasonOther": {
+    "description": "reporting.reasonOther"
+  },
+  "reportingReasonPatient": "ملغى: طلب المريض",
+  "@reportingReasonPatient": {
+    "description": "reporting.reasonPatient"
+  },
+  "reportingReceiptAt": "{day} الساعة {time}",
+  "@reportingReceiptAt": {
+    "description": "reporting.receiptAt",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingReceiptCashier": "الكاشير: {name}",
+  "@reportingReceiptCashier": {
+    "description": "reporting.receiptCashier",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingReceiptCredit": "إلى رصيد المريض",
+  "@reportingReceiptCredit": {
+    "description": "reporting.receiptCredit"
+  },
+  "reportingReceiptError": "تعذّر فتح الإيصال",
+  "@reportingReceiptError": {
+    "description": "reporting.receiptError"
+  },
+  "reportingReceiptIn": "قُبض",
+  "@reportingReceiptIn": {
+    "description": "reporting.receiptIn"
+  },
+  "reportingReceiptInvoice": "افتح الفاتورة",
+  "@reportingReceiptInvoice": {
+    "description": "reporting.receiptInvoice"
+  },
+  "reportingReceiptInvoiceN": "افتح الفاتورة {n}",
+  "@reportingReceiptInvoiceN": {
+    "description": "reporting.receiptInvoiceN",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingReceiptOut": "أُعطي للمريض",
+  "@reportingReceiptOut": {
+    "description": "reporting.receiptOut"
+  },
+  "reportingReceiptPrint": "اطبع نسخة",
+  "@reportingReceiptPrint": {
+    "description": "reporting.receiptPrint"
+  },
+  "reportingReceiptPrintFailed": "لم يُطبع الإيصال. تحقق من الاتصال ثم أعد المحاولة.",
+  "@reportingReceiptPrintFailed": {
+    "description": "reporting.receiptPrintFailed"
+  },
+  "reportingReceiptRounding": "التقريب",
+  "@reportingReceiptRounding": {
+    "description": "reporting.receiptRounding"
+  },
+  "reportingReceiptTitle": "إيصال {n}",
+  "@reportingReceiptTitle": {
+    "description": "reporting.receiptTitle",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingReceiptUnnumbered": "إيصال",
+  "@reportingReceiptUnnumbered": {
+    "description": "reporting.receiptUnnumbered"
+  },
+  "reportingReceivablesNote": "كل صف بعملة فاتورته، ولا تُجمع عملتان في عمود واحد. المجموع المحوّل في أعلى الصفحة.",
+  "@reportingReceivablesNote": {
+    "description": "reporting.receivablesNote"
+  },
+  "reportingReceivablesNotePlain": "كل صف بعملة فاتورته.",
+  "@reportingReceivablesNotePlain": {
+    "description": "reporting.receivablesNotePlain"
+  },
+  "reportingReceivablesText": "ما بقي على المرضى الآن، بعملة كل فاتورة، وعمره من يوم صدورها.",
+  "@reportingReceivablesText": {
+    "description": "reporting.receivablesText"
+  },
+  "reportingReceivablesTitle": "الذمم",
+  "@reportingReceivablesTitle": {
+    "description": "reporting.receivablesTitle"
+  },
+  "reportingReceived": "ما قُبض من المرضى",
+  "@reportingReceived": {
+    "description": "reporting.received"
+  },
+  "reportingReconCollected": "التحصيل على الفواتير",
+  "@reportingReconCollected": {
+    "description": "reporting.reconCollected"
+  },
+  "reportingReconCreditAdded": "+ عربون ورصيد أُضيف",
+  "@reportingReconCreditAdded": {
+    "description": "reporting.reconCreditAdded"
+  },
+  "reportingReconCreditRefunded": "− رصيد رُدّ إلى أصحابه",
+  "@reportingReconCreditRefunded": {
+    "description": "reporting.reconCreditRefunded"
+  },
+  "reportingReconCreditUsed": "− رصيد استُعمل",
+  "@reportingReconCreditUsed": {
+    "description": "reporting.reconCreditUsed"
+  },
+  "reportingReconDifference": "فرق غير مفسَّر",
+  "@reportingReconDifference": {
+    "description": "reporting.reconDifference"
+  },
+  "reportingReconOk": "الحساب متطابق",
+  "@reportingReconOk": {
+    "description": "reporting.reconOk"
+  },
+  "reportingReconReceived": "ما قُبض من المرضى",
+  "@reportingReconReceived": {
+    "description": "reporting.reconReceived"
+  },
+  "reportingReconRecorded": "المقبوض المسجّل في الإيصالات",
+  "@reportingReconRecorded": {
+    "description": "reporting.reconRecorded"
+  },
+  "reportingReconRounding": "± فرق التقريب",
+  "@reportingReconRounding": {
+    "description": "reporting.reconRounding"
+  },
+  "reportingReconText": "يتحقق النظام من هذا الحساب في كل مرة تُفتح فيها الصفحة.",
+  "@reportingReconText": {
+    "description": "reporting.reconText"
+  },
+  "reportingReconTitle": "من المقبوض إلى التحصيل",
+  "@reportingReconTitle": {
+    "description": "reporting.reconTitle"
+  },
+  "reportingRegistered": "ملفات جديدة",
+  "@reportingRegistered": {
+    "description": "reporting.registered"
+  },
+  "reportingRemaining": "الباقي",
+  "@reportingRemaining": {
+    "description": "reporting.remaining"
+  },
+  "reportingResetFilters": "أعد التصفية الأصلية",
+  "@reportingResetFilters": {
+    "description": "reporting.resetFilters"
+  },
+  "reportingRetry": "أعد المحاولة",
+  "@reportingRetry": {
+    "description": "reporting.retry"
+  },
+  "reportingReturning": "عائدون",
+  "@reportingReturning": {
+    "description": "reporting.returning"
+  },
+  "reportingReturningNote": "زاروا العيادة قبل هذه المدة",
+  "@reportingReturningNote": {
+    "description": "reporting.returningNote"
+  },
+  "reportingRevenueText": "الإيراد: فواتير صدرت بعد الخصم. التحصيل: ما قُبض على الفواتير، مهما كان تاريخ الفاتورة.",
+  "@reportingRevenueText": {
+    "description": "reporting.revenueText"
+  },
+  "reportingRevenueTitle": "الإيراد والتحصيل",
+  "@reportingRevenueTitle": {
+    "description": "reporting.revenueTitle"
+  },
+  "reportingRounding": "صافي التقريب",
+  "@reportingRounding": {
+    "description": "reporting.rounding"
+  },
+  "reportingRoundingText": "ما زاد أو نقص بالتقريب، وما كسبته العيادة من الفرق بين سعر القبض وسعر الإعطاء عند ردّ الباقي.",
+  "@reportingRoundingText": {
+    "description": "reporting.roundingText"
+  },
+  "reportingRoundingTitle": "التقريب وفرق الصرف",
+  "@reportingRoundingTitle": {
+    "description": "reporting.roundingTitle"
+  },
+  "reportingRowDays": "{count, plural, zero {من اليوم} one {منذ يوم واحد} two {منذ يومين} few {منذ {n} أيام} many {منذ {n} يومًا} other {منذ {n} يوم}}",
+  "@reportingRowDays": {
+    "description": "reporting.rowDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowDue": "يستحق {day}",
+  "@reportingRowDue": {
+    "description": "reporting.rowDue",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowInvoice": "فاتورة {n}",
+  "@reportingRowInvoice": {
+    "description": "reporting.rowInvoice",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowPhoto": "صورة الإيصال",
+  "@reportingRowPhoto": {
+    "description": "reporting.rowPhoto"
+  },
+  "reportingRowReceipt": "إيصال {n}",
+  "@reportingRowReceipt": {
+    "description": "reporting.rowReceipt",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowSince": "منذ {day}",
+  "@reportingRowSince": {
+    "description": "reporting.rowSince",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowsCount": "{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {{n} صفوف} many {{n} صفًا} other {{n} صف}}",
+  "@reportingRowsCount": {
+    "description": "reporting.rowsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowsEmpty": "لا صفوف خلف هذا الرقم.",
+  "@reportingRowsEmpty": {
+    "description": "reporting.rowsEmpty"
+  },
+  "reportingRowsErrorText": "لم يصل الرد من الخادم. أعد المحاولة.",
+  "@reportingRowsErrorText": {
+    "description": "reporting.rowsErrorText"
+  },
+  "reportingRowsErrorTitle": "تعذّر فتح الصفوف",
+  "@reportingRowsErrorTitle": {
+    "description": "reporting.rowsErrorTitle"
+  },
+  "reportingRowsMore": "أظهر {n} أخرى من {all}",
+  "@reportingRowsMore": {
+    "description": "reporting.rowsMore",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowsMoreFailed": "لم يصل باقي الصفوف.",
+  "@reportingRowsMoreFailed": {
+    "description": "reporting.rowsMoreFailed"
+  },
+  "reportingRowsNow": "حتى الآن",
+  "@reportingRowsNow": {
+    "description": "reporting.rowsNow"
+  },
+  "reportingRowsRange": "من {from} إلى {to}",
+  "@reportingRowsRange": {
+    "description": "reporting.rowsRange",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingRowsRefunds": "الاسترداد يظهر بالسالب.",
+  "@reportingRowsRefunds": {
+    "description": "reporting.rowsRefunds"
+  },
+  "reportingRowsTotal": "{count, plural, zero {لا صفوف} one {مجموع صف واحد} two {مجموع صفين} few {مجموع {n} صفوف} many {مجموع {n} صفًا} other {مجموع {n} صف}}",
+  "@reportingRowsTotal": {
+    "description": "reporting.rowsTotal",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSaturday": "السبت",
+  "@reportingSaturday": {
+    "description": "reporting.saturday"
+  },
+  "reportingSectionActivity": "النشاط",
+  "@reportingSectionActivity": {
+    "description": "reporting.sectionActivity"
+  },
+  "reportingSectionMoney": "المال",
+  "@reportingSectionMoney": {
+    "description": "reporting.sectionMoney"
+  },
+  "reportingSeen": "حضر",
+  "@reportingSeen": {
+    "description": "reporting.seen"
+  },
+  "reportingSessions": "الإغلاقات",
+  "@reportingSessions": {
+    "description": "reporting.sessions"
+  },
+  "reportingSessionsAll": "كل الإغلاقات ({n})",
+  "@reportingSessionsAll": {
+    "description": "reporting.sessionsAll",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsApprover": "وافق على الفرق",
+  "@reportingSessionsApprover": {
+    "description": "reporting.sessionsApprover"
+  },
+  "reportingSessionsAttention": "فيها فرق أو حركة متأخرة ({n})",
+  "@reportingSessionsAttention": {
+    "description": "reporting.sessionsAttention",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsHead": "اليوم والكاشير",
+  "@reportingSessionsHead": {
+    "description": "reporting.sessionsHead"
+  },
+  "reportingSessionsLate": "فيه حركة وصلت متأخرة",
+  "@reportingSessionsLate": {
+    "description": "reporting.sessionsLate"
+  },
+  "reportingSessionsMatch": "مطابق",
+  "@reportingSessionsMatch": {
+    "description": "reporting.sessionsMatch"
+  },
+  "reportingSessionsMath": "المتوقع {expected} · المعدود {counted}",
+  "@reportingSessionsMath": {
+    "description": "reporting.sessionsMath",
+    "placeholders": {
+      "counted": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsNoApprover": "دون موافقة",
+  "@reportingSessionsNoApprover": {
+    "description": "reporting.sessionsNoApprover"
+  },
+  "reportingSessionsNone": "لا فرق ولا حركة متأخرة في هذه الإغلاقات.",
+  "@reportingSessionsNone": {
+    "description": "reporting.sessionsNone"
+  },
+  "reportingSessionsNotNeeded": "لا يلزم",
+  "@reportingSessionsNotNeeded": {
+    "description": "reporting.sessionsNotNeeded"
+  },
+  "reportingSessionsNote": "لا يُعوَّض فرق عملة بعملة أخرى.",
+  "@reportingSessionsNote": {
+    "description": "reporting.sessionsNote"
+  },
+  "reportingSessionsOver": "زائد {amount}",
+  "@reportingSessionsOver": {
+    "description": "reporting.sessionsOver",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsShort": "ناقص {amount}",
+  "@reportingSessionsShort": {
+    "description": "reporting.sessionsShort",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsText": "المتوقع والمعدود لكل كاشير ولكل عملة وحدها.",
+  "@reportingSessionsText": {
+    "description": "reporting.sessionsText"
+  },
+  "reportingSessionsTitle": "إغلاقات الصناديق",
+  "@reportingSessionsTitle": {
+    "description": "reporting.sessionsTitle"
+  },
+  "reportingSessionsZ": "تقرير Z",
+  "@reportingSessionsZ": {
+    "description": "reporting.sessionsZ"
+  },
+  "reportingSessionsZFailed": "لم يُطبع تقرير Z. تحقق من الاتصال ثم أعد المحاولة.",
+  "@reportingSessionsZFailed": {
+    "description": "reporting.sessionsZFailed"
+  },
+  "reportingSessionsZOf": "اطبع تقرير Z لصندوق {name}",
+  "@reportingSessionsZOf": {
+    "description": "reporting.sessionsZOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSessionsZOpen": "اطبع",
+  "@reportingSessionsZOpen": {
+    "description": "reporting.sessionsZOpen"
+  },
+  "reportingShort": "النقص",
+  "@reportingShort": {
+    "description": "reporting.short"
+  },
+  "reportingShow": "أظهر",
+  "@reportingShow": {
+    "description": "reporting.show"
+  },
+  "reportingShowRest": "أظهر الباقي ({n})",
+  "@reportingShowRest": {
+    "description": "reporting.showRest",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSourceInPerson": "حضوري",
+  "@reportingSourceInPerson": {
+    "description": "reporting.sourceInPerson"
+  },
+  "reportingSourcePhone": "هاتف",
+  "@reportingSourcePhone": {
+    "description": "reporting.sourcePhone"
+  },
+  "reportingSourceWalkIn": "دون موعد",
+  "@reportingSourceWalkIn": {
+    "description": "reporting.sourceWalkIn"
+  },
+  "reportingStatusBooked": "محجوز",
+  "@reportingStatusBooked": {
+    "description": "reporting.statusBooked"
+  },
+  "reportingStatusCancelled": "ملغى",
+  "@reportingStatusCancelled": {
+    "description": "reporting.statusCancelled"
+  },
+  "reportingStatusConfirmed": "مؤكد",
+  "@reportingStatusConfirmed": {
+    "description": "reporting.statusConfirmed"
+  },
+  "reportingStatusDone": "انتهى",
+  "@reportingStatusDone": {
+    "description": "reporting.statusDone"
+  },
+  "reportingStatusInRoom": "في الغرفة",
+  "@reportingStatusInRoom": {
+    "description": "reporting.statusInRoom"
+  },
+  "reportingStatusNoShow": "لم يحضر",
+  "@reportingStatusNoShow": {
+    "description": "reporting.statusNoShow"
+  },
+  "reportingStatusWaiting": "في الانتظار",
+  "@reportingStatusWaiting": {
+    "description": "reporting.statusWaiting"
+  },
+  "reportingSubAll": "كل فروع العيادة: {branches}",
+  "@reportingSubAll": {
+    "description": "reporting.subAll",
+    "placeholders": {
+      "branches": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSubOwn": "أرقام مرضاك وحدهم.",
+  "@reportingSubOwn": {
+    "description": "reporting.subOwn"
+  },
+  "reportingSubSolo": "أرقام العيادة: {branch}",
+  "@reportingSubSolo": {
+    "description": "reporting.subSolo",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSubSome": "ما يخص عملك: {branches}",
+  "@reportingSubSome": {
+    "description": "reporting.subSome",
+    "placeholders": {
+      "branches": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSubSupport": "أرقام العيادة كما يراها مالكها.",
+  "@reportingSubSupport": {
+    "description": "reporting.subSupport"
+  },
+  "reportingSummary": "من {from} إلى {to}، مقارنةً بـ{than} ({thanFrom} – {thanTo}).",
+  "@reportingSummary": {
+    "description": "reporting.summary",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "than": {
+        "type": "String"
+      },
+      "thanFrom": {
+        "type": "String"
+      },
+      "thanTo": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSummaryNow": "حتى الآن، {day} الساعة {time}. لا مدة لهذا التقرير.",
+  "@reportingSummaryNow": {
+    "description": "reporting.summaryNow",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSummaryOverdueNow": "كل ما تأخر حتى الآن، {day} الساعة {time}.",
+  "@reportingSummaryOverdueNow": {
+    "description": "reporting.summaryOverdueNow",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSummaryPlain": "من {from} إلى {to}.",
+  "@reportingSummaryPlain": {
+    "description": "reporting.summaryPlain",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingSunday": "الأحد",
+  "@reportingSunday": {
+    "description": "reporting.sunday"
+  },
+  "reportingTabFiles": "ملفاتي",
+  "@reportingTabFiles": {
+    "description": "reporting.tabFiles"
+  },
+  "reportingTabHome": "التقارير",
+  "@reportingTabHome": {
+    "description": "reporting.tabHome"
+  },
+  "reportingTableTotal": "المجموع",
+  "@reportingTableTotal": {
+    "description": "reporting.tableTotal"
+  },
+  "reportingTabs": "صفحات التقارير",
+  "@reportingTabs": {
+    "description": "reporting.tabs"
+  },
+  "reportingThanDaysBefore": "{count, plural, zero {المدة التي قبلها} one {اليوم الذي قبله} two {اليومين اللذين قبلهما} few {الأيام الـ{n} قبلها} many {الأيام الـ{n} قبلها} other {الأيام الـ{n} قبلها}}",
+  "@reportingThanDaysBefore": {
+    "description": "reporting.thanDaysBefore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingThanMonthBefore": "الشهر الذي قبله",
+  "@reportingThanMonthBefore": {
+    "description": "reporting.thanMonthBefore"
+  },
+  "reportingThanSameDays": "الأيام نفسها من الشهر الماضي",
+  "@reportingThanSameDays": {
+    "description": "reporting.thanSameDays"
+  },
+  "reportingThanYesterday": "أمس",
+  "@reportingThanYesterday": {
+    "description": "reporting.thanYesterday"
+  },
+  "reportingThursday": "الخميس",
+  "@reportingThursday": {
+    "description": "reporting.thursday"
+  },
+  "reportingTimeoutText": "جرّب مدة أقصر، مثل شهر واحد، أو فرعًا واحدًا.",
+  "@reportingTimeoutText": {
+    "description": "reporting.timeoutText"
+  },
+  "reportingTimeoutTitle": "التقرير أطول من أن يُحسب الآن",
+  "@reportingTimeoutTitle": {
+    "description": "reporting.timeoutTitle"
+  },
+  "reportingTitle": "التقارير",
+  "@reportingTitle": {
+    "description": "reporting.title"
+  },
+  "reportingTitleBy": "{title} حسب {by}",
+  "@reportingTitleBy": {
+    "description": "reporting.titleBy",
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingTo": "إلى",
+  "@reportingTo": {
+    "description": "reporting.to"
+  },
+  "reportingTotal": "المجموع",
+  "@reportingTotal": {
+    "description": "reporting.total"
+  },
+  "reportingTotalNote": "بسعر كل فاتورة يوم صدورها",
+  "@reportingTotalNote": {
+    "description": "reporting.totalNote"
+  },
+  "reportingTotalTile": "على المرضى الآن",
+  "@reportingTotalTile": {
+    "description": "reporting.totalTile"
+  },
+  "reportingTuesday": "الثلاثاء",
+  "@reportingTuesday": {
+    "description": "reporting.tuesday"
+  },
+  "reportingUnbooked": "لم تُحجز",
+  "@reportingUnbooked": {
+    "description": "reporting.unbooked"
+  },
+  "reportingUnbookedAhead": "لم يحن",
+  "@reportingUnbookedAhead": {
+    "description": "reporting.unbookedAhead"
+  },
+  "reportingUnbookedDay": "موعد المتابعة",
+  "@reportingUnbookedDay": {
+    "description": "reporting.unbookedDay"
+  },
+  "reportingUnbookedHead": "المريض",
+  "@reportingUnbookedHead": {
+    "description": "reporting.unbookedHead"
+  },
+  "reportingUnbookedMore": "أظهر متابعات أخرى",
+  "@reportingUnbookedMore": {
+    "description": "reporting.unbookedMore"
+  },
+  "reportingUnbookedNote": "وصفها الطبيب ولم يحجزها أحد",
+  "@reportingUnbookedNote": {
+    "description": "reporting.unbookedNote"
+  },
+  "reportingUnbookedOpen": "افتح ملفه",
+  "@reportingUnbookedOpen": {
+    "description": "reporting.unbookedOpen"
+  },
+  "reportingUnbookedPast": "{count, plural, zero {اليوم} one {مضى يوم واحد} two {مضى يومان} few {مضت {n} أيام} many {مضى {n} يومًا} other {مضى {n} يوم}}",
+  "@reportingUnbookedPast": {
+    "description": "reporting.unbookedPast",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingUnbookedState": "الحال",
+  "@reportingUnbookedState": {
+    "description": "reporting.unbookedState"
+  },
+  "reportingUnbookedText": "من لم يُحجز له بعد زيارته. افتح ملفه لتحجز.",
+  "@reportingUnbookedText": {
+    "description": "reporting.unbookedText"
+  },
+  "reportingUnbookedTitle": "متابعات لم تُحجز",
+  "@reportingUnbookedTitle": {
+    "description": "reporting.unbookedTitle"
+  },
+  "reportingUnconvertedText": "{count, plural, zero {لا حركات} one {حركة واحدة} two {حركتان} few {{n} حركات} many {{n} حركة} other {{n} حركة}} دون سعر صرف في يومها، فبقيت خارج المجاميع بعملتها.",
+  "@reportingUnconvertedText": {
+    "description": "reporting.unconvertedText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingUnconvertedTitle": "غير محوّل: {amounts}",
+  "@reportingUnconvertedTitle": {
+    "description": "reporting.unconvertedTitle",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingVoided": "الملغى",
+  "@reportingVoided": {
+    "description": "reporting.voided"
+  },
+  "reportingWalkIns": "دون موعد",
+  "@reportingWalkIns": {
+    "description": "reporting.walkIns"
+  },
+  "reportingWalkInsNote": "خارج نسبة عدم الحضور",
+  "@reportingWalkInsNote": {
+    "description": "reporting.walkInsNote"
+  },
+  "reportingWas": "كان {value}",
+  "@reportingWas": {
+    "description": "reporting.was",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportingWednesday": "الأربعاء",
+  "@reportingWednesday": {
+    "description": "reporting.wednesday"
+  },
+  "reportingWrongNumber": "الرقم خاطئ",
+  "@reportingWrongNumber": {
+    "description": "reporting.wrongNumber"
   },
   "reportsAddressee": "موجّه إلى",
   "@reportsAddressee": {

@@ -1,6 +1,6 @@
 // Slice A-10-04: the waiting-room screen speaks, against the built API, a real database and
 // Centrifugo (spec A-10 criteria 13, 17, 21–23, 31–33, 40, 41 as seen on screen). A super admin
-// publishes a pack of tones; the twenty-seventh seeded clinic's owner switches the voice on. What
+// publishes a pack of tones; the twenty-eighth seeded clinic's owner switches the voice on. What
 // the browser plays is counted at its own `AudioBufferSourceNode.start` (nobody hears in CI). (1) a
 // paired TV has no sound until it is pressed once, the board says so; pressed, «التالي» is played
 // and the board says «سُمع»; the sound is tested from the board. (2) muted for a while: the number
@@ -127,8 +127,8 @@ test.beforeAll(async ({ browser }) => {
   await countSounds(ownerContext);
   await waitForPress(ownerContext);
   owner = await ownerContext.newPage();
-  const clinic = seeded().clinics[26]?.owner;
-  if (!clinic) throw new Error('the twenty-seventh seeded clinic is missing');
+  const clinic = seeded().clinics[27]?.owner;
+  if (!clinic) throw new Error('the twenty-eighth seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
