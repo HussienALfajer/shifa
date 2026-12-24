@@ -57,7 +57,7 @@ Contract differences are in the [contract](../specs/clinical/A-08-screen-contrac
 Built (2026-12-24). No screen shows the new routes yet: A-08-07.
 
 ## Evidence
-- `verify` (full): —
+- `verify` (fast, affected): all steps and packages pass. Two older isolation cases timed out under the machine's load and pass alone (236 of 236); the list of chart foreign keys gained `report_draft`. The full run is CI's.
 - Isolation suite: passes with the three new tables; a doctor of another clinic gets 404 on every report and bundle route.
 - Paper: goldens of the three reports on one and two A4 pages. No screens in this slice.
 - Tests were written beside the code, not locked before it; no locked test was changed.
