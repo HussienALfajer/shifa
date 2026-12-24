@@ -3,6 +3,7 @@ import 'package:shifa_ui/src/theme/metrics.dart';
 import 'package:shifa_ui/src/theme/theme.dart';
 import 'package:shifa_ui/src/widgets/glyph.dart';
 import 'package:shifa_ui/src/widgets/pressable.dart';
+import 'package:shifa_ui/src/widgets/text_roles.dart';
 
 /// A 48 × 48 button with one glyph (app bar actions, close buttons); its
 /// [label] is what a screen reader says. Disabled when [onPressed] is null.
@@ -51,7 +52,7 @@ class ShifaIconButton extends StatelessWidget {
         ),
         child: ShifaGlyph(
           glyph,
-          size: shifa.spacing.space6,
+          size: glyphBeside(context, shifa.spacing.space6),
           color: state.enabled ? c.iconDefault : c.textDisabled,
         ),
       ),

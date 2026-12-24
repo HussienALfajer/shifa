@@ -1,0 +1,43 @@
+# The patient app (spec A-11b, ADR-0012): Android first, Arabic, right to left. Its words come from
+# packages/i18n, its look from packages/shifa_ui, its API client from packages/api_client_dart.
+name: patient_app
+description: Shifa's patient app.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: 3.50.1
+
+resolution: workspace
+
+dependencies:
+  api_client_dart: any
+  connectivity_plus: 7.3.2
+  dio: 5.11.1
+  drift: 2.36.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  flutter_secure_storage: 11.2.0
+  go_router: 18.2.1
+  intl: any
+  package_info_plus: 10.2.2
+  path_provider: 2.1.7
+  shifa_ui: any
+  # 3.9.4 is younger than 24 hours on the day of this slice.
+  sqlite3: 3.9.3
+  url_launcher: 6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  shifa_testing: any
+  very_good_analysis: ^11.0.0
+
+flutter:
+  # lib/src/l10n/generated is made from packages/i18n by the `app-l10n` drift check, not by a
+  # build, so it is reviewed like the other generated files.
+  generate: false

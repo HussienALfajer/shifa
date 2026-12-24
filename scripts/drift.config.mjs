@@ -2,6 +2,7 @@
 // A new generated artefact (OpenAPI, API clients, translations, design tokens) adds one entry.
 // Order matters: the API clients read the committed openapi.json, so openapi runs first.
 import { apiClientDartCheck, apiClientTsCheck } from './lib/drift-api-clients.mjs';
+import { appL10nCheck } from './lib/drift-app-l10n.mjs';
 import { i18nCheck } from './lib/drift-i18n.mjs';
 import { migrationsCheck } from './lib/drift-migrations.mjs';
 import { openapiCheck } from './lib/drift-openapi.mjs';
@@ -38,5 +39,7 @@ export default [
   // 84,285 lines; raised to about 1.2 × that, for the rest of A-09 to A-12.
   apiClientDartCheck({ budget: { files: 2500, lines: 99000 } }),
   i18nCheck(),
+  // Reads the ARB that `i18n` writes.
+  appL10nCheck(),
   tokensCheck(),
 ];

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:shifa_ui/src/theme/avatar_colors.dart';
 import 'package:shifa_ui/src/theme/colors.dart';
 import 'package:shifa_ui/src/theme/metrics.dart';
 import 'package:shifa_ui/src/theme/status_colors.dart';
@@ -15,6 +16,7 @@ class ShifaThemeData {
   const new({
     required this.brightness,
     required this.colors,
+    required this.avatars,
     required this.status,
     required this.typography,
     required this.spacing,
@@ -31,6 +33,7 @@ class ShifaThemeData {
   static final _light = ShifaThemeData(
     brightness: Brightness.light,
     colors: ShifaColors.light,
+    avatars: ShifaAvatarColors.light,
     status: ShifaStatusColors.light,
     typography: ShifaTypography.standard,
     spacing: const ShifaSpacing(),
@@ -41,6 +44,7 @@ class ShifaThemeData {
   static final _dark = ShifaThemeData(
     brightness: Brightness.dark,
     colors: ShifaColors.dark,
+    avatars: ShifaAvatarColors.dark,
     status: ShifaStatusColors.dark,
     typography: ShifaTypography.standard,
     spacing: const ShifaSpacing(),
@@ -54,6 +58,9 @@ class ShifaThemeData {
   /// Semantic, brand and component colours (the clinic palette replaces the
   /// brand ones).
   final ShifaColors colors;
+
+  /// The hues of people's initials.
+  final ShifaAvatarColors avatars;
 
   /// The locked colours: status, clinical alerts and the visit queue.
   final ShifaStatusColors status;
@@ -74,6 +81,7 @@ class ShifaThemeData {
   ShifaThemeData lerp(ShifaThemeData other, double t) => ShifaThemeData(
     brightness: t < 0.5 ? brightness : other.brightness,
     colors: colors.lerp(other.colors, t),
+    avatars: avatars.lerp(other.avatars, t),
     status: status.lerp(other.status, t),
     typography: typography.lerp(other.typography, t),
     spacing: spacing.lerp(other.spacing, t),
@@ -86,6 +94,7 @@ class ShifaThemeData {
       other is ShifaThemeData &&
       other.brightness == brightness &&
       other.colors == colors &&
+      other.avatars == avatars &&
       other.status == status &&
       other.typography == typography &&
       other.spacing == spacing &&
@@ -96,6 +105,7 @@ class ShifaThemeData {
   int get hashCode => Object.hash(
     brightness,
     colors,
+    avatars,
     status,
     typography,
     spacing,

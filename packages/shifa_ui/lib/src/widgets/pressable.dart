@@ -17,10 +17,23 @@ class ShifaPressable extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.selected,
+    this.toggled,
+    this.checked,
+    this.exclusive,
     this.semanticLabel,
     this.semanticHint,
     super.key,
   });
+
+  /// On or off for a switch; null when it is not one. A switch, a checkbox
+  /// and a radio are announced as such, not as buttons.
+  final bool? toggled;
+
+  /// Ticked for a checkbox or a radio; null when it is neither.
+  final bool? checked;
+
+  /// True for one choice of several (a radio, a tab).
+  final bool? exclusive;
 
   /// The name for a control whose content says nothing (an icon button).
   final String? semanticLabel;
@@ -77,9 +90,12 @@ class _ShifaPressableState extends State<ShifaPressable> {
     final busy = widget.keepFocus && !enabled;
     return MergeSemantics(
       child: Semantics(
-        button: true,
+        button: widget.toggled == null && widget.checked == null,
         enabled: enabled || busy,
         selected: widget.selected,
+        toggled: widget.toggled,
+        checked: widget.checked,
+        inMutuallyExclusiveGroup: widget.exclusive,
         label: widget.semanticLabel,
         hint: widget.semanticHint,
         onTap: onPressed,

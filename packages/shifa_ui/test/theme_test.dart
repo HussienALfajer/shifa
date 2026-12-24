@@ -79,6 +79,13 @@ void main() {
         ShifaDensityComfortable.textStyleParagraphMdSize,
       );
       expect(type.paragraphReading.fontFamily, contains('Noto Naskh Arabic'));
+      expect(type.turnNumber.fontSize, 88);
+      expect(type.callNumber.fontSize, 120);
+      expect(type.callTitle.fontSize, 31);
+      expect(type.callTitle.height, 1.35);
+      expect(type.lerp(type, 0.5), type);
+      expect(light.avatars.hues, hasLength(6));
+      expect(dark.avatars.hues.first.bg, ShifaColorsDark.colorAvatarGreenBg);
       expect(dark.typography, light.typography);
 
       expect(light.spacing.space4, ShifaTokens.space4);

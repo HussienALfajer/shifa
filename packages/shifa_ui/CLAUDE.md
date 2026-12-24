@@ -1,6 +1,6 @@
 # shifa_ui
 
-Shifa's Flutter design system for the patient app (spec 0.4 criterion 10, slice 0.4-08). Pub workspace member; Turborepo wrapper in `package.json`. Design doc: `docs/architecture/design-system.md` ("Flutter design system").
+Shifa's Flutter design system for the patient app (slice 0.4-08; the app's components: A-11b-02). Pub workspace member; Turborepo wrapper in `package.json`. Design doc: `docs/architecture/design-system.md` ("Flutter design system").
 
 ## Rules
 - Widgets layer only: `package:flutter/widgets.dart`, never `material.dart` or `cupertino.dart` (split out in Flutter 3.47, deprecated from 3.50; `test/no_hardcoded_values_test.dart` refuses them in `lib/`). `alchemist` brings `material_ui` into tests only.
@@ -8,6 +8,8 @@ Shifa's Flutter design system for the patient app (spec 0.4 criterion 10, slice 
 - `lib/src/generated/tokens.g.dart` and `fonts/` are written by the tokens build (`node scripts/check-drift.mjs --fix`), `glyphs.g.dart` by `pnpm --filter @shifa/ui icons:sync`; never edit them.
 - A widget is coded only from a sheet the owner approved (ADR-0040; proposals canvas, page "Flutter base widgets · 0.4-08"). Flutter widgets are not synced to the design system; the sheet stays their reference and the goldens are the check.
 - Pattern to copy (`lib/src/widgets/button.dart`): a `StatelessWidget` over `ShifaPressable` (one button in semantics, Enter and Space, pressed and keyboard-focus looks), at least `spacing.touchTarget` (48) tall, an `AnimatedContainer` for colours only, `ShifaMotion.duration(context, …)` so reduced motion stops it, Arabic default labels as parameters (`busyLabel`, `closeLabel`). Icons are `ShifaGlyph(ShifaGlyphs.…)`; directional glyphs mirror in RTL.
+- Signature animations (`ShifaBookedMark`, `ShifaCallRing`) are drawn in Flutter from tokens, no Rive (ADR-0065); with reduced motion they show their last picture. No third one (spec A-11b, criterion 33).
+- Components take finished Arabic words and formatted figures as parameters: no plural, date or text of the app is made here.
 - Text fields: `ShifaTextField` turns Arabic-Indic and Persian digits Western as typed (OD-20).
 - New Dart files: add their folder to the `lint` script in `package.json` if it is not there; 400 lines at most.
 

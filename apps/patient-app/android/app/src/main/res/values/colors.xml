@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two colours Android needs before Flutter runs: ShifaColors.bgApp and the logo's night
+     green. test/android_test.dart compares the first with the tokens. -->
+<resources>
+    <color name="ground">#FBF8F1</color>
+    <color name="brand_night">#134A3D</color>
+</resources>

@@ -25,4 +25,8 @@ Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned
 Not started.
 
 ## Notes for the next session
+The app of A-11b-02 already asks and understands this, so keep the names or change both sides:
+- `GET /public/app-config?platform=android&version=…` with `oldest`, `latest`, `maintenanceUntil`, `supportPhone` as in the contract, and one more optional field, `minSdk`: the lowest Android the newest app runs on, so that an old phone is told so instead of being sent to an update it cannot install.
+- Every request carries `x-shifa-app: android/<version>`; 426 `app_too_old` closes the app to its update screen; 401 `session_expired` or `session_ended` erases the store on the phone. A session idle for 90 days ends.
+
 The security review reads the consent and matching parts first. A test clinic without A-10's destinations uses the doctor's name in «تفضّل».
