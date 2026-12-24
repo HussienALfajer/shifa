@@ -95,6 +95,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const clinicWebToken = new URL(clinicWebAdmin.setupUrl).hash.slice(1);
+    // The A-10-04 journeys' super admin: publishes a voice pack of tones.
+    const voicePhone = generatePhone(random, 'SY');
+    const voiceAdmin = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: voicePhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
     const clinics: Seeded['clinics'] = [];
     // A-01-07 checkpoint 5: the third clinic's owner walks the screens by keyboard; the fourth's
     // link checks the browser history and the used-link page (refusals.spec.ts); the fifth's owner
@@ -130,8 +139,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // allergy (A-08-06, clinic-web-a08-prescription.spec.ts). The clinic of printing: its owner sets
     // the letterhead, its doctor a signature, its reception prints what the doctor issued, and
     // lines typed without a connection survive (A-08-08, clinic-web-a08-printing.spec.ts). The
-    // last two (A-08-07): a doctor's templates, bundles and clinic drugs
-    // (clinic-web-a08-bundles.spec.ts), and their reports (clinic-web-a08-reports.spec.ts).
+    // next two (A-08-07): a doctor's templates, bundles and clinic drugs
+    // (clinic-web-a08-bundles.spec.ts), and their reports (clinic-web-a08-reports.spec.ts). The
+    // last calls by voice (A-10-04, clinic-web-a10-voice.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -151,6 +161,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة': 'multi_doctor',
       'عيادة رحلات الباقات': 'multi_doctor',
       'عيادة رحلات التقارير': 'multi_doctor',
+      'عيادة رحلات النداء الصوتي': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -179,6 +190,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة',
       'عيادة رحلات الباقات',
       'عيادة رحلات التقارير',
+      'عيادة رحلات النداء الصوتي',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -209,6 +221,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       tabsAdmin: { phone: tabsPhone, token: tabsToken },
       consoleAdmin: { phone: consolePhone, token: consoleToken },
       clinicWebAdmin: { phone: clinicWebPhone, token: clinicWebToken },
+      voiceAdmin: { phone: voicePhone, token: new URL(voiceAdmin.setupUrl).hash.slice(1) },
       clinics,
     };
   } finally {

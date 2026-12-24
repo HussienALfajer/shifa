@@ -38,6 +38,13 @@ async function shot(page: Page, name: string, mask: Locator[]): Promise<void> {
   });
 }
 
+/** The waiting-room screen is dark whatever the device says; the picture comes first, a call passes. */
+export async function lookAtScreen(page: Page, name: string): Promise<void> {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await shot(page, name, []);
+  await expectPageAxeClean(page, name);
+}
+
 /** axe clean in light and in dark; a masked screenshot of each when `E2E_SHOTS` is set. */
 export async function look(page: Page, name: string, mask: Locator[] = []): Promise<void> {
   await expectPageAxeClean(page, `${name} (light)`);

@@ -83,9 +83,10 @@ describe('the internet drops', () => {
   it('says what needs the network (the screens); the doctor’s list prints from the device', async () => {
     const bench = await openStored();
     await nextOffline(bench);
-    expect(document.querySelector('[data-testid="screens-offline"]')?.textContent).toContain(
-      'غير معروف دون اتصال',
-    );
+    const strip = must(document.querySelector('[data-testid="queue-screens"]'), 'strip');
+    expect(strip.textContent).toContain('غير متصلة');
+    expect(strip.textContent).not.toContain('متصلة الآن');
+    expect(strip.textContent).not.toContain('اختبار');
     // A-05-16 (criterion 22): the list prints from the device, marked as printed offline.
     vi.stubGlobal('print', vi.fn());
     await choose(cardOf(SAMER.name), `إجراءات دور ${SAMER.name}`, 'طباعة');

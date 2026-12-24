@@ -42,11 +42,14 @@ export function useClock(read: TodayRead | undefined): number {
   return read ? Date.parse(read.day.now) + (Date.now() - read.receivedAt) : Date.now();
 }
 
-/** The strip's screens change without a queue signal (added, paired, renamed, revoked). */
+/**
+ * What changes without a queue signal: the strip's screens (added, paired, renamed, revoked, heard
+ * or silent, the branch muted), and what a screen did with a call (A-10-03).
+ */
 export function useScreensSignal(tenantId: string, branchId: string) {
   const queryClient = useQueryClient();
   useQueueSignals((signal) => {
-    if (signal.kind === 'screens') {
+    if (signal.kind === 'screens' || signal.kind === 'call_result') {
       void queryClient.invalidateQueries({ queryKey: todayKey(tenantId, branchId) });
     }
   });
