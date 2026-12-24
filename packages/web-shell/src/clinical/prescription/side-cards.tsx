@@ -4,7 +4,6 @@ import { PRESCRIPTION_RULES } from '@shifa/contracts';
 import { Button, cn, Icon, Textarea } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { wallClock } from '../../appointments/time.ts';
-import type { Alert } from '../alerts.tsx';
 import type { Visit } from '../data.ts';
 import { drugsLine } from '../documents/text.ts';
 import { Nothing, Panel } from '../panel.tsx';
@@ -25,19 +24,27 @@ const TONE: Record<CheckRow['tone'], { icon: string; words: string }> = {
 
 export function ChecksCard({
   view,
-  alerts,
   page,
   writing,
+  onDevice,
 }: {
   view: DraftView;
-  alerts: readonly Alert[];
   page: PrescriptionPage;
   writing: boolean;
+  /** When the alerts were read, while the device checks over them itself; null otherwise. */
+  onDevice: string | null;
 }) {
   const text = useRxText();
-  const rows = checkRows(text, { view, alerts, sex: page.patient.sex, writing });
+  const { alerts, patient } = page;
+  const rows = checkRows(text, { view, alerts, sex: patient.sex, writing });
   return (
-    <Panel data-testid="rx-checks" title={text('checks')} caption={text('checksCaption')}>
+    <Panel
+      data-testid="rx-checks"
+      title={text('checks')}
+      caption={
+        onDevice === null ? text('checksCaption') : text('checksCaptionOffline', { time: onDevice })
+      }
+    >
       <ul className="m-0 flex list-none flex-col p-0">
         {rows.map((row) => (
           <li

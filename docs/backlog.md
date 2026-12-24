@@ -608,3 +608,8 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **`POST /clinical/bundles/:id/copy` has no caller**: a colleague's bundle is copied through the editor, so that it is read and renamed first. Remove the route, or use it for a copy in one press.
 - **Keeping a visit's plan as a bundle does not show what is taken** (security review): sharing it warns that its free text is read by the others; a list of the parts before saving needs a drawing.
 - **Starting a report writes two read rows in the audit** (security review): the start's answer and the page's own read.
+
+## From A-08-08 (branding, reception, offline lines)
+- «أوراق اليوم» says «طُبعت» without the time it is drawn with: `TodayDocument.printed` is a yes or no. Add the time of the first print.
+- The offline sign-out question (A-07-16) puts deletion before «اخرج وأبقِها على الجهاز» and shows a disabled main button (critic): draw it again with keeping as the main action.
+- «طباعتي» shows the name beside the title as the team wrote it, so a name that already holds «د.» reads twice in the form (it is printed once).

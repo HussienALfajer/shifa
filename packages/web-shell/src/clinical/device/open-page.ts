@@ -1,19 +1,40 @@
-// The note of an open visit, kept on the device as it is typed (slice A-07-16; spec A-07 criterion
-// 27), online too: a closed tab or a lost power loses at most the last moment. One page of the
-// browser keeps a visit's note at a time (a lock per visit); another page with the same visit only
-// saves to the server, as before, until the first one closes. What the device held from before is
-// given back to the note first.
-import type { KeptNote, NoteSaver } from '../visit/note-saver.ts';
+// What is written on an open page, a visit's note (slice A-07-16; spec A-07 criterion 27) or a
+// prescription's draft (A-08-08), kept on the device as it is typed, online too: a closed tab or a
+// lost power loses at most the last moment. One page of the browser keeps the same note or draft at
+// a time (a lock each); another page with it only saves to the server, as before, until the first
+// one closes. What the device held from before is given back to the page first.
+import type { KeptNote } from '../visit/note-saver.ts';
 import { holdLock, type Release } from './locks.ts';
-import type { DeviceStore } from './store.ts';
+import type { DeviceStore, KeptRx } from './store.ts';
 
-/** How often a note being typed is written to the device. */
+/** How often what is being typed is written to the device. */
 export const KEEP_MS = 300;
 
-export interface OpenNoteOptions {
+/** What saves the page's words to the server. */
+export interface PageSaver<Kept> {
+  /** What the server does not have; null for nothing. */
+  kept: () => Kept | null;
+  /** Takes back what the device held. */
+  restore: (kept: Kept) => void;
+  readonly unsaved: boolean;
+  flush: () => Promise<unknown>;
+  subscribe: (listener: () => void) => () => void;
+}
+
+/** Where its row lies on the device. */
+export interface Place<Kept> {
+  get: (store: DeviceStore) => Promise<Kept | null>;
+  put: (store: DeviceStore, kept: Kept, at: number) => Promise<void>;
+  remove: (store: DeviceStore) => Promise<void>;
+}
+
+export interface OpenPageOptions<Kept> {
+  /** The visit of a note, the prescription of a draft. */
+  id: string;
   visitId: string;
   patientName: string;
-  saver: NoteSaver;
+  saver: PageSaver<Kept>;
+  place: Place<Kept>;
   /** Null once it is known that this session keeps nothing. */
   store: Promise<DeviceStore | null>;
   lockName: string;
@@ -21,8 +42,8 @@ export interface OpenNoteOptions {
   onChanged: () => void;
 }
 
-export class OpenNote {
-  readonly #options: OpenNoteOptions;
+export class OpenPage<Kept> {
+  readonly #options: OpenPageOptions<Kept>;
   readonly #stop = new AbortController();
   readonly #listeners = new Set<() => void>();
   #store: DeviceStore | null = null;
@@ -36,9 +57,13 @@ export class OpenNote {
   #dropped = false;
   #at = Date.now();
 
-  constructor(options: OpenNoteOptions) {
+  constructor(options: OpenPageOptions<Kept>) {
     this.#options = options;
     void this.#open();
+  }
+
+  get id(): string {
+    return this.#options.id;
   }
 
   get visitId(): string {
@@ -50,7 +75,7 @@ export class OpenNote {
   }
 
   /** What the server does not have, typed here; nothing once its member had it deleted. */
-  kept = (): KeptNote | null => (this.#dropped ? null : this.#options.saver.kept());
+  kept = (): Kept | null => (this.#dropped ? null : this.#options.saver.kept());
 
   /** The last edit. */
   get at(): number {
@@ -67,7 +92,7 @@ export class OpenNote {
   /** True while what is typed here goes to the device by itself. */
   keeps = (): boolean => this.#keeps;
 
-  /** Sends what is not saved; how it ended is in the note itself. */
+  /** Sends what is not saved; how it ended is on the page itself. */
   send = (): Promise<unknown> => this.#options.saver.flush();
 
   /** Writes what is typed now. False when it is not on the device. */
@@ -78,10 +103,10 @@ export class OpenNote {
     return this.#writing;
   };
 
-  /** The page is left: the last words are kept, and another page may take the visit. */
+  /** The page is left: the last words are kept, and another page may take its place. */
   async close(): Promise<void> {
     this.#stop.abort();
-    // A save answered after this is no longer this page's to write: another may have the visit.
+    // A save answered after this is no longer this page's to write: another may have it open.
     this.#unfollow?.();
     this.#unfollow = null;
     await this.persist();
@@ -94,14 +119,13 @@ export class OpenNote {
   /** «احذفه من هذا الجهاز»: gone from the device, and not written again from this page. */
   async discard(): Promise<void> {
     const store = this.#store;
-    this.forget();
-    await this.#writing;
-    await store?.drafts.remove(this.#options.visitId);
+    await this.forget();
+    if (store !== null) await this.#options.place.remove(store);
     this.#options.onChanged();
   }
 
-  /** The member had it all deleted: nothing more is written. */
-  forget(): void {
+  /** The member had it all deleted: nothing more is written once a write on its way has landed. */
+  forget(): Promise<unknown> {
     this.#stop.abort();
     if (this.#timer !== null) clearTimeout(this.#timer);
     this.#timer = null;
@@ -109,16 +133,17 @@ export class OpenNote {
     this.#dropped = true;
     this.#written = '';
     this.#set(false);
+    return this.#writing;
   }
 
   async #open(): Promise<void> {
-    const { saver, visitId, lockName } = this.#options;
+    const { saver, place, lockName } = this.#options;
     const { signal } = this.#stop;
     const store = await this.#options.store;
     if (store === null || signal.aborted) return;
     const release = await holdLock(lockName, signal);
     if (release === null) return;
-    const before = await store.drafts.get(visitId).catch(() => null);
+    const before = await place.get(store).catch(() => null);
     if (this.#stop.signal.aborted) {
       release();
       return;
@@ -126,8 +151,8 @@ export class OpenNote {
     this.#store = store;
     this.#release = release;
     if (before) {
-      this.#written = JSON.stringify(before.note);
-      saver.restore(before.note);
+      this.#written = JSON.stringify(before);
+      saver.restore(before);
     }
     this.#set(true);
     this.#unfollow = saver.subscribe(this.#changed);
@@ -143,20 +168,20 @@ export class OpenNote {
   };
 
   #words(): string {
-    const note = this.kept();
-    return note === null ? '' : JSON.stringify(note);
+    const kept = this.kept();
+    return kept === null ? '' : JSON.stringify(kept);
   }
 
   async #write(): Promise<boolean> {
     const store = this.#store;
-    const note = this.kept();
+    const kept = this.kept();
     const words = this.#words();
     if (words === this.#written && (store !== null || words === '')) return true;
     if (store === null) return false;
-    const { visitId, patientName } = this.#options;
+    const { place } = this.#options;
     try {
-      if (note === null) await store.drafts.remove(visitId);
-      else await store.drafts.put({ id: visitId, at: this.#at, patientName, note, problem: null });
+      if (kept === null) await place.remove(store);
+      else await place.put(store, kept, this.#at);
     } catch {
       // The device has no room, or its storage failed: the page says so.
       this.#set(false);
@@ -174,3 +199,24 @@ export class OpenNote {
     for (const listener of this.#listeners) listener();
   }
 }
+
+export type OpenNote = OpenPage<KeptNote>;
+export type OpenPrescription = OpenPage<KeptRx>;
+
+/** The row of the visit's note. */
+export const notePlace = (visitId: string, patientName: string): Place<KeptNote> => ({
+  get: async ({ drafts }) => (await drafts.get(visitId))?.note ?? null,
+  put: ({ drafts }, note, at) => drafts.put({ id: visitId, at, patientName, note, problem: null }),
+  remove: ({ drafts }) => drafts.remove(visitId),
+});
+
+/** The row of the prescription's draft, among what is sent by itself. */
+export const rxPlace = (id: string, visitId: string, patientName: string): Place<KeptRx> => ({
+  get: async ({ writes }) => {
+    const row = await writes.get(id);
+    return row?.kind === 'prescription' ? row.draft : null;
+  },
+  put: ({ writes }, draft, at) =>
+    writes.put({ kind: 'prescription', id, at, patientName, visitId, draft, problem: null }),
+  remove: ({ writes }) => writes.remove(id),
+});

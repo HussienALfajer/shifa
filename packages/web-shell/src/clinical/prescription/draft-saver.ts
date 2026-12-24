@@ -6,7 +6,10 @@
 //   was (same `commandId`) before anything newer;
 // * the check, the acknowledgements, the version and each drug's own words are the server's: taken
 //   whole from each answer, so a line it has not seen has no check;
-// * a draft changed elsewhere keeps both versions until the doctor picks one, or joins them.
+// * a draft changed elsewhere keeps both versions until the doctor picks one, or joins them;
+// * what is not saved is kept on the device by `../device/open-page.ts` (A-08-08): `kept()` says
+//   what, `restore()` takes it back as it was typed.
+import type { KeptRx } from '../device/store.ts';
 import {
   type AckAnswer,
   checksOf,
@@ -31,13 +34,14 @@ import {
   savedPart,
   withDrugsOf,
 } from './model.ts';
+import { rejoined } from './rejoin.ts';
 
 export type { AckAnswer, DraftAnswer, DraftView } from './draft-types.ts';
 
 export const DRAFT_TIMES = { quietMs: 1000, longestMs: 3000, retryMs: 4000, retryMaxMs: 30_000 };
 
 export interface DraftSaverOptions {
-  prescription: Prescription;
+  prescription: Pick<Prescription, 'lines' | 'advice' | 'version' | 'updatedAt' | 'safety'>;
   send: (body: SaveRequest) => Promise<DraftAnswer>;
 }
 
@@ -88,6 +92,48 @@ export class DraftSaver {
   get unsaved(): boolean {
     return this.#dirty || this.#command !== null || this.#stale !== null || this.#hasBlank;
   }
+
+  /** What the server does not have, for the device (`../device/open-page.ts`); null for nothing. */
+  kept = (): KeptRx | null =>
+    this.unsaved
+      ? {
+          content: this.#content,
+          version: this.#version,
+          savedKey: this.#savedKey,
+          command: this.#command,
+          templateId: this.#template,
+        }
+      : null;
+
+  /**
+   * Takes back what the device kept, over the version it was typed on, so a draft changed elsewhere
+   * since is a choice; what was typed here already stays, with it.
+   */
+  restore = ({ content, version, savedKey, command, templateId }: KeptRx): void => {
+    this.#template ??= templateId;
+    const onlyBlank = command === null && keyOf(content) === savedKey;
+    if (this.unsaved || this.#running !== null) {
+      const sending = this.#command !== null || this.#running !== null || command !== null;
+      this.#content = rejoined(this.#content, content, savedKey);
+      // Changed elsewhere since the device's words: the next save asks which version stays.
+      if (!onlyBlank && !sending && this.#stale === null && version !== this.#version) {
+        this.#version = version;
+        this.#savedKey = savedKey;
+        this.#checks = new Map();
+      }
+      this.#firstUnsavedAt ??= Date.now();
+    } else if (onlyBlank && version !== this.#version) this.#content = this.#withBlank(content);
+    else {
+      this.#content = content;
+      if (version !== this.#version) this.#checks = new Map();
+      this.#version = version;
+      this.#savedKey = savedKey;
+      // It may have landed: the same command again says so.
+      this.#command = command;
+      this.#firstUnsavedAt ??= Date.now();
+    }
+    this.#publish();
+  };
 
   get busy(): boolean {
     return this.#running !== null;
@@ -336,14 +382,14 @@ export class DraftSaver {
   }
 
   #replace(prescription: Prescription): void {
-    // A free line without words was never sent: it stays, after the saved ones.
-    const blank = this.#content.lines.filter((l) => inputOf(l) === null);
-    const { lines, advice } = this.#contentOf(prescription);
-    const ids = new Set(lines.map((l) => l.id));
-    this.#take(prescription, {
-      lines: [...lines, ...blank.filter((l) => !ids.has(l.id))],
-      advice,
-    });
+    this.#take(prescription, this.#withBlank(this.#content, this.#contentOf(prescription)));
+  }
+
+  /** A free line without words was never sent: it stays, after the saved ones. */
+  #withBlank({ lines }: DraftContent, saved = this.#content): DraftContent {
+    const ids = new Set(saved.lines.map((l) => l.id));
+    const blank = lines.filter((l) => inputOf(l) === null && !ids.has(l.id));
+    return { ...saved, lines: [...saved.lines, ...blank] };
   }
 
   /** The server's version is what the next save goes over; `content` is what is on the screen. */

@@ -72,7 +72,7 @@ const REVIEWED = version({ version: '2026.2', count: 424, state: 'reviewed', rev
 function listsApi(shown: List = list(), versions: Version[] = [version()]): FakeApi {
   const api = adminApi();
   const others = (['allergens', 'phrases', 'vital_ranges'] as const).map((key) => list({ key }));
-  // The server's later lists (A-08-02) are not on this page yet.
+  // Their own tests are in a08-lists.test.tsx.
   const later = (['drugs', 'rx_templates', 'report_wording'] as const).map((key) => list({ key }));
   api.answers[`/api${LISTS}`] = () => json(200, { lists: [shown, ...others, ...later] });
   api.answers[`/api${of(shown.key)}`] = () => json(200, { list: shown, versions });
@@ -344,7 +344,7 @@ describe('enabling and hiding', () => {
     expect(dialog().textContent).not.toContain('هذه النسخة بلا مراجعة مسجّلة');
     await typeInto(reasonField(), 'خطأ في أسماء عربية');
     api.answers[`/api${LISTS}/diagnoses/hide`] = () =>
-      json(200, list({ live: '2026.1', hidden: true }));
+      json(200, { ...list({ live: '2026.1', hidden: true }), alsoHidden: [] });
     await press('أخفِها', dialog());
     expect(bodiesOf(api, `${LISTS}/diagnoses/hide`)).toEqual([{ reason: 'خطأ في أسماء عربية' }]);
     expect(toasts()).toContain('أُخفيت التشخيصات في كل العيادات');

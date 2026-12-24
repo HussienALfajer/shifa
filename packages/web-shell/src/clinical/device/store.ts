@@ -1,12 +1,14 @@
 // What a member wrote and the server has not taken yet (slice A-07-16; spec A-07 criteria 27, 39,
 // 43, 58; ADR-0057), in IndexedDB, one database per clinic × member (`shifa-drafts:<tenant>:<user>`):
-// the note of a visit (one row per visit, with the versions it was typed on) and the vitals and
-// diagnoses recorded without a connection (one row each, named by its `commandId`). A row is closed
+// the note of a visit (one row per visit, with the versions it was typed on), the vitals and
+// diagnoses recorded without a connection (one row each, named by its `commandId`) and, since
+// A-08-08, a prescription's draft (one row each, beside them: it goes by itself too). A row is closed
 // with the member's key but for its id and its time. It leaves once the server has it, or when its
 // member deletes it.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
 import type { QueueOwner } from '../files/queue-store.ts';
+import type { DraftContent, SaveRequest } from '../prescription/model.ts';
 import type { KeptNote } from '../visit/note-saver.ts';
 import { type Box, sealJson, unsealJson } from './box.ts';
 
@@ -39,7 +41,23 @@ export type KeptDiagnosis = WriteFacts & {
   named: Schemas['NamedDiagnosis'];
   body: Schemas['AddDiagnosisRequest'];
 };
-export type KeptWrite = KeptVitals | KeptDiagnosis;
+/** A prescription's draft as it was typed (A-08-08), over the version it was typed on. */
+export interface KeptRx {
+  content: DraftContent;
+  version: number;
+  /** What the server held at that version (`keyOf`). */
+  savedKey: string;
+  /** A save without an answer: the same one goes again. */
+  command: { body: SaveRequest; key: string } | null;
+  templateId: string | null;
+}
+/** The draft of the prescription `id`. */
+export type KeptPrescription = WriteFacts & {
+  kind: 'prescription';
+  visitId: string;
+  draft: KeptRx;
+};
+export type KeptWrite = KeptVitals | KeptDiagnosis | KeptPrescription;
 
 interface Row {
   id: string;

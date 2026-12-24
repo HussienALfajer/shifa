@@ -64,6 +64,11 @@ export interface ClinicPages {
   templates?: ComponentType;
   myClinicDrugs?: ComponentType;
   clinicDrugs?: ComponentType;
+  /** «هوية العيادة والطباعة» (A-08-08, `clinic.settings.manage`) and a doctor's own «طباعتي». */
+  branding?: ComponentType;
+  myPrint?: ComponentType;
+  /** «أوراق اليوم» (A-08-08, `clinical.documents.print`). */
+  papers?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -107,6 +112,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/account/templates', 'templates'],
   ['/account/clinic-drugs', 'myClinicDrugs'],
   ['/settings/clinic-drugs', 'clinicDrugs'],
+  ['/settings/print', 'branding'],
+  ['/account/print', 'myPrint'],
+  ['/papers', 'papers'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

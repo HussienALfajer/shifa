@@ -23,6 +23,7 @@ import {
   useTemplateAdded,
   useUsualDose,
 } from './data.ts';
+import type { DeviceCheck } from './device-check.ts';
 import { ClinicDrugDialog, TemplateDialog } from './dialogs.tsx';
 import type { DraftSaver, DraftView } from './draft-saver.ts';
 import { DrugField } from './drug-field.tsx';
@@ -70,6 +71,8 @@ export interface DrugsCardProps {
   bundle: ReactNode;
   change: Change;
   undo: Undo | null;
+  /** Without a connection: the device's own word about a drug. */
+  check: DeviceCheck | null;
   onUndoClose: () => void;
   /** The allergy met is not the one shown any more. */
   reread: () => void;
@@ -143,6 +146,7 @@ export function DrugsCard(props: DrugsCardProps) {
             start={start}
             full={full}
             online={online}
+            check={props.check}
             onAdd={(drug: Drug, dose: Dose | null, edit) => {
               add(drugLine(drug, dose), edit);
             }}

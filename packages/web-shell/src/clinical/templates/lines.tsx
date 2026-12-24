@@ -127,6 +127,7 @@ export function TemplateLines({
         start={start}
         full={lines.length >= PRESCRIPTION_RULES.linesMax}
         online={online}
+        check={null}
         onAdd={(drug, dose, edit) => {
           add(drugLine(drug, dose), edit);
         }}

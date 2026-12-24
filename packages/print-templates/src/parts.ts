@@ -86,13 +86,13 @@ function letterhead(clinic: Clinic, doctor: Doctor, layout: PrintLayout, logo: s
 }
 
 /** Millimetres left empty; a number within a page, whatever was stored. */
-const empty = (mm: number) =>
-  `<div style="height:${String(Math.min(100, Math.max(0, Math.round(mm))))}mm"></div>`;
+const empty = (mm: number, where: 'top' | 'bottom') =>
+  `<div class="empty ${where}" style="height:${String(Math.min(100, Math.max(0, Math.round(mm))))}mm"></div>`;
 
 /** On paper printed beforehand: its height left empty, then the doctor. */
 function doctorLine(doctor: Doctor, topMm: number): string {
   const said = licence(doctor);
-  return `${empty(topMm)}<div class="docline">${[
+  return `${empty(topMm, 'top')}<div class="docline">${[
     doctorName(doctor),
     ...(doctor.specialty === null ? [] : [bdi(doctor.specialty)]),
     ...(said === null ? [] : [said]),
@@ -118,13 +118,27 @@ const LEAST_BOTTOM_MM = 6;
 export function footOf({ footer, address, phones }: Clinic, layout: PrintLayout): string {
   if (layout.header === 'preprinted') {
     const bottom = Math.max(LEAST_BOTTOM_MM, layout.bottomMm);
-    return `<div class="pageno">${PAGE_NUMBER}</div>${empty(bottom)}`;
+    return `<div class="pageno">${PAGE_NUMBER}</div>${empty(bottom, 'bottom')}`;
   }
   const said = [...[footer, address].filter((t) => t !== null).map(bdi), ...phones.map(ltr)].join(
     ' · ',
   );
   return `<div class="foot"><span>${said}</span><span>${PAGE_NUMBER}</span></div>`;
 }
+
+/** CSS text of words: nothing in them ends the string or the style. */
+const cssText = (words: string) => `"${words.replace(/["\\<\n]/g, '')}"`;
+
+/**
+ * The page as a screen shows it, with the two spaces left on paper printed beforehand outlined and
+ * named (`A08Branding`). For looking at only: what is printed is the page as it was.
+ */
+export const withSpacesNamed = (html: string, words: { top: string; bottom: string }): string =>
+  html.replace(
+    '</head>',
+    () =>
+      `<style>.empty{display:flex;align-items:center;justify-content:center;outline:.3mm dashed;outline-offset:-1mm;font-size:.85em}.empty.top::before{content:${cssText(words.top)}}.empty.bottom::before{content:${cssText(words.bottom)}}</style></head>`,
+  );
 
 /** The space to sign and stamp by hand, or the pictures the doctor chose (criterion 30). */
 export function signature(images: Pick<PageImages, 'signature' | 'stamp'> | null): string {

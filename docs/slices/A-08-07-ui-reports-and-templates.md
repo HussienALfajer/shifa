@@ -75,7 +75,7 @@ Templates, bundles and clinic drugs, where they differ from the drawings:
 ## Evidence
 - `verify`: see the pull request.
 - Isolation suite: no new table or route; the report routes' cases of A-08-05 still pass, with a concurrency case for the allergy lock.
-- Screenshots / recordings: `clinic-web-a08-reports.spec.ts` (4 journeys, clinic 24) and `clinic-web-a08-bundles.spec.ts` (5 journeys, clinic 25); axe clean in light and dark at 390, 768 and 1280 px.
+- Screenshots / recordings: `clinic-web-a08-reports.spec.ts` (4 journeys, clinic 26) and `clinic-web-a08-bundles.spec.ts` (5 journeys, clinic 25); axe clean in light and dark at 390, 768 and 1280 px.
 - Reviewer findings fixed: the race between an allergy and a referral's issue (security, blocking); the false «changed elsewhere» after a lost answer; stale alerts in the bundle dialog on a prescription; a part of the visit found inside other words; words shown under another version's number; an archived draft's form; the chart left on screen after 403; from the critic, the tablet layout, the paper before its fonts, the phone's action row and the weight of the allergy notice. Deferred: [backlog](../backlog.md), «From A-08-07».
 
 ## Notes for the next session

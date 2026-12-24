@@ -22,6 +22,7 @@ import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
 import { Nothing } from '../panel.tsx';
 import { type DrugStart, sameDrug } from './data.ts';
+import type { DeviceCheck } from './device-check.ts';
 import { type Dose, type Drug, drugWords } from './model.ts';
 import { FORM_WORD, type RxText, useRxText } from './text.ts';
 
@@ -84,17 +85,19 @@ function useDrugSearch(prescriptionId: string | null, online: boolean) {
 
 const has = (drugs: readonly Drug[], drug: Drug) => drugs.some((d) => sameDrug(d, drug));
 
-/** Without a connection: what was read when the page opened, never said to be checked. */
-function kept(start: DrugStart, query: string): Found[] {
+/** Without a connection: what was read when the page opened, with the device's own check. */
+function kept(start: DrugStart, query: string, check: DeviceCheck | null): Found[] {
   const words = foldArabic(query).toLowerCase();
   const says = (drug: Drug) =>
     [drug.nameLatin, drug.nameAr, ...drug.tradeNames].some(
       (n) => n !== null && foldArabic(n).toLowerCase().includes(words),
     );
   const mine = start.favourites.map((f) => f.drug);
-  return [...mine, ...start.recent.filter((d) => !has(mine, d))]
-    .filter(says)
-    .map((drug) => ({ drug, favourite: has(mine, drug), safety: null }));
+  return [...mine, ...start.recent.filter((d) => !has(mine, d))].filter(says).map((drug) => ({
+    drug,
+    favourite: has(mine, drug),
+    safety: check?.({ drug, free: null }) ?? null,
+  }));
 }
 
 function optionOf(text: RxText, { drug, safety }: Found, usual: Dose | null): GroupedPickerOption {
@@ -147,6 +150,8 @@ export interface DrugFieldProps {
   /** 15 lines: nothing more is added. */
   full: boolean;
   online: boolean;
+  /** Without a connection: the device's own word about a drug. */
+  check: DeviceCheck | null;
   /** `edit`: the line's editor opens. */
   onAdd: (drug: Drug, dose: Dose | null, edit: boolean) => void;
   onFree: (name: string) => void;
@@ -171,7 +176,11 @@ export function DrugField(props: DrugFieldProps) {
     );
   const words = asked(search.query);
   const found =
-    words === null ? [] : online || start === undefined ? (search.found ?? []) : kept(start, words);
+    words === null
+      ? []
+      : online || start === undefined
+        ? (search.found ?? [])
+        : kept(start, words, props.check);
   const name = words?.slice(0, PRESCRIPTION_RULES.freeNameMax) ?? null;
   const favourites = start?.favourites ?? [];
   const usual = (drug: Drug) => favourites.find((f) => sameDrug(f.drug, drug))?.dose ?? null;

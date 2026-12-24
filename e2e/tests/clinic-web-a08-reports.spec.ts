@@ -1,5 +1,5 @@
 // Slice A-08-07: medical reports on clinic web against the built API and a real database (spec A-08
-// criteria 19–21, 33–36, 47, 48 as seen on screen). The twenty-fourth seeded clinic holds the A-05
+// criteria 19–21, 33–36, 47, 48 as seen on screen). The twenty-sixth seeded clinic holds the A-05
 // world. (1) from the visit the doctor writes a sick leave in presses, over its paper, and issues
 // and prints it; (2) it is cancelled for its dates and replaced from the chart, which keeps both;
 // (3) a medical report takes what the visit has; (4) a referral letter begun before an allergy was
@@ -91,14 +91,14 @@ test.beforeAll(async ({ browser }) => {
     return context.newPage();
   };
   [owner, doctor] = [await open(), await open()];
-  const clinic = seeded().clinics[23]?.owner;
-  if (!clinic) throw new Error('the twenty-fourth seeded clinic is missing');
+  const clinic = seeded().clinics[25]?.owner;
+  if (!clinic) throw new Error('the twenty-sixth seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
   // OD-180 (A-05-13): the owner's reception writes come from a registered device.
   await registerDevice(owner, 'مكتب المالك');
-  world = await seedA05World(owner, (member) => activate(doctor, member), 2026_12_30);
+  world = await seedA05World(owner, (member) => activate(doctor, member), 2027_01_01);
   const visit = await expectCall<Visit>(doctor, 200, 'POST', '/clinical/visits', {
     commandId: crypto.randomUUID(),
     patientId: patientId(),

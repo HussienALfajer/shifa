@@ -9,8 +9,17 @@ import latin700 from '@fontsource/vazirmatn/files/vazirmatn-latin-700-normal.wof
 import latinExt400 from '@fontsource/vazirmatn/files/vazirmatn-latin-ext-400-normal.woff2?url';
 import latinExt700 from '@fontsource/vazirmatn/files/vazirmatn-latin-ext-700-normal.woff2?url';
 import type { Schemas } from '@shifa/api-client-ts';
-import { documentHtml, fontCss } from '@shifa/print-templates';
+import {
+  blankSheetHtml,
+  documentHtml,
+  documentsHtml,
+  fontCss,
+  measuringSheetHtml,
+  type PageOptions,
+  type PrintedPage,
+} from '@shifa/print-templates';
 
+type BlankSheet = Schemas['BlankSheet'];
 export type PageData = Schemas['PageData'];
 export type PageImages = Schemas['PageImages'];
 
@@ -26,9 +35,19 @@ const FONTS: Readonly<Record<string, string>> = {
 const fontUrl = (name: string): string =>
   new URL(FONTS[name] ?? '', globalThis.document.baseURI).href;
 
+const options = (): PageOptions => ({ fontCss: fontCss(fontUrl) });
+
 /** The paper as one HTML page; throws for a kind that has no template yet. */
 export const paperHtml = (page: PageData, images: PageImages | null): string =>
-  documentHtml(page, images, { fontCss: fontCss(fontUrl) });
+  documentHtml(page, images, options());
+/** Several papers one after another: one press of the printer's window for all (A-08-08). */
+export const papersHtml = (papers: readonly [PrintedPage, ...PrintedPage[]]): string =>
+  documentsHtml(papers, options());
+/** «ورقة وصفة فارغة», as many as asked for. */
+export const blankHtml = (sheet: BlankSheet, copies = 1): string =>
+  blankSheetHtml(sheet, options(), copies);
+/** The measuring sheet for paper printed beforehand. */
+export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 
 /** How long a page may take to lay itself out, its fonts loaded for the first time. */
 export const LAYOUT_WAIT_MS = 15_000;
@@ -43,7 +62,9 @@ export async function laidOut(
   const until = Date.now() + waitMs;
   for (;;) {
     const doc = frame.contentWindow?.document;
-    if (doc?.documentElement.dataset['ready'] === 'true') return doc;
+    // Between two documents a frame has one without its root yet.
+    const root = doc?.documentElement as HTMLElement | null | undefined;
+    if (doc !== undefined && root?.dataset['ready'] === 'true') return doc;
     if (signal?.aborted === true || Date.now() >= until) throw new Error('paper not laid out');
     await new Promise((resolve) => {
       setTimeout(resolve, LOOK_MS);
@@ -51,9 +72,8 @@ export async function laidOut(
   }
 }
 
-/** Prints the paper from a hidden page, which is then removed; throws when it was not printed. */
-export async function printDocument(page: PageData, images: PageImages | null): Promise<void> {
-  const html = paperHtml(page, images);
+/** Prints a paper from a hidden page, which is then removed; throws when it was not printed. */
+export async function printHtml(html: string): Promise<void> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
@@ -78,3 +98,6 @@ export async function printDocument(page: PageData, images: PageImages | null): 
     frame.remove();
   }
 }
+
+export const printDocument = async (page: PageData, images: PageImages | null): Promise<void> =>
+  printHtml(paperHtml(page, images));

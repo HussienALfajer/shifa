@@ -6,7 +6,7 @@
 //   save that did land is never written twice nor taken for another device's change;
 // * a section changed elsewhere keeps both texts until the doctor picks one; the others stay saved;
 // * a copied text keeps its mark until its first edit, which clears it on the server too.
-// What is not saved is kept on the device by `device/open-note.ts` (A-07-16): `kept()` says what,
+// What is not saved is kept on the device by `device/open-page.ts` (A-07-16): `kept()` says what,
 // `restore()` takes it back as it was typed, over the versions it was typed on.
 import type { Schemas } from '@shifa/api-client-ts';
 

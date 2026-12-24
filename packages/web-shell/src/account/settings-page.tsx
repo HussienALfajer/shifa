@@ -25,6 +25,7 @@ import { buttonLinkClass } from '../admin/button-link.tsx';
 import { SettingsBranchesCard } from '../branches/settings-branches.tsx';
 import { errorFacts } from '../client.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
+import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
 import { useTemplateText } from '../clinical/templates/text.ts';
 import { useShell } from '../providers.tsx';
@@ -198,6 +199,7 @@ export function SettingsPage() {
   const text = useText();
   const clinical = useSetupText();
   const templates = useTemplateText();
+  const printing = usePrintingText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -212,16 +214,23 @@ export function SettingsPage() {
           : text('settingsText', { clinic: clinic.name })
       }
       actions={
-        session.permissions.includes('clinical.setup.manage') && (
-          <>
-            <Link to="/settings/clinic-drugs" className={buttonLinkClass('secondary')}>
-              {templates('clinicDrugs')}
+        <>
+          {session.permissions.includes('clinic.settings.manage') && (
+            <Link to="/settings/print" className={buttonLinkClass('secondary')}>
+              {printing('brandingTitle')}
             </Link>
-            <Link to="/settings/clinical" className={buttonLinkClass('secondary')}>
-              {clinical('title')}
-            </Link>
-          </>
-        )
+          )}
+          {session.permissions.includes('clinical.setup.manage') && (
+            <>
+              <Link to="/settings/clinic-drugs" className={buttonLinkClass('secondary')}>
+                {templates('clinicDrugs')}
+              </Link>
+              <Link to="/settings/clinical" className={buttonLinkClass('secondary')}>
+                {clinical('title')}
+              </Link>
+            </>
+          )}
+        </>
       }
     >
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">

@@ -4,9 +4,11 @@
 import { useState } from 'react';
 import {
   DocumentPreview as CodeDocumentPreview,
+  ImageUploadField as CodeImageUploadField,
   PrescriptionLine as CodePrescriptionLine,
   ToggleChip as CodeToggleChip,
   type DocumentPreviewProps,
+  type ImageUploadFieldProps,
   PrescriptionLineList,
   type PrescriptionLineProps,
   type ToggleChipProps,
@@ -50,6 +52,26 @@ export function DocumentPreview({
     <CodeDocumentPreview {...rest} page={shown} onPageChange={setShown}>
       <div className="h-full p-9 font-print text-500">{text}</div>
     </CodeDocumentPreview>
+  );
+}
+
+/** The picture is removed when asked; choosing one needs a real page. */
+export function ImageUploadField({
+  value,
+  state,
+  ...rest
+}: Omit<ImageUploadFieldProps, 'onPick' | 'onRemove' | 'accept' | 'className'>) {
+  const [removed, setRemoved] = useState(false);
+  return (
+    <CodeImageUploadField
+      {...rest}
+      value={removed ? undefined : value}
+      state={removed ? 'empty' : state}
+      onPick={nothing}
+      onRemove={() => {
+        setRemoved(true);
+      }}
+    />
   );
 }
 

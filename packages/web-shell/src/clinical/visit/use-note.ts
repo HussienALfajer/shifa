@@ -4,13 +4,12 @@
 // make itself (each read is audited); signals that arrive while a save is on its way wait for its
 // answer, which says the version it made.
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
 import { useQueueSignals } from '../../realtime/index.ts';
 import { type Visit, visitKey } from '../data.ts';
-import type { OpenNote } from '../device/open-note.ts';
-import { useDevice } from '../device/provider.tsx';
+import { type KeptOnDevice, useOpenPage } from '../device/use-open-page.ts';
 import { NoteSaver } from './note-saver.ts';
 import { noteSender } from './send-note.ts';
 
@@ -51,42 +50,11 @@ export function useNote(visit: Visit): NoteSaver {
 
 export const useNoteView = (saver: NoteSaver) => useSyncExternalStore(saver.subscribe, saver.view);
 
-export interface KeptOnDevice {
-  /** What is typed goes to the device by itself, until the server has it. */
-  keeps: boolean;
-  /** Writes what is typed now; false when it is not on the device. */
-  persist: () => Promise<boolean>;
-  /** Closing the browser now loses nothing, but for the last moment. */
-  safe: () => boolean;
-  /** Deletes it from the device, and keeps nothing more of this visit from this page. */
-  discard: () => Promise<void>;
-}
-
-const still = () => () => undefined;
-
 /** Keeps the note on the device while the page is open, and gives back what it held (A-07-16). */
 export function useKept({ id, patient }: Visit, saver: NoteSaver): KeptOnDevice {
-  const { device } = useDevice();
   const { displayName } = patient;
-  const [note, setNote] = useState<OpenNote | null>(null);
-  useEffect(() => {
-    if (device === null) return;
-    const opened = device.open(id, displayName, saver);
-    setNote(opened);
-    return () => {
-      setNote(null);
-      void device.closeNote(opened);
-    };
-  }, [device, id, displayName, saver]);
-  const keeps = useSyncExternalStore(note?.subscribe ?? still, note?.keeps ?? (() => false));
-  return useMemo(
-    () => ({
-      keeps,
-      persist: async () => (await note?.persist()) === true,
-      safe: () => note !== null && (note.keeps() || note.kept() === null),
-      discard: async () => note?.discard(),
-    }),
-    [note, keeps],
+  return useOpenPage(
+    useCallback((device) => device.open(id, displayName, saver), [id, displayName, saver]),
   );
 }
 

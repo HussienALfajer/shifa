@@ -35,8 +35,11 @@ import {
   ClinicDrugsSettingsPage,
   MyClinicDrugsPage,
 } from './clinical/clinic-drugs/clinic-drugs-page.tsx';
+import { PapersPage } from './clinical/papers/papers-page.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
 import { PrescriptionPage } from './clinical/prescription/prescription-page.tsx';
+import { BrandingPage } from './clinical/printing/branding-page.tsx';
+import { MyPrintPage } from './clinical/printing/my-print-page.tsx';
 import { NewReportPage } from './clinical/reports/new-page.tsx';
 import { ReportPage } from './clinical/reports/report-page.tsx';
 import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
@@ -273,6 +276,9 @@ export const shellPages: ShellPages = {
   templates: TemplatesPage,
   myClinicDrugs: MyClinicDrugsPage,
   clinicDrugs: ClinicDrugsSettingsPage,
+  branding: BrandingPage,
+  myPrint: MyPrintPage,
+  papers: PapersPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

@@ -9,7 +9,7 @@ import { useOnline } from '../../appointments/book/use-booking.ts';
 import { Crumbs } from '../crumbs.tsx';
 import type { Visit } from '../data.ts';
 import { useBundles } from '../templates/bundle-button.tsx';
-import { useClinicalText } from '../text.ts';
+import { momentOn, useClinicalText } from '../text.ts';
 import { takeCopied } from './copied-lines.ts';
 import {
   type PrescriptionPage,
@@ -27,7 +27,14 @@ import { isolated, withCopied } from './model.ts';
 import { AdviceCard, ChecksCard, FromFileCard } from './side-cards.tsx';
 import { StaleChoice } from './stale-choice.tsx';
 import { useRxText } from './text.ts';
-import { useDraft, useDraftSignals, useDraftView, useFreshAlerts } from './use-draft.ts';
+import { useDeviceCheck } from './use-device-check.ts';
+import {
+  useDraft,
+  useDraftSignals,
+  useDraftView,
+  useFreshAlerts,
+  useKeptDraft,
+} from './use-draft.ts';
 import type { Asked } from './use-issue.ts';
 import { type Change, useUndo } from './use-undo.ts';
 
@@ -76,6 +83,7 @@ function Notices({
   view,
   writing,
   online,
+  keeps,
   closed,
   replaces,
   hidden,
@@ -85,6 +93,8 @@ function Notices({
   replaces: string | null;
   writing: boolean;
   online: boolean;
+  /** What is typed goes to the device by itself. */
+  keeps: boolean;
   /** It takes no more changes, and words typed here did not reach it. */
   closed: boolean;
   /** The platform's list is not live. */
@@ -106,12 +116,12 @@ function Notices({
       )}
       {writing && !online && (
         <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
-          {text('offlineText')}
+          {text(keeps ? 'offlineKeptText' : 'offlineText')}
         </Callout>
       )}
       {writing && hidden && (
         <Callout tone="info" title={text('listHiddenTitle')}>
-          {text('listHiddenText')}
+          {text(online ? 'listHiddenText' : 'listHiddenOffline')}
         </Callout>
       )}
       {writing && copied[0] !== undefined && (
@@ -139,6 +149,7 @@ function goToLine(index: number): void {
 export function PrescriptionView({
   tenantId,
   page,
+  readAt,
   visit,
   reread,
   rereadVisit,
@@ -147,6 +158,8 @@ export function PrescriptionView({
 }: {
   tenantId: string;
   page: PrescriptionPage;
+  /** When the server gave `page`, its alerts with it (ms). */
+  readAt: number;
   visit: Visit;
   /** Reads the draft again. */
   reread: () => void;
@@ -160,6 +173,7 @@ export function PrescriptionView({
   const online = useOnline();
   const saver = useDraft(prescription);
   const view = useDraftView(saver);
+  const kept = useKeptDraft(saver, prescription, patient.displayName);
   useDraftSignals(saver, prescription.id, reread);
   const { change, undo, close } = useUndo(saver, view);
   useFreshAlerts(view, alerts, reread);
@@ -169,15 +183,20 @@ export function PrescriptionView({
   const [asked, setAsked] = useState<Asked | null>(null);
   // Issued or deleted here: nothing more is asked on the way to the visit.
   const [over, setOver] = useState(false);
+  const { discard } = kept;
   useEffect(() => {
-    if (over) void navigate({ to: '/visits/$id', params: { id: visit.id } });
-  }, [over, navigate, visit.id]);
+    if (!over) return;
+    // Words left here, a free line never finished, went with it.
+    void discard();
+    void navigate({ to: '/visits/$id', params: { id: visit.id } });
+  }, [over, discard, navigate, visit.id]);
   const closed = gone !== null || (view.state.kind === 'refused' && view.state.closed);
   const writing = prescription.allowed.includes('edit_prescription') && !closed;
   const start = useDrugStart(tenantId, writing);
   const last = useLastPrescription(tenantId, patient.id, writing);
   const templates = useRxTemplates(tenantId, writing);
-  const facts = { view, visit, writing, online };
+  const { view: shown, check } = useDeviceCheck(view, alerts, { writing, online });
+  const facts = { view: shown, visit, writing, online };
   // A bundle adds to the visit, and its drugs to the visit's last draft.
   const bundling = writing && visit.allowed.includes('edit_note');
   const bundles = useBundles({
@@ -202,11 +221,12 @@ export function PrescriptionView({
     <div data-testid="prescription" className="flex flex-col gap-5">
       <RxCrumbs visit={visit} />
       <RxHeader page={page} />
-      <AlertsAndSave {...facts} tenantId={tenantId} page={page} onChanged={onAllergy} />
+      <AlertsAndSave {...facts} kept={kept} tenantId={tenantId} page={page} onChanged={onAllergy} />
       <Notices
         view={view}
         writing={writing}
         online={online}
+        keeps={kept.keeps}
         closed={closed && asked === null && !over}
         replaces={prescription.replaces?.number ?? null}
         hidden={start.data?.listState.state === 'hidden'}
@@ -232,6 +252,7 @@ export function PrescriptionView({
               bundle={bundling ? bundles.button : null}
               change={change}
               undo={undo}
+              check={check}
               onUndoClose={close}
               reread={reread}
             />
@@ -240,7 +261,12 @@ export function PrescriptionView({
             </div>
           </div>
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
-            <ChecksCard view={view} alerts={alerts} page={page} writing={writing} />
+            <ChecksCard
+              view={shown}
+              page={page}
+              writing={writing}
+              onDevice={check === null ? null : momentOn(new Date(readAt).toISOString(), visit)}
+            />
             <div className="order-2 min-w-0 lg:order-none">
               <FromFileCard page={page} visit={visit} />
             </div>
@@ -281,7 +307,7 @@ export function PrescriptionView({
           }}
         />
       )}
-      {!over && <LeaveQuestion saver={saver} view={view} online={online} />}
+      {!over && <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />}
     </div>
   );
 }

@@ -7,11 +7,14 @@ import type { ShellClient } from '../../client.ts';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
 import { notTheirs } from '../files/queue-owner.ts';
 import type { QueueOwner } from '../files/queue-store.ts';
+import { draftSender } from '../prescription/data.ts';
+import { DraftSaver } from '../prescription/draft-saver.ts';
 import { NoteSaver } from '../visit/note-saver.ts';
 import { noteSender } from '../visit/send-note.ts';
-import type { KeptDraft, KeptWrite } from './store.ts';
+import type { KeptDiagnosis, KeptDraft, KeptPrescription, KeptVitals } from './store.ts';
 
 type Api = ShellClient['api'];
+type QueuedWrite = KeptVitals | KeptDiagnosis;
 
 export type KeptOutcome =
   | { kind: 'sent' }
@@ -43,7 +46,49 @@ export async function sendDraft(
   return { kind: 'stopped', problem: state.code, note };
 }
 
-const post = (api: Api, row: KeptWrite): Promise<ClinicalResult<unknown>> =>
+export type RxOutcome =
+  | { kind: 'sent' }
+  | { kind: 'later' }
+  | { kind: 'stopped'; problem: string; draft: KeptPrescription['draft'] };
+
+/** Nobody reads the check of a draft no page has open. */
+const UNREAD = { allergyState: 'not_recorded', namesOnly: false } as const;
+
+/**
+ * A prescription's draft as its open page would send it (A-08-08), over the version it was typed on.
+ * One changed elsewhere since stops, for its doctor to choose; so does one issued meanwhile, and a
+ * free line whose instruction was never written.
+ */
+export async function sendRx(
+  api: Api,
+  owner: QueueOwner,
+  row: KeptPrescription,
+): Promise<RxOutcome> {
+  if (await notTheirs(api, owner)) return { kind: 'later' };
+  const saver = new DraftSaver({
+    prescription: {
+      lines: [],
+      advice: null,
+      version: row.draft.version,
+      updatedAt: new Date(row.at).toISOString(),
+      safety: { ...UNREAD, compared: [], unchecked: [], agentsUnknown: [] },
+    },
+    send: draftSender(api, row.id),
+  });
+  const close = saver.open();
+  saver.restore(row.draft);
+  await saver.flush();
+  close();
+  const draft = saver.kept();
+  if (draft === null) return { kind: 'sent' };
+  const { state } = saver.view();
+  if (state.kind === 'stale') return { kind: 'stopped', problem: 'draft_changed', draft };
+  if (state.kind === 'incomplete') return { kind: 'stopped', problem: 'draft_incomplete', draft };
+  if (state.kind !== 'refused' || (await notTheirs(api, owner))) return { kind: 'later' };
+  return { kind: 'stopped', problem: state.closed ? 'draft_closed' : 'draft_refused', draft };
+}
+
+const post = (api: Api, row: QueuedWrite): Promise<ClinicalResult<unknown>> =>
   row.kind === 'vitals'
     ? clinicalResult(() => api.POST('/clinical/vitals', { body: row.body }))
     : clinicalResult(() =>
@@ -56,7 +101,11 @@ const post = (api: Api, row: KeptWrite): Promise<ClinicalResult<unknown>> =>
 /** The reasons that say more than their code. */
 const TOLD = ['taken_at', 'appointment_not_arrived'];
 
-export async function sendWrite(api: Api, owner: QueueOwner, row: KeptWrite): Promise<KeptOutcome> {
+export async function sendWrite(
+  api: Api,
+  owner: QueueOwner,
+  row: QueuedWrite,
+): Promise<KeptOutcome> {
   if (await notTheirs(api, owner)) return { kind: 'later' };
   const result = await post(api, row);
   if (result.kind === 'ok') return { kind: 'sent' };

@@ -66,6 +66,8 @@ export function FillFrom({
           </MenuContent>
         </Menu>
       ) : (
+        // Offline none can be saved: the hint would ask for what is disabled.
+        online &&
         templates.isSuccess && (
           <span className="text-caption leading-body text-text-muted">
             {text('fillTemplatesNone')}
