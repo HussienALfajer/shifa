@@ -7,12 +7,12 @@ NestJS 12 on Fastify, one modular monolith (ADR-0003). Rules for code here: `.cl
 - `src/app.ts` adapter (body limit 1 MB, request timeout 30 s, `trustProxy` off, request ids, routing errors → envelope), global filter, hooks. Tests use the same `createAdapter()` + `configureApp()`.
 - `src/config/env.ts` Zod config (`.env.example`): `DATABASE_URL`, `API_*`, `LOG_LEVEL`, `OTEL_*`, `SENTRY_*`, `NODE_ENV`; `whatsapp.ts`: `WHATSAPP_*`; `loadIdentityConfig()`: `DATABASE_URL_AUTH|PLATFORM`, `BETTER_AUTH_SECRET`, `AUTH_HMAC_KEY`, `CLINIC_WEB_URL`. Errors name keys.
 - `src/platform/` database module (`SHIFA_DB` token, pool closed at shutdown), logging, errors.
-- `src/modules/<context>/` one folder each; others import only its `index.ts`. `src/platform/` and `src/access/` never import a module (lint `shifa/module-boundaries`; silencing it fails a test).
+- `src/modules/<context>/` others import only its `index.ts`. `src/platform/` and `src/access/` never import a module (lint `shifa/module-boundaries`; silencing it fails a test).
 
 ## Access (fail-closed)
 - `src/access/`: permission catalogue (`permissions.ts`, sensitive flag; unknown keys stop the start), roles, grants, `Principal`/`PrincipalSchema` (AuthPort contract), `isGranted()` (grants ± sensitive overrides), `mfaBlock()`; the four annotations and `@BeforeMfa`.
 - Scope binding: handlers take `@CurrentScope()` and reach tenant data only via `TenantDb.run(scope, fn)`; `linkScope()` only for link-bound routes. `test/architecture/table-access.test.ts`: each module's tables.
-- Modules: `identity` (sign-in, links, TOTP, seed, `/me/*`), `platform`, `team`, `branches`, `entitlements`, `settings`, `support`, `places`, `announcements`, `usage`, `patients`, `scheduling`, `appointments`, `queue`, `realtime`, `billing`, `clinical`, `clinical-lists`, `files`, `print`, `reports`, `messaging`. Suspended: 403.
+- Modules: `identity`, `platform`, `team`, `branches`, `entitlements`, `settings`, `support`, `places`, `announcements`, `usage`, `patients`, `scheduling`, `appointments`, `queue`, `realtime`, `billing`, `clinical`, `clinical-lists`, `files`, `print`, `reports`, `messaging`, `voice`, `verification`, `public-page`. Suspended: 403.
 - `AccessGuard`: not one annotation → 500 (`AccessCheck` stops the start first); anonymous → 401 (`session_expired` when lapsed); MFA gate or missing key → 403. Denials log route template and handler only.
 - Identity (ADR-0044): Better Auth via `auth.api.*` on `createAuthDb()`; sessions use the injected `CLOCK`. Request metadata only via `@ClientRequest()`; `platform/request-guard.ts` refuses cross-site or non-JSON unsafe requests.
 - Tests: `test/access/probe.ts` has test keys, grants and a header `AuthPort` (`buildTestApp({ auth, grants, permissions })`); `test/architecture/route-matrix.expected.ts` is the reviewed route × role matrix.

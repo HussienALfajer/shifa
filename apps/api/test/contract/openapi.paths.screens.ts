@@ -55,4 +55,5 @@ export const VOICE_PACK_PATHS = [
   '/platform/voice-packs/{id}/clips/{key}/mark',
   '/platform/voice-packs/{id}/publish',
   '/platform/voice-packs/{id}/restore',
+  '/voice/clips/{sha256}',
 ];
