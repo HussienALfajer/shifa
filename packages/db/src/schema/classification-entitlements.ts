@@ -8,7 +8,7 @@ const ENTITLEMENT_READ =
   'restrictive: shifa_platform reads a clinic’s add-ons, overrides and their history only inside that clinic in an entitlement action (view, history, set, remove, type preview and change; A-02 criteria 1–3, 20)';
 const PLAN_READ = `${ENTITLEMENT_READ}, or in a messaging action, to know whether its plan has messaging (A-09 criteria 31, 58)`;
 
-export const ENTITLEMENT_TABLES: TableClassification = {
+export const ENTITLEMENT_TABLES = {
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
   addon: { kind: 'global', reason: PLAN_TABLE },
@@ -41,4 +41,4 @@ export const ENTITLEMENT_TABLES: TableClassification = {
         'restrictive: shifa_platform appends a key’s history only in the actions that change it (override set or removed, type changed; A-02 criterion 20)',
     },
   },
-};
+} satisfies TableClassification;

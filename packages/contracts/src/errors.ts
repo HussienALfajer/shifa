@@ -385,6 +385,16 @@ export const ErrorCode = z
     // a branch's voice (A-10-03): it is switched off; it is muted now
     'voice_off',
     'muted',
+    // the clinic's full export (A-12-04): without a second factor passed in this session; one waits
+    // or runs already; today's is done (with `nextAllowedAt`); only a stopped one begins again, and
+    // only for the owner who started it; deleted
+    'mfa_required',
+    'export_running',
+    'export_today',
+    'export_not_ready',
+    'not_stopped',
+    'not_starter',
+    'deleted',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -546,6 +556,8 @@ export const ErrorBody = z
     payoutPreview: PayoutPreview.optional(),
     /** The branch's voice as it is now: only with `stale` on its save (A-10-03). */
     voice: VoiceSettings.optional(),
+    /** When another export may start: only with `export_today` (A-12-04). */
+    nextAllowedAt: z.iso.datetime().optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

@@ -6,6 +6,7 @@
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { FileStorage, type StorageConfig } from '@shifa/storage';
 import { ClinicStorage, FILE_STORAGE } from './clinic-storage.ts';
+import { ExportStorage } from './export-parts.ts';
 import { FilesController } from './files.controller.ts';
 import { StoredFiles } from './stored-files.service.ts';
 import { UploadCleaner } from './upload-cleaner.ts';
@@ -34,8 +35,9 @@ export class FilesModule {
         UploadCleaner,
         UploadsService,
         StoredFiles,
+        ExportStorage,
       ],
-      exports: [StoredFiles],
+      exports: [StoredFiles, ExportStorage],
     };
   }
 }

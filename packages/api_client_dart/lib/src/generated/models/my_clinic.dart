@@ -22,12 +22,15 @@ class MyClinic {
     required this.status,
     required this.tenantId,
     required this.tenantWide,
+    this.exportOnly,
   });
 
   factory MyClinic.fromJson(Map<String, Object?> json) =>
       _$MyClinicFromJson(json);
 
   final List<MyBranch> branches;
+  @JsonKey(includeIfNull: false)
+  final bool? exportOnly;
   @JsonKey(includeIfNull: true)
   final DateTime? lastActiveAt;
   final String name;

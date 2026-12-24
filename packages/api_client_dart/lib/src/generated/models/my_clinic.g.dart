@@ -22,10 +22,12 @@ MyClinic _$MyClinicFromJson(Map<String, dynamic> json) => MyClinic(
   status: $enumDecode(_$ClinicStatusEnumMap, json['status']),
   tenantId: json['tenantId'] as String,
   tenantWide: json['tenantWide'] as bool,
+  exportOnly: json['exportOnly'] as bool?,
 );
 
 Map<String, dynamic> _$MyClinicToJson(MyClinic instance) => <String, dynamic>{
   'branches': instance.branches,
+  'exportOnly': ?instance.exportOnly,
   'lastActiveAt': instance.lastActiveAt?.toIso8601String(),
   'name': instance.name,
   'roles': instance.roles,

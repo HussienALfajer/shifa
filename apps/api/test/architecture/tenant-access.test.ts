@@ -33,6 +33,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the same play list in the device’s snapshot (A-10-03), after the snapshot’s permission was checked',
     'messaging/health.service.ts':
       'the health check (A-09-02) learns which clinics are due only through the whatsapp_sessions_due SECURITY DEFINER function (ids, never tenant rows)',
+    'exports/made-files-sweep.ts':
+      'the sweep of what is made in the background (A-12-04) learns which clinics are due only through the made_files_due SECURITY DEFINER function (ids, never tenant rows)',
     'messaging/engine/engine.service.ts':
       'the message worker (A-09-03) learns which clinics have something due only through the messages_due SECURITY DEFINER function (ids, never tenant rows)',
     'queue/reads.service.ts':
@@ -89,6 +91,12 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'forgets the session of a clinic a checked webhook, the health check or its own owner’s unlink names',
     'messaging/clinic-messaging.service.ts':
       'after a super admin’s audited stop, the clinic’s owners are told to read their page again',
+  },
+  jobScope: {
+    'exports/made-files-sweep.ts':
+      'the clinics made_files_due names, for their own files (A-12-04)',
+    'exports/export-job.ts':
+      'an export outlives the request that asked for it: the clinic and owner the guard checked then, and the owner’s role again while it is made (A-12-04)',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',

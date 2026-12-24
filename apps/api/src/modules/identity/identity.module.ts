@@ -13,16 +13,19 @@ import { DeviceKeys } from './device-key.ts';
 import { DoctorClinics } from './doctor-clinics.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
+import { IdentityProof } from './identity-proof.ts';
 import { InvitationsController } from './invitations.controller.ts';
 import { InvitationsService } from './invitations.service.ts';
 import { DEFAULT_CLINIC_WEB_URL } from './links.ts';
 import { MeController } from './me.controller.ts';
 import { MemberAccounts } from './member-accounts.service.ts';
 import { MfaService } from './mfa.service.ts';
+import { MfaAttempts } from './mfa-attempts.ts';
 import { MyInvitations } from './my-invitations.service.ts';
 import { MyPhoneController } from './my-phone.controller.ts';
 import { OnboardingController } from './onboarding.controller.ts';
 import { OwnerAccounts } from './owner-accounts.service.ts';
+import { PasswordCheck } from './password-check.ts';
 import { PasswordResetController } from './password-reset.controller.ts';
 import { PasswordResets } from './password-reset.service.ts';
 import { PhoneClaims } from './phone-claims.ts';
@@ -105,7 +108,11 @@ export class IdentityModule implements OnApplicationShutdown {
         },
         SignInService,
         SetupLinksService,
+        PasswordCheck,
+        MfaAttempts,
         MfaService,
+        // A-12-04: the password and a code asked for again before a clinic's data leaves
+        IdentityProof,
         OwnerAccounts,
         MemberAccounts,
         InvitationsService,
@@ -130,6 +137,7 @@ export class IdentityModule implements OnApplicationShutdown {
         PasswordResets,
       ],
       exports: [
+        IdentityProof,
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,
