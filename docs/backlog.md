@@ -632,3 +632,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).
 - **A screen whose sound flaps** (`on`, `blocked`, `on`…) signals the board at each change, up to 60 a minute (security review): hold these signals to one every few seconds per screen.
 - **An unknown key in `plan_feature`** makes a running earlier instance refuse every plan limit (both reviews): warn and skip it when resolving, keep the refusal at the start.
+
+## From slice A-12-05 (report pages)
+- **Data drawn and not in the API:** equivalents of the money received in each currency, the previous period as a column, expenses by currency and without a photo, paid installments as a filter, deleting one's own file before its 24 hours, the phone beside an unbooked follow-up, whether a drawer's difference waits for approval, and how many closings had one. Add those the clinics ask for.
+- **Names of the doctors for the filter:** an accountant without `patients.manage` sees only the doctors of the reports already read. A small route of names under `reports.view` closes it.
+- **The drawers' table at 820 px** scrolls inside its card to reach the approver and the Z report; the phone has cards.
+- **A browser print is not audited** (security review): after `pdf_unavailable` nothing records that a report was printed; audit the refused ask with its ids.
+- **An appointment opened from a report's rows** finds its branch by name (security review): a branch archived or named as another falls back to the session's. Put the branch id in the row's link.
+- **Prints of papers and tickets** (`papers/`, `tickets/`) check who asked before the layout, not after it: pass `stillHere` to `printHtml` there too, and give `printPage` the same.
