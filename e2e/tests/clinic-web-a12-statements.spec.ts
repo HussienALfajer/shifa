@@ -1,6 +1,6 @@
 // Slice A-12-06: a doctor's share on clinic web against the built API and a real database (spec A-12
 // criteria 16–26 and 47 as seen on screen; drawings `A12Statements`, `A12MyStatement`). In the
-// twenty-eighth seeded clinic, where a doctor of 40 percent collected 100 dollars last month, in
+// twenty-ninth seeded clinic, where a doctor of 40 percent collected 100 dollars last month, in
 // order: (1) the owner opens the month, prints it and approves it; (2) pays part of it from their
 // drawer, then the rest; (3) the doctor, on a phone, reads their own month and no page of the
 // clinic's; (4) the drawer's closing says what went to the doctor. Every screen is axe clean in light
@@ -70,8 +70,8 @@ test.beforeAll(async ({ browser }) => {
     viewport: { width: 1440, height: 1000 },
   });
   owner = await context.newPage();
-  const clinic = seeded().clinics[27];
-  if (!clinic) throw new Error('the twenty-eighth seeded clinic is missing');
+  const clinic = seeded().clinics[28];
+  if (!clinic) throw new Error('the twenty-ninth seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.owner.token, PASSWORD);
   await enrol(owner);

@@ -188,7 +188,13 @@ describe('the design-system output (the token source)', () => {
     expect(Object.keys(ds.type.families).sort()).toEqual(['mono', 'sans', 'serif', 'vazirmatn']);
     expect(ds.type.families['sans']).toBe("'Shifa Sans Arabic', system-ui, sans-serif");
     const groups = ds.type.groups.map((g) => g.name);
-    expect(groups).toEqual(['Titles', 'Labels', 'Paragraphs']);
+    expect(groups).toEqual([
+      'Titles',
+      'Turn (patient app)',
+      'Call (patient app)',
+      'Labels',
+      'Paragraphs',
+    ]);
     const styles = ds.type.groups.flatMap((g) => g.styles.map((s) => ({ ...s, group: g })));
     expect(styles.map((s) => s.name)).toContain('title-display');
     for (const s of styles) {

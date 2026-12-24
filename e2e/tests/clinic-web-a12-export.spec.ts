@@ -1,8 +1,8 @@
 // Slice A-12-06: the full export of a clinic on clinic web against the built API, a real database and
 // real storage (spec A-12 criteria 32–42 as seen on screen; drawing `A12Export`; OD-274). In the
-// twenty-ninth seeded clinic, in order: (1) the owner starts an export with a password of their own
+// thirtieth seeded clinic, in order: (1) the owner starts an export with a password of their own
 // and a code; (2) downloads it once it is ready, and the file opens with that password alone; (3) the
-// eighth super admin suspends the clinic, and its owner finds this page open and no other, and
+// ninth super admin suspends the clinic, and its owner finds this page open and no other, and
 // downloads again. Every screen is axe clean in light and dark. The archive is opened in memory only.
 import { devices, expect, type Page, test } from '@playwright/test';
 import type { BranchList, PatientChart, TotpEnrolStart } from '@shifa/contracts';
@@ -50,8 +50,8 @@ test.beforeAll(async ({ browser }) => {
     });
   owner = await (await context()).newPage();
   admin = await (await context()).newPage();
-  const clinic = seeded().clinics[28];
-  if (!clinic) throw new Error('the twenty-ninth seeded clinic is missing');
+  const clinic = seeded().clinics[29];
+  if (!clinic) throw new Error('the thirtieth seeded clinic is missing');
   ({ tenantId } = clinic);
   [totpKey] = await Promise.all([
     enrolled(owner, urls().clinic, clinic.owner.token),

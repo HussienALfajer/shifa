@@ -14,7 +14,7 @@ import { PARTS } from '../lib/verify-steps.mjs';
 const root = join(import.meta.dirname, '..', '..');
 const ci = parse(readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'));
 const PART_JOBS = ['node', 'api', 'build', 'dart', 'ui', 'e2e'];
-const CODE_JOBS = ['checks', ...PART_JOBS];
+const CODE_JOBS = ['checks', ...PART_JOBS, 'android'];
 // Jobs that run only pinned tools (never repository or dependency code) or nothing at all.
 const TOOL_JOBS = ['scope', 'caches', 'verify', 'audit', 'secrets', 'workflows'];
 const CACHES_OK =
@@ -91,7 +91,7 @@ describe('ci.yml verify jobs', () => {
       const cond = oneLine(ci.jobs[id].if);
       assert.ok(cond.includes("!cancelled() && needs.scope.result == 'success'"), id);
       assert.ok(cond.includes(CACHES_OK), id);
-      assert.equal(cond.includes("needs.scope.outputs.mode == 'full'"), PART_JOBS.includes(id), id);
+      assert.equal(cond.includes("needs.scope.outputs.mode == 'full'"), id !== 'checks', id);
     }
     assert.ok(runs(ci.jobs.dart).some((r) => r.includes('git diff --exit-code -- pubspec.lock')));
   });
@@ -130,7 +130,8 @@ describe('ci.yml verify jobs', () => {
       for (const step of job.steps ?? []) {
         assert.equal(step['continue-on-error'], undefined, `${id}: "${step.name}"`);
         const gate =
-          (typeof step.run === 'string' && /scripts\/verify\.mjs|pubspec\.lock/.test(step.run)) ||
+          (typeof step.run === 'string' &&
+            /scripts\/(verify|check-ap[a-z-]+)\.mjs|flutter build|pubspec\.lock/.test(step.run)) ||
           id === 'verify';
         if (!gate) continue;
         for (const key of ['if', 'shell']) {
@@ -145,6 +146,7 @@ describe('ci.yml verify jobs', () => {
     assert.equal(verify.name, 'verify (full)');
     assert.equal(verify.if, 'always()');
     assert.deepEqual([...verify.needs].sort(), [
+      'android',
       'api',
       'build',
       'caches',
@@ -169,6 +171,8 @@ describe('ci.yml verify jobs', () => {
       DART: '${{ needs.dart.result }}',
       UI: '${{ needs.ui.result }}',
       E2E: '${{ needs.e2e.result }}',
+      ANDROID_WANTED: '${{ needs.scope.outputs.android }}',
+      ANDROID: '${{ needs.android.result }}',
     });
     const names = Object.values(ci.jobs).map((j) => j.name);
     assert.equal(names.filter((n) => n === 'verify (full)').length, 1);
@@ -252,6 +256,15 @@ describe('ci.yml caches (OD-30)', () => {
     }
   });
 
+  it('the android job installs Flutter as the dart job does and builds an app for nobody', () => {
+    for (const step of ['Install Flutter', 'Set up Flutter', 'Fetch pub packages']) {
+      assert.equal(stepNamed('android', step).run, stepNamed('dart', step).run, step);
+    }
+    assert.equal(ci.jobs.android.env.SHIFA_ANDROID_DEBUG_SIGNED, '1');
+    assert.match(stepNamed('android', 'Build the APKs').run, /--split-per-abi/);
+    assert.ok(!/secrets\./.test(JSON.stringify(ci.jobs.android)), 'no signing key in CI');
+  });
+
   it('both jobs download and verify Flutter the same way before restoring anything', () => {
     const script = (job) => stepNamed(job, 'Install Flutter').run;
     assert.equal(script('dart'), script('caches'));
@@ -313,6 +326,8 @@ describe('verify (full) aggregator script', () => {
     DART: result,
     UI: result,
     E2E: result,
+    ANDROID: result,
+    ANDROID_WANTED: 'true',
   });
   const pr = { EVENT: 'pull_request', SCOPE: 'success', CACHES: 'skipped', CHECKS: 'success' };
   const push = { ...pr, EVENT: 'push', CACHES: 'success' };
@@ -330,7 +345,7 @@ describe('verify (full) aggregator script', () => {
 
   it('fails on any failed, cancelled or wrongly skipped part', { skip }, () => {
     for (const bad of ['failure', 'cancelled', 'skipped']) {
-      for (const job of ['NODE', 'API', 'BUILD', 'DART', 'UI', 'E2E']) {
+      for (const job of ['NODE', 'API', 'BUILD', 'DART', 'UI', 'E2E', 'ANDROID']) {
         assert.equal(decide({ MODE: 'full', ...pr, ...all('success'), [job]: bad }), 1);
       }
     }
@@ -338,6 +353,21 @@ describe('verify (full) aggregator script', () => {
     assert.equal(decide({ MODE: 'full', ...pr, CHECKS: 'failure', ...all('success') }), 1);
     assert.equal(decide({ MODE: 'full', ...pr, SCOPE: 'failure', ...all('success') }), 1);
     assert.equal(decide({ MODE: '', ...pr, ...all('skipped') }), 1);
+  });
+
+  it("skips the app's build only when the change holds nothing of it", { skip }, () => {
+    const with_ = (wanted, result) =>
+      decide({
+        MODE: 'full',
+        ...pr,
+        ...all('success'),
+        ANDROID_WANTED: wanted,
+        ANDROID: result,
+      });
+    assert.equal(with_('false', 'skipped'), 0);
+    assert.equal(with_('false', 'success'), 1);
+    assert.equal(with_('true', 'skipped'), 1);
+    assert.equal(with_('', 'skipped'), 1);
   });
 
   it('fails a push whose caches job did not succeed, and a pull request that ran it', {

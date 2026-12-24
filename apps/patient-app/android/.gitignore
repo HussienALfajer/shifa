@@ -1,0 +1,16 @@
+gradle-wrapper.jar
+/.gradle
+/.kotlin
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# The signing key and its passwords live outside the repository (app/build.gradle.kts).
+*.keystore
+*.jks
+*.properties
+!gradle.properties
+!gradle/wrapper/gradle-wrapper.properties

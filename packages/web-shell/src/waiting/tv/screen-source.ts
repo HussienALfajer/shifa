@@ -2,7 +2,7 @@
 // Live and polling, Test flash; slice A-05-12): GET /screen/state with `Authorization: Screen
 // <token>`, never a cookie. A Centrifugo connection on the screen's own channel (its token from
 // GET /screen/realtime-token) carries signals only: `screen` and `call` read again, `test` shows
-// «اختبار». While it is up the screen reads with `live=true` at least every 60 s (the reception's
+// «اختبار», or sounds it (A-10-04, where `voice` also reads the clips' list again). While it is up the screen reads with `live=true` at least every 60 s (the reception's
 // strip shows «متصلة»); down for 5 s, or never up (503: no realtime here), it polls every 15 s and
 // shows the dot. A read that fails keeps the last numbers (G21); 401 means revoked or replaced.
 // Nothing of the session is imported: this file runs in the `/tv` chunk.
@@ -43,22 +43,27 @@ export interface DeviceScreen {
   /** The last read failed: the numbers shown may be old. */
   failed: boolean;
   connection: ScreenConnection;
-  /** «اختبار» is on screen. */
+  /** «اختبار» is on screen (the plain test, without sound). */
   test: boolean;
+  /** Another value: the clips to say calls with may have changed (a signal, a reconnection). */
+  voiceKey: number;
 }
 
-const SIGNAL_KINDS = new Set(['screen', 'call']);
+const SIGNAL_KINDS = new Set(['screen', 'call', 'voice']);
 
 export function useDeviceScreen({
   token,
   createClient = defaultScreenClient,
   origin,
   onRevoked,
+  onSoundTest,
 }: {
   token: string;
   createClient?: ScreenClientFactory | undefined;
   origin?: string | undefined;
   onRevoked: () => void;
+  /** «اختبار الصوت» (A-10-04). */
+  onSoundTest: () => void;
 }): DeviceScreen {
   const [state, setState] = useState<ScreenState | null>(null);
   const [failed, setFailed] = useState(false);
@@ -66,6 +71,9 @@ export function useDeviceScreen({
   const [test, setTest] = useState(false);
   const revoked = useRef(onRevoked);
   revoked.current = onRevoked;
+  const [voiceKey, setVoiceKey] = useState(0);
+  const soundTest = useRef(onSoundTest);
+  soundTest.current = onSoundTest;
 
   useEffect(() => {
     let stopped = false;
@@ -89,8 +97,12 @@ export function useDeviceScreen({
       );
     };
 
+    let asked = 0;
+    let drawn = 0;
     const read = async (): Promise<void> => {
       clearTimeout(next);
+      asked += 1;
+      const mine = asked;
       try {
         const { status, body } = await publicFetch(
           live ? '/screen/state?live=true' : '/screen/state',
@@ -105,7 +117,11 @@ export function useDeviceScreen({
           return;
         }
         if (status !== 200 || !isScreenState(body)) throw new Error(String(status));
-        setState(body);
+        // Two signals close together: the answer to the older question may land last.
+        if (mine > drawn) {
+          drawn = mine;
+          setState(body);
+        }
         setFailed(false);
       } catch {
         if (stopped) return;
@@ -150,16 +166,21 @@ export function useDeviceScreen({
         clearTimeout(down);
         setConnection('live');
         // After a drop, read what was missed; the first connection follows the first read.
-        if (wasLive) void read();
-        else schedule();
+        if (wasLive) {
+          void read();
+          setVoiceKey((n) => n + 1);
+        } else schedule();
         wasLive = true;
       });
       client.on('connecting', goDown);
       client.on('disconnected', goDown);
       client.on('publication', (ctx: { data?: unknown }) => {
-        const kind = (ctx.data as { kind?: unknown } | null | undefined)?.kind;
+        const signal = ctx.data as { kind?: unknown; sound?: unknown } | null | undefined;
+        const kind = signal?.kind;
         if (typeof kind !== 'string') return;
+        if (kind === 'voice') setVoiceKey((n) => n + 1);
         if (SIGNAL_KINDS.has(kind)) void read();
+        else if (kind === 'test' && signal?.sound === true) soundTest.current();
         else if (kind === 'test') {
           setTest(true);
           clearTimeout(testTimer);
@@ -205,5 +226,5 @@ export function useDeviceScreen({
     };
   }, [token, createClient, origin]);
 
-  return { state, failed, connection, test };
+  return { state, failed, connection, test, voiceKey };
 }

@@ -28,8 +28,8 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 const drift = () =>
   runDrift({ root, checks: [i18nCheck({ generator })], logDir: join(root, '.logs') });
 
-function editCommon(change) {
-  const file = join(pkg, 'src', 'locales', 'ar', 'common.json');
+function editApp(change) {
+  const file = join(pkg, 'src', 'locales', 'ar', 'patientApp.json');
   writeFileSync(
     file,
     `${JSON.stringify(change(JSON.parse(readFileSync(file, 'utf8'))), null, 2)}\n`,
@@ -49,14 +49,14 @@ describe('i18nCheck', () => {
   });
 
   it('red: a changed message makes the ARB stale', async () => {
-    editCommon((m) => ({ ...m, [Object.keys(m)[0]]: 'نص مختلف' }));
+    editApp((m) => ({ ...m, [Object.keys(m)[0]]: 'نص مختلف' }));
     const { code, results } = await drift();
     assert.equal(code, 1);
     assert.deepEqual(results[0].stale, ['packages/i18n/generated/arb/app_ar.arb']);
   });
 
   it('red: a new key makes the ARB and the keys file stale', async () => {
-    editCommon((m) => ({ ...m, driftProbe: 'مفتاح جديد' }));
+    editApp((m) => ({ ...m, driftProbe: 'مفتاح جديد' }));
     const { code, results } = await drift();
     assert.equal(code, 1);
     assert.deepEqual(results[0].stale.sort(), [

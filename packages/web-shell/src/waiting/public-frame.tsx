@@ -68,7 +68,7 @@ export function clockOf(instant: string | number | Date, timeZone?: string): str
 export async function publicFetch(
   path: string,
   init: { method?: 'GET' | 'POST'; body?: unknown; headers?: Record<string, string> } = {},
-): Promise<{ status: number; body: unknown }> {
+): Promise<{ status: number; body: unknown; etag: string | null }> {
   const response = await withDeadline((signal) =>
     fetch(`/api${path}`, {
       method: init.method ?? 'GET',
@@ -84,7 +84,7 @@ export async function publicFetch(
     }),
   );
   const body: unknown = await response.json().catch(() => null);
-  return { status: response.status, body };
+  return { status: response.status, body, etag: response.headers.get('etag') };
 }
 
 /** The error code of an API error envelope, or null. */
