@@ -24,8 +24,13 @@ const origin = (name: string, value: string): string => {
 export function readEnv(env: Readonly<Record<string, string | undefined>>): SiteEnv {
   const deployed = ['staging', 'production'].includes(env['DEPLOYMENT_ENVIRONMENT'] ?? '');
   const read = (name: string, local: string) => origin(name, env[name] ?? (deployed ? '' : local));
+  const site = read('BOOKING_WEB_URL', 'http://localhost:5175');
+  // Browsers keep a permanent redirect: one to http:// would stay after the value is corrected.
+  if (deployed && !site.startsWith('https:')) {
+    throw new Error('missing or invalid configuration: BOOKING_WEB_URL');
+  }
   return {
-    site: read('BOOKING_WEB_URL', 'http://localhost:5175'),
+    site,
     api: read('SHIFA_API_URL', 'http://127.0.0.1:3000'),
   };
 }

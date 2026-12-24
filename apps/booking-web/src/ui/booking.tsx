@@ -6,7 +6,17 @@ import type { ReactNode } from 'react';
 import { clockOf } from '../lib/load.ts';
 import { phoneIn } from '../lib/say.ts';
 import { ltr, text } from '../lib/text.ts';
-import { type Clock, clockIn, dateIn, dayLine, shortDate, whenLine } from '../lib/time.ts';
+import {
+  type Clock,
+  clockIn,
+  dateIn,
+  dayLine,
+  endTime,
+  queueDate,
+  queueTitle,
+  shortDate,
+  whenLine,
+} from '../lib/time.ts';
 import { CallButton, Card, callHref, H2, LinkButton } from './parts.tsx';
 
 /** As drawn: the two nearest days, three times each. */
@@ -74,14 +84,8 @@ export function Booking({ page, phone, name, others }: BookingProps) {
       return (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className={H2}>{text('queueToday')}</h2>
-            {next.openUntil !== undefined && (
-              <Badge tone="success">
-                {text('queueOpenUntil', {
-                  time: ltr(clockIn(clock.zone, new Date(next.openUntil))),
-                })}
-              </Badge>
-            )}
+            <h2 className={H2}>{queueTitle(clock, next)}</h2>
+            <QueueHours clock={clock} next={next} />
           </div>
           <Numbers clock={clock} next={next} />
           <p className="m-0 text-caption leading-body text-text-muted">{text('queueNote')}</p>
@@ -121,6 +125,18 @@ export function Booking({ page, phone, name, others }: BookingProps) {
         </Card>
       );
   }
+}
+
+/** «مفتوح حتى 14:00» today; another day's queue says its hours and is not open yet. */
+function QueueHours({ clock, next }: { clock: Clock; next: NextFree }) {
+  const { openUntil, startsAt } = next;
+  if (openUntil === undefined) return null;
+  const to = endTime(clock, new Date(openUntil));
+  if (queueDate(clock, next) === undefined || startsAt === undefined) {
+    return <Badge tone="success">{text('queueOpenUntil', { time: to })}</Badge>;
+  }
+  const from = ltr(clockIn(clock.zone, new Date(startsAt)));
+  return <Badge tone="neutral">{text('queueFromTo', { from, to })}</Badge>;
 }
 
 function Row({ phone, others = false }: { phone: string | null; others?: boolean }) {

@@ -81,13 +81,31 @@ export function whenLine(clock: Clock, startsAt: string): string {
     : clock.text('whenFar', { day, date: shortDate(date, today), time });
 }
 
+/** «22:00», «منتصف الليل» for the end of a day: «حتى 00:00» reads as closed already. */
+export function endTime(clock: Clock, at: Date): string {
+  const time = clockIn(clock.zone, at);
+  return time === '00:00' ? clock.text('midnight') : ltr(time);
+}
+
+/** Its next numbers are of another day: this evening's page already gives Saturday's. */
+export const queueDate = (clock: Clock, next: NextFree): string | undefined =>
+  next.date === dateIn(clock.zone, clock.now) ? undefined : next.date;
+
+/** «الدور اليوم», or «الدور السبت 26/12» of a queue that opens another day. */
+export function queueTitle(clock: Clock, next: NextFree): string {
+  const date = queueDate(clock, next);
+  return date === undefined
+    ? clock.text('queueToday')
+    : clock.text('queueOn', { day: dayLine(clock, date) });
+}
+
 /** The box of a doctor's card: «أقرب موعد» or «الدور اليوم», and what follows. */
 export function nextLine(clock: Clock, next: NextFree): { label: string; value: string } {
   const { text } = clock;
   if (next.kind === 'queue') {
     const args = { now: ltr(String(next.now)), next: ltr(String(next.nextNumber)) };
     return {
-      label: text('queueToday'),
+      label: queueTitle(clock, next),
       value: text(typeof next.now === 'number' ? 'queueLine' : 'queueLineFirst', args),
     };
   }
@@ -103,11 +121,28 @@ export function noneLine(clock: Clock, until: string | undefined): string {
   return clock.text('noneUntil', { date: shortDate(until, today) });
 }
 
-/** How soon: a place in today's queue is now, a time is its own, the rest comes last. */
+/** How soon, as the API orders its doctors: when the number is expected, or the time itself. */
 export function soonness(next: NextFree | null): number {
   if (next === null) return Number.POSITIVE_INFINITY;
-  if (next.kind === 'queue') return 0;
-  return next.startsAt === undefined ? Number.MAX_SAFE_INTEGER : Date.parse(next.startsAt);
+  const at = next.expectedAt ?? next.startsAt ?? next.opensAt ?? undefined;
+  return at === undefined ? Number.MAX_SAFE_INTEGER : Date.parse(at);
+}
+
+type Range = PublicBranch['hours'][number]['ranges'][number];
+const isAllDay = ({ start, end }: Range) => start === '00:00' && (end === '24:00' || end === start);
+
+/** «مفتوح الآن حتى 20:00» of the branch that closes last; null when all are closed. */
+export function openLine(clock: Clock, branches: readonly PublicBranch[]): string | null {
+  const [last] = branches
+    .flatMap((b) => (b.openNow ? [{ branch: b, until: Date.parse(b.openNow.until) }] : []))
+    .sort((a, b) => b.until - a.until);
+  if (last === undefined) return null;
+  const at: Clock = { ...clock, zone: last.branch.timeZone };
+  const today = weekdayOf(dateIn(at.zone, at.now));
+  const ranges = last.branch.hours.find((h) => h.weekday === today)?.ranges ?? [];
+  return ranges.some(isAllDay)
+    ? clock.text('openAllDay')
+    : clock.text('openUntil', { time: endTime(at, new Date(last.until)) });
 }
 
 export interface HoursRow {
@@ -126,7 +161,9 @@ export function hoursRows(clock: Clock, hours: PublicBranch['hours']): HoursRow[
     const times =
       ranges.length === 0
         ? null
-        : ranges.map((r) => ltr(`${r.start}–${r.end}`)).join(text('rangeJoin'));
+        : ranges
+            .map((r) => (isAllDay(r) ? text('allDay') : ltr(`${r.start}–${r.end}`)))
+            .join(text('rangeJoin'));
     const last = groups.at(-1);
     if (last?.times === times && last.to === weekday - 1) last.to = weekday;
     else groups.push({ from: weekday, to: weekday, times });

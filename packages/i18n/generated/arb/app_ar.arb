@@ -29401,6 +29401,10 @@
   "@publicSiteAllBranches": {
     "description": "publicSite.allBranches"
   },
+  "publicSiteAllDay": "طوال اليوم",
+  "@publicSiteAllDay": {
+    "description": "publicSite.allDay"
+  },
   "publicSiteAllDoctors": "كل أطباء العيادة",
   "@publicSiteAllDoctors": {
     "description": "publicSite.allDoctors"
@@ -29641,6 +29645,10 @@
       }
     }
   },
+  "publicSiteMidnight": "منتصف الليل",
+  "@publicSiteMidnight": {
+    "description": "publicSite.midnight"
+  },
   "publicSiteNearest": "أقرب موعد",
   "@publicSiteNearest": {
     "description": "publicSite.nearest"
@@ -29708,6 +29716,10 @@
   "@publicSiteOfflineTitle": {
     "description": "publicSite.offlineTitle"
   },
+  "publicSiteOpenAllDay": "مفتوح طوال اليوم",
+  "@publicSiteOpenAllDay": {
+    "description": "publicSite.openAllDay"
+  },
   "publicSiteOpenUntil": "مفتوح الآن حتى {time}",
   "@publicSiteOpenUntil": {
     "description": "publicSite.openUntil",
@@ -29746,6 +29758,10 @@
   "@publicSitePrivacy": {
     "description": "publicSite.privacy"
   },
+  "publicSitePrivacyBack": "رجوع إلى صفحة العيادة",
+  "@publicSitePrivacyBack": {
+    "description": "publicSite.privacyBack"
+  },
   "publicSitePrivacyChanged": "الجديد في هذه النسخة",
   "@publicSitePrivacyChanged": {
     "description": "publicSite.privacyChanged"
@@ -29765,6 +29781,18 @@
   "publicSiteQueueExpected": "الوقت المتوقع",
   "@publicSiteQueueExpected": {
     "description": "publicSite.queueExpected"
+  },
+  "publicSiteQueueFromTo": "من {from} إلى {to}",
+  "@publicSiteQueueFromTo": {
+    "description": "publicSite.queueFromTo",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   },
   "publicSiteQueueFull": "اكتملت أرقام اليوم",
   "@publicSiteQueueFull": {
@@ -29798,6 +29826,15 @@
   "publicSiteQueueNow": "الآن",
   "@publicSiteQueueNow": {
     "description": "publicSite.queueNow"
+  },
+  "publicSiteQueueOn": "الدور {day}",
+  "@publicSiteQueueOn": {
+    "description": "publicSite.queueOn",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "publicSiteQueueOpenUntil": "مفتوح حتى {time}",
   "@publicSiteQueueOpenUntil": {

@@ -5,7 +5,7 @@ import { mapsLink } from '@shifa/map/points';
 import { buttonClasses, buttonIconSize, cn, Icon, type IconName, MapBox } from '@shifa/ui/server';
 import type { ReactNode } from 'react';
 import { phoneWords } from '../lib/say.ts';
-import { ltr, text } from '../lib/text.ts';
+import { text } from '../lib/text.ts';
 import { type Clock, hoursRows } from '../lib/time.ts';
 import { MapOpener } from './map-opener.tsx';
 import { ShareLink } from './share-link.tsx';
@@ -184,10 +184,3 @@ export function BranchMap({ branches }: { branches: readonly PublicBranch[] }) {
     />
   );
 }
-
-export const openUntil = (branches: readonly PublicBranch[], clockOf: (at: Date) => string) => {
-  const last = branches
-    .flatMap((b) => (b.openNow ? [Date.parse(b.openNow.until)] : []))
-    .sort((a, b) => b - a)[0];
-  return last === undefined ? null : text('openUntil', { time: ltr(clockOf(new Date(last))) });
-};

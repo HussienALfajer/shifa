@@ -8,7 +8,7 @@ import { readNext } from '../lib/api.ts';
 import { clockOf, pageUrl } from '../lib/load.ts';
 import { doctorName, feeLine, phoneIn, shortBranch, specialtyWord } from '../lib/say.ts';
 import { listOf, text } from '../lib/text.ts';
-import { clockIn, nextLine, soonness } from '../lib/time.ts';
+import { nextLine, openLine, soonness } from '../lib/time.ts';
 import { Frame } from './frame.tsx';
 import {
   BranchFact,
@@ -21,7 +21,6 @@ import {
   H2,
   Hours,
   LinkButton,
-  openUntil,
   PhoneFact,
   Share,
 } from './parts.tsx';
@@ -70,12 +69,14 @@ function nearest({ doctor, branches, chosen }: CardProps, given: (slug: string) 
   return places[0];
 }
 
-function OneDoctor(props: CardProps & { next: ReturnType<typeof nearest>; late?: boolean }) {
-  const { doctor, branches, chosen, next: place, late = false } = props;
+function OneDoctor(
+  props: CardProps & { next: ReturnType<typeof nearest>; late?: boolean; elsewhere?: boolean },
+) {
+  const { doctor, branches, chosen, next: place, late = false, elsewhere = false } = props;
   const name = doctorName(doctor);
   const next = place?.next ?? null;
   const at = branches.filter((b) => doctor.branches.some((d) => d.slug === b.slug));
-  const on = doctor.online === 'on';
+  const on = doctor.online === 'on' && !elsewhere;
   const number = next?.kind === 'queue';
   const href = `/${doctor.slug}${chosen !== undefined && at.length > 1 ? `?branch=${chosen.slug}` : ''}`;
   return (
@@ -118,6 +119,10 @@ function Doctor({ address, ...props }: CardProps & { address: string }) {
     (slug) => doctor.branches.find((at) => at.slug === slug)?.next ?? null,
   );
   if (doctor.online !== 'on' || next?.next) return <OneDoctor {...props} next={next} />;
+  // The other branch's times came and this one's did not: here the clinic books by phone.
+  if (doctor.branches.some((at) => at.next !== null)) {
+    return <OneDoctor {...props} next={next} elsewhere />;
+  }
   return (
     <Suspense fallback={<OneDoctor {...props} next={next} late />}>
       <LateDoctor address={address} {...props} />
@@ -143,7 +148,7 @@ export function ClinicPage({ clinic, branch, agent }: ClinicPageProps) {
   const where = [listOf(shown.map((b) => b.name)), ...(cities.size === 1 ? cities : [])].join(
     text('rangeJoin'),
   );
-  const open = openUntil(shown, (at) => clockIn(shown[0]?.timeZone ?? 'Asia/Damascus', at));
+  const open = openLine(clockOf(shown[0]?.timeZone ?? 'Asia/Damascus'), shown);
   const byPhone = doctors.length > 0 && doctors.every((d) => d.online !== 'on');
   return (
     <Frame name={clinic.name} visits={clinic.address}>

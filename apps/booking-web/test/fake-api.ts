@@ -126,9 +126,54 @@ const CLINICS: Record<string, PublicClinic> = {
   single: clinic('single', { branches: [shahba], doctors: DOCTORS.slice(1, 2) }),
   full: clinic('full'),
   none: clinic('none'),
+  // The evening before a day off: its next numbers are of the day after tomorrow.
+  evening: clinic('evening', {
+    branches: [shahba],
+    doctors: [
+      doctor(0, {
+        branches: [
+          {
+            slug: 'b-1',
+            next: {
+              kind: 'queue',
+              date: dateOf(new Date(Date.now() + 2 * DAY)),
+              startsAt: at(2, '09:00'),
+              shiftId: '09:00',
+              now: null,
+              nextNumber: 1,
+              expectedAt: at(2, '09:00'),
+              openUntil: at(2, '14:00'),
+            },
+          },
+        ],
+      }),
+      doctor(1, {}),
+    ],
+  }),
+  // Its second branch books by phone.
+  mixed: clinic('mixed', {
+    doctors: [
+      doctor(1, {
+        branches: [
+          { slug: 'b-1', next: SLOT },
+          { slug: 'b-2', next: null },
+        ],
+      }),
+      doctor(2, { branches: [{ slug: 'b-2', next: LATER }] }),
+    ],
+  }),
+  allday: clinic('allday', {
+    branches: [
+      {
+        ...shahba,
+        hours: week(...days([0, 1, 2, 3, 4, 5, 6], '00:00', '24:00')),
+        openNow: { until: at(1, '00:00') },
+      },
+    ],
+  }),
   stopped: { state: 'stopped', address: 'stopped', name: CLINIC, phone: PHONE },
 };
-const MOVED: Record<string, string> = { old: 'yasmin' };
+const MOVED: Record<string, string> = { old: 'yasmin', 'old-stopped': 'stopped' };
 
 function doctorPage(address: string, slug: string, branch: string | null): PublicDoctorPage | null {
   const home = CLINICS[address];
@@ -216,6 +261,7 @@ export async function startFakeApi(port = 0): Promise<FakeApi> {
     const { status, body, location } = answer(request);
     response.writeHead(status, {
       'content-type': 'application/json',
+      'set-cookie': 'api=own',
       ...(location === undefined ? {} : { location }),
     });
     response.end(body === undefined ? undefined : JSON.stringify(body));

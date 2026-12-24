@@ -14,7 +14,7 @@ export async function PrivacyPage({ name, back }: { name: string; back?: string 
     <Frame name={name} slim>
       {back !== undefined && (
         <a href={back} className={TEXT_LINK}>
-          {name}
+          {text('privacyBack')}
         </a>
       )}
       {changes.length > 0 && (

@@ -3,7 +3,7 @@
 // way from an old address, and what the site lets through to the API.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CLINIC, type FakeApi, NAMES, startFakeApi } from './fake-api.ts';
@@ -188,6 +188,39 @@ describe('the clinic’s page', () => {
     expect(words).toContain('صفحة العيادة متوقفة الآن.');
     expect(html).toMatch(/<meta name="robots" content="noindex/);
   });
+
+  it('says so to a doctor’s printed link too, old address or new (criterion 43)', async () => {
+    for (const address of ['stopped', 'old-stopped']) {
+      const { status, words, html } = await clinic(address, '/dr-1');
+      expect(status, address).toBe(200);
+      expect(words, address).toContain('صفحة العيادة متوقفة الآن.');
+      expect(html, address).toContain('href="tel:');
+      expect(html, address).toMatch(/<meta name="robots" content="noindex/);
+    }
+  });
+
+  it('names the day of the next queue, after a time that comes first', async () => {
+    const { words } = await clinic('evening');
+    expect(words).toMatch(/الدور \S+ \d+\/\d+(?:\/\d+)? التالي في الحجز 1/);
+    expect(words).not.toContain('الدور اليوم');
+    const page = await clinic('evening', '/dr-1');
+    expect(page.words).toContain('من 09:00 إلى 14:00');
+    expect(page.words).not.toContain('الدور اليوم');
+    expect(page.words).not.toContain('مفتوح حتى');
+  });
+
+  it('offers no booking in a branch that takes none', async () => {
+    const { words } = await clinic('mixed', '/?branch=b-2');
+    expect(words).toContain('التفاصيل');
+    expect(words).not.toContain('جارٍ تحميل');
+  });
+
+  it('says a clinic open day and night is open all day', async () => {
+    const { words } = await clinic('allday');
+    expect(words).toContain('مفتوح طوال اليوم');
+    expect(words).toContain('السبت إلى الجمعة طوال اليوم');
+    expect(words).not.toContain('00:00');
+  });
 });
 
 describe('addresses', () => {
@@ -321,5 +354,36 @@ describe('what reaches the API', () => {
     const twice = await clinic('yasmin', '/api//platform/clinics');
     expect([twice.status, twice.headers['location']]).toEqual([308, '/api/platform/clinics']);
     expect(api.seen).toEqual([]);
+  });
+
+  it('answers without the API’s address or cookies', async () => {
+    const { headers } = await clinic('yasmin', '/api/public/map/tiles/12/2470/1605');
+    expect(headers['set-cookie']).toBeUndefined();
+    expect(JSON.stringify(headers)).not.toContain(new URL(api.url).host);
+  });
+
+  it('never sends a visitor’s body on, so it cannot be read as another request', async () => {
+    const hidden = 'GET /platform/clinics HTTP/1.1\r\nhost: private.invalid\r\n\r\n';
+    const start = `GET /api/public/map/tiles/1/1/1 HTTP/1.1\r\nhost: yasmin.${SITE}\r\nconnection: close\r\n`;
+    const framed = [
+      `${start}content-length: ${String(hidden.length)}\r\n\r\n${hidden}`,
+      `${start}transfer-encoding: chunked\r\n\r\n${hidden.length.toString(16)}\r\n${hidden}\r\n0\r\n\r\n`,
+    ];
+    for (const sent of framed) {
+      api.seen.length = 0;
+      await new Promise<void>((resolve, reject) => {
+        const socket = connect(port, '127.0.0.1', () => socket.write(sent));
+        socket.resume();
+        socket.on('close', () => {
+          resolve();
+        });
+        socket.on('error', reject);
+      });
+      expect((await clinic('yasmin', '/api/public/map/tiles/2/2/2')).status).toBe(503);
+      expect(api.seen.map((s) => s.line)).toEqual([
+        'GET /public/map/tiles/1/1/1',
+        'GET /public/map/tiles/2/2/2',
+      ]);
+    }
   });
 });

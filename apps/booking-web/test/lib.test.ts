@@ -50,6 +50,9 @@ describe('readEnv', () => {
     expect(() => readEnv(deployed)).toThrow('BOOKING_WEB_URL');
     expect(() => readEnv({ ...deployed, BOOKING_WEB_URL: SITE })).toThrow('SHIFA_API_URL');
     expect(() => readEnv({ BOOKING_WEB_URL: `${SITE}/x` })).toThrow('BOOKING_WEB_URL');
+    const plainHttp = { BOOKING_WEB_URL: 'http://shifa.invalid', SHIFA_API_URL: 'http://api:3000' };
+    expect(() => readEnv({ ...deployed, ...plainHttp })).toThrow('BOOKING_WEB_URL');
+    expect(readEnv({ ...deployed, ...plainHttp, BOOKING_WEB_URL: SITE }).site).toBe(SITE);
   });
 });
 
@@ -84,10 +87,25 @@ describe('days and times in the branch’s zone', () => {
     const order = [
       null,
       { kind: 'none' as const },
-      { kind: 'slot' as const, startsAt: '2026-12-26T08:30:00Z' },
-      { kind: 'queue' as const },
+      // Saturday's queue, asked for on Thursday, comes after Friday's appointment.
+      {
+        kind: 'queue' as const,
+        date: '2026-12-26',
+        startsAt: '2026-12-26T06:00:00Z',
+        expectedAt: '2026-12-26T06:30:00Z',
+      },
+      { kind: 'slot' as const, startsAt: '2026-12-25T08:30:00Z' },
+      { kind: 'queue' as const, date: '2026-12-24', expectedAt: '2026-12-24T20:40:00Z' },
     ];
     expect([...order].sort((a, b) => soonness(a) - soonness(b))).toEqual([...order].reverse());
+  });
+
+  it('names the day of a queue that opens another day', () => {
+    const at = (date: string) =>
+      plain(nextLine(clock, { kind: 'queue', date, now: null, nextNumber: 1 }).label);
+    expect(at('2026-12-24')).toBe('الدور اليوم');
+    expect(at('2026-12-25')).toBe('الدور غدًا الجمعة 25/12');
+    expect(at('2026-12-26')).toBe('الدور السبت 26/12');
   });
 });
 

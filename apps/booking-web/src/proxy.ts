@@ -1,6 +1,7 @@
 // Every request first (slice A-11a-03, ADR-0010): the host names the clinic, so
 // `najjar.<site>/dr-2` is drawn by `app/s/[address]/[doctor]`; `/api/public/*` goes to the API, and
 // only what the site's own pages ask for; the headers keep other sites' scripts and frames out.
+import type { PublicClinic } from '@shifa/contracts';
 import { type NextRequest, NextResponse } from 'next/server';
 import { ask, clinicPath, doctorPath } from './lib/ask.ts';
 import { env } from './lib/env.ts';
@@ -17,17 +18,50 @@ const READS =
   /^\/public\/(?:clinics\/[a-z0-9-]{1,63}\/doctors\/[a-z0-9-]{1,40}\/photo\/[0-9a-f-]{36}|map\/tiles\/\d{1,2}\/\d{1,5}\/\d{1,5})$/;
 const VISIT = /^\/public\/clinics\/[a-z0-9-]{1,63}\/visits$/;
 
-function toApi(request: NextRequest, path: string): NextResponse {
-  const allowed =
-    (request.method === 'GET' && READS.test(path)) ||
-    (request.method === 'POST' && VISIT.test(path));
-  if (!allowed) return new NextResponse(null, { status: 404 });
-  const headers = new Headers();
-  for (const name of ['accept', 'user-agent', 'x-forwarded-for', 'sec-fetch-site']) {
-    const value = request.headers.get(name);
-    if (value !== null) headers.set(name, value);
+const ASKED = ['accept', 'user-agent', 'x-forwarded-for', 'sec-fetch-site'];
+const ANSWERED = [
+  'content-type',
+  'cache-control',
+  'x-content-type-options',
+  'x-robots-tag',
+  'retry-after',
+];
+const PATIENCE = 8000;
+
+const picked = (from: Headers, names: readonly string[]): Headers => {
+  const out = new Headers();
+  for (const name of names) {
+    const value = from.get(name);
+    if (value !== null) out.set(name, value);
   }
-  return NextResponse.rewrite(new URL(path, env().api), { request: { headers } });
+  return out;
+};
+
+/**
+ * A request of our own with a few of the visitor's headers and never their body. Not
+ * `NextResponse.rewrite()`: that sends a GET's body on without its length, and the API reads it as
+ * the next visitor's request; it also names the API's address in the answer.
+ */
+async function toApi(request: NextRequest, path: string): Promise<NextResponse> {
+  const { method } = request;
+  const allowed = (method === 'GET' && READS.test(path)) || (method === 'POST' && VISIT.test(path));
+  if (!allowed) return new NextResponse(null, { status: 404 });
+  try {
+    const answer = await fetch(`${env().api}${path}`, {
+      method,
+      headers: picked(request.headers, ASKED),
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(PATIENCE),
+    });
+    const body = answer.status === 204 ? null : await answer.arrayBuffer();
+    return new NextResponse(body, {
+      status: answer.status,
+      headers: picked(answer.headers, ANSWERED),
+    });
+  } catch {
+    return new NextResponse(null, { status: 502 });
+  }
 }
 
 function policy(nonce: string): string {
@@ -59,8 +93,34 @@ function firstRead(address: string, pathname: string): string | undefined {
   return slug === undefined ? undefined : doctorPath(address, slug);
 }
 
+interface Drawn {
+  to: string;
+  read?: string;
+}
+
+/**
+ * A doctor's printed link while the clinic's page is stopped (criterion 43): the API answers 404
+ * for the doctor, and the visitor needs the clinic's phone. Drawn here, by the clinic's address of
+ * today, never redirected: the link works again when the page does.
+ */
+async function stoppedClinic(address: string, asked: Headers): Promise<Drawn | null> {
+  try {
+    let home = address;
+    let answer = await ask(clinicPath(home), asked);
+    if (answer && 'movedTo' in answer) {
+      home = answer.movedTo;
+      answer = await ask(clinicPath(home), asked);
+    }
+    if (!answer || !('found' in answer)) return null;
+    if ((answer.found as PublicClinic).state !== 'stopped') return null;
+    return { to: `/s/${home}`, read: handOver(clinicPath(home), Promise.resolve(answer)) };
+  } catch {
+    return null;
+  }
+}
+
 /** Where the page of this request is drawn, and the answer it begins with. */
-async function drawnAt(request: NextRequest): Promise<{ to: string; read?: string }> {
+async function drawnAt(request: NextRequest): Promise<Drawn> {
   const { pathname } = request.nextUrl;
   const place = placeOf(request.headers.get('host'), env().site);
   if (place.kind === 'platform' && pathname === '/privacy') return { to: pathname };
@@ -72,7 +132,13 @@ async function drawnAt(request: NextRequest): Promise<{ to: string; read?: strin
     (a) => a === null,
     () => false,
   );
-  if (missing) return { to: NONE };
+  if (missing) {
+    const stopped =
+      path === clinicPath(place.address)
+        ? null
+        : await stoppedClinic(place.address, request.headers);
+    return stopped ?? { to: NONE };
+  }
   return {
     to: `/s/${place.address}${pathname === '/' ? '' : pathname}`,
     read: handOver(path, answer),
