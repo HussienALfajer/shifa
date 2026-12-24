@@ -312,6 +312,10 @@ export const ErrorCode = z
     // changed since
     'bundle_changed',
     'changed_since',
+    // reports (A-12-02): a call about an installment that is paid (or of a voided invoice); a
+    // report past the database's time limit
+    'installment_paid',
+    'report_timeout',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;

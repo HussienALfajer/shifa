@@ -374,6 +374,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notCancelled: 'not_cancelled',
   ErrorCode.bundleChanged: 'bundle_changed',
   ErrorCode.changedSince: 'changed_since',
+  ErrorCode.installmentPaid: 'installment_paid',
+  ErrorCode.reportTimeout: 'report_timeout',
 };
 
 const _$BillingCurrencyEnumMap = {

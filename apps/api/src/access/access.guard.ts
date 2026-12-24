@@ -120,10 +120,12 @@ export class AccessGuard implements CanActivate {
       throw new ApiError(403, 'clinic_suspended');
     }
     const scope = { tenantId: principal.tenantId, branchId: principal.branchId };
-    const key = access.permission as PermissionKey;
+    // One key, or any of several (@RequireAnyPermission; the start-up check knows them all).
+    const keys = (access.anyPermission ?? [access.permission]) as readonly PermissionKey[];
+    const key = keys.join(' | ');
     if (
       principal.tenantId === null ||
-      !isGranted(principal, key, scope, this.grants, this.catalogue)
+      !keys.some((k) => isGranted(principal, k, scope, this.grants, this.catalogue))
     ) {
       const fields = { handler, route, userId: principal.userId, permission: key };
       if (key === 'clinical.notes.view' && this.#isOwner(principal)) {

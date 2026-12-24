@@ -945,6 +945,7 @@
   "permBillingRefund": "استرداد مبلغ",
   "permBillingVoid": "إلغاء فاتورة صادرة",
   "permDocumentsPrint": "طباعة الوصفات والتقارير",
+  "permReportsFinance": "التقارير المالية للعيادة",
   "permDefaultOn": "مفتوحة افتراضياً لدوره.",
   "permDefaultOff": "مغلقة افتراضياً لدوره.",
   "permOpened": "فتحتَها لهذا الشخص؛ دوره لا يعطيها.",

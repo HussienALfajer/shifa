@@ -392,7 +392,11 @@ enum ErrorCode {
   @JsonValue('bundle_changed')
   bundleChanged('bundle_changed'),
   @JsonValue('changed_since')
-  changedSince('changed_since');
+  changedSince('changed_since'),
+  @JsonValue('installment_paid')
+  installmentPaid('installment_paid'),
+  @JsonValue('report_timeout')
+  reportTimeout('report_timeout');
 
   const ErrorCode(this.json);
 

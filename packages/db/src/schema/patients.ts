@@ -105,6 +105,8 @@ export const patient = pgTable(
     primaryKey({ name: 'patient_pkey', columns: [t.tenantId, t.id] }),
     unique('patient_tenant_id_file_number_key').on(t.tenantId, t.fileNumber),
     unique('patient_tenant_id_previous_file_number_key').on(t.tenantId, t.previousFileNumber),
+    // A-12-02: the charts opened in a period
+    index('patient_tenant_id_created_at_idx').on(t.tenantId, t.createdAt),
     foreignKey({
       name: 'patient_registered_branch_fk',
       columns: [t.tenantId, t.registeredBranchId],

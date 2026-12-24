@@ -39,6 +39,7 @@ import { featureFlagTenantCase } from './feature-flags.ts';
 import { storedFileCase, tenantStorageCase, uploadSessionCase } from './files.ts';
 import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './history.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
+import { installmentCallCase } from './installment-call.ts';
 import { membershipCase } from './membership.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
@@ -194,6 +195,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   installmentPlanCase,
   installmentCase,
   commissionRuleCase,
+  installmentCallCase,
   visitCase,
   visitSectionCase,
   visitSectionRevisionCase,

@@ -166,6 +166,9 @@ import '../models/hide_attachment_request.dart';
 import '../models/history_item.dart';
 import '../models/history_review_result.dart';
 import '../models/history_revisions.dart';
+import '../models/installment_basis.dart';
+import '../models/installment_call_request.dart';
+import '../models/installment_call_result.dart';
 import '../models/invitation_request.dart';
 import '../models/invitation_view.dart';
 import '../models/invoice.dart';
@@ -298,11 +301,18 @@ import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/report.dart';
 import '../models/report_addressees.dart';
 import '../models/report_draft.dart';
+import '../models/report_group_by.dart';
+import '../models/report_id_list.dart';
+import '../models/report_key.dart';
 import '../models/report_kind.dart';
 import '../models/report_page.dart';
+import '../models/report_period.dart';
+import '../models/report_rows.dart';
 import '../models/report_wordings.dart';
+import '../models/reports_home.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
@@ -2244,6 +2254,51 @@ abstract class CoreClient {
   Future<RealtimeToken> realtimeToken({
     @Query('chartIds') String? chartIds,
     @Query('visitIds') String? visitIds,
+  });
+
+  /// The reports the reader may open, with this month’s main figure on each
+  @GET('/reports')
+  Future<ReportsHome> reportsHome({
+    @Query('branchIds') ReportIdList? branchIds,
+    @Query('currency') BillingCurrency? currency,
+    @Query('month') String? month,
+  });
+
+  /// Records a call about an unpaid installment
+  @POST('/reports/installments/{installmentId}/calls')
+  Future<InstallmentCallResult> installmentCallAdd({
+    @Path('installmentId') required String installmentId,
+    @Body() required InstallmentCallRequest body,
+  });
+
+  /// One report with its figures, series and groups
+  @GET('/reports/{key}')
+  Future<Report> reportRead({
+    @Path('key') required ReportKey key,
+    @Query('basis') InstallmentBasis? basis,
+    @Query('branchIds') ReportIdList? branchIds,
+    @Query('currency') BillingCurrency? currency,
+    @Query('from') String? from,
+    @Query('groupBy') ReportGroupBy? groupBy,
+    @Query('memberIds') ReportIdList? memberIds,
+    @Query('period') ReportPeriod? period,
+    @Query('to') String? to,
+  });
+
+  /// The rows behind a figure or a group of a report
+  @GET('/reports/{key}/rows')
+  Future<ReportRows> reportRowsRead({
+    @Path('key') required ReportKey key,
+    @Query('rowsKey') required String rowsKey,
+    @Query('basis') InstallmentBasis? basis,
+    @Query('branchIds') ReportIdList? branchIds,
+    @Query('currency') BillingCurrency? currency,
+    @Query('cursor') String? cursor,
+    @Query('from') String? from,
+    @Query('groupBy') ReportGroupBy? groupBy,
+    @Query('memberIds') ReportIdList? memberIds,
+    @Query('period') ReportPeriod? period,
+    @Query('to') String? to,
   });
 
   /// The clinic’s appointment types by name

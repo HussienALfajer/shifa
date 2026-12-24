@@ -203,6 +203,18 @@ export async function writePayment(
       },
     });
   }
+  if (plan.chosenByCashier) {
+    const lineIds = plan.allocations.map((a) => a.lineId);
+    await tx.insert(auditEvent).values({
+      tenantId: scope.tenantId,
+      actorId: scope.userId,
+      targetId: receiptId,
+      event: 'billing.allocation_chosen',
+      requestId: input.requestId,
+      // The row's data is limited to 1 KB; every line stays on the receipt's allocations.
+      data: { lines: lineIds.length, lineIds: lineIds.slice(0, 20) },
+    });
+  }
   await keepCommand(tx, scope, {
     commandId: input.commandId,
     deviceTime: input.deviceTime,

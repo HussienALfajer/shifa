@@ -18,6 +18,7 @@ import {
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
 import { QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -127,6 +128,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
   'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
+  // A-12: the reports (table-access.reports.ts)
+  reports: REPORTS_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -212,6 +215,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,
   clinical: CLINICAL_EXCEPTIONS,
+  reports: REPORTS_EXCEPTIONS,
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
@@ -411,18 +415,18 @@ describe('module table access', () => {
     const root = mkdtempSync(join(tmpdir(), 'shifa-table-access-'));
     try {
       mkdirSync(join(root, 'team'));
-      mkdirSync(join(root, 'reports'));
+      mkdirSync(join(root, 'nowhere'));
       writeFileSync(
         join(root, 'team', 'x.ts'),
         "import { membership, session as s } from '@shifa/db';\nexport { membership, s };\n",
       );
       writeFileSync(
-        join(root, 'reports', 'r.ts'),
+        join(root, 'nowhere', 'r.ts'),
         "import * as db from '@shifa/db';\nexport { db };\n",
       );
       expect(tableViolations(root)).toEqual([
-        'reports/r.ts → * (namespace import of @shifa/db)',
-        'reports: module without a table list',
+        'nowhere/r.ts → * (namespace import of @shifa/db)',
+        'nowhere: module without a table list',
         'team/x.ts → session',
       ]);
     } finally {

@@ -10042,7 +10042,9 @@
           "copy_pending",
           "not_cancelled",
           "bundle_changed",
-          "changed_since"
+          "changed_since",
+          "installment_paid",
+          "report_timeout"
         ],
         "type": "string"
       },
@@ -11478,6 +11480,96 @@
           "state",
           "overdueDays",
           "paid"
+        ],
+        "type": "object"
+      },
+      "InstallmentBasis": {
+        "enum": [
+          "due",
+          "overdue"
+        ],
+        "type": "string"
+      },
+      "InstallmentCall": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "byName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "promisedOn": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/InstallmentCallOutcome"
+          }
+        },
+        "required": [
+          "result",
+          "promisedOn",
+          "at",
+          "byName"
+        ],
+        "type": "object"
+      },
+      "InstallmentCallOutcome": {
+        "enum": [
+          "promised",
+          "no_answer",
+          "wrong_number"
+        ],
+        "type": "string"
+      },
+      "InstallmentCallRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "promisedOn": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/InstallmentCallOutcome"
+          }
+        },
+        "required": [
+          "commandId",
+          "result"
+        ],
+        "type": "object"
+      },
+      "InstallmentCallResult": {
+        "properties": {
+          "installmentId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lastCall": {
+            "$ref": "#/components/schemas/InstallmentCall"
+          }
+        },
+        "required": [
+          "installmentId",
+          "lastCall"
         ],
         "type": "object"
       },
@@ -23179,6 +23271,133 @@
         ],
         "type": "object"
       },
+      "Report": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/ReportAction"
+            },
+            "type": "array"
+          },
+          "byLeadTime": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBreakdown"
+            },
+            "type": "array"
+          },
+          "byWeekday": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBreakdown"
+            },
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ReportColumn"
+            },
+            "type": "array"
+          },
+          "comparedTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/ReportCoverage"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFigure"
+            },
+            "type": "array"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ReportFilters"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ReportGroup"
+            },
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ReportKey"
+          },
+          "reconciliation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportReconciliation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rowCount": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ReportPoint"
+            },
+            "type": "array"
+          },
+          "seriesKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "unconverted": {
+            "items": {
+              "$ref": "#/components/schemas/ReportUnconverted"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "filters",
+          "comparedTo",
+          "coverage",
+          "figures",
+          "seriesKeys",
+          "series",
+          "columns",
+          "groups",
+          "rowCount",
+          "unconverted",
+          "reconciliation",
+          "byWeekday",
+          "byLeadTime",
+          "generatedAt",
+          "timeZone",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "ReportAction": {
+        "enum": [
+          "export",
+          "call"
+        ],
+        "type": "string"
+      },
       "ReportAddressees": {
         "properties": {
           "items": {
@@ -23227,6 +23446,198 @@
         ],
         "type": "object"
       },
+      "ReportAttention": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ReportAttentionKey"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "count",
+          "amount",
+          "report"
+        ],
+        "type": "object"
+      },
+      "ReportAttentionKey": {
+        "enum": [
+          "overdue",
+          "unapproved",
+          "session_difference",
+          "unbooked"
+        ],
+        "type": "string"
+      },
+      "ReportBreakdown": {
+        "properties": {
+          "booked": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "cancelled": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "noShow": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "noShowRate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seen": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "booked",
+          "seen",
+          "cancelled",
+          "noShow",
+          "noShowRate"
+        ],
+        "type": "object"
+      },
+      "ReportCard": {
+        "properties": {
+          "figure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportFigure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "$ref": "#/components/schemas/ReportKey"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ReportPoint"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "figure",
+          "series"
+        ],
+        "type": "object"
+      },
+      "ReportCell": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "date": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "money": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "percent": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReportColumn": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReportColumnType"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "ReportColumnType": {
+        "enum": [
+          "text",
+          "code",
+          "money",
+          "count",
+          "percent",
+          "date"
+        ],
+        "type": "string"
+      },
+      "ReportComparison": {
+        "properties": {
+          "from": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
       "ReportContent": {
         "properties": {
           "answers": {
@@ -23269,6 +23680,25 @@
           "visitDay",
           "ownVisit",
           "leave"
+        ],
+        "type": "object"
+      },
+      "ReportCoverage": {
+        "properties": {
+          "branches": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "ofBranches": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branches",
+          "ofBranches"
         ],
         "type": "object"
       },
@@ -23390,11 +23820,272 @@
         ],
         "type": "object"
       },
+      "ReportFigure": {
+        "properties": {
+          "changePct": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "own": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "type": "array"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportCell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rowsKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/ReportCell"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "own",
+          "previous",
+          "changePct",
+          "rowsKey"
+        ],
+        "type": "object"
+      },
+      "ReportFilters": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstallmentBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "groupBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportGroupBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriod"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "from",
+          "to",
+          "branchIds",
+          "memberIds",
+          "currency",
+          "groupBy",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "ReportGroup": {
+        "properties": {
+          "installment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportInstallment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rowsKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCell"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "values",
+          "rowsKey",
+          "installment"
+        ],
+        "type": "object"
+      },
+      "ReportGroupBy": {
+        "enum": [
+          "doctor",
+          "branch",
+          "service",
+          "category",
+          "source",
+          "day",
+          "month"
+        ],
+        "type": "string"
+      },
+      "ReportIdList": {
+        "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?:,[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}){0,49}$",
+        "type": "string"
+      },
+      "ReportInstallment": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lastCall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstallmentCall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdueDays": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "overdueDays",
+          "lastCall"
+        ],
+        "type": "object"
+      },
+      "ReportKey": {
+        "enum": [
+          "revenue",
+          "receivables",
+          "installments",
+          "expenses",
+          "rounding",
+          "sessions",
+          "appointments",
+          "new_patients",
+          "follow_ups"
+        ],
+        "type": "string"
+      },
       "ReportKind": {
         "enum": [
           "sick_leave",
           "medical_report",
           "referral"
+        ],
+        "type": "string"
+      },
+      "ReportLink": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReportLinkKind"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object"
+      },
+      "ReportLinkKind": {
+        "enum": [
+          "invoice",
+          "receipt",
+          "appointment",
+          "session",
+          "patient",
+          "expense"
         ],
         "type": "string"
       },
@@ -23436,6 +24127,34 @@
           "page",
           "images",
           "signing"
+        ],
+        "type": "object"
+      },
+      "ReportPeriod": {
+        "enum": [
+          "today",
+          "month",
+          "last_month",
+          "custom"
+        ],
+        "type": "string"
+      },
+      "ReportPoint": {
+        "properties": {
+          "day": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCell"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "values"
         ],
         "type": "object"
       },
@@ -23532,6 +24251,147 @@
         ],
         "type": "object"
       },
+      "ReportReconciliation": {
+        "properties": {
+          "collected": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "creditAdded": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "creditRefunded": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "creditUsed": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "difference": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "received": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "rounding": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "received",
+          "collected",
+          "creditAdded",
+          "creditUsed",
+          "creditRefunded",
+          "rounding",
+          "difference",
+          "ok"
+        ],
+        "type": "object"
+      },
+      "ReportRow": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCell"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "installment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportInstallment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "own": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "cells",
+          "own",
+          "link",
+          "installment"
+        ],
+        "type": "object"
+      },
+      "ReportRows": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ReportColumn"
+            },
+            "type": "array"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportCell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "columns",
+          "items",
+          "total",
+          "count",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
       "ReportTemplate": {
         "properties": {
           "url": {
@@ -23546,6 +24406,27 @@
         "required": [
           "url",
           "version"
+        ],
+        "type": "object"
+      },
+      "ReportUnconverted": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "figure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "figure",
+          "amount",
+          "count"
         ],
         "type": "object"
       },
@@ -23630,6 +24511,69 @@
         "required": [
           "items",
           "listState"
+        ],
+        "type": "object"
+      },
+      "ReportsHome": {
+        "properties": {
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/ReportAttention"
+            },
+            "type": "array"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCard"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "statements": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportsHomeStatements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "currency",
+          "cards",
+          "statements",
+          "attention",
+          "generatedAt",
+          "timeZone"
+        ],
+        "type": "object"
+      },
+      "ReportsHomeStatements": {
+        "properties": {
+          "waiting": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting"
         ],
         "type": "object"
       },
@@ -29695,7 +30639,12 @@
           "days_range",
           "day_range",
           "missing_required",
-          "empty_bundle"
+          "empty_bundle",
+          "period_too_long",
+          "period_reversed",
+          "unknown_rows",
+          "unknown_group_by",
+          "promise_in_past"
         ],
         "type": "string"
       },
@@ -54676,6 +55625,472 @@
         },
         "summary": "A short-lived Centrifugo connection token for the current branch’s queue channel",
         "x-permission": "queue.view"
+      }
+    },
+    "/reports": {
+      "get": {
+        "operationId": "reportsHome",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchIds",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportIdList"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportsHome"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The reports the reader may open, with this month’s main figure on each",
+        "x-permission": "reports.finance | reports.activity | billing.view"
+      }
+    },
+    "/reports/installments/{installmentId}/calls": {
+      "post": {
+        "operationId": "installmentCallAdd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "installmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallmentCallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallmentCallResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Records a call about an unpaid installment",
+        "x-permission": "billing.charge"
+      }
+    },
+    "/reports/{key}": {
+      "get": {
+        "operationId": "reportRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportKey"
+            }
+          },
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InstallmentBasis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchIds",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportIdList"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportGroupBy"
+            }
+          },
+          {
+            "in": "query",
+            "name": "memberIds",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportIdList"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportPeriod"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "One report with its figures, series and groups",
+        "x-permission": "reports.finance | reports.activity | billing.view"
+      }
+    },
+    "/reports/{key}/rows": {
+      "get": {
+        "operationId": "reportRowsRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportKey"
+            }
+          },
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InstallmentBasis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchIds",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportIdList"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportGroupBy"
+            }
+          },
+          {
+            "in": "query",
+            "name": "memberIds",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportIdList"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReportPeriod"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rowsKey",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRows"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The rows behind a figure or a group of a report",
+        "x-permission": "reports.finance | reports.activity | billing.view"
       }
     },
     "/scheduling/appointment-types": {

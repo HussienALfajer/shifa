@@ -10,6 +10,7 @@
 // with no rate today while other currencies are refused.
 import { workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { auditOf } from './credit-support.ts';
 import {
   allocationsOf,
   issued,
@@ -286,6 +287,15 @@ describe('POST /billing/payments: the cashier’s allocation (criterion 30)', ()
       [cleaning?.id, 65000n],
       [visit?.id, 35000n],
     ]);
+    // A-12-02: choosing which doctor's line is paid leaves its trace, ids only; the order taken by
+    // itself does not.
+    const audit = await auditOf(w.day.clinic.clinicId, 'billing.allocation_chosen');
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({
+      actorId: w.desk.userId,
+      targetId: receipt.id,
+      data: { lines: 2, lineIds: [cleaning?.id, visit?.id] },
+    });
   });
 
   it('gives a hand-computed month of collections per doctor and service', async () => {

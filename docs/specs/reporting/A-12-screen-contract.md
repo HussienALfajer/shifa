@@ -25,6 +25,17 @@ The rules of [A-06's contract](../billing/A-06-screen-contract.md) hold unchange
 - **`ReportFile`**: `id`, `reportKey`, `format` (`xlsx`, `pdf`), `filters`, `state` (`preparing`, `ready`, `failed`, `expired`), `rows`, `bytes`, `createdAt`, `expiresAt`.
 - **`ExportJob`**: `id`, `state` (`waiting`, `running`, `stopped`, `ready`, `failed`, `deleted`, `expired`), `startedBy`, `startedAt`, `withFiles`, `clinical`, `place` (when waiting), `step` (`tables`, `books`, `files`, `seal`), `progressPct`, `parts[]` (`n`, `name`, `bytes`, `sha256`, `downloadedAt`), `expiresAt`, `mine`, `allowed[]` (`download`, `delete`, `cancel`, `restart`).
 
+### As built in A-12-02
+What the shapes above became; the drawings are unchanged.
+- A value (`figures[].value`, `series[].values[]`, `groups[].values[]`, `cells[]`) is a `ReportCell`: an object with one of `money`, `count`, `percent`, `text`, `code`, `date`, or none (an empty cell). A column's `type` gains `code` (a key the page words) and `rows` (its cells open their rows).
+- `GET /reports/:key/rows` answers its own `columns[]`; a group opens with `<column key>:<group key>`.
+- `branchIds` and `memberIds` travel in the query as ids joined by commas.
+- `unconverted[]` names its `figure`; `series[]` always has `day`, with `seriesKeys[]` beside it; `attention[]` has `report` (the report that lists it) in place of `link`.
+- `revenue` with doctors chosen has neither `received` nor `reconciliation`: money received belongs to receipts, not to a doctor's lines. `received` as a column exists only by branch, day and month.
+- A receipt is shared among its allocations, and an invoice among its lines, by the running total of the weights, rounded: the shares add up exactly.
+- The patients' `credit` stands in the clinic's base currency, beside the ages; it is everyone's only for a reader of every branch.
+- `appointments` has the figure `walkIns` (gap 9). A group or a line of `installments` carries `installment` (`id`, `phone`, `overdueDays`, `lastCall`).
+
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 

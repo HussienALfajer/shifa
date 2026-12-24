@@ -1,0 +1,288 @@
+// The events of «الإيراد والتحصيل» (spec A-12 criteria 8–10; slice A-12-02), as CTEs for events.ts.
+// * `issued`: each invoice's lines at its issue, after discounts, and as minus at its void; the
+//   invoice's own discount is shared among its lines. `discounts` goes the same way; `voided` is
+//   what was voided, positive.
+// * `collected`: what each allocation is worth. A receipt collected X = cash − credit it added +
+//   credit it used or refunded − rounding, shared among its allocations by their worth in its
+//   currency, exactly (`collected` CTE; A-12-03 pays doctors by its `base`).
+// * A deposit on an invoice not issued yet is credit added; when the invoice is issued it is
+//   credit used and collected, on that day.
+// * Every part is converted once at its moment's rate, and `received` is their sum: when the
+//   allocations of a receipt do not cover what was applied, the rest is `gap`, the difference the
+//   page shows as an error.
+// A year is tens of thousands of documents (criterion 7), so each table is read once and joined
+// whole, a document's day and rate are worked out once, and pools sort by their id first. The
+// tenant is row security's: joins go by id.
+import {
+  invoice,
+  invoiceLine,
+  patientCreditEntry,
+  paymentAllocation,
+  receipt,
+  receiptInvoice,
+  receiptLine,
+} from '@shifa/db';
+import { type SQL, sql } from 'drizzle-orm';
+import { convertedSql, memberSql, periodSql, reportRateSql, withinSql } from './events.ts';
+import type { ReportScope } from './report-scope.ts';
+import { sharedRows } from './shares.ts';
+
+const text = (value: string): SQL => sql.raw(`'${value}'`);
+const NONE = sql`null::uuid as category_id, null::text as source`;
+const dayOf = (at: SQL): SQL => sql`(${at} at time zone s.tz)::date as day`;
+
+/**
+ * Invoices at their issue (`sign` 1) and at their void (−1), with each line's net and base; only
+ * an invoice with a discount of its own (`cuts`) has one to share.
+ */
+function invoiceCtes(s: ReportScope): SQL {
+  const at = (column: SQL, sign: SQL) => sql`
+    select ${sign} as sign, ${periodSql(column)} as p, i.id, i.branch_id, i.patient_id, i.currency,
+      i.total_minor, i.base_total_minor, coalesce(i.base_rate, 1) as base_rate, ${column} as at,
+      i.discount_kind is not null as cuts, ${dayOf(column)},
+      ${reportRateSql(sql`i.issued_at`)} as rate
+    from days s join ${invoice} i on i.branch_id = s.branch and i.issued_at is not null
+      and ${withinSql(s, column)}
+    where ${periodSql(column)} is not null`;
+  return sql`
+    inv as materialized (
+      ${at(sql`i.issued_at`, sql`1`)} union all ${at(sql`i.voided_at`, sql`-1`)}
+    ),
+    inv_cut as (${sharedRows({
+      from: sql`(select v.id, v.sign, v.p, v.total_minor, l.position, l.total_minor as line_total
+          from inv v join ${invoiceLine} l on l.invoice_id = v.id where v.cuts)`,
+      pool: sql`id, sign, p`,
+      order: sql`position`,
+      weight: sql`line_total`,
+      total: sql`"cut_all" - total_minor`,
+      as: 'cut',
+    })}),
+    inv_net as (${sharedRows({
+      from: sql`(select v.*, l.position, l.service_id, l.doctor_member_id,
+          l.gross_minor - l.total_minor + coalesce(c.cut, 0) as off,
+          l.total_minor - coalesce(c.cut, 0) as net
+        from inv v join ${invoiceLine} l on l.invoice_id = v.id
+        left join inv_cut c on c.id = v.id and c.sign = v.sign and c.p = v.p
+          and c.position = l.position)`,
+      pool: sql`id, sign, p`,
+      order: sql`position`,
+      weight: sql`net`,
+      total: sql`base_total_minor`,
+      as: 'base',
+    })})`;
+}
+
+/**
+ * The receipts of the period, the deposits of drafts issued in it, and what each collected.
+ * `held`: taken for (or given back from) an invoice not issued at that time.
+ */
+export function collectedCtes(s: ReportScope): SQL {
+  const signed = (column: SQL) =>
+    sql`sum(case when l.direction = 'in' then ${column} else -${column} end)`;
+  const credit = (sources: SQL) =>
+    sql`coalesce(sum(e.amount_minor) filter (where e.source in (${sources})), 0)`;
+  return sql`
+    taken as materialized (
+      select ${periodSql(sql`r.created_at`)} as p, ${dayOf(sql`r.created_at`)}, r.id, r.kind,
+        r.branch_id, r.patient_id, r.created_at as at, coalesce(r.rounding_base_minor, 0) as rounding,
+        ${reportRateSql(sql`r.created_at`)} as rate
+      from days s join ${receipt} r on r.branch_id = s.branch and ${withinSql(s, sql`r.created_at`)}
+      where ${periodSql(sql`r.created_at`)} is not null
+    ),
+    opened as materialized (
+      select ${periodSql(sql`i.issued_at`)} as p, ${dayOf(sql`i.issued_at`)}, i.id as invoice_id,
+        i.issued_at, i.branch_id, ${reportRateSql(sql`i.issued_at`)} as rate, ri.applied_minor, r.id,
+        r.kind, r.patient_id, r.created_at, coalesce(r.rounding_base_minor, 0) as rounding
+      from ${receipt} r
+      join ${receiptInvoice} ri on ri.receipt_id = r.id
+      join ${invoice} i on i.id = ri.invoice_id and r.created_at <= i.issued_at
+        and ${withinSql(s, sql`i.issued_at`)}
+      join days s on s.branch = i.branch_id
+      where r.kind in ('deposit', 'refund') and ${periodSql(sql`i.issued_at`)} is not null
+    ),
+    needed as materialized (
+      select * from taken
+      union all
+      -- Taken in no period (\`p\` null): only what it held counts, at its invoice's rate.
+      select distinct null, null::date, o.id, o.kind, o.branch_id, o.patient_id, o.created_at,
+        o.rounding, null::numeric
+      from opened o where not exists (select 1 from taken t where t.id = o.id)
+    ),
+    cash as materialized (
+      select l.receipt_id, l.currency as cur, ${signed(sql`l.amount_minor`)}::bigint as own,
+        ${signed(sql`l.base_equivalent_minor`)}::bigint as base
+      from needed n join ${receiptLine} l on l.receipt_id = n.id and not l.credit
+      group by l.receipt_id, l.currency
+    ),
+    facts as materialized (
+      select r.*, m.receipt_id is not null as cash, m.currencies, coalesce(c.added, 0) as added,
+        coalesce(c.used, 0) as used, coalesce(c.refunded, 0) as refunded,
+        coalesce(m.base, 0) - coalesce(c.added, 0) + coalesce(c.used, 0) + coalesce(c.refunded, 0)
+          - r.rounding as x,
+        coalesce(a.applied, 0) as applied, coalesce(a.invoices, 0) as invoices,
+        -- A refund that took nothing back from lines gave back a draft's deposit.
+        case r.kind
+          when 'deposit' then exists (select 1 from ${receiptInvoice} ri
+            join ${invoice} i on i.id = ri.invoice_id
+            where ri.receipt_id = r.id and (i.issued_at is null or i.issued_at >= r.at))
+          when 'refund' then coalesce(a.applied, 0) > 0 and not exists (
+            select 1 from ${paymentAllocation} pa where pa.receipt_id = r.id)
+          else false end as held
+      from needed r
+      left join (select receipt_id, sum(base) as base, count(*) as currencies from cash
+        group by receipt_id) m
+        on m.receipt_id = r.id
+      left join (
+        select e.receipt_id, ${credit(sql`'receipt_residue', 'deposit', 'refund_to_credit'`)} as added,
+          -${credit(sql`'applied'`)} as used, -${credit(sql`'refunded'`)} as refunded
+        from ${patientCreditEntry} e where e.receipt_id in (select id from needed)
+        group by e.receipt_id
+      ) c on c.receipt_id = r.id
+      left join (
+        select ri.receipt_id, sum(ri.applied_minor * coalesce(ri.rate, 1)) as applied,
+          count(*) as invoices
+        from needed n join ${receiptInvoice} ri on ri.receipt_id = n.id group by ri.receipt_id
+      ) a on a.receipt_id = r.id    ),
+    settled as (
+      select o.p, o.day, o.invoice_id, o.issued_at as at, o.branch_id, o.rate, sum(f.x) as held_base,
+        sum(case when f.kind = 'refund' then -o.applied_minor else o.applied_minor end) as held_own,
+        (array_agg(o.id order by f.at desc, o.id desc) filter (where f.kind = 'deposit'))[1] as doc_id,
+        min(f.patient_id::text)::uuid as patient_id
+      from opened o join facts f on f.id = o.id and f.held
+      group by o.p, o.day, o.invoice_id, o.issued_at, o.branch_id, o.rate
+    ),
+    settled_all as materialized (
+      select d.*,
+        coalesce((select sum(e.amount_minor) from ${patientCreditEntry} e
+          where e.invoice_id = d.invoice_id and e.source = 'deposit_excess'), 0) as excess,
+        coalesce((select sum(pa.amount_minor) from ${paymentAllocation} pa
+          join facts f on f.id = pa.receipt_id and f.held and f.kind = 'deposit'
+          where pa.invoice_id = d.invoice_id), 0) as given
+      from settled d
+    ),
+    parts as (
+      select f.p, f.day, f.rate, f.id as pool, f.id as doc_id, f.at, f.branch_id, f.patient_id,
+        pa.id as allocation_id, pa.invoice_id, pa.invoice_line_id, pa.amount_minor as own,
+        l.doctor_member_id, l.service_id, i.currency as cur,
+        abs(pa.amount_minor) * coalesce(ri.rate, 1) as weight, f.x as worth, f.applied as whole
+      from facts f
+      join ${paymentAllocation} pa on pa.receipt_id = f.id
+      join ${invoiceLine} l on l.id = pa.invoice_line_id
+      join ${invoice} i on i.id = pa.invoice_id
+      -- "coalesce": PostgreSQL would take the two for independent, expect no rows and look a year up
+      -- one by one.
+      join ${receiptInvoice} ri on ri.receipt_id = pa.receipt_id
+        and coalesce(ri.invoice_id = pa.invoice_id, false)
+      where f.p is not null and not f.held
+      union all
+      select d.p, d.day, d.rate, d.invoice_id, f.id, d.at, d.branch_id, f.patient_id,
+        pa.id, pa.invoice_id, pa.invoice_line_id, pa.amount_minor, l.doctor_member_id, l.service_id,
+        i.currency, pa.amount_minor * f.x / nullif(ri.applied_minor, 0),
+        case when d.given = d.held_own then d.held_base
+          else round(d.held_base * d.given / nullif(d.held_own, 0)) end, null
+      from settled_all d
+      join ${paymentAllocation} pa on pa.invoice_id = d.invoice_id
+      join ${invoiceLine} l on l.id = pa.invoice_line_id
+      join ${invoice} i on i.id = pa.invoice_id
+      join facts f on f.id = pa.receipt_id and f.held and f.kind = 'deposit'
+      join ${receiptInvoice} ri on ri.receipt_id = pa.receipt_id and ri.invoice_id = pa.invoice_id
+    ),
+    collected as (${sharedRows({
+      from: sql`parts`,
+      pool: sql`pool, p`,
+      order: sql`allocation_id`,
+      weight: sql`weight`,
+      // Allocations that do not cover what was applied collect their part only: the gap shows.
+      total: sql`case when whole is null or whole = "base_all" then worth
+        else round(worth * "base_all" / nullif(whole, 0)) end`,
+      as: 'base',
+    })}),
+    priced as materialized (
+      select p, day, pool, doc_id, at, branch_id, patient_id, invoice_id, invoice_line_id,
+        doctor_member_id, service_id, cur, own, base, round(base * rate) as val
+      from collected
+    ),
+    got as materialized (
+      select p, pool, sum(base) as base, sum(val) as val from priced group by p, pool
+    )`;
+}
+
+const receiptEvent = (kind: string, amount: SQL, only: SQL): SQL => sql`
+  select p, ${text(kind)} as kind, at, day, branch_id, null::uuid as doctor_id,
+    null::uuid as service_id, 'receipt' as doc, doc_id, patient_id, null::text as cur,
+    null::numeric as own, ${amount} as val from rounded where ${only}`;
+
+/** What each receipt's cash became, and the cash itself by currency at the worth of its parts. */
+const RECEIVED = sql`,
+  moved as (
+    select f.p, f.day, f.at, f.branch_id, f.patient_id, f.id as doc_id, f.id as pool, true as main,
+      f.rate, f.added + case when f.held and f.kind = 'deposit' then f.x else 0 end as added, f.used,
+      f.refunded - case when f.held and f.kind = 'refund' then f.x else 0 end as refunded,
+      f.rounding + case when not f.held and f.invoices > 0 and f.applied = 0 then f.x else 0 end
+        as rounding,
+      case when f.held or (f.invoices > 0 and f.applied = 0) then 0
+        else f.x - coalesce(c.base, 0) end as gap, f.cash, f.currencies, coalesce(c.val, 0) as v_collected
+    from facts f left join got c on c.p = f.p and c.pool = f.id where f.p is not null
+    union all
+    select d.p, d.day, d.at, d.branch_id, d.patient_id, d.doc_id, d.invoice_id, false, d.rate,
+      d.excess, d.held_base, 0, d.held_base - coalesce(c.base, 0) - d.excess, 0, false, 0,
+      coalesce(c.val, 0)
+    from settled_all d left join got c on c.p = d.p and c.pool = d.invoice_id
+  ),
+  converted as (
+    select m.*, round(m.added * m.rate) as v_added, round(m.used * m.rate) as v_used,
+      round(m.refunded * m.rate) as v_refunded, round(m.gap * m.rate) as v_gap
+    from moved m
+  ),
+  -- No cash moved: the parts add up to nothing in the reporting currency too.
+  rounded as materialized (
+    select v.*, case when v.cash then round(v.rounding * v.rate)
+      else v.v_used + v.v_refunded - v.v_collected - v.v_added - v.v_gap end as v_rounding
+    from converted v
+  ),
+  -- A receipt in several currencies: each at its own worth, the last takes what is left, so the
+  -- lines add up to the receipt.
+  received as (
+    select r.*, case when row_number() over one < currencies then part
+      else total - coalesce(sum(part) over one, 0) + coalesce(part, 0) end as val
+    from (
+      select u.p, u.at, u.day, u.branch_id, u.patient_id, u.doc_id, k.cur, k.own,
+        u.v_collected + u.v_added - u.v_used - u.v_refunded + u.v_rounding + u.v_gap as total,
+        round(k.base * u.rate) as part, u.currencies
+      from rounded u join cash k on k.receipt_id = u.doc_id where u.main and u.cash
+    ) r
+    window one as (partition by doc_id, p order by cur rows unbounded preceding)
+  )`;
+
+/** All of the report's events; the reconciliation's parts are left out with doctors chosen. */
+export function revenueEvents(s: ReportScope): SQL {
+  const invoiceEvent = (kind: string, own: SQL, base: SQL, only: SQL) => sql`
+    select p, ${text(kind)} as kind, at, day, branch_id, doctor_member_id, service_id, 'invoice', id,
+      patient_id, currency, ${own}, ${convertedSql(s, base, sql`rate`, own, sql`currency`)}
+    from inv_net where ${only} and ${memberSql(s, sql`doctor_member_id`)}`;
+  const cutBase = sql`(case when base_total_minor is not null then off / base_rate end)`;
+  const all = s.memberIds.length === 0;
+  const parts = all
+    ? sql`
+      union all ${receiptEvent('creditAdded', sql`v_added`, sql`added <> 0`)}
+      union all ${receiptEvent('creditUsed', sql`v_used`, sql`used <> 0`)}
+      union all ${receiptEvent('creditRefunded', sql`v_refunded`, sql`refunded <> 0`)}
+      union all ${receiptEvent('rounding', sql`v_rounding`, sql`rounding <> 0 or v_rounding <> 0`)}
+      union all ${receiptEvent('gap', sql`v_gap`, sql`gap <> 0`)}
+      union all select p, 'received', at, day, branch_id, null, null, 'receipt', doc_id, patient_id,
+        cur, own, val from received`
+    : sql``;
+  return sql`${invoiceCtes(s)}, ${collectedCtes(s)}${all ? RECEIVED : sql``},
+    listed (p, kind, at, day, branch_id, doctor_id, service_id, doc, doc_id, patient_id, cur, own, val)
+      as (
+      ${invoiceEvent('issued', sql`sign * net`, sql`sign * base`, sql`true`)}
+      union all ${invoiceEvent('voided', sql`net`, sql`base`, sql`sign < 0`)}
+      union all ${invoiceEvent('discounts', sql`sign * off`, sql`sign * ${cutBase}`, sql`off <> 0`)}
+      union all
+      select p, 'collected', at, day, branch_id, doctor_member_id, service_id, 'receipt', doc_id,
+        patient_id, cur, own, val
+      from priced where ${memberSql(s, sql`doctor_member_id`)}
+      ${parts}
+    ),
+    events as (select listed.*, ${NONE}, null::text as note from listed)`;
+}

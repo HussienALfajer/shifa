@@ -8250,9 +8250,172 @@
           "message": "Something the bundle added was changed since"
         }
       }
+    },
+    {
+      "name": "the revenue report of a month",
+      "schema": "Report",
+      "body": {
+        "key": "revenue",
+        "filters": {
+          "period": "custom",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "branchIds": ["01960000-0000-4000-8000-0000000000f1"],
+          "memberIds": [],
+          "currency": "USD",
+          "groupBy": "doctor",
+          "basis": null
+        },
+        "comparedTo": { "from": "2026-10-01", "to": "2026-10-31" },
+        "coverage": { "branches": 1, "ofBranches": 1 },
+        "figures": [
+          {
+            "key": "collected",
+            "value": { "money": { "currency": "USD", "minor": "5000" } },
+            "own": [{ "currency": "USD", "minor": "5000" }],
+            "previous": { "money": { "currency": "USD", "minor": "4000" } },
+            "changePct": "25",
+            "rowsKey": "collected"
+          }
+        ],
+        "seriesKeys": ["collected"],
+        "series": [
+          {
+            "day": "2026-11-01",
+            "values": [{ "money": { "currency": "USD", "minor": "5000" } }]
+          }
+        ],
+        "columns": [{ "key": "collected", "type": "money", "rows": true }],
+        "groups": [
+          {
+            "key": "01960000-0000-7000-8000-0000000000a1",
+            "label": "طبيب تجريبي",
+            "values": [{ "money": { "currency": "USD", "minor": "5000" } }],
+            "rowsKey": "collected:01960000-0000-7000-8000-0000000000a1",
+            "installment": null
+          }
+        ],
+        "rowCount": 1,
+        "unconverted": [
+          { "figure": "collected", "amount": { "currency": "TRY", "minor": "700" }, "count": 1 }
+        ],
+        "reconciliation": {
+          "received": { "currency": "USD", "minor": "5000" },
+          "collected": { "currency": "USD", "minor": "5000" },
+          "creditAdded": { "currency": "USD", "minor": "0" },
+          "creditUsed": { "currency": "USD", "minor": "0" },
+          "creditRefunded": { "currency": "USD", "minor": "0" },
+          "rounding": { "currency": "USD", "minor": "0" },
+          "difference": { "currency": "USD", "minor": "0" },
+          "ok": true
+        },
+        "byWeekday": [],
+        "byLeadTime": [
+          {
+            "key": "same_day",
+            "booked": 4,
+            "seen": 3,
+            "cancelled": 0,
+            "noShow": 1,
+            "noShowRate": "25"
+          }
+        ],
+        "generatedAt": "2026-12-01T06:00:00.000Z",
+        "timeZone": "Asia/Damascus",
+        "allowed": ["export"]
+      }
+    },
+    {
+      "name": "the rows of overdue installments",
+      "schema": "ReportRows",
+      "body": {
+        "columns": [{ "key": "patient", "type": "text", "rows": false }],
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000a2",
+            "at": "2026-11-05T06:00:00.000Z",
+            "cells": [{ "text": "مريض تجريبي" }],
+            "own": { "currency": "SYP", "minor": "150000" },
+            "link": { "kind": "invoice", "id": "01960000-0000-7000-8000-0000000000a3" },
+            "installment": {
+              "id": "01960000-0000-7000-8000-0000000000a2",
+              "phone": "+963900000001",
+              "overdueDays": 12,
+              "lastCall": {
+                "result": "promised",
+                "promisedOn": "2026-11-20",
+                "at": "2026-11-15T09:00:00.000Z",
+                "byName": "موظف تجريبي"
+              }
+            }
+          }
+        ],
+        "total": null,
+        "count": 1,
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "the reports home",
+      "schema": "ReportsHome",
+      "body": {
+        "month": "2026-11",
+        "currency": "SYP",
+        "cards": [{ "key": "receivables", "figure": null, "series": [] }],
+        "statements": null,
+        "attention": [{ "key": "unbooked", "count": 2, "amount": null, "report": "follow_ups" }],
+        "generatedAt": "2026-12-01T06:00:00.000Z",
+        "timeZone": "Asia/Damascus"
+      }
+    },
+    {
+      "name": "a call without an answer",
+      "schema": "InstallmentCallResult",
+      "body": {
+        "installmentId": "01960000-0000-7000-8000-0000000000a2",
+        "lastCall": {
+          "result": "no_answer",
+          "promisedOn": null,
+          "at": "2026-11-15T09:00:00.000Z",
+          "byName": null
+        }
+      }
+    },
+    {
+      "name": "error installment_paid",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "installment_paid",
+          "message": "This installment is not owed any more"
+        }
+      }
+    },
+    {
+      "name": "error report_timeout",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "report_timeout",
+          "message": "The report took too long; choose a shorter period"
+        }
+      }
     }
   ],
   "invalid": [
+    {
+      "name": "a call with an unknown result",
+      "schema": "InstallmentCallResult",
+      "body": {
+        "installmentId": "01960000-0000-7000-8000-0000000000a2",
+        "lastCall": {
+          "result": "paid",
+          "promisedOn": null,
+          "at": "2026-11-15T09:00:00.000Z",
+          "byName": null
+        }
+      }
+    },
     {
       "name": "a drug in an unknown state",
       "schema": "Drug",

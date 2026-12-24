@@ -180,4 +180,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
+  installment_paid: 'This installment is not owed any more',
+  report_timeout: 'The report took too long; choose a shorter period',
 };

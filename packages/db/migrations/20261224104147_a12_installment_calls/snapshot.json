@@ -1,0 +1,755 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f4b29b02-6daf-4139-8f1d-ccfd163f393a",
+  "prevIds": [
+    "53440271-c916-42c5-b710-376f3e7f9e9d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_call"
+      ],
+      "writes": [
+        "s|tbl|public.installment_call",
+        "n|tbl|public.installment_call",
+        "e|tbl|public.installment_call",
+        "n|rel|public.installment_call",
+        "n|type|public.installment_call",
+        "n|rel|public.installment_call_pkey",
+        "n|rel|public.installment_call_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_movement",
+        "cash_movement_tenant_id_created_at_expense_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_movement_tenant_id_created_at_expense_idx",
+        "n|idx|public.cash_movement_tenant_id_created_at_expense_idx",
+        "e|idx|public.cash_movement_tenant_id_created_at_expense_idx",
+        "n|rel|public.cash_movement_tenant_id_created_at_expense_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_movement",
+        "n|sch|public",
+        "n|col|public.cash_movement.tenant_id",
+        "n|col|public.cash_movement.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_session",
+        "cash_session_tenant_id_branch_id_counted_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_session_tenant_id_branch_id_counted_at_idx",
+        "n|idx|public.cash_session_tenant_id_branch_id_counted_at_idx",
+        "e|idx|public.cash_session_tenant_id_branch_id_counted_at_idx",
+        "n|rel|public.cash_session_tenant_id_branch_id_counted_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_session",
+        "n|sch|public",
+        "n|col|public.cash_session.tenant_id",
+        "n|col|public.cash_session.branch_id",
+        "n|col|public.cash_session.counted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "installment_call",
+        "installment_call_tenant_id_installment_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.installment_call_tenant_id_installment_id_created_at_idx",
+        "n|idx|public.installment_call_tenant_id_installment_id_created_at_idx",
+        "e|idx|public.installment_call_tenant_id_installment_id_created_at_idx",
+        "n|rel|public.installment_call_tenant_id_installment_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.installment_call",
+        "n|sch|public",
+        "n|col|public.installment_call.tenant_id",
+        "n|col|public.installment_call.installment_id",
+        "n|col|public.installment_call.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_branch_id_issued_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_branch_id_issued_at_idx",
+        "n|idx|public.invoice_tenant_id_branch_id_issued_at_idx",
+        "e|idx|public.invoice_tenant_id_branch_id_issued_at_idx",
+        "n|rel|public.invoice_tenant_id_branch_id_issued_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.branch_id",
+        "n|col|public.invoice.issued_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_tenant_id_branch_id_voided_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_tenant_id_branch_id_voided_at_idx",
+        "n|idx|public.invoice_tenant_id_branch_id_voided_at_idx",
+        "e|idx|public.invoice_tenant_id_branch_id_voided_at_idx",
+        "n|rel|public.invoice_tenant_id_branch_id_voided_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.tenant_id",
+        "n|col|public.invoice.branch_id",
+        "n|col|public.invoice.voided_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient",
+        "patient_tenant_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_tenant_id_created_at_idx",
+        "n|idx|public.patient_tenant_id_created_at_idx",
+        "e|idx|public.patient_tenant_id_created_at_idx",
+        "n|rel|public.patient_tenant_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_bundle_application",
+        "plan_bundle_application_tenant_id_follow_up_on_idx"
+      ],
+      "writes": [
+        "s|idx|public.plan_bundle_application_tenant_id_follow_up_on_idx",
+        "n|idx|public.plan_bundle_application_tenant_id_follow_up_on_idx",
+        "e|idx|public.plan_bundle_application_tenant_id_follow_up_on_idx",
+        "n|rel|public.plan_bundle_application_tenant_id_follow_up_on_idx"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle_application",
+        "n|sch|public",
+        "n|col|public.plan_bundle_application.tenant_id",
+        "n|col|public.plan_bundle_application.follow_up_on"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "receipt",
+        "receipt_tenant_id_branch_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.receipt_tenant_id_branch_id_created_at_idx",
+        "n|idx|public.receipt_tenant_id_branch_id_created_at_idx",
+        "e|idx|public.receipt_tenant_id_branch_id_created_at_idx",
+        "n|rel|public.receipt_tenant_id_branch_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.tenant_id",
+        "n|col|public.receipt.branch_id",
+        "n|col|public.receipt.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_call"
+      ],
+      "writes": [
+        "s|fk|public.installment_call.installment_call_tenant_id_tenant_id_fkey",
+        "n|fk|public.installment_call.installment_call_tenant_id_tenant_id_fkey",
+        "e|fk|public.installment_call.installment_call_tenant_id_tenant_id_fkey",
+        "n|con|public.installment_call.installment_call_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.installment_call",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.installment_call.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "installment_call"
+      ],
+      "writes": [
+        "s|fk|public.installment_call.installment_call_installment_fk",
+        "n|fk|public.installment_call.installment_call_installment_fk",
+        "e|fk|public.installment_call.installment_call_installment_fk",
+        "n|con|public.installment_call.installment_call_installment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.installment_call",
+        "n|sch|public",
+        "n|tbl|public.installment",
+        "n|sch|public",
+        "n|col|public.installment_call.tenant_id",
+        "n|col|public.installment_call.installment_id",
+        "n|col|public.installment.tenant_id",
+        "n|col|public.installment.id",
+        "e|uniqueness|public.installment.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "installment_call",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "result",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "promised_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_movement",
+        "name": "cash_movement_tenant_id_created_at_expense_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"kind\" = 'expense'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_session",
+        "name": "cash_session_tenant_id_branch_id_counted_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "counted_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"counted_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_tenant_id_installment_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "installment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_branch_id_issued_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issued_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"issued_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_tenant_id_branch_id_voided_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "voided_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"voided_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient",
+        "name": "patient_tenant_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_tenant_id_follow_up_on_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "follow_up_on",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"follow_up_on\" is not null and \"undone_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_tenant_id_branch_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_installment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "installment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "installment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "command_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "installment_call",
+        "name": "installment_call_result_check",
+        "value": "\"result\" in ('promised', 'no_answer', 'wrong_number') and (\"result\" = 'promised') = (\"promised_on\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
