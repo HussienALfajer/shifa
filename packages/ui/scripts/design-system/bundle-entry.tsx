@@ -62,6 +62,7 @@ import {
 } from './compound-a08.tsx';
 import { MessageTaskRow } from './compound-a09.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
+import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -159,6 +160,9 @@ const COMPONENTS = {
   MessageBubble,
   MessageTaskRow,
   NoticeItem,
+  FigureTile,
+  ReportChart,
+  ReportTable,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;
