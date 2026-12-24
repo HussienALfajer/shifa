@@ -102,8 +102,9 @@ function twin(real: Body) {
 /** What an event says, without what names one delivery or one account. */
 function facts(event: GatewayEvent | null) {
   if (event === null) return null;
-  const { hash: _hash, me, ...rest } = event;
+  const { me, ...rest } = event;
   const out: Record<string, unknown> = { ...rest, linked: numberOf(me) !== null };
+  delete out['hash'];
   for (const own of ['messageId', 'key', 'before']) {
     if (own in out) out[own] = out[own] === null ? null : 'present';
   }

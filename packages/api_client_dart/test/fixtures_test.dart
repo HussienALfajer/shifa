@@ -243,7 +243,7 @@ final _decoders = <String, Object Function(_Json)>{
   'PatientMovements': (json) => PatientMovements.fromJson(json).toJson(),
   'RefundPreview': (json) => RefundPreview.fromJson(json).toJson(),
   'CommissionRules': (json) => CommissionRules.fromJson(json).toJson(),
-  // A-09-02: the clinic's and the platform's WhatsApp, a phone's proof and claim.
+  // A-09-02: WhatsApp of a clinic and the platform, a phone's proof and claim.
   'WhatsAppState': (json) => WhatsAppState.fromJson(json).toJson(),
   'WhatsAppRisk': (json) => WhatsAppRisk.fromJson(json).toJson(),
   'WhatsAppQr': (json) => WhatsAppQr.fromJson(json).toJson(),

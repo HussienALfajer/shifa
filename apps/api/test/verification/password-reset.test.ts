@@ -102,7 +102,13 @@ describe('setting a forgotten password', () => {
     const [admin] = await su()
       .select({ phone: user.phoneNumber })
       .from(user)
-      .where(eq(user.id, (await call(w.app, 'GET', '/auth/session', w.admin.cookie)).json<{ userId: string }>().userId));
+      .where(
+        eq(
+          user.id,
+          (await call(w.app, 'GET', '/auth/session', w.admin.cookie)).json<{ userId: string }>()
+            .userId,
+        ),
+      );
     const answers = [];
     for (const phone of [clinic.ownerPhone, admin?.phone ?? '', w.phone()]) {
       const proof = started(await startReset(w, phone));
@@ -124,7 +130,10 @@ describe('setting a forgotten password', () => {
     await su().update(user).set({ phoneNumber: w.phone() }).where(eq(user.id, moved.userId));
     expect(errorCode(await complete(second.id, second.cookie))).toBe('proof_expired');
     w.clock.advanceBy(10 * MINUTE);
-    expect(await statusOf(first.id, first.cookie)).toMatchObject({ state: 'expired', result: null });
+    expect(await statusOf(first.id, first.cookie)).toMatchObject({
+      state: 'expired',
+      result: null,
+    });
     expect(errorCode(await complete(first.id, first.cookie))).toBe('proof_expired');
   });
 });

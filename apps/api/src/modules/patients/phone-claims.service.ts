@@ -99,11 +99,7 @@ export class PatientPhoneClaimsService {
       .select()
       .from(patient)
       .where(
-        and(
-          eq(patient.contactPhone, phoneE164),
-          eq(patient.state, 'active'),
-          visibleChart(viewer),
-        ),
+        and(eq(patient.contactPhone, phoneE164), eq(patient.state, 'active'), visibleChart(viewer)),
       )
       .orderBy(asc(patient.fileNumber));
   }

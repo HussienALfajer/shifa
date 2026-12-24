@@ -20,7 +20,7 @@ import { and, eq, lt } from 'drizzle-orm';
 import type { TicketLinks } from '../identity/index.ts';
 import { optInInvites } from '../messaging/index.ts';
 import { chartPhones } from '../patients/index.ts';
-import { branchValues,QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
+import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import type { DayOccurrence } from './day.ts';
 import { ticketExpiry, ticketRowId, ticketToken, ticketTokenHash } from './ticket-token.ts';
 

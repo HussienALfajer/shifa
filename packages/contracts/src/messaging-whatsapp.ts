@@ -140,9 +140,7 @@ export const ResumeWhatsApp = z
   .meta({ id: 'ResumeWhatsApp' });
 export type ResumeWhatsApp = z.infer<typeof ResumeWhatsApp>;
 
-export const TestWhatsApp = z
-  .strictObject({ commandId: z.uuid() })
-  .meta({ id: 'TestWhatsApp' });
+export const TestWhatsApp = z.strictObject({ commandId: z.uuid() }).meta({ id: 'TestWhatsApp' });
 export type TestWhatsApp = z.infer<typeof TestWhatsApp>;
 
 export const WhatsAppTestState = z
@@ -164,9 +162,7 @@ export const WhatsAppTest = z
   .meta({ id: 'WhatsAppTest' });
 export type WhatsAppTest = z.infer<typeof WhatsAppTest>;
 
-export const WhatsAppTestParams = z
-  .object({ id: z.uuid() })
-  .meta({ id: 'WhatsAppTestParams' });
+export const WhatsAppTestParams = z.object({ id: z.uuid() }).meta({ id: 'WhatsAppTestParams' });
 
 /** The poster and the card reception shows (improvement 3). */
 export const OptInPoster = OptInInvite.extend({ clinicName: z.string() }).meta({

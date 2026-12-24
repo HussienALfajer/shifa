@@ -44,10 +44,8 @@ describe('finding a claim', () => {
     const phone = w.phone();
     const first = await registered(w, desk, { contactPhone: phone });
     const second = await registered(w, desk, { contactPhone: phone });
-    const gone: ChartBody & { updatedAt?: string } = await registered(w, desk, {
-      contactPhone: phone,
-    });
-    const archived = await archive(w, clinic.owner.cookie, gone.id, gone.updatedAt ?? '');
+    const gone = await registered(w, desk, { contactPhone: phone });
+    const archived = await archive(w, clinic.owner.cookie, gone.id, gone.updatedAt);
     expect(archived.statusCode, archived.body).toBe(200);
     await registered(w, other.owner.cookie, { contactPhone: phone });
 

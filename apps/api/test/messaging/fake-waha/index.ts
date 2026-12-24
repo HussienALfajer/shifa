@@ -270,9 +270,7 @@ export class FakeWaha {
     app.get<{ Params: { name: string; lid: string } }>('/api/:name/lids/:lid', (req, reply) => {
       const { name, lid } = req.params;
       this.#record('GET', '/api/:name/lids/:lid', { session: name, lid });
-      return this.#find(name, reply)
-        ? reply.send({ lid, pn: this.lids.get(lid) ?? null })
-        : reply;
+      return this.#find(name, reply) ? reply.send({ lid, pn: this.lids.get(lid) ?? null }) : reply;
     });
     for (const path of ['/api/sendSeen', '/api/startTyping', '/api/stopTyping']) {
       app.post<{ Body: Payload }>(path, (req, reply) => {

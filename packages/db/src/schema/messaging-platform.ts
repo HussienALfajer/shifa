@@ -31,7 +31,7 @@ const oneOf = (values: readonly string[]) => sql.raw(values.map((v) => `'${v}'`)
 /** The id of platform_whatsapp's one row. */
 export const PLATFORM_WHATSAPP_ID = '00000000-0000-4000-8000-000000000001';
 
-export const platformWhatsapp =pgTable(
+export const platformWhatsapp = pgTable(
   'platform_whatsapp',
   {
     /** Always the same: there is one platform number. */
@@ -128,10 +128,7 @@ export const phoneClaim = pgTable(
       'phone_claim_hashes_check',
       sql`${t.codeHmac} ~ ${sql.raw(SHA256_HEX_CHECK)} and ${t.deviceHmac} ~ ${sql.raw(SHA256_HEX_CHECK)}`,
     ),
-    check(
-      'phone_claim_verified_check',
-      sql`(${t.verifiedAt} is null) = (${t.commandId} is null)`,
-    ),
+    check('phone_claim_verified_check', sql`(${t.verifiedAt} is null) = (${t.commandId} is null)`),
   ],
 );
 

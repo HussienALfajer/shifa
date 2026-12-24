@@ -39,10 +39,7 @@ export async function recordInbound(
     .select()
     .from(whatsappOptIn)
     .where(
-      and(
-        eq(whatsappOptIn.numberE164, of.numberE164),
-        eq(whatsappOptIn.phoneE164, of.phoneE164),
-      ),
+      and(eq(whatsappOptIn.numberE164, of.numberE164), eq(whatsappOptIn.phoneE164, of.phoneE164)),
     )
     .for('update');
   if (!row) throw new Error('opt-in row not found');

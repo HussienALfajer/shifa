@@ -196,8 +196,7 @@ export function ackPayload(
     fromMe: side === 'true',
     ack,
     ackName: ACK_NAMES[ack] ?? 'PENDING',
-    _data:
-      of.error === undefined ? {} : { error: `server returned error ${String(of.error)}` },
+    _data: of.error === undefined ? {} : { error: `server returned error ${String(of.error)}` },
   };
 }
 

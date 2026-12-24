@@ -30,8 +30,10 @@ afterEach(async () => {
   await fake.close();
 });
 
-const send = (gateway = gatewayOf(), to: { phoneE164: string; chat?: string } = { phoneE164: PHONE }) =>
-  gateway.send('clinics', SESSION, to, 'مرحبا');
+const send = (
+  gateway = gatewayOf(),
+  to: { phoneE164: string; chat?: string } = { phoneE164: PHONE },
+) => gateway.send('clinics', SESSION, to, 'مرحبا');
 
 describe('sending', () => {
   it('is seen, typed and sent once, without a link preview', async () => {

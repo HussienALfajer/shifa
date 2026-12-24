@@ -59,8 +59,7 @@ export const whatsappOptInCase = defineIsolationCase({
     });
   },
   paths: {
-    'one phone': (tx) =>
-      tx.select().from(whatsappOptIn).where(eq(whatsappOptIn.phoneE164, PHONE)),
+    'one phone': (tx) => tx.select().from(whatsappOptIn).where(eq(whatsappOptIn.phoneE164, PHONE)),
   },
 });
 

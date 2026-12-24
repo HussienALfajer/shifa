@@ -68,10 +68,7 @@ export class Trials {
         .select({ state: whatsappOptIn.state })
         .from(whatsappOptIn)
         .where(
-          and(
-            eq(whatsappOptIn.numberE164, row.numberE164),
-            eq(whatsappOptIn.phoneE164, phoneE164),
-          ),
+          and(eq(whatsappOptIn.numberE164, row.numberE164), eq(whatsappOptIn.phoneE164, phoneE164)),
         );
       const ready = optIn?.state === 'on';
       const [made] = await tx
@@ -171,11 +168,7 @@ export class Trials {
 }
 
 /** The newest trial this phone's opt-in answers, now to be sent; null when none waits for it. */
-export async function trialAnswered(
-  tx: Tx,
-  phoneE164: string,
-  now: Date,
-): Promise<string | null> {
+export async function trialAnswered(tx: Tx, phoneE164: string, now: Date): Promise<string | null> {
   const [waiting] = await tx
     .select({ id: whatsappTest.id })
     .from(whatsappTest)

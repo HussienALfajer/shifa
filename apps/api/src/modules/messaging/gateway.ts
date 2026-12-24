@@ -126,11 +126,7 @@ export class WhatsAppGateway {
     session: string,
   ): Promise<{ kind: 'value'; value: string } | { kind: 'waiting' } | { kind: 'down' }> {
     for (let attempt = 0; ; attempt += 1) {
-      const answer = await this.#call(
-        container,
-        'GET',
-        `/api/${enc(session)}/auth/qr?format=raw`,
-      );
+      const answer = await this.#call(container, 'GET', `/api/${enc(session)}/auth/qr?format=raw`);
       if (answer.kind === 'ok') {
         const value = answer.json['value'];
         if (typeof value === 'string' && value !== '') return { kind: 'value', value };

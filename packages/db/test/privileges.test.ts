@@ -11,13 +11,7 @@ import {
 } from '../src/schema/classification.ts';
 import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import {
-  AUTH_AND_PLATFORM,
-  CLINICAL_APP,
-  DML,
-  MESSAGING_APP,
-  type Priv,
-} from './privileges.expected.ts';
+import { AREAS_APP, AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -145,10 +139,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     commission_rule: ['SELECT', 'INSERT'],
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
-    // A-07: visits and the clinical record (privileges.expected.ts)
-    ...CLINICAL_APP,
-    // A-09-02: messaging (privileges.expected.ts)
-    ...MESSAGING_APP,
+    // A-07: visits and the clinical record; A-09-02: messaging (privileges.expected.ts)
+    ...AREAS_APP,
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

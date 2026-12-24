@@ -12,7 +12,7 @@ export type Priv =
 export const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 
 /** What shifa_app holds on the clinical tables (A-07). */
-export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
+const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
   // and the command ids of clinical writes append-only
   visit: ['SELECT', 'INSERT', 'UPDATE'],
@@ -84,7 +84,7 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
 };
 
 /** What shifa_app holds on the messaging tables (A-09-02). */
-export const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
+const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   whatsapp_session: ['SELECT', 'INSERT', 'UPDATE'],
   whatsapp_risk_acceptance: ['SELECT', 'INSERT'],
   whatsapp_opt_in: ['SELECT', 'INSERT', 'UPDATE'],
@@ -93,6 +93,9 @@ export const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   messaging_daily: ['SELECT', 'INSERT', 'UPDATE'],
   messaging_stop: ['SELECT'],
 };
+
+/** Both of the above, for shifa_app's row in privileges.test.ts. */
+export const AREAS_APP = { ...CLINICAL_APP, ...MESSAGING_APP };
 
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);

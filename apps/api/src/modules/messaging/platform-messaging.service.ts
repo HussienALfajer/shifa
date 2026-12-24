@@ -234,7 +234,8 @@ function attentionOf(
 /** The platform number's day in Damascus: integers from columns that hold no hash. */
 async function today(tx: PlatformTx, now: Date): Promise<PlatformMessaging['number']['today']> {
   const day = damascusDay(now);
-  const on = (column: unknown) => sql`(${column} at time zone 'Asia/Damascus')::date = ${day}::date`;
+  const on = (column: unknown) =>
+    sql`(${column} at time zone 'Asia/Damascus')::date = ${day}::date`;
   const [proofs] = await tx
     .select({
       verified: sql<number>`(count(*) filter (where ${on(phoneProof.verifiedAt)}))::integer`,

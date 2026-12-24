@@ -65,10 +65,7 @@ export function unseenDays(
 const iso = (at: Date | null): string | null => at?.toISOString() ?? null;
 
 async function optInCounts(tx: Tx, numberE164: string | null, now: Date) {
-  const [charts] = await tx
-    .select({ n: count() })
-    .from(patient)
-    .where(eq(patient.state, 'active'));
+  const [charts] = await tx.select({ n: count() }).from(patient).where(eq(patient.state, 'active'));
   const ofActivePatients = charts?.n ?? 0;
   if (numberE164 === null) return { count: 0, ofActivePatients, lastWeek: 0 };
   const week = new Date(now.getTime() - 7 * DAY);

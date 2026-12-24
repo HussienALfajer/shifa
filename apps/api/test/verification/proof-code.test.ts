@@ -51,7 +51,7 @@ describe('codes', () => {
     expect(seen.size).toBeGreaterThan(495);
     for (const code of seen) {
       expect(code).toHaveLength(6);
-      expect([...code].every((ch) => PROOF_CODE_ALPHABET.includes(ch))).toBe(true);
+      expect(Array.from(code).every((ch) => PROOF_CODE_ALPHABET.includes(ch))).toBe(true);
       expect(typedCode(code)).toBe(code);
     }
     expect(PROOF_CODE_ALPHABET).not.toMatch(/[01OIL]/);

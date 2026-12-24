@@ -38,7 +38,10 @@ export interface MessagingWorld extends TeamWorld {
 }
 
 const KEYS = {
-  platform: { apiKey: `platform-api-${'k'.repeat(40)}`, hmacKey: `platform-hmac-${'k'.repeat(40)}` },
+  platform: {
+    apiKey: `platform-api-${'k'.repeat(40)}`,
+    hmacKey: `platform-hmac-${'k'.repeat(40)}`,
+  },
   clinics: { apiKey: `clinics-api-${'k'.repeat(40)}`, hmacKey: `clinics-hmac-${'k'.repeat(40)}` },
 };
 
@@ -51,13 +54,13 @@ export async function messagingWorld(
   { gateway, ...options }: MessagingWorldOptions = {},
 ): Promise<MessagingWorld> {
   const clock = testClock();
-  let app: TestApp | undefined;
+  const running: { app?: TestApp } = {};
   const fake = (container: 'platform' | 'clinics') =>
     FakeWaha.start({
       ...KEYS[container],
       now: () => clock.now().getTime(),
       deliver: async (raw, headers) => {
-        const res = await app?.app.inject({
+        const res = await running.app?.app.inject({
           method: 'POST',
           url: `/webhooks/whatsapp/${container}`,
           headers: { ...headers, host: WEBHOOK_HOST },
@@ -82,7 +85,7 @@ export async function messagingWorld(
       gateway: { timeoutMs: 1500, typingMsPerChar: 0, typingMsMax: 0, qrPollMs: 1, ...gateway },
     },
   });
-  app = team.app;
+  running.app = team.app;
   const nest = team.app.app;
   return {
     ...team,

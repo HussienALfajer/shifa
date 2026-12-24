@@ -101,7 +101,9 @@ export class ThrottleService {
   async releasePhone(tx: Tx, phone: string): Promise<void> {
     await tx
       .delete(authThrottle)
-      .where(and(eq(authThrottle.kind, 'phone'), eq(authThrottle.keyHash, this.#hash('phone', phone))));
+      .where(
+        and(eq(authThrottle.kind, 'phone'), eq(authThrottle.keyHash, this.#hash('phone', phone))),
+      );
   }
 
   async #count(

@@ -9,13 +9,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { Background } from './background.ts';
 import { applyWarning, pauseSending } from './breaker.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
-import {
-  chatKind,
-  type GatewayEvent,
-  numberOf,
-  phoneOfChat,
-  warningOf,
-} from './gateway-events.ts';
+import { chatKind, type GatewayEvent, numberOf, phoneOfChat, warningOf } from './gateway-events.ts';
 import { isOptIn, isOptOut } from './keywords.ts';
 import { recordInbound, type Word } from './opt-ins.ts';
 import { optedOutText } from './reply-texts.ts';

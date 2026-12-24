@@ -126,7 +126,9 @@ function inboundFields(
   const seconds = source['timestamp'];
   const ownTime = typeof seconds === 'number' && seconds > 1e9 && seconds < 1e11;
   // Never later than the event that carries it: a time from the future would outlive an opt-out.
-  const sentAt = new Date(Math.min(ownTime ? Math.floor(seconds) * 1000 : at.getTime(), at.getTime()));
+  const sentAt = new Date(
+    Math.min(ownTime ? Math.floor(seconds) * 1000 : at.getTime(), at.getTime()),
+  );
   const text = event === 'message' && typeof payload['body'] === 'string' ? payload['body'] : null;
   return { chat, sentAt, text, messageId: event === 'message' && parts ? id : null };
 }
@@ -164,7 +166,14 @@ export function readEvent(body: Buffer): GatewayEvent | null {
       return { ...base, kind: 'ignored', hash: hashOf(session, event, eventId) };
     }
     const refusal = ack === -1 ? refusalCode(JSON.stringify(payload['_data'] ?? {})) : null;
-    return { ...base, kind: 'ack', key, ack, refusal, hash: hashOf(session, event, key, String(ack)) };
+    return {
+      ...base,
+      kind: 'ack',
+      key,
+      ack,
+      refusal,
+      hash: hashOf(session, event, key, String(ack)),
+    };
   }
   if (event === 'session.status' && typeof payload['status'] === 'string') {
     const history = Array.isArray(payload['statuses']) ? payload['statuses'] : [];

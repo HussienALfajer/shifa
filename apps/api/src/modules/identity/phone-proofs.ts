@@ -246,12 +246,7 @@ export class PhoneProofs {
   }
 
   /** The account the proof is for, marked or found now that the phone itself has spoken. */
-  async #provedFor(
-    tx: Tx,
-    proof: ProofRow,
-    phoneE164: string,
-    now: Date,
-  ): Promise<string | null> {
+  async #provedFor(tx: Tx, proof: ProofRow, phoneE164: string, now: Date): Promise<string | null> {
     if (proof.purpose === 'staff_phone') {
       if (proof.userId === null) return null;
       // Only while it is still the account's number.

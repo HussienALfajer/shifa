@@ -76,7 +76,7 @@ describe('whatsapp_sessions_due()', () => {
   });
 
   it('is owned by shifa_gateway, which never logs in and reads three columns', async () => {
-    const { rows } = await ownerDb().execute<Record<string, unknown>>(sql`
+    const { rows } = await ownerDb().execute(sql`
       select p.proowner::regrole::text as owner, r.rolcanlogin as login, r.rolbypassrls as bypass,
              p.proconfig as config,
              array(select a.attname::text from pg_attribute a

@@ -56,7 +56,11 @@ describe('a refusal or a warning', () => {
     expect(state.allowed).toEqual(['unlink', 'link_other']);
     expect(new Date(state.pausedUntil ?? 0).getTime()).toBe(w.clock.now().getTime() + 24 * HOUR);
     const paused = (await tenantAuditRows(clinic.clinicId)).at(-1);
-    expect(paused).toMatchObject({ event: 'whatsapp.paused', data: { cause: kind }, actorId: null });
+    expect(paused).toMatchObject({
+      event: 'whatsapp.paused',
+      data: { cause: kind },
+      actorId: null,
+    });
   });
 
   it('a fault of the gateway that only mentions the digits pauses nothing', async () => {

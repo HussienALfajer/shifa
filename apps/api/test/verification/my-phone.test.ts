@@ -5,12 +5,7 @@ import { auditEvent, setupLink } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  call,
-  linkPlatform,
-  type MessagingWorld,
-  messagingWorld,
-} from '../messaging/support.ts';
+import { call, linkPlatform, type MessagingWorld, messagingWorld } from '../messaging/support.ts';
 import { activeMember, addMember, type Clinic, errorCode, membershipRow } from '../team/support.ts';
 import { started, startMyPhone, startReset, writesTo } from './support.ts';
 
@@ -84,9 +79,9 @@ describe('my phone', () => {
     expect(await status(proof.cookie)).toBe(401);
     expect(await status(proof.cookie, `/auth/password-reset/${proof.id}`)).toBe(404);
     const reset = started(await startReset(w, m.phone));
-    expect(
-      await status(`${m.cookie}; ${reset.cookie}`, `/me/phone/verification/${reset.id}`),
-    ).toBe(404);
+    expect(await status(`${m.cookie}; ${reset.cookie}`, `/me/phone/verification/${reset.id}`)).toBe(
+      404,
+    );
   });
 });
 

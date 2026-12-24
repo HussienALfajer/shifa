@@ -26,7 +26,10 @@ const messageReaders = (answer: Expected): MatrixRow => ({
 });
 
 /** `patients.phone.verify`: the owner and reception. */
-const phoneVerifiers = (answer: Expected): MatrixRow => ({ ...owner(answer), receptionist: answer });
+const phoneVerifiers = (answer: Expected): MatrixRow => ({
+  ...owner(answer),
+  receptionist: answer,
+});
 
 const superAdmin = (answer: Expected): MatrixRow => ({
   ...owner(403),
