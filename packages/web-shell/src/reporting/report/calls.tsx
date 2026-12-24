@@ -122,7 +122,7 @@ function Line({
         {phone !== '' && (
           <a
             href={telUrl(phone)}
-            aria-label={text('callPhone', { name })}
+            aria-label={text('callPhone', { name, phone: nationalPhone(phone) })}
             className="inline-flex min-h-(--shifa-size-control-md) items-center gap-2 text-data text-brand-primary underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-border-focus"
           >
             <Icon name="phone" />

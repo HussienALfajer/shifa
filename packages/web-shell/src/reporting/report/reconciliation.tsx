@@ -95,7 +95,7 @@ export function MoneyReceived({ report, onOpen }: { report: Report; onOpen: Open
               {moneyText(words, r.received)}
             </Line>
             {!r.ok && (
-              <div className="flex items-baseline justify-between gap-4 font-semibold text-status-danger-text">
+              <div className="flex items-baseline justify-between gap-4 font-semibold text-status-danger-fg">
                 <dt>{text('reconDifference')}</dt>
                 <dd className="m-0 tabular-nums">{moneyText(words, r.difference)}</dd>
               </div>

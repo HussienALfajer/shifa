@@ -244,7 +244,7 @@ function Cells({
             </button>
           ))}
         {cell.sub !== undefined && (
-          <span className="block text-caption leading-body font-regular text-text-muted">
+          <span className="block text-caption leading-body font-regular whitespace-normal text-text-muted">
             {cell.sub}
           </span>
         )}

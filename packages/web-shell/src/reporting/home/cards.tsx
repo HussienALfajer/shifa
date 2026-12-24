@@ -101,7 +101,7 @@ export function AttentionStrip({
                 // It counts all that is overdue now, whatever the list last showed.
                 if (key === 'overdue') change({ basis: 'overdue' });
               }}
-              className={`flex min-h-(--shifa-size-control-md) items-center gap-2 rounded-control border border-status-warning-border bg-status-warning-bg px-3 text-data leading-body text-status-warning-text no-underline hover:underline max-md:min-h-(--shifa-size-control-lg) ${FOCUS}`}
+              className={`flex min-h-(--shifa-size-control-md) items-center gap-2 rounded-control border border-status-warning-border bg-status-warning-bg px-3 text-data leading-body text-status-warning-fg no-underline hover:underline max-md:min-h-(--shifa-size-control-lg) ${FOCUS}`}
             >
               <Icon name={icon} />
               {text(word, { count, n: countText(count) })}

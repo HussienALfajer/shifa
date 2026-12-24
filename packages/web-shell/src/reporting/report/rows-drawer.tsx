@@ -248,7 +248,7 @@ export function RowsDrawer({
             )
           ) : (
             <>
-              <p className="m-0 flex flex-wrap items-baseline justify-between gap-3 rounded-control bg-bg-raised px-4 py-3 text-data leading-body tabular-nums">
+              <p className="m-0 flex flex-wrap items-baseline justify-between gap-3 rounded-control bg-bg-surface-raised px-4 py-3 text-data leading-body tabular-nums">
                 <span>
                   {text(first.total?.money ? 'rowsTotal' : 'rowsCount', {
                     count: first.count,

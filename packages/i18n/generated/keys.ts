@@ -5863,6 +5863,7 @@ export type ReportingKey =
   | 'discounts'
   | 'doctor'
   | 'doctorPayouts'
+  | 'doctorPayoutsBeside'
   | 'doctorPayoutsNote'
   | 'due'
   | 'emptyAppointments'

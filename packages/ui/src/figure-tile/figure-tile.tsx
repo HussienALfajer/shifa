@@ -3,7 +3,7 @@
 // since the period before and what it was. The arrow carries no judgement, so it has no colour:
 // more expenses are not «good». A tile that opens its rows is a button; one that has none is plain
 // text. Every word comes from the screen: a tile works nothing out.
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { Icon } from '../icons/icon.tsx';
 import { cn } from '../lib/cn.ts';
 
@@ -82,13 +82,23 @@ export function FigureTile({
   );
 }
 
-/** Tiles side by side, as many as fit; two on a phone's line. */
+/** On a wide page: up to four on one line, five or six in lines of three. */
+const LINE: Readonly<Record<number, string>> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 xl:grid-cols-3',
+  5: 'grid-cols-2 xl:grid-cols-3',
+  6: 'grid-cols-2 xl:grid-cols-3',
+};
+
+/** Tiles of one width side by side; two on the line of a phone or a tablet. */
 export function FigureTiles({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       data-slot="figure-tiles"
       className={cn(
-        'flex flex-wrap gap-4 *:min-w-(--shifa-width-60) *:flex-1 max-md:grid max-md:grid-cols-2 max-md:gap-3 max-md:*:min-w-0',
+        'grid gap-4 *:min-w-0 max-md:gap-3',
+        LINE[Children.toArray(children).length] ?? 'grid-cols-2 xl:grid-cols-4',
         className,
       )}
     >

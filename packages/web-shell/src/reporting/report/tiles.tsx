@@ -50,7 +50,7 @@ export function Tiles({ report, onOpen }: { report: Report; onOpen: OpenRows }) 
   const { key, figures, doctorPayouts } = report;
   const shown = figures.filter((f) => ELSEWHERE[key]?.includes(f.key) !== true);
   if (shown.length === 0) return null;
-  return (
+  const tiles = (
     <FigureTiles>
       {shown.map((figure) => {
         const own = TILES[key]?.[figure.key];
@@ -77,7 +77,7 @@ export function Tiles({ report, onOpen }: { report: Report; onOpen: OpenRows }) 
           />
         );
       })}
-      {doctorPayouts !== null && (
+      {doctorPayouts !== null && key === 'expenses' && (
         <FigureTile
           label={text('doctorPayouts')}
           value={moneyText(words, doctorPayouts)}
@@ -85,5 +85,14 @@ export function Tiles({ report, onOpen }: { report: Report; onOpen: OpenRows }) 
         />
       )}
     </FigureTiles>
+  );
+  if (doctorPayouts === null || key === 'expenses') return tiles;
+  return (
+    <div className="flex flex-col gap-3">
+      {tiles}
+      <p className="m-0 text-caption leading-body text-text-muted tabular-nums">
+        {text('doctorPayoutsBeside', { amount: moneyText(words, doctorPayouts) })}
+      </p>
+    </div>
   );
 }

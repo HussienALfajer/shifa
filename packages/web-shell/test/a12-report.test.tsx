@@ -72,7 +72,7 @@ describe('the figures', () => {
     expect(page()).toContain('بعملاتها: 5,000.00 دولار · 65,000,000.00 ل.س');
     expect(page()).toContain('كما كان');
     // The doctors' paid shares stand beside, in no total.
-    expect(page()).toContain('دفعات حصص الأطباء777.00 دولار');
+    expect(page()).toContain('دُفع من حصص الأطباء في هذه المدة 777.00 دولار');
     expect(summary()).toBe(
       'من 01/11/2026 إلى 30/11/2026، مقارنةً بـالشهر الذي قبله (01/10 – 31/10).',
     );

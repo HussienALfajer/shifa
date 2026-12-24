@@ -250,9 +250,9 @@ describe('«ملفاتي»', () => {
       file(1, { state: 'expired', reportKey: 'revenue' }),
       file(2, { state: 'failed', reportKey: 'installments', filters: INSTALLMENTS.filters }),
     ]);
-    await click(buttonNamed(document, 'جهّز ملف الإيراد والتحصيل ثانية'));
+    await click(buttonNamed(document, 'جهّزه ثانية: الإيراد والتحصيل'));
     await flush(60);
-    await click(buttonNamed(document, 'جهّز ملف الأقساط ثانية'));
+    await click(buttonNamed(document, 'جهّزه ثانية: الأقساط'));
     await flush(60);
     const sent = bodiesOf(api, FILES) as { filters: Record<string, string> }[];
     expect(sent[0]?.filters).toMatchObject({
@@ -275,7 +275,7 @@ describe('«ملفاتي»', () => {
       }),
     ]);
     expect(page()).toContain('ملفات PDF تتأخر');
-    await click(buttonNamed(document, 'اطبع الإيراد والتحصيل من المتصفح'));
+    await click(buttonNamed(document, 'اطبع من المتصفح: الإيراد والتحصيل'));
     await flush(120);
     expect(paperTray.papers).toHaveLength(1);
     expect(asked(api, '/reports/revenue')).toMatchObject([{ period: 'custom' }]);

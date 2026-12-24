@@ -30804,11 +30804,14 @@
   "@reportingCallPast": {
     "description": "reporting.callPast"
   },
-  "reportingCallPhone": "اتصل بـ{name}",
+  "reportingCallPhone": "اتصل بـ{name} على {phone}",
   "@reportingCallPhone": {
     "description": "reporting.callPhone",
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "phone": {
         "type": "String"
       }
     }
@@ -30999,6 +31002,15 @@
   "reportingDoctorPayouts": "دفعات حصص الأطباء",
   "@reportingDoctorPayouts": {
     "description": "reporting.doctorPayouts"
+  },
+  "reportingDoctorPayoutsBeside": "دُفع من حصص الأطباء في هذه المدة {amount}، وهو خارج هذه الأرقام.",
+  "@reportingDoctorPayoutsBeside": {
+    "description": "reporting.doctorPayoutsBeside",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "reportingDoctorPayoutsNote": "لا تدخل في المصاريف",
   "@reportingDoctorPayoutsNote": {
@@ -31197,7 +31209,7 @@
   "@reportingFileAgain": {
     "description": "reporting.fileAgain"
   },
-  "reportingFileAgainOf": "جهّز ملف {title} ثانية",
+  "reportingFileAgainOf": "جهّزه ثانية: {title}",
   "@reportingFileAgainOf": {
     "description": "reporting.fileAgainOf",
     "placeholders": {
@@ -31318,7 +31330,7 @@
   "@reportingFilePreparing": {
     "description": "reporting.filePreparing"
   },
-  "reportingFilePrintOf": "اطبع {title} من المتصفح",
+  "reportingFilePrintOf": "اطبع من المتصفح: {title}",
   "@reportingFilePrintOf": {
     "description": "reporting.filePrintOf",
     "placeholders": {
@@ -31674,7 +31686,7 @@
   "@reportingOfflineTitle": {
     "description": "reporting.offlineTitle"
   },
-  "reportingOver": "الزيادة",
+  "reportingOver": "مرات الزيادة",
   "@reportingOver": {
     "description": "reporting.over"
   },
@@ -32258,7 +32270,7 @@
   "@reportingSessionsZOpen": {
     "description": "reporting.sessionsZOpen"
   },
-  "reportingShort": "النقص",
+  "reportingShort": "مرات النقص",
   "@reportingShort": {
     "description": "reporting.short"
   },
@@ -32328,7 +32340,7 @@
   "@reportingSubOwn": {
     "description": "reporting.subOwn"
   },
-  "reportingSubSolo": "أرقام العيادة في فرع {branch}.",
+  "reportingSubSolo": "أرقام العيادة: {branch}",
   "@reportingSubSolo": {
     "description": "reporting.subSolo",
     "placeholders": {
@@ -32337,7 +32349,7 @@
       }
     }
   },
-  "reportingSubSome": "ما يخص عملك في فرع {branches}",
+  "reportingSubSome": "ما يخص عملك: {branches}",
   "@reportingSubSome": {
     "description": "reporting.subSome",
     "placeholders": {
