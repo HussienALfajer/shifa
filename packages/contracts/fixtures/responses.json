@@ -5272,6 +5272,14 @@
             "state": "booked"
           }
         },
+        "bundles": [
+          {
+            "applicationId": "01960000-0000-7000-8000-0000000b0a01",
+            "name": "التهاب بلعوم",
+            "appliedAt": "2026-12-23T08:00:00.000Z",
+            "followUp": { "interval": "1w", "date": "2026-12-30" }
+          }
+        ],
         "attachments": [],
         "prescriptions": [
           {
@@ -5394,6 +5402,7 @@
         "services": [],
         "servicesVersion": "4f53cda18c2baa0c0354bb5f9a3ecbe5",
         "followUp": null,
+        "bundles": [],
         "attachments": [
           {
             "id": "01960000-0000-7000-8000-0000000000a1",
@@ -7159,6 +7168,7 @@
           "number": null,
           "replacesNumber": "2026-000016",
           "mark": null,
+          "report": null,
           "timeZone": "Asia/Damascus"
         },
         "images": null,
@@ -7311,6 +7321,7 @@
             "url": "shifa:print/prescription",
             "version": 1
           },
+          "report": null,
           "number": "2026-000016",
           "replacesNumber": null,
           "mark": {
@@ -7942,6 +7953,291 @@
         "error": {
           "code": "needs_drug_list",
           "message": "The drug list must be live before the prescription templates"
+        }
+      }
+    },
+    {
+      "name": "a sick leave being written, its days in another leave",
+      "schema": "ReportPage",
+      "body": {
+        "report": {
+          "id": "01960000-0000-7000-8000-0000000b0c01",
+          "kind": "sick_leave",
+          "patientId": "01960000-0000-7000-8000-0000000000c1",
+          "visit": {
+            "id": "01960000-0000-7000-8000-0000000000e1",
+            "day": "2026-12-22",
+            "own": true
+          },
+          "template": { "url": "shifa:core/sick-leave", "version": 1 },
+          "answers": [
+            { "linkId": "leave_start", "text": "2026-12-20" },
+            { "linkId": "leave_days", "text": "5" }
+          ],
+          "prefill": {
+            "sections": [{ "linkId": "chief_complaint", "text": "سعال" }],
+            "diagnoses": ["التهاب بلعوم (مبدئي)"],
+            "medications": ["Warfarin، حبة"],
+            "allergies": [
+              {
+                "historyItemId": "01960000-0000-7000-8000-0000000000a8",
+                "agent": "البنسلين",
+                "text": "البنسلين: شديدة، طفح جلدي"
+              }
+            ],
+            "allergyState": "recorded",
+            "diagnosesText": "التهاب بلعوم (مبدئي)",
+            "medicationsText": "Warfarin، حبة",
+            "allergiesText": "البنسلين: شديدة، طفح جلدي"
+          },
+          "customFields": [{ "label": "جهة العمل", "value": "معمل تجريبي" }],
+          "leave": {
+            "from": "2026-12-20",
+            "to": "2026-12-24",
+            "days": 5,
+            "firstDayAfter": "2026-12-25"
+          },
+          "overlaps": [
+            {
+              "documentId": "01960000-0000-7000-8000-00000000d0c2",
+              "number": "2026-000003",
+              "doctorName": "د. لينا",
+              "from": "2026-12-18",
+              "to": "2026-12-20"
+            }
+          ],
+          "warnings": [{ "key": "starts_before_issue", "agents": [] }],
+          "missing": [],
+          "replaces": {
+            "documentId": "01960000-0000-7000-8000-00000000d0c3",
+            "number": "2026-000002"
+          },
+          "version": 2,
+          "updatedAt": "2026-12-22T09:00:00.000Z",
+          "allowed": ["edit_report", "issue_report", "discard_report"]
+        },
+        "patient": {
+          "id": "01960000-0000-7000-8000-0000000000c1",
+          "displayName": "مريض تجريبي",
+          "fileNumber": 118,
+          "sex": "female",
+          "age": { "years": 31, "months": 0, "estimated": false },
+          "ageBand": "adult",
+          "mergedInto": null
+        },
+        "alerts": [],
+        "page": {
+          "kind": "sick_leave",
+          "clinic": {
+            "name": "عيادة تجريبية",
+            "secondLine": null,
+            "footer": null,
+            "address": "حلب",
+            "phones": [],
+            "logo": null
+          },
+          "doctor": { "title": "dr", "name": "سامر", "specialty": "طب عام", "licence": null },
+          "patient": {
+            "name": "مريض تجريبي",
+            "age": { "years": 31, "months": 0, "estimated": false },
+            "sex": "female",
+            "fileNumber": 118
+          },
+          "content": { "lines": [], "advice": null },
+          "report": {
+            "template": { "url": "shifa:core/sick-leave", "version": 1 },
+            "answers": [
+              { "linkId": "leave_start", "text": "2026-12-20" },
+              { "linkId": "leave_days", "text": "5" }
+            ],
+            "visitDay": "2026-12-22",
+            "ownVisit": true,
+            "leave": {
+              "from": "2026-12-20",
+              "to": "2026-12-24",
+              "days": 5,
+              "firstDayAfter": "2026-12-25"
+            }
+          },
+          "diagnosis": null,
+          "customFields": [{ "label": "جهة العمل", "value": "معمل تجريبي" }],
+          "signing": "hand",
+          "stamped": false,
+          "issuedOn": "2026-12-22",
+          "layout": {
+            "paper": "a4",
+            "header": "system",
+            "topMm": 35,
+            "bottomMm": 20,
+            "logo": "right",
+            "text": "normal",
+            "fileNumber": true
+          },
+          "layoutVersion": 0,
+          "template": { "url": "shifa:print/sick-leave", "version": 1 },
+          "number": null,
+          "replacesNumber": "2026-000002",
+          "mark": null,
+          "timeZone": "Asia/Damascus"
+        },
+        "images": null,
+        "signing": { "default": "hand", "imageAvailable": false }
+      }
+    },
+    {
+      "name": "to whom a doctor referred lately",
+      "schema": "ReportAddressees",
+      "body": { "items": ["د. مثال", "مشفى تجريبي"] }
+    },
+    {
+      "name": "a doctor’s bundles, one whose owner left",
+      "schema": "PlanBundles",
+      "body": {
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000b0b01",
+            "name": "التهاب بلعوم",
+            "owner": { "name": "د. سامر", "active": true },
+            "own": true,
+            "shared": true,
+            "parts": {
+              "diagnoses": [
+                {
+                  "id": "01960000-0000-7000-8000-0000000b0b11",
+                  "kind": "free_text",
+                  "list": null,
+                  "text": "إرهاق عام",
+                  "laterality": null,
+                  "certainty": "confirmed"
+                }
+              ],
+              "lines": [
+                {
+                  "id": "01960000-0000-7000-8000-0000000b0b21",
+                  "drug": null,
+                  "freeText": { "name": "غسول تجريبي", "instruction": "مرتين يوميًا" },
+                  "dose": null,
+                  "quantity": null,
+                  "note": null,
+                  "instruction": "مرتين يوميًا"
+                }
+              ],
+              "advice": "راحة وسوائل دافئة",
+              "followUp": "1w"
+            },
+            "useCount": 4,
+            "lastUsedAt": "2026-12-22T09:00:00.000Z",
+            "version": 2,
+            "allowed": ["edit_bundle", "share_bundle"]
+          },
+          {
+            "id": "01960000-0000-7000-8000-0000000b0b02",
+            "name": "نزلة موسمية",
+            "owner": { "name": "د. لينا", "active": false },
+            "own": false,
+            "shared": true,
+            "parts": { "diagnoses": [], "lines": [], "advice": "راحة", "followUp": null },
+            "useCount": 0,
+            "lastUsedAt": null,
+            "version": 1,
+            "allowed": []
+          }
+        ],
+        "limit": 100
+      }
+    },
+    {
+      "name": "what a bundle would add to a visit",
+      "schema": "BundlePreview",
+      "body": {
+        "bundleId": "01960000-0000-7000-8000-0000000b0b01",
+        "name": "التهاب بلعوم",
+        "bundleVersion": 2,
+        "visitVersion": 5,
+        "diagnoses": [
+          {
+            "id": "01960000-0000-7000-8000-0000000b0b11",
+            "kind": "free_text",
+            "list": null,
+            "text": "إرهاق عام",
+            "laterality": null,
+            "certainty": "confirmed",
+            "already": true
+          }
+        ],
+        "lines": [
+          {
+            "id": "01960000-0000-7000-8000-0000000b0b21",
+            "drug": null,
+            "freeText": { "name": "غسول تجريبي", "instruction": "مرتين يوميًا" },
+            "dose": null,
+            "quantity": null,
+            "note": null,
+            "instruction": "مرتين يوميًا",
+            "already": false,
+            "safety": {
+              "state": "unchecked",
+              "cause": "free_text",
+              "allergies": [],
+              "acknowledgement": null
+            }
+          }
+        ],
+        "advice": { "text": "راحة وسوائل دافئة", "fits": true },
+        "followUp": {
+          "planned": { "interval": "1w", "date": "2026-12-29" },
+          "replaces": { "interval": "1m", "date": "2027-01-22" }
+        },
+        "prescription": null,
+        "linesLeft": 15
+      }
+    },
+    {
+      "name": "a visit’s plan after a bundle was applied",
+      "schema": "VisitPlan",
+      "body": {
+        "applicationId": "01960000-0000-7000-8000-0000000b0a01",
+        "version": 6,
+        "updatedAt": "2026-12-22T09:00:00.000Z",
+        "plan": {
+          "linkId": "plan",
+          "text": "تحليل دم\nراحة وسوائل دافئة",
+          "version": 2,
+          "copiedFrom": null
+        },
+        "diagnoses": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000d6",
+            "kind": "free_text",
+            "list": null,
+            "text": "إرهاق عام",
+            "laterality": null,
+            "certainty": "confirmed",
+            "status": "active",
+            "version": 1
+          }
+        ],
+        "prescription": null,
+        "followUp": { "interval": "1w", "date": "2026-12-29" }
+      }
+    },
+    {
+      "name": "error bundle_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "bundle_changed",
+          "message": "The bundle was changed since it was read"
+        }
+      }
+    },
+    {
+      "name": "error changed_since",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "changed_since",
+          "message": "Something the bundle added was changed since"
         }
       }
     }

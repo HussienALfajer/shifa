@@ -388,7 +388,11 @@ enum ErrorCode {
   @JsonValue('copy_pending')
   copyPending('copy_pending'),
   @JsonValue('not_cancelled')
-  notCancelled('not_cancelled');
+  notCancelled('not_cancelled'),
+  @JsonValue('bundle_changed')
+  bundleChanged('bundle_changed'),
+  @JsonValue('changed_since')
+  changedSince('changed_since');
 
   const ErrorCode(this.json);
 

@@ -167,7 +167,7 @@ export const clinicalDocument = pgTable(
     ),
     check(
       'clinical_document_content_check',
-      sql`jsonb_typeof(${t.content}) = 'object' and octet_length(${t.content}::text) <= 131072`,
+      sql`jsonb_typeof(${t.content}) = 'object' and octet_length(${t.content}::text) <= 524288`,
     ),
     // A picture of the signature with or without the stamp, or neither (criterion 30).
     check(

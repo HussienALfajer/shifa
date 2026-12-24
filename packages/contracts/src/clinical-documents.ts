@@ -19,6 +19,7 @@ import {
   SafetySummary,
 } from './clinical-prescription-shapes.ts';
 import { PrescriptionParams } from './clinical-prescriptions.ts';
+import { FrozenField, ReportContent } from './clinical-report-shapes.ts';
 import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -67,10 +68,6 @@ export const FrozenPatient = z
 export const PrescriptionContent = z
   .object({ lines: z.array(RxLineContent), advice: z.string().nullable() })
   .meta({ id: 'PrescriptionContent' });
-/** An A-03 field printed on reports (criterion 33); a prescription has none. */
-export const FrozenField = z
-  .object({ label: z.string(), value: z.string() })
-  .meta({ id: 'FrozenField' });
 export const DocumentTemplate = z
   .object({ url: z.string(), version: z.int().min(1) })
   .meta({ id: 'DocumentTemplate' });
@@ -80,9 +77,13 @@ const frozen = {
   clinic: FrozenClinic,
   doctor: FrozenDoctor,
   patient: FrozenPatient,
+  /** Of a prescription; empty for a report. */
   content: PrescriptionContent,
-  /** Printed only when the doctor ticked it. */
+  /** Of a report; null for a prescription, and for one issued before there were reports. */
+  report: ReportContent.nullable().default(null),
+  /** Of a prescription, printed only when the doctor ticked it; a report's is in its answers. */
   diagnosis: z.string().nullable(),
+  /** Reports only. */
   customFields: z.array(FrozenField),
   signing: SigningChoice,
   /** With `image`: whether a stamp is printed beside the signature. */
@@ -173,7 +174,7 @@ export const CancelDocumentRequest = z
     note: rxText(PRESCRIPTION_RULES.cancelNoteMax).nullable(),
     /** End the active current medications this document added. */
     endMedications: z.boolean(),
-    /** «إلغاء وإصدار بديل»: a new draft of the same visit with its lines, naming it. */
+    /** «إلغاء وإصدار بديل»: a new draft with its lines, or its report's fields, naming it. */
     replace: z.boolean(),
   })
   .refine((b) => b.reasonKey !== 'other' || b.note !== null, {
@@ -187,6 +188,7 @@ export const CancelDocumentRequest = z
   .meta({ id: 'CancelDocumentRequest' });
 export type CancelDocumentRequest = z.infer<typeof CancelDocumentRequest>;
 
+/** `draftId`: the replacement's draft, a prescription or a report as the document's kind is. */
 export const CancelledDocument = z
   .object({ document: DocumentHead, draftId: z.uuid().nullable() })
   .meta({ id: 'CancelledDocument' });

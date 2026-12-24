@@ -52,6 +52,12 @@ export const ClinicalAction = z
     'cancel_document',
     'replace_document',
     'copy_lines',
+    // reports and plan bundles (A-08-05)
+    'edit_report',
+    'issue_report',
+    'discard_report',
+    'edit_bundle',
+    'share_bundle',
   ])
   .meta({ id: 'ClinicalAction' });
 export type ClinicalAction = z.infer<typeof ClinicalAction>;

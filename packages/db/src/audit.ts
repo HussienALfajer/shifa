@@ -337,6 +337,17 @@ export const TENANT_EVENTS = [
   'clinical.document_opened',
   'clinical.document_printed',
   'clinical.document_recovered',
+  // A-08-05 (criterion 35): a report's draft begun, saved (its version and how many fields),
+  // deleted, or moved by a chart merge (the draft is the target; its kind, both charts' ids); a plan
+  // bundle applied to a visit or undone (the visit is the target; the bundle's and the
+  // application's ids, how many diagnoses and lines, whether advice and a follow-up). Never a
+  // word of a report, an addressee or a bundle's name
+  'clinical.report_added',
+  'clinical.report_saved',
+  'clinical.report_discarded',
+  'clinical.report_moved',
+  'clinical.bundle_applied',
+  'clinical.bundle_undone',
   // A-07-09: the photo of an expense's paper attached, or opened (the drawer movement is the
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',

@@ -65,7 +65,17 @@ enum ClinicalAction {
   @JsonValue('replace_document')
   replaceDocument('replace_document'),
   @JsonValue('copy_lines')
-  copyLines('copy_lines');
+  copyLines('copy_lines'),
+  @JsonValue('edit_report')
+  editReport('edit_report'),
+  @JsonValue('issue_report')
+  issueReport('issue_report'),
+  @JsonValue('discard_report')
+  discardReport('discard_report'),
+  @JsonValue('edit_bundle')
+  editBundle('edit_bundle'),
+  @JsonValue('share_bundle')
+  shareBundle('share_bundle');
 
   const ClinicalAction(this.json);
 

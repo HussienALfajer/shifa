@@ -7,6 +7,7 @@
 //   `stale_visit` with what the server holds, the others are saved.
 import { z } from 'zod';
 import { AttachmentSummary } from './clinical-attachment-shapes.ts';
+import { AppliedBundle } from './clinical-bundle-shapes.ts';
 import { Diagnosis } from './clinical-diagnosis-shapes.ts';
 import { AlertChip, VisitChartSummary } from './clinical-history-shapes.ts';
 import { VisitPrescription } from './clinical-prescription-shapes.ts';
@@ -74,6 +75,8 @@ export const Visit = z
     prescriptions: z.array(VisitPrescription),
     /** Null until one is booked from the visit (A-07-06). */
     followUp: VisitFollowUp.nullable(),
+    /** Plan bundles applied and not undone, oldest first (A-08-05); undone only while a draft. */
+    bundles: z.array(AppliedBundle),
     /** Not hidden, newest first (A-07-09). */
     attachments: z.array(AttachmentSummary),
     /** Null while a draft (A-07-07). */

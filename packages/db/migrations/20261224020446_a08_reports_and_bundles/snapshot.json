@@ -1,0 +1,1918 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "443c9ddf-f33d-49b4-8128-0ffffb497df8",
+  "prevIds": [
+    "a313c680-dffb-4925-986c-598c4945d70c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle"
+      ],
+      "writes": [
+        "s|tbl|public.plan_bundle",
+        "n|tbl|public.plan_bundle",
+        "e|tbl|public.plan_bundle",
+        "n|rel|public.plan_bundle",
+        "n|type|public.plan_bundle",
+        "n|rel|public.plan_bundle_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle_application"
+      ],
+      "writes": [
+        "s|tbl|public.plan_bundle_application",
+        "n|tbl|public.plan_bundle_application",
+        "e|tbl|public.plan_bundle_application",
+        "n|rel|public.plan_bundle_application",
+        "n|type|public.plan_bundle_application",
+        "n|rel|public.plan_bundle_application_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|tbl|public.report_draft",
+        "n|tbl|public.report_draft",
+        "e|tbl|public.report_draft",
+        "n|rel|public.report_draft",
+        "n|type|public.report_draft",
+        "n|rel|public.report_draft_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_bundle",
+        "plan_bundle_tenant_id_member_id_match_key_key"
+      ],
+      "writes": [
+        "s|idx|public.plan_bundle_tenant_id_member_id_match_key_key",
+        "n|idx|public.plan_bundle_tenant_id_member_id_match_key_key",
+        "e|idx|public.plan_bundle_tenant_id_member_id_match_key_key",
+        "n|rel|public.plan_bundle_tenant_id_member_id_match_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle",
+        "n|sch|public",
+        "n|col|public.plan_bundle.tenant_id",
+        "n|col|public.plan_bundle.member_id",
+        "n|col|public.plan_bundle.match_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_bundle",
+        "plan_bundle_tenant_id_shared_idx"
+      ],
+      "writes": [
+        "s|idx|public.plan_bundle_tenant_id_shared_idx",
+        "n|idx|public.plan_bundle_tenant_id_shared_idx",
+        "e|idx|public.plan_bundle_tenant_id_shared_idx",
+        "n|rel|public.plan_bundle_tenant_id_shared_idx"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle",
+        "n|sch|public",
+        "n|col|public.plan_bundle.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_bundle_application",
+        "plan_bundle_application_tenant_id_visit_id_applied_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.plan_bundle_application_tenant_id_visit_id_applied_at_idx",
+        "n|idx|public.plan_bundle_application_tenant_id_visit_id_applied_at_idx",
+        "e|idx|public.plan_bundle_application_tenant_id_visit_id_applied_at_idx",
+        "n|rel|public.plan_bundle_application_tenant_id_visit_id_applied_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle_application",
+        "n|sch|public",
+        "n|col|public.plan_bundle_application.tenant_id",
+        "n|col|public.plan_bundle_application.visit_id",
+        "n|col|public.plan_bundle_application.applied_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_draft",
+        "report_draft_tenant_id_patient_id_member_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.report_draft_tenant_id_patient_id_member_id_idx",
+        "n|idx|public.report_draft_tenant_id_patient_id_member_id_idx",
+        "e|idx|public.report_draft_tenant_id_patient_id_member_id_idx",
+        "n|rel|public.report_draft_tenant_id_patient_id_member_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.patient_id",
+        "n|col|public.report_draft.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_draft",
+        "report_draft_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.report_draft_tenant_id_visit_id_idx",
+        "n|idx|public.report_draft_tenant_id_visit_id_idx",
+        "e|idx|public.report_draft_tenant_id_visit_id_idx",
+        "n|rel|public.report_draft_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_draft",
+        "report_draft_tenant_id_document_id_key"
+      ],
+      "writes": [
+        "s|idx|public.report_draft_tenant_id_document_id_key",
+        "n|idx|public.report_draft_tenant_id_document_id_key",
+        "e|idx|public.report_draft_tenant_id_document_id_key",
+        "n|rel|public.report_draft_tenant_id_document_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.document_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "report_draft",
+        "report_draft_tenant_id_replaces_document_id_key"
+      ],
+      "writes": [
+        "s|idx|public.report_draft_tenant_id_replaces_document_id_key",
+        "n|idx|public.report_draft_tenant_id_replaces_document_id_key",
+        "e|idx|public.report_draft_tenant_id_replaces_document_id_key",
+        "n|rel|public.report_draft_tenant_id_replaces_document_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.replaces_document_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle"
+      ],
+      "writes": [
+        "s|fk|public.plan_bundle.plan_bundle_tenant_id_tenant_id_fkey",
+        "n|fk|public.plan_bundle.plan_bundle_tenant_id_tenant_id_fkey",
+        "e|fk|public.plan_bundle.plan_bundle_tenant_id_tenant_id_fkey",
+        "n|con|public.plan_bundle.plan_bundle_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.plan_bundle.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle"
+      ],
+      "writes": [
+        "s|fk|public.plan_bundle.plan_bundle_member_fk",
+        "n|fk|public.plan_bundle.plan_bundle_member_fk",
+        "e|fk|public.plan_bundle.plan_bundle_member_fk",
+        "n|con|public.plan_bundle.plan_bundle_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.plan_bundle.tenant_id",
+        "n|col|public.plan_bundle.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle_application"
+      ],
+      "writes": [
+        "s|fk|public.plan_bundle_application.plan_bundle_application_tenant_id_tenant_id_fkey",
+        "n|fk|public.plan_bundle_application.plan_bundle_application_tenant_id_tenant_id_fkey",
+        "e|fk|public.plan_bundle_application.plan_bundle_application_tenant_id_tenant_id_fkey",
+        "n|con|public.plan_bundle_application.plan_bundle_application_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle_application",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.plan_bundle_application.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_bundle_application"
+      ],
+      "writes": [
+        "s|fk|public.plan_bundle_application.plan_bundle_application_visit_fk",
+        "n|fk|public.plan_bundle_application.plan_bundle_application_visit_fk",
+        "e|fk|public.plan_bundle_application.plan_bundle_application_visit_fk",
+        "n|con|public.plan_bundle_application.plan_bundle_application_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.plan_bundle_application",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.plan_bundle_application.tenant_id",
+        "n|col|public.plan_bundle_application.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_tenant_id_tenant_id_fkey",
+        "n|fk|public.report_draft.report_draft_tenant_id_tenant_id_fkey",
+        "e|fk|public.report_draft.report_draft_tenant_id_tenant_id_fkey",
+        "n|con|public.report_draft.report_draft_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_member_fk",
+        "n|fk|public.report_draft.report_draft_member_fk",
+        "e|fk|public.report_draft.report_draft_member_fk",
+        "n|con|public.report_draft.report_draft_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_patient_fk",
+        "n|fk|public.report_draft.report_draft_patient_fk",
+        "e|fk|public.report_draft.report_draft_patient_fk",
+        "n|con|public.report_draft.report_draft_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_visit_fk",
+        "n|fk|public.report_draft.report_draft_visit_fk",
+        "e|fk|public.report_draft.report_draft_visit_fk",
+        "n|con|public.report_draft.report_draft_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_branch_fk",
+        "n|fk|public.report_draft.report_draft_branch_fk",
+        "e|fk|public.report_draft.report_draft_branch_fk",
+        "n|con|public.report_draft.report_draft_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.branch",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.branch_id",
+        "n|col|public.branch.tenant_id",
+        "n|col|public.branch.id",
+        "e|uniqueness|public.branch.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_document_fk",
+        "n|fk|public.report_draft.report_draft_document_fk",
+        "e|fk|public.report_draft.report_draft_document_fk",
+        "n|con|public.report_draft.report_draft_document_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.document_id",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.id",
+        "e|uniqueness|public.clinical_document.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "report_draft"
+      ],
+      "writes": [
+        "s|fk|public.report_draft.report_draft_replaces_fk",
+        "n|fk|public.report_draft.report_draft_replaces_fk",
+        "e|fk|public.report_draft.report_draft_replaces_fk",
+        "n|con|public.report_draft.report_draft_replaces_fk"
+      ],
+      "reads": [
+        "n|tbl|public.report_draft",
+        "n|sch|public",
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.report_draft.tenant_id",
+        "n|col|public.report_draft.replaces_document_id",
+        "n|col|public.clinical_document.tenant_id",
+        "n|col|public.clinical_document.id",
+        "e|uniqueness|public.clinical_document.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "898a80541548106a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_document"
+      ],
+      "writes": [
+        "s|ck|public.clinical_document.clinical_document_content_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_document",
+        "n|sch|public",
+        "n|col|public.clinical_document.content",
+        "e|col|public.clinical_document.content"
+      ],
+      "sqlHash": "4ad5708fb75c9183"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "plan_bundle",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "plan_bundle_application",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_draft",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "match_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "shared",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "diagnoses",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "lines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "advice",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "follow_up",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "use_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "bundle_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "bundle_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "diagnosis_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_added",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "prescription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "prescription_begun",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "lines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "follow_up",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "follow_up_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "applied_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "applied_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "undone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "undone_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "template_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "template_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "answers",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "replaces_document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_tenant_id_member_id_match_key_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "match_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_tenant_id_shared_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"shared\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_tenant_id_visit_id_applied_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "applied_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_tenant_id_patient_id_member_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"visit_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_tenant_id_document_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"document_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_tenant_id_replaces_document_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "replaces_document_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"replaces_document_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branch",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_document_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinical_document",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_replaces_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "replaces_document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "clinical_document",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_check",
+        "value": "char_length(\"name\") between 1 and 80 and char_length(\"match_key\") between 1 and 200 and \"version\" >= 1 and \"use_count\" >= 0 and (\"use_count\" = 0) = (\"last_used_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_parts_check",
+        "value": "jsonb_typeof(\"diagnoses\") = 'array' and jsonb_array_length(\"diagnoses\") <= 10 and octet_length(\"diagnoses\"::text) <= 32768 and jsonb_typeof(\"lines\") = 'array' and jsonb_array_length(\"lines\") <= 15 and octet_length(\"lines\"::text) <= 65536 and (\"advice\" is null or char_length(\"advice\") between 1 and 2000) and (\"follow_up\" is null or \"follow_up\" in ('1w', '2w', '1m', '3m'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle",
+        "name": "plan_bundle_any_check",
+        "value": "jsonb_array_length(\"diagnoses\") + jsonb_array_length(\"lines\") + num_nonnulls(\"advice\", \"follow_up\") > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_bundle_application",
+        "name": "plan_bundle_application_check",
+        "value": "char_length(\"bundle_name\") between 1 and 80 and cardinality(\"diagnosis_ids\") <= 10 and jsonb_typeof(\"lines\") = 'array' and jsonb_array_length(\"lines\") <= 15 and (jsonb_array_length(\"lines\") = 0) = (\"prescription_id\" is null) and (\"prescription_id\" is not null or not \"prescription_begun\") and (\"plan_added\" is null or char_length(\"plan_added\") between 1 and 2010) and (\"follow_up\" is null) = (\"follow_up_on\" is null) and (\"follow_up\" is null or \"follow_up\" in ('1w', '2w', '1m', '3m')) and (\"undone_at\" is null) = (\"undone_by\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_check",
+        "value": "\"kind\" in ('sick_leave', 'medical_report', 'referral') and \"state\" in ('draft', 'issued') and (\"state\" = 'issued') = (\"document_id\" is not null) and \"template_version\" >= 1 and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "report_draft",
+        "name": "report_draft_answers_check",
+        "value": "jsonb_typeof(\"answers\") = 'array' and jsonb_array_length(\"answers\") <= 20 and octet_length(\"answers\"::text) <= 131072",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_document\",\"clinical_document_content_check\"]",
+      "set": {
+        "value": "jsonb_typeof(\"content\") = 'object' and octet_length(\"content\"::text) <= 524288"
+      }
+    }
+  ]
+}

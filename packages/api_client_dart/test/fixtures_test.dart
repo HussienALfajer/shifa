@@ -158,6 +158,12 @@ final _decoders = <String, Object Function(_Json)>{
   'TodayDocuments': (json) => TodayDocuments.fromJson(json).toJson(),
   'BlankSheet': (json) => BlankSheet.fromJson(json).toJson(),
   'MyRxTemplates': (json) => MyRxTemplates.fromJson(json).toJson(),
+  // A-08-05: a report's draft and the plan bundles.
+  'ReportPage': (json) => ReportPage.fromJson(json).toJson(),
+  'ReportAddressees': (json) => ReportAddressees.fromJson(json).toJson(),
+  'PlanBundles': (json) => PlanBundles.fromJson(json).toJson(),
+  'BundlePreview': (json) => BundlePreview.fromJson(json).toJson(),
+  'VisitPlan': (json) => VisitPlan.fromJson(json).toJson(),
   'DrugStart': (json) => DrugStart.fromJson(json).toJson(),
   'DrugSearchResult': (json) => DrugSearchResult.fromJson(json).toJson(),
   'FavouriteDrugs': (json) => FavouriteDrugs.fromJson(json).toJson(),

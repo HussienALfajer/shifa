@@ -59,6 +59,23 @@ export {
   PUBLISHED_PHRASES,
 } from './phrases.ts';
 export {
+  addDays,
+  daysInWords,
+  type Leave,
+  leaveOf,
+  missingFields,
+  PUBLISHED_REPORTS,
+  REPORT_LINK_IDS,
+  type ReportDefinition,
+  type ReportFieldType,
+  type ReportProblem,
+  type ReportSection,
+  reportDefinition,
+  reportProblem,
+  reportTemplate,
+  writtenFields,
+} from './report.ts';
+export {
   PUBLISHED_REPORT_WORDING,
   REPORT_WORDING_2026_1,
   type ReportKind,

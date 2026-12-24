@@ -215,7 +215,15 @@ enum ValidationIssueReason {
   @JsonValue('unknown_line')
   unknownLine('unknown_line'),
   @JsonValue('replace_not_allowed')
-  replaceNotAllowed('replace_not_allowed');
+  replaceNotAllowed('replace_not_allowed'),
+  @JsonValue('days_range')
+  daysRange('days_range'),
+  @JsonValue('day_range')
+  dayRange('day_range'),
+  @JsonValue('missing_required')
+  missingRequired('missing_required'),
+  @JsonValue('empty_bundle')
+  emptyBundle('empty_bundle');
 
   const ValidationIssueReason(this.json);
 

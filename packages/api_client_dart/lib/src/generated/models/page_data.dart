@@ -14,6 +14,7 @@ import 'frozen_field.dart';
 import 'frozen_patient.dart';
 import 'prescription_content.dart';
 import 'print_layout.dart';
+import 'report_content.dart';
 import 'signing_choice.dart';
 
 part 'page_data.g.dart';
@@ -34,6 +35,7 @@ class PageData {
     required this.number,
     required this.patient,
     required this.replacesNumber,
+    required this.report,
     required this.signing,
     required this.stamped,
     required this.template,
@@ -60,6 +62,8 @@ class PageData {
   final FrozenPatient patient;
   @JsonKey(includeIfNull: true)
   final DocumentNumber? replacesNumber;
+  @JsonKey(includeIfNull: true)
+  final ReportContent? report;
   final SigningChoice signing;
   final bool stamped;
   final DocumentTemplate template;
