@@ -217,7 +217,7 @@ describe('visits and the poster (criteria 13, 61)', () => {
     expect(poster.json()).toEqual({
       address: FIRST,
       clinicName: expect.any(String) as string,
-      phone: '+963944000111',
+      phone: '+963940044111',
       doctors: [{ slug: 'dr-1', name: 'سامر الحلبي', specialty: 'dental' }],
     });
     expect((await stopOf(w, w.owner)).statusCode).toBe(200);

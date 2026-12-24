@@ -621,3 +621,8 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Sounds nothing uses any more:** the sounds of versions that failed their check stay in `voice_clip_audio` (about 5 MB each). Remove those no version lists when it matters.
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
+
+## From slice A-11a-02 (verification and the public page)
+- **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
+- **The map file** of Syria is made by hand ([how](process/map-tiles.md)); until then the page shows the address in words.
+- **`maxPerShift` is stored and not applied yet:** nobody books online before A-11a-04, which counts online bookings and applies it.

@@ -565,7 +565,11 @@
               "archived": true
             },
             "timeZone": "Asia/Damascus",
-            "updatedAt": "2026-11-20T08:00:00.000Z"
+            "updatedAt": "2026-11-20T08:00:00.000Z",
+            "pin": { "lat": 36.2021, "lng": 37.1343 },
+            "landmark": "مقابل الحديقة",
+            "publicPhone": "+963980039823",
+            "placeCheck": { "state": "returned", "note": "الموقع في حي آخر" }
           }
         ],
         "archived": [
@@ -579,7 +583,11 @@
             "city": null,
             "area": null,
             "timeZone": "Europe/Istanbul",
-            "updatedAt": "2026-11-24T10:00:00.000Z"
+            "updatedAt": "2026-11-24T10:00:00.000Z",
+            "pin": null,
+            "landmark": null,
+            "publicPhone": null,
+            "placeCheck": null
           }
         ]
       }
@@ -7884,6 +7892,108 @@
           "original": "data:image/png;base64,iVBORw0KGgo=",
           "cleaned": "data:image/png;base64,iVBORw0KGgo=",
           "contrast": "faint"
+        }
+      }
+    },
+    {
+      "name": "error address_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "address_taken",
+          "message": "Another clinic has this address"
+        }
+      }
+    },
+    {
+      "name": "error address_fixed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "address_fixed",
+          "message": "The clinic’s address is chosen once"
+        }
+      }
+    },
+    {
+      "name": "error not_published",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_published",
+          "message": "The clinic’s page is not published"
+        }
+      }
+    },
+    {
+      "name": "error online_off",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "online_off",
+          "message": "Online booking is not open here"
+        }
+      }
+    },
+    {
+      "name": "error stopped",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "stopped",
+          "message": "The platform stopped this verification"
+        }
+      }
+    },
+    {
+      "name": "error in_review",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "in_review",
+          "message": "A request is already waiting for its decision"
+        }
+      }
+    },
+    {
+      "name": "error already_decided",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "already_decided",
+          "message": "Another super admin decided this first",
+          "decided": {
+            "at": "2026-12-24T09:00:00.000Z",
+            "byName": "مشرف تجريبي"
+          }
+        }
+      }
+    },
+    {
+      "name": "error not_ready with what the page needs",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_ready",
+          "message": "Something needed is missing",
+          "pageChecks": [
+            {
+              "key": "doctor_ready",
+              "ok": false
+            },
+            {
+              "key": "branch_address",
+              "ok": false
+            },
+            {
+              "key": "public_phone",
+              "ok": false
+            },
+            {
+              "key": "schedule",
+              "ok": true
+            }
+          ]
         }
       }
     },

@@ -18,7 +18,7 @@ import {
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
 import { PUBLIC_EXCEPTIONS, PUBLIC_OWNED, PUBLIC_WRITES } from './table-access.public.ts';
-import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { APPOINTMENT_EXCEPTIONS, PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -199,18 +199,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...MERGED_CLINICAL,
     uploadSession: 'a merge moves the other chart’s uploads to the kept chart (A-07-08)',
   },
-  appointments: {
-    membership:
-      'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
-    queueEntry:
-      'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39)',
-    queueOccurrence:
-      'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
-    memberDevice:
-      'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
-    queueDelay:
-      'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
-  },
+  appointments: APPOINTMENT_EXCEPTIONS,
   queue: QUEUE_EXCEPTIONS,
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,

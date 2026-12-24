@@ -151,7 +151,7 @@ describe('a condition that ends (criteria 8, 46)', () => {
       state: 'stopped',
       address: ADDRESS,
       name: expect.any(String) as string,
-      phone: '+963944000111',
+      phone: '+963940044111',
     });
     expect(await missing(other)).toEqual([['entitled', null]]);
     expect(refusal(await publishOf(w, w.owner))).toEqual([403, 'feature_unavailable']);

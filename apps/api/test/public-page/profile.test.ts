@@ -38,7 +38,7 @@ beforeAll(async () => {
   doctor = await publishedClinic(w, HERE);
   // The same person at work in another clinic, whose owner is a doctor there too.
   second = await w.world.clinic();
-  await placed(w, second, { address: 'شارع الكورنيش', publicPhone: '+963944000222' });
+  await placed(w, second, { address: 'شارع الكورنيش', publicPhone: '+963940044222' });
   const [member] = await db()
     .insert(membership)
     .values({

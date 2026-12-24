@@ -253,7 +253,7 @@ describe('types, prices and what to bring (criteria 54, 56)', () => {
       403,
       'forbidden',
     ]);
-    expect(reasonOf(await bring(w.typeId, 0, 'اتصل 0944 123 456'))).toEqual([
+    expect(reasonOf(await bring(w.typeId, 0, 'اتصل 0940 023 456'))).toEqual([
       400,
       'body.bring',
       'number',

@@ -80,7 +80,7 @@ describe('a branch’s place (criterion 50)', () => {
     });
     // The phone is no place: nothing waits for it.
     const { version } = await place();
-    await placed(w, w.clinic, { publicPhone: '+963944000333' });
+    await placed(w, w.clinic, { publicPhone: '+963940044333' });
     expect((await place()).version).toBe(version);
   });
 
@@ -101,6 +101,6 @@ describe('a branch’s place (criterion 50)', () => {
     const save = (landmark: string) =>
       patch(w.app, `/branches/${w.clinic.branchId}`, { landmark }, w.owner);
     expect(reasonOf(await save('قرب مركز example.com'))).toEqual([400, 'body.landmark', 'link']);
-    expect(reasonOf(await save('اتصل 0944123456'))).toEqual([400, 'body.landmark', 'number']);
+    expect(reasonOf(await save('اتصل 0940023456'))).toEqual([400, 'body.landmark', 'number']);
   });
 });

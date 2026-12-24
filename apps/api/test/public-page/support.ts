@@ -115,7 +115,7 @@ export async function agree(
   );
 }
 
-export const PLACE = { address: 'شارع النيل، بناء 4', publicPhone: '+963944000111' };
+export const PLACE = { address: 'شارع النيل، بناء 4', publicPhone: '+963940044111' };
 
 export async function placed(
   w: Pick<PageWorld, 'app'>,
