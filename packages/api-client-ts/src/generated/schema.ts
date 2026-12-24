@@ -7757,6 +7757,7 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             expectVersion: number;
+            seen?: components["schemas"]["SeenAllergies"];
             signing: components["schemas"]["SigningChoice"];
         };
         LabCostRequest: {
@@ -10035,6 +10036,7 @@ export interface components {
             agent: string;
             /** Format: uuid */
             historyItemId: string;
+            revision: number;
             text: string;
         };
         ReportPrefillSection: {
@@ -10434,6 +10436,10 @@ export interface components {
             signedAt: string;
             /** Format: uuid */
             visitId: string;
+        };
+        SeenAllergies: {
+            allergies: components["schemas"]["SeenAllergy"][];
+            state: components["schemas"]["AllergyRecordState"];
         };
         SeenAllergy: {
             /** Format: uuid */

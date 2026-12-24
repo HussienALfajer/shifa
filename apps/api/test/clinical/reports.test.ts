@@ -11,7 +11,7 @@ import { supportTabOn } from '../patients/reads-support.ts';
 import { archive, chartOf, registered } from '../patients/support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { addOf as diagnose, enableList, listed } from './diagnoses-support.ts';
-import { addItemOf, item, stateNoneOf } from './history-support.ts';
+import { addItemOf, changeItemOf, item, stateNoneOf } from './history-support.ts';
 import {
   cancelled,
   cancelRaw,
@@ -36,6 +36,7 @@ import {
   reportRaw,
   said,
   saveReport,
+  seenIn,
 } from './reports-support.ts';
 import { signedNow } from './signing-support.ts';
 import { clinicalAudit, noted, saveOf, section, visited, visitOf } from './support.ts';
@@ -326,6 +327,28 @@ describe('issuing', () => {
       layoutVersion: 0,
       replacesDocumentId: null,
     });
+  });
+
+  it('a letter only over the allergies its doctor read, each as it is worded now', async () => {
+    const { patientId } = await visitFor(w, doctor);
+    const { id } = report(await begin(patientId, { kind: 'referral' }));
+    const opened = report(await save(id, 1, ENOUGH.referral));
+    // Said by nobody, or recorded since the draft was read: nothing is issued, and it is shown.
+    expect(refused(await issue(id, opened.version)).code).toBe('stale');
+    const { id: itemId } = await allergy(patientId, { agent: 'البنسلين' });
+    const late = refused(await issue(id, opened.version, seenIn(opened)));
+    expect([late.code, late.reportDraft?.version]).toEqual(['stale', opened.version]);
+    expect(late.reportDraft?.warnings).toEqual([{ key: 'allergy_omitted', agents: ['البنسلين'] }]);
+    const read = report(await save(id, opened.version, ENOUGH.referral));
+    // The same allergy, worded otherwise since.
+    const next = { expectVersion: 1, agent: 'البنسلين', severity: 'severe' };
+    item(await changeItemOf(w, doctor.cookie, itemId, next));
+    expect(refused(await issue(id, read.version, seenIn(read))).code).toBe('stale');
+    const { report: now } = await reportOf(w, doctor.cookie, id);
+    // Read and left out all the same: a warning stops nothing (criterion 47).
+    const body = { commandId: randomUUID(), ...seenIn(now) };
+    const head = issuedReport(await issue(id, now.version, body));
+    expect(issuedReport(await issue(id, now.version, body)).id).toBe(head.id);
   });
 
   it('counts each kind on its own', async () => {

@@ -11,6 +11,7 @@ class ReportPrefillAllergy {
   const ReportPrefillAllergy({
     required this.agent,
     required this.historyItemId,
+    required this.revision,
     required this.text,
   });
 
@@ -19,6 +20,7 @@ class ReportPrefillAllergy {
 
   final String agent;
   final String historyItemId;
+  final int revision;
   final String text;
 
   Map<String, Object?> toJson() => _$ReportPrefillAllergyToJson(this);

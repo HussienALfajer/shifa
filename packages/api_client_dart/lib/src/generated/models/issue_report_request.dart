@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'seen_allergies.dart';
 import 'signing_choice.dart';
 
 part 'issue_report_request.g.dart';
@@ -14,6 +15,7 @@ class IssueReportRequest {
     required this.commandId,
     required this.expectVersion,
     required this.signing,
+    this.seen,
   });
 
   factory IssueReportRequest.fromJson(Map<String, Object?> json) =>
@@ -21,6 +23,8 @@ class IssueReportRequest {
 
   final String commandId;
   final int expectVersion;
+  @JsonKey(includeIfNull: false)
+  final SeenAllergies? seen;
   final SigningChoice signing;
 
   Map<String, Object?> toJson() => _$IssueReportRequestToJson(this);

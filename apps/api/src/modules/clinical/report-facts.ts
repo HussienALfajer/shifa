@@ -13,6 +13,7 @@ import type {
   ReportKind,
   ReportPrefill,
   ReportWarning,
+  SeenAllergies,
 } from '@shifa/contracts';
 import { clinicalDocument, membership, type Tx } from '@shifa/db';
 import { and, desc, eq, sql } from 'drizzle-orm';
@@ -45,7 +46,9 @@ export async function prefillOf(
   chartId: string,
   visit: VisitRow | null,
 ): Promise<ReportPrefill> {
-  const file = fileOf(lists, await activeHistory(tx, chartId));
+  const history = await activeHistory(tx, chartId);
+  const revisions = new Map(history.map((h) => [h.id, h.revisions]));
+  const file = fileOf(lists, history);
   const found =
     visit === null ? await activeProblems(tx, chartId) : await diagnosesOf(tx, visit.id);
   const diagnoses = found.map((d) => printedDiagnosis({ ...d, ...namedOf(lists, d) }));
@@ -60,6 +63,7 @@ export async function prefillOf(
       historyItemId,
       agent,
       text: more.length === 0 ? agent : `${agent}: ${more.join('، ')}`,
+      revision: revisions.get(historyItemId) ?? 0,
     };
   });
   const allergyState: AllergyRecordState =
@@ -130,6 +134,21 @@ export async function overlapsOf(
       { documentId: row.id, number: numberOf(row), doctorName, from: other.from, to: other.to },
     ];
   });
+}
+
+/**
+ * Whether the doctor read the allergies the chart has now, each as it is worded now: a referral is
+ * not issued past one recorded since. The other kinds say nothing of them.
+ */
+export function sawAllergies(
+  kind: ReportKind,
+  { allergies, allergyState }: ReportPrefill,
+  seen: SeenAllergies | undefined,
+): boolean {
+  if (kind !== 'referral') return true;
+  if (seen?.state !== allergyState || seen.allergies.length !== allergies.length) return false;
+  const read = new Map(seen.allergies.map((a) => [a.historyItemId, a.revision]));
+  return allergies.every((a) => read.get(a.historyItemId) === a.revision);
 }
 
 const answerOf = (answers: readonly ReportAnswer[], linkId: string): string =>

@@ -37,7 +37,7 @@ import { activeHistory } from './history-store.ts';
 import { documentIssued } from './prescription-writes.ts';
 import { readsInChart } from './print-access.ts';
 import { answersFor, saysTheSame } from './report-answers.ts';
-import { prefillOf, startingAnswers } from './report-facts.ts';
+import { prefillOf, sawAllergies, startingAnswers } from './report-facts.ts';
 import {
   assertActive,
   type HeldReport,
@@ -271,8 +271,8 @@ export class ReportsService {
   ): Promise<DocumentHead> {
     if (!this.#issues.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const { tenantId, userId } = who.scope;
-    const { commandId, expectVersion, signing } = body;
-    const hash = this.hashes.of([expectVersion, signing]);
+    const { commandId, expectVersion, signing, seen } = body;
+    const hash = this.hashes.of([expectVersion, signing, seen ?? null]);
     const head = await settledReport(this.tenants, who, requestId, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await heldReport(tx, who, id);
@@ -293,7 +293,10 @@ export class ReportsService {
       }
       assertActive(chart);
       const report = await reportView(tx, this, who, held);
-      if (row.version !== expectVersion) return { answer: staleReport(report), held };
+      // An allergy being recorded now is either seen here or waits for this issue (the chart is held).
+      if (row.version !== expectVersion || !sawAllergies(row.kind, report.prefill, seen)) {
+        return { answer: staleReport(report), held };
+      }
       if (report.missing.length > 0) {
         throw new RequestValidationError(
           report.missing.map((linkId) => ({
