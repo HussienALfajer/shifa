@@ -15,6 +15,7 @@ import {
   reasonOf,
   refusal,
 } from '../public-page/support.ts';
+import { openBranchLimit } from '../scheduling/support.ts';
 import { ok, queueOf } from './support.ts';
 
 const ADDRESS = 'place-check';
@@ -102,6 +103,7 @@ describe('a branch’s place (criterion 50)', () => {
       (await queueOf(w.app, w.admin, 'places')).items.map((item) => item.id);
     const add = async (body: Record<string, unknown>) =>
       (await post(w.app, '/branches', body, w.owner)).json<{ id: string }>().id;
+    await openBranchLimit({ app: w.app, admin: { cookie: w.admin } }, w.clinic.clinicId);
     const bare = await add({ name: 'فرع بلا عنوان' });
     const added = await add({ name: 'فرع جديد', address: 'شارع فيصل' });
     expect(await waiting()).toContain(added);

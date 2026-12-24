@@ -141,12 +141,13 @@ export const onlineRule = pgTable(
 export const publicVisitDaily = pgTable(
   'public_visit_daily',
   {
+    id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantId(),
     day: date('day', { mode: 'string' }).notNull(),
     visits: integer('visits').notNull(),
   },
   (t) => [
-    primaryKey({ name: 'public_visit_daily_pkey', columns: [t.tenantId, t.day] }),
+    unique('public_visit_daily_tenant_id_day_key').on(t.tenantId, t.day),
     check('public_visit_daily_check', sql`${t.visits} >= 1`),
   ],
 );

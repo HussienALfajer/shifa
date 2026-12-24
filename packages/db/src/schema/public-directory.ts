@@ -23,6 +23,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -203,7 +204,8 @@ export const doctorPhoto = pgTable(
 export const publicAddress = pgTable(
   'public_address',
   {
-    address: text('address').primaryKey(),
+    id: uuid('id').primaryKey().defaultRandom(),
+    address: text('address').notNull(),
     clinicId: uuid('clinic_id')
       .notNull()
       .references(() => tenant.id),
@@ -219,6 +221,7 @@ export const publicAddress = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
+    unique('public_address_address_key').on(t.address),
     uniqueIndex('public_address_clinic_id_current_key')
       .on(t.clinicId)
       .where(sql`${t.redirectsUntil} is null`),

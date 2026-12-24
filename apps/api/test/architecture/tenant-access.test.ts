@@ -43,6 +43,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   publicScope: {
     'public-page/copies.service.ts':
       'the public site has no session: its clinic comes from a published address; or a change just made in that clinic writes its copy (A-11a-02)',
+    'public-page/public-site.service.ts':
+      'the count of a visit, the one write a stranger causes; every read runs in the read-only scope copies.service.ts found (A-11a-02)',
     'public-page/my-profile.service.ts':
       'a doctor’s agreement in another of their clinics, found among their own active doctor memberships first (A-11a criterion 47)',
   },

@@ -208,7 +208,12 @@ describe('visits and the poster (criteria 13, 61)', () => {
     });
     const rows = await db().select().from(publicVisitDaily);
     expect(rows).toEqual([
-      { tenantId: w.clinic.clinicId, day: expect.any(String) as string, visits: 2 },
+      {
+        id: expect.any(String) as string,
+        tenantId: w.clinic.clinicId,
+        day: expect.any(String) as string,
+        visits: 2,
+      },
     ]);
   });
 

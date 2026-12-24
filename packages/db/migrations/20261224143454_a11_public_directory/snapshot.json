@@ -2,50 +2,11 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "e2bd53d7-d653-429b-b601-797dcd8835eb",
+  "id": "1e1233ec-bf25-4164-8059-73429f15e12a",
   "prevIds": [
     "0a2b9265-ad40-42c0-963c-09e78cea3418"
   ],
   "footprints": [
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "branch_place_check"
-      ],
-      "writes": [
-        "s|tbl|public.branch_place_check",
-        "n|tbl|public.branch_place_check",
-        "e|tbl|public.branch_place_check",
-        "n|rel|public.branch_place_check",
-        "n|type|public.branch_place_check",
-        "n|rel|public.branch_place_check_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "doctor_listing"
-      ],
-      "writes": [
-        "s|tbl|public.doctor_listing",
-        "n|tbl|public.doctor_listing",
-        "e|tbl|public.doctor_listing",
-        "n|rel|public.doctor_listing",
-        "n|type|public.doctor_listing",
-        "n|rel|public.doctor_listing_pkey",
-        "n|rel|public.doctor_listing_tenant_id_number_key"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -108,25 +69,6 @@
       "statementTarget": [
         "table",
         "public",
-        "online_rule"
-      ],
-      "writes": [
-        "s|tbl|public.online_rule",
-        "n|tbl|public.online_rule",
-        "e|tbl|public.online_rule",
-        "n|rel|public.online_rule",
-        "n|type|public.online_rule",
-        "n|rel|public.online_rule_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
         "public_address"
       ],
       "writes": [
@@ -135,45 +77,8 @@
         "e|tbl|public.public_address",
         "n|rel|public.public_address",
         "n|type|public.public_address",
-        "n|rel|public.public_address_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "public_page"
-      ],
-      "writes": [
-        "s|tbl|public.public_page",
-        "n|tbl|public.public_page",
-        "e|tbl|public.public_page",
-        "n|rel|public.public_page",
-        "n|type|public.public_page",
-        "n|rel|public.public_page_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "public_visit_daily"
-      ],
-      "writes": [
-        "s|tbl|public.public_visit_daily",
-        "n|tbl|public.public_visit_daily",
-        "e|tbl|public.public_visit_daily",
-        "n|rel|public.public_visit_daily",
-        "n|type|public.public_visit_daily",
-        "n|rel|public.public_visit_daily_pkey"
+        "n|rel|public.public_address_pkey",
+        "n|rel|public.public_address_address_key"
       ],
       "reads": [
         "n|sch|public"
@@ -212,6 +117,103 @@
         "n|rel|public.verification_paper",
         "n|type|public.verification_paper",
         "n|rel|public.verification_paper_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "branch_place_check"
+      ],
+      "writes": [
+        "s|tbl|public.branch_place_check",
+        "n|tbl|public.branch_place_check",
+        "e|tbl|public.branch_place_check",
+        "n|rel|public.branch_place_check",
+        "n|type|public.branch_place_check",
+        "n|rel|public.branch_place_check_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_listing"
+      ],
+      "writes": [
+        "s|tbl|public.doctor_listing",
+        "n|tbl|public.doctor_listing",
+        "e|tbl|public.doctor_listing",
+        "n|rel|public.doctor_listing",
+        "n|type|public.doctor_listing",
+        "n|rel|public.doctor_listing_pkey",
+        "n|rel|public.doctor_listing_tenant_id_number_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_rule"
+      ],
+      "writes": [
+        "s|tbl|public.online_rule",
+        "n|tbl|public.online_rule",
+        "e|tbl|public.online_rule",
+        "n|rel|public.online_rule",
+        "n|type|public.online_rule",
+        "n|rel|public.online_rule_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "public_page"
+      ],
+      "writes": [
+        "s|tbl|public.public_page",
+        "n|tbl|public.public_page",
+        "e|tbl|public.public_page",
+        "n|rel|public.public_page",
+        "n|type|public.public_page",
+        "n|rel|public.public_page_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "public_visit_daily"
+      ],
+      "writes": [
+        "s|tbl|public.public_visit_daily",
+        "n|tbl|public.public_visit_daily",
+        "e|tbl|public.public_visit_daily",
+        "n|rel|public.public_visit_daily",
+        "n|type|public.public_visit_daily",
+        "n|rel|public.public_visit_daily_pkey",
+        "n|rel|public.public_visit_daily_tenant_id_day_key"
       ],
       "reads": [
         "n|sch|public"
@@ -348,27 +350,6 @@
       "statementTarget": [
         "index",
         "public",
-        "branch_place_check",
-        "branch_place_check_tenant_id_changed_at_idx"
-      ],
-      "writes": [
-        "s|idx|public.branch_place_check_tenant_id_changed_at_idx",
-        "n|idx|public.branch_place_check_tenant_id_changed_at_idx",
-        "e|idx|public.branch_place_check_tenant_id_changed_at_idx",
-        "n|rel|public.branch_place_check_tenant_id_changed_at_idx"
-      ],
-      "reads": [
-        "n|tbl|public.branch_place_check",
-        "n|sch|public",
-        "n|col|public.branch_place_check.tenant_id",
-        "n|col|public.branch_place_check.changed_at"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
         "doctor_photo",
         "doctor_photo_user_id_idx"
       ],
@@ -484,6 +465,211 @@
         "n|tbl|public.verification_paper",
         "n|sch|public",
         "n|col|public.verification_paper.delete_after"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "branch_place_check",
+        "branch_place_check_tenant_id_changed_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.branch_place_check_tenant_id_changed_at_idx",
+        "n|idx|public.branch_place_check_tenant_id_changed_at_idx",
+        "e|idx|public.branch_place_check_tenant_id_changed_at_idx",
+        "n|rel|public.branch_place_check_tenant_id_changed_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.branch_place_check",
+        "n|sch|public",
+        "n|col|public.branch_place_check.tenant_id",
+        "n|col|public.branch_place_check.changed_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_photo"
+      ],
+      "writes": [
+        "s|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
+        "n|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
+        "e|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
+        "n|con|public.doctor_photo.doctor_photo_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_photo",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.doctor_photo.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_profile"
+      ],
+      "writes": [
+        "s|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
+        "n|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
+        "e|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
+        "n|con|public.doctor_profile.doctor_profile_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_profile",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.doctor_profile.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_verification"
+      ],
+      "writes": [
+        "s|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
+        "n|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
+        "e|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
+        "n|con|public.doctor_verification.doctor_verification_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_verification",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.doctor_verification.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_verification"
+      ],
+      "writes": [
+        "s|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
+        "n|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
+        "e|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
+        "n|con|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_verification",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.doctor_verification.sent_clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "doctor_verification"
+      ],
+      "writes": [
+        "s|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
+        "n|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
+        "e|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
+        "n|con|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_verification",
+        "n|sch|public",
+        "n|tbl|public.city",
+        "n|sch|public",
+        "n|col|public.doctor_verification.sent_city_id",
+        "n|col|public.city.id",
+        "e|uniqueness|public.city.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "public_address"
+      ],
+      "writes": [
+        "s|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
+        "n|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
+        "e|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
+        "n|con|public.public_address.public_address_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.public_address",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.public_address.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "published_clinic"
+      ],
+      "writes": [
+        "s|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
+        "n|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
+        "e|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
+        "n|con|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.published_clinic",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.published_clinic.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_paper"
+      ],
+      "writes": [
+        "s|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
+        "n|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
+        "e|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
+        "n|con|public.verification_paper.verification_paper_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_paper",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.verification_paper.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
       ]
     },
     {
@@ -635,121 +821,6 @@
       "statementTarget": [
         "table",
         "public",
-        "doctor_photo"
-      ],
-      "writes": [
-        "s|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
-        "n|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
-        "e|fk|public.doctor_photo.doctor_photo_user_id_user_id_fkey",
-        "n|con|public.doctor_photo.doctor_photo_user_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.doctor_photo",
-        "n|sch|public",
-        "n|tbl|public.user",
-        "n|sch|public",
-        "n|col|public.doctor_photo.user_id",
-        "n|col|public.user.id",
-        "e|uniqueness|public.user.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "doctor_profile"
-      ],
-      "writes": [
-        "s|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
-        "n|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
-        "e|fk|public.doctor_profile.doctor_profile_user_id_user_id_fkey",
-        "n|con|public.doctor_profile.doctor_profile_user_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.doctor_profile",
-        "n|sch|public",
-        "n|tbl|public.user",
-        "n|sch|public",
-        "n|col|public.doctor_profile.user_id",
-        "n|col|public.user.id",
-        "e|uniqueness|public.user.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "doctor_verification"
-      ],
-      "writes": [
-        "s|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
-        "n|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
-        "e|fk|public.doctor_verification.doctor_verification_user_id_user_id_fkey",
-        "n|con|public.doctor_verification.doctor_verification_user_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.doctor_verification",
-        "n|sch|public",
-        "n|tbl|public.user",
-        "n|sch|public",
-        "n|col|public.doctor_verification.user_id",
-        "n|col|public.user.id",
-        "e|uniqueness|public.user.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "doctor_verification"
-      ],
-      "writes": [
-        "s|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
-        "n|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
-        "e|fk|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey",
-        "n|con|public.doctor_verification.doctor_verification_sent_clinic_id_tenant_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.doctor_verification",
-        "n|sch|public",
-        "n|tbl|public.tenant",
-        "n|sch|public",
-        "n|col|public.doctor_verification.sent_clinic_id",
-        "n|col|public.tenant.id",
-        "e|uniqueness|public.tenant.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "doctor_verification"
-      ],
-      "writes": [
-        "s|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
-        "n|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
-        "e|fk|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey",
-        "n|con|public.doctor_verification.doctor_verification_sent_city_id_city_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.doctor_verification",
-        "n|sch|public",
-        "n|tbl|public.city",
-        "n|sch|public",
-        "n|col|public.doctor_verification.sent_city_id",
-        "n|col|public.city.id",
-        "e|uniqueness|public.city.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
         "online_rule"
       ],
       "writes": [
@@ -798,29 +869,6 @@
       "statementTarget": [
         "table",
         "public",
-        "public_address"
-      ],
-      "writes": [
-        "s|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
-        "n|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
-        "e|fk|public.public_address.public_address_clinic_id_tenant_id_fkey",
-        "n|con|public.public_address.public_address_clinic_id_tenant_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.public_address",
-        "n|sch|public",
-        "n|tbl|public.tenant",
-        "n|sch|public",
-        "n|col|public.public_address.clinic_id",
-        "n|col|public.tenant.id",
-        "e|uniqueness|public.tenant.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
         "public_page"
       ],
       "writes": [
@@ -860,52 +908,6 @@
         "n|col|public.public_visit_daily.tenant_id",
         "n|col|public.tenant.id",
         "e|uniqueness|public.tenant.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "published_clinic"
-      ],
-      "writes": [
-        "s|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
-        "n|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
-        "e|fk|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey",
-        "n|con|public.published_clinic.published_clinic_clinic_id_tenant_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.published_clinic",
-        "n|sch|public",
-        "n|tbl|public.tenant",
-        "n|sch|public",
-        "n|col|public.published_clinic.clinic_id",
-        "n|col|public.tenant.id",
-        "e|uniqueness|public.tenant.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "verification_paper"
-      ],
-      "writes": [
-        "s|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
-        "n|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
-        "e|fk|public.verification_paper.verification_paper_user_id_user_id_fkey",
-        "n|con|public.verification_paper.verification_paper_user_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.verification_paper",
-        "n|sch|public",
-        "n|tbl|public.user",
-        "n|sch|public",
-        "n|col|public.verification_paper.user_id",
-        "n|col|public.user.id",
-        "e|uniqueness|public.user.id"
       ]
     },
     {
@@ -956,24 +958,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "name": "branch_place_check",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "doctor_listing",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "name": "doctor_photo",
         "isRlsEnabled": false,
         "entityType": "tables"
@@ -1001,34 +985,7 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "name": "online_rule",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "name": "public_address",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "public_page",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "public_visit_daily",
         "isRlsEnabled": false,
         "entityType": "tables"
       }
@@ -1047,6 +1004,51 @@
       "row": {
         "schema": "public",
         "name": "verification_paper",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "branch_place_check",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doctor_listing",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "online_rule",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "public_page",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "public_visit_daily",
         "isRlsEnabled": false,
         "entityType": "tables"
       }
@@ -1158,406 +1160,6 @@
         "notNull": false,
         "dimensions": 0,
         "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "tenant_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "branch_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "state",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "'waiting'",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "note",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "branch_name",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "city_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "place",
-        "type": "jsonb",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "checked_place",
-        "type": "jsonb",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "changed_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "changed_by_name",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "decided_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "decided_by",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "decided_by_name",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "version",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "1",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "last_command_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "tenant_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "member_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "number",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "agreed",
-        "type": "boolean",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "false",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "agreed_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "fee_service_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "hide_photo",
-        "type": "boolean",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "false",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "hide_text",
-        "type": "boolean",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "false",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "created_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "updated_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -2223,221 +1825,13 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "online_rule",
-        "name": "tenant_id",
+        "table": "public_address",
+        "name": "id",
         "type": "uuid",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "schedule_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "enabled",
-        "type": "boolean",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "type_ids",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 1,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "days_ahead",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "notice_hours",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "max_per_shift",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "deadline_hours",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "approval",
-        "type": "boolean",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "version",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "1",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "last_command_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "updated_by",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "created_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "online_rule",
-        "name": "updated_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
+        "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -2566,198 +1960,6 @@
         "notNull": true,
         "dimensions": 0,
         "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "tenant_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "state",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "'never'",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "first_published_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "published_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "version",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "1",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "last_command_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "updated_by",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "created_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "updated_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_visit_daily",
-        "name": "tenant_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_visit_daily",
-        "name": "day",
-        "type": "date",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_visit_daily",
-        "name": "visits",
-        "type": "integer",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -3088,30 +2290,831 @@
       "row": {
         "schema": "public",
         "table": "branch_place_check",
-        "name": "branch_place_check_tenant_id_changed_at_idx",
-        "nameExplicit": true,
-        "columns": [
-          {
-            "value": "tenant_id",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          },
-          {
-            "value": "changed_at",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          }
-        ],
-        "isUnique": false,
-        "where": null,
-        "with": "",
-        "method": "btree",
-        "concurrently": false,
-        "entityType": "indexes"
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "branch_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "city_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "place",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "checked_place",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "changed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "changed_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "decided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "decided_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "last_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "agreed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "agreed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "fee_service_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "hide_photo",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "hide_text",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "schedule_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "type_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "days_ahead",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "notice_hours",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "max_per_shift",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "deadline_hours",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "approval",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "last_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'never'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "first_published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "last_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "visits",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
       }
     },
     {
@@ -3277,6 +3280,197 @@
       "row": {
         "schema": "public",
         "table": "branch_place_check",
+        "name": "branch_place_check_tenant_id_changed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "changed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_photo",
+        "name": "doctor_photo_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_profile",
+        "name": "doctor_profile_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_verification",
+        "name": "doctor_verification_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_verification",
+        "name": "doctor_verification_sent_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "sent_clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_verification",
+        "name": "doctor_verification_sent_city_id_city_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "sent_city_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "city",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_address",
+        "name": "public_address_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_clinic",
+        "name": "published_clinic_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_paper",
+        "name": "verification_paper_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
         "name": "branch_place_check_tenant_id_tenant_id_fkey",
         "nameExplicit": false,
         "columns": [
@@ -3402,106 +3596,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "doctor_photo",
-        "name": "doctor_photo_user_id_user_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "user_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "user",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_profile",
-        "name": "doctor_profile_user_id_user_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "user_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "user",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_verification",
-        "name": "doctor_verification_user_id_user_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "user_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "user",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_verification",
-        "name": "doctor_verification_sent_clinic_id_tenant_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "sent_clinic_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "tenant",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_verification",
-        "name": "doctor_verification_sent_city_id_city_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "sent_city_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "city",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "online_rule",
         "name": "online_rule_tenant_id_tenant_id_fkey",
         "nameExplicit": false,
@@ -3544,26 +3638,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "public_address",
-        "name": "public_address_clinic_id_tenant_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "clinic_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "tenant",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "public_page",
         "name": "public_page_tenant_id_tenant_id_fkey",
         "nameExplicit": false,
@@ -3592,46 +3666,6 @@
         ],
         "schemaTo": "public",
         "tableTo": "tenant",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "published_clinic",
-        "name": "published_clinic_clinic_id_tenant_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "clinic_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "tenant",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "verification_paper",
-        "name": "verification_paper_user_id_user_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "user_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "user",
         "columnsTo": [
           "id"
         ],
@@ -3686,20 +3720,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "public_visit_daily",
-        "name": "public_visit_daily_pkey",
-        "columns": [
-          "tenant_id",
-          "day"
-        ],
-        "nameExplicit": true,
-        "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "doctor_photo",
         "name": "doctor_photo_pkey",
         "columns": [
@@ -3742,20 +3762,7 @@
         "table": "public_address",
         "name": "public_address_pkey",
         "columns": [
-          "address"
-        ],
-        "nameExplicit": false,
-        "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "public_page_pkey",
-        "columns": [
-          "tenant_id"
+          "id"
         ],
         "nameExplicit": false,
         "entityType": "pks"
@@ -3791,12 +3798,67 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "public_page",
+        "name": "public_page_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "public_visit_daily_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_address",
+        "name": "public_address_address_key",
+        "nameExplicit": true,
+        "columns": [
+          "address"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "doctor_listing",
         "name": "doctor_listing_tenant_id_number_key",
         "nameExplicit": true,
         "columns": [
           "tenant_id",
           "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "public_visit_daily_tenant_id_day_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "day"
         ],
         "nullsNotDistinct": false,
         "entityType": "uniques"
@@ -3819,26 +3881,6 @@
         "table": "branch",
         "name": "branch_public_check",
         "value": "(\"pin_lat\" is null) = (\"pin_lng\" is null) and (\"pin_lat\" is null or (\"pin_lat\" between -90 and 90 and \"pin_lng\" between -180 and 180)) and (\"landmark\" is null or char_length(btrim(\"landmark\")) between 1 and 120) and (\"public_phone\" is null or \"public_phone\" ~ '^\\+[1-9][0-9]{7,14}$')",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "branch_place_check",
-        "name": "branch_place_check_check",
-        "value": "\"state\" in ('waiting', 'checked', 'returned') and (\"state\" = 'returned') = (\"note\" is not null) and (\"note\" is null or char_length(btrim(\"note\")) between 1 and 300) and (\"state\" = 'waiting' or \"decided_at\" is not null) and \"version\" >= 1",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "doctor_listing",
-        "name": "doctor_listing_check",
-        "value": "\"number\" >= 1 and (not \"agreed\" or \"agreed_at\" is not null)",
         "entityType": "checks"
       }
     },
@@ -3896,39 +3938,9 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "online_rule",
-        "name": "online_rule_check",
-        "value": "\"days_ahead\" between 1 and 60 and \"notice_hours\" between 0 and 48 and (\"max_per_shift\" is null or \"max_per_shift\" between 1 and 200) and \"deadline_hours\" between 0 and 72 and cardinality(\"type_ids\") <= 50 and (not \"enabled\" or cardinality(\"type_ids\") >= 1) and \"version\" >= 1",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "public_address",
         "name": "public_address_check",
         "value": "\"address\" ~ '^[a-z0-9]([a-z0-9-]{1,28})[a-z0-9]$' and (\"redirects_until\" is null) = (\"changed_at\" is null) and (\"redirects_until\" is null) = (\"change_reason\" is null)",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_page",
-        "name": "public_page_check",
-        "value": "\"state\" in ('never', 'published', 'stopped') and (\"state\" = 'never') = (\"first_published_at\" is null) and (\"first_published_at\" is null) = (\"published_at\" is null) and \"version\" >= 1",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "public_visit_daily",
-        "name": "public_visit_daily_check",
-        "value": "\"visits\" >= 1",
         "entityType": "checks"
       }
     },
@@ -3959,6 +3971,56 @@
         "table": "verification_paper",
         "name": "verification_paper_state_check",
         "value": "(\"state\" in ('uploading', 'replaced') or (\"received\" = \"size\" and \"pages\" is not null and \"uploaded_at\" is not null)) and (\"wrapped_key\" is null) = (\"deleted_at\" is not null) and (\"wrapped_key\" is null or octet_length(\"wrapped_key\") = 60)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "branch_place_check",
+        "name": "branch_place_check_check",
+        "value": "\"state\" in ('waiting', 'checked', 'returned') and (\"state\" = 'returned') = (\"note\" is not null) and (\"note\" is null or char_length(btrim(\"note\")) between 1 and 300) and (\"state\" = 'waiting' or \"decided_at\" is not null) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_listing",
+        "name": "doctor_listing_check",
+        "value": "\"number\" >= 1 and (not \"agreed\" or \"agreed_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_rule",
+        "name": "online_rule_check",
+        "value": "\"days_ahead\" between 1 and 60 and \"notice_hours\" between 0 and 48 and (\"max_per_shift\" is null or \"max_per_shift\" between 1 and 200) and \"deadline_hours\" between 0 and 72 and cardinality(\"type_ids\") <= 50 and (not \"enabled\" or cardinality(\"type_ids\") >= 1) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_page",
+        "name": "public_page_check",
+        "value": "\"state\" in ('never', 'published', 'stopped') and (\"state\" = 'never') = (\"first_published_at\" is null) and (\"first_published_at\" is null) = (\"published_at\" is null) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "public_visit_daily",
+        "name": "public_visit_daily_check",
+        "value": "\"visits\" >= 1",
         "entityType": "checks"
       }
     }
