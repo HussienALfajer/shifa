@@ -68,10 +68,10 @@ function twinPayload(real: Body): Payload {
   if (real.event === 'message.ack') {
     const incoming = p['fromMe'] === false;
     const from = text(p['from']) ?? '';
-    const key = 'ABCDEF0123456789ABCD';
+    const tail = 'A'.repeat(20);
     return incoming
-      ? ackPayload(`false_${from}_${key}`, Number(p['ack']))
-      : ackPayload(`true_963980012345@c.us_${key}`, Number(p['ack']), { lidChat: from });
+      ? ackPayload(`false_${from}_${tail}`, Number(p['ack']))
+      : ackPayload(`true_963980012345@c.us_${tail}`, Number(p['ack']), { lidChat: from });
   }
   const src = (real.event === 'message.revoked' ? p['after'] : p) as Payload;
   const kinds = {
