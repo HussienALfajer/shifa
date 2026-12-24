@@ -93,7 +93,7 @@ function Whole({
             }}
           />
         ) : (
-          <div className="w-(--shifa-width-72) shrink-0">
+          <div className="w-(--shifa-width-80) shrink-0">
             <RecordList
               aria-label={text('onlineDoctors')}
               layout="stack"

@@ -200,7 +200,7 @@ function DoctorRow(props: {
       className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0"
     >
       <span className="flex min-w-0 flex-1 basis-(--shifa-width-60) items-center gap-3">
-        <Avatar name={doctor.name} size="md" />
+        <Avatar name={name} size="md" />
         <span className="flex min-w-0 flex-col items-start gap-1 text-data leading-body">
           <span className="font-semibold">{name}</span>
           <Badge
