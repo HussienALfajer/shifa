@@ -1,0 +1,33 @@
+<!-- @dsCard group="Clinical" height=620 subtitle="Ready, an allergy, acknowledged, missing, not checked · RTL light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 600px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="rtl" lang="ar"></section>
+</div>
+<script>
+  var tablet = { name: 'Paracetamol', strength: '500 mg', form: 'مضغوطات', instruction: 'حبة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة 5 أيام', quantity: 15 };
+  var capsule = { name: 'Amoxicillin', strength: '500 mg', form: 'كبسولات', instruction: 'كبسولة واحدة · 3 مرات يوميًا · لمدة 7 أيام', quantity: 21, reasons: ['تناوله سابقًا دون تفاعل', 'لا بديل مناسب'], alert: { kind: 'match', title: 'حساسية مسجّلة: بنسلين (شديدة)', text: 'أموكسيسيلين من مجموعة البنسلينات. سُجّل: طفح.' } };
+  var mount = function (panel, lines) {
+    window.Shifa.mount(document.querySelectorAll('.panel')[panel], 'PrescriptionLine', { lines: lines });
+  };
+  mount(0, [Object.assign({ note: 'مع كأس ماء', move: { up: false, down: true } }, tablet), capsule]);
+  mount(1, [
+    Object.assign({}, capsule, { acknowledged: { reason: 'لا بديل مناسب', by: '10:49' } }),
+    Object.assign({}, tablet, { missing: 'ينقص: المدة', quantity: undefined }),
+    { name: 'عسل وليمون', form: 'أقراص استحلاب', instruction: 'قرص واحد · 4 مرات يوميًا', badges: [{ label: 'الحساسية: لم تُفحص تلقائيًا', tone: 'warning' }] },
+    Object.assign({ readOnly: true }, tablet)
+  ]);
+</script>
+</body>
+</html>

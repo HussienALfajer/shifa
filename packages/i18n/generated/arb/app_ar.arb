@@ -23963,6 +23963,1513 @@
   "@patientsYes": {
     "description": "patients.yes"
   },
+  "prescriptionsAckFailed": "لم يُحفظ إقرارك. أعد المحاولة.",
+  "@prescriptionsAckFailed": {
+    "description": "prescriptions.ackFailed"
+  },
+  "prescriptionsAckSaveFirst": "لم تُحفظ الوصفة، فلم يُحفظ إقرارك. أعد المحاولة.",
+  "@prescriptionsAckSaveFirst": {
+    "description": "prescriptions.ackSaveFirst"
+  },
+  "prescriptionsAddClinic": "أضف «{name}» إلى أدوية العيادة",
+  "@prescriptionsAddClinic": {
+    "description": "prescriptions.addClinic",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddClinicText": "الاسم والعيار والشكل مرة واحدة، ثم يظهر لكل أطباء العيادة",
+  "@prescriptionsAddClinicText": {
+    "description": "prescriptions.addClinicText"
+  },
+  "prescriptionsAddFree": "أضف «{name}» نصًا حرًا",
+  "@prescriptionsAddFree": {
+    "description": "prescriptions.addFree",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddFreeText": "تكتب التعليمات بنفسك، ولا يُقارن بالحساسية إلا اسمه",
+  "@prescriptionsAddFreeText": {
+    "description": "prescriptions.addFreeText"
+  },
+  "prescriptionsAdded": "{count, plural, zero {لم يُضف دواء من {from}} one {أُضيف دواء واحد من {from}} two {أُضيف دواءان من {from}} few {أُضيفت {count} أدوية من {from}} many {أُضيف {count} دواءً من {from}} other {أُضيف {count} دواء من {from}}}",
+  "@prescriptionsAdded": {
+    "description": "prescriptions.added",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddedFull": "{added}، وما بقي يتجاوز حد الوصفة",
+  "@prescriptionsAddedFull": {
+    "description": "prescriptions.addedFull",
+    "placeholders": {
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddedNoRoom": "لا مكان لأدوية {from}: بلغت الوصفة حدها",
+  "@prescriptionsAddedNoRoom": {
+    "description": "prescriptions.addedNoRoom",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddedNone": "كل أدوية {from} موجودة هنا",
+  "@prescriptionsAddedNone": {
+    "description": "prescriptions.addedNone",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAddedSome": "{added}، والموجود لم يتكرر",
+  "@prescriptionsAddedSome": {
+    "description": "prescriptions.addedSome",
+    "placeholders": {
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAdvice": "نصائح تُطبع أسفل الوصفة",
+  "@prescriptionsAdvice": {
+    "description": "prescriptions.advice"
+  },
+  "prescriptionsAdviceCopied": "أُضيفت نصائح الزيارة",
+  "@prescriptionsAdviceCopied": {
+    "description": "prescriptions.adviceCopied"
+  },
+  "prescriptionsAdviceCopy": "انسخ «نصائح المتابعة» من الزيارة",
+  "@prescriptionsAdviceCopy": {
+    "description": "prescriptions.adviceCopy"
+  },
+  "prescriptionsAdviceField": "النصائح (اختياري، حتى {max} حرف)",
+  "@prescriptionsAdviceField": {
+    "description": "prescriptions.adviceField",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAdviceNoRoom": "لا تتسع النصائح لنص الزيارة كاملًا. اختصرها أولًا.",
+  "@prescriptionsAdviceNoRoom": {
+    "description": "prescriptions.adviceNoRoom"
+  },
+  "prescriptionsAdviceNone": "لا نصائح.",
+  "@prescriptionsAdviceNone": {
+    "description": "prescriptions.adviceNone"
+  },
+  "prescriptionsAdviceThere": "نصائح الزيارة موجودة هنا",
+  "@prescriptionsAdviceThere": {
+    "description": "prescriptions.adviceThere"
+  },
+  "prescriptionsAge": "العمر",
+  "@prescriptionsAge": {
+    "description": "prescriptions.age"
+  },
+  "prescriptionsAllergyGroup": "«{name}» من مجموعة «{group}».",
+  "@prescriptionsAllergyGroup": {
+    "description": "prescriptions.allergyGroup",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAllergyGroupRelated": "«{name}» من مجموعة «{group}»، وهي قريبة مما سُجّل.",
+  "@prescriptionsAllergyGroupRelated": {
+    "description": "prescriptions.allergyGroupRelated",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAllergyMatch": "حساسية مسجّلة: {agents}",
+  "@prescriptionsAllergyMatch": {
+    "description": "prescriptions.allergyMatch",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAllergyName": "اسم «{name}» يطابق ما سُجّل في الملف.",
+  "@prescriptionsAllergyName": {
+    "description": "prescriptions.allergyName",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAllergyNotRecorded": "لم تُسجَّل الحساسية",
+  "@prescriptionsAllergyNotRecorded": {
+    "description": "prescriptions.allergyNotRecorded"
+  },
+  "prescriptionsAllergyReaction": "التفاعل المسجّل: {reactions}.",
+  "@prescriptionsAllergyReaction": {
+    "description": "prescriptions.allergyReaction",
+    "placeholders": {
+      "reactions": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAllergyRelated": "قد يتشارك مع حساسية: {agents}",
+  "@prescriptionsAllergyRelated": {
+    "description": "prescriptions.allergyRelated",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsAsNeeded": "+ عند اللزوم",
+  "@prescriptionsAsNeeded": {
+    "description": "prescriptions.asNeeded"
+  },
+  "prescriptionsBackToVisit": "العودة إلى الزيارة",
+  "@prescriptionsBackToVisit": {
+    "description": "prescriptions.backToVisit"
+  },
+  "prescriptionsBadgeArchived": "مؤرشف في أدوية العيادة",
+  "@prescriptionsBadgeArchived": {
+    "description": "prescriptions.badgeArchived"
+  },
+  "prescriptionsBadgeClinic": "من أدوية العيادة",
+  "@prescriptionsBadgeClinic": {
+    "description": "prescriptions.badgeClinic"
+  },
+  "prescriptionsBadgeCopied": "منسوخ من {date}، راجعه",
+  "@prescriptionsBadgeCopied": {
+    "description": "prescriptions.badgeCopied",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsBadgeDuplicate": "الدواء نفسه مكرر في الوصفة",
+  "@prescriptionsBadgeDuplicate": {
+    "description": "prescriptions.badgeDuplicate"
+  },
+  "prescriptionsBadgeFree": "نص حر",
+  "@prescriptionsBadgeFree": {
+    "description": "prescriptions.badgeFree"
+  },
+  "prescriptionsBadgeMerged": "كان مختلفًا في النسختين، راجعه",
+  "@prescriptionsBadgeMerged": {
+    "description": "prescriptions.badgeMerged"
+  },
+  "prescriptionsBadgeNamesOnly": "الحساسية: قورن الاسم فقط",
+  "@prescriptionsBadgeNamesOnly": {
+    "description": "prescriptions.badgeNamesOnly"
+  },
+  "prescriptionsBadgePending": "الحساسية: لم تُفحص بعد",
+  "@prescriptionsBadgePending": {
+    "description": "prescriptions.badgePending"
+  },
+  "prescriptionsBadgeSpecial": "يحتاج وصفة خاصة",
+  "@prescriptionsBadgeSpecial": {
+    "description": "prescriptions.badgeSpecial"
+  },
+  "prescriptionsBadgeUnchecked": "الحساسية: لم تُفحص تلقائيًا",
+  "@prescriptionsBadgeUnchecked": {
+    "description": "prescriptions.badgeUnchecked"
+  },
+  "prescriptionsBadgeWithdrawn": "أُزيل من القائمة الحالية",
+  "@prescriptionsBadgeWithdrawn": {
+    "description": "prescriptions.badgeWithdrawn"
+  },
+  "prescriptionsCancel": "رجوع",
+  "@prescriptionsCancel": {
+    "description": "prescriptions.cancel"
+  },
+  "prescriptionsCard": "الوصفات",
+  "@prescriptionsCard": {
+    "description": "prescriptions.card"
+  },
+  "prescriptionsCardCancelled": "أُلغيت {time}",
+  "@prescriptionsCardCancelled": {
+    "description": "prescriptions.cardCancelled",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCardContinue": "أكمل",
+  "@prescriptionsCardContinue": {
+    "description": "prescriptions.cardContinue"
+  },
+  "prescriptionsCardDraft": "وصفة · مسودة",
+  "@prescriptionsCardDraft": {
+    "description": "prescriptions.cardDraft"
+  },
+  "prescriptionsCardFailed": "لم تُنشأ الوصفة. أعد المحاولة.",
+  "@prescriptionsCardFailed": {
+    "description": "prescriptions.cardFailed"
+  },
+  "prescriptionsCardIssued": "صدرت {time}",
+  "@prescriptionsCardIssued": {
+    "description": "prescriptions.cardIssued",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCardNew": "وصفة جديدة",
+  "@prescriptionsCardNew": {
+    "description": "prescriptions.cardNew"
+  },
+  "prescriptionsCardNone": "لا وصفة في هذه الزيارة.",
+  "@prescriptionsCardNone": {
+    "description": "prescriptions.cardNone"
+  },
+  "prescriptionsCardNumber": "وصفة {number}",
+  "@prescriptionsCardNumber": {
+    "description": "prescriptions.cardNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCardRead": "اقرأ",
+  "@prescriptionsCardRead": {
+    "description": "prescriptions.cardRead"
+  },
+  "prescriptionsCardSaved": "حُفظت {time}",
+  "@prescriptionsCardSaved": {
+    "description": "prescriptions.cardSaved",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckAcknowledged": "السطر {index}: تنبيه حساسية أُقرَّ به. السبب: {reason}",
+  "@prescriptionsCheckAcknowledged": {
+    "description": "prescriptions.checkAcknowledged",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckAgentUnknown": "حساسية «{agent}»: لا مقابل دوائيًا لها في القائمة، فلم تُقارن تلقائيًا",
+  "@prescriptionsCheckAgentUnknown": {
+    "description": "prescriptions.checkAgentUnknown",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckClear": "{drugs}: لا تطابق مع حساسية {agents}",
+  "@prescriptionsCheckClear": {
+    "description": "prescriptions.checkClear",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      },
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckClearNoAgents": "{drugs}: لا حساسية دوائية معروفة في الملف",
+  "@prescriptionsCheckClearNoAgents": {
+    "description": "prescriptions.checkClearNoAgents",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckClearRecorded": "{drugs}: لا تطابق مع الحساسية المسجّلة في الملف",
+  "@prescriptionsCheckClearRecorded": {
+    "description": "prescriptions.checkClearRecorded",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckDecision": "{count, plural, zero {لا دواء يحتاج قرارك بسبب الحساسية} one {دواء واحد يحتاج قرارك بسبب الحساسية} two {دواءان يحتاجان قرارك بسبب الحساسية} few {{count} أدوية تحتاج قرارك بسبب الحساسية} many {{count} دواءً يحتاج قرارك بسبب الحساسية} other {{count} دواء يحتاج قرارك بسبب الحساسية}}",
+  "@prescriptionsCheckDecision": {
+    "description": "prescriptions.checkDecision",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsCheckDecisionDoctor": "{count, plural, zero {لا دواء ينتظر قرار الطبيب بسبب الحساسية} one {دواء واحد ينتظر قرار الطبيب بسبب الحساسية} two {دواءان ينتظران قرار الطبيب بسبب الحساسية} few {{count} أدوية تنتظر قرار الطبيب بسبب الحساسية} many {{count} دواءً ينتظر قرار الطبيب بسبب الحساسية} other {{count} دواء ينتظر قرار الطبيب بسبب الحساسية}}",
+  "@prescriptionsCheckDecisionDoctor": {
+    "description": "prescriptions.checkDecisionDoctor",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsCheckDuplicate": "الدواء نفسه مكرر. لا يمنع الإصدار.",
+  "@prescriptionsCheckDuplicate": {
+    "description": "prescriptions.checkDuplicate"
+  },
+  "prescriptionsCheckNamesOnly": "{drugs}: قورن الاسم فقط",
+  "@prescriptionsCheckNamesOnly": {
+    "description": "prescriptions.checkNamesOnly",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckNever": "لا يفحص شفاء تداخل الأدوية ولا حدود الجرعة ولا ملاءمة الدواء للحمل. هذه لتقدير الطبيب.",
+  "@prescriptionsCheckNever": {
+    "description": "prescriptions.checkNever"
+  },
+  "prescriptionsCheckNoDuplicate": "لا دواء مكرر في الوصفة",
+  "@prescriptionsCheckNoDuplicate": {
+    "description": "prescriptions.checkNoDuplicate"
+  },
+  "prescriptionsCheckNotRecorded": "{sex, select, female {لم تُسجَّل الحساسية في الملف، فلا شيء يُقارن به. هذا لا يعني أنه لا حساسية لديها.} other {لم تُسجَّل الحساسية في الملف، فلا شيء يُقارن به. هذا لا يعني أنه لا حساسية لديه.}}",
+  "@prescriptionsCheckNotRecorded": {
+    "description": "prescriptions.checkNotRecorded",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckPending": "{drugs}: تُفحص الحساسية بعد الحفظ",
+  "@prescriptionsCheckPending": {
+    "description": "prescriptions.checkPending",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsCheckUnchecked": "{drugs}: لم تُفحص الحساسية تلقائيًا",
+  "@prescriptionsCheckUnchecked": {
+    "description": "prescriptions.checkUnchecked",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsChecks": "الفحص التلقائي",
+  "@prescriptionsChecks": {
+    "description": "prescriptions.checks"
+  },
+  "prescriptionsChecksCaption": "يُعاد عند الإصدار",
+  "@prescriptionsChecksCaption": {
+    "description": "prescriptions.checksCaption"
+  },
+  "prescriptionsClinicDrugAdd": "أضف إلى العيادة والوصفة",
+  "@prescriptionsClinicDrugAdd": {
+    "description": "prescriptions.clinicDrugAdd"
+  },
+  "prescriptionsClinicDrugArchived": "هذا الدواء موجود في أدوية العيادة لكنه مؤرشف. يستعيده من أضافه أو المالك.",
+  "@prescriptionsClinicDrugArchived": {
+    "description": "prescriptions.clinicDrugArchived"
+  },
+  "prescriptionsClinicDrugExists": "هذا الدواء موجود في أدوية العيادة. ابحث عنه باسمه وأضفه.",
+  "@prescriptionsClinicDrugExists": {
+    "description": "prescriptions.clinicDrugExists"
+  },
+  "prescriptionsClinicDrugFailed": "لم يُضف الدواء. أعد المحاولة.",
+  "@prescriptionsClinicDrugFailed": {
+    "description": "prescriptions.clinicDrugFailed"
+  },
+  "prescriptionsClinicDrugForm": "الشكل",
+  "@prescriptionsClinicDrugForm": {
+    "description": "prescriptions.clinicDrugForm"
+  },
+  "prescriptionsClinicDrugGroup": "المجموعة الدوائية",
+  "@prescriptionsClinicDrugGroup": {
+    "description": "prescriptions.clinicDrugGroup"
+  },
+  "prescriptionsClinicDrugGroupHint": "بلا مجموعة لا يُقارن بالحساسية إلا اسم هذا الدواء.",
+  "@prescriptionsClinicDrugGroupHint": {
+    "description": "prescriptions.clinicDrugGroupHint"
+  },
+  "prescriptionsClinicDrugGroupMissing": "لا مجموعة بهذا الاسم",
+  "@prescriptionsClinicDrugGroupMissing": {
+    "description": "prescriptions.clinicDrugGroupMissing"
+  },
+  "prescriptionsClinicDrugGroupNone": "بلا مجموعة",
+  "@prescriptionsClinicDrugGroupNone": {
+    "description": "prescriptions.clinicDrugGroupNone"
+  },
+  "prescriptionsClinicDrugLimit": "بلغت أدوية العيادة حدها. أضفه نصًا حرًا.",
+  "@prescriptionsClinicDrugLimit": {
+    "description": "prescriptions.clinicDrugLimit"
+  },
+  "prescriptionsClinicDrugName": "الاسم كما يُطبع",
+  "@prescriptionsClinicDrugName": {
+    "description": "prescriptions.clinicDrugName"
+  },
+  "prescriptionsClinicDrugNameMissing": "اكتب اسم الدواء.",
+  "@prescriptionsClinicDrugNameMissing": {
+    "description": "prescriptions.clinicDrugNameMissing"
+  },
+  "prescriptionsClinicDrugStrength": "العيار (اختياري)",
+  "@prescriptionsClinicDrugStrength": {
+    "description": "prescriptions.clinicDrugStrength"
+  },
+  "prescriptionsClinicDrugText": "يظهر لكل أطباء العيادة. تعدّله أو تؤرشفه أنت أو المالك.",
+  "@prescriptionsClinicDrugText": {
+    "description": "prescriptions.clinicDrugText"
+  },
+  "prescriptionsClinicDrugTitle": "دواء جديد في أدوية العيادة",
+  "@prescriptionsClinicDrugTitle": {
+    "description": "prescriptions.clinicDrugTitle"
+  },
+  "prescriptionsClinicDrugTrade": "الاسم التجاري (اختياري)",
+  "@prescriptionsClinicDrugTrade": {
+    "description": "prescriptions.clinicDrugTrade"
+  },
+  "prescriptionsCopiedText": "راجع الجرعات قبل الإصدار. أُعيد فحص الحساسية على حالتها اليوم.",
+  "@prescriptionsCopiedText": {
+    "description": "prescriptions.copiedText"
+  },
+  "prescriptionsCopiedTitle": "{count, plural, zero {لم يُنسخ دواء من وصفة {date}} one {نُسخ دواء واحد من وصفة {date}} two {نُسخ دواءان من وصفة {date}} few {نُسخت {count} أدوية من وصفة {date}} many {نُسخ {count} دواءً من وصفة {date}} other {نُسخ {count} دواء من وصفة {date}}}",
+  "@prescriptionsCopiedTitle": {
+    "description": "prescriptions.copiedTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsDeniedText": "ليست لديك صلاحية قراءة الوصفات.",
+  "@prescriptionsDeniedText": {
+    "description": "prescriptions.deniedText"
+  },
+  "prescriptionsDeniedTitle": "الوصفة للطبيب والمساعدة",
+  "@prescriptionsDeniedTitle": {
+    "description": "prescriptions.deniedTitle"
+  },
+  "prescriptionsDismiss": "حسنًا",
+  "@prescriptionsDismiss": {
+    "description": "prescriptions.dismiss"
+  },
+  "prescriptionsDone": "تم",
+  "@prescriptionsDone": {
+    "description": "prescriptions.done"
+  },
+  "prescriptionsDose": "الجرعة",
+  "@prescriptionsDose": {
+    "description": "prescriptions.dose"
+  },
+  "prescriptionsDoseOne": "الجرعة الواحدة",
+  "@prescriptionsDoseOne": {
+    "description": "prescriptions.doseOne"
+  },
+  "prescriptionsDoseUnit": "وحدة الجرعة",
+  "@prescriptionsDoseUnit": {
+    "description": "prescriptions.doseUnit"
+  },
+  "prescriptionsDoseUnitCapsule": "كبسولة",
+  "@prescriptionsDoseUnitCapsule": {
+    "description": "prescriptions.doseUnitCapsule"
+  },
+  "prescriptionsDoseUnitDrop": "نقطة",
+  "@prescriptionsDoseUnitDrop": {
+    "description": "prescriptions.doseUnitDrop"
+  },
+  "prescriptionsDoseUnitInjection": "حقنة",
+  "@prescriptionsDoseUnitInjection": {
+    "description": "prescriptions.doseUnitInjection"
+  },
+  "prescriptionsDoseUnitIu": "وحدة دولية",
+  "@prescriptionsDoseUnitIu": {
+    "description": "prescriptions.doseUnitIu"
+  },
+  "prescriptionsDoseUnitLayer": "طبقة",
+  "@prescriptionsDoseUnitLayer": {
+    "description": "prescriptions.doseUnitLayer"
+  },
+  "prescriptionsDoseUnitLozenge": "قرص",
+  "@prescriptionsDoseUnitLozenge": {
+    "description": "prescriptions.doseUnitLozenge"
+  },
+  "prescriptionsDoseUnitMg": "ملغ",
+  "@prescriptionsDoseUnitMg": {
+    "description": "prescriptions.doseUnitMg"
+  },
+  "prescriptionsDoseUnitMl": "مل",
+  "@prescriptionsDoseUnitMl": {
+    "description": "prescriptions.doseUnitMl"
+  },
+  "prescriptionsDoseUnitPuff": "بخة",
+  "@prescriptionsDoseUnitPuff": {
+    "description": "prescriptions.doseUnitPuff"
+  },
+  "prescriptionsDoseUnitSachet": "كيس",
+  "@prescriptionsDoseUnitSachet": {
+    "description": "prescriptions.doseUnitSachet"
+  },
+  "prescriptionsDoseUnitSuppository": "تحميلة",
+  "@prescriptionsDoseUnitSuppository": {
+    "description": "prescriptions.doseUnitSuppository"
+  },
+  "prescriptionsDoseUnitTablet": "حبة",
+  "@prescriptionsDoseUnitTablet": {
+    "description": "prescriptions.doseUnitTablet"
+  },
+  "prescriptionsDrugs": "الأدوية",
+  "@prescriptionsDrugs": {
+    "description": "prescriptions.drugs"
+  },
+  "prescriptionsDrugsCaption": "{drugs} · الحد {max} · تُطبع بهذا الترتيب",
+  "@prescriptionsDrugsCaption": {
+    "description": "prescriptions.drugsCaption",
+    "placeholders": {
+      "drugs": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsDrugsCount": "{count, plural, zero {لا أدوية} one {دواء واحد} two {دواءان} few {{count} أدوية} many {{count} دواءً} other {{count} دواء}}",
+  "@prescriptionsDrugsCount": {
+    "description": "prescriptions.drugsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsDrugsEmptyFirst": "اكتب اسم الدواء فوق.",
+  "@prescriptionsDrugsEmptyFirst": {
+    "description": "prescriptions.drugsEmptyFirst"
+  },
+  "prescriptionsDrugsEmptyText": "{sex, select, female {اكتب اسم الدواء فوق، أو ابدأ من مفضلتك أو من آخر وصفة لها.} other {اكتب اسم الدواء فوق، أو ابدأ من مفضلتك أو من آخر وصفة له.}}",
+  "@prescriptionsDrugsEmptyText": {
+    "description": "prescriptions.drugsEmptyText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsDrugsEmptyTitle": "لا أدوية بعد",
+  "@prescriptionsDrugsEmptyTitle": {
+    "description": "prescriptions.drugsEmptyTitle"
+  },
+  "prescriptionsDrugsNone": "لا أدوية في هذه المسودة.",
+  "@prescriptionsDrugsNone": {
+    "description": "prescriptions.drugsNone"
+  },
+  "prescriptionsDrugsUpTo": "حتى {max} دواءً",
+  "@prescriptionsDrugsUpTo": {
+    "description": "prescriptions.drugsUpTo",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsDuration": "المدة",
+  "@prescriptionsDuration": {
+    "description": "prescriptions.duration"
+  },
+  "prescriptionsDurationDays": "{count, plural, zero {ولا يوم} one {يوم واحد} two {يومان} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@prescriptionsDurationDays": {
+    "description": "prescriptions.durationDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsDurationOngoing": "باستمرار",
+  "@prescriptionsDurationOngoing": {
+    "description": "prescriptions.durationOngoing"
+  },
+  "prescriptionsDurationOther": "مدة أخرى",
+  "@prescriptionsDurationOther": {
+    "description": "prescriptions.durationOther"
+  },
+  "prescriptionsDurationUnit": "وحدة المدة",
+  "@prescriptionsDurationUnit": {
+    "description": "prescriptions.durationUnit"
+  },
+  "prescriptionsEditorOf": "تعديل {name}",
+  "@prescriptionsEditorOf": {
+    "description": "prescriptions.editorOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@prescriptionsFailedText": {
+    "description": "prescriptions.failedText"
+  },
+  "prescriptionsFailedTitle": "تعذّر فتح الوصفة",
+  "@prescriptionsFailedTitle": {
+    "description": "prescriptions.failedTitle"
+  },
+  "prescriptionsFillFrom": "املأ من:",
+  "@prescriptionsFillFrom": {
+    "description": "prescriptions.fillFrom"
+  },
+  "prescriptionsFillLast": "آخر وصفة · {date}",
+  "@prescriptionsFillLast": {
+    "description": "prescriptions.fillLast",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsFillTemplate": "قالب",
+  "@prescriptionsFillTemplate": {
+    "description": "prescriptions.fillTemplate"
+  },
+  "prescriptionsFillTemplates": "قوالبي",
+  "@prescriptionsFillTemplates": {
+    "description": "prescriptions.fillTemplates"
+  },
+  "prescriptionsFillTemplatesNone": "لا قوالب لك بعد. احفظ أدوية وصفة قالبًا لتجدها هنا.",
+  "@prescriptionsFillTemplatesNone": {
+    "description": "prescriptions.fillTemplatesNone"
+  },
+  "prescriptionsFind": "أضف دواء",
+  "@prescriptionsFind": {
+    "description": "prescriptions.find"
+  },
+  "prescriptionsFindFailedText": "أعد المحاولة، أو أضف الدواء نصًا حرًا.",
+  "@prescriptionsFindFailedText": {
+    "description": "prescriptions.findFailedText"
+  },
+  "prescriptionsFindFailedTitle": "تعذّر البحث في القائمة:",
+  "@prescriptionsFindFailedTitle": {
+    "description": "prescriptions.findFailedTitle"
+  },
+  "prescriptionsFindFull": "وصلت إلى {max} دواءً، وهو حد الوصفة. للمزيد أنشئ وصفة ثانية في الزيارة نفسها.",
+  "@prescriptionsFindFull": {
+    "description": "prescriptions.findFull",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsFindNone": "لا دواء بهذا الاسم",
+  "@prescriptionsFindNone": {
+    "description": "prescriptions.findNone"
+  },
+  "prescriptionsFindOffline": "دون اتصال: المفضلة والأخيرة والنص الحر فقط",
+  "@prescriptionsFindOffline": {
+    "description": "prescriptions.findOffline"
+  },
+  "prescriptionsFindPlaceholder": "اسم عربي أو لاتيني، أو اسم تجاري",
+  "@prescriptionsFindPlaceholder": {
+    "description": "prescriptions.findPlaceholder"
+  },
+  "prescriptionsFindSearching": "جارٍ البحث",
+  "@prescriptionsFindSearching": {
+    "description": "prescriptions.findSearching"
+  },
+  "prescriptionsFormCapsule": "كبسولات",
+  "@prescriptionsFormCapsule": {
+    "description": "prescriptions.formCapsule"
+  },
+  "prescriptionsFormChewable": "مضغوطات للمضغ",
+  "@prescriptionsFormChewable": {
+    "description": "prescriptions.formChewable"
+  },
+  "prescriptionsFormCream": "كريم",
+  "@prescriptionsFormCream": {
+    "description": "prescriptions.formCream"
+  },
+  "prescriptionsFormEarDrops": "قطرة أذنية",
+  "@prescriptionsFormEarDrops": {
+    "description": "prescriptions.formEarDrops"
+  },
+  "prescriptionsFormEffervescent": "مضغوطات فوّارة",
+  "@prescriptionsFormEffervescent": {
+    "description": "prescriptions.formEffervescent"
+  },
+  "prescriptionsFormEnema": "رحضة شرجية",
+  "@prescriptionsFormEnema": {
+    "description": "prescriptions.formEnema"
+  },
+  "prescriptionsFormEyeDrops": "قطرة عينية",
+  "@prescriptionsFormEyeDrops": {
+    "description": "prescriptions.formEyeDrops"
+  },
+  "prescriptionsFormEyeOintment": "مرهم عيني",
+  "@prescriptionsFormEyeOintment": {
+    "description": "prescriptions.formEyeOintment"
+  },
+  "prescriptionsFormGel": "هلام",
+  "@prescriptionsFormGel": {
+    "description": "prescriptions.formGel"
+  },
+  "prescriptionsFormInhaler": "بخاخ استنشاق",
+  "@prescriptionsFormInhaler": {
+    "description": "prescriptions.formInhaler"
+  },
+  "prescriptionsFormInjection": "حقن",
+  "@prescriptionsFormInjection": {
+    "description": "prescriptions.formInjection"
+  },
+  "prescriptionsFormLotion": "غسول",
+  "@prescriptionsFormLotion": {
+    "description": "prescriptions.formLotion"
+  },
+  "prescriptionsFormLozenge": "أقراص استحلاب",
+  "@prescriptionsFormLozenge": {
+    "description": "prescriptions.formLozenge"
+  },
+  "prescriptionsFormMouthwash": "مضمضة",
+  "@prescriptionsFormMouthwash": {
+    "description": "prescriptions.formMouthwash"
+  },
+  "prescriptionsFormNasalDrops": "قطرة أنفية",
+  "@prescriptionsFormNasalDrops": {
+    "description": "prescriptions.formNasalDrops"
+  },
+  "prescriptionsFormNasalSpray": "بخاخ أنفي",
+  "@prescriptionsFormNasalSpray": {
+    "description": "prescriptions.formNasalSpray"
+  },
+  "prescriptionsFormNebuliser": "محلول إرذاذ",
+  "@prescriptionsFormNebuliser": {
+    "description": "prescriptions.formNebuliser"
+  },
+  "prescriptionsFormOintment": "مرهم",
+  "@prescriptionsFormOintment": {
+    "description": "prescriptions.formOintment"
+  },
+  "prescriptionsFormOralDrops": "نقط فموية",
+  "@prescriptionsFormOralDrops": {
+    "description": "prescriptions.formOralDrops"
+  },
+  "prescriptionsFormOralGel": "هلام فموي",
+  "@prescriptionsFormOralGel": {
+    "description": "prescriptions.formOralGel"
+  },
+  "prescriptionsFormOther": "شكل آخر",
+  "@prescriptionsFormOther": {
+    "description": "prescriptions.formOther"
+  },
+  "prescriptionsFormPatch": "لصاقة",
+  "@prescriptionsFormPatch": {
+    "description": "prescriptions.formPatch"
+  },
+  "prescriptionsFormPowder": "بودرة",
+  "@prescriptionsFormPowder": {
+    "description": "prescriptions.formPowder"
+  },
+  "prescriptionsFormSachet": "أكياس",
+  "@prescriptionsFormSachet": {
+    "description": "prescriptions.formSachet"
+  },
+  "prescriptionsFormShampoo": "شامبو",
+  "@prescriptionsFormShampoo": {
+    "description": "prescriptions.formShampoo"
+  },
+  "prescriptionsFormSolution": "محلول",
+  "@prescriptionsFormSolution": {
+    "description": "prescriptions.formSolution"
+  },
+  "prescriptionsFormSublingual": "مضغوطات تحت اللسان",
+  "@prescriptionsFormSublingual": {
+    "description": "prescriptions.formSublingual"
+  },
+  "prescriptionsFormSuppository": "تحاميل",
+  "@prescriptionsFormSuppository": {
+    "description": "prescriptions.formSuppository"
+  },
+  "prescriptionsFormSuspension": "معلّق فموي",
+  "@prescriptionsFormSuspension": {
+    "description": "prescriptions.formSuspension"
+  },
+  "prescriptionsFormSyrup": "شراب",
+  "@prescriptionsFormSyrup": {
+    "description": "prescriptions.formSyrup"
+  },
+  "prescriptionsFormTablet": "مضغوطات",
+  "@prescriptionsFormTablet": {
+    "description": "prescriptions.formTablet"
+  },
+  "prescriptionsFormVaginalCream": "كريم مهبلي",
+  "@prescriptionsFormVaginalCream": {
+    "description": "prescriptions.formVaginalCream"
+  },
+  "prescriptionsFormVaginalTablet": "مضغوطات مهبلية",
+  "@prescriptionsFormVaginalTablet": {
+    "description": "prescriptions.formVaginalTablet"
+  },
+  "prescriptionsFoundMatch": "حساسية مسجّلة",
+  "@prescriptionsFoundMatch": {
+    "description": "prescriptions.foundMatch"
+  },
+  "prescriptionsFoundRelated": "قد يتشارك",
+  "@prescriptionsFoundRelated": {
+    "description": "prescriptions.foundRelated"
+  },
+  "prescriptionsFrequency": "كم مرة",
+  "@prescriptionsFrequency": {
+    "description": "prescriptions.frequency"
+  },
+  "prescriptionsFrequencyDay": "{count, plural, zero {ولا مرة} one {مرة يوميًا} two {مرتان} few {{count} مرات} many {{count} مرة} other {{count} مرة}}",
+  "@prescriptionsFrequencyDay": {
+    "description": "prescriptions.frequencyDay",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsFrequencyHours": "كل عدد ساعات",
+  "@prescriptionsFrequencyHours": {
+    "description": "prescriptions.frequencyHours"
+  },
+  "prescriptionsFrequencyHoursField": "كل كم ساعة",
+  "@prescriptionsFrequencyHoursField": {
+    "description": "prescriptions.frequencyHoursField"
+  },
+  "prescriptionsFrequencyOnce": "جرعة واحدة",
+  "@prescriptionsFrequencyOnce": {
+    "description": "prescriptions.frequencyOnce"
+  },
+  "prescriptionsFromFile": "من الملف",
+  "@prescriptionsFromFile": {
+    "description": "prescriptions.fromFile"
+  },
+  "prescriptionsFromLast": "آخر وصفة",
+  "@prescriptionsFromLast": {
+    "description": "prescriptions.fromLast"
+  },
+  "prescriptionsFromTemplate": "قالب «{name}»",
+  "@prescriptionsFromTemplate": {
+    "description": "prescriptions.fromTemplate",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsGroupClinic": "أدوية العيادة",
+  "@prescriptionsGroupClinic": {
+    "description": "prescriptions.groupClinic"
+  },
+  "prescriptionsGroupMine": "مفضلتي",
+  "@prescriptionsGroupMine": {
+    "description": "prescriptions.groupMine"
+  },
+  "prescriptionsGroupPlatform": "قائمة شفاء",
+  "@prescriptionsGroupPlatform": {
+    "description": "prescriptions.groupPlatform"
+  },
+  "prescriptionsGroupRecent": "استعملتها مؤخرًا",
+  "@prescriptionsGroupRecent": {
+    "description": "prescriptions.groupRecent"
+  },
+  "prescriptionsHourUnit": "ساعة",
+  "@prescriptionsHourUnit": {
+    "description": "prescriptions.hourUnit"
+  },
+  "prescriptionsInstructions": "التعليمات",
+  "@prescriptionsInstructions": {
+    "description": "prescriptions.instructions"
+  },
+  "prescriptionsInstructionsField": "كما ستُطبع",
+  "@prescriptionsInstructionsField": {
+    "description": "prescriptions.instructionsField"
+  },
+  "prescriptionsIssue": "معاينة وإصدار",
+  "@prescriptionsIssue": {
+    "description": "prescriptions.issue"
+  },
+  "prescriptionsIssuedText": "لم تعد مسودة، فلا تُعدَّل. تجد رقمها ووقت إصدارها في بطاقة «الوصفات» في الزيارة.",
+  "@prescriptionsIssuedText": {
+    "description": "prescriptions.issuedText"
+  },
+  "prescriptionsIssuedTitle": "صدرت هذه الوصفة",
+  "@prescriptionsIssuedTitle": {
+    "description": "prescriptions.issuedTitle"
+  },
+  "prescriptionsLeaveGo": "غادر دون حفظ",
+  "@prescriptionsLeaveGo": {
+    "description": "prescriptions.leaveGo"
+  },
+  "prescriptionsLeaveStay": "البقاء في الوصفة",
+  "@prescriptionsLeaveStay": {
+    "description": "prescriptions.leaveStay"
+  },
+  "prescriptionsLeaveText": "لم تصل آخر أسطرك إلى الخادم. إن غادرت الآن تضيع.",
+  "@prescriptionsLeaveText": {
+    "description": "prescriptions.leaveText"
+  },
+  "prescriptionsLeaveTitle": "مغادرة الوصفة قبل حفظها؟",
+  "@prescriptionsLeaveTitle": {
+    "description": "prescriptions.leaveTitle"
+  },
+  "prescriptionsListHiddenText": "تنتظر مراجعة صيدلاني. تعمل الآن أدوية العيادة والنص الحر، وفحص الحساسية يقارن الأسماء فقط.",
+  "@prescriptionsListHiddenText": {
+    "description": "prescriptions.listHiddenText"
+  },
+  "prescriptionsListHiddenTitle": "قائمة أدوية شفاء غير مفعّلة بعد",
+  "@prescriptionsListHiddenTitle": {
+    "description": "prescriptions.listHiddenTitle"
+  },
+  "prescriptionsLoading": "جارٍ فتح الوصفة",
+  "@prescriptionsLoading": {
+    "description": "prescriptions.loading"
+  },
+  "prescriptionsMedications": "أدوية حالية",
+  "@prescriptionsMedications": {
+    "description": "prescriptions.medications"
+  },
+  "prescriptionsMedicationsNone": "لا شيء مسجّل",
+  "@prescriptionsMedicationsNone": {
+    "description": "prescriptions.medicationsNone"
+  },
+  "prescriptionsMine": "مفضلتي:",
+  "@prescriptionsMine": {
+    "description": "prescriptions.mine"
+  },
+  "prescriptionsMineAdd": "أضف {name}",
+  "@prescriptionsMineAdd": {
+    "description": "prescriptions.mineAdd",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsMissing": "ينقص: {parts}",
+  "@prescriptionsMissing": {
+    "description": "prescriptions.missing",
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsMissingAmount": "الجرعة",
+  "@prescriptionsMissingAmount": {
+    "description": "prescriptions.missingAmount"
+  },
+  "prescriptionsMissingDuration": "المدة",
+  "@prescriptionsMissingDuration": {
+    "description": "prescriptions.missingDuration"
+  },
+  "prescriptionsMissingFrequency": "عدد المرات",
+  "@prescriptionsMissingFrequency": {
+    "description": "prescriptions.missingFrequency"
+  },
+  "prescriptionsMissingInstruction": "التعليمات",
+  "@prescriptionsMissingInstruction": {
+    "description": "prescriptions.missingInstruction"
+  },
+  "prescriptionsMissingText": "الوصفة غير موجودة، أو حُذفت مسودتها، أو ليست ضمن ما يظهر لك.",
+  "@prescriptionsMissingText": {
+    "description": "prescriptions.missingText"
+  },
+  "prescriptionsMissingTitle": "لا وصفة هنا",
+  "@prescriptionsMissingTitle": {
+    "description": "prescriptions.missingTitle"
+  },
+  "prescriptionsMoveDown": "أنزل",
+  "@prescriptionsMoveDown": {
+    "description": "prescriptions.moveDown"
+  },
+  "prescriptionsMoveUp": "ارفع",
+  "@prescriptionsMoveUp": {
+    "description": "prescriptions.moveUp"
+  },
+  "prescriptionsNotYetPrint": "لا تُطبع بعد",
+  "@prescriptionsNotYetPrint": {
+    "description": "prescriptions.notYetPrint"
+  },
+  "prescriptionsNote": "ملاحظة",
+  "@prescriptionsNote": {
+    "description": "prescriptions.note"
+  },
+  "prescriptionsNoteField": "تُطبع تحت السطر (اختياري)",
+  "@prescriptionsNoteField": {
+    "description": "prescriptions.noteField"
+  },
+  "prescriptionsOfflineText": "أبقِ هذه الصفحة مفتوحة: تُرسل أسطرك وحدها عند عودة الاتصال. الإصدار والقوالب والبحث في القائمة تحتاج اتصالًا.",
+  "@prescriptionsOfflineText": {
+    "description": "prescriptions.offlineText"
+  },
+  "prescriptionsOfflineTitle": "غير متصل:",
+  "@prescriptionsOfflineTitle": {
+    "description": "prescriptions.offlineTitle"
+  },
+  "prescriptionsQuantity": "الكمية",
+  "@prescriptionsQuantity": {
+    "description": "prescriptions.quantity"
+  },
+  "prescriptionsQuantityComputed": "محسوب من الجرعة والمدة، وتستطيع تغييره",
+  "@prescriptionsQuantityComputed": {
+    "description": "prescriptions.quantityComputed"
+  },
+  "prescriptionsQuantityField": "العدد (اختياري)",
+  "@prescriptionsQuantityField": {
+    "description": "prescriptions.quantityField"
+  },
+  "prescriptionsQuantityWouldBe": "المحسوب من الجرعة والمدة: {count}",
+  "@prescriptionsQuantityWouldBe": {
+    "description": "prescriptions.quantityWouldBe",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsReasonBenefit": "الفائدة أكبر من الخطر",
+  "@prescriptionsReasonBenefit": {
+    "description": "prescriptions.reasonBenefit"
+  },
+  "prescriptionsReasonNoOther": "لا بديل مناسب",
+  "@prescriptionsReasonNoOther": {
+    "description": "prescriptions.reasonNoOther"
+  },
+  "prescriptionsReasonTaken": "{sex, select, female {تناولته المريضة سابقًا دون تفاعل} other {تناوله المريض سابقًا دون تفاعل}}",
+  "@prescriptionsReasonTaken": {
+    "description": "prescriptions.reasonTaken",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsRecordAllergy": "سجّل الحساسية الآن",
+  "@prescriptionsRecordAllergy": {
+    "description": "prescriptions.recordAllergy"
+  },
+  "prescriptionsRefusedClosed": "لم تعد هذه المسودة قابلة للتعديل. انسخ ما تحتاجه قبل المغادرة.",
+  "@prescriptionsRefusedClosed": {
+    "description": "prescriptions.refusedClosed"
+  },
+  "prescriptionsRefusedInvalid": "راجع آخر سطر غيّرته. ما كتبته باقٍ هنا، ويُحفظ وحده بعد تعديله.",
+  "@prescriptionsRefusedInvalid": {
+    "description": "prescriptions.refusedInvalid"
+  },
+  "prescriptionsRefusedTitle": "لم يقبل الخادم الوصفة:",
+  "@prescriptionsRefusedTitle": {
+    "description": "prescriptions.refusedTitle"
+  },
+  "prescriptionsRemoved": "حُذف {name}",
+  "@prescriptionsRemoved": {
+    "description": "prescriptions.removed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsRetry": "إعادة المحاولة",
+  "@prescriptionsRetry": {
+    "description": "prescriptions.retry"
+  },
+  "prescriptionsRx": "وصفة",
+  "@prescriptionsRx": {
+    "description": "prescriptions.rx"
+  },
+  "prescriptionsSaveIncomplete": "سطر النص الحر لا يُحفظ قبل كتابة تعليماته",
+  "@prescriptionsSaveIncomplete": {
+    "description": "prescriptions.saveIncomplete"
+  },
+  "prescriptionsSaveItself": "تُحفظ وحدها",
+  "@prescriptionsSaveItself": {
+    "description": "prescriptions.saveItself"
+  },
+  "prescriptionsSaveOffline": "لم تُحفظ بعد: غير متصل",
+  "@prescriptionsSaveOffline": {
+    "description": "prescriptions.saveOffline"
+  },
+  "prescriptionsSaveReading": "للقراءة فقط",
+  "@prescriptionsSaveReading": {
+    "description": "prescriptions.saveReading"
+  },
+  "prescriptionsSaveRefused": "لم تُحفظ",
+  "@prescriptionsSaveRefused": {
+    "description": "prescriptions.saveRefused"
+  },
+  "prescriptionsSaveSaved": "حُفظت {time}",
+  "@prescriptionsSaveSaved": {
+    "description": "prescriptions.saveSaved",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsSaveSavedOffline": "حُفظت {time} · غير متصل",
+  "@prescriptionsSaveSavedOffline": {
+    "description": "prescriptions.saveSavedOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsSaveSaving": "يُحفظ…",
+  "@prescriptionsSaveSaving": {
+    "description": "prescriptions.saveSaving"
+  },
+  "prescriptionsSaveStale": "لم تُحفظ: اختر النسخة",
+  "@prescriptionsSaveStale": {
+    "description": "prescriptions.saveStale"
+  },
+  "prescriptionsSaveWaiting": "لم يصل الرد، تُعاد المحاولة",
+  "@prescriptionsSaveWaiting": {
+    "description": "prescriptions.saveWaiting"
+  },
+  "prescriptionsSignDraftChanged": "تغيّرت المسودة على جهاز آخر",
+  "@prescriptionsSignDraftChanged": {
+    "description": "prescriptions.signDraftChanged"
+  },
+  "prescriptionsSignDraftDiscard": "{count, plural, zero {تابع التوقيع} one {احذف المسودة ووقّع} two {احذف المسودتين ووقّع} few {احذف المسودات ووقّع} many {احذف المسودات ووقّع} other {احذف المسودات ووقّع}}",
+  "@prescriptionsSignDraftDiscard": {
+    "description": "prescriptions.signDraftDiscard",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsSignDraftFailed": "لم تُحذف المسودة. أعد المحاولة.",
+  "@prescriptionsSignDraftFailed": {
+    "description": "prescriptions.signDraftFailed"
+  },
+  "prescriptionsSignDraftOpen": "افتح الوصفة",
+  "@prescriptionsSignDraftOpen": {
+    "description": "prescriptions.signDraftOpen"
+  },
+  "prescriptionsSignDraftText": "{count, plural, zero {وصفة مسودة بلا أدوية.} one {وصفة مسودة فيها دواء واحد.} two {وصفة مسودة فيها دواءان.} few {وصفة مسودة فيها {count} أدوية.} many {وصفة مسودة فيها {count} دواءً.} other {وصفة مسودة فيها {count} دواء.}} لا تُوقَّع الزيارة قبل أن تصدرها أو تحذفها، وبعد التوقيع لا تُضاف وصفة جديدة إلى هذه الزيارة.",
+  "@prescriptionsSignDraftText": {
+    "description": "prescriptions.signDraftText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsSignDraftTitle": "في الزيارة وصفة لم تصدر",
+  "@prescriptionsSignDraftTitle": {
+    "description": "prescriptions.signDraftTitle"
+  },
+  "prescriptionsSignDraftsText": "{count, plural, zero {لا مسودات.} one {وصفة مسودة واحدة لم تصدر.} two {وصفتان مسودتان لم تصدرا.} few {{count} وصفات مسودة لم تصدر.} many {{count} وصفة مسودة لم تصدر.} other {{count} وصفة مسودة لم تصدر.}} لا تُوقَّع الزيارة قبل أن تصدرها أو تحذفها، وبعد التوقيع لا تُضاف وصفة جديدة إلى هذه الزيارة.",
+  "@prescriptionsSignDraftsText": {
+    "description": "prescriptions.signDraftsText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsStaleAdvice": "النصائح",
+  "@prescriptionsStaleAdvice": {
+    "description": "prescriptions.staleAdvice"
+  },
+  "prescriptionsStaleDiffers": "مختلف",
+  "@prescriptionsStaleDiffers": {
+    "description": "prescriptions.staleDiffers"
+  },
+  "prescriptionsStaleKeepMine": "أبقِ أسطري",
+  "@prescriptionsStaleKeepMine": {
+    "description": "prescriptions.staleKeepMine"
+  },
+  "prescriptionsStaleKeepSaved": "أبقِ المحفوظ",
+  "@prescriptionsStaleKeepSaved": {
+    "description": "prescriptions.staleKeepSaved"
+  },
+  "prescriptionsStaleMerge": "اجمعهما",
+  "@prescriptionsStaleMerge": {
+    "description": "prescriptions.staleMerge"
+  },
+  "prescriptionsStaleMergeFull": "لا يمكن الجمع: مجموع الأدوية يتجاوز {max}.",
+  "@prescriptionsStaleMergeFull": {
+    "description": "prescriptions.staleMergeFull",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsStaleMergeText": "الجمع يُبقي كل الأدوية. وإن اختلف الدواء نفسه تبقى جرعتك، وتُعلَّم لتراجعها. وتُجمع النصائح، فإن لم يتسع لها المكان بقيت نصائحك.",
+  "@prescriptionsStaleMergeText": {
+    "description": "prescriptions.staleMergeText"
+  },
+  "prescriptionsStaleMine": "أسطرك · على هذا الجهاز",
+  "@prescriptionsStaleMine": {
+    "description": "prescriptions.staleMine"
+  },
+  "prescriptionsStaleNothing": "لا أدوية فيها.",
+  "@prescriptionsStaleNothing": {
+    "description": "prescriptions.staleNothing"
+  },
+  "prescriptionsStaleOnlyMine": "عندك فقط",
+  "@prescriptionsStaleOnlyMine": {
+    "description": "prescriptions.staleOnlyMine"
+  },
+  "prescriptionsStaleOnlySaved": "في المحفوظ فقط",
+  "@prescriptionsStaleOnlySaved": {
+    "description": "prescriptions.staleOnlySaved"
+  },
+  "prescriptionsStaleOrder": "الأدوية نفسها بترتيب مختلف.",
+  "@prescriptionsStaleOrder": {
+    "description": "prescriptions.staleOrder"
+  },
+  "prescriptionsStaleSaved": "المحفوظ · {time}",
+  "@prescriptionsStaleSaved": {
+    "description": "prescriptions.staleSaved",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsStaleText": "لم يُحذف شيء. اختر قبل المتابعة.",
+  "@prescriptionsStaleText": {
+    "description": "prescriptions.staleText"
+  },
+  "prescriptionsStaleTitle": "أيّ نسخة تُبقي؟",
+  "@prescriptionsStaleTitle": {
+    "description": "prescriptions.staleTitle"
+  },
+  "prescriptionsStateCancelled": "ملغاة",
+  "@prescriptionsStateCancelled": {
+    "description": "prescriptions.stateCancelled"
+  },
+  "prescriptionsStateDraft": "مسودة",
+  "@prescriptionsStateDraft": {
+    "description": "prescriptions.stateDraft"
+  },
+  "prescriptionsStateIssued": "صادرة",
+  "@prescriptionsStateIssued": {
+    "description": "prescriptions.stateIssued"
+  },
+  "prescriptionsTemplateConfirm": "احفظ القالب",
+  "@prescriptionsTemplateConfirm": {
+    "description": "prescriptions.templateConfirm"
+  },
+  "prescriptionsTemplateFailed": "لم يُحفظ القالب. أعد المحاولة.",
+  "@prescriptionsTemplateFailed": {
+    "description": "prescriptions.templateFailed"
+  },
+  "prescriptionsTemplateLimit": "بلغت قوالبك حدها. احذف قالبًا لا تستعمله.",
+  "@prescriptionsTemplateLimit": {
+    "description": "prescriptions.templateLimit"
+  },
+  "prescriptionsTemplateName": "اسم القالب",
+  "@prescriptionsTemplateName": {
+    "description": "prescriptions.templateName"
+  },
+  "prescriptionsTemplateNameHint": "اسم حالة لا اسم مريض، مثل: التهاب بلعوم فيروسي",
+  "@prescriptionsTemplateNameHint": {
+    "description": "prescriptions.templateNameHint"
+  },
+  "prescriptionsTemplateNameMissing": "اكتب اسم القالب.",
+  "@prescriptionsTemplateNameMissing": {
+    "description": "prescriptions.templateNameMissing"
+  },
+  "prescriptionsTemplateNameTaken": "لك قالب بهذا الاسم. اختر اسمًا آخر.",
+  "@prescriptionsTemplateNameTaken": {
+    "description": "prescriptions.templateNameTaken"
+  },
+  "prescriptionsTemplateSave": "احفظها قالبًا",
+  "@prescriptionsTemplateSave": {
+    "description": "prescriptions.templateSave"
+  },
+  "prescriptionsTemplateSaved": "حُفظ القالب «{name}»",
+  "@prescriptionsTemplateSaved": {
+    "description": "prescriptions.templateSaved",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsTemplateText": "تُحفظ الأدوية وجرعاتها لك وحدك، بلا نصائح ولا شيء من ملف المريض.",
+  "@prescriptionsTemplateText": {
+    "description": "prescriptions.templateText"
+  },
+  "prescriptionsTemplateTitle": "احفظ الأدوية قالبًا",
+  "@prescriptionsTemplateTitle": {
+    "description": "prescriptions.templateTitle"
+  },
+  "prescriptionsTiming": "التوقيت",
+  "@prescriptionsTiming": {
+    "description": "prescriptions.timing"
+  },
+  "prescriptionsTimingAfter": "بعد الطعام",
+  "@prescriptionsTimingAfter": {
+    "description": "prescriptions.timingAfter"
+  },
+  "prescriptionsTimingBedtime": "عند النوم",
+  "@prescriptionsTimingBedtime": {
+    "description": "prescriptions.timingBedtime"
+  },
+  "prescriptionsTimingBefore": "قبل الطعام",
+  "@prescriptionsTimingBefore": {
+    "description": "prescriptions.timingBefore"
+  },
+  "prescriptionsTimingNone": "بلا توقيت",
+  "@prescriptionsTimingNone": {
+    "description": "prescriptions.timingNone"
+  },
+  "prescriptionsTimingWith": "مع الطعام",
+  "@prescriptionsTimingWith": {
+    "description": "prescriptions.timingWith"
+  },
+  "prescriptionsTodayDiagnosis": "تشخيص اليوم",
+  "@prescriptionsTodayDiagnosis": {
+    "description": "prescriptions.todayDiagnosis"
+  },
+  "prescriptionsTodayDiagnosisNone": "لم يُكتب بعد",
+  "@prescriptionsTodayDiagnosisNone": {
+    "description": "prescriptions.todayDiagnosisNone"
+  },
+  "prescriptionsTodayDiagnosisText": "لا يُطبع إلا إذا اخترته عند الإصدار",
+  "@prescriptionsTodayDiagnosisText": {
+    "description": "prescriptions.todayDiagnosisText"
+  },
+  "prescriptionsUndo": "تراجع",
+  "@prescriptionsUndo": {
+    "description": "prescriptions.undo"
+  },
+  "prescriptionsUnitDay": "يوم",
+  "@prescriptionsUnitDay": {
+    "description": "prescriptions.unitDay"
+  },
+  "prescriptionsUnitMonth": "شهر",
+  "@prescriptionsUnitMonth": {
+    "description": "prescriptions.unitMonth"
+  },
+  "prescriptionsUnitWeek": "أسبوع",
+  "@prescriptionsUnitWeek": {
+    "description": "prescriptions.unitWeek"
+  },
+  "prescriptionsUsualFailed": "لم تُحفظ جرعتك المعتادة. أعد المحاولة.",
+  "@prescriptionsUsualFailed": {
+    "description": "prescriptions.usualFailed"
+  },
+  "prescriptionsUsualLimit": "بلغت مفضلتك حدها. أزل منها دواءً أولًا.",
+  "@prescriptionsUsualLimit": {
+    "description": "prescriptions.usualLimit"
+  },
+  "prescriptionsUsualSave": "احفظها كجرعتي المعتادة",
+  "@prescriptionsUsualSave": {
+    "description": "prescriptions.usualSave"
+  },
+  "prescriptionsUsualSaved": "حُفظت جرعتي المعتادة",
+  "@prescriptionsUsualSaved": {
+    "description": "prescriptions.usualSaved"
+  },
+  "prescriptionsWeight": "الوزن",
+  "@prescriptionsWeight": {
+    "description": "prescriptions.weight"
+  },
+  "prescriptionsWeightBadge": "الوزن {value} كغ",
+  "@prescriptionsWeightBadge": {
+    "description": "prescriptions.weightBadge",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsWeightNone": "لم يُقَس",
+  "@prescriptionsWeightNone": {
+    "description": "prescriptions.weightNone"
+  },
+  "prescriptionsWeightValue": "{value} كغ",
+  "@prescriptionsWeightValue": {
+    "description": "prescriptions.weightValue",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsWhyDecision": "{count, plural, zero {لا دواء ينتظر قرارك.} one {دواء واحد ينتظر قرارك بسبب الحساسية.} two {دواءان ينتظران قرارك بسبب الحساسية.} few {{count} أدوية تنتظر قرارك بسبب الحساسية.} many {{count} دواءً ينتظر قرارك بسبب الحساسية.} other {{count} دواء ينتظر قرارك بسبب الحساسية.}}",
+  "@prescriptionsWhyDecision": {
+    "description": "prescriptions.whyDecision",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "prescriptionsWhyMissing": "سطر ناقص: الجرعة وعدد المرات والمدة لازمة قبل الإصدار.",
+  "@prescriptionsWhyMissing": {
+    "description": "prescriptions.whyMissing"
+  },
+  "prescriptionsWhyNotYet": "المسودة تُحفظ في الزيارة. المعاينة والإصدار والطباعة لم تُفعَّل بعد في شفاء.",
+  "@prescriptionsWhyNotYet": {
+    "description": "prescriptions.whyNotYet"
+  },
+  "prescriptionsWhyOffline": "الإصدار يحتاج اتصالًا.",
+  "@prescriptionsWhyOffline": {
+    "description": "prescriptions.whyOffline"
+  },
+  "prescriptionsWhyOther": "مسودة {name}. لا يعدّلها أو يصدرها غيره.",
+  "@prescriptionsWhyOther": {
+    "description": "prescriptions.whyOther",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionsWhyReading": "قراءة فقط.",
+  "@prescriptionsWhyReading": {
+    "description": "prescriptions.whyReading"
+  },
+  "prescriptionsWillPrint": "ستُطبع هكذا",
+  "@prescriptionsWillPrint": {
+    "description": "prescriptions.willPrint"
+  },
   "queueAfterCleanBody": "ثبّت الخادم التغييرات كما هي: لم يتغيّر رقم ولا ملف، ولا تعارض.",
   "@queueAfterCleanBody": {
     "description": "queue.afterCleanBody"

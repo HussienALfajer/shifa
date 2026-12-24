@@ -10,6 +10,7 @@ import {
 } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import type { Visit } from '../data.ts';
+import { DraftsQuestion } from '../prescription/visit-card.tsx';
 import { type ClinicalText, momentOn, sectionTitle, useClinicalText } from '../text.ts';
 import { PROBLEM_WORD, type Signing, type SignProblem } from './use-signing.ts';
 
@@ -75,6 +76,9 @@ export function VisitBar({
         </span>
       )}
       {signing.asked !== null && <SignQuestion visit={signing.asked} signing={signing} />}
+      {signing.drafts.length > 0 && (
+        <DraftsQuestion visitId={visit.id} drafts={signing.drafts} signing={signing} />
+      )}
     </section>
   );
 }
@@ -99,7 +103,7 @@ function SignQuestion({ visit, signing }: { visit: Visit; signing: Signing }) {
     <AlertDialog
       open
       onOpenChange={(open) => {
-        if (!open) signing.cancel();
+        if (!open) signing.cancel(visit);
       }}
     >
       <AlertDialogContent

@@ -50,6 +50,8 @@ export interface ClinicPages {
   billingSessions?: ComponentType;
   /** «الزيارة» (A-07-11, `clinical.notes.view`) and a doctor's own «عباراتي». */
   visit?: ComponentType;
+  /** «الوصفة» (A-08-06): a prescription of a visit, written before it is issued. */
+  prescription?: ComponentType;
   phrases?: ComponentType;
   /** «بانتظار التوقيع» (A-07-12): a doctor's own drafts; the owner's counts by doctor. */
   unsigned?: ComponentType;
@@ -91,6 +93,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/clinical', 'clinicalSetup'],
   ['/visits/unsigned', 'unsigned'],
   ['/visits/$id', 'visit'],
+  ['/visits/$id/prescriptions/$prescriptionId', 'prescription'],
   ['/account/phrases', 'phrases'],
 ];
 

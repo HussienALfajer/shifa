@@ -73,6 +73,7 @@ export const PARTS: Record<string, string> = {
   ToolbarButton: 'Toolbar',
   ToolbarSeparator: 'Toolbar',
   AlertChipList: 'AlertChip',
+  PrescriptionLineList: 'PrescriptionLine',
   Sparkline: 'VitalTile',
 };
 

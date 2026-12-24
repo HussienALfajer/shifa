@@ -32,6 +32,7 @@ import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { PhrasesPage } from './clinical/phrases/phrases-page.tsx';
+import { PrescriptionPage } from './clinical/prescription/prescription-page.tsx';
 import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
@@ -256,6 +257,7 @@ export const shellPages: ShellPages = {
   billingDrawer: BillingDrawerPage,
   billingSessions: BillingSessionsPage,
   visit: VisitPage,
+  prescription: PrescriptionPage,
   phrases: PhrasesPage,
   unsigned: UnsignedPage,
   clinicalSetup: ClinicalSetupPage,
