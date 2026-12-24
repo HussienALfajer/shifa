@@ -1,0 +1,37 @@
+<!-- @dsCard group="Data display" height=620 subtitle="Idle, asking, taken, call only, offline · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: grid; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 480px; overflow: hidden; }
+  .panel > div + div { border-top: 1px solid var(--shifa-color-border-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    var task = { time: '11:30', left: 'بعد 48 د', name: 'مريض تجريبي', event: 'تأخّر الطبيب 30 د', why: { text: 'لم يراسل العيادة' }, takenBy: { name: 'موظف الاستقبال', at: '10:41' } };
+    var stopped = Object.assign({}, task, { why: { text: 'أوقف الرسائل: اتصال فقط', tone: 'warning' } });
+    [
+      { task: task, dismissible: true },
+      { task: task, state: 'asking' },
+      { task: task, state: 'taken' },
+      { task: stopped, state: 'callOnly' },
+      { task: task, offline: true }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'MessageTaskRow', Object.assign({ callHref: 'tel:+963930000418' }, props));
+    });
+  });
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ import type { TableClassification } from './classification.ts';
 const PERSON =
   'of the person, for every clinic they work in (A-11a criterion 2); no clinic data. shifa_app reaches the signed-in person’s own rows (app.user_id)';
 
-export const PUBLIC_TABLES: TableClassification = {
+export const PUBLIC_TABLES = {
   doctor_verification: {
     kind: 'global',
     reason: `what a doctor sent for verification and what was decided, ${PERSON}, and no clinic reads it`,
@@ -71,4 +71,4 @@ export const PUBLIC_TABLES: TableClassification = {
         'shifa_platform answers a place only in place.checked or place.returned, in its own name (A-11a criterion 50)',
     },
   },
-};
+} satisfies TableClassification;

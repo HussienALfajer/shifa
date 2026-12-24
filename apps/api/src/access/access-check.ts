@@ -11,6 +11,7 @@ import {
   ENTITLEMENT_GATE_METADATA,
   FLAG_GATE_METADATA,
   NOT_IN_SUPPORT_METADATA,
+  OPEN_WHEN_SUSPENDED_METADATA,
   PERMISSION_METADATA,
   PLATFORM_ADMIN_METADATA,
   PUBLIC_METADATA,
@@ -56,7 +57,12 @@ export interface AccessAnnotations {
   notInSupport: boolean;
   /** @ReadInBody (A-03-03): a POST that only reads; a support session may call it. */
   readInBody: boolean;
+  /** @OpenWhenSuspended (A-12-04): the owner of a suspended clinic may call it. */
+  openWhenSuspended: boolean;
 }
+
+/** The only permission whose routes stay open to the owner of a suspended clinic (OD-274). */
+export const SUSPENDED_KEY = 'clinic.export';
 
 export function readAccess(reflector: Reflector, handler: object): AccessAnnotations {
   const flag = (key: string) => reflector.get<unknown>(key, handler as never) === true;
@@ -78,6 +84,7 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     supportWrite: flag(SUPPORT_WRITE_METADATA),
     notInSupport: flag(NOT_IN_SUPPORT_METADATA),
     readInBody: flag(READ_IN_BODY_METADATA),
+    openWhenSuspended: flag(OPEN_WHEN_SUSPENDED_METADATA),
   };
 }
 
@@ -210,6 +217,14 @@ export class AccessCheck implements OnApplicationBootstrap {
         // The one write a support session may make is ending its own grant (A-02-05 review 9).
         if (access.supportWrite && label !== SUPPORT_END_HANDLER) {
           problems.push(`  ${label}: @SupportSessionWrite on a route other than the support end`);
+        }
+        if (
+          access.openWhenSuspended &&
+          (access.permission !== SUSPENDED_KEY || !access.notInSupport)
+        ) {
+          problems.push(
+            `  ${label}: @OpenWhenSuspended without @RequirePermission('${SUSPENDED_KEY}') and @NotInSupportSession`,
+          );
         }
         // A read by POST (A-03-03) is a tenant read behind a permission, never a GET or a write.
         const method = this.reflector.get<unknown>(METHOD_METADATA, handler);

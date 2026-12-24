@@ -3,7 +3,7 @@
 // tenant table (a clinical record is always tenant data) but the platform lists' two (A-07-04).
 import type { TableClassification } from './classification.ts';
 
-export const CLINICAL_TABLES: TableClassification = {
+export const CLINICAL_TABLES = {
   // A-07-02: visits, their note by section (updated in place while a draft), the texts a save
   // replaced (append-only) and the command ids of clinical writes (append-only).
   visit: { kind: 'tenant' },
@@ -100,4 +100,4 @@ export const CLINICAL_TABLES: TableClassification = {
         'shifa_platform enables only a reviewed version in clinical_list.enabled and hides only in clinical_list.hidden, as itself, stamped now (A-07 criterion 60)',
     },
   },
-};
+} satisfies TableClassification;
