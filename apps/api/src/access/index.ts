@@ -13,6 +13,7 @@ export {
   PlatformAdmin,
   Public,
   ReadInBody,
+  RequireAnyPermission,
   RequireEntitlement,
   RequireFlag,
   RequirePermission,

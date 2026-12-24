@@ -395,6 +395,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notReady: 'not_ready',
   ErrorCode.notRestorable: 'not_restorable',
   ErrorCode.noPack: 'no_pack',
+  ErrorCode.installmentPaid: 'installment_paid',
+  ErrorCode.reportTimeout: 'report_timeout',
 };
 
 const _$BillingCurrencyEnumMap = {

@@ -103,6 +103,10 @@ export const cashSession = pgTable(
     uniqueIndex('cash_session_tenant_id_member_id_branch_id_open_key')
       .on(t.tenantId, t.memberId, t.branchId)
       .where(sql`${t.state} <> 'closed'`),
+    // A-12-02: the sessions counted in a period
+    index('cash_session_tenant_id_branch_id_counted_at_idx')
+      .on(t.tenantId, t.branchId, t.countedAt)
+      .where(sql`${t.countedAt} is not null`),
     index('cash_session_tenant_id_branch_id_branch_day_idx').on(
       t.tenantId,
       t.branchId,
@@ -198,6 +202,10 @@ export const cashMovement = pgTable(
     primaryKey({ name: 'cash_movement_pkey', columns: [t.tenantId, t.id] }),
     index('cash_movement_tenant_id_session_id_idx').on(t.tenantId, t.sessionId),
     index('cash_movement_tenant_id_expense_category_id_idx').on(t.tenantId, t.expenseCategoryId),
+    // A-12-02: a period's expenses
+    index('cash_movement_tenant_id_created_at_expense_idx')
+      .on(t.tenantId, t.createdAt)
+      .where(sql`${t.kind} = 'expense'`),
     foreignKey({
       name: 'cash_movement_session_fk',
       columns: [t.tenantId, t.sessionId],

@@ -69,6 +69,8 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
 /** Tables the clinical module reads outside what it owns, each with its reason. */
 export const CLINICAL_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership: 'read: a visit names its doctor and whether they still work here (A-07 criterion 1)',
+  appointment:
+    'read: a follow-up a doctor set counts as booked once the patient has a later appointment with them (A-12 criterion 25)',
 };
 
 /** What the print module reads outside its own tables (A-08-02). */

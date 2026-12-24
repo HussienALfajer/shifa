@@ -114,6 +114,8 @@ export const receipt = pgTable(
     unique('receipt_tenant_id_command_id_key').on(t.tenantId, t.commandId),
     index('receipt_tenant_id_session_id_idx').on(t.tenantId, t.sessionId),
     index('receipt_tenant_id_patient_id_idx').on(t.tenantId, t.patientId),
+    // A-12-02: the reports read a period's receipts
+    index('receipt_tenant_id_branch_id_created_at_idx').on(t.tenantId, t.branchId, t.createdAt),
     uniqueIndex('receipt_tenant_id_provisional_key')
       .on(t.tenantId, t.provisionalDeviceId, t.provisionalNumber)
       .where(sql`${t.provisionalNumber} is not null`),

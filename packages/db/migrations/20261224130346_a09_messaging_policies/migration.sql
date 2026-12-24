@@ -1,5 +1,5 @@
 -- A-09-02 (expand): row security, grants and functions of the messaging tables
--- (20261224121209_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
+-- (20261224130344_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
 -- shifa_owner, which is NOBYPASSRLS.
 -- * whatsapp_session, whatsapp_opt_in, verified_phone, whatsapp_test, messaging_daily (tenant):
 --   shifa_app reads, adds and changes its own clinic's rows, never deletes one.

@@ -25,8 +25,10 @@ import {
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
+import { REPORT_PATHS } from './openapi.paths.reports.ts';
 import { SCHEDULING_PATHS } from './openapi.paths.scheduling.ts';
 import { SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
+import { TEAM_PATHS } from './openapi.paths.team.ts';
 import { ContractProbeController } from './probe.ts';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
@@ -399,14 +401,8 @@ describe('OpenAPI document', () => {
         ...SCREEN_DEVICE_PATHS,
         ...VOICE_PACK_PATHS,
         '/voice/clips/{sha256}',
-        '/team/members',
-        '/team/members/{id}',
-        '/team/members/{id}/deactivate',
-        '/team/members/{id}/phone',
-        '/team/members/{id}/reactivate',
-        '/team/members/{id}/reset-mfa',
-        '/team/members/{id}/setup-link',
-        '/team/permissions',
+        ...TEAM_PATHS,
+        ...REPORT_PATHS,
         ...MESSAGING_PATHS,
       ].sort(),
     );

@@ -85,6 +85,7 @@ export * from './queue-screens.ts';
 export * from './queue-settings.ts';
 export * from './queue-walk-ins.ts';
 export * from './realtime.ts';
+export * from './reports.ts';
 export * from './schedule-exceptions.ts';
 export * from './schedules.ts';
 export * from './scheduling.ts';

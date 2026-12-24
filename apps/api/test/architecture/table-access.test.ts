@@ -4,7 +4,8 @@
 // EXCEPTIONS may only be read: `.insert(t)`, `.update(t)` or `.delete(t)` on it fails unless
 // WRITES lists it with its reason (A-01-05). Companion of module-imports.test.ts, which checks
 // how modules import each other.
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import * as shifaDb from '@shifa/db';
 import { is, Table } from 'drizzle-orm';
@@ -19,6 +20,7 @@ import {
 } from './table-access.clinical.ts';
 import { MESSAGING_EXCEPTIONS, MESSAGING_OWNED } from './table-access.messaging.ts';
 import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -126,8 +128,9 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   ],
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
   realtime: ['realtimeOutbox'],
-  // A-06 billing, A-07 visits and the clinical record: table-access.{billing,clinical}.ts
+  // A-06: billing (table-access.billing.ts)
   billing: BILLING_OWNED,
+  // A-07: visits and the clinical record (table-access.clinical.ts)
   clinical: CLINICAL_OWNED,
   // A-07-08: the clinic's bucket, uploads on their way, stored files
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
@@ -135,6 +138,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   messaging: MESSAGING_OWNED,
   ...PLATFORM_OWNED,
+  // A-12: the reports (table-access.reports.ts)
+  reports: REPORTS_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
@@ -221,6 +226,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,
   clinical: CLINICAL_EXCEPTIONS,
+  reports: REPORTS_EXCEPTIONS,
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',
@@ -414,24 +420,22 @@ describe('module table access', () => {
     expect(scan(join(SRC, 'modules')).exceptionWrites).toEqual(listed.sort());
   });
 
-  it('red: a module reaching into another module’s tables fails', async () => {
-    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
-    const { tmpdir } = await import('node:os');
+  it('red: a module reaching into another module’s tables fails', () => {
     const root = mkdtempSync(join(tmpdir(), 'shifa-table-access-'));
     try {
       mkdirSync(join(root, 'team'));
-      mkdirSync(join(root, 'reports'));
+      mkdirSync(join(root, 'nowhere'));
       writeFileSync(
         join(root, 'team', 'x.ts'),
         "import { membership, session as s } from '@shifa/db';\nexport { membership, s };\n",
       );
       writeFileSync(
-        join(root, 'reports', 'r.ts'),
+        join(root, 'nowhere', 'r.ts'),
         "import * as db from '@shifa/db';\nexport { db };\n",
       );
       expect(tableViolations(root)).toEqual([
-        'reports/r.ts → * (namespace import of @shifa/db)',
-        'reports: module without a table list',
+        'nowhere/r.ts → * (namespace import of @shifa/db)',
+        'nowhere: module without a table list',
         'team/x.ts → session',
       ]);
     } finally {
@@ -439,9 +443,7 @@ describe('module table access', () => {
     }
   });
 
-  it('red: a write to a table reached only for reads fails', async () => {
-    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
-    const { tmpdir } = await import('node:os');
+  it('red: a write to a table reached only for reads fails', () => {
     const root = mkdtempSync(join(tmpdir(), 'shifa-table-writes-'));
     try {
       mkdirSync(join(root, 'team'));

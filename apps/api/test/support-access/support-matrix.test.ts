@@ -119,6 +119,9 @@ beforeAll(async () => {
     'GET /clinical/visits/by-appointment/:appointmentId',
     `/clinical/visits/by-appointment/${ANY_ID}`,
   );
+  // A-12-02: a report and the rows of a figure, as the owner reads them.
+  samples.set('GET /reports/:key', '/reports/revenue');
+  samples.set('GET /reports/:key/rows', '/reports/revenue/rows?rowsKey=issued');
   // A-07-08: no upload and no link of anyone's; the app has no file storage (503).
   samples.set('GET /files/uploads/:uploadId', `/files/uploads/${ANY_ID}`);
   samples.set('GET /files/content/:token', '/files/content/not-a-link');

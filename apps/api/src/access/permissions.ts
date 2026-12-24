@@ -102,6 +102,11 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'messages.send', sensitive: false },
   { key: 'messages.setup.manage', sensitive: true },
   { key: 'patients.phone.verify', sensitive: true },
+  // A-12-02 (spec A-12 Permissions; PLT-46): the money reports and every clinic total (the owner
+  // and the accountant; sensitive, switchable), and the visit reports (the owner; a doctor their
+  // own, decided in the handler). Receivables and installments open with `billing.view`.
+  { key: 'reports.finance', sensitive: true },
+  { key: 'reports.activity', sensitive: false },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

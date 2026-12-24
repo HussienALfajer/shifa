@@ -93,6 +93,9 @@ describe('the A-01 catalogue and grants', () => {
       ['messages.send', false],
       ['messages.setup.manage', true],
       ['patients.phone.verify', true],
+      // A-12-02: the clinic's money reports, switchable per member, and the visit reports
+      ['reports.finance', true],
+      ['reports.activity', false],
     ]);
   });
 
@@ -133,6 +136,8 @@ describe('the A-01 catalogue and grants', () => {
       'queue.offline',
       'queue.setup.manage',
       'queue.view',
+      'reports.activity',
+      'reports.finance',
       'schedules.manage',
       'schedules.manage_own',
       'scheduling.setup.manage',
@@ -166,6 +171,8 @@ describe('the A-01 catalogue and grants', () => {
       'files.use',
       // A-09-02: all but the accountant see how messages stand
       'messages.view',
+      // A-12-02: the visit reports of their own patients.
+      'reports.activity',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -211,6 +218,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.void',
       'billing.cash.approve',
       'files.use',
+      'reports.finance',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

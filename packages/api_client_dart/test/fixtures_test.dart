@@ -261,6 +261,12 @@ final _decoders = <String, Object Function(_Json)>{
   'PasswordResetStatus': (json) => PasswordResetStatus.fromJson(json).toJson(),
   'PhoneClaim': (json) => PhoneClaim.fromJson(json).toJson(),
   'PhoneClaimVerified': (json) => PhoneClaimVerified.fromJson(json).toJson(),
+  // A-12-02
+  'Report': (json) => Report.fromJson(json).toJson(),
+  'ReportRows': (json) => ReportRows.fromJson(json).toJson(),
+  'ReportsHome': (json) => ReportsHome.fromJson(json).toJson(),
+  'InstallmentCallResult': (json) =>
+      InstallmentCallResult.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

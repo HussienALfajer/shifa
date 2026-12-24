@@ -122,6 +122,10 @@ export const planBundleApplication = pgTable(
       t.visitId,
       t.appliedAt,
     ),
+    // A-12-02: the follow-ups suggested for a period (nobody booked them)
+    index('plan_bundle_application_tenant_id_follow_up_on_idx')
+      .on(t.tenantId, t.followUpOn)
+      .where(sql`${t.followUpOn} is not null and ${t.undoneAt} is null`),
     foreignKey({
       name: 'plan_bundle_application_visit_fk',
       columns: [t.tenantId, t.visitId],
