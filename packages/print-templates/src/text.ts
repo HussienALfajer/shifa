@@ -16,6 +16,9 @@ export const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => ENT
 
 /** Text whose direction is its own, so its punctuation stays with it. */
 export const bdi = (text: string): string => `<bdi>${esc(text)}</bdi>`;
+/** A paragraph: right to left when it has an Arabic word, whatever drug's name it begins with. */
+export const prose = (text: string): string =>
+  /\p{Script=Arabic}/u.test(text) ? `<bdi dir="rtl">${esc(text)}</bdi>` : bdi(text);
 /** A number, a phone, a date or a Latin name: always left to right, never broken in two. */
 export const ltr = (text: string): string => `<bdi class="ltr" dir="ltr">${esc(text)}</bdi>`;
 
@@ -107,5 +110,5 @@ export const KIND_TEXT = {
   prescription: 'وصفة',
   sick_leave: 'إجازة مرضية',
   medical_report: 'تقرير طبي',
-  referral: 'إحالة',
+  referral: 'رسالة إحالة',
 } as const;

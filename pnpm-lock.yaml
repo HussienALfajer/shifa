@@ -719,6 +719,9 @@ importers:
       '@fontsource/vazirmatn':
         specifier: 5.3.0
         version: 5.3.0
+      '@shifa/clinical-templates':
+        specifier: workspace:*
+        version: link:../clinical-templates
     devDependencies:
       '@hyzyla/pdfium':
         specifier: 3.0.1

@@ -77,6 +77,7 @@ export const samplePage = (
     lines: [...LINES],
     advice: 'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس أو استمرت الحرارة أكثر من 3 أيام.',
   },
+  report: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

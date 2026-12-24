@@ -16,9 +16,10 @@ import {
 } from '../src/index.ts';
 import { fontAssets } from '../src/node.ts';
 import { PAGES_SCRIPT, PAGES_SCRIPT_HASH } from '../src/pages-script.ts';
+import { pieces } from '../src/report.ts';
 import { ageText, momentText } from '../src/text.ts';
 import { GOTENBERG_COMMAND, GOTENBERG_IMAGE } from '../test-harness/index.ts';
-import { drug, IMAGES, LAYOUT, line, page } from './fixtures.ts';
+import { drug, IMAGES, LAYOUT, LEAVE, line, PATIENT, page, report } from './fixtures.ts';
 
 const options = { fontCss: fontCss((n) => n) };
 const html = (...args: Parameters<typeof page>) => documentHtml(page(...args), IMAGES, options);
@@ -150,8 +151,88 @@ describe('what is printed', () => {
     expect([sample.signing, sample.number]).toEqual(['hand', null]);
   });
 
-  it('refuses a kind it has no template for', () => {
-    expect(() => html({ kind: 'sick_leave' })).toThrow('no print template');
+  it('refuses a report without its words', () => {
+    expect(() => html({ kind: 'sick_leave' })).toThrow('without its content');
+  });
+});
+
+describe('a report (slice A-08-05)', () => {
+  const said = (...args: Parameters<typeof report>) =>
+    bodyOf(documentHtml(report(...args), IMAGES, options)).replace(/<[^>]+>/g, '');
+  const leave = { leave: LEAVE };
+  const male = { patient: { ...page().patient, sex: 'male' as const } };
+
+  it('a leave says its last day, how long it is and the first day after it', () => {
+    const text = said('sick_leave', { employer: 'مدرسة تجريبية' }, leave);
+    expect(text).toContain('إلى: مدرسة تجريبية');
+    expect(text).toContain(
+      `راجعتني المريضة ${PATIENT} بتاريخ 16/12/2026، وأوصي لها بإجازة مرضية مدتها 5 أيام، من 30/12/2026 إلى 03/01/2027 ضمنًا.`,
+    );
+    expect(text).toMatch(/أول يوم بعد الإجازة.*04\/01\/2027/);
+    expect(text).toContain('رقم الإجازة:2026-000431');
+    expect(text).not.toMatch(/التشخيص|السبب|عدد الأدوية/);
+  });
+
+  it('the words of a man, of another doctor’s visit and of none', () => {
+    expect(said('sick_leave', {}, leave, male)).toMatch(/راجعني المريض .*وأوصي له بإجازة/);
+    expect(said('sick_leave', {}, { ...leave, ownVisit: false })).toMatch(
+      /راجعت المريضة .* العيادة بتاريخ/,
+    );
+    expect(said('sick_leave', {}, { ...leave, visitDay: null })).toContain('أوصي للمريضة');
+    expect(said('medical_report', {}, {}, male)).toContain('وهذا بيان حالته.');
+    expect(said('medical_report', {}, { visitDay: null })).toContain('هذا بيان حالة المريضة');
+    expect(said('referral', {}, {}, male)).toMatch(/أحيل إليكم المريض .*، وأشكر تعاونكم/);
+  });
+
+  it('only what was written, each under its title, the closing words last without one', () => {
+    const text = said('medical_report', {
+      addressee: 'من يهمّه الأمر',
+      history: 'سعال\n\nثم حرارة',
+      closing: 'بناءً على طلبها',
+    });
+    expect(text).toMatch(/إلى: من يهمّه الأمر.*القصة المرضية\s*سعال.*ثم حرارة.*بناءً على طلبها/s);
+    expect(text).not.toMatch(/الفحص|التوصية|التشخيص/);
+  });
+
+  it('the clinic’s own fields that were frozen, and the number it replaces', () => {
+    const extra = {
+      customFields: [{ label: 'جهة العمل', value: 'معمل تجريبي' }],
+      replacesNumber: '2026-000430',
+    };
+    const text = said('referral', { addressee: 'د. مثال' }, {}, extra);
+    expect(text).toContain('جهة العمل:معمل تجريبي');
+    expect(text).toContain('بديل عن رقم:2026-000430');
+  });
+
+  it('a cancelled one says it is not to be acted on', () => {
+    const at = '2026-12-16T09:05:00.000Z';
+    const mark = { kind: 'cancelled', printedAt: null, cancelledAt: at } as const;
+    expect(said('sick_leave', {}, leave, { mark })).toContain('ملغاة · لا يُعمل بها · 16/12/2026');
+    expect(said('medical_report', {}, {}, { mark })).toContain('ملغى · لا يُعمل به');
+    expect(said('referral', {}, {}, { mark })).toContain('ملغاة · لا يُعمل بها');
+  });
+
+  it('a typed word stays a word', () => {
+    const extra = { customFields: [{ label: NASTY, value: NASTY }] };
+    const text = bodyOf(
+      documentHtml(
+        report('referral', { addressee: NASTY, reason: NASTY, closing: NASTY }, {}, extra),
+        IMAGES,
+        options,
+      ),
+    );
+    expect(text).not.toMatch(/<script|onerror=alert\(1\)>|<img src=x/);
+    expect(text.match(/&lt;script&gt;/g)).toHaveLength(5);
+  });
+
+  it('a long paragraph goes in pieces of whole sentences, and nothing of it is lost', () => {
+    const long = 'جملة قصيرة هنا. '.repeat(150).trim();
+    const cut = pieces(long);
+    expect(cut.length).toBeGreaterThan(2);
+    expect(cut.join(' ')).toBe(long);
+    for (const piece of cut) expect(piece).toMatch(/\.$/);
+    expect(pieces('كلمة '.repeat(300).trim()).join(' ')).toBe('كلمة '.repeat(300).trim());
+    expect(pieces('ا'.repeat(2000)).join('')).toHaveLength(2000);
   });
 });
 
