@@ -12,6 +12,8 @@ import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
 import { AttachmentViews } from './attachment-views.ts';
 import { AttachmentsController } from './attachments.controller.ts';
 import { AttachmentsService } from './attachments.service.ts';
+import { BundlesController, VisitBundlesController } from './bundles.controller.ts';
+import { BundlesService } from './bundles.service.ts';
 import { ChartController } from './chart.controller.ts';
 import { ChartService } from './chart.service.ts';
 import { ClinicDrugsService } from './clinic-drugs.service.ts';
@@ -41,12 +43,15 @@ import { PrescriptionsService } from './prescriptions.service.ts';
 import { PrintingService } from './printing.service.ts';
 import { PrintsController } from './prints.controller.ts';
 import { ProblemsService } from './problems.service.ts';
+import { ReportAddresseesController, ReportsController } from './reports.controller.ts';
+import { ReportsService } from './reports.service.ts';
 import { AllergyChecks } from './rx-safety.ts';
 import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
 import { UnsignedService } from './unsigned.service.ts';
+import { VisitBundlesService } from './visit-bundles.service.ts';
 import { VisitChannels } from './visit-channels.ts';
 import { VisitExtrasController } from './visit-extras.controller.ts';
 import { VisitExtrasService } from './visit-extras.service.ts';
@@ -94,6 +99,10 @@ export class ClinicalModule {
         RxTemplatesController,
         PrintsController,
         DocumentsController,
+        ReportsController,
+        ReportAddresseesController,
+        BundlesController,
+        VisitBundlesController,
       ],
       providers: [
         VisitsService,
@@ -122,6 +131,9 @@ export class ClinicalModule {
         DocumentPdfs,
         PrintingService,
         TodaysPapersService,
+        ReportsService,
+        BundlesService,
+        VisitBundlesService,
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },

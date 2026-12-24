@@ -4,13 +4,11 @@
 import type { DiagnosisListItem, Frozen, PrescriptionLine, SigningChoice } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
-import { RequestValidationError } from '../../platform/contract/index.ts';
 import type { StoredFiles } from '../files/index.ts';
-import { layoutNow, letterheadOf, type Signer, signerOf } from '../print/index.ts';
-import { appointmentBranch, todayIn } from '../scheduling/index.ts';
-import { headOf } from './age.ts';
+import type { Signer } from '../print/index.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
+import { paperFrame } from './document-issue.ts';
 import type { PrescriptionRow } from './prescription-store.ts';
 import type { ClinicalWho, ReadableVisit } from './visit-access.ts';
 
@@ -20,7 +18,7 @@ export const PRESCRIPTION_PAGE = { url: 'shifa:print/prescription', version: 1 }
 const SIDES = { right: 'يمين', left: 'يسار', both: 'الجهتان' } as const;
 
 /** «التهاب أذن وسطى (يمين، مبدئي)»: a diagnosis never prints as surer than the doctor said. */
-function printed(diagnosis: {
+export function printedDiagnosis(diagnosis: {
   list: DiagnosisListItem | null;
   text: string | null;
   laterality: keyof typeof SIDES | null;
@@ -50,36 +48,27 @@ export interface Page {
 
 export async function prescriptionPage(
   tx: Tx,
-  { clock, lists, files }: PageDeps,
+  deps: PageDeps,
   who: ClinicalWho,
   { row: visit, chart }: ReadableVisit,
   { advice }: Pick<PrescriptionRow, 'advice'>,
   lines: readonly PrescriptionLine[],
   { signing, diagnosis }: { signing: SigningChoice; diagnosis: boolean },
 ): Promise<Page> {
-  const signer = await signerOf(tx, visit.doctorMemberId);
-  if (signing === 'image' && signer.signature === null) {
-    throw new RequestValidationError([
-      { path: 'body.signing', code: 'custom', reason: 'no_signature_image' },
-    ]);
-  }
-  const branch = await appointmentBranch(tx, visit.branchId);
-  if (!branch) throw new Error('a visit without its branch');
-  const today = todayIn(branch.timeZone, clock);
-  const patient = headOf(chart, today);
-  const diagnoses = (await diagnosesOf(tx, visit.id)).map((d) => printed(diagnosisView(lists, d)));
-  const place = { tenantId: who.scope.tenantId, branchId: visit.branchId };
+  const { tenantId } = who.scope;
+  const { signer, frame } = await paperFrame(
+    tx,
+    deps,
+    { tenantId, branchId: visit.branchId, doctorMemberId: visit.doctorMemberId, chart },
+    { kind: 'prescription', signing },
+  );
+  const diagnoses = (await diagnosesOf(tx, visit.id)).map((d) =>
+    printedDiagnosis(diagnosisView(deps.lists, d)),
+  );
   return {
     frozen: {
       kind: 'prescription',
-      clinic: await letterheadOf(tx, place, files),
-      doctor: signer.printed,
-      patient: {
-        name: patient.displayName,
-        age: patient.age,
-        sex: patient.sex,
-        fileNumber: patient.fileNumber,
-      },
+      ...frame,
       content: {
         // Not the check or its reasons: they are the clinic's, not the paper's (criterion 24).
         lines: lines.map(({ drug, freeText, dose, quantity, note, instruction }) => ({
@@ -92,12 +81,9 @@ export async function prescriptionPage(
         })),
         advice,
       },
+      report: null,
       diagnosis: diagnosis && diagnoses.length > 0 ? diagnoses.join('، ') : null,
       customFields: [],
-      signing,
-      stamped: signing === 'image' && signer.stamp !== null,
-      issuedOn: today,
-      ...(await layoutNow(tx, 'prescription')),
       template: { ...PRESCRIPTION_PAGE },
     },
     signer,

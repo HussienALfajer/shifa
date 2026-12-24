@@ -24,6 +24,7 @@ import {
   moveDocuments,
   moveHistory,
   moveProblems,
+  moveReports,
   moveVisits,
 } from './merge-clinical.ts';
 
@@ -221,6 +222,7 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'attachment_from_patient_fk', run: keepOrigin },
   { constraint: 'clinical_document_patient_fk', run: moveDocuments },
   { constraint: 'clinical_document_from_patient_fk', run: keepOrigin },
+  { constraint: 'report_draft_patient_fk', run: moveReports },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

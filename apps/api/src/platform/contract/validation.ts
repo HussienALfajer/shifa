@@ -68,6 +68,7 @@ export type ErrorFigures = Pick<
   | 'lineIds'
   | 'lineAllergies'
   | 'drafts'
+  | 'reportDraft'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

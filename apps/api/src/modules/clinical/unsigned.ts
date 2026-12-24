@@ -2,13 +2,14 @@
 // 42; OD-234; gaps 8, 13, 14; slice A-07-07), read in the caller's transaction. A doctor's lists hold
 // only visits they may open: in branches where they read and write notes, of charts they may see.
 // What makes a draft empty is asked of its rows, never kept: nothing written, no vitals, no
-// diagnosis, no prescription, no follow-up booked, no file attached (a hidden one is none) and no service its doctor
-// added.
+// diagnosis, no prescription, no report, no follow-up booked, no file attached (a hidden one is none)
+// and no service its doctor added.
 import type { AddendumNotice, UnsignedVisit } from '@shifa/contracts';
 import {
   attachment,
   membership,
   prescription,
+  reportDraft,
   type Tx,
   visit,
   visitAddendum,
@@ -56,6 +57,7 @@ async function draftsWhere(tx: Tx, where: SQL | undefined): Promise<Draft[]> {
         or exists (select 1 from ${vitalSet} where ${vitalSet.visitId} = ${visit.id})
         or exists (select 1 from ${visitFollowUp} where ${visitFollowUp.visitId} = ${visit.id})
         or exists (select 1 from ${prescription} where ${prescription.visitId} = ${visit.id})
+        or exists (select 1 from ${reportDraft} where ${reportDraft.visitId} = ${visit.id})
         or exists (select 1 from ${attachment} where ${attachment.visitId} = ${visit.id} and ${attachment.hiddenAt} is null))`,
     })
     .from(visit)
