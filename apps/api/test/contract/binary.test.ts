@@ -59,6 +59,9 @@ describe('contracts of bytes', () => {
         ]),
       );
       expect(lines.filter((line) => !line.endsWith('application/json')).sort()).toEqual([
+        // A-12-04: a part of a full export, or a range of it
+        'get /clinic/exports/content/{token} answers 200 application/octet-stream',
+        'get /clinic/exports/content/{token} answers 206 application/octet-stream',
         // A-08-02: the logo, and a doctor's own signature or stamp, as the server drew them
         'get /clinic/print-settings/logo answers 200 image/png',
         'get /clinical/attachments/{id}/thumbnail answers 200 image/jpeg',

@@ -8,6 +8,17 @@ export const REPORT_PATHS = [
   '/reports/{key}/rows',
 ];
 
+/** The clinic's full export (A-12-04). */
+export const EXPORT_PATHS = [
+  '/clinic/exports',
+  '/clinic/exports/content/{token}',
+  '/clinic/exports/notices',
+  '/clinic/exports/{id}',
+  '/clinic/exports/{id}/notice/dismiss',
+  '/clinic/exports/{id}/parts/{n}/link',
+  '/clinic/exports/{id}/restart',
+];
+
 /** The doctors' statements and their payments (A-12-03). */
 export const COMMISSION_PATHS = [
   '/commissions/live/{memberId}',
