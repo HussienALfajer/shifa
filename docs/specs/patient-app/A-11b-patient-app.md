@@ -68,6 +68,48 @@ The app (PAT-01 to PAT-08)
 34. The server names the oldest supported version; an older app shows «حدّث التطبيق» and keeps its stored appointments readable. A licence page credits the Solar icons.
 35. Google Play, and the same signed APK from our site.
 
+From the design slice (gap answers 36–57, improvements 58–65, the clinic's side 66–69, the contract's review 70–75), approved with the drawings:
+36. Five tabs: «الرئيسية», «مواعيدي», «بحث», «ملفي», «حسابي»; the inbox is under the bell.
+37. A family member without a chart in any clinic can be booked for.
+38. An adult agrees from their own phone by a 6-digit code, valid 10 minutes and once. It opens the charts of that adult at that moment; a clinic added later asks again.
+39. Once a file closes, the other account sees that it is closed, never who closed it, when or why.
+40. The distance of «اقترب دورك» is chosen per appointment (2, 3, 5, 10 or none) and remembered for the next.
+41. The file is one list over every clinic, newest first; a paper is «جديد» until opened.
+42. With the lock on, the file locks again after 5 minutes away from the app.
+43. A device ended from another one erases its store at its next contact.
+44. Removing a family member keeps their appointments in the clinic, and says so first.
+45. «إلغاء» inside a notification is sent after 10 seconds, with «تراجع» until then.
+46. When a turn has passed the app sends the patient to reception; it puts nobody back by itself.
+47. At self check-in the patient chooses who arrived when several of the family have an appointment there today; a code that does not fit (another clinic's or an old one), too early, no appointment there today, a request not yet approved and check-in switched off each say so.
+48. Each health question takes «نعم», «لا يوجد» or «لا أعرف»; an unanswered one is not «لا يوجد» for the doctor.
+49. Ending the sharing of health answers leaves the clinic what it already has.
+50. «من فتح ملفي في العيادة» shows the last 12 months.
+51. Deleting the account asks whether to keep or cancel coming appointments; those past their deadline stay.
+52. Signing in during the 14 days offers to restore the account; cancelled appointments do not return.
+53. A summary can be sent before the patient has an account; it shows once a chart is linked.
+54. An edited summary replaces the sent one and says «عُدّل» with the day and what changed.
+55. An addendum does not change a sent summary; the doctor is reminded to check it.
+56. Switching a kind off applies to papers issued from then on.
+57. A booking begun before sign-in goes on after it; an app too old to connect still shows its stored appointments.
+58. One silent ongoing notification follows the live turn on the lock screen, and can be switched off.
+59. «متى أنطلق؟»: from the travel time the patient picks, the app says when to leave and notifies them; no location is asked.
+60. Doctors can be searched and read without an account.
+61. The pharmacy view keeps the screen lit.
+62. «جرّب إشعارًا» sends a test and asks whether it appeared.
+63. A sign-in from a new device is told to the others.
+64. The file can be filtered by kind of paper.
+65. The clinic's «حساب المريض» card shows a QR to install the app.
+66. After three failed tries reception can link after seeing an identity paper, correct the birth year, or correct the phone; until linked it sees the last three digits only. A link made there still needs an adult's consent for the file.
+67. The waiting-room screen shows the check-in code in a column of its own; no number on the screen becomes smaller, and the code goes when the screen is offline.
+68. Reception can take back an arrival the patient recorded, until the call; the number stays.
+69. The deletion page works without WhatsApp through reception's code; the member who confirms is not told what it is for.
+70. A paper the doctor cancels because it was issued for the wrong patient is withdrawn from the app by itself; every other cancelled paper stays marked (narrows 23).
+71. A chart is offered to whoever proves its contact phone or its second phone; 8's birth year holds for both (widens 8).
+72. An adult's code links their own charts to the relative's account and opens them, also when the two phones differ (completes 10).
+73. The three tries of 8 are counted per chart and proven phone; a new account does not renew them (tightens 8).
+74. An account closed after three wrong birth years, or one that lost its number, comes back by identity: reception types the name and birth year from the paper, is told only whether they agree, and never sees the account (completes 3). A proven phone alone never opens it.
+75. After reception takes back an arrival, only reception can record it again that day.
+
 ## Edge cases
 - The account's phone is the contact phone of a stranger's chart by a typing error: 8's birth year stops the link; reception corrects the phone.
 - Two parents each with an account: both may link the same child; either's booking is seen by both.
@@ -102,6 +144,7 @@ A patient is a separate kind of signed-in person: no clinic permission, no staff
 | 21–27 | API tests per kind and switch, unticked, withdrawn, cancelled, before the start date; hash checked; leak test: note text in no patient answer; self-reported allergy in A-08's check |
 | 28–30 | A-09's push suites on the real app in the emulator; a scan of every payload for forbidden fields |
 | 31–34 | Integration tests: airplane mode cold start, a queued cancellation inside and past the deadline, erasure after sign-out; goldens in RTL at 3 text sizes, light and dark; start time, jank and APK size recorded in CI |
+| 36–75 | With the criterion each one adds to: API tests of the contract's rows, goldens and the journeys of A-11b-05 and A-11b-06 |
 | Tenancy | Isolation cases; permission matrix with the patient principal on every existing route |
 | Screens | Design slice: drawings, screen-to-API contract and analysis approved; API slices: each contract row proven by a contract test; UI code slices: goldens and emulator screenshots compared with the approved drawing; Patrol or Maestro journeys against the real backend (sign in → link → take a number → near → called; prescription; father's consent) |
 
@@ -116,6 +159,8 @@ Patient app (Android phone, light and dark; small phone and large text shown for
 - **Inbox**; **settings**: devices, notifications and battery guide, lock, privacy, licences, delete account; update needed; error.
 Public web: delete-account page.
 Clinic web (desktop, tablet, phone): «حساب المريض» card and the consent step; the tick at issue; «أظهر الملخص للمريض» with its preview; show and withdraw on attachments and documents; owner's settings of 17, 20 and 21; the check-in code on the waiting-room screen.
+
+Drawn in [A-11b-01](../../slices/A-11b-01-design-and-screen-contract.md); routes in the [screen contract](A-11b-screen-contract.md).
 
 ## Dependencies
 Needs A-09-02 to A-09-04, A-10-03 (destinations; without it 18 uses the doctor's name), A-11a's account, listing and booking. The app's shell, components and goldens (31–34) need merged work only and can run beside them.
