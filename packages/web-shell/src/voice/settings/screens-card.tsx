@@ -69,7 +69,7 @@ export function ScreensCard({
               key={screen.screenId ?? 'window'}
               aria-label={name}
               data-testid="voice-screen"
-              className="grid items-center gap-x-5 gap-y-2 border-t border-border-default py-3 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid items-center gap-x-5 gap-y-2 border-t border-border-default py-3 max-sm:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
             >
               <span className="flex min-w-0 flex-col items-start gap-1">
                 <b className="text-body leading-heading font-semibold break-words">{name}</b>
@@ -86,6 +86,7 @@ export function ScreensCard({
                 {text(screen.speaks ? 'speaks' : 'showsOnly')}
               </Switch>
               <NumberInput
+                className="min-w-0 max-w-(--shifa-width-60)"
                 label={text('correction')}
                 unit="%"
                 min={-VOICE_RULES.correctionMax}
@@ -121,7 +122,7 @@ export function BeforeCard() {
   const text = useVoiceText();
   return (
     <Panel data-testid="voice-before" title={text('beforeTitle')}>
-      <ol className="m-0 flex flex-col gap-2 ps-5 text-data leading-body">
+      <ol className="m-0 list-decimal space-y-2 ps-5 text-data leading-body">
         {STEPS.map((step) => (
           <li key={step}>{text(step)}</li>
         ))}

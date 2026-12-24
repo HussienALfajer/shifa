@@ -36107,7 +36107,7 @@
   "@voiceStepChrome": {
     "description": "voice.stepChrome"
   },
-  "voiceStepKiosk": "على Fully Kiosk فعّل «البدء مع تشغيل الجهاز»، ليعود الصوت وحده بعد انقطاع الكهرباء.",
+  "voiceStepKiosk": "على Fully Kiosk فعّل «البدء مع تشغيل الجهاز» (Launch on Boot)، ليعود الصوت وحده بعد انقطاع الكهرباء.",
   "@voiceStepKiosk": {
     "description": "voice.stepKiosk"
   },
@@ -36228,15 +36228,6 @@
   "@voicePacksChooseOther": {
     "description": "voicePacks.chooseOther"
   },
-  "voicePacksClipChoose": "استمع إلى {name}",
-  "@voicePacksClipChoose": {
-    "description": "voicePacks.clipChoose",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "voicePacksClipKept": "من نسخة سابقة",
   "@voicePacksClipKept": {
     "description": "voicePacks.clipKept"
@@ -36320,7 +36311,7 @@
   "@voicePacksEmptyFile": {
     "description": "voicePacks.emptyFile"
   },
-  "voicePacksFailedCheckText": "ولّد هذه الأصوات من جديد وارفع الملف مرة أخرى برقم نسخة جديد.",
+  "voicePacksFailedCheckText": "ولّد هذه الأصوات من جديد، ثم ارفع الملف مرة أخرى.",
   "@voicePacksFailedCheckText": {
     "description": "voicePacks.failedCheckText"
   },
@@ -36804,10 +36795,6 @@
       }
     }
   },
-  "voicePacksShowChecks": "ما لم يجتز الفحص",
-  "@voicePacksShowChecks": {
-    "description": "voicePacks.showChecks"
-  },
   "voicePacksSize": "{size} م.ب.",
   "@voicePacksSize": {
     "description": "voicePacks.size",
@@ -36848,15 +36835,6 @@
   "voicePacksStopDo": "أوقف هذا الصوت",
   "@voicePacksStopDo": {
     "description": "voicePacks.stopDo"
-  },
-  "voicePacksStopNamed": "أوقف {name}",
-  "@voicePacksStopNamed": {
-    "description": "voicePacks.stopNamed",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "voicePacksStopText": "يتوقف في كل العيادات عند اتصال شاشاتها التالي: يُسمع الجرس ويظهر الرقم. النسخة نفسها لا تتغيّر، ويعود الصوت بنسخة مصحّحة.",
   "@voicePacksStopText": {

@@ -23,7 +23,7 @@ export const REVIEWER = 'رنا قدسي';
 const MARKED_AT = '2026-12-20T10:00:00.000Z';
 
 type Group = VoiceClip['group'];
-const TOTALS: Record<Group, number> = { base: 2, destinations: 118, low: 300, high: 699 };
+const TOTALS: Record<Group, number> = { base: 2, destinations: 64, low: 300, high: 699 };
 
 /** The four groups with these still to hear or wrong. */
 export const progress = (
@@ -42,7 +42,7 @@ export function pack(extra: Partial<VoicePackHead> = {}): VoicePackHead {
     id: PACK_ID,
     version: '2026.3',
     state: 'in_review',
-    clipCount: 1119,
+    clipCount: 1065,
     bytes: 7_340_032,
     uploadedAt: '2026-12-20T09:00:00.000Z',
     uploadedBy: 'هادي منصور',

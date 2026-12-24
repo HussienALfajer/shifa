@@ -51,12 +51,12 @@ function PeriodRow({
       data-testid="voice-period"
       data-problem={problem}
       className={cn(
-        'grid grid-cols-6 items-end gap-x-4 gap-y-2 border-t border-border-default py-3 md:grid-cols-12',
+        'grid grid-cols-6 items-end gap-x-4 gap-y-2 border-t border-border-default py-3 md:flex md:flex-wrap',
         problem !== undefined && 'border-s-4 border-s-status-danger-solid ps-3',
       )}
     >
       <TimeInput
-        className="col-span-3 md:col-span-2"
+        className="col-span-3 md:w-(--shifa-width-32) md:shrink-0"
         label={text('from')}
         value={period.from}
         disabled={locked}
@@ -65,7 +65,7 @@ function PeriodRow({
         }}
       />
       <TimeInput
-        className="col-span-3 md:col-span-2"
+        className="col-span-3 md:w-(--shifa-width-32) md:shrink-0"
         label={text('to')}
         value={period.to}
         disabled={locked}
@@ -73,7 +73,7 @@ function PeriodRow({
           set({ to });
         }}
       />
-      <div className="col-span-5 flex min-h-(--shifa-size-target-min) flex-wrap items-center gap-3 md:col-span-7 md:flex-nowrap">
+      <div className="col-span-5 flex min-h-(--shifa-size-target-min) flex-wrap items-center gap-3 md:min-w-0 md:flex-1 md:flex-nowrap">
         <Checkbox
           checked={period.silent}
           disabled={locked}
@@ -108,7 +108,7 @@ function PeriodRow({
         <p
           id={error}
           role="alert"
-          className="col-span-full m-0 flex items-start gap-2 text-data leading-body text-status-danger-fg"
+          className="col-span-full m-0 md:basis-full flex items-start gap-2 text-data leading-body text-status-danger-fg"
         >
           <Icon name="warning" />
           <span>{text(PROBLEM[problem])}</span>

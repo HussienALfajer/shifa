@@ -179,7 +179,7 @@ describe('the list', () => {
         : c,
     );
     await opened(server);
-    expect(hasButton(document, 'أوقف 46')).toBe(false);
+    expect(hasButton(document, 'أوقفه: 46')).toBe(false);
     const radios = [...document.querySelectorAll('[role="radio"]')];
     await click(
       must(
@@ -188,7 +188,7 @@ describe('the list', () => {
       ),
     );
     await flush(40);
-    await click(buttonNamed(document, 'أوقف 46'));
+    await click(buttonNamed(document, 'أوقفه: 46'));
     await flush(40);
     expect(one('[role="alertdialog"]').textContent).toContain('إيقاف صوت «46»؟');
     await click(buttonNamed(one('[role="alertdialog"]'), 'أوقف هذا الصوت'));

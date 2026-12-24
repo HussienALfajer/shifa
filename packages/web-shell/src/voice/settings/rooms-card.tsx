@@ -46,28 +46,30 @@ function RoomRow({
           {room.doctorName ?? text('roomNoDoctor')}
         </span>
       </span>
-      <Combobox
-        className="col-span-4 lg:col-span-4"
-        label={text('phrase')}
-        items={items}
-        value={phraseKey}
-        placeholder={text('phraseChoose')}
-        emptyMessage={text('phraseNone')}
-        clearLabel={text('phraseClear', { room: room.name })}
-        disabled={locked}
-        onValueChange={onSet}
-      />
-      <PlayButton
-        className="col-span-2 self-end justify-self-start lg:col-span-2"
-        playing={listen.playing === room.roomId}
-        durationMs={listen.durationMs ?? undefined}
-        subject={room.name}
-        disabled={phraseKey === null || !listen.has(phraseKey)}
-        onPlay={() => {
-          if (phraseKey !== null) listen.phrase(room.roomId, phraseKey, volume);
-        }}
-        onStop={listen.stop}
-      />
+      <div className="col-span-full flex items-end gap-4 lg:col-span-6">
+        <Combobox
+          className="min-w-0 flex-1"
+          label={text('phrase')}
+          items={items}
+          value={phraseKey}
+          placeholder={text('phraseChoose')}
+          emptyMessage={text('phraseNone')}
+          clearLabel={text('phraseClear', { room: room.name })}
+          disabled={locked}
+          onValueChange={onSet}
+        />
+        <PlayButton
+          className="shrink-0"
+          playing={listen.playing === room.roomId}
+          durationMs={listen.durationMs ?? undefined}
+          subject={room.name}
+          disabled={phraseKey === null || !listen.has(phraseKey)}
+          onPlay={() => {
+            if (phraseKey !== null) listen.phrase(room.roomId, phraseKey, volume);
+          }}
+          onStop={listen.stop}
+        />
+      </div>
       <span className="col-span-full flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted lg:col-span-3">
         {phraseKey === null && <Badge tone="warning">{text('roomNoPhrase')}</Badge>}
         {phraseKey === null && suggestedKey !== null && (

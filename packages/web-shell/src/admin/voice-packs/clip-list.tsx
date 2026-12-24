@@ -85,7 +85,6 @@ export function ClipList({
             >
               <Button
                 variant="ghost"
-                aria-label={text('clipChoose', { name })}
                 aria-current={clip.key === current ? 'true' : undefined}
                 className="h-auto min-w-0 flex-1 justify-start py-1 text-start whitespace-normal"
                 onClick={() => {
@@ -94,6 +93,7 @@ export function ClipList({
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="text-data leading-body">
+                    <span className="sr-only">{text('keyListen')}: </span>
                     <bdi className="font-semibold">{name}</bdi> · {clip.text}
                   </span>
                   <span className="text-caption leading-body font-regular text-text-muted">
@@ -109,12 +109,12 @@ export function ClipList({
                   variant="ghost"
                   size="sm"
                   disabled={!named}
-                  aria-label={text('stopNamed', { name })}
                   onClick={() => {
                     onStop(clip);
                   }}
                 >
                   {text('stop')}
+                  <span className="sr-only">: {name}</span>
                 </Button>
               )}
             </li>

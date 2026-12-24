@@ -26,7 +26,6 @@
   "screens": "{count, plural, zero {لا شاشة تعمل بها بعد} one {على شاشة واحدة} two {على شاشتين} few {على {count} شاشات} many {على {count} شاشة} other {على {count} شاشة}}",
   "restore": "ارجع إليها",
   "open": "استمع إليها",
-  "showChecks": "ما لم يجتز الفحص",
   "problemMissing": "غير موجود في الملف",
   "problemHash": "وصل تالفًا",
   "problemFormat": "بصيغة غير المطلوبة",
@@ -97,9 +96,7 @@
   "clipStopped": "موقوف",
   "clipUnheard": "لم يُسمع بعد",
   "clipKept": "من نسخة سابقة",
-  "clipChoose": "استمع إلى {name}",
   "stop": "أوقفه",
-  "stopNamed": "أوقف {name}",
   "download": "نزّل قائمة الأخطاء ({count})",
   "downloaded": "نُزّلت قائمة الأخطاء",
   "downloadedText": "أعطها لمولّد الصوت ليعيدها وحدها.",
@@ -151,7 +148,7 @@
   "refusedTitle": "لم يقبل الخادم الملف",
   "refusedText": "لم يُحفظ شيء. أعد المحاولة بعد قليل.",
   "failedCheckTitle": "لم تُقبل الحزمة: {count, plural, zero {لا أصوات} one {صوت واحد لا يجتاز} two {صوتان لا يجتازان} few {{count} أصوات لا تجتاز} many {{count} صوتًا لا يجتاز} other {{count} صوت لا يجتاز}} الفحص",
-  "failedCheckText": "ولّد هذه الأصوات من جديد وارفع الملف مرة أخرى برقم نسخة جديد.",
+  "failedCheckText": "ولّد هذه الأصوات من جديد، ثم ارفع الملف مرة أخرى.",
   "accepted": "اجتازت النسخة {version} الفحص",
   "acceptedText": "ابدأ الاستماع إليها."
 }
