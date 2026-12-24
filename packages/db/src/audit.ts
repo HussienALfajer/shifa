@@ -57,6 +57,17 @@ export const PLATFORM_EVENTS = [
   'clinical_list.reviewed',
   'clinical_list.enabled',
   'clinical_list.hidden',
+  // A-09-02 (spec A-09 criteria 31, 46): a clinic's messaging health read, its sending stopped or
+  // allowed; the platform's messaging page read, its number being linked or unlinked, all sending
+  // stopped or allowed. The reason stays on the row; never a number
+  'clinic.messaging_viewed',
+  'clinic.messaging_stopped',
+  'clinic.messaging_allowed',
+  'platform.messaging_viewed',
+  'platform.whatsapp_linking',
+  'platform.whatsapp_unlinked',
+  'platform.messaging_stopped',
+  'platform.messaging_allowed',
   // A-10-02: voice packs (spec A-10, "Money, abuse and privacy"): the versions or a version's clips
   // read, an archive sent and made a pack, its machine check, a clip heard or marked, a version
   // published or returned to. The pack is the target; the clip's key, the verdict or the version in
@@ -106,6 +117,11 @@ export const AUTH_EVENTS = [
   'auth.recovery_codes_renewed',
   // A-01-11: TOTP moved to a new phone (OD-98)
   'auth.mfa_reenrolled',
+  // A-09-02 (spec A-09 criterion 26): a phone's proof started, succeeded or failed (the purpose and
+  // the failure's kind; the person when known); never a number or a code
+  'auth.phone_proof_started',
+  'auth.phone_verified',
+  'auth.phone_proof_failed',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */
@@ -208,6 +224,12 @@ export const TENANT_EVENTS = [
   'queue.screen_changed',
   'queue.screen_paired',
   'queue.screen_revoked',
+  // A-10-03 (spec A-10 criteria 27, 41): the branch's voice document saved (the branch is the
+  // target; its values, how many rooms' phrases and screens changed, and the first ten by id), its sound
+  // muted (until when) and given back; never a room's or a screen's name
+  'queue.voice_settings_changed',
+  'queue.voice_muted',
+  'queue.voice_unmuted',
   // A-05-07 (criterion 15): a ticket reprinted (the appointment's id and the ticket number;
   // never the token or its link)
   'queue.ticket_reprinted',
@@ -262,6 +284,10 @@ export const TENANT_EVENTS = [
   'billing.refund_issued',
   'billing.plan_changed',
   'billing.commission_rule_set',
+  // A-12-02 (backlog A-06-06 security N6): the cashier chose which lines a payment covers, which
+  // steers whose collections it counts in (the receipt is the target; the invoice line ids, the
+  // first 20 of them, and how many); never a name or amount
+  'billing.allocation_chosen',
   // A-07-02 (spec A-07 criterion 28): a clinical read, one per answer carrying a visit, a chart's
   // clinical page (A-07-05) or an attachment (A-07-09); the chart is the target; data: the visit
   // or attachment id, role keys, branch and a support session's grant id. Then a visit opened
@@ -367,6 +393,30 @@ export const TENANT_EVENTS = [
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',
   'billing.expense_photo_opened',
+  // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
+  // the member's id and the month), a payment to them made or undone (the payment is the target;
+  // the member's id, the month, its source and currency, and of a reversal the payment it undoes),
+  // and a report asked for as a file (the file is the target; its report, format, days and number
+  // of rows) or opened; never a name, a note or an amount
+  'commission.statement_approved',
+  'commission.payout_made',
+  'commission.payout_reversed',
+  'reports.file_asked',
+  'reports.file_opened',
+  // A-09-02 (spec A-09 criteria 13, 14, 19, 48): the clinic's WhatsApp being linked (the accepted
+  // risk version, whether another number replaces the linked one), linked, stopped before a scan,
+  // unlinked, paused by a warning (its kind), resumed by an owner and tried; never a number
+  'whatsapp.linking_started',
+  'whatsapp.linking_stopped',
+  'whatsapp.linked',
+  'whatsapp.unlinked',
+  'whatsapp.paused',
+  'whatsapp.resumed',
+  'whatsapp.tested',
+  // A-09-02 (criterion 28): a claim shown at reception opened (one row per chart on its phone, the
+  // chart is the target) and the phone verified (the claim is the target; how many charts)
+  'patient.phone_claim_viewed',
+  'patient.phone_verified',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

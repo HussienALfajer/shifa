@@ -17,8 +17,10 @@
 
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
+import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
-import { VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
+import { MESSAGING_TABLES } from './classification-messaging.ts';
+import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -48,11 +50,6 @@ const authAll = (table: string): RoleAccess => ({
     'the Better Auth adapter reads and writes identity rows before any tenant or person is known (sign-in, sessions, MFA)',
 });
 
-const PLAN_TABLE =
-  'what a plan or add-on gives (A-02 criterion 1, ADR-0007); keys and values only, no clinic data; written by migrations alone';
-const ENTITLEMENT_READ =
-  'restrictive: shifa_platform reads a clinic’s add-ons, overrides and their history only inside that clinic in an entitlement action (view, history, set, remove, type preview and change; A-02 criteria 1–3, 20)';
-
 const PLACE_TABLE =
   'a platform list of cities and their areas with Arabic names (A-02 criterion 15, PLT-15); place names only, no clinic data; never deleted';
 const placeAccess = (table: 'city' | 'area'): RoleAccess => ({
@@ -75,6 +72,8 @@ export const COUNT_FUNCTIONS: Readonly<Record<string, string>> = {
     'targeted members and their dismissals of each announcement across its clinics, by the announcement’s position in the array (A-02 criterion 22; A-02-07)',
   'tenant_custom_field_count(uuid,bigint)':
     'a clinic’s custom fields (active, and archived after the cutoff) beside its limits and in a type preview (A-03 criterion 15; A-03-05)',
+  'clinic_opt_in_count(uuid)':
+    'how many phones turned messages on with a clinic’s linked number, on its messaging health page (A-09 criterion 31; A-09-02)',
   'clinic_member_counts(uuid)':
     'a clinic’s members, active members and branches beside its usage (A-02 criterion 17; A-02-07)',
 };
@@ -105,38 +104,8 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
 
 export const TABLE_CLASSIFICATION: TableClassification = {
   ...VOICE_TABLES,
-  plan: { kind: 'global', reason: PLAN_TABLE },
-  plan_feature: { kind: 'global', reason: PLAN_TABLE },
-  addon: { kind: 'global', reason: PLAN_TABLE },
-  tenant_addon: {
-    kind: 'tenant',
-    access: 'read-only',
-    roleAccess: { tenant_addon_platform_read_only_in_actions: ENTITLEMENT_READ },
-  },
-  tenant_override: {
-    kind: 'tenant',
-    access: 'read-only',
-    roleAccess: {
-      tenant_override_platform_read_only_in_actions: ENTITLEMENT_READ,
-      tenant_override_platform_set_only:
-        'restrictive: shifa_platform inserts an override only in an entitlement.override_set action (A-02 criterion 3)',
-      tenant_override_platform_change_only:
-        'restrictive: shifa_platform changes an override only in an entitlement.override_set action (A-02 criterion 3)',
-      tenant_override_platform_remove_only:
-        'restrictive: shifa_platform removes an override only in an entitlement.override_removed action (A-02 criterion 3)',
-    },
-  },
-  // shifa_app only reads it ('read-only'); no role may UPDATE or DELETE it (privileges pinned in
-  // test/privileges.test.ts, and a trigger refuses even the owner).
-  tenant_override_event: {
-    kind: 'tenant',
-    access: 'read-only',
-    roleAccess: {
-      tenant_override_event_platform_read_only_in_actions: ENTITLEMENT_READ,
-      tenant_override_event_platform_append_only:
-        'restrictive: shifa_platform appends a key’s history only in the actions that change it (override set or removed, type changed; A-02 criterion 20)',
-    },
-  },
+  ...BRANCH_VOICE_TABLES,
+  ...ENTITLEMENT_TABLES,
   // A-02-04: the settings cascade (criteria 8–10). shifa_app writes its own unlocked values only
   // (restrictive policies for shifa_app need no reason here).
   platform_setting_value: {
@@ -319,6 +288,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   ...BILLING_TABLES,
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
+  ...MESSAGING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',
@@ -416,7 +386,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
       membership_auth_only_own:
         'restrictive: even with a tenant set, shifa_auth reaches only the signed-in person’s memberships, the membership of its setup link and pending ones for the person’s phone',
       membership_auth_invited_read:
-        'the clinic chooser lists the person’s open invitations: pending, unbound, for their phone, with an open invitation link; read only, answered on the link (A-01b 10, OD-90, OD-91)',
+        'the clinic chooser lists the person’s invitations: pending, unbound, for their phone, with an open invitation link, or an expired one when the phone is verified; read only, answered through the link (A-01b 10, OD-90, OD-91, A-09 criterion 30)',
       membership_auth_link_read:
         'a setup page shows the name and phone rules of the person its link is for (A-01a 4, 8)',
       membership_auth_link_accept:

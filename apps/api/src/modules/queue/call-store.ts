@@ -5,6 +5,7 @@
 // occurrence's delays (`queue_delay`, append-only) and a doctor's room for a day
 // (`queue_doctor_room`); and their reads for the cards: the last call, the delay now, the room of
 // the day and the default room (a doctor's pace is the appointments module's reader).
+import { VOICE_SOUND_RULES } from '@shifa/contracts';
 import {
   queueCall,
   queueDelay,
@@ -15,8 +16,10 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { QueueActor } from '../appointments/index.ts';
-import { commandMadeAt, occurrenceBranch } from './queue-store.ts';
+import type { DayOccurrence } from './day.ts';
+import { commandMadeAt } from './queue-store.ts';
 import { signalBranchCall } from './screens-store.ts';
+import { loadVoice, speakersOf } from './voice-state.ts';
 
 export type CallRow = typeof queueCall.$inferSelect;
 export type DelayRow = typeof queueDelay.$inferSelect;
@@ -88,8 +91,30 @@ export interface NewCall {
   versionAfter: number;
 }
 
+/** Whose queue a call is of, and when a device without internet made it (null: just now). */
+export interface CallOrigin {
+  occurrence: Pick<DayOccurrence, 'branchId' | 'memberId'>;
+  madeAt: Date | null;
+}
+
+const STALE_MS = VOICE_SOUND_RULES.staleCallSeconds * 1000;
+
+/** What a call owes the hall as it is made (A-10-03; `QUEUE_CALL_VOICE`). */
+async function voiceOf(tx: Tx, at: Date, roomId: string | null, origin: CallOrigin) {
+  const { occurrence, madeAt } = origin;
+  if (madeAt && at.getTime() - madeAt.getTime() > STALE_MS) return 'late';
+  const voice = await loadVoice(tx, occurrence.branchId, at);
+  const to = { memberId: occurrence.memberId, roomId };
+  return voice && speakersOf(voice, to).length > 0 ? 'due' : 'none';
+}
+
 /** A call or recall, at the actor's time or just after the occurrence's last call. */
-export async function insertCall(tx: Tx, actor: QueueActor, call: NewCall): Promise<CallRow> {
+export async function insertCall(
+  tx: Tx,
+  actor: QueueActor,
+  call: NewCall,
+  origin: CallOrigin,
+): Promise<CallRow> {
   if (actor.userId === null) throw new Error('a call needs a member');
   const at = sql<Date>`greatest(${actor.at.toISOString()}::timestamptz, (select max(${queueCall.at}) + interval '1 millisecond' from ${queueCall} where ${queueCall.queueId} = ${call.queueId}))`;
   const [row] = await tx
@@ -100,12 +125,12 @@ export async function insertCall(tx: Tx, actor: QueueActor, call: NewCall): Prom
       at,
       calledBy: actor.userId,
       deviceId: actor.deviceId,
+      voice: await voiceOf(tx, actor.at, call.roomId, origin),
     })
     .returning();
   if (!row) throw new Error('call not written');
   // A-05-06: every paired screen of the branch flashes the call once.
-  const branchId = await occurrenceBranch(tx, call.queueId);
-  if (branchId) await signalBranchCall(tx, actor.tenantId, branchId, row.id);
+  await signalBranchCall(tx, actor.tenantId, origin.occurrence.branchId, row.id);
   return row;
 }
 

@@ -9,9 +9,10 @@ import {
   RELAY_FUNCTIONS,
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
+import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
 import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
+import { AREAS_APP, AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -85,14 +86,6 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     queue_command: ['SELECT', 'INSERT'],
     // A-05-03: a doctor × branch's walk-in rule and default room, never deleted
     queue_setting: ['SELECT', 'INSERT', 'UPDATE'],
-    // A-05-04: calls (an undo sets `undone_at`), delays (append-only), the room of the day
-    queue_call: ['SELECT', 'INSERT', 'UPDATE'],
-    queue_delay: ['SELECT', 'INSERT'],
-    queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
-    // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
-    realtime_outbox: ['SELECT', 'INSERT'],
-    // A-05-06: a branch's screens, revoked (never deleted)
-    queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
     // A-05-07: tickets' token hashes, minted once and deleted two days after their day
     queue_ticket_token: ['SELECT', 'INSERT', 'DELETE'],
     // A-05-08: the change counter (moved, never deleted) and its changes (never updated)
@@ -137,13 +130,15 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     installment_plan: ['SELECT', 'INSERT'],
     installment: ['SELECT', 'INSERT'],
     commission_rule: ['SELECT', 'INSERT'],
+    installment_call: ['SELECT', 'INSERT'], // A-12-02: append-only
     // A-06-08: a device's provisional counters and last billing snapshot, raised in place
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
+    // A-05 and A-10: calls, signals, screens and voice; A-07: visits and the clinical record;
+    // A-09-02: messaging; A-12-03: statements and report files (privileges.expected.ts)
+    ...AREAS_APP,
     // A-10-02: the released voice pack's clips and sounds; the rest by column
     voice_pack_clip: ['SELECT'],
     voice_clip_audio: ['SELECT'],
-    // A-07: visits and the clinical record (privileges.expected.ts)
-    ...CLINICAL_APP,
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -468,6 +463,7 @@ describe('application role privileges', () => {
         ...Object.keys(COUNT_FUNCTIONS),
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
+        ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
         ...Object.keys(VOICE_FUNCTIONS),
       ].sort(),
     );

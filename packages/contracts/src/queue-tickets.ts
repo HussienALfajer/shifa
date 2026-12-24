@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { OptInInvite } from './messaging-shapes.ts';
 import { QueueTicketWidth } from './queue-settings.ts';
 
 const Stamp = z.iso.datetime();
@@ -37,6 +38,8 @@ export const Ticket = z
     url: z.string(),
     provisional: z.boolean(),
     copy: z.boolean(),
+    /** «راسلنا لتصلك تذكيرات مواعيدك» (A-09-02): null when the phone wrote before or none is linked. */
+    optIn: OptInInvite.nullable(),
   })
   .meta({ id: 'Ticket' });
 export type Ticket = z.infer<typeof Ticket>;

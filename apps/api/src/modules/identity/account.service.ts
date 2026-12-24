@@ -15,19 +15,11 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { setPassword } from './accounts.ts';
 import { IdentityAudit } from './identity-audit.ts';
-import { checkPasswordRules, type PasswordProblem } from './password-rules.ts';
+import { checkPasswordRules, passwordError } from './password-rules.ts';
 import { SessionIssuer } from './session-issuer.ts';
 import { SessionsService } from './sessions.service.ts';
 import { type Lock, ThrottleService } from './throttle.service.ts';
 import { AUTH_DB } from './tokens.ts';
-
-const PASSWORD_ERRORS: Record<PasswordProblem, () => ApiError> = {
-  too_short: () => new ApiError(400, 'password_too_short'),
-  // Longer than 128 is refused by the contract first; the same code for the rest.
-  too_long: () => new ApiError(400, 'password_too_short'),
-  common: () => new ApiError(400, 'password_common'),
-  contains_phone: () => new ApiError(400, 'password_contains_phone'),
-};
 
 export interface PasswordChangeMeta {
   requestId: string;
@@ -56,12 +48,17 @@ export class AccountService implements OnModuleInit {
   async profile(principal: Principal): Promise<MyProfile> {
     const [row] = await this.authDb.withAuth((tx) =>
       tx
-        .select({ name: user.name, phone: user.phoneNumber })
+        .select({ name: user.name, phone: user.phoneNumber, verifiedAt: user.phoneVerifiedAt })
         .from(user)
         .where(eq(user.id, principal.userId)),
     );
     if (!row) throw new SessionExpiredError();
-    return { userId: principal.userId, name: row.name, phoneE164: row.phone ?? '' };
+    return {
+      userId: principal.userId,
+      name: row.name,
+      phoneE164: row.phone ?? '',
+      phoneVerifiedAt: row.verifiedAt?.toISOString() ?? null,
+    };
   }
 
   async changePassword(
@@ -106,7 +103,7 @@ export class AccountService implements OnModuleInit {
 
     if (newPassword === currentPassword) throw new ApiError(400, 'password_unchanged');
     const problem = checkPasswordRules(newPassword, person.phone);
-    if (problem) throw PASSWORD_ERRORS[problem]();
+    if (problem) throw passwordError(problem);
 
     const hash = await hashPassword(newPassword);
     const now = this.clock.now();

@@ -1,7 +1,7 @@
 # A-11b-03 What the clinic shows the patient (API)
 
 Status: Planned · Tier: T0 (patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-03-clinic-release` (a project thread uses its own)
-Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 21–24, 53–56, 70 in the API · Requirements: PAT-25, CLN-20 · Decisions: ADR-0050, ADR-0062, ADR-0063, OD-276, OD-280
+Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 21–24, 53–56, 70 in the API · Requirements: PAT-25, CLN-20 · Decisions: ADR-0050, ADR-0062, ADR-0063, OD-276, OD-281
 Needs merged work only (A-07, A-08); runs beside A-09.
 
 ## Goal

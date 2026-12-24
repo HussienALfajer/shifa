@@ -76,9 +76,15 @@ export function snapshot(extra: Partial<Snapshot> = {}): Snapshot {
       sex: 'female',
       ageYears: e.patient.ageYears ?? 30,
       noShowCount: e.patient.noShowCount,
+      optIn: null,
     })),
     doctors: [SAMER, DIMA],
-    rooms: [ROOM_3, ROOM_4],
+    rooms: [
+      { ...ROOM_3, phraseKey: 'd.clinic.3' },
+      { ...ROOM_4, phraseKey: null },
+    ],
+    voice: null,
+    playList: null,
     types: [{ id: FOLLOW.id, name: FOLLOW.name, durationMinutes: 15 }],
     billing: null,
     settings: {

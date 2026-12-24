@@ -9,6 +9,7 @@ import 'screen_device_kind.dart';
 import 'screen_item_ref.dart';
 import 'screen_list_status.dart';
 import 'screen_show_by.dart';
+import 'sound_state.dart';
 
 part 'queue_screen.g.dart';
 
@@ -25,6 +26,7 @@ class QueueScreen {
     required this.pairedAt,
     required this.rooms,
     required this.showBy,
+    required this.sound,
     required this.status,
     required this.updatedAt,
   });
@@ -46,6 +48,7 @@ class QueueScreen {
   final DateTime? pairedAt;
   final List<ScreenItemRef> rooms;
   final ScreenShowBy showBy;
+  final SoundState sound;
   final ScreenListStatus status;
   final DateTime updatedAt;
 

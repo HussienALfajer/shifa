@@ -48,6 +48,28 @@ export async function visibleCharts(
   return chartsTreatedBy(tx, reach.me, ids);
 }
 
+/**
+ * Whether the member may open the invoices and receipts of `rows` (A-12-02: a report's links):
+ * asked per branch and chart; with no chart, whether they read that branch's billing at all.
+ */
+export async function visibleInvoiceCharts(
+  tx: Tx,
+  who: Who,
+  rows: readonly { branchId: string; patientId: string | null }[],
+): Promise<(branchId: string, patientId: string | null) => boolean> {
+  const seen = new Map<string, Set<string>>();
+  for (const branchId of new Set(rows.map((r) => r.branchId))) {
+    const reach = await reachIn(tx, who, branchId);
+    if (!reach) continue;
+    const ids = rows.flatMap((r) => (r.branchId === branchId && r.patientId ? [r.patientId] : []));
+    seen.set(branchId, await visibleCharts(tx, reach, ids));
+  }
+  return (branchId, patientId) => {
+    const charts = seen.get(branchId);
+    return charts !== undefined && (patientId === null || charts.has(patientId));
+  };
+}
+
 /** 404 unless the reach may see the chart. */
 export async function assertChart(tx: Tx, reach: Reach, patientId: string): Promise<void> {
   if (!(await visibleCharts(tx, reach, [patientId])).has(patientId)) {

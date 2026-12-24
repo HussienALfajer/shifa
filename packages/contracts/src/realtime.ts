@@ -14,7 +14,7 @@
 //   changed; A-06-05), `clinical.visit` (a visit changed; A-07-02), `clinical.unsigned`
 //   (a doctor's list to sign; A-07-07), `clinical.attachment` (a chart's files; A-07-09), `clinical.prescription`
 //   (a visit's draft or issued prescription; A-08-03), `clinical.documents` (the branch's papers of
-//   the day; A-08-04). `screen`, `call` and `test` go to a screen's own channel and are published
+//   the day; A-08-04), `call_result` (what a screen did with a call; A-10-03). `screen`, `call` and `test` go to a screen's own channel and are published
 //   by A-05-06 (`GET /screen/realtime-token`); `voice` as well (A-10-02).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
@@ -104,14 +104,46 @@ export const ClinicalDocumentsSignal = z
   .object({ kind: z.literal('clinical.documents'), branchId: z.uuid() })
   .strict()
   .meta({ id: 'ClinicalDocumentsSignal' });
+/**
+ * The clinic's WhatsApp changed (A-09-02), on each owner's own channel: «واتساب العيادة» refetches
+ * `GET /messaging/whatsapp` (and its trial).
+ */
+export const MessagingWhatsAppSignal = z
+  .object({ kind: z.literal('messaging.whatsapp'), version })
+  .strict()
+  .meta({ id: 'MessagingWhatsAppSignal' });
+/** A member has new notices (A-09-04), on their own channel: the bell refetches. */
+export const NoticesSignal = z
+  .object({ kind: z.literal('notices') })
+  .strict()
+  .meta({ id: 'NoticesSignal' });
+/** The branch's «رسائل بانتظار الإرسال» changed (A-09-03), on its queue channel. */
+export const MessagingTasksSignal = z
+  .object({ kind: z.literal('messaging.tasks') })
+  .strict()
+  .meta({ id: 'MessagingTasksSignal' });
+/** The branch's cancel requests or unclear replies changed (A-09-04), on its queue channel. */
+export const MessagingRepliesSignal = z
+  .object({ kind: z.literal('messaging.replies') })
+  .strict()
+  .meta({ id: 'MessagingRepliesSignal' });
+/** `sound`: the chime and «الرقم واحد» as well (A-10-03). */
 export const TestSignal = z
-  .object({ kind: z.literal('test') })
+  .object({ kind: z.literal('test'), sound: z.literal(true).optional() })
   .strict()
   .meta({ id: 'TestSignal' });
 
+/** A screen said what it did with a call (A-10-03): refetch the board, «دوري» or the open log. */
+export const CallResultSignal = z
+  .object({ kind: z.literal('call_result'), callId: z.uuid() })
+  .strict()
+  .meta({ id: 'CallResultSignal' });
+
 /**
- * What the screens may say changed (A-10-02: a voice pack published, returned to, or one of its
- * clips stopped): read `GET /screen/voice/clips` again. `version` only grows.
+ * What the screens may say changed: a voice pack published, returned to, or one of its clips
+ * stopped (A-10-02), or the branch's voice saved or muted (A-10-03). Read `GET /screen/state` and
+ * `GET /screen/voice/clips` again on every one: the two kinds count `version` apart, so one is not
+ * to be compared with another.
  */
 export const VoiceSignal = z
   .object({ kind: z.literal('voice'), version })
@@ -131,6 +163,11 @@ export const RealtimeSignal = z
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
     ClinicalDocumentsSignal,
+    MessagingWhatsAppSignal,
+    NoticesSignal,
+    MessagingTasksSignal,
+    MessagingRepliesSignal,
+    CallResultSignal,
     ScreenSignal,
     CallSignal,
     TestSignal,
@@ -152,6 +189,11 @@ export const StaffSignal = z
     ClinicalAttachmentSignal,
     ClinicalPrescriptionSignal,
     ClinicalDocumentsSignal,
+    MessagingWhatsAppSignal,
+    NoticesSignal,
+    MessagingTasksSignal,
+    MessagingRepliesSignal,
+    CallResultSignal,
   ])
   .meta({ id: 'StaffSignal' });
 export type StaffSignal = z.infer<typeof StaffSignal>;
@@ -196,8 +238,13 @@ export const RealtimeToken = z
     /** Connection JWT for Centrifugo (HS256). */
     token: z.string().min(1).max(4096),
     expiresAt: z.iso.datetime({ offset: true }),
-    /** The channels the token subscribes to (server-side): the branch's, the open visits' and charts'. */
-    channels: z.array(z.string().regex(/^(queue|clinical):[0-9a-f-]{36}:[0-9a-f-]{36}$/)).min(1),
+    /**
+     * The channels the token subscribes to (server-side): the member's own (A-09-02), the branch's
+     * queue with `queue.view` in it, the open visits' and charts'.
+     */
+    channels: z
+      .array(z.string().regex(/^(queue|clinical|member):[0-9a-f-]{36}:[0-9a-f-]{36}$/))
+      .min(1),
     /** The WebSocket path on the same origin, e.g. `/connection/websocket`. */
     url: z.string().regex(/^\/(?!\/)[A-Za-z0-9/_-]*$/),
   })
@@ -208,8 +255,10 @@ export const realtimeToken = defineContract({
   operationId: 'realtimeToken',
   method: 'GET',
   path: '/realtime/token',
-  summary: 'A short-lived Centrifugo connection token for the current branch’s queue channel',
-  // 403 a branch the member does not reach; 404 an archived branch; 503 `realtime_unavailable`.
+  summary: 'A short-lived Centrifugo connection token for the member’s and the branch’s channels',
+  // Without an active branch, or on an archived one, the member's own channel alone (A-09-02). As on
+  // every clinic route, a member whose roles are only in branches needs an active branch they hold:
+  // 403. 503 `realtime_unavailable`.
   // A visit or chart the member may not read is left out of `channels`, never an error (A-07-02).
   request: { query: RealtimeTokenQuery },
   responses: { 200: RealtimeToken, 403: ErrorEnvelope, 404: ErrorEnvelope, 503: ErrorEnvelope },

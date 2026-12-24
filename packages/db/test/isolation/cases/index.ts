@@ -38,8 +38,19 @@ import { exchangeRateCase } from './exchange-rate.ts';
 import { featureFlagTenantCase } from './feature-flags.ts';
 import { storedFileCase, tenantStorageCase, uploadSessionCase } from './files.ts';
 import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './history.ts';
+import { installmentCallCase } from './installment-call.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
+import {
+  messagingDailyCase,
+  messagingStopCase,
+  verifiedPhoneCase,
+  whatsappOptInCase,
+  whatsappRiskAcceptanceCase,
+  whatsappSeenCase,
+  whatsappSessionCase,
+  whatsappTestCase,
+} from './messaging.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
 import { organizationCase } from './organization.ts';
@@ -75,6 +86,12 @@ import { queueCallCase, queueDelayCase, queueDoctorRoomCase } from './queue-call
 import { queueScreenCase } from './queue-screens.ts';
 import { queueSettingCase } from './queue-settings.ts';
 import { queueTicketTokenCase } from './queue-tickets.ts';
+import {
+  queueCallResultCase,
+  queueVoiceCase,
+  queueVoiceRoomCase,
+  queueVoiceScreenCase,
+} from './queue-voice.ts';
 import { realtimeOutboxCase } from './realtime-outbox.ts';
 import {
   paymentAllocationCase,
@@ -108,6 +125,12 @@ import {
   visitObservationCase,
   visitServiceCase,
 } from './signing.ts';
+import {
+  doctorPayoutCase,
+  doctorStatementCase,
+  doctorStatementLineCase,
+  reportFileCase,
+} from './statements.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
 import {
   clinicalCommandCase,
@@ -164,6 +187,10 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   realtimeOutboxCase,
   queueScreenCase,
   queueTicketTokenCase,
+  queueVoiceCase,
+  queueVoiceRoomCase,
+  queueVoiceScreenCase,
+  queueCallResultCase,
   offlineCounterCase,
   offlineChangeCase,
   offlineCommandCase,
@@ -194,6 +221,11 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   installmentPlanCase,
   installmentCase,
   commissionRuleCase,
+  installmentCallCase,
+  doctorStatementCase,
+  doctorStatementLineCase,
+  doctorPayoutCase,
+  reportFileCase,
   visitCase,
   visitSectionCase,
   visitSectionRevisionCase,
@@ -236,4 +268,12 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   storedFileCase,
   attachmentCase,
   cashMovementPhotoCase,
+  whatsappSessionCase,
+  whatsappRiskAcceptanceCase,
+  whatsappOptInCase,
+  verifiedPhoneCase,
+  whatsappTestCase,
+  whatsappSeenCase,
+  messagingDailyCase,
+  messagingStopCase,
 ];

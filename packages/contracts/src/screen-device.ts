@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { ScreenVoice } from './voice-sound.ts';
 
 const Stamp = z.iso.datetime();
 /** 32 random bytes, base64url. */
@@ -81,6 +82,12 @@ export const ScreenCall = z
     label: z.string(),
     at: Stamp,
     recall: z.boolean(),
+    /** The destination said (A-10-03); null: «انظر إلى الشاشة». */
+    phraseKey: z.string().nullable(),
+    /** Taken back: not spoken, and not among «آخر النداءات». */
+    undone: z.boolean(),
+    /** Not to be spoken: this screen said what it did, or an offline device brought it in late. */
+    reported: z.boolean(),
   })
   .meta({ id: 'ScreenCall' });
 export type ScreenCall = z.infer<typeof ScreenCall>;
@@ -96,10 +103,15 @@ export const ScreenState = z
     timeZone: z.string(),
     now: Stamp,
     columns: z.array(ScreenColumn),
-    /** Newest first, at most 5. */
-    lastCalls: z.array(ScreenCall).max(5),
+    /**
+     * Newest first: the five newest that stand, for the strip, and every call under a minute old,
+     * undone ones too, for the voice (A-10-03).
+     */
+    lastCalls: z.array(ScreenCall).max(50),
     /** When no column is live: the soonest start today, else null («لا دوام الآن»). */
     nextShift: ScreenNextShift.nullable(),
+    /** Null: the branch does not call by voice, and the screen flashes alone. */
+    voice: ScreenVoice.nullable(),
   })
   .meta({ id: 'ScreenState' });
 export type ScreenState = z.infer<typeof ScreenState>;

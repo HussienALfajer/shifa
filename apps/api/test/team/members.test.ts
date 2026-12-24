@@ -53,13 +53,24 @@ const BILLING_SENSITIVE = [
   'billing.refund',
   'billing.void',
 ];
-// A-08-02: printing issued documents, last in the catalogue.
-const printToggle = (held: boolean) => ({
-  key: 'clinical.documents.print',
+const toggle = (key: string, held: boolean) => ({
+  key,
   roleDefault: held,
   granted: held,
   overridden: false,
 });
+// A-08-02: printing issued documents; A-09-02: the clinic's number and vouching for a phone;
+// A-12-02: the money reports; A-12-03: report files, paying doctors and a doctor's open month, last
+// in the catalogue. All but the phone and the open month are the owner's.
+const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
+  toggle('clinical.documents.print', print),
+  toggle('messages.setup.manage', owner),
+  toggle('patients.phone.verify', verify),
+  toggle('reports.finance', owner),
+  toggle('reports.export', owner),
+  toggle('commissions.pay', owner),
+  toggle('commissions.own_live', false),
+];
 const billingToggles = (held: readonly string[]) =>
   BILLING_SENSITIVE.map((key) => ({
     key,
@@ -191,7 +202,7 @@ describe('team list and member detail', () => {
         // A-04-04: «حجز إضافي», the owner's by default
         { key: 'appointments.overbook', roleDefault: true, granted: true, overridden: false },
         ...billingToggles(BILLING_SENSITIVE),
-        printToggle(false),
+        ...lastToggles(false, true),
       ],
     });
   });
@@ -217,7 +228,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false },
         ...billingToggles([]),
-        printToggle(true),
+        ...lastToggles(true, false),
       ],
     });
 
@@ -233,7 +244,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: true, granted: false, overridden: true },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles([]),
-        printToggle(true),
+        ...lastToggles(true, false),
       ],
     });
 
@@ -252,7 +263,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles(['billing.charge', 'billing.cash.session']),
-        printToggle(false),
+        ...lastToggles(false, false, true),
       ],
     });
   });

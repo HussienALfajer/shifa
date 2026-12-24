@@ -29,7 +29,7 @@ import { linkTokenHash } from './links.ts';
 import { type ClinicLink, linkInvalid, SetupLinksService } from './setup-links.service.ts';
 import { AUTH_DB } from './tokens.ts';
 
-type Answer = 'accepted' | 'declined';
+export type InvitationAnswer = 'accepted' | 'declined';
 
 @Injectable()
 export class InvitationsService {
@@ -42,7 +42,7 @@ export class InvitationsService {
   ) {}
 
   async view(token: string): Promise<InvitationView> {
-    const found = await this.#invitation(token);
+    const found = await this.#invitation(linkTokenHash(token));
     return {
       clinicName: found.clinicName,
       personName: found.personName,
@@ -53,20 +53,24 @@ export class InvitationsService {
   }
 
   accept(principal: Principal, token: string, requestId: string): Promise<void> {
-    return this.#answer(principal, token, 'accepted', requestId);
+    return this.answer(principal, linkTokenHash(token), 'accepted', requestId);
   }
 
   decline(principal: Principal, token: string, requestId: string): Promise<void> {
-    return this.#answer(principal, token, 'declined', requestId);
+    return this.answer(principal, linkTokenHash(token), 'declined', requestId);
   }
 
-  async #answer(
+  /**
+   * By the hash of the link's token: from the link's page, or from the chooser once the person's
+   * phone is verified (MyInvitations finds it by their own phone, A-09-02).
+   */
+  async answer(
     principal: Principal,
-    token: string,
-    answer: Answer,
+    tokenHash: string,
+    answer: InvitationAnswer,
     requestId: string,
   ): Promise<void> {
-    const found = await this.#invitation(token);
+    const found = await this.#invitation(tokenHash);
     const scope = linkScope({ tenantId: found.tenantId, userId: principal.userId });
     await withScope(this.db, scope, async (tx) => {
       await tx.insert(auditEvent).values({
@@ -79,7 +83,7 @@ export class InvitationsService {
       });
       // The auth step commits first; if this clinic transaction failed afterwards the binding
       // would stand without its row (two pools, as the owner support of A-01-03).
-      await this.#bind(principal.userId, token, found, answer, requestId);
+      await this.#bind(principal.userId, tokenHash, found, answer, requestId);
       // One more active member in the day's usage (A-02 criterion 17).
       if (answer === 'accepted') await recordGauges(tx, this.clock.now());
     });
@@ -88,13 +92,13 @@ export class InvitationsService {
   /** On the auth path: the person's phone checked, the link used, the membership bound. */
   #bind(
     userId: string,
-    token: string,
+    tokenHash: string,
     found: ClinicLink,
-    answer: Answer,
+    answer: InvitationAnswer,
     requestId: string,
   ): Promise<void> {
     const now = this.clock.now();
-    return this.authDb.withUserLink(userId, linkTokenHash(token), async (tx) => {
+    return this.authDb.withUserLink(userId, tokenHash, async (tx) => {
       // A super admin's account never joins a clinic (OD-89; the database refuses it too).
       const [admin] = await tx
         .select({ id: platformAdmin.userId })
@@ -152,8 +156,8 @@ export class InvitationsService {
     });
   }
 
-  async #invitation(token: string): Promise<ClinicLink> {
-    const found = await this.links.findClinicLink(token);
+  async #invitation(tokenHash: string): Promise<ClinicLink> {
+    const found = await this.links.findClinicLink(tokenHash);
     if (found.purpose !== 'invitation' || found.boundUserId !== null) throw linkInvalid();
     return found;
   }

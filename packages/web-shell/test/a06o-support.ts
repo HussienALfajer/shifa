@@ -9,6 +9,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { createRandom, generatePhone } from '@shifa/testing';
 import { vi } from 'vitest';
 import type { StoreKey } from '../src/offline/store.ts';
+import { NO_VOICE } from './a05-board-support.ts';
 import { DOCTOR_ID, INVOICE_ID, invoice, invoiceApi, PATIENT_ID } from './a06-invoice-support.ts';
 import {
   at,
@@ -131,6 +132,7 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         sex: 'female',
         ageYears: 34,
         noShowCount: 0,
+        optIn: null,
       },
       {
         id: PATIENT_B_ID,
@@ -140,10 +142,13 @@ export function offlineSnapshot(extra: Partial<Snapshot> = {}): Snapshot {
         sex: 'male',
         ageYears: 41,
         noShowCount: 0,
+        optIn: null,
       },
     ],
     doctors: [{ memberId: DOCTOR_ID, name: DOCTOR }],
     rooms: [],
+    voice: null,
+    playList: null,
     types: [{ id: VISIT_TYPE, name: 'معاينة', durationMinutes: 15 }],
     billing: offlineBilling(),
     settings: { branch: { ticketWidth: '80', ticketLabel: 'doctor_and_room' }, doctors: [] },
@@ -205,6 +210,7 @@ export function cashBench(extra: readonly string[] = []): CashBench {
       summary: { waiting: 0, inRoom: 0, done: 0, noShow: 0, avgWaitMinutes: null },
       screens: [],
       ticketLabel: 'doctor_and_room',
+      voice: NO_VOICE,
     });
   const bench: CashBench = { api, net: { cut: false }, lost: {} };
   const real = api.fetch;

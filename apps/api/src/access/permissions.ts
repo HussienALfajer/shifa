@@ -94,6 +94,28 @@ export const PRODUCTION_PERMISSIONS = [
   // issued (the routes from A-08-04). Sensitive: the doctor and the assistant by default, reception
   // when switched on; not the owner's by their role, who gives it to themselves the same way.
   { key: 'clinical.documents.print', sensitive: true },
+  // A-09-02 (spec A-09 Permissions; PLT-46): how a patient's messages stand and the opt-in card;
+  // sending by hand and answering requests (the routes from A-09-04); events and texts, sensitive,
+  // the owner's (A-09-03); confirming a patient's phone at reception, sensitive. The clinic's number
+  // itself is its owner's alone, so its routes carry an owner's key that nobody can be given.
+  { key: 'messages.view', sensitive: false },
+  { key: 'messages.send', sensitive: false },
+  { key: 'messages.setup.manage', sensitive: true },
+  { key: 'patients.phone.verify', sensitive: true },
+  // A-12-02 (spec A-12 Permissions; PLT-46): the money reports and every clinic total (the owner
+  // and the accountant; sensitive, switchable), and the visit reports (the owner; a doctor their
+  // own, decided in the handler). Receivables and installments open with `billing.view`.
+  { key: 'reports.finance', sensitive: true },
+  { key: 'reports.activity', sensitive: false },
+  // A-12-03 (spec A-12 Permissions): a report as a file, beside the report's own right; the doctors'
+  // statements, their approval (the owner's) and paying them; a doctor's own approved statements,
+  // and the open month, which nobody has until the owner shows it to them.
+  { key: 'reports.export', sensitive: true },
+  { key: 'commissions.view', sensitive: false },
+  { key: 'commissions.approve', sensitive: false },
+  { key: 'commissions.pay', sensitive: true },
+  { key: 'commissions.own', sensitive: false },
+  { key: 'commissions.own_live', sensitive: true },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

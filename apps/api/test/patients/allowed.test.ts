@@ -56,11 +56,17 @@ describe('`permissions[]` in the session', () => {
       'billing.view',
       'billing.void',
       'clinic.capabilities.view',
+      // A-12-03: the doctors' statements, read and paid.
+      'commissions.pay',
+      'commissions.view',
       // A-07-08: every role sends files for its own purposes (here a receipt's photo).
       'files.use',
       'patients.view',
       // A-05-02: the accountant reads the day's queues.
       'queue.view',
+      // A-12-02: the clinic's money reports; A-12-03: as files.
+      'reports.export',
+      'reports.finance',
     ]);
     const owner = (await sessionOf(clinic.owner.cookie)).permissions;
     expect(owner).toContain('patients.read_log.view');

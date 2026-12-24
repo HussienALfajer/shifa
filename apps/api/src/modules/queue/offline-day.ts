@@ -14,11 +14,13 @@ import type {
 import { appointment, type Tx } from '@shifa/db';
 import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { lastNumbers, noShowCounts, occurrenceKey } from '../appointments/index.ts';
+import { optInInvites } from '../messaging/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { dayBounds } from '../scheduling/index.ts';
 import type { Reach } from './access.ts';
 import { ageOn, buildBoard } from './board.ts';
 import { type Day, loadDay } from './day.ts';
+import type { BranchVoice } from './voice-state.ts';
 
 export interface OfflineDay {
   day: Day;
@@ -28,6 +30,8 @@ export interface OfflineDay {
   appointments: OfflineAppointment[];
   patients: OfflinePatient[];
   counters: OfflineCounter[];
+  /** Null while the branch does not call by voice (A-10-03). */
+  voice: BranchVoice | null;
 }
 
 const iso = (d: Date) => d.toISOString();
@@ -104,6 +108,9 @@ export async function offlineDay(
   const ids = [...new Set(appointments.map((a) => a.patientId))];
   const charts = await queueCharts(tx, ids);
   const counts = await noShowCounts(tx, ids);
+  // As they stand now: a phone that writes to the clinic later is no change of the day (A-09-02).
+  const phones = [...charts.values()].map((c) => c.contactPhone);
+  const optIn = await optInInvites(tx, tenantId, phones, now);
   const patients: OfflinePatient[] = [];
   for (const id of ids) {
     const chart = charts.get(id);
@@ -116,6 +123,7 @@ export async function offlineDay(
       sex: chart.sex,
       ageYears: ageOn(chart.birthDate, day.today),
       noShowCount: counts.get(id) ?? 0,
+      optIn: optIn(chart.contactPhone),
     });
   }
   patients.sort((a, b) => a.id.localeCompare(b.id));
@@ -126,5 +134,6 @@ export async function offlineDay(
     appointments,
     patients,
     counters: await countersOf(tx, day),
+    voice: board.voice,
   };
 }

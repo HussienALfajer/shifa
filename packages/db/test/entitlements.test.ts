@@ -87,11 +87,12 @@ describe('plan seeds (criterion 1)', () => {
         value(t, 'limits.practitioners'),
         value(t, 'limits.branches'),
         value(t, 'limits.custom_fields'),
+        value(t, 'queue.voice'),
       ]),
     ).toEqual([
-      [1, 1, 20],
-      [10, 1, 20],
-      [30, 5, 20],
+      [1, 1, 20, true],
+      [10, 1, 20, true],
+      [30, 5, 20, true],
     ]);
     expect(await su().select().from(addon)).toEqual([]);
   });
@@ -101,6 +102,8 @@ describe('plan seeds (criterion 1)', () => {
       'limits.branches',
       'limits.custom_fields',
       'limits.practitioners',
+      'messaging.whatsapp',
+      'queue.voice',
     ]);
   });
 });
@@ -117,7 +120,8 @@ describe('shifa_app (read only)', () => {
       plans: (await tx.select().from(planFeature)).length,
       overrides: await tx.select().from(tenantOverride),
     }));
-    expect(seen.plans).toBe(9);
+    // Three limits, messaging.whatsapp (A-09-02) and queue.voice (A-10-03), for three plans.
+    expect(seen.plans).toBe(15);
     expect(seen.overrides).toMatchObject([{ tenantId: A, value: 15 }]);
   });
 

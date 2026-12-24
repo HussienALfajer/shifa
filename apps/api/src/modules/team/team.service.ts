@@ -17,10 +17,11 @@ import {
   type UpdateMemberRequest,
 } from '@shifa/contracts';
 import { membership, permissionOverride, roleAssignment, setupLink, type Tx } from '@shifa/db';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
   PERMISSION_CATALOGUE,
   PermissionCatalogue,
+  type PermissionKey,
   PRODUCTION_GRANTS,
   type RequestScope,
   TenantDb,
@@ -38,10 +39,12 @@ import {
   audit,
   heldRoles,
   isLastOwner,
+  limitMemberLinks,
   lockMemberPhone,
   lockOwners,
   type MembershipRow,
   replaceLinks,
+  setMemberSwitch,
   setStatus,
   validRoles,
   writeRoles,
@@ -102,6 +105,7 @@ export class TeamService {
     const purpose = (await this.accounts.hasAccount(phone.e164)) ? 'invitation' : 'member_setup';
     const link = this.accounts.newLink();
     return this.tenants.run(scope, async (tx) => {
+      await limitMemberLinks(tx, scope);
       // A-02 criterion 4: a new doctor within the doctor limit, under the clinic's limits lock.
       const doctor = input.roles.some((r) => r.role === 'doctor');
       if (doctor) await this.limits.lock(tx);
@@ -180,27 +184,9 @@ export class TeamService {
         if (!live) await this.#endSessions(row, scope, requestId);
       }
       for (const { key, granted } of input.permissions ?? []) {
-        if (granted === null) {
-          await tx
-            .delete(permissionOverride)
-            .where(
-              and(eq(permissionOverride.membershipId, row.id), eq(permissionOverride.key, key)),
-            );
-        } else {
-          // Upsert: two switches of the same key at once never collide on the unique key.
-          await tx
-            .insert(permissionOverride)
-            .values({ tenantId: scope.tenantId, membershipId: row.id, key, granted })
-            .onConflictDoUpdate({
-              target: [
-                permissionOverride.tenantId,
-                permissionOverride.membershipId,
-                permissionOverride.key,
-              ],
-              set: { granted, updatedAt: new Date() },
-            });
-        }
-        await audit(tx, scope, 'member.permissions_changed', row.id, requestId, { key, granted });
+        // The key is in the catalogue and sensitive (checked above).
+        const change = { memberId: row.id, key: key as PermissionKey, granted };
+        await setMemberSwitch(tx, scope, change, requestId);
       }
       return this.#detail(tx, scope, row);
     });
@@ -326,6 +312,7 @@ export class TeamService {
   ): Promise<MemberLinkIssued> {
     const by = { actorId: scope.userId, requestId };
     return this.tenants.run(scope, async (tx) => {
+      await limitMemberLinks(tx, scope);
       await replaceLinks(tx, row.id);
       await tx.insert(setupLink).values({
         tenantId: scope.tenantId,

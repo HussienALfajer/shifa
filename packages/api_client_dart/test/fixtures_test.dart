@@ -234,6 +234,11 @@ final _decoders = <String, Object Function(_Json)>{
   'VoiceClipList': (json) => VoiceClipList.fromJson(json).toJson(),
   'MarkedVoiceClip': (json) => MarkedVoiceClip.fromJson(json).toJson(),
   'PlayList': (json) => PlayList.fromJson(json).toJson(),
+  // A-10-03: a branch's voice, its mute, the call log, the screen that speaks
+  'QueueVoice': (json) => QueueVoice.fromJson(json).toJson(),
+  'VoiceMute': (json) => VoiceMute.fromJson(json).toJson(),
+  'CallLog': (json) => CallLog.fromJson(json).toJson(),
+  'ScreenState': (json) => ScreenState.fromJson(json).toJson(),
   'SessionDay': (json) => SessionDay.fromJson(json).toJson(),
   'ZReport': (json) => ZReport.fromJson(json).toJson(),
   // A-06-06: a payment preview, a receipt with its lines, the receipt print.
@@ -247,6 +252,33 @@ final _decoders = <String, Object Function(_Json)>{
   'PatientMovements': (json) => PatientMovements.fromJson(json).toJson(),
   'RefundPreview': (json) => RefundPreview.fromJson(json).toJson(),
   'CommissionRules': (json) => CommissionRules.fromJson(json).toJson(),
+  // A-09-02: WhatsApp of a clinic and the platform, a phone's proof and claim.
+  'WhatsAppState': (json) => WhatsAppState.fromJson(json).toJson(),
+  'WhatsAppRisk': (json) => WhatsAppRisk.fromJson(json).toJson(),
+  'WhatsAppQr': (json) => WhatsAppQr.fromJson(json).toJson(),
+  'WhatsAppUnlinked': (json) => WhatsAppUnlinked.fromJson(json).toJson(),
+  'WhatsAppTest': (json) => WhatsAppTest.fromJson(json).toJson(),
+  'OptInPoster': (json) => OptInPoster.fromJson(json).toJson(),
+  'PlatformMessaging': (json) => PlatformMessaging.fromJson(json).toJson(),
+  'ClinicMessagingStopped': (json) =>
+      ClinicMessagingStopped.fromJson(json).toJson(),
+  'PhoneProof': (json) => PhoneProof.fromJson(json).toJson(),
+  'PasswordResetStatus': (json) => PasswordResetStatus.fromJson(json).toJson(),
+  'PhoneClaim': (json) => PhoneClaim.fromJson(json).toJson(),
+  'PhoneClaimVerified': (json) => PhoneClaimVerified.fromJson(json).toJson(),
+  // A-12-02
+  'Report': (json) => Report.fromJson(json).toJson(),
+  'ReportRows': (json) => ReportRows.fromJson(json).toJson(),
+  'ReportsHome': (json) => ReportsHome.fromJson(json).toJson(),
+  'ReportFile': (json) => ReportFile.fromJson(json).toJson(),
+  'ReportFileList': (json) => ReportFileList.fromJson(json).toJson(),
+  'Statement': (json) => Statement.fromJson(json).toJson(),
+  'StatementList': (json) => StatementList.fromJson(json).toJson(),
+  'MyStatements': (json) => MyStatements.fromJson(json).toJson(),
+  'PayoutPreview': (json) => PayoutPreview.fromJson(json).toJson(),
+  'LiveStatement': (json) => LiveStatement.fromJson(json).toJson(),
+  'InstallmentCallResult': (json) =>
+      InstallmentCallResult.fromJson(json).toJson(),
 };
 
 _Json _readFixtures() {

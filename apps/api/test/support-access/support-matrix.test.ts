@@ -60,6 +60,12 @@ const NOT_IN_SUPPORT = new Set([
   'GET /offline/changes',
   // A-07-16: a support session writes nothing, so it keeps nothing on the device
   'GET /me/device-key',
+  // A-09-02: the QR links a phone; a trial and the opt-in card show the clinic's number
+  'GET /messaging/whatsapp/qr',
+  'GET /messaging/whatsapp/test/:id',
+  'GET /messaging/opt-in',
+  // A-12-03: a report's file leaves the clinic
+  'GET /reports/files',
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
@@ -115,6 +121,15 @@ beforeAll(async () => {
     'GET /clinical/visits/by-appointment/:appointmentId',
     `/clinical/visits/by-appointment/${ANY_ID}`,
   );
+  // A-12-02: a report and the rows of a figure, as the owner reads them.
+  samples.set('GET /reports/:key', '/reports/revenue');
+  samples.set('GET /reports/:key/rows', '/reports/revenue/rows?rowsKey=issued');
+  // A-12-03: a statement of nobody's (404, as for the owner), and a doctor's own (403, likewise)
+  samples.set(
+    'GET /commissions/statements/:memberId/:month',
+    `/commissions/statements/${ANY_ID}/2026-01`,
+  );
+  samples.set('GET /commissions/mine/:month', '/commissions/mine/2026-01');
   // A-07-08: no upload and no link of anyone's; the app has no file storage (503).
   samples.set('GET /files/uploads/:uploadId', `/files/uploads/${ANY_ID}`);
   samples.set('GET /files/content/:token', '/files/content/not-a-link');
@@ -208,6 +223,9 @@ beforeAll(async () => {
   // A-05-03: the branch's queue settings (the owner's read)
   samples.set('GET /queue/settings', `/queue/settings?branchId=${branchId}`);
   samples.set('GET /queue/voice/clips', `/queue/voice/clips?branchId=${branchId}`);
+  // A-10-03: the branch's voice document and its calls of today
+  samples.set('GET /queue/voice', `/queue/voice?branchId=${branchId}`);
+  samples.set('GET /queue/calls', `/queue/calls?branchId=${branchId}`);
   // A-05-06: a support session reads «الشاشات» (contract: "support: read")
   samples.set('GET /queue/screens', `/queue/screens?branchId=${branchId}`);
   // A-06-02: the branch's billing context (the owner's read)

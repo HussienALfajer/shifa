@@ -2,14 +2,21 @@
 // was last read, the last call it showed (computed from today's calls of the doctors or rooms it
 // shows, never stored) and the signals its channel gets. Read in the caller's transaction (RLS).
 import type { QueueScreen, QueueScreenCall, ScreenListStatus } from '@shifa/contracts';
-import { SCREEN_RULES } from '@shifa/contracts';
+import { SCREEN_RULES, VOICE_SOUND_RULES } from '@shifa/contracts';
 import { membership, queueCall, queueOccurrence, queueScreen, room, type Tx } from '@shifa/db';
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import { screenSignal } from '../realtime/index.ts';
-import { dayBounds, todayIn } from '../scheduling/index.ts';
+import { addDays, dayBounds, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './day.ts';
+import type { BranchSound } from './voice-heard.ts';
 
 export type ScreenRow = typeof queueScreen.$inferSelect;
+
+/**
+ * A call made today is of a queue of these days at most: a shift past midnight, an offline command
+ * brought in within its 36 hours. The bound keeps a read of the day off the branch's history.
+ */
+export const QUEUE_DAYS_BACK = 2;
 
 /** The branch's screens not revoked, oldest first. */
 export function liveScreens(tx: Tx, branchId: string): Promise<ScreenRow[]> {
@@ -44,10 +51,29 @@ export const reachable = (row: ScreenRow, now: Date) => {
   return status === 'online' || status === 'polling';
 };
 
-/** Today's calls of the screen's doctors or rooms, newest first, not undone. */
-export async function screenCalls(tx: Tx, row: ScreenRow, now: Date, limit: number) {
+/** Under this age a call may still be said, or its being taken back matters (A-10-03). */
+const FRESH_MS = VOICE_SOUND_RULES.staleCallSeconds * 1000;
+const CALLS_MAX = 50;
+
+/**
+ * Today's calls of the screen's doctors or rooms, newest first: the `standing` newest not undone,
+ * and every call under a minute old, the undone too.
+ */
+export async function screenCalls(tx: Tx, row: ScreenRow, now: Date, standing: number) {
+  const fresh = new Date(now.getTime() - FRESH_MS);
+  const calls = await shownCalls(tx, row, now, fresh);
+  let left = standing;
+  return calls.filter((c) => {
+    if (c.undoneAt !== null) return true;
+    left -= 1;
+    return left >= 0 || c.at > fresh;
+  });
+}
+
+async function shownCalls(tx: Tx, row: ScreenRow, now: Date, fresh: Date) {
   const zone = await branchZone(tx, row.branchId);
-  const day = dayBounds(todayIn(zone, { now: () => now }), zone);
+  const today = todayIn(zone, { now: () => now });
+  const day = dayBounds(today, zone);
   const shown =
     row.showBy === 'doctor'
       ? inArray(queueOccurrence.memberId, row.memberIds)
@@ -58,6 +84,9 @@ export async function screenCalls(tx: Tx, row: ScreenRow, now: Date, limit: numb
       ticketNumber: queueCall.ticketNumber,
       at: queueCall.at,
       kind: queueCall.kind,
+      undoneAt: queueCall.undoneAt,
+      voice: queueCall.voice,
+      roomId: queueCall.roomId,
       roomName: room.name,
       doctorName: membership.displayName,
     })
@@ -80,28 +109,31 @@ export async function screenCalls(tx: Tx, row: ScreenRow, now: Date, limit: numb
     .where(
       and(
         eq(queueOccurrence.branchId, row.branchId),
-        isNull(queueCall.undoneAt),
+        or(isNull(queueCall.undoneAt), gt(queueCall.at, fresh)),
+        gte(queueOccurrence.queueDate, addDays(today, -QUEUE_DAYS_BACK)),
         gte(queueCall.at, day.start),
         shown,
       ),
     )
     .orderBy(desc(queueCall.at))
-    .limit(limit);
+    .limit(CALLS_MAX);
 }
 
-/** The screen's last call as «الشاشات» and the board's strip show it. */
+/** The screen's last call, and what it did with it, as «الشاشات» and the board's strip show it. */
 export async function lastCallOf(
   tx: Tx,
   row: ScreenRow,
   now: Date,
+  sound: BranchSound,
 ): Promise<QueueScreenCall | null> {
   if (row.tokenHash === null) return null;
-  const [call] = await screenCalls(tx, row, now, 1);
+  const call = (await screenCalls(tx, row, now, 1)).find((c) => c.undoneAt === null);
   if (!call) return null;
   return {
     number: call.ticketNumber,
     label: call.roomName ?? call.doctorName,
     at: new Date(call.at).toISOString(),
+    result: sound.resultOf(call.id, row.id),
   };
 }
 
@@ -126,11 +158,12 @@ async function namesOf(tx: Tx, rows: readonly ScreenRow[]) {
   return new Map([...members, ...rooms].map((r) => [r.id, r.name]));
 }
 
-/** Rows as «الشاشات» lists them. */
+/** Rows as «الشاشات» lists them, all of the branch `sound` was read for. */
 export async function screensOf(
   tx: Tx,
   rows: readonly ScreenRow[],
   now: Date,
+  sound: BranchSound,
 ): Promise<QueueScreen[]> {
   const names = await namesOf(tx, rows);
   const ref = (id: string) => ({ id, name: names.get(id) ?? '' });
@@ -146,7 +179,8 @@ export async function screensOf(
       rooms: row.roomIds.map(ref),
       status: statusOf(row, now),
       lastSeenAt: row.lastSeenAt?.toISOString() ?? null,
-      lastCall: await lastCallOf(tx, row, now),
+      lastCall: await lastCallOf(tx, row, now, sound),
+      sound: sound.soundOf(row.id),
       deviceKind: row.deviceKind,
       pairedAt: row.pairedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),

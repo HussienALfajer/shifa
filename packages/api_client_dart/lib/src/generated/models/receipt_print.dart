@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'invoice_patient.dart';
 import 'money.dart';
 import 'next_installment.dart';
+import 'opt_in_invite.dart';
 import 'print_copy.dart';
 import 'rates_footer_item.dart';
 import 'receipt_branding.dart';
@@ -36,6 +37,7 @@ class ReceiptPrint {
     required this.nextInstallment,
     required this.number,
     required this.offline,
+    required this.optIn,
     required this.patient,
     required this.provisionalNumber,
     required this.ratesFooter,
@@ -73,6 +75,8 @@ class ReceiptPrint {
   final String? number;
   @JsonKey(includeIfNull: true)
   final ReceiptPrintOffline? offline;
+  @JsonKey(includeIfNull: true)
+  final OptInInvite? optIn;
   final InvoicePatient patient;
   @JsonKey(includeIfNull: true)
   final int? provisionalNumber;

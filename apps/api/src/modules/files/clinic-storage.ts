@@ -26,6 +26,10 @@ export class ClinicStorage {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
+  get available(): boolean {
+    return this.configured !== null;
+  }
+
   get storage(): FileStorage {
     if (!this.configured) throw new ApiError(503, 'service_unavailable');
     return this.configured;

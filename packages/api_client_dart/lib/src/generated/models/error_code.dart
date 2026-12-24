@@ -223,6 +223,32 @@ enum ErrorCode {
   undoExpired('undo_expired'),
   @JsonValue('recall_too_soon')
   recallTooSoon('recall_too_soon'),
+  @JsonValue('risk_changed')
+  riskChanged('risk_changed'),
+  @JsonValue('already_linked')
+  alreadyLinked('already_linked'),
+  @JsonValue('not_linked')
+  notLinked('not_linked'),
+  @JsonValue('stopped_by_platform')
+  stoppedByPlatform('stopped_by_platform'),
+  @JsonValue('gateway_down')
+  gatewayDown('gateway_down'),
+  @JsonValue('scan_expired')
+  scanExpired('scan_expired'),
+  @JsonValue('still_paused')
+  stillPaused('still_paused'),
+  @JsonValue('verification_down')
+  verificationDown('verification_down'),
+  @JsonValue('proof_expired')
+  proofExpired('proof_expired'),
+  @JsonValue('code_unknown')
+  codeUnknown('code_unknown'),
+  @JsonValue('claim_used')
+  claimUsed('claim_used'),
+  @JsonValue('phone_unverified')
+  phoneUnverified('phone_unverified'),
+  @JsonValue('invitation_expired')
+  invitationExpired('invitation_expired'),
   @JsonValue('realtime_unavailable')
   realtimeUnavailable('realtime_unavailable'),
   @JsonValue('code_invalid')
@@ -404,7 +430,43 @@ enum ErrorCode {
   @JsonValue('not_restorable')
   notRestorable('not_restorable'),
   @JsonValue('no_pack')
-  noPack('no_pack');
+  noPack('no_pack'),
+  @JsonValue('installment_paid')
+  installmentPaid('installment_paid'),
+  @JsonValue('report_timeout')
+  reportTimeout('report_timeout'),
+  @JsonValue('too_many_rows')
+  tooManyRows('too_many_rows'),
+  @JsonValue('pdf_unavailable')
+  pdfUnavailable('pdf_unavailable'),
+  @JsonValue('storage_unavailable')
+  storageUnavailable('storage_unavailable'),
+  @JsonValue('total_changed')
+  totalChanged('total_changed'),
+  @JsonValue('month_open')
+  monthOpen('month_open'),
+  @JsonValue('earlier_month_open')
+  earlierMonthOpen('earlier_month_open'),
+  @JsonValue('no_rule')
+  noRule('no_rule'),
+  @JsonValue('already_approved')
+  alreadyApproved('already_approved'),
+  @JsonValue('not_approved')
+  notApproved('not_approved'),
+  @JsonValue('drawer_short')
+  drawerShort('drawer_short'),
+  @JsonValue('above_remaining')
+  aboveRemaining('above_remaining'),
+  @JsonValue('rate_changed')
+  rateChanged('rate_changed'),
+  @JsonValue('own_statement')
+  ownStatement('own_statement'),
+  @JsonValue('already_reversed')
+  alreadyReversed('already_reversed'),
+  @JsonValue('voice_off')
+  voiceOff('voice_off'),
+  @JsonValue('muted')
+  muted('muted');
 
   const ErrorCode(this.json);
 

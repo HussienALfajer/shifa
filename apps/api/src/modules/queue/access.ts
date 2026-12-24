@@ -87,6 +87,18 @@ export async function assertManage(
 }
 
 /**
+ * What touches every doctor's calls (a branch's mute, its window's results, a sound test; spec A-10
+ * Permissions): `queue.manage` in the branch (404 elsewhere) that reaches the whole board; a
+ * member held to their own queue answers 403.
+ */
+export async function assertBoard(tx: Tx, who: Who, branchId: string): Promise<void> {
+  const { here } = who.permissions.rolesGranting(who.principal, 'queue.manage', branchId);
+  if (here.length === 0) throw new NotFoundException();
+  if ((await reachOf(tx, who, branchId, here)).reach === 'own')
+    throw new ApiError(403, 'forbidden');
+}
+
+/**
  * OD-180 (A-05-13): a reception write needs a registered device bound to the session (403
  * `device_required`), so every move names the desk that made it. A doctor acting on their own
  * queue («دوري» on a phone) is exempt, whatever other role they hold (the owner who is the

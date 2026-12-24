@@ -53,4 +53,5 @@ const _$SessionMovementKindEnumMap = {
   SessionMovementKind.safeDeposit: 'safe_deposit',
   SessionMovementKind.floatAdjustment: 'float_adjustment',
   SessionMovementKind.change: 'change',
+  SessionMovementKind.doctorPayout: 'doctor_payout',
 };

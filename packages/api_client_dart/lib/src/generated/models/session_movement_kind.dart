@@ -17,7 +17,9 @@ enum SessionMovementKind {
   @JsonValue('float_adjustment')
   floatAdjustment('float_adjustment'),
   @JsonValue('change')
-  change('change');
+  change('change'),
+  @JsonValue('doctor_payout')
+  doctorPayout('doctor_payout');
 
   const SessionMovementKind(this.json);
 

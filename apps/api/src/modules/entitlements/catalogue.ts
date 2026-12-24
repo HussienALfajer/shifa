@@ -1,7 +1,7 @@
 // The entitlement catalogue (A-02 criteria 2, 3; PLT-29): every key the API knows, with its kind.
 // Injected at start-up (ENTITLEMENT_CATALOGUE) like the permission catalogue: a key the plans or
 // add-ons hold that it does not list stops the start (main.ts), and a call naming one throws.
-// A-02 registers the three limits and no feature; later specs add their keys here.
+// A-02 registers the three limits; later specs add their keys here (A-09: the first feature).
 import type { EntitlementKind } from '@shifa/contracts';
 
 export interface EntitlementDefinition {
@@ -22,6 +22,16 @@ export const PRODUCTION_ENTITLEMENTS = [
     key: 'limits.custom_fields',
     kind: 'limit',
     description: 'Custom fields: active ones and those archived within 30 days (A-03-05)',
+  },
+  {
+    key: 'messaging.whatsapp',
+    kind: 'feature',
+    description: 'The clinic’s own WhatsApp number and its automatic messages (A-09-02)',
+  },
+  {
+    key: 'queue.voice',
+    kind: 'feature',
+    description: 'Calling by voice on the waiting-room screens (A-10 criterion 28)',
   },
 ] as const satisfies readonly EntitlementDefinition[];
 

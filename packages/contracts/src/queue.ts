@@ -17,6 +17,7 @@ import { ErrorEnvelope } from './errors.ts';
 import { QueueCard, QueueDoctor, QueueEntry, QueueOccurrenceInfo } from './queue-card.ts';
 import { QueueTicketLabel } from './queue-settings.ts';
 import { Ticket } from './queue-tickets.ts';
+import { CallResult, ScreenVoice, SoundState } from './voice-sound.ts';
 
 export * from './queue-card.ts';
 export * from './queue-tickets.ts';
@@ -58,7 +59,13 @@ export const QueueScreenState = z
   .meta({ id: 'QueueScreenState' });
 
 export const QueueScreenCall = z
-  .object({ number: z.int().min(1), label: z.string(), at: Stamp })
+  .object({
+    number: z.int().min(1),
+    label: z.string(),
+    at: Stamp,
+    /** What this screen did with it (A-10-03); null: it has not said. */
+    result: CallResult.nullable(),
+  })
   .meta({ id: 'QueueScreenCall' });
 export type QueueScreenCall = z.infer<typeof QueueScreenCall>;
 
@@ -70,9 +77,25 @@ export const QueueScreenStatus = z
     status: QueueScreenState,
     lastSeenAt: Stamp.nullable(),
     lastCall: QueueScreenCall.nullable(),
+    sound: SoundState,
   })
   .meta({ id: 'QueueScreenStatus' });
 export type QueueScreenStatus = z.infer<typeof QueueScreenStatus>;
+
+/** Calling by voice in the branch as the board shows it (A-10-03). */
+export const QueueTodayVoice = z
+  .object({
+    /** False without the entitlement `queue.voice` as well. */
+    enabled: z.boolean(),
+    mutedUntil: Stamp.nullable(),
+    mutedByName: z.string().nullable(),
+    /** The reception's own window. */
+    windowSound: SoundState,
+    /** What that window needs to speak; null while voice is off. */
+    window: ScreenVoice.nullable(),
+  })
+  .meta({ id: 'QueueTodayVoice' });
+export type QueueTodayVoice = z.infer<typeof QueueTodayVoice>;
 
 /** «الدور اليوم»: the branch's cards of today in its zone. */
 export const QueueToday = z
@@ -86,6 +109,7 @@ export const QueueToday = z
     screens: z.array(QueueScreenStatus),
     /** The branch's ticket-label setting: the reception's tier-1 window follows it (A-05-16). */
     ticketLabel: QueueTicketLabel,
+    voice: QueueTodayVoice,
   })
   .meta({ id: 'QueueToday' });
 export type QueueToday = z.infer<typeof QueueToday>;

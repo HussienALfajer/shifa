@@ -8,4 +8,6 @@ export const FILE_TABLES: TableClassification = {
   tenant_storage: { kind: 'tenant' },
   upload_session: { kind: 'tenant' },
   stored_file: { kind: 'tenant' },
+  // A-12-03: reports asked for as files (the file is deleted after a day, its row a day later).
+  report_file: { kind: 'tenant' },
 };

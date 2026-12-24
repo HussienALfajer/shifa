@@ -16,6 +16,7 @@ QueueScreenStatus _$QueueScreenStatusFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['lastSeenAt'] as String),
       name: json['name'] as String,
+      sound: SoundState.fromJson(json['sound'] as Map<String, dynamic>),
       status: $enumDecode(_$QueueScreenStateEnumMap, json['status']),
     );
 
@@ -25,6 +26,7 @@ Map<String, dynamic> _$QueueScreenStatusToJson(QueueScreenStatus instance) =>
       'lastCall': instance.lastCall,
       'lastSeenAt': instance.lastSeenAt?.toIso8601String(),
       'name': instance.name,
+      'sound': instance.sound,
       'status': instance.status,
     };
 

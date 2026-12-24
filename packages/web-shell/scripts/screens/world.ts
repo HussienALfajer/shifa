@@ -92,7 +92,7 @@ export function ownerSession(over: Partial<SessionView> = {}): SessionView {
 }
 
 export function profile(): MyProfile {
-  return { userId: id(21), name: owner.full, phoneE164: OWNER_PHONE };
+  return { userId: id(21), name: owner.full, phoneE164: OWNER_PHONE, phoneVerifiedAt: null };
 }
 
 export function myClinics(): MyClinic[] {
@@ -140,6 +140,8 @@ export function myInvitations(): MyInvitation[] {
       clinicName: INVITING_CLINIC,
       roles: [{ role: 'doctor', branchName: 'الفرع الرئيسي' }],
       expiresAt: at(minutes(60 * 24 * 5)),
+      canAnswer: false,
+      expired: false,
     },
   ];
 }

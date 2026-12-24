@@ -27,7 +27,9 @@ import { BillingCurrency, Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { PrintSettings } from './print-settings-shapes.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
+import { PayoutPreview, Statement, StatementMonth } from './statement-shapes.ts';
 import { ValidationIssue } from './validation-issue.ts';
+import { VoiceSettings } from './voice-sound.ts';
 
 /** Every error code the API answers with. Add codes; never rename or reuse one. */
 export const ErrorCode = z
@@ -168,6 +170,25 @@ export const ErrorCode = z
     'occurrence_not_live',
     'undo_expired',
     'recall_too_soon',
+    // the clinic's WhatsApp (A-09-02): the risk text changed since it was read; a number is linked;
+    // none is; the super admin stopped sending; the gateway does not answer; the QR was not scanned
+    // in time; the 24 hours after a warning are not over
+    'risk_changed',
+    'already_linked',
+    'not_linked',
+    'stopped_by_platform',
+    'gateway_down',
+    'scan_expired',
+    'still_paused',
+    // proving a phone (A-09-02): the platform's number is not linked; a proof past its use; a claim
+    // code nobody holds or already confirmed (`code_expired` past its time); an invitation answered
+    // by an unverified phone, or past its time
+    'verification_down',
+    'proof_expired',
+    'code_unknown',
+    'claim_used',
+    'phone_unverified',
+    'invitation_expired',
     // realtime (A-05-05): the server runs without Centrifugo; clients poll
     'realtime_unavailable',
     // waiting-room screens (A-05-06): a wrong, expired or locked pairing code; a revoked screen's
@@ -321,6 +342,33 @@ export const ErrorCode = z
     'not_ready',
     'not_restorable',
     'no_pack',
+    // reports (A-12-02): a call about an installment that is paid (or of a voided invoice); a
+    // report past the database's time limit
+    'installment_paid',
+    'report_timeout',
+    // report files (A-12-03): more rows than the format takes (with `limit`, `rows`); no PDF
+    // service; no file storage, or it does not answer
+    'too_many_rows',
+    'pdf_unavailable',
+    'storage_unavailable',
+    // statements (A-12-03): approving a total that changed, twice, before the month ended, before
+    // an earlier month (with `month`), or without a rule unasked
+    'total_changed',
+    'month_open',
+    'earlier_month_open',
+    'no_rule',
+    'already_approved',
+    // payouts (A-12-03): of a month not approved; the drawer holds less (with `holds`); above what
+    // is left; the rate changed (with `payoutPreview`); one's own; reversed already
+    'not_approved',
+    'drawer_short',
+    'above_remaining',
+    'rate_changed',
+    'own_statement',
+    'already_reversed',
+    // a branch's voice (A-10-03): it is switched off; it is muted now
+    'voice_off',
+    'muted',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -349,7 +397,10 @@ export const ErrorBody = z
     message: z.string(),
     /** Present only when `code` is `validation_failed`. */
     details: z.array(ValidationIssue).optional(),
-    /** End of a lock (ISO 8601, UTC): only with `phone_locked`, `ip_blocked`, `mfa_locked`. */
+    /**
+     * End of a lock (ISO 8601, UTC): only with `phone_locked`, `ip_blocked`, `mfa_locked`, and with
+     * `rate_limited` on proving a phone (A-09-02).
+     */
     until: z.iso.datetime().optional(),
     /** Why the session ended: only with `session_expired` (A-01a criterion 9). */
     reason: SessionEndReason.optional(),
@@ -459,6 +510,19 @@ export const ErrorBody = z
     reportDraft: ReportDraft.optional(),
     /** Clips still to be approved: only with `not_ready` on a voice pack (A-10-02). */
     missing: z.int().min(0).optional(),
+    /** The most rows the format takes, and how many there are: only with `too_many_rows` (A-12-03). */
+    limit: z.int().min(0).optional(),
+    rows: z.int().min(0).optional(),
+    /** The month to approve first: only with `earlier_month_open` (A-12-03). */
+    month: StatementMonth.optional(),
+    /** As it is now: with `total_changed`, `already_approved`, and `stale` on a payout (A-12-03). */
+    statement: Statement.optional(),
+    /** What the drawer holds: only with `drawer_short` (A-12-03). */
+    holds: Money.optional(),
+    /** The payment at the rate in force now: only with `rate_changed` (A-12-03). */
+    payoutPreview: PayoutPreview.optional(),
+    /** The branch's voice as it is now: only with `stale` on its save (A-10-03). */
+    voice: VoiceSettings.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

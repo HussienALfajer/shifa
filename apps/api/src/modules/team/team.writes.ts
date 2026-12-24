@@ -1,19 +1,20 @@
 // Writes shared by the team's service and its corrections (A-01b criteria 2–7, 12): plain
 // functions on a `tx` from TenantDb (the clinic's RLS applies). Audit rows carry ids and enum
 // words only, never a name or a phone.
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import type { RoleScopeInput } from '@shifa/contracts';
 import {
   type AuditEventName,
   auditEvent,
   branch,
   membership,
+  permissionOverride,
   roleAssignment,
   setupLink,
   type Tx,
 } from '@shifa/db';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import type { RequestScope } from '../../access/index.ts';
+import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
+import type { PermissionKey, RequestScope } from '../../access/index.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { activeOwners } from './members.read.ts';
@@ -37,6 +38,38 @@ export async function lockMemberPhone(tx: Tx, phoneE164: string): Promise<void> 
   await tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended('shifa.member-phone:' || current_tenant_id()::text || ${phoneE164}, 0))`,
   );
+}
+
+/** Members added, new links and phone edits a clinic may make in an hour, together. */
+export const MEMBER_LINKS_PER_HOUR = 30;
+const LINK_EVENTS = ['member.added', 'member.link_issued', 'member.phone_changed'];
+const log = new Logger('Team');
+
+/**
+ * Each of those three tells its owner, through the link, whether a phone has a Shifa account
+ * (A-01-04 and A-01-12 security reviews M1, OD-88): a clinic that makes many in an hour is refused
+ * until the hour passes, and the refusal is logged for the platform with the clinic's id.
+ */
+export async function limitMemberLinks(tx: Tx, scope: RequestScope): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended('shifa.member-links:' || current_tenant_id()::text, 0))`,
+  );
+  const made = await tx
+    .select({ at: auditEvent.at })
+    .from(auditEvent)
+    .where(
+      and(
+        eq(auditEvent.tenantId, scope.tenantId),
+        inArray(auditEvent.event, LINK_EVENTS),
+        gt(auditEvent.at, sql`now() - interval '1 hour'`),
+      ),
+    )
+    .orderBy(desc(auditEvent.at))
+    .limit(MEMBER_LINKS_PER_HOUR);
+  const oldest = made[MEMBER_LINKS_PER_HOUR - 1];
+  if (!oldest) return;
+  log.warn({ tenantId: scope.tenantId }, 'member links limited');
+  throw new ApiError(429, 'rate_limited', new Date(oldest.at.getTime() + 3_600_000));
 }
 
 /** The clinic's only active owner is this member. */
@@ -165,4 +198,32 @@ export async function audit(
     requestId,
     data,
   });
+}
+
+/** One switch of a member (`granted` null: back to their roles' own), audited. */
+export async function setMemberSwitch(
+  tx: Tx,
+  scope: RequestScope,
+  { memberId, key, granted }: { memberId: string; key: PermissionKey; granted: boolean | null },
+  requestId: string,
+): Promise<void> {
+  if (granted === null) {
+    await tx
+      .delete(permissionOverride)
+      .where(and(eq(permissionOverride.membershipId, memberId), eq(permissionOverride.key, key)));
+  } else {
+    // Upsert: two switches of the same key at once never collide on the unique key.
+    await tx
+      .insert(permissionOverride)
+      .values({ tenantId: scope.tenantId, membershipId: memberId, key, granted })
+      .onConflictDoUpdate({
+        target: [
+          permissionOverride.tenantId,
+          permissionOverride.membershipId,
+          permissionOverride.key,
+        ],
+        set: { granted, updatedAt: new Date() },
+      });
+  }
+  await audit(tx, scope, 'member.permissions_changed', memberId, requestId, { key, granted });
 }

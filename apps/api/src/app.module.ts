@@ -20,12 +20,14 @@ import {
   IdentityModule,
   type IdentitySecrets,
 } from './modules/identity/index.ts';
+import { MessagingModule, type WhatsAppOptions } from './modules/messaging/index.ts';
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
 import { PrintModule } from './modules/print/index.ts';
 import { QueueModule } from './modules/queue/index.ts';
 import { RealtimeModule, type RealtimeOptions } from './modules/realtime/index.ts';
+import { ReportsModule } from './modules/reports/index.ts';
 import { SchedulingModule } from './modules/scheduling/index.ts';
 import { type SettingDefinition, SettingsModule } from './modules/settings/index.ts';
 import { SupportModule } from './modules/support/index.ts';
@@ -56,6 +58,7 @@ export class AppModule {
     realtime,
     storage,
     pdf,
+    whatsapp,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -84,6 +87,8 @@ export class AppModule {
     storage?: StorageConfig | undefined;
     /** Gotenberg (A-08-04); unset: issued documents wait for their stored PDF. */
     pdf?: PdfServiceConfig | undefined;
+    /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
+    whatsapp?: WhatsAppOptions | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -127,6 +132,7 @@ export class AppModule {
         SchedulingModule.register({ identity }),
         AppointmentsModule.register({ identity }),
         RealtimeModule.register({ flags }, realtime),
+        MessagingModule.register({ platformDb, identity, entitlements }, whatsapp),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
         VoiceModule.register({ platformDb, identity }),
@@ -134,6 +140,7 @@ export class AppModule {
         FilesModule.register({ identity, storage }),
         ClinicalModule.register({ identity, content: clinicalContent }),
         PrintModule.register({ identity, pdf }),
+        ReportsModule.register({ identity }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),
         SupportModule.register({

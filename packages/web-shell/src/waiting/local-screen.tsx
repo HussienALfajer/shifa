@@ -70,7 +70,7 @@ function columnOf(card: QueueCard, named: boolean): ScreenColumn {
 
 /**
  * The screen of a branch's day as the reception holds it: a column per doctor (the room's name,
- * else the doctor's), each doctor's last call newest first (an id stable for that call), and the
+ * else the doctor's), each doctor's last call newest first (by the call's own id), and the
  * soonest start when nobody is working. Nothing of a patient leaves this function. `now` is the
  * server's: the answer's `now` plus the time since it was received (`receivedAt`, this browser's
  * `Date.now()` then; the query's `dataUpdatedAt`), so a reception PC whose clock is off neither
@@ -88,11 +88,14 @@ export function screenFromToday(
       card.lastCall
         ? [
             {
-              callId: `${card.queueId}:${card.lastCall.at}:${String(card.lastCall.number)}`,
+              callId: card.lastCall.callId,
               ticketNumber: card.lastCall.number,
               label: labelOf(card),
               at: card.lastCall.at,
               recall: false,
+              phraseKey: card.lastCall.phraseKey,
+              undone: false,
+              reported: false,
             },
           ]
         : [],
@@ -118,6 +121,7 @@ export function screenFromToday(
     columns,
     lastCalls,
     nextShift: first ? { startsAt: first.at, label: labelOf(first.card) } : null,
+    voice: (today.voice as QueueToday['voice'] | undefined)?.window ?? null,
   };
 }
 

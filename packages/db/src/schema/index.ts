@@ -187,11 +187,13 @@ export {
   type FilePurposeName,
   type FileTypeName,
   type StoredPurposeName,
+  type StoredTypeName,
   storedFile,
   tenantStorage,
   UPLOAD_STATES,
   type UploadStateName,
   uploadSession,
+  XLSX_TYPE,
 } from './files.ts';
 export { FLAG_MODES, type FlagMode, featureFlag, featureFlagTenant } from './flags.ts';
 export {
@@ -204,6 +206,35 @@ export {
   user,
   verification,
 } from './identity.ts';
+export {
+  messagingDaily,
+  messagingStop,
+  OPT_IN_STATES,
+  type OptInState,
+  verifiedPhone,
+  WHATSAPP_CAUSES,
+  WHATSAPP_STATUSES,
+  WHATSAPP_TEST_STATES,
+  type WhatsAppCause,
+  type WhatsAppStatus,
+  type WhatsAppTestState,
+  whatsappOptIn,
+  whatsappRiskAcceptance,
+  whatsappSeen,
+  whatsappSession,
+  whatsappTest,
+} from './messaging.ts';
+export {
+  PLATFORM_WHATSAPP_ID,
+  PROOF_PURPOSES,
+  PROOF_STATES,
+  type ProofPurpose,
+  type ProofState,
+  phoneClaim,
+  phoneProof,
+  platformInbound,
+  platformWhatsapp,
+} from './messaging-platform.ts';
 export {
   billingDeviceCounter,
   OFFLINE_CHANGE_ENTITIES,
@@ -275,6 +306,7 @@ export {
 } from './queue.ts';
 export {
   QUEUE_CALL_KINDS,
+  QUEUE_CALL_VOICE,
   QUEUE_DELAY_KINDS,
   QUEUE_DELAY_REASONS,
   queueCall,
@@ -289,7 +321,19 @@ export {
 } from './queue-screens.ts';
 export { queueSetting } from './queue-settings.ts';
 export { queueTicketToken, TICKET_TOKEN_ORIGINS } from './queue-tickets.ts';
+export {
+  CALL_RESULT_REASONS,
+  CALL_RESULTS,
+  queueCallResult,
+  queueVoice,
+  queueVoiceRoom,
+  queueVoiceScreen,
+  SOUND_REPORTS,
+  type StoredVoicePeriod,
+} from './queue-voice.ts';
 export { realtimeOutbox } from './realtime.ts';
+export { type ReportFileStateName, reportFile } from './report-files.ts';
+export * from './reports.ts';
 export {
   CLOSURE_REASONS,
   EXCEPTION_KINDS,
@@ -317,6 +361,7 @@ export {
   TENANT_SETTING_SCOPES,
   type TenantSettingScope,
 } from './settings.ts';
+export * from './statements.ts';
 export {
   SUPPORT_END_REASONS,
   SUPPORT_MINUTES,

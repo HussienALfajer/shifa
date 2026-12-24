@@ -88,6 +88,21 @@ describe('the A-01 catalogue and grants', () => {
       ['files.use', false],
       // A-08-02: printing issued prescriptions and reports (OD-261), switchable per member
       ['clinical.documents.print', true],
+      // A-09-02: messages and a patient's phone at reception (spec A-09 Permissions)
+      ['messages.view', false],
+      ['messages.send', false],
+      ['messages.setup.manage', true],
+      ['patients.phone.verify', true],
+      // A-12-02: the clinic's money reports, switchable per member, and the visit reports
+      ['reports.finance', true],
+      ['reports.activity', false],
+      // A-12-03: a report as a file, the doctors' statements and their payments
+      ['reports.export', true],
+      ['commissions.view', false],
+      ['commissions.approve', false],
+      ['commissions.pay', true],
+      ['commissions.own', false],
+      ['commissions.own_live', true],
     ]);
   });
 
@@ -110,13 +125,20 @@ describe('the A-01 catalogue and grants', () => {
       'clinic.capabilities.view',
       'clinic.settings.manage',
       'clinical.setup.manage',
+      'commissions.approve',
+      'commissions.pay',
+      'commissions.view',
       'files.use',
       'members.manage',
       'members.view',
+      'messages.send',
+      'messages.setup.manage',
+      'messages.view',
       'patients.archive',
       'patients.fields.manage',
       'patients.manage',
       'patients.merge',
+      'patients.phone.verify',
       'patients.read_log.view',
       'patients.view',
       'queue.call',
@@ -124,6 +146,9 @@ describe('the A-01 catalogue and grants', () => {
       'queue.offline',
       'queue.setup.manage',
       'queue.view',
+      'reports.activity',
+      'reports.export',
+      'reports.finance',
       'schedules.manage',
       'schedules.manage_own',
       'scheduling.setup.manage',
@@ -155,6 +180,12 @@ describe('the A-01 catalogue and grants', () => {
       'billing.charge',
       'clinical.documents.print',
       'files.use',
+      // A-09-02: all but the accountant see how messages stand
+      'messages.view',
+      // A-12-02: the visit reports of their own patients.
+      'reports.activity',
+      // A-12-03: their own approved statements; nobody has the open month by their role.
+      'commissions.own',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -165,6 +196,7 @@ describe('the A-01 catalogue and grants', () => {
       'queue.offline',
       'clinical.documents.print',
       'files.use',
+      'messages.view',
     ]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.
     expect(PRODUCTION_GRANTS.receptionist).toEqual([
@@ -178,6 +210,10 @@ describe('the A-01 catalogue and grants', () => {
       'billing.cash.session',
       'clinical.attachments.upload',
       'files.use',
+      // A-09-02: reception sends messages by hand and verifies a patient's phone
+      'messages.view',
+      'messages.send',
+      'patients.phone.verify',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([
@@ -195,6 +231,11 @@ describe('the A-01 catalogue and grants', () => {
       'billing.void',
       'billing.cash.approve',
       'files.use',
+      'reports.finance',
+      'reports.export',
+      // A-12-03: the statements to read and pay; approving them is the owner's.
+      'commissions.view',
+      'commissions.pay',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

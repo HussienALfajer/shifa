@@ -1,11 +1,12 @@
 // Scope binding (A-01b criterion 8, backlog M1): the guard checks a permission in one tenant,
 // branch and person, and hands exactly that scope to the handler (@CurrentScope()). TenantDb
 // opens withTenant() only with a scope issued here, so a handler cannot run in a tenant the guard
-// did not check: a copied, edited or hand-made object is no scope. Two documented exceptions:
+// did not check: a copied, edited or hand-made object is no scope. The exceptions, each documented:
 // linkScope(), a route bound to a verified link (invitation acceptance) takes the link's tenant,
 // because the person is not yet a member there; deviceScope() (A-05-06), a waiting-room TV takes
-// the clinic of a device token whose signature was checked. test/architecture/tenant-access
-// lists the only files that may call either.
+// the clinic of a device token whose signature was checked; ticketScope() (A-05-07) and
+// gatewayScope() (A-09-02) below. test/architecture/tenant-access lists the only files that may
+// call them.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
 export interface RequestScope {
@@ -65,8 +66,18 @@ export function ticketScope(scope: { tenantId: string }): RequestScope {
 }
 
 /**
- * True only for a scope the guard, linkScope(), deviceScope() or ticketScope() issued (and nobody changed: it
- * is frozen).
+ * The fourth exception (A-09-02): a WhatsApp event or the health check acts in one clinic without a
+ * person. Call only with the clinic named by a session whose container signed the webhook, or by the
+ * list of sessions due for a check, or by a super admin's audited stop (its owners are told); the
+ * clinic's session row is then read in that clinic.
+ */
+export function gatewayScope(scope: { tenantId: string }): RequestScope {
+  return issue({ tenantId: scope.tenantId, branchId: null, userId: NO_PERSON });
+}
+
+/**
+ * True only for a scope the guard, linkScope(), deviceScope(), ticketScope() or
+ * gatewayScope() issued (and nobody changed: it is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);

@@ -228,7 +228,7 @@ export const queueWrites = (api: Api) => ({
       api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...env, roomId } }),
     ),
   testScreen: (id: string) =>
-    queueResult(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } } })),
+    queueResult(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } }, body: {} })),
   ticket: (appointmentId: string) =>
     queueResult(() => api.GET('/queue/entries/{appointmentId}/ticket', entryPath(appointmentId))),
   search: (branchId: string, text: string) =>

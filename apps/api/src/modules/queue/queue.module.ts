@@ -8,9 +8,11 @@
 // clock from identity. A-05-05: it provides the appointments module's TODAY_CHANGES_PORT (global),
 // and every write signals through the realtime module (queue-store.ts). A-05-06: the branch's
 // waiting-room screens (pairing through identity's ScreenDevices, the TV's read by device token)
-// and their signals on each screen's channel.
+// and their signals on each screen's channel. A-10-03: the branch's voice (settings, mute, what each
+// screen did with each call) and the log of the calls.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { TODAY_CHANGES_PORT } from '../appointments/index.ts';
+import { CallLogService } from './call-log.service.ts';
 import { QueueCallsController } from './calls.controller.ts';
 import { QueueCallsService } from './calls.service.ts';
 import { QueueDayService } from './day-queue.service.ts';
@@ -34,6 +36,8 @@ import { QueueSettingsService } from './settings.service.ts';
 import { QueueTicketsController } from './tickets.controller.ts';
 import { TicketsService } from './tickets.service.ts';
 import { TodayChanges } from './today-changes.ts';
+import { QueueVoiceController } from './voice.controller.ts';
+import { VoiceSettingsService } from './voice-settings.service.ts';
 import { WalkInsService } from './walk-ins.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -63,6 +67,8 @@ export class QueueModule {
         PublicQueueController,
         // A-05-08: offline reception's snapshot and changes
         OfflineController,
+        // A-10-03: the branch's voice, the window's reports and «سجل النداءات»
+        QueueVoiceController,
       ],
       providers: [
         QueueMovesService,
@@ -82,6 +88,8 @@ export class QueueModule {
         OfflineCommandsService,
         OfflineApply,
         OfflineRegistration,
+        VoiceSettingsService,
+        CallLogService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
       ],

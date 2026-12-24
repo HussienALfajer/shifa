@@ -13,6 +13,7 @@ export {
   PlatformAdmin,
   Public,
   ReadInBody,
+  RequireAnyPermission,
   RequireEntitlement,
   RequireFlag,
   RequirePermission,
@@ -45,6 +46,7 @@ export { PRODUCTION_GRANTS } from './roles.ts';
 export {
   CurrentScope,
   deviceScope,
+  gatewayScope,
   linkScope,
   NO_PERSON,
   type RequestScope,

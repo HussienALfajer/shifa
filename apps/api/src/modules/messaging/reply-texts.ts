@@ -1,0 +1,22 @@
+// The few messages the API answers by itself in A-09-02 (Arabic, as every product text): the
+// opt-out's one confirmation, the owner's trial, and the platform's one reply to a proven phone,
+// which names the action and whom to turn to when it was not asked for (spec A-09 criterion 25).
+// None holds a link, a code, a number or a patient's name.
+import { OPT_IN_KEYWORD } from '@shifa/contracts';
+import type { ProofPurpose } from '@shifa/db';
+
+export const optedOutText = (clinicName: string): string =>
+  `أوقفنا رسائل ${clinicName} إلى هذا الرقم. لتفعيلها من جديد أرسل: ${OPT_IN_KEYWORD}`;
+
+export const trialText = (clinicName: string): string =>
+  `رسالة تجربة من ${clinicName}: هكذا تصل رسائل المواعيد إلى مرضاك. لا حاجة إلى الرد.`;
+
+const PROVEN: Record<ProofPurpose, string> = {
+  patient_sign_in:
+    'تم توثيق رقمك لتسجيل الدخول إلى تطبيق شفاء. إن لم تطلب ذلك فلا تُكمل، وأخبر عيادتك.',
+  staff_phone: 'تم توثيق رقمك في حسابك على شفاء. إن لم تطلب ذلك فأخبر مالك العيادة.',
+  staff_password:
+    'وصل طلب تعيين كلمة مرور جديدة لحسابك على شفاء من هذا الرقم. إن لم تطلب ذلك فأخبر مالك العيادة فورًا.',
+};
+
+export const provenText = (purpose: ProofPurpose): string => PROVEN[purpose];

@@ -22,6 +22,7 @@ import 'invoice_voided.dart';
 import 'money.dart';
 import 'offline_counter.dart';
 import 'open_invoice_ref.dart';
+import 'opt_in_invite.dart';
 import 'plan.dart';
 import 'queue_card.dart';
 import 'rate_now.dart';
@@ -176,6 +177,8 @@ class OfflineChangeDataSealedOfflinePatient extends OfflineChangeDataSealed
   @override
   final int noShowCount;
   @override
+  final OptInInvite? optIn;
+  @override
   final Sex sex;
 
   const OfflineChangeDataSealedOfflinePatient({
@@ -185,6 +188,7 @@ class OfflineChangeDataSealedOfflinePatient extends OfflineChangeDataSealed
     required this.fileNumber,
     required this.id,
     required this.noShowCount,
+    required this.optIn,
     required this.sex,
   });
 

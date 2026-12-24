@@ -25,6 +25,42 @@ The rules of [A-06's contract](../billing/A-06-screen-contract.md) hold unchange
 - **`ReportFile`**: `id`, `reportKey`, `format` (`xlsx`, `pdf`), `filters`, `state` (`preparing`, `ready`, `failed`, `expired`), `rows`, `bytes`, `createdAt`, `expiresAt`.
 - **`ExportJob`**: `id`, `state` (`waiting`, `running`, `stopped`, `ready`, `failed`, `deleted`, `expired`), `startedBy`, `startedAt`, `withFiles`, `clinical`, `place` (when waiting), `step` (`tables`, `books`, `files`, `seal`), `progressPct`, `parts[]` (`n`, `name`, `bytes`, `sha256`, `downloadedAt`), `expiresAt`, `mine`, `allowed[]` (`download`, `delete`, `cancel`, `restart`).
 
+### As built in A-12-02
+What the shapes above became; the drawings are unchanged.
+- A value (`figures[].value`, `series[].values[]`, `groups[].values[]`, `cells[]`) is a `ReportCell`: an object with one of `money`, `count`, `percent`, `text`, `code`, `date`, or none (an empty cell). A column's `type` gains `code` (a key the page words) and `rows` (its cells open their rows).
+- `GET /reports/:key/rows` answers its own `columns[]`; a group opens with `<column key>:<group key>`.
+- `branchIds` and `memberIds` travel in the query as ids joined by commas.
+- `unconverted[]` names its `figure`; `series[]` always has `day`, with `seriesKeys[]` beside it; `attention[]` has `report` (the report that lists it) in place of `link`.
+- `revenue` with doctors chosen has neither `received` nor `reconciliation`: money received belongs to receipts, not to a doctor's lines. `received` as a column exists only by branch, day and month.
+- A receipt is shared among its allocations, and an invoice among its lines, by the running total of the weights, rounded: the shares add up exactly.
+- The patients' `credit` stands in the clinic's base currency, beside the ages; it is everyone's only for a reader of every branch.
+- A receipt taken offline belongs to the moment the desk took it, for its day and its rate. Its invoice, when it was issued offline too, stands on the day it was uploaded: its number and its base value are of that moment.
+- Change in the receipt's own currency is valued at the receive rate, like its tenders, and earns no `rateGain`: an invoice paid whole collects what it issued.
+- `unconverted[].count` counts amounts, not documents (an invoice's lines one by one).
+- With «مرضاي فقط» on, a hidden chart has an empty name and phone in every report, as in the calendar.
+- Days are 2000 to 2099 (400 otherwise). 429 `rate_limited`: past 120 reads by one member in a minute, or too many reports of over 92 days waiting. 503 `report_timeout`: ask for a shorter period.
+- `appointments` has the figure `walkIns` (gap 9). A group or a line of `installments` carries `installment` (`id`, `phone`, `overdueDays`, `lastCall`).
+
+### As built in A-12-03
+What the shapes above became; the drawings are unchanged.
+- **Statement**: `lines[]` are the month's own; a refund of an earlier month's collection is in `adjustments[]` from the start, so it is taken at the rule it was earned by. `adjustments[]` also carry `invoiceId`, `patientName`, `service`. `ladder.pct` is null with no rule, or with more than one in the month (then read `rules[]`).
+- `version` counts the approval and every payment; it is `expectVersion` when paying. `checks` is null once approved. `GET …/:month?all=true` answers every line, for printing.
+- `patientName` is null for a chart the reader may not see («مرضاي فقط»).
+- **A support session** reads statements with `paid`, `remaining` and `payouts` null, and pays nothing.
+- **Approve** also answers `already_approved` for a month behind an approved one that held nothing. `acceptNoRule` is needed when any line has no rule, not only when the whole month has none.
+- **Pay**: the body has `amount` (the preview's `rounded`) and `rateId` (null for dollars); 409 `not_approved` before the approval; 400 `cash_unit` for an amount the notes cannot make. The preview's `amount` or `all: true`, never both.
+- Every payout route needs `commissions.view` beside `commissions.pay` (403 `forbidden`), since each answers a statement. A drawer pays only while its member is a cashier there.
+- `drawerHolds` is null, and `drawer_short` has no `holds`, for a payer who counts the drawer blind (no `billing.cash.approve`): «ادفع ما في الصندوق» is not offered then. An amount smaller than any note answers 400 `cash_unit`.
+- **Reverse** of a payment made outside the drawer needs no open drawer.
+- **Live switch** off removes the member's override; it is the same row as the team screen's.
+- `reversedBy` and `reverses` are the ids of payments.
+- **Report files**: `filters` in the ask are the report's own query. 429 `rate_limited` past five files of one member on their way. `rows` is what the file lists. `bytes` and `expiresAt` are null until it is ready; the 24 hours start then. An expired file's line stays one more day.
+- 409 `pdf_unavailable` when the PDF service is not set up; when it is only away for a while the file is tried three times, then `failed`.
+- The link answers 410 `expired` («اطلبه من جديد») also when its maker no longer has a role they asked with.
+- The link answers the file `inline` like every file link; the page names it with the `download` attribute.
+- **The Excel file** has what the page has: the figures, one sheet for each group and one for the rows, an amount beside its currency. The drawing's «الخدمة» and «الطبيب» on every row and the column of the previous period are only there where the report's own rows have them.
+- The `revenue` and `expenses` reports gain `doctorPayouts`, beside the figures and never in them (without a rate: in `unconverted[]`); `rounding` gains the payouts' fractions; the sessions and the Z report gain `doctor_payout`; the home gains `unapproved`.
+
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 

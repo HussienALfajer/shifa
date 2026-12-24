@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { TABLE_CLASSIFICATION } from '../src/schema/classification.ts';
 import { ensureWorkerDatabase, ownerDb } from '../test-harness/index.ts';
 import { type Catalog, checkRlsPresence } from './architecture/rls-presence.ts';
+import { MESSAGING_COLUMN_GRANTS } from './privileges.expected.ts';
 
 /** `role table.column PRIV`, sorted: every column-level grant to an application role. */
 const EXPECTED_COLUMN_GRANTS = [
@@ -165,6 +166,13 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app report_draft.updated_at UPDATE',
   'shifa_app report_draft.updated_by UPDATE',
   'shifa_app report_draft.version UPDATE',
+  // A-12-03: a report file is made, kept a day and let go
+  'shifa_app report_file.attempts UPDATE',
+  'shifa_app report_file.bytes UPDATE',
+  'shifa_app report_file.expires_at UPDATE',
+  'shifa_app report_file.file_id UPDATE',
+  'shifa_app report_file.next_attempt_at UPDATE',
+  'shifa_app report_file.state UPDATE',
   'shifa_app session.active_branch_id SELECT',
   'shifa_app session.active_tenant_id SELECT',
   'shifa_app session.created_at SELECT',
@@ -319,7 +327,9 @@ describe('column-level grants', () => {
   it('match the reviewed list exactly', async () => {
     const db = ownerDb(await ensureWorkerDatabase('9997'));
     const { rows } = await db.execute<{ g: string }>(columnGrants);
-    expect(rows.map((r) => r.g)).toEqual(EXPECTED_COLUMN_GRANTS);
+    expect(rows.map((r) => r.g).sort()).toEqual(
+      [...EXPECTED_COLUMN_GRANTS, ...MESSAGING_COLUMN_GRANTS].sort(),
+    );
   });
 
   it('a stray column grant fails the comparison (red case)', async () => {

@@ -196,7 +196,8 @@ export class VoicePackUploads {
         .insert(voicePackClip)
         .values(some.map(({ key, sha256, ms }) => ({ packId: pack.id, key, sha256, ms })));
     }
-    return pack;
+    // No screen holds a version that was never published.
+    return { ...pack, screens: 0 };
   }
 
   /** The person's own upload: 404 when it is another's or over. */
