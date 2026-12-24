@@ -101,6 +101,7 @@ describe('plan seeds (criterion 1)', () => {
       'limits.branches',
       'limits.custom_fields',
       'limits.practitioners',
+      'messaging.whatsapp',
       'public.booking',
     ]);
   });
@@ -118,7 +119,8 @@ describe('shifa_app (read only)', () => {
       plans: (await tx.select().from(planFeature)).length,
       overrides: await tx.select().from(tenantOverride),
     }));
-    expect(seen.plans).toBe(12);
+    // Three limits, messaging.whatsapp (A-09-02) and public.booking (A-11a-02), for three plans.
+    expect(seen.plans).toBe(15);
     expect(seen.overrides).toMatchObject([{ tenantId: A, value: 15 }]);
   });
 

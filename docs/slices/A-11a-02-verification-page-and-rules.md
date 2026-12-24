@@ -35,21 +35,21 @@ All by Claude (delegated).
 - **The privacy text** is version 1, in the code; its legal review is in the [backlog](../backlog.md).
 
 ## Database
-Migrations `20261224130255_a11_public_directory` and `20261224130257_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
+Migrations `20261224133845_a11_public_directory` and `20261224133847_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
 Rollback: the earlier build runs with them in place, as nothing older reads them. Turning `public.booking` off closes a clinic's page at once.
 
 ## Evidence
 Files are in `apps/api/test/`.
 | Criterion | Proven by |
 |---|---|
-| 1–4, 48, 49, 51 | `verification/states.test.ts`: every state, one paper sent again, two super admins at once, stop and reopen, the licence's end |
-| 2, 3, 5, 48 | `verification/papers.test.ts`, `deletion.test.ts`, `paper-image.test.ts`: who may open one, sealed bytes, deletion by a fake clock |
+| 1–4, 48, 49, 51 | `doctor-verification/states.test.ts`: every state, one paper sent again, two super admins at once, stop and reopen, the licence's end |
+| 2, 3, 5, 48 | `doctor-verification/papers.test.ts`, `deletion.test.ts`, `paper-image.test.ts`: who may open one, sealed bytes, deletion by a fake clock |
 | 6, 7, 43, 44 | `public-page/address.test.ts`, `listing.test.ts`: reserved, taken and old addresses, publish and stop |
 | 8, 42, 46, 47 | `public-page/listing.test.ts`: each condition removed in turn; `profile.test.ts`: two clinics |
 | 9, 45, 61 | `public-page/profile.test.ts`: text, photo made again without its data, hidden by the owner |
 | 10, 54–56, 63 | `public-page/address.test.ts` (fee, visits, poster), `online-rules.test.ts` (types, price, what to bring), `states.test.ts` (same licence) |
 | 11, 13–15, 30, 31, 64 | `public-page/online-rules.test.ts`, `online-times.test.ts`: each rule at its edges, in the branch's zone |
-| 50 | `verification/places.test.ts`, `public-page/map-tiles.test.ts` |
+| 50 | `doctor-verification/places.test.ts`, `public-page/map-tiles.test.ts` |
 | 52 | `public-page/public-leaks.test.ts`: every public answer, its headers and the log; `telemetry/verification-leak.test.ts` |
 | Isolation | `packages/db/test/public-directory.test.ts`, the isolation cases, the route and support matrices |
 

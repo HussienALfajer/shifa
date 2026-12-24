@@ -29,7 +29,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { createPerson, setPassword, userIdByPhone } from './accounts.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { ADMIN_SETUP_IDENTIFIER, linkTokenHash } from './links.ts';
-import { checkPasswordRules, type PasswordProblem } from './password-rules.ts';
+import { checkPasswordRules, passwordError } from './password-rules.ts';
 import { SessionIssuer } from './session-issuer.ts';
 import { SessionsService } from './sessions.service.ts';
 import { AUTH_DB } from './tokens.ts';
@@ -55,14 +55,6 @@ type Found =
       phoneE164: string;
       expiresAt: Date;
     };
-
-const PASSWORD_ERRORS: Record<PasswordProblem, ApiError> = {
-  too_short: new ApiError(400, 'password_too_short'),
-  // Longer than 128 is refused by the contract before this; same code for the rare rest.
-  too_long: new ApiError(400, 'password_too_short'),
-  common: new ApiError(400, 'password_common'),
-  contains_phone: new ApiError(400, 'password_contains_phone'),
-};
 
 export const linkInvalid = () => new ApiError(404, 'link_invalid');
 
@@ -131,7 +123,7 @@ export class SetupLinksService {
       throw new ApiError(409, 'conflict');
     }
     const problem = checkPasswordRules(password, found.phoneE164);
-    if (problem) throw PASSWORD_ERRORS[problem];
+    if (problem) throw passwordError(problem);
     const hash = await hashPassword(password);
     const userId =
       found.kind === 'clinic'
@@ -247,9 +239,12 @@ export class SetupLinksService {
     });
   }
 
-  /** A valid clinic link of this token (invitations, A-01-04), or 404 `link_invalid`. */
-  async findClinicLink(token: string): Promise<ClinicLink> {
-    const found = await this.#find(token);
+  /**
+   * A valid clinic link by its token's hash (invitations: from the link's own page, or found by
+   * the invited person's verified phone, A-09-02), or 404 `link_invalid`.
+   */
+  async findClinicLink(tokenHash: string): Promise<ClinicLink> {
+    const found = await this.#findByHash(tokenHash);
     if (found.kind !== 'clinic') throw linkInvalid();
     return found;
   }
@@ -280,9 +275,12 @@ export class SetupLinksService {
   }
 
   /** The valid link of this token, or 404 `link_invalid`; never says why. */
-  async #find(token: string): Promise<Found> {
+  #find(token: string): Promise<Found> {
+    return this.#findByHash(linkTokenHash(token));
+  }
+
+  async #findByHash(hash: string): Promise<Found> {
     const now = this.clock.now();
-    const hash = linkTokenHash(token);
     const clinic = await this.authDb.withSetupLink(hash, (tx) => clinicLink(tx));
     if (clinic) {
       if (clinic.usedAt || clinic.replacedAt || clinic.expiresAt <= now) throw linkInvalid();

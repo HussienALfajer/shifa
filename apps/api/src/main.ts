@@ -17,6 +17,7 @@ import {
   loadStorageConfig,
 } from './config/env.ts';
 import { loadPdfConfig } from './config/pdf.ts';
+import { loadWhatsAppConfig } from './config/whatsapp.ts';
 import {
   assertEntitlementKeysKnown,
   EntitlementCatalogue,
@@ -48,6 +49,7 @@ function readConfig() {
       realtime: loadRealtimeConfig(process.env),
       storage: loadStorageConfig(process.env),
       pdf: loadPdfConfig(process.env),
+      whatsapp: loadWhatsAppConfig(process.env),
     };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
@@ -137,6 +139,8 @@ async function main(): Promise<void> {
     pdf: config.pdf,
     // A-11a-02: without MAP_TILES_PATH the map's tiles answer 503.
     mapTilesPath: config.mapTilesPath,
+    // A-09-02: without the WHATSAPP_* keys no number can be linked and no phone verified.
+    whatsapp: { config: config.whatsapp, health: true },
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

@@ -115,9 +115,12 @@ describe('a doctor in two clinics (journey)', () => {
         clinicName: expect.any(String) as unknown,
         roles: [{ role: 'doctor', branchName: 'فرع الجميلية' }],
         expiresAt: expect.any(String) as unknown,
+        // The phone is not verified (A-09-02): answered on the link only.
+        canAnswer: false,
+        expired: false,
       },
     ]);
-    // Answered on its own link (OD-91), never by id from the chooser.
+    // Answered on its own link (OD-91), never by id while the phone is unverified.
     const accepted = await acceptByLink(doctor);
     expect(accepted.statusCode, accepted.body).toBe(204);
 
@@ -295,19 +298,16 @@ describe('invitations in the chooser (OD-90, OD-91)', () => {
     ]);
   });
 
-  it('no route answers an invitation by id; someone else never sees it', async () => {
+  it('an unverified phone answers no invitation by id; someone else never sees it', async () => {
     const a = await world.clinic();
     const b = await world.clinic();
     const doctor = await doctorInvitedByB(a, b, b.branchId);
     const stranger = await activeMember(world, a, [{ role: 'receptionist', branchId: null }]);
     for (const action of ['accept', 'decline']) {
-      const res = await post(
-        world.app,
-        `/me/invitations/${doctor.invitation.membershipId}/${action}`,
-        {},
-        doctor.cookie,
-      );
-      expect(res.statusCode).toBe(404);
+      const url = `/me/invitations/${doctor.invitation.membershipId}/${action}`;
+      const own = await post(world.app, url, {}, doctor.cookie);
+      expect([own.statusCode, errorCode(own)]).toEqual([409, 'phone_unverified']);
+      expect((await post(world.app, url, {}, stranger.cookie)).statusCode).toBe(404);
     }
     expect((await myClinics(stranger.cookie)).invitations).toEqual([]);
     expect((await myClinics(doctor.cookie)).invitations).toHaveLength(1);

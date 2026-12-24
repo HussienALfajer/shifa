@@ -15,8 +15,9 @@ export interface ContractRequest {
   /**
    * Raw bytes instead of a JSON body (A-07-08: an upload's chunk): `application/octet-stream`, at
    * most `maxBytes` and never more than the API's body limit. The handler's `@Body()` is a Buffer.
+   * With `mediaType: 'application/json'` (A-09-02: a signed webhook) the JSON's own bytes, unparsed.
    */
-  binary?: { readonly maxBytes: number };
+  binary?: { readonly maxBytes: number; readonly mediaType?: 'application/json' };
 }
 
 /** The media type of a `binary` request body. */

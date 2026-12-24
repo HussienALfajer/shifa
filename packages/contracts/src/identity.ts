@@ -166,7 +166,13 @@ export const authEndOtherSessions = defineContract({
 
 /** The signed-in person (A-01a criterion 10a). The phone goes to its owner only. */
 export const MyProfile = z
-  .object({ userId: z.uuid(), name: z.string(), phoneE164: z.string() })
+  .object({
+    userId: z.uuid(),
+    name: z.string(),
+    phoneE164: z.string(),
+    /** When the person proved the phone is theirs (A-09-02); null: not yet, or changed since. */
+    phoneVerifiedAt: z.iso.datetime().nullable(),
+  })
   .meta({ id: 'MyProfile' });
 export type MyProfile = z.infer<typeof MyProfile>;
 

@@ -11,6 +11,7 @@ class MyProfile {
   const MyProfile({
     required this.name,
     required this.phoneE164,
+    required this.phoneVerifiedAt,
     required this.userId,
   });
 
@@ -19,6 +20,8 @@ class MyProfile {
 
   final String name;
   final String phoneE164;
+  @JsonKey(includeIfNull: true)
+  final DateTime? phoneVerifiedAt;
   final String userId;
 
   Map<String, Object?> toJson() => _$MyProfileToJson(this);

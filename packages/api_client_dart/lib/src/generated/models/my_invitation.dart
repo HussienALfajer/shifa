@@ -11,7 +11,9 @@ part 'my_invitation.g.dart';
 @JsonSerializable()
 class MyInvitation {
   const MyInvitation({
+    required this.canAnswer,
     required this.clinicName,
+    required this.expired,
     required this.expiresAt,
     required this.id,
     required this.roles,
@@ -20,7 +22,9 @@ class MyInvitation {
   factory MyInvitation.fromJson(Map<String, Object?> json) =>
       _$MyInvitationFromJson(json);
 
+  final bool canAnswer;
   final String clinicName;
+  final bool expired;
   final DateTime expiresAt;
   final String id;
   final List<InvitationRole> roles;

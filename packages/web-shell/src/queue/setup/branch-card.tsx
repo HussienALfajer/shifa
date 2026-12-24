@@ -47,6 +47,7 @@ export function sampleTicket(
     url: `${window.location.origin}/q/sample`,
     provisional: false,
     copy: false,
+    optIn: null,
   };
 }
 

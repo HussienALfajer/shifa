@@ -99,6 +99,14 @@ export const PRODUCTION_PERMISSIONS = [
   // a doctor their own only, decided in the handlers).
   { key: 'public.page.manage', sensitive: false },
   { key: 'booking.online.manage', sensitive: false },
+  // A-09-02 (spec A-09 Permissions; PLT-46): how a patient's messages stand and the opt-in card;
+  // sending by hand and answering requests (the routes from A-09-04); events and texts, sensitive,
+  // the owner's (A-09-03); confirming a patient's phone at reception, sensitive. The clinic's number
+  // itself is its owner's alone, so its routes carry an owner's key that nobody can be given.
+  { key: 'messages.view', sensitive: false },
+  { key: 'messages.send', sensitive: false },
+  { key: 'messages.setup.manage', sensitive: true },
+  { key: 'patients.phone.verify', sensitive: true },
   // A-12-02 (spec A-12 Permissions; PLT-46): the money reports and every clinic total (the owner
   // and the accountant; sensitive, switchable), and the visit reports (the owner; a doctor their
   // own, decided in the handler). Receivables and installments open with `billing.view`.

@@ -91,6 +91,11 @@ describe('the A-01 catalogue and grants', () => {
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],
+      // A-09-02: messages and a patient's phone at reception (spec A-09 Permissions)
+      ['messages.view', false],
+      ['messages.send', false],
+      ['messages.setup.manage', true],
+      ['patients.phone.verify', true],
       // A-12-02: the clinic's money reports, switchable per member, and the visit reports
       ['reports.finance', true],
       ['reports.activity', false],
@@ -120,10 +125,14 @@ describe('the A-01 catalogue and grants', () => {
       'files.use',
       'members.manage',
       'members.view',
+      'messages.send',
+      'messages.setup.manage',
+      'messages.view',
       'patients.archive',
       'patients.fields.manage',
       'patients.manage',
       'patients.merge',
+      'patients.phone.verify',
       'patients.read_log.view',
       'patients.view',
       'public.page.manage',
@@ -166,6 +175,8 @@ describe('the A-01 catalogue and grants', () => {
       'clinical.documents.print',
       'files.use',
       'booking.online.manage',
+      // A-09-02: all but the accountant see how messages stand
+      'messages.view',
       // A-12-02: the visit reports of their own patients.
       'reports.activity',
     ]);
@@ -178,6 +189,7 @@ describe('the A-01 catalogue and grants', () => {
       'queue.offline',
       'clinical.documents.print',
       'files.use',
+      'messages.view',
     ]);
     // A-02-03: every clinic role reads what its clinic may use; a super admin never does.
     expect(PRODUCTION_GRANTS.receptionist).toEqual([
@@ -192,6 +204,10 @@ describe('the A-01 catalogue and grants', () => {
       'clinical.attachments.upload',
       'files.use',
       'booking.online.manage',
+      // A-09-02: reception sends messages by hand and verifies a patient's phone
+      'messages.view',
+      'messages.send',
+      'patients.phone.verify',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([

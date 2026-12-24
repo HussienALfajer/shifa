@@ -19,6 +19,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | Traces, logs, metrics and errors locally (`pnpm obs:*`, PLT-52 scrubbing) | [process/observability.md](process/observability.md) |
 | Backups, point-in-time restore and the restore drill (`pnpm backup:*`, PLT-51) | [process/backup-restore.md](process/backup-restore.md) |
 | Files of the clinics: Garage locally (`pnpm storage:*`), production keys, changing the root key | [process/file-storage.md](process/file-storage.md) |
+| The WhatsApp gateway: WAHA locally (`pnpm whatsapp:*`), linking, health, warnings, changing the image | [process/whatsapp-gateway.md](process/whatsapp-gateway.md) |
 | The voice pack: making it (`pnpm voice:pack`), correcting clips, what the check demands | [process/voice-pack.md](process/voice-pack.md) |
 | PDFs of issued documents: Gotenberg locally (`pnpm pdf:*`), copies that stay pending, changing the image | [process/pdf-service.md](process/pdf-service.md) |
 | The map of the public page: its file, how it is made and renewed | [process/map-tiles.md](process/map-tiles.md) |

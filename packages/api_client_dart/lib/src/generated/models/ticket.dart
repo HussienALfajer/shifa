@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'opt_in_invite.dart';
 import 'queue_ticket_width.dart';
 
 part 'ticket.g.dart';
@@ -17,6 +18,7 @@ class Ticket {
     required this.copy,
     required this.expectedAt,
     required this.label,
+    required this.optIn,
     required this.printedAt,
     required this.provisional,
     required this.ticketNumber,
@@ -34,6 +36,8 @@ class Ticket {
   @JsonKey(includeIfNull: true)
   final DateTime? expectedAt;
   final String label;
+  @JsonKey(includeIfNull: true)
+  final OptInInvite? optIn;
   final DateTime printedAt;
   final bool provisional;
   final int ticketNumber;

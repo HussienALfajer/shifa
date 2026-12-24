@@ -12,6 +12,14 @@ export {
   isCommonPassword,
   type PasswordProblem,
 } from './password-rules.ts';
+export { type FoundClaim, PhoneClaims } from './phone-claims.ts';
+export { PhoneProofs, type ProofMessage } from './phone-proofs.ts';
+export {
+  PlatformNumber,
+  type PlatformSessionChange,
+  type PlatformSessionRow,
+} from './platform-number.ts';
+export { foldText } from './proof-code.ts';
 export { networkOf, ScreenDevices } from './screen-devices.ts';
 export { CLEAR_SUPPORT_COOKIE, SESSION_COOKIE, SUPPORT_COOKIE } from './session-cookie.ts';
 export {

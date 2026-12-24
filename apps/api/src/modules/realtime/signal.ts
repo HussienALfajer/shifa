@@ -97,6 +97,29 @@ export async function attachmentSignal(
   written = true;
 }
 
+/** A member's own channel: `member:<tenant>:<membership>`; no branch is needed (A-09-02). */
+export const memberChannel = (tenantId: string, memberId: string): string =>
+  `member:${tenantId}:${memberId}`;
+
+/** Writes one signal for each of `memberIds`' own channels in the caller's transaction. */
+export async function memberSignal(
+  tx: Tx,
+  tenantId: string,
+  memberIds: readonly string[],
+  payload: RealtimeSignal,
+): Promise<void> {
+  if (memberIds.length === 0) return;
+  const parsed = SignalSchema.parse(payload);
+  await tx.insert(realtimeOutbox).values(
+    memberIds.map((id) => ({
+      tenantId,
+      channel: memberChannel(tenantId, id),
+      payload: parsed,
+    })),
+  );
+  written = true;
+}
+
 /** Writes one signal for the branch's staff channel in the caller's transaction. */
 export async function signal(
   tx: Tx,

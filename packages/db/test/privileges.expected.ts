@@ -1,6 +1,8 @@
 // Table privileges of shifa_auth and shifa_platform (A-01-01, ADR-0043), kept beside
 // privileges.test.ts, which spreads them into its matrix with shifa_app's. Every table not listed:
 // none.
+import { PUBLIC_APP } from './privileges.public.ts';
+
 export type Priv =
   | 'SELECT'
   | 'INSERT'
@@ -83,69 +85,67 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   document_print: ['SELECT', 'INSERT'],
 };
 
-/** What shifa_app holds on the verification and public-page tables (A-11a-02). */
-const PUBLIC_APP: Readonly<Record<string, readonly Priv[]>> = {
-  // A person's own rows; what a decision writes is no column of these grants (below)
-  doctor_verification: ['SELECT', 'INSERT'],
-  doctor_profile: ['SELECT', 'INSERT'],
-  verification_paper: ['SELECT', 'INSERT'],
-  doctor_photo: ['SELECT', 'INSERT', 'DELETE'],
-  // SELECT by column: why the platform changed an address stays the platform's (below)
-  public_address: ['INSERT'],
-  published_clinic: ['SELECT', 'INSERT'],
-  public_page: ['SELECT', 'INSERT', 'UPDATE'],
-  doctor_listing: ['SELECT', 'INSERT', 'UPDATE'],
-  online_rule: ['SELECT', 'INSERT', 'UPDATE'],
-  public_visit_daily: ['SELECT', 'INSERT', 'UPDATE'],
-  branch_place_check: ['SELECT', 'INSERT'],
+/** What shifa_app holds on the messaging tables (A-09-02). */
+const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
+  whatsapp_session: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_risk_acceptance: ['SELECT', 'INSERT'],
+  whatsapp_opt_in: ['SELECT', 'INSERT', 'UPDATE'],
+  verified_phone: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_test: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_seen: ['SELECT', 'INSERT', 'DELETE'],
+  messaging_daily: ['SELECT', 'INSERT', 'UPDATE'],
+  messaging_stop: ['SELECT'],
 };
 
-/** Column UPDATE grants of the same tables: `[role, table, columns]`. */
-const PUBLIC_UPDATES: readonly [role: string, table: string, columns: string][] = [
-  [
-    'shifa_app',
-    'doctor_verification',
-    'sent_name name_key sent_specialty sent_licence licence_key sent_licence_ends_on sent_at sent_clinic_id sent_city_id version last_command_id updated_at',
-  ],
-  ['shifa_app', 'doctor_profile', 'request bio photo_id version last_command_id updated_at'],
-  ['shifa_app', 'verification_paper', 'state mime received pages uploaded_at sent_at delete_after'],
-  ['shifa_app', 'published_clinic', 'content built_at'],
-  [
-    'shifa_app',
-    'branch_place_check',
-    'state note branch_name city_id place changed_at changed_by_name version',
-  ],
-  [
-    'shifa_platform',
-    'doctor_verification',
-    'approved_licence approved_licence_ends_on approved_licence_key decision decided_at decided_by decided_by_name stop_reason opened_by opened_by_name opened_at version last_command_id updated_at',
-  ],
-  [
-    'shifa_platform',
-    'doctor_profile',
-    'standing request approved_name approved_specialty verified_at updated_at',
-  ],
-  ['shifa_platform', 'verification_paper', 'state note wrapped_key delete_after deleted_at'],
-  [
-    'shifa_platform',
-    'public_address',
-    'redirects_until changed_at change_reason command_id version',
-  ],
-  [
-    'shifa_platform',
-    'branch_place_check',
-    'state note checked_place decided_at decided_by decided_by_name version last_command_id',
-  ],
-];
+/** All of the above, for shifa_app's row in privileges.test.ts. */
+export const AREAS_APP = { ...CLINICAL_APP, ...MESSAGING_APP, ...PUBLIC_APP };
 
-/** As `privileges-columns.test.ts` lists them: `role table.column PRIVILEGE`. */
-export const PUBLIC_COLUMN_GRANTS: readonly string[] = [
-  ...PUBLIC_UPDATES.flatMap(([role, table, columns]) =>
-    columns.split(' ').map((c) => `${role} ${table}.${c} UPDATE`),
-  ),
-  ...'address clinic_id redirects_until changed_at command_id version created_at'
-    .split(' ')
-    .map((c) => `shifa_app public_address.${c} SELECT`),
+const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
+  columns.map((column) => `${role} ${table}.${column} ${priv}`);
+
+/** The column grants of the messaging tables (A-09-02), beside privileges-columns.test.ts's list. */
+export const MESSAGING_COLUMN_GRANTS: readonly string[] = [
+  // The clinic knows whether all sending is stopped and why; never the platform's number.
+  ...grants('shifa_app', 'platform_whatsapp', 'SELECT', [
+    'id',
+    'stop_changed_at',
+    'stop_reason',
+    'stopped_all',
+  ]),
+  // What the gateway says of the platform's session; never the stop.
+  ...grants('shifa_auth', 'platform_whatsapp', 'UPDATE', [
+    'checked_at',
+    'gateway_down_at',
+    'last_seen_at',
+    'linked_at',
+    'number_e164',
+    'removal_owed',
+    'scan_started_at',
+    'status',
+    'status_at',
+    'updated_at',
+  ]),
+  // Counts of the day: no hash, person or purpose.
+  ...grants('shifa_platform', 'phone_proof', 'SELECT', [
+    'created_at',
+    'expires_at',
+    'state',
+    'verified_at',
+  ]),
+  ...grants('shifa_platform', 'platform_inbound', 'SELECT', ['hidden', 'received_at']),
+  // A clinic's session without its number or who linked it.
+  ...grants('shifa_platform', 'whatsapp_session', 'SELECT', [
+    'cause',
+    'cause_at',
+    'gateway_down_at',
+    'last_seen_at',
+    'linked_at',
+    'needs_resume',
+    'paused_until',
+    'status',
+    'status_at',
+    'tenant_id',
+  ]),
 ];
 
 export const AUTH_AND_PLATFORM: Readonly<
@@ -160,6 +160,12 @@ export const AUTH_AND_PLATFORM: Readonly<
     auth_throttle: DML,
     // A-05-06: TV pairing codes before any clinic is known
     screen_pairing: DML,
+    // A-09-02: phones being proven, reception claims and the platform number's messages; the
+    // platform's session (what changes by column)
+    phone_proof: DML,
+    phone_claim: DML,
+    platform_inbound: DML,
+    platform_whatsapp: ['SELECT'],
     tenant: ['SELECT'],
     membership: ['SELECT'],
     setup_link: ['SELECT'],
@@ -218,6 +224,11 @@ export const AUTH_AND_PLATFORM: Readonly<
     verification_paper: ['SELECT'],
     public_address: ['SELECT', 'INSERT'],
     branch_place_check: ['SELECT'],
+    // A-09-02: the platform's number and the stop of all sending, a clinic's stop, and each clinic's
+    // daily counters (read only); a clinic's session state by column
+    platform_whatsapp: ['SELECT', 'INSERT', 'UPDATE'],
+    messaging_stop: ['SELECT', 'INSERT', 'UPDATE'],
+    messaging_daily: ['SELECT'],
     // A-10-02: voice packs (voice pack actions, policies): an upload is deleted once over; a pack's
     // check and an upload's content by column (privileges-columns.test.ts); the rest append-only
     voice_pack_upload: ['SELECT', 'INSERT', 'DELETE'],
@@ -227,10 +238,4 @@ export const AUTH_AND_PLATFORM: Readonly<
     voice_clip_mark: ['SELECT', 'INSERT'],
     voice_pack_release: ['SELECT', 'INSERT'],
   },
-};
-
-/** What shifa_app holds on the tables kept in this file. */
-export const LATER_APP: Readonly<Record<string, readonly Priv[]>> = {
-  ...CLINICAL_APP,
-  ...PUBLIC_APP,
 };

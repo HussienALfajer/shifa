@@ -46,6 +46,7 @@ export { PRODUCTION_GRANTS } from './roles.ts';
 export {
   CurrentScope,
   deviceScope,
+  gatewayScope,
   linkScope,
   NO_PERSON,
   publicScope,

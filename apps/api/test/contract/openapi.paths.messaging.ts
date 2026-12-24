@@ -1,0 +1,28 @@
+// The messaging and phone verification paths of the production OpenAPI document (openapi.test.ts;
+// slice A-09-02), kept apart for the file-length limit.
+export const MESSAGING_PATHS = [
+  '/auth/password-reset',
+  '/auth/password-reset/{id}',
+  '/auth/password-reset/{id}/complete',
+  '/me/invitations/{id}/accept',
+  '/me/invitations/{id}/decline',
+  '/me/phone/verification',
+  '/me/phone/verification/{id}',
+  '/messaging/opt-in',
+  '/messaging/whatsapp',
+  '/messaging/whatsapp/link',
+  '/messaging/whatsapp/qr',
+  '/messaging/whatsapp/resume',
+  '/messaging/whatsapp/risk',
+  '/messaging/whatsapp/test',
+  '/messaging/whatsapp/test/{id}',
+  '/patients/phone-claims/find',
+  '/patients/phone-claims/{id}/confirm',
+  '/platform/clinics/{id}/messaging',
+  '/platform/clinics/{id}/messaging/stop',
+  '/platform/messaging',
+  '/platform/messaging/link',
+  '/platform/messaging/qr',
+  '/platform/messaging/stop-all',
+  '/webhooks/whatsapp/{container}',
+];

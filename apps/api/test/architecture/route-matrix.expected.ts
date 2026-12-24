@@ -10,6 +10,7 @@
 import type { Role } from '../../src/access/roles.ts';
 import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
 import { CLINIC_SAMPLES } from './route-matrix.clinic-samples.ts';
+import { MESSAGING_CREDENTIAL_ROUTES } from './route-matrix.messaging.ts';
 import { PUBLIC_ADDRESS_ROUTES } from './route-matrix.public.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
@@ -163,6 +164,8 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   'GET /public/queue/:token',
   // A-11a-02: a published clinic's address in the path; the map needs its file.
   ...PUBLIC_ADDRESS_ROUTES,
+  // A-09-02: a proof answers the browser that started it (its cookie); the gateway signs its events.
+  ...MESSAGING_CREDENTIAL_ROUTES,
 ]);
 
 export type Sample = (ctx: SampleContext) => SampleRequest | Promise<SampleRequest>;
