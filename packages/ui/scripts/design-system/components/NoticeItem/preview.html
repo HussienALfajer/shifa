@@ -1,0 +1,33 @@
+<!-- @dsCard group="Status" height=400 subtitle="Unread and read, with a link · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: grid; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 460px; overflow: hidden; }
+  .panel > div + div { border-top: 1px solid var(--shifa-color-border-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    [
+      { tone: 'warning', icon: 'x-circle', title: 'مريض يطلب إلغاء موعده', detail: 'اليوم 12:00', at: 'قبل 11 دقيقة', unread: true, link: { label: 'افتح الموعد', href: '#' } },
+      { tone: 'danger', icon: 'warning', title: 'أُوقف واتساب العيادة 24 ساعة', detail: 'الرسائل تذهب إلى الاستقبال.', at: 'اليوم 08:12' },
+      { icon: 'check', title: 'قُبل طلب الإلغاء', at: 'أمس 13:40' }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'NoticeItem', props);
+    });
+  });
+</script>
+</body>
+</html>

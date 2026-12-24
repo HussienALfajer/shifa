@@ -1,0 +1,32 @@
+<!-- @dsCard group="Data display" height=360 subtitle="With its hour, as a sample, loading · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: grid; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 440px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    [
+      { text: 'تذكير: موعدك غدًا الخميس 24/12 10:15. للتأكيد أرسل: تأكيد.', time: '10:15' },
+      { text: 'تأخر الطبيب اليوم. موعدك صار متوقعًا قرابة 11:45.', note: 'كما تصل إلى المريض · بيانات تجريبية' },
+      { text: '', loading: true }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'MessageBubble', props);
+    });
+  });
+</script>
+</body>
+</html>

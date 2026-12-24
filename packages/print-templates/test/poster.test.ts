@@ -1,21 +1,19 @@
-// Spec A-11a criterion 13 (slice A-11a-03, drawing `A11Poster`): the poster at A4 and A5, of the
-// clinic and of one doctor, compared with goldens a person has looked at; the code holds the page's
-// address and nothing else; a typed name stays text.
+// Spec A-09 criteria 15, 50 (slice A-09-05): the opt-in poster in both sizes against goldens a person
+// has looked at; its code is the link it was given; a clinic's name never becomes HTML.
+import { encode } from 'uqr';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fontCss, type Poster, posterHtml } from '../src/index.ts';
+import { posterHtml } from '../src/index.ts';
 import { convertToPdf, fontAssets, SERVER_FONT_CSS } from '../src/node.ts';
 import { readPdf, squash, startPdfService, type TestPdfService } from '../test-harness/index.ts';
 import { matchesGolden } from './golden.ts';
 
-const poster = (extra: Partial<Poster> = {}): Poster => ({
-  paper: 'a4',
-  clinicName: 'مجمع الياسمين التجريبي',
-  url: 'https://yasmin.shifa.example',
-  phone: '021 000 1234',
-  doctor: null,
-  ...extra,
-});
-const DOCTOR = { name: 'د. يوسف عثمان', specialty: 'طب عام' };
+const server = { fontCss: SERVER_FONT_CSS };
+const POSTER = {
+  clinicName: 'مجمع النجار الطبي',
+  link: `https://wa.me/963930000418?text=${encodeURIComponent('اشتراك')}`,
+  phone: '0930 000 418',
+  keyword: 'اشتراك',
+};
 
 let service: TestPdfService;
 beforeAll(async () => {
@@ -24,45 +22,42 @@ beforeAll(async () => {
 afterAll(async () => {
   await service.stop();
 });
-const printed = async (data: Poster) =>
-  readPdf(
-    await convertToPdf(
-      service.config,
-      posterHtml(data, { fontCss: SERVER_FONT_CSS }),
-      fontAssets(),
-      { timeoutMs: 30_000 },
-    ),
-  );
 
-describe('the poster', () => {
+describe('the opt-in poster', () => {
   it.each([
-    ['a4-poster', poster()],
-    ['a5-poster', poster({ paper: 'a5' })],
-    ['a4-poster-doctor', poster({ url: 'https://yasmin.shifa.example/dr-2', doctor: DOCTOR })],
-    [
-      'a5-poster-long',
-      poster({
-        paper: 'a5',
-        clinicName: 'مجمع الياسمين التجريبي للجراحة العامة وطب الأسنان وتقويم العظام',
-        url: 'https://yasmin-medical-centre-aleppo-1.shifa.example/dr-12',
-        doctor: { name: 'د. عبد الرحمن محمد خير الدين العثمان', specialty: 'جراحة عظمية' },
-        phone: null,
-      }),
-    ],
-  ])('%s is one page', async (name, data) => {
-    const made = await printed(data);
-    expect(made).toHaveLength(1);
-    const [only] = made;
-    expect([only?.widthMm, only?.heightMm]).toEqual(data.paper === 'a4' ? [210, 297] : [148, 210]);
-    if (data.phone !== null) expect(squash(only?.text ?? '')).toContain(squash(data.phone));
-    matchesGolden(name, made);
+    ['a4', 210, 297],
+    ['a5', 148, 210],
+  ] as const)('%s is one page with the code, the word and the number', async (paper, w, h) => {
+    const html = posterHtml(POSTER, 'إيقاف', paper, server);
+    const pdf = await convertToPdf(service.config, html, fontAssets(), { timeoutMs: 30_000 });
+    const made = await readPdf(pdf);
+    expect(made.map((p) => [p.widthMm, p.heightMm])).toEqual([[w, h]]);
+    expect(squash(made[0]?.text ?? '')).toContain(squash(POSTER.phone));
+    matchesGolden(`${paper}-poster`, made);
   });
 
-  it('keeps a typed name as text and loads nothing', () => {
-    const html = posterHtml(poster({ clinicName: '"><img src=x onerror=alert(1)>' }), {
-      fontCss: fontCss((n) => n),
-    });
+  it('keeps a long clinic name on its one page', async () => {
+    const clinicName =
+      'مجمع الشهباء التخصصي لطب الأسنان وجراحة الوجه والفكين وتقويم الأسنان والتجميل';
+    const html = posterHtml({ ...POSTER, clinicName }, 'إيقاف', 'a5', server);
+    const pdf = await convertToPdf(service.config, html, fontAssets(), { timeoutMs: 30_000 });
+    expect(await readPdf(pdf)).toHaveLength(1);
+  });
+
+  it('escapes what the clinic typed', () => {
+    const html = posterHtml({ ...POSTER, clinicName: '<img src=x>' }, 'إيقاف', 'a4', server);
     expect(html).not.toContain('<img');
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html).toContain('&lt;img src=x&gt;');
+  });
+
+  it('draws the link, module for module, and nothing else', () => {
+    const drawn = / d="([^"]+)"/.exec(posterHtml(POSTER, 'إيقاف', 'a4', server))?.[1] ?? '';
+    const dark = new Set(drawn.match(/(?<=M)\d+ \d+/g));
+    const { data } = encode(POSTER.link, { ecc: 'M', border: 4 });
+    const wanted = new Set(
+      data.flatMap((row, y) => row.flatMap((on, x) => (on ? [`${String(x)} ${String(y)}`] : []))),
+    );
+    expect(wanted.size).toBeGreaterThan(300);
+    expect(dark).toEqual(wanted);
   });
 });

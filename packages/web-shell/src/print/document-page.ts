@@ -16,9 +16,9 @@ import {
   fontCss,
   measuringSheetHtml,
   type PageOptions,
-  type Poster,
+  type PagePoster,
   type PrintedPage,
-  posterHtml,
+  pagePosterHtml,
   type ReportPaper,
   reportHtml,
 } from '@shifa/print-templates';
@@ -55,7 +55,7 @@ export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper,
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 /** The poster whose code opens the clinic's page or one doctor's (A-11a-03). */
-export const posterPaper = (poster: Poster): string => posterHtml(poster, options());
+export const posterPaper = (poster: PagePoster): string => pagePosterHtml(poster, options());
 
 /** How long a page may take to lay itself out, its fonts loaded for the first time. */
 export const LAYOUT_WAIT_MS = 15_000;
