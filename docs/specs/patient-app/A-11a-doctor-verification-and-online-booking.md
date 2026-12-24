@@ -131,7 +131,7 @@ Support sessions read these pages without papers, names in requests, or phones.
 |---|---|
 | 1–6 | API tests: each state, one item sent again, one approval in two clinics, owner and support refused the papers, deletion by a fake clock, audit rows |
 | 7–11 | API tests: each condition of 8 removed in turn; reserved and taken addresses, redirect; the fee follows the price list; a text with a link or number refused |
-| 12, 13 | Lighthouse on throttled 3G in CI; the page read with scripts off; print goldens |
+| 12, 13 | Largest paint on throttled 3G in CI, measured by the journey on the real backend instead of Lighthouse (A-11a-03); the page read with scripts off; print goldens |
 | 14, 15 | Table tests of every rule at its edges and in the branch's zone; leak test: no cause and no person in any public answer |
 | 16–21 | Browser journeys on the real backend with the fake gateway; 50 parallel bookings of one time by web and reception → one wins; reception books over a hold; replay by id; similar chart joined and kept |
 | 22–26 | API tests with a fake clock: approve, decline, both expiries; deadline to the minute; each limit; a stranger cannot exhaust another phone |
