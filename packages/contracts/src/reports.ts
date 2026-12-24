@@ -32,8 +32,11 @@ export * from './report-shapes.ts';
 
 const DAY_MS = 86_400_000;
 const dayMs = (day: string): number => Date.parse(`${day}T00:00:00Z`);
+/** A day of the calendar in this century: no clinic has another, and days are counted one by one. */
 const isReal = (day: string): boolean =>
-  !Number.isNaN(dayMs(day)) && new Date(dayMs(day)).toISOString().slice(0, 10) === day;
+  day.startsWith('20') &&
+  !Number.isNaN(dayMs(day)) &&
+  new Date(dayMs(day)).toISOString().slice(0, 10) === day;
 const RealDay = CalendarDate.refine(isReal);
 
 const UUID = '[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
@@ -132,7 +135,14 @@ export const InstallmentCallResult = z
   .meta({ id: 'InstallmentCallResult' });
 export type InstallmentCallResult = z.infer<typeof InstallmentCallResult>;
 
-const errors = { 400: ErrorEnvelope, 403: ErrorEnvelope, 503: ErrorEnvelope } as const;
+// 429 `rate_limited`: too many reads by one member in a minute, or too many long ones waiting; 503
+// `report_timeout`: ask for a shorter period.
+const errors = {
+  400: ErrorEnvelope,
+  403: ErrorEnvelope,
+  429: ErrorEnvelope,
+  503: ErrorEnvelope,
+} as const;
 
 export const reportsHome = defineContract({
   operationId: 'reportsHome',

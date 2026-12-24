@@ -19,6 +19,7 @@ export const REPORTS_EXCEPTIONS: Readonly<Record<string, string>> = {
   receiptInvoice: REVENUE,
   paymentAllocation: REVENUE,
   patientCreditEntry: REVENUE,
+  billingCommand: 'read: the moment a receipt was taken offline (A-12, edge cases)',
   service: 'read: a group by service shows its name (A-12 criterion 8)',
   exchangeRate: 'read: what the gap between the two rates earned on change (A-12 criterion 14)',
   installmentPlan: DEBTS,

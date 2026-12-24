@@ -34,12 +34,19 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by
 | 7 | `year-speed.test.ts` (times below) |
 | 8, 9, 10 | `sample-month.test.ts`, `reconciliation.test.ts` (random receipts in three currencies), `shares.test.ts` |
 | 11, 12, 56 | `debts.test.ts` |
-| 13, 14, 15 | `sample-month.test.ts` |
+| 13, 14, 15 | `sample-month.test.ts`, `moments.test.ts`, `access.test.ts` |
+| Offline receipts, change in the receipt's currency, a real gap | `moments.test.ts` |
+| Budgets, years | `turns.test.ts`, `periods.test.ts`, `access.test.ts` |
 | 23 to 26, 55, 57 | `activity.test.ts` |
 | 42, 44, 51, 52 | `access.test.ts`; route matrix and table access in `test/architecture/` |
 | Backlog items | `packages/db/test/receipt-guards.test.ts`, `credit-plan-guards.test.ts`, `test/billing/payments-rates.test.ts` |
 
 **Criterion 7 is met by every report but one.** A year of 45,000 visits, invoices of two lines and receipts in two currencies, on the build container (4 cores) beside other tests, better of two: revenue 4.2 s (about 3 s when idle, 8 s before the work on its speed), its rows 2.4 s, the home 1.7 s, appointments 0.65 s, rounding 0.49 s, receivables 0.37 s, new patients 0.34 s, installments 0.26 s, follow-ups 0.23 s, expenses 0.11 s, sessions 0.07 s. Revenue is above the 2 s target; it is measured again on the clinic's server before the pilot (`docs/backlog.md`).
+
+## Review
+`reviewer` and `security-reviewer` ran on the first version; every finding below is fixed with a test, except those named in the [backlog](../backlog.md) («Reports: small follow-ups»).
+- Blocking: a period in the year 9999 looped for ever; change in the receipt's own currency lowered what was collected and showed a false exchange gain; an offline receipt counted on its upload day.
+- Also: missing allocations could hide as rounding (now a gap past 5 minor units); names and phones ignored «مرضاي فقط»; no limit on reads or on long reports at once; debts opened by `reports.finance` alone; paid installments without a rate were not listed.
 
 ## Notes for the next session
 None.

@@ -10,7 +10,6 @@ import {
   type ReportRows,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import { bookedCharts } from '../patients/index.ts';
 import { EVENT_REPORTS, groupingOf, isEventReport } from './event-reports.ts';
 import { type EventRow, pageOf } from './events.ts';
 import {
@@ -18,6 +17,7 @@ import {
   categoryNames,
   doctorNames,
   invoiceNumbers,
+  patientNames,
   receiptNumbers,
   withPhotos,
 } from './names.ts';
@@ -34,7 +34,7 @@ import {
 } from './row-parts.ts';
 
 interface Names {
-  patients: ReadonlyMap<string, { displayName: string }>;
+  patients: ReadonlyMap<string, string>;
   doctors: ReadonlyMap<string, string>;
   branches: ReadonlyMap<string, string>;
   categories: ReadonlyMap<string, string>;
@@ -45,13 +45,20 @@ interface Names {
 const idsOf = (rows: readonly EventRow[], doc: string): string[] =>
   rows.flatMap((r) => (r.doc === doc ? [r.id] : []));
 
-async function namesOf(tx: Tx, s: ReportScope, rows: readonly EventRow[]): Promise<Names> {
+async function namesOf(
+  tx: Tx,
+  who: Who,
+  s: ReportScope,
+  rows: readonly EventRow[],
+): Promise<Names> {
   const ids = (of: (r: EventRow) => string | null) => rows.map(of).filter((id) => id !== null);
+  const patients = await patientNames(
+    tx,
+    who,
+    ids((r) => r.patientId),
+  );
   return {
-    patients: await bookedCharts(
-      tx,
-      ids((r) => r.patientId),
-    ),
+    patients: patients.names,
     doctors: await doctorNames(
       tx,
       ids((r) => r.doctorId),
@@ -73,7 +80,7 @@ type Shown = [ReportColumn, (r: EventRow, n: Names, s: ReportScope) => ReportCel
 
 const PATIENT: Shown = [
   column('patient', 'text'),
-  (r, n) => textCell(n.patients.get(r.patientId ?? '')?.displayName),
+  (r, n) => textCell(n.patients.get(r.patientId ?? '')),
 ];
 const DOCTOR: Shown = [
   column('doctor', 'text'),
@@ -129,7 +136,7 @@ export async function eventRows(
     after: afterOf(asked.cursor),
     limit: REPORT_LIMITS.rowsPage,
   });
-  const names = await namesOf(tx, s, page.rows);
+  const names = await namesOf(tx, who, s, page.rows);
   const shown = SHOWN[s.key] ?? [];
   const links = await readableLinks(
     tx,

@@ -20,7 +20,8 @@ export interface Period {
 }
 
 const DAY_MS = 86_400_000;
-const MONTH_BUCKET_FROM = 93;
+/** From so many days on, the series goes by month. */
+export const MONTH_BUCKET_FROM = 93;
 
 const utc = (day: string): number => Date.parse(`${day}T00:00:00Z`);
 
@@ -91,15 +92,16 @@ export function resolvePeriod(
 
 /** The first days of the series: every day of the period, or of its months. */
 export function bucketsOf({ now, bucket }: Period): string[] {
-  const out: string[] = [];
-  if (bucket === 'day') {
-    for (let day = now.from; day <= now.to; day = addDays(day, 1)) out.push(day);
-    return out;
-  }
-  for (let month = monthOf(now.from); month <= monthOf(now.to); month = shiftMonth(month, 1)) {
-    out.push(`${month}-01`);
-  }
-  return out;
+  // By their number, never up to a text: a loop that misses its end would stop the whole server.
+  if (bucket === 'day') return Array.from({ length: daysIn(now) }, (_, i) => addDays(now.from, i));
+  const [first, last] = [monthOf(now.from), monthOf(now.to)].map((month) => {
+    const [y = 0, m = 1] = month.split('-').map(Number);
+    return y * 12 + m;
+  });
+  return Array.from(
+    { length: (last ?? 0) - (first ?? 0) + 1 },
+    (_, i) => `${shiftMonth(monthOf(now.from), i)}-01`,
+  );
 }
 
 /** The instants of `span` in `zone`: from the first day's start to the last day's end. */

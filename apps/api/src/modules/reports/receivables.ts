@@ -5,8 +5,9 @@ import { REPORT_LIMITS, type Report, type ReportGroup, type ReportRows } from '@
 import { patientCreditEntry, type Tx } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { inArray, sql } from 'drizzle-orm';
-import { bookedCharts, chartsTreatedBy } from '../patients/index.ts';
+import { chartsTreatedBy } from '../patients/index.ts';
 import { openParts, type Part } from './debts.ts';
+import { patientNames } from './names.ts';
 import { addTo, column, figureOf, frameOf, money, ownOf } from './report-parts.ts';
 import type { ReportScope, Who } from './report-scope.ts';
 import {
@@ -70,7 +71,7 @@ const KINDS = ['total', ...AGES, 'credit'];
 export const groupKey = (p: Pick<Part, 'patientId' | 'currency'>): string =>
   `${p.patientId}:${p.currency}`;
 
-export async function receivables(tx: Tx, s: ReportScope): Promise<Report> {
+export async function receivables(tx: Tx, who: Who, s: ReportScope): Promise<Report> {
   const parts = await openParts(tx, s);
   const { all, credit } = await creditOf(tx, s, [...new Set(parts.map((p) => p.patientId))]);
   const owed = new Map<string, bigint>();
@@ -85,11 +86,12 @@ export async function receivables(tx: Tx, s: ReportScope): Promise<Report> {
   for (const patientId of credit.keys()) {
     groups.set(`${patientId}:${s.base}`, { patientId, currency: s.base });
   }
-  const names = await bookedCharts(
+  const { names } = await patientNames(
     tx,
+    who,
     [...groups.values()].map((g) => g.patientId),
   );
-  const nameOf = (id: string) => names.get(id)?.displayName ?? '';
+  const nameOf = (id: string) => names.get(id) ?? '';
   const sorted = [...groups].sort(
     ([, a], [, b]) =>
       nameOf(a.patientId).localeCompare(nameOf(b.patientId), 'ar') ||
@@ -153,12 +155,18 @@ function figuresOf(s: ReportScope, parts: readonly Part[], credit: Map<string, b
   ];
 }
 
-/** What had no rate at its invoice's issue, per currency. */
-export function unconvertedParts(figure: string, parts: readonly Part[]): Report['unconverted'] {
+/** What had no rate at its invoice's issue under a figure made of the parts' `of`, per currency. */
+export function unconvertedParts(
+  figure: string,
+  parts: readonly Part[],
+  of: keyof Part['worth'] = 'left',
+): Report['unconverted'] {
   return CURRENCIES.flatMap((currency) => {
-    const missed = parts.filter((p) => p.currency === currency && p.worth.left === null);
+    const missed = parts.filter(
+      (p) => p.currency === currency && p.worth[of] === null && p[of] !== 0n,
+    );
     if (missed.length === 0) return [];
-    const minor = missed.reduce((n, p) => n + p.left, 0n);
+    const minor = missed.reduce((n, p) => n + p[of], 0n);
     return [{ figure, amount: money(currency, minor), count: missed.length }];
   });
 }
@@ -185,8 +193,9 @@ export async function receivableRows(
       value: p.worth.left,
     }));
   const page = pageOfList(list, asked.cursor);
-  const names = await bookedCharts(
+  const { names } = await patientNames(
     tx,
+    who,
     page.items.map((p) => p.patientId),
   );
   const links = await readableLinks(
@@ -207,7 +216,7 @@ export async function receivableRows(
       id: p.id,
       at: p.at.toISOString(),
       cells: [
-        textCell(names.get(p.patientId)?.displayName),
+        textCell(names.get(p.patientId)),
         textCell(p.number),
         { date: p.since },
         { count: Math.max(0, p.days) },
@@ -240,8 +249,9 @@ async function creditRows(
     list.map((r) => ({ ...r, at: new Date(0) })),
     cursor,
   );
-  const names = await bookedCharts(
+  const { names } = await patientNames(
     tx,
+    who,
     page.items.map((r) => r.id),
   );
   const branchId = s.branches[0]?.id ?? '';
@@ -256,7 +266,7 @@ async function creditRows(
     page.items.map((r, i) => ({
       id: r.id,
       at: s.now.toISOString(),
-      cells: [textCell(names.get(r.id)?.displayName), { money: money(s.base, r.held) }],
+      cells: [textCell(names.get(r.id)), { money: money(s.base, r.held) }],
       own: money(s.base, r.held),
       link: links[i] ?? null,
       installment: null,

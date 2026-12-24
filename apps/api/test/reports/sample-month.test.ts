@@ -4,7 +4,9 @@
 // and expenses. Documents are made through the API today (receive rates SYP 130, TRY 40 per USD,
 // give 128 and 39.5), then moved to their days. The month's own rates are SYP 100 from its 1st and
 // 120 from its 15th, TRY 30: what is reported in SYP goes by those, never by today's.
+import { randomUUID } from 'node:crypto';
 import { type Invoice, type Receipt } from '@shifa/contracts';
+import { cashMovementPhoto } from '@shifa/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { monthSpan, shiftMonth } from '../../src/modules/reports/periods.ts';
 import { depositOf, refunded, refundOf } from '../billing/credit-support.ts';
@@ -32,6 +34,7 @@ import {
   rateFrom,
   receivedOn,
   reportOf,
+  rewritten,
   spentOn,
   sumOf,
   table,
@@ -285,6 +288,29 @@ describe('«المصاريف» and «التقريب وفرق الصرف» of the
     expect(usd.groups.map((g) => g.label)).toEqual(['قرطاسية', 'ماء']);
     // 60 TRY × 120 ÷ 30 = 240 SYP.
     expect(figures(await reportOf(who, 'expenses', SYP))).toEqual({ expenses: '154000' });
+  });
+
+  it('marks and opens the expense whose paper was photographed (criterion 13)', async () => {
+    const asked = { ...USD, rowsKey: `expenses:${categories.paper}` };
+    const photo = async () => {
+      const [row] = (await allRows(who, 'expenses', asked)).items;
+      return { id: row?.id.split(':')[0] ?? '', mark: row?.cells[3], link: row?.link };
+    };
+    const without = await photo();
+    expect(without).toMatchObject({ mark: {}, link: null });
+    await rewritten((tx) =>
+      tx.insert(cashMovementPhoto).values({
+        tenantId: w.day.clinic.clinicId,
+        movementId: without.id,
+        fileId: randomUUID(),
+        attachedBy: randomUUID(),
+        attachedAt: new Date(at(day(2), '13:00')),
+      }),
+    );
+    expect(await photo()).toMatchObject({
+      mark: { code: 'photo' },
+      link: { kind: 'expense', id: without.id },
+    });
   });
 
   it('counts what the give rate earned on change in another currency', async () => {

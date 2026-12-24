@@ -36,7 +36,7 @@ const KEYS = Object.keys(RIGHT_OF) as ReportKey[];
 const AHEAD_DAYS = 3;
 const BEHIND_DAYS = 14;
 
-async function cardOf(tx: Tx, s: ReportScope): Promise<ReportCard> {
+async function cardOf(tx: Tx, who: Who, s: ReportScope): Promise<ReportCard> {
   const { key } = s;
   if (isEventReport(key)) return { key, ...(await eventCard(tx, s, key)) };
   if (!s.totals) return { key, figure: null, series: [] };
@@ -44,8 +44,8 @@ async function cardOf(tx: Tx, s: ReportScope): Promise<ReportCard> {
     key === 'sessions'
       ? await sessionsReport(tx, s)
       : key === 'receivables'
-        ? await receivables(tx, s)
-        : await installments(tx, s);
+        ? await receivables(tx, who, s)
+        : await installments(tx, who, s);
   return { key, figure: report.figures[0] ?? null, series: [] };
 }
 
@@ -114,7 +114,7 @@ export async function reportsHome(
   for (const key of KEYS) {
     if (readable(who, facts, key, asked).length === 0) continue;
     const s = reportScope(who, facts, key, { ...period, branchIds: query.branchIds }, clock);
-    cards.push(await cardOf(tx, s));
+    cards.push(await cardOf(tx, who, s));
     const item = await ATTENTION[key]?.(tx, s);
     if (item && item.count > 0) attention.push(item);
   }

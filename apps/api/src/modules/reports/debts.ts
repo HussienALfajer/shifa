@@ -91,8 +91,9 @@ async function plansOf(tx: Tx, invoiceIds: readonly string[]) {
       ),
     )
     .orderBy(asc(installment.position));
+  const byPlan = Map.groupBy(rows, (r) => r.planId);
   for (const plan of found) {
-    plans.set(plan.invoiceId, { plan, rows: rows.filter((r) => r.planId === plan.id) });
+    plans.set(plan.invoiceId, { plan, rows: byPlan.get(plan.id) ?? [] });
   }
   return plans;
 }

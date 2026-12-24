@@ -44,7 +44,8 @@ export interface After {
   currency: string;
 }
 
-const CURSOR = /^(\d{1,20})\|([0-9a-z:-]{1,90})\|([A-Z]{0,3})$/;
+// 18 digits: past them PostgreSQL's bigint would refuse the number with an error.
+const CURSOR = /^(\d{1,18})\|([0-9a-z:-]{1,90})\|([A-Z]{0,3})$/;
 
 export const cursorOf = (a: After): string =>
   Buffer.from(`${a.us}|${a.id}|${a.currency}`).toString('base64url');

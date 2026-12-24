@@ -7,8 +7,8 @@
 //   in that branch at that moment, rounded to a minor unit; a sum never converts;
 // * an event with no rate has no reporting amount: it stays out of every total (`missed`).
 // Rows come oldest first, by a cursor of their moment and id.
-import type { ReportGroupBy } from '@shifa/contracts';
-import type { Tx } from '@shifa/db';
+import { OFFLINE_COMMAND_RULES, type ReportGroupBy } from '@shifa/contracts';
+import { billingCommand, receipt, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { type SQL, sql } from 'drizzle-orm';
 import { instantsOf } from './periods.ts';
@@ -68,14 +68,28 @@ const spansOf = (s: ReportScope) =>
 /**
  * `column` is between the first and the last instant of the two periods over all branches. It adds
  * nothing to a join with `spans` but the row count: PostgreSQL cannot guess it from the join, and
- * would look a year's documents up one by one.
+ * would look a year's documents up one by one. `lateMs`: also what came so long after the end.
  */
-export function withinSql(s: ReportScope, column: SQL): SQL {
+export function withinSql(s: ReportScope, column: SQL, lateMs = 0): SQL {
   const spans = spansOf(s);
   const lo = spans.reduce((min, x) => (x.lo < min ? x.lo : min), spans[0]?.lo ?? '');
-  const hi = spans.reduce((max, x) => (x.hi > max ? x.hi : max), spans[0]?.hi ?? '');
+  const last = spans.reduce((max, x) => (x.hi > max ? x.hi : max), spans[0]?.hi ?? '');
+  const hi = lateMs === 0 ? last : iso(new Date(Date.parse(last) + lateMs));
   return sql`${column} >= ${lo}::timestamptz and ${column} < ${hi}::timestamptz`;
 }
+
+/** How long after its moment an offline receipt may arrive: its command's oldest age, and a day. */
+const OFFLINE_LATE_MS = (OFFLINE_COMMAND_RULES.maxAgeHours + 24) * 3_600_000;
+
+/**
+ * The receipts of the two periods, as `(…)` for a join, each at its moment `at`: one taken offline
+ * belongs to the moment the desk took it, by its command, and not to its upload (spec A-12, edge
+ * cases); a device's clock ahead of the server's counts as the server's.
+ */
+export const receiptsSql = (s: ReportScope): SQL => sql`(
+  select r.*, case when r.offline then least(r.created_at, (select c.device_time
+      from ${billingCommand} c where c.id = r.command_id)) else r.created_at end as at
+  from ${receipt} r where ${withinSql(s, sql`r.created_at`, OFFLINE_LATE_MS)})`;
 
 /**
  * `spans` (a branch's zone, reader's limit and instants of each period), `days` (the same, one row

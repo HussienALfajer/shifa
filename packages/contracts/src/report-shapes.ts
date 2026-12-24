@@ -16,6 +16,8 @@ export const REPORT_LIMITS = {
   maxGroups: 500,
   rowsPage: 50,
   maxIds: 50,
+  /** Reads of reports, their rows and the home by one member; past them 429 `rate_limited`. */
+  readsPerMinute: 120,
 } as const;
 
 export const ReportKey = z
@@ -163,6 +165,7 @@ export const ReportUnconverted = z
     /** The figure it is missing from. */
     figure: z.string(),
     amount: Money,
+    /** How many amounts, not documents: an invoice's lines count one by one. */
     count: z.number().int(),
   })
   .meta({ id: 'ReportUnconverted' });

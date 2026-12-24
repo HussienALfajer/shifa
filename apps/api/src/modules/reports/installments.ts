@@ -11,8 +11,9 @@ import { installmentCall, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { desc, inArray } from 'drizzle-orm';
 import { userNames } from '../billing/index.ts';
-import { bookedCharts, chartPhones } from '../patients/index.ts';
+import { chartPhones } from '../patients/index.ts';
 import { dueParts, overdueParts, type Part } from './debts.ts';
+import { patientNames } from './names.ts';
 import { unconvertedParts } from './receivables.ts';
 import { addTo, cellOf, column, figureOf, frameOf, money, ownOf } from './report-parts.ts';
 import type { ReportScope, Who } from './report-scope.ts';
@@ -66,16 +67,19 @@ export async function lastCalls(
 }
 
 /** What a line needs beside its amounts: the patient's name and phone, and the last call. */
-async function facesOf(tx: Tx, parts: readonly Part[]) {
-  const patients = parts.map((p) => p.patientId);
-  const charts = await bookedCharts(tx, patients);
-  const phones = await chartPhones(tx, patients);
+async function facesOf(tx: Tx, who: Who, parts: readonly Part[]) {
+  const { names, seen } = await patientNames(
+    tx,
+    who,
+    parts.map((p) => p.patientId),
+  );
+  const phones = await chartPhones(tx, [...seen]);
   const calls = await lastCalls(
     tx,
     parts.flatMap((p) => (p.installmentId ? [p.installmentId] : [])),
   );
   return {
-    name: (p: Part) => charts.get(p.patientId)?.displayName ?? '',
+    name: (p: Part) => names.get(p.patientId) ?? '',
     installment: (p: Part): ReportInstallment | null =>
       p.installmentId === null
         ? null
@@ -97,14 +101,14 @@ const byDate = (a: Part, b: Part): number =>
         ? -1
         : 1;
 
-export async function installments(tx: Tx, s: ReportScope): Promise<Report> {
+export async function installments(tx: Tx, who: Who, s: ReportScope): Promise<Report> {
   const parts = (await partsIn(tx, s)).sort(byDate);
   const before =
     s.basis === 'due' && s.totals
       ? await dueParts(tx, s, s.period.before.from, s.period.before.to)
       : null;
   const shown = parts.slice(0, REPORT_LIMITS.maxGroups);
-  const faces = await facesOf(tx, shown);
+  const faces = await facesOf(tx, who, shown);
   return {
     ...frameOf(s),
     figures: s.totals ? figuresOf(s, parts, before) : [],
@@ -125,7 +129,7 @@ export async function installments(tx: Tx, s: ReportScope): Promise<Report> {
       rowsKey: `remaining:${p.installmentId ?? ''}`,
       installment: faces.installment(p),
     })),
-    unconverted: s.totals ? unconvertedParts('remaining', parts) : [],
+    unconverted: s.totals ? SUMS.flatMap((k) => unconvertedParts(KEY[k], parts, k)) : [],
     allowed: s.calls ? ['call'] : [],
   };
 }
@@ -169,7 +173,7 @@ export async function installmentRows(
       value: p.worth[of],
     }));
   const page = pageOfList(list, asked.cursor);
-  const faces = await facesOf(tx, page.items);
+  const faces = await facesOf(tx, who, page.items);
   const links = await readableLinks(
     tx,
     who,

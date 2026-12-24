@@ -2,7 +2,9 @@
 // the nine of them by role, on the home, on their rows and per branch; «إغلاقات الصناديق» with a
 // short and an over drawer; what a request may ask for; another clinic; and the database's time
 // limit answered as «report_timeout».
+import { randomUUID } from 'node:crypto';
 import { ReportKey } from '@shifa/contracts';
+import { cashMovement } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -32,6 +34,7 @@ import {
   figures,
   homeOf,
   reportOf,
+  rewritten,
   rowsOf,
   statusCode,
   table,
@@ -109,6 +112,15 @@ describe('the nine reports by role', () => {
     await setKey(day as Parameters<typeof setKey>[0], w.accountant, 'reports.finance', true);
     expect((await askReport(as.accountant, 'revenue')).statusCode).toBe(200);
   });
+
+  it('who owes needs the invoices’ own right, whatever else is held', async () => {
+    const day = { day: { world: w.world }, owner: w.owner.cookie } as Parameters<typeof setKey>[0];
+    await setKey(day, w.doctor, 'reports.finance', true);
+    // The doctor's own patients still: another right does not open everyone's debts.
+    const r = await reportOf(as.doctor, 'receivables');
+    expect([r.filters.memberIds, r.figures]).toEqual([[w.doctor.membershipId], []]);
+    await setKey(day, w.doctor, 'reports.finance', false);
+  });
 });
 
 describe('branches', () => {
@@ -175,6 +187,23 @@ describe('«إغلاقات الصناديق»', () => {
       rowsKey: `difference:${mine.id}:USD`,
     });
     expect(line.items.map((x) => x.own?.minor)).toEqual(['-2000']);
+
+    // A movement uploaded after the count (criterion 15).
+    await rewritten((tx) =>
+      tx.insert(cashMovement).values({
+        tenantId: w.clinic.clinicId,
+        sessionId: mine.id,
+        kind: 'sale',
+        currency: 'SYP',
+        amountMinor: 1000n,
+        receiptId: randomUUID(),
+        late: true,
+        createdBy: randomUUID(),
+      }),
+    );
+    const later = table(await reportOf(as.accountant, 'sessions', today));
+    expect(later[`${mine.id}:SYP`]).toMatchObject({ lateMovements: '1' });
+    expect(later[`${mine.id}:USD`]).toMatchObject({ lateMovements: '0' });
   });
 });
 
@@ -186,6 +215,10 @@ describe('what may be asked for', () => {
     [{ period: 'month', from: '2026-01-01', to: '2026-01-02' }, ''],
     [{ from: '2026-01-02', to: '2026-01-01' }, 'period_reversed'],
     [{ from: '2025-01-01', to: '2026-01-02' }, 'period_too_long'],
+    // No year a clinic can have: the days are counted one by one (security review H1).
+    [{ from: '9999-06-01', to: '9999-12-30' }, ''],
+    [{ from: '9999-12-31', to: '9999-12-31' }, ''],
+    [{ from: '0050-06-01', to: '0050-06-02' }, ''],
     [{ groupBy: 'source' }, 'unknown_group_by'],
     [{ branchIds: 'x' }, ''],
     [{ currency: 'EUR' }, ''],
@@ -209,8 +242,11 @@ describe('what may be asked for', () => {
       const query = { rowsKey, memberIds: w.doctor.membershipId };
       expect((await askRows(as.owner, 'revenue', query)).statusCode).toBe(400);
     }
-    const bad = { rowsKey: 'issued', cursor: 'bm90IGEgY3Vyc29y' };
-    expect((await askRows(as.owner, 'revenue', bad)).statusCode).toBe(400);
+    // Not a cursor, and one past what the database can count.
+    for (const text of ['not a cursor', `${'9'.repeat(20)}|a|USD`]) {
+      const bad = { rowsKey: 'issued', cursor: Buffer.from(text).toString('base64url') };
+      expect((await askRows(as.owner, 'revenue', bad)).statusCode).toBe(400);
+    }
   });
 
   it('the home takes a month', async () => {
@@ -228,7 +264,8 @@ describe('the database’s time limit (criterion 7)', () => {
         await tx.execute(sql`select pg_sleep(2)`);
       });
     const service = new ReportsService({ read } as unknown as TenantDb, { now: () => new Date() });
-    const answer = await service.report({} as Who, 'revenue', {}).catch((err: unknown) => err);
+    const me = { scope: { tenantId: w.clinic.clinicId, userId: 'me' } } as Who;
+    const answer = await service.report(me, 'revenue', {}).catch((err: unknown) => err);
     expect(answer).toBeInstanceOf(ApiError);
     expect((answer as ApiError).getStatus()).toBe(503);
     expect(JSON.stringify(answer)).toContain('report_timeout');

@@ -18,8 +18,8 @@ import {
   paymentWorld,
   payOf,
 } from '../billing/payments-support.ts';
-import { viewRows } from '../patients/reads-support.ts';
-import { DAY } from '../queue/support.ts';
+import { setMyPatientsOnly, viewRows } from '../patients/reads-support.ts';
+import { activeMember, DAY } from '../queue/support.ts';
 import {
   type Asked,
   allRows,
@@ -236,6 +236,33 @@ describe('«الأقساط»', () => {
     const r = await reportOf(desk, 'installments');
     expect([r.rowCount, r.figures.length, r.allowed]).toEqual([1, 0, ['call']]);
     expect((await reportOf(doctor, 'installments')).groups).toEqual([]);
+  });
+
+  it('names and phones follow «مرضاي فقط» (A-03 criterion 11)', async () => {
+    const { world, clinic } = w.day;
+    const m = await activeMember(world, clinic, [
+      { role: 'doctor', branchId: null },
+      { role: 'accountant', branchId: null },
+    ]);
+    const both = { app: world.app, cookie: m.cookie };
+    // As an accountant they read what everyone owes; as a doctor of none of them, no names.
+    const seen = async () => {
+      const list = await reportOf(both, 'installments', { currency: 'USD' });
+      const owed = await reportOf(both, 'receivables', { currency: 'USD' });
+      const rows = await rowsOf(both, 'receivables', { rowsKey: 'total', currency: 'USD' });
+      const credit = await rowsOf(both, 'receivables', { rowsKey: 'credit', currency: 'USD' });
+      return [
+        ...list.groups.flatMap((g) => [g.label, g.installment?.phone]),
+        ...owed.groups.map((g) => g.label),
+        ...[...rows.items, ...credit.items].map((r) => cellText(r.cells[0])),
+      ].map((text) => Boolean(text));
+    };
+    const open = await seen();
+    expect([open.length > 10, open.every((shown) => shown)]).toEqual([true, true]);
+    await setMyPatientsOnly(world, clinic, true);
+    const hidden = await seen();
+    expect([hidden.length, hidden.some((shown) => shown)]).toEqual([open.length, false]);
+    await setMyPatientsOnly(world, clinic, false);
   });
 
   it('the home counts it, with its amount only for who sees the totals', async () => {

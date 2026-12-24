@@ -105,12 +105,8 @@ function reachOf(who: Who, right: Right, branchId: string): { limited: boolean }
   if (right === 'finance') return financeIn(who, branchId) ? { limited: false } : null;
   const key = right === 'activity' ? 'reports.activity' : 'billing.view';
   const { here } = who.permissions.rolesGranting(who.principal, key, branchId);
-  if (here.length === 0) {
-    // Whoever holds the money reports sees who owes the money too.
-    return right === 'debts' && financeIn(who, branchId) ? { limited: false } : null;
-  }
-  const limited = who.principal.support === undefined && here.every((r) => r === 'doctor');
-  return { limited: limited && !(right === 'debts' && financeIn(who, branchId)) };
+  if (here.length === 0) return null;
+  return { limited: who.principal.support === undefined && here.every((r) => r === 'doctor') };
 }
 
 /** The ids of a comma-joined list, once each, lower-cased. */

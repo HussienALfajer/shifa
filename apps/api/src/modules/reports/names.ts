@@ -1,10 +1,12 @@
-// The clinic's own names in a report's answer (slice A-12-02): members, services, categories,
-// numbers of invoices and receipts. They travel in bodies only.
+// The names in a report's answer (slice A-12-02): members, services, categories, patients, numbers
+// of invoices and receipts. They travel in bodies only.
 import { cashMovementPhoto, expenseCategory, invoice, receipt, service, type Tx } from '@shifa/db';
 import { inArray } from 'drizzle-orm';
+import { clinicRoles } from '../appointments/index.ts';
 import { memberNames, numberText, receiptNumber } from '../billing/index.ts';
+import { bookedCharts, chartVisibility } from '../patients/index.ts';
 import type { Grouping } from './events.ts';
-import type { ReportScope } from './report-scope.ts';
+import type { ReportScope, Who } from './report-scope.ts';
 
 const once = (ids: readonly (string | null)[]): string[] => [
   ...new Set(ids.filter((id) => id !== null)),
@@ -68,6 +70,21 @@ export async function receiptNumbers(tx: Tx, ids: readonly string[]): Promise<Ma
     .from(receipt)
     .where(inArray(receipt.id, once(ids)));
   return new Map(rows.map((r) => [r.id, receiptNumber(r) ?? '']));
+}
+
+/**
+ * The patients' names as the reader may see them, and those they may see: with "my patients only" a
+ * hidden chart has no name here (as in the calendar) and its phone is not asked for.
+ */
+export async function patientNames(
+  tx: Tx,
+  who: Who,
+  ids: readonly (string | null)[],
+): Promise<{ names: Map<string, string>; seen: ReadonlySet<string> }> {
+  const charts = await chartVisibility(tx, who.scope, clinicRoles(who.principal));
+  const seen = charts.limited ? await charts.visible(once(ids)) : new Set(once(ids));
+  const found = await bookedCharts(tx, [...seen]);
+  return { names: new Map([...found].map(([id, c]) => [id, c.displayName])), seen };
 }
 
 /** Which of these expenses have a photo of their paper. */

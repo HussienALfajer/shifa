@@ -34,6 +34,11 @@ What the shapes above became; the drawings are unchanged.
 - `revenue` with doctors chosen has neither `received` nor `reconciliation`: money received belongs to receipts, not to a doctor's lines. `received` as a column exists only by branch, day and month.
 - A receipt is shared among its allocations, and an invoice among its lines, by the running total of the weights, rounded: the shares add up exactly.
 - The patients' `credit` stands in the clinic's base currency, beside the ages; it is everyone's only for a reader of every branch.
+- A receipt taken offline belongs to the moment the desk took it, for its day and its rate. Its invoice, when it was issued offline too, stands on the day it was uploaded: its number and its base value are of that moment.
+- Change in the receipt's own currency is valued at the receive rate, like its tenders, and earns no `rateGain`: an invoice paid whole collects what it issued.
+- `unconverted[].count` counts amounts, not documents (an invoice's lines one by one).
+- With «مرضاي فقط» on, a hidden chart has an empty name and phone in every report, as in the calendar.
+- Days are 2000 to 2099 (400 otherwise). 429 `rate_limited`: past 120 reads by one member in a minute, or too many reports of over 92 days waiting. 503 `report_timeout`: ask for a shorter period.
 - `appointments` has the figure `walkIns` (gap 9). A group or a line of `installments` carries `installment` (`id`, `phone`, `overdueDays`, `lastCall`).
 
 ## Drawings

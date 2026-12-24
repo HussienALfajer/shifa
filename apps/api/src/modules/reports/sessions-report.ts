@@ -227,7 +227,8 @@ export async function sessionRows(
   // The number of sessions opens one line for each; the others one for each currency.
   const mine =
     kind === 'sessions'
-      ? all.filter((r, i) => all.findIndex((x) => x.sessionId === r.sessionId) === i)
+      ? // Lines of one session follow each other.
+        all.filter((r, i) => all[i - 1]?.sessionId !== r.sessionId)
       : all.filter((r) => sign(r) !== 0n);
   const page = pageOfList(
     mine.map((r) => ({

@@ -63,6 +63,7 @@ const unit = [
   'test/clinical/plan-words.test.ts',
   'test/reports/periods.test.ts',
   'test/reports/rate-series.test.ts',
+  'test/reports/turns.test.ts',
 ];
 
 // Telemetry integration tests opt in to the SDK: their setup file installs the http and pg

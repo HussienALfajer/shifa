@@ -61,6 +61,12 @@ describe('the period and the one before it', () => {
     expect(longer.bucket).toBe('month');
     expect(bucketsOf(longer)).toEqual(['2026-06-01', '2026-07-01', '2026-08-01', '2026-09-01']);
   });
+
+  it('ends at the last month and day a date can be written for', () => {
+    const of = (from: string, to: string) =>
+      bucketsOf(resolvePeriod({ from, to }, '2026-12-24')).length;
+    expect([of('9999-06-01', '9999-12-30'), of('9999-12-31', '9999-12-31')]).toEqual([7, 1]);
+  });
 });
 
 describe('months and days', () => {
