@@ -28,6 +28,7 @@ import { DuplicateCandidate } from './patient-card.ts';
 import { PrintSettings } from './print-settings-shapes.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
 import { ValidationIssue } from './validation-issue.ts';
+import { VoiceSettings } from './voice-sound.ts';
 
 /** Every error code the API answers with. Add codes; never rename or reuse one. */
 export const ErrorCode = z
@@ -346,6 +347,9 @@ export const ErrorCode = z
     // report past the database's time limit
     'installment_paid',
     'report_timeout',
+    // a branch's voice (A-10-03): it is switched off; it is muted now
+    'voice_off',
+    'muted',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -487,6 +491,8 @@ export const ErrorBody = z
     reportDraft: ReportDraft.optional(),
     /** Clips still to be approved: only with `not_ready` on a voice pack (A-10-02). */
     missing: z.int().min(0).optional(),
+    /** The branch's voice as it is now: only with `stale` on its save (A-10-03). */
+    voice: VoiceSettings.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

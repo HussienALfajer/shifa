@@ -10,12 +10,13 @@ import {
 } from '../../src/modules/entitlements/index.ts';
 
 describe('entitlement catalogue', () => {
-  it('holds the three limits of A-02 and the WhatsApp feature of A-09', () => {
+  it('holds the three limits of A-02, the WhatsApp of A-09 and the voice of A-10', () => {
     expect(PRODUCTION_ENTITLEMENTS.map((d) => [d.key, d.kind])).toEqual([
       ['limits.practitioners', 'limit'],
       ['limits.branches', 'limit'],
       ['limits.custom_fields', 'limit'],
       ['messaging.whatsapp', 'feature'],
+      ['queue.voice', 'feature'],
     ]);
   });
 

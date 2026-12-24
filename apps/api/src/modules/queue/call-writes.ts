@@ -25,6 +25,8 @@ export interface Acting {
   occurrence: DayOccurrence;
   reach: Reach;
   actor: QueueActor;
+  /** When a device without internet made it; null for a press now (A-10-03). */
+  madeAt: Date | null;
 }
 
 /**
@@ -103,16 +105,21 @@ export async function writeCallInto(
     const roomId = await roomOf(tx, o, called.id);
     const ticketNumber = ticketOf(called);
     await writeInRoom(tx, actor, called.id, 'called');
-    await insertCall(tx, actor, {
-      id: commandId,
-      queueId: o.queueId,
-      appointmentId: called.id,
-      ticketNumber,
-      roomId,
-      kind: 'call',
-      doneAppointmentId: done?.id ?? null,
-      versionAfter: version,
-    });
+    await insertCall(
+      tx,
+      actor,
+      {
+        id: commandId,
+        queueId: o.queueId,
+        appointmentId: called.id,
+        ticketNumber,
+        roomId,
+        kind: 'call',
+        doneAppointmentId: done?.id ?? null,
+        versionAfter: version,
+      },
+      acting,
+    );
     await moveStatus(tx, actor, called.id, 'waiting', 'call', {
       kind: 'called',
       event: 'queue.called',

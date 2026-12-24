@@ -24,6 +24,11 @@ export const QUEUE_OWNED: readonly string[] = [
   'offlineChange',
   // A-05-09: the uploaded offline commands' stored results
   'offlineCommand',
+  // A-10-03: a branch's voice, its rooms' phrases, its screens' sound, what became of each call
+  'queueVoice',
+  'queueVoiceRoom',
+  'queueVoiceScreen',
+  'queueCallResult',
   'auditEvent',
 ];
 

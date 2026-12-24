@@ -127,7 +127,32 @@ export const GONE = entry(E_GONE, GONE_NAME, {
   noShowAt: at('09:45'),
 });
 
-export const LAST_CALL = { number: 12, at: at('10:31'), deviceLabel: 'استقبال-1' };
+export const LAST_CALL: NonNullable<Card['lastCall']> = {
+  callId: AID(179),
+  number: 12,
+  at: at('10:31'),
+  deviceLabel: 'استقبال-1',
+  phraseKey: 'd.clinic.3',
+  confirm: null,
+};
+
+/** A screen that never said how it sounds. */
+export const SOUND_UNKNOWN: Today['voice']['windowSound'] = {
+  state: 'unknown',
+  percent: null,
+  until: null,
+  silentSince: null,
+  packVersion: null,
+};
+
+/** A branch that does not call by voice. */
+export const NO_VOICE: Today['voice'] = {
+  enabled: false,
+  mutedUntil: null,
+  mutedByName: null,
+  windowSound: SOUND_UNKNOWN,
+  window: null,
+};
 
 export function samerCard(extra: Partial<Card> = {}): Card {
   return {
@@ -202,7 +227,8 @@ export const HALL: Today['screens'][number] = {
   name: 'شاشة الصالة',
   status: 'online',
   lastSeenAt: at('10:39'),
-  lastCall: { number: 12, label: 'العيادة 3', at: at('10:31') },
+  lastCall: { number: 12, label: 'العيادة 3', at: at('10:31'), result: null },
+  sound: SOUND_UNKNOWN,
 };
 
 export function today(extra: Partial<Today> = {}): Today {
@@ -221,9 +247,11 @@ export function today(extra: Partial<Today> = {}): Today {
         status: 'offline',
         lastSeenAt: at('08:55'),
         lastCall: null,
+        sound: SOUND_UNKNOWN,
       },
     ],
     ticketLabel: 'doctor_and_room',
+    voice: NO_VOICE,
     ...extra,
   };
 }

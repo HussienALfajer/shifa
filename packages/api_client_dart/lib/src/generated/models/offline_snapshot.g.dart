@@ -30,6 +30,9 @@ OfflineSnapshot _$OfflineSnapshotFromJson(Map<String, dynamic> json) =>
       patients: (json['patients'] as List<dynamic>)
           .map((e) => OfflinePatient.fromJson(e as Map<String, dynamic>))
           .toList(),
+      playList: json['playList'] == null
+          ? null
+          : PlayList.fromJson(json['playList'] as Map<String, dynamic>),
       rooms: (json['rooms'] as List<dynamic>)
           .map((e) => OfflineRoom.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -40,6 +43,9 @@ OfflineSnapshot _$OfflineSnapshotFromJson(Map<String, dynamic> json) =>
       types: (json['types'] as List<dynamic>)
           .map((e) => OfflineType.fromJson(e as Map<String, dynamic>))
           .toList(),
+      voice: json['voice'] == null
+          ? null
+          : ScreenVoice.fromJson(json['voice'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$OfflineSnapshotToJson(OfflineSnapshot instance) =>
@@ -54,8 +60,10 @@ Map<String, dynamic> _$OfflineSnapshotToJson(OfflineSnapshot instance) =>
       'doctors': instance.doctors,
       'now': instance.now.toIso8601String(),
       'patients': instance.patients,
+      'playList': instance.playList,
       'rooms': instance.rooms,
       'settings': instance.settings,
       'timeZone': instance.timeZone,
       'types': instance.types,
+      'voice': instance.voice,
     };

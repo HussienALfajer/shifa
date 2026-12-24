@@ -1,5 +1,5 @@
--- A-09-03 (expand): row security, grants and functions of the message engine
--- (20261224144441_a09_message_engine; spec A-09, ADR-0064). Runs as shifa_owner, NOBYPASSRLS.
+-- A-09-03 (expand): row security, grants and functions of the message engine (the migration before
+-- this one, a09_message_engine; spec A-09, ADR-0064). Runs as shifa_owner, NOBYPASSRLS.
 -- * message, message_attempt, message_task (tenant): shifa_app reads, adds and changes its own
 --   clinic's rows, and deletes those past their 12 months.
 -- * message_event (tenant): read, added and changed, never deleted. message_wording_set and

@@ -70,11 +70,31 @@ export const VOICE_TABLES: TableClassification = {
 };
 
 /**
- * SECURITY DEFINER function of the voice packs (A-10-02): owned by the NOLOGIN role shifa_voice,
- * which reads which screens are paired and adds signals to realtime_outbox; EXECUTE for
- * shifa_platform alone. Pinned in test/voice-packs.test.ts. Signature → what it does.
+ * What a branch says and what became of each call (A-10-03): its document and mute, each room's
+ * phrase, each screen's sound (none ever deleted), and the screens' results (append-only).
+ */
+export const BRANCH_VOICE_TABLES: TableClassification = {
+  queue_voice: { kind: 'tenant' },
+  queue_voice_room: { kind: 'tenant' },
+  queue_voice_screen: {
+    kind: 'tenant',
+    roleAccess: {
+      queue_voice_screen_voice_count:
+        'shifa_voice (NOLOGIN) reads which version each screen holds, by column, through voice_pack_screens() only (A-10 criterion 45)',
+    },
+  },
+  queue_call_result: { kind: 'tenant', access: 'append-only' },
+};
+
+/**
+ * SECURITY DEFINER functions of the voice packs (A-10-02, A-10-03): owned by the NOLOGIN role
+ * shifa_voice, which reads which screens are paired and what version they hold, and adds signals to
+ * realtime_outbox; EXECUTE for shifa_platform alone. Pinned in test/voice-packs.test.ts.
+ * Signature → what it does.
  */
 export const VOICE_FUNCTIONS: Readonly<Record<string, string>> = {
+  'voice_pack_screens(text)':
+    'how many paired screens, across clinics, last said they hold that version (integer only)',
   'voice_pack_signal(integer)':
     'tells every paired screen seen in the last day, across clinics, that what it may play changed; returns how many (integer only)',
 };

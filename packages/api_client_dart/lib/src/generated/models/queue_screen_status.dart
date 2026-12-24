@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'queue_screen_call.dart';
 import 'queue_screen_state.dart';
+import 'sound_state.dart';
 
 part 'queue_screen_status.g.dart';
 
@@ -16,6 +17,7 @@ class QueueScreenStatus {
     required this.lastCall,
     required this.lastSeenAt,
     required this.name,
+    required this.sound,
     required this.status,
   });
 
@@ -28,6 +30,7 @@ class QueueScreenStatus {
   @JsonKey(includeIfNull: true)
   final DateTime? lastSeenAt;
   final String name;
+  final SoundState sound;
   final QueueScreenState status;
 
   Map<String, Object?> toJson() => _$QueueScreenStatusToJson(this);

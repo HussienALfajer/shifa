@@ -4,7 +4,8 @@
 // * the room: the appointment's of the patient in the room, else the doctor's room for the day,
 //   else their default room in the branch, else none (criterion 10; G3, G17);
 // * the delay now (the newest row unless cleared) with who recorded it (G15);
-// * the last call or recall not undone, with the device's label;
+// * the last call or recall not undone, with the device's label, and whether it was heard while its
+//   patient is in the room (A-10-03);
 // * each waiting patient's expected time (the appointments module's reader, over every arrived
 //   entry of the occurrence, so a "my patients only" reader sees the same times);
 // * today's average wait: arrival to the call, of those called.
@@ -33,6 +34,8 @@ import {
   latestDelays,
 } from './call-store.ts';
 import type { Day, DayOccurrence } from './day.ts';
+import { confirmOf, resultsOf } from './voice-heard.ts';
+import { loadVoice, phraseOf } from './voice-state.ts';
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
 
@@ -142,6 +145,8 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
   const occurrences: DayOccurrence[] = [...day.occurrences.values()].flat();
   const queueIds = occurrences.map((o) => o.queueId);
   const calls = await lastCalls(tx, queueIds);
+  board.voice = await loadVoice(tx, day.branchId, day.now);
+  const results = await resultsOf(tx, board.voice ? [...calls.values()].map((c) => c.id) : []);
   const devices = await deviceLabels(
     tx,
     [...calls.values()].map((c) => c.deviceId),
@@ -184,11 +189,19 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
     const card = board.cards.get(o.queueId);
     if (!card) continue;
     const call = calls.get(o.queueId);
+    const { voice } = board;
+    // Only of the patient still in the room: a reopened visit was not called just now.
+    const asks = voice !== null && card.inRoom?.appointmentId === call?.appointmentId;
     card.lastCall = call
       ? {
+          callId: call.id,
           number: call.ticketNumber,
           at: new Date(call.at).toISOString(),
           deviceLabel: call.deviceId ? (devices.get(call.deviceId) ?? null) : null,
+          phraseKey: phraseOf(voice, call.roomId),
+          confirm: asks
+            ? confirmOf(voice, { ...call, memberId: o.memberId }, results.get(call.id) ?? [])
+            : null,
         }
       : null;
     const delay = delays.get(o.queueId);

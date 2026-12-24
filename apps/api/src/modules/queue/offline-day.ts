@@ -20,6 +20,7 @@ import { dayBounds } from '../scheduling/index.ts';
 import type { Reach } from './access.ts';
 import { ageOn, buildBoard } from './board.ts';
 import { type Day, loadDay } from './day.ts';
+import type { BranchVoice } from './voice-state.ts';
 
 export interface OfflineDay {
   day: Day;
@@ -29,6 +30,8 @@ export interface OfflineDay {
   appointments: OfflineAppointment[];
   patients: OfflinePatient[];
   counters: OfflineCounter[];
+  /** Null while the branch does not call by voice (A-10-03). */
+  voice: BranchVoice | null;
 }
 
 const iso = (d: Date) => d.toISOString();
@@ -131,5 +134,6 @@ export async function offlineDay(
     appointments,
     patients,
     counters: await countersOf(tx, day),
+    voice: board.voice,
   };
 }

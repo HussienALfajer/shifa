@@ -16,7 +16,8 @@ export interface AnnouncedCall {
   readonly ticketNumber: number;
   /** The room's phrase; null for a room without one, or no room. */
   readonly phraseKey: string | null;
-  readonly times: 1 | 2;
+  /** Once or twice. */
+  readonly times: number;
 }
 
 export interface CallAnnouncement {

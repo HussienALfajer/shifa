@@ -12,8 +12,11 @@ class ScreenCall {
     required this.at,
     required this.callId,
     required this.label,
+    required this.phraseKey,
     required this.recall,
+    required this.reported,
     required this.ticketNumber,
+    required this.undone,
   });
 
   factory ScreenCall.fromJson(Map<String, Object?> json) =>
@@ -22,8 +25,12 @@ class ScreenCall {
   final DateTime at;
   final String callId;
   final String label;
+  @JsonKey(includeIfNull: true)
+  final String? phraseKey;
   final bool recall;
+  final bool reported;
   final int ticketNumber;
+  final bool undone;
 
   Map<String, Object?> toJson() => _$ScreenCallToJson(this);
 }

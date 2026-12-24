@@ -206,6 +206,26 @@ describe('TV: calls', () => {
     label,
     at,
     recall: false,
+    phraseKey: null,
+    undone: false,
+    reported: false,
+  });
+
+  it('neither flashes nor lists a call taken back, and does not flash one brought in late', async () => {
+    tv.paired();
+    const state = screenState({
+      now: '2026-12-02T07:40:05.000Z',
+      lastCalls: [
+        { ...call(CALL_B, 15, 'العيادة 2', '2026-12-02T07:40:04.000Z'), undone: true },
+        { ...call(CALL_C, 16, 'العيادة 1', '2026-12-02T07:40:03.000Z'), reported: true },
+      ],
+    });
+    fakeFetch({ [STATE]: () => json(200, state), [RT]: () => json(200, RT_TOKEN) });
+    const root = await tv.open();
+    expect(flash(root)).toBeNull();
+    const strip = text(root.querySelector('[data-slot="tv-last-calls"]'));
+    expect(strip).toContain('16');
+    expect(strip).not.toContain('15');
   });
 
   it('a call signal refetches and flashes the new call for 8 s, once', async () => {

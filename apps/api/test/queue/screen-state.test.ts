@@ -92,7 +92,7 @@ describe('the day', () => {
     await moveTo(w, '08:50');
     for (const id of booked) await arrived(w, id);
     const queueId = cardOf(await today(w), doctor.membershipId).queueId;
-    // Six calls: the screen keeps the newest five.
+    // Six calls: the screen keeps the newest five, and every call of the last minute (A-10-03).
     for (let i = 0; i < 6; i += 1) called(await nextOf(w, w.desk.cookie, queueId));
     const delay = await delayOf(w, w.desk.cookie, queueId, { minutes: 15, reason: 'late_start' });
     if (delay.statusCode !== 200) throw new Error(`delay: ${delay.body}`);
@@ -109,7 +109,7 @@ describe('the day', () => {
       delayMinutes: 15,
     });
     expect(column?.next).toHaveLength(2);
-    expect(state.lastCalls).toHaveLength(5);
+    expect(state.lastCalls).toHaveLength(6);
     expect(state.lastCalls[0]?.ticketNumber).toBe(card.inRoom?.ticketNumber);
     expect(state.lastCalls[0]?.label).toBe('غرفة 1');
     expect(state.nextShift).toBeNull();

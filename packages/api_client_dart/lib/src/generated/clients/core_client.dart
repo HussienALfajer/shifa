@@ -62,6 +62,7 @@ import '../models/calendar_day.dart';
 import '../models/calendar_group_by.dart';
 import '../models/calendar_month.dart';
 import '../models/calendar_week.dart';
+import '../models/call_log.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/cancel_document_request.dart';
 import '../models/cancelled_document.dart';
@@ -201,6 +202,7 @@ import '../models/messaging_events.dart';
 import '../models/mfa_enrolled.dart';
 import '../models/mfa_passed.dart';
 import '../models/mfa_status.dart';
+import '../models/mute_queue_voice.dart';
 import '../models/my_announcements.dart';
 import '../models/my_clinics.dart';
 import '../models/my_patients_impact.dart';
@@ -309,6 +311,7 @@ import '../models/queue_search_request.dart';
 import '../models/queue_search_result.dart';
 import '../models/queue_settings.dart';
 import '../models/queue_today.dart';
+import '../models/queue_voice.dart';
 import '../models/queue_walk_in_options.dart';
 import '../models/rate_history.dart';
 import '../models/rate_scope.dart';
@@ -356,6 +359,7 @@ import '../models/save_note_result.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
+import '../models/save_queue_voice.dart';
 import '../models/save_report_request.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
@@ -368,6 +372,7 @@ import '../models/screen_pairing_poll.dart';
 import '../models/screen_pairing_state.dart';
 import '../models/screen_realtime_token.dart';
 import '../models/screen_state.dart';
+import '../models/screen_voice_report.dart';
 import '../models/search_clinical_list_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
@@ -401,6 +406,7 @@ import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
 import '../models/switch_messaging_event.dart';
 import '../models/switch_request.dart';
+import '../models/test_queue_screen.dart';
 import '../models/test_whats_app.dart';
 import '../models/ticket.dart';
 import '../models/time_zone_preview.dart';
@@ -449,6 +455,7 @@ import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/voice_clip_filter.dart';
 import '../models/voice_clip_list.dart';
+import '../models/voice_mute.dart';
 import '../models/voice_pack_change_request.dart';
 import '../models/voice_pack_head.dart';
 import '../models/voice_pack_list.dart';
@@ -459,6 +466,7 @@ import '../models/whats_app_state.dart';
 import '../models/whats_app_test.dart';
 import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
+import '../models/window_voice_report.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
 
@@ -2360,6 +2368,15 @@ abstract class CoreClient {
     @Path('token') required String token,
   });
 
+  /// The branch’s calls of today and what each screen did with them
+  @GET('/queue/calls')
+  Future<CallLog> queueCallLog({
+    @Query('branchId') required String branchId,
+    @Query('cursor') String? cursor,
+    @Query('memberId') String? memberId,
+    @Query('unheard') String? unheard,
+  });
+
   /// Undo «التالي» within 8 seconds while nothing else changed
   @POST('/queue/calls/{callId}/undo')
   Future<QueueCardResult> queueCallUndo({
@@ -2442,9 +2459,12 @@ abstract class CoreClient {
   @POST('/queue/screens/{id}/revoke')
   Future<void> queueScreenRevoke({@Path('id') required String id});
 
-  /// Show «اختبار» on a paired screen for 3 s
+  /// Show «اختبار» on a paired screen for 3 s, or test its sound
   @POST('/queue/screens/{id}/test')
-  Future<void> queueScreenTest({@Path('id') required String id});
+  Future<void> queueScreenTest({
+    @Path('id') required String id,
+    @Body() required TestQueueScreen body,
+  });
 
   /// Find today’s appointments of a branch by name, last phone digits or file number
   @POST('/queue/search')
@@ -2477,11 +2497,27 @@ abstract class CoreClient {
   @GET('/queue/today')
   Future<QueueToday> queueToday({@Query('branchId') required String branchId});
 
+  /// A branch’s voice document, the ready phrases and what applies now
+  @GET('/queue/voice')
+  Future<QueueVoice> queueVoice({@Query('branchId') required String branchId});
+
+  /// Save the branch’s voice document; its screens follow within seconds
+  @PUT('/queue/voice')
+  Future<QueueVoice> queueVoiceSave({@Body() required SaveQueueVoice body});
+
   /// The same list for «استمع» and the reception’s window
   @GET('/queue/voice/clips')
   Future<PlayList> queueVoiceClips({
     @Query('branchId') required String branchId,
   });
+
+  /// Mute the branch’s screens for a while, or give the sound back
+  @PUT('/queue/voice/mute')
+  Future<VoiceMute> queueVoiceMute({@Body() required MuteQueueVoice body});
+
+  /// What the reception’s own window did with the calls, and its sound
+  @POST('/queue/voice/results')
+  Future<void> queueVoiceResults({@Body() required WindowVoiceReport body});
 
   /// The branch’s doctors with a shift today, and where a walk-in would go now
   @GET('/queue/walk-in-options')
@@ -2846,6 +2882,10 @@ abstract class CoreClient {
   /// What the paired screen may play: the published version’s usable clips
   @GET('/screen/voice/clips')
   Future<PlayList> screenVoiceClips();
+
+  /// What the paired screen did with the calls, and its sound
+  @POST('/screen/voice/results')
+  Future<void> screenVoiceResults({@Body() required ScreenVoiceReport body});
 
   /// The clinic’s members with roles, scope and status
   @GET('/team/members')

@@ -131,6 +131,7 @@ const KEY_WORD: Record<string, CommonKey> = {
   'limits.branches': 'limitBranches',
   'limits.custom_fields': 'limitCustomFields',
   'messaging.whatsapp': 'featureWhatsapp',
+  'queue.voice': 'featureQueueVoice',
   'session.idle_minutes': 'settingIdle',
 };
 

@@ -202,4 +202,6 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   no_pack: 'No voice pack is published yet',
   installment_paid: 'This installment is not owed any more',
   report_timeout: 'The report took too long; choose a shorter period',
+  voice_off: 'Voice calling is switched off in this branch',
+  muted: 'The sound of this branch is muted now',
 };

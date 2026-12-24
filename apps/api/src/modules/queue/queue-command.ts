@@ -30,6 +30,8 @@ export interface QueueOpened {
   actor: QueueActor;
   /** Today in the branch's zone (now, or an offline command's device time: A-05-09). */
   today: string;
+  /** An offline command's bounded device time; null for one made now (A-10-03). */
+  madeAt: Date | null;
   claim: Exclude<Claim, 'taken'>;
 }
 
@@ -129,7 +131,8 @@ export async function openQueue(
   const claim = await claimCommand(tx, actor, body.commandId, kind, target);
   if (claim === 'taken') throw new ApiError(409, 'command_id_taken');
   const dayNow = dayAt ?? now;
-  return { occurrence, reach, actor, today: todayIn(zone, { now: () => dayNow }), claim };
+  const today = todayIn(zone, { now: () => dayNow });
+  return { occurrence, reach, actor, today, madeAt: dayAt ?? null, claim };
 }
 
 /** The occurrence's card, and its entries, as the member reads them now. */

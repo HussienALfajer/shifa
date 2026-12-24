@@ -7,6 +7,7 @@ import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
 import { QueueEntryInvoice } from './billing-invoices.ts';
 import { QueueEntryVisit } from './clinical-shapes.ts';
 import { ShiftMode } from './shift-mode.ts';
+import { CallConfirm } from './voice-sound.ts';
 
 const Stamp = z.iso.datetime();
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -158,8 +159,20 @@ export const QueueCall = z
   .meta({ id: 'QueueCall' });
 export type QueueCall = z.infer<typeof QueueCall>;
 
+/**
+ * The occurrence's last call. `phraseKey` is the destination said, for the reception's own window
+ * (null: none). `confirm` (A-10-03) says whether the patient in the room was heard called; null
+ * where the branch does not call by voice, or nobody is in the room.
+ */
 export const QueueLastCall = z
-  .object({ number: z.int().min(1), at: Stamp, deviceLabel: z.string().nullable() })
+  .object({
+    callId: z.uuid(),
+    number: z.int().min(1),
+    at: Stamp,
+    deviceLabel: z.string().nullable(),
+    phraseKey: z.string().nullable(),
+    confirm: CallConfirm.nullable(),
+  })
   .meta({ id: 'QueueLastCall' });
 
 /** The doctor's next occurrence today after the card's, with its bookings. */

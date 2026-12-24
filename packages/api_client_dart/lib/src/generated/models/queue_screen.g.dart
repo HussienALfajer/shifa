@@ -30,6 +30,7 @@ QueueScreen _$QueueScreenFromJson(Map<String, dynamic> json) => QueueScreen(
       .map((e) => ScreenItemRef.fromJson(e as Map<String, dynamic>))
       .toList(),
   showBy: $enumDecode(_$ScreenShowByEnumMap, json['showBy']),
+  sound: SoundState.fromJson(json['sound'] as Map<String, dynamic>),
   status: $enumDecode(_$ScreenListStatusEnumMap, json['status']),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
 );
@@ -46,6 +47,7 @@ Map<String, dynamic> _$QueueScreenToJson(QueueScreen instance) =>
       'pairedAt': instance.pairedAt?.toIso8601String(),
       'rooms': instance.rooms,
       'showBy': instance.showBy,
+      'sound': instance.sound,
       'status': instance.status,
       'updatedAt': instance.updatedAt.toIso8601String(),
     };

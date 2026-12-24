@@ -12,6 +12,8 @@ export const TV_RULES = {
   testMs: 3000,
   /** A call older than this (by the server's clock) is never flashed. */
   callMaxAgeMs: 60_000,
+  /** Calls in «آخر النداءات». */
+  stripCalls: 5,
   /** The picture moves a few pixels this often (I25). */
   burnInMs: 180_000,
   /** Reads while the socket is down (criterion 19's fallback). */
@@ -41,12 +43,21 @@ export function pageOf<T>(columns: readonly T[], page: number, size: number = TV
   return columns.slice(at * size, at * size + size);
 }
 
-/** Calls not yet shown and at most a minute old by the state's own clock, oldest first. */
+/**
+ * Calls not yet shown and at most a minute old by the state's own clock, oldest first; not one
+ * taken back, nor one this screen already said or an offline device brought in late (A-10-03).
+ */
 export function freshCalls(state: ScreenState, seen: ReadonlySet<string>): ScreenCall[] {
   const now = Date.parse(state.now);
   return state.lastCalls
-    .filter((c) => !seen.has(c.callId) && now - Date.parse(c.at) <= TV_RULES.callMaxAgeMs)
+    .filter((c) => !c.undone && !c.reported && !seen.has(c.callId))
+    .filter((c) => now - Date.parse(c.at) <= TV_RULES.callMaxAgeMs)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+/** «آخر النداءات»: the newest that stand (the state also holds those of the last minute). */
+export function stripCalls(state: ScreenState): ScreenCall[] {
+  return state.lastCalls.filter((c) => !c.undone).slice(0, TV_RULES.stripCalls);
 }
 
 /** Nobody is called and no column is live: «لا دوام الآن». */

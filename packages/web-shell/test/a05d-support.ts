@@ -9,7 +9,16 @@ import type { SessionView } from '@shifa/contracts';
 import { onlineManager } from '@tanstack/react-query';
 import { must } from './a03-support.ts';
 import { AID, BRANCH, TENANT, ZONE } from './a04-support.ts';
-import { at, DIMA, NOW, ROOM_3, ROOM_4, SAMER, samerCard } from './a05-board-support.ts';
+import {
+  at,
+  DIMA,
+  NOW,
+  ROOM_3,
+  ROOM_4,
+  SAMER,
+  SOUND_UNKNOWN,
+  samerCard,
+} from './a05-board-support.ts';
 import { flush, type Rendered, renderShell } from './render.tsx';
 import { type FakeApi, fakeApi, json, SESSION } from './support.ts';
 
@@ -88,7 +97,8 @@ export function screen(extra: Partial<Screen> = {}): Screen {
     rooms: [],
     status: 'online',
     lastSeenAt: at('10:39'),
-    lastCall: { number: 12, label: 'العيادة 3', at: at('10:31') },
+    lastCall: { number: 12, label: 'العيادة 3', at: at('10:31'), result: null },
+    sound: SOUND_UNKNOWN,
     deviceKind: 'android_tv',
     pairedAt: '2026-11-28T09:00:00.000Z',
     updatedAt: STAMP,

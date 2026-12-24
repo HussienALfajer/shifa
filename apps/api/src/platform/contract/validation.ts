@@ -70,6 +70,7 @@ export type ErrorFigures = Pick<
   | 'drafts'
   | 'reportDraft'
   | 'missing'
+  | 'voice'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

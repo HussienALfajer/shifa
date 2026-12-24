@@ -138,6 +138,23 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
   touch(state, c.commandId, card.queueId);
 }
 
+/** A call made offline has its command's id, as the server gives it when it lands. */
+function lastCall(
+  state: DayState,
+  c: OfflineCommand,
+  card: StoredCard,
+  ticket: number | null,
+): StoredCard['lastCall'] {
+  return {
+    callId: c.commandId,
+    number: ticket ?? 0,
+    at: c.deviceTime,
+    deviceLabel: null,
+    phraseKey: (card.room && state.rooms.get(card.room.id)?.phraseKey) ?? null,
+    confirm: null,
+  };
+}
+
 /** The patient in the room leaves (done), and `named` (waiting) is called in. */
 function callIn(state: DayState, c: OfflineCommand, card: StoredCard, named: string | null) {
   if (card.inRoom) {
@@ -156,7 +173,7 @@ function callIn(state: DayState, c: OfflineCommand, card: StoredCard, named: str
     ahead: null,
     recallCount: 0,
   };
-  card.lastCall = { number: entry.ticketNumber ?? 0, at: c.deviceTime, deviceLabel: null };
+  card.lastCall = lastCall(state, c, card, entry.ticketNumber);
   touch(state, entry.appointmentId);
 }
 
@@ -182,7 +199,7 @@ function recall(state: DayState, c: OfflineCommand, p: Payload) {
   // As the server (criterion 35, G24): no recall within 10 s of the last call, by device time.
   if (card.lastCall && ms(c.deviceTime) - ms(card.lastCall.at) < RECALL_GAP_MS) return;
   card.inRoom = { ...card.inRoom, recallCount: card.inRoom.recallCount + 1 };
-  card.lastCall = { number: card.inRoom.ticketNumber ?? 0, at: c.deviceTime, deviceLabel: null };
+  card.lastCall = lastCall(state, c, card, card.inRoom.ticketNumber);
   touch(state, card.queueId, card.inRoom.appointmentId);
 }
 
