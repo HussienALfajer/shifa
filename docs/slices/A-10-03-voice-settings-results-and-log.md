@@ -53,7 +53,7 @@ Rollback: delete the three `queue.voice` rows of `plan_feature` first (lift FORC
 | Isolation | cases for the four tables in `packages/db/test/isolation/cases/queue-voice.ts`; route matrix, support matrix, table access, privileges |
 | 14, 15 (the TV of today) | `packages/web-shell/test/a05t-tv.test.tsx`: a call taken back is neither flashed nor listed |
 
-- `verify`: VERIFY_RESULT
+- `verify` (2026-12-24, after merging A-12-02 and A-09-02): every step passed; its type check ran out of memory in the cloud session, so typecheck, lint and tests ran again one package at a time: 49 of 49 tasks, API 3,014, db 1,212 and web shell 2,222 tests. The browser journeys run in CI.
 - Reviews (`reviewer`, `security-reviewer`): nothing blocking. Fixed, with tests: a default stored as a choice by a save; a closed window still «on»; a doctor could mute the branch or answer for the window; the offline voice went stale; the audit row said how many were sent, not what changed; a sound test in silent time had no test. Fixed without one: the day's calls were read over the branch's whole history; 50 signals from one report; a screen's new selection made it look silent.
 - Deferred to [backlog](../backlog.md): a screen whose sound flaps signals the board each time.
 
