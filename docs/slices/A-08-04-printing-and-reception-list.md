@@ -44,9 +44,9 @@ Estimated hand-written lines: ~7,750; built ~5,300. Above the 4,000 budget of AD
 [ADR-0058](../adr/0058-issued-documents-printed-and-kept-from-one-template.md) holds the engine. Contract differences are in the [contract](../specs/clinical/A-08-screen-contract.md)'s rows.
 - **Database** (expand only): `20261224002504_a08_document_copies` (`document_pdf`, `document_print`, `clinical_document.recovered_at` and `recovered_by`, the file purpose `document`, the command kind `document_recover`) and `20261224002505_a08_document_copy_policies`. Rollback: the previous API ignores the new tables and columns; nothing to undo.
 - **Copy rule.** The first print is the original; the same member prints another original until ten minutes after it; anyone else, or later, prints «نسخة». A cancelled document prints «ملغاة» only, and its record says so.
-- **A repeated `commandId`** answers the page as it was printed then, and records nothing.
+- **A repeated `commandId`** answers the same page and time and records nothing; if the document was cancelled meanwhile, the page says so.
 - **Who prints.** With `clinical.documents.print`: through the chart («مرضاي فقط» and the branch apply), or a paper issued today in the active branch. A doctor prints their own documents without the key. Support never prints, downloads or lists.
-- **«اليوم»** is the branch's day, in its time zone. The list reads the printed name and file number frozen with the document, never the chart, and searches by the start of words.
+- **«اليوم»** is the branch's day, in its time zone. The list reads the printed name and file number frozen with the document, never the chart, and searches by any part of the name's words or the whole file number.
 - **The stored file's opening** writes the audit row of an opening, with `part: file`. A copy that is not ready writes none.
 - **A paper cancelled after printing** stays first in the list until someone says it was taken back; the realtime signal `clinical.documents` tells the branch's screens on issue, cancel, print and recovery, with no id of a patient or document.
 - **A receipt never waits for the logo:** without it after two seconds, or while files are down, it prints the name alone.
