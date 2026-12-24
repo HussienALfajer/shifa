@@ -207,6 +207,35 @@ export {
   verification,
 } from './identity.ts';
 export {
+  messagingDaily,
+  messagingStop,
+  OPT_IN_STATES,
+  type OptInState,
+  verifiedPhone,
+  WHATSAPP_CAUSES,
+  WHATSAPP_STATUSES,
+  WHATSAPP_TEST_STATES,
+  type WhatsAppCause,
+  type WhatsAppStatus,
+  type WhatsAppTestState,
+  whatsappOptIn,
+  whatsappRiskAcceptance,
+  whatsappSeen,
+  whatsappSession,
+  whatsappTest,
+} from './messaging.ts';
+export {
+  PLATFORM_WHATSAPP_ID,
+  PROOF_PURPOSES,
+  PROOF_STATES,
+  type ProofPurpose,
+  type ProofState,
+  phoneClaim,
+  phoneProof,
+  platformInbound,
+  platformWhatsapp,
+} from './messaging-platform.ts';
+export {
   billingDeviceCounter,
   OFFLINE_CHANGE_ENTITIES,
   OFFLINE_COMMAND_TYPES,

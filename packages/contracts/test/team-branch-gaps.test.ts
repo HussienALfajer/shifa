@@ -103,7 +103,8 @@ describe('name and pending phone (OD-103)', () => {
       '/team/members/:id/phone',
     ]);
     expect(teamMemberPhone.responses[200]).toBe(MemberLinkIssued);
-    expect(statuses(teamMemberPhone)).toEqual(['200', '400', '401', '404', '409']);
+    // A-09-02: 429, thirty member links an hour.
+    expect(statuses(teamMemberPhone)).toEqual(['200', '400', '401', '404', '409', '429']);
     expect(teamMemberPhone.request.params.parse({ id: UUID })).toEqual({ id: UUID });
     const body = teamMemberPhone.request.body;
     expect(body.parse({ phone: '0980 039 822' })).toEqual({ phone: '0980 039 822' });
@@ -160,7 +161,7 @@ describe('new error codes', () => {
 
 describe('declared statuses (A-01-12 1i)', () => {
   it('400 on add, update, branch create and branch update', () => {
-    expect(statuses(teamAddMember)).toEqual(['201', '400', '401', '409']);
+    expect(statuses(teamAddMember)).toEqual(['201', '400', '401', '409', '429']);
     expect(statuses(teamUpdateMember)).toEqual(['200', '400', '401', '404', '409']);
     // A-02-03: 409 `limit_reached` beyond the branch limit.
     expect(statuses(branchesCreate)).toEqual(['201', '400', '401', '409']);
@@ -171,6 +172,6 @@ describe('declared statuses (A-01-12 1i)', () => {
     for (const c of [teamDeactivateMember, teamReactivateMember, teamMemberResetMfa]) {
       expect(statuses(c)).toEqual(['200', '401', '404', '409']);
     }
-    expect(statuses(teamMemberLink)).toEqual(['200', '401', '404', '409']);
+    expect(statuses(teamMemberLink)).toEqual(['200', '401', '404', '409', '429']);
   });
 });

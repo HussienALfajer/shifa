@@ -232,7 +232,8 @@ export const teamAddMember = defineContract({
   // 400 `validation_failed` (phone, roles, an unknown key), `permission_not_sensitive`;
   // 409 `phone_in_team`: the phone is already a member of this clinic; `branch_archived`;
   // `limit_reached`: a doctor beyond the doctor limit (with `limitReached`; A-02-03).
-  responses: { 201: MemberAdded, 400: ErrorEnvelope, 409: ErrorEnvelope },
+  // 429 `rate_limited`: too many adds, links and phone edits of this clinic in an hour (A-09-02).
+  responses: { 201: MemberAdded, 400: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 export const teamUpdateMember = defineContract({
@@ -261,7 +262,13 @@ export const teamMemberPhone = defineContract({
   path: '/team/members/:id/phone',
   summary: 'Correct a pending member’s phone; returns their new link once',
   request: { params: MemberIdParams, body: MemberPhoneRequest },
-  responses: { 200: MemberLinkIssued, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: {
+    200: MemberLinkIssued,
+    400: ErrorEnvelope,
+    404: ErrorEnvelope,
+    409: ErrorEnvelope,
+    429: ErrorEnvelope,
+  },
 });
 
 export const teamDeactivateMember = defineContract({
@@ -291,8 +298,8 @@ export const teamMemberLink = defineContract({
   summary: 'Issue a new link (staff recovery); ends the member’s sessions',
   request: { params: MemberIdParams },
   // 409 `self_action`, `member_deactivated`; `account_shared`: the account works in another
-  // clinic too; no link (OD-86).
-  responses: { 200: MemberLinkIssued, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  // clinic too; no link (OD-86). 429 `rate_limited`, counted as an add (A-09-02).
+  responses: { 200: MemberLinkIssued, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 /**

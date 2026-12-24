@@ -82,6 +82,7 @@ export function receiptPrint(extra: Partial<ReceiptPrint> = {}): ReceiptPrint {
     offline: null,
     copy: null,
     sypDisplay: false,
+    optIn: null,
     ...extra,
   };
 }

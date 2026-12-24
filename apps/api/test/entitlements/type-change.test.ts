@@ -113,6 +113,7 @@ describe('type change (row `typeSaved`, criteria 1, 3, 18, 20)', () => {
       ['limits.practitioners', 1, 4],
       ['limits.branches', 1, 1],
       ['limits.custom_fields', 20, 20],
+      ['messaging.whatsapp', true, true],
     ]);
 
     const audit = await platformAuditRows();

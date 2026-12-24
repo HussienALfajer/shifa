@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'opt_in_invite.dart';
 import 'sex.dart';
 
 part 'offline_patient.g.dart';
@@ -17,6 +18,7 @@ class OfflinePatient {
     required this.fileNumber,
     required this.id,
     required this.noShowCount,
+    required this.optIn,
     required this.sex,
   });
 
@@ -29,6 +31,8 @@ class OfflinePatient {
   final int fileNumber;
   final String id;
   final int noShowCount;
+  @JsonKey(includeIfNull: true)
+  final OptInInvite? optIn;
   final Sex sex;
 
   Map<String, Object?> toJson() => _$OfflinePatientToJson(this);

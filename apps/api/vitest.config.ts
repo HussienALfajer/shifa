@@ -61,6 +61,10 @@ const unit = [
   'test/clinical/age.test.ts',
   'test/clinical/diagnosis-search.test.ts',
   'test/clinical/plan-words.test.ts',
+  'test/config-whatsapp.test.ts',
+  'test/messaging/fixture-replay.test.ts',
+  'test/messaging/gateway.test.ts',
+  'test/verification/proof-code.test.ts',
   'test/reports/periods.test.ts',
   'test/reports/rate-series.test.ts',
   'test/reports/turns.test.ts',
@@ -94,6 +98,8 @@ const telemetry = [
   'test/telemetry/files-leak.test.ts',
   // A-05-07: a ticket's token, with the http and pg instrumentations recording.
   'test/telemetry/ticket-redaction.test.ts',
+  // A-09-02: phone numbers, messages, codes, QR values and the gateway's keys.
+  'test/telemetry/messaging-leak.test.ts',
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on

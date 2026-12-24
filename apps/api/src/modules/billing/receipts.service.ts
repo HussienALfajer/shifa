@@ -12,7 +12,8 @@ import { dec, toMinor } from '@shifa/money';
 import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { bookedCharts } from '../patients/index.ts';
+import { optInInvites } from '../messaging/index.ts';
+import { bookedCharts, chartPhones } from '../patients/index.ts';
 import { PrintBranding } from '../print/index.ts';
 import { creditAsOf } from './credit-store.ts';
 import { readReach, type Who } from './invoice-access.ts';
@@ -85,6 +86,9 @@ export class BillingReceiptsService {
         after += inReceipt(owed - p.link.appliedMinor, p.link.rate);
       }
       const chart = (await bookedCharts(tx, [row.patientId])).get(row.patientId);
+      const phone = (await chartPhones(tx, [row.patientId])).get(row.patientId);
+      const phones = phone === undefined ? [] : [phone];
+      const optIn = await optInInvites(tx, row.tenantId, phones, this.clock.now());
       const printLine = (l: Receipt['lines'][number]) => ({
         currency: l.currency,
         amount: l.amount,
@@ -153,6 +157,7 @@ export class BillingReceiptsService {
         offline: null,
         copy,
         sypDisplay: m.sypDisplay,
+        optIn: optIn(phone),
       } satisfies Omit<ReceiptPrint, 'branding'> & { named: object };
     });
   }

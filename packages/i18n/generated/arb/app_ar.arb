@@ -16611,6 +16611,10 @@
   "@commonFeatureOn": {
     "description": "common.featureOn"
   },
+  "commonFeatureWhatsapp": "رسائل واتساب",
+  "@commonFeatureWhatsapp": {
+    "description": "common.featureWhatsapp"
+  },
   "commonFieldClinicName": "اسم العيادة",
   "@commonFieldClinicName": {
     "description": "common.fieldClinicName"
@@ -21772,6 +21776,10 @@
   "@errorsAlreadyCounted": {
     "description": "errors.already_counted"
   },
+  "errorsAlreadyLinked": "الرقم مرتبط من قبل.",
+  "@errorsAlreadyLinked": {
+    "description": "errors.already_linked"
+  },
   "errorsAlreadyReversed": "عُكست هذه الدفعة من قبل.",
   "@errorsAlreadyReversed": {
     "description": "errors.already_reversed"
@@ -21844,6 +21852,10 @@
   "@errorsChecksumMismatch": {
     "description": "errors.checksum_mismatch"
   },
+  "errorsClaimUsed": "استُخدم هذا الرمز من قبل.",
+  "@errorsClaimUsed": {
+    "description": "errors.claim_used"
+  },
   "errorsClinicSuspended": "حساب العيادة موقوف، تواصل مع الإدارة.",
   "@errorsClinicSuspended": {
     "description": "errors.clinic_suspended"
@@ -21867,6 +21879,10 @@
   "errorsCodeTaken": "هذا الرمز مستخدم لخدمة أخرى. اختر رمزًا آخر.",
   "@errorsCodeTaken": {
     "description": "errors.code_taken"
+  },
+  "errorsCodeUnknown": "لا يوجد هاتف بهذا الرمز. تأكد منه على شاشة المريض.",
+  "@errorsCodeUnknown": {
+    "description": "errors.code_unknown"
   },
   "errorsCommandIdTaken": "تعذّر حفظ التغيير. حدّث الصفحة ثم حاول مجددًا.",
   "@errorsCommandIdTaken": {
@@ -21996,6 +22012,10 @@
   "@errorsForbidden": {
     "description": "errors.forbidden"
   },
+  "errorsGatewayDown": "خدمة واتساب لا تستجيب الآن. حاول بعد قليل.",
+  "@errorsGatewayDown": {
+    "description": "errors.gateway_down"
+  },
   "errorsGone": "انتهت مهلة التراجع.",
   "@errorsGone": {
     "description": "errors.gone"
@@ -22023,6 +22043,10 @@
   "errorsInvalidTransition": "تغيّرت حالة هذا الموعد للتو. حدّث الدور ثم حاول مجددًا.",
   "@errorsInvalidTransition": {
     "description": "errors.invalid_transition"
+  },
+  "errorsInvitationExpired": "انتهت مدة هذه الدعوة. اطلب من العيادة دعوة جديدة.",
+  "@errorsInvitationExpired": {
+    "description": "errors.invitation_expired"
   },
   "errorsInvitationOtherPhone": "هذه الدعوة مرسلة إلى رقم آخر. اخرج وادخل برقم الدعوة.",
   "@errorsInvitationOtherPhone": {
@@ -22220,6 +22244,10 @@
   "@errorsNotIssued": {
     "description": "errors.not_issued"
   },
+  "errorsNotLinked": "لا رقم واتساب مرتبط بعد.",
+  "@errorsNotLinked": {
+    "description": "errors.not_linked"
+  },
   "errorsNotNotClosed": "هذا الصندوق ليس متروكًا مفتوحًا من يوم سابق.",
   "@errorsNotNotClosed": {
     "description": "errors.not_not_closed"
@@ -22372,6 +22400,10 @@
   "@errorsPhoneLocked": {
     "description": "errors.phone_locked"
   },
+  "errorsPhoneUnverified": "وثّق رقم هاتفك أولاً من «حسابي».",
+  "@errorsPhoneUnverified": {
+    "description": "errors.phone_unverified"
+  },
   "errorsPhraseLimit": "بلغ القسم أكبر عدد من العبارات. احذف عبارة منه ثم أضف غيرها.",
   "@errorsPhraseLimit": {
     "description": "errors.phrase_limit"
@@ -22399,6 +22431,10 @@
   "errorsPreviousNotClosed": "صندوقك من يوم سابق لم يُغلق بعد. أغلقه أولًا.",
   "@errorsPreviousNotClosed": {
     "description": "errors.previous_not_closed"
+  },
+  "errorsProofExpired": "انتهت مهلة هذا التوثيق. ابدأ من جديد.",
+  "@errorsProofExpired": {
+    "description": "errors.proof_expired"
   },
   "errorsRateChanged": "تغيّر السعر. راجع المبلغ من جديد.",
   "@errorsRateChanged": {
@@ -22431,6 +22467,14 @@
   "errorsRequestTimeout": "استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.",
   "@errorsRequestTimeout": {
     "description": "errors.request_timeout"
+  },
+  "errorsRiskChanged": "تغيّر نص المخاطر منذ قرأته. اقرأه من جديد ثم وافق.",
+  "@errorsRiskChanged": {
+    "description": "errors.risk_changed"
+  },
+  "errorsScanExpired": "انتهت مهلة مسح الرمز. اطلب رمزاً جديداً.",
+  "@errorsScanExpired": {
+    "description": "errors.scan_expired"
   },
   "errorsScreenOffline": "الشاشة غير متصلة الآن.",
   "@errorsScreenOffline": {
@@ -22504,6 +22548,14 @@
   "@errorsStaleVisit": {
     "description": "errors.stale_visit"
   },
+  "errorsStillPaused": "لم تنتهِ مدة التوقف بعد تحذير واتساب.",
+  "@errorsStillPaused": {
+    "description": "errors.still_paused"
+  },
+  "errorsStoppedByPlatform": "أوقفت إدارة شفاء الإرسال الآلي.",
+  "@errorsStoppedByPlatform": {
+    "description": "errors.stopped_by_platform"
+  },
   "errorsStorageUnavailable": "خدمة التخزين لا تجيب الآن. التقارير على الشاشة تعمل كالمعتاد.",
   "@errorsStorageUnavailable": {
     "description": "errors.storage_unavailable"
@@ -22575,6 +22627,10 @@
   "errorsValidationFailed": "بعض الحقول غير صحيحة. صحّحها وحاول مرة أخرى.",
   "@errorsValidationFailed": {
     "description": "errors.validation_failed"
+  },
+  "errorsVerificationDown": "توثيق الهاتف غير متاح الآن. حاول بعد قليل.",
+  "@errorsVerificationDown": {
+    "description": "errors.verification_down"
   },
   "errorsVersionTaken": "هذه النسخة مرفوعة من قبل. ولّد الحزمة برقم نسخة جديد.",
   "@errorsVersionTaken": {

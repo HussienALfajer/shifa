@@ -47,7 +47,12 @@ export function adminSession(over: Partial<SessionView> = {}): SessionView {
   };
 }
 
-export const adminProfile = () => ({ userId: id(31), name: ADMIN_NAME, phoneE164: ADMIN_PHONE });
+export const adminProfile = () => ({
+  userId: id(31),
+  name: ADMIN_NAME,
+  phoneE164: ADMIN_PHONE,
+  phoneVerifiedAt: null,
+});
 
 /** A clinic of the platform and its owner's phone (the card shows it masked). */
 export interface PlatformClinic {

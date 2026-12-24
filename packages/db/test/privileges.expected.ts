@@ -12,7 +12,7 @@ export type Priv =
 export const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 
 /** What shifa_app holds on the clinical tables (A-07). */
-export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
+const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
   // and the command ids of clinical writes append-only
   visit: ['SELECT', 'INSERT', 'UPDATE'],
@@ -83,6 +83,69 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   document_print: ['SELECT', 'INSERT'],
 };
 
+/** What shifa_app holds on the messaging tables (A-09-02). */
+const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
+  whatsapp_session: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_risk_acceptance: ['SELECT', 'INSERT'],
+  whatsapp_opt_in: ['SELECT', 'INSERT', 'UPDATE'],
+  verified_phone: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_test: ['SELECT', 'INSERT', 'UPDATE'],
+  whatsapp_seen: ['SELECT', 'INSERT', 'DELETE'],
+  messaging_daily: ['SELECT', 'INSERT', 'UPDATE'],
+  messaging_stop: ['SELECT'],
+};
+
+/** Both of the above, for shifa_app's row in privileges.test.ts. */
+export const AREAS_APP = { ...CLINICAL_APP, ...MESSAGING_APP };
+
+const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
+  columns.map((column) => `${role} ${table}.${column} ${priv}`);
+
+/** The column grants of the messaging tables (A-09-02), beside privileges-columns.test.ts's list. */
+export const MESSAGING_COLUMN_GRANTS: readonly string[] = [
+  // The clinic knows whether all sending is stopped and why; never the platform's number.
+  ...grants('shifa_app', 'platform_whatsapp', 'SELECT', [
+    'id',
+    'stop_changed_at',
+    'stop_reason',
+    'stopped_all',
+  ]),
+  // What the gateway says of the platform's session; never the stop.
+  ...grants('shifa_auth', 'platform_whatsapp', 'UPDATE', [
+    'checked_at',
+    'gateway_down_at',
+    'last_seen_at',
+    'linked_at',
+    'number_e164',
+    'removal_owed',
+    'scan_started_at',
+    'status',
+    'status_at',
+    'updated_at',
+  ]),
+  // Counts of the day: no hash, person or purpose.
+  ...grants('shifa_platform', 'phone_proof', 'SELECT', [
+    'created_at',
+    'expires_at',
+    'state',
+    'verified_at',
+  ]),
+  ...grants('shifa_platform', 'platform_inbound', 'SELECT', ['hidden', 'received_at']),
+  // A clinic's session without its number or who linked it.
+  ...grants('shifa_platform', 'whatsapp_session', 'SELECT', [
+    'cause',
+    'cause_at',
+    'gateway_down_at',
+    'last_seen_at',
+    'linked_at',
+    'needs_resume',
+    'paused_until',
+    'status',
+    'status_at',
+    'tenant_id',
+  ]),
+];
+
 export const AUTH_AND_PLATFORM: Readonly<
   Record<string, Readonly<Record<string, readonly Priv[]>>>
 > = {
@@ -95,6 +158,12 @@ export const AUTH_AND_PLATFORM: Readonly<
     auth_throttle: DML,
     // A-05-06: TV pairing codes before any clinic is known
     screen_pairing: DML,
+    // A-09-02: phones being proven, reception claims and the platform number's messages; the
+    // platform's session (what changes by column)
+    phone_proof: DML,
+    phone_claim: DML,
+    platform_inbound: DML,
+    platform_whatsapp: ['SELECT'],
     tenant: ['SELECT'],
     membership: ['SELECT'],
     setup_link: ['SELECT'],
@@ -146,6 +215,11 @@ export const AUTH_AND_PLATFORM: Readonly<
     // actions, policies); never changed or deleted
     clinical_list_review: ['SELECT', 'INSERT'],
     clinical_list_change: ['SELECT', 'INSERT'],
+    // A-09-02: the platform's number and the stop of all sending, a clinic's stop, and each clinic's
+    // daily counters (read only); a clinic's session state by column
+    platform_whatsapp: ['SELECT', 'INSERT', 'UPDATE'],
+    messaging_stop: ['SELECT', 'INSERT', 'UPDATE'],
+    messaging_daily: ['SELECT'],
     // A-10-02: voice packs (voice pack actions, policies): an upload is deleted once over; a pack's
     // check and an upload's content by column (privileges-columns.test.ts); the rest append-only
     voice_pack_upload: ['SELECT', 'INSERT', 'DELETE'],

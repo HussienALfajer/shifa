@@ -19,8 +19,14 @@ import { MeController } from './me.controller.ts';
 import { MemberAccounts } from './member-accounts.service.ts';
 import { MfaService } from './mfa.service.ts';
 import { MyInvitations } from './my-invitations.service.ts';
+import { MyPhoneController } from './my-phone.controller.ts';
 import { OnboardingController } from './onboarding.controller.ts';
 import { OwnerAccounts } from './owner-accounts.service.ts';
+import { PasswordResetController } from './password-reset.controller.ts';
+import { PasswordResets } from './password-reset.service.ts';
+import { PhoneClaims } from './phone-claims.ts';
+import { PhoneProofs } from './phone-proofs.ts';
+import { PlatformNumber } from './platform-number.ts';
 import { ScreenDevices } from './screen-devices.ts';
 import { SessionIssuer } from './session-issuer.ts';
 import { SessionsService } from './sessions.service.ts';
@@ -68,6 +74,8 @@ export class IdentityModule implements OnApplicationShutdown {
         InvitationsController,
         MeController,
         SupportSessionController,
+        PasswordResetController,
+        MyPhoneController,
       ],
       providers: [
         { provide: AUTH_DB, useValue: authDb },
@@ -112,8 +120,16 @@ export class IdentityModule implements OnApplicationShutdown {
         ChartHashKey,
         // A-07-02: the clinical commands' replay hash
         ClinicalHashKey,
+        // A-09-02: phones proven by WhatsApp or at reception, and what they open
+        PlatformNumber,
+        PhoneProofs,
+        PhoneClaims,
+        PasswordResets,
       ],
       exports: [
+        PlatformNumber,
+        PhoneProofs,
+        PhoneClaims,
         BetterAuthAdapter,
         OwnerAccounts,
         MemberAccounts,

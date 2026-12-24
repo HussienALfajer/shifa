@@ -1,6 +1,6 @@
 // A-02 criteria 2, 3: the entitlement catalogue is injected at start-up like the permission
 // catalogue. Malformed or doubled keys, and keys the plans or add-ons hold that the catalogue does
-// not list, stop the start; A-02 registers the three limits and no feature.
+// not list, stop the start; A-02 registers the three limits, A-09-02 the first feature.
 import { describe, expect, it } from 'vitest';
 import {
   assertEntitlementKeysKnown,
@@ -10,11 +10,12 @@ import {
 } from '../../src/modules/entitlements/index.ts';
 
 describe('entitlement catalogue', () => {
-  it('holds the three limits of A-02 and no feature', () => {
+  it('holds the three limits of A-02 and the WhatsApp feature of A-09', () => {
     expect(PRODUCTION_ENTITLEMENTS.map((d) => [d.key, d.kind])).toEqual([
       ['limits.practitioners', 'limit'],
       ['limits.branches', 'limit'],
       ['limits.custom_fields', 'limit'],
+      ['messaging.whatsapp', 'feature'],
     ]);
   });
 

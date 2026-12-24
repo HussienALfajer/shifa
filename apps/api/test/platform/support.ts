@@ -31,6 +31,7 @@ export type PlatformAppOptions = Pick<
   | 'realtime'
   | 'storage'
   | 'pdf'
+  | 'whatsapp'
   | 'forwardLogs'
   | 'clinicalContent'
 >;

@@ -1,4 +1,32 @@
-// The queue module's reads outside its own tables for table-access.test.ts (spec A-05).
+// The queue module's tables, and its reads outside them, for table-access.test.ts (spec A-05).
+
+/**
+ * A-05-02: the day's occurrences, queue entries, kept commands and reception devices (audited per
+ * move); an appointment's status and history go through the appointments module. A-05-03: each
+ * doctor × branch's walk-in rule and default room.
+ */
+export const QUEUE_OWNED: readonly string[] = [
+  'queueOccurrence',
+  'queueEntry',
+  'queueCommand',
+  'memberDevice',
+  'queueSetting',
+  // A-05-04: calls and recalls, the occurrence's delays, a doctor's room for a day
+  'queueCall',
+  'queueDelay',
+  'queueDoctorRoom',
+  // A-05-06: a branch's waiting-room screens
+  'queueScreen',
+  // A-05-07: tickets' QR token hashes
+  'queueTicketToken',
+  // A-05-08: the change feed (rows written by triggers; read and pruned by the offline pull)
+  'offlineCounter',
+  'offlineChange',
+  // A-05-09: the uploaded offline commands' stored results
+  'offlineCommand',
+  'auditEvent',
+];
+
 export const QUEUE_EXCEPTIONS: Readonly<Record<string, string>> = {
   appointment:
     'read: today’s appointments of a branch make its queues, and the automatic no-show finds the due bookings (A-05 criteria 1, 4); their changes go through the appointments module',

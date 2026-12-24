@@ -36,6 +36,9 @@ ReceiptPrint _$ReceiptPrintFromJson(Map<String, dynamic> json) => ReceiptPrint(
   offline: json['offline'] == null
       ? null
       : ReceiptPrintOffline.fromJson(json['offline'] as Map<String, dynamic>),
+  optIn: json['optIn'] == null
+      ? null
+      : OptInInvite.fromJson(json['optIn'] as Map<String, dynamic>),
   patient: InvoicePatient.fromJson(json['patient'] as Map<String, dynamic>),
   provisionalNumber: (json['provisionalNumber'] as num?)?.toInt(),
   ratesFooter: (json['ratesFooter'] as List<dynamic>)
@@ -79,6 +82,7 @@ Map<String, dynamic> _$ReceiptPrintToJson(ReceiptPrint instance) =>
       'nextInstallment': instance.nextInstallment,
       'number': instance.number,
       'offline': instance.offline,
+      'optIn': instance.optIn,
       'patient': instance.patient,
       'provisionalNumber': instance.provisionalNumber,
       'ratesFooter': instance.ratesFooter,

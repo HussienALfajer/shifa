@@ -59,10 +59,13 @@ const toggle = (key: string, held: boolean) => ({
   granted: held,
   overridden: false,
 });
-// A-08-02: printing issued documents; A-12-02: the money reports, last in the catalogue.
-const lastToggles = (print: boolean, finance: boolean) => [
+// A-08-02: printing issued documents; A-09-02: the clinic's number and vouching for a phone;
+// A-12-02: the money reports, last in the catalogue. The number and the reports are the owner's.
+const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
   toggle('clinical.documents.print', print),
-  toggle('reports.finance', finance),
+  toggle('messages.setup.manage', owner),
+  toggle('patients.phone.verify', verify),
+  toggle('reports.finance', owner),
 ];
 const billingToggles = (held: readonly string[]) =>
   BILLING_SENSITIVE.map((key) => ({
@@ -256,7 +259,7 @@ describe('editing roles and toggles', () => {
         { key: 'clinical.notes.view', roleDefault: false, granted: false, overridden: false },
         { key: 'appointments.overbook', roleDefault: false, granted: false, overridden: false },
         ...billingToggles(['billing.charge', 'billing.cash.session']),
-        ...lastToggles(false, false),
+        ...lastToggles(false, false, true),
       ],
     });
   });
