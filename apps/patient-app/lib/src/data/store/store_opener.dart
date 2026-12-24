@@ -68,13 +68,13 @@ class StoreOpener {
       try {
         await store?.close();
       } finally {
-        await _deleteFiles();
+        _deleteFiles();
       }
     }
   }
 
   Future<PatientStore> _fresh() async {
-    await _deleteFiles();
+    _deleteFiles();
     final key = newStoreKey();
     // Kept before anything is written: a file never exists without its key.
     await keys.write(key);
@@ -88,10 +88,10 @@ class StoreOpener {
     now: now,
   );
 
-  Future<void> _deleteFiles() async {
+  void _deleteFiles() {
     for (final suffix in const ['', '-wal', '-shm', '-journal']) {
       final part = File('${file.path}$suffix');
-      if (part.existsSync()) await part.delete();
+      if (part.existsSync()) part.deleteSync();
     }
   }
 }
