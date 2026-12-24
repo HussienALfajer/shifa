@@ -192,6 +192,8 @@ export const BOOKS: readonly Book[] = [
       code('kind', 'النوع', 'receipt.kind'),
       code('direction', 'داخل أو خارج', 'receipt_line.direction'),
       money('amount', 'المبلغ'),
+      // What came of the patient's credit was received before, on the line that made the credit.
+      words('how', 'كيف'),
       words('invoices', 'الفواتير'),
       code('reason', 'سبب الردّ', 'receipt.reason_code'),
       words('note', 'ملاحظة'),
@@ -201,6 +203,8 @@ export const BOOKS: readonly Book[] = [
              b.time_zone as zone, b.name as branch, m.display_name as cashier, r.kind,
              l.direction, l.currency, l.amount_minor::text as amount, r.reason_code as reason,
              r.note,
+             case when l.credit then 'رصيد المريض' when l.non_cash then 'بغير النقد'
+                  else 'نقداً' end as how,
              (select string_agg(i.number_year::text || '-' || lpad(i.number::text, 6, '0'), '، '
                                 order by x.position)
                 from receipt_invoice x

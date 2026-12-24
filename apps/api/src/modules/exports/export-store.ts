@@ -24,6 +24,7 @@ import { addDays, damascusDay } from '../usage/index.ts';
 
 export type ExportRow = typeof clinicExport.$inferSelect;
 export type PartRow = typeof clinicExportPart.$inferSelect;
+export type Run = Pick<ExportRow, 'id' | 'runId'>;
 
 /** A run renews its lease a few times in this; past it, its process is gone. */
 export const LEASE_MS = 60_000;
@@ -34,6 +35,8 @@ const NOTICE_DAYS = 30;
 const DAY_MS = 24 * 3_600_000;
 
 const LIVE = ['waiting', 'running'] as const;
+/** Nothing of them stays in the storage. */
+const OVER = ['stopped', 'failed', 'deleted', 'expired'] as const;
 export const leaseFrom = (now: Date): Date => new Date(now.getTime() + LEASE_MS);
 export const readyUntil = (now: Date): Date =>
   new Date(now.getTime() + CLINIC_EXPORT_RULES.hours * 3_600_000);
@@ -44,6 +47,10 @@ export function stateNow(row: ExportRow, now: Date): ExportRow['state'] {
   if (row.state === 'ready' && row.expiresAt !== null && row.expiresAt <= now) return 'expired';
   return row.state;
 }
+
+/** Of a stopped one: it may still begin again without a fresh proof. */
+export const restartable = (row: ExportRow, now: Date): boolean =>
+  now.getTime() < row.startedAt.getTime() + CLINIC_EXPORT_RULES.restartHours * 3_600_000;
 
 /** The clinic's exports change one at a time until commit. */
 export async function lockExports(tx: Tx, tenantId: string): Promise<void> {
@@ -95,9 +102,10 @@ export async function nextAllowedAt(tx: Tx, now: Date): Promise<Date | null> {
     .from(clinicExport)
     .where(
       and(
-        // One that stopped, failed or was given up was never ready, and does not count.
+        // One that stopped, failed or was given up was never ready, and does not count; one begun
+        // again counts on that day.
         isNotNull(clinicExport.readyAt),
-        gte(clinicExport.startedAt, startOf(today)),
+        gte(clinicExport.queuedAt, startOf(today)),
       ),
     )
     .limit(1);
@@ -130,11 +138,13 @@ export async function noteExpired(tx: Tx, now: Date): Promise<ExportRow[]> {
     .returning();
 }
 
-const thisRun = (id: string, runId: string) =>
+/** A run whose lease is over is one no more: its place in the line may be another's by now. */
+const thisRun = ({ id, runId }: Run, now: Date) =>
   and(
     eq(clinicExport.id, id),
     eq(clinicExport.runId, runId),
     inArray(clinicExport.state, [...LIVE]),
+    gt(clinicExport.leaseUntil, now),
   );
 
 type Change = Partial<
@@ -154,21 +164,16 @@ type Change = Partial<
 >;
 
 /** Writes `change` for the run; false when the export is no longer that run's. */
-export async function changeRun(
-  tx: Tx,
-  id: string,
-  runId: string,
-  change: Change,
-): Promise<boolean> {
+export async function changeRun(tx: Tx, run: Run, change: Change, now: Date): Promise<boolean> {
   const done = await tx
     .update(clinicExport)
     .set(change)
-    .where(thisRun(id, runId))
+    .where(thisRun(run, now))
     .returning({ id: clinicExport.id });
   return done.length === 1;
 }
 
-/** A new run of a stopped export, from the beginning. */
+/** A new run of a stopped export, from the beginning; the other owners are told again. */
 export async function runAgain(tx: Tx, id: string, runId: string, now: Date): Promise<ExportRow> {
   const [row] = await tx
     .update(clinicExport)
@@ -181,6 +186,7 @@ export async function runAgain(tx: Tx, id: string, runId: string, now: Date): Pr
       progressPct: 0,
       done: 0,
       total: 0,
+      dismissedBy: [],
     })
     .where(and(eq(clinicExport.id, id), eq(clinicExport.state, 'stopped')))
     .returning();
@@ -210,30 +216,68 @@ export async function noteDeleted(tx: Tx, id: string, by: string | null, now: Da
   return row ?? null;
 }
 
-/** A part's row before its first byte; false when the run is over. */
+/** Holds the row of a run that is still one until commit; false when it is over. */
+async function holdRun(tx: Tx, run: Run, now: Date): Promise<boolean> {
+  const held = await tx
+    .select({ id: clinicExport.id })
+    .from(clinicExport)
+    .where(thisRun(run, now))
+    .for('no key update');
+  return held.length === 1;
+}
+
+/** A part's row before its first byte; false when the run is over. Asked twice, it is one row. */
 export async function beginPart(
   tx: Tx,
-  { id, runId, tenantId }: Pick<ExportRow, 'id' | 'runId' | 'tenantId'>,
+  row: Run & Pick<ExportRow, 'tenantId'>,
   part: ExportPartKey,
   n: number,
   now: Date,
 ): Promise<boolean> {
-  const [run] = await tx
-    .select({ id: clinicExport.id })
-    .from(clinicExport)
-    .where(thisRun(id, runId))
-    .for('no key update');
-  if (!run) return false;
-  await tx.insert(clinicExportPart).values({ tenantId, exportId: id, n, createdAt: now, ...part });
+  if (!(await holdRun(tx, row, now))) return false;
+  const { id, tenantId } = row;
+  await tx
+    .insert(clinicExportPart)
+    .values({ tenantId, exportId: id, n, createdAt: now, ...part })
+    .onConflictDoNothing({ target: [clinicExportPart.tenantId, clinicExportPart.id] });
   return true;
 }
 
+/** The part is whole; false when its row is gone. */
 export async function endPart(
   tx: Tx,
   id: string,
   done: { bytes: number; sha256: string },
-): Promise<void> {
-  await tx.update(clinicExportPart).set(done).where(eq(clinicExportPart.id, id));
+): Promise<boolean> {
+  const ended = await tx
+    .update(clinicExportPart)
+    .set(done)
+    .where(eq(clinicExportPart.id, id))
+    .returning({ id: clinicExportPart.id });
+  return ended.length === 1;
+}
+
+/** What a run finds of the runs and tries before it; null when it is over itself. */
+export const leftBefore = async (tx: Tx, run: Run, now: Date): Promise<PartRow[] | null> =>
+  (await holdRun(tx, run, now)) ? partsOf(tx, [run.id]) : null;
+
+/**
+ * The parts of an export that is over or stopped, as long as it still is: one begun again since has
+ * another run, whose parts are not these.
+ */
+export async function partsLeft(tx: Tx, { id, runId }: Run): Promise<PartRow[]> {
+  const over = await tx
+    .select({ id: clinicExport.id })
+    .from(clinicExport)
+    .where(
+      and(
+        eq(clinicExport.id, id),
+        eq(clinicExport.runId, runId),
+        inArray(clinicExport.state, [...OVER]),
+      ),
+    )
+    .for('no key update');
+  return over.length === 1 ? partsOf(tx, [id]) : [];
 }
 
 /** The exports whose bytes may still be stored though they are over or stopped. */
@@ -241,12 +285,7 @@ export const owedPurge = (tx: Tx): Promise<ExportRow[]> =>
   tx
     .select()
     .from(clinicExport)
-    .where(
-      and(
-        eq(clinicExport.purgeOwed, true),
-        inArray(clinicExport.state, ['stopped', 'failed', 'deleted', 'expired']),
-      ),
-    );
+    .where(and(eq(clinicExport.purgeOwed, true), inArray(clinicExport.state, [...OVER])));
 
 /**
  * The bytes of these parts are gone: the line of a part that was ready stays without its key, one of

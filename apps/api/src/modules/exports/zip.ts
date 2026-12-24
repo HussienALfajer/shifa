@@ -9,7 +9,6 @@ import {
   createCipheriv,
   createHash,
   createHmac,
-  type Hmac,
   pbkdf2,
   randomBytes,
 } from 'node:crypto';
@@ -18,6 +17,7 @@ import { promisify } from 'node:util';
 import { createDeflateRaw } from 'node:zlib';
 
 const derive = promisify(pbkdf2);
+type Hmac = ReturnType<typeof createHmac>;
 
 const KEY_BYTES = 32;
 const SALT_BYTES = 16;
@@ -101,6 +101,8 @@ const u64 = (...values: bigint[]) => {
   values.forEach((v, i) => out.writeBigUInt64LE(v, i * 8));
   return out;
 };
+
+const least = (value: bigint, most: bigint): bigint => (value < most ? value : most);
 
 /** The extra field of an AES entry: AE-2, 256 bits, and how the content was compressed. */
 const aesExtra = (method: number) =>
@@ -209,9 +211,11 @@ export class ZipWriter {
         u32(0x0706_4b50, 0),
         u64(end64),
         u32(1),
+        // The older record beside it tells the same where it fits: p7zip 16 calls an archive that
+        // counts only in the 64-bit one damaged.
         u32(0x0605_4b50),
-        u16(0, 0, 0xffff, 0xffff),
-        u32(FULL, FULL),
+        u16(0, 0, Number(least(count, 0xffffn)), Number(least(count, 0xffffn))),
+        u32(Number(least(size, BigInt(FULL))), Number(least(start, BigInt(FULL)))),
         u16(0),
       ]),
     );

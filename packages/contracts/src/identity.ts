@@ -83,12 +83,12 @@ export const SessionView = z
     /** The support grant this session reads the clinic under; null for every other session. */
     support: SupportSessionView.nullable(),
     /** The session's clinic is suspended, so it has none; absent otherwise (A-12-04, OD-274). */
-    suspended: z.boolean().optional(),
+    suspended: z.boolean().exactOptional(),
     /**
      * With `suspended`: whether the person owns that clinic and may open «تصدير بيانات العيادة»,
      * the one page open there. In a clinic that is not, `permissions` holds `clinic.export`.
      */
-    exportAllowed: z.boolean().optional(),
+    exportAllowed: z.boolean().exactOptional(),
   })
   .meta({ id: 'SessionView' });
 export type SessionView = z.infer<typeof SessionView>;

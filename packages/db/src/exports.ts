@@ -38,7 +38,7 @@ export interface LeftOutTable {
 const TENANT = 'tenant_id';
 /** A column no archive holds unless its table's decision says that it is `plain`. */
 export const SECRET_NAME =
-  /(^|_)(hash|hashes|token|tokens|key|keys|secret|password|command_id)(_|$)/;
+  /(^|_)(hash|hashes|token|tokens|key|keys|secret|password|command_id|salt|hmac|digest|otp|nonce|credential|credentials|sealed)(_|$)/;
 
 type Config = ReturnType<typeof getTableConfig>;
 type Decided = TableClass & { readonly export: ExportDecision };

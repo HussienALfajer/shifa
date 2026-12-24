@@ -164,7 +164,7 @@ export const LATE_COLUMN_WORDS: Readonly<Record<string, string>> = {
   walk_in_rule: 'ترتيب من جاء بلا موعد',
   warnings: 'عدد التحذيرات',
   week_id: 'أسبوع الدوام',
-  weekday: 'اليوم من الأسبوع (0: الأحد)',
+  weekday: 'اليوم من الأسبوع (0: السبت … 6: الجمعة)',
   weight: 'الوزن بالكيلوغرام',
   width: 'العرض',
   wording_index: 'ترتيب الصيغة المستعملة (يبدأ من 0)',

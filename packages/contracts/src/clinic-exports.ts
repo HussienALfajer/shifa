@@ -16,6 +16,11 @@ export const CLINIC_EXPORT_RULES = {
   passwordMax: 99,
   /** A ready export is deleted after this. */
   hours: 72,
+  /**
+   * A stopped one begins again for so long after it was started: no fresh proof is asked for, and
+   * who finds the owner's session open weeks later starts nothing.
+   */
+  restartHours: 24,
   /** No part is larger (bytes). */
   partBytes: 200_000_000,
 } as const;
@@ -224,13 +229,16 @@ export const clinicExportRestart = defineContract({
   method: 'POST',
   path: '/clinic/exports/:id/restart',
   summary: 'Begins a stopped export again, from its beginning',
-  // 403 `not_starter`; 409 `not_stopped`, `export_running`; 503 `storage_unavailable`.
+  // 403 `not_starter`, or `forbidden`: it holds clinical content, which the caller may read no more;
+  // 409 `not_stopped`, `export_running`; 410 `expired`: a day after its start another is started,
+  // with its proof; 503 `storage_unavailable`.
   request: { params: ClinicExportParams, body: ClinicExportRestart },
   responses: {
     202: ExportJob,
     400: ErrorEnvelope,
     ...REFUSED,
     409: ErrorEnvelope,
+    410: ErrorEnvelope,
     503: ErrorEnvelope,
   },
 });

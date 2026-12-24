@@ -30,7 +30,12 @@ const placeOf = (table: 'city' | 'area') =>
   exported({
     omit: { name_key: FOLDED },
     rows: {
-      where: `id in (select ${table}_id from branch where tenant_id = current_tenant_id())`,
+      // A place check keeps the city it was sent with, though its branch may have moved since.
+      where: `id in (select ${table}_id from branch where tenant_id = current_tenant_id()${
+        table === 'city'
+          ? ' union select city_id from branch_place_check where tenant_id = current_tenant_id()'
+          : ''
+      })`,
       reason: 'the platform’s list of places: only those the clinic’s branches are in',
     },
   });
@@ -51,7 +56,7 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   audit_event: exported({ omit: { request_id: 'plumbing: the server’s number of a request' } }),
   support_access_grant: exported({
     omit: {
-      admin_user_id: 'a person of the platform, outside this clinic; the name is beside it',
+      admin_user_id: 'names no row of this archive; the name of the person is beside it',
       handoff_token_hash: 'a secret’s hash',
       handoff_expires_at: 'when that secret stops',
     },
@@ -71,6 +76,7 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   patient_treating_doctor: exported(),
   patient_field: exported({ plain: { key: 'the field’s own short name' } }),
   patient_field_option: exported(),
+  // Whatever roles see a field in the chart: the owner sets those, and the record is the clinic's.
   patient_field_value: exported({
     omit: { search_key: 'made from the value beside it, to find it' },
   }),

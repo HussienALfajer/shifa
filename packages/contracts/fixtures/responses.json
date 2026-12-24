@@ -9628,6 +9628,55 @@
       "body": {
         "error": { "code": "no_pack", "requestId": null, "message": "لا توجد حزمة صوت منشورة بعد." }
       }
+    },
+    {
+      "name": "error mfa_required",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "mfa_required", "message": "This needs a second factor" } }
+    },
+    {
+      "name": "error export_running",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "export_running",
+          "message": "An export of this clinic is waiting or running"
+        }
+      }
+    },
+    {
+      "name": "error export_today",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "export_today", "message": "The clinic was exported today already" }
+      }
+    },
+    {
+      "name": "error export_not_ready",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "export_not_ready", "message": "The export is not ready" } }
+    },
+    {
+      "name": "error not_stopped",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_stopped", "message": "Only a stopped export begins again" }
+      }
+    },
+    {
+      "name": "error not_starter",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_starter",
+          "message": "Only the owner who started the export may do this"
+        }
+      }
+    },
+    {
+      "name": "error deleted",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "deleted", "message": "This was deleted" } }
     }
   ],
   "invalid": [

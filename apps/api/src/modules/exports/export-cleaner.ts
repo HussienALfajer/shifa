@@ -14,8 +14,9 @@ import {
   noteExpired,
   noteStopped,
   owedPurge,
+  type PartRow,
   partsGone,
-  partsOf,
+  partsLeft,
   purged,
 } from './export-store.ts';
 
@@ -92,7 +93,8 @@ export class ExportCleaner implements BeforeApplicationShutdown {
 
   async #purge(scope: RequestScope, row: ExportRow): Promise<void> {
     try {
-      await this.purge(scope, row);
+      const parts = await this.tenants.run(scope, (tx) => partsLeft(tx, row));
+      await this.remove(scope, parts, row.readyAt !== null);
       await this.tenants.run(scope, (tx) => purged(tx, row.id));
     } catch (err) {
       const { tenantId } = scope;
@@ -103,12 +105,12 @@ export class ExportCleaner implements BeforeApplicationShutdown {
     }
   }
 
-  /** The parts an export has now: their bytes, then the key or the line of each. */
-  async purge(scope: RequestScope, { id, readyAt }: ExportRow): Promise<void> {
-    for (const part of await this.tenants.run(scope, (tx) => partsOf(tx, [id]))) {
+  /** These parts: the bytes, then the key of each (`keep`), or its line. */
+  async remove(scope: RequestScope, parts: readonly PartRow[], keep: boolean): Promise<void> {
+    for (const part of parts) {
       if (part.wrappedKey === null) continue;
       await this.storage.remove(scope, part);
-      await this.tenants.run(scope, (tx) => partsGone(tx, [part.id], readyAt !== null));
+      await this.tenants.run(scope, (tx) => partsGone(tx, [part.id], keep));
     }
   }
 

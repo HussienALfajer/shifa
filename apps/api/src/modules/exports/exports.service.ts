@@ -4,7 +4,7 @@
 // `export-job.ts`, the removing `export-cleaner.ts`.
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   ClinicExportNotices,
   ClinicExportPage,
@@ -45,6 +45,7 @@ import {
   partsOf,
   partWithExport,
   people,
+  restartable,
   runAgain,
   stateNow,
 } from './export-store.ts';
@@ -159,19 +160,20 @@ export class ExportsService {
   }
 
   async restart(
-    { scope }: Caller,
+    caller: Caller,
     id: string,
     archivePassword: string,
     meta: RequestMeta,
   ): Promise<ExportJobView> {
+    const { scope } = caller;
     const { userId, tenantId } = scope;
-    await this.tenants.run(scope, async (tx) => this.#stoppedOf(await findExport(tx, id), userId));
+    await this.tenants.run(scope, async (tx) => this.#stoppedOf(await findExport(tx, id), caller));
     await this.#stored(scope);
     const now = this.clock.now();
     const { row, view } = await this.tenants.run(scope, async (tx) => {
       await lockExports(tx, tenantId);
       await noteStopped(tx, now);
-      const stopped = this.#stoppedOf(await findExport(tx, id), userId);
+      const stopped = this.#stoppedOf(await findExport(tx, id), caller);
       await this.#noneRuns(tx);
       const again = await runAgain(tx, stopped.id, randomUUID(), now);
       await auditExport(tx, {
@@ -257,7 +259,7 @@ export class ExportsService {
     const partId = this.storage.available ? this.storage.signedPart(scope, token, now) : null;
     if (partId === null) throw new NotFoundException();
     const found = await this.tenants.run(scope, (tx) => partWithExport(tx, partId));
-    if (!found || found.row.startedBy !== scope.userId) throw new NotFoundException();
+    if (found?.row.startedBy !== scope.userId) throw new NotFoundException();
     const { part, row } = found;
     const { bytes: size, sha256, wrappedKey, keyId } = part;
     if (stateNow(row, now) !== 'ready' || !size || !sha256 || !wrappedKey) {
@@ -366,10 +368,14 @@ export class ExportsService {
     }
   }
 
-  #stoppedOf(row: ExportRow | null, userId: string): ExportRow {
+  /** The one the caller may begin again: what their proof was given for, that day and no more. */
+  #stoppedOf(row: ExportRow | null, { scope, principal }: Caller): ExportRow {
     if (!row) throw new NotFoundException();
-    if (row.startedBy !== userId) throw new ApiError(403, 'not_starter');
-    if (stateNow(row, this.clock.now()) !== 'stopped') throw new ApiError(409, 'not_stopped');
+    if (row.startedBy !== scope.userId) throw new ApiError(403, 'not_starter');
+    const now = this.clock.now();
+    if (stateNow(row, now) !== 'stopped') throw new ApiError(409, 'not_stopped');
+    if (!restartable(row, now)) throw new ApiError(410, 'expired');
+    if (row.clinical && !this.#clinical(principal)) throw new ForbiddenException();
     return row;
   }
 }

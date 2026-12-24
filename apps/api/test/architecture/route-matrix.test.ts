@@ -15,7 +15,6 @@ import { hashPassword } from 'better-auth/crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AUTH_PORT } from '../../src/access/auth.port.ts';
-import type { Principal } from '../../src/access/principal.ts';
 import { ROLES, type Role } from '../../src/access/roles.ts';
 import { BetterAuthAdapter } from '../../src/modules/identity/index.ts';
 import { newLinkToken } from '../../src/modules/identity/links.ts';
@@ -63,6 +62,7 @@ import {
   totpState,
 } from './route-matrix.fixtures.ts';
 import { doctorLeaveOf, doctorScheduleOf } from './route-matrix.schedules.ts';
+import { whenSuspended } from './route-matrix.suspended.ts';
 
 const CALLERS: readonly Caller[] = ['anonymous', ...ROLES];
 
@@ -390,27 +390,8 @@ describe('route permission matrix', () => {
   });
 
   it('the owner of a suspended clinic reaches the routes of its export alone (OD-274)', async () => {
-    const none = { tenantId: null, branchId: null, roles: [], clinicSuspended: true };
-    const { roles } = principalFor('owner');
-    const answer = async (route: string, extra: Partial<Principal>) => {
-      const [method, url] = route.split(' ') as [string, string];
-      const res = await withTestAuth.app.inject({
-        method: method as 'GET',
-        url: url.replaceAll(/:[A-Za-z]+/g, randomUUID()),
-        headers: headersFor(principalFor('owner', { userId: randomUUID(), ...none, ...extra })),
-        ...(method === 'GET' || method === 'HEAD' ? {} : { payload: {} }),
-      });
-      return res.body.includes('"clinic_suspended"');
-    };
-    // The clinic's routes: closed to a member of a suspended one who does not own it.
-    const closed: string[] = [];
-    for (const route of withTestAuth.routes) if (await answer(route, {})) closed.push(route);
+    const { closed, open } = await whenSuspended(withTestAuth);
     expect(closed.length).toBeGreaterThan(200);
-    const open: string[] = [];
-    for (const route of closed) {
-      const owner = { suspendedOwner: { tenantId: TENANT_A, roles } };
-      if (!(await answer(route, owner))) open.push(route);
-    }
     expect(open.sort()).toEqual([...OPEN_WHEN_SUSPENDED].sort());
   });
 

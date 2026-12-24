@@ -18,7 +18,7 @@ import { type SQL, sql } from 'drizzle-orm';
 import type { RequestScope, TenantDb } from '../../access/index.ts';
 import type { ExportStorage, UsedFile } from '../files/index.ts';
 import { BOOKS, bookFiles } from './books.ts';
-import { BOM, csvFile, csvLine } from './csv.ts';
+import { asText, BOM, csvFile, csvLine } from './csv.ts';
 import { aboutText, type ListedFile, listFiles } from './file-list.ts';
 import { Snapshot, type TextRow } from './snapshot.ts';
 import {
@@ -208,7 +208,7 @@ export class Archive {
       taken ? path : null,
       state,
       file.purpose,
-      this.#nameOf(file),
+      asText(this.#nameOf(file)),
       about?.file_number ?? null,
       about?.patient ?? null,
       aboutText(listed),

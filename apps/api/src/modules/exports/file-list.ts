@@ -29,14 +29,8 @@ const ENDINGS: Readonly<Record<string, string>> = {
   'application/pdf': 'pdf',
 };
 
-type About = {
-  file_id: string;
-  file_number: string | null;
-  patient: string | null;
-  code: string | null;
-  about: string | null;
-  on_date: string | null;
-};
+type About = Record<'file_id', string> &
+  Record<'file_number' | 'patient' | 'code' | 'about' | 'on_date', string | null>;
 
 export interface ListedFile {
   readonly file: UsedFile;

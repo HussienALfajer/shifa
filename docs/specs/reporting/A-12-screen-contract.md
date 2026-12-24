@@ -61,6 +61,18 @@ What the shapes above became; the drawings are unchanged.
 - **The Excel file** has what the page has: the figures, one sheet for each group and one for the rows, an amount beside its currency. The drawing's «الخدمة» and «الطبيب» on every row and the column of the previous period are only there where the report's own rows have them.
 - The `revenue` and `expenses` reports gain `doctorPayouts`, beside the figures and never in them (without a rate: in `unconverted[]`); `rounding` gains the payouts' fractions; the sessions and the Z report gain `doctor_payout`; the home gains `unapproved`.
 
+### As built in A-12-04
+What the shapes above became; the drawings are unchanged.
+- **`ExportJob`** also has `done` and `total` (of the step: tables, books or files), `readyAt`, `endedAt` and `endedBy`. `startedBy` and `endedBy` are `{ memberId, name }`. The part lines stay when their bytes are deleted.
+- `current` is the export that waits, runs, stopped or is ready; `log[]` has the ready one too, and every one that came to an end.
+- **The archive's password**: 12 to 99 keyboard signs (Latin letters, numbers, marks, spaces). Another sign answers 400 `reason: archive_password_letters`, because 7-Zip on Windows reads it as another one: the field says so, and the suggested password uses only such signs.
+- **Start**: 409 `export_today` has `nextAllowedAt`. 503 `storage_unavailable` comes before the password and the code are looked at, so nothing is counted. The same `commandId` again answers the export it began.
+- A stopped export needs its password again (`restart`), since the server never keeps it; `restart` also answers 409 `export_running`. It works for 24 hours after the start, since it asks for no fresh code: then 410 `expired`, `allowed[]` has no `restart`, and the page offers a new start. 403 `forbidden` when the archive holds clinical content its starter may read no more. Starting another one deletes the stopped one. The other owners are told of a restart too.
+- **The link** also answers 409 `export_not_ready`, and 410 `deleted`. It is `GET /clinic/exports/content/:token`: bytes with `Range` (one range, 206) and `ETag`; the token serves its starter's own session alone, for 5 minutes. A download cut off asks for a new link and goes on from its byte.
+- **The notice**: `GET /clinic/exports/notices` (`items[]`: `exportId`, `startedBy`, `startedAt`) for the other owners, and `POST /clinic/exports/:id/notice/dismiss` puts it away for the caller alone.
+- **A suspended clinic**: `GET /auth/session` answers its owner `suspended` and `exportAllowed`; the export routes and the person's own session routes are the only ones that answer.
+- **Parts** are plain pieces of one ZIP (`….zip.001`, `….zip.002`): 7-Zip and WinRAR open the first; Windows Explorer opens none of them, since the encryption is AES-256. One part is named `….zip.001` too.
+
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 

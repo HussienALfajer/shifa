@@ -56,6 +56,7 @@ export const MESSAGE_CODE_WORDS: Readonly<Record<string, Words>> = {
     clinic_suspended: 'العيادة موقوفة',
     told_at_booking: 'عرف المريض ذلك عند الحجز',
   },
+  'message_attempt.reason': TASK,
   'message_attempt.channel': CHANNEL,
   'message_attempt.state': {
     waiting: 'تنتظر',

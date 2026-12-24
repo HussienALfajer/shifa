@@ -6,11 +6,16 @@ import { exportPlan } from '@shifa/db';
 import { superuserDb, testDb, workerDatabaseName } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { csvFile } from '../../src/modules/exports/csv.ts';
+import { asText, csvFile } from '../../src/modules/exports/csv.ts';
 import { percentOf } from '../../src/modules/exports/export-job.ts';
 import { rangeOf } from '../../src/modules/exports/ranges.ts';
 import { CODE_WORDS } from '../../src/modules/exports/words-codes.ts';
-import { COLUMN_WORDS, columnWords, OF_TABLE } from '../../src/modules/exports/words-columns.ts';
+import {
+  COLUMN_WORDS,
+  columnWords,
+  OF_TABLE,
+  SOFT,
+} from '../../src/modules/exports/words-columns.ts';
 import { TABLE_WORDS } from '../../src/modules/exports/words-tables.ts';
 import { ZipWriter } from '../../src/modules/exports/zip.ts';
 import { csvOf, openZip } from './zip-reader.ts';
@@ -50,6 +55,8 @@ describe('the dictionary', () => {
     const known = new Set(tables.flatMap((t) => t.columns.map((c) => c.name)));
     expect(Object.keys(COLUMN_WORDS).filter((n) => !known.has(n))).toEqual([]);
     expect(Object.keys(OF_TABLE).filter((n) => !columns.includes(n))).toEqual([]);
+    const links = Object.entries(SOFT).flat();
+    expect(links.filter((n) => !columns.includes(n))).toEqual([]);
   });
 
   it('has words for every code the database allows', () => {
@@ -99,6 +106,17 @@ it('a CSV field keeps an empty text apart from no value', () => {
   expect(read.map((r) => [r['x'], r['y']])).toEqual(lines);
 });
 
+it('a file named as a formula is none in the list of files', () => {
+  expect(['=1+1.png', '+a', '-b', '@c', 'صورة=1.png', null].map(asText)).toEqual([
+    "'=1+1.png",
+    "'+a",
+    "'-b",
+    "'@c",
+    'صورة=1.png',
+    null,
+  ]);
+});
+
 it('entries of any size and kind open as they were written', async () => {
   const written: Buffer[] = [];
   const zip = new ZipWriter(
@@ -115,7 +133,10 @@ it('entries of any size and kind open as they were written', async () => {
   await zip.add('empty.txt', []);
   await zip.add('ملف.csv', [Buffer.from('نص '.repeat(50_000))]);
   await zip.close();
-  const opened = openZip(Buffer.concat(written), 'a password of words');
+  const whole = Buffer.concat(written);
+  // The older end record counts them too, or p7zip 16 calls the archive damaged.
+  expect(whole.readUInt16LE(whole.length - 12)).toBe(3);
+  const opened = openZip(whole, 'a password of words');
   expect(opened.get('large.bin')?.content.equals(large)).toBe(true);
   expect(opened.get('empty.txt')?.content.length).toBe(0);
   expect(opened.get('ملف.csv')?.content.toString('utf8')).toBe('نص '.repeat(50_000));

@@ -13,6 +13,13 @@ const field = (value: string | null): string => {
     : value;
 };
 
+/**
+ * Of `files/index.csv` alone, which people do open in Excel: a file's name begins as its sender liked,
+ * and one that begins as a formula is told apart from one by a sign before it.
+ */
+export const asText = (value: string | null): string | null =>
+  value !== null && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+
 export const csvLine = (values: readonly (string | null)[]): string =>
   `${values.map(field).join(',')}${END}`;
 

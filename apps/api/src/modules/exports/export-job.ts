@@ -9,7 +9,7 @@ import { type ClinicExportStep, exportsAhead, type Tx } from '@shifa/db';
 import { StorageUnavailableError } from '@shifa/storage';
 import { jobScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { describeError } from '../../platform/errors.ts';
+import { describeError, isTransientError } from '../../platform/errors.ts';
 import { type ExportPartKey, ExportStorage } from '../files/index.ts';
 import { Archive } from './archive.ts';
 import { auditExport } from './export-audit.ts';
@@ -19,7 +19,9 @@ import {
   changeRun,
   type ExportRow,
   endPart,
+  findExport,
   leaseFrom,
+  leftBefore,
   lockTurn,
   noteDeleted,
   partsGone,
@@ -60,7 +62,11 @@ class Ended extends Error {
   }
 }
 
-type Progress = { step: ClinicExportStep; done: number; total: number };
+interface Progress {
+  step: ClinicExportStep;
+  done: number;
+  total: number;
+}
 
 /** Each step's share of the bar, from and to. */
 const SHARES = {
@@ -156,22 +162,34 @@ export class ExportJob implements BeforeApplicationShutdown {
     }
   }
 
-  /** Waits until nobody is before it, then runs. */
-  async #turn({ row, scope, stop }: Making): Promise<void> {
+  /**
+   * Waits until nobody is before it, then runs. A database that does not answer is asked again: for
+   * how long, the lease says, which nothing renews then.
+   */
+  async #turn(making: Making): Promise<void> {
+    const { signal } = making.stop;
     for (;;) {
-      stop.signal.throwIfAborted();
-      const mine = await this.tenants.run(scope, async (tx) => {
-        await lockTurn(tx);
-        const now = this.clock.now();
-        const ahead = await exportsAhead(tx, { id: row.id, queuedAt: row.queuedAt, now });
-        if (ahead > 0) return false;
-        const change = { state: 'running', step: 'tables', leaseUntil: leaseFrom(now) } as const;
-        if (!(await changeRun(tx, row.id, row.runId, change))) throw new Ended('gone');
-        return true;
-      });
-      if (mine) return;
-      await this.#sleep(this.pace.turnMs, stop.signal);
+      signal.throwIfAborted();
+      try {
+        if (await this.#mine(making)) return;
+      } catch (err) {
+        if (!isTransientError(err)) throw err;
+        this.#log.warn(this.#about(making, err), 'the line of exports was not read');
+      }
+      await this.#sleep(this.pace.turnMs, signal);
     }
+  }
+
+  #mine({ row, scope }: Making): Promise<boolean> {
+    return this.tenants.run(scope, async (tx) => {
+      await lockTurn(tx);
+      const now = this.clock.now();
+      const ahead = await exportsAhead(tx, { id: row.id, queuedAt: row.queuedAt, now });
+      if (ahead > 0) return false;
+      const change = { state: 'running', step: 'tables', leaseUntil: leaseFrom(now) } as const;
+      if (!(await changeRun(tx, row, change, now))) throw new Ended('gone');
+      return true;
+    });
   }
 
   /** The archive, whole. What failed before the files is begun again; so many files are not. */
@@ -182,6 +200,7 @@ export class ExportJob implements BeforeApplicationShutdown {
         return;
       } catch (err) {
         making.stop.signal.throwIfAborted();
+        if (err instanceof Ended) throw err;
         // The storage had its three tries for each thing asked of it, and a file its own.
         const last = n === TRIES || err instanceof StorageUnavailableError;
         if (last || making.progress?.step === 'files') throw err;
@@ -194,9 +213,11 @@ export class ExportJob implements BeforeApplicationShutdown {
   async #archive(making: Making, password: string): Promise<void> {
     const { row, scope, stop } = making;
     const { signal } = stop;
-    // Of a run that stopped, or of the try before.
-    await this.cleaner.purge(scope, row);
     const thrice = <T>(work: () => Promise<T>) => this.#thrice(work, signal);
+    // Of a run that stopped, or of the try before.
+    const left = await this.tenants.run(scope, (tx) => leftBefore(tx, row, this.clock.now()));
+    if (left === null) throw new Ended('gone');
+    await this.cleaner.remove(scope, left, false);
     const sink = new PartSink({
       scope,
       storage: this.storage,
@@ -206,10 +227,15 @@ export class ExportJob implements BeforeApplicationShutdown {
         begin: async (part, n) => {
           const now = this.clock.now();
           making.begun.push(part);
-          const held = await this.tenants.run(scope, (tx) => beginPart(tx, row, part, n, now));
+          const held = await thrice(() =>
+            this.tenants.run(scope, (tx) => beginPart(tx, row, part, n, now)),
+          );
           if (!held) throw new Ended('gone');
         },
-        end: (id, done) => this.tenants.run(scope, (tx) => endPart(tx, id, done)),
+        end: async (id, done) => {
+          const there = await thrice(() => this.tenants.run(scope, (tx) => endPart(tx, id, done)));
+          if (!there) throw new Error('a part of an export lost its row');
+        },
       },
     });
     try {
@@ -238,14 +264,14 @@ export class ExportJob implements BeforeApplicationShutdown {
       await sink.settled();
     }
     signal.throwIfAborted();
-    await this.tenants.run(scope, (tx) => this.#ready(tx, making));
+    await thrice(() => this.tenants.run(scope, (tx) => this.#ready(tx, making, sink.count)));
   }
 
-  async #ready(tx: Tx, { row, scope }: Making): Promise<void> {
+  /** `count`: the parts that were written, each of which must be there. */
+  async #ready(tx: Tx, { row, scope }: Making, count: number): Promise<void> {
     const now = this.clock.now();
     if (!(await stillOwner(tx, scope.userId))) throw new Ended('role_lost');
-    const parts = await partsOf(tx, [row.id]);
-    const held = await changeRun(tx, row.id, row.runId, {
+    const change = {
       state: 'ready',
       leaseUntil: null,
       step: null,
@@ -254,8 +280,17 @@ export class ExportJob implements BeforeApplicationShutdown {
       total: 0,
       readyAt: now,
       expiresAt: readyUntil(now),
-    });
-    if (!held) throw new Ended('gone');
+      purgeOwed: false,
+    } as const;
+    if (!(await changeRun(tx, row, change, now))) {
+      // Written already, by a commit whose answer was lost.
+      const there = await findExport(tx, row.id);
+      if (there?.state === 'ready' && there.runId === row.runId) return;
+      throw new Ended('gone');
+    }
+    const parts = await partsOf(tx, [row.id]);
+    const whole = parts.every((p, i) => p.n === i + 1 && p.bytes !== null && p.wrappedKey !== null);
+    if (!whole || parts.length !== count) throw new Error('an export lost a part');
     await auditExport(tx, {
       tenantId: scope.tenantId,
       exportId: row.id,
@@ -275,10 +310,10 @@ export class ExportJob implements BeforeApplicationShutdown {
     await this.tenants.run(scope, async (tx) => {
       if (why === 'closing') {
         const change = { state: 'stopped', leaseUntil: null, step: null, purgeOwed: true } as const;
-        await changeRun(tx, row.id, row.runId, change);
+        await changeRun(tx, row, change, now);
       } else if (why === null) {
         const change = { state: 'failed', leaseUntil: null, step: null } as const;
-        await changeRun(tx, row.id, row.runId, { ...change, endedAt: now, purgeOwed: true });
+        await changeRun(tx, row, { ...change, endedAt: now, purgeOwed: true }, now);
       } else if (why === 'role_lost' && (await noteDeleted(tx, row.id, null, now))) {
         await auditExport(tx, {
           tenantId: scope.tenantId,
@@ -321,21 +356,22 @@ export class ExportJob implements BeforeApplicationShutdown {
   #pulse({ row, scope }: Making, progress: Progress | null, renew: boolean): Promise<End | null> {
     return this.tenants.run(scope, async (tx) => {
       if (renew && !(await stillOwner(tx, scope.userId))) return 'role_lost';
-      const held = await changeRun(tx, row.id, row.runId, {
-        leaseUntil: leaseFrom(this.clock.now()),
+      const now = this.clock.now();
+      const change = {
+        leaseUntil: leaseFrom(now),
         ...(progress && { ...progress, progressPct: percentOf(row.withFiles, progress) }),
-      });
-      return held ? null : 'gone';
+      };
+      return (await changeRun(tx, row, change, now)) ? null : 'gone';
     });
   }
 
-  /** What the storage did not answer is asked again, twice. */
+  /** What the storage or the database did not answer is asked again, twice. */
   async #thrice<T>(work: () => Promise<T>, signal: AbortSignal): Promise<T> {
     for (const wait of this.pace.waitsMs) {
       try {
         return await work();
       } catch (err) {
-        if (!(err instanceof StorageUnavailableError)) throw err;
+        if (!isTransientError(err)) throw err;
         await this.#sleep(wait, signal);
       }
     }

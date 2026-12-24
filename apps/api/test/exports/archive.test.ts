@@ -3,12 +3,13 @@
 // to a row that is there, the hashes of the manifest, the clinic's files as they were sent, and
 // nothing of the secrets, of another clinic, or written after the start.
 import { createHash } from 'node:crypto';
-import { exportPlan, permissionOverride } from '@shifa/db';
+import { branch, branchPlaceCheck, exportPlan, permissionOverride } from '@shifa/db';
 import { ObjectMissingError } from '@shifa/storage';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ExportStorage } from '../../src/modules/files/index.ts';
+import { placeOf } from '../architecture/route-matrix.fixtures.ts';
 import {
   issued,
   type PaymentWorld,
@@ -39,7 +40,7 @@ import {
 import { csvOf, type OpenEntry, openZip } from './zip-reader.ts';
 
 const NOTE = 'ألم في الطاحنة، "منذ يومين",\nيزداد ليلاً';
-const PHONE_OF_FOREIGN = '+963944000111';
+const PHONE_OF_FOREIGN = '+963940000111';
 
 let garage: TestGarage;
 let w: PaymentWorld;
@@ -79,6 +80,15 @@ beforeAll(async () => {
   paid(
     await payOf(w, { invoiceIds: [invoice.id], tenders: [{ currency: 'USD', amount: '2000' }] }),
   );
+  // A branch checked in the city it was in before.
+  const [tenantId, cityId] = [clinicId(), await placeOf('city')];
+  const [at] = await db().select().from(branch).where(eq(branch.tenantId, tenantId)).limit(1);
+  if (!at) throw new Error('the clinic has no branch');
+  const place = { address: null, landmark: null, pin: null };
+  const changedAt = new Date();
+  await db()
+    .insert(branchPlaceCheck)
+    .values({ tenantId, branchId: at.id, branchName: at.name, cityId, place, changedAt });
   // Another clinic's chart, whose name and phone nobody else may read.
   await registered(team(), w.foreign.owner.cookie, { contactPhone: PHONE_OF_FOREIGN });
   const ready = await made(team(), owner);
@@ -245,7 +255,7 @@ describe('what is not', () => {
 
 it('a file that is gone or does not open is said so, and the rest is there', async () => {
   const storage = team().app.app.get(ExportStorage);
-  const { read } = storage;
+  const read = storage.read.bind(storage);
   storage.read = () => Promise.reject(new ObjectMissingError('test'));
   try {
     const without = openZip(await tomorrows(), ARCHIVE);

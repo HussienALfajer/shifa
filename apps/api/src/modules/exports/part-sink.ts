@@ -32,6 +32,11 @@ export class PartSink {
     },
   ) {}
 
+  /** How many parts were begun. */
+  get count(): number {
+    return this.#n;
+  }
+
   async write(bytes: Buffer): Promise<void> {
     let rest = bytes;
     while (rest.length > 0) {

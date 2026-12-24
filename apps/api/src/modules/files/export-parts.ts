@@ -27,7 +27,7 @@ export interface ExportPartKey {
 
 export type UsedFile = FileRow;
 
-const pieceOf = (n: number) => `export/${n}` as const;
+const pieceOf = (n: number): `export/${number}` => `export/${String(n) as `${number}`}`;
 
 @Injectable()
 export class ExportStorage {

@@ -2,15 +2,18 @@
 // the platform, stopped with its process and begun again by its starter, given up after three tries,
 // ended with the starter's role, and deleted 72 hours after it was ready. The storage is real; it is
 // held or made to fail at the one call the runner writes its parts with.
-import { roleAssignment } from '@shifa/db';
+import { FileLink } from '@shifa/contracts';
+import { clinicExport, DatabaseUnavailableError, roleAssignment } from '@shifa/db';
 import { ObjectMissingError, StorageUnavailableError } from '@shifa/storage';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { jobScope, TenantDb } from '../../src/access/index.ts';
 import { ExportCleaner } from '../../src/modules/exports/export-cleaner.ts';
 import { ExportJob } from '../../src/modules/exports/export-job.ts';
+import { partsLeft } from '../../src/modules/exports/export-store.ts';
 import { MadeFilesSweep } from '../../src/modules/exports/made-files-sweep.ts';
-import { ExportStorage } from '../../src/modules/files/index.ts';
+import { EXPORT_PIECE, ExportStorage } from '../../src/modules/files/index.ts';
 import { objectCount } from '../files/support.ts';
 import { PASSWORD } from '../identity/support.ts';
 import { platformApp } from '../platform/support.ts';
@@ -24,6 +27,7 @@ import {
 } from '../team/support.ts';
 import {
   ARCHIVE,
+  bytesOf,
   dayClock,
   db,
   downloaded,
@@ -45,6 +49,8 @@ import { openZip } from './zip-reader.ts';
 
 let garage: TestGarage;
 let w: TeamWorld;
+/** Of the last test: made before the clock passes the day. */
+let next: Clinic;
 
 beforeAll(async () => {
   garage = await startGarage();
@@ -86,7 +92,12 @@ const deletions = async (c: Clinic) =>
     .filter((r) => r.event === 'clinic.export_deleted')
     .map((r) => r.data);
 const until = (check: () => Promise<boolean>) =>
-  vi.waitFor(async () => expect(await check()).toBe(true), { timeout: 10_000, interval: 30 });
+  vi.waitFor(
+    async () => {
+      expect(await check()).toBe(true);
+    },
+    { timeout: 10_000, interval: 30 },
+  );
 const stateOf = async (c: Clinic, id: string) =>
   job(await statusOf(w, c.owner.cookie, id), 200).state;
 
@@ -153,10 +164,20 @@ describe('a process that ends', () => {
       step: null,
       allowed: ['restart', 'delete'],
     });
-    const { runId } = await rowOf(id);
+    const before = await rowOf(id);
+    const { runId } = before;
     vi.restoreAllMocks();
+    // Clinical content the starter may read no more; and a notice another owner put away.
+    const where = eq(clinicExport.id, id);
+    await db().update(clinicExport).set({ clinical: true }).where(where);
+    expect((await restartOf(w, c.owner, id)).statusCode).toBe(403);
+    await db()
+      .update(clinicExport)
+      .set({ clinical: false, dismissedBy: [id] })
+      .where(where);
     const again = job(await restartOf(w, c.owner, id));
     expect(again).toMatchObject({ id, state: 'waiting', progressPct: 0 });
+    expect((await rowOf(id)).dismissedBy).toEqual([]);
     gate.release();
     await ended(w.app);
     const ready = job(await statusOf(w, c.owner.cookie, id), 200);
@@ -165,6 +186,12 @@ describe('a process that ends', () => {
     expect(openZip(await downloaded(w, c.owner, ready), ARCHIVE).has('manifest.json')).toBe(true);
     const parts = await partRows(id);
     expect(parts.map((p) => p.n)).toEqual(ready.parts.map((p) => p.n));
+    // A clean-up that read the row before it began again finds nothing of the new run.
+    const scope = jobScope({ tenantId: c.clinicId });
+    const stale = { ...before, state: 'stopped' as const };
+    const left = await w.app.app.get(TenantDb).run(scope, (tx) => partsLeft(tx, stale));
+    expect(left).toEqual([]);
+    expect(await rowOf(id)).toMatchObject({ purgeOwed: false, state: 'ready' });
   });
 
   it('closed: it says so itself, and the next process removes what was written', async () => {
@@ -193,7 +220,53 @@ describe('a process that ends', () => {
   });
 });
 
+it('an archive of several parts is one file again, and a range crosses its pieces', async () => {
+  const { bytes, perPart } = EXPORT_PIECE;
+  Object.assign(EXPORT_PIECE, { bytes: 9_000, perPart: 3 });
+  try {
+    const c = await w.clinic();
+    const ready = await made(w, c.owner);
+    expect(ready.parts.length).toBeGreaterThan(2);
+    expect(ready.parts.slice(0, -1).every((p) => p.bytes === 27_000)).toBe(true);
+    expect(ready.parts[1]?.name).toMatch(/\.zip\.002$/);
+    const whole = await downloaded(w, c.owner, ready);
+    expect(openZip(whole, ARCHIVE).has('manifest.json')).toBe(true);
+    const { url } = FileLink.parse((await linkOf(w, c.owner.cookie, ready.id, 2)).json());
+    const some = await bytesOf(w, c.owner.cookie, url, { range: 'bytes=8990-18010' });
+    expect(some.statusCode).toBe(206);
+    expect(some.rawPayload.equals(whole.subarray(27_000 + 8_990, 27_000 + 18_011))).toBe(true);
+  } finally {
+    Object.assign(EXPORT_PIECE, { bytes, perPart });
+  }
+});
+
 describe('what goes wrong', () => {
+  it('a database that does not answer for a moment ends nothing', async () => {
+    const [a, b] = [await w.clinic(), await w.clinic()];
+    const gate = held();
+    const first = job(await startOf(w, a.owner));
+    await gate.reached;
+    const second = job(await startOf(w, b.owner));
+    const tenants = w.app.app.get(TenantDb);
+    const run = tenants.run.bind(tenants);
+    const failures = new Map<string, number>();
+    vi.spyOn(tenants, 'run').mockImplementation((scope, work) => {
+      // Each of the runner's own steps, twice.
+      const step = ['endPart', 'beginPart', '#ready', 'exportsAhead'].find((name) =>
+        String(work).includes(name),
+      );
+      const failed = failures.get(step ?? '') ?? 0;
+      if (step === undefined || failed === 2) return run(scope, work);
+      failures.set(step, failed + 1);
+      return Promise.reject(new DatabaseUnavailableError(new Error('test')));
+    });
+    await until(() => Promise.resolve(failures.get('exportsAhead') === 2));
+    gate.release();
+    await ended(w.app);
+    expect([...failures.keys()].sort()).toEqual(['#ready', 'beginPart', 'endPart', 'exportsAhead']);
+    expect([await stateOf(a, first.id), await stateOf(b, second.id)]).toEqual(['ready', 'ready']);
+  });
+
   it.each([
     ['a storage that does not answer', () => new StorageUnavailableError('test')],
     ['a step that fails', () => new Error('test')],
@@ -244,9 +317,27 @@ describe('what goes wrong', () => {
   });
 });
 
+// Last: the clock passes every session's limit.
 describe('72 hours', () => {
-  it('then its parts are deleted, whoever looks or not; its line stays', async () => {
+  it('a day after its start a stopped one begins again no more', async () => {
     const c = await w.clinic();
+    next = await w.clinic();
+    quick(w.app, { pulseMs: 60_000 });
+    const gate = held();
+    const { id } = job(await startOf(w, c.owner));
+    await gate.reached;
+    w.clock.advanceBy(61_000);
+    gate.release();
+    await ended(w.app);
+    const owner = await nextDay(w, c, c.owner);
+    const late = job(await statusOf(w, owner.cookie, id), 200);
+    expect([late.state, late.allowed]).toEqual(['stopped', ['delete']]);
+    const refused = await restartOf(w, owner, id);
+    expect([refused.statusCode, errorCode(refused)]).toEqual([410, 'expired']);
+  });
+
+  it('then its parts are deleted, whoever looks or not; its line stays', async () => {
+    const c = { ...next, owner: { ...next.owner, ...(await nextDay(w, next, next.owner, 0)) } };
     const ready = await made(w, c.owner);
     expect(await objectCount(garage, c.clinicId)).toBeGreaterThan(0);
     const owner = await nextDay(w, c, c.owner, 71);

@@ -7,15 +7,24 @@ import {
 } from '@shifa/contracts';
 import { exportsAhead, type Tx } from '@shifa/db';
 import { damascusDay } from '../usage/index.ts';
-import { type ExportRow, type PartRow, partsOf, people, stateNow } from './export-store.ts';
+import {
+  type ExportRow,
+  type PartRow,
+  partsOf,
+  people,
+  restartable,
+  stateNow,
+} from './export-store.ts';
 
 /** `shifa-export-2026-12-03.zip.001`: the day it was asked for. */
 export const partName = (row: ExportRow, n: number): string =>
   `shifa-export-${damascusDay(row.startedAt)}.zip.${String(n).padStart(3, '0')}`;
 
-function allowed(state: ExportJob['state'], mine: boolean): ClinicExportAction[] {
+function allowed(row: ExportRow, mine: boolean, now: Date): ClinicExportAction[] {
+  const state = stateNow(row, now);
   if (state === 'waiting' || state === 'running') return ['cancel'];
-  if (state === 'stopped') return mine ? ['restart', 'delete'] : ['delete'];
+  if (state === 'stopped')
+    return mine && restartable(row, now) ? ['restart', 'delete'] : ['delete'];
   if (state === 'ready') return mine ? ['download', 'delete'] : ['delete'];
   return [];
 }
@@ -72,7 +81,7 @@ async function viewOf(
     endedAt: (row.endedAt ?? over)?.toISOString() ?? null,
     endedBy: row.endedBy === null ? null : personOf(names, row.endedBy),
     mine,
-    allowed: allowed(state, mine),
+    allowed: allowed(row, mine, viewer.now),
   };
 }
 
