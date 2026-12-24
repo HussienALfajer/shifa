@@ -1,6 +1,6 @@
 # Spec A-10: voice calling in the waiting room
 
-Status: Draft, waiting for the owner's answers (OD-270 to OD-272) and approval; written on the recommended answers · Date: 2026-12-24 · Risk tier: T0 (tenancy/RLS, migration, device-token routes, a platform publishing step) · Owner: product owner
+Status: Draft, waiting for the owner's approval (OD-270 to OD-272 answered 2026-12-24) · Date: 2026-12-24 · Risk tier: T0 (tenancy/RLS, migration, device-token routes, a platform publishing step) · Owner: product owner
 Builds on [A-05](A-05-queue-and-reception-day.md) (queue, calls, screens, offline reception), [A-04](A-04-appointments.md) (rooms) and [A-02](../platform/A-02-settings-entitlements-console.md) (entitlements, settings, admin web), all merged. Domain: [voice-calling](../../domain/voice-calling.md). Decisions: ADR-0015, ADR-0020, ADR-0037, ADR-0047, ADR-0053; OD-11, OD-50, OD-51, OD-167, OD-270 to OD-272.
 
 ## Goal
@@ -106,7 +106,7 @@ Clinic web, Arabic RTL, light and dark; desktop and 10-inch tablet, phone where 
 Admin web: **«حزم الصوت»**: versions, upload with check results, listening and marking (keyboard: play, right, wrong), progress, publish, return to the previous version; states: none, checking, failed checks, in review, ready, published, error.
 
 ## Dependencies
-A new ADR, written once OD-270 to OD-272 are answered, amends ADR-0020 and ADR-0037 (no speech generation in production, ready destinations) and records that ADR-0015's voice payload is not used.
+[ADR-0059](../../adr/0059-voice-pack-made-once-ready-destinations.md) amends ADR-0020 and ADR-0037 (no speech generation in production, ready destinations) and records that ADR-0015's voice payload is not used.
 
 Everything A-10 needs is merged; it waits for neither A-09 nor A-11. Only VOX-26 (push to the patient) needs them and is left to them. A-12 does not need A-10.
 
@@ -114,7 +114,7 @@ Everything A-10 needs is merged; it waits for neither A-09 nor A-11. Only VOX-26
 Calling by name, doctors' names and free room text (OD-270); Turkish (OD-271); a choice of male or female voice (one approved voice, ADR-0037); music and messages between calls; calls from the billing desk; a LAN relay box (VOX-21); the patient's push (VOX-26); speech generated in production.
 
 ## Open questions
-- OD-272 How many numbers are reviewed before the first publishing.
+None.
 
 ## Sources
 [RN-15 §1–§11], [RN-17 §12]; spike [S6](../../spikes/s6-voice.md). Read 2026-12-24: [Chrome autoplay for Web Audio](https://developer.chrome.com/blog/web-audio-autoplay) (sound stays suspended without a user gesture; popup windows are not covered, hence criterion 17 in both tiers); [Fully Kiosk features](https://www.fully-kiosk.com/docs/en/features/all) (start on boot is listed without the PLUS mark; to be proven on a real box); [SILMA TTS on PyPI](https://pypi.org/project/silma-tts/) (1.0.5 is the newest listed, the version S6 tested; its team says it cannot actively support it, one more reason to generate once and keep the files); a [comparison of open Turkish voices](https://www.ssdnodes.com/learn/open-source-turkish-tts-models-compared) (candidates with an Apache licence exist; none was heard or verified).

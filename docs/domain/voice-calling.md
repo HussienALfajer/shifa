@@ -5,6 +5,8 @@ Sources: RN-15, RN-17, RN-06
 
 Purpose: defines the waiting-room voice announcement system (نداء صوتي) that calls queue numbers into rooms. Calls are made in natural Syrian Arabic, Turkish is an optional second language for Azaz, and calls keep working with no internet. Audio is generated ahead of time on our servers and played locally on the display device. It is never synthesised at call time on the device (ADR-0020). Built in **Phase A**, together with [scheduling and queue](scheduling-queue.md).
 
+**Release 1 (ADR-0059, [spec A-10](../specs/scheduling/A-10-voice-calling.md)):** numbers and ready destinations only. VOX-03, VOX-07, VOX-08 and VOX-28 (names and clinic texts) and VOX-04 (Turkish) are later; the pack is made ahead, never in production; the screen is `/tv` in clinic web, not a separate `display-web`.
+
 Related: [scheduling and queue](scheduling-queue.md) · [patient app](patient-app.md) · [platform](platform-and-configuration.md) · [open decisions](../open-decisions.md)
 
 ## 1. Announcement content

@@ -34,7 +34,7 @@ This is the approved feature list for Release 1, one line per capability. Detail
 - Thermal queue ticket with QR; waiting-room TV screen; one-tap follow-up booking; no-show counter.
 
 **Voice calling** — [voice-calling](../domain/voice-calling.md)
-- Chime + number + room in a Syrian Arabic voice (Turkish optional for Azaz); number-only by default, first-name mode optional with per-patient opt-out.
+- Chime + number + ready destination in a checked Arabic voice; no names. Calling by first name and Turkish for Azaz come after Release 1 (OD-270, OD-271).
 - Works offline from pre-generated voice packs; next / recall / call specific / no-show / skip; doctor can call from their room.
 - Visual flash, last-5-calls strip, no overlapping audio, volume schedule, display status and test sound, call log; "go to room 2" push to the patient app.
 
