@@ -1,90 +1,21 @@
 // The three writes of «القوائم السريرية» (slice A-07-15; spec A-07 criteria 60, 61): «سجّل المراجعة»
 // (once per version), and «فعّلها للعيادات» and «إخفاء القائمة», each with its reason. What another
-// admin did meanwhile (409) closes the dialog and reads the list again.
-import { CLINICAL_LIST_RULES, DEFAULT_TIME_ZONE } from '@shifa/contracts';
-import {
-  Button,
-  Callout,
-  DatePicker,
-  Dialog,
-  DialogActions,
-  DialogClose,
-  DialogContent,
-  Input,
-  Textarea,
-  useToast,
-} from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
+// admin did meanwhile (409) closes the dialog and reads the list again. The review of a list of A-08
+// says the reviewer's profession too (spec A-08 criterion 57).
+import { CLINICAL_LIST_RULES, DEFAULT_TIME_ZONE, REVIEWER_ROLE_LISTS } from '@shifa/contracts';
+import { Button, DatePicker, Input, Radio, RadioGroup, Textarea, useToast } from '@shifa/ui';
+import { useState } from 'react';
 import { dayIn, fullDate } from '../../appointments/time.ts';
 import { type ClinicalResult, clinicalResult } from '../../clinical/data.ts';
 import { type SetupText, useSetupText } from '../../clinical/setup/text.ts';
 import { useShell } from '../../providers.tsx';
-import { type ClinicalList, LIST_WORDS, type ListKey, type ListVersion } from './data.ts';
+import { type ClinicalList, LIST_WORDS, type ListVersion, ROLE_WORD } from './data.ts';
+import { FormDialog, overtaken, type WriteProps } from './form-dialog.tsx';
 
 const { reasonMin, reasonMax, reviewerMax, noteMax } = CLINICAL_LIST_RULES;
 
-/** What another admin did first, in words; null for a refusal the dialog keeps. */
-function overtaken(text: SetupText, result: ClinicalResult<unknown>): string | null {
-  if (result.kind !== 'refused') return null;
-  if (result.code === 'already_reviewed') return text('reviewAlready');
-  if (result.code === 'not_reviewed') return text('enableNotReviewed');
-  return result.code === 'list_hidden' ? text('hideAlready') : null;
-}
-
-function FormDialog({
-  title,
-  description,
-  busy,
-  failed,
-  submit,
-  onSubmit,
-  onClose,
-  children,
-}: {
-  title: string;
-  description: string;
-  busy: boolean;
-  failed: boolean;
-  submit: ReactNode;
-  onSubmit: () => void;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const text = useSetupText();
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose();
-      }}
-    >
-      <DialogContent title={title} description={description} closeLabel={text('close')}>
-        <form
-          noValidate
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!busy) onSubmit();
-          }}
-        >
-          {children}
-          {failed && <Callout tone="danger">{text('sendFailed')}</Callout>}
-          <DialogActions>
-            <DialogClose>{text('back')}</DialogClose>
-            {submit}
-          </DialogActions>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-interface WriteProps {
-  list: ListKey;
-  /** Done, or overtaken by another admin: closes and reads again. */
-  onDone: () => void;
-  onClose: () => void;
-}
+const NAMES_ROLE = new Set<string>(REVIEWER_ROLE_LISTS);
+const ROLES = ['pharmacist', 'doctor'] as const;
 
 export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { version: string }) {
   const text = useSetupText();
@@ -92,6 +23,8 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
   const { shell } = useShell();
   const today = dayIn(new Date().toISOString(), DEFAULT_TIME_ZONE);
   const [reviewer, setReviewer] = useState('');
+  const [role, setRole] = useState<(typeof ROLES)[number] | null>(null);
+  const asksRole = NAMES_ROLE.has(list);
   const [day, setDay] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
@@ -105,7 +38,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
   async function save() {
     setTried(true);
     setFailed(false);
-    if (name === '' || day === null) return;
+    if (name === '' || day === null || (asksRole && role === null)) return;
     if (day > today) {
       setFuture(true);
       return;
@@ -117,6 +50,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
         body: {
           reviewerName: name,
           reviewedOn: day,
+          ...(asksRole && role !== null ? { reviewerRole: role } : {}),
           ...(note.trim() === '' ? {} : { note: note.trim() }),
         },
       }),
@@ -164,13 +98,29 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
     >
       <Input
         label={text('reviewer')}
-        hint={text('reviewerHint')}
+        {...(asksRole ? {} : { hint: text('reviewerHint') })}
         required
         maxLength={reviewerMax}
         value={reviewer}
         onValueChange={setReviewer}
         error={tried && name === '' ? text('reviewerMissing') : undefined}
       />
+      {asksRole && (
+        <RadioGroup
+          label={text('reviewerRole')}
+          value={role}
+          onValueChange={(next) => {
+            setRole(next as (typeof ROLES)[number]);
+          }}
+          error={tried && role === null ? text('roleMissing') : undefined}
+        >
+          {ROLES.map((key) => (
+            <Radio key={key} value={key}>
+              {text(ROLE_WORD[key])}
+            </Radio>
+          ))}
+        </RadioGroup>
+      )}
       <DatePicker
         label={text('reviewedOn')}
         required
@@ -188,7 +138,7 @@ export function ReviewDialog({ list, version, onDone, onClose }: WriteProps & { 
   );
 }
 
-function ReasonDialog({
+function ReasonDialog<T>({
   title,
   description,
   go,
@@ -202,8 +152,8 @@ function ReasonDialog({
   description: string;
   go: string;
   danger?: boolean;
-  send: (reason: string) => Promise<ClinicalResult<unknown>>;
-  onSent: () => void;
+  send: (reason: string) => Promise<ClinicalResult<T>>;
+  onSent: (answer: T) => void;
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -227,7 +177,7 @@ function ReasonDialog({
     setBusy(false);
     const already = overtaken(text, result);
     if (result.kind === 'ok') {
-      onSent();
+      onSent(result.value);
       onDone();
     } else if (already !== null) {
       toast.show({ type: 'warning', title: already });
@@ -291,10 +241,14 @@ export function EnableDialog({
   const toast = useToast();
   const { shell } = useShell();
   const { key: list, hidden } = state;
+  const facts = review && { name: review.reviewerName, date: fullDate(review.reviewedOn) };
+  const role = review?.reviewerRole ?? null;
   const who =
-    review === null
+    facts === null
       ? []
-      : [text('enableReview', { name: review.reviewerName, date: fullDate(review.reviewedOn) })];
+      : role === null
+        ? [text('enableReview', facts)]
+        : [text('enableReviewRole', { ...facts, role: text(ROLE_WORD[role]) })];
   const named = text(LIST_WORDS[list].tab);
   const effect =
     list !== 'vital_ranges' ? 'enabledText' : hidden ? 'enabledRangesBack' : 'enabledRangesText';
@@ -327,9 +281,12 @@ export function EnableDialog({
 export function HideDialog({
   list,
   unreviewed,
+  also,
   onDone,
   onClose,
 }: WriteProps & {
+  /** The prescription templates go with the drugs they use (spec A-08 criterion 58). */
+  also: boolean;
   /** The live version has no review, and enabling needs one: hiding is not undone at once. */
   unreviewed: boolean;
 }) {
@@ -343,6 +300,7 @@ export function HideDialog({
       title={text('hideTitle', { list: named })}
       description={[
         text(LIST_WORDS[list].hide),
+        ...(also ? [text('hideDrugsAlso')] : []),
         ...(unreviewed ? [text('hideNoReturn')] : []),
       ].join(' ')}
       go={text('hideGo')}
@@ -354,8 +312,12 @@ export function HideDialog({
           }),
         )
       }
-      onSent={() => {
-        toast.show({ type: 'success', title: text('hidden', { list: named }) });
+      onSent={({ alsoHidden }) => {
+        toast.show({
+          type: 'success',
+          title: text('hidden', { list: named }),
+          ...(alsoHidden.includes('rx_templates') ? { description: text('hiddenAlso') } : {}),
+        });
       }}
       onDone={onDone}
       onClose={onClose}

@@ -13386,9 +13386,29 @@
   "@clinicalSetupBrowse": {
     "description": "clinicalSetup.browse"
   },
+  "clinicalSetupBrowseAllGroups": "كل المجموعات",
+  "@clinicalSetupBrowseAllGroups": {
+    "description": "clinicalSetup.browseAllGroups"
+  },
   "clinicalSetupBrowseFailed": "تعذّر تحميل العناصر",
   "@clinicalSetupBrowseFailed": {
     "description": "clinicalSetup.browseFailed"
+  },
+  "clinicalSetupBrowseGroup": "المجموعة",
+  "@clinicalSetupBrowseGroup": {
+    "description": "clinicalSetup.browseGroup"
+  },
+  "clinicalSetupBrowseGroupItem": "{name} · {count}",
+  "@clinicalSetupBrowseGroupItem": {
+    "description": "clinicalSetup.browseGroupItem",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "clinicalSetupBrowseLateral": "بجانب (أيمن أو أيسر)",
   "@clinicalSetupBrowseLateral": {
@@ -13402,9 +13422,17 @@
   "@clinicalSetupBrowseMore": {
     "description": "clinicalSetup.browseMore"
   },
+  "clinicalSetupBrowseNone": "لا شيء بهذا البحث.",
+  "@clinicalSetupBrowseNone": {
+    "description": "clinicalSetup.browseNone"
+  },
   "clinicalSetupBrowseNotLateral": "دون جانب",
   "@clinicalSetupBrowseNotLateral": {
     "description": "clinicalSetup.browseNotLateral"
+  },
+  "clinicalSetupBrowseNotSpecial": "دون وصفة خاصة",
+  "@clinicalSetupBrowseNotSpecial": {
+    "description": "clinicalSetup.browseNotSpecial"
   },
   "clinicalSetupBrowseOf": "تصفّح النسخة {version}",
   "@clinicalSetupBrowseOf": {
@@ -13415,6 +13443,14 @@
       }
     }
   },
+  "clinicalSetupBrowseSearch": "ابحث",
+  "@clinicalSetupBrowseSearch": {
+    "description": "clinicalSetup.browseSearch"
+  },
+  "clinicalSetupBrowseSpecial": "يحتاج وصفة خاصة",
+  "@clinicalSetupBrowseSpecial": {
+    "description": "clinicalSetup.browseSpecial"
+  },
   "clinicalSetupBrowseTitle": "{list}، النسخة {version}",
   "@clinicalSetupBrowseTitle": {
     "description": "clinicalSetup.browseTitle",
@@ -13423,6 +13459,15 @@
         "type": "String"
       },
       "version": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupBrowseTrade": "تجاري: {names}",
+  "@clinicalSetupBrowseTrade": {
+    "description": "clinicalSetup.browseTrade",
+    "placeholders": {
+      "names": {
         "type": "String"
       }
     }
@@ -13453,9 +13498,27 @@
       }
     }
   },
+  "clinicalSetupCountDrugs": "{count, plural, zero {بلا أدوية} one {دواء واحد} two {دواءان} few {{count} أدوية} many {{count} دواءً} other {{count} دواء}}",
+  "@clinicalSetupCountDrugs": {
+    "description": "clinicalSetup.countDrugs",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "clinicalSetupCountPhrases": "{count, plural, zero {بلا عبارات} one {عبارة واحدة} two {عبارتان} few {{count} عبارات} many {{count} عبارة} other {{count} عبارة}}",
   "@clinicalSetupCountPhrases": {
     "description": "clinicalSetup.countPhrases",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clinicalSetupCountRxTemplates": "{count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {{count} قوالب} many {{count} قالبًا} other {{count} قالب}}",
+  "@clinicalSetupCountRxTemplates": {
+    "description": "clinicalSetup.countRxTemplates",
     "placeholders": {
       "count": {
         "type": "num"
@@ -13529,6 +13592,14 @@
       }
     }
   },
+  "clinicalSetupDiffRegrouped": "تغيّرت مجموعته",
+  "@clinicalSetupDiffRegrouped": {
+    "description": "clinicalSetup.diffRegrouped"
+  },
+  "clinicalSetupDiffRegroupedNote": "يُعاد فحص الحساسية عليها في الوصفات الجديدة.",
+  "@clinicalSetupDiffRegroupedNote": {
+    "description": "clinicalSetup.diffRegroupedNote"
+  },
   "clinicalSetupDiffRemoved": "أُزيل",
   "@clinicalSetupDiffRemoved": {
     "description": "clinicalSetup.diffRemoved"
@@ -13587,6 +13658,10 @@
   "@clinicalSetupEnableDiagnosesText": {
     "description": "clinicalSetup.enableDiagnosesText"
   },
+  "clinicalSetupEnableDrugsText": "تظهر فورًا في بحث الوصفة، ويُفحص بها ما يُكتب من الآن. ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableDrugsText": {
+    "description": "clinicalSetup.enableDrugsText"
+  },
   "clinicalSetupEnableGo": "فعّلها",
   "@clinicalSetupEnableGo": {
     "description": "clinicalSetup.enableGo"
@@ -13642,6 +13717,25 @@
       }
     }
   },
+  "clinicalSetupEnableReviewRole": "راجعها {name} ({role}) في {date}.",
+  "@clinicalSetupEnableReviewRole": {
+    "description": "clinicalSetup.enableReviewRole",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupEnableRxTemplatesText": "تظهر فورًا في «قوالب شفاء». ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableRxTemplatesText": {
+    "description": "clinicalSetup.enableRxTemplatesText"
+  },
   "clinicalSetupEnableTitle": "تفعيل {list}، النسخة {version}، في كل العيادات؟",
   "@clinicalSetupEnableTitle": {
     "description": "clinicalSetup.enableTitle",
@@ -13657,6 +13751,10 @@
   "clinicalSetupEnableVitalRangesText": "تُعرض على مالك كل عيادة ليعتمدها. والعيادة التي لم تسجّل علامات ولم تحفظ إعداداتها بعد تأخذها فورًا. القياسات المسجّلة لا تتغيّر.",
   "@clinicalSetupEnableVitalRangesText": {
     "description": "clinicalSetup.enableVitalRangesText"
+  },
+  "clinicalSetupEnableWordingText": "تظهر فورًا في محرر التقارير. ما صدر لا يتغيّر.",
+  "@clinicalSetupEnableWordingText": {
+    "description": "clinicalSetup.enableWordingText"
   },
   "clinicalSetupEnabled": "فُعّلت {list}، النسخة {version}",
   "@clinicalSetupEnabled": {
@@ -13727,6 +13825,10 @@
       }
     }
   },
+  "clinicalSetupHiddenAlso": "وأُخفيت معها قوالب الوصفات.",
+  "@clinicalSetupHiddenAlso": {
+    "description": "clinicalSetup.hiddenAlso"
+  },
   "clinicalSetupHiddenText": "لا تُعلَّم قيمة «مرتفع» أو «منخفض» إلا حيث تضع العيادة مجالها هنا.",
   "@clinicalSetupHiddenText": {
     "description": "clinicalSetup.hiddenText"
@@ -13747,6 +13849,14 @@
   "@clinicalSetupHideDiagnosesText": {
     "description": "clinicalSetup.hideDiagnosesText"
   },
+  "clinicalSetupHideDrugsAlso": "وتُخفى معها قوالب شفاء، لأنها تستعمل أدويتها.",
+  "@clinicalSetupHideDrugsAlso": {
+    "description": "clinicalSetup.hideDrugsAlso"
+  },
+  "clinicalSetupHideDrugsText": "يكتب الأطباء أدويتهم بأيديهم أو من أدوية العيادة، وفحص الحساسية يقارن الأسماء فقط. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideDrugsText": {
+    "description": "clinicalSetup.hideDrugsText"
+  },
   "clinicalSetupHideGo": "أخفِها",
   "@clinicalSetupHideGo": {
     "description": "clinicalSetup.hideGo"
@@ -13763,6 +13873,10 @@
   "@clinicalSetupHidePhrasesText": {
     "description": "clinicalSetup.hidePhrasesText"
   },
+  "clinicalSetupHideRxTemplatesText": "تبقى لكل طبيب قوالبه وحدها. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideRxTemplatesText": {
+    "description": "clinicalSetup.hideRxTemplatesText"
+  },
   "clinicalSetupHideTitle": "إخفاء {list} في كل العيادات؟",
   "@clinicalSetupHideTitle": {
     "description": "clinicalSetup.hideTitle",
@@ -13775,6 +13889,10 @@
   "clinicalSetupHideVitalRangesText": "لا تُعلَّم القياسات الجديدة «مرتفع» أو «منخفض» إلا حيث وضعت العيادة مجالها. القياسات المسجّلة لا تتغيّر.",
   "@clinicalSetupHideVitalRangesText": {
     "description": "clinicalSetup.hideVitalRangesText"
+  },
+  "clinicalSetupHideWordingText": "يكتب الأطباء تقاريرهم دون اقتراحات. ما صدر لا يتغيّر.",
+  "@clinicalSetupHideWordingText": {
+    "description": "clinicalSetup.hideWordingText"
   },
   "clinicalSetupHigh": "الأعلى",
   "@clinicalSetupHigh": {
@@ -13840,6 +13958,22 @@
   "@clinicalSetupListDiagnosesTitle": {
     "description": "clinicalSetup.listDiagnosesTitle"
   },
+  "clinicalSetupListDrugs": "الأدوية",
+  "@clinicalSetupListDrugs": {
+    "description": "clinicalSetup.listDrugs"
+  },
+  "clinicalSetupListDrugsHidden": "يكتب الأطباء أدويتهم بأيديهم أو من أدوية العيادة، وفحص الحساسية يقارن الأسماء فقط.",
+  "@clinicalSetupListDrugsHidden": {
+    "description": "clinicalSetup.listDrugsHidden"
+  },
+  "clinicalSetupListDrugsText": "تظهر في بحث الوصفة بالاسم العربي واللاتيني والتجاري.",
+  "@clinicalSetupListDrugsText": {
+    "description": "clinicalSetup.listDrugsText"
+  },
+  "clinicalSetupListDrugsTitle": "قائمة الأدوية",
+  "@clinicalSetupListDrugsTitle": {
+    "description": "clinicalSetup.listDrugsTitle"
+  },
   "clinicalSetupListHidden": "مخفية",
   "@clinicalSetupListHidden": {
     "description": "clinicalSetup.listHidden"
@@ -13881,6 +14015,22 @@
   "@clinicalSetupListPhrasesTitle": {
     "description": "clinicalSetup.listPhrasesTitle"
   },
+  "clinicalSetupListRxTemplates": "قوالب الوصفات",
+  "@clinicalSetupListRxTemplates": {
+    "description": "clinicalSetup.listRxTemplates"
+  },
+  "clinicalSetupListRxTemplatesHidden": "قوالب الأطباء أنفسهم تعمل كالمعتاد.",
+  "@clinicalSetupListRxTemplatesHidden": {
+    "description": "clinicalSetup.listRxTemplatesHidden"
+  },
+  "clinicalSetupListRxTemplatesText": "تظهر للأطباء في «قوالبي وباقاتي»، قسم «قوالب شفاء».",
+  "@clinicalSetupListRxTemplatesText": {
+    "description": "clinicalSetup.listRxTemplatesText"
+  },
+  "clinicalSetupListRxTemplatesTitle": "قوالب الوصفات",
+  "@clinicalSetupListRxTemplatesTitle": {
+    "description": "clinicalSetup.listRxTemplatesTitle"
+  },
   "clinicalSetupListUnreviewed": "تعمل العيادات بالنسخة {version} دون مراجعة مسجّلة. سجّل مراجعة المستشار السريري عند وصولها.",
   "@clinicalSetupListUnreviewed": {
     "description": "clinicalSetup.listUnreviewed",
@@ -13905,6 +14055,22 @@
   "clinicalSetupListVitalRangesTitle": "المجالات الافتراضية للعلامات الحيوية",
   "@clinicalSetupListVitalRangesTitle": {
     "description": "clinicalSetup.listVitalRangesTitle"
+  },
+  "clinicalSetupListWording": "عبارات التقارير",
+  "@clinicalSetupListWording": {
+    "description": "clinicalSetup.listWording"
+  },
+  "clinicalSetupListWordingHidden": "يكتب الأطباء تقاريرهم دون اقتراحات.",
+  "@clinicalSetupListWordingHidden": {
+    "description": "clinicalSetup.listWordingHidden"
+  },
+  "clinicalSetupListWordingText": "صياغات مقترحة في التقرير الطبي والإحالة.",
+  "@clinicalSetupListWordingText": {
+    "description": "clinicalSetup.listWordingText"
+  },
+  "clinicalSetupListWordingTitle": "عبارات التقارير",
+  "@clinicalSetupListWordingTitle": {
+    "description": "clinicalSetup.listWordingTitle"
   },
   "clinicalSetupListsFailedTitle": "تعذّر تحميل القوائم",
   "@clinicalSetupListsFailedTitle": {
@@ -14011,6 +14177,14 @@
       }
     }
   },
+  "clinicalSetupNeedsDrugsText": "القوالب تستعمل أدوية من قائمة شفاء، فلا تُفعَّل قبلها. تستطيع تسجيل مراجعتها الآن.",
+  "@clinicalSetupNeedsDrugsText": {
+    "description": "clinicalSetup.needsDrugsText"
+  },
+  "clinicalSetupNeedsDrugsTitle": "فعّل قائمة الأدوية أولًا",
+  "@clinicalSetupNeedsDrugsTitle": {
+    "description": "clinicalSetup.needsDrugsTitle"
+  },
   "clinicalSetupNewOnly": "التغيير يسري على القياسات الجديدة. علامة القياس القديم تبقى كما سُجّلت.",
   "@clinicalSetupNewOnly": {
     "description": "clinicalSetup.newOnly"
@@ -14047,6 +14221,34 @@
   "clinicalSetupOneBound": "اكتب الحدّين معًا.",
   "@clinicalSetupOneBound": {
     "description": "clinicalSetup.oneBound"
+  },
+  "clinicalSetupPartAddressee": "الجهة",
+  "@clinicalSetupPartAddressee": {
+    "description": "clinicalSetup.partAddressee"
+  },
+  "clinicalSetupPartClosing": "الخاتمة",
+  "@clinicalSetupPartClosing": {
+    "description": "clinicalSetup.partClosing"
+  },
+  "clinicalSetupPartFindings": "الفحص والنتائج",
+  "@clinicalSetupPartFindings": {
+    "description": "clinicalSetup.partFindings"
+  },
+  "clinicalSetupPartHistory": "القصة المرضية",
+  "@clinicalSetupPartHistory": {
+    "description": "clinicalSetup.partHistory"
+  },
+  "clinicalSetupPartReason": "السبب",
+  "@clinicalSetupPartReason": {
+    "description": "clinicalSetup.partReason"
+  },
+  "clinicalSetupPartRecommendation": "التوصية",
+  "@clinicalSetupPartRecommendation": {
+    "description": "clinicalSetup.partRecommendation"
+  },
+  "clinicalSetupPartSummary": "ملخص الحالة",
+  "@clinicalSetupPartSummary": {
+    "description": "clinicalSetup.partSummary"
   },
   "clinicalSetupPendingText": "لا تُعلَّم قيم الأطفال «مرتفع» أو «منخفض» حتى تُراجَع أو تضع العيادة قيمها.",
   "@clinicalSetupPendingText": {
@@ -14102,6 +14304,18 @@
   "@clinicalSetupReload": {
     "description": "clinicalSetup.reload"
   },
+  "clinicalSetupReportMedical": "تقرير طبي",
+  "@clinicalSetupReportMedical": {
+    "description": "clinicalSetup.reportMedical"
+  },
+  "clinicalSetupReportReferral": "رسالة إحالة",
+  "@clinicalSetupReportReferral": {
+    "description": "clinicalSetup.reportReferral"
+  },
+  "clinicalSetupReportSickLeave": "إجازة مرضية",
+  "@clinicalSetupReportSickLeave": {
+    "description": "clinicalSetup.reportSickLeave"
+  },
   "clinicalSetupRestore": "استعد الافتراضي",
   "@clinicalSetupRestore": {
     "description": "clinicalSetup.restore"
@@ -14138,6 +14352,21 @@
         "type": "String"
       },
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalSetupReviewByRole": "المراجع: {name} ({role}) · {date}",
+  "@clinicalSetupReviewByRole": {
+    "description": "clinicalSetup.reviewByRole",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "role": {
         "type": "String"
       }
     }
@@ -14229,6 +14458,66 @@
   "clinicalSetupReviewerMissing": "اكتب اسم المراجِع.",
   "@clinicalSetupReviewerMissing": {
     "description": "clinicalSetup.reviewerMissing"
+  },
+  "clinicalSetupReviewerRole": "صفة المراجِع",
+  "@clinicalSetupReviewerRole": {
+    "description": "clinicalSetup.reviewerRole"
+  },
+  "clinicalSetupRoleDoctor": "طبيب",
+  "@clinicalSetupRoleDoctor": {
+    "description": "clinicalSetup.roleDoctor"
+  },
+  "clinicalSetupRoleMissing": "اختر صفة المراجِع.",
+  "@clinicalSetupRoleMissing": {
+    "description": "clinicalSetup.roleMissing"
+  },
+  "clinicalSetupRolePharmacist": "صيدلاني",
+  "@clinicalSetupRolePharmacist": {
+    "description": "clinicalSetup.rolePharmacist"
+  },
+  "clinicalSetupRouteEar": "في الأذن",
+  "@clinicalSetupRouteEar": {
+    "description": "clinicalSetup.routeEar"
+  },
+  "clinicalSetupRouteEye": "في العين",
+  "@clinicalSetupRouteEye": {
+    "description": "clinicalSetup.routeEye"
+  },
+  "clinicalSetupRouteInhaled": "استنشاقي",
+  "@clinicalSetupRouteInhaled": {
+    "description": "clinicalSetup.routeInhaled"
+  },
+  "clinicalSetupRouteInjection": "حقن",
+  "@clinicalSetupRouteInjection": {
+    "description": "clinicalSetup.routeInjection"
+  },
+  "clinicalSetupRouteMouth": "موضعي في الفم",
+  "@clinicalSetupRouteMouth": {
+    "description": "clinicalSetup.routeMouth"
+  },
+  "clinicalSetupRouteNose": "في الأنف",
+  "@clinicalSetupRouteNose": {
+    "description": "clinicalSetup.routeNose"
+  },
+  "clinicalSetupRouteOral": "فموي",
+  "@clinicalSetupRouteOral": {
+    "description": "clinicalSetup.routeOral"
+  },
+  "clinicalSetupRouteOther": "طريق آخر",
+  "@clinicalSetupRouteOther": {
+    "description": "clinicalSetup.routeOther"
+  },
+  "clinicalSetupRouteRectal": "شرجي",
+  "@clinicalSetupRouteRectal": {
+    "description": "clinicalSetup.routeRectal"
+  },
+  "clinicalSetupRouteSkin": "موضعي على الجلد",
+  "@clinicalSetupRouteSkin": {
+    "description": "clinicalSetup.routeSkin"
+  },
+  "clinicalSetupRouteVaginal": "مهبلي",
+  "@clinicalSetupRouteVaginal": {
+    "description": "clinicalSetup.routeVaginal"
   },
   "clinicalSetupSample": "مثال كما يظهر للطبيب:",
   "@clinicalSetupSample": {

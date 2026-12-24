@@ -1,0 +1,36 @@
+<!-- @dsCard group="Clinical" height=620 subtitle="Empty, uploading, set, faint, refused, disabled · light and dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); width: 520px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  var ink = function (colour) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><path d="M14 46c10-28 20-32 22-14s-8 26-2 12 18-22 22-8 6 10 14-4 12-6 14 2 14 4 24-6" fill="none" stroke="' + colour + '" stroke-width="2.6" stroke-linecap="round"/></svg>');
+  };
+  var base = { label: 'صورة التوقيع', hint: 'PNG أو JPEG أو WebP، حتى 2 م.ب.' };
+  var show = function (panel, more) {
+    var at = document.createElement('div');
+    document.querySelectorAll('.panel')[panel].appendChild(at);
+    window.Shifa.mount(at, 'ImageUploadField', Object.assign({}, base, more));
+  };
+  show(0, { state: 'empty' });
+  show(0, { state: 'uploading', progress: 64 });
+  show(0, { state: 'set', value: ink('black') });
+  show(1, { state: 'faint', value: ink('silver') });
+  show(1, { state: 'refused', error: 'الملف SVG، ولا نقبله. احفظه PNG ثم ارفعه.' });
+  show(1, { state: 'disabled', value: ink('black') });
+</script>
+</body>
+</html>

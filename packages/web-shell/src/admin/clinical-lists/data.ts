@@ -8,13 +8,9 @@ import { rangeName, type SetupText, unitOf } from '../../clinical/setup/text.ts'
 import { plain } from '../../clinical/vitals/model.ts';
 import { useShell } from '../../providers.tsx';
 
-/** The lists this page shows; those of A-08 (drugs, templates, wording) come with A-08-08. */
-export type ListKey = Exclude<
-  Schemas['ClinicalList']['key'],
-  'drugs' | 'rx_templates' | 'report_wording'
->;
-export type ClinicalList = Schemas['ClinicalList'] & { key: ListKey };
-export type ListVersions = Schemas['ClinicalListVersions'] & { list: ClinicalList };
+export type ClinicalList = Schemas['ClinicalList'];
+export type ListKey = ClinicalList['key'];
+export type ListVersions = Schemas['ClinicalListVersions'];
 export type ListVersion = Schemas['ClinicalListVersion'];
 export type ListItem = Schemas['ClinicalListItem'];
 export type ListDiff = Schemas['ClinicalListDiff'];
@@ -26,8 +22,8 @@ const QUIET = {
   refetchOnReconnect: false,
 } as const;
 
-const LATER: ReadonlySet<string> = new Set(['drugs', 'rx_templates', 'report_wording']);
-const isShown = (list: Schemas['ClinicalList']): list is ClinicalList => !LATER.has(list.key);
+/** In every clinic now. */
+export const inUse = (list: ClinicalList) => list.live !== null && !list.hidden;
 
 export const listsKey = ['platform', 'clinical-lists'] as const;
 
@@ -38,7 +34,7 @@ export function useClinicalLists() {
     queryFn: async (): Promise<ClinicalList[]> => {
       const { data } = await shell.api.GET('/platform/clinical-lists');
       if (!data) throw new Error('GET /platform/clinical-lists failed');
-      return data.lists.filter(isShown);
+      return data.lists;
     },
     ...QUIET,
   });
@@ -53,7 +49,7 @@ export function useListVersions(key: ListKey) {
         params: { path: { key } },
       });
       if (!data) throw new Error('GET /platform/clinical-lists/:key/versions failed');
-      return { ...data, list: { ...data.list, key } };
+      return data;
     },
     ...QUIET,
   });
@@ -74,6 +70,40 @@ export function useListItems(key: ListKey, version: string) {
     },
     initialPageParam: 1,
     getNextPageParam: (page) => page.next,
+    ...QUIET,
+  });
+}
+
+export interface ItemSearch {
+  query: string;
+  group: string | null;
+  special: boolean;
+}
+
+/** The items that match (A-08-08; improvement 19); without a word, all of them. */
+export function useListSearch(
+  key: ListKey,
+  version: string,
+  { query, group, special }: ItemSearch,
+) {
+  const { shell } = useShell();
+  return useInfiniteQuery({
+    queryKey: [...listsKey, 'found', key, version, query, group, special],
+    queryFn: async ({ pageParam }): Promise<Schemas['ClinicalListFound']> => {
+      const { data } = await shell.api.POST(
+        '/platform/clinical-lists/{key}/versions/{version}/items/search',
+        {
+          params: { path: { key, version } },
+          body: { query: query === '' ? null : query, group, special, cursor: pageParam },
+        },
+      );
+      if (!data) throw new Error('POST …/items/search failed');
+      return data;
+    },
+    initialPageParam: null as number | null,
+    getNextPageParam: (page) => page.next,
+    // The rows and the groups stay while the next word is looked up.
+    placeholderData: (before) => before,
     ...QUIET,
   });
 }
@@ -141,15 +171,104 @@ export const LIST_WORDS: Readonly<Record<ListKey, Words>> = {
     enable: 'enableVitalRangesText',
     hide: 'hideVitalRangesText',
   },
+  drugs: {
+    tab: 'listDrugs',
+    title: 'listDrugsTitle',
+    text: 'listDrugsText',
+    hidden: 'listDrugsHidden',
+    count: 'countDrugs',
+    enable: 'enableDrugsText',
+    hide: 'hideDrugsText',
+  },
+  rx_templates: {
+    tab: 'listRxTemplates',
+    title: 'listRxTemplatesTitle',
+    text: 'listRxTemplatesText',
+    hidden: 'listRxTemplatesHidden',
+    count: 'countRxTemplates',
+    enable: 'enableRxTemplatesText',
+    hide: 'hideRxTemplatesText',
+  },
+  report_wording: {
+    tab: 'listWording',
+    title: 'listWordingTitle',
+    text: 'listWordingText',
+    hidden: 'listWordingHidden',
+    count: 'countPhrases',
+    enable: 'enableWordingText',
+    hide: 'hideWordingText',
+  },
 };
 
 export const LIST_KEYS = Object.keys(LIST_WORDS) as ListKey[];
+
+export const ROLE_WORD = {
+  pharmacist: 'rolePharmacist',
+  doctor: 'roleDoctor',
+} as const satisfies Record<Schemas['ReviewerRole'], ClinicalSetupKey>;
+
+const ROUTE_WORD = {
+  oral: 'routeOral',
+  mouth: 'routeMouth',
+  skin: 'routeSkin',
+  eye: 'routeEye',
+  ear: 'routeEar',
+  nose: 'routeNose',
+  inhaled: 'routeInhaled',
+  rectal: 'routeRectal',
+  vaginal: 'routeVaginal',
+  injection: 'routeInjection',
+  other: 'routeOther',
+} as const satisfies Record<NonNullable<ListItem['drug']>['route'], ClinicalSetupKey>;
+
+/** The two parts of a report sentence's code («referral:closing:thanks»). */
+const REPORT_WORD: Readonly<Record<string, ClinicalSetupKey>> = {
+  sick_leave: 'reportSickLeave',
+  medical_report: 'reportMedical',
+  referral: 'reportReferral',
+};
+const PART_WORD: Readonly<Record<string, ClinicalSetupKey>> = {
+  reason: 'partReason',
+  closing: 'partClosing',
+  addressee: 'partAddressee',
+  history: 'partHistory',
+  findings: 'partFindings',
+  recommendation: 'partRecommendation',
+  summary: 'partSummary',
+};
 
 /** What a person reads of an item, whichever list it is of; `code` stays a name for a machine. */
 export function itemWords(
   text: SetupText,
   item: ListItem,
+  /** «مضغوطات»: the prescription screen's word of a form. */
+  formWord: (form: NonNullable<ListItem['drug']>['form']) => string,
 ): { title: string; detail: string | null } {
+  const { drug } = item;
+  if (drug !== undefined) {
+    const names = drug.tradeNames.join('، ');
+    return {
+      title: `${item.nameEn ?? item.nameAr ?? item.code} ${drug.strength}`.trim(),
+      detail: [
+        item.nameEn === null ? null : item.nameAr,
+        formWord(drug.form),
+        text(ROUTE_WORD[drug.route]),
+        drug.groupNameAr,
+        names === '' ? null : text('browseTrade', { names }),
+      ]
+        .filter((part) => part !== null)
+        .join(' · '),
+    };
+  }
+  const [report = '', part = ''] = item.code.split(':');
+  const [reportKey, partKey] = [REPORT_WORD[report], PART_WORD[part]];
+  if (reportKey !== undefined)
+    return {
+      title: item.nameAr ?? item.code,
+      detail: [text(reportKey), partKey === undefined ? null : text(partKey)]
+        .filter((word) => word !== null)
+        .join(' · '),
+    };
   if (item.low !== null && item.high !== null) {
     const vital = item.code.split(':')[0] as Parameters<typeof unitOf>[0];
     return {

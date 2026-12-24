@@ -39,6 +39,11 @@ export {
   type GroupedPickerProps,
 } from './grouped-picker/grouped-picker.tsx';
 export {
+  ImageUploadField,
+  type ImageUploadFieldProps,
+  type ImageUploadState,
+} from './image-upload-field/image-upload-field.tsx';
+export {
   type NotePhrase,
   NoteSection,
   type NoteSectionProps,

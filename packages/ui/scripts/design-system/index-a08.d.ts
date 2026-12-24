@@ -44,6 +44,23 @@ export interface DocumentPreviewProps {
 }
 export declare const DocumentPreview: (props: DocumentPreviewProps) => unknown;
 
+export interface ImageUploadFieldProps {
+  /** What the picture is: «صورة التوقيع». */
+  label: string;
+  hint?: string;
+  /** The picture's address. */
+  value?: string;
+  /** faint: may not show on paper; say so beside the field. */
+  state: 'empty' | 'uploading' | 'set' | 'faint' | 'refused' | 'disabled';
+  /** 0 to 100, while uploading. */
+  progress?: number;
+  /** Why it was refused and what to do. */
+  error?: string;
+  /** When «بدّلها» does not agree with the label. */
+  words?: { pick?: string; replace?: string; remove?: string };
+}
+export declare const ImageUploadField: (props: ImageUploadFieldProps) => unknown;
+
 export interface ToggleChipProps {
   children: string;
   /** Makes it a toggle. */
