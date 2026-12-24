@@ -264,6 +264,11 @@ describe('dealt with', () => {
       status: 409,
       code: 'already_waiting',
     });
+    // Undone now, the patient would be told twice.
+    expect(refused(await command(w, w.desk.cookie, task.id, 'reopen'))).toMatchObject({
+      status: 409,
+      code: 'task_closed',
+    });
   });
 
   it('is not undone once its time has passed', async () => {
@@ -332,6 +337,19 @@ describe('a row closes by itself', () => {
     // A member has it in hand: it is theirs.
     expect(textsTo(w, taken.phone)).toEqual([]);
     expect(await taskOf(w, taken)).toBeDefined();
+  });
+
+  it('never both by itself and by hand, whoever is first', async () => {
+    for (let i = 0; i < 4; i += 1) {
+      const p = await moved();
+      const { id } = await mustTask(w, p);
+      const [byHand] = await Promise.all([
+        finish(w, w.desk.cookie, id, 'whatsapp'),
+        writes(w, p.phone, 'اشتراك'),
+      ]);
+      await w.drain();
+      expect(textsTo(w, p.phone)).toHaveLength(byHand.statusCode === 200 ? 0 : 1);
+    }
   });
 });
 

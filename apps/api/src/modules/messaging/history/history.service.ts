@@ -8,7 +8,7 @@ import { TenantDb } from '../../../access/index.ts';
 import { CLOCK, type Clock } from '../../../platform/clock.ts';
 import { ApiError } from '../../../platform/errors.ts';
 import { chartForDetail } from '../../patients/index.ts';
-import { isSupport, type MessagingWho, rolesIn, seesBilling } from '../access.ts';
+import { isSupport, type MessagingWho, readableOf, rolesIn } from '../access.ts';
 import { type TextFacts, textFacts, textOf, type Wordings } from '../engine/content.ts';
 import type { MessageRow } from '../engine/ledger.ts';
 import { sessionRow } from '../session-store.ts';
@@ -37,11 +37,11 @@ export class MessageHistoryService {
     // A text holds a name: nobody of support reads one.
     if (isSupport(who)) throw new ApiError(403, 'support_read_only');
     return auditedMessages(this.tenants, who, requestId, async (tx) => {
-      const [row] = await tx.select().from(message).where(eq(message.id, id));
-      if (!row || (row.event === 'installment' && !seesBilling(who, row.branchId))) {
-        throw new NotFoundException();
-      }
-      await assertChart(tx, who, row.patientId);
+      const [found] = await tx.select().from(message).where(eq(message.id, id));
+      if (!found) throw new NotFoundException();
+      await assertChart(tx, who, found.patientId);
+      const [row] = await readableOf(tx, who, [found]);
+      if (!row) throw new NotFoundException();
       const number = (await sessionRow(tx))?.numberE164 ?? null;
       const facts = await textFacts(tx, who.scope.tenantId, [row], number);
       const { text } = textOf(row, await asSent(tx, row, facts), row.sentAt ?? this.clock.now());

@@ -18,7 +18,7 @@ import { TenantDb } from '../../../access/index.ts';
 import { CLOCK, type Clock } from '../../../platform/clock.ts';
 import { bookedCharts, inactiveCharts } from '../../patients/index.ts';
 import { addDays, instantOf, todayIn } from '../../scheduling/index.ts';
-import { assertSends, isSupport, type MessagingWho, visibleTo } from '../access.ts';
+import { assertSends, auditAsked, isSupport, type MessagingWho, visibleTo } from '../access.ts';
 import { freeKey, zonesOf } from '../engine/appointments.ts';
 import { carrierOf, refusalOf } from '../engine/carrier.ts';
 import { chartFacts } from '../engine/content.ts';
@@ -126,7 +126,11 @@ export class FollowUpRemindersService {
   }
 
   /** Each visit once per command: repeated, what it already wrote is only counted again. */
-  remind(who: MessagingWho, { commandId, visitIds }: RemindFollowUps): Promise<FollowUpsReminded> {
+  remind(
+    who: MessagingWho,
+    { commandId, visitIds }: RemindFollowUps,
+    requestId: string,
+  ): Promise<FollowUpsReminded> {
     return this.tenants.run(who.scope, async (tx) => {
       const now = this.clock.now();
       const asked = [...new Set(visitIds)];
@@ -179,6 +183,8 @@ export class FollowUpRemindersService {
           // Another member's reminder was written at this very moment.
           if (sent === null) skip(visitId, 'reminded_recently');
           else {
+            const event = 'messaging.follow_up_reminded';
+            await auditAsked(tx, who, event, { targetId: visitId, requestId, message: sent });
             const said = session !== null && word === 'on' ? 'on' : undefined;
             const refusal = refusalOf(said, state);
             // The patient's app is tried by the worker, before any member.

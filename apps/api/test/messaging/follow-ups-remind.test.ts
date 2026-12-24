@@ -118,6 +118,27 @@ describe('the list', () => {
     expect((await remind([p.visitId])).skipped).toEqual([{ visitId: p.visitId, reason: 'booked' }]);
   });
 
+  it('comes in pages of fifty, each row once; a cursor of nobody’s making is refused', async () => {
+    const p = await person(w);
+    for (let i = 0; i < 52; i += 1) await planned(i % 2 === 0 ? 1 : 2, p);
+    const url = `/messaging/follow-ups?branchId=${w.linked.branchId}`;
+    const first = await list();
+    expect(first.items).toHaveLength(50);
+    const next = encodeURIComponent(first.nextCursor ?? '');
+    const second = FollowUpList.parse(
+      ok(await call(w.app, 'GET', `${url}&cursor=${next}`, w.desk.cookie)),
+    );
+    expect(second.nextCursor).toBeNull();
+    const ids = [...first.items, ...second.items].map((f) => f.visitId);
+    expect(new Set(ids).size).toBe(first.total);
+    expect(ids).toHaveLength(first.total);
+    const wrong = await call(w.app, 'GET', `${url}&cursor=abc`, w.desk.cookie);
+    expect(refused(wrong)).toMatchObject({ status: 400, code: 'validation_failed' });
+    // Booked with the doctor, they are all gone.
+    await slotFor(w, p.id, 2, '09:50');
+    expect((await list()).total).toBe(first.total - 52);
+  });
+
   it('is of the member’s branch and charts; a support session reads no name', async () => {
     const p = await planned(1);
     const url = `/messaging/follow-ups?branchId=${w.linked.branchId}`;

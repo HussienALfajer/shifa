@@ -40,6 +40,7 @@ import {
   RequirePermission,
 } from '../../../access/index.ts';
 import { Contract } from '../../../platform/contract/index.ts';
+import { ClientRequest, type RequestMeta } from '../../../platform/request-meta.ts';
 import { FollowUpRemindersService } from './follow-ups.service.ts';
 import { TasksService } from './tasks.service.ts';
 
@@ -158,7 +159,8 @@ export class MessagingTasksController {
     @Body() body: RequestBody<typeof messagingFollowUpsRemind>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<FollowUpsReminded> {
-    return this.followUps.remind(this.#who(scope, principal), body);
+    return this.followUps.remind(this.#who(scope, principal), body, request.requestId);
   }
 }

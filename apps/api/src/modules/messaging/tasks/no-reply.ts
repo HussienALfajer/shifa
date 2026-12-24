@@ -39,6 +39,7 @@ export async function unanswered(
         lte(message.endsAt, new Date(now.getTime() + AHEAD_MS)),
         eq(appointment.status, 'booked'),
         eq(appointment.startsAt, message.subjectAt),
+        eq(appointment.memberId, message.doctorMemberId),
         sql`${appointment.queueNumber} is not distinct from ${message.queueNumber}`,
         // Whatever they wrote, a person answers them elsewhere, or did.
         notExists(

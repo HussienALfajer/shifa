@@ -1,8 +1,9 @@
 // Spec A-09 criteria 8, 12, 22 (slice A-09-04): an installment nobody could be told of is reception's
 // row, without an amount; to a member without `billing.view` it does not exist: not in the list, the
 // menu's count, the chart's messages, nor by its id.
+import { randomUUID } from 'node:crypto';
 import type { MessageHistory, TaskList } from '@shifa/contracts';
-import { message, messageTask } from '@shifa/db';
+import { message, messageTask, patientTreatingDoctor } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -84,5 +85,27 @@ describe("an installment's task", () => {
     expect((await read(text, w.desk.cookie)).statusCode).toBe(200);
     expect(ok<MessageHistory>(await read(chart, assistant.cookie)).items).toEqual([]);
     expect((await read(text, assistant.cookie)).statusCode).toBe(404);
+  });
+
+  it('a doctor knows only of the patients they treat, as in billing', async () => {
+    const chart = `/patients/${patientId}/messages`;
+    const text = `/messaging/messages/${messageId}/text`;
+    const treats = async (yes: boolean) => {
+      const db = superuserDb(workerDatabaseName());
+      await db.delete(patientTreatingDoctor).where(eq(patientTreatingDoctor.patientId, patientId));
+      if (!yes) return;
+      await db.insert(patientTreatingDoctor).values({
+        tenantId: w.day.clinic.clinicId,
+        patientId,
+        memberId: w.doctor.membershipId,
+        addedBy: randomUUID(),
+      });
+    };
+    await treats(false);
+    expect(ok<MessageHistory>(await read(chart, w.doctor.cookie)).items).toEqual([]);
+    expect((await read(text, w.doctor.cookie)).statusCode).toBe(404);
+    await treats(true);
+    expect(ok<MessageHistory>(await read(chart, w.doctor.cookie)).items).toHaveLength(1);
+    expect((await read(text, w.doctor.cookie)).statusCode).toBe(200);
   });
 });

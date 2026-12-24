@@ -4,7 +4,7 @@
 // as it was sent.
 import { NotFoundException } from '@nestjs/common';
 import { message, messageAttempt, messageTask, type MessageTaskState, type Tx } from '@shifa/db';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 import { ApiError } from '../../../platform/errors.ts';
 import { assertSends, assertVisible, type MessagingWho } from '../access.ts';
 import { type MessageRow, tellTasks } from '../engine/ledger.ts';
@@ -194,7 +194,7 @@ export async function reopen(
   const dealt = task.state === 'done' || task.state === 'dismissed';
   if (!dealt || row.endsAt <= now) throw closed();
   const { live } = await sortTruth(tx, [row], of.ports);
-  if (live.length === 0) throw closed();
+  if (live.length === 0 || (await saidSince(tx, row))) throw closed();
   const written = await writeTask(
     tx,
     task,
@@ -219,6 +219,31 @@ export async function reopen(
     updatedAt: now,
   });
   return { row: saved, task: written };
+}
+
+/** Whether the same was sent again after this one was dealt with: undone, it would be told twice. */
+async function saidSince(tx: Tx, row: MessageRow): Promise<boolean> {
+  const { appointmentId, visitId, subjectAt } = row;
+  if (appointmentId === null && visitId === null) return false;
+  const [later] = await tx
+    .select({ id: message.id })
+    .from(message)
+    .where(
+      and(
+        eq(message.event, row.event),
+        ne(message.id, row.id),
+        gte(message.createdAt, row.createdAt),
+        ne(message.state, 'dropped'),
+        appointmentId === null
+          ? eq(message.visitId, visitId ?? '')
+          : and(
+              eq(message.appointmentId, appointmentId),
+              subjectAt === null ? undefined : eq(message.subjectAt, subjectAt),
+            ),
+      ),
+    )
+    .limit(1);
+  return later !== undefined;
 }
 
 async function setMessage(

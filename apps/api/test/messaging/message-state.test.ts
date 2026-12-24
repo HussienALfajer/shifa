@@ -3,8 +3,8 @@
 // reading them audited, sending one again never twice; the bell holds what the member may act on.
 import { randomUUID } from 'node:crypto';
 import type { MessageHistory, MessageSentAgain, MessageText } from '@shifa/contracts';
-import { patientTreatingDoctor } from '@shifa/db';
-import { eq } from 'drizzle-orm';
+import { auditEvent, patientTreatingDoctor } from '@shifa/db';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setMyPatientsOnly, supportTabOn, viewRows } from '../patients/reads-support.ts';
 import { activeMember, addBranch } from '../team/support.ts';
@@ -43,12 +43,14 @@ let second: { cookie: string; membershipId: string };
 let elsewhere: { cookie: string };
 let assistant: { cookie: string };
 let accountant: { cookie: string };
+let colleague: { cookie: string };
 let tab: string;
 
 beforeAll(async () => {
   w = await engineWorld(2026_12_24_43);
   second = await activeMember(w, w.linked, [{ role: 'receptionist', branchId: null }]);
   assistant = await activeMember(w, w.linked, [{ role: 'assistant', branchId: null }]);
+  colleague = await activeMember(w, w.linked, [{ role: 'doctor', branchId: null }]);
   accountant = await activeMember(w, w.linked, [{ role: 'accountant', branchId: null }]);
   const branchId = await addBranch(w.linked.clinicId);
   elsewhere = await activeMember(w, w.linked, [{ role: 'receptionist', branchId }]);
@@ -145,6 +147,21 @@ describe('how messages stand', () => {
       code: 'support_read_only',
     });
   });
+
+  // After the support session's hour: each `drain` moves the clock.
+  it('of a colleague’s appointment a doctor finds nothing, though they see the chart', async () => {
+    const p = await person(w);
+    const card = await slotFor(w, p.id, 5, '10:50');
+    await w.drain();
+    const { id } = await messageOf(p.id, 'booked');
+    const asDoctor = async (cookie: string) => {
+      const chart = ok<MessageHistory>(await chartMessages(w, cookie, p.id));
+      const appointment = await call(w.app, 'GET', `/appointments/${card.id}/messages`, cookie);
+      return [chart.items.length, (await textRes(id, cookie)).statusCode, appointment.statusCode];
+    };
+    expect(await asDoctor(w.doctor.cookie)).toEqual([2, 200, 200]);
+    expect(await asDoctor(colleague.cookie)).toEqual([0, 404, 404]);
+  });
 });
 
 describe('sending one again', () => {
@@ -197,6 +214,14 @@ describe('sending one again', () => {
     const twice = ok<MessageSentAgain>(await sendAgain(w, card.id, 'moved', commandId));
     expect(twice.message.id).toBe(first.message.id);
     expect(first).toMatchObject({ task: null, message: { state: 'waiting' } });
+    // Who asked is kept, once, by ids alone.
+    const asked = await su()
+      .select({ data: auditEvent.data, requestId: auditEvent.requestId })
+      .from(auditEvent)
+      .where(and(eq(auditEvent.targetId, card.id), eq(auditEvent.event, 'messaging.sent_again')));
+    expect(asked).toEqual([
+      { data: { event: 'moved', messageId: first.message.id }, requestId: expect.any(String) },
+    ]);
     await w.drain();
     expect(textsTo(w, p.phone)).toHaveLength(1);
   });

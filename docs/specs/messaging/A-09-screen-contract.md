@@ -110,7 +110,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 ### «الرسائل» in the chart and the appointment (`A09Messages`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| Chart card (`enabled`, `never`, `out`, `problems`, `family`, `verifiedOne`, `fresh`) | `GET /patients/:id/messages` (new) | `cursor` | `optIn` (`OptIn`), `items[]` (`MessageHead`), `nextCursor` | | `messages.view` + the chart | A-09-04 |
+| Chart card (`enabled`, `never`, `out`, `problems`, `family`, `verifiedOne`, `fresh`) | `GET /patients/:id/messages` (new) | `cursor` | `optIn` (`OptIn`), `items[]` (`MessageHead`), `nextCursor` | | `messages.view` + the chart; a doctor finds none of a colleague's appointments (OD-155), and installments only of patients they treat | A-09-04 |
 | Appointment card (`appt`, `apptNever`) | `GET /appointments/:id/messages` (new) | | the same, this appointment only | | `messages.view` + the appointment; a doctor their own | A-09-04 |
 | A text (`text`) | `GET /messaging/messages/:id/text` (new, `no-store`) | | `text`, rebuilt from the version and fields | 404 | as its card | A-09-04 |
 | QR for the patient (`qr`) | `GET /messaging/opt-in` (above) | | | | `messages.view` | A-09-02 |

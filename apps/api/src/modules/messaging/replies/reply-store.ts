@@ -12,15 +12,18 @@ import {
   type NoticeKindKey,
   type Tx,
 } from '@shifa/db';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { ApiError } from '../../../platform/errors.ts';
 import { signal } from '../../realtime/index.ts';
 import { memberOfUser } from '../../scheduling/index.ts';
 import { assertSends, type MessagingWho } from '../access.ts';
 import { tellNotices } from '../audience.ts';
-import { addNotice } from '../notices/notice-store.ts';
+import { addNotice, ringAgain } from '../notices/notice-store.ts';
 
 export type ReplyRow = typeof messageReply.$inferSelect;
+
+/** A late word nobody looked at stops asking after three days: one written before this. */
+export const lateSince = (now: Date): Date => new Date(now.getTime() - 3 * 86_400_000);
 
 const NOTICE_OF: Record<MessageReplyKind, NoticeKindKey> = {
   cancel_request: 'cancel_request',
@@ -39,17 +42,38 @@ export interface NewReply {
   at: Date;
 }
 
-/** Leaves it to a person; one that already waits is not told of again. */
+/**
+ * Leaves it to a person; one that already waits is not told of again. Whoever changes their mind
+ * again and again of one time gets the same reply opened again, with its notice, so what a phone
+ * writes adds no rows without end. The caller holds the appointment's row.
+ */
 export async function openReply(tx: Tx, of: NewReply, now: Date): Promise<void> {
-  const [row] = await tx
-    .insert(messageReply)
-    .values(of)
-    .onConflictDoNothing()
-    .returning({ id: messageReply.id });
-  if (!row) return;
-  const { tenantId, branchId } = of;
+  const { tenantId, branchId, kind } = of;
+  const same = await tx
+    .select()
+    .from(messageReply)
+    .where(and(eq(messageReply.appointmentId, of.appointmentId), eq(messageReply.kind, kind)))
+    .orderBy(desc(messageReply.at));
+  const open = same.find((r) => r.outcome === null);
+  // A late one that stopped asking is free for the next word.
+  if (open && !(kind === 'late' && open.at < lateSince(now))) return;
+  const again =
+    open ??
+    same.find((r) => r.handledBy === null && r.subjectAt.getTime() === of.subjectAt.getTime());
+  const told = { tenantId, kind: NOTICE_OF[kind], branchId, at: now };
+  if (again) {
+    const { at, messageId, subjectAt } = of;
+    await tx
+      .update(messageReply)
+      .set({ outcome: null, handledAt: null, at, messageId, subjectAt })
+      .where(eq(messageReply.id, again.id));
+    await ringAgain(tx, { ...told, replyId: again.id });
+  } else {
+    const [row] = await tx.insert(messageReply).values(of).returning({ id: messageReply.id });
+    if (!row) throw new Error('reply not written');
+    await addNotice(tx, { ...told, replyId: row.id });
+  }
   await signal(tx, tenantId, branchId, { kind: 'messaging.replies' });
-  await addNotice(tx, { tenantId, kind: NOTICE_OF[of.kind], branchId, replyId: row.id, at: now });
 }
 
 /** Closes the appointment's open replies: a member dealt with it, or the patient's next answer. */

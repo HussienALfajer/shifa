@@ -5,7 +5,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Notice, NoticeCount, NoticeList, ReadNotices } from '@shifa/contracts';
 import { appointment, messageReply, notice, noticeRead, type Tx } from '@shifa/db';
-import { and, desc, eq, gt } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import { TenantDb } from '../../../access/index.ts';
 import { CLOCK, type Clock } from '../../../platform/clock.ts';
 import { bookedCharts } from '../../patients/index.ts';
@@ -14,7 +14,7 @@ import { DEFAULT_TIME_ZONE, memberOfUser, wallClockOf } from '../../scheduling/i
 import { isSupport, type MessagingWho, visibleTo } from '../access.ts';
 import { expectedAt } from '../engine/appointments.ts';
 import { compare, pageOf, type Place, placeAt } from '../pages.ts';
-import { memberNames } from '../replies/reply-store.ts';
+import { lateSince, memberNames } from '../replies/reply-store.ts';
 import { keptSince } from './notice-store.ts';
 
 const PAGE = 30;
@@ -58,12 +58,15 @@ export class NoticesService {
       const unread = rows.filter((r) => r.readAt === null);
       const newest = rows.find((r) => r.row.id === upTo);
       const asked = new Set(ids);
-      const named = unread.filter((r) => asked.has(r.row.id));
-      const now = unread.filter(
-        (r) =>
-          (newest !== undefined && compare(placeOf(r), placeOf(newest)) <= 0) ||
-          named.some((n) => keyOf(n) === keyOf(r) && compare(placeOf(r), placeOf(n)) <= 0),
-      );
+      // Newest first: of each group, everything from the first one named.
+      const named = new Set<string>();
+      const now = unread.filter((r) => {
+        const key = asked.size === 0 ? '' : keyOf(r);
+        if (asked.has(r.row.id)) named.add(key);
+        return (
+          named.has(key) || (newest !== undefined && compare(placeOf(r), placeOf(newest)) <= 0)
+        );
+      });
       if (memberId !== null && now.length > 0) {
         const { tenantId } = who.scope;
         const readAt = this.clock.now();
@@ -87,6 +90,7 @@ export class NoticesService {
   /** The notices this member may act on, newest first. */
   async #own(tx: Tx, who: MessagingWho): Promise<{ rows: Seen[]; memberId: string | null }> {
     const { permissions, principal, scope } = who;
+    const now = this.clock.now();
     const memberId = isSupport(who) ? null : await memberOfUser(tx, scope.userId);
     const branches = permissions.branchesHolding(principal, 'messages.send');
     const owner = permissions.holds(principal, 'clinic.settings.manage');
@@ -108,25 +112,39 @@ export class NoticesService {
       )
       .leftJoin(messageReply, eq(messageReply.id, notice.replyId))
       .leftJoin(appointment, eq(appointment.id, messageReply.appointmentId))
-      .where(gt(notice.at, keptSince(this.clock.now())))
+      .where(
+        and(
+          gt(notice.at, keptSince(now)),
+          or(
+            owner ? isNull(notice.branchId) : undefined,
+            branches === null
+              ? isNotNull(notice.branchId)
+              : inArray(notice.branchId, [...branches]),
+          ),
+          // The patient's own next answer, or the visit itself, left nothing to act on. Asked here,
+          // before the limit, so what is over never pushes out what waits.
+          or(
+            isNull(notice.replyId),
+            isNotNull(messageReply.handledBy),
+            and(
+              isNull(messageReply.outcome),
+              or(ne(messageReply.kind, 'late'), gt(messageReply.at, lateSince(now))),
+            ),
+          ),
+        ),
+      )
       .orderBy(desc(notice.at), desc(notice.id))
       .limit(MOST);
-    const mine = found.filter(({ row, reply }) => {
-      if (row.branchId === null) return owner;
-      if (branches !== null && !branches.has(row.branchId)) return false;
-      // The patient's own next answer, or the visit itself, left nothing to act on.
-      return reply === null || reply.outcome === null || reply.handledBy !== null;
-    });
     const charts = new Set(
       (
         await visibleTo(
           tx,
           who,
-          mine.flatMap((m) => (m.booking === null ? [] : [m.booking])),
+          found.flatMap((m) => (m.booking === null ? [] : [m.booking])),
         )
       ).map((b) => b.id),
     );
-    return { rows: mine.filter((m) => m.booking === null || charts.has(m.booking.id)), memberId };
+    return { rows: found.filter((m) => m.booking === null || charts.has(m.booking.id)), memberId };
   }
 }
 

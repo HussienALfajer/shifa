@@ -24,6 +24,12 @@ export async function addNotice(tx: Tx, of: NewNotice): Promise<void> {
   await tellNotices(tx, of.tenantId, of.branchId);
 }
 
+/** The notice of a reply opened again takes the old one's place, unread by everyone. */
+export async function ringAgain(tx: Tx, of: NewNotice & { replyId: string }): Promise<void> {
+  await tx.delete(notice).where(eq(notice.replyId, of.replyId));
+  await addNotice(tx, of);
+}
+
 /** Whether the clinic was told of `kind` after `since` (a phone not seen is told of once). */
 export async function toldSince(tx: Tx, kind: NoticeKindKey, since: Date): Promise<boolean> {
   const [row] = await tx

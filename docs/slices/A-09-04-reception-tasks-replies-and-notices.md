@@ -24,11 +24,15 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **«ذُكّروا ولم يردّوا» is read live** (OD-287). A row is stored only once a member takes it, calls or puts it aside, so a confirmation needs no clean-up.
 - **A taken row** is changed only by who took it. «أكملها أنا» (`takeOver`) does not check the version: whoever takes over saw who had it.
 - **Late and old replies** leave the list by themselves (OD-288). «أبقِ الموعد» answers only a request to cancel, and «رأيتها» only an unclear or late reply; the other way round answers 404.
-- **Matching a word to an appointment:** a quoted message decides; else the only reminder that waits for an answer; with several, all are marked unclear and nothing changes. The appointment is read again under its lock, so a word never confirms a time that was moved. A «تأكيد» delivered after a newer «إلغاء» does not win over it.
+- **Matching a word to an appointment:** a quoted message decides; else the only reminder that waits for an answer; with several, all are marked unclear and nothing changes. The appointment is read again under its lock, so a word never confirms a time that was moved; one written before we asked of the time it has now is unclear. A «تأكيد» delivered after a newer «إلغاء» does not win over it.
+- **A phone the chart no longer has** decides nothing, plain or quoting: its word is an unclear reply, for a person.
+- **Changing one's mind again and again** opens the same reply and rings its notice again, so a phone adds no rows without end. A late word nobody looked at stops asking after three days, in the list and the bell.
 - **What the patient wrote is kept nowhere:** a reply is its kind and time.
 - **Any change of the appointment closes its reply** in the same transaction, in the lock order appointment, messages, replies.
 - **Sending again** never repeats what left. A doubtful one («ربما أُرسلت») comes back only as a member's task.
-- **Without `billing.view`** an installment's row, message and text do not exist, in the lists, the counts and by id.
+- **Without `billing.view`** an installment's row, message and text do not exist, in the lists, the counts and by id; a doctor finds only those of patients they treat, as in billing (A-06-04b).
+- **A doctor finds no message of a colleague's appointment** on the chart, nor its text (OD-155): an appointment counts as whoever's it is now, a follow-up as whoever set it.
+- **Who had a message sent** is an audit row with ids only: `messaging.sent_again`, `messaging.follow_up_reminded`.
 - **The bell** is worked out when read: a notice shows only to who may act on it now and may see the chart. A support session has no unread count.
 - **Reading messages** writes `patient.chart_viewed` with `part: messages`; the recently opened charts leave these rows out.
 
@@ -38,7 +42,8 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - Rollback: as in the second file's header.
 
 ## Evidence
-- Slice tests: `reception-tasks`, `reception-replies`, `message-state`, `follow-ups-remind`, `installment-tasks` (`apps/api/test/messaging/`), the isolation cases and the route matrix. As in A-09-03 the contracts and the plan's list came first and the tests after the code. The shared fixtures found three date fields the Dart client would have turned into times; they are fixed.
+- Slice tests: `reception-tasks`, `reception-replies`, `replies-trust`, `message-state`, `follow-ups-remind`, `installment-tasks`, `owner-notices`, `pages` (`apps/api/test/messaging/`), the isolation cases and the route matrix. As in A-09-03 the contracts and the plan's list came first and the tests after the code. The shared fixtures found three date fields the Dart client would have turned into times; they are fixed.
+- Reviews: `reviewer` 1 blocking, 4 should-fix, 8 notes; `security-reviewer` 0 high, 3 medium, 3 low. All findings are fixed, each with its test. Accepted: a «إلغاء» delivered after a newer «تأكيد» still asks a person, because asking is safer than ignoring it.
 
 ## Stopped at
 Built. No screen uses it yet (A-09-06). Nothing was sent to a real number.

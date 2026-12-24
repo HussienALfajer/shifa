@@ -29,7 +29,12 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { appointmentTold, assertAnswers, settleReplies } from '../messaging/index.ts';
+import {
+  appointmentTold,
+  assertAnswers,
+  sameForPatient,
+  settleReplies,
+} from '../messaging/index.ts';
 import {
   chartForDetail,
   type DetailChart,
@@ -196,13 +201,16 @@ export class LifecycleService {
         if (refusal) throw new ApiError(409, refusal);
         const written = await plan(tx, row);
         const now = this.clock.now();
-        await settleReplies(tx, {
-          tenantId: actor.scope.tenantId,
-          appointmentId: id,
-          outcome: OUTCOME[action],
-          userId: actor.scope.userId,
-          now,
-        });
+        // Another room or type alone decides nothing of what the patient asked.
+        if (action !== 'reschedule' || !sameForPatient(row, written)) {
+          await settleReplies(tx, {
+            tenantId: actor.scope.tenantId,
+            appointmentId: id,
+            outcome: OUTCOME[action],
+            userId: actor.scope.userId,
+            now,
+          });
+        }
         // A-09-03: what still waited of the old state goes, and the patient hears of the new one.
         if (action !== 'confirm') {
           const event = action === 'cancel' ? 'cancelled' : 'moved';

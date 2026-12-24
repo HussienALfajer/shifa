@@ -7,7 +7,9 @@ import { type AppointmentDetail, CancelledAppointment, Reply } from '@shifa/cont
 import { auditEvent, patient } from '@shifa/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { EVERY_DAY, typeId } from '../appointments/support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
+import { setWeek, slot } from '../scheduling/schedule-support.ts';
 import { activeMember, addBranch } from '../team/support.ts';
 import {
   call,
@@ -40,6 +42,7 @@ import {
 let w: EngineWorld;
 let second: { cookie: string; membershipId: string };
 let elsewhere: { cookie: string };
+let other: { membershipId: string };
 let tab: string;
 
 beforeAll(async () => {
@@ -47,6 +50,12 @@ beforeAll(async () => {
   second = await activeMember(w, w.linked, [{ role: 'receptionist', branchId: null }]);
   const branchId = await addBranch(w.linked.clinicId);
   elsewhere = await activeMember(w, w.linked, [{ role: 'receptionist', branchId }]);
+  other = await activeMember(w, w.linked, [{ role: 'doctor', branchId: null }]);
+  await setWeek(w.app, w.linked.owner.cookie, other.membershipId, {
+    branchId: w.linked.branchId,
+    stepMinutes: 10,
+    shifts: EVERY_DAY.map((d) => slot(d, '08:00', '16:00')),
+  });
   ({ tab } = await supportTabOn(w, w.linked));
 }, 180_000);
 afterAll(async () => {
@@ -69,6 +78,19 @@ const answerTo = (
     ...(verb === 'cancel' ? { reason: 'patient_request' } : { channel: 'phone' }),
     expectedUpdatedAt,
     replyId,
+  });
+
+/** At the same time, with another doctor or of another type. */
+const reschedule = (p: Reminded, to: { doctorId?: string; typeId?: string }) =>
+  call(w.app, 'POST', `/appointments/${p.card.id}/reschedule`, w.linked.owner.cookie, {
+    start: p.card.start,
+    queue: null,
+    doctorId: w.doctor.membershipId,
+    typeId: w.type,
+    roomId: null,
+    overbook: false,
+    expectedUpdatedAt: p.card.updatedAt,
+    ...to,
   });
 
 const close = (
@@ -232,6 +254,26 @@ describe('what a word does', () => {
     }
   });
 
+  it('of a reminder that named another doctor it is late', async () => {
+    const [p] = await reminded(w, 1, '11:00');
+    if (!p) throw new Error('nobody');
+    const quoted = lastKey(w, p.phone);
+    ok(await reschedule(p, { doctorId: other.membershipId }));
+    await says(w, p.phone, 'تأكيد', quoted);
+    expect(await statusOf(p)).toBe('booked');
+    expect(await repliesOf(p.card.id)).toEqual([['late', null]]);
+  });
+
+  it('after a visit it is of what is ahead, though nobody reminded them of it yet', async () => {
+    const [p] = await reminded(w, 1, '11:00');
+    if (!p) throw new Error('nobody');
+    const next = await slotFor(w, p.id, 6, '10:00');
+    await until(w, 1, '11:30');
+    await says(w, p.phone, 'إلغاء');
+    expect(await repliesOf(p.card.id)).toEqual([]);
+    expect(await repliesOf(next.id)).toEqual([['unclear', null]]);
+  });
+
   it('after the time it is late', async () => {
     const [p] = await reminded(w, 1, '11:00');
     if (!p) throw new Error('nobody');
@@ -329,6 +371,19 @@ describe('a person decides', () => {
     ok(await answerTo(p, 'confirm', appointment.updatedAt, id));
     expect(await repliesOf(p.card.id)).toEqual([['unclear', 'confirmed']]);
     expect((await detail(p)).confirmedVia).toBe('phone');
+  });
+
+  it('another type at the same time leaves the request waiting', async () => {
+    const type = await typeId(w, w.linked.owner.cookie, {
+      name: 'متابعة قصيرة',
+      durationMinutes: 10,
+      bufferMinutes: 0,
+    });
+    const [p] = await reminded(w, 1, '12:00');
+    if (!p) throw new Error('nobody');
+    await says(w, p.phone, 'إلغاء');
+    ok(await reschedule(p, { typeId: type }));
+    expect(await repliesOf(p.card.id)).toEqual([['cancel_request', null]]);
   });
 
   it('whatever changes the appointment closes its reply', async () => {

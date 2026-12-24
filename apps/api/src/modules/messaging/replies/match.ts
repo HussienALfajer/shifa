@@ -26,6 +26,8 @@ const DAY = 86_400_000;
 const LATE_DAYS = 3;
 /** An answer that fits several appointments marks at most so many. */
 const MOST = 5;
+/** WhatsApp's clock counts whole seconds, and ours may be a little ahead of it. */
+const SKEW_MS = 30_000;
 const REMINDERS: readonly MessageEventKey[] = ['reminder', 'reminder_soon'];
 
 type Appointment = typeof appointment.$inferSelect;
@@ -49,6 +51,8 @@ interface Asked {
   reminder: MessageRow | null;
   /** The cancel request that waits, or null. */
   requestedAt: Date | null;
+  /** When we first asked of the time it has now; null when unknown, or when it was quoted. */
+  askedAt: Date | null;
 }
 
 type After = ((scope: RequestScope) => Promise<void>) | null;
@@ -58,7 +62,9 @@ const isAhead = (row: Appointment, now: Date): boolean => waits(row) && expected
 
 /** Whether the message still speaks of the appointment as it is. */
 const speaksOf = (m: MessageRow, row: Appointment): boolean =>
-  m.subjectAt?.getTime() === row.startsAt.getTime() && m.queueNumber === row.queueNumber;
+  m.subjectAt?.getTime() === row.startsAt.getTime() &&
+  m.queueNumber === row.queueNumber &&
+  m.doctorMemberId === row.memberId;
 
 /** Acts on the answer; what must follow the commit, or null. */
 export async function patientAnswered(tx: Tx, of: PatientAnswer): Promise<After> {
@@ -85,7 +91,11 @@ async function ofQuoted(tx: Tx, of: PatientAnswer, quoted: MessageRow): Promise<
     if (of.answer !== null) await late(tx, of, row, quoted);
     return null;
   }
-  const asked = { row, reminder: quoted, requestedAt: null };
+  const asked = { row, reminder: quoted, requestedAt: null, askedAt: null };
+  if (of.answer !== null && !(await isTheirs(tx, row, of.phoneE164))) {
+    await unclear(tx, of, asked);
+    return null;
+  }
   if (of.answer === 'cancel') return ask(tx, of, asked);
   if (!isReminder) {
     if (of.answer === 'confirm') await unclear(tx, of, asked);
@@ -117,14 +127,19 @@ async function ofPhone(tx: Tx, of: PatientAnswer): Promise<After> {
   // They said so already.
   if (live.length > 0) return null;
   const last = reminded.at(-1);
+  const ahead = await upcoming(tx, of);
+  // Of a time that was moved, it is late. Else what they still have ahead comes first, though nobody
+  // reminded them of it yet: a person asks what they meant.
+  const wasMoved = last !== undefined && isAhead(last.row, of.now);
+  if (ahead.length > 0 && !wasMoved) {
+    for (const row of ahead) {
+      await unclear(tx, of, { row, reminder: null, requestedAt: null, askedAt: null });
+    }
+    return null;
+  }
   if (last) {
     const row = await locked(tx, last.row.id);
     if (row) await late(tx, of, row, last.reminder);
-    return null;
-  }
-  // Nobody reminded them: a person asks what they meant.
-  for (const row of await upcoming(tx, of)) {
-    await unclear(tx, of, { row, reminder: null, requestedAt: null });
   }
   return null;
 }
@@ -172,9 +187,11 @@ async function remindedOf(tx: Tx, of: PatientAnswer): Promise<Asked[]> {
   const byId = new Map<string, Asked>();
   for (const { reminder, row } of rows) {
     const known = byId.get(row.id);
-    if (known && speaks(known) && !speaksOf(reminder, row)) continue;
+    const same = known !== undefined && speaks(known);
+    if (same && !speaksOf(reminder, row)) continue;
+    const askedAt = same ? known.askedAt : reminder.sentAt;
     byId.delete(row.id);
-    byId.set(row.id, { row, reminder, requestedAt: requestedAt.get(row.id) ?? null });
+    byId.set(row.id, { row, reminder, requestedAt: requestedAt.get(row.id) ?? null, askedAt });
   }
   return [...byId.values()];
 }
@@ -198,6 +215,15 @@ async function upcoming(tx: Tx, of: PatientAnswer): Promise<Appointment[]> {
     .slice(0, MOST);
 }
 
+/** Whether the phone is the chart's now: one that was removed speaks for nobody. */
+async function isTheirs(tx: Tx, row: Appointment, phone: string): Promise<boolean> {
+  const [chart] = await tx
+    .select({ id: patient.id })
+    .from(patient)
+    .where(and(eq(patient.id, row.patientId), eq(patient.contactPhone, phone)));
+  return chart !== undefined;
+}
+
 /** The appointment, held until the transaction ends: a member may be changing it. */
 async function locked(tx: Tx, id: string): Promise<Appointment | null> {
   const [row] = await tx.select().from(appointment).where(eq(appointment.id, id)).for('update');
@@ -211,6 +237,12 @@ async function apply(tx: Tx, of: PatientAnswer, asked: Asked): Promise<After> {
   const now = { ...asked, row };
   if (!isAhead(row, of.now) || !speaks(now)) {
     await late(tx, of, row, asked.reminder);
+    return null;
+  }
+  // Written before we asked of this time, or from a phone the chart no longer has: a person asks.
+  const early = asked.askedAt !== null && of.sentAt.getTime() + SKEW_MS < asked.askedAt.getTime();
+  if (early || !(await isTheirs(tx, row, of.phoneE164))) {
+    await unclear(tx, of, now);
     return null;
   }
   return of.answer === 'confirm' ? confirm(tx, of, now) : ask(tx, of, now);
@@ -243,7 +275,7 @@ async function confirm(tx: Tx, of: PatientAnswer, { row }: Asked): Promise<After
   return of.answers.confirm(tx, { tenantId, appointmentId: row.id, requestId });
 }
 
-const replyOf = (of: PatientAnswer, { row, reminder }: Omit<Asked, 'requestedAt'>) => ({
+const replyOf = (of: PatientAnswer, { row, reminder }: Pick<Asked, 'row' | 'reminder'>) => ({
   tenantId: of.tenantId,
   branchId: row.branchId,
   appointmentId: row.id,
@@ -270,8 +302,12 @@ async function ask(tx: Tx, of: PatientAnswer, asked: Asked): Promise<null> {
   return null;
 }
 
-const unclear = (tx: Tx, of: PatientAnswer, asked: Asked): Promise<void> =>
-  openReply(tx, { ...replyOf(of, asked), kind: 'unclear' }, of.now);
+/** Under the appointment's lock: one that is being cancelled or moved leaves no question behind. */
+async function unclear(tx: Tx, of: PatientAnswer, asked: Asked): Promise<void> {
+  const row = await locked(tx, asked.row.id);
+  if (row === null || !isAhead(row, of.now)) return;
+  await openReply(tx, { ...replyOf(of, { ...asked, row }), kind: 'unclear' }, of.now);
+}
 
 /** Any other text: told of once for an appointment at one time, whatever came of it. */
 async function unclearOnce(tx: Tx, of: PatientAnswer, asked: Asked): Promise<null> {

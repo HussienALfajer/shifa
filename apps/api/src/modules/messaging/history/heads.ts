@@ -5,7 +5,7 @@ import type { MessageHead, MessageHistory, MessageState } from '@shifa/contracts
 import { auditEvent, message, messageTask, patient, type Tx, verifiedPhone } from '@shifa/db';
 import { and, count, desc, eq, inArray, ne } from 'drizzle-orm';
 import type { ReadAudit, TenantDb } from '../../../access/index.ts';
-import { isSupport, type MessagingWho, rolesIn, seesBilling } from '../access.ts';
+import { isSupport, type MessagingWho, readableOf, rolesIn } from '../access.ts';
 import type { MessageRow } from '../engine/ledger.ts';
 import { optInsOf } from '../opt-in-state.ts';
 import { pageOf, type Place, placeAt } from '../pages.ts';
@@ -93,14 +93,14 @@ export async function messageHistory(
     )
     .orderBy(desc(message.createdAt), desc(message.id))
     .limit(MOST);
-  // Without `billing.view` in its branch, an installment's message does not exist.
-  const shown = rows.filter((r) => r.event !== 'installment' || seesBilling(who, r.branchId));
+  const shown = await readableOf(tx, who, rows);
   const place = (r: MessageRow): Place => ({ at: r.createdAt, id: r.id });
   const page = pageOf(shown, { place, after, size: PAGE, desc: true });
   return {
     optIn: await optInOf(tx, of.patientId),
     items: await headsOf(tx, who, page.items),
-    nextCursor: page.nextCursor,
+    // An appointment's own are few, and its route takes no cursor.
+    nextCursor: of.appointmentId === undefined ? page.nextCursor : null,
   };
 }
 

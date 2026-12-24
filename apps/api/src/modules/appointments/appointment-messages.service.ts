@@ -33,11 +33,16 @@ export class AppointmentMessagesService {
     });
   }
 
-  send(who: MessagingWho, id: string, input: SendMessageAgain): Promise<MessageSentAgain> {
+  send(
+    who: MessagingWho,
+    id: string,
+    input: SendMessageAgain,
+    requestId: string,
+  ): Promise<MessageSentAgain> {
     return this.tenants.run(who.scope, async (tx) => {
       const row = await seen(tx, who, await lockAppointment(tx, id));
       assertSends(who, row.branchId);
-      return this.again.send(tx, who, row, { ...input, now: this.clock.now() });
+      return this.again.send(tx, who, row, { ...input, now: this.clock.now(), requestId });
     });
   }
 }

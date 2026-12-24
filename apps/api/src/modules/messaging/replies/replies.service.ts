@@ -12,10 +12,13 @@ import { bookedCharts } from '../../patients/index.ts';
 import { assertSends, assertVisible, isSupport, type MessagingWho, visibleTo } from '../access.ts';
 import { expectedAt } from '../engine/appointments.ts';
 import { writerOf } from '../tasks/tasks.service.ts';
-import { assertReplyOpen, memberNames, type ReplyRow, tellClosed } from './reply-store.ts';
-
-/** A late word nobody looked at stops asking after this long. */
-const LATE_KEPT_MS = 3 * 86_400_000;
+import {
+  assertReplyOpen,
+  lateSince,
+  memberNames,
+  type ReplyRow,
+  tellClosed,
+} from './reply-store.ts';
 
 type Booking = typeof appointment.$inferSelect;
 interface Open {
@@ -40,9 +43,7 @@ export class RepliesService {
         .innerJoin(appointment, eq(appointment.id, messageReply.appointmentId))
         .where(and(eq(messageReply.branchId, branchId), isNull(messageReply.outcome)));
       const asking = rows.filter(({ row, booking }) =>
-        row.kind === 'late'
-          ? now.getTime() - row.at.getTime() < LATE_KEPT_MS
-          : expectedAt(booking) > now,
+        row.kind === 'late' ? row.at > lateSince(now) : expectedAt(booking) > now,
       );
       const seen = new Set(
         (

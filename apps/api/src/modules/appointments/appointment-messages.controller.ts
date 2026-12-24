@@ -50,8 +50,9 @@ export class AppointmentMessagesController {
     @Body() body: RequestBody<typeof appointmentsSendMessage>,
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
   ): Promise<MessageSentAgain> {
     const who = { scope, principal, permissions: this.permissions };
-    return this.messages.send(who, params.id, body);
+    return this.messages.send(who, params.id, body, request.requestId);
   }
 }

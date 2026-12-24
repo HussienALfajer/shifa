@@ -17,7 +17,7 @@ import {
   type TaskReason,
   type Tx,
 } from '@shifa/db';
-import { and, eq, exists, gt, inArray, isNull, ne, not, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, isNull, ne, not, sql } from 'drizzle-orm';
 import { signal } from '../../realtime/index.ts';
 
 export type MessageRow = typeof message.$inferSelect;
@@ -102,6 +102,21 @@ export const doneByHand = (tx: Tx) =>
   );
 
 /**
+ * Waits for the rows and holds them, in one order. What a member's hand did meanwhile is in the task,
+ * which only a statement after this one sees (READ COMMITTED).
+ */
+async function hold(tx: Tx, ids: readonly string[]): Promise<ReadonlySet<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await tx
+    .select({ id: message.id })
+    .from(message)
+    .where(inArray(message.id, [...ids]))
+    .orderBy(asc(message.id))
+    .for('update');
+  return new Set(rows.map((r) => r.id));
+}
+
+/**
  * What was waiting is not sent, and the tasks of what waited for a member close. What a member
  * already sent by hand stays as they said.
  */
@@ -114,6 +129,7 @@ export async function drop(
 ): Promise<void> {
   if (rows.length === 0) return;
   const ids = rows.map((r) => r.id);
+  await hold(tx, ids);
   await tx
     .update(message)
     .set({ state: 'dropped', reason, updatedAt: now })
@@ -267,23 +283,30 @@ export async function toTasks(
  * linked; the caller holds its row.
  */
 export async function backToQueue(tx: Tx, phoneE164: string, now: Date): Promise<void> {
-  const rows = await tx
-    .select({ id: message.id })
-    .from(messageTask)
-    .innerJoin(message, eq(message.id, messageTask.messageId))
-    .innerJoin(patient, eq(patient.id, message.patientId))
-    .where(
-      and(
-        eq(patient.contactPhone, phoneE164),
-        eq(messageTask.state, 'open'),
-        inArray(messageTask.reason, ['no_opt_in', 'opted_out']),
-        isNull(messageTask.takenBy),
-        eq(message.state, 'manual'),
-        gt(message.latestAt, now),
-      ),
-    );
-  if (rows.length === 0) return;
-  const ids = rows.map((r) => r.id);
+  const untaken = () =>
+    tx
+      .select({ id: message.id })
+      .from(messageTask)
+      .innerJoin(message, eq(message.id, messageTask.messageId))
+      .innerJoin(patient, eq(patient.id, message.patientId))
+      .where(
+        and(
+          eq(patient.contactPhone, phoneE164),
+          eq(messageTask.state, 'open'),
+          inArray(messageTask.reason, ['no_opt_in', 'opted_out']),
+          isNull(messageTask.takenBy),
+          eq(message.state, 'manual'),
+          gt(message.latestAt, now),
+        ),
+      );
+  const held = await hold(
+    tx,
+    (await untaken()).map((r) => r.id),
+  );
+  if (held.size === 0) return;
+  // Read again: a member may have taken or sent one while its row was waited for.
+  const ids = (await untaken()).map((r) => r.id).filter((id) => held.has(id));
+  if (ids.length === 0) return;
   const moved = await tx
     .update(message)
     .set({ state: 'waiting', channel: null, reason: null, dueAt: now, updatedAt: now })

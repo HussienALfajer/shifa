@@ -7,7 +7,7 @@ import type { MessageSentAgain, ResendableEvent } from '@shifa/contracts';
 import { message, messageTask, type TaskReason, type Tx } from '@shifa/db';
 import { and, desc, eq } from 'drizzle-orm';
 import { ApiError } from '../../../platform/errors.ts';
-import type { MessagingWho } from '../access.ts';
+import { auditAsked, type MessagingWho } from '../access.ts';
 import {
   type AppointmentRow,
   expectedAt,
@@ -44,8 +44,9 @@ export class SendAgain {
     tx: Tx,
     who: MessagingWho,
     row: Subject,
-    { event, commandId, now }: { event: ResendableEvent; commandId: string; now: Date },
+    asked: { event: ResendableEvent; commandId: string; now: Date; requestId: string },
   ): Promise<MessageSentAgain> {
+    const { event, commandId, now, requestId } = asked;
     const memberId = await writerOf(tx, who);
     const answer = async (of: Written): Promise<MessageSentAgain> => {
       const [head] = await headsOf(tx, who, [of.row]);
@@ -64,11 +65,19 @@ export class SendAgain {
     const of = before.filter(
       (b) =>
         b.row.subjectAt?.getTime() === row.startsAt.getTime() &&
-        b.row.queueNumber === row.queueNumber,
+        b.row.queueNumber === row.queueNumber &&
+        b.row.doctorMemberId === row.memberId,
     );
     const doubtful = standing(of);
-    if (doubtful) return answer(await askMember(tx, doubtful, commandId, now));
-    return answer(await this.#write(tx, row, { event, commandId, now }));
+    const written = doubtful
+      ? await askMember(tx, doubtful, commandId, now)
+      : await this.#write(tx, row, { event, commandId, now });
+    await auditAsked(tx, who, 'messaging.sent_again', {
+      targetId: row.id,
+      requestId,
+      message: written.row,
+    });
+    return answer(written);
   }
 
   async #write(
