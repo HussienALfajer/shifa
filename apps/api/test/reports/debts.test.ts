@@ -208,7 +208,7 @@ describe('«الأقساط»', () => {
         },
       }),
     ]);
-    expect(r.allowed).toEqual(['call']);
+    expect(r.allowed).toEqual(['export', 'call']);
   });
 
   it('due in a period, the paid ones too, beside the period before', async () => {

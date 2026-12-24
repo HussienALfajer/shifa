@@ -387,11 +387,11 @@ export const TENANT_EVENTS = [
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',
   'billing.expense_photo_opened',
-  // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the member is the target;
-  // the statement's id, its month and how many lines), a payment to them made or undone (the
-  // statement is the target; the payment's id, its source and currency, the drawer's id, and of a
-  // reversal the payment it undoes), and a report asked for as a file (the file is the target; its
-  // report, format and number of rows) or opened; never a name, a note or an amount
+  // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
+  // the member's id and the month), a payment to them made or undone (the payment is the target;
+  // the member's id, the month, its source and currency, and of a reversal the payment it undoes),
+  // and a report asked for as a file (the file is the target; its report, format, days and number
+  // of rows) or opened; never a name, a note or an amount
   'commission.statement_approved',
   'commission.payout_made',
   'commission.payout_reversed',

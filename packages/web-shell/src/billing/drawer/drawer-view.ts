@@ -131,7 +131,9 @@ export function moveKind(
       return text('moveKindChange');
     case 'doctor_payout':
       return text(
-        m.amount.minor.startsWith('-') ? 'moveKindDoctorPayout' : 'moveKindDoctorPayoutBack',
+        m.amount?.minor.startsWith('-') === false
+          ? 'moveKindDoctorPayoutBack'
+          : 'moveKindDoctorPayout',
       );
   }
 }

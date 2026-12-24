@@ -22,11 +22,12 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#1d2a26;fon
 h1{margin:4mm 0 1mm;font-size:15pt;line-height:1.4}
 h2{margin:6mm 0 2mm;font-size:11pt;line-height:1.4;break-after:avoid}
 .meta{display:flex;flex-wrap:wrap;gap:0 5mm;color:#5b6a63}
-.figs{display:flex;flex-wrap:wrap;gap:2mm;margin-top:4mm}
-.figs div{flex:1 1 32mm;padding:2mm 3mm;border:.25mm solid #76857e;break-inside:avoid}
+.figs{display:grid;gap:2mm;margin-top:4mm}
+.figs div{padding:2mm 3mm;border:.25mm solid #76857e;break-inside:avoid}
 .figs span{display:block;color:#5b6a63;font-size:8.5pt}
 .figs b{font-size:11pt}
 table{width:100%;border-collapse:collapse}
+.first{margin-top:5mm}
 thead{display:table-header-group}
 tfoot{display:table-row-group}
 tr{break-inside:avoid}
@@ -47,10 +48,13 @@ function cellHtml(cell: ReportCell): string {
   if (cell.percent !== undefined) return ltr(`${cell.percent}%`);
   if (cell.date !== undefined) return ltr(dayText(cell.date));
   if (cell.code !== undefined) return esc(codeText(cell.code));
-  return cell.text === undefined ? EMPTY : bdi(cell.text);
+  if (cell.text === undefined) return EMPTY;
+  // A document's number or a phone stays on one line; words may break.
+  return /^[\d +-]+$/.test(cell.text) ? ltr(cell.text) : bdi(cell.text);
 }
 
-function tableHtml(table: PaperTable): string {
+/** `named`: the page's own title says it already. */
+function tableHtml(table: PaperTable, named: boolean): string {
   const row = (cells: readonly ReportCell[], blank: string) =>
     `<tr>${cells
       .map((c) => {
@@ -62,7 +66,7 @@ function tableHtml(table: PaperTable): string {
     table.rows.length === 0
       ? `<tr><td class="none" colspan="${String(table.columns.length)}">لا شيء في هذه المدة</td></tr>`
       : table.rows.map((r) => row(r, EMPTY)).join('');
-  return `<h2>${esc(table.title)}</h2><table><thead><tr>${table.columns
+  return `${named ? '' : `<h2>${esc(table.title)}</h2>`}<table${named ? ' class="first"' : ''}><thead><tr>${table.columns
     .map((c) => `<th>${esc(c.label)}</th>`)
     .join('')}</tr></thead><tbody>${body}</tbody>${
     table.total ? `<tfoot>${row(table.total, '')}</tfoot>` : ''
@@ -113,6 +117,9 @@ export function reportHtml(
   const figures = paper.figures
     .map(({ label, value }) => `<div><span>${esc(label)}</span><b>${cellHtml(value)}</b></div>`)
     .join('');
+  // One line of them, or two of the same length.
+  const count = paper.figures.length;
+  const across = count <= 5 ? count : Math.ceil(count / 2);
   const meta = [
     periodHtml(paper),
     bdi(paper.branches),
@@ -123,7 +130,9 @@ export function reportHtml(
     paper.title,
     `${fontCss}\n${pageCss(paper)}${STYLE}`,
     `${headHtml(paper, logo)}<h1>${esc(paper.title)}</h1><div class="meta">${meta.join('')}</div>${
-      figures === '' ? '' : `<div class="figs">${figures}</div>`
-    }${paper.tables.map(tableHtml).join('')}`,
+      count === 0
+        ? ''
+        : `<div class="figs" style="grid-template-columns:repeat(${String(across)},1fr)">${figures}</div>`
+    }${paper.tables.map((t) => tableHtml(t, t.title === paper.title)).join('')}`,
   );
 }
