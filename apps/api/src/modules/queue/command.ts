@@ -36,6 +36,8 @@ export interface Opened {
   today: string;
   /** The instant that decides the day: now, or an offline command's device time (A-05-09). */
   dayNow: Date;
+  /** An offline command's bounded device time; null for one made now (A-10-03). */
+  madeAt: Date | null;
   occurrence: DayOccurrence;
   /** `new`: the move is to be made; `replay`: answer the state only. */
   claim: Exclude<Claim, 'taken'>;
@@ -93,6 +95,7 @@ export async function openCommand(
     zone,
     today: todayIn(zone, { now: () => dayNow }),
     dayNow,
+    madeAt: dayAt ?? null,
     occurrence,
     claim,
   };

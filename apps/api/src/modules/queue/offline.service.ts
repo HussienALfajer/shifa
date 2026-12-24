@@ -25,10 +25,11 @@ import type {
   QueueTicketLabel,
   QueueTicketWidth,
 } from '@shifa/contracts';
-import { appointment, auditEvent, queueSetting, type Tx } from '@shifa/db';
+import { appointment, auditEvent, queueSetting, type ShifaDb, type Tx } from '@shifa/db';
 import { inArray } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { occurrencesById, ruleAt } from '../appointments/index.ts';
 import {
@@ -41,6 +42,7 @@ import {
 import { inactiveCharts } from '../patients/index.ts';
 import { activeRooms, activeTypes, todayIn } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
+import { playList } from '../voice/index.ts';
 import { type Reach, viewReach, type Who } from './access.ts';
 import { attachExtras } from './card-extras.ts';
 import { branchZone } from './day.ts';
@@ -56,6 +58,7 @@ import {
   pruneChanges,
 } from './offline-store.ts';
 import { sessionDevice } from './queue-store.ts';
+import { loadVoice, phraseOf, screenVoiceOf, voiceMark } from './voice-state.ts';
 
 /** The member's offline reach in `branchId`: 403 without `queue.offline` there. */
 async function offlineReach(tx: Tx, who: Who, branchId: string): Promise<Reach> {
@@ -104,6 +107,7 @@ export class OfflineService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(QueueMovesService) private readonly moves: QueueMovesService,
+    @Inject(SHIFA_DB) private readonly db: ShifaDb,
   ) {}
 
   async snapshot(who: Who, branchId: string, requestId: string): Promise<OfflineSnapshot> {
@@ -134,11 +138,12 @@ export class OfflineService {
         },
         this.clock,
       );
-      const answer: Omit<OfflineSnapshot, 'billing'> = {
+      const answer: Omit<OfflineSnapshot, 'billing' | 'playList'> = {
         cursor: formatCursor({
           date: day.today,
           branchId,
           seq: counter.value,
+          voice: voiceMark(built.voice),
           billing: billing !== null,
         }),
         timeZone: day.zone,
@@ -149,7 +154,11 @@ export class OfflineService {
         appointments: built.appointments,
         patients: built.patients,
         doctors: day.doctors,
-        rooms: (await activeRooms(tx, branchId)).map((r) => ({ id: r.id, name: r.name })),
+        rooms: (await activeRooms(tx, branchId)).map(({ id, name }) => ({
+          id,
+          name,
+          phraseKey: phraseOf(built.voice, id),
+        })),
         types: await activeTypes(tx),
         settings: {
           branch: {
@@ -164,6 +173,7 @@ export class OfflineService {
           ),
         },
         counters: built.counters,
+        voice: screenVoiceOf(built.voice, null),
       };
       return { answer, billing };
     });
@@ -187,7 +197,9 @@ export class OfflineService {
         counters: await markDeviceSnapshot(tx, who.scope.tenantId, mark, now),
       };
     });
-    return { ...read.answer, billing };
+    // The clips the reception's window keeps, so that it speaks without internet (A-10-03).
+    const clips = read.answer.voice === null ? null : (await playList(this.db)).list;
+    return { ...read.answer, billing, playList: clips };
   }
 
   async changes(
@@ -214,7 +226,9 @@ export class OfflineService {
         cursor.seq > counter.value ||
         // A device that holds billing rows for a member who lost `billing.charge` takes a new
         // snapshot (with none): its invoices, credit, drawer and session go with the old one.
-        (cursor.billing && !chargesIn(who, branchId))
+        (cursor.billing && !chargesIn(who, branchId)) ||
+        // The voice, its phrases or its pack changed: they come with a snapshot only (A-10-03).
+        cursor.voice !== voiceMark(await loadVoice(tx, branchId, now))
       ) {
         throw cursorTooOld();
       }
@@ -223,6 +237,7 @@ export class OfflineService {
         date: today,
         branchId,
         seq: read.last,
+        voice: cursor.voice,
         billing: cursor.billing,
       });
       if (read.rows.length === 0) {

@@ -68,7 +68,7 @@ From the drawings (A-10-01, approved 2026-12-24)
 38. The page shows the day's volume per hour, and what applies now and why.
 39. All suggestions can be taken at once; nothing is saved before «احفظ».
 40. While a screen that ought to speak has had no sound, the board says so and since when.
-41. Who holds `queue.manage` mutes the branch for 15, 30 or 60 minutes or the rest of the day. It returns by itself, can be ended early, shows who muted it, and is audited. The flash stays.
+41. Who holds `queue.manage` beyond their own queue (owner, receptionist, assistant) mutes the branch for 15, 30 or 60 minutes or the rest of the day. It returns by itself, can be ended early, shows who muted it, and is audited. The flash stays.
 42. The log gives the day's totals (calls, heard, not heard or not confirmed, recalls) and a filter «ما لم يُسمع فقط». The doctor opens it from «دوري».
 43. While reviewing, the next clip can play by itself after each mark.
 44. The wrong clips of a pack download as a list the generator reads.

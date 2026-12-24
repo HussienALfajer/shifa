@@ -60,6 +60,8 @@ export interface StoreMeta {
   /** The server's `now` of the last answered pull and when it came (ms): the offline clock. */
   pulledNow: string;
   pulledAt: number;
+  /** The reception window's voice as the last snapshot had it (A-10-03); absent in an older store. */
+  voice?: OfflineSnapshot['voice'];
 }
 
 /** What the outbox shows of a command besides the command (its number as printed). */
@@ -227,6 +229,7 @@ export async function putSnapshot(
       nextSnapshotAt: nextEnd(snapshot),
       pulledNow: snapshot.now,
       pulledAt: at,
+      voice: snapshot.voice,
     },
     'meta',
   );

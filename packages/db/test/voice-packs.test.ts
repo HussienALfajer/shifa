@@ -340,7 +340,37 @@ describe('voice_pack_signal()', () => {
     expect(inside.rows).toEqual([{ n: 0 }]);
   });
 
-  it('is owned by a role that logs in nowhere and reaches two tables by column', async () => {
+  it('counts the paired screens that hold a version, in voice pack actions only (A-10-03)', async () => {
+    await screens();
+    for (const [tenantId, name] of [
+      [A, 'A on'],
+      [A, 'A old'],
+      [A, 'A unpaired'],
+      [B, 'B on'],
+      [B, 'B revoked'],
+    ] as const)
+      await root().execute(sql`insert into queue_voice_screen
+          (tenant_id, branch_id, screen_id, sound, sound_at, pack_version)
+        values (${tenantId}, ${fixtureId(`voice branch ${tenantId}`)}, ${fixtureId(`voice ${name}`)},
+                'on', now(), ${name === 'B on' ? '2026.2' : '2026.1'})`);
+    // A reception's window is not a screen.
+    await root().execute(sql`insert into queue_voice_screen
+        (tenant_id, branch_id, sound, sound_at, pack_version)
+      values (${A}, ${fixtureId(`voice branch ${A}`)}, 'on', now(), '2026.1')`);
+    const count = (event: PlatformEvent, tenantId = '') =>
+      act(event, async (tx) => {
+        await tx.execute(sql`select set_config('app.tenant_id', ${tenantId}, true)`);
+        const { rows } = await tx.execute(
+          sql`select voice_pack_screens('2026.1') as one, voice_pack_screens('2026.2') as two`,
+        );
+        return rows[0];
+      });
+    expect(await count('voice_pack.listed')).toEqual({ one: 2, two: 1 });
+    expect(await count('voice_pack.listed', A)).toEqual({ one: 0, two: 0 });
+    expect(await count('clinic.listed')).toEqual({ one: 0, two: 0 });
+  });
+
+  it('is owned by a role that logs in nowhere and reaches three tables by column', async () => {
     const { rows } = await ownerDb().execute(sql`
       select regexp_replace(p.oid::regprocedure::text, '^public[.]|[[:space:]]', '', 'g') as fn,
              p.prosecdef as definer, p.proconfig as config,
@@ -349,16 +379,16 @@ describe('voice_pack_signal()', () => {
                       and has_function_privilege(r.oid, p.oid, 'EXECUTE')) as roles,
              exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
                       where x.grantee = 0) as public
-        from pg_proc p where p.proowner = 'shifa_voice'::regrole`);
-    expect(rows).toEqual([
-      {
-        fn: Object.keys(VOICE_FUNCTIONS)[0],
+        from pg_proc p where p.proowner = 'shifa_voice'::regrole order by p.proname`);
+    expect(rows).toEqual(
+      Object.keys(VOICE_FUNCTIONS).map((fn) => ({
+        fn,
         definer: true,
         config: ['search_path=pg_catalog, public'],
         roles: ['shifa_platform'],
         public: false,
-      },
-    ]);
+      })),
+    );
     const { rows: role } = await ownerDb().execute(sql`
       select r.rolcanlogin as login, r.rolbypassrls as bypass, r.rolsuper as superuser,
              has_schema_privilege(r.oid, 'public', 'CREATE') as creates,
@@ -380,6 +410,9 @@ describe('voice_pack_signal()', () => {
           'queue_screen.paired_at SELECT',
           'queue_screen.revoked_at SELECT',
           'queue_screen.tenant_id SELECT',
+          'queue_voice_screen.pack_version SELECT',
+          'queue_voice_screen.screen_id SELECT',
+          'queue_voice_screen.tenant_id SELECT',
           'realtime_outbox.channel INSERT',
           'realtime_outbox.payload INSERT',
           'realtime_outbox.tenant_id INSERT',

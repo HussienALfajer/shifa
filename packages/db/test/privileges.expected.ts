@@ -11,6 +11,24 @@ export type Priv =
   | 'TRIGGER';
 export const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 
+/** What shifa_app holds on the calls, the screens and the voice (A-05, A-10). */
+export const CALLS_APP: Readonly<Record<string, readonly Priv[]>> = {
+  // A-05-04: calls (an undo sets `undone_at`), delays (append-only), the room of the day
+  queue_call: ['SELECT', 'INSERT', 'UPDATE'],
+  queue_delay: ['SELECT', 'INSERT'],
+  queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
+  // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
+  realtime_outbox: ['SELECT', 'INSERT'],
+  // A-05-06: a branch's screens, revoked (never deleted)
+  queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
+  // A-10-03: a branch's voice, its rooms' phrases and its screens' sound changed in place, never
+  // deleted; what a screen did with a call written once
+  queue_voice: ['SELECT', 'INSERT', 'UPDATE'],
+  queue_voice_room: ['SELECT', 'INSERT', 'UPDATE'],
+  queue_voice_screen: ['SELECT', 'INSERT', 'UPDATE'],
+  queue_call_result: ['SELECT', 'INSERT'],
+};
+
 /** What shifa_app holds on the clinical tables (A-07). */
 const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
@@ -95,8 +113,8 @@ const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   messaging_stop: ['SELECT'],
 };
 
-/** Both of the above, for shifa_app's row in privileges.test.ts. */
-export const AREAS_APP = { ...CLINICAL_APP, ...MESSAGING_APP };
+/** All of the above, for shifa_app's row in privileges.test.ts. */
+export const AREAS_APP = { ...CALLS_APP, ...CLINICAL_APP, ...MESSAGING_APP };
 
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);
