@@ -156,6 +156,10 @@ export const LATE_COLUMN_WORDS: Readonly<Record<string, string>> = {
   vital: 'القياس',
   vital_set_id: 'مجموعة القياسات',
   way: 'كيف أُنجزت',
+  // Of messages' tasks and patients' replies (A-09-04), whatever their letter: the other file is full.
+  handled_at: 'وقت إنجازها',
+  handled_by: 'من أنجزها',
+  outcome: 'ما قُرّر',
   voice: 'حال الصوت',
   void_note: 'ملاحظة الإلغاء',
   void_reason_code: 'سبب الإلغاء',
