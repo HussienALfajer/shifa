@@ -11,6 +11,7 @@ import {
 import { membership, patient, type Tx, tenant, whatsappOptIn } from '@shifa/db';
 import { and, count, eq, gte, sql } from 'drizzle-orm';
 import { featureOn } from '../entitlements/index.ts';
+import { sendingCounts } from './engine/counts.ts';
 import { WHATSAPP_FEATURE } from './opt-ins.ts';
 import { type PlatformStop, platformStop, type SessionRow, sessionRow } from './session-store.ts';
 
@@ -111,9 +112,7 @@ export async function readState(
     linkedBy: shown?.linkedBy ? await memberName(tx, shown.linkedBy) : null,
     lastSeenAt: iso(shown?.lastSeenAt ?? null),
     unseenDays: shown ? unseenDays(shown, now) : null,
-    sentToday: 0,
-    roomThisHour: 0,
-    waiting: 0,
+    ...(await sendingCounts(tx, now)),
     pausedUntil: paused ? iso(row?.pausedUntil ?? null) : null,
     cause: causeOf(paused ? row : null, stop),
     optIns: await optInCounts(tx, shown?.numberE164 ?? null, now),

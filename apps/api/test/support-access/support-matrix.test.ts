@@ -343,7 +343,10 @@ function expected(route: string): { status: number; code?: string } | null {
 
 const urlOf = (route: string) =>
   samples.get(route) ??
-  (route.split(' ')[1] ?? '').replace(/:key/g, 'session.idle_minutes').replace(/:id/g, ANY_ID);
+  (route.split(' ')[1] ?? '')
+    .replace(/:key/g, 'session.idle_minutes')
+    .replace(/:event/g, 'booked')
+    .replace(/:id/g, ANY_ID);
 
 describe('every route in a support session (criterion 12)', () => {
   it('answers a GET as an owner, refuses platform routes and every write', async () => {

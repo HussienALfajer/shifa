@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'installment_reminder.dart';
 import 'installment_state.dart';
 import 'money.dart';
 
@@ -17,6 +18,7 @@ class Installment {
     required this.id,
     required this.overdueDays,
     required this.paid,
+    required this.reminder,
     required this.state,
   });
 
@@ -28,6 +30,8 @@ class Installment {
   final String id;
   final int overdueDays;
   final Money paid;
+  @JsonKey(includeIfNull: true)
+  final InstallmentReminder? reminder;
   final InstallmentState state;
 
   Map<String, Object?> toJson() => _$InstallmentToJson(this);

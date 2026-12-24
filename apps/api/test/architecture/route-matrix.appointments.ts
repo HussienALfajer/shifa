@@ -231,6 +231,10 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/queue/${randomUUID()}/delay`,
     body: queueCommand(),
   }),
+  'POST /queue/:queueId/delay/audience': () => ({
+    url: `/queue/${randomUUID()}/delay/audience`,
+    body: { minutes: 15 },
+  }),
   'PUT /queue/:queueId/room': () => ({
     url: `/queue/${randomUUID()}/room`,
     body: { ...queueCommand(), roomId: null },

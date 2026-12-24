@@ -33,6 +33,8 @@ describe('the start-up check of chart foreign keys', () => {
       'history_review_patient_fk',
       // A-06-04b: invoices move to the kept chart
       'invoice_patient_fk',
+      // A-09-03: messages move to the kept chart
+      'message_patient_fk',
       // A-06-07: the other chart's credit moves to the kept chart (merged_out / merged_in rows)
       'patient_credit_entry_patient_fk',
       // A-05-09: duplicate flags of charts registered offline stay as history

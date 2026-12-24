@@ -3,10 +3,11 @@
 // it was paid before) fills the down payment first, then the installments in order. An
 // installment is `paid` once filled, else `overdue` past its date in the branch's day (with
 // `overdueDays`), `due` on it, `upcoming` before it. Rows an edit replaced are retired, never read.
-import type { Installment, Money, NextInstallment, Plan } from '@shifa/contracts';
+import type { Installment, MessageState, Money, NextInstallment, Plan } from '@shifa/contracts';
 import { installment, installmentPlan, receipt, receiptInvoice, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, asc, eq, gte, isNull } from 'drizzle-orm';
+import { eventsOn, type InstallmentTold, installmentsTold } from '../messaging/index.ts';
 import type { InvoiceRow } from './invoices-store.ts';
 
 const money = (currency: Currency, minor: bigint): Money => ({ currency, minor: minor.toString() });
@@ -82,10 +83,57 @@ async function downPaidBy(tx: Tx, inv: InvoiceRow, plan: PlanRow): Promise<strin
   return by;
 }
 
+/** A plan as it reads without its reminders. */
+export type PlanFacts = Omit<Plan, 'installments' | 'reminders'> & {
+  installments: Omit<Installment, 'reminder'>[];
+};
+
 /** The contract's `Plan` of invoice `inv`, or null without one. */
 export async function planView(tx: Tx, inv: InvoiceRow, today: string): Promise<Plan | null> {
   const plan = await findPlan(tx, inv.id);
   if (!plan) return null;
+  const facts = await factsOf(tx, inv, plan, today);
+  const reminders = { on: plan.remindersOn, clinicOn: (await eventsOn(tx)).has('installment') };
+  const told = await installmentsTold(
+    tx,
+    inv.patientId,
+    facts.installments.map((i) => i.dueDate),
+  );
+  const willGo =
+    reminders.on && reminders.clinicOn && (inv.state === 'issued' || inv.state === 'partly_paid');
+  return {
+    ...facts,
+    reminders,
+    installments: facts.installments.map((i) => ({
+      ...i,
+      reminder: reminderOf(i, told.get(i.dueDate), willGo, today),
+    })),
+  };
+}
+
+/** What went, or what will go the day before; null when neither. */
+function reminderOf(
+  of: Omit<Installment, 'reminder'>,
+  told: InstallmentTold | undefined,
+  willGo: boolean,
+  today: string,
+): Installment['reminder'] {
+  const dueOn = new Date(Date.parse(`${of.dueDate}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
+  const waits = told?.state === 'waiting' || told?.state === 'sending';
+  if (told !== undefined && !waits && told.state !== 'dropped') {
+    return { dueOn, state: told.state as MessageState, at: told.at.toISOString() };
+  }
+  if (!willGo || of.state === 'paid' || (!waits && today >= dueOn)) return null;
+  return { dueOn, state: 'waiting', at: null };
+}
+
+/** The plan for a list, a receipt or a balance: nothing of its reminders is read. */
+export async function planFacts(tx: Tx, inv: InvoiceRow, today: string): Promise<PlanFacts | null> {
+  const plan = await findPlan(tx, inv.id);
+  return plan ? factsOf(tx, inv, plan, today) : null;
+}
+
+async function factsOf(tx: Tx, inv: InvoiceRow, plan: PlanRow, today: string): Promise<PlanFacts> {
   const rows = await activeRows(tx, plan.id);
   const filled = fill(plan.downPaymentMinor, rows, inv.paidMinor - plan.paidBeforeMinor);
   const cur = inv.currency;
@@ -97,7 +145,7 @@ export async function planView(tx: Tx, inv: InvoiceRow, today: string): Promise<
       amount: money(cur, plan.downPaymentMinor),
       paidReceiptId: downDone ? await downPaidBy(tx, inv, plan) : null,
     },
-    installments: rows.map((r): Installment => {
+    installments: rows.map((r) => {
       const paid = filled.paid.get(r.id) ?? 0n;
       return {
         id: r.id,
@@ -112,7 +160,7 @@ export async function planView(tx: Tx, inv: InvoiceRow, today: string): Promise<
 }
 
 /** The installment still owed that comes first by date (an overdue one before any other). */
-export function nextOf(inv: InvoiceRow, plan: Plan | null): NextInstallment | null {
+export function nextOf(inv: InvoiceRow, plan: PlanFacts | null): NextInstallment | null {
   if (!plan || inv.state === 'voided') return null;
   const open = plan.installments
     .filter((i) => i.state !== 'paid')

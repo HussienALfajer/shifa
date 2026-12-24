@@ -8,8 +8,9 @@ import type { ProofPurpose } from '@shifa/db';
 export const optedOutText = (clinicName: string): string =>
   `أوقفنا رسائل ${clinicName} إلى هذا الرقم. لتفعيلها من جديد أرسل: ${OPT_IN_KEYWORD}`;
 
-export const trialText = (clinicName: string): string =>
-  `رسالة تجربة من ${clinicName}: هكذا تصل رسائل المواعيد إلى مرضاك. لا حاجة إلى الرد.`;
+/** `sample`: a booking's message in the clinic's own words, of a made-up patient. */
+export const trialText = (clinicName: string, sample: string): string =>
+  `رسالة تجربة من ${clinicName}. هكذا تصل رسالة الحجز إلى مرضاك:\n\n${sample}`;
 
 const PROVEN: Record<ProofPurpose, string> = {
   patient_sign_in:

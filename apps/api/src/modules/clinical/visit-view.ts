@@ -19,6 +19,7 @@ import { appliedView, standingApplications } from './bundles-store.ts';
 import { copiedMarks, hasCopyable, previousSigned } from './copied-sections.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
+import { plannedFollowUpOf } from './follow-up-plans.ts';
 import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
 import { visitPrescriptions } from './prescription-view.ts';
@@ -83,6 +84,7 @@ export async function visitView(
   );
   const services = await servicesOf(tx, who, row);
   const followUp = await followUpOf(tx, row, branch.timeZone);
+  const plannedFollowUp = await plannedFollowUpOf(tx, row.id);
   const addenda = row.state === 'signed' ? await addendaOf(tx, row.id) : [];
   const attached = await chartAttachments(tx, chart.id, { visitId: row.id });
   const attachments = await views.of(tx, who, chart, attached);
@@ -98,6 +100,7 @@ export async function visitView(
     prescriptions.length === 0 &&
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
     followUp === null &&
+    plannedFollowUp === null &&
     !(await hasReport(tx, row.id));
   return {
     id: row.id,
@@ -129,6 +132,7 @@ export async function visitView(
     servicesVersion: servicesVersion(services),
     prescriptions,
     followUp,
+    plannedFollowUp,
     bundles: (await standingApplications(tx, row.id)).map(appliedView),
     attachments,
     signed: row.signedAt && {

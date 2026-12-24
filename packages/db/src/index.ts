@@ -44,7 +44,13 @@ export {
   type UsageCounts,
 } from './entitlements.ts';
 export { DatabaseUnavailableError } from './limits.ts';
-export { clinicOptInCount, dueWhatsAppSessions } from './messaging.ts';
+export {
+  clinicOptInCount,
+  clinicsWithInstallmentsDue,
+  clinicsWithMessagesDue,
+  dueWhatsAppSessions,
+  messagesWaitingCount,
+} from './messaging.ts';
 export { MIGRATIONS_DIR, migrate, ROLES_SQL } from './migrate.ts';
 export type { DbObserver, PoolState, QueryFacts } from './observer.ts';
 export { NO_PLACE_COUNTS, type PlaceCounts, placeCounts } from './places.ts';
