@@ -69,7 +69,7 @@ abstract final class ShifaTokens {
   static const double fontSize900 = 88;
   static const double fontSize1000 = 120;
   static const double fontLineHeightNone = 1;
-  static const double fontLineHeightSnug = 1.35;
+  static const double fontLineHeightCall = 1.35;
   static const double fontLineHeightTight = 1.3;
   static const double fontLineHeightNormal = 1.6;
   static const double fontLineHeightRelaxed = 1.8;
