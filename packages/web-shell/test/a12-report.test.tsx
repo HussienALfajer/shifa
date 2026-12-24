@@ -311,7 +311,7 @@ describe('«للاتصال»', () => {
     await open('installments');
     expect(calls().textContent).toContain('متأخر 40 يومًا');
     expect(calls().textContent).toContain('وعد أن يدفع 04/12 · 01/12');
-    expect(calls().querySelector('a')?.getAttribute('href')).toBe('tel:+963955000123');
+    expect(calls().querySelector('a')?.getAttribute('href')).toBe('tel:+963930000123');
     expect(calls().textContent).toContain('دُفع 75.00 دولار من 200.00 دولار');
   });
 

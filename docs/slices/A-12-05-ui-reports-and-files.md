@@ -36,7 +36,20 @@ All by Claude (delegated); the differences from the drawings are in the contract
 - Tiles of a report have one width: two on a line up to the tablet, then three or four.
 
 ## Evidence
-EVIDENCE
+- Web: 91 page tests in six files (`packages/web-shell/test/a12-*`); the fixtures' totals are not the sums of their lines, so a page that added would fail. The whole `web-shell` suite: 2,313. `ui`: 488 node and 14 browser tests of the three components, 18 new screenshot baselines.
+- API: one figure of the home changed (`unbooked`); `activity.test.ts` and `access.test.ts`, 36 of 36.
+- End-to-end: `clinic-web-a12-reports.spec.ts`, 4 of 4 on the built API: one figure the same on the card, in the report and over its rows; row to receipt to invoice and back; the Excel file; reception logs a call on a phone and the owner reads it. axe clean in light and dark.
+- `verify` step by step (one run needs more memory than the build machine has): script tests 627, typecheck, lint and tests of every affected package; the API's whole suite in CI.
+- Screenshots of every page on desktop, phone and tablet, light and dark, compared with `A12Home`, `A12Report` and `A12Files`.
+
+## Review
+`reviewer`, `security-reviewer` and `critic` (2026-12-24). Fixed, with tests in `a12-review.test.tsx`:
+- Blocking: a kept branch that the reader may no longer read closed every report on that device; an installment paid meanwhile stayed in the list; doctors' payouts were hidden in a period with no other money.
+- The shortage and the excess of the drawers are amounts and were named as counts (the fixture was wrong too); attention opened other days than it counted; a payment made from a row left the report old; an unfinished period held the overdue list; a receipt without a link was called an invoice; the Z report was offered to whoever may not print it; a clinic in its first month was told that it has no data; "prepare again" named the wrong limit.
+- Security: a print no longer opens after a sign-out while it was being laid out (reports; billing prints check once more before they are laid out); a support session is not offered an expense's photo; the pages start afresh for another clinic or member; a cut report says so on paper.
+- Look: a missing amount is amber, «يستحق اليوم», no comparison with zero, the days of a file in their order, a larger way back.
+
+Not changed: see the backlog.
 
 ## Notes for the next session
 In [A-12-06](A-12-06-ui-statements-and-export.md).

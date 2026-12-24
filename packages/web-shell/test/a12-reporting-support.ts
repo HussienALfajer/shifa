@@ -186,7 +186,7 @@ const plan = (
 ): Group =>
   group(id, name, [{ text: n }, { date: day }, money('12500'), money('20000'), money('7500')], {
     rowsKey: `installment:${id}`,
-    installment: { id, phone: '+963955000123', overdueDays, lastCall },
+    installment: { id, phone: '+963930000123', overdueDays, lastCall },
   });
 export const INSTALLMENTS = base(
   'installments',
