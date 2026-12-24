@@ -43,6 +43,7 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 The tests were locked after `8b56caa`. Changed since, without weakening an expectation:
 - Format and lint only: files split or renamed to stay under 400 lines, imports ordered.
 - After the reviews: the password phrase of its own (`password-reset`, `proof-code`); an audited used code; a claim repeated by another clinic is refused; opt-in counts are of charts; `not_included` offers `unlink`; the opt-in poster is closed to support. New cases for every finding fixed.
+- Earlier slices' tests, for what this one adds: the `messaging.whatsapp` feature in the catalogue, capabilities and subscription; the two permissions on a member's card; the `member` channel on the realtime token; `phoneVerifiedAt` on `/me`; `canAnswer` and `expired` on an invitation, and 409 `phone_unverified` instead of 404 when its unverified holder answers by id (a stranger still gets 404).
 
 ## Evidence
 - Reviews (2026-12-24): `reviewer` 3 blocking and 14 other findings, `security-reviewer` none high, 2 medium and 9 low. A second security pass over the fixes found two low ones, both fixed. All blocking and medium ones and most others are fixed; the rest are in the backlog.

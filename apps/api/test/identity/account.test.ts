@@ -46,7 +46,12 @@ describe('own profile (criterion 10a)', () => {
     const cookie = sessionCookie(await signIn(app, phone(0)));
     const res = await get(app, '/me', cookie);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ userId: person.userId, name: 'شخص تجريبي', phoneE164: phone(0) });
+    expect(res.json()).toEqual({
+      userId: person.userId,
+      name: 'شخص تجريبي',
+      phoneE164: phone(0),
+      phoneVerifiedAt: null,
+    });
   });
 
   it('is reachable before the second factor (the challenge greets by name)', async () => {
