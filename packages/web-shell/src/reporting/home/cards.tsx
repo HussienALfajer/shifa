@@ -26,7 +26,7 @@ const SECTIONS: readonly { title: ReportingKey; keys: readonly ReportKey[] }[] =
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus';
 
-function ReportCardLink({ card: { key, figure }, offline }: { card: Card; offline: boolean }) {
+function ReportCardLink({ card: { key, figure } }: { card: Card }) {
   const words = useWords();
   const { text } = words;
   const change = figure ? changeOf(text, figure) : undefined;
@@ -44,7 +44,6 @@ function ReportCardLink({ card: { key, figure }, offline }: { card: Card; offlin
     <Link
       to="/reports/$key"
       params={{ key }}
-      disabled={offline}
       data-testid={`report-card-${key}`}
       className={`flex min-w-0 flex-col gap-1 rounded-surface border border-border-default bg-bg-surface p-4 text-text-default no-underline transition-colors duration-(--shifa-motion-duration-fast) motion-reduce:transition-none hover:border-border-strong hover:bg-selection-subtle ${FOCUS}`}
     >
@@ -114,13 +113,7 @@ export function AttentionStrip({
   );
 }
 
-export function CardSections({
-  cards,
-  offline,
-}: {
-  cards: ReportsHome['cards'];
-  offline: boolean;
-}) {
+export function CardSections({ cards }: { cards: ReportsHome['cards'] }) {
   const text = useReportingText();
   const id = useId();
   return SECTIONS.map(({ title, keys }) => {
@@ -136,7 +129,7 @@ export function CardSections({
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {mine.map((card) => (
-            <ReportCardLink key={card.key} card={card} offline={offline} />
+            <ReportCardLink key={card.key} card={card} />
           ))}
         </div>
       </section>

@@ -30825,10 +30825,6 @@
   "@reportingCallSave": {
     "description": "reporting.callSave"
   },
-  "reportingCallSaved": "سُجّل الاتصال",
-  "@reportingCallSaved": {
-    "description": "reporting.callSaved"
-  },
   "reportingCallTitle": "تسجيل اتصال",
   "@reportingCallTitle": {
     "description": "reporting.callTitle"
@@ -31514,18 +31510,6 @@
       }
     }
   },
-  "reportingInstallmentMeta": "القسط {n} · يستحق {day}",
-  "@reportingInstallmentMeta": {
-    "description": "reporting.installmentMeta",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "reportingInstallmentPaid": "دُفع {paid} من {due}",
   "@reportingInstallmentPaid": {
     "description": "reporting.installmentPaid",
@@ -31793,10 +31777,6 @@
   "@reportingPrintFailed": {
     "description": "reporting.printFailed"
   },
-  "reportingPrinting": "جارٍ التحضير للطباعة…",
-  "@reportingPrinting": {
-    "description": "reporting.printing"
-  },
   "reportingPromised": "وعد بالدفع",
   "@reportingPromised": {
     "description": "reporting.promised"
@@ -31973,10 +31953,6 @@
   "@reportingReconRounding": {
     "description": "reporting.reconRounding"
   },
-  "reportingReconSum": "مجموع ما وُزّع",
-  "@reportingReconSum": {
-    "description": "reporting.reconSum"
-  },
   "reportingReconText": "يتحقق النظام من هذا الحساب في كل مرة تُفتح فيها الصفحة.",
   "@reportingReconText": {
     "description": "reporting.reconText"
@@ -32120,10 +32096,6 @@
   "reportingRowsMoreFailed": "لم يصل باقي الصفوف.",
   "@reportingRowsMoreFailed": {
     "description": "reporting.rowsMoreFailed"
-  },
-  "reportingRowsNoTotal": "دون مجموع",
-  "@reportingRowsNoTotal": {
-    "description": "reporting.rowsNoTotal"
   },
   "reportingRowsNow": "حتى الآن",
   "@reportingRowsNow": {
@@ -32407,18 +32379,6 @@
         "type": "String"
       },
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "reportingSummaryOverdue": "من {from} إلى {to}، ومعها كل ما تأخر قبلها.",
-  "@reportingSummaryOverdue": {
-    "description": "reporting.summaryOverdue",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
         "type": "String"
       }
     }

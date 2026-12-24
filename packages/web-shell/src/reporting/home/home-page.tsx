@@ -216,7 +216,7 @@ function Figures({
       ) : (
         <>
           <AttentionStrip items={home.attention} change={change} />
-          <CardSections cards={home.cards} offline={false} />
+          <CardSections cards={home.cards} />
         </>
       )}
     </>
