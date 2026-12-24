@@ -165,7 +165,14 @@ export const RELEASE_COLUMN_GRANTS: readonly string[] = [
     'updated_by',
     'version',
   ]),
-  ...grants('shifa_app', 'patient_release', 'UPDATE', ['at', 'by', 'how', 'state', 'version']),
+  ...grants('shifa_app', 'patient_release', 'UPDATE', [
+    'at',
+    'by',
+    'checked_at',
+    'how',
+    'state',
+    'version',
+  ]),
 ];
 
 /** The column grants of the messaging tables (A-09-02), beside privileges-columns.test.ts's list. */

@@ -50,7 +50,7 @@ import {
   signalRx,
   staleDraft,
 } from './prescription-writes.ts';
-import { assertMayTick, IssueRelease, releasedDocument } from './release-views.ts';
+import { assertMayTick, IssueRelease, releasedDocument, tickedOtherwise } from './release-views.ts';
 import { AllergyChecks, meets } from './rx-safety.ts';
 import { assertOwn, type ClinicalWho, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
@@ -187,7 +187,10 @@ export class IssuingService {
         if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued prescription without its document');
-        return { answer: await releasedDocument(tx, who, visit.me, issued), visit };
+        const answer = await releasedDocument(tx, who, visit.me, issued, visit.chart.state);
+        // Nor is one shown otherwise than it is now ticked: its doctor sees it as it is.
+        if (!command && tickedOtherwise(answer, showInApp)) throw documentIssued(row.documentId);
+        return { answer, visit };
       }
       assertDraft(held);
       assertMayTick(who, visit.row.branchId, showInApp);
@@ -205,7 +208,8 @@ export class IssuingService {
       const page = await prescriptionPage(tx, this, who, visit, row, draft.lines, body);
       await tickMedications(tx, id, medicationLineIds);
       const documentId = await this.#write(tx, actor, held, page, medicationLineIds.length);
-      await this.release.issued(tx, actor, { documentId, kind: 'prescription' }, showInApp);
+      const released = { ...actor, patientId: visit.chart.id };
+      await this.release.issued(tx, released, { documentId, kind: 'prescription' }, showInApp);
       const ticked = draft.lines.filter((l) => medicationLineIds.includes(l.id));
       if (ticked.length > 0) {
         if (visit.chart.state === 'archived') throw new ApiError(409, 'patient_archived');
@@ -223,7 +227,8 @@ export class IssuingService {
       });
       const document = await findDocument(tx, documentId);
       if (!document) throw new Error('a document issued and not found');
-      return { answer: await releasedDocument(tx, who, visit.me, document), visit };
+      const answer = await releasedDocument(tx, who, visit.me, document, visit.chart.state);
+      return { answer, visit };
     });
   }
 

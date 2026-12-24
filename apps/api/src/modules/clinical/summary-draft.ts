@@ -24,6 +24,13 @@ export function followUpWords(visitDay: string, date: string): string {
   return `بعد ${after}، ${on}`;
 }
 
+/** As a summary may be sent: a note may hold line ends and controls that a summary refuses. */
+const plainText = (text: string): string =>
+  text
+    .replaceAll(/\r\n?/g, '\n')
+    .replaceAll(/[^\P{Cc}\t\n]/gu, ' ')
+    .trim();
+
 export async function summaryDraft(
   tx: Tx,
   lists: DiagnosisLists,
@@ -37,7 +44,7 @@ export async function summaryDraft(
   const next = stands ? booked : await plannedFollowUpOf(tx, visit.id);
   return {
     found: diagnoses.map((d) => printedDiagnosis(diagnosisView(lists, d))).join('، '),
-    todo: plan?.text.trim() ?? '',
+    todo: plainText(plan?.text ?? ''),
     followUp: next ? followUpWords(wallClockOf(visit.createdAt, zone).date, next.date) : '',
   };
 }

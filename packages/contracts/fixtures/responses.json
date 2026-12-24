@@ -7786,6 +7786,16 @@
           "printed": null,
           "allowed": ["copy_lines"]
         },
+        "release": {
+          "state": "withdrawn",
+          "how": "by_doctor",
+          "at": "2026-12-22T09:20:00.000Z",
+          "byName": "د. سامر",
+          "openedAt": null,
+          "earlierOpenedAt": null,
+          "version": 2,
+          "allowed": ["show"]
+        },
         "page": {
           "kind": "prescription",
           "clinic": {

@@ -277,7 +277,8 @@ export class AttachmentsService {
         hiddenNote: note ?? null,
       });
       // What leaves the chart leaves the patient too; a restore shows it to the clinic alone.
-      await takeBack(tx, actor, { attachmentId: id }, 'file_hidden');
+      const from = { ...actor, patientId: chart.id };
+      await takeBack(tx, from, { attachmentId: id }, 'file_hidden');
       await auditVisit(tx, actor, 'clinical.attachment_hidden', id, {
         patientId: chart.id,
         version: hidden.version,

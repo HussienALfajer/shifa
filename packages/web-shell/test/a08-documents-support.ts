@@ -91,6 +91,16 @@ export const CANCELLED: Head = {
 
 export const documentView = (head: Head = HEAD, extra: Partial<View> = {}): View => ({
   document: head,
+  release: {
+    state: 'waiting_account',
+    how: 'by_itself',
+    at: at('10:00'),
+    byName: 'د. سامر',
+    openedAt: null,
+    earlierOpenedAt: null,
+    version: 1,
+    allowed: ['hide'],
+  },
   page: paper({
     number: head.number,
     mark:

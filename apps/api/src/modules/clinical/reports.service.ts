@@ -36,7 +36,7 @@ import { findDocument } from './documents-store.ts';
 import { activeHistory, lockHistory } from './history-store.ts';
 import { documentIssued } from './prescription-writes.ts';
 import { readsInChart } from './print-access.ts';
-import { assertMayTick, IssueRelease, releasedDocument } from './release-views.ts';
+import { assertMayTick, IssueRelease, releasedDocument, tickedOtherwise } from './release-views.ts';
 import { answersFor, saysTheSame } from './report-answers.ts';
 import { prefillOf, sawAllergies, startingAnswers } from './report-facts.ts';
 import {
@@ -296,7 +296,10 @@ export class ReportsService {
         if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued report without its document');
-        return { answer: await releasedDocument(tx, who, row.memberId, issued), held };
+        const answer = await releasedDocument(tx, who, row.memberId, issued, chart.state);
+        // Nor is one shown otherwise than it is now ticked: its doctor sees it as it is.
+        if (!command && tickedOtherwise(answer, showInApp)) throw documentIssued(row.documentId);
+        return { answer, held };
       }
       assertActive(chart);
       assertMayTick(who, row.branchId, showInApp);
@@ -326,7 +329,8 @@ export class ReportsService {
       });
       const document = await findDocument(tx, documentId);
       if (!document) throw new Error('a report issued and not found');
-      return { answer: await releasedDocument(tx, who, row.memberId, document), held };
+      const answer = await releasedDocument(tx, who, row.memberId, document, chart.state);
+      return { answer, held };
     });
     this.pdfs.nudge(who.scope);
     return head;
@@ -352,7 +356,8 @@ export class ReportsService {
       doctorMemberId: row.memberId,
       replacesDocumentId,
     });
-    await this.release.issued(tx, actor, { documentId: id, kind }, showInApp);
+    const released = { ...actor, patientId: row.patientId };
+    await this.release.issued(tx, released, { documentId: id, kind }, showInApp);
     await touchReport(tx, actor, row.id, { state: 'issued', documentId: id });
     await auditReport(tx, actor, 'clinical.document_issued', id, {
       patientId: chart.id,

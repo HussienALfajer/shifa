@@ -19,7 +19,7 @@ import {
   SafetySummary,
 } from './clinical-prescription-shapes.ts';
 import { PrescriptionParams } from './clinical-prescriptions.ts';
-import { IssuedDocument, releaseOffer } from './clinical-release-shapes.ts';
+import { IssuedDocument, Release, releaseOffer } from './clinical-release-shapes.ts';
 import { FrozenField, ReportContent } from './clinical-report-shapes.ts';
 import { ClinicalAge } from './clinical-shapes.ts';
 import { defineContract } from './define.ts';
@@ -205,6 +205,8 @@ export const DocumentPrint = z
 export const DocumentView = z
   .object({
     document: DocumentHead,
+    /** What the patient sees of it: a paper written outside a visit is shown and hidden from here. */
+    release: Release,
     page: PageData,
     /**
      * Null while the files cannot be read. A support session is sent no signature and no stamp.

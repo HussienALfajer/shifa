@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { cancelDirectly, memberWith } from '../appointments/support.ts';
+import { archive, registered } from '../patients/support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { put } from '../scheduling/support.ts';
 import { addOf, typed } from './diagnoses-support.ts';
@@ -70,7 +71,7 @@ describe('the draft (criterion 22)', () => {
       await saveOf(w, doctor.cookie, visitId, [
         section('chief_complaint', `${secret} في الشكوى`),
         section('assessment', `${secret} في التقييم`),
-        section('plan', 'راحة ثلاثة أيام'),
+        section('plan', 'راحة\r\nثلاثة\u0007أيام'),
       ]),
     );
     for (const text of ['التهاب بلعوم', 'فقر دم']) {
@@ -87,7 +88,8 @@ describe('the draft (criterion 22)', () => {
     const [year = '', month = '', day = ''] = date.split('-');
     expect(drafted(res)).toEqual({
       found: 'التهاب بلعوم، فقر دم',
-      todo: 'راحة ثلاثة أيام',
+      // As it may be sent: a line end is one character, another control a space.
+      todo: 'راحة\nثلاثة أيام',
       followUp: `بعد 7 أيام، يوم ${day}/${month}/${year}`,
     });
     expect(res.body).not.toContain(secret);
@@ -243,5 +245,50 @@ describe('beside the note', () => {
     w.clock.advanceBy(1000);
     released(await send(visitId, 1, { todo: 'راحة، ومراجعة التحليل' }));
     expect(await after()).toBeNull();
+  });
+
+  it('forgets the addendum when its doctor sends the same words again, with no new version', async () => {
+    const { visitId, patientId } = await signed();
+    const after = async () => (await releaseOf(w, doctor.cookie, visitId)).addendumAfter;
+    const checks = async () =>
+      (await clinicalAudit(tenantId(), 'clinical.release_changed'))
+        .map((r) => r.data as { subjectId?: string; because?: string })
+        .filter((d) => d.subjectId === visitId && d.because === 'checked');
+    const sent = released(await send(visitId, 0));
+    w.clock.advanceBy(1000);
+    added(await addendumOf(w, doctor.cookie, visitId));
+    expect(await after()).not.toBeNull();
+    w.clock.advanceBy(1000);
+    expect(released(await send(visitId, 1))).toEqual(sent);
+    expect(await after()).toBeNull();
+    expect(await checks()).toEqual([
+      { patientId, subject: 'summary', subjectId: visitId, version: 1, because: 'checked' },
+    ]);
+    // Nothing to read again: nothing is written.
+    released(await send(visitId, 1));
+    expect([(await checks()).length, (await versionsOf(visitId)).length]).toEqual([1, 1]);
+    // Another addendum asks again, and a new version starts afresh.
+    w.clock.advanceBy(1000);
+    added(await addendumOf(w, doctor.cookie, visitId));
+    expect(await after()).toBe(w.clock.now().toISOString());
+    released(await send(visitId, 1, { todo: 'غير ذلك' }));
+    w.clock.advanceBy(1000);
+    added(await addendumOf(w, doctor.cookie, visitId));
+    expect(await after()).toBe(w.clock.now().toISOString());
+  });
+
+  it('of an archived chart is taken back alone', async () => {
+    const chart = await registered(w.world, w.owner);
+    const { visitId } = await visitFor(w, doctor, chart.id);
+    await signedNow(w, doctor.cookie, visitId);
+    released(await send(visitId, 0));
+    const { statusCode } = await archive(w.world, w.owner, chart.id, chart.updatedAt);
+    expect(statusCode).toBe(200);
+    expect((await read(visitId))?.release.allowed).toEqual(['hide']);
+    const refusal = [409, 'patient_archived'];
+    expect(code(await draftRaw(w, doctor.cookie, visitId))).toEqual(refusal);
+    expect(code(await send(visitId, 1, { todo: 'غير ذلك' }))).toEqual(refusal);
+    expect(released(await take(visitId, 1))).toMatchObject({ state: 'withdrawn', allowed: [] });
+    expect(code(await send(visitId, 2))).toEqual(refusal);
   });
 });

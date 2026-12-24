@@ -1,10 +1,11 @@
 -- A-11b-03 (expand): row security, grants and the guard of what the clinic lets the patient see
--- (20261224203647_a11_patient_releases). Runs as shifa_owner, which is NOBYPASSRLS; the trigger runs
+-- (20261224204714_a11_patient_releases). Runs as shifa_owner, which is NOBYPASSRLS; the trigger runs
 -- as the caller, under its row security. That migration also widens the word check of
 -- clinical_command (scanned once).
 -- * patient_release (tenant, never deleted): patient_release_guard keeps its subject, moves it one
 --   version at a time, and shows neither a document cancelled as another patient's, nor a file hidden
---   in the chart, nor a summary of an unsigned visit.
+--   in the chart, nor a summary of an unsigned visit. What was shown is withdrawn, never `hidden`. At
+--   the same version only checked_at changes: a doctor read the summary again and left it.
 -- * patient_release_version (tenant, append-only): each version, a summary's words with it.
 -- * patient_app_setup (tenant): the owner's settings, changed in place.
 -- shifa_auth and shifa_platform reach none of them; the patient's own reads come with A-11b-04.
@@ -14,18 +15,25 @@ CREATE FUNCTION public.patient_release_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, public
   AS $$
 DECLARE
-  moves constant text[] := ARRAY['state', 'how', 'version', 'at', 'by'];
+  moves constant text[] := ARRAY['state', 'how', 'version', 'at', 'by', 'checked_at'];
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'a release is never deleted' USING ERRCODE = '42501';
   END IF;
   IF TG_OP = 'INSERT' THEN
-    IF NEW.version <> 1 OR NEW.state = 'withdrawn' THEN
+    IF NEW.version <> 1 OR NEW.state = 'withdrawn' OR NEW.checked_at IS NOT NULL THEN
       RAISE EXCEPTION 'a release starts at its first version' USING ERRCODE = '23514';
     END IF;
-  ELSIF NEW.version <> OLD.version + 1
+  ELSIF NEW.version = OLD.version THEN
+    IF NEW.checked_at IS NULL
+       OR (to_jsonb(NEW) - 'checked_at') IS DISTINCT FROM (to_jsonb(OLD) - 'checked_at') THEN
+      RAISE EXCEPTION 'a release changes one version at a time' USING ERRCODE = '42501';
+    END IF;
+  ELSIF NEW.version <> OLD.version + 1 OR NEW.checked_at IS NOT NULL
      OR (to_jsonb(NEW) - moves) IS DISTINCT FROM (to_jsonb(OLD) - moves) THEN
     RAISE EXCEPTION 'a release changes one version at a time' USING ERRCODE = '42501';
+  ELSIF OLD.state <> 'hidden' AND NEW.state = 'hidden' THEN
+    RAISE EXCEPTION 'what was shown is withdrawn' USING ERRCODE = '23514';
   END IF;
   IF NEW.state = 'shown' AND (
     EXISTS (SELECT 1 FROM public.clinical_document d
@@ -54,7 +62,7 @@ REVOKE ALL ON "patient_release" FROM shifa_app, shifa_auth, shifa_platform;
 --> statement-breakpoint
 GRANT SELECT, INSERT ON "patient_release" TO shifa_app;
 --> statement-breakpoint
-GRANT UPDATE (state, how, version, at, by) ON "patient_release" TO shifa_app;
+GRANT UPDATE (state, how, version, at, by, checked_at) ON "patient_release" TO shifa_app;
 --> statement-breakpoint
 CREATE POLICY patient_release_tenant_isolation ON "patient_release"
   USING (tenant_id = current_tenant_id())

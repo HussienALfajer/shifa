@@ -4,7 +4,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
-import { clinicalChart, holdChart } from '../patients/index.ts';
+import { type ClinicalChart, clinicalChart, holdChart } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { type DocumentRow, findDocument, lockDocument } from './documents-store.ts';
 import { type ClinicalWho, mayRead, mayWrite, readable, rolesIn } from './visit-access.ts';
@@ -14,7 +14,7 @@ export async function ownDocument(
   tx: Tx,
   who: ClinicalWho,
   id: string,
-): Promise<{ row: DocumentRow; me: string; archived: boolean }> {
+): Promise<{ row: DocumentRow; me: string; chart: ClinicalChart }> {
   const found = await findDocument(tx, id);
   if (!found) throw new NotFoundException();
   if (found.kind === 'prescription') {
@@ -38,5 +38,5 @@ export async function ownDocument(
   if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
     throw new ApiError(403, 'forbidden');
   }
-  return { row, me, archived: chart.state === 'archived' };
+  return { row, me, chart };
 }

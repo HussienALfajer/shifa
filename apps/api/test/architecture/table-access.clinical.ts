@@ -78,7 +78,7 @@ export const CLINICAL_EXCEPTIONS: Readonly<Record<string, string>> = {
   appointment:
     'read: a follow-up a doctor set counts as booked once the patient has a later appointment with them (A-12 criterion 25)',
   tenant:
-    'read: the patient app begins for a clinic no earlier than its first day (A-11b criterion 53)',
+    'read: the patient app begins for a clinic no earlier than its first day (A-11b criterion 24)',
   branch: 'read: the app’s settings name the branches without a waiting-room screen (A-11b-03)',
   queueScreen: 'read: a branch has a screen when one is paired there (A-11b-03)',
 };

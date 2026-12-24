@@ -91,6 +91,33 @@ describe('a release', () => {
     expect(await change({ state: 'shown', version: 3, how: 'by_doctor' })).toBeUndefined();
   });
 
+  it('is withdrawn once it was shown, never hidden as if it had not been', async () => {
+    expect(await add({ state: 'shown' })).toBeUndefined();
+    expect(await change({ state: 'hidden', version: 2 })).toBe('23514');
+    expect(await change({ state: 'withdrawn', version: 2 })).toBeUndefined();
+    expect(await change({ state: 'hidden', version: 3 })).toBe('23514');
+  });
+
+  it('is read again at its version, a shown summary alone, and forgets it at the next', async () => {
+    await add({ state: 'shown' });
+    expect(await change({ checkedAt: AT })).toBe('23514');
+    await inClinic((tx) =>
+      tx.update(visit).set({ state: 'signed', signedAt: AT, signedBy: ACTOR, version: 2 }),
+    );
+    const id = fixtureId('a summary read again');
+    const read = (set: Partial<Row>) =>
+      refusal(
+        inClinic((tx) => tx.update(patientRelease).set(set).where(eq(patientRelease.id, id))),
+      );
+    expect(await add({ ...SUMMARY, id, checkedAt: AT })).toBe('23514');
+    expect(await add({ ...SUMMARY, id })).toBeUndefined();
+    expect(await read({ checkedAt: AT })).toBeUndefined();
+    expect(await read({ checkedAt: AT, by: OTHER })).toBe('42501');
+    expect(await read({ checkedAt: null })).toBe('42501');
+    expect(await read({ version: 2 })).toBe('42501');
+    expect(await read({ version: 2, checkedAt: null })).toBeUndefined();
+  });
+
   it('is one per subject, and names exactly one', async () => {
     expect(await add()).toBeUndefined();
     expect(await add({ id: fixtureId('another release') })).toBe('23505');

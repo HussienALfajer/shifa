@@ -6,7 +6,6 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   RELEASE_RULES,
   type Release,
-  type ReleaseAction,
   type SendSummaryRequest,
   type SetReleaseRequest,
   type VisitRelease,
@@ -18,8 +17,9 @@ import { and, desc, eq, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { clinicRoles } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import type { ClinicalChart } from '../patients/index.ts';
+import { type ClinicalChart, clinicalChart } from '../patients/index.ts';
 import { AttachmentViews, assertActive, attachmentChart, rightsOn } from './attachment-views.ts';
 import { chartAttachments, lockAttachment } from './attachments-store.ts';
 import { auditedRead } from './chart-access.ts';
@@ -28,6 +28,7 @@ import type { DocumentRow } from './documents-store.ts';
 import { ownDocument } from './own-document.ts';
 import { ACCOUNT, PatientApp } from './patient-app.ts';
 import {
+  checkSummary,
   findRelease,
   type ReleaseActor,
   type ReleaseOf,
@@ -44,6 +45,7 @@ import {
   releasedDocuments,
   releaseView,
   showOrHide,
+  summaryActions,
 } from './release-views.ts';
 import { summaryDraft } from './summary-draft.ts';
 import {
@@ -67,9 +69,6 @@ interface Change {
   readonly hash: string;
 }
 
-const summaryActions = (row: ReleaseRow | undefined): ReleaseAction[] =>
-  row?.state === 'shown' ? ['edit', 'hide'] : ['show'];
-
 @Injectable()
 export class ReleasesService {
   constructor(
@@ -87,30 +86,41 @@ export class ReleasesService {
       const { row, chart, me } = visit;
       const release = await findRelease(tx, { visitId });
       const names = await namesOf(tx, [release]);
-      const allowed =
-        ownWritable(who, visit) && mayRelease(who, row.branchId) ? summaryActions(release) : [];
-      const own = await documentsOf(tx, eq(clinicalDocument.visitId, visitId));
+      const mine = ownWritable(who, visit) && mayRelease(who, row.branchId);
+      const allowed = mine ? summaryActions(release, chart.state) : [];
+      const own = (await documentsOf(tx, eq(clinicalDocument.visitId, visitId))).filter((d) =>
+        mayRead(who, d.branchId),
+      );
+      // Read through the visit's branch alone («مرضاي فقط» may hide the chart elsewhere): its own
+      // files, and nothing else of the chart.
+      const roles = clinicRoles(who.principal);
+      const whole = (await clinicalChart(tx, who.scope, roles, chart.id)) !== null;
+      const older = whole ? await this.#older(tx, who, visit) : [];
+      const files = (await chartAttachments(tx, chart.id)).filter(
+        (f) => whole || f.visitId === visitId,
+      );
+      const view = visitViewRow(who, row, requestId);
       const answer: VisitRelease = {
         summary: release
           ? { ...(await summaryOf(tx, release)), release: releaseView(release, names, allowed) }
           : null,
-        documents: await releasedDocuments(tx, who, me, own),
-        attachments: await this.#files(tx, who, chart),
-        older: await releasedDocuments(tx, who, me, await this.#older(tx, who, visit)),
+        documents: await releasedDocuments(tx, who, me, own, chart.state),
+        attachments: await this.#files(tx, who, chart, files),
+        older: await releasedDocuments(tx, who, me, older, chart.state),
         account: ACCOUNT,
         addendumAfter: await addendumAfter(tx, visitId, release),
       };
-      return { answer, row: visitViewRow(who, row, requestId) };
+      return { answer, row: { ...view, data: { ...view.data, part: 'release' } } };
     });
   }
 
-  /** The chart's files, each with what the patient sees of it. */
+  /** Files of the chart, each with what the patient sees of it. */
   async #files(
     tx: Tx,
     who: ClinicalWho,
     chart: ClinicalChart,
+    rows: Awaited<ReturnType<typeof chartAttachments>>,
   ): Promise<VisitRelease['attachments']> {
-    const rows = await chartAttachments(tx, chart.id);
     const rights = await rightsOn(tx, who, chart);
     const releases = await releasesOf(
       tx,
@@ -118,10 +128,11 @@ export class ReleasesService {
       rows.map((r) => r.id),
     );
     const names = await namesOf(tx, [...releases.values()]);
-    const may = rights.treats && mayReleaseFiles(who);
+    const may = await mayReleaseFiles(tx, who, rights.me, chart.id);
     return (await this.attachments.of(tx, who, chart, rows, rights)).map((file) => {
       const release = releases.get(file.id);
-      return { ...file, release: releaseView(release, names, may ? showOrHide(release) : []) };
+      const allowed = may ? showOrHide(release, chart.state) : [];
+      return { ...file, release: releaseView(release, names, allowed) };
     });
   }
 
@@ -146,6 +157,7 @@ export class ReleasesService {
     return auditedRead(this.tenants, who, async (tx) => {
       const visit = await readableVisit(tx, who, visitId);
       this.#assertSummary(who, visit);
+      assertActive(visit.chart);
       return {
         answer: await summaryDraft(tx, this.lists, visit.row),
         row: visitViewRow(who, visit.row, requestId),
@@ -169,18 +181,26 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      this.#assertSummary(who, await readable(tx, who, await lockVisit(tx, visitId)));
+      const visit = await readable(tx, who, await lockVisit(tx, visitId));
+      const { chart } = visit;
+      this.#assertSummary(who, visit);
       const of = { visitId };
       const row = await this.#changed(tx, who, change, command, of, async (before) => {
-        // The same words sent again are no new version for the patient to open.
+        assertActive(chart);
+        const actor = this.#actor(who, chart.id, requestId);
+        // The same words sent again are no new version for the patient to open: after an addendum,
+        // they say that its doctor read the summary again.
         const same =
           before?.state === 'shown' &&
           JSON.stringify(await summaryOf(tx, before)) === JSON.stringify(words);
-        if (same) return before;
+        if (same) {
+          const unread = (await addendumAfter(tx, visitId, before)) !== null;
+          return unread ? checkSummary(tx, actor, before) : before;
+        }
         const next = { state: 'shown', how: 'by_doctor', words } as const;
-        return writeRelease(tx, this.#actor(who, requestId), of, before, next);
+        return writeRelease(tx, actor, of, before, next);
       });
-      return releaseView(row, await namesOf(tx, [row]), summaryActions(row));
+      return releaseView(row, await namesOf(tx, [row]), summaryActions(row, chart.state));
     });
   }
 
@@ -200,16 +220,18 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      this.#assertSummary(who, await readable(tx, who, await lockVisit(tx, visitId)));
+      const visit = await readable(tx, who, await lockVisit(tx, visitId));
+      const { chart } = visit;
+      this.#assertSummary(who, visit);
       const of = { visitId };
       const row = await this.#changed(tx, who, change, command, of, async (before) => {
         if (!before) throw new NotFoundException();
         if (before.state !== 'shown') return before;
         const words = await summaryOf(tx, before);
         const next = { state: 'withdrawn', how: 'by_doctor', words } as const;
-        return writeRelease(tx, this.#actor(who, requestId), of, before, next);
+        return writeRelease(tx, this.#actor(who, chart.id, requestId), of, before, next);
       });
-      return releaseView(row, await namesOf(tx, [row]), summaryActions(row));
+      return releaseView(row, await namesOf(tx, [row]), summaryActions(row, chart.state));
     });
   }
 
@@ -229,16 +251,17 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      const { row: document } = await ownDocument(tx, who, id);
+      const { row: document, chart } = await ownDocument(tx, who, id);
       if (!mayRelease(who, document.branchId)) throw new ApiError(403, 'forbidden');
       const of = { documentId: id };
       const row = await this.#changed(tx, who, change, command, of, (before) => {
         if (shown && document.cancelReason === 'wrong_patient') {
           throw new ApiError(409, 'already_cancelled');
         }
-        return this.#shown(tx, who, of, before, shown, requestId);
+        return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);
       });
-      return releaseView(row, await namesOf(tx, [row]), actionsOn(document, row));
+      const allowed = actionsOn(document, row, chart.state);
+      return releaseView(row, await namesOf(tx, [row]), allowed);
     });
   }
 
@@ -263,30 +286,32 @@ export class ReleasesService {
       const chart = await attachmentChart(tx, who, file.patientId);
       const rights = await rightsOn(tx, who, chart);
       if (!rights.reads) throw new NotFoundException();
-      assertActive(chart);
-      if (!rights.treats || !mayReleaseFiles(who)) throw new ApiError(403, 'forbidden');
+      if (!(await mayReleaseFiles(tx, who, rights.me, chart.id))) {
+        throw new ApiError(403, 'forbidden');
+      }
       const of = { attachmentId: id };
       const row = await this.#changed(tx, who, change, command, of, (before) => {
         if (file.hiddenAt !== null) throw new ApiError(409, 'file_hidden');
-        return this.#shown(tx, who, of, before, shown, requestId);
+        return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);
       });
-      const allowed = file.hiddenAt === null ? showOrHide(row) : [];
+      const allowed = file.hiddenAt === null ? showOrHide(row, chart.state) : [];
       return releaseView(row, await namesOf(tx, [row]), allowed);
     });
   }
 
-  /** Shown or hidden by the doctor; already so: as it is. */
+  /** Shown or hidden by the doctor; already so: as it is. An archived chart shows nothing more. */
   async #shown(
     tx: Tx,
-    who: ClinicalWho,
+    actor: ReleaseActor,
+    chart: ClinicalChart,
     of: ReleaseOf,
     before: ReleaseRow | undefined,
     shown: boolean,
-    requestId: string,
   ): Promise<ReleaseRow | undefined> {
+    if (shown) assertActive(chart);
     if ((before?.state === 'shown') === shown) return before;
     const state = shown ? 'shown' : 'withdrawn';
-    return writeRelease(tx, this.#actor(who, requestId), of, before, { state, how: 'by_doctor' });
+    return writeRelease(tx, actor, of, before, { state, how: 'by_doctor' });
   }
 
   /**
@@ -332,8 +357,9 @@ export class ReleasesService {
     if (visit.row.state !== 'signed') throw new ApiError(409, 'not_signed');
   }
 
-  #actor({ scope: { tenantId, userId } }: ClinicalWho, requestId: string): ReleaseActor {
-    return { tenantId, userId, requestId, at: this.clock.now() };
+  #actor({ scope }: ClinicalWho, patientId: string, requestId: string): ReleaseActor {
+    const { tenantId, userId } = scope;
+    return { tenantId, patientId, userId, requestId, at: this.clock.now() };
   }
 }
 
@@ -347,7 +373,7 @@ function documentsOf(tx: Tx, where: ReturnType<typeof and>, limit = 1000): Promi
     .limit(limit);
 }
 
-/** The last addendum after the summary the patient sees: its doctor checks the summary (gap 20). */
+/** The last addendum since its doctor last read the summary the patient sees (gap 20). */
 async function addendumAfter(
   tx: Tx,
   visitId: string,
@@ -358,7 +384,7 @@ async function addendumAfter(
   const [last] = await tx
     .select({ writtenAt })
     .from(visitAddendum)
-    .where(and(eq(visitAddendum.visitId, visitId), gt(writtenAt, release.at)))
+    .where(and(eq(visitAddendum.visitId, visitId), gt(writtenAt, release.checkedAt ?? release.at)))
     .orderBy(desc(writtenAt))
     .limit(1);
   return last?.writtenAt.toISOString() ?? null;

@@ -19,6 +19,7 @@ import {
   type Body,
   cancelled,
   cancelRaw,
+  documentOf,
   documentRows,
   draftOf,
   issueRaw,
@@ -45,6 +46,7 @@ import {
   issueReport,
   type Kind,
   report,
+  reportIssued,
   reportOf,
   saveReport,
   seenIn,
@@ -195,7 +197,7 @@ describe('at the issue (criterion 21)', () => {
 
 describe('hiding and showing a paper', () => {
   it('goes one version at a time, each kept, by its doctor', async () => {
-    const { id, visitId } = await paper();
+    const { id, visitId, patientId } = await paper();
     await signedNow(w, doctor.cookie, visitId);
     const hidden = released(await set(id, false, 1));
     expect(hidden).toMatchObject({
@@ -219,10 +221,11 @@ describe('hiding and showing a paper', () => {
     const audit = (await clinicalAudit(tenantId(), 'clinical.release_changed')).filter(
       (r) => (r.data as { subjectId?: string }).subjectId === id,
     );
+    const of = { patientId, subject: 'document', subjectId: id };
     expect(audit.map((r) => r.data)).toEqual([
-      expect.objectContaining({ version: 1, state: 'shown', because: 'issue' }),
-      { subject: 'document', subjectId: id, state: 'withdrawn', how: 'by_doctor', version: 2 },
-      { subject: 'document', subjectId: id, state: 'shown', how: 'by_doctor', version: 3 },
+      { ...of, version: 1, state: 'shown', how: 'by_itself', because: 'issue' },
+      { ...of, version: 2, state: 'withdrawn', how: 'by_doctor' },
+      { ...of, version: 3, state: 'shown', how: 'by_doctor' },
     ]);
   });
 
@@ -256,7 +259,37 @@ describe('hiding and showing a paper', () => {
   });
 });
 
-describe('a cancelled paper (criteria 24, 53)', () => {
+describe('a paper reached by itself', () => {
+  it('written outside a visit, says what the patient sees of it and is hidden from there', async () => {
+    const chart = await registered(w.world, w.owner);
+    const { id } = await reportIssued(w, doctor.cookie, chart.id, 'sick_leave');
+    const view = await documentOf(w, doctor.cookie, id);
+    expect(view.visitId).toBeNull();
+    expect(view.release).toMatchObject({ state: 'waiting_account', version: 1, allowed: ['hide'] });
+    const hidden = released(await set(id, false, view.release.version));
+    expect((await documentOf(w, doctor.cookie, id)).release).toEqual(hidden);
+    expect((await documentOf(w, assistant.cookie, id)).release).toEqual({ ...hidden, allowed: [] });
+  });
+
+  it('is not issued a second time with another tick', async () => {
+    const { visitId, patientId } = await visitFor(w, doctor);
+    const rx = await draftOf(w, doctor.cookie, visitId, [line(PARACETAMOL)]);
+    const leave = await draftReport('sick_leave', visitId, patientId);
+    const again = [
+      (body: Body) => issueRaw(w, doctor.cookie, rx.id, rx.version, body),
+      (body: Body) => issueReport(w, doctor.cookie, leave.id, leave.version, body),
+    ];
+    for (const issue of again) {
+      const first = issuedWith(await issue({ showInApp: true }));
+      expect(issuedWith(await issue({ showInApp: true }))).toEqual(first);
+      expect(issuedWith(await issue({}))).toEqual(first);
+      expect(code(await issue({ showInApp: false }))).toEqual([409, 'document_issued']);
+      expect(await versionsOf(first.id)).toHaveLength(1);
+    }
+  });
+});
+
+describe('a cancelled paper (criteria 23, 70)', () => {
   it('leaves the app at once as another patient’s, and never comes back', async () => {
     const { id, visitId } = await paper();
     cancelled(await cancelRaw(w, doctor.cookie, id, { reasonKey: 'wrong_patient' }));
@@ -313,11 +346,12 @@ describe('who reads and who changes', () => {
     const views = async () =>
       (await clinicalAudit(tenantId(), 'clinical.visit_viewed')).filter(
         (r) => (r.data as { visitId?: string }).visitId === visitId,
-      ).length;
+      );
     const before = await views();
     const { documents } = await releaseOf(w, tab, visitId);
     expect(documents[0]?.release.allowed).toEqual([]);
-    expect(await views()).toBe(before + 1);
+    const [row, ...more] = (await views()).slice(before.length);
+    expect([row?.data, more]).toEqual([expect.objectContaining({ part: 'release' }), []]);
     expect((await setRaw(w, tab, 'documents', id, false, 1)).statusCode).toBe(403);
   });
 
@@ -336,7 +370,10 @@ describe('who reads and who changes', () => {
     await signedNow(w, doctor.cookie, visitId);
     const { statusCode } = await archive(w.world, w.owner, chart.id, chart.updatedAt);
     expect(statusCode).toBe(200);
-    expect(released(await set(id, false, 1)).state).toBe('withdrawn');
+    expect(released(await set(id, false, 1))).toMatchObject({ state: 'withdrawn', allowed: [] });
+    expect(code(await set(id, true, 2))).toEqual([409, 'patient_archived']);
+    const { documents } = await releaseOf(w, doctor.cookie, visitId);
+    expect(documents.map((d) => d.release.allowed)).toEqual([[]]);
   });
 });
 

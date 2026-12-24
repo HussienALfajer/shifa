@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "a8348e2e-de3e-458e-83b1-1dc7b62ae8c3",
+  "id": "7b414de4-ea52-4992-9d26-49229e47325e",
   "prevIds": [
     "c8dd2e16-047a-42ea-aaf4-5039f8158393"
   ],
@@ -715,6 +715,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "patient_release",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "patient_release_version",
         "name": "tenant_id",
         "type": "uuid",
@@ -1170,7 +1186,7 @@
         "schema": "public",
         "table": "patient_release",
         "name": "patient_release_check",
-        "value": "\"state\" in ('hidden', 'shown', 'withdrawn') and \"how\" in ('by_itself', 'by_doctor') and \"version\" >= 1 and (\"subject\" = 'document' or \"how\" = 'by_doctor')",
+        "value": "\"state\" in ('hidden', 'shown', 'withdrawn') and \"how\" in ('by_itself', 'by_doctor') and \"version\" >= 1 and (\"subject\" = 'document' or \"how\" = 'by_doctor') and (\"checked_at\" is null or (\"subject\" = 'summary' and \"state\" = 'shown'))",
         "entityType": "checks"
       }
     },

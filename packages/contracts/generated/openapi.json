@@ -9694,6 +9694,9 @@
             },
             "type": "array"
           },
+          "release": {
+            "$ref": "#/components/schemas/Release"
+          },
           "visitId": {
             "anyOf": [
               {
@@ -9709,6 +9712,7 @@
         },
         "required": [
           "document",
+          "release",
           "page",
           "images",
           "patientId",

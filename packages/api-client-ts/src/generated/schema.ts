@@ -9151,6 +9151,7 @@ export interface components {
             /** Format: uuid */
             patientId: string;
             prints: components["schemas"]["DocumentPrint"][];
+            release: components["schemas"]["Release"];
             visitId: string | null;
         };
         Dose: {

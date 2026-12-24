@@ -6,6 +6,7 @@ import type { IssuedDocument, Release, ReleaseAction } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
+import { type ClinicalChart, chartsTreatedBy } from '../patients/index.ts';
 import { type DocumentRow, documentHeads } from './documents-store.ts';
 import { ACCOUNT, PatientApp } from './patient-app.ts';
 import {
@@ -22,9 +23,20 @@ export const mayRelease = (who: ClinicalWho, branchId: string): boolean =>
   who.principal.support === undefined &&
   who.permissions.holdsIn(who.principal, 'clinical.release', branchId);
 
-/** The same of a chart, which is in no branch: through any role of the clinic. */
-export const mayReleaseFiles = (who: ClinicalWho): boolean =>
-  who.principal.support === undefined && who.permissions.holds(who.principal, 'clinical.release');
+/**
+ * The same of a chart's files, which are in no branch: a doctor who treats the patient, through any
+ * role of the clinic. Of an archived chart too, so that a file can still be taken back.
+ */
+export const mayReleaseFiles = async (
+  tx: Tx,
+  who: ClinicalWho,
+  me: string | null,
+  chartId: string,
+): Promise<boolean> =>
+  who.principal.support === undefined &&
+  who.permissions.holds(who.principal, 'clinical.release') &&
+  who.permissions.holds(who.principal, 'clinical.notes.write') &&
+  (await chartsTreatedBy(tx, me, [chartId])).has(chartId);
 
 /** 403 for who ticks or unticks «يظهر في تطبيق المريض» without the right to. */
 export function assertMayTick(
@@ -69,23 +81,36 @@ export const namesOf = (tx: Tx, rows: readonly (ReleaseRow | undefined)[]) =>
     rows.flatMap((r) => (r ? [r.by] : [])),
   );
 
-/** What may be done with a paper or a file by who may. */
-export const showOrHide = (row: ReleaseRow | undefined): ReleaseAction[] => [
-  row?.state === 'shown' ? 'hide' : 'show',
-];
+type ChartState = ClinicalChart['state'];
+
+/** What may be done with a paper or a file by who may: from an archived chart, taken back alone. */
+export const showOrHide = (row: ReleaseRow | undefined, chart: ChartState): ReleaseAction[] =>
+  row?.state === 'shown' ? ['hide'] : chart === 'active' ? ['show'] : [];
+
+export const summaryActions = (row: ReleaseRow | undefined, chart: ChartState): ReleaseAction[] =>
+  row?.state === 'shown' && chart === 'active' ? ['edit', 'hide'] : showOrHide(row, chart);
 
 /** A document cancelled as another patient's is never shown again. */
 export const actionsOn = (
   { cancelReason }: Pick<DocumentRow, 'cancelReason'>,
   row: ReleaseRow | undefined,
-): ReleaseAction[] => (cancelReason === 'wrong_patient' ? [] : showOrHide(row));
+  chart: ChartState,
+): ReleaseAction[] => (cancelReason === 'wrong_patient' ? [] : showOrHide(row, chart));
 
-/** Documents with what the patient sees of each, in the order given. */
+/** Whether an issued document is shown now otherwise than its doctor asks at a second press. */
+export const tickedOtherwise = (
+  { release: { state } }: IssuedDocument,
+  showInApp: boolean | undefined,
+): boolean =>
+  showInApp !== undefined && (state === 'shown' || state === 'waiting_account') !== showInApp;
+
+/** Documents of one chart with what the patient sees of each, in the order given. */
 export async function releasedDocuments(
   tx: Tx,
   who: ClinicalWho,
   me: string | null,
   rows: readonly DocumentRow[],
+  chart: ChartState,
 ): Promise<IssuedDocument[]> {
   const heads = await documentHeads(tx, who, me, rows);
   const releases = await releasesOf(
@@ -98,7 +123,7 @@ export async function releasedDocuments(
     const head = heads.get(row.id);
     if (!head) throw new Error('no head of a document');
     const release = releases.get(row.id);
-    const allowed = releasesDocument(who, me, row) ? actionsOn(row, release) : [];
+    const allowed = releasesDocument(who, me, row) ? actionsOn(row, release, chart) : [];
     return { ...head, release: releaseView(release, names, allowed) };
   });
 }
@@ -108,8 +133,9 @@ export async function releasedDocument(
   who: ClinicalWho,
   me: string | null,
   row: DocumentRow,
+  chart: ChartState,
 ): Promise<IssuedDocument> {
-  const [document] = await releasedDocuments(tx, who, me, [row]);
+  const [document] = await releasedDocuments(tx, who, me, [row], chart);
   if (!document) throw new Error('no head of a document');
   return document;
 }

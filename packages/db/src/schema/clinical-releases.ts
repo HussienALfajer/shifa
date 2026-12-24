@@ -61,6 +61,8 @@ export const patientRelease = pgTable(
     at: at('at').notNull(),
     /** The user who changed it last (no foreign key). */
     by: uuid('by').notNull(),
+    /** When a doctor last read a shown summary and left its words as they were (criterion 55). */
+    checkedAt: at('checked_at'),
   },
   (t) => [
     primaryKey({ name: 'patient_release_pkey', columns: [t.tenantId, t.id] }),
@@ -90,7 +92,7 @@ export const patientRelease = pgTable(
     }),
     check(
       'patient_release_check',
-      sql`${t.state} in (${words(RELEASE_STATES)}) and ${t.how} in (${words(RELEASE_HOWS)}) and ${t.version} >= 1 and (${t.subject} = 'document' or ${t.how} = 'by_doctor')`,
+      sql`${t.state} in (${words(RELEASE_STATES)}) and ${t.how} in (${words(RELEASE_HOWS)}) and ${t.version} >= 1 and (${t.subject} = 'document' or ${t.how} = 'by_doctor') and (${t.checkedAt} is null or (${t.subject} = 'summary' and ${t.state} = 'shown'))`,
     ),
     check(
       'patient_release_subject_check',

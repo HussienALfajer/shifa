@@ -35,8 +35,9 @@ import {
   writeLines,
 } from './prescription-store.ts';
 import { auditRx, type RxActor, signalRx } from './prescription-writes.ts';
-import { readsInChart } from './print-access.ts';
+import { chartRead } from './print-access.ts';
 import { takeBack } from './release-store.ts';
+import { releasedDocument } from './release-views.ts';
 import { beginReplacement, replacementReport } from './reports-store.ts';
 import { saidOf } from './rx-lines.ts';
 import type { ClinicalWho } from './visit-access.ts';
@@ -65,9 +66,10 @@ export class DocumentsService {
     if (!this.#reads.take(scope)) throw new ApiError(429, 'rate_limited');
     const { view, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findDocument(tx, id);
-      if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();
+      const chart = row && (await chartRead(tx, who, row));
+      if (!row || !chart) throw new NotFoundException();
       const me = await memberOfUser(tx, scope.userId);
-      const document = await documentHead(tx, who, me, row);
+      const { release, ...document } = await releasedDocument(tx, who, me, row, chart.state);
       // One issued before copies were kept is owed its own from its first opening.
       if (document.storedCopy === 'pending' && scope.readOnly !== true) {
         const { tenantId } = scope;
@@ -81,6 +83,7 @@ export class DocumentsService {
       const page = await pageOf(tx, row, cancelledMark(row));
       const view = {
         document,
+        release,
         page,
         patientId: row.patientId,
         visitId: row.visitId,
@@ -109,7 +112,7 @@ export class DocumentsService {
     const hash = this.hashes.of([id, reasonKey, note, body.endMedications, replace]);
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
-      const { row, me, archived } = await ownDocument(tx, who, id);
+      const { row, me, chart } = await ownDocument(tx, who, id);
       if (command) {
         const same =
           command.kind === 'document_cancel' &&
@@ -126,13 +129,14 @@ export class DocumentsService {
       const ofPrescription = row.kind === 'prescription';
       // Only a prescription added medications. A report's draft is not written on such a chart.
       const ending = ofPrescription && body.endMedications;
-      if (archived && (ending || (replace && !ofPrescription))) {
+      if (chart.state === 'archived' && (ending || (replace && !ofPrescription))) {
         throw new ApiError(409, 'patient_archived');
       }
       const cancelled = await cancelDocument(tx, actor, id, { reasonKey, note });
       // Another patient's paper leaves the app at once; any other stays there, marked (A-11b-03).
       if (reasonKey === 'wrong_patient') {
-        await takeBack(tx, actor, { documentId: id }, 'wrong_patient');
+        const from = { ...actor, patientId: row.patientId };
+        await takeBack(tx, from, { documentId: id }, 'wrong_patient');
       }
       let ended = 0;
       if (ending) {

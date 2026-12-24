@@ -26,8 +26,9 @@ CREATE TABLE "patient_release" (
 	"version" integer DEFAULT 1 NOT NULL,
 	"at" timestamp with time zone NOT NULL,
 	"by" uuid NOT NULL,
+	"checked_at" timestamp with time zone,
 	CONSTRAINT "patient_release_pkey" PRIMARY KEY("tenant_id","id"),
-	CONSTRAINT "patient_release_check" CHECK ("state" in ('hidden', 'shown', 'withdrawn') and "how" in ('by_itself', 'by_doctor') and "version" >= 1 and ("subject" = 'document' or "how" = 'by_doctor')),
+	CONSTRAINT "patient_release_check" CHECK ("state" in ('hidden', 'shown', 'withdrawn') and "how" in ('by_itself', 'by_doctor') and "version" >= 1 and ("subject" = 'document' or "how" = 'by_doctor') and ("checked_at" is null or ("subject" = 'summary' and "state" = 'shown'))),
 	CONSTRAINT "patient_release_subject_check" CHECK ("subject" in ('document', 'attachment', 'summary') and ("subject" = 'document') = ("document_id" is not null) and ("subject" = 'attachment') = ("attachment_id" is not null) and ("subject" = 'summary') = ("visit_id" is not null))
 );
 --> statement-breakpoint

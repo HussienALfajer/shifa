@@ -24,6 +24,8 @@ export type ReleaseOf =
 
 export interface ReleaseActor {
   readonly tenantId: string;
+  /** The chart it is of now, for the audit row. */
+  readonly patientId: string;
   readonly userId: string;
   readonly requestId: string;
   readonly at: Date;
@@ -75,7 +77,7 @@ export async function summaryOf(tx: Tx, release: ReleaseRow): Promise<VisitSumma
 /** The next version of `before`, or the first; `because`: what else in the clinic caused it. */
 export async function writeRelease(
   tx: Tx,
-  { tenantId, userId, requestId, at }: ReleaseActor,
+  { tenantId, patientId, userId, requestId, at }: ReleaseActor,
   of: ReleaseOf,
   before: ReleaseRow | undefined,
   next: {
@@ -91,7 +93,7 @@ export async function writeRelease(
   const [row] = before
     ? await tx
         .update(patientRelease)
-        .set({ ...now, version: before.version + 1 })
+        .set({ ...now, version: before.version + 1, checkedAt: null })
         .where(eq(patientRelease.id, before.id))
         .returning()
     : await tx
@@ -113,6 +115,7 @@ export async function writeRelease(
     event: 'clinical.release_changed',
     requestId,
     data: {
+      patientId,
       subject,
       subjectId: id,
       state,
@@ -120,6 +123,29 @@ export async function writeRelease(
       version: row.version,
       ...(because === undefined ? {} : { because }),
     },
+  });
+  return row;
+}
+
+/** Its doctor read a shown summary again and left it: no version, nothing new for the patient. */
+export async function checkSummary(
+  tx: Tx,
+  { tenantId, patientId, userId, requestId, at }: ReleaseActor,
+  { id, visitId, version }: ReleaseRow,
+): Promise<ReleaseRow> {
+  const [row] = await tx
+    .update(patientRelease)
+    .set({ checkedAt: at })
+    .where(eq(patientRelease.id, id))
+    .returning();
+  if (!row) throw new Error('release not written');
+  await tx.insert(auditEvent).values({
+    tenantId,
+    actorId: userId,
+    targetId: id,
+    event: 'clinical.release_changed',
+    requestId,
+    data: { patientId, subject: 'summary', subjectId: visitId, version, because: 'checked' },
   });
   return row;
 }
