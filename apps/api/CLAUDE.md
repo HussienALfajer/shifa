@@ -30,7 +30,7 @@ NestJS 12 on Fastify, one modular monolith (ADR-0003). Rules for code here: `.cl
 
 ## Commands
 - `pnpm --filter @shifa/api test` (Docker for the `db` project), `build` (tsdown → `dist/main.js`), `boot-check` (after `build`; also in `verify:full`).
-- Run locally: `pnpm start` (keys of `.env.example`).
+- Locally: `pnpm start` (`.env.example`).
 
 ## Build
 Decorators need metadata (no Node type stripping), so tsdown bundles `src/` and `@shifa/*`; npm packages stay external and must be in this package's `dependencies` (hence `pg`).

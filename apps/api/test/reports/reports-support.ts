@@ -24,9 +24,9 @@ import {
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq, sql } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
-import { errorCode } from '../team/support.ts';
 import { at, get, post } from '../queue/support.ts';
 import type { TestApp } from '../support.ts';
+import { errorCode } from '../team/support.ts';
 
 /** What the reports need of a world: its app and its clinic. */
 export interface Asked {

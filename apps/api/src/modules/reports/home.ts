@@ -23,8 +23,8 @@ import { money } from './report-parts.ts';
 import {
   type ClinicFacts,
   idList,
-  RIGHT_OF,
   type ReportScope,
+  RIGHT_OF,
   readable,
   reportScope,
   type Who,

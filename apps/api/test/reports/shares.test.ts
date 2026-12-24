@@ -3,7 +3,7 @@
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { sharedRows, shareByWeight } from '../../src/modules/reports/shares.ts';
+import { shareByWeight, sharedRows } from '../../src/modules/reports/shares.ts';
 import { randomOf } from './random.ts';
 
 describe('shareByWeight', () => {

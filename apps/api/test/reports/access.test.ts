@@ -12,7 +12,6 @@ import type { TenantDb } from '../../src/access/index.ts';
 import type { Who } from '../../src/modules/reports/report-scope.ts';
 import { ReportsService } from '../../src/modules/reports/reports.service.ts';
 import { ApiError } from '../../src/platform/errors.ts';
-import { activeMember } from '../queue/support.ts';
 import { setKey } from '../billing/payments-support.ts';
 import {
   amounts,
@@ -25,6 +24,7 @@ import {
   sessionOf,
   sessionWorld,
 } from '../billing/sessions-support.ts';
+import { activeMember } from '../queue/support.ts';
 import {
   type Asked,
   allRows,
