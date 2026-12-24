@@ -119,10 +119,9 @@ export function footOf({ footer, address, phones }: Clinic, layout: PrintLayout)
     const bottom = Math.max(LEAST_BOTTOM_MM, layout.bottomMm);
     return `<div class="pageno">${PAGE_NUMBER}</div>${empty(bottom)}`;
   }
-  const said = [
-    ...[footer, address].filter((t) => t !== null).map(bdi),
-    ...phones.map(ltr),
-  ].join(' · ');
+  const said = [...[footer, address].filter((t) => t !== null).map(bdi), ...phones.map(ltr)].join(
+    ' · ',
+  );
   return `<div class="foot"><span>${said}</span><span>${PAGE_NUMBER}</span></div>`;
 }
 

@@ -141,7 +141,9 @@ beforeAll(async () => {
   // A-08-04: printed, listed by the patient's name, its copy made and refused by the missing store.
   const command = () => ({ commandId: randomUUID() });
   expect((await send('POST', `${document}/prints`, command())).status).toBe(200);
-  await db.execute(sql`alter table document_print add constraint refused check (mark = 'x') not valid`);
+  await db.execute(
+    sql`alter table document_print add constraint refused check (mark = 'x') not valid`,
+  );
   expect((await send('POST', `${document}/prints`, command())).status).toBe(500);
   await db.execute(sql`alter table document_print drop constraint refused`);
   const list = { query: SECRETS.given, doctorId: null, state: null };

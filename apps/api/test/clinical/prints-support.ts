@@ -2,7 +2,13 @@
 // against their contracts, and the rows behind them read as the superuser.
 import { randomUUID } from 'node:crypto';
 import { BlankSheet, PrintedDocument, TodayDocument, TodayDocuments } from '@shifa/contracts';
-import { clinicalDocument, documentPdf, documentPrint, realtimeOutbox, storedFile } from '@shifa/db';
+import {
+  clinicalDocument,
+  documentPdf,
+  documentPrint,
+  realtimeOutbox,
+  storedFile,
+} from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
@@ -65,10 +71,7 @@ export const filesOfDocuments = (tenantId: string): Promise<number> =>
     and(eq(storedFile.tenantId, tenantId), eq(storedFile.purpose, 'document')),
   );
 export const keptCopies = (tenantId: string): Promise<number> =>
-  db().$count(
-    documentPdf,
-    and(eq(documentPdf.tenantId, tenantId), isNotNull(documentPdf.fileId)),
-  );
+  db().$count(documentPdf, and(eq(documentPdf.tenantId, tenantId), isNotNull(documentPdf.fileId)));
 
 /** Rewrites when and where a document was issued, past its guard. */
 export async function moveDocument(

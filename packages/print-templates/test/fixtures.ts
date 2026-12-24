@@ -59,9 +59,13 @@ export const free = (named: string, instruction: string): RxLineContent => ({
 });
 
 export const THREE = [
-  line(drug('Paracetamol', '500 mg', 'tablet'), 'حبة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة 5 أيام', {
-    count: 15,
-  }),
+  line(
+    drug('Paracetamol', '500 mg', 'tablet'),
+    'حبة واحدة · 3 مرات يوميًا · بعد الطعام · لمدة 5 أيام',
+    {
+      count: 15,
+    },
+  ),
   line(drug('Chlorhexidine', '0.12%', 'mouthwash'), '15 مل · مرتين يوميًا · لمدة 7 أيام', {
     note: 'لا تُبتلع',
   }),
@@ -69,9 +73,18 @@ export const THREE = [
 ];
 export const LONG_NAME = 'Aluminium hydroxide + Magnesium hydroxide + Simeticone';
 const LONG = [
-  line(drug(LONG_NAME, '200 mg + 200 mg + 25 mg/5 mL', 'suspension'), '10 مل · 3 مرات يوميًا · بعد الطعام · لمدة 10 أيام'),
-  line(drug('Amoxicillin + Clavulanic acid', '625 mg', 'tablet'), 'حبة واحدة · 3 مرات يوميًا · مع الطعام · لمدة 7 أيام', { count: 21 }),
-  line(drug(null, null, 'lozenge', 'عسل وليمون'), 'قرص واحد · 4 مرات يوميًا · لمدة 5 أيام', { count: 20 }),
+  line(
+    drug(LONG_NAME, '200 mg + 200 mg + 25 mg/5 mL', 'suspension'),
+    '10 مل · 3 مرات يوميًا · بعد الطعام · لمدة 10 أيام',
+  ),
+  line(
+    drug('Amoxicillin + Clavulanic acid', '625 mg', 'tablet'),
+    'حبة واحدة · 3 مرات يوميًا · مع الطعام · لمدة 7 أيام',
+    { count: 21 },
+  ),
+  line(drug(null, null, 'lozenge', 'عسل وليمون'), 'قرص واحد · 4 مرات يوميًا · لمدة 5 أيام', {
+    count: 20,
+  }),
 ];
 const MORE = ['Azithromycin', 'Omeprazole', 'Loratadine', 'Amlodipine'].map((latin) =>
   line(drug(latin, '10 mg', 'capsule'), 'كبسولة واحدة · مرة يوميًا · لمدة 7 أيام', { count: 7 }),
@@ -90,7 +103,10 @@ export const LONG_LINES = LONG;
 export const ADVICE =
   'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس أو استمرت الحرارة أكثر من 3 أيام.';
 
-export const page = (extra: Partial<PageData> = {}, layout: Partial<PrintLayout> = {}): PageData => ({
+export const page = (
+  extra: Partial<PageData> = {},
+  layout: Partial<PrintLayout> = {},
+): PageData => ({
   kind: 'prescription',
   clinic: {
     name: 'عيادة الشفاء التجريبية',

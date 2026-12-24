@@ -60,7 +60,8 @@ export async function convertToPdf(
     throw new PdfServiceError('the PDF service did not answer');
   }
   // Its error text may quote the page: the status alone is told.
-  if (!response.ok) throw new PdfServiceError(`the PDF service answered ${String(response.status)}`);
+  if (!response.ok)
+    throw new PdfServiceError(`the PDF service answered ${String(response.status)}`);
   if (!pdf.subarray(0, PDF_START.length).equals(PDF_START)) {
     throw new PdfServiceError('the PDF service answered no PDF');
   }

@@ -2,7 +2,13 @@
 // clinic's letterhead and choices around an invented doctor and patient. Never a real signature.
 import type { Drug, PageData, PrintLayout, RxLineContent } from '@shifa/contracts';
 
-const drug = (id: string, nameLatin: string, nameAr: string, strength: string, form: Drug['form']) =>
+const drug = (
+  id: string,
+  nameLatin: string,
+  nameAr: string,
+  strength: string,
+  form: Drug['form'],
+) =>
   ({
     source: 'platform',
     id,

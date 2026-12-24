@@ -28,10 +28,12 @@ export class PrintBranding {
     { printedName, logoId }: { printedName: string; logoId: string | null },
   ): Promise<ReceiptBranding> {
     if (logoId === null) return { printedName, logo: null };
-    const read = this.files.onPage(scope, logoId, 'logo', { clean: false }).catch((err: unknown) => {
-      this.#log.warn({ err: describeError(err), fileId: logoId }, 'no logo for a receipt');
-      return null;
-    });
+    const read = this.files
+      .onPage(scope, logoId, 'logo', { clean: false })
+      .catch((err: unknown) => {
+        this.#log.warn({ err: describeError(err), fileId: logoId }, 'no logo for a receipt');
+        return null;
+      });
     let timer: NodeJS.Timeout | undefined;
     const late = new Promise<null>((resolve) => {
       timer = setTimeout(() => {

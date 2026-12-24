@@ -53,8 +53,7 @@ export async function chartDocuments(
         inArray(branchId, [...branches]),
         inArray(kind, [...kinds]),
         doctorId === undefined ? undefined : eq(doctorMemberId, doctorId),
-        before &&
-          or(lt(issuedAt, before.at), and(eq(issuedAt, before.at), lt(id, before.id))),
+        before && or(lt(issuedAt, before.at), and(eq(issuedAt, before.at), lt(id, before.id))),
       ),
     )
     .orderBy(desc(issuedAt), desc(id))

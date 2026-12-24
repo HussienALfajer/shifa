@@ -3,16 +3,7 @@
 // allergy check, its reasons, a phone of the patient or a price.
 import type { PageData, PageImages, RxLineContent } from '@shifa/contracts';
 import { footOf, headOf, paperClass, type Sheet, signature } from './parts.ts';
-import {
-  ageText,
-  bdi,
-  dayText,
-  esc,
-  FORM_TEXT,
-  ltr,
-  momentText,
-  SEX_TEXT,
-} from './text.ts';
+import { ageText, bdi, dayText, esc, FORM_TEXT, ltr, momentText, SEX_TEXT } from './text.ts';
 
 const field = (label: string, value: string, className = '') =>
   `<div${className === '' ? '' : ` class="${className}"`}><span class="k">${label}:</span><b>${value}</b></div>`;

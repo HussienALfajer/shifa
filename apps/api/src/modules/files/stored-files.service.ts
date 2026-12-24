@@ -197,7 +197,10 @@ export class StoredFiles {
   ): Promise<boolean> {
     await this.clinics.ensure(scope);
     const id = randomUUID();
-    const { keyId, wrapped } = this.clinics.storage.newKey({ tenantId: scope.tenantId, fileId: id });
+    const { keyId, wrapped } = this.clinics.storage.newKey({
+      tenantId: scope.tenantId,
+      fileId: id,
+    });
     const row: FileRow = {
       tenantId: scope.tenantId,
       id,

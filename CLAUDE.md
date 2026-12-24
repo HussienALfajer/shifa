@@ -14,7 +14,7 @@ Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web system, super 
 - `pnpm env:check` — checks the toolchain and prints each fix; run on a new machine or when tools misbehave.
 - `pnpm verify` — packages affected since `origin/main`; once before a PR, at the end of a slice (ADR-0055). `verify:e2e` adds journeys; `verify:full` runs all, as CI does on every PR (docs-only: `verify docs`).
 - Read the `verify` summary; full logs are in `.verify/logs/`. One `verify` at a time (a lock refuses a second).
-- `pnpm obs:*` (local Grafana + GlitchTip, `docs/process/observability.md`), `pnpm backup:*` (pgBackRest + Garage, restore drill, `docs/process/backup-restore.md`) and `pnpm pdf:*` (Gotenberg, `docs/process/pdf-service.md`) need Docker.
+- `pnpm obs:*` (Grafana: `docs/process/observability.md`), `pnpm backup:*` (`docs/process/backup-restore.md`) and `pnpm pdf:*` (`docs/process/pdf-service.md`) need Docker.
 - `pnpm format` — Biome formats; ESLint (type-aware, `tooling/eslint-config`) lints. Files over 400 lines fail lint.
 - Script and hook tests: `node scripts/run-script-tests.mjs`.
 - Web apps: `pnpm --filter @shifa/clinic-web dev` (5173) and `@shifa/admin-web` (5174), `/api` proxied to the API (`SHIFA_API_URL`, default `http://127.0.0.1:3000`). End-to-end journeys: `pnpm --filter @shifa/e2e e2e` after the build (Docker; `e2e/CLAUDE.md`).

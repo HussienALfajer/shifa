@@ -22,13 +22,7 @@ import {
   pdfsOf,
   printOfCommand,
 } from './document-copies-store.ts';
-import {
-  cancelledMark,
-  copyMark,
-  DocumentPictures,
-  pageOf,
-  picturesOf,
-} from './document-paper.ts';
+import { cancelledMark, copyMark, DocumentPictures, pageOf, picturesOf } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
 import { type DocumentRow, findDocument, numberOf } from './documents-store.ts';
 import { auditRx, type RxActor } from './prescription-writes.ts';
@@ -100,12 +94,7 @@ export class PrintingService {
     return cancelledMark(row) ?? (mark === 'copy' ? copyMark(printedAt) : null);
   }
 
-  async #record(
-    tx: Tx,
-    actor: RxActor,
-    row: DocumentRow,
-    commandId: string,
-  ): Promise<PrintRow> {
+  async #record(tx: Tx, actor: RxActor, row: DocumentRow, commandId: string): Promise<PrintRow> {
     const { tenantId, userId, at } = actor;
     const mark = await this.#markNow(tx, actor, row);
     const print = await insertPrint(tx, {
@@ -130,8 +119,7 @@ export class PrintingService {
     if (row.state === 'cancelled') return 'cancelled';
     const first = await firstPrint(tx, row.id);
     if (!first) return 'original';
-    const jammed =
-      first.printedBy === userId && at.getTime() - first.printedAt.getTime() <= JAM_MS;
+    const jammed = first.printedBy === userId && at.getTime() - first.printedAt.getTime() <= JAM_MS;
     return jammed ? 'original' : 'copy';
   }
 
@@ -144,8 +132,7 @@ export class PrintingService {
       const row = await findDocument(tx, id);
       if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();
       if (!mayPrintIn(who, row.branchId)) throw new ApiError(403, 'forbidden');
-      const fileId =
-        row.state === 'cancelled' ? null : ((await pdfsOf(tx, [id])).get(id) ?? null);
+      const fileId = row.state === 'cancelled' ? null : ((await pdfsOf(tx, [id])).get(id) ?? null);
       // Nothing was opened, so no row says so.
       if (row.state !== 'cancelled' && fileId === null) throw new ApiError(409, 'copy_pending');
       const page = await pageOf(tx, row, cancelledMark(row));

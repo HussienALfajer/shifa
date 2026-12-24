@@ -52,7 +52,11 @@ describe('a typed text stays text', () => {
         lines: [
           line(drug(NASTY, NASTY, 'tablet'), NASTY, { note: NASTY }),
           line(drug(null, NASTY, 'tablet', NASTY), NASTY),
-          { ...line(drug('x', null, 'tablet'), NASTY), drug: null, freeText: { name: NASTY, instruction: NASTY } },
+          {
+            ...line(drug('x', null, 'tablet'), NASTY),
+            drug: null,
+            freeText: { name: NASTY, instruction: NASTY },
+          },
         ],
         advice: NASTY,
       },
@@ -107,7 +111,9 @@ describe('what is printed', () => {
   it('the marks: a copy with its time, a cancelled one across the page, an original with none', () => {
     const at = '2026-12-16T09:05:00.000Z';
     const copy = bodyOf(html({ mark: { kind: 'copy', printedAt: at, cancelledAt: null } }));
-    expect(copy).toMatch(/نسخة · طُبعت <bdi class="ltr" dir="ltr">16\/12\/2026<\/bdi> الساعة <bdi class="ltr" dir="ltr">12:05</);
+    expect(copy).toMatch(
+      /نسخة · طُبعت <bdi class="ltr" dir="ltr">16\/12\/2026<\/bdi> الساعة <bdi class="ltr" dir="ltr">12:05</,
+    );
     expect(copy).not.toContain('class="across"');
     const cancelled = bodyOf(
       html({ mark: { kind: 'cancelled', printedAt: null, cancelledAt: at } }),
@@ -153,14 +159,9 @@ describe('words', () => {
   it('an age, day first dates and the clinic’s time', () => {
     const age = (years: number, months: number | null, estimated = false) =>
       ageText({ years, months, estimated });
-    expect([age(34, null), age(3, null), age(2, null), age(1, null), age(0, 8), age(0, 0)]).toEqual([
-      '34 سنة',
-      '3 سنوات',
-      'سنتان',
-      'سنة واحدة',
-      '8 أشهر',
-      'أقل من شهر',
-    ]);
+    expect([age(34, null), age(3, null), age(2, null), age(1, null), age(0, 8), age(0, 0)]).toEqual(
+      ['34 سنة', '3 سنوات', 'سنتان', 'سنة واحدة', '8 أشهر', 'أقل من شهر'],
+    );
     expect(age(103, null, true)).toBe('103 سنوات تقريبًا');
     // Past midnight there, still the day before in UTC.
     expect(momentText('2026-12-16T21:30:00.000Z', 'Asia/Damascus')).toMatch(/17\/12\/2026.*00:30/);
@@ -171,7 +172,10 @@ describe('pins', () => {
   it('the font’s files and ranges are the package’s', () => {
     const require = createRequire(import.meta.url);
     for (const { name, weight, range } of FONT_FILES) {
-      const css = readFileSync(require.resolve(`@fontsource/vazirmatn/${String(weight)}.css`), 'utf8');
+      const css = readFileSync(
+        require.resolve(`@fontsource/vazirmatn/${String(weight)}.css`),
+        'utf8',
+      );
       const face = css.split('@font-face').find((f) => f.includes(name));
       expect(face).toContain(range);
     }
@@ -184,7 +188,9 @@ describe('pins', () => {
       'utf8',
     );
     expect(compose).toContain(`image: ${GOTENBERG_IMAGE}`);
-    const flags = [...compose.matchAll(/^ {6}- (.+)$/gm)].map((m) => m[1]).slice(0, GOTENBERG_COMMAND.length);
+    const flags = [...compose.matchAll(/^ {6}- (.+)$/gm)]
+      .map((m) => m[1])
+      .slice(0, GOTENBERG_COMMAND.length);
     expect(flags).toEqual(GOTENBERG_COMMAND);
     expect(compose).toContain('- 127.0.0.1:');
   });

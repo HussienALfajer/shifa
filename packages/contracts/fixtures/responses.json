@@ -2512,6 +2512,10 @@
       "schema": "InvoicePrint",
       "body": {
         "clinicName": "عيادة الشفاء التجريبية",
+        "branding": {
+          "printedName": "عيادة الشفاء",
+          "logo": "data:image/png;base64,iVBORw0KGgo="
+        },
         "branchName": "فرع عزاز",
         "number": "2026-000184",
         "provisionalNumber": null,
@@ -4771,6 +4775,7 @@
       "body": {
         "width": "80",
         "clinicName": "عيادة تجريبية",
+        "branding": { "printedName": "عيادة تجريبية", "logo": null },
         "branchName": "الفرع الرئيسي",
         "timeZone": "Asia/Damascus",
         "title": "receipt",
@@ -5323,7 +5328,8 @@
               "name": "دواء تجريبي",
               "dose": null,
               "anticoagulant": true,
-              "source": "self_reported"
+              "source": "self_reported",
+              "documentId": null
             }
           ],
           "lastVisit": {
@@ -6242,7 +6248,8 @@
             "name": "دواء تجريبي",
             "dose": "مرة يومياً",
             "anticoagulant": false,
-            "source": "clinic"
+            "source": "clinic",
+            "documentId": "01960000-0000-7000-8000-00000000d0c0"
           }
         ],
         "lastVisits": [
@@ -6300,12 +6307,38 @@
               "diagnosisCount": 0,
               "fromFileNumber": null
             },
-            "attachment": null
+            "attachment": null,
+            "document": null
+          },
+          {
+            "kind": "document",
+            "at": "2026-11-20T07:01:00.000Z",
+            "visit": null,
+            "attachment": null,
+            "document": {
+              "id": "01960000-0000-7000-8000-00000000d0c0",
+              "kind": "prescription",
+              "number": "2026-000016",
+              "state": "issued",
+              "issuedAt": "2026-11-20T07:01:00.000Z",
+              "doctor": {
+                "memberId": "01960000-0000-7000-8000-000000000d02",
+                "name": "د. لينا",
+                "active": true
+              },
+              "cancelled": null,
+              "replaces": null,
+              "replacedBy": null,
+              "storedCopy": "ready",
+              "printed": { "firstAt": "2026-11-20T07:02:00.000Z", "count": 2 },
+              "allowed": ["print_document"]
+            }
           },
           {
             "kind": "attachment",
             "at": "2026-11-19T07:06:00.000Z",
             "visit": null,
+            "document": null,
             "attachment": {
               "id": "01960000-0000-7000-8000-0000000000a2",
               "type": "film_photo",
@@ -7125,8 +7158,10 @@
           },
           "number": null,
           "replacesNumber": "2026-000016",
-          "mark": null
+          "mark": null,
+          "timeZone": "Asia/Damascus"
         },
+        "images": null,
         "signing": {
           "default": "hand",
           "imageAvailable": false
@@ -7280,12 +7315,19 @@
           "replacesNumber": null,
           "mark": {
             "kind": "cancelled",
-            "printedAt": null
-          }
+            "printedAt": null,
+            "cancelledAt": "2026-12-22T09:00:00.000Z"
+          },
+          "timeZone": "Asia/Damascus"
+        },
+        "images": {
+          "logo": null,
+          "signature": "data:image/png;base64,iVBORw0KGgo=",
+          "stamp": null
         },
         "patientId": "01960000-0000-7000-8000-0000000000c1",
         "visitId": "01960000-0000-7000-8000-0000000000e1",
-        "prints": [],
+        "prints": [{ "at": "2026-12-22T09:10:00.000Z", "byName": null, "copy": false }],
         "medicationsAdded": 1
       }
     },
@@ -7491,6 +7533,71 @@
           "code": "already_cancelled",
           "message": "The document is cancelled already"
         }
+      }
+    },
+    {
+      "name": "a document whose PDF is not made yet",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "copy_pending", "message": "The stored copy is still being made" }
+      }
+    },
+    {
+      "name": "a paper that needs no taking back",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_cancelled",
+          "message": "The document was not cancelled after it was printed"
+        }
+      }
+    },
+    {
+      "name": "today's papers, one to take back",
+      "schema": "TodayDocuments",
+      "body": {
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-00000000d0c0",
+            "kind": "prescription",
+            "number": "2026-000016",
+            "patient": { "displayName": "مريض تجريبي", "fileNumber": 118 },
+            "doctorName": "د. سامر",
+            "issuedAt": "2026-12-22T09:00:00.000Z",
+            "printed": true,
+            "cancelledAt": "2026-12-22T09:20:00.000Z",
+            "cancelledAfterPrint": true,
+            "recoveredAt": null
+          }
+        ],
+        "counts": { "all": 1, "waiting": 0, "printed": 0, "cancelled": 1 },
+        "doctors": [{ "memberId": "01960000-0000-7000-8000-000000000d01", "name": "د. سامر" }],
+        "timeZone": "Asia/Damascus"
+      }
+    },
+    {
+      "name": "a blank prescription sheet",
+      "schema": "BlankSheet",
+      "body": {
+        "clinic": {
+          "name": "عيادة تجريبية",
+          "secondLine": null,
+          "footer": null,
+          "address": "حلب",
+          "phones": [],
+          "logo": null
+        },
+        "doctor": { "title": "dr", "name": "سامر", "specialty": null, "licence": null },
+        "layout": {
+          "paper": "a5",
+          "header": "system",
+          "topMm": 35,
+          "bottomMm": 20,
+          "logo": "right",
+          "text": "normal",
+          "fileNumber": true
+        },
+        "logo": "data:image/png;base64,iVBORw0KGgo="
       }
     },
     {

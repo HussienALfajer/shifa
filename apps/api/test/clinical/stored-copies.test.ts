@@ -80,9 +80,7 @@ beforeAll(async () => {
   savedSettings(await saveSettings(w, w.owner, { ...settings, branding }));
   const signature = { fileId: await sentImage(w, doctor.cookie, 'signature'), clean: true };
   const stamp = { fileId: await sentImage(w, doctor.cookie, 'stamp'), clean: false };
-  savedProfile(
-    await saveProfile(w, doctor.cookie, { ...printProfileBody(0), signature, stamp }),
-  );
+  savedProfile(await saveProfile(w, doctor.cookie, { ...printProfileBody(0), signature, stamp }));
 }, 240_000);
 
 afterAll(async () => {

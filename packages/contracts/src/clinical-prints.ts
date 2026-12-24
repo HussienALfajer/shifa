@@ -170,9 +170,7 @@ export const clinicalDocumentRecovered = defineContract({
   responses: { 200: TodayDocument, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
-export const BlankSheetQuery = z
-  .object({ doctorId: z.uuid() })
-  .meta({ id: 'BlankSheetQuery' });
+export const BlankSheetQuery = z.object({ doctorId: z.uuid() }).meta({ id: 'BlankSheetQuery' });
 
 export const clinicalBlankSheet = defineContract({
   operationId: 'clinicalBlankSheet',

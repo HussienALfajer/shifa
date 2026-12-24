@@ -141,9 +141,7 @@ export class TodaysPapersService {
         tx,
         found.map((r) => r.id),
       );
-      const all = found.map((r) =>
-        itemOf(r, names.get(r.doctorMemberId) ?? '', printed.get(r.id)),
-      );
+      const all = found.map((r) => itemOf(r, names.get(r.doctorMemberId) ?? '', printed.get(r.id)));
       const inState = (wanted: TodayState) => all.filter((i) => stateOf(i) === wanted);
       const items = state === null ? all : inState(state);
       const collator = new Intl.Collator('ar');

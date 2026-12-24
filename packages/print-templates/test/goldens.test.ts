@@ -19,8 +19,23 @@ import {
   READY_EXPRESSION,
 } from '../src/index.ts';
 import { convertToPdf, fontAssets, PdfServiceError, SERVER_FONT_CSS } from '../src/node.ts';
-import { type PdfPage, readPdf, squash, startPdfService, type TestPdfService } from '../test-harness/index.ts';
-import { FIFTEEN, free, IMAGES, LOGO_ONLY, LONG_LINES, LONG_NAME, page, THREE } from './fixtures.ts';
+import {
+  type PdfPage,
+  readPdf,
+  squash,
+  startPdfService,
+  type TestPdfService,
+} from '../test-harness/index.ts';
+import {
+  FIFTEEN,
+  free,
+  IMAGES,
+  LOGO_ONLY,
+  LONG_LINES,
+  LONG_NAME,
+  page,
+  THREE,
+} from './fixtures.ts';
 
 const GOLDENS = join(import.meta.dirname, 'goldens');
 const DIFFS = join(import.meta.dirname, '..', '..', '..', '.verify', 'print-goldens');
@@ -83,7 +98,12 @@ const PAPERS: readonly [string, PageData, typeof IMAGES, number][] = [
   ['a4-short', page({}, { paper: 'a4' }), LOGO_ONLY, 1],
   ['a5-images', page({ signing: 'image', stamped: true }), IMAGES, 1],
   ['a5-fifteen-lines', page({ content: { lines: FIFTEEN, advice: null } }), LOGO_ONLY, 3],
-  ['a4-two-pages', page({ content: two, mark: COPY }, { paper: 'a4', text: 'large' }), LOGO_ONLY, 2],
+  [
+    'a4-two-pages',
+    page({ content: two, mark: COPY }, { paper: 'a4', text: 'large' }),
+    LOGO_ONLY,
+    2,
+  ],
   [
     'a5-long-names',
     page({
@@ -178,8 +198,7 @@ describe('the browser prints the same paper', () => {
       if (font) {
         res.setHeader('content-type', 'font/woff2');
         setTimeout(() => res.end(font.bytes), late);
-      }
-      else res.setHeader('content-type', 'text/html').end('<!doctype html><title>app</title>');
+      } else res.setHeader('content-type', 'text/html').end('<!doctype html><title>app</title>');
     });
     await new Promise<void>((resolve) => files.listen(0, '127.0.0.1', resolve));
     origin = `http://127.0.0.1:${String((files.address() as AddressInfo).port)}`;
@@ -203,7 +222,9 @@ describe('the browser prints the same paper', () => {
     await tab.goto(origin);
     await tab.setContent(html, { waitUntil: 'load' });
     await tab.waitForFunction(READY_EXPRESSION);
-    const printed = await readPdf(await tab.pdf({ printBackground: true, preferCSSPageSize: true }));
+    const printed = await readPdf(
+      await tab.pdf({ printBackground: true, preferCSSPageSize: true }),
+    );
     const kept = await pagesOf(documentHtml(data, images, server));
     expect(printed.map((p) => squash(p.text))).toEqual(kept.map((p) => squash(p.text)));
     printed.forEach(({ png }, i) => {
@@ -237,14 +258,22 @@ describe('the PDF service', () => {
 
   it('refuses a caller without the password, and the error quotes nothing', async () => {
     const wrong = { ...service.config, password: 'wrong' };
-    const html = documentHtml(page({ content: { lines: [free(LONG_NAME, 'سر')], advice: null } }), null, server);
+    const html = documentHtml(
+      page({ content: { lines: [free(LONG_NAME, 'سر')], advice: null } }),
+      null,
+      server,
+    );
     const failed = convertToPdf(wrong, html, fontAssets(), { timeoutMs: 5000 });
     await expect(failed).rejects.toThrow(PdfServiceError);
     await expect(failed).rejects.toThrow(/^the PDF service answered 401$/);
   });
 
   it('keeps no name and no drug in the file’s metadata', async () => {
-    const pdf = (await pdfOf(documentHtml(page({ content: { lines: THREE, advice: null } }), LOGO_ONLY, server))).toString('latin1');
+    const pdf = (
+      await pdfOf(
+        documentHtml(page({ content: { lines: THREE, advice: null } }), LOGO_ONLY, server),
+      )
+    ).toString('latin1');
     const info = /\/Title\s*(<[0-9A-Fa-f]*>|\((?:[^()\\]|\\.)*\))/.exec(pdf)?.[1] ?? '';
     const title = info.startsWith('<')
       ? Buffer.from(info.slice(5, -1), 'hex').swap16().toString('utf16le')

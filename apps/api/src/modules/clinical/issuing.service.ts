@@ -7,9 +7,9 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { missingParts } from '@shifa/clinical-templates/instruction';
 import {
+  DOCUMENT_PRINT_RULES,
   type DocumentHead,
   type IssuePrescriptionRequest,
-  DOCUMENT_PRINT_RULES,
   PRESCRIPTION_RULES,
   type Prescription,
   type PrescriptionLine,

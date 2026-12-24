@@ -29,11 +29,7 @@ export const copyMark = (printedAt: Date): PageData['mark'] => ({
   cancelledAt: null,
 });
 
-export async function pageOf(
-  tx: Tx,
-  row: DocumentRow,
-  mark: PageData['mark'],
-): Promise<PageData> {
+export async function pageOf(tx: Tx, row: DocumentRow, mark: PageData['mark']): Promise<PageData> {
   return {
     ...Frozen.parse(row.content),
     number: numberOf(row),
@@ -66,7 +62,8 @@ export const picturesOf = (row: DocumentRow, page: Head): Pictures => ({
     row.signatureFileId === null
       ? null
       : { fileId: row.signatureFileId, clean: row.signatureClean ?? true },
-  stamp: row.stampFileId === null ? null : { fileId: row.stampFileId, clean: row.stampClean ?? true },
+  stamp:
+    row.stampFileId === null ? null : { fileId: row.stampFileId, clean: row.stampClean ?? true },
 });
 
 /** As they would be issued now by `signer`. */
