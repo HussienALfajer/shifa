@@ -37,11 +37,18 @@ export type MyClinic = z.infer<typeof MyClinic>;
 
 export const MyInvitation = z
   .object({
-    /** The invitation's id. It is answered on its own link (OD-91), never by this id. */
+    /**
+     * The invitation's id: a person whose phone is verified answers it here (`POST
+     * /me/invitations/:id/accept`, A-09-02); others on its own link (OD-91).
+     */
     id: z.uuid(),
     clinicName: z.string(),
     roles: z.array(InvitationRole),
     expiresAt: z.iso.datetime(),
+    /** The phone is verified and the invitation still open. */
+    canAnswer: z.boolean(),
+    /** Its 72 hours passed: listed for a verified phone only, to ask the clinic for a new one. */
+    expired: z.boolean(),
   })
   .meta({ id: 'MyInvitation' });
 export type MyInvitation = z.infer<typeof MyInvitation>;

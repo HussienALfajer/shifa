@@ -1,0 +1,3704 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fbb6dc9d-433d-409d-b7de-515492f2ab1d",
+  "prevIds": [
+    "53440271-c916-42c5-b710-376f3e7f9e9d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "messaging_daily"
+      ],
+      "writes": [
+        "s|tbl|public.messaging_daily",
+        "n|tbl|public.messaging_daily",
+        "e|tbl|public.messaging_daily",
+        "n|rel|public.messaging_daily",
+        "n|type|public.messaging_daily",
+        "n|rel|public.messaging_daily_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "messaging_stop"
+      ],
+      "writes": [
+        "s|tbl|public.messaging_stop",
+        "n|tbl|public.messaging_stop",
+        "e|tbl|public.messaging_stop",
+        "n|rel|public.messaging_stop",
+        "n|type|public.messaging_stop",
+        "n|rel|public.messaging_stop_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "phone_claim"
+      ],
+      "writes": [
+        "s|tbl|public.phone_claim",
+        "n|tbl|public.phone_claim",
+        "e|tbl|public.phone_claim",
+        "n|rel|public.phone_claim",
+        "n|type|public.phone_claim",
+        "n|rel|public.phone_claim_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "phone_proof"
+      ],
+      "writes": [
+        "s|tbl|public.phone_proof",
+        "n|tbl|public.phone_proof",
+        "e|tbl|public.phone_proof",
+        "n|rel|public.phone_proof",
+        "n|type|public.phone_proof",
+        "n|rel|public.phone_proof_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "platform_inbound"
+      ],
+      "writes": [
+        "s|tbl|public.platform_inbound",
+        "n|tbl|public.platform_inbound",
+        "e|tbl|public.platform_inbound",
+        "n|rel|public.platform_inbound",
+        "n|type|public.platform_inbound",
+        "n|rel|public.platform_inbound_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "platform_whatsapp"
+      ],
+      "writes": [
+        "s|tbl|public.platform_whatsapp",
+        "n|tbl|public.platform_whatsapp",
+        "e|tbl|public.platform_whatsapp",
+        "n|rel|public.platform_whatsapp",
+        "n|type|public.platform_whatsapp",
+        "n|rel|public.platform_whatsapp_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_opt_in"
+      ],
+      "writes": [
+        "s|tbl|public.whatsapp_opt_in",
+        "n|tbl|public.whatsapp_opt_in",
+        "e|tbl|public.whatsapp_opt_in",
+        "n|rel|public.whatsapp_opt_in",
+        "n|type|public.whatsapp_opt_in",
+        "n|rel|public.whatsapp_opt_in_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_risk_acceptance"
+      ],
+      "writes": [
+        "s|tbl|public.whatsapp_risk_acceptance",
+        "n|tbl|public.whatsapp_risk_acceptance",
+        "e|tbl|public.whatsapp_risk_acceptance",
+        "n|rel|public.whatsapp_risk_acceptance",
+        "n|type|public.whatsapp_risk_acceptance",
+        "n|rel|public.whatsapp_risk_acceptance_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_seen"
+      ],
+      "writes": [
+        "s|tbl|public.whatsapp_seen",
+        "n|tbl|public.whatsapp_seen",
+        "e|tbl|public.whatsapp_seen",
+        "n|rel|public.whatsapp_seen",
+        "n|type|public.whatsapp_seen",
+        "n|rel|public.whatsapp_seen_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_session"
+      ],
+      "writes": [
+        "s|tbl|public.whatsapp_session",
+        "n|tbl|public.whatsapp_session",
+        "e|tbl|public.whatsapp_session",
+        "n|rel|public.whatsapp_session",
+        "n|type|public.whatsapp_session",
+        "n|rel|public.whatsapp_session_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_test"
+      ],
+      "writes": [
+        "s|tbl|public.whatsapp_test",
+        "n|tbl|public.whatsapp_test",
+        "e|tbl|public.whatsapp_test",
+        "n|rel|public.whatsapp_test",
+        "n|type|public.whatsapp_test",
+        "n|rel|public.whatsapp_test_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "phone_verified_at"
+      ],
+      "writes": [
+        "s|col|public.user.phone_verified_at",
+        "n|col|public.user.phone_verified_at",
+        "e|col|public.user.phone_verified_at"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "messaging_daily",
+        "messaging_daily_tenant_id_day_key"
+      ],
+      "writes": [
+        "s|idx|public.messaging_daily_tenant_id_day_key",
+        "n|idx|public.messaging_daily_tenant_id_day_key",
+        "e|idx|public.messaging_daily_tenant_id_day_key",
+        "n|rel|public.messaging_daily_tenant_id_day_key"
+      ],
+      "reads": [
+        "n|tbl|public.messaging_daily",
+        "n|sch|public",
+        "n|col|public.messaging_daily.tenant_id",
+        "n|col|public.messaging_daily.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_claim",
+        "phone_claim_code_hmac_key"
+      ],
+      "writes": [
+        "s|idx|public.phone_claim_code_hmac_key",
+        "n|idx|public.phone_claim_code_hmac_key",
+        "e|idx|public.phone_claim_code_hmac_key",
+        "n|rel|public.phone_claim_code_hmac_key"
+      ],
+      "reads": [
+        "n|tbl|public.phone_claim",
+        "n|sch|public",
+        "n|col|public.phone_claim.code_hmac"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_claim",
+        "phone_claim_device_hmac_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_claim_device_hmac_created_at_idx",
+        "n|idx|public.phone_claim_device_hmac_created_at_idx",
+        "e|idx|public.phone_claim_device_hmac_created_at_idx",
+        "n|rel|public.phone_claim_device_hmac_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_claim",
+        "n|sch|public",
+        "n|col|public.phone_claim.device_hmac",
+        "n|col|public.phone_claim.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_claim",
+        "phone_claim_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_claim_expires_at_idx",
+        "n|idx|public.phone_claim_expires_at_idx",
+        "e|idx|public.phone_claim_expires_at_idx",
+        "n|rel|public.phone_claim_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_claim",
+        "n|sch|public",
+        "n|col|public.phone_claim.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_proof",
+        "phone_proof_code_hmac_key"
+      ],
+      "writes": [
+        "s|idx|public.phone_proof_code_hmac_key",
+        "n|idx|public.phone_proof_code_hmac_key",
+        "e|idx|public.phone_proof_code_hmac_key",
+        "n|rel|public.phone_proof_code_hmac_key"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.code_hmac"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_proof",
+        "phone_proof_device_hmac_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_proof_device_hmac_created_at_idx",
+        "n|idx|public.phone_proof_device_hmac_created_at_idx",
+        "e|idx|public.phone_proof_device_hmac_created_at_idx",
+        "n|rel|public.phone_proof_device_hmac_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.device_hmac",
+        "n|col|public.phone_proof.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_proof",
+        "phone_proof_ip_hmac_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_proof_ip_hmac_created_at_idx",
+        "n|idx|public.phone_proof_ip_hmac_created_at_idx",
+        "e|idx|public.phone_proof_ip_hmac_created_at_idx",
+        "n|rel|public.phone_proof_ip_hmac_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.ip_hmac",
+        "n|col|public.phone_proof.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_proof",
+        "phone_proof_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_proof_user_id_idx",
+        "n|idx|public.phone_proof_user_id_idx",
+        "e|idx|public.phone_proof_user_id_idx",
+        "n|rel|public.phone_proof_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "phone_proof",
+        "phone_proof_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.phone_proof_expires_at_idx",
+        "n|idx|public.phone_proof_expires_at_idx",
+        "e|idx|public.phone_proof_expires_at_idx",
+        "n|rel|public.phone_proof_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "platform_inbound",
+        "platform_inbound_event_hash_key"
+      ],
+      "writes": [
+        "s|idx|public.platform_inbound_event_hash_key",
+        "n|idx|public.platform_inbound_event_hash_key",
+        "e|idx|public.platform_inbound_event_hash_key",
+        "n|rel|public.platform_inbound_event_hash_key"
+      ],
+      "reads": [
+        "n|tbl|public.platform_inbound",
+        "n|sch|public",
+        "n|col|public.platform_inbound.event_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "platform_inbound",
+        "platform_inbound_sender_hmac_received_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.platform_inbound_sender_hmac_received_at_idx",
+        "n|idx|public.platform_inbound_sender_hmac_received_at_idx",
+        "e|idx|public.platform_inbound_sender_hmac_received_at_idx",
+        "n|rel|public.platform_inbound_sender_hmac_received_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.platform_inbound",
+        "n|sch|public",
+        "n|col|public.platform_inbound.sender_hmac",
+        "n|col|public.platform_inbound.received_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "platform_inbound",
+        "platform_inbound_received_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.platform_inbound_received_at_idx",
+        "n|idx|public.platform_inbound_received_at_idx",
+        "e|idx|public.platform_inbound_received_at_idx",
+        "n|rel|public.platform_inbound_received_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.platform_inbound",
+        "n|sch|public",
+        "n|col|public.platform_inbound.received_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_opt_in",
+        "whatsapp_opt_in_tenant_id_number_e164_phone_e164_key"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_opt_in_tenant_id_number_e164_phone_e164_key",
+        "n|idx|public.whatsapp_opt_in_tenant_id_number_e164_phone_e164_key",
+        "e|idx|public.whatsapp_opt_in_tenant_id_number_e164_phone_e164_key",
+        "n|rel|public.whatsapp_opt_in_tenant_id_number_e164_phone_e164_key"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_opt_in",
+        "n|sch|public",
+        "n|col|public.whatsapp_opt_in.tenant_id",
+        "n|col|public.whatsapp_opt_in.number_e164",
+        "n|col|public.whatsapp_opt_in.phone_e164"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_opt_in",
+        "whatsapp_opt_in_tenant_id_state_state_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_opt_in_tenant_id_state_state_at_idx",
+        "n|idx|public.whatsapp_opt_in_tenant_id_state_state_at_idx",
+        "e|idx|public.whatsapp_opt_in_tenant_id_state_state_at_idx",
+        "n|rel|public.whatsapp_opt_in_tenant_id_state_state_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_opt_in",
+        "n|sch|public",
+        "n|col|public.whatsapp_opt_in.tenant_id",
+        "n|col|public.whatsapp_opt_in.state",
+        "n|col|public.whatsapp_opt_in.state_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_risk_acceptance",
+        "whatsapp_risk_acceptance_tenant_id_command_id_key"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_risk_acceptance_tenant_id_command_id_key",
+        "n|idx|public.whatsapp_risk_acceptance_tenant_id_command_id_key",
+        "e|idx|public.whatsapp_risk_acceptance_tenant_id_command_id_key",
+        "n|rel|public.whatsapp_risk_acceptance_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_risk_acceptance",
+        "n|sch|public",
+        "n|col|public.whatsapp_risk_acceptance.tenant_id",
+        "n|col|public.whatsapp_risk_acceptance.command_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_seen",
+        "whatsapp_seen_tenant_id_event_hash_key"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_seen_tenant_id_event_hash_key",
+        "n|idx|public.whatsapp_seen_tenant_id_event_hash_key",
+        "e|idx|public.whatsapp_seen_tenant_id_event_hash_key",
+        "n|rel|public.whatsapp_seen_tenant_id_event_hash_key"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_seen",
+        "n|sch|public",
+        "n|col|public.whatsapp_seen.tenant_id",
+        "n|col|public.whatsapp_seen.event_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_seen",
+        "whatsapp_seen_tenant_id_seen_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_seen_tenant_id_seen_at_idx",
+        "n|idx|public.whatsapp_seen_tenant_id_seen_at_idx",
+        "e|idx|public.whatsapp_seen_tenant_id_seen_at_idx",
+        "n|rel|public.whatsapp_seen_tenant_id_seen_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_seen",
+        "n|sch|public",
+        "n|col|public.whatsapp_seen.tenant_id",
+        "n|col|public.whatsapp_seen.seen_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_test",
+        "whatsapp_test_tenant_id_command_id_key"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_test_tenant_id_command_id_key",
+        "n|idx|public.whatsapp_test_tenant_id_command_id_key",
+        "e|idx|public.whatsapp_test_tenant_id_command_id_key",
+        "n|rel|public.whatsapp_test_tenant_id_command_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_test",
+        "n|sch|public",
+        "n|col|public.whatsapp_test.tenant_id",
+        "n|col|public.whatsapp_test.command_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "whatsapp_test",
+        "whatsapp_test_tenant_id_message_key_idx"
+      ],
+      "writes": [
+        "s|idx|public.whatsapp_test_tenant_id_message_key_idx",
+        "n|idx|public.whatsapp_test_tenant_id_message_key_idx",
+        "e|idx|public.whatsapp_test_tenant_id_message_key_idx",
+        "n|rel|public.whatsapp_test_tenant_id_message_key_idx"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_test",
+        "n|sch|public",
+        "n|col|public.whatsapp_test.tenant_id",
+        "n|col|public.whatsapp_test.message_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "messaging_daily"
+      ],
+      "writes": [
+        "s|fk|public.messaging_daily.messaging_daily_tenant_id_tenant_id_fkey",
+        "n|fk|public.messaging_daily.messaging_daily_tenant_id_tenant_id_fkey",
+        "e|fk|public.messaging_daily.messaging_daily_tenant_id_tenant_id_fkey",
+        "n|con|public.messaging_daily.messaging_daily_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.messaging_daily",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.messaging_daily.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "messaging_stop"
+      ],
+      "writes": [
+        "s|fk|public.messaging_stop.messaging_stop_tenant_id_tenant_id_fkey",
+        "n|fk|public.messaging_stop.messaging_stop_tenant_id_tenant_id_fkey",
+        "e|fk|public.messaging_stop.messaging_stop_tenant_id_tenant_id_fkey",
+        "n|con|public.messaging_stop.messaging_stop_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.messaging_stop",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.messaging_stop.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "phone_proof"
+      ],
+      "writes": [
+        "s|fk|public.phone_proof.phone_proof_user_id_user_id_fkey",
+        "n|fk|public.phone_proof.phone_proof_user_id_user_id_fkey",
+        "e|fk|public.phone_proof.phone_proof_user_id_user_id_fkey",
+        "n|con|public.phone_proof.phone_proof_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.phone_proof.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_opt_in"
+      ],
+      "writes": [
+        "s|fk|public.whatsapp_opt_in.whatsapp_opt_in_tenant_id_tenant_id_fkey",
+        "n|fk|public.whatsapp_opt_in.whatsapp_opt_in_tenant_id_tenant_id_fkey",
+        "e|fk|public.whatsapp_opt_in.whatsapp_opt_in_tenant_id_tenant_id_fkey",
+        "n|con|public.whatsapp_opt_in.whatsapp_opt_in_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_opt_in",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.whatsapp_opt_in.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_risk_acceptance"
+      ],
+      "writes": [
+        "s|fk|public.whatsapp_risk_acceptance.whatsapp_risk_acceptance_tenant_id_tenant_id_fkey",
+        "n|fk|public.whatsapp_risk_acceptance.whatsapp_risk_acceptance_tenant_id_tenant_id_fkey",
+        "e|fk|public.whatsapp_risk_acceptance.whatsapp_risk_acceptance_tenant_id_tenant_id_fkey",
+        "n|con|public.whatsapp_risk_acceptance.whatsapp_risk_acceptance_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_risk_acceptance",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.whatsapp_risk_acceptance.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_seen"
+      ],
+      "writes": [
+        "s|fk|public.whatsapp_seen.whatsapp_seen_tenant_id_tenant_id_fkey",
+        "n|fk|public.whatsapp_seen.whatsapp_seen_tenant_id_tenant_id_fkey",
+        "e|fk|public.whatsapp_seen.whatsapp_seen_tenant_id_tenant_id_fkey",
+        "n|con|public.whatsapp_seen.whatsapp_seen_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_seen",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.whatsapp_seen.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_session"
+      ],
+      "writes": [
+        "s|fk|public.whatsapp_session.whatsapp_session_tenant_id_tenant_id_fkey",
+        "n|fk|public.whatsapp_session.whatsapp_session_tenant_id_tenant_id_fkey",
+        "e|fk|public.whatsapp_session.whatsapp_session_tenant_id_tenant_id_fkey",
+        "n|con|public.whatsapp_session.whatsapp_session_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_session",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.whatsapp_session.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "whatsapp_test"
+      ],
+      "writes": [
+        "s|fk|public.whatsapp_test.whatsapp_test_tenant_id_tenant_id_fkey",
+        "n|fk|public.whatsapp_test.whatsapp_test_tenant_id_tenant_id_fkey",
+        "e|fk|public.whatsapp_test.whatsapp_test_tenant_id_tenant_id_fkey",
+        "n|con|public.whatsapp_test.whatsapp_test_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.whatsapp_test",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.whatsapp_test.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
+      "writes": [
+        "s|ck|public.user.user_phone_verified_check",
+        "n|ck|public.user.user_phone_verified_check",
+        "e|ck|public.user.user_phone_verified_check",
+        "n|con|public.user.user_phone_verified_check"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.phone_number_verified",
+        "n|col|public.user.phone_verified_at"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "realtime_outbox"
+      ],
+      "writes": [
+        "s|ck|public.realtime_outbox.realtime_outbox_channel_check"
+      ],
+      "reads": [
+        "n|tbl|public.realtime_outbox",
+        "n|sch|public",
+        "n|col|public.realtime_outbox.channel",
+        "n|col|public.realtime_outbox.tenant_id",
+        "e|col|public.realtime_outbox.channel",
+        "e|col|public.realtime_outbox.tenant_id"
+      ],
+      "sqlHash": "aa2858eda0b14d3e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "messaging_daily",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "messaging_stop",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "phone_claim",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "phone_proof",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "platform_inbound",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "platform_whatsapp",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "whatsapp_opt_in",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "whatsapp_risk_acceptance",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "whatsapp_seen",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "whatsapp_session",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "whatsapp_test",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "sent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "failed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "warnings",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "hidden",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "stopped",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "changed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "code_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "device_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "purpose",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "code_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "device_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "ip_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "event_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "sender_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "hidden",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "replied_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'00000000-0000-4000-8000-000000000001'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "number_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'not_linked'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "status_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "scan_started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "linked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "last_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "gateway_down_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "stopped_all",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "stop_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "stop_changed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "stop_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "phone_verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "number_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "state_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "first_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "last_inbound_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "risk_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "accepted_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "accepted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "event_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "number_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'not_linked'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "status_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "scan_started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "linked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "linked_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "last_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "gateway_down_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "paused_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "needs_resume",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "cause",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "cause_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "warning",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting_opt_in'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "message_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "messaging_daily_tenant_id_day_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_code_hmac_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_device_hmac_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "device_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_code_hmac_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_device_hmac_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "device_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_ip_hmac_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ip_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_user_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "platform_inbound_event_hash_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "event_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "platform_inbound_sender_hmac_received_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sender_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "received_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "platform_inbound_received_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "received_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_tenant_id_number_e164_phone_e164_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number_e164",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "phone_e164",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_tenant_id_state_state_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "state_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "whatsapp_risk_acceptance_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "command_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "whatsapp_seen_tenant_id_event_hash_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "event_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "whatsapp_seen_tenant_id_seen_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "seen_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_tenant_id_command_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "command_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_tenant_id_message_key_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "message_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "messaging_daily_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "messaging_stop_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "whatsapp_risk_acceptance_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "whatsapp_seen_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "messaging_daily_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "whatsapp_risk_acceptance_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "whatsapp_seen_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "messaging_stop_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "platform_inbound_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "platform_whatsapp_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_daily",
+        "name": "messaging_daily_counts_check",
+        "value": "\"sent\" >= 0 and \"failed\" >= 0 and \"warnings\" >= 0 and \"hidden\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "messaging_stop_reason_check",
+        "value": "(not \"stopped\" or \"reason\" is not null) and char_length(\"reason\") between 3 and 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "messaging_stop",
+        "name": "messaging_stop_version_check",
+        "value": "\"version\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_phone_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_hashes_check",
+        "value": "\"code_hmac\" ~ '^[0-9a-f]{64}$' and \"device_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "phone_claim_verified_check",
+        "value": "(\"verified_at\" is null) = (\"command_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_purpose_check",
+        "value": "\"purpose\" in ('patient_sign_in', 'staff_phone', 'staff_password')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_state_check",
+        "value": "\"state\" in ('waiting', 'hidden_number', 'wrong_sender', 'verified')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_hashes_check",
+        "value": "\"code_hmac\" ~ '^[0-9a-f]{64}$' and \"device_hmac\" ~ '^[0-9a-f]{64}$' and \"phone_hmac\" ~ '^[0-9a-f]{64}$' and \"ip_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_verified_check",
+        "value": "(\"state\" = 'verified') = (\"verified_at\" is not null) and (\"used_at\" is null or \"verified_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_inbound",
+        "name": "platform_inbound_hashes_check",
+        "value": "\"event_hash\" ~ '^[0-9a-f]{64}$' and \"sender_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "platform_whatsapp_id_check",
+        "value": "\"id\" = '00000000-0000-4000-8000-000000000001'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "platform_whatsapp_number_check",
+        "value": "\"number_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "platform_whatsapp_status_check",
+        "value": "\"status\" in ('not_linked', 'scanning', 'linking', 'linked', 'unlinked_by_phone')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
+        "name": "platform_whatsapp_reason_check",
+        "value": "(not \"stopped_all\" or \"stop_reason\" is not null) and char_length(\"stop_reason\") between 3 and 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_phone_verified_check",
+        "value": "coalesce(\"phone_number_verified\", false) = (\"phone_verified_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_number_check",
+        "value": "\"number_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_phone_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "whatsapp_opt_in_state_check",
+        "value": "\"state\" in ('on', 'stopped')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_risk_acceptance",
+        "name": "whatsapp_risk_acceptance_version_check",
+        "value": "\"risk_version\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_seen",
+        "name": "whatsapp_seen_event_hash_check",
+        "value": "\"event_hash\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_number_check",
+        "value": "\"number_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_status_check",
+        "value": "\"status\" in ('not_linked', 'scanning', 'linking', 'linked', 'unlinked_by_phone')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_cause_check",
+        "value": "\"cause\" in ('restricted', 'capped', 'warned')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_linked_check",
+        "value": "\"status\" <> 'linked' or (\"number_e164\" is not null and \"linked_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_pause_check",
+        "value": "\"needs_resume\" = (\"paused_until\" is not null) and (not \"needs_resume\" or (\"cause\" is not null and \"cause_at\" is not null))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_warning_check",
+        "value": "\"warning\" ~ '^[a-z0-9_]{1,64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "whatsapp_session_version_check",
+        "value": "\"version\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_phone_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_state_check",
+        "value": "\"state\" in ('waiting_opt_in', 'sending', 'sent', 'delivered', 'failed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_test",
+        "name": "whatsapp_test_message_key_check",
+        "value": "\"message_key\" ~ '^[0-9A-Za-z]{1,128}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"realtime_outbox\",\"realtime_outbox_channel_check\"]",
+      "set": {
+        "value": "\"channel\" ~ '^(queue|clinical|screen|member):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(\"channel\", ':', 2) = \"tenant_id\"::text"
+      }
+    }
+  ]
+}

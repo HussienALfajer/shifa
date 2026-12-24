@@ -36,9 +36,20 @@ export const user = pgTable(
     /** E.164, one account per phone (A-01a criterion 6). */
     phoneNumber: text('phone_number').unique('user_phone_number_key'),
     phoneNumberVerified: boolean('phone_number_verified'),
+    /**
+     * When the person proved they own the phone (A-09-02, criterion 30), with
+     * `phone_number_verified`. A changed phone clears both (trigger `user_phone_unverify`).
+     */
+    phoneVerifiedAt: at('phone_verified_at'),
     twoFactorEnabled: boolean('two_factor_enabled').default(false),
   },
-  (t) => [check('user_phone_number_check', sql`${t.phoneNumber} ~ ${sql.raw(E164_CHECK)}`)],
+  (t) => [
+    check('user_phone_number_check', sql`${t.phoneNumber} ~ ${sql.raw(E164_CHECK)}`),
+    check(
+      'user_phone_verified_check',
+      sql`coalesce(${t.phoneNumberVerified}, false) = (${t.phoneVerifiedAt} is not null)`,
+    ),
+  ],
 );
 
 export const session = pgTable(

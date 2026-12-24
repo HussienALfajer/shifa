@@ -9,8 +9,15 @@ import {
   RELAY_FUNCTIONS,
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
+import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
+import {
+  AUTH_AND_PLATFORM,
+  CLINICAL_APP,
+  DML,
+  MESSAGING_APP,
+  type Priv,
+} from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -140,6 +147,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-07: visits and the clinical record (privileges.expected.ts)
     ...CLINICAL_APP,
+    // A-09-02: messaging (privileges.expected.ts)
+    ...MESSAGING_APP,
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts
@@ -464,6 +473,7 @@ describe('application role privileges', () => {
         ...Object.keys(COUNT_FUNCTIONS),
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
+        ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
       ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {

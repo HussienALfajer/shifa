@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { TABLE_CLASSIFICATION } from '../src/schema/classification.ts';
 import { ensureWorkerDatabase, ownerDb } from '../test-harness/index.ts';
 import { type Catalog, checkRlsPresence } from './architecture/rls-presence.ts';
+import { MESSAGING_COLUMN_GRANTS } from './privileges.expected.ts';
 
 /** `role table.column PRIV`, sorted: every column-level grant to an application role. */
 const EXPECTED_COLUMN_GRANTS = [
@@ -305,7 +306,9 @@ describe('column-level grants', () => {
   it('match the reviewed list exactly', async () => {
     const db = ownerDb(await ensureWorkerDatabase('9997'));
     const { rows } = await db.execute<{ g: string }>(columnGrants);
-    expect(rows.map((r) => r.g)).toEqual(EXPECTED_COLUMN_GRANTS);
+    expect(rows.map((r) => r.g).sort()).toEqual(
+      [...EXPECTED_COLUMN_GRANTS, ...MESSAGING_COLUMN_GRANTS].sort(),
+    );
   });
 
   it('a stray column grant fails the comparison (red case)', async () => {

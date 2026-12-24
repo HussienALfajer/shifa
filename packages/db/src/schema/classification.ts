@@ -18,6 +18,7 @@
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
+import { MESSAGING_TABLES } from './classification-messaging.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -74,6 +75,8 @@ export const COUNT_FUNCTIONS: Readonly<Record<string, string>> = {
     'targeted members and their dismissals of each announcement across its clinics, by the announcement’s position in the array (A-02 criterion 22; A-02-07)',
   'tenant_custom_field_count(uuid,bigint)':
     'a clinic’s custom fields (active, and archived after the cutoff) beside its limits and in a type preview (A-03 criterion 15; A-03-05)',
+  'clinic_opt_in_count(uuid)':
+    'how many phones turned messages on with a clinic’s linked number, on its messaging health page (A-09 criterion 31; A-09-02)',
   'clinic_member_counts(uuid)':
     'a clinic’s members, active members and branches beside its usage (A-02 criterion 17; A-02-07)',
 };
@@ -316,6 +319,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   ...BILLING_TABLES,
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
+  ...MESSAGING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',
@@ -413,7 +417,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
       membership_auth_only_own:
         'restrictive: even with a tenant set, shifa_auth reaches only the signed-in person’s memberships, the membership of its setup link and pending ones for the person’s phone',
       membership_auth_invited_read:
-        'the clinic chooser lists the person’s open invitations: pending, unbound, for their phone, with an open invitation link; read only, answered on the link (A-01b 10, OD-90, OD-91)',
+        'the clinic chooser lists the person’s invitations: pending, unbound, for their phone, with an open invitation link, or an expired one when the phone is verified; read only, answered through the link (A-01b 10, OD-90, OD-91, A-09 criterion 30)',
       membership_auth_link_read:
         'a setup page shows the name and phone rules of the person its link is for (A-01a 4, 8)',
       membership_auth_link_accept:
