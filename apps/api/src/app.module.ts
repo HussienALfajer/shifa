@@ -20,6 +20,7 @@ import {
   IdentityModule,
   type IdentitySecrets,
 } from './modules/identity/index.ts';
+import { MessagingModule, type WhatsAppOptions } from './modules/messaging/index.ts';
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
@@ -55,6 +56,7 @@ export class AppModule {
     realtime,
     storage,
     pdf,
+    whatsapp,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -83,6 +85,8 @@ export class AppModule {
     storage?: StorageConfig | undefined;
     /** Gotenberg (A-08-04); unset: issued documents wait for their stored PDF. */
     pdf?: PdfServiceConfig | undefined;
+    /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
+    whatsapp?: WhatsAppOptions | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -126,6 +130,7 @@ export class AppModule {
         SchedulingModule.register({ identity }),
         AppointmentsModule.register({ identity }),
         RealtimeModule.register({ flags }, realtime),
+        MessagingModule.register({ platformDb, identity, entitlements }, whatsapp),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),

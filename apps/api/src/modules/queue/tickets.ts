@@ -18,7 +18,9 @@ import {
 import { branch, queueTicketToken, type Tx, tenant } from '@shifa/db';
 import { and, eq, lt } from 'drizzle-orm';
 import type { TicketLinks } from '../identity/index.ts';
-import { branchValues, QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
+import { optInInvites } from '../messaging/index.ts';
+import { chartPhones } from '../patients/index.ts';
+import { branchValues,QUEUE_TICKET_LABEL_KEY, QUEUE_TICKET_WIDTH_KEY } from '../settings/index.ts';
 import type { DayOccurrence } from './day.ts';
 import { ticketExpiry, ticketRowId, ticketToken, ticketTokenHash } from './ticket-token.ts';
 
@@ -173,6 +175,9 @@ export async function buildTicket(
   if (entry.ticketNumber === null) throw new Error('a ticket without a number');
   const place = await placeOf(tx, input.branchId);
   const settings = await ticketSettings(tx, input.tenantId, input.branchId);
+  // A-09-02: how to turn the clinic's messages on, for a phone that never wrote to it.
+  const phone = (await chartPhones(tx, [entry.patient.id])).get(entry.patient.id);
+  const optIn = await optInInvites(tx, input.tenantId, phone ? [phone] : [], input.now);
   return {
     clinicName: place.clinicName,
     branchName: place.branchName,
@@ -185,5 +190,6 @@ export async function buildTicket(
     url: links.url(input.token),
     provisional: false,
     copy: input.copy,
+    optIn: optIn(phone),
   };
 }

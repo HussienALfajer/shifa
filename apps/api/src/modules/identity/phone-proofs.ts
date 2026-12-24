@@ -1,0 +1,308 @@
+// Proving that a person owns a phone, without SMS (spec A-09 criteria 24–27, 57; ADR-0036; slice
+// A-09-02). One service for every purpose: a device gets a code, valid 10 minutes; the person sends
+// it from that phone to the platform's WhatsApp number after the fixed phrase.
+// * Starting does the same work for every number and never looks at whose it is, so neither the
+//   answer nor its time says whether an account exists. Whose it is, is read when the phone's own
+//   message arrives.
+// * Limits count the asking device and its network, never the number: a stranger cannot use them to
+//   lock anyone out. A sender past its limit is read no further.
+// * A message that comes too late, from another phone or from a hidden number proves nothing; only
+//   the asking device learns why. The right phone may still send the code after either.
+import { Inject, Injectable } from '@nestjs/common';
+import { type PhoneProof, type PhoneProofState, PROOF_PHRASE, PROOF_RULES } from '@shifa/contracts';
+import {
+  type AuthDb,
+  type ProofPurpose,
+  phoneProof,
+  platformAdmin,
+  platformInbound,
+  type Tx,
+  user,
+} from '@shifa/db';
+import { and, asc, count, eq, gte, lt, sql } from 'drizzle-orm';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { userIdByPhone } from './accounts.ts';
+import { ownsAnyClinic } from './clinic-owner.ts';
+import { IdentityAudit } from './identity-audit.ts';
+import { PlatformNumber } from './platform-number.ts';
+import { codeInMessage, newProofCode } from './proof-code.ts';
+import { deviceSecretOf, newDeviceSecret, ProofKeys, proofCookieFor } from './proof-keys.ts';
+import { AUTH_DB, IDENTITY_CONFIG, type IdentitySecrets } from './tokens.ts';
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Codes one browser may ask for in an hour, one network, and messages read from one phone. */
+export const PROOF_LIMITS = { perDevice: 5, perNetwork: 30, perSender: 20 } as const;
+
+export type ProofRow = typeof phoneProof.$inferSelect;
+
+export interface ProofRequest {
+  requestId: string;
+  ip: string;
+  /** The proof cookie as sent. */
+  cookie: string | undefined;
+}
+
+/** A message the platform's number received; its text is read here and kept nowhere. */
+export interface ProofMessage {
+  /** The event's own identity: a message is handled once. */
+  hash: string;
+  /** Null when WhatsApp hides the sender's number. */
+  phoneE164: string | null;
+  text: string | null;
+  sentAt: Date;
+}
+
+/** When a verified proof may still be used (a password set). */
+export const usableUntil = (row: ProofRow): Date =>
+  new Date((row.verifiedAt ?? new Date(0)).getTime() + PROOF_RULES.minutes * MINUTE);
+
+@Injectable()
+export class PhoneProofs {
+  readonly #keys: ProofKeys;
+
+  constructor(
+    @Inject(AUTH_DB) private readonly authDb: AuthDb,
+    @Inject(IDENTITY_CONFIG) secrets: IdentitySecrets,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PlatformNumber) private readonly number: PlatformNumber,
+    @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+  ) {
+    this.#keys = new ProofKeys(secrets.hmacKey);
+  }
+
+  /** The platform's number, or 503 `verification_down` while nobody would read the code. */
+  async #platformPhone(): Promise<string> {
+    const phone = await this.number.reachable();
+    if (phone === null) throw new ApiError(503, 'verification_down');
+    return phone;
+  }
+
+  /** A new code for this device; the cookie to set ties the proof to it. */
+  async start(
+    of: { purpose: ProofPurpose; phoneE164: string; userId: string | null },
+    request: ProofRequest,
+  ): Promise<{ proof: PhoneProof; cookie: string }> {
+    const platformPhone = await this.#platformPhone();
+    const secret = deviceSecretOf(request.cookie) ?? newDeviceSecret();
+    const now = this.clock.now();
+    const deviceHmac = this.#keys.of('device', secret);
+    const ipHmac = this.#keys.network(request.ip);
+    const expiresAt = new Date(now.getTime() + PROOF_RULES.minutes * MINUTE);
+    const made = await this.authDb.withAuth(async (tx) => {
+      // One network's requests one at a time, so a burst cannot pass the limits.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ipHmac}, 7309))`);
+      await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, new Date(now.getTime() - DAY)));
+      await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), PROOF_LIMITS.perDevice, now);
+      await limit(tx, eq(phoneProof.ipHmac, ipHmac), PROOF_LIMITS.perNetwork, now);
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const code = newProofCode();
+        const [row] = await tx
+          .insert(phoneProof)
+          .values({
+            purpose: of.purpose,
+            codeHmac: this.#keys.of('code', code),
+            deviceHmac,
+            phoneHmac: this.#keys.of('phone', of.phoneE164),
+            ipHmac,
+            userId: of.userId,
+            expiresAt,
+            createdAt: now,
+          })
+          .onConflictDoNothing({ target: phoneProof.codeHmac })
+          .returning({ id: phoneProof.id });
+        if (!row) continue;
+        await this.audit.record(
+          { event: 'auth.phone_proof_started', data: { purpose: of.purpose } },
+          { actorId: of.userId, targetId: row.id, requestId: request.requestId },
+          tx,
+        );
+        return { id: row.id, code };
+      }
+      throw new Error('no free proof code');
+    });
+    return {
+      proof: {
+        ...made,
+        phrase: PROOF_PHRASE,
+        platformPhone,
+        expiresAt: expiresAt.toISOString(),
+        state: 'waiting',
+      },
+      cookie: proofCookieFor(secret),
+    };
+  }
+
+  /** The proof this device started, or null for any other device, purpose or id. */
+  async find(id: string, purpose: ProofPurpose, cookie: string | undefined, tx?: Tx) {
+    const secret = deviceSecretOf(cookie);
+    if (secret === null) return null;
+    const read = async (t: Tx) => {
+      const [row] = await t
+        .select()
+        .from(phoneProof)
+        .where(
+          and(
+            eq(phoneProof.id, id),
+            eq(phoneProof.purpose, purpose),
+            eq(phoneProof.deviceHmac, this.#keys.of('device', secret)),
+          ),
+        );
+      return row ?? null;
+    };
+    return tx ? read(tx) : this.authDb.withAuth(read);
+  }
+
+  /** What the asking device sees of its proof now. */
+  stateOf(row: ProofRow): PhoneProofState {
+    if (row.state === 'verified') return 'verified';
+    return row.expiresAt <= this.clock.now() ? 'expired' : row.state;
+  }
+
+  /** The proof as its page reads it again: never the code. */
+  async view(row: ProofRow): Promise<PhoneProof> {
+    const platformPhone = (await this.number.read())?.numberE164 ?? (await this.#platformPhone());
+    return {
+      id: row.id,
+      code: null,
+      phrase: PROOF_PHRASE,
+      platformPhone,
+      expiresAt: row.expiresAt.toISOString(),
+      state: this.stateOf(row),
+    };
+  }
+
+  /** True when `phoneE164` is the number the proof was started for. */
+  provesPhone(row: ProofRow, phoneE164: string): boolean {
+    return row.phoneHmac === this.#keys.of('phone', phoneE164);
+  }
+
+  /**
+   * One message to the platform's number, handled once. Returns the purpose it proved, to be
+   * answered once in the same chat; null for everything else, which is never answered.
+   */
+  receive(message: ProofMessage, requestId: string): Promise<ProofPurpose | null> {
+    const now = this.clock.now();
+    const senderHmac =
+      message.phoneE164 === null ? null : this.#keys.of('phone', message.phoneE164);
+    const hidden = message.phoneE164 === null;
+    return this.authDb.withAuth(async (tx) => {
+      await tx
+        .delete(platformInbound)
+        .where(lt(platformInbound.receivedAt, new Date(now.getTime() - DAY)));
+      const [seen] = await tx
+        .insert(platformInbound)
+        .values({ eventHash: message.hash, senderHmac, hidden, receivedAt: now })
+        .onConflictDoNothing({ target: platformInbound.eventHash })
+        .returning({ id: platformInbound.id });
+      if (!seen) return null;
+      const code = message.text === null ? null : codeInMessage(message.text);
+      if (code === null) return null;
+      if (senderHmac !== null && (await senderCount(tx, senderHmac, now)) > PROOF_LIMITS.perSender)
+        return null;
+      const [proof] = await tx
+        .select()
+        .from(phoneProof)
+        .where(eq(phoneProof.codeHmac, this.#keys.of('code', code)))
+        .for('update');
+      if (!proof || proof.state === 'verified') return null;
+      const failed = async (reason: 'expired' | 'hidden_number' | 'wrong_sender') => {
+        if (reason !== 'expired') {
+          await tx.update(phoneProof).set({ state: reason }).where(eq(phoneProof.id, proof.id));
+        }
+        await this.audit.record(
+          { event: 'auth.phone_proof_failed', data: { purpose: proof.purpose, reason } },
+          { actorId: proof.userId, targetId: proof.id, requestId },
+          tx,
+        );
+        return null;
+      };
+      if (proof.expiresAt <= now) return failed('expired');
+      if (message.phoneE164 === null) return failed('hidden_number');
+      if (!this.provesPhone(proof, message.phoneE164)) return failed('wrong_sender');
+      const userId = await this.#provedFor(tx, proof, message.phoneE164, now);
+      if (proof.purpose === 'staff_phone' && userId === null) return failed('wrong_sender');
+      await tx
+        .update(phoneProof)
+        .set({ state: 'verified', verifiedAt: now, userId })
+        .where(eq(phoneProof.id, proof.id));
+      await this.audit.record(
+        { event: 'auth.phone_verified', data: { purpose: proof.purpose } },
+        { actorId: userId, targetId: proof.id, requestId },
+        tx,
+      );
+      // The one answer: taken here, in the message's own transaction, so there is never a second;
+      // none for a message that waited longer than a code lives.
+      if (now.getTime() - message.sentAt.getTime() > PROOF_RULES.minutes * MINUTE) return null;
+      await tx
+        .update(platformInbound)
+        .set({ repliedAt: now })
+        .where(eq(platformInbound.id, seen.id));
+      return proof.purpose;
+    });
+  }
+
+  /** The account the proof is for, marked or found now that the phone itself has spoken. */
+  async #provedFor(
+    tx: Tx,
+    proof: ProofRow,
+    phoneE164: string,
+    now: Date,
+  ): Promise<string | null> {
+    if (proof.purpose === 'staff_phone') {
+      if (proof.userId === null) return null;
+      // Only while it is still the account's number.
+      const marked = await tx
+        .update(user)
+        .set({ phoneNumberVerified: true, phoneVerifiedAt: now, updatedAt: now })
+        .where(and(eq(user.id, proof.userId), eq(user.phoneNumber, phoneE164)))
+        .returning({ id: user.id });
+      return marked[0]?.id ?? null;
+    }
+    if (proof.purpose === 'staff_password') return userIdByPhone(tx, phoneE164);
+    return null;
+  }
+
+  /**
+   * Whether a forgotten password may be set for `userId` by phone alone: never an owner's or a
+   * super admin's (OD-267).
+   */
+  maySetPassword(userId: string): Promise<boolean> {
+    return this.authDb.withUser(userId, async (tx) => {
+      const [admin] = await tx
+        .select({ id: platformAdmin.userId })
+        .from(platformAdmin)
+        .where(eq(platformAdmin.userId, userId));
+      return admin === undefined && !(await ownsAnyClinic(tx, userId));
+    });
+  }
+}
+
+/** 429 `rate_limited` until the oldest of the last hour's proofs matching `where` is an hour old. */
+async function limit(tx: Tx, where: ReturnType<typeof eq>, max: number, now: Date): Promise<void> {
+  const since = new Date(now.getTime() - HOUR);
+  const rows = await tx
+    .select({ at: phoneProof.createdAt })
+    .from(phoneProof)
+    .where(and(where, gte(phoneProof.createdAt, since)))
+    .orderBy(asc(phoneProof.createdAt));
+  const oldest = rows[rows.length - max];
+  if (oldest) throw new ApiError(429, 'rate_limited', new Date(oldest.at.getTime() + HOUR));
+}
+
+/** How many messages this sender sent in the last hour, this one counted. */
+async function senderCount(tx: Tx, senderHmac: string, now: Date): Promise<number> {
+  const [row] = await tx
+    .select({ n: count() })
+    .from(platformInbound)
+    .where(
+      and(
+        eq(platformInbound.senderHmac, senderHmac),
+        gte(platformInbound.receivedAt, new Date(now.getTime() - HOUR)),
+      ),
+    );
+  return row?.n ?? 0;
+}

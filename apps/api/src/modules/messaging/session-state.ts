@@ -1,0 +1,68 @@
+// How a linked number's session moves (ADR-0036; spec A-09 criteria 14, 19), as pure functions
+// shared by the clinics' numbers and the platform's. Events are ordered by the gateway's own time:
+// an older one changes nothing. The service follows the gateway and never restarts, re-pairs or logs
+// out a session by itself: only a person links a number again.
+import type { WhatsAppStatus } from '@shifa/db';
+import { type GatewayEvent, numberOf, scannedNow } from './gateway-events.ts';
+
+export interface SessionFacts {
+  status: WhatsAppStatus;
+  statusAt: Date;
+  numberE164: string | null;
+  linkedAt: Date | null;
+}
+
+export interface StatusChange {
+  status: WhatsAppStatus;
+  statusAt: Date;
+  numberE164?: string;
+  linkedAt?: Date;
+}
+
+type StatusEvent = Extract<GatewayEvent, { kind: 'status' }>;
+
+/**
+ * What a status of the gateway makes of the session; `stray` when the gateway works on a session
+ * that nobody has linked here (it is removed there); null when nothing changes.
+ */
+export function onStatus(
+  row: SessionFacts,
+  event: Pick<StatusEvent, 'at' | 'status' | 'before' | 'me'>,
+): StatusChange | 'stray' | null {
+  if (event.at < row.statusAt) return null;
+  if (row.status === 'not_linked') return event.status === 'WORKING' ? 'stray' : null;
+  const to = (status: WhatsAppStatus): StatusChange | null =>
+    row.status === status ? null : { status, statusAt: event.at };
+  switch (event.status) {
+    case 'WORKING': {
+      const number = numberOf(event.me);
+      if (number === null) return null;
+      const same = row.numberE164 === number && row.linkedAt !== null;
+      // Also when it was linked all along: the time moves, so an older failure stays older.
+      return {
+        status: 'linked',
+        statusAt: event.at,
+        numberE164: number,
+        // The phone came back by itself: linked since the day its owner linked it.
+        ...(same ? {} : { linkedAt: event.at }),
+      };
+    }
+    case 'SCAN_QR_CODE':
+      // A QR again on a linked number: its phone unlinked it. A link being made stays as it is.
+      if (row.status === 'linked') return to('unlinked_by_phone');
+      return row.status === 'linking' ? to('scanning') : null;
+    case 'FAILED':
+      if (row.status === 'linked') return to('unlinked_by_phone');
+      return row.status === 'linking' ? to('scanning') : null;
+    default:
+      return row.status === 'scanning' && scannedNow(event.status, event.before)
+        ? to('linking')
+        : null;
+  }
+}
+
+/** The version of the risk text an owner accepts now, and its points (criterion 13). */
+export const RISK = {
+  version: 1,
+  points: ['may_be_banned', 'dedicated_number', 'keep_online', 'no_personal_use'],
+} as const;

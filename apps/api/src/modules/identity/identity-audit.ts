@@ -3,7 +3,7 @@
 // known). Only ids, the event, the request id and one allowlisted detail: never a phone, a token,
 // an address or a password.
 import { Inject, Injectable } from '@nestjs/common';
-import { type AuthDb, auditEvent, type Tx } from '@shifa/db';
+import { type AuthDb, auditEvent, type ProofPurpose, type Tx } from '@shifa/db';
 import { AUTH_DB } from './tokens.ts';
 
 export type FailureReason = 'invalid_credentials' | 'phone_locked' | 'ip_blocked';
@@ -51,7 +51,14 @@ export type IdentityEvent =
   // A-02-05 (target: the grant; actor: its super admin): a hand-off opened a support session; a
   // support session found its grant expired and closed it (`support.expired`, once).
   | { event: 'support.session_started' }
-  | { event: 'support.expired'; data: { endedBy: 'expiry' } };
+  | { event: 'support.expired'; data: { endedBy: 'expiry' } }
+  // A-09-02 (target: the proof; actor: the person when known): a phone's proof; never its number.
+  | { event: 'auth.phone_proof_started'; data: { purpose: ProofPurpose } }
+  | { event: 'auth.phone_verified'; data: { purpose: ProofPurpose } }
+  | {
+      event: 'auth.phone_proof_failed';
+      data: { purpose: ProofPurpose; reason: 'expired' | 'hidden_number' | 'wrong_sender' };
+    };
 
 export interface AuditIds {
   actorId: string | null;

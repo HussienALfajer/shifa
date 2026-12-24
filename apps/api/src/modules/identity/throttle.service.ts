@@ -97,6 +97,13 @@ export class ThrottleService {
     });
   }
 
+  /** In `tx`: a person who proved the phone and set a password signs in at once (A-09-02). */
+  async releasePhone(tx: Tx, phone: string): Promise<void> {
+    await tx
+      .delete(authThrottle)
+      .where(and(eq(authThrottle.kind, 'phone'), eq(authThrottle.keyHash, this.#hash('phone', phone))));
+  }
+
   async #count(
     tx: Tx,
     kind: ThrottleKind,

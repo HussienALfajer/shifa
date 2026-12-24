@@ -94,6 +94,14 @@ export const PRODUCTION_PERMISSIONS = [
   // issued (the routes from A-08-04). Sensitive: the doctor and the assistant by default, reception
   // when switched on; not the owner's by their role, who gives it to themselves the same way.
   { key: 'clinical.documents.print', sensitive: true },
+  // A-09-02 (spec A-09 Permissions; PLT-46): how a patient's messages stand and the opt-in card;
+  // sending by hand and answering requests (the routes from A-09-04); events and texts, sensitive,
+  // the owner's (A-09-03); confirming a patient's phone at reception, sensitive. The clinic's number
+  // itself is its owner's alone, so its routes carry an owner's key that nobody can be given.
+  { key: 'messages.view', sensitive: false },
+  { key: 'messages.send', sensitive: false },
+  { key: 'messages.setup.manage', sensitive: true },
+  { key: 'patients.phone.verify', sensitive: true },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PRODUCTION_PERMISSIONS)[number]['key'];

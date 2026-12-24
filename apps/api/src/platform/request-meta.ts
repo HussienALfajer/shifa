@@ -16,6 +16,10 @@ export interface RequestMeta {
    * A-05-06), or undefined. Never logged.
    */
   screenToken: string | undefined;
+  /** The Host header, as sent (the webhook's private host, A-09-02). */
+  host: string | undefined;
+  /** The signature of a gateway's webhook (`X-Webhook-Hmac`, A-09-02). Never logged. */
+  webhookSignature: string | undefined;
   /** Value of one cookie, or undefined. */
   cookie(name: string): string | undefined;
   /** Adds one Set-Cookie line to the reply. */
@@ -52,11 +56,14 @@ export function requestMetaFactory(_data: unknown, context: ExecutionContext): R
   const authorization = request.headers.authorization;
   const screen =
     typeof authorization === 'string' ? /^Screen ([^\s]{1,512})$/.exec(authorization) : null;
+  const signature = request.headers['x-webhook-hmac'];
   return {
     requestId: request.id,
     ip: request.ip,
     userAgent: typeof userAgent === 'string' ? userAgent : undefined,
     screenToken: screen?.[1],
+    host: request.headers.host,
+    webhookSignature: typeof signature === 'string' ? signature : undefined,
     cookie: (name) => parseCookies(cookieHeader).get(name),
     setCookie: (line) => {
       void reply.header('set-cookie', line);

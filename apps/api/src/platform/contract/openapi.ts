@@ -112,7 +112,8 @@ function response(
 
 function requestBody({ request }: Contract): Partial<OpenApiOperation> {
   if (request?.binary) {
-    return { requestBody: { required: true, content: { [BINARY_BODY]: { schema: BYTES } } } };
+    const type = request.binary.mediaType ?? BINARY_BODY;
+    return { requestBody: { required: true, content: { [type]: { schema: BYTES } } } };
   }
   if (!request?.body) return {};
   return {

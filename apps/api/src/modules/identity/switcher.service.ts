@@ -15,6 +15,7 @@ import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { recordSignIn } from '../usage/index.ts';
 import { type ClinicChoice, clinicChoices, defaultBranch, needsBranch } from './clinic-choices.ts';
+import type { InvitationAnswer } from './invitations.service.ts';
 import { MyInvitations } from './my-invitations.service.ts';
 import { AUTH_DB } from './tokens.ts';
 
@@ -29,9 +30,27 @@ export class SwitcherService {
 
   /** The chooser: clinics last used first and open invitations; 404 `no_clinic` for neither. */
   async myClinics(principal: Principal): Promise<MyClinics> {
+    const all = await this.#clinicsOf(principal);
+    if (all.clinics.length === 0 && all.invitations.length === 0) {
+      throw new ApiError(404, 'no_clinic');
+    }
+    return all;
+  }
+
+  /** An invitation answered here (A-09-02): the chooser after it, empty when nothing is left. */
+  async answerInvitation(
+    principal: Principal,
+    id: string,
+    answer: InvitationAnswer,
+    requestId: string,
+  ): Promise<MyClinics> {
+    await this.invitations.answer(principal, id, answer, requestId);
+    return this.#clinicsOf(principal);
+  }
+
+  async #clinicsOf(principal: Principal): Promise<MyClinics> {
     const choices = await clinicChoices(this.authDb, this.db, principal.userId);
     const invitations = await this.invitations.list(principal.userId);
-    if (choices.length === 0 && invitations.length === 0) throw new ApiError(404, 'no_clinic');
     return {
       clinics: choices.map((c) => ({
         tenantId: c.tenantId,

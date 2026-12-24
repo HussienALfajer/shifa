@@ -9,6 +9,7 @@ import type { StorageConfig } from '@shifa/storage';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { AppModule } from './app.module.ts';
 import type { IdentitySecrets } from './modules/identity/index.ts';
+import type { WhatsAppOptions } from './modules/messaging/index.ts';
 import type { RealtimeOptions } from './modules/realtime/index.ts';
 import { envelopeFor, GlobalExceptionFilter } from './platform/errors.ts';
 import {
@@ -89,6 +90,7 @@ export async function createApp({
   realtime,
   storage,
   pdf,
+  whatsapp,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -103,6 +105,8 @@ export async function createApp({
   storage?: StorageConfig | undefined;
   /** The service that makes the PDFs of issued documents (A-08-04). */
   pdf?: PdfServiceConfig | undefined;
+  /** The WhatsApp gateway's containers and the health check (A-09-02). */
+  whatsapp?: WhatsAppOptions | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
@@ -116,6 +120,7 @@ export async function createApp({
       realtime,
       storage,
       pdf,
+      whatsapp,
       testRoutes,
     }),
     createAdapter(logger),

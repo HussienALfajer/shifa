@@ -38,6 +38,7 @@ import {
   audit,
   heldRoles,
   isLastOwner,
+  limitMemberLinks,
   lockMemberPhone,
   lockOwners,
   type MembershipRow,
@@ -102,6 +103,7 @@ export class TeamService {
     const purpose = (await this.accounts.hasAccount(phone.e164)) ? 'invitation' : 'member_setup';
     const link = this.accounts.newLink();
     return this.tenants.run(scope, async (tx) => {
+      await limitMemberLinks(tx, scope);
       // A-02 criterion 4: a new doctor within the doctor limit, under the clinic's limits lock.
       const doctor = input.roles.some((r) => r.role === 'doctor');
       if (doctor) await this.limits.lock(tx);
@@ -326,6 +328,7 @@ export class TeamService {
   ): Promise<MemberLinkIssued> {
     const by = { actorId: scope.userId, requestId };
     return this.tenants.run(scope, async (tx) => {
+      await limitMemberLinks(tx, scope);
       await replaceLinks(tx, row.id);
       await tx.insert(setupLink).values({
         tenantId: scope.tenantId,

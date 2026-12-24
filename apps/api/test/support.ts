@@ -22,6 +22,7 @@ import {
   PRODUCTION_ENTITLEMENTS,
 } from '../src/modules/entitlements/index.ts';
 import { type FlagDefinition, PRODUCTION_FLAGS } from '../src/modules/flags/index.ts';
+import type { WhatsAppOptions } from '../src/modules/messaging/index.ts';
 import type { RealtimeOptions } from '../src/modules/realtime/index.ts';
 import { PRODUCTION_SETTINGS, type SettingDefinition } from '../src/modules/settings/index.ts';
 import type { Clock } from '../src/platform/clock.ts';
@@ -166,6 +167,7 @@ export async function buildTestApp({
   realtime,
   storage,
   pdf,
+  whatsapp,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -204,6 +206,8 @@ export async function buildTestApp({
   storage?: StorageConfig;
   /** The PDF service (A-08-04; test/clinical/pdf-service.ts); unset: stored copies wait. */
   pdf?: PdfServiceConfig;
+  /** The WhatsApp gateway (A-09-02; test/messaging/support.ts); unset: none. */
+  whatsapp?: WhatsAppOptions;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -228,6 +232,7 @@ export async function buildTestApp({
         realtime,
         storage,
         pdf,
+        whatsapp,
         testRoutes,
       }),
     ],

@@ -1,0 +1,46 @@
+// The keyed hashes and the device cookie of a phone's proof (A-09-02): the database never holds a
+// code, a device secret or an address, and a proof or an inbound message never a number. Every key
+// is derived from AUTH_HMAC_KEY with its own label, as ScreenDevices does; none is ever logged.
+import { createHmac, randomBytes } from 'node:crypto';
+import { networkOf } from './screen-devices.ts';
+
+/** Ties a proof to the browser that asked for it; it opens nothing else. */
+export const PROOF_COOKIE = '__Host-shifa.proof';
+const DAY_SECONDS = 86_400;
+const SECRET = /^[A-Za-z0-9_-]{43}$/;
+
+export const proofCookieFor = (secret: string): string =>
+  `${PROOF_COOKIE}=${secret}; Max-Age=${String(DAY_SECONDS)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+
+/** The device's secret from its cookie, or null for none or a malformed one. */
+export const deviceSecretOf = (cookie: string | undefined): string | null =>
+  cookie !== undefined && SECRET.test(cookie) ? cookie : null;
+
+export const newDeviceSecret = (): string => randomBytes(32).toString('base64url');
+
+type Kind = 'code' | 'claim' | 'device' | 'phone' | 'network';
+
+export class ProofKeys {
+  readonly #keys: Readonly<Record<Kind, Buffer>>;
+
+  constructor(hmacKey: string) {
+    const derive = (label: string) => createHmac('sha256', hmacKey).update(label).digest();
+    this.#keys = {
+      code: derive('shifa phone proof code'),
+      claim: derive('shifa phone claim code'),
+      device: derive('shifa phone proof device'),
+      phone: derive('shifa phone proof phone'),
+      network: derive('shifa phone proof network'),
+    };
+  }
+
+  /** The keyed hash of `value`, a code, a device's secret or an E.164 number. */
+  of(kind: Exclude<Kind, 'network'>, value: string): string {
+    return createHmac('sha256', this.#keys[kind]).update(value).digest('hex');
+  }
+
+  /** An IPv4 address or an IPv6 /48, as the pairing codes of the waiting-room screens count. */
+  network(ip: string): string {
+    return createHmac('sha256', this.#keys.network).update(networkOf(ip)).digest('hex');
+  }
+}

@@ -11,7 +11,13 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { MemberAccounts } from '../identity/index.ts';
-import { audit, lockMemberPhone, type MembershipRow, replaceLinks } from './team.writes.ts';
+import {
+  audit,
+  limitMemberLinks,
+  lockMemberPhone,
+  type MembershipRow,
+  replaceLinks,
+} from './team.writes.ts';
 
 /** The name as typed, trimmed; audited `member.renamed` without the name. */
 export async function rename(
@@ -51,6 +57,7 @@ export class MemberCorrections {
     const purpose = (await this.accounts.hasAccount(phone.e164)) ? 'invitation' : 'member_setup';
     const link = this.accounts.newLink();
     return this.tenants.run(scope, async (tx) => {
+      await limitMemberLinks(tx, scope);
       // The same lock as an add of this phone: one of two writes waits and sees the other.
       await lockMemberPhone(tx, phone.e164);
       // The open links before the membership, in the order accepting or using a link takes them
