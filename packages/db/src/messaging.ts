@@ -37,6 +37,21 @@ export async function clinicsWithMessagesDue(
   return rows.map((r) => r.tenant_id);
 }
 
+/** Up to `batch` clinics with a task past its time or near it, or an old notice (A-09-04). */
+export async function clinicsWithTasksDue(
+  db: ShifaDb,
+  now: Date,
+  batch: number,
+): Promise<string[]> {
+  const { rows } = await withoutContext(db, (tx) =>
+    tx.execute<{ tenant_id: string }>(
+      sql`select tenant_id::text as tenant_id
+            from message_tasks_due(${now.toISOString()}::timestamptz, ${batch}::integer)`,
+    ),
+  );
+  return rows.map((r) => r.tenant_id);
+}
+
 /** The clinics with an installment due from one day to another (`YYYY-MM-DD`, at most 3 apart). */
 export async function clinicsWithInstallmentsDue(
   db: ShifaDb,

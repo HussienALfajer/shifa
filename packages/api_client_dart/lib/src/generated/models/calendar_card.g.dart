@@ -8,6 +8,10 @@ part of 'calendar_card.dart';
 
 CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
   branchId: json['branchId'] as String,
+  confirmedVia: $enumDecodeNullable(
+    _$ConfirmedViaEnumMap,
+    json['confirmedVia'],
+  ),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
   id: json['id'] as String,
@@ -16,6 +20,7 @@ CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
   queue: json['queue'] == null
       ? null
       : AppointmentQueue.fromJson(json['queue'] as Map<String, dynamic>),
+  reply: $enumDecodeNullable(_$AppointmentReplyEnumMap, json['reply']),
   room: json['room'] == null
       ? null
       : AppointmentRoom.fromJson(json['room'] as Map<String, dynamic>),
@@ -29,12 +34,14 @@ CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
 Map<String, dynamic> _$CalendarCardToJson(CalendarCard instance) =>
     <String, dynamic>{
       'branchId': instance.branchId,
+      'confirmedVia': instance.confirmedVia,
       'doctor': instance.doctor,
       'end': instance.end.toIso8601String(),
       'id': instance.id,
       'overbooked': instance.overbooked,
       'patient': instance.patient,
       'queue': instance.queue,
+      'reply': instance.reply,
       'room': instance.room,
       'source': instance.source,
       'start': instance.start.toIso8601String(),
@@ -42,6 +49,18 @@ Map<String, dynamic> _$CalendarCardToJson(CalendarCard instance) =>
       'type': instance.type,
       'updatedAt': instance.updatedAt.toIso8601String(),
     };
+
+const _$ConfirmedViaEnumMap = {
+  ConfirmedVia.phone: 'phone',
+  ConfirmedVia.whatsapp: 'whatsapp',
+  ConfirmedVia.inPerson: 'in_person',
+  ConfirmedVia.patient: 'patient',
+};
+
+const _$AppointmentReplyEnumMap = {
+  AppointmentReply.cancelRequested: 'cancel_requested',
+  AppointmentReply.unclear: 'unclear',
+};
 
 const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',

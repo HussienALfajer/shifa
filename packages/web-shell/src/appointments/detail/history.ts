@@ -18,7 +18,15 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
       return { what: text('hCreated', { actor }), when };
     case 'overbooked':
       return { what: text('hOverbooked', { actor }), when };
+    // A-09-04: the patient's own answers to a reminder.
+    case 'cancel_requested':
+      return { what: text('hCancelRequested'), when };
+    case 'unclear_reply':
+      return { what: text('hUnclearReply'), when };
+    case 'request_kept':
+      return { what: text('hRequestKept', { actor }), when };
     case 'confirmed':
+      if (h.actorKind === 'patient') return { what: text('hConfirmedByPatient'), when };
       return {
         what: text('hConfirmed', {
           actor,

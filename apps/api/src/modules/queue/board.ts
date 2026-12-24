@@ -14,6 +14,7 @@ import {
   type Ordered,
   occurrenceItems,
   orderQueue,
+  patientMarks,
   type QueueEntryRow,
   queueItemOf,
 } from '../appointments/index.ts';
@@ -89,6 +90,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
     tx,
     day.rows.map((r) => r.typeId),
   );
+  const marksOf = await patientMarks(tx, day.rows);
   const occurrences = [...day.occurrences.values()].flat();
   const byQueue = new Map<string, AppointmentRow[]>();
   for (const r of day.rows) {
@@ -171,6 +173,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       recallCount: 0,
       noShowBy: r.status === 'no_show' ? (entry?.noShowBy ?? null) : null,
       noShowAt: r.status === 'no_show' ? iso(entry?.noShowAt) : null,
+      ...marksOf(r),
     });
   }
 

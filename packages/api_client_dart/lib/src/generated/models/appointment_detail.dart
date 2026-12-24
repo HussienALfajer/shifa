@@ -9,11 +9,13 @@ import 'appointment_detail_patient.dart';
 import 'appointment_doctor.dart';
 import 'appointment_history_entry.dart';
 import 'appointment_queue.dart';
+import 'appointment_reply.dart';
 import 'appointment_room.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'appointment_type_ref.dart';
 import 'cancel_reason.dart';
+import 'confirmed_via.dart';
 import 'late_arrival.dart';
 import 'queue_day_refusal.dart';
 
@@ -28,6 +30,7 @@ class AppointmentDetail {
     required this.cancelledAt,
     required this.cancelledByName,
     required this.clinicPhone,
+    required this.confirmedVia,
     required this.dayRefusal,
     required this.doctor,
     required this.end,
@@ -38,6 +41,7 @@ class AppointmentDetail {
     required this.overbooked,
     required this.patient,
     required this.queue,
+    required this.reply,
     required this.room,
     required this.source,
     required this.start,
@@ -60,6 +64,8 @@ class AppointmentDetail {
   @JsonKey(includeIfNull: true)
   final String? clinicPhone;
   @JsonKey(includeIfNull: true)
+  final ConfirmedVia? confirmedVia;
+  @JsonKey(includeIfNull: true)
   final QueueDayRefusal? dayRefusal;
   final AppointmentDoctor doctor;
   final DateTime end;
@@ -73,6 +79,8 @@ class AppointmentDetail {
   final AppointmentDetailPatient patient;
   @JsonKey(includeIfNull: true)
   final AppointmentQueue? queue;
+  @JsonKey(includeIfNull: true)
+  final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final AppointmentRoom? room;
   final AppointmentSource source;

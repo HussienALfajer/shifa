@@ -51,6 +51,7 @@ export const MESSAGE_CODE_WORDS: Readonly<Record<string, Words>> = {
     changed: 'تغيّر ما تتحدث عنه',
     expired: 'انتهى وقتها',
     event_off: 'هذا النوع من الرسائل متوقف',
+    dismissed: 'قرّر عضو ألا تُرسل',
     replaced: 'حلّت مكانها رسالة أحدث',
     settled: 'سُدّد القسط',
     clinic_suspended: 'العيادة موقوفة',
@@ -73,5 +74,20 @@ export const MESSAGE_CODE_WORDS: Readonly<Record<string, Words>> = {
     done: 'أُنجزت',
     dismissed: 'صُرف النظر عنها',
     closed: 'أُغلقت لأن وقتها فات',
+  },
+  'message_task.way': { whatsapp: 'أُرسلت بواتساب', call: 'اتصال هاتفي' },
+  'message_reply.kind': {
+    cancel_request: 'يطلب إلغاء الموعد',
+    unclear: 'رد غير واضح',
+    late: 'رد متأخر',
+  },
+  'message_reply.outcome': {
+    cancelled: 'أُلغي الموعد',
+    confirmed: 'ثُبّت الموعد',
+    kept: 'أُبقي الموعد',
+    seen: 'اطّلع عليه عضو',
+    moved: 'نُقل الموعد',
+    arrived: 'حضر المريض',
+    ended: 'لم يعد يحتاج إلى قرار',
   },
 };

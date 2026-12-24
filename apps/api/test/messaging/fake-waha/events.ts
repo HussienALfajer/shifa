@@ -114,9 +114,13 @@ export interface InboundInput {
   participant?: string | undefined;
   fromMe?: boolean;
   hasMedia?: boolean;
+  /** The id of the message it quotes: the real one names its key alone. */
+  replyTo?: string;
   /** Unix seconds; the fake's clock by default. */
   timestamp?: number;
 }
+
+const bareKey = (messageId: string): string => messageId.split('_').at(-1) ?? messageId;
 
 /** `to` and `participant` are null but in groups; `body` only on text; group ids end with the sender. */
 export function inboundPayload(
@@ -149,7 +153,7 @@ export function inboundPayload(
     location: null,
     vCards: null,
     ackName: 'DEVICE',
-    replyTo: null,
+    replyTo: input.replyTo === undefined ? null : { id: bareKey(input.replyTo) },
     _data: {},
   };
   if (kind === 'edited') {

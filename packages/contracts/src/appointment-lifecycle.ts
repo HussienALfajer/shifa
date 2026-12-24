@@ -48,12 +48,22 @@ export const AppointmentAction = z
     'no_show_undone',
     'emergency',
     'moved_in_queue',
+    // The patient's answers to a reminder (A-09-04), from the replies themselves: asked to cancel,
+    // the request declined, an answer that was neither word.
+    'cancel_requested',
+    'request_kept',
+    'unclear_reply',
   ])
   .meta({ id: 'AppointmentAction' });
 export type AppointmentAction = z.infer<typeof AppointmentAction>;
 
-/** Who made a change: a member, or the system (the automatic no-show, A-05 criterion 4). */
-export const HistoryActorKind = z.enum(['member', 'system']).meta({ id: 'HistoryActorKind' });
+/**
+ * Who made a change: a member, the system (the automatic no-show, A-05 criterion 4), or the patient,
+ * who answered a reminder (A-09-04).
+ */
+export const HistoryActorKind = z
+  .enum(['member', 'system', 'patient'])
+  .meta({ id: 'HistoryActorKind' });
 export type HistoryActorKind = z.infer<typeof HistoryActorKind>;
 
 /**
@@ -141,16 +151,37 @@ export const AppointmentDetail = AppointmentCard.extend({
 }).meta({ id: 'AppointmentDetail' });
 export type AppointmentDetail = z.infer<typeof AppointmentDetail>;
 
+/** `replyId` (A-09-04): the patient's reply this answers; it needs `messages.send` too. */
 export const ConfirmAppointmentRequest = z
-  .strictObject({ channel: ConfirmChannel, expectedUpdatedAt: Stamp })
+  .strictObject({
+    channel: ConfirmChannel,
+    expectedUpdatedAt: Stamp,
+    replyId: z.uuid().optional(),
+  })
   .meta({ id: 'ConfirmAppointmentRequest' });
 export type ConfirmAppointmentRequest = z.infer<typeof ConfirmAppointmentRequest>;
 
-/** A reason key only: no free text (criterion 34). */
+/** A reason key only: no free text (criterion 34). `replyId`: the cancel request it accepts. */
 export const CancelAppointmentRequest = z
-  .strictObject({ reason: CancelReason, expectedUpdatedAt: Stamp })
+  .strictObject({
+    reason: CancelReason,
+    expectedUpdatedAt: Stamp,
+    replyId: z.uuid().optional(),
+  })
   .meta({ id: 'CancelAppointmentRequest' });
 export type CancelAppointmentRequest = z.infer<typeof CancelAppointmentRequest>;
+
+/** The time a cancellation freed, to book for another patient at once (A-09 criterion 55). */
+export const FreedPlace = z
+  .object({ doctorId: z.uuid(), startsAt: Stamp, minutes: z.int().min(1) })
+  .meta({ id: 'FreedPlace' });
+export type FreedPlace = z.infer<typeof FreedPlace>;
+
+/** `freed` is null for a queue number, an overbooking, and a time that already passed. */
+export const CancelledAppointment = AppointmentDetail.extend({
+  freed: FreedPlace.nullable(),
+}).meta({ id: 'CancelledAppointment' });
+export type CancelledAppointment = z.infer<typeof CancelledAppointment>;
 
 /**
  * «نقل»: the same appointment to `start` (a slot) or `queue` (the next number of that occurrence)
@@ -196,7 +227,8 @@ export const appointmentsConfirm = defineContract({
   method: 'POST',
   path: '/appointments/:id/confirm',
   summary: 'Confirm an appointment with the channel the patient confirmed on',
-  // 409 `stale`, `appointment_cancelled`, `appointment_past`, `conflict` (already confirmed).
+  // 409 `stale`, `appointment_cancelled`, `appointment_past`, `conflict` (already confirmed);
+  // `reply_handled` with who.
   request: { params: AppointmentIdParams, body: ConfirmAppointmentRequest },
   responses: { 200: AppointmentDetail, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
@@ -206,9 +238,9 @@ export const appointmentsCancel = defineContract({
   method: 'POST',
   path: '/appointments/:id/cancel',
   summary: 'Cancel an appointment with a reason; its time (or queue place) is free at once',
-  // 409 `stale`, `appointment_cancelled`.
+  // 409 `stale`, `appointment_cancelled`; `reply_handled` with who.
   request: { params: AppointmentIdParams, body: CancelAppointmentRequest },
-  responses: { 200: AppointmentDetail, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: { 200: CancelledAppointment, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const appointmentsReschedule = defineContract({

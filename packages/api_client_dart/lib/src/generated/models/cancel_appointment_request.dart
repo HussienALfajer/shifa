@@ -13,6 +13,7 @@ class CancelAppointmentRequest {
   const CancelAppointmentRequest({
     required this.expectedUpdatedAt,
     required this.reason,
+    this.replyId,
   });
 
   factory CancelAppointmentRequest.fromJson(Map<String, Object?> json) =>
@@ -20,6 +21,8 @@ class CancelAppointmentRequest {
 
   final DateTime expectedUpdatedAt;
   final CancelReason reason;
+  @JsonKey(includeIfNull: false)
+  final String? replyId;
 
   Map<String, Object?> toJson() => _$CancelAppointmentRequestToJson(this);
 }

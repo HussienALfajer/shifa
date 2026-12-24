@@ -4,7 +4,7 @@
 // writes it. A delay recorded later replaces whatever an earlier one still had waiting.
 import type { DelayAudience, DelayTold } from '@shifa/contracts';
 import { message, messageTask, type TaskReason, type Tx } from '@shifa/db';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import { sessionRow } from '../session-store.ts';
 import { type AppointmentRow, expectedAt } from './appointments.ts';
 import { type Carrier, carrierOf, refusalOf, wordsOf } from './carrier.ts';
@@ -12,6 +12,7 @@ import { chartFacts, textFacts, textOf } from './content.ts';
 import { sentLastHour } from './counts.ts';
 import {
   closeTasks,
+  doneByHand,
   drop,
   eventsOn,
   type MessageRow,
@@ -242,7 +243,8 @@ async function reachedBy(tx: Tx, delayIds: readonly string[]): Promise<ReadonlyS
       and(
         inArray(message.delayId, [...delayIds]),
         eq(message.event, 'delay'),
-        inArray(message.state, [...REACHED]),
+        // By the clinic's number, or by a member's hand (A-09-04).
+        or(inArray(message.state, [...REACHED]), doneByHand(tx)),
       ),
     );
   return new Set(rows.flatMap((r) => (r.id === null ? [] : [r.id])));
@@ -278,7 +280,7 @@ export async function delaysTold(
     const s = standing.get(row.delayId) ?? { sent: 0, total: 0, manual: 0, call: 0 };
     const open = task === 'open' && row.state !== 'maybe';
     s.total += 1;
-    if (LEFT.has(row.state)) s.sent += 1;
+    if (LEFT.has(row.state) || task === 'done') s.sent += 1;
     else if (open && CALLS.has(reason ?? '')) s.call += 1;
     else if (open) s.manual += 1;
     standing.set(row.delayId, s);

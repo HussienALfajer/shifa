@@ -6,12 +6,17 @@
 // computed, never stored; it carries no patient data. A booking's id is chosen by the client and
 // kept across retries: the same id and body again answer the stored appointment.
 import { z } from 'zod';
-import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
+import {
+  AppointmentReply,
+  AppointmentSource,
+  AppointmentStatus,
+  ConfirmedVia,
+} from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { ShiftMode, WallTime } from './schedules.ts';
 
-export { AppointmentSource, AppointmentStatus };
+export { AppointmentReply, AppointmentSource, AppointmentStatus, ConfirmedVia };
 
 /** The sources a booking takes (criterion 33): a walk-in comes through the queue (A-05). */
 export const BookingSource = z.enum(['phone', 'in_person']).meta({ id: 'BookingSource' });
@@ -97,6 +102,10 @@ export const AppointmentCard = z
     overbooked: z.boolean(),
     source: AppointmentSource,
     updatedAt: Stamp,
+    /** A-09-04: the patient's answer that waits for a person. */
+    reply: AppointmentReply.nullable(),
+    /** A-09-04: null while nobody confirmed this time, and once cancelled. */
+    confirmedVia: ConfirmedVia.nullable(),
   })
   .meta({ id: 'AppointmentCard' });
 export type AppointmentCard = z.infer<typeof AppointmentCard>;
