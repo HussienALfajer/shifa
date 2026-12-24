@@ -90,7 +90,7 @@ test.beforeAll(async ({ browser }) => {
     });
   }
   await admin.goto(`${urls().admin}/sign-in`);
-  await consumeSetupLink(admin, seeded().voiceAdmin.token, PASSWORD);
+  await consumeSetupLink(admin, seeded().packsAdmin.token, PASSWORD);
   await enrol(admin);
 });
 
@@ -127,8 +127,8 @@ test('(2) a refused pack names its sounds; a good one is heard by keyboard', asy
   await admin.getByRole('button', { name: 'ارفع حزمة' }).click();
   await look(admin, 'a10-packs-upload');
   await upload(
-    '2026.1',
-    tonePack('2026.1', {}, (clips) =>
+    '2026.8',
+    tonePack('2026.8', {}, (clips) =>
       clips.map((c) => (c.key === 'n.47' ? { ...c, bytes: SPOILT.silent } : c)),
     ),
   );
@@ -136,9 +136,9 @@ test('(2) a refused pack names its sounds; a good one is heard by keyboard', asy
   await expect(dialog.getByTestId('pack-problems')).toContainText('47', { timeout: 60_000 });
   await look(admin, 'a10-packs-refused');
   await dialog.getByRole('button', { name: 'اختر ملفًا آخر' }).click();
-  await upload('2026.2', tonePack('2026.2'));
+  await upload('2026.9', tonePack('2026.9'));
   await expect(admin.getByTestId('pack-listen')).toBeVisible({ timeout: 60_000 });
-  await expect(admin.getByTestId('pack-2026.2')).toHaveAttribute('data-state', 'in_review');
+  await expect(admin.getByTestId('pack-2026.9')).toHaveAttribute('data-state', 'in_review');
 
   await admin.getByRole('textbox', { name: 'اسم المستمع' }).fill(REVIEWER);
   const player = admin.getByTestId('pack-player');
@@ -187,14 +187,14 @@ async function approveNeeded(pack: VoicePackHead) {
 test('(3) it is published once all it needs is approved', async () => {
   await expect(admin.getByRole('button', { name: 'انشرها لكل العيادات' })).toBeDisabled();
   const { items } = await expectCall<VoicePackList>(admin, 200, 'GET', '/platform/voice-packs');
-  const pack = items.find((p) => p.version === '2026.2');
+  const pack = items.find((p) => p.version === '2026.9');
   if (!pack) throw new Error('the uploaded pack is missing');
   await approveNeeded(pack);
   await admin.reload();
   await admin.getByRole('button', { name: 'انشرها لكل العيادات' }).click();
   await look(admin, 'a10-packs-publish');
   await admin.getByRole('alertdialog').getByRole('button', { name: 'انشرها' }).click();
-  await expect(admin.getByTestId('pack-2026.2')).toHaveAttribute('data-state', 'published');
+  await expect(admin.getByTestId('pack-2026.9')).toHaveAttribute('data-state', 'published');
   await admin.getByRole('radio', { name: 'صحيحة' }).click();
   await expect(admin.getByRole('button', { name: /^أوقفه/ }).first()).toBeVisible();
   await lookAtAll(admin, 'packs-published');

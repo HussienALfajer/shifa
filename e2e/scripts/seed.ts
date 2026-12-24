@@ -132,7 +132,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // lines typed without a connection survive (A-08-08, clinic-web-a08-printing.spec.ts). The
     // next two (A-08-07): a doctor's templates, bundles and clinic drugs
     // (clinic-web-a08-bundles.spec.ts), and their reports (clinic-web-a08-reports.spec.ts). The
-    // last calls by voice: its owner sets what is said (A-10-05, clinic-web-a10-voice.spec.ts).
+    // last calls by voice: its owner sets what is said (A-10-05, clinic-web-a10-settings.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -152,7 +152,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة': 'multi_doctor',
       'عيادة رحلات الباقات': 'multi_doctor',
       'عيادة رحلات التقارير': 'multi_doctor',
-      'عيادة رحلات الصوت': 'multi_doctor',
+      'عيادة رحلات إعدادات الصوت': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -181,7 +181,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات الطباعة',
       'عيادة رحلات الباقات',
       'عيادة رحلات التقارير',
-      'عيادة رحلات الصوت',
+      'عيادة رحلات إعدادات الصوت',
     ]) {
       const phone = generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -206,15 +206,15 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     }
     // The A-10-05 journeys' super admin: uploads, hears and publishes a voice pack. Made last, so
     // the phones of everyone before stay as they were.
-    const voicePhone = generatePhone(random, 'SY');
-    const voice = await seedSuperAdmin({
+    const packsPhone = generatePhone(random, 'SY');
+    const packs = await seedSuperAdmin({
       authDb,
       platformDb,
-      phone: voicePhone,
+      phone: packsPhone,
       name: person(),
       clinicWebUrl: urls.clinicWebUrl,
     });
-    const voiceToken = new URL(voice.setupUrl).hash.slice(1);
+    const packsToken = new URL(packs.setupUrl).hash.slice(1);
     return {
       superAdmin: { phone: adminPhone, token: adminToken },
       journeyAdmin: { phone: journeyPhone, token: journeyToken },
@@ -223,7 +223,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       tabsAdmin: { phone: tabsPhone, token: tabsToken },
       consoleAdmin: { phone: consolePhone, token: consoleToken },
       clinicWebAdmin: { phone: clinicWebPhone, token: clinicWebToken },
-      voiceAdmin: { phone: voicePhone, token: voiceToken },
+      packsAdmin: { phone: packsPhone, token: packsToken },
       clinics,
     };
   } finally {

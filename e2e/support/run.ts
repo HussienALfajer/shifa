@@ -22,7 +22,7 @@ export interface Seeded {
   /** A seventh super admin, for the A-02-10 journeys seen in clinic web. */
   clinicWebAdmin: SeededPerson;
   /** An eighth super admin, for the A-10-05 voice packs. */
-  voiceAdmin: SeededPerson;
+  packsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

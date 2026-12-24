@@ -15,6 +15,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/admin/` — admin web's clinics (A-01-10): `clinics-page.tsx` (`/`), `create-clinic-page.tsx`, `clinic-page.tsx`, `owner-card.tsx`, `link-shown.tsx` (the owner's link once; asks before leaving uncopied), reads keyed `['platform', …]` in `data.ts`. A-02-08: `*-tab.tsx`, `clinic-data.ts`, `support-handoff.ts`. A-02-09: `flags/`, `announcements/`, `places/`, `a02.tsx`.
 - `src/patients/` (A-03-09): terms in hook state only; never re-read a chart (audited).
 - `src/clinical/`: `visit/note-saver.ts` alone saves a note; reads audited, a chart's once an opening (`chart/data.ts`). `files/upload-queue.ts` alone sends a file; links in memory only. `device/` (ADR-0057): what waits; its key in memory only. `prescription/draft-saver.ts`, `reports/report-saver.ts` alone save a draft. `printing/`, `papers/`: A-08-08.
+- `src/voice/` (A-10-05): `settings/` («الصوت»: `draft.ts` holds a patch over the branch's document), `log/`, `player.ts` (Web Audio; `onEnd` only when heard to the end). `src/admin/voice-packs/`: `send-pack.ts` alone sends a pack.
 - `src/pages.tsx` — `shellPages`. `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.
 - Page tests: the shell in happy-dom (`test/render.tsx`, the fake API's `answers` and `bodies` in `test/support.ts`).
