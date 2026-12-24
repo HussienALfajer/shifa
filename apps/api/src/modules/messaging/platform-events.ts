@@ -7,8 +7,9 @@ import { Background } from './background.ts';
 import type { Handled } from './clinic-events.ts';
 import { PLATFORM_SESSION, WhatsAppGateway } from './gateway.ts';
 import { chatKind, type GatewayEvent, numberOf, phoneOfChat } from './gateway-events.ts';
+import { SessionRemoval } from './removal.ts';
 import { provenText } from './reply-texts.ts';
-import { onStatus } from './session-state.ts';
+import { isStray, onStatus } from './session-state.ts';
 import { GATEWAY } from './tokens.ts';
 
 type Of<K extends GatewayEvent['kind']> = Extract<GatewayEvent, { kind: K }>;
@@ -20,9 +21,17 @@ export class PlatformEvents {
     @Inject(PlatformNumber) private readonly number: PlatformNumber,
     @Inject(PhoneProofs) private readonly proofs: PhoneProofs,
     @Inject(Background) private readonly background: Background,
+    @Inject(SessionRemoval) private readonly removal: SessionRemoval,
   ) {}
 
   async handle(event: GatewayEvent, requestId: string): Promise<Handled> {
+    const row = await this.number.read();
+    if (row !== null && isStray(row, event)) {
+      // A session nobody has linked here: the gateway must not keep the account, nor prove a phone.
+      await this.number.change((now) => (isStray(now, event) ? { removalOwed: true } : null));
+      this.background.run(PLATFORM_SESSION, () => this.removal.platform());
+      return 'done';
+    }
     switch (event.kind) {
       case 'ignored':
         return 'done';
@@ -33,26 +42,19 @@ export class PlatformEvents {
         if (event.ack >= 2) await this.#seen(event);
         return 'done';
       case 'inbound':
-        return this.#inbound(event, requestId);
+        // A message is read only on the number linked now; one that comes while the link's own
+        // event is on the way is asked for again.
+        if (row === null || row.status === 'not_linked') return 'done';
+        if (row.status !== 'linked') return 'again';
+        return numberOf(event.me) === row.numberE164 ? this.#inbound(event, requestId) : 'done';
     }
   }
 
   async #status(event: Of<'status'>): Promise<void> {
-    const row = await this.number.read();
-    if (row !== null && onStatus(row, event) === 'stray') {
-      this.background.run(PLATFORM_SESSION, () => this.#removeStray());
-      return;
-    }
     await this.number.change((now) => {
       const change = onStatus(now, event);
-      return change === null || change === 'stray' ? null : { ...change, gatewayDownAt: null };
+      return change === null ? null : { ...change, gatewayDownAt: null };
     });
-  }
-
-  /** A session nobody linked here: the gateway must not keep the account. */
-  async #removeStray(): Promise<void> {
-    if ((await this.number.read())?.status !== 'not_linked') return;
-    await this.gateway?.remove('platform', PLATFORM_SESSION);
   }
 
   async #seen(event: GatewayEvent): Promise<void> {

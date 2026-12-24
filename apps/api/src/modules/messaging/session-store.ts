@@ -2,8 +2,8 @@
 // version, and told to the clinic's owners on their own channels. Reads name columns that hold a
 // number only for the owner's masked view, the poster and the papers.
 import {
-  auditEvent,
   type AuditEventName,
+  auditEvent,
   membership,
   messagingDaily,
   messagingStop,

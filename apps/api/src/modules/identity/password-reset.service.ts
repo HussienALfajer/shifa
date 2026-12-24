@@ -100,7 +100,7 @@ export class PasswordResets {
         );
       }
       await this.audit.record(
-        { event: 'auth.password_changed' },
+        { event: 'auth.password_changed', data: { by: 'phone' } },
         { actorId: userId, targetId: userId, requestId },
         tx,
       );

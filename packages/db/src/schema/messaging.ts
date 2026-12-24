@@ -7,6 +7,7 @@
 // * whatsapp_opt_in: a phone that wrote to the clinic's number (criterion 15), tied to the number it
 //   wrote to: another linked number starts without opt-ins. Only the time of its last message is
 //   kept (criterion 18), never a text.
+// * verified_phone: a phone whose holder reception saw (criterion 44): it serves every chart on it.
 // * whatsapp_test: the owner's trial message to their own phone (criterion 48).
 // * whatsapp_seen: webhook events already handled (hashes, pruned after the replay window).
 // * messaging_daily: a clinic's counters per day, read by the super admin (criterion 31).
@@ -74,6 +75,8 @@ export const whatsappSession = pgTable(
     /** The last warning seen: a standing one does not pause again after the owner resumed. */
     warning: text('warning'),
     checkedAt: at('checked_at'),
+    /** Given up here while the gateway may still hold the session: the health check removes it. */
+    removalOwed: boolean('removal_owed').notNull().default(false),
     version: integer('version').notNull().default(1),
     updatedAt: updatedAt(),
   },
@@ -127,6 +130,9 @@ export const whatsappOptIn = pgTable(
     state: text('state').$type<OptInState>().notNull(),
     /** When the phone last turned messages on, or stopped them (the message's own time). */
     stateAt: at('state_at').notNull(),
+    /** The latest «اشتراك» and «إيقاف»: the state follows from them in whatever order they arrive. */
+    askedOnAt: at('asked_on_at'),
+    askedOffAt: at('asked_off_at'),
     firstAt: at('first_at').notNull(),
     lastInboundAt: at('last_inbound_at').notNull(),
   },
@@ -141,6 +147,25 @@ export const whatsappOptIn = pgTable(
     check('whatsapp_opt_in_number_check', sql`${t.numberE164} ~ ${sql.raw(E164_CHECK)}`),
     check('whatsapp_opt_in_phone_check', sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)}`),
     check('whatsapp_opt_in_state_check', sql`${t.state} in (${oneOf(OPT_IN_STATES)})`),
+  ],
+);
+
+export const verifiedPhone = pgTable(
+  'verified_phone',
+  {
+    tenantId: tenantId(),
+    id: uuid('id').notNull().defaultRandom(),
+    phoneE164: text('phone_e164').notNull(),
+    /** The last time reception saw the person with this phone (criteria 28, 44). */
+    verifiedAt: at('verified_at').notNull(),
+    verifiedBy: uuid('verified_by').notNull(),
+    /** The claim confirmed: the same confirmation again changes nothing. */
+    claimId: uuid('claim_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'verified_phone_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('verified_phone_tenant_id_phone_e164_key').on(t.tenantId, t.phoneE164),
+    check('verified_phone_phone_check', sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)}`),
   ],
 );
 

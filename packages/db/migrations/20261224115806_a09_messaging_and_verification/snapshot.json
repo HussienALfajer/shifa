@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "fbb6dc9d-433d-409d-b7de-515492f2ab1d",
+  "id": "4ab7329d-d238-4861-affe-d05cf851d2cf",
   "prevIds": [
     "53440271-c916-42c5-b710-376f3e7f9e9d"
   ],
@@ -116,6 +116,25 @@
         "n|rel|public.platform_whatsapp",
         "n|type|public.platform_whatsapp",
         "n|rel|public.platform_whatsapp_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "verified_phone"
+      ],
+      "writes": [
+        "s|tbl|public.verified_phone",
+        "n|tbl|public.verified_phone",
+        "e|tbl|public.verified_phone",
+        "n|rel|public.verified_phone",
+        "n|type|public.verified_phone",
+        "n|rel|public.verified_phone_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -484,6 +503,27 @@
       "statementTarget": [
         "index",
         "public",
+        "verified_phone",
+        "verified_phone_tenant_id_phone_e164_key"
+      ],
+      "writes": [
+        "s|idx|public.verified_phone_tenant_id_phone_e164_key",
+        "n|idx|public.verified_phone_tenant_id_phone_e164_key",
+        "e|idx|public.verified_phone_tenant_id_phone_e164_key",
+        "n|rel|public.verified_phone_tenant_id_phone_e164_key"
+      ],
+      "reads": [
+        "n|tbl|public.verified_phone",
+        "n|sch|public",
+        "n|col|public.verified_phone.tenant_id",
+        "n|col|public.verified_phone.phone_e164"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "whatsapp_opt_in",
         "whatsapp_opt_in_tenant_id_number_e164_phone_e164_key"
       ],
@@ -702,6 +742,29 @@
       "statementTarget": [
         "table",
         "public",
+        "verified_phone"
+      ],
+      "writes": [
+        "s|fk|public.verified_phone.verified_phone_tenant_id_tenant_id_fkey",
+        "n|fk|public.verified_phone.verified_phone_tenant_id_tenant_id_fkey",
+        "e|fk|public.verified_phone.verified_phone_tenant_id_tenant_id_fkey",
+        "n|con|public.verified_phone.verified_phone_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verified_phone",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.verified_phone.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "whatsapp_opt_in"
       ],
       "writes": [
@@ -904,6 +967,15 @@
       "row": {
         "schema": "public",
         "name": "platform_whatsapp",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verified_phone",
         "isRlsEnabled": false,
         "entityType": "tables"
       }
@@ -1263,6 +1335,38 @@
         "schema": "public",
         "table": "phone_claim",
         "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "verified_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_claim",
+        "name": "verified_by",
         "type": "uuid",
         "typeSchema": null,
         "notNull": false,
@@ -1726,6 +1830,22 @@
       "row": {
         "schema": "public",
         "table": "platform_whatsapp",
+        "name": "removal_owed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "platform_whatsapp",
         "name": "stopped_all",
         "type": "boolean",
         "typeSchema": null,
@@ -1810,6 +1930,102 @@
         "type": "timestamp with time zone",
         "typeSchema": null,
         "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "claim_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
         "dimensions": 0,
         "default": null,
         "generated": null,
@@ -1906,6 +2122,38 @@
         "type": "timestamp with time zone",
         "typeSchema": null,
         "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "asked_on_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_opt_in",
+        "name": "asked_off_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
         "dimensions": 0,
         "default": null,
         "generated": null,
@@ -2340,6 +2588,22 @@
         "notNull": false,
         "dimensions": 0,
         "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "removal_owed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -2848,6 +3112,37 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_phone_tenant_id_phone_e164_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "phone_e164",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "whatsapp_opt_in",
         "name": "whatsapp_opt_in_tenant_id_number_e164_phone_e164_key",
         "nameExplicit": true,
@@ -3139,6 +3434,26 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_phone_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "whatsapp_opt_in",
         "name": "whatsapp_opt_in_tenant_id_tenant_id_fkey",
         "nameExplicit": false,
@@ -3241,6 +3556,20 @@
         "schema": "public",
         "table": "messaging_daily",
         "name": "messaging_daily_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_phone_pkey",
         "columns": [
           "tenant_id",
           "id"
@@ -3439,7 +3768,7 @@
         "schema": "public",
         "table": "phone_claim",
         "name": "phone_claim_verified_check",
-        "value": "(\"verified_at\" is null) = (\"command_id\" is null)",
+        "value": "num_nulls(\"verified_at\", \"command_id\", \"verified_in\", \"verified_by\") in (0, 4)",
         "entityType": "checks"
       }
     },
@@ -3540,6 +3869,16 @@
         "table": "user",
         "name": "user_phone_verified_check",
         "value": "coalesce(\"phone_number_verified\", false) = (\"phone_verified_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verified_phone",
+        "name": "verified_phone_phone_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
         "entityType": "checks"
       }
     },

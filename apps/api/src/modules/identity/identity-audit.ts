@@ -24,6 +24,9 @@ export type SessionEndReason =
   /** A support session's grant ended or expired (A-02-05), or a new hand-off replaced it. */
   | 'support_ended';
 
+/** Why a message with a code proved nothing (A-09-02). */
+export type ProofFailure = 'expired' | 'hidden_number' | 'wrong_sender' | 'already_used';
+
 /** The allowlisted `data` of each event; nothing else can be written. */
 export type IdentityEvent =
   | { event: 'auth.sign_in' }
@@ -44,6 +47,8 @@ export type IdentityEvent =
   | { event: 'auth.recovery_code_used' }
   // A-01-09: own password and recovery codes (actor and target: the person).
   | { event: 'auth.password_changed' }
+  // A-09-02: set after proving the phone, without the old one.
+  | { event: 'auth.password_changed'; data: { by: 'phone' } }
   | { event: 'auth.password_change_failed' }
   | { event: 'auth.recovery_codes_renewed' }
   // A-01-11: TOTP moved to a new phone (OD-98; actor and target: the person).
@@ -57,7 +62,7 @@ export type IdentityEvent =
   | { event: 'auth.phone_verified'; data: { purpose: ProofPurpose } }
   | {
       event: 'auth.phone_proof_failed';
-      data: { purpose: ProofPurpose; reason: 'expired' | 'hidden_number' | 'wrong_sender' };
+      data: { purpose: ProofPurpose; reason: ProofFailure };
     };
 
 export interface AuditIds {

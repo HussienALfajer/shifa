@@ -63,7 +63,7 @@ export type WhatsAppAction = z.infer<typeof WhatsAppAction>;
 
 export const WhatsAppOptIns = z
   .object({
-    /** Phones that turned messages on with the linked number. */
+    /** Of `ofActivePatients`, those whose phone turned messages on with the linked number. */
     count,
     /** The clinic's charts that are not archived. */
     ofActivePatients: count,
@@ -117,7 +117,7 @@ export type LinkWhatsApp = z.infer<typeof LinkWhatsApp>;
 
 export const WhatsAppQr = z
   .object({
-    /** The QR's text, or null once scanned. */
+    /** The QR's text; null once scanned, and while it is being prepared (then `renewsAt` is set). */
     value: z.string().nullable(),
     /** When to ask again; null once scanned. */
     renewsAt: Stamp.nullable(),

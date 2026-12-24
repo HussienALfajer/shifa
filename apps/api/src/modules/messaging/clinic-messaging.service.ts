@@ -46,6 +46,10 @@ export const SESSION_FACTS = {
   causeAt: whatsappSession.causeAt,
 };
 
+/** Whether the clinic has the feature, read on the platform's pool. */
+export const whatsappIncluded = (tx: PlatformTx, tenantId: string, now: Date): Promise<boolean> =>
+  inTenantContext(tx, tenantId, (sp) => featureOn(sp, tenantId, WHATSAPP_FEATURE, now));
+
 @Injectable()
 export class ClinicMessagingAdmin {
   constructor(
@@ -131,9 +135,7 @@ export class ClinicMessagingAdmin {
     const [all] = await tx
       .select({ stopped: platformWhatsapp.stoppedAll, at: platformWhatsapp.stopChangedAt })
       .from(platformWhatsapp);
-    const included = await inTenantContext(tx, id, (sp) =>
-      featureOn(sp, id, WHATSAPP_FEATURE, now),
-    );
+    const included = await whatsappIncluded(tx, id, now);
     const stopped = stop?.stopped === true;
     const state = stateName(row ?? null, {
       included,

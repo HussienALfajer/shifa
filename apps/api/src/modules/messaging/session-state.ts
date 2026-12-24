@@ -22,15 +22,21 @@ export interface StatusChange {
 type StatusEvent = Extract<GatewayEvent, { kind: 'status' }>;
 
 /**
- * What a status of the gateway makes of the session; `stray` when the gateway works on a session
- * that nobody has linked here (it is removed there); null when nothing changes.
+ * Whether the gateway still works on a session that nobody has linked here: it must be removed
+ * there. An event from before the unlink is an ordinary late one.
  */
+export function isStray(row: Pick<SessionFacts, 'status' | 'statusAt'>, event: GatewayEvent) {
+  if (row.status !== 'not_linked' || event.at < row.statusAt) return false;
+  if (event.kind === 'status') return event.status === 'WORKING';
+  return event.kind !== 'ignored' && numberOf(event.me) !== null;
+}
+
+/** What a status of the gateway makes of the session; null when nothing changes. */
 export function onStatus(
   row: SessionFacts,
   event: Pick<StatusEvent, 'at' | 'status' | 'before' | 'me'>,
-): StatusChange | 'stray' | null {
-  if (event.at < row.statusAt) return null;
-  if (row.status === 'not_linked') return event.status === 'WORKING' ? 'stray' : null;
+): StatusChange | null {
+  if (event.at < row.statusAt || row.status === 'not_linked') return null;
   const to = (status: WhatsAppStatus): StatusChange | null =>
     row.status === status ? null : { status, statusAt: event.at };
   switch (event.status) {

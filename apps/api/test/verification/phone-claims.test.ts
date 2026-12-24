@@ -3,12 +3,12 @@
 // that the person is present. It links no chart.
 import { randomUUID } from 'node:crypto';
 import { PhoneClaim, PhoneClaimVerified } from '@shifa/contracts';
-import { auditEvent, patient, phoneClaim } from '@shifa/db';
+import { auditEvent, patient, phoneClaim, verifiedPhone } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PhoneClaims } from '../../src/modules/identity/index.ts';
-import { call, MINUTE, type MessagingWorld, messagingWorld } from '../messaging/support.ts';
+import { call, type MessagingWorld, MINUTE, messagingWorld } from '../messaging/support.ts';
 import { archive, type ChartBody, registered } from '../patients/support.ts';
 import { activeMember, type Clinic, errorCode } from '../team/support.ts';
 
@@ -31,6 +31,9 @@ afterAll(async () => {
 /** What A-11's route will do: a device asks for a code of the number it says it holds. */
 const claimed = (phoneE164: string, deviceSecret: string = randomUUID()) =>
   w.app.app.get(PhoneClaims).createClaim({ phoneE164, deviceSecret });
+const claimIdOf = ({ claimId }: { claimId: string }) => ({ claimId });
+const verified = (phoneE164: string) =>
+  su().select().from(verifiedPhone).where(eq(verifiedPhone.phoneE164, phoneE164));
 const find = (code: string, cookie = desk) =>
   call(w.app, 'POST', '/patients/phone-claims/find', cookie, { code });
 const confirm = (id: string, commandId = randomUUID(), cookie = desk) =>
@@ -76,6 +79,10 @@ describe('finding a claim', () => {
     const phone = w.phone();
     const claim = await claimed(phone);
     expect(PhoneClaim.parse((await find(claim.code)).json()).charts).toEqual([]);
+    const seen = await su().select().from(auditEvent).where(eq(auditEvent.targetId, claim.claimId));
+    expect(seen).toMatchObject([
+      { event: 'patient.phone_claim_viewed', tenantId: clinic.clinicId, data: claimIdOf(claim) },
+    ]);
     for (const code of ['222222', 'IIIIII', 'x'])
       expect(errorCode(await find(code))).toBe('code_unknown');
     w.clock.advanceBy(10 * MINUTE);
@@ -136,6 +143,33 @@ describe('confirming', () => {
     expect(row?.updatedAt.toISOString()).toBe(
       (chart as ChartBody & { updatedAt?: string }).updatedAt,
     );
+  });
+
+  it('is kept for this clinic, once, and renewed by a later one', async () => {
+    const phone = w.phone();
+    const [first, second] = [await claimed(phone), await claimed(phone)];
+    const commandId = randomUUID();
+    expect((await confirm(first.claimId, commandId)).statusCode).toBe(200);
+    expect(await verified(phone)).toMatchObject([
+      { tenantId: clinic.clinicId, claimId: first.claimId, verifiedAt: w.clock.now() },
+    ]);
+    const [stored] = await su().select().from(phoneClaim).where(eq(phoneClaim.id, first.claimId));
+    expect(stored?.verifiedIn).toBe(clinic.clinicId);
+    // Another clinic may not repeat it as its own.
+    const theirs = await confirm(first.claimId, commandId, other.owner.cookie);
+    expect([theirs.statusCode, errorCode(theirs)]).toEqual([409, 'claim_used']);
+
+    // The clinic's own write was lost after the claim's: the repeated command makes it good.
+    await su().delete(verifiedPhone).where(eq(verifiedPhone.phoneE164, phone));
+    expect((await confirm(first.claimId, commandId)).statusCode).toBe(200);
+    expect(await verified(phone)).toMatchObject([{ claimId: first.claimId }]);
+
+    w.clock.advanceBy(1000);
+    expect((await confirm(second.claimId)).statusCode).toBe(200);
+    expect((await confirm(first.claimId, commandId)).statusCode).toBe(200);
+    expect(await verified(phone)).toMatchObject([
+      { claimId: second.claimId, verifiedAt: w.clock.now() },
+    ]);
   });
 
   it('gives one device five codes an hour, and stores none of them', async () => {

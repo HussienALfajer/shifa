@@ -1,9 +1,9 @@
 -- A-09-02 (expand): row security, grants and functions of the messaging tables
--- (20261224104132_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
+-- (20261224115806_a09_messaging_and_verification; spec A-09, ADR-0036, ADR-0060). Runs as
 -- shifa_owner, which is NOBYPASSRLS.
--- * whatsapp_session, whatsapp_opt_in, whatsapp_test, messaging_daily (tenant): shifa_app reads,
---   adds and changes its own clinic's rows, never deletes one. whatsapp_risk_acceptance is
---   append-only. whatsapp_seen (webhook events handled) is added to and pruned.
+-- * whatsapp_session, whatsapp_opt_in, verified_phone, whatsapp_test, messaging_daily (tenant):
+--   shifa_app reads, adds and changes its own clinic's rows, never deletes one.
+--   whatsapp_risk_acceptance is append-only. whatsapp_seen (webhook events handled) is added to and pruned.
 -- * messaging_stop (tenant): shifa_app reads it; only shifa_platform writes it, in the two stop
 --   actions.
 -- * shifa_platform reads each clinic's session state and daily counters by column, never a number,
@@ -14,7 +14,7 @@
 --   day's proofs by state, without a hash.
 -- * whatsapp_sessions_due(): the health check finds which clinics are due before any clinic's scope is
 --   open. SECURITY DEFINER, owned by the no-login role shifa_gateway (sql/roles.sql), which reads
---   three columns of whatsapp_session alone; EXECUTE for shifa_app alone; ids only.
+--   four columns of whatsapp_session alone; EXECUTE for shifa_app alone; ids only.
 -- * user: a changed phone is unverified again (trigger), whoever changes it.
 -- * membership: a person whose phone is verified also reads their expired invitations; answering
 --   still goes through the invitation's link (its hash is read on the auth path, never sent).
@@ -37,8 +37,8 @@ DECLARE
   t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['whatsapp_session', 'whatsapp_risk_acceptance', 'whatsapp_opt_in',
-                           'whatsapp_test', 'whatsapp_seen', 'messaging_daily',
-                           'messaging_stop'] LOOP
+                           'verified_phone', 'whatsapp_test', 'whatsapp_seen',
+                           'messaging_daily', 'messaging_stop'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON %I FROM shifa_app, shifa_auth, shifa_platform', t);
@@ -59,8 +59,8 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
-GRANT SELECT, INSERT, UPDATE ON "whatsapp_session", "whatsapp_opt_in", "whatsapp_test", "messaging_daily"
-  TO shifa_app;
+GRANT SELECT, INSERT, UPDATE ON "whatsapp_session", "whatsapp_opt_in", "verified_phone",
+                                "whatsapp_test", "messaging_daily" TO shifa_app;
 --> statement-breakpoint
 GRANT SELECT, INSERT ON "whatsapp_risk_acceptance" TO shifa_app;
 --> statement-breakpoint
@@ -121,7 +121,7 @@ GRANT SELECT (id, stopped_all, stop_reason, stop_changed_at) ON "platform_whatsa
 CREATE POLICY platform_whatsapp_app_read ON "platform_whatsapp" FOR SELECT TO shifa_app USING (true);
 --> statement-breakpoint
 GRANT SELECT, UPDATE (number_e164, status, status_at, scan_started_at, linked_at, last_seen_at,
-                      gateway_down_at, checked_at, updated_at)
+                      gateway_down_at, checked_at, removal_owed, updated_at)
   ON "platform_whatsapp" TO shifa_auth;
 --> statement-breakpoint
 CREATE POLICY platform_whatsapp_auth_read ON "platform_whatsapp" FOR SELECT TO shifa_auth USING (true);
@@ -184,7 +184,7 @@ GRANT EXECUTE ON FUNCTION public.clinic_opt_in_count(uuid) TO shifa_platform;
 -- The health check's list of clinics due (ids only).
 GRANT USAGE ON SCHEMA public TO shifa_gateway;
 --> statement-breakpoint
-GRANT SELECT (tenant_id, status, checked_at) ON "whatsapp_session" TO shifa_gateway;
+GRANT SELECT (tenant_id, status, removal_owed, checked_at) ON "whatsapp_session" TO shifa_gateway;
 --> statement-breakpoint
 CREATE POLICY whatsapp_session_due_read ON "whatsapp_session" FOR SELECT TO shifa_gateway USING (true);
 --> statement-breakpoint
@@ -194,7 +194,7 @@ CREATE FUNCTION public.whatsapp_sessions_due(p_before timestamptz, p_batch integ
   AS $$
   SELECT s.tenant_id
     FROM public.whatsapp_session s
-   WHERE s.status <> 'not_linked'
+   WHERE (s.status <> 'not_linked' OR s.removal_owed)
      AND (s.checked_at IS NULL OR s.checked_at < p_before)
      AND nullif(current_setting('app.tenant_id', true), '') IS NULL
    ORDER BY s.checked_at NULLS FIRST

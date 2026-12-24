@@ -1,12 +1,13 @@
 # The WhatsApp gateway (slice A-09-02, ADR-0036, docs/process/whatsapp-gateway.md): WAHA Core with the
 # GOWS engine, one container for the platform's own number and one for the clinics', each with a
 # PostgreSQL of its own that keeps its sessions. Neither container can reach the other, the other's
-# database or Shifa's.
+# database or Shifa's. Both reach the internet, as WhatsApp needs.
 #
 # Development: the ports are bound to 127.0.0.1 and the API runs on the host. Start it with
 # `pnpm whatsapp:up`, which writes the secrets this file references into ./.env (git-ignored) on
-# first run and names the API's WHATSAPP_* keys. In a deployment the same images, flags and networks
-# run with no published port, and the API joins both `api-*` networks. Images are pinned by version
+# first run and names the API's WHATSAPP_* keys. In a deployment the same images and flags
+# run with no published port and no `extra_hosts`, the API joins both `api-*` networks, and the host
+# limits what the containers reach (production notes of the guide). Images are pinned by version
 # and digest.
 #
 # Linking a number here links a real WhatsApp account: use a number kept for tests alone. No test of
@@ -63,9 +64,9 @@ x-waha-env: &waha-env
   # Nothing a patient sends is downloaded (spec A-09 criterion 18).
   WHATSAPP_DOWNLOAD_MEDIA: "False"
   WHATSAPP_HOOK_EVENTS: message,message.ack,message.edited,message.revoked,message.reaction,session.status
-  WHATSAPP_HOOK_RETRIES_POLICY: linear
+  WHATSAPP_HOOK_RETRIES_POLICY: exponential
   WHATSAPP_HOOK_RETRIES_DELAY_SECONDS: "2"
-  WHATSAPP_HOOK_RETRIES_ATTEMPTS: "4"
+  WHATSAPP_HOOK_RETRIES_ATTEMPTS: "8"
   # Both pages are off; without these the image would print passwords it makes up.
   WAHA_DASHBOARD_USERNAME: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}
   WAHA_DASHBOARD_PASSWORD: ${WAHA_UNUSED_PASSWORD:?run pnpm whatsapp:up}

@@ -25,8 +25,9 @@ export const ClinicMessaging = z
     lastSeenAt: Stamp.nullable(),
     pausedUntil: Stamp.nullable(),
     warnings30d: count,
-    /** People who wrote in the last 30 days and whose number WhatsApp hides. */
+    /** Messages of the last 30 days from people whose number WhatsApp hides. */
     hiddenNumbers: count,
+    /** Phones that turned messages on with the linked number, a patient's or not. */
     optIns: count,
     days: z.array(MessagingDay).max(30),
     stopped: z.boolean(),

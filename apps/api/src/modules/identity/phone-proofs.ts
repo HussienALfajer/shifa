@@ -9,22 +9,29 @@
 // * A message that comes too late, from another phone or from a hidden number proves nothing; only
 //   the asking device learns why. The right phone may still send the code after either.
 import { Inject, Injectable } from '@nestjs/common';
-import { type PhoneProof, type PhoneProofState, PROOF_PHRASE, PROOF_RULES } from '@shifa/contracts';
+import {
+  PASSWORD_PHRASE,
+  type PhoneProof,
+  type PhoneProofState,
+  PROOF_PHRASE,
+  PROOF_RULES,
+} from '@shifa/contracts';
 import {
   type AuthDb,
   type ProofPurpose,
+  phoneClaim,
   phoneProof,
   platformAdmin,
   platformInbound,
   type Tx,
   user,
 } from '@shifa/db';
-import { and, asc, count, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gte, lt, ne, type SQL, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { userIdByPhone } from './accounts.ts';
 import { ownsAnyClinic } from './clinic-owner.ts';
-import { IdentityAudit } from './identity-audit.ts';
+import { IdentityAudit, type ProofFailure } from './identity-audit.ts';
 import { PlatformNumber } from './platform-number.ts';
 import { codeInMessage, newProofCode } from './proof-code.ts';
 import { deviceSecretOf, newDeviceSecret, ProofKeys, proofCookieFor } from './proof-keys.ts';
@@ -34,7 +41,17 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** Codes one browser may ask for in an hour, one network, and messages read from one phone. */
+/** What the message says before its code: a password is asked for in words of its own (ADR-0061). */
+const PHRASES: Record<ProofPurpose, string> = {
+  staff_phone: PROOF_PHRASE,
+  staff_password: PASSWORD_PHRASE,
+  patient_sign_in: PROOF_PHRASE,
+};
+
+/**
+ * Codes one browser may ask for in an hour, one network without signing in (a signed-in person is
+ * not held up by strangers on the same address), and messages read from one phone.
+ */
 export const PROOF_LIMITS = { perDevice: 5, perNetwork: 30, perSender: 20 } as const;
 
 export type ProofRow = typeof phoneProof.$inferSelect;
@@ -97,7 +114,10 @@ export class PhoneProofs {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ipHmac}, 7309))`);
       await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, new Date(now.getTime() - DAY)));
       await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), PROOF_LIMITS.perDevice, now);
-      await limit(tx, eq(phoneProof.ipHmac, ipHmac), PROOF_LIMITS.perNetwork, now);
+      if (of.userId === null) {
+        const anonymous = and(eq(phoneProof.ipHmac, ipHmac), ne(phoneProof.purpose, 'staff_phone'));
+        await limit(tx, anonymous, PROOF_LIMITS.perNetwork, now);
+      }
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const code = newProofCode();
         const [row] = await tx
@@ -127,7 +147,7 @@ export class PhoneProofs {
     return {
       proof: {
         ...made,
-        phrase: PROOF_PHRASE,
+        phrase: PHRASES[of.purpose],
         platformPhone,
         expiresAt: expiresAt.toISOString(),
         state: 'waiting',
@@ -168,7 +188,7 @@ export class PhoneProofs {
     return {
       id: row.id,
       code: null,
-      phrase: PROOF_PHRASE,
+      phrase: PHRASES[row.purpose],
       platformPhone,
       expiresAt: row.expiresAt.toISOString(),
       state: this.stateOf(row),
@@ -199,18 +219,19 @@ export class PhoneProofs {
         .onConflictDoNothing({ target: platformInbound.eventHash })
         .returning({ id: platformInbound.id });
       if (!seen) return null;
-      const code = message.text === null ? null : codeInMessage(message.text);
-      if (code === null) return null;
+      const said = saidIn(message.text);
+      if (said === null) return null;
       if (senderHmac !== null && (await senderCount(tx, senderHmac, now)) > PROOF_LIMITS.perSender)
         return null;
       const [proof] = await tx
         .select()
         .from(phoneProof)
-        .where(eq(phoneProof.codeHmac, this.#keys.of('code', code)))
+        .where(eq(phoneProof.codeHmac, this.#keys.of('code', said.code)))
         .for('update');
-      if (!proof || proof.state === 'verified') return null;
-      const failed = async (reason: 'expired' | 'hidden_number' | 'wrong_sender') => {
-        if (reason !== 'expired') {
+      // After the words of something else it was not asked for: nothing the person meant.
+      if (!proof || PHRASES[proof.purpose] !== said.phrase) return null;
+      const failed = async (reason: ProofFailure) => {
+        if (reason === 'hidden_number' || reason === 'wrong_sender') {
           await tx.update(phoneProof).set({ state: reason }).where(eq(phoneProof.id, proof.id));
         }
         await this.audit.record(
@@ -220,6 +241,7 @@ export class PhoneProofs {
         );
         return null;
       };
+      if (proof.state === 'verified') return failed('already_used');
       if (proof.expiresAt <= now) return failed('expired');
       if (message.phoneE164 === null) return failed('hidden_number');
       if (!this.provesPhone(proof, message.phoneE164)) return failed('wrong_sender');
@@ -242,6 +264,16 @@ export class PhoneProofs {
         .set({ repliedAt: now })
         .where(eq(platformInbound.id, seen.id));
       return proof.purpose;
+    });
+  }
+
+  /** Deletes what is a day past its use, also when nobody proves a phone any more. */
+  async purge(): Promise<void> {
+    const before = new Date(this.clock.now().getTime() - DAY);
+    await this.authDb.withAuth(async (tx) => {
+      await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, before));
+      await tx.delete(phoneClaim).where(lt(phoneClaim.expiresAt, before));
+      await tx.delete(platformInbound).where(lt(platformInbound.receivedAt, before));
     });
   }
 
@@ -276,8 +308,18 @@ export class PhoneProofs {
   }
 }
 
+/** The code in a message and the phrase before it; null when it says neither phrase with a code. */
+function saidIn(text: string | null): { code: string; phrase: string } | null {
+  if (text === null) return null;
+  for (const phrase of new Set(Object.values(PHRASES))) {
+    const code = codeInMessage(text, phrase);
+    if (code !== null) return { code, phrase };
+  }
+  return null;
+}
+
 /** 429 `rate_limited` until the oldest of the last hour's proofs matching `where` is an hour old. */
-async function limit(tx: Tx, where: ReturnType<typeof eq>, max: number, now: Date): Promise<void> {
+async function limit(tx: Tx, where: SQL | undefined, max: number, now: Date): Promise<void> {
   const since = new Date(now.getTime() - HOUR);
   const rows = await tx
     .select({ at: phoneProof.createdAt })

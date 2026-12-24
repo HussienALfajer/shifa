@@ -63,6 +63,8 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'a webhook has no session: its clinic comes from the session name of a container whose signature was checked first (ADR-0036)',
     'messaging/trials.service.ts': 'the trial’s message goes out after its request or event ended',
     'messaging/health.service.ts': 'the health check of the clinics whatsapp_sessions_due names',
+    'messaging/removal.ts':
+      'forgets the session of a clinic a checked webhook, the health check or its own owner’s unlink names',
     'messaging/clinic-messaging.service.ts':
       'after a super admin’s audited stop, the clinic’s owners are told to read their page again',
   },

@@ -69,13 +69,21 @@ async function optInCounts(tx: Tx, numberE164: string | null, now: Date) {
   const ofActivePatients = charts?.n ?? 0;
   if (numberE164 === null) return { count: 0, ofActivePatients, lastWeek: 0 };
   const week = new Date(now.getTime() - 7 * DAY);
+  // Charts, as the total beside it: people who wrote and are no patient here are in neither.
   const [on] = await tx
     .select({
       all: count(),
       lastWeek: sql<number>`(count(*) filter (where ${gte(whatsappOptIn.stateAt, week)}))::integer`,
     })
-    .from(whatsappOptIn)
-    .where(and(eq(whatsappOptIn.numberE164, numberE164), eq(whatsappOptIn.state, 'on')));
+    .from(patient)
+    .innerJoin(whatsappOptIn, eq(whatsappOptIn.phoneE164, patient.contactPhone))
+    .where(
+      and(
+        eq(patient.state, 'active'),
+        eq(whatsappOptIn.numberE164, numberE164),
+        eq(whatsappOptIn.state, 'on'),
+      ),
+    );
   return { count: on?.all ?? 0, ofActivePatients, lastWeek: on?.lastWeek ?? 0 };
 }
 
@@ -91,10 +99,10 @@ export async function readState(
   const stop = included ? await platformStop(tx) : null;
   const state = stateName(row, { included, stopped: stop !== null, now });
   const paused = state === 'paused' || state === 'awaiting_resume';
-  // A clinic the platform stopped may still take its number back.
+  // A clinic the platform stopped, or whose plan lost the feature, may still take its number back.
   const linkedNow = row !== null && (row.status === 'linked' || row.status === 'unlinked_by_phone');
-  const allowed =
-    state === 'stopped_by_platform' && linkedNow ? (['unlink'] as const) : ALLOWED[state];
+  const held = state === 'stopped_by_platform' || state === 'not_included';
+  const allowed = held && linkedNow ? (['unlink'] as const) : ALLOWED[state];
   const shown = linkedNow ? row : null;
   return {
     state,

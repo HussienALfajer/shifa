@@ -99,13 +99,15 @@ export class PhoneClaims {
   }
 
   /**
-   * Reception confirmed: verified once. The same command again answers the same (`repeated`);
-   * another one 409 `claim_used`.
+   * Reception confirmed: verified once, for the clinic that saw the person: it opens nothing in
+   * another clinic (A-11 reads `verified_in`). The same command of that clinic again answers the
+   * same; another one 409 `claim_used`.
    */
   confirm(
     claimId: string,
     commandId: string,
-  ): Promise<{ phoneE164: string; verifiedAt: Date; repeated: boolean }> {
+    by: { tenantId: string; userId: string },
+  ): Promise<{ phoneE164: string; verifiedAt: Date }> {
     const now = this.clock.now();
     return this.authDb.withAuth(async (tx: Tx) => {
       const [row] = await tx
@@ -115,15 +117,17 @@ export class PhoneClaims {
         .for('update');
       if (!row) throw unknown();
       if (row.verifiedAt !== null) {
-        if (row.commandId !== commandId) throw new ApiError(409, 'claim_used');
-        return { phoneE164: row.phoneE164, verifiedAt: row.verifiedAt, repeated: true };
+        if (row.commandId !== commandId || row.verifiedIn !== by.tenantId) {
+          throw new ApiError(409, 'claim_used');
+        }
+        return { phoneE164: row.phoneE164, verifiedAt: row.verifiedAt };
       }
       if (row.expiresAt <= now) throw new ApiError(410, 'code_expired');
       await tx
         .update(phoneClaim)
-        .set({ verifiedAt: now, commandId })
+        .set({ verifiedAt: now, commandId, verifiedIn: by.tenantId, verifiedBy: by.userId })
         .where(eq(phoneClaim.id, row.id));
-      return { phoneE164: row.phoneE164, verifiedAt: now, repeated: false };
+      return { phoneE164: row.phoneE164, verifiedAt: now };
     });
   }
 }

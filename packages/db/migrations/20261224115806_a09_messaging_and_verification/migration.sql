@@ -29,10 +29,12 @@ CREATE TABLE "phone_claim" (
 	"expires_at" timestamp with time zone NOT NULL,
 	"verified_at" timestamp with time zone,
 	"command_id" uuid,
+	"verified_in" uuid,
+	"verified_by" uuid,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "phone_claim_phone_check" CHECK ("phone_e164" ~ '^\+[1-9][0-9]{7,14}$'),
 	CONSTRAINT "phone_claim_hashes_check" CHECK ("code_hmac" ~ '^[0-9a-f]{64}$' and "device_hmac" ~ '^[0-9a-f]{64}$'),
-	CONSTRAINT "phone_claim_verified_check" CHECK (("verified_at" is null) = ("command_id" is null))
+	CONSTRAINT "phone_claim_verified_check" CHECK (num_nulls("verified_at", "command_id", "verified_in", "verified_by") in (0, 4))
 );
 --> statement-breakpoint
 CREATE TABLE "phone_proof" (
@@ -74,6 +76,7 @@ CREATE TABLE "platform_whatsapp" (
 	"last_seen_at" timestamp with time zone,
 	"gateway_down_at" timestamp with time zone,
 	"checked_at" timestamp with time zone,
+	"removal_owed" boolean DEFAULT false NOT NULL,
 	"stopped_all" boolean DEFAULT false NOT NULL,
 	"stop_reason" text,
 	"stop_changed_at" timestamp with time zone,
@@ -85,6 +88,17 @@ CREATE TABLE "platform_whatsapp" (
 	CONSTRAINT "platform_whatsapp_reason_check" CHECK ((not "stopped_all" or "stop_reason" is not null) and char_length("stop_reason") between 3 and 500)
 );
 --> statement-breakpoint
+CREATE TABLE "verified_phone" (
+	"tenant_id" uuid,
+	"id" uuid DEFAULT gen_random_uuid(),
+	"phone_e164" text NOT NULL,
+	"verified_at" timestamp with time zone NOT NULL,
+	"verified_by" uuid NOT NULL,
+	"claim_id" uuid NOT NULL,
+	CONSTRAINT "verified_phone_pkey" PRIMARY KEY("tenant_id","id"),
+	CONSTRAINT "verified_phone_phone_check" CHECK ("phone_e164" ~ '^\+[1-9][0-9]{7,14}$')
+);
+--> statement-breakpoint
 CREATE TABLE "whatsapp_opt_in" (
 	"tenant_id" uuid,
 	"id" uuid DEFAULT gen_random_uuid(),
@@ -92,6 +106,8 @@ CREATE TABLE "whatsapp_opt_in" (
 	"phone_e164" text NOT NULL,
 	"state" text NOT NULL,
 	"state_at" timestamp with time zone NOT NULL,
+	"asked_on_at" timestamp with time zone,
+	"asked_off_at" timestamp with time zone,
 	"first_at" timestamp with time zone NOT NULL,
 	"last_inbound_at" timestamp with time zone NOT NULL,
 	CONSTRAINT "whatsapp_opt_in_pkey" PRIMARY KEY("tenant_id","id"),
@@ -136,6 +152,7 @@ CREATE TABLE "whatsapp_session" (
 	"cause_at" timestamp with time zone,
 	"warning" text,
 	"checked_at" timestamp with time zone,
+	"removal_owed" boolean DEFAULT false NOT NULL,
 	"version" integer DEFAULT 1 NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "whatsapp_session_number_check" CHECK ("number_e164" ~ '^\+[1-9][0-9]{7,14}$'),
@@ -176,6 +193,7 @@ CREATE INDEX "phone_proof_expires_at_idx" ON "phone_proof" ("expires_at");--> st
 CREATE UNIQUE INDEX "platform_inbound_event_hash_key" ON "platform_inbound" ("event_hash");--> statement-breakpoint
 CREATE INDEX "platform_inbound_sender_hmac_received_at_idx" ON "platform_inbound" ("sender_hmac","received_at");--> statement-breakpoint
 CREATE INDEX "platform_inbound_received_at_idx" ON "platform_inbound" ("received_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "verified_phone_tenant_id_phone_e164_key" ON "verified_phone" ("tenant_id","phone_e164");--> statement-breakpoint
 CREATE UNIQUE INDEX "whatsapp_opt_in_tenant_id_number_e164_phone_e164_key" ON "whatsapp_opt_in" ("tenant_id","number_e164","phone_e164");--> statement-breakpoint
 CREATE INDEX "whatsapp_opt_in_tenant_id_state_state_at_idx" ON "whatsapp_opt_in" ("tenant_id","state","state_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "whatsapp_risk_acceptance_tenant_id_command_id_key" ON "whatsapp_risk_acceptance" ("tenant_id","command_id");--> statement-breakpoint
@@ -186,6 +204,7 @@ CREATE INDEX "whatsapp_test_tenant_id_message_key_idx" ON "whatsapp_test" ("tena
 ALTER TABLE "messaging_daily" ADD CONSTRAINT "messaging_daily_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "messaging_stop" ADD CONSTRAINT "messaging_stop_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "phone_proof" ADD CONSTRAINT "phone_proof_user_id_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "verified_phone" ADD CONSTRAINT "verified_phone_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "whatsapp_opt_in" ADD CONSTRAINT "whatsapp_opt_in_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "whatsapp_risk_acceptance" ADD CONSTRAINT "whatsapp_risk_acceptance_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "whatsapp_seen" ADD CONSTRAINT "whatsapp_seen_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint

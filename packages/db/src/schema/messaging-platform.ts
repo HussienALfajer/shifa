@@ -44,6 +44,8 @@ export const platformWhatsapp = pgTable(
     lastSeenAt: at('last_seen_at'),
     gatewayDownAt: at('gateway_down_at'),
     checkedAt: at('checked_at'),
+    /** As whatsapp_session.removal_owed. */
+    removalOwed: boolean('removal_owed').notNull().default(false),
     /** All clinics' sending is stopped (criterion 46); phone verification goes on. */
     stoppedAll: boolean('stopped_all').notNull().default(false),
     /** The reason of the last stop or start. */
@@ -117,6 +119,9 @@ export const phoneClaim = pgTable(
     verifiedAt: at('verified_at'),
     /** The reception's command that verified it: repeating it answers the same. */
     commandId: uuid('command_id'),
+    /** The clinic and member that saw the person: this proof opens nothing in another clinic. */
+    verifiedIn: uuid('verified_in'),
+    verifiedBy: uuid('verified_by'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -128,7 +133,10 @@ export const phoneClaim = pgTable(
       'phone_claim_hashes_check',
       sql`${t.codeHmac} ~ ${sql.raw(SHA256_HEX_CHECK)} and ${t.deviceHmac} ~ ${sql.raw(SHA256_HEX_CHECK)}`,
     ),
-    check('phone_claim_verified_check', sql`(${t.verifiedAt} is null) = (${t.commandId} is null)`),
+    check(
+      'phone_claim_verified_check',
+      sql`num_nulls(${t.verifiedAt}, ${t.commandId}, ${t.verifiedIn}, ${t.verifiedBy}) in (0, 4)`,
+    ),
   ],
 );
 

@@ -2,7 +2,7 @@
 // characters without look-alikes that count only right after the fixed phrase, once the message is
 // folded. Pure functions; nothing here is stored or logged.
 import { randomInt } from 'node:crypto';
-import { PROOF_CODE_ALPHABET, PROOF_CODE_LENGTH, PROOF_PHRASE } from '@shifa/contracts';
+import { PROOF_CODE_ALPHABET, PROOF_CODE_LENGTH } from '@shifa/contracts';
 
 const REMOVED =
   /[\u{064B}-\u{065F}\u{0670}\u{06D6}-\u{06ED}\u{0640}\u{200E}\u{200F}\u{202A}-\u{202E}\u{2066}-\u{2069}]/gu;
@@ -45,18 +45,17 @@ export function typedCode(input: string): string | null {
 const CODE = new RegExp(`^[${PROOF_CODE_ALPHABET}]{${String(PROOF_CODE_LENGTH)}}$`);
 const isCode = (value: string) => CODE.test(value);
 
-const PHRASE = foldText(PROOF_PHRASE.replace(/:$/, ''));
-
 /**
- * The code right after the phrase; null without the phrase or a code right after it. Words around
+ * The code right after `phrase`; null without the phrase or a code right after it. Words around
  * them pass; a bare code does not, so a message that hides one («confirm my booking K7Q4MX») proves
  * nothing (the forwarded-link risk of ADR-0036).
  */
-export function codeInMessage(text: string): string | null {
+export function codeInMessage(text: string, phrase: string): string | null {
   const folded = foldText(text);
-  const at = folded.indexOf(PHRASE);
+  const words = foldText(phrase.replace(/:$/, ''));
+  const at = folded.indexOf(words);
   if (at < 0) return null;
-  const rest = folded.slice(at + PHRASE.length).toUpperCase();
+  const rest = folded.slice(at + words.length).toUpperCase();
   const found = /^[\s:؛،,.-]*([0-9A-Z]{6})(?![0-9A-Z])/.exec(rest)?.[1];
   return found !== undefined && isCode(found) ? found : null;
 }

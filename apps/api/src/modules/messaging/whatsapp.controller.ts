@@ -1,7 +1,7 @@
 // «واتساب العيادة» and the opt-in card (slice A-09-02). The clinic's number is its owner's alone
 // (spec A-09, Permissions): every route but the card needs `clinic.settings.manage`, which only the
 // owner's role holds and nobody can be given. Support reads the state without a number and the risk
-// text; never the QR nor a trial.
+// text; never the QR, a trial nor the card, which shows the number.
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
 import {
   messagingOptIn,
@@ -142,6 +142,7 @@ export class WhatsAppController {
   }
 
   @RequirePermission('messages.view')
+  @NotInSupportSession()
   @Contract(messagingOptIn)
   @Get('opt-in')
   optIn(@CurrentScope() scope: RequestScope): Promise<OptInPoster> {

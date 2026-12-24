@@ -1,12 +1,12 @@
 // «توثيق رقم المريض» at reception (spec A-09 criteria 28, 44; MSG-21; slice A-09-02): the phone
 // behind the code a patient shows, and this clinic's active charts on that phone, each opening
 // audited (the chart is the target; never the number or the code). Confirming verifies the phone
-// alone: it links no chart. The claim itself lives behind the auth role (identity's PhoneClaims);
+// alone: it links no chart, and serves every chart of this clinic on it. The claim itself lives behind the auth role (identity's PhoneClaims);
 // as an invitation's answer, its step commits inside the clinic's transaction.
 import { Inject, Injectable } from '@nestjs/common';
 import { type PhoneClaim, type PhoneClaimVerified, patientDisplayName } from '@shifa/contracts';
-import { auditEvent, patient, type Tx } from '@shifa/db';
-import { and, asc, eq } from 'drizzle-orm';
+import { auditEvent, patient, type Tx, verifiedPhone } from '@shifa/db';
+import { and, asc, eq, lte, ne, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -39,18 +39,18 @@ export class PatientPhoneClaimsService {
     const claim = await this.claims.find(code);
     const charts = await this.tenants.run(scope, async (tx) => {
       const rows = await this.#chartsOn(tx, scope, roles, claim.phoneE164);
-      if (rows.length > 0) {
-        await tx.insert(auditEvent).values(
-          rows.map((row) => ({
-            tenantId: scope.tenantId,
-            actorId: scope.userId,
-            targetId: row.id,
-            event: 'patient.phone_claim_viewed',
-            requestId,
-            data: { claimId: claim.id },
-          })),
-        );
-      }
+      // The number itself was shown too: without a chart on it, the claim is the target.
+      const targets = rows.length > 0 ? rows.map((row) => row.id) : [claim.id];
+      await tx.insert(auditEvent).values(
+        targets.map((targetId) => ({
+          tenantId: scope.tenantId,
+          actorId: scope.userId,
+          targetId,
+          event: 'patient.phone_claim_viewed' as const,
+          requestId,
+          data: { claimId: claim.id },
+        })),
+      );
       return rows;
     });
     return {
@@ -76,8 +76,25 @@ export class PatientPhoneClaimsService {
     requestId: string,
   ): Promise<PhoneClaimVerified> {
     return this.tenants.run(scope, async (tx) => {
-      const claim = await this.claims.confirm(claimId, commandId);
-      if (!claim.repeated) {
+      const claim = await this.claims.confirm(claimId, commandId, scope);
+      // The claim's step committed on the auth path: written here once, also by a repeated command
+      // after this transaction was lost, and never over a later confirmation.
+      const written = await tx
+        .insert(verifiedPhone)
+        .values({
+          tenantId: scope.tenantId,
+          phoneE164: claim.phoneE164,
+          verifiedAt: claim.verifiedAt,
+          verifiedBy: scope.userId,
+          claimId,
+        })
+        .onConflictDoUpdate({
+          target: [verifiedPhone.tenantId, verifiedPhone.phoneE164],
+          set: { verifiedAt: claim.verifiedAt, verifiedBy: scope.userId, claimId },
+          setWhere: sql`${lte(verifiedPhone.verifiedAt, claim.verifiedAt)} and ${ne(verifiedPhone.claimId, claimId)}`,
+        })
+        .returning({ id: verifiedPhone.id });
+      if (written.length > 0) {
         const charts = await this.#chartsOn(tx, scope, roles, claim.phoneE164);
         await tx.insert(auditEvent).values({
           tenantId: scope.tenantId,

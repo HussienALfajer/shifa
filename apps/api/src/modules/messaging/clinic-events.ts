@@ -6,25 +6,27 @@ import { type Tx, whatsappSeen } from '@shifa/db';
 import { lt } from 'drizzle-orm';
 import { gatewayScope, NO_PERSON, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { featureOn } from '../entitlements/index.ts';
 import { Background } from './background.ts';
 import { applyWarning, pauseSending } from './breaker.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { chatKind, type GatewayEvent, numberOf, phoneOfChat, warningOf } from './gateway-events.ts';
 import { isOptIn, isOptOut } from './keywords.ts';
-import { recordInbound, type Word } from './opt-ins.ts';
+import { recordInbound, WHATSAPP_FEATURE, type Word } from './opt-ins.ts';
+import { SessionRemoval } from './removal.ts';
 import { optedOutText } from './reply-texts.ts';
-import { onStatus } from './session-state.ts';
+import { isStray, onStatus } from './session-state.ts';
 import {
   auditWhatsApp,
   countToday,
-  saveSession,
   type SessionRow,
+  saveSession,
   sessionRow,
   tellOwners,
 } from './session-store.ts';
 import { clinicNameOf, maySend } from './state.ts';
 import { GATEWAY } from './tokens.ts';
-import { trialAnswered, Trials, trialTick } from './trials.service.ts';
+import { Trials, trialAnswered, trialTick } from './trials.service.ts';
 
 const DAY = 86_400_000;
 
@@ -51,6 +53,7 @@ export class ClinicEvents {
     @Inject(GATEWAY) private readonly gateway: WhatsAppGateway | null,
     @Inject(Background) private readonly background: Background,
     @Inject(Trials) private readonly trials: Trials,
+    @Inject(SessionRemoval) private readonly removal: SessionRemoval,
   ) {}
 
   async handle(tenantId: string, event: GatewayEvent, requestId: string): Promise<Handled> {
@@ -121,8 +124,21 @@ export class ClinicEvents {
     const now = this.clock.now();
     const { requestId, after } = of;
     let row = before;
-    if (event.kind === 'status') row = await this.#status(tx, row, event, requestId, after);
     const account = numberOf(event.me);
+    if (isStray(row, event)) {
+      // Unlinked here while the gateway still holds the account: it must not keep it, and nothing
+      // it says is kept, except that a person wants no messages.
+      await saveSession(tx, row, { removalOwed: true }, { told: false });
+      after.push(() => {
+        this.background.run(row.tenantId, () => this.removal.clinic(row.tenantId));
+      });
+      if (event.kind === 'inbound' && of.phone !== null && account !== null) {
+        const input = { ...of, phone: of.phone, numberE164: account, ours: false };
+        if (wordOf(event.text) === 'out') await this.#inbound(tx, row, event, input);
+      }
+      return;
+    }
+    if (event.kind === 'status') row = await this.#status(tx, row, event, requestId);
     const ours = row.status === 'linked' && account !== null && account === row.numberE164;
     if (ours) {
       const warning = warningOf(event.me) ?? (event.kind === 'status' ? event.warning : null);
@@ -162,11 +178,14 @@ export class ClinicEvents {
     const now = this.clock.now();
     const { phone, numberE164, after } = of;
     const { tenantId } = row;
+    const word = wordOf(event.text);
+    // A clinic without the feature collects nobody; someone who wants no messages is still heard.
+    if (word !== 'out' && !(await featureOn(tx, tenantId, WHATSAPP_FEATURE, now))) return;
     const result = await recordInbound(tx, {
       tenantId,
       numberE164,
       phoneE164: phone,
-      word: wordOf(event.text),
+      word,
       sentAt: event.sentAt,
     });
     if (!of.ours) return;
@@ -207,17 +226,9 @@ export class ClinicEvents {
     row: SessionRow,
     event: Of<'status'>,
     requestId: string,
-    after: After,
   ): Promise<SessionRow> {
     const change = onStatus(row, event);
     if (change === null) return row;
-    if (change === 'stray') {
-      // Someone unlinked while the link was being made: the gateway must not keep the account.
-      after.push(() => {
-        this.background.run(row.tenantId, () => this.#removeStray(row.tenantId));
-      });
-      return row;
-    }
     const newNumber = change.numberE164 !== undefined && change.numberE164 !== row.numberE164;
     const moved = change.status !== row.status || newNumber || row.gatewayDownAt !== null;
     const saved = await saveSession(
@@ -238,12 +249,5 @@ export class ClinicEvents {
       await auditWhatsApp(tx, who, 'whatsapp.unlinked', { by: 'phone' });
     }
     return saved;
-  }
-
-  /** Removes the gateway's session of a clinic that still has no link here. */
-  async #removeStray(tenantId: string): Promise<void> {
-    const row = await this.tenants.run(gatewayScope({ tenantId }), (tx) => sessionRow(tx));
-    if (row?.status !== 'not_linked') return;
-    await this.gateway?.remove('clinics', sessionOf(tenantId));
   }
 }

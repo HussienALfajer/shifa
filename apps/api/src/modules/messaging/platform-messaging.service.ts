@@ -12,11 +12,11 @@ import {
 } from '@shifa/contracts';
 import {
   messagingStop,
-  phoneProof,
   type PlatformDb,
   type PlatformEvent,
-  platformInbound,
   type PlatformTx,
+  phoneProof,
+  platformInbound,
   platformWhatsapp,
   tenant,
   whatsappSession,
@@ -28,9 +28,14 @@ import { ApiError } from '../../platform/errors.ts';
 import { PlatformNumber } from '../identity/index.ts';
 import { damascusDay } from '../usage/index.ts';
 import { Background } from './background.ts';
-import { ClinicMessagingAdmin, SESSION_FACTS } from './clinic-messaging.service.ts';
+import {
+  ClinicMessagingAdmin,
+  SESSION_FACTS,
+  whatsappIncluded,
+} from './clinic-messaging.service.ts';
 import { PLATFORM_SESSION, WhatsAppGateway } from './gateway.ts';
 import { linkingQr } from './qr.ts';
+import { SessionRemoval } from './removal.ts';
 import { stateName, unseenDays } from './state.ts';
 import { GATEWAY, MESSAGING_PLATFORM_DB } from './tokens.ts';
 
@@ -44,6 +49,7 @@ const NOT_LINKED = {
   linkedAt: null,
   lastSeenAt: null,
   gatewayDownAt: null,
+  removalOwed: true,
 } as const;
 
 const iso = (at: Date | null | undefined): string | null => at?.toISOString() ?? null;
@@ -57,6 +63,7 @@ export class PlatformMessagingAdmin {
     @Inject(PlatformNumber) private readonly number: PlatformNumber,
     @Inject(ClinicMessagingAdmin) private readonly clinics: ClinicMessagingAdmin,
     @Inject(Background) private readonly background: Background,
+    @Inject(SessionRemoval) private readonly removal: SessionRemoval,
   ) {}
 
   #run<T>(
@@ -83,10 +90,16 @@ export class PlatformMessagingAdmin {
         .innerJoin(tenant, eq(tenant.id, whatsappSession.tenantId))
         .leftJoin(messagingStop, eq(messagingStop.tenantId, whatsappSession.tenantId))
         .where(ne(whatsappSession.status, 'not_linked'));
-      const attention = sessions
-        .filter((s) => s.clinicStatus !== 'suspended' && s.stopped !== true)
-        .flatMap((s) => attentionOf(s, now))
-        .sort((a, b) => a.since.localeCompare(b.since));
+      const attention: Attention[] = [];
+      for (const s of sessions) {
+        if (s.clinicStatus === 'suspended' || s.stopped === true) continue;
+        const entries = attentionOf(s, now);
+        // A clinic whose plan lost the feature sends nothing: nobody has to look at it.
+        if (entries.length > 0 && (await whatsappIncluded(tx, s.tenantId, now))) {
+          attention.push(...entries);
+        }
+      }
+      attention.sort((a, b) => a.since.localeCompare(b.since));
       return {
         number: { ...numberState(row), today: await today(tx, now) },
         clinics: {
@@ -130,13 +143,16 @@ export class PlatformMessagingAdmin {
           status: 'scanning',
           statusAt: now,
           scanStartedAt: now,
+          removalOwed: false,
           updatedAt: now,
         })
         .where(eq(platformWhatsapp.id, row.id));
     });
     if (!(await gateway.startFresh('platform', PLATFORM_SESSION))) {
       await this.number.change((row) =>
-        row.status === 'scanning' ? { status: 'not_linked', statusAt: this.clock.now() } : null,
+        row.status === 'scanning'
+          ? { status: 'not_linked', statusAt: this.clock.now(), removalOwed: true }
+          : null,
       );
       throw new ApiError(503, 'gateway_down');
     }
@@ -148,7 +164,7 @@ export class PlatformMessagingAdmin {
     await this.#run(principal, 'platform.whatsapp_unlinked', requestId, async (tx) => {
       await tx.update(platformWhatsapp).set({ ...NOT_LINKED, statusAt: now, updatedAt: now });
     });
-    await this.gateway?.remove('platform', PLATFORM_SESSION);
+    await this.removal.platform();
     return this.view(principal, requestId);
   }
 

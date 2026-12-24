@@ -1,6 +1,6 @@
 // Spec A-09 criterion 30, OD-91 (contract rows of «حسابي» and the clinic chooser): the signed-in
 // person proves their own phone, and only then answers here the invitations sent to it.
-import { MyClinics, MyProfile, PhoneProof } from '@shifa/contracts';
+import { MyClinics, MyProfile, PhoneProof, PROOF_PHRASE } from '@shifa/contracts';
 import { auditEvent, setupLink } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq } from 'drizzle-orm';
@@ -53,7 +53,7 @@ describe('my phone', () => {
     const url = `/me/phone/verification/${proof.id}`;
     const both = `${m.cookie}; ${proof.cookie}`;
     const waiting = PhoneProof.parse((await call(w.app, 'GET', url, both)).json());
-    expect(waiting).toMatchObject({ state: 'waiting', code: null });
+    expect(waiting).toMatchObject({ state: 'waiting', code: null, phrase: PROOF_PHRASE });
 
     await writesTo(w, w.phone(), proof.text);
     expect((await profile(m)).phoneVerifiedAt).toBeNull();

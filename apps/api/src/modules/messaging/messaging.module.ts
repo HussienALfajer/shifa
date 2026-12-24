@@ -23,6 +23,7 @@ import { WhatsAppHealth } from './health.service.ts';
 import { PlatformEvents } from './platform-events.ts';
 import { PlatformMessagingController } from './platform-messaging.controller.ts';
 import { PlatformMessagingAdmin } from './platform-messaging.service.ts';
+import { SessionRemoval } from './removal.ts';
 import { GATEWAY, MESSAGING_PLATFORM_DB, WHATSAPP_CONFIG } from './tokens.ts';
 import { Trials } from './trials.service.ts';
 import { WhatsAppWebhookController } from './webhook.controller.ts';
@@ -85,6 +86,7 @@ export class MessagingModule {
         { provide: MESSAGING_PLATFORM_DB, useValue: platformDb },
         { provide: GATEWAY, useValue: config ? new WhatsAppGateway(config, gateway) : null },
         Background,
+        SessionRemoval,
         Trials,
         ClinicEvents,
         ClinicNumber,

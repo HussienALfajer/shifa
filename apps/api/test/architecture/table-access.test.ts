@@ -80,6 +80,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientFieldValue',
     // A-05-09: probable duplicates of a chart registered offline, flagged for the owner
     'patientDuplicateFlag',
+    // A-09-02: phones whose holder reception saw
+    'verifiedPhone',
     'auditEvent',
   ],
   // A-04-02: rooms and appointment types with their doctor and room links (audited per change)

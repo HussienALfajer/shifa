@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import {
   messagingDaily,
   messagingStop,
+  verifiedPhone,
   whatsappOptIn,
   whatsappRiskAcceptance,
   whatsappSeen,
@@ -60,6 +61,23 @@ export const whatsappOptInCase = defineIsolationCase({
   },
   paths: {
     'one phone': (tx) => tx.select().from(whatsappOptIn).where(eq(whatsappOptIn.phoneE164, PHONE)),
+  },
+});
+
+export const verifiedPhoneCase = defineIsolationCase({
+  table: 'verified_phone',
+  withoutPrivilege: ['delete'],
+  seed: async (tx, tenantId) => {
+    await tx.insert(verifiedPhone).values({
+      tenantId,
+      phoneE164: PHONE,
+      verifiedAt: AT,
+      verifiedBy: USER,
+      claimId: COMMAND,
+    });
+  },
+  paths: {
+    'one phone': (tx) => tx.select().from(verifiedPhone).where(eq(verifiedPhone.phoneE164, PHONE)),
   },
 });
 

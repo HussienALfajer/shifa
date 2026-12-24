@@ -11,6 +11,12 @@ const Stamp = z.iso.datetime();
 
 /** Before the code in the message; a code without it proves nothing (ADR-0036). */
 export const PROOF_PHRASE = 'رمز التحقق في شفاء:';
+/**
+ * The same for a forgotten password: the message itself says what it allows, so nobody can be
+ * talked into sending it as an ordinary verification (ADR-0061). A code counts only after the
+ * phrase of what it was asked for.
+ */
+export const PASSWORD_PHRASE = 'أطلب كلمة مرور جديدة لحسابي في شفاء:';
 /** Letters and digits nobody mistakes for one another. */
 export const PROOF_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const PROOF_CODE_LENGTH = 6;
@@ -34,6 +40,7 @@ export const PhoneProof = z
     id: z.uuid(),
     /** Only in the answer that started it; null in every later read. */
     code: z.string().nullable(),
+    /** What the message says before the code, by what is asked: show it, never one of your own. */
     phrase: z.string(),
     /** The platform's number: the page builds the `wa.me` link, and on a computer its QR. */
     platformPhone: z.string(),

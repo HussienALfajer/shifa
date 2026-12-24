@@ -1,7 +1,7 @@
 // «واتساب العيادة» for the clinic's owner (spec A-09 criteria 13, 14, 19, 34, 46; ADR-0036): accept
 // the risk and link, stop linking, unlink, and resume after a warning. The clinic's row is written
-// first and the gateway called after the commit, so no call holds it; an event of a session that
-// nobody asked for any more then removes that session again (clinic-events.ts).
+// first and the gateway called after the commit, so no call holds it; a session given up while the
+// gateway is away is removed by the health check, or by its own next event (removal.ts).
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   LinkWhatsApp,
@@ -17,19 +17,20 @@ import { ApiError } from '../../platform/errors.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { inviteTo, linkedNumber } from './opt-ins.ts';
 import { linkingQr } from './qr.ts';
+import { SessionRemoval } from './removal.ts';
 import { RISK } from './session-state.ts';
 import {
   auditWhatsApp,
   platformStop,
-  saveSession,
   type SessionRow,
   type SessionSet,
+  saveSession,
   sessionRow,
 } from './session-store.ts';
 import { clinicNameOf, readState } from './state.ts';
 import { GATEWAY } from './tokens.ts';
 
-/** A clinic without a linked number, or a link given up. */
+/** A link given up: the gateway has yet to forget it (SessionRemoval). */
 export const NOT_LINKED = {
   status: 'not_linked',
   numberE164: null,
@@ -39,6 +40,7 @@ export const NOT_LINKED = {
   lastSeenAt: null,
   gatewayDownAt: null,
   warning: null,
+  removalOwed: true,
 } as const satisfies SessionSet;
 
 @Injectable()
@@ -47,6 +49,7 @@ export class ClinicNumber {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(GATEWAY) private readonly gateway: WhatsAppGateway | null,
+    @Inject(SessionRemoval) private readonly removal: SessionRemoval,
   ) {}
 
   read(scope: RequestScope, support: boolean): Promise<WhatsAppState> {
@@ -107,6 +110,8 @@ export class ClinicNumber {
         statusAt: now,
         scanStartedAt: now,
         linkedBy: scope.userId,
+        // The start removes any earlier session itself.
+        removalOwed: false,
       });
       await auditWhatsApp(tx, { ...scope, requestId }, 'whatsapp.linking_started', {
         riskVersion: input.riskVersion,
@@ -145,7 +150,7 @@ export class ClinicNumber {
       await saveSession(tx, row, { ...NOT_LINKED, statusAt: this.clock.now() });
       await auditWhatsApp(tx, { ...scope, requestId }, 'whatsapp.linking_stopped');
     });
-    await this.gateway?.remove('clinics', sessionOf(scope.tenantId));
+    await this.removal.clinic(scope.tenantId);
     return this.read(scope, false);
   }
 
@@ -163,7 +168,7 @@ export class ClinicNumber {
       await saveSession(tx, row, { ...NOT_LINKED, statusAt: this.clock.now() });
       await auditWhatsApp(tx, { ...scope, requestId }, 'whatsapp.unlinked', { by: 'owner' });
     });
-    await this.gateway?.remove('clinics', sessionOf(scope.tenantId));
+    await this.removal.clinic(scope.tenantId);
     return { whatsapp: await this.read(scope, false), movedToTasks: 0 };
   }
 

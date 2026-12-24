@@ -1,6 +1,6 @@
 // Spec A-09 criteria 24, 26, ADR-0036: how a code is read out of what a person wrote. It counts only
 // right after the fixed phrase, however WhatsApp or a keyboard dressed the message.
-import { PROOF_CODE_ALPHABET, PROOF_PHRASE } from '@shifa/contracts';
+import { PASSWORD_PHRASE, PROOF_CODE_ALPHABET, PROOF_PHRASE } from '@shifa/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   codeInMessage,
@@ -22,12 +22,18 @@ describe('a code in a message', () => {
     ['with words around it', `مرحبا، ${PROOF_PHRASE} ${CODE} وشكرا`],
     ['with a narrow space', `${PROOF_PHRASE}\u{202F}${CODE}.`],
   ])('is read %s', (_name, text) => {
-    expect(codeInMessage(text)).toBe(CODE);
+    expect(codeInMessage(text, PROOF_PHRASE)).toBe(CODE);
   });
 
   it('reads Arabic digits', () => {
-    expect(codeInMessage(`${PROOF_PHRASE} K٧Q٤MX`)).toBe(CODE);
-    expect(codeInMessage(`${PROOF_PHRASE} K۷Q۴MX`)).toBe(CODE);
+    expect(codeInMessage(`${PROOF_PHRASE} K٧Q٤MX`, PROOF_PHRASE)).toBe(CODE);
+    expect(codeInMessage(`${PROOF_PHRASE} K۷Q۴MX`, PROOF_PHRASE)).toBe(CODE);
+  });
+
+  it('is read after its own phrase alone', () => {
+    expect(codeInMessage(`${PASSWORD_PHRASE} ${CODE}`, PASSWORD_PHRASE)).toBe(CODE);
+    expect(codeInMessage(`${PASSWORD_PHRASE} ${CODE}`, PROOF_PHRASE)).toBeNull();
+    expect(codeInMessage(`${PROOF_PHRASE} ${CODE}`, PASSWORD_PHRASE)).toBeNull();
   });
 
   it.each([
@@ -40,7 +46,7 @@ describe('a code in a message', () => {
     ['a letter no code has', `${PROOF_PHRASE} K7Q4MO`],
     ['nothing', ''],
   ])('is not read from %s', (_name, text) => {
-    expect(codeInMessage(text)).toBeNull();
+    expect(codeInMessage(text, PROOF_PHRASE)).toBeNull();
   });
 });
 

@@ -98,6 +98,20 @@ describe('a pause', () => {
     expect(new Date(second).getTime() - new Date(first).getTime()).toBe(10 * MINUTE);
   });
 
+  it('a warning seen while a refusal already paused is the same incident', async () => {
+    const clinic = await linkedClinic(w);
+    await refusedSend(clinic.session, 'error463');
+    await later(w, 10 * MINUTE);
+    await w.clinics.warn(clinic.session, 'FIRST_WARNING');
+    const state = await stateOf(w, clinic);
+    expect(state).toMatchObject({ state: 'paused', cause: { kind: 'restricted' } });
+    expect(new Date(state.pausedUntil ?? 0).getTime()).toBe(w.clock.now().getTime() + 24 * HOUR);
+    const pauses = (await tenantAuditRows(clinic.clinicId)).filter(
+      (r) => r.event === 'whatsapp.paused',
+    );
+    expect(pauses).toHaveLength(1);
+  });
+
   it('unlinking and linking again does not end a pause', async () => {
     const clinic = await linkedClinic(w);
     await refusedSend(clinic.session, 'error463');

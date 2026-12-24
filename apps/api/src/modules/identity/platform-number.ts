@@ -11,7 +11,13 @@ export type PlatformSessionRow = typeof platformWhatsapp.$inferSelect;
 export type PlatformSessionChange = Partial<
   Pick<
     PlatformSessionRow,
-    'numberE164' | 'status' | 'statusAt' | 'linkedAt' | 'lastSeenAt' | 'gatewayDownAt'
+    | 'numberE164'
+    | 'status'
+    | 'statusAt'
+    | 'linkedAt'
+    | 'lastSeenAt'
+    | 'gatewayDownAt'
+    | 'removalOwed'
   >
 >;
 
@@ -57,15 +63,21 @@ export class PlatformNumber {
     });
   }
 
-  /** True for the one process that checks the session now; false when it was checked since. */
+  /**
+   * True for the one process that checks the session now; false when it was checked since, or when
+   * there is none to check nor to remove at the gateway.
+   */
   claimCheck(before: Date, now: Date): Promise<boolean> {
     return this.authDb.withAuth(async (tx) => {
       const taken = await tx
         .update(platformWhatsapp)
         .set({ checkedAt: now })
         .where(or(isNull(platformWhatsapp.checkedAt), lt(platformWhatsapp.checkedAt, before)))
-        .returning({ status: platformWhatsapp.status });
-      return taken.some((row) => row.status !== 'not_linked');
+        .returning({
+          status: platformWhatsapp.status,
+          removalOwed: platformWhatsapp.removalOwed,
+        });
+      return taken.some((row) => row.status !== 'not_linked' || row.removalOwed);
     });
   }
 }

@@ -9,7 +9,7 @@ import {
   PlatformMessaging,
   WhatsAppQr,
 } from '@shifa/contracts';
-import { platformInbound } from '@shifa/db';
+import { platformInbound, tenantOverride } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { platformAuditRows } from '../platform/support.ts';
@@ -192,6 +192,21 @@ describe('the platform’s own number', () => {
     expect(w.app.logs.text()).not.toContain(qr.value ?? '-');
   });
 
+  it('reads nothing of a session unlinked while its gateway was away, and removes it', async () => {
+    await linkPlatform(w);
+    w.platform.down = true;
+    await admin('DELETE', '/platform/messaging/link');
+    w.platform.down = false;
+    const read = () => superuserDb(workerDatabaseName()).select().from(platformInbound);
+    const before = (await read()).length;
+    const from = chatOf(w.phone());
+    const sent = await w.platform.inbound(PLATFORM_SESSION, { from, body: 'مرحبا' });
+    await w.settled();
+    expect(sent.status).toBe(204);
+    expect((await read()).length).toBe(before);
+    expect(w.platform.sessions.has(PLATFORM_SESSION)).toBe(false);
+  });
+
   it('answers 503 and starts nothing without its gateway', async () => {
     w.platform.down = true;
     const res = await admin('POST', '/platform/messaging/link', { commandId: randomUUID() });
@@ -219,6 +234,18 @@ describe('every clinic at once', () => {
   it('lists the clinics that need someone: paused and unlinked, not one that works', async () => {
     const paused = await linkedClinic(w);
     const gone = await linkedClinic(w);
+    // Paused too, but its plan has no messaging any more: nobody has to look.
+    const without = await linkedClinic(w);
+    await w.clinics.warn(without.session, 'CAPPED');
+    await superuserDb(workerDatabaseName()).insert(tenantOverride).values({
+      tenantId: without.clinicId,
+      key: 'messaging.whatsapp',
+      value: false,
+      reason: 'سبب تجريبي للاختبار',
+      setBy: randomUUID(),
+    });
+    // The entitlement cache holds an answer for a minute at most.
+    w.clock.advanceBy(2 * 60_000);
     await w.clinics.warn(paused.session, 'CAPPED');
     await w.clinics.logOut(gone.session);
     const { attention, clinics } = await overview();
@@ -226,6 +253,7 @@ describe('every clinic at once', () => {
     expect(states.get(paused.clinicId)).toBe('paused');
     expect(states.get(gone.clinicId)).toBe('unlinked_by_phone');
     expect(states.has(clinic.clinicId)).toBe(false);
+    expect(states.has(without.clinicId)).toBe(false);
     expect(clinics.linked).toBeGreaterThanOrEqual(2);
     expect(clinics).toMatchObject({ sentToday: 0, failedToday: 0 });
   });
@@ -258,7 +286,11 @@ describe('a support session', () => {
     const seen = await call(w.app, 'GET', '/messaging/whatsapp', tab);
     expect(seen.json()).toMatchObject({ state: 'linked', phoneMasked: null, allowed: [] });
     await startLink(w, clinic, true);
-    for (const url of ['/messaging/whatsapp/qr', `/messaging/whatsapp/test/${randomUUID()}`]) {
+    for (const url of [
+      '/messaging/whatsapp/qr',
+      `/messaging/whatsapp/test/${randomUUID()}`,
+      '/messaging/opt-in',
+    ]) {
       expect((await call(w.app, 'GET', url, tab)).statusCode, url).toBe(403);
     }
     const link = await call(w.app, 'POST', '/messaging/whatsapp/link', tab, linkBody(true));

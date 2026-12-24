@@ -75,7 +75,18 @@ describe('whatsapp_sessions_due()', () => {
     expect(inside.rows).toEqual([]);
   });
 
-  it('is owned by shifa_gateway, which never logs in and reads three columns', async () => {
+  it('leaves out an unlinked clinic unless the gateway still has to forget it', async () => {
+    const later = new Date(AT.getTime() + 1);
+    const unlink = (tenantId: string, removalOwed: boolean) =>
+      inTenant(tenantId, (tx) =>
+        tx.update(whatsappSession).set({ status: 'not_linked', removalOwed }),
+      );
+    await unlink(A, true);
+    await unlink(B, false);
+    expect(await dueWhatsAppSessions(testDb(), later, 10)).toEqual([A]);
+  });
+
+  it('is owned by shifa_gateway, which never logs in and reads four columns', async () => {
     const { rows } = await ownerDb().execute(sql`
       select p.proowner::regrole::text as owner, r.rolcanlogin as login, r.rolbypassrls as bypass,
              p.proconfig as config,
@@ -102,7 +113,7 @@ describe('whatsapp_sessions_due()', () => {
         login: false,
         bypass: false,
         config: ['search_path=pg_catalog, public'],
-        columns: ['checked_at', 'status', 'tenant_id'],
+        columns: ['checked_at', 'removal_owed', 'status', 'tenant_id'],
         tables: [],
         creates: false,
         runs: ['shifa_app'],

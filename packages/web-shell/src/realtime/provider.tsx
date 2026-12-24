@@ -6,8 +6,8 @@
 // reconnect whose history recovery failed tells them to refetch everything. `live` is false while
 // disconnected (or when the server runs without Centrifugo: the token answers 503), and the hooks
 // then poll. The token is fetched again whenever the client asks (refresh before expiry).
-// `off` (a session with no branch: an owner on «كل الفروع») fetches no token at all, since the
-// token names the session's branch and would answer 404; the hooks poll.
+// `off` (a session with no branch: an owner on «كل الفروع») fetches no token at all: its token
+// carries the member's own channel alone (A-09-02), which no hook here reads yet; the hooks poll.
 import { type RealtimeToken, StaffSignal } from '@shifa/contracts';
 import { Centrifuge } from 'centrifuge';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';

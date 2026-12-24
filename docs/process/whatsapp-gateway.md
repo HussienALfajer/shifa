@@ -27,7 +27,7 @@ Two WAHA containers: one holds the platform's number, which verifies phones; the
 4. **`member links limited`** names a clinic that made 30 member adds, links or phone edits in an hour; it is refused until the hour passes. Look at why: these can be used to learn which phones have an account.
 
 ## Production notes
-- **Network:** no published port. The API joins `api-platform` and `api-clinics`; each container reaches only its own database. The public proxy must not forward `/webhooks/`.
+- **Network:** no published port and no `extra_hosts` (both are for development). A container needs the internet for WhatsApp, so the host's firewall limits what it reaches: WhatsApp and the API, nothing else of the host or its network. The API joins `api-platform` and `api-clinics`; each container reaches only its own database. The public proxy must not forward `/webhooks/`.
 - **Secrets:** the four keys, and both databases (they hold the WhatsApp sessions: whoever has one can act as the number), in the host's secret store and encrypted backups.
 - **Logs:** the containers log errors only and their logs stay on the host; they can name a sender.
 - **Room:** about 0.3 GB per container with no session, limited to 2 GB, and 0.1 GB per database.

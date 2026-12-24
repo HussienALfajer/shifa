@@ -1,7 +1,7 @@
 # A-09-02 The WhatsApp gateway, the clinic's number and phone verification (API)
 
 Status: Built (2026-12-24) · Tier: T0 (authentication, tenancy/RLS, signed webhook, migration, permissions) · Branch: `feat/A-09-02-whatsapp-gateway-and-verification` (a project thread uses its own)
-Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 13–16, 18, 19 (gateway, health), 24–32, 34, 42, 44–46, 48, 49, 57, 58 · Requirements: MSG-07 to MSG-14, MSG-17 to MSG-22, MSG-24, MSG-32, PLT-16, PLT-17 · Decisions: ADR-0016, ADR-0036, ADR-0060, OD-12, OD-45, OD-46, OD-76, OD-88, OD-91, OD-267, OD-269
+Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 13–16, 18, 19 (gateway, health), 24–32, 34, 42, 44–46, 48, 49, 57, 58 · Requirements: MSG-07 to MSG-14, MSG-17 to MSG-22, MSG-24, MSG-32, PLT-16, PLT-17 · Decisions: ADR-0016, ADR-0036, ADR-0060, ADR-0061, OD-12, OD-45, OD-46, OD-76, OD-88, OD-91, OD-267, OD-269, OD-280
 
 ## Goal
 An owner links the clinic's number, a patient who writes to it is opted in, and a person proves a phone without SMS: staff recover a password, verify their own number and answer invitations; reception verifies a patient.
@@ -22,16 +22,34 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 ## Decided while building
 - **WhatsApp state is one row per clinic** (`whatsapp_session`), changed only by newer events. Events older than ten minutes are refused, a seen one is dropped by its hash, kept a day.
 - **A pause outlives the link:** unlinking or linking again does not end it, a later refusal only lengthens it, and a warning that still stands after the owner resumed does not pause again.
-- **The gateway answers nothing it need not:** with it down, linking and testing answer 503 and what is stored stays; the health check waits longer between runs while the database or the gateway is away.
-- **A code** is stored as an HMAC, unique, and matched only with the sender's own number. Limits: 5 an hour by device, 30 by network, 20 messages by sender; nothing is counted against the number typed.
-- **A member whose branch is archived** gets only their own channel from `GET /realtime/token` (it was 404).
+- **The gateway answers nothing it need not:** with it down, linking and testing answer 503. Unlinking goes through: the row says so at once, and the session left behind is owed a removal, which the health check or its next event carries out. Nothing it still sends counts, except a patient's opt-out. The health check waits longer between runs while the database or the gateway is away.
+- **A code** is stored as an HMAC, unique, and matched only with the sender's own number. Limits: 5 an hour by device, 30 by network (only for people who are not signed in), 20 messages by sender; nothing is counted against the number typed.
+- **A new password has a phrase of its own** ([ADR-0061](../adr/0061-password-recovery-phrase-of-its-own.md)), after the security review.
+- **A verified phone is written in the clinic's own table** (`verified_phone`: phone, time, claim), beside the global claim that says where and by whom. The same command repeated writes nothing twice and makes a lost write good; another clinic gets 409.
+- **An opt-out and an opt-in each keep their own time,** so messages that arrive out of order end in the right state.
+- **Opt-ins are counted by active chart,** so «148 من 312» compares like with like.
+- **A member with a role in the whole clinic whose branch is archived** gets only their own channel from `GET /realtime/token` (it was 404).
 - **Member adds, new links and phone edits** together: 30 an hour per clinic (A-01-04 M1), then 429 and a line in the log. Showing it to the super admin is in the backlog.
 - **`optIn` on papers** is stored nowhere: it is worked out when the paper is asked for. The offline snapshot and the web's papers carry null until A-09-06 draws it.
 - **A claim's charts** carry the birth date and whether it is estimated, as other lists do, not a computed age (contract row updated).
 - **«linking»** is seen only when WhatsApp asks for a passkey after the scan; the usual scan goes straight to «linked».
+
+## Migrations
+MIGPLACEHOLDER
+
+## Locked test changes
+The tests were locked after `8b56caa`. Changed since, without weakening an expectation:
+- Format and lint only: files split or renamed to stay under 400 lines, imports ordered.
+- After the reviews: the password phrase of its own (`password-reset`, `proof-code`); an audited used code; a claim repeated by another clinic is refused; opt-in counts are of charts; `not_included` offers `unlink`; the opt-in poster is closed to support. New cases for every finding fixed.
+
+## Evidence
+- Reviews (2026-12-24): `reviewer` 3 blocking and 14 other findings, `security-reviewer` none high, 2 medium and 9 low. All blocking and medium ones and most others are fixed; the rest are in the backlog.
+- Slice tests, `pnpm verify:full` and CI: results in the PR.
 
 ## Stopped at
 Built. No screen uses it yet (A-09-05, A-09-06), and no real number was linked: the first real link is the owner's, with a number kept for tests ([guide](../process/whatsapp-gateway.md)).
 
 ## Notes for the next session
 There is no queue yet: what waits at unlinking, an opt-out, the entitlement or a stop is A-09-03's part, and the counts in its rows answer 0 until then. Touches infrastructure and CI: run `pnpm verify:full`. No real WhatsApp in tests. The GOWS licence confirmation is a pilot gate, not this slice's. A proven phone must not become a sign-in method of Better Auth by itself.
+- **A-09-04:** `OptIn.phoneVerifiedAt` reads `verified_phone` of the clinic.
+- **A-11:** a phone verified at reception (`phone_claim.verified_in`) opens charts of that clinic only.

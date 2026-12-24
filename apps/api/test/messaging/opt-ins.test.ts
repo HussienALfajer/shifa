@@ -125,6 +125,18 @@ describe('turning messages on and off', () => {
     expect(await kept(phone)).toBe('on');
   });
 
+  it('hears a stop that arrives after a later ordinary message', async () => {
+    const phone = w.phone();
+    const second = Math.floor(w.clock.now().getTime() / 1000);
+    await writes(phone, 'متى موعدي؟', { timestamp: second });
+    await writes(phone, 'إيقاف', { timestamp: second - 30 });
+    expect(await kept(phone)).toBe('stopped');
+    // And one that arrives after the later word that brought them back changes nothing.
+    await writes(phone, OPT_IN_KEYWORD);
+    await writes(phone, 'إيقاف', { timestamp: second - 10 });
+    expect(await kept(phone)).toBe('on');
+  });
+
   it('reads no word in a group, a channel, a broadcast or the clinic’s own phone', async () => {
     const phone = w.phone();
     const rows = (await su().select().from(whatsappOptIn)).length;
@@ -184,6 +196,7 @@ describe('one number, one clinic', () => {
   it('leaves the opt-ins with the old number when another is linked', async () => {
     const moving = await linkedClinic(w);
     const phone = w.phone();
+    await registered(w, moving.owner.cookie, { contactPhone: phone });
     await w.clinics.inbound(moving.session, { from: chatOf(phone), body: 'مرحبا' });
     expect((await stateOf(w, moving)).optIns.count).toBe(1);
     await startLink(w, moving, true);
@@ -195,15 +208,18 @@ describe('one number, one clinic', () => {
 });
 
 describe('the counts and the invitation', () => {
-  it('counts opt-ins, those of the last week, and the active charts', async () => {
+  it('counts the active charts, those whose phone opted in, and those of the last week', async () => {
     const counted = await linkedClinic(w);
     const phones = [w.phone(), w.phone(), w.phone()];
     for (const phone of phones) {
+      await registered(w, counted.owner.cookie, { contactPhone: phone });
       await w.clinics.inbound(counted.session, { from: chatOf(phone), body: 'مرحبا' });
     }
     w.clock.advanceBy(1000);
     await w.clinics.inbound(counted.session, { from: chatOf(phones[0] ?? ''), body: 'إيقاف' });
     await registered(w, counted.owner.cookie);
+    // Someone who wrote and is no patient here is in neither count.
+    await w.clinics.inbound(counted.session, { from: chatOf(w.phone()), body: 'مرحبا' });
     const old = new Date(w.clock.now().getTime() - 8 * 24 * HOUR);
     await su()
       .update(whatsappOptIn)
@@ -216,7 +232,7 @@ describe('the counts and the invitation', () => {
       );
     expect((await stateOf(w, counted)).optIns).toEqual({
       count: 2,
-      ofActivePatients: 1,
+      ofActivePatients: 4,
       lastWeek: 1,
     });
     // A trial is no patient's opt-in, and nothing here made one.

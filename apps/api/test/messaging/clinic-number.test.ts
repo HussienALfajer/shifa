@@ -3,15 +3,17 @@
 // scan; the phone's own logout, another number, a gateway that is down and a link nobody finishes.
 import { randomUUID } from 'node:crypto';
 import { WhatsAppQr, WhatsAppRisk, WhatsAppState, WhatsAppUnlinked } from '@shifa/contracts';
-import { tenantOverride, whatsappRiskAcceptance } from '@shifa/db';
+import { tenantOverride, whatsappOptIn, whatsappRiskAcceptance } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { outboxCursor, ownChannel } from '../realtime/support.ts';
 import { activeMember, errorCode, tenantAuditRows } from '../team/support.ts';
+import type { FakeSession } from './fake-waha/index.ts';
 import {
   CLINIC_NUMBER,
   call,
+  chatOf,
   linkBody,
   linkedClinic,
   type MessagingWorld,
@@ -191,7 +193,69 @@ describe('linking the clinic’s number', () => {
   });
 });
 
+describe('the QR meanwhile', () => {
+  it('is asked for again while the gateway prepares it', async () => {
+    const clinic = await w.clinic();
+    await startLink(w, clinic);
+    const session = sessionOf(clinic.clinicId);
+    const qr = async () => {
+      const res = await call(w.app, 'GET', `${url}/qr`, clinic.owner.cookie);
+      return { status: res.statusCode, ...WhatsAppQr.parse(res.json()) };
+    };
+    for (const status of ['STARTING', 'FAILED'] as const) {
+      w.clinics.setStatus(session, status);
+      const first = await qr();
+      expect(first, status).toMatchObject({ status: 200, value: null });
+      expect(first.renewsAt, status).not.toBeNull();
+    }
+    // The failed one was started again.
+    expect((await qr()).value).toMatch(/^fake-qr-/);
+  });
+
+  it('a scan whose event is late is no expired one, even past five minutes', async () => {
+    const clinic = await w.clinic();
+    await startLink(w, clinic);
+    const session = sessionOf(clinic.clinicId);
+    w.clinics.setStatus(session, 'WORKING');
+    w.clock.advanceBy(5 * MINUTE + 1000);
+    const res = await call(w.app, 'GET', `${url}/qr`, clinic.owner.cookie);
+    expect(res.json()).toEqual({ value: null, renewsAt: null });
+    expect(w.clinics.sessions.has(session)).toBe(true);
+  });
+});
+
 describe('a gateway that does not answer', () => {
+  it('still unlinks; what the session says later is not kept, and it is removed', async () => {
+    const clinic = await linkedClinic(w);
+    const { version } = await stateOf(w, clinic);
+    w.clinics.down = true;
+    const res = await call(w.app, 'DELETE', url, clinic.owner.cookie, { expectVersion: version });
+    w.clinics.down = false;
+    expect(WhatsAppUnlinked.parse(res.json()).whatsapp.state).toBe('not_linked');
+    expect(w.clinics.sessions.has(clinic.session)).toBe(true);
+
+    const [stays, leaves] = [w.phone(), w.phone()];
+    await w.clinics.inbound(clinic.session, { from: chatOf(stays), body: 'مرحبا' });
+    await w.settled();
+    expect(w.clinics.sessions.has(clinic.session)).toBe(false);
+    // Someone who wants no messages is heard all the same.
+    w.clinics.sessions.set(clinic.session, {
+      name: clinic.session,
+      status: 'WORKING',
+      statuses: [],
+      me: { id: chatOf(CLINIC_NUMBER) } as NonNullable<FakeSession['me']>,
+    });
+    await w.clinics.inbound(clinic.session, { from: chatOf(leaves), body: 'إيقاف' });
+    await w.settled();
+    expect(w.clinics.sessions.has(clinic.session)).toBe(false);
+    const rows = await su()
+      .select()
+      .from(whatsappOptIn)
+      .where(eq(whatsappOptIn.tenantId, clinic.clinicId));
+    expect(rows).toMatchObject([{ phoneE164: leaves, state: 'stopped' }]);
+    expect((await stateOf(w, clinic)).state).toBe('not_linked');
+  });
+
   it('starts no link and gives up no linked number: 503', async () => {
     const fresh = await w.clinic();
     const linked = await linkedClinic(w);
@@ -240,11 +304,27 @@ describe('who reaches it', () => {
     });
     // The entitlement cache holds an answer for a minute at most.
     w.clock.advanceBy(2 * MINUTE);
-    expect(await stateOf(w, clinic)).toMatchObject({ state: 'not_included', allowed: [] });
+    const lost = await stateOf(w, clinic);
+    expect(lost).toMatchObject({ state: 'not_included', allowed: ['unlink'] });
+    // It collects nobody meanwhile, except who wants no messages.
+    const [stays, leaves] = [w.phone(), w.phone()];
+    await w.clinics.inbound(clinic.session, { from: chatOf(stays), body: 'مرحبا' });
+    await w.clinics.inbound(clinic.session, { from: chatOf(leaves), body: 'إيقاف' });
+    const rows = await su()
+      .select()
+      .from(whatsappOptIn)
+      .where(eq(whatsappOptIn.tenantId, clinic.clinicId));
+    expect(rows).toMatchObject([{ phoneE164: leaves, state: 'stopped' }]);
     const link = await call(w.app, 'POST', `${url}/link`, clinic.owner.cookie, linkBody(true));
     expect([link.statusCode, errorCode(link)]).toEqual([403, 'feature_unavailable']);
     const card = await call(w.app, 'GET', '/messaging/opt-in', clinic.owner.cookie);
     expect(card.statusCode).not.toBe(200);
+    // The number is still theirs to take back.
+    const gone = await call(w.app, 'DELETE', url, clinic.owner.cookie, {
+      expectVersion: lost.version,
+    });
+    expect(gone.statusCode, gone.body).toBe(200);
+    expect(w.clinics.sessions.has(clinic.session)).toBe(false);
   });
 });
 

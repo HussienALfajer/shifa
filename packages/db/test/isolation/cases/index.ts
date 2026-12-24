@@ -43,6 +43,7 @@ import { membershipCase } from './membership.ts';
 import {
   messagingDailyCase,
   messagingStopCase,
+  verifiedPhoneCase,
   whatsappOptInCase,
   whatsappRiskAcceptanceCase,
   whatsappSeenCase,
@@ -248,6 +249,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   whatsappSessionCase,
   whatsappRiskAcceptanceCase,
   whatsappOptInCase,
+  verifiedPhoneCase,
   whatsappTestCase,
   whatsappSeenCase,
   messagingDailyCase,

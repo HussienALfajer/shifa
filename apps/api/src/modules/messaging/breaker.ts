@@ -9,10 +9,16 @@ import { NO_PERSON } from '../../access/index.ts';
 import {
   auditWhatsApp,
   countToday,
-  saveSession,
   type SessionRow,
   type SessionSet,
+  saveSession,
 } from './session-store.ts';
+
+/** A day from now, or later when the pause already lasts longer. */
+function pauseEnd(row: SessionRow, now: Date): Date {
+  const until = new Date(now.getTime() + WHATSAPP_RULES.pauseHours * 3_600_000);
+  return row.pausedUntil !== null && row.pausedUntil > until ? row.pausedUntil : until;
+}
 
 /** Pauses sending; `more` is written in the same step. */
 export async function pauseSending(
@@ -21,11 +27,10 @@ export async function pauseSending(
   of: { cause: WhatsAppCause; at: Date; now: Date; requestId: string },
   more: SessionSet = {},
 ): Promise<SessionRow> {
-  const until = new Date(of.now.getTime() + WHATSAPP_RULES.pauseHours * 3_600_000);
   const saved = await saveSession(tx, row, {
     ...more,
     needsResume: true,
-    pausedUntil: row.pausedUntil !== null && row.pausedUntil > until ? row.pausedUntil : until,
+    pausedUntil: pauseEnd(row, of.now),
     cause: of.cause,
     causeAt: of.at,
   });
@@ -49,5 +54,9 @@ export async function applyWarning(
   // An event older than the last cause says nothing about the account now.
   if (row.causeAt !== null && of.at <= row.causeAt) return row;
   if (of.warning === null) return saveSession(tx, row, { warning: null }, { told: false });
+  if (row.pausedUntil !== null && row.pausedUntil > of.now) {
+    // The same trouble, seen again while sending already waits: a longer wait, not a second one.
+    return saveSession(tx, row, { warning: of.warning, pausedUntil: pauseEnd(row, of.now) });
+  }
   return pauseSending(tx, row, { ...of, cause: 'warned' }, { warning: of.warning });
 }

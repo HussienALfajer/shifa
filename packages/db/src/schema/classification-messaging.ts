@@ -1,7 +1,7 @@
 // The messaging tables of the classification (spec A-09; slice A-09-02), apart from
 // classification.ts to keep that file within the length limit; it spreads them in. For the clinic's
-// full export (ADR-0062, built in A-12): a clinic takes its opt-ins, its risk acceptances and its
-// daily counters; the session, trials, handled events and the platform's stop are plumbing.
+// full export (ADR-0062, built in A-12): a clinic takes its opt-ins, verified phones, risk
+// acceptances and daily counters; the session, trials, handled events and the platform's stop are plumbing.
 import type { TableClassification } from './classification.ts';
 
 const AUTH_ONLY = (table: string, why: string) => ({ [`${table}_auth_all`]: why });
@@ -12,8 +12,8 @@ const PLATFORM_READS_ONLY =
 
 /**
  * SECURITY DEFINER function of the health check (A-09-02): owned by the NOLOGIN role
- * shifa_gateway, which reads two columns of whatsapp_session alone; EXECUTE for shifa_app alone.
- * Pinned in test/privileges-gateway.test.ts. Signature → what the job does with it.
+ * shifa_gateway, which reads four columns of whatsapp_session alone; EXECUTE for shifa_app alone.
+ * Pinned in test/messaging-policies.test.ts. Signature → what the job does with it.
  */
 export const GATEWAY_FUNCTIONS: Readonly<Record<string, string>> = {
   'whatsapp_sessions_due(timestamp with time zone,integer)':
@@ -32,6 +32,7 @@ export const MESSAGING_TABLES: TableClassification = {
   },
   whatsapp_risk_acceptance: { kind: 'tenant', access: 'append-only' },
   whatsapp_opt_in: { kind: 'tenant' },
+  verified_phone: { kind: 'tenant' },
   whatsapp_test: { kind: 'tenant' },
   whatsapp_seen: { kind: 'tenant' },
   messaging_daily: {

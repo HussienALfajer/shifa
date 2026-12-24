@@ -76,6 +76,9 @@ export function loadWhatsAppConfig(
     'AUTH_HMAC_KEY',
     'REALTIME_API_KEY',
     'REALTIME_TOKEN_SECRET',
+    'STORAGE_ADMIN_TOKEN',
+    'STORAGE_ROOT_KEYS',
+    'PDF_PASSWORD',
   ];
   const reused = SECRETS.filter((key) =>
     [...SECRETS.filter((k) => k !== key), ...others].some((k) => env[k] === env[key]),

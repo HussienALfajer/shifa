@@ -20,6 +20,8 @@ export interface OptInResult {
   confirmStop: boolean;
 }
 
+const later = (a: Date | null, b: Date): Date => (a !== null && a > b ? a : b);
+
 /** Records one message from `phoneE164` to the clinic's number `numberE164`. */
 export async function recordInbound(
   tx: Tx,
@@ -29,7 +31,15 @@ export async function recordInbound(
   const first = word === 'out' ? 'stopped' : 'on';
   const [created] = await tx
     .insert(whatsappOptIn)
-    .values({ ...key, state: first, stateAt: sentAt, firstAt: sentAt, lastInboundAt: sentAt })
+    .values({
+      ...key,
+      state: first,
+      stateAt: sentAt,
+      askedOnAt: word === 'in' ? sentAt : null,
+      askedOffAt: word === 'out' ? sentAt : null,
+      firstAt: sentAt,
+      lastInboundAt: sentAt,
+    })
     .onConflictDoNothing({
       target: [whatsappOptIn.tenantId, whatsappOptIn.numberE164, whatsappOptIn.phoneE164],
     })
@@ -43,22 +53,22 @@ export async function recordInbound(
     )
     .for('update');
   if (!row) throw new Error('opt-in row not found');
-  let state = row.state;
-  let stateAt = row.stateAt;
-  if (word === 'out' && sentAt >= row.stateAt) {
-    state = 'stopped';
-    stateAt = sentAt;
-  } else if (word === 'in' && row.state === 'stopped' && sentAt > row.stateAt) {
-    state = 'on';
-    stateAt = sentAt;
-  }
+  // The two words alone decide, each by its latest time, so messages may arrive in any order.
+  const on = word === 'in' ? later(row.askedOnAt, sentAt) : row.askedOnAt;
+  const off = word === 'out' ? later(row.askedOffAt, sentAt) : row.askedOffAt;
+  const firstAt = sentAt < row.firstAt ? sentAt : row.firstAt;
+  const stopped = off !== null && (on === null || off >= on);
+  const state = stopped ? 'stopped' : 'on';
+  const stateAt = stopped ? off : off === null || on === null ? firstAt : on;
   await tx
     .update(whatsappOptIn)
     .set({
       state,
       stateAt,
-      firstAt: sentAt < row.firstAt ? sentAt : row.firstAt,
-      lastInboundAt: sentAt > row.lastInboundAt ? sentAt : row.lastInboundAt,
+      askedOnAt: on,
+      askedOffAt: off,
+      firstAt,
+      lastInboundAt: later(row.lastInboundAt, sentAt),
     })
     .where(eq(whatsappOptIn.id, row.id));
   // Someone switching on and off again and again hears the confirmation once an hour at most.

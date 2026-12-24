@@ -235,8 +235,9 @@ export const realtimeToken = defineContract({
   method: 'GET',
   path: '/realtime/token',
   summary: 'A short-lived Centrifugo connection token for the member’s and the branch’s channels',
-  // Without an active branch, or without `queue.view` in it, the member's own channel alone
-  // (A-09-02). 404 an archived branch; 503 `realtime_unavailable`.
+  // Without an active branch, or on an archived one, the member's own channel alone (A-09-02). As on
+  // every clinic route, a member whose roles are only in branches needs an active branch they hold:
+  // 403. 503 `realtime_unavailable`.
   // A visit or chart the member may not read is left out of `channels`, never an error (A-07-02).
   request: { query: RealtimeTokenQuery },
   responses: { 200: RealtimeToken, 403: ErrorEnvelope, 404: ErrorEnvelope, 503: ErrorEnvelope },

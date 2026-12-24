@@ -74,9 +74,11 @@ describe('WhatsApp gateway configuration', () => {
     expect(refused({ WHATSAPP_CLINICS_API_KEY: VALID.WHATSAPP_PLATFORM_API_KEY })).toBe(
       'missing or invalid configuration: WHATSAPP_CLINICS_API_KEY, WHATSAPP_PLATFORM_API_KEY',
     );
-    expect(refused({ BETTER_AUTH_SECRET: VALID.WHATSAPP_CLINICS_HMAC_KEY })).toBe(
-      'missing or invalid configuration: WHATSAPP_CLINICS_HMAC_KEY',
-    );
+    for (const other of ['BETTER_AUTH_SECRET', 'STORAGE_ADMIN_TOKEN', 'PDF_PASSWORD']) {
+      expect(refused({ [other]: VALID.WHATSAPP_CLINICS_HMAC_KEY }), other).toBe(
+        'missing or invalid configuration: WHATSAPP_CLINICS_HMAC_KEY',
+      );
+    }
   });
 
   it('lets everyone receive in production only, and never without a list elsewhere', () => {

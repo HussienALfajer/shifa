@@ -1,24 +1,25 @@
 // Spec A-09 criteria 24–29, 45, 57 (contract rows of «نسيت كلمة المرور»): a password set by whoever
 // holds the phone, never by whoever knows the number. One answer for every number until the phone
 // itself speaks; the asking device alone reads and uses its proof; limits never lock a number.
-import { PasswordResetStatus, PhoneProof, PROOF_PHRASE } from '@shifa/contracts';
+import { PASSWORD_PHRASE, PasswordResetStatus, PhoneProof, PROOF_PHRASE } from '@shifa/contracts';
 import { auditEvent, phoneProof, platformInbound, user } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { eq, like } from 'drizzle-orm';
+import { and, eq, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PASSWORD, signIn } from '../identity/support.ts';
+import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
 import {
   call,
   chatOf,
   linkPlatform,
-  MINUTE,
   type MessagingWorld,
+  MINUTE,
   messagingWorld,
   PLATFORM_NUMBER,
   PLATFORM_SESSION,
 } from '../messaging/support.ts';
+import { enrolTotp } from '../platform/support.ts';
 import { activeMember, type Clinic, errorCode, sessionsOf } from '../team/support.ts';
-import { freshIp, proofCookie, started, startReset, writesTo } from './support.ts';
+import { freshIp, proofCookie, started, startMyPhone, startReset, writesTo } from './support.ts';
 
 const NEW_PASSWORD = 'amber window field 73';
 let w: MessagingWorld;
@@ -55,7 +56,7 @@ describe('setting a forgotten password', () => {
     const res = await startReset(w, m.phone);
     const body = PhoneProof.parse(res.json());
     expect(body).toMatchObject({
-      phrase: PROOF_PHRASE,
+      phrase: PASSWORD_PHRASE,
       platformPhone: PLATFORM_NUMBER,
       state: 'waiting',
     });
@@ -77,14 +78,36 @@ describe('setting a forgotten password', () => {
     expect(answers[0]?.body['reply_to']).toEqual(expect.any(String));
     expect(await statusOf(id, cookie)).toMatchObject({ state: 'verified', result: 'can_set' });
 
+    // The second one was told apart in the audit, and changed nothing.
+    const proofRows = await su().select().from(auditEvent).where(eq(auditEvent.targetId, id));
+    expect(proofRows.at(-1)).toMatchObject({
+      event: 'auth.phone_proof_failed',
+      data: { purpose: 'staff_password', reason: 'already_used' },
+    });
+
     expect(errorCode(await complete(id, cookie, 'short'))).toBe('password_too_short');
     expect((await complete(id, cookie)).statusCode).toBe(204);
+    const changed = await su()
+      .select()
+      .from(auditEvent)
+      .where(and(eq(auditEvent.targetId, m.userId), eq(auditEvent.event, 'auth.password_changed')));
+    expect(changed).toMatchObject([{ data: { by: 'phone' } }]);
     expect(await sessionsOf(m.userId)).toEqual([]);
     expect((await call(w.app, 'GET', '/auth/session', m.cookie)).statusCode).toBe(401);
     expect((await signIn(w.app, m.phone, PASSWORD, { ip: freshIp() })).statusCode).toBe(401);
     expect((await signIn(w.app, m.phone, NEW_PASSWORD, { ip: freshIp() })).statusCode).toBe(200);
     const again = await complete(id, cookie, 'another green door 5');
     expect([again.statusCode, errorCode(again)]).toEqual([410, 'proof_expired']);
+  });
+
+  it('leaves the second factor: it is still asked at the next sign-in', async () => {
+    const m = await member();
+    await enrolTotp(w.app, m.cookie, w.clock);
+    const proof = await proven(m.phone);
+    expect((await complete(proof.id, proof.cookie)).statusCode).toBe(204);
+    const pending = sessionCookie(await signIn(w.app, m.phone, NEW_PASSWORD, { ip: freshIp() }));
+    const res = await call(w.app, 'GET', '/auth/sessions', pending);
+    expect([res.statusCode, errorCode(res)]).toEqual([403, 'mfa_challenge_required']);
   });
 
   it('is one browser’s: another gets 404, with or without a cookie of its own', async () => {
@@ -168,7 +191,9 @@ describe('the message', () => {
   it('needs the phrase before the code, and comes within ten minutes', async () => {
     const m = await member();
     const proof = started(await startReset(w, m.phone));
-    for (const text of [proof.code, `أكّد موعدي ${proof.code}`, PROOF_PHRASE, 'مرحبا']) {
+    // Also after the words of an ordinary verification: a password is asked for by name (ADR-0061).
+    const disguised = [`أكّد موعدي ${proof.code}`, `${PROOF_PHRASE} ${proof.code}`];
+    for (const text of [proof.code, ...disguised, PASSWORD_PHRASE, 'مرحبا']) {
       await writesTo(w, m.phone, text);
     }
     expect((await statusOf(proof.id, proof.cookie)).state).toBe('waiting');
@@ -185,7 +210,7 @@ describe('the message', () => {
   it('is read no further past twenty in an hour from one phone', async () => {
     const m = await member();
     const proof = started(await startReset(w, m.phone));
-    for (let i = 0; i < 20; i += 1) await writesTo(w, m.phone, `${PROOF_PHRASE} 222222`);
+    for (let i = 0; i < 20; i += 1) await writesTo(w, m.phone, `${PASSWORD_PHRASE} 222222`);
     await writesTo(w, m.phone, proof.text);
     expect((await statusOf(proof.id, proof.cookie)).state).toBe('waiting');
   });
@@ -212,8 +237,10 @@ describe('limits and outages', () => {
       expect((await startReset(w, phone, { ip })).statusCode).toBe(201);
     }
     expect((await startReset(w, w.phone(), { ip })).statusCode).toBe(429);
-    // The same number from elsewhere: a stranger locks nobody out.
+    // The same number from elsewhere: a stranger locks nobody out, nor a member signed in there.
     expect((await startReset(w, phone)).statusCode).toBe(201);
+    const m = await member();
+    expect((await startMyPhone(w, m.cookie, { ip })).statusCode).toBe(201);
   });
 
   it('refuses what is no phone, and answers 503 while nobody would read the code', async () => {
@@ -231,7 +258,7 @@ describe('limits and outages', () => {
       await su().select().from(auditEvent).where(like(auditEvent.event, 'auth.phone%')),
     ]);
     expect(stored).not.toMatch(/9639\d{8}/);
-    expect(stored).not.toContain(PROOF_PHRASE);
+    expect(stored).not.toContain(PASSWORD_PHRASE);
     expect(stored).not.toContain('مرحبا');
   });
 });
