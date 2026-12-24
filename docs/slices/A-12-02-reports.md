@@ -19,7 +19,7 @@ Estimated hand-written lines: ~7,500 (above ADR-0032 by the owner's choice).
 Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by A-12-02, and its part of "Found in the existing API".
 
 ## What was built
-- **Migrations** (kind: expand): `20261224104147_a12_installment_calls` (table `installment_call`, indexes the reports read by) and `20261224104152_a12_installment_call_policies` (RLS, grants, append-only, the trigger that ties a negative allocation to a refund). Rollback: drop the trigger, the table and the indexes; no existing column changes.
+- **Migrations** (kind: expand): `20261224120554_a12_installment_calls` (table `installment_call`, indexes the reports read by) and `20261224120556_a12_installment_call_policies` (RLS, grants, append-only, the trigger that ties a negative allocation to a refund). Rollback: drop the trigger, the table and the indexes; no existing column changes.
 - **API** in `apps/api/src/modules/reports/`: `GET /reports`, `GET /reports/:key`, `GET /reports/:key/rows`, `POST /reports/installments/:installmentId/calls`. A report is a list of dated events summed one way (`events.ts`), so figures, groups, series and rows cannot disagree.
 - **Conversion**: base value × the receive rate in force at that moment in that branch, rounded once per event; without a rate the amount stays out of every total (`unconverted`).
 - **Shares**: one rule, `shares.ts`, in SQL and TypeScript; `collectedCtes()` in `revenue-events.ts` gives each allocation its base value (A-12-03 pays doctors by it).

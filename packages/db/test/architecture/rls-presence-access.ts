@@ -7,13 +7,14 @@ import type { TableClass } from '../../src/schema/classification.ts';
 import type { Catalog } from './rls-presence.ts';
 
 export const APPLICATION_ROLES = ['shifa_app', 'shifa_auth', 'shifa_platform'] as const;
-// shifa_realtime (A-05-05) and shifa_ticket (A-05-07): NOLOGIN, owners of SECURITY DEFINER
-// functions only (the relay's; the public ticket lookup).
+// shifa_realtime (A-05-05), shifa_ticket (A-05-07) and shifa_voice (A-10-02): NOLOGIN, owners of
+// SECURITY DEFINER functions only (the relay's; the public ticket lookup; the screens' signal).
 const SIDE_ROLES: ReadonlySet<string> = new Set([
   'shifa_auth',
   'shifa_platform',
   'shifa_realtime',
   'shifa_ticket',
+  'shifa_voice',
 ]);
 const CLASSIFICATION_FILE = 'packages/db/src/schema/classification.ts';
 

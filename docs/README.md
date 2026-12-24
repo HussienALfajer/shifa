@@ -19,6 +19,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | Traces, logs, metrics and errors locally (`pnpm obs:*`, PLT-52 scrubbing) | [process/observability.md](process/observability.md) |
 | Backups, point-in-time restore and the restore drill (`pnpm backup:*`, PLT-51) | [process/backup-restore.md](process/backup-restore.md) |
 | Files of the clinics: Garage locally (`pnpm storage:*`), production keys, changing the root key | [process/file-storage.md](process/file-storage.md) |
+| The voice pack: making it (`pnpm voice:pack`), correcting clips, what the check demands | [process/voice-pack.md](process/voice-pack.md) |
 | PDFs of issued documents: Gotenberg locally (`pnpm pdf:*`), copies that stay pending, changing the image | [process/pdf-service.md](process/pdf-service.md) |
 | Load and failure rehearsal, kill switches | [process/failure-rehearsal.md](process/failure-rehearsal.md) |
 | UI browser checks: component tests, Storybook with axe, screenshots (`pnpm ui:screenshots`); the design-system sync (`pnpm design-system:build`) | [process/ui-screenshots.md](process/ui-screenshots.md) |

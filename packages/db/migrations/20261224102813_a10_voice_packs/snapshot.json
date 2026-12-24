@@ -1,0 +1,1527 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f0ff7128-c284-441f-afb1-9f56316137f2",
+  "prevIds": [
+    "53440271-c916-42c5-b710-376f3e7f9e9d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_clip_audio"
+      ],
+      "writes": [
+        "s|tbl|public.voice_clip_audio",
+        "n|tbl|public.voice_clip_audio",
+        "e|tbl|public.voice_clip_audio",
+        "n|rel|public.voice_clip_audio",
+        "n|type|public.voice_clip_audio",
+        "n|rel|public.voice_clip_audio_pkey",
+        "n|rel|public.voice_clip_audio_sha256_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_clip_mark"
+      ],
+      "writes": [
+        "s|tbl|public.voice_clip_mark",
+        "n|tbl|public.voice_clip_mark",
+        "e|tbl|public.voice_clip_mark",
+        "n|rel|public.voice_clip_mark",
+        "n|type|public.voice_clip_mark",
+        "n|rel|public.voice_clip_mark_pkey",
+        "n|rel|public.voice_clip_mark_seq_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack"
+      ],
+      "writes": [
+        "s|tbl|public.voice_pack",
+        "n|tbl|public.voice_pack",
+        "e|tbl|public.voice_pack",
+        "n|rel|public.voice_pack",
+        "n|type|public.voice_pack",
+        "n|rel|public.voice_pack_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_clip"
+      ],
+      "writes": [
+        "s|tbl|public.voice_pack_clip",
+        "n|tbl|public.voice_pack_clip",
+        "e|tbl|public.voice_pack_clip",
+        "n|rel|public.voice_pack_clip",
+        "n|type|public.voice_pack_clip",
+        "n|rel|public.voice_pack_clip_pkey",
+        "n|rel|public.voice_pack_clip_key_key",
+        "n|rel|public.voice_pack_clip_sound_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_release"
+      ],
+      "writes": [
+        "s|tbl|public.voice_pack_release",
+        "n|tbl|public.voice_pack_release",
+        "e|tbl|public.voice_pack_release",
+        "n|rel|public.voice_pack_release",
+        "n|type|public.voice_pack_release",
+        "n|rel|public.voice_pack_release_pkey",
+        "n|rel|public.voice_pack_release_seq_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_upload"
+      ],
+      "writes": [
+        "s|tbl|public.voice_pack_upload",
+        "n|tbl|public.voice_pack_upload",
+        "e|tbl|public.voice_pack_upload",
+        "n|rel|public.voice_pack_upload",
+        "n|type|public.voice_pack_upload",
+        "n|rel|public.voice_pack_upload_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "voice_pack",
+        "voice_pack_version_key"
+      ],
+      "writes": [
+        "s|idx|public.voice_pack_version_key",
+        "n|idx|public.voice_pack_version_key",
+        "e|idx|public.voice_pack_version_key",
+        "n|rel|public.voice_pack_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack",
+        "n|sch|public",
+        "n|col|public.voice_pack.version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "voice_pack_clip",
+        "voice_pack_clip_sha256_idx"
+      ],
+      "writes": [
+        "s|idx|public.voice_pack_clip_sha256_idx",
+        "n|idx|public.voice_pack_clip_sha256_idx",
+        "e|idx|public.voice_pack_clip_sha256_idx",
+        "n|rel|public.voice_pack_clip_sha256_idx"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_clip",
+        "n|sch|public",
+        "n|col|public.voice_pack_clip.sha256"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "voice_pack_release",
+        "voice_pack_release_publish_key"
+      ],
+      "writes": [
+        "s|idx|public.voice_pack_release_publish_key",
+        "n|idx|public.voice_pack_release_publish_key",
+        "e|idx|public.voice_pack_release_publish_key",
+        "n|rel|public.voice_pack_release_publish_key"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_release",
+        "n|sch|public",
+        "n|col|public.voice_pack_release.pack_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "voice_pack_release",
+        "voice_pack_release_pack_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.voice_pack_release_pack_id_idx",
+        "n|idx|public.voice_pack_release_pack_id_idx",
+        "e|idx|public.voice_pack_release_pack_id_idx",
+        "n|rel|public.voice_pack_release_pack_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_release",
+        "n|sch|public",
+        "n|col|public.voice_pack_release.pack_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_clip_mark"
+      ],
+      "writes": [
+        "s|fk|public.voice_clip_mark.voice_clip_mark_clip_fk",
+        "n|fk|public.voice_clip_mark.voice_clip_mark_clip_fk",
+        "e|fk|public.voice_clip_mark.voice_clip_mark_clip_fk",
+        "n|con|public.voice_clip_mark.voice_clip_mark_clip_fk"
+      ],
+      "reads": [
+        "n|tbl|public.voice_clip_mark",
+        "n|sch|public",
+        "n|tbl|public.voice_pack_clip",
+        "n|sch|public",
+        "n|col|public.voice_clip_mark.pack_id",
+        "n|col|public.voice_clip_mark.clip_key",
+        "n|col|public.voice_clip_mark.sha256",
+        "n|col|public.voice_pack_clip.pack_id",
+        "n|col|public.voice_pack_clip.key",
+        "n|col|public.voice_pack_clip.sha256",
+        "e|uniqueness|public.voice_pack_clip.key.pack_id.sha256"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_clip"
+      ],
+      "writes": [
+        "s|fk|public.voice_pack_clip.voice_pack_clip_pack_fk",
+        "n|fk|public.voice_pack_clip.voice_pack_clip_pack_fk",
+        "e|fk|public.voice_pack_clip.voice_pack_clip_pack_fk",
+        "n|con|public.voice_pack_clip.voice_pack_clip_pack_fk"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_clip",
+        "n|sch|public",
+        "n|tbl|public.voice_pack",
+        "n|sch|public",
+        "n|col|public.voice_pack_clip.pack_id",
+        "n|col|public.voice_pack.id",
+        "e|uniqueness|public.voice_pack.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_clip"
+      ],
+      "writes": [
+        "s|fk|public.voice_pack_clip.voice_pack_clip_audio_fk",
+        "n|fk|public.voice_pack_clip.voice_pack_clip_audio_fk",
+        "e|fk|public.voice_pack_clip.voice_pack_clip_audio_fk",
+        "n|con|public.voice_pack_clip.voice_pack_clip_audio_fk"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_clip",
+        "n|sch|public",
+        "n|tbl|public.voice_clip_audio",
+        "n|sch|public",
+        "n|col|public.voice_pack_clip.sha256",
+        "n|col|public.voice_clip_audio.sha256",
+        "e|uniqueness|public.voice_clip_audio.sha256"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "voice_pack_release"
+      ],
+      "writes": [
+        "s|fk|public.voice_pack_release.voice_pack_release_pack_fk",
+        "n|fk|public.voice_pack_release.voice_pack_release_pack_fk",
+        "e|fk|public.voice_pack_release.voice_pack_release_pack_fk",
+        "n|con|public.voice_pack_release.voice_pack_release_pack_fk"
+      ],
+      "reads": [
+        "n|tbl|public.voice_pack_release",
+        "n|sch|public",
+        "n|tbl|public.voice_pack",
+        "n|sch|public",
+        "n|col|public.voice_pack_release.pack_id",
+        "n|col|public.voice_pack.id",
+        "e|uniqueness|public.voice_pack.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_clip_audio",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_clip_mark",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_pack",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_pack_clip",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_pack_release",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "voice_pack_upload",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "bytes",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "clip_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "pack_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "verdict",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "reviewer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "marked_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "engine",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "weights",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "clip_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "checks",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "uploaded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "uploaded_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "uploaded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "pack_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "ms",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "pack_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "released_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "released_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "size",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "content",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" <> 'failed'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_sha256_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sha256",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_publish_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "pack_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"action\" = 'publish'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_pack_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "pack_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "voice_clip_mark_clip_fk",
+        "nameExplicit": true,
+        "columns": [
+          "pack_id",
+          "clip_key",
+          "sha256"
+        ],
+        "schemaTo": "public",
+        "tableTo": "voice_pack_clip",
+        "columnsTo": [
+          "pack_id",
+          "key",
+          "sha256"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_pack_fk",
+        "nameExplicit": true,
+        "columns": [
+          "pack_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "voice_pack",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_audio_fk",
+        "nameExplicit": true,
+        "columns": [
+          "sha256"
+        ],
+        "schemaTo": "public",
+        "tableTo": "voice_clip_audio",
+        "columnsTo": [
+          "sha256"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_pack_fk",
+        "nameExplicit": true,
+        "columns": [
+          "pack_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "voice_pack",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "voice_clip_audio_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "voice_clip_mark_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "voice_pack_upload_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "voice_clip_audio_sha256_key",
+        "nameExplicit": true,
+        "columns": [
+          "sha256"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "voice_clip_mark_seq_key",
+        "nameExplicit": true,
+        "columns": [
+          "clip_key",
+          "sha256",
+          "seq"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "pack_id",
+          "key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_sound_key",
+        "nameExplicit": true,
+        "columns": [
+          "pack_id",
+          "key",
+          "sha256"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_seq_key",
+        "nameExplicit": true,
+        "columns": [
+          "seq"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "voice_clip_audio_sha256_check",
+        "value": "encode(sha256(\"bytes\"), 'hex') = \"sha256\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_audio",
+        "name": "voice_clip_audio_bytes_check",
+        "value": "octet_length(\"bytes\") between 1 and 65536",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "voice_clip_mark_verdict_check",
+        "value": "\"verdict\" in ('right', 'wrong')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_clip_mark",
+        "name": "voice_clip_mark_reviewer_check",
+        "value": "char_length(\"reviewer\") between 1 and 120",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_version_check",
+        "value": "\"version\" ~ '^20[0-9]{2}[.][1-9][0-9]{0,2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_state_check",
+        "value": "\"state\" in ('checking', 'failed', 'checked')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_checked_check",
+        "value": "(\"checked_at\" is null) = (\"state\" = 'checking')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_checks_check",
+        "value": "jsonb_typeof(\"checks\") = 'array'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack",
+        "name": "voice_pack_failed_check",
+        "value": "\"state\" <> 'checked' or jsonb_array_length(\"checks\") = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_key_check",
+        "value": "\"key\" ~ '^[a-z0-9_.]{1,40}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_clip",
+        "name": "voice_pack_clip_ms_check",
+        "value": "\"ms\" between 1 and 60000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_seq_check",
+        "value": "\"seq\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_release",
+        "name": "voice_pack_release_action_check",
+        "value": "\"action\" in ('publish', 'restore')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "voice_pack_upload_size_check",
+        "value": "\"size\" between 1 and 20971520",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "voice_pack_upload_content_check",
+        "value": "octet_length(\"content\") <= \"size\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "voice_pack_upload",
+        "name": "voice_pack_upload_sha256_check",
+        "value": "\"sha256\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

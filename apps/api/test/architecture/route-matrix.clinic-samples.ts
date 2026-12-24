@@ -7,6 +7,7 @@ import { FILE_SAMPLES } from './route-matrix.files.ts';
 import { MONEY_REPORT_SAMPLES } from './route-matrix.money-reports.ts';
 import { PRESCRIPTION_SAMPLES } from './route-matrix.prescriptions.ts';
 import { REPORT_SAMPLES } from './route-matrix.reports.ts';
+import { VOICE_SAMPLES } from './route-matrix.voice.ts';
 
 export const CLINIC_SAMPLES: Readonly<Record<string, Sample>> = {
   ...BILLING_SAMPLES,
@@ -15,4 +16,5 @@ export const CLINIC_SAMPLES: Readonly<Record<string, Sample>> = {
   ...REPORT_SAMPLES,
   ...MONEY_REPORT_SAMPLES,
   ...FILE_SAMPLES,
+  ...VOICE_SAMPLES,
 };

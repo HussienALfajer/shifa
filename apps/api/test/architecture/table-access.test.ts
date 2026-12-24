@@ -18,7 +18,7 @@ import {
   MERGED_CLINICAL,
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
-import { QUEUE_EXCEPTIONS } from './table-access.queue.ts';
+import { PLATFORM_OWNED, QUEUE_EXCEPTIONS } from './table-access.queue.ts';
 import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
@@ -127,8 +127,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   files: ['tenantStorage', 'uploadSession', 'storedFile'],
   // A-08-02: the letterhead, the layouts by version, each doctor's print profile
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
-  // A-07-04: the platform's clinical lists (the super admin's, audited by withPlatformAdmin())
-  'clinical-lists': ['clinicalListReview', 'clinicalListChange'],
+  ...PLATFORM_OWNED,
   // A-12: the reports (table-access.reports.ts)
   reports: REPORTS_OWNED,
 };

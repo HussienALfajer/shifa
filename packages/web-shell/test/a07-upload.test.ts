@@ -340,7 +340,10 @@ describe('the queue on the device', () => {
       expect(server.attached).toHaveLength(1);
     });
     expect(server.calls.slice(from).filter((c) => c.includes('/chunks/'))).toHaveLength(1);
-    expect(back.view().files).toEqual([]);
+    // The server has the file a moment before the queue reads its answer and lets the file go.
+    await vi.waitFor(() => {
+      expect(back.view().files).toEqual([]);
+    });
   });
 
   it('stops a refused file for its member and sends the next; the day’s limit stops the chart’s', async () => {

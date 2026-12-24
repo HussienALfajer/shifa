@@ -9,7 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  existingName: json['existingName'] as String?,
+  drug: json['drug'] == null
+      ? null
+      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   candidates: (json['candidates'] as List<dynamic>?)
       ?.map((e) => DuplicateCandidate.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -40,13 +42,11 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   drafts: (json['drafts'] as List<dynamic>?)
       ?.map((e) => PrescriptionDraft.fromJson(e as Map<String, dynamic>))
       .toList(),
-  drug: json['drug'] == null
-      ? null
-      : ExistingDrug.fromJson(json['drug'] as Map<String, dynamic>),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
+  existingName: json['existingName'] as String?,
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
@@ -79,6 +79,7 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   call: json['call'] == null
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
+  missing: (json['missing'] as num?)?.toInt(),
   offset: (json['offset'] as num?)?.toInt(),
   paid: json['paid'] == null
       ? null
@@ -157,6 +158,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'maxBytes': ?instance.maxBytes,
   'maxPct': ?instance.maxPct,
   'message': instance.message,
+  'missing': ?instance.missing,
   'offset': ?instance.offset,
   'paid': ?instance.paid,
   'place': ?instance.place,
@@ -374,6 +376,12 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notCancelled: 'not_cancelled',
   ErrorCode.bundleChanged: 'bundle_changed',
   ErrorCode.changedSince: 'changed_since',
+  ErrorCode.notAPack: 'not_a_pack',
+  ErrorCode.versionTaken: 'version_taken',
+  ErrorCode.notPlayed: 'not_played',
+  ErrorCode.notReady: 'not_ready',
+  ErrorCode.notRestorable: 'not_restorable',
+  ErrorCode.noPack: 'no_pack',
   ErrorCode.installmentPaid: 'installment_paid',
   ErrorCode.reportTimeout: 'report_timeout',
 };

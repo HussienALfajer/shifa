@@ -200,6 +200,15 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app upload_session.state UPDATE',
   // A-07-07: a doctor has read a colleague's addendum
   'shifa_app visit_addendum_notice.seen_at UPDATE',
+  // A-10-02: the released voice packs: which version, in what order, and each clip's verdict
+  'shifa_app voice_clip_mark.clip_key SELECT',
+  'shifa_app voice_clip_mark.seq SELECT',
+  'shifa_app voice_clip_mark.sha256 SELECT',
+  'shifa_app voice_clip_mark.verdict SELECT',
+  'shifa_app voice_pack.id SELECT',
+  'shifa_app voice_pack.version SELECT',
+  'shifa_app voice_pack_release.pack_id SELECT',
+  'shifa_app voice_pack_release.seq SELECT',
   'shifa_auth membership.status UPDATE',
   'shifa_auth membership.updated_at UPDATE',
   'shifa_auth membership.user_id UPDATE',
@@ -287,6 +296,11 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_platform support_access_grant.opened_at SELECT',
   'shifa_platform support_access_grant.reason SELECT',
   'shifa_platform support_access_grant.tenant_id SELECT',
+  // A-10-02: a voice pack's check, written once (guard), and an upload's next chunk
+  'shifa_platform voice_pack.checked_at UPDATE',
+  'shifa_platform voice_pack.checks UPDATE',
+  'shifa_platform voice_pack.state UPDATE',
+  'shifa_platform voice_pack_upload.content UPDATE',
 ];
 
 /** Column ACL entries (not table grants) of the application roles in `public`. */

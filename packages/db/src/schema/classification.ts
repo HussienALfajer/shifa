@@ -18,6 +18,7 @@
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
+import { VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -103,6 +104,7 @@ export const TICKET_FUNCTIONS: Readonly<Record<string, string>> = {
 };
 
 export const TABLE_CLASSIFICATION: TableClassification = {
+  ...VOICE_TABLES,
   plan: { kind: 'global', reason: PLAN_TABLE },
   plan_feature: { kind: 'global', reason: PLAN_TABLE },
   addon: { kind: 'global', reason: PLAN_TABLE },
@@ -287,10 +289,11 @@ export const TABLE_CLASSIFICATION: TableClassification = {
     roleAccess: {
       realtime_outbox_relay:
         'shifa_realtime (NOLOGIN) owns the relay’s functions (RELAY_FUNCTIONS) and claims, deletes and re-times due signals across clinics through them only (A-05 criteria 19, 20; ADR-0015)',
+      ...VOICE_SIGNAL_ACCESS.realtime_outbox,
     },
   },
   // A-05-06: a branch's waiting-room screens (revoked, never deleted)
-  queue_screen: { kind: 'tenant' },
+  queue_screen: { kind: 'tenant', roleAccess: VOICE_SIGNAL_ACCESS.queue_screen },
   // A-05-07: tickets' QR tokens, hashes only (deleted two days after the branch day ends).
   // shifa_app reads, adds and deletes its own clinic's rows, never updates one.
   queue_ticket_token: {

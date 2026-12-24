@@ -7,13 +7,15 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { ScreenRealtimeToken, ScreenState } from '@shifa/contracts';
-import { queueScreen, type Tx } from '@shifa/db';
+import { queueScreen, type ShifaDb, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { deviceScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ScreenDevices } from '../identity/index.ts';
 import { ScreenChannels } from '../realtime/index.ts';
+import { type NamedPlayList, playList } from '../voice/index.ts';
 import { readScreen } from './screen-read.ts';
 import { liveScreen, type ScreenRow } from './screens-store.ts';
 
@@ -29,6 +31,7 @@ export class ScreenDeviceService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ScreenDevices) private readonly devices: ScreenDevices,
     @Inject(ScreenChannels) private readonly channels: ScreenChannels,
+    @Inject(SHIFA_DB) private readonly db: ShifaDb,
   ) {}
 
   /**
@@ -59,6 +62,12 @@ export class ScreenDeviceService {
     return this.#within(await this.#screen(token), 'run', (_tx, scope, row) =>
       Promise.resolve(this.channels.token(scope.tenantId, row.id)),
     );
+  }
+
+  /** The voice clips the screen may play now, for a live token only (A-10-02). */
+  async voiceClips(token: string | undefined): Promise<NamedPlayList> {
+    await this.#screen(token);
+    return playList(this.db);
   }
 
   /** The token's live screen, else 401. */

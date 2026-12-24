@@ -1,5 +1,5 @@
 -- A-12-02 (expand): row security, grants and guard of the installment calls
--- (20261224104147_a12_installment_calls), and the sign of an allocation tied to its receipt.
+-- (20261224120554_a12_installment_calls), and the sign of an allocation tied to its receipt.
 -- Runs as shifa_owner, which is NOBYPASSRLS; the triggers run as the caller, under its row security.
 -- * installment_call (tenant, append-only): read and add only; receipt_append_only refuses UPDATE
 --   and DELETE for every role.

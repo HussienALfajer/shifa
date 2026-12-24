@@ -49,6 +49,7 @@ const SUCCESS_TEXT: Readonly<Record<number, string>> = {
   201: 'Created',
   202: 'Accepted',
   204: 'No content',
+  304: 'Not modified',
 };
 
 const ref = (schema: z.ZodType): Json => {
