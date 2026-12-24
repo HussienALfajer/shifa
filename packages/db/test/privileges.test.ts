@@ -10,7 +10,13 @@ import {
   TICKET_FUNCTIONS,
 } from '../src/schema/classification.ts';
 import { ownerDb } from '../test-harness/index.ts';
-import { AUTH_AND_PLATFORM, CLINICAL_APP, DML, type Priv } from './privileges.expected.ts';
+import {
+  AUTH_AND_PLATFORM,
+  CLINICAL_APP,
+  DML,
+  type Priv,
+  PUBLIC_APP,
+} from './privileges.expected.ts';
 
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
@@ -140,6 +146,8 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     billing_device_counter: ['SELECT', 'INSERT', 'UPDATE'],
     // A-07: visits and the clinical record (privileges.expected.ts)
     ...CLINICAL_APP,
+    // A-11a-02: verification, the public page and the online rules (privileges.expected.ts)
+    ...PUBLIC_APP,
     // session, account and two_factor: column privileges only (below)
   },
   // shifa_auth and shifa_platform: privileges.expected.ts

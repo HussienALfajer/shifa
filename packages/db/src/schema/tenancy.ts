@@ -7,6 +7,7 @@ import {
   boolean,
   check,
   date,
+  doublePrecision,
   foreignKey,
   index,
   pgTable,
@@ -82,9 +83,18 @@ export const branch = pgTable(
     timeZone: text('time_zone').notNull().default('Asia/Damascus'),
     /** Who saved it last (A-04-02, 409 `stale`); null before this column and for platform writes. */
     updatedBy: uuid('updated_by'),
+    /** For the public page (A-11a-02): its place on the map, a landmark, the phone patients call. */
+    pinLat: doublePrecision('pin_lat'),
+    pinLng: doublePrecision('pin_lng'),
+    landmark: text('landmark'),
+    publicPhone: text('public_phone'),
   },
   (t) => [
     unique('branch_tenant_id_id_key').on(t.tenantId, t.id),
+    check(
+      'branch_public_check',
+      sql`(${t.pinLat} is null) = (${t.pinLng} is null) and (${t.pinLat} is null or (${t.pinLat} between -90 and 90 and ${t.pinLng} between -180 and 180)) and (${t.landmark} is null or char_length(btrim(${t.landmark})) between 1 and 120) and (${t.publicPhone} is null or ${t.publicPhone} ~ ${sql.raw(E164_CHECK)})`,
+    ),
     check(
       'branch_time_zone_check',
       sql`char_length(${t.timeZone}) between 1 and 64 and ${t.timeZone} ~ '^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$'`,

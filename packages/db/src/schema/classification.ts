@@ -18,6 +18,7 @@
 import { BILLING_TABLES } from './classification-billing.ts';
 import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { FILE_TABLES } from './classification-files.ts';
+import { PUBLIC_TABLES } from './classification-public.ts';
 
 /** Policy name → why that role needs it. */
 export type RoleAccess = Readonly<Record<string, string>>;
@@ -316,6 +317,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   ...BILLING_TABLES,
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
+  ...PUBLIC_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {
     kind: 'global',

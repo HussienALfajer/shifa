@@ -180,4 +180,12 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
+  not_ready: 'The page cannot be published yet; something it needs is missing',
+  address_taken: 'Another clinic has this address',
+  address_fixed: 'The clinic’s address is chosen once',
+  not_published: 'The clinic’s page is not published',
+  online_off: 'Online booking is not open here',
+  stopped: 'The platform stopped this verification',
+  in_review: 'A request is already waiting for its decision',
+  already_decided: 'Another super admin decided this first',
 };

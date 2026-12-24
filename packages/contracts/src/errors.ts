@@ -15,9 +15,11 @@ import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
   AccessReason,
+  AlreadyDecided,
   ExistingDrug,
   LimitReached,
   PlaceKind,
+  PublicPageCheck,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
@@ -312,15 +314,31 @@ export const ErrorCode = z
     // changed since
     'bundle_changed',
     'changed_since',
+    // the public page (A-11a-02): something it needs is missing (with `pageChecks`); an address
+    // another clinic has or had; the page's address is chosen once; the page is not published
+    'not_ready',
+    'address_taken',
+    'address_fixed',
+    'not_published',
+    // public times (A-11a-02): the doctor takes no online booking in the branch
+    'online_off',
+    // a doctor's verification (A-11a-02): stopped by the platform; a request waits for its
+    // decision; another super admin decided first (with `decided`)
+    'stopped',
+    'in_review',
+    'already_decided',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
 export {
   AccessReason,
+  AlreadyDecided,
   ExistingDrug,
   LimitReached,
   PlaceKind,
+  PublicPageCheck,
+  PublicPageCheckKey,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
@@ -448,6 +466,10 @@ export const ErrorBody = z
     drafts: z.array(PrescriptionDraft).optional(),
     /** The report as the server holds it: only with `stale` on a report (A-08-05). */
     reportDraft: ReportDraft.optional(),
+    /** What the page needs: only with `not_ready` (A-11a-02). */
+    pageChecks: z.array(PublicPageCheck).optional(),
+    /** Who decided first: only with `already_decided` (A-11a-02). */
+    decided: AlreadyDecided.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

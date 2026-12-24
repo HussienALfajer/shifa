@@ -202,6 +202,18 @@ export const ValidationIssueReason = z
     'missing_required',
     // plan bundles (A-08-05): one with nothing in it
     'empty_bundle',
+    // a text of a public page (A-11a-02): a link, a phone number, or too long; a public address
+    // that is not one, or a word the platform keeps; online rules without a type; a verification
+    // without a paper it needs, or that changes nothing; a licence that already ended
+    'link',
+    'number',
+    'too_long',
+    'shape',
+    'reserved',
+    'no_type',
+    'paper_missing',
+    'nothing_changed',
+    'ended',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

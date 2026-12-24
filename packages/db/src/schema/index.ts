@@ -264,6 +264,34 @@ export {
   type SigningChoiceName,
 } from './print.ts';
 export {
+  DOCTOR_STANDINGS,
+  type DoctorStandingName,
+  doctorPhoto,
+  doctorProfile,
+  doctorVerification,
+  MEDICAL_SPECIALTIES,
+  type MedicalSpecialtyName,
+  PAPER_KINDS,
+  PAPER_STATES,
+  type PaperKindName,
+  type PaperStateName,
+  publicAddress,
+  publishedClinic,
+  type VerificationDecisionName,
+  type VerificationRequestName,
+  verificationPaper,
+} from './public-directory.ts';
+export {
+  branchPlaceCheck,
+  doctorListing,
+  onlineRule,
+  type PlaceCheckStateName,
+  type PublicPageStateName,
+  publicPage,
+  publicVisitDaily,
+  type StoredPlace,
+} from './public-page.ts';
+export {
   EMERGENCY_REASONS,
   NIL_ANCHOR,
   NO_SHOW_BY,

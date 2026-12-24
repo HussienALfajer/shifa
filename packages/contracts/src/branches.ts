@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BranchPlace } from './places.ts';
+import { GeoPin } from './public-shapes.ts';
+import { PUBLIC_RULES, publicText } from './public-text.ts';
 import { IanaTimeZone } from './scheduling.ts';
 
 /** A name as typed: 1 to 200 characters, not only spaces. */
@@ -22,6 +24,15 @@ const placeFields = {
   cityId: z.uuid().nullable().optional(),
   areaId: z.uuid().nullable().optional(),
 };
+
+/** `returned` carries the platform's note (A-11a criterion 50); the page is not affected. */
+export const PlaceCheckState = z
+  .enum(['waiting', 'checked', 'returned'])
+  .meta({ id: 'PlaceCheckState' });
+export const PlaceCheck = z
+  .object({ state: PlaceCheckState, note: z.string().nullable() })
+  .meta({ id: 'PlaceCheck' });
+export type PlaceCheck = z.infer<typeof PlaceCheck>;
 
 export const Branch = z
   .object({
@@ -43,6 +54,13 @@ export const Branch = z
     timeZone: z.string(),
     /** Its last save: the edit's `expectedUpdatedAt` (A-04-02). */
     updatedAt: z.iso.datetime(),
+    /** On the public page (A-11a-02): its place on the map, a landmark near it, the phone shown. */
+    pin: GeoPin.nullable(),
+    landmark: z.string().nullable(),
+    /** E.164. */
+    publicPhone: z.string().nullable(),
+    /** What the platform found of its place; null while nothing was sent. */
+    placeCheck: PlaceCheck.nullable(),
   })
   .meta({ id: 'Branch' });
 export type Branch = z.infer<typeof Branch>;
@@ -76,6 +94,13 @@ export const UpdateBranchRequest = z
     phone: BranchPhoneInput.nullable().optional(),
     ...placeFields,
     timeZone: IanaTimeZone.optional(),
+    /**
+     * For the public page (A-11a-02); null clears each. A changed address, landmark or pin shows
+     * at once and joins the platform's queue. A landmark takes no link and no number.
+     */
+    pin: GeoPin.nullable().optional(),
+    landmark: publicText(PUBLIC_RULES.landmarkMax).nullable().optional(),
+    publicPhone: BranchPhoneInput.nullable().optional(),
     expectedUpdatedAt: z.iso.datetime().optional(),
   })
   .meta({ id: 'UpdateBranchRequest' });
