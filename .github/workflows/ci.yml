@@ -621,6 +621,9 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-34;default;x86_64'
           yes | "$tools/sdkmanager" --install platform-tools emulator "$image" > /dev/null
+          # Named for both tools: avdmanager follows XDG_CONFIG_HOME, the emulator does not.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name shifa --package "$image"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd shifa -no-window -no-audio -no-boot-anim \
