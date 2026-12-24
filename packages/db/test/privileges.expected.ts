@@ -1,6 +1,8 @@
 // Table privileges of shifa_auth and shifa_platform (A-01-01, ADR-0043), kept beside
 // privileges.test.ts, which spreads them into its matrix with shifa_app's. Every table not listed:
 // none.
+import { PUBLIC_APP } from './privileges.public.ts';
+
 export type Priv =
   | 'SELECT'
   | 'INSERT'
@@ -125,7 +127,13 @@ const REPORTS_APP: Readonly<Record<string, readonly Priv[]>> = {
 };
 
 /** All of the above, for shifa_app's row in privileges.test.ts. */
-export const AREAS_APP = { ...CALLS_APP, ...CLINICAL_APP, ...MESSAGING_APP, ...REPORTS_APP };
+export const AREAS_APP = {
+  ...CALLS_APP,
+  ...CLINICAL_APP,
+  ...MESSAGING_APP,
+  ...PUBLIC_APP,
+  ...REPORTS_APP,
+};
 
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);
@@ -244,6 +252,13 @@ export const AUTH_AND_PLATFORM: Readonly<
     // actions, policies); never changed or deleted
     clinical_list_review: ['SELECT', 'INSERT'],
     clinical_list_change: ['SELECT', 'INSERT'],
+    // A-11a-02: doctors' verifications and papers in verification actions, a clinic's address and
+    // published branches' places in theirs (policies); UPDATE by column only (above)
+    doctor_verification: ['SELECT'],
+    doctor_profile: ['SELECT'],
+    verification_paper: ['SELECT'],
+    public_address: ['SELECT', 'INSERT'],
+    branch_place_check: ['SELECT'],
     // A-09-02: the platform's number and the stop of all sending, a clinic's stop, and each clinic's
     // daily counters (read only); a clinic's session state by column
     platform_whatsapp: ['SELECT', 'INSERT', 'UPDATE'],

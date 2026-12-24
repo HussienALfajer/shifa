@@ -1,0 +1,55 @@
+// What a public page may say (spec A-11a criterion 9; slice A-11a-02): no link and no phone however
+// it is written, while a doctor's ordinary words, years and sentences pass.
+import { describe, expect, it } from 'vitest';
+import { addressProblem, PublicDay, publicText, publicTextProblem } from '../src/index.ts';
+
+describe('publicTextProblem', () => {
+  it.each([
+    'رئيس قسم الأسنان 2010-2015',
+    'خبرة 1998 – 2004 في حلب',
+    'من ٢٠١٠ - ٢٠١٥ ثم 2016-2020',
+    'Member of the Syrian Society. Dental implants and care.',
+    '20 years in the clinic. To book, call us',
+    'Graduated 2005. Online consultations',
+    'د. سامر، دوام 8.30 إلى 14.30',
+  ])('lets «%s» stand', (text) => {
+    expect(publicTextProblem(text)).toBeNull();
+  });
+
+  it.each([
+    ['example.com', 'link'],
+    ['example. com', 'link'],
+    ['example . site', 'link'],
+    ['wa .me/samer', 'link'],
+    ['clinic.dental', 'link'],
+    ['7 2010-2015', 'number'],
+    ['2010-2015-20', 'number'],
+    ['1912 2034 55', 'number'],
+  ] as const)('refuses «%s»: %s', (text, problem) => {
+    expect(publicTextProblem(text)).toBe(problem);
+  });
+
+  it('answers a megabyte of letters at once', () => {
+    const long = 'a'.repeat(1_000_000);
+    const start = performance.now();
+    expect(publicTextProblem(long)).toBe('too_long');
+    expect(publicText(500).safeParse(long).success).toBe(false);
+    // Read whole, within a limit that lets it through: the patterns themselves are linear.
+    expect(publicTextProblem(long, 1_000_000)).toBeNull();
+    expect(publicTextProblem(`1${' '.repeat(999_998)}1`, 1_000_000)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
+
+describe('addressProblem', () => {
+  it.each(['grafana', 'admin-web', 'sso', 'shifa-aleppo'])('keeps «%s» for us', (address) => {
+    expect(addressProblem(address)).toBe('reserved');
+  });
+});
+
+describe('PublicDay', () => {
+  it('is a day of the calendar', () => {
+    expect(PublicDay.safeParse('2028-02-29').success).toBe(true);
+    expect(PublicDay.safeParse('2027-02-30').success).toBe(false);
+  });
+});

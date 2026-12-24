@@ -16611,6 +16611,10 @@
   "@commonFeatureOn": {
     "description": "common.featureOn"
   },
+  "commonFeaturePublicBooking": "الصفحة العامة والحجز عبر الإنترنت",
+  "@commonFeaturePublicBooking": {
+    "description": "common.featurePublicBooking"
+  },
   "commonFeatureQueueVoice": "نداء الدور بالصوت",
   "@commonFeatureQueueVoice": {
     "description": "common.featureQueueVoice"
@@ -21752,6 +21756,14 @@
   "@errorsAccountShared": {
     "description": "errors.account_shared"
   },
+  "errorsAddressFixed": "اختير عنوان الصفحة من قبل، وتغييره عبر إدارة المنصة.",
+  "@errorsAddressFixed": {
+    "description": "errors.address_fixed"
+  },
+  "errorsAddressTaken": "هذا العنوان مستخدم لعيادة أخرى. اختر عنوانًا آخر.",
+  "@errorsAddressTaken": {
+    "description": "errors.address_taken"
+  },
   "errorsAllergiesRecorded": "في الملف حساسية قائمة. أنهِها أولاً إن لم تعد صحيحة.",
   "@errorsAllergiesRecorded": {
     "description": "errors.allergies_recorded"
@@ -21779,6 +21791,10 @@
   "errorsAlreadyCounted": "عُدّ هذا الصندوق، ولا يتغير العد.",
   "@errorsAlreadyCounted": {
     "description": "errors.already_counted"
+  },
+  "errorsAlreadyDecided": "اتُّخذ القرار في هذا الطلب للتو. حدّث الصفحة لتراه.",
+  "@errorsAlreadyDecided": {
+    "description": "errors.already_decided"
   },
   "errorsAlreadyLinked": "الرقم مرتبط من قبل.",
   "@errorsAlreadyLinked": {
@@ -22028,6 +22044,10 @@
   "@errorsHasPayments": {
     "description": "errors.has_payments"
   },
+  "errorsInReview": "طلبك قيد المراجعة. انتظر القرار قبل أن ترسل غيره.",
+  "@errorsInReview": {
+    "description": "errors.in_review"
+  },
   "errorsInstallmentPaid": "لم يعد هذا القسط مستحقاً.",
   "@errorsInstallmentPaid": {
     "description": "errors.installment_paid"
@@ -22264,7 +22284,11 @@
   "@errorsNotPlayed": {
     "description": "errors.not_played"
   },
-  "errorsNotReady": "لم تكتمل مراجعة هذه الحزمة بعد.",
+  "errorsNotPublished": "الصفحة غير منشورة.",
+  "@errorsNotPublished": {
+    "description": "errors.not_published"
+  },
+  "errorsNotReady": "لا يمكن النشر بعد، فما زال هناك ما يجب إكماله.",
   "@errorsNotReady": {
     "description": "errors.not_ready"
   },
@@ -22299,6 +22323,10 @@
   "errorsOffsetMismatch": "انقطع الرفع في موضع آخر. سيُستأنف من آخر جزء وصل.",
   "@errorsOffsetMismatch": {
     "description": "errors.offset_mismatch"
+  },
+  "errorsOnlineOff": "لا يستقبل الطبيب حجزًا عبر الإنترنت في هذا الفرع.",
+  "@errorsOnlineOff": {
+    "description": "errors.online_off"
   },
   "errorsOrderChanged": "تغيّرت القائمة منذ فتحتها. أعد تحميلها ثم رتّبها.",
   "@errorsOrderChanged": {
@@ -22559,6 +22587,10 @@
   "errorsStillPaused": "لم تنتهِ مدة التوقف بعد تحذير واتساب.",
   "@errorsStillPaused": {
     "description": "errors.still_paused"
+  },
+  "errorsStopped": "أوقفت إدارة المنصة هذا التوثيق. تواصل معها.",
+  "@errorsStopped": {
+    "description": "errors.stopped"
   },
   "errorsStoppedByPlatform": "أوقفت إدارة شفاء الإرسال الآلي.",
   "@errorsStoppedByPlatform": {
