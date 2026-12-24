@@ -1,7 +1,9 @@
 // The data-display components of the Shifa Design System (slice 0.4-07), and Menu since its
 // groups (A-01-08) outgrew index.d.ts, as documentation;
 // bundle.ts appends this file to index.d.ts. The source of truth is packages/ui/src.
-import type { IconName } from './index.d.ts';
+import type { CodeListProps, IconName } from './index.d.ts';
+
+export declare const CodeList: (props: CodeListProps) => unknown;
 
 /** Queue states of a visit (locked colours). */
 type QueueState = 'booked' | 'confirmed' | 'arrived' | 'waiting' | 'in-room' | 'done';
