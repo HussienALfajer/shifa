@@ -45,19 +45,23 @@ export async function convertToPdf(
       redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const length = Number(response.headers.get('content-length') ?? 0);
-    if (length > MAX_BYTES) {
-      await response.body?.cancel();
-      throw new PdfServiceError('the PDF is too large');
+    // Counted as it comes: an answer without a length must not fill the memory either.
+    const parts: Uint8Array[] = [];
+    let size = 0;
+    const answered = response.body as AsyncIterable<Uint8Array> | null;
+    for await (const part of answered ?? []) {
+      size += part.length;
+      if (size > MAX_BYTES) throw new PdfServiceError('the PDF is too large');
+      parts.push(part);
     }
-    pdf = Buffer.from(await response.arrayBuffer());
+    pdf = Buffer.concat(parts);
   } catch (err) {
     if (err instanceof PdfServiceError) throw err;
     throw new PdfServiceError('the PDF service did not answer');
   }
   // Its error text may quote the page: the status alone is told.
   if (!response.ok) throw new PdfServiceError(`the PDF service answered ${String(response.status)}`);
-  if (pdf.length > MAX_BYTES || !pdf.subarray(0, PDF_START.length).equals(PDF_START)) {
+  if (!pdf.subarray(0, PDF_START.length).equals(PDF_START)) {
     throw new PdfServiceError('the PDF service answered no PDF');
   }
   return pdf;

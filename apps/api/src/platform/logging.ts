@@ -159,7 +159,12 @@ export class NestPinoLogger implements LoggerService {
     const [text, from] = rest;
     // Our own background work, as `request.log`: `(fields, message)`, then Nest's context.
     if (isFields(message) && typeof text === 'string' && typeof from === 'string') {
-      this.logger[level]({ ...message, context: from }, text);
+      // An error under any name is described: a database error's own fields hold values.
+      const fields = Object.entries(message).map(([name, value]) => [
+        name,
+        value instanceof Error ? describeError(value) : value,
+      ]);
+      this.logger[level]({ ...Object.fromEntries(fields), context: from }, text);
       return;
     }
     const last = rest.at(-1);

@@ -1,12 +1,12 @@
 // Who prints an issued document (spec A-08 criteria 25, 26, 36; OD-261; slice A-08-04): its own
 // doctor; or a member with the sensitive key `clinical.documents.print` in its branch, who reaches
-// it through the chart («مرضاي فقط» applies) or among today's papers of their active branch. Without
+// it through the chart or among today's papers of their active branch («مرضاي فقط» applies to both). Without
 // the key: 403. With it: 404 for anything else, so a paper's existence is not told. Never support.
 import { NotFoundException } from '@nestjs/common';
 import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clinicalChart } from '../patients/index.ts';
+import { chartVisibility, clinicalChart } from '../patients/index.ts';
 import { dayBounds, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './document-paper.ts';
 import { type DocumentRow, ownPaper } from './documents-store.ts';
@@ -19,17 +19,36 @@ export async function readsInChart(tx: Tx, who: ClinicalWho, row: DocumentRow): 
   return (await clinicalChart(tx, who.scope, roles, row.patientId)) !== null;
 }
 
+/**
+ * Of these papers, those of charts the member may see: «مرضاي فقط» narrows the desk's list for a
+ * doctor as it narrows the queue; reception, assistants and the owner are never limited.
+ */
+export async function seen<Paper extends Pick<DocumentRow, 'patientId' | 'doctorMemberId'>>(
+  tx: Tx,
+  who: ClinicalWho,
+  branchId: string,
+  papers: readonly Paper[],
+): Promise<Paper[]> {
+  const charts = await chartVisibility(tx, who.scope, rolesIn(who.principal, branchId));
+  if (!charts.limited) return [...papers];
+  const me = await memberOfUser(tx, who.scope.userId);
+  const visible = await charts.visible(papers.map((p) => p.patientId));
+  return papers.filter((p) => p.doctorMemberId === me || visible.has(p.patientId));
+}
+
 /** Whether it is one of today's papers in the member's active branch. */
 async function amongToday(
   tx: Tx,
   who: ClinicalWho,
   clock: Clock,
-  { branchId, issuedAt }: DocumentRow,
+  row: DocumentRow,
 ): Promise<boolean> {
+  const { branchId, issuedAt } = row;
   if (who.scope.branchId !== branchId) return false;
   const zone = await branchZone(tx, branchId);
   const { start, end } = dayBounds(todayIn(zone, clock), zone);
-  return issuedAt >= start && issuedAt < end;
+  if (issuedAt < start || issuedAt >= end) return false;
+  return (await seen(tx, who, branchId, [row])).length === 1;
 }
 
 /** `row` for a member who prints it; 403 or 404 otherwise. */

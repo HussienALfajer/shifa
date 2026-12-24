@@ -86,11 +86,19 @@ export class DocumentPictures {
   constructor(@Inject(StoredFiles) private readonly files: StoredFiles) {}
 
   /** For a paper: every picture it prints, or 503. */
-  async forPaper(scope: RequestScope, { logo, signature, stamp }: Pictures): Promise<PageImages> {
+  forPaper(scope: RequestScope, pictures: Pictures): Promise<PageImages> {
+    return this.#read(scope, pictures, false);
+  }
+
+  async #read(
+    scope: RequestScope,
+    { logo, signature, stamp }: Pictures,
+    screen: boolean,
+  ): Promise<PageImages> {
     const read = (purpose: PrintPurpose, picture: Picture | null) =>
       picture === null
         ? null
-        : this.files.onPage(scope, picture.fileId, purpose, { clean: picture.clean });
+        : this.files.onPage(scope, picture.fileId, purpose, { clean: picture.clean, screen });
     const [l, s, t] = await Promise.all([
       read('logo', logo),
       read('signature', signature),
@@ -99,12 +107,15 @@ export class DocumentPictures {
     return { logo: l, signature: s, stamp: t };
   }
 
-  /** For a screen: null when they cannot be read. A support session is sent no signature. */
+  /**
+   * For a screen: null when they cannot be read. The signature and the stamp are small and on white:
+   * who reads a document may not have the right to print it. A support session is sent neither.
+   */
   async forScreen(scope: RequestScope, pictures: Pictures): Promise<PageImages | null> {
     const sent =
       scope.readOnly === true ? { logo: pictures.logo, signature: null, stamp: null } : pictures;
     try {
-      return await this.forPaper(scope, sent);
+      return await this.#read(scope, sent, true);
     } catch (err) {
       this.#log.warn({ err: describeError(err), tenantId: scope.tenantId }, 'no pictures');
       return null;

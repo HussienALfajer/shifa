@@ -15,7 +15,7 @@ services:
       # Uploaded files only: the page can load nothing by address.
       - --chromium-allow-list=^file:///tmp/.*
       - --chromium-deny-list=^(?!file:///tmp/).*
-      # HTML to PDF is the one route left open.
+      # Only the Chromium routes stay on; the API calls HTML to PDF alone (ADR-0034).
       - --webhook-disable
       - --api-disable-download-from
       - --libreoffice-disable-routes

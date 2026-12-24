@@ -18,7 +18,7 @@ import {
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ClinicStorage } from './clinic-storage.ts';
 import { Openings } from './openings.ts';
-import { pageImage } from './print-image.ts';
+import { pageImage, screenImage } from './print-image.ts';
 import {
   attachmentsToday,
   type FileRow,
@@ -55,6 +55,8 @@ const THUMBNAIL_TYPE: FileType = 'image/jpeg';
 /** What a printed page shows of a file: 300 dots an inch at its size on paper (A-08-04). */
 const PAGE_PX = { logo: 360, signature: 710, stamp: 360 } as const;
 export type PrintPurpose = keyof typeof PAGE_PX;
+/** On a screen, a third of that: enough to see which it is, too little to print another with. */
+const SCREEN_PX = { signature: 240, stamp: 120 } as const;
 /** Logos kept ready in memory: every receipt prints one. */
 const LOGOS_READY = 200;
 
@@ -168,12 +170,13 @@ export class StoredFiles {
     scope: RequestScope,
     fileId: string,
     purpose: PrintPurpose,
-    how: { clean: boolean },
+    how: { clean: boolean; screen?: boolean },
   ): Promise<string> {
     const key = `${scope.tenantId}/${fileId}`;
     const ready = purpose === 'logo' ? this.#logos.get(key) : undefined;
     if (ready !== undefined) return ready;
     const { bytes } = await this.printed(scope, fileId, purpose, how);
+    if (how.screen === true && purpose !== 'logo') return screenImage(bytes, SCREEN_PX[purpose]);
     const image = await pageImage(bytes, PAGE_PX[purpose]);
     if (purpose === 'logo') {
       const [oldest] = this.#logos.keys();

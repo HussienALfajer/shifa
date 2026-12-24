@@ -9,6 +9,7 @@ import { missingParts } from '@shifa/clinical-templates/instruction';
 import {
   type DocumentHead,
   type IssuePrescriptionRequest,
+  DOCUMENT_PRINT_RULES,
   PRESCRIPTION_RULES,
   type Prescription,
   type PrescriptionLine,
@@ -93,6 +94,7 @@ function unacknowledged(lines: readonly PrescriptionLine[]): Refusal | null {
 @Injectable()
 export class IssuingService {
   readonly #limit: MemberLimit;
+  readonly #previews: MemberLimit;
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -107,6 +109,8 @@ export class IssuingService {
   ) {
     const max = PRESCRIPTION_RULES.issuesPerMinute;
     this.#limit = new MemberLimit({ max, windowMs: 60_000 }, clock);
+    const { readsPerMinute } = DOCUMENT_PRINT_RULES;
+    this.#previews = new MemberLimit({ max: readsPerMinute, windowMs: 60_000 }, clock);
   }
 
   /** «إصدار الوصفة» before the press: the page without its number; nothing is written. */
@@ -116,6 +120,7 @@ export class IssuingService {
     choice: { signing: SigningChoice; diagnosis: boolean },
     requestId: string,
   ): Promise<PrescriptionPreview> {
+    if (!this.#previews.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const { preview, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findPrescription(tx, id);
       if (!row) throw new NotFoundException();

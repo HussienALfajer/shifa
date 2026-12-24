@@ -5,6 +5,7 @@
 // and by the clinic's next issue, opening or print, whichever comes first, in any process. The page
 // goes to nobody but the store, so no read row is written. Logs carry ids only.
 import { type BeforeApplicationShutdown, Inject, Injectable, Logger } from '@nestjs/common';
+import { PdfServiceError } from '@shifa/print-templates/node';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { describeError } from '../../platform/errors.ts';
@@ -52,6 +53,8 @@ export class DocumentPdfs implements BeforeApplicationShutdown {
     }
     const run = this.#runs(scope).finally(() => {
       this.#running.delete(tenantId);
+      // Asked for while the run was looking for its next time, which it then did not see.
+      if (this.#again.delete(tenantId)) this.nudge(scope);
     });
     this.#running.set(tenantId, run);
   }
@@ -109,7 +112,9 @@ export class DocumentPdfs implements BeforeApplicationShutdown {
         await this.#make(scope, owed);
       } catch (err) {
         const { tenantId, documentId, attempts } = owed;
-        this.#log.warn({ err: describeError(err), tenantId, documentId, attempts }, 'no copy made');
+        // The service's own refusal says a status and nothing of the page.
+        const why = err instanceof Error && err.cause instanceof PdfServiceError ? err.cause : err;
+        this.#log.warn({ err: describeError(why), tenantId, documentId, attempts }, 'no copy made');
         const next = new Date(this.clock.now().getTime() + waitAfter(attempts));
         await this.tenants.run(scope, (tx) => putOffPdf(tx, owed.id, next));
         return false;

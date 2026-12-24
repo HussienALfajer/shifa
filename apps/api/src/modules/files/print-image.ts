@@ -222,6 +222,17 @@ export async function pageImage(stored: Buffer, px: number): Promise<string> {
   return dataUrl(data);
 }
 
+/** A stored signature or stamp for a screen: small, and on white, so it cannot be laid on a paper. */
+export async function screenImage(stored: Buffer, px: number): Promise<string> {
+  const bytes = await sharp(stored, IMAGE_OPTIONS)
+    .timeout({ seconds: DECODE_SECONDS })
+    .resize({ width: px, height: px, fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: '#ffffff' })
+    .png({ palette: true, compressionLevel: 9 })
+    .toBuffer();
+  return dataUrl(bytes);
+}
+
 /** A stored signature or stamp cleaned, and both ways it can be printed, small, to choose from. */
 export async function signingImage(
   stored: Buffer,

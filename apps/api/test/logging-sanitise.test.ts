@@ -41,6 +41,7 @@ describe('log sanitising', () => {
       new NestPinoLogger(createLogger({ level: 'info', destination: logs.stream })),
     );
     new Logger('Documents').warn({ err: pgLikeError(), documentId: 'd-1' }, 'no copy made');
+    new Logger('Documents').warn({ error: pgLikeError() }, 'under another name');
     new Logger('Documents').warn({ body: MARKER });
     Logger.overrideLogger(false);
     expect(logs.text()).toContain('"msg":"no copy made"');

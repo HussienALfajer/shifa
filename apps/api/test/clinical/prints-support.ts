@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { BlankSheet, PrintedDocument, TodayDocument, TodayDocuments } from '@shifa/contracts';
 import { clinicalDocument, documentPdf, documentPrint, realtimeOutbox, storedFile } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { type DayWorld, get, post } from '../queue/support.ts';
 import { okBody } from './drugs-support.ts';
@@ -57,6 +57,18 @@ export async function pdfRow(documentId: string) {
     .where(eq(documentPdf.documentId, documentId));
   return row;
 }
+
+/** The clinic's stored files that are PDFs of documents, and its copies that name one. */
+export const filesOfDocuments = (tenantId: string): Promise<number> =>
+  db().$count(
+    storedFile,
+    and(eq(storedFile.tenantId, tenantId), eq(storedFile.purpose, 'document')),
+  );
+export const keptCopies = (tenantId: string): Promise<number> =>
+  db().$count(
+    documentPdf,
+    and(eq(documentPdf.tenantId, tenantId), isNotNull(documentPdf.fileId)),
+  );
 
 /** Rewrites when and where a document was issued, past its guard. */
 export async function moveDocument(

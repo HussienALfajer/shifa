@@ -21,6 +21,8 @@ export const DOCUMENT_PRINT_RULES = {
   /** Per member. */
   printsPerMinute: 60,
   downloadsPerMinute: 20,
+  /** Pages on a screen (documents and previews), and lists and blank sheets: each for itself. */
+  readsPerMinute: 120,
   /** Papers of a day one answer lists. */
   todayMax: 1_000,
   todayQueryMax: 100,
@@ -117,7 +119,8 @@ export const clinicalDocumentPrint = defineContract({
   path: '/clinical/documents/:id/prints',
   summary: 'The page to print now, as an original, a copy or cancelled; one record for a command',
   // 403 without `clinical.documents.print`, but for a doctor's own document; 404 for one the member
-  // reaches neither through the chart nor through today's papers; 409 `command_id_taken`;
+  // reaches neither through the chart nor through today's papers; 409 `command_id_taken` (also one's
+  // own command ten minutes after its print: ask with a new one);
   // 429 `rate_limited`; 503 when the pictures it prints cannot be read (nothing is recorded).
   request: { params: DocumentParams, body: PrintDocumentRequest },
   responses: {
@@ -152,9 +155,9 @@ export const clinicalDocumentsToday = defineContract({
   method: 'POST',
   path: '/clinical/documents/today',
   summary: 'Papers issued today in the active branch, without their content',
-  // 403 `forbidden` in a support session and without a current branch.
+  // 403 `forbidden` in a support session and without a current branch; 429 `rate_limited`.
   request: { body: TodayDocumentsRequest },
-  responses: { 200: TodayDocuments },
+  responses: { 200: TodayDocuments, 429: ErrorEnvelope },
 });
 
 export const clinicalDocumentRecovered = defineContract({
@@ -176,8 +179,8 @@ export const clinicalBlankSheet = defineContract({
   method: 'GET',
   path: '/clinical/blank-sheet',
   summary: 'The letterhead of the active branch with a doctor’s name, for an outage',
-  // 403 without `clinical.documents.print` or `clinical.notes.write`; 404 when `doctorId` is no
-  // active doctor of the branch.
+  // 403 without `clinical.documents.print`, but for a doctor's own sheet; 404 when `doctorId` is no
+  // active doctor of the branch; 429 `rate_limited`.
   request: { query: BlankSheetQuery },
-  responses: { 200: BlankSheet, 404: ErrorEnvelope },
+  responses: { 200: BlankSheet, 404: ErrorEnvelope, 429: ErrorEnvelope },
 });

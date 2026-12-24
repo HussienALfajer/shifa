@@ -36468,6 +36468,16 @@
               }
             },
             "description": "Not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "The letterhead of the active branch with a doctor’s name, for an outage",
@@ -36896,6 +36906,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Papers issued today in the active branch, without their content",
@@ -36967,6 +36987,16 @@
               }
             },
             "description": "Not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "An issued document (writes one `clinical.document_opened` audit row)",
@@ -39289,6 +39319,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "The page as it would be issued now, without a number; nothing is kept",

@@ -1,7 +1,7 @@
 // «أوراق اليوم» and «ورقة وصفة فارغة» (spec A-08 criteria 26, 27, 55, 56; OD-261; slice A-08-04): the
 // papers issued today in the active branch, for members with `clinical.documents.print`. The list
 // says who, what kind, which number and when: the content of a document is never read for it, only
-// the name and the file number printed. It is the branch's desk, so «مرضاي فقط» does not narrow it.
+// the name and the file number printed. «مرضاي فقط» narrows it for a doctor, as it does the queue.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type BlankSheet,
@@ -19,20 +19,23 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByMember } from '../appointments/index.ts';
 import { StoredFiles } from '../files/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { layoutNow, letterheadOf, signerOf } from '../print/index.ts';
 import { signal } from '../realtime/index.ts';
-import { branchDoctors, dayBounds, todayIn } from '../scheduling/index.ts';
+import { branchDoctors, dayBounds, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { lockDocument, type Printed, printedOf, recoverDocument } from './document-copies-store.ts';
 import { branchZone, DocumentPictures, logoOn } from './document-paper.ts';
 import { numberOf } from './documents-store.ts';
 import { auditRx, type RxActor } from './prescription-writes.ts';
-import { printable } from './print-access.ts';
+import { printable, seen } from './print-access.ts';
 import { type ClinicalWho, mayPrintIn, mayWrite } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
 
 /** What the list reads of a document: nothing of what it says. */
 const LISTED = {
   id: clinicalDocument.id,
+  /** For «مرضاي فقط» alone: never in an answer. */
+  patientId: clinicalDocument.patientId,
   kind: clinicalDocument.kind,
   year: clinicalDocument.year,
   sequence: clinicalDocument.sequence,
@@ -50,7 +53,11 @@ const listed = (tx: Tx, where: SQL | undefined) =>
     .select(LISTED)
     .from(clinicalDocument)
     .where(where)
-    .orderBy(desc(clinicalDocument.issuedAt), desc(clinicalDocument.id))
+    .orderBy(
+      desc(clinicalDocument.issuedAt),
+      desc(clinicalDocument.sequence),
+      desc(clinicalDocument.id),
+    )
     .limit(DOCUMENT_PRINT_RULES.todayMax);
 
 function itemOf(row: Listed, doctorName: string, printed: Printed | undefined): TodayDocument {
@@ -89,23 +96,31 @@ function matcher(query: string | null): (row: Listed) => boolean {
 
 @Injectable()
 export class TodaysPapersService {
+  readonly #reads: MemberLimit;
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(StoredFiles) private readonly files: StoredFiles,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
-  ) {}
+  ) {
+    this.#reads = new MemberLimit(
+      { max: DOCUMENT_PRINT_RULES.readsPerMinute, windowMs: 60_000 },
+      clock,
+    );
+  }
 
-  list(
+  async list(
     who: ClinicalWho,
     { query, doctorId, state }: TodayDocumentsRequest,
   ): Promise<TodayDocuments> {
     const { branchId } = who.scope;
     if (branchId === null || !mayPrintIn(who, branchId)) throw new ApiError(403, 'forbidden');
+    if (!this.#reads.take(who.scope)) throw new ApiError(429, 'rate_limited');
     return this.tenants.run(who.scope, async (tx) => {
       const timeZone = await branchZone(tx, branchId);
       const { start, end } = dayBounds(todayIn(timeZone, this.clock), timeZone);
-      const today = await listed(
+      const issued = await listed(
         tx,
         and(
           eq(clinicalDocument.branchId, branchId),
@@ -113,6 +128,7 @@ export class TodaysPapersService {
           lt(clinicalDocument.issuedAt, end),
         ),
       );
+      const today = await seen(tx, who, branchId, issued);
       const names = await namesByMember(
         tx,
         today.map((r) => r.doctorMemberId),
@@ -190,7 +206,12 @@ export class TodaysPapersService {
     if (branchId === null || !(mayPrintIn(who, branchId) || mayWrite(who, branchId))) {
       throw new ApiError(403, 'forbidden');
     }
+    if (!this.#reads.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const sheet = await this.tenants.run(who.scope, async (tx) => {
+      // Without the print key a doctor's own sheet alone.
+      if (!mayPrintIn(who, branchId) && (await memberOfUser(tx, who.scope.userId)) !== doctorId) {
+        throw new ApiError(403, 'forbidden');
+      }
       const doctors = await branchDoctors(tx, branchId);
       if (!doctors.some((d) => d.memberId === doctorId)) throw new NotFoundException();
       const { printed } = await signerOf(tx, doctorId);

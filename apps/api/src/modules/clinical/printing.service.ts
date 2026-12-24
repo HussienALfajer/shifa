@@ -80,10 +80,13 @@ export class PrintingService {
       const other = await heldCommand(tx, tenantId, commandId);
       const row = await printable(tx, who, this.clock, await lockDocument(tx, id));
       const said = await printOfCommand(tx, commandId);
-      if (other || (said && (said.documentId !== id || said.printedBy !== userId))) {
-        throw new ApiError(409, 'command_id_taken');
-      }
       const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };
+      // Said again while the paper is awaited, never later: a page without «نسخة» is no archive.
+      const mine =
+        said?.documentId === id &&
+        said.printedBy === userId &&
+        actor.at.getTime() - said.printedAt.getTime() <= JAM_MS;
+      if (other || (said && !mine)) throw new ApiError(409, 'command_id_taken');
       const print = said ?? (await this.#record(tx, actor, row, commandId));
       await owePdf(tx, { tenantId, documentId: id, at: actor.at });
       return { page: await pageOf(tx, row, this.#mark(row, print)), print };

@@ -12,6 +12,8 @@ export interface FakePdfService {
   readonly pages: string[];
   /** While true every request is refused. */
   down: boolean;
+  /** An answer waits for it. */
+  held: Promise<undefined>;
   stop: () => Promise<void>;
 }
 
@@ -40,7 +42,10 @@ export async function startFakePdfService(): Promise<FakePdfService> {
       }
       service.pages.push(page);
       const hash = createHash('sha256').update(page).digest('hex');
-      res.writeHead(200, { 'content-type': 'application/pdf' }).end(`%PDF-1.7\n% ${hash}\n%%EOF`);
+      void service.held.then(() => {
+        res.writeHead(200, { 'content-type': 'application/pdf' });
+        res.end(`%PDF-1.7\n% ${hash}\n%%EOF`);
+      });
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -49,6 +54,7 @@ export async function startFakePdfService(): Promise<FakePdfService> {
     config: { url: `http://127.0.0.1:${String(port)}`, username: USERNAME, password: PASSWORD },
     pages: [],
     down: false,
+    held: Promise.resolve(undefined),
     stop: () =>
       new Promise((resolve) => {
         server.closeAllConnections();

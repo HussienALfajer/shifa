@@ -173,7 +173,12 @@ describe('the browser prints the same paper', () => {
     browser = await chromium.launch();
     files = createServer((req, res) => {
       const font = fontAssets().find((f) => req.url === `/fonts/${f.name}`);
-      if (font) res.setHeader('content-type', 'font/woff2').end(font.bytes);
+      // The file of ş and ğ comes late, as on a slow line: the page must wait for it.
+      const late = font?.name.includes('latin-ext') === true ? 1_500 : 0;
+      if (font) {
+        res.setHeader('content-type', 'font/woff2');
+        setTimeout(() => res.end(font.bytes), late);
+      }
       else res.setHeader('content-type', 'text/html').end('<!doctype html><title>app</title>');
     });
     await new Promise<void>((resolve) => files.listen(0, '127.0.0.1', resolve));
@@ -187,6 +192,11 @@ describe('the browser prints the same paper', () => {
   it.each([
     ['one page', page({ signing: 'image', stamped: true }), IMAGES],
     ['two pages', page({ content: { lines: FIFTEEN, advice: null } }), LOGO_ONLY],
+    [
+      'a Turkish name, its letters’ file late',
+      page({ content: { lines: [free('Öksürük Şurubu ğış', 'مرة يوميًا')], advice: null } }),
+      LOGO_ONLY,
+    ],
   ] as const)('%s', async (_name, data, images) => {
     const html = documentHtml(data, images, { fontCss: fontCss((n) => `${origin}/fonts/${n}`) });
     const tab = await browser.newPage();
@@ -215,11 +225,14 @@ describe('the PDF service', () => {
     await new Promise<void>((resolve) => canary.listen(0, '0.0.0.0', resolve));
     const url = `http://canary.test:${String((canary.address() as AddressInfo).port)}`;
     // A page without our policy, as if a template had let one through.
-    await pdfOf(
+    const made = await pagesOf(
       `<!doctype html><title>x</title><img src="${url}/a.png"><link rel="stylesheet" href="${url}/b.css"><iframe src="file:///etc/passwd"></iframe><p>نص</p><script>document.documentElement.dataset.ready='true';fetch('${url}/c').catch(()=>{})</script>`,
-    ).catch(() => undefined);
+    );
     canary.close();
     expect(asked).toBe(0);
+    // A paper came back, and nothing of the service's own files is on it.
+    expect(made).toHaveLength(1);
+    expect(made[0]?.text).not.toContain('root:');
   });
 
   it('refuses a caller without the password, and the error quotes nothing', async () => {

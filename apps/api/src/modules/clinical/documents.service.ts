@@ -3,13 +3,19 @@
 // the visit is signed, with or without a replacement. Nobody cancels them once that doctor left.
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { CancelDocumentRequest, CancelledDocument, DocumentView } from '@shifa/contracts';
+import {
+  type CancelDocumentRequest,
+  type CancelledDocument,
+  DOCUMENT_PRINT_RULES,
+  type DocumentView,
+} from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { signal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { auditedRead, documentOpenedRow } from './chart-access.ts';
@@ -35,6 +41,8 @@ import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
 
 @Injectable()
 export class DocumentsService {
+  readonly #reads: MemberLimit;
+
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -42,10 +50,16 @@ export class DocumentsService {
     @Inject(DRUG_LISTS) private readonly drugs: DrugLists,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
-  ) {}
+  ) {
+    this.#reads = new MemberLimit(
+      { max: DOCUMENT_PRINT_RULES.readsPerMinute, windowMs: 60_000 },
+      clock,
+    );
+  }
 
   async get(who: ClinicalWho, id: string, requestId: string): Promise<DocumentView> {
     const { scope } = who;
+    if (!this.#reads.take(scope)) throw new ApiError(429, 'rate_limited');
     const { view, wanted } = await auditedRead(this.tenants, who, async (tx) => {
       const row = await findDocument(tx, id);
       if (!row || !(await readsInChart(tx, who, row))) throw new NotFoundException();

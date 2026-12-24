@@ -13,8 +13,8 @@ Every issued document is kept as an encrypted PDF. Gotenberg turns the page of `
 All three keys or none. Without them the API starts, documents are issued and printed, and their copies wait as `pending`; copies also need the `STORAGE_*` keys. Tests of the templates start their own Gotenberg with Testcontainers; the API's tests use a stand-in.
 
 ## When copies stay `pending`
-1. The API's log says `no copy made` with the document's id, the number of attempts and the error's kind; never a name or a drug.
-2. Once the cause is gone, copies follow by themselves: within the hour, or at the clinic's next issue, opening or print.
+1. The API's log says `no copy made` with the document's id, the number of attempts and the cause (`the PDF service answered 401`, `did not answer`); never a name or a drug.
+2. Once the cause is gone, copies follow by themselves: within the hour, or at the clinic's next issue, opening or print. After a restart of the API only the latter: a clinic that does nothing waits until its next act.
 3. Rows still owed: `document_pdf` with `file_id is null`; `next_attempt_at` says when.
 
 ## Production notes

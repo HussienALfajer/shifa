@@ -3,7 +3,8 @@
 // says «يتبع في الصفحة 2» under its last drug, which CSS cannot know. The same constant runs in the
 // clinic's browser and in Gotenberg, over the page as `document.ts` wrote it for one sheet:
 // * a drug line is never split; the header and the patient are on every page;
-// * the last page holds the advice and the signature, and at least one line before them;
+// * the last page holds the advice and the signature, and at least one line before them, unless
+//   long advice in large text on paper printed beforehand leaves no room for it;
 // * a block taller than a page makes that page taller: nothing is ever cut.
 // It holds no data. The page's own policy lets this script run by its hash and no other.
 export const PAGES_SCRIPT = `(function () {
@@ -89,7 +90,8 @@ export const PAGES_SCRIPT = `(function () {
       var rows = list(paper);
       var bare = !rows || rows.children.length === 0;
       all(paper, '.rx, .end').forEach(function (part) {
-        if (rows) part.hidden = bare;
+        // The sign is an SVG, which has no \`hidden\` of its own.
+        if (rows) part.toggleAttribute('hidden', bare);
       });
       var goesOn = papers[i + 1] && list(papers[i + 1]).children.length > 0;
       var next = paper.querySelector('[data-goes-on]');
@@ -99,15 +101,16 @@ export const PAGES_SCRIPT = `(function () {
       if (!fits(paper)) paper.classList.add('tall');
     });
   }
+  // A page that cannot be laid out never says it is ready: no cut paper is kept or printed.
   function ready() {
-    try {
-      all(document, '.doc').forEach(layOut);
-    } finally {
-      document.documentElement.dataset.ready = 'true';
-    }
+    all(document, '.doc').forEach(layOut);
+    document.documentElement.dataset.ready = 'true';
   }
+  // Asked for by what the page says: a file for ş or ğ is another than that for a or ب, and one
+  // still on its way when the page is printed leaves its line white.
+  var said = document.body.textContent + 'صفحة يتبع 0123456789';
   var fonts = ['400', '700'].map(function (weight) {
-    return document.fonts.load(weight + ' 1em Vazirmatn', 'رقم 0 mg');
+    return document.fonts.load(weight + ' 1em Vazirmatn', said);
   });
   var pictures = all(document, 'img').map(function (img) {
     return img.decode().catch(function () {});
@@ -116,7 +119,7 @@ export const PAGES_SCRIPT = `(function () {
 })();`;
 
 /** The base64 SHA-256 of the script (a test computes it). */
-export const PAGES_SCRIPT_HASH = 'j2XKb+wRkHGZXDeCjPCp8co+ctgJzUlRKCSH5cqm2Ug=';
+export const PAGES_SCRIPT_HASH = '4z2S+dMWhNpxYu1aLMWn0HSvTBilEXb0zKmDd2j+0qc=';
 
 /** True once the pages are laid out in their font: what Gotenberg and a printing browser wait for. */
 export const READY_EXPRESSION = "document.documentElement.dataset.ready === 'true'";

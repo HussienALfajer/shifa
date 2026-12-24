@@ -44,11 +44,12 @@ Estimated hand-written lines: ~7,750; built ~5,300. Above the 4,000 budget of AD
 [ADR-0058](../adr/0058-issued-documents-printed-and-kept-from-one-template.md) holds the engine. Contract differences are in the [contract](../specs/clinical/A-08-screen-contract.md)'s rows.
 - **Database** (expand only): `20261224002504_a08_document_copies` (`document_pdf`, `document_print`, `clinical_document.recovered_at` and `recovered_by`, the file purpose `document`, the command kind `document_recover`) and `20261224002505_a08_document_copy_policies`. Rollback: the previous API ignores the new tables and columns; nothing to undo.
 - **Copy rule.** The first print is the original; the same member prints another original until ten minutes after it; anyone else, or later, prints «نسخة». A cancelled document prints «ملغاة» only, and its record says so.
-- **A repeated `commandId`** answers the same page and time and records nothing; if the document was cancelled meanwhile, the page says so.
-- **Who prints.** With `clinical.documents.print`: through the chart («مرضاي فقط» and the branch apply), or a paper issued today in the active branch. A doctor prints their own documents without the key. Support never prints, downloads or lists.
+- **A repeated `commandId`** answers the same page and time for ten minutes and records nothing; if the document was cancelled meanwhile, the page says so. Later it is 409 `command_id_taken`, so no page without «نسخة» can be had again unrecorded.
+- **Who prints.** With `clinical.documents.print`: through the chart, or a paper issued today in the active branch; «مرضاي فقط» narrows both for a doctor, and the list, as it narrows the queue (OD-261 is about reception, who is never limited). A doctor prints their own documents, and their own blank sheet, without the key. Support never prints, downloads or lists.
 - **«اليوم»** is the branch's day, in its time zone. The list reads the printed name and file number frozen with the document, never the chart, and searches by any part of the name's words or the whole file number.
-- **The stored file's opening** writes the audit row of an opening, with `part: file`. A copy that is not ready writes none.
+- **The stored file's opening** writes the audit row of an opening, with `part: file`, before the file is read: one that then fails (503) is counted too. A copy that is not ready writes none.
 - **A paper cancelled after printing** stays first in the list until someone says it was taken back; the realtime signal `clinical.documents` tells the branch's screens on issue, cancel, print and recovery, with no id of a patient or document.
+- **On a screen** the signature and the stamp are small and on white; full size comes only with a recorded print.
 - **A receipt never waits for the logo:** without it after two seconds, or while files are down, it prints the name alone.
 - **At 58 mm** a value that does not fit beside its label goes under it.
 
@@ -56,10 +57,20 @@ Estimated hand-written lines: ~7,750; built ~5,300. Above the 4,000 budget of AD
 Built (2026-12-24). No screen shows the new routes yet: A-08-06 (prescription, viewer, timeline) and A-08-08 (reception).
 
 ## Evidence
-- `verify` (full): —
-- Isolation suite: —
-- Screenshots / recordings: —
-- Reviewer findings fixed: —; deferred to backlog: —
+- `verify` (full): VERIFYRESULT
+- Isolation suite: passes, with a case for `document_pdf` and `document_print`.
+- Trial with the real services (2026-12-24): issue, copy kept by Gotenberg 8.40.0 through Garage, downloaded, cancelled, downloaded again with «ملغاة»; both PDFs looked at.
+- Screenshots: goldens of every sheet in `packages/print-templates/test/goldens`; the receipt's three baselines (58 mm, with the logo, both).
+- `reviewer` and `security-reviewer` (2026-12-24): no path between clinics, no injection, no leak in logs. Fixed, each with a test unless said:
+  - Blocking: a doctor limited to «مرضاي فقط» saw and printed colleagues' papers of today.
+  - A page could be printed before the font file of ş and ğ had come, and then lost its bold text.
+  - A copy asked for in the moment a run ended had no timer (no test: a window of milliseconds).
+  - The viewer sent a signature good enough to print another paper with; a repeated `commandId` answered an unmarked original for ever.
+  - No limit on reading documents, previews, the list and blank sheets; a doctor without the key had colleagues' blank sheets.
+  - ℞ stayed on a page without drugs, and a page that failed to lay out said it was ready (no test); the PDF's size was checked after it was read (no test).
+  - The log did not say why a copy failed; an error logged under a name other than `err` was not described.
+  - Tests added: two processes and an expired lease, the branch's day in another zone, cancelling while printing, nothing of the service's own files on a page.
+  - Not changed: a unique key on `document_pdf.file_id`; the file is made for its row in the same transaction and the guard lets it be named once.
 
 ## Notes for the next session
 - A-08-05: a report is one more page kind in `@shifa/print-templates` (`document.ts` chooses by `kind`; goldens per case) and prints, copies and lists through the same routes. A document without a visit is reached through its branch.

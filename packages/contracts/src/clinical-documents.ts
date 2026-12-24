@@ -222,9 +222,14 @@ export const clinicalPrescriptionPreview = defineContract({
   method: 'POST',
   path: '/clinical/prescriptions/:id/preview',
   summary: 'The page as it would be issued now, without a number; nothing is kept',
-  // 409 `document_issued`; 400 `no_signature_image`.
+  // 409 `document_issued`; 400 `no_signature_image`; 429 `rate_limited`.
   request: { params: PrescriptionParams, body: PreviewPrescriptionRequest },
-  responses: { 200: PrescriptionPreview, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  responses: {
+    200: PrescriptionPreview,
+    404: ErrorEnvelope,
+    409: ErrorEnvelope,
+    429: ErrorEnvelope,
+  },
 });
 
 export const clinicalPrescriptionIssue = defineContract({
@@ -248,7 +253,7 @@ export const clinicalDocumentGet = defineContract({
   path: '/clinical/documents/:id',
   summary: 'An issued document (writes one `clinical.document_opened` audit row)',
   request: { params: DocumentParams },
-  responses: { 200: DocumentView, 404: ErrorEnvelope },
+  responses: { 200: DocumentView, 404: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
 export const clinicalDocumentCancel = defineContract({

@@ -5,9 +5,15 @@
 import { createHash } from 'node:crypto';
 import { DRUGS_2026_1 } from '@shifa/clinical-templates';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import sharp from 'sharp';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { TenantDb } from '../../src/access/index.ts';
+import { DocumentPictures } from '../../src/modules/clinical/document-paper.ts';
 import { DocumentPdfs, waitAfter } from '../../src/modules/clinical/document-pdfs.ts';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
+import { StoredFiles } from '../../src/modules/files/index.ts';
+import { PdfRenderer } from '../../src/modules/print/index.ts';
+import { CLOCK, type Clock } from '../../src/platform/clock.ts';
 import { setMyPatientsOnly, supportTabOn } from '../patients/reads-support.ts';
 import { printProfileBody, printSettingsBody } from '../print/bodies.ts';
 import {
@@ -32,7 +38,16 @@ import {
   refused,
   visitFor,
 } from './prescriptions-support.ts';
-import { blankRaw, blankSheet, fileRaw, pdfRow, printOf, printRaw } from './prints-support.ts';
+import {
+  blankRaw,
+  blankSheet,
+  fileRaw,
+  filesOfDocuments,
+  keptCopies,
+  pdfRow,
+  printOf,
+  printRaw,
+} from './prints-support.ts';
 import { clinicalAudit } from './support.ts';
 
 let garage: TestGarage;
@@ -74,6 +89,16 @@ afterAll(async () => {
   await w.world.app.app.close();
   await Promise.all([garage.stop(), service.stop()]);
 });
+
+async function dotsOf(url: string | null) {
+  const picture = sharp(Buffer.from(must(url).split(',')[1] ?? '', 'base64'));
+  const [{ width }, { isOpaque }] = await Promise.all([picture.metadata(), picture.stats()]);
+  return { width, isOpaque };
+}
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('missing');
+  return value;
+}
 
 const SAID = 'منقوع البابونج المركز';
 async function paper(signing: 'image' | 'hand' = 'image', by = doctor) {
@@ -168,6 +193,44 @@ describe('the copy kept with a document (criterion 22)', () => {
     expect((await pdfRow(id))?.pdf.attempts).toBe(1);
   });
 
+  it('is made by one process, and by another once the first is gone', async () => {
+    const { app } = w.world.app;
+    const nudged = vi.spyOn(copies, 'nudge');
+    const second = new DocumentPdfs(
+      app.get(TenantDb),
+      app.get<Clock>(CLOCK),
+      app.get(PdfRenderer),
+      app.get(StoredFiles),
+      app.get(DocumentPictures),
+    );
+    const { promise, resolve: release } = Promise.withResolvers<undefined>();
+    service.held = promise;
+    const sent = service.pages.length;
+    const { id } = await paper();
+    const scope = must(nudged.mock.lastCall)[0];
+    nudged.mockRestore();
+    await vi.waitFor(() => {
+      expect(service.pages).toHaveLength(sent + 1);
+    });
+    // Taken by the first: the second passes over it.
+    second.nudge(scope);
+    await second.settled();
+    expect(service.pages).toHaveLength(sent + 1);
+    // Two minutes on, the first is taken for gone. Its late copy is then not kept beside the other.
+    w.clock.advanceBy(121_000);
+    second.nudge(scope);
+    await vi.waitFor(() => {
+      expect(service.pages).toHaveLength(sent + 2);
+    });
+    release(undefined);
+    await Promise.all([copies.settled(), second.settled()]);
+    await second.beforeApplicationShutdown();
+    const kept = await pdfRow(id);
+    expect(kept?.pdf.attempts).toBe(2);
+    expect(await filesOfDocuments(w.clinic.clinicId)).toBe(await keptCopies(w.clinic.clinicId));
+    expect((await fileRaw(w, doctor.cookie, id)).statusCode).toBe(200);
+  });
+
   it('of a cancelled document is made now, with «ملغاة»; 503 while nothing can make it', async () => {
     const { id } = await paper();
     await copies.settled();
@@ -201,11 +264,17 @@ describe('the pictures of a page (criteria 28, 30)', () => {
     const image = previewed(await previewRaw(w, doctor.cookie, draft.id, { signing: 'image' }));
     expect(image.images).toMatchObject({ signature: PNG, stamp: PNG });
     const { id } = await paper();
-    expect((await documentOf(w, doctor.cookie, id)).images?.signature).toEqual(PNG);
-    expect((await printOf(w, doctor.cookie, id)).images).toMatchObject({
-      signature: PNG,
-      stamp: PNG,
-    });
+    const shown = must((await documentOf(w, doctor.cookie, id)).images);
+    const { images } = await printOf(w, doctor.cookie, id);
+    for (const part of ['signature', 'stamp'] as const) {
+      expect([shown[part], images[part]]).toEqual([PNG, PNG]);
+      // On a screen: a third of the paper's dots, on white. Who reads need not have the right to print.
+      const [small, full] = await Promise.all([dotsOf(shown[part]), dotsOf(images[part])]);
+      expect(small.width).toBeLessThanOrEqual(240);
+      expect(small.width).toBeLessThan(full.width);
+      expect(small.isOpaque).toBe(true);
+    }
+    expect((await dotsOf(images.signature)).isOpaque).toBe(false);
     const seen = await documentOf(w, tab, id);
     expect(seen.images).toMatchObject({ signature: null, stamp: null });
   });

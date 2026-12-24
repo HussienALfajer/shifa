@@ -7,10 +7,12 @@ import { DRUGS_2026_1 } from '@shifa/clinical-templates';
 import { DOCUMENT_PRINT_RULES } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
+import { dayBounds, todayIn } from '../../src/modules/scheduling/index.ts';
 import { memberWith } from '../appointments/support.ts';
 import { setMyPatientsOnly, supportTabOn } from '../patients/reads-support.ts';
 import { registered } from '../patients/support.ts';
-import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
+import { type DayWorld, dayWorld, type Member, ZONE } from '../queue/support.ts';
+import { patch } from '../scheduling/support.ts';
 import { addBranch } from '../team/support.ts';
 import { enableList } from './diagnoses-support.ts';
 import { summary, summaryOf, timeline, timelineOf } from './history-support.ts';
@@ -129,6 +131,17 @@ describe('the copy rule (criterion 25)', () => {
     expect(codeOf(await printRaw(w, doctor.cookie, (await paper()).id, commandId))).toEqual(taken);
   });
 
+  it('cancelled while it is printed: the record and the paper say the same', async () => {
+    const { id } = await paper();
+    const [out] = await Promise.all([
+      printOf(w, assistant.cookie, id),
+      cancelRaw(w, doctor.cookie, id),
+    ]);
+    const [row] = await printRows(id);
+    expect(out.page.mark?.kind ?? 'original').toBe(row?.mark);
+    expect((await documentOf(w, doctor.cookie, id)).document.state).toBe('cancelled');
+  });
+
   it('two at once: one original', async () => {
     const { id } = await paper();
     await Promise.all([doctor, assistant].map((m) => printOf(w, m.cookie, id)));
@@ -176,6 +189,9 @@ describe('who prints (OD-261)', () => {
       expect(codeOf(await fileRaw(w, cookie, theirs.id))).toEqual(forbidden);
       expect(codeOf(await recoverRaw(w, cookie, theirs.id))).toEqual(forbidden);
     }
+    // A blank sheet too: their own alone.
+    expect((await blankRaw(w, mine.cookie, mine.membershipId)).statusCode).toBe(200);
+    expect(codeOf(await blankRaw(w, mine.cookie, doctor.membershipId))).toEqual(forbidden);
     // Support reads the document, is offered nothing and prints nothing.
     for (const ask of [printRaw, fileRaw, recoverRaw]) {
       expect((await ask(w, tab, theirs.id)).statusCode).toBe(403);
@@ -213,16 +229,27 @@ describe('who prints (OD-261)', () => {
     );
   });
 
-  it('«مرضاي فقط» hides another doctor’s older paper, not the desk’s of today', async () => {
+  it('«مرضاي فقط» hides another doctor’s papers, of today too, and not from the desk', async () => {
     const { id } = await paper();
+    const mine = await paper(other);
+    const listedBy = async ({ cookie }: { cookie: string }) => {
+      const { items, counts, doctors } = await todaysPapers(w, cookie);
+      const ids = items.map((i) => i.id);
+      return { theirs: ids.includes(id), own: ids.includes(mine.id), counts, doctors };
+    };
+    expect(await listedBy(other)).toMatchObject({ theirs: true, own: true });
     await setMyPatientsOnly(w.world, w.clinic, true);
     try {
-      // From today's papers of the branch a member with the key prints, whoever's patient it is.
-      expect((await printRaw(w, other.cookie, id)).statusCode).toBe(200);
-      expect((await fileRaw(w, other.cookie, id)).statusCode).toBe(404);
-      await moveDocument(id, { issuedAt: new Date(w.clock.now().getTime() - 26 * 3_600_000) });
-      expect((await printRaw(w, other.cookie, id)).statusCode).toBe(404);
+      const seen = await listedBy(other);
+      expect(seen).toMatchObject({ theirs: false, own: true, counts: { all: 1 } });
+      expect(seen.doctors.map((d) => d.memberId)).toEqual([other.membershipId]);
+      for (const ask of [printRaw, fileRaw, recoverRaw]) {
+        expect((await ask(w, other.cookie, id)).statusCode).toBe(404);
+      }
+      expect((await printRaw(w, other.cookie, mine.id)).statusCode).toBe(200);
       expect((await printRaw(w, doctor.cookie, id)).statusCode).toBe(200);
+      expect(await listedBy(desk)).toMatchObject({ theirs: true, own: true });
+      expect((await printRaw(w, desk.cookie, id)).statusCode).toBe(200);
     } finally {
       await setMyPatientsOnly(w.world, w.clinic, false);
     }
@@ -263,6 +290,27 @@ describe('«أوراق اليوم» (criteria 26, 55, 56)', () => {
     const byNumber = { query: String(view.page.patient.fileNumber) };
     expect((await todaysPapers(w, desk.cookie, byNumber)).items.map((i) => i.id)).toContain(id);
     expect((await todaysPapers(w, desk.cookie, { query: 'لا أحد' })).items).toEqual([]);
+  });
+
+  it('the day is the branch’s, not the server’s', async () => {
+    const [early, late] = [await paper(), await paper()];
+    // Its midnight is noon where the server counts: both papers are of one day there.
+    const away = 'Pacific/Tarawa';
+    const { start } = dayBounds(todayIn(away, w.clock), away);
+    const halfAnHour = 1_800_000;
+    await moveDocument(early.id, { issuedAt: new Date(start.getTime() + halfAnHour) });
+    await moveDocument(late.id, { issuedAt: new Date(start.getTime() - halfAnHour) });
+    const url = `/branches/${w.clinic.branchId}`;
+    expect((await patch(w.world.app, url, { timeZone: away }, w.owner)).statusCode).toBe(200);
+    try {
+      const ids = (await todaysPapers(w, desk.cookie)).items.map((i) => i.id);
+      expect([ids.includes(early.id), ids.includes(late.id)]).toEqual([true, false]);
+      expect((await printRaw(w, desk.cookie, early.id)).statusCode).toBe(200);
+      expect((await printRaw(w, desk.cookie, late.id)).statusCode).toBe(404);
+    } finally {
+      await patch(w.world.app, url, { timeZone: ZONE }, w.owner);
+      for (const { id } of [early, late]) await moveDocument(id, { issuedAt: new Date(0) });
+    }
   });
 
   it('filters by doctor and state, counting whatever the state', async () => {
@@ -353,5 +401,18 @@ describe('documents in the chart (criterion 34)', () => {
     expect(await page(`?type=prescriptions&doctorId=${other.membershipId}`)).toEqual([]);
     const { medications } = summary(await summaryOf(w, doctor.cookie, patientId));
     expect(medications.map((m) => m.documentId)).toEqual([id]);
+  });
+});
+
+// Last: it moves the clock past what a support session waits.
+describe('a print asked for again', () => {
+  it('opens no original once the paper jam is over; asked for anew, it is a copy', async () => {
+    const { id } = await paper();
+    const commandId = randomUUID();
+    await printOf(w, doctor.cookie, id, commandId);
+    w.clock.advanceBy(DOCUMENT_PRINT_RULES.jamMinutes * 60_000 + 1);
+    const again = await printRaw(w, doctor.cookie, id, commandId);
+    expect(codeOf(again)).toEqual([409, 'command_id_taken']);
+    expect((await printOf(w, doctor.cookie, id)).page.mark?.kind).toBe('copy');
   });
 });
