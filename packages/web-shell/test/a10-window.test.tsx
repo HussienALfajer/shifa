@@ -286,16 +286,20 @@ describe('the window that speaks', () => {
     });
   }, 20_000);
 
-  it.each([false, true])('sounds a test the reception asks for (offline: %s)', async (offline) => {
-    const w = await open();
-    await w.show([called(12, at(-600), 1)], offline);
-    await until(() => {
-      expect(text(w.root)).toContain('العيادة 3');
-      expect(w.reports.length).toBeGreaterThan(0);
-    });
-    postLocalScreenTest(BRANCH, true);
-    await until(() => {
-      expect(w.speaker.played[0]?.keys).toEqual([CHIME_KEY, 'n.1']);
-    });
-  }, 20_000);
+  it.each([false, true])(
+    'sounds a test the reception asks for (offline: %s)',
+    async (offline) => {
+      const w = await open();
+      await w.show([called(12, at(-600), 1)], offline);
+      await until(() => {
+        expect(text(w.root)).toContain('العيادة 3');
+        expect(w.reports.length).toBeGreaterThan(0);
+      });
+      postLocalScreenTest(BRANCH, true);
+      await until(() => {
+        expect(w.speaker.played[0]?.keys).toEqual([CHIME_KEY, 'n.1']);
+      });
+    },
+    20_000,
+  );
 });
