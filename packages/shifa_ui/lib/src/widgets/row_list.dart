@@ -72,7 +72,11 @@ class ShifaIconBox extends StatelessWidget {
           large ? shifa.shapes.radiusPill : shifa.shapes.radiusControl,
         ),
       ),
-      child: ShifaGlyph(glyph, size: shifa.spacing.space6, color: fg),
+      child: ShifaGlyph(
+        glyph,
+        size: glyphBeside(context, shifa.spacing.space6),
+        color: fg,
+      ),
     );
   }
 }

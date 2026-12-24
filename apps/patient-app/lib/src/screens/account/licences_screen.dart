@@ -44,7 +44,8 @@ class LicencesScreen extends ConsumerWidget {
     final shifa = context.shifa;
     final spacing = shifa.spacing;
     final words = context.words;
-    final all = ref.watch(licencesProvider).value?.keys.toList() ?? const [];
+    final licences = ref.watch(licencesProvider);
+    final all = licences.value?.keys.toList() ?? const [];
     return Column(
       children: [
         ShifaAppBar(
@@ -73,21 +74,33 @@ class LicencesScreen extends ConsumerWidget {
                       ],
                     ),
                     SizedBox(height: spacing.space5),
-                    Text(
-                      words.patientAppLicencesNote,
-                      style: shifa.typography.paragraphCaption.copyWith(
-                        color: shifa.colors.textMuted,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        words.patientAppLicencesAll,
+                        style: shifa.typography.titleSm.copyWith(
+                          color: shifa.colors.textDefault,
+                        ),
                       ),
                     ),
+                    if (licences.isLoading)
+                      ShifaSkeletonCard(label: words.patientAppLoading),
                   ],
                 ),
               ),
-              SliverList.builder(
-                itemCount: all.length,
-                itemBuilder: (context, i) => ShifaListItem(
-                  title: all[i],
-                  divided: i < all.length - 1,
-                  onPressed: () => _open(context, all[i]),
+              SliverPadding(
+                padding: EdgeInsetsDirectional.only(
+                  start: spacing.space4,
+                  end: spacing.space4,
+                  bottom: spacing.space5,
+                ),
+                sliver: SliverList.builder(
+                  itemCount: all.length,
+                  itemBuilder: (context, i) => ShifaListItem(
+                    title: all[i],
+                    divided: i < all.length - 1,
+                    onPressed: () => _open(context, all[i]),
+                  ),
                 ),
               ),
             ],

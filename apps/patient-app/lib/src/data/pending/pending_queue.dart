@@ -25,11 +25,16 @@ final class PendingRefused extends PendingOutcome {
   final String code;
 }
 
-/// Nothing was decided (no connection, a server error): the same command is
-/// sent again later.
+/// Nothing was decided: the same command is sent again later.
 final class PendingLater extends PendingOutcome {
-  /// Try again later.
-  const new();
+  /// The server failed or its answer was lost: it may have the write.
+  const new() : unsent = false;
+
+  /// No connection: the write never left the phone.
+  const new unsent() : unsent = true;
+
+  /// Whether the server cannot have it, so that it can still be taken back.
+  final bool unsent;
 }
 
 /// Sends one kind of write.
@@ -93,16 +98,16 @@ class PendingQueue {
     unawaited(flush());
   }
 
-  /// Takes back a write that has not been sent. False when it is on its way
-  /// or already gone: then it can no longer be stopped here.
+  /// Takes back a write that has not been sent. False when it is on its way,
+  /// already gone, or sent once without an answer: then it can no longer be
+  /// stopped here, and saying so would be untrue.
   Future<bool> takeBack(String commandId) async {
     if (_sending == commandId) return false;
     final waiting = await _store.pending();
     // Asked again: reading took a moment in which it may have left.
     if (_sending == commandId) return false;
-    if (!waiting.any((w) => w.commandId == commandId && w.waiting)) {
-      return false;
-    }
+    final mine = waiting.where((w) => w.commandId == commandId).firstOrNull;
+    if (mine == null || !mine.waiting || mine.mayHaveArrived) return false;
     _takenBack.add(commandId);
     await _store.removePending(commandId);
     return true;
@@ -139,13 +144,17 @@ class PendingQueue {
       do {
         _again = false;
         if (!await _round()) {
-          // Only time helps now; a connection that returns asks again itself.
+          // Asked meanwhile: the connection came back during this round.
+          if (_again) continue;
           _retryLater();
           return;
         }
         _failures = 0;
         await _waitForNext();
       } while (_again && !_closed);
+    } on Object {
+      // Closed while it was reading: the store is gone, and so is the work.
+      if (!_closed) rethrow;
     } finally {
       // At once, not in a later microtask: a call in between would join a run
       // that no longer looks.
@@ -153,41 +162,57 @@ class PendingQueue {
     }
   }
 
-  /// Sends everything that is due; false when the server could not be asked.
+  /// Sends everything that is due; false when something still waits for a
+  /// better moment. A write that fails holds up only what was asked after it
+  /// about the same part: another clinic's cancellation still leaves.
   Future<bool> _round() async {
     final tried = <String>{};
+    final stuck = <String>{};
     while (!_closed) {
       final due = (await _store.pending()).where(
         (w) =>
             w.waiting &&
             !tried.contains(w.commandId) &&
             !_takenBack.contains(w.commandId) &&
-            !w.sendAfter.isAfter(_now()) &&
+            !stuck.contains(w.part) &&
+            _isDue(w) &&
             _handlers.containsKey(w.kind),
       );
-      if (due.isEmpty) return true;
+      if (due.isEmpty) return stuck.isEmpty;
       final write = due.first;
       tried.add(write.commandId);
       _sending = write.commandId;
-      final PendingOutcome outcome;
       try {
-        outcome = await _handlers[write.kind]!(write);
-        switch (outcome) {
+        // Before it leaves: the app may be stopped while the server works.
+        await _store.setMayHaveArrived(write.commandId, value: true);
+        switch (await _handlers[write.kind]!(write)) {
           case PendingDone():
             await _store.removePending(write.commandId);
           case PendingRefused(:final code):
             await _store.refusePending(write.commandId, code);
-          case PendingLater():
+          case PendingLater(unsent: true):
+            if (!write.mayHaveArrived) {
+              await _store.setMayHaveArrived(write.commandId, value: false);
+            }
             return false;
+          case PendingLater():
+            stuck.add(write.part);
         }
       } on Object {
         // A handler that broke has decided nothing.
-        return false;
+        stuck.add(write.part);
       } finally {
         _sending = null;
       }
     }
     return true;
+  }
+
+  /// Its time to be taken back is over. A phone whose clock was put back since
+  /// would wait far too long, so a write «from the future» is due at once.
+  bool _isDue(PendingWrite write) {
+    final now = _now();
+    return !write.sendAfter.isAfter(now) || write.createdAt.isAfter(now);
   }
 
   void _retryLater() {
@@ -204,7 +229,7 @@ class PendingQueue {
     final now = _now();
     final times = [
       for (final w in await _store.pending())
-        if (w.waiting && w.sendAfter.isAfter(now)) w.sendAfter,
+        if (w.waiting && !_isDue(w)) w.sendAfter,
     ]..sort();
     if (times.isNotEmpty && !_closed) _wake(times.first.difference(now));
   }

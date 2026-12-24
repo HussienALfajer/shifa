@@ -11,7 +11,7 @@ import 'package:patient_app/src/data/store/store_key.dart';
 /// Opens the one store of this phone, and destroys it.
 class StoreOpener {
   /// The store in [directory], locked by the key in [keys].
-  const new({
+  new({
     required this.directory,
     required this.keys,
     this.now = systemNow,
@@ -30,6 +30,16 @@ class StoreOpener {
   /// Whether SQL runs in an isolate of its own (off in tests).
   final bool background;
 
+  /// Starts of the app in a row in which the keystore did not answer, this
+  /// one included, after which it is given up.
+  static const startsBeforeClearing = 3;
+
+  bool _counted = false;
+
+  /// How often that was. Beside the store, because the store is what does not
+  /// open; it says nothing about the patient.
+  File get _failedStarts => File('${directory.path}/failed_starts');
+
   /// The database file; SQLite puts its journal files next to it.
   File get file => File('${directory.path}/shifa.db');
 
@@ -38,15 +48,18 @@ class StoreOpener {
   /// A file without its key is noise (the app's data was restored on another
   /// phone), and so is a file that its key does not open: both are cleared.
   /// When the keystore does not answer, [StoreKeyUnreadable] is thrown and
-  /// nothing is touched, unless [clearUnreadable]: the caller has tried again
-  /// and there is no other way back.
-  Future<PatientStore> open({bool clearUnreadable = false}) async {
+  /// nothing is touched: it may only be busy, however often the patient taps
+  /// «أعد المحاولة». At the third start in a row it will not open this file
+  /// again, and an app that never opens is worse than one that asks the server
+  /// again for what it kept.
+  Future<PatientStore> open() async {
     Uint8List? key;
     try {
       key = await keys.read();
     } on StoreKeyUnreadable {
-      if (!clearUnreadable) rethrow;
+      if (_countFailedStart() < startsBeforeClearing) rethrow;
     }
+    if (_failedStarts.existsSync()) _failedStarts.deleteSync();
     if (key == null) return await _fresh();
     final store = _store(key);
     try {
@@ -71,6 +84,17 @@ class StoreOpener {
         _deleteFiles();
       }
     }
+  }
+
+  int _countFailedStart() {
+    final file = _failedStarts;
+    final before = file.existsSync()
+        ? int.tryParse(file.readAsStringSync()) ?? 0
+        : 0;
+    if (_counted) return before;
+    _counted = true;
+    file.writeAsStringSync('${before + 1}', flush: true);
+    return before + 1;
   }
 
   Future<PatientStore> _fresh() async {

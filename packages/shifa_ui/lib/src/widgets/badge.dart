@@ -44,13 +44,17 @@ enum ShifaStatusTone {
 /// (the web Badge). Never pressed; the status is never colour alone.
 class ShifaBadge extends StatelessWidget {
   /// A pill that says [label].
-  const new({required this.label, required this.tone, super.key});
+  const new({required this.label, required this.tone, this.glyph, super.key});
 
   /// One or two words.
   final String label;
 
   /// The meaning.
   final ShifaStatusTone tone;
+
+  /// Another glyph than the tone's, where that one would say something else:
+  /// a clock on «لم يبدأ الدوام».
+  final ShifaGlyphData? glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +79,7 @@ class ShifaBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ShifaGlyph(
-            tone.glyph,
+            glyph ?? tone.glyph,
             size: glyphBeside(context, spacing.space3),
             color: look.fg,
           ),

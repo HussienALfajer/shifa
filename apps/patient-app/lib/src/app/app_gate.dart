@@ -26,8 +26,6 @@ const _tooOldName = 'too_old';
 /// app, or the screen that stands in front of it. The network is never waited
 /// for: what the server said last time decides until it answers again.
 class AppGate extends Notifier<AppState> {
-  /// Failed tries to open the store since the app started.
-  int _failures = 0;
   bool _tooOld = false;
   Future<void>? _ending;
 
@@ -61,19 +59,12 @@ class AppGate extends Notifier<AppState> {
   Future<void> _open() async {
     final PatientStore store;
     try {
-      // A keystore that fails once may be busy; one that failed at every try
-      // will not open this file again, and an app that never opens is worse
-      // than one that asks the server again for what it kept.
-      store = await ref
-          .read(storeOpenerProvider)
-          .open(clearUnreadable: _failures >= 2);
+      store = await ref.read(storeOpenerProvider).open();
     } on Object {
-      _failures += 1;
       if (ref.mounted) state = const AppState(gate: GateFailed());
       return;
     }
     if (!ref.mounted) return await store.close();
-    _failures = 0;
     await _use(store, await _keptConfig(store));
     unawaited(refreshConfig());
   }
@@ -210,7 +201,9 @@ class AppGate extends Notifier<AppState> {
     _store = null;
     _queue = null;
     try {
-      await queue?.close();
+      // Not waited for: a write on its way may take most of a minute, and the
+      // papers must not outlive the session that long.
+      if (queue != null) unawaited(queue.close());
       await opener.destroy(store);
       final fresh = await opener.open();
       await _use(fresh, config, gate: GateSignedOut(reason));

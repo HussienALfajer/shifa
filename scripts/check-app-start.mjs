@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Starts the built patient app on the attached emulator (spec A-11b, criterion 32). It must reach
-// its first screen at each cold start, which opens the encrypted store with the key in Android's
+// its first screen at each cold start and open the same store again, which takes the key in Android's
 // keystore: that part runs nowhere else. The start time is recorded only: an emulator on a CI
 // machine is not a phone with 2-3 GB of memory.
 //   node scripts/check-app-start.mjs <apk>
@@ -28,6 +28,14 @@ function screen() {
   }
 }
 
+/** The random first bytes of the store: a lost key makes a new file, and nothing else would show. */
+function storeSalt() {
+  const path = adb('shell', `find /data/data/${APP} -name shifa.db`).trim();
+  const salt = adb('shell', `head -c 16 '${path}' | xxd -p`).trim();
+  if (!/^[0-9a-f]{32}$/.test(salt)) throw new Error('no store on the phone');
+  return salt;
+}
+
 async function firstScreen() {
   for (let i = 0; i < 15; i += 1) {
     const seen = screen();
@@ -40,9 +48,13 @@ async function firstScreen() {
 
 const [apk] = process.argv.slice(2);
 if (!apk) throw new Error('usage: check-app-start.mjs <apk>');
+// The emulator's image has no Google apps, so its shell may read the app's folder.
+adb('root');
+adb('wait-for-device');
 adb('install', '-r', apk);
 adb('logcat', '-c');
 const times = [];
+const salts = new Set();
 try {
   for (let i = 0; i < STARTS; i += 1) {
     adb('shell', 'am', 'force-stop', APP);
@@ -50,7 +62,9 @@ try {
     if (time === undefined) throw new Error('Android did not start the app');
     times.push(time);
     await firstScreen();
+    salts.add(storeSalt());
   }
+  if (salts.size !== 1) throw new Error('a start made a new store: the key was lost');
 } catch (error) {
   // No patient data can be in it: this app has never met a server.
   process.stdout.write(adb('logcat', '-d', '-t', '400', '*:W'));

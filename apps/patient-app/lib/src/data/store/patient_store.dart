@@ -259,6 +259,7 @@ class PatientStore {
           body: jsonDecode(row.read<String>('body')) as Json,
           createdAt: _time(row.read<int>('created_at')),
           sendAfter: _time(row.read<int>('send_after')),
+          mayHaveArrived: row.read<bool>('may_have_arrived'),
           refused: row.readNullable<String>('refused'),
         ),
     ];
@@ -272,6 +273,18 @@ class PatientStore {
     await _db.customStatement('DELETE FROM pending WHERE command_id = ?', [
       commandId,
     ]);
+    _changed({_pending});
+  }
+
+  /// Marks whether the server may have the write [commandId].
+  Future<void> setMayHaveArrived(
+    String commandId, {
+    required bool value,
+  }) async {
+    await _db.customStatement(
+      'UPDATE pending SET may_have_arrived = ? WHERE command_id = ?',
+      [if (value) 1 else 0, commandId],
+    );
     _changed({_pending});
   }
 

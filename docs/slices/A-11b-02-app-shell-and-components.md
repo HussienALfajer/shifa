@@ -20,8 +20,8 @@ Boards `A11bSheetComponents`, `A11bSystem`, the frame of `A11bHome`.
 
 ## Decided while building
 - **Drawn animations, few packages** ([ADR-0065](../adr/0065-patient-app-built-with-fewer-packages.md), OD-286): no Rive, freezed or riverpod_lint; crash reports wait for the first distributed build.
-- **The store** is two tables (values and pending writes), each row with its part: the account or one link. The file opens only with SQLCipher and its 32-byte key; erased rows are overwritten and the log is truncated. A lost or wrong key means an empty store, never a crash. An error of the keystore itself wipes nothing until the third failed start.
-- **Pending writes** go one at a time in their order, with one key each, after a short time to undo; a refusal waits until the person has seen it; tries go from 30 s to 15 minutes, and at once when the line returns.
+- **The store** is four small tables: answers, documents and pending writes, each row with its part (the account, a person or one link), and facts about the app itself. The file opens only with SQLCipher and its 32-byte key; erased rows are overwritten and the log is truncated. A lost or wrong key means an empty store, never a crash. An error of the keystore itself wipes nothing until the third start in a row that fails, however often the patient tries again.
+- **Pending writes** go one at a time in their order, with one key each, after a short time to undo; a refusal waits until the person has seen it; one that keeps failing holds up only its own part; one whose answer was lost can no longer be taken back, because the clinic may have it; tries go from 30 s to 15 minutes, and at once when the line returns.
 - **The gate:** before anything else the app says «حدّث التطبيق», maintenance, or that it did not open. An app too old, or one whose server is away, still shows the stored appointments (criterion 57). The server's last word is kept, so it holds without a connection.
 - **A phone too old for the newest app** is told so instead of being sent to an update that it cannot install (`minSdk`, for A-11b-04 to serve).
 - **Android:** no backup and no transfer to another phone (the store's key cannot move with it), no clear text, signing from a file outside the repository; the identity `app.shifa.patient` is the owner's to settle before publication (OD-285).
@@ -33,6 +33,11 @@ Boards `A11bSheetComponents`, `A11bSystem`, the frame of `A11bHome`.
 - Criterion 33: goldens in `packages/shifa_ui/test/goldens/`, three text sizes, light and dark; labels and 48 dp in `patient_components_test.dart`.
 - Criteria 34, 57 (without a server): `test/app/`, `test/screens/`; the licences page credits the Solar icons. Criterion 36: the five tabs in `test/screens/shell_test.dart`.
 - Criterion 42: the clock that closes the file after 5 minutes away is ready and tested; the lock itself and its switch come with the file in A-11b-06.
+
+## Review
+- The reviewer's two blocking findings are fixed with tests: undo after a lost answer, and a first start cut short that never opened again. Also fixed: a clock put back, a sign-in page of a network taken for our server, a failing write that held up the others, erasing that waited for the network, the keystore given up by tapping, a lost key that the emulator check could not see, the API client missing from the job's paths.
+- The critic compared the screens with the drawings; fixed: red on a passing error, tones and glyphs of maintenance and the old phone, tab words that touched at twice the text size, glyphs that did not grow with the text, the turn before the first call, the bell on the tabs drawn with it, the licences list.
+- Kept as drawn: «افتح المحفوظ على هاتفي» and «افتح مواعيدي المحفوظة» name the same page. A-11b-05 says in the offline band since when what it shows was kept.
 
 ## Stopped at
 Everything in the plan is built.

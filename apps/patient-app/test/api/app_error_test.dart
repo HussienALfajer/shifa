@@ -37,7 +37,16 @@ void main() {
         type: type,
         requestOptions: RequestOptions(path: '/x'),
       );
-      expect(AppError.from(error), isA<OfflineError>(), reason: '$type');
+      expect(
+        AppError.from(error),
+        isA<OfflineError>().having(
+          (e) => e.unsent,
+          'unsent',
+          type == DioExceptionType.connectionError ||
+              type == DioExceptionType.connectionTimeout,
+        ),
+        reason: '$type',
+      );
     }
   });
 

@@ -61,7 +61,7 @@ jobs:
               mode=docs
             fi
             # The Android build of the patient app takes minutes and needs what goes into it.
-            if ! printf '%s\n' "$changed" | grep -qE '^"?(apps/patient-app/|packages/shifa_ui/|pubspec\.|\.fvmrc|\.github/workflows/ci\.yml|scripts[/](check-ap|lib/apk))'; then
+            if ! printf '%s\n' "$changed" | grep -qE '^"?(apps/patient-app/|packages/(shifa_ui|api_client_dart)/|pubspec\.|\.fvmrc|\.github/workflows/ci\.yml|scripts[/](check-ap|lib/apk))'; then
               android=false
             fi
             # Printed between stop-commands markers with a random token, so no file name can act

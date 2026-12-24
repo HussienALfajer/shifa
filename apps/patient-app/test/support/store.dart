@@ -36,19 +36,27 @@ class PhoneStore {
   }
 
   final Directory _directory;
+
+  /// The store's file.
+  File get file => opener.file;
   final keys = MemoryKeys();
   final clock = FixedClock.parse('2026-12-20T08:00:00Z');
   final _open = <PatientStore>{};
 
-  late final opener = StoreOpener(
+  late StoreOpener opener = _newOpener();
+
+  /// The app was stopped and starts again.
+  void restart() => opener = _newOpener();
+
+  StoreOpener _newOpener() => StoreOpener(
     directory: _directory,
     keys: keys,
     now: clock.now,
     background: false,
   );
 
-  Future<PatientStore> open({bool clearUnreadable = false}) async {
-    final store = await opener.open(clearUnreadable: clearUnreadable);
+  Future<PatientStore> open() async {
+    final store = await opener.open();
     _open.add(store);
     return store;
   }

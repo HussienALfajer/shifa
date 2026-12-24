@@ -50,7 +50,7 @@ class AppWordsAr extends AppWords {
       'sat': 'السبت',
       'other': 'الأحد',
     });
-    return '$_temp0$_temp1 $date · $time';
+    return '$_temp0$_temp1 $date · $time';
   }
 
   @override
@@ -95,10 +95,6 @@ class AppWordsAr extends AppWords {
   String get patientAppLicencesAll => 'كل المكونات';
 
   @override
-  String get patientAppLicencesNote =>
-      'القائمة الكاملة تُولَّد من مكونات التطبيق.';
-
-  @override
   String get patientAppLicencesTitle => 'رخص البرامج';
 
   @override
@@ -132,7 +128,7 @@ class AppWordsAr extends AppWords {
       'تصل الإشعارات في نسخة قادمة من التطبيق.';
 
   @override
-  String get patientAppOfflineBand => 'لا اتصال. ما تراه محفوظ على هاتفك.';
+  String get patientAppOfflineBand => 'لا اتصال بالإنترنت.';
 
   @override
   String get patientAppOpenSaved => 'افتح المحفوظ على هاتفي';

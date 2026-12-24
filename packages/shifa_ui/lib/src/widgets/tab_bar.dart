@@ -4,6 +4,7 @@ import 'package:shifa_ui/src/theme/metrics.dart';
 import 'package:shifa_ui/src/theme/theme.dart';
 import 'package:shifa_ui/src/widgets/glyph.dart';
 import 'package:shifa_ui/src/widgets/pressable.dart';
+import 'package:shifa_ui/src/widgets/text_roles.dart';
 
 /// One tab: its glyph and its word.
 @immutable
@@ -21,7 +22,8 @@ class ShifaTab {
 /// The bar at the bottom of the patient app's five main screens. The chosen
 /// tab has a fill behind its glyph and a heavier word, never colour alone.
 /// It clears the system's bottom inset. Its words stop growing at 1.6 times
-/// (as drawn), so five fit side by side; a screen reader reads them whole.
+/// (as drawn), and one that would touch its neighbour is drawn smaller; a
+/// screen reader reads them whole.
 class ShifaTabBar extends StatelessWidget {
   /// A bar of [tabs] with [selected] chosen.
   const new({
@@ -134,7 +136,7 @@ class _Tab extends StatelessWidget {
               duration: ShifaMotion.duration(context, shifa.motion.fast),
               curve: shifa.motion.standard,
               width: ShifaTokens.space13,
-              height: ShifaTokens.space7,
+              height: glyphBeside(context, ShifaTokens.space7),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected
@@ -144,21 +146,30 @@ class _Tab extends StatelessWidget {
                     : c.selectionStrong.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(shifa.shapes.radiusPill),
               ),
-              child: ShifaGlyph(tab.glyph, size: spacing.space6, color: fg),
+              child: ShifaGlyph(
+                tab.glyph,
+                size: glyphBeside(context, spacing.space6),
+                color: fg,
+              ),
             ),
             SizedBox(height: spacing.space05),
-            Text(
-              tab.label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.fade,
-              softWrap: false,
-              style: shifa.typography.paragraphCaption.copyWith(
-                color: fg,
-                height: shifa.typography.callTitle.height,
-                fontWeight: selected
-                    ? shifa.typography.titleSm.fontWeight
-                    : null,
+            Padding(
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: spacing.space1,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  tab.label,
+                  maxLines: 1,
+                  style: shifa.typography.paragraphCaption.copyWith(
+                    color: fg,
+                    height: shifa.typography.callTitle.height,
+                    fontWeight: selected
+                        ? shifa.typography.titleSm.fontWeight
+                        : null,
+                  ),
+                ),
               ),
             ),
           ],

@@ -29,7 +29,7 @@
   "@patientAppAppointmentWaiting": {
     "description": "patientApp.appointmentWaiting"
   },
-  "patientAppAppointmentWhen": "{day, select, today {اليوم } tomorrow {غدًا } other {}}{weekday, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {date} · {time}",
+  "patientAppAppointmentWhen": "{day, select, today {اليوم } tomorrow {غدًا } other {}}{weekday, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {date} · {time}",
   "@patientAppAppointmentWhen": {
     "description": "patientApp.appointmentWhen",
     "placeholders": {
@@ -105,10 +105,6 @@
   "@patientAppLicencesAll": {
     "description": "patientApp.licencesAll"
   },
-  "patientAppLicencesNote": "القائمة الكاملة تُولَّد من مكونات التطبيق.",
-  "@patientAppLicencesNote": {
-    "description": "patientApp.licencesNote"
-  },
   "patientAppLicencesTitle": "رخص البرامج",
   "@patientAppLicencesTitle": {
     "description": "patientApp.licencesTitle"
@@ -154,7 +150,7 @@
   "@patientAppNotificationsNotYetText": {
     "description": "patientApp.notificationsNotYetText"
   },
-  "patientAppOfflineBand": "لا اتصال. ما تراه محفوظ على هاتفك.",
+  "patientAppOfflineBand": "لا اتصال بالإنترنت.",
   "@patientAppOfflineBand": {
     "description": "patientApp.offlineBand"
   },

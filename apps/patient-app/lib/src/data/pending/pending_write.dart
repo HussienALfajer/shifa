@@ -9,6 +9,7 @@ class PendingWrite {
     required this.body,
     required this.createdAt,
     required this.sendAfter,
+    this.mayHaveArrived = false,
     this.refused,
   });
 
@@ -30,6 +31,10 @@ class PendingWrite {
 
   /// Not sent before this: the time in which it can be taken back.
   final DateTime sendAfter;
+
+  /// Sent at least once without learning what came of it: it can no longer be
+  /// taken back here, because the clinic may have it.
+  final bool mayHaveArrived;
 
   /// The server's code when it said no; kept until the patient has read it.
   final String? refused;

@@ -70,8 +70,8 @@ final Map<String, Map<String, Widget>> samples = {
     ),
     'as it was': ShifaTurnCard(
       number: 31,
-      now: null,
-      ahead: null,
+      now: 27,
+      ahead: 3,
       status: const ShifaBadge(
         label: 'كما كان 09:12',
         tone: ShifaStatusTone.warning,
@@ -93,7 +93,11 @@ final Map<String, Map<String, Widget>> samples = {
       number: 131,
       now: null,
       ahead: null,
-      status: ShifaBadge(label: 'لم يبدأ بعد', tone: ShifaStatusTone.neutral),
+      status: ShifaBadge(
+        label: 'لم يبدأ بعد',
+        tone: ShifaStatusTone.neutral,
+        glyph: ShifaGlyphs.clock,
+      ),
     ),
   },
   'call_view': {
@@ -107,7 +111,7 @@ final Map<String, Map<String, Widget>> samples = {
   'booked_mark': {'booked': const Center(child: ShifaBookedMark())},
   'appointment_card': {
     'to confirm': ShifaAppointmentCard(
-      when: 'غدًا الخميس 24/12 · 10:15',
+      when: 'غدًا الخميس 24/12 · 10:15',
       person: people[2].name,
       doctor: '$_doctor · طب عام',
       place: _clinic,

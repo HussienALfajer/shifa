@@ -29,8 +29,12 @@ sealed class AppError implements Exception {
 
 /// No connection: what is kept on the phone is shown.
 final class OfflineError extends AppError {
-  /// No connection.
-  const new();
+  /// No connection; [unsent] when the request never left the phone.
+  const new({this.unsent = false});
+
+  /// Whether the server cannot have received the request. When false its
+  /// answer may have been lost: what was asked may have happened.
+  final bool unsent;
 }
 
 /// This version is older than the oldest one the server answers (426).
@@ -99,7 +103,7 @@ AppError _fromDio(DioException error) {
   if (response == null) {
     return switch (error.type) {
       DioExceptionType.connectionError ||
-      DioExceptionType.connectionTimeout ||
+      DioExceptionType.connectionTimeout => const OfflineError(unsent: true),
       DioExceptionType.sendTimeout ||
       DioExceptionType.receiveTimeout => const OfflineError(),
       _ => const ServerError(),

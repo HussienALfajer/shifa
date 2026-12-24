@@ -112,15 +112,15 @@ void main() {
       ).replaceAll(RegExp('[\u2066\u2069]'), '');
       expect(
         text(DateTime.utc(2026, 12, 23, 15)),
-        'اليوم الأربعاء 23/12 · 18:00',
+        'اليوم الأربعاء 23/12 · 18:00',
       );
       expect(
         text(DateTime.utc(2026, 12, 24, 7, 15)),
-        'غدًا الخميس 24/12 · 10:15',
+        'غدًا الخميس 24/12 · 10:15',
       );
       // 22:30 in London is already the next day there.
-      expect(text(DateTime.utc(2026, 12, 24, 22, 30)), 'الجمعة 25/12 · 01:30');
-      expect(text(DateTime.utc(2026, 12, 27, 7)), 'الأحد 27/12 · 10:00');
+      expect(text(DateTime.utc(2026, 12, 24, 22, 30)), 'الجمعة 25/12 · 01:30');
+      expect(text(DateTime.utc(2026, 12, 27, 7)), 'الأحد 27/12 · 10:00');
     });
   });
 }

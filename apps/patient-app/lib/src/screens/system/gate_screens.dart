@@ -46,7 +46,7 @@ class UpdateScreen extends ConsumerWidget {
     if (gate case GateUpdate(phoneTooOld: true)) {
       return StateScreen(
         glyph: ShifaGlyphs.device,
-        tone: ShifaIconBoxTone.warning,
+        tone: ShifaIconBoxTone.quiet,
         title: words.patientAppPhoneOldTitle,
         lines: [words.patientAppPhoneOldText],
         actions: [
@@ -96,8 +96,8 @@ class MaintenanceScreen extends ConsumerWidget {
     final gate = ref.watch(appGateProvider.select((state) => state.gate));
     final until = gate is GateMaintenance ? gate.until : null;
     return StateScreen(
-      glyph: ShifaGlyphs.clock,
-      tone: ShifaIconBoxTone.warning,
+      glyph: ShifaGlyphs.settings,
+      tone: ShifaIconBoxTone.quiet,
       title: words.patientAppMaintenanceTitle,
       lines: [
         if (until != null)
@@ -128,6 +128,7 @@ class SignedOutScreen extends ConsumerWidget {
     final expired = gate is! GateSignedOut || gate.reason == SessionEnd.expired;
     return StateScreen(
       glyph: ShifaGlyphs.lock,
+      tone: ShifaIconBoxTone.quiet,
       title: words.patientAppExpiredTitle,
       lines: [
         if (expired)
@@ -182,7 +183,7 @@ class ErrorScreen extends StatelessWidget {
     final onHome = this.onHome;
     return StateScreen(
       glyph: ShifaGlyphs.warning,
-      tone: ShifaIconBoxTone.danger,
+      tone: ShifaIconBoxTone.warning,
       title: words.patientAppErrorTitle,
       lines: ['${words.patientAppErrorText}$support'],
       actions: [

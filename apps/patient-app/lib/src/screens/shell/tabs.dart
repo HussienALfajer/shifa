@@ -13,13 +13,7 @@ class HomeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppName,
-    actions: [
-      ShifaIconButton(
-        glyph: ShifaGlyphs.bell,
-        label: context.words.patientAppInboxOpen,
-        onPressed: () => context.push(Routes.inbox),
-      ),
-    ],
+    actions: const [_Bell()],
     child: const NotYet(glyph: ShifaGlyphs.home),
   );
 }
@@ -32,6 +26,7 @@ class AppointmentsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppTabAppointments,
+    actions: const [_Bell()],
     child: const NotYet(glyph: ShifaGlyphs.calendar),
   );
 }
@@ -44,6 +39,7 @@ class SearchTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppTabSearch,
+    actions: const [_Bell()],
     child: const NotYet(glyph: ShifaGlyphs.search),
   );
 }
@@ -68,6 +64,7 @@ class AccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppTabAccount,
+    actions: const [_Bell()],
     child: Column(
       spacing: context.shifa.spacing.space6,
       children: [
@@ -83,6 +80,18 @@ class AccountTab extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// The way to the inbox, on the tabs drawn with it (all but «ملفي»).
+class _Bell extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => ShifaIconButton(
+    glyph: ShifaGlyphs.bell,
+    label: context.words.patientAppInboxOpen,
+    onPressed: () => context.push(Routes.inbox),
   );
 }
 

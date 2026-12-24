@@ -132,7 +132,7 @@ abstract class AppWords {
   /// patientApp.appointmentWhen
   ///
   /// In ar, this message translates to:
-  /// **'{day, select, today {اليوم } tomorrow {غدًا } other {}}{weekday, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {date} · {time}'**
+  /// **'{day, select, today {اليوم } tomorrow {غدًا } other {}}{weekday, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {date} · {time}'**
   String patientAppAppointmentWhen({
     required String date,
     required String day,
@@ -212,12 +212,6 @@ abstract class AppWords {
   /// **'كل المكونات'**
   String get patientAppLicencesAll;
 
-  /// patientApp.licencesNote
-  ///
-  /// In ar, this message translates to:
-  /// **'القائمة الكاملة تُولَّد من مكونات التطبيق.'**
-  String get patientAppLicencesNote;
-
   /// patientApp.licencesTitle
   ///
   /// In ar, this message translates to:
@@ -281,7 +275,7 @@ abstract class AppWords {
   /// patientApp.offlineBand
   ///
   /// In ar, this message translates to:
-  /// **'لا اتصال. ما تراه محفوظ على هاتفك.'**
+  /// **'لا اتصال بالإنترنت.'**
   String get patientAppOfflineBand;
 
   /// patientApp.openSaved

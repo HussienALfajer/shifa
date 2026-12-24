@@ -15,6 +15,7 @@ class ShifaTurnLabels {
     this.now = 'الآن',
     this.ahead = 'أمامك',
     this.expected = 'الوقت المتوقع',
+    this.notStarted = 'لم يبدأ',
   });
 
   /// The card's title.
@@ -31,6 +32,9 @@ class ShifaTurnLabels {
 
   /// About when I go in.
   final String expected;
+
+  /// In place of the number inside, before the first call.
+  final String notStarted;
 }
 
 /// My turn today on the home screen: my number, the number inside, how many
@@ -102,7 +106,11 @@ class ShifaTurnCard extends StatelessWidget {
           ShifaFigures(
             figures: [
               (label: labels.mine, value: '$number', mine: true),
-              (label: labels.now, value: '${now ?? unknown}', mine: false),
+              (
+                label: labels.now,
+                value: '${now ?? labels.notStarted}',
+                mine: false,
+              ),
               (label: labels.ahead, value: '${ahead ?? unknown}', mine: false),
             ],
           ),
@@ -197,7 +205,7 @@ class ShifaTurnView extends StatelessWidget {
               figures: [
                 (
                   label: labels.now,
-                  value: '${now ?? ShifaTurnCard.unknown}',
+                  value: '${now ?? labels.notStarted}',
                   mine: false,
                 ),
                 (

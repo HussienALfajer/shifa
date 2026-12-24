@@ -1,5 +1,7 @@
 // What the patient meets first (spec A-11b, criteria 31, 34, 43, 57): the app,
 // or the screen in front of it, decided without waiting for the network.
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/api/api_client.dart';
@@ -66,11 +68,13 @@ void main() {
     test('too old is still known without a connection', () async {
       final app = await keeping({'oldest': '2.0.0'});
       await app.state.store!.putDoc(linkA1, 'appointment', 'a', const {});
-      await app.disk.close(app.state.store!);
+      app.container.dispose();
+      await pumpEventQueue();
 
-      final again = await app.disk.open();
-      expect(await again.meta('app_config'), contains('2.0.0'));
-      expect(await again.docs('appointment'), hasLength(1));
+      final again = TestApp(disk: app.disk..restart())..api.offline = true;
+      await again.start();
+      expect(again.gate, isA<GateUpdate>());
+      expect(await again.state.store!.docs('appointment'), hasLength(1));
     });
 
     test('any answer 426 closes the app, and what is kept stays', () async {
@@ -136,6 +140,27 @@ void main() {
       );
     }
 
+    test('a write on its way does not hold up the erasing', () async {
+      final never = Completer<PendingOutcome>();
+      final app = TestApp(handlers: {'k': (_) => never.future});
+      await app.start();
+      final key = app.disk.keys.key;
+      await app.state.queue!.add(
+        commandId: 'c1',
+        part: linkA1,
+        kind: 'k',
+        body: const {},
+      );
+      await app.settle();
+      await app.notifier.endSession(SessionEnd.ended);
+      expect(app.gate, isA<GateSignedOut>());
+      expect(app.disk.keys.key, isNot(key));
+      // Its answer comes after all, to a store that is gone.
+      never.complete(const PendingDone());
+      await app.settle();
+      expect(await app.state.store!.pending(), isEmpty);
+    });
+
     test('a 401 without our code erases nothing', () async {
       final app = TestApp()
         ..api.answers['/patient/x'] = (401, envelope('unauthorized'));
@@ -163,14 +188,14 @@ void main() {
       expect(await app.state.store!.docs('home'), hasLength(1));
     });
 
-    test('after three failures it starts again empty', () async {
+    test('trying again and again erases nothing', () async {
       final app = TestApp();
       app.disk.keys.unreadable = true;
       await app.start();
-      await app.notifier.retry();
+      for (var i = 0; i < 5; i++) {
+        await app.notifier.retry();
+      }
       expect(app.gate, isA<GateFailed>());
-      await app.notifier.retry();
-      expect(app.gate, isA<GateOpen>());
     });
   });
 
@@ -180,7 +205,7 @@ void main() {
     app = TestApp(
       handlers: {
         'k': (write) async {
-          if (app.api.offline) return const PendingLater();
+          if (app.api.offline) return const PendingLater.unsent();
           sent.add(write.commandId);
           return const PendingDone();
         },

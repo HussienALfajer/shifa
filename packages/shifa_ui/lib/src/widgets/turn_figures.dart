@@ -8,8 +8,8 @@ import 'package:shifa_ui/src/theme/theme.dart';
 typedef ShifaFigure = ({String label, String value, bool mine});
 
 /// The figures of a turn side by side, or one under another when the text is
-/// so large that a value would not fit its cell. Not exported: the turn card
-/// and the whole turn share it.
+/// so large that a value or its label would not fit its cell. Not exported:
+/// the turn card and the whole turn share it.
 class ShifaFigures extends StatelessWidget {
   /// Shows [figures].
   const new({required this.figures, super.key});
@@ -30,8 +30,14 @@ class ShifaFigures extends StatelessWidget {
         final cell =
             (box.maxWidth - gap * (figures.length - 1)) / figures.length -
             shifa.spacing.space2;
+        final label = shifa.typography.paragraphCaption;
         final widest = figures
-            .map((f) => _width(context, f.value, value))
+            .expand(
+              (f) => [
+                _width(context, f.value, value),
+                _width(context, f.label, label),
+              ],
+            )
             .reduce(math.max);
         final cells = [
           for (final figure in figures)

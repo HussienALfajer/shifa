@@ -50,9 +50,16 @@ class SavedScreen extends ConsumerWidget {
             AsyncValue(value: SavedAppointments(:final items, :final savedAt))
                 when items.isNotEmpty && savedAt != null =>
               ListView.separated(
-                padding: EdgeInsetsDirectional.all(spacing.space4),
+                padding: EdgeInsetsDirectional.symmetric(
+                  horizontal: spacing.space4,
+                  vertical: spacing.space5,
+                ),
                 itemCount: items.length + 1,
-                separatorBuilder: (_, _) => SizedBox(height: spacing.space3),
+                separatorBuilder: (_, i) => SizedBox(
+                  height: i == items.length - 1
+                      ? spacing.space5
+                      : spacing.space3,
+                ),
                 itemBuilder: (context, i) => i < items.length
                     ? _card(words, items[i], now)
                     : _AsOf(savedAt: savedAt, tooOld: tooOld),

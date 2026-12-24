@@ -4342,7 +4342,6 @@ export type PatientAppKey =
   | 'inboxOpen'
   | 'inboxTitle'
   | 'licencesAll'
-  | 'licencesNote'
   | 'licencesTitle'
   | 'loading'
   | 'maintenanceText'

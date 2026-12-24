@@ -31,7 +31,12 @@ Dio buildDio({
           },
           onError: (error, handler) {
             if (error.type != DioExceptionType.cancel) {
-              _signalsOf(AppError.from(error)).forEach(signals.add);
+              // Nothing answered: also a network that asks for a sign-in
+              // page and breaks the secure line. That is no connection.
+              (error.response == null
+                      ? const [ServerUnreached()]
+                      : _signalsOf(AppError.from(error)))
+                  .forEach(signals.add);
             }
             handler.next(error);
           },

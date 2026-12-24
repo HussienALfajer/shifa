@@ -7,7 +7,7 @@ ADR-0012 listed libraries before the app existed. Building the shell (slice A-11
 
 ## Decision
 - **No Rive.** The two signature animations are drawn in Flutter with our tokens (`packages/shifa_ui`), with a still picture when the phone asks for less motion.
-- **No code generation in the app:** no freezed, riverpod_generator or drift tables. Models are plain classes, states are sealed classes, the store is two tables read with SQL. Generated Dart is the API client and the words, both checked by the drift checks.
+- **No code generation in the app:** no freezed, riverpod_generator or drift tables. Models are plain classes, states are sealed classes, the store is four small tables read with SQL. Generated Dart is the API client and the words, both checked by the drift checks.
 - **No riverpod_lint for now:** it is an analyzer plugin tied to its own analyzer release, and the workspace already pins one for the client's generators.
 - **No sentry_flutter yet:** crash reports are added with the first distributed build, and only after a scrubber proves that no patient data leaves the phone.
 - The rest of ADR-0012 stands: the layers, Riverpod 3, go_router, drift on SQLCipher, flutter_secure_storage, very_good_analysis.

@@ -21,7 +21,7 @@ class FakeServer {
   Completer<void>? hold;
 
   Future<PendingOutcome> send(PendingWrite write) async {
-    if (!reachable) return const PendingLater();
+    if (!reachable) return const PendingLater.unsent();
     received.add(write.commandId);
     await hold?.future;
     if (refuses[write.commandId] case final code?) return PendingRefused(code);
@@ -121,6 +121,20 @@ void main() {
     expect(server.received, ['c1', 'c2', 'c3']);
   });
 
+  test('a connection back during a failing round is not missed', () async {
+    server
+      ..loseAnswer = true
+      ..hold = Completer();
+    await add('c1');
+    await pumpEventQueue();
+    final back = queue.flush();
+    server
+      ..loseAnswer = false
+      ..hold!.complete();
+    await back;
+    expect(await store.pending(), isEmpty);
+  });
+
   test('one added while another is on its way follows it', () async {
     server.hold = Completer();
     await add('c1');
@@ -149,6 +163,39 @@ void main() {
     expect((await store.pending()).single.refused, 'too_late');
     await queue.acknowledge('c1');
     expect(await store.pending(), isEmpty);
+  });
+
+  test('one that keeps failing holds up only its own part', () async {
+    queue = PendingQueue(
+      store,
+      now: phone.clock.now,
+      handlers: {
+        cancel: (write) async => write.commandId == 'bad'
+            ? const PendingLater()
+            : await server.send(write),
+      },
+    );
+    await add('bad');
+    await add('after');
+    await queue.add(commandId: 'other', part: linkB1, kind: cancel, body: {});
+    await queue.flush();
+    expect(server.received, ['other']);
+    expect(await store.pending(), hasLength(2));
+  });
+
+  test('a clock put back holds nothing', () async {
+    server.reachable = false;
+    var now = phone.clock.now().add(const Duration(hours: 1));
+    queue = PendingQueue(
+      store,
+      handlers: {cancel: server.send},
+      now: () => now,
+    );
+    await add('c1', undoFor: const Duration(seconds: 10));
+    now = phone.clock.now();
+    server.reachable = true;
+    await queue.flush();
+    expect(server.received, ['c1']);
   });
 
   test('a handler that breaks keeps the write', () async {
@@ -207,6 +254,25 @@ void main() {
       await queue.flush();
       expect(server.received, ['c1']);
       expect(await queue.takeBack('c1'), isFalse);
+    });
+
+    test('made offline and tried in vain, it still can be', () async {
+      server.reachable = false;
+      await add('c1');
+      await queue.flush();
+      expect(await queue.takeBack('c1'), isTrue);
+      expect(await store.pending(), isEmpty);
+    });
+
+    test('not after a lost answer: the clinic may have it', () async {
+      server.loseAnswer = true;
+      await add('c1');
+      await queue.flush();
+      expect(await queue.takeBack('c1'), isFalse);
+      server.reachable = false;
+      await queue.flush();
+      expect(await queue.takeBack('c1'), isFalse, reason: 'still not known');
+      expect(await store.pending(), hasLength(1));
     });
 
     test('it cannot be stopped once it is on its way', () async {

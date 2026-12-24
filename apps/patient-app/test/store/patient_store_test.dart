@@ -10,6 +10,7 @@ import 'package:patient_app/src/data/store/store_database.dart';
 import 'package:patient_app/src/data/store/store_key.dart';
 import 'package:patient_app/src/data/store/store_opener.dart';
 import 'package:patient_app/src/data/store/store_part.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../support/store.dart';
 
@@ -143,14 +144,72 @@ void main() {
       expect(await (await phone.open()).docs('home'), hasLength(1));
     });
 
-    test('that never answers is given up only when asked to', () async {
+    test('one good start forgets the failed ones', () async {
       final phone = PhoneStore();
       await phone.close(await phone.open());
+      for (var i = 0; i < 3; i++) {
+        phone
+          ..restart()
+          ..keys.unreadable = true;
+        await expectLater(phone.open(), throwsA(isA<StoreKeyUnreadable>()));
+        phone
+          ..restart()
+          ..keys.unreadable = false;
+        await phone.close(await phone.open());
+      }
+    });
+
+    test('that never answers is given up at the third start', () async {
+      final phone = PhoneStore();
+      final before = await phone.open();
+      await before.putDoc(account, 'home', 'home', const {});
+      await phone.close(before);
       phone.keys.unreadable = true;
-      final store = await phone.open(clearUnreadable: true);
+      for (var start = 1; start < 3; start++) {
+        phone.restart();
+        for (var tap = 0; tap < 5; tap++) {
+          await expectLater(phone.open(), throwsA(isA<StoreKeyUnreadable>()));
+        }
+      }
+      phone.restart();
+      final store = await phone.open();
       expect(await store.docs('home'), isEmpty);
       expect(phone.keys.key, hasLength(storeKeyBytes));
     });
+  });
+
+  test('a first start that was cut short is finished by the next', () async {
+    final phone = PhoneStore();
+    final key = phone.keys.key = newStoreKey();
+    final hex = key.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    sqlite3.open(phone.file.path)
+      ..execute('PRAGMA key = "x\'$hex\'"')
+      ..execute(
+        'CREATE TABLE doc (part TEXT NOT NULL, kind TEXT NOT NULL, '
+        'id TEXT NOT NULL, body TEXT NOT NULL, saved_at INTEGER NOT NULL, '
+        'PRIMARY KEY (part, kind, id)) WITHOUT ROWID',
+      )
+      ..close();
+    final store = await phone.open();
+    await store.putDoc(account, 'home', 'home', const {});
+    expect(await store.docs('home'), hasLength(1));
+  });
+
+  test('the first bytes of the file tell one store from another', () async {
+    // scripts/check-app-start.mjs compares them between two starts.
+    List<int> salt(PhoneStore phone) =>
+        phone.file.readAsBytesSync().take(16).toList();
+    final phone = PhoneStore();
+    final store = await phone.open();
+    final first = salt(phone);
+    expect(first, hasLength(16));
+    await store.putDoc(account, 'home', 'home', const {});
+    await phone.close(store);
+    final again = await phone.open();
+    expect(salt(phone), first);
+    await phone.destroy(again);
+    await phone.open();
+    expect(salt(phone), isNot(first));
   });
 
   group('erasing', () {

@@ -105,10 +105,11 @@ class FakeNetwork implements NetworkChanges {
 
 /// The whole app on a fake phone, server and network, with a real store.
 class TestApp {
-  new({FakePhone? phone, this.handlers = const {}})
-    : phone = phone ?? FakePhone();
+  new({FakePhone? phone, PhoneStore? disk, this.handlers = const {}})
+    : phone = phone ?? FakePhone(),
+      disk = disk ?? PhoneStore();
 
-  final PhoneStore disk = PhoneStore();
+  final PhoneStore disk;
   final api = FakeApi();
   final network = FakeNetwork();
   final FakePhone phone;

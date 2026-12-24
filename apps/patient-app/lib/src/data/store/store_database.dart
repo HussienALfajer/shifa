@@ -3,28 +3,31 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
+// «IF NOT EXISTS»: the phone may stop between a table and the version that is
+// written after the last one, and the next start makes the rest.
 const _schema = [
   '''
-  CREATE TABLE doc (
+  CREATE TABLE IF NOT EXISTS doc (
     part TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
     body TEXT NOT NULL, saved_at INTEGER NOT NULL,
     PRIMARY KEY (part, kind, id)
   ) WITHOUT ROWID''',
-  'CREATE INDEX doc_kind ON doc (kind)',
+  'CREATE INDEX IF NOT EXISTS doc_kind ON doc (kind)',
   '''
-  CREATE TABLE file (
+  CREATE TABLE IF NOT EXISTS file (
     part TEXT NOT NULL, id TEXT NOT NULL, media_type TEXT NOT NULL,
     bytes BLOB NOT NULL, saved_at INTEGER NOT NULL,
     PRIMARY KEY (part, id)
   )''',
   '''
-  CREATE TABLE pending (
+  CREATE TABLE IF NOT EXISTS pending (
     seq INTEGER PRIMARY KEY AUTOINCREMENT, command_id TEXT NOT NULL UNIQUE,
     part TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL,
-    created_at INTEGER NOT NULL, send_after INTEGER NOT NULL, refused TEXT
+    created_at INTEGER NOT NULL, send_after INTEGER NOT NULL,
+    may_have_arrived INTEGER NOT NULL DEFAULT 0, refused TEXT
   )''',
   '''
-  CREATE TABLE meta (
+  CREATE TABLE IF NOT EXISTS meta (
     name TEXT PRIMARY KEY, value TEXT NOT NULL
   ) WITHOUT ROWID''',
 ];
