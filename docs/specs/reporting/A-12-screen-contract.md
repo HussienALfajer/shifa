@@ -61,6 +61,20 @@ What the shapes above became; the drawings are unchanged.
 - **The Excel file** has what the page has: the figures, one sheet for each group and one for the rows, an amount beside its currency. The drawing's «الخدمة» and «الطبيب» on every row and the column of the previous period are only there where the report's own rows have them.
 - The `revenue` and `expenses` reports gain `doctorPayouts`, beside the figures and never in them (without a rate: in `unconverted[]`); `rounding` gains the payouts' fractions; the sessions and the Z report gain `doctor_payout`; the home gains `unapproved`.
 
+### As built in A-12-05
+Where the pages differ from the drawings, because the API has no such data (each in the backlog):
+- Revenue: «المقبوض بعملاته» lists each currency in its own amount, without an equivalent beside it; the table has no column of the previous period; the doctors' payouts are one line under the figures.
+- Expenses: no column for each currency, no grouping by currency and no count of expenses without a photo.
+- Installments: the chips are the API's `basis` (due, overdue) and the tiles are the remaining and the count.
+- Sessions: a difference nobody approved says «دون موافقة», without a warning: a small one needs no approval, and the report does not say which are waiting. The home's card shows the number of closings, not of those with a difference.
+- Unbooked follow-ups: no phone beside the name; the patient's file is one press away.
+- The home's card of the follow-ups shows `unbooked` (it was `attended`), as drawn.
+- What needs attention opens its report over the days it was counted in: follow-ups from 14 days back to 3 ahead, drawers of the last 30 days, every branch and doctor.
+- 403 with a branch chosen says that the report is closed in that branch and offers every branch.
+- «ملفاتي»: no button to delete a file; a file leaves after 24 hours.
+- The appointments also group by weekday and by how early they were booked, as the API offers.
+- A chart draws at most twelve bars; the table under it has every group.
+
 ## Drawings
 "Shifa Screens · Clinic web", page "Proposals", below the A-09 rows: `A12Home`, `A12Report`, `A12Files`, `A12Statements`, `A12MyStatement`, `A12Export` (each with `…Tablet` and `…Phone`), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 

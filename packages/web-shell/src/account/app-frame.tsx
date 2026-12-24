@@ -33,6 +33,7 @@ import { BRANCHES, useLimit } from '../capabilities.ts';
 import { KeptTray } from '../clinical/device/tray.tsx';
 import { UploadTray } from '../clinical/files/tray.tsx';
 import { isSupport } from '../guard.ts';
+import { reportsAccess } from '../reporting/data.ts';
 import { schedulingAccess } from '../scheduling/data.ts';
 import { OwnerSupportBanners } from '../support/owner-support.tsx';
 import { ReadOnlyRefused, SupportSessionBanner } from '../support/support-banner.tsx';
@@ -57,6 +58,7 @@ type Place =
   | 'scheduling'
   | 'myHours'
   | 'billing'
+  | 'reports'
   | 'papers';
 
 /** The owner's places: a member has no item for them. */
@@ -78,6 +80,7 @@ const ITEMS: {
     | '/settings/scheduling/hours'
     | '/account/hours'
     | '/billing'
+    | '/reports'
     | '/papers';
   icon: IconName;
   key: CommonKey;
@@ -98,6 +101,8 @@ const ITEMS: {
   { place: 'myQueue', to: '/queue/mine', icon: 'users', key: 'navMyQueue' },
   // A-06-10: «الحسابات» with `billing.view`.
   { place: 'billing', to: '/billing', icon: 'wallet-money', key: 'navBilling' },
+  // A-12-05: «التقارير» with any report's key.
+  { place: 'reports', to: '/reports', icon: 'chart', key: 'navReports' },
   // A-08-08: «أوراق اليوم» with `clinical.documents.print`.
   { place: 'papers', to: '/papers', icon: 'printer', key: 'navPapers' },
   { place: 'team', to: '/team', icon: 'users', key: 'navTeam' },
@@ -187,6 +192,7 @@ export function AppFrame({
     (place !== 'scheduling' || schedules.manage || schedules.setup || schedules.queueSetup) &&
     (place !== 'myHours' || schedules.ownOnly) &&
     (place !== 'billing' || session?.permissions.includes('billing.view') === true) &&
+    (place !== 'reports' || reportsAccess(session).view) &&
     // A support session prints nothing.
     (place !== 'papers' ||
       (session?.permissions.includes('clinical.documents.print') === true && !support));

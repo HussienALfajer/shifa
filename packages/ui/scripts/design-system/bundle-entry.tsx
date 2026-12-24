@@ -58,6 +58,7 @@ import {
   ToggleChip,
 } from './compound-a08.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
+import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -151,6 +152,9 @@ const COMPONENTS = {
   VolumeSlider,
   PlayButton,
   CallConfirm,
+  FigureTile,
+  ReportChart,
+  ReportTable,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;
