@@ -107,5 +107,13 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ruler .mk i{display:block;border-top:.4mm solid #1d2a26}
 .paper.ruler.a5{padding:70mm 10mm 0 0;padding-inline-start:50mm}
 .paper.ruler.a4{padding:70mm 16mm 0 0;padding-inline-start:50mm}
+.paper.poster{align-items:center;gap:5mm;padding:12mm;text-align:center}
+.poster .name{font-size:1.3em;font-weight:700}
+.poster h1{margin:0;color:#1f6f5c;font-size:2.5em;line-height:1.4;font-weight:700}
+.poster .qr{display:block;width:88mm;height:88mm}
+.poster.a5 .qr{width:66mm;height:66mm}
+.poster p{margin:0;font-size:1.15em;line-height:1.7}
+.poster .number{font-size:1.7em}
+.poster .small{font-size:.95em}
 @media screen{.paper+.paper,.doc+.doc{margin-top:6mm}}
 `;

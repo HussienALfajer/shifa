@@ -144,6 +144,12 @@ export {
 } from './empty-state/empty-state.tsx';
 export { Field, type FieldProps } from './field/field.tsx';
 export {
+  FigureTile,
+  type FigureTileProps,
+  FigureTiles,
+  type FigureTrend,
+} from './figure-tile/figure-tile.tsx';
+export {
   Form,
   FormField,
   type FormFieldControl,
@@ -190,6 +196,7 @@ export {
   Submenu,
   type SubmenuProps,
 } from './menu/menu.tsx';
+export * from './messaging.ts';
 export { MultiCombobox, type MultiComboboxProps } from './multi-combobox/multi-combobox.tsx';
 export { NumberInput, type NumberInputProps } from './number-input/number-input.tsx';
 export { OtpInput, type OtpInputProps } from './otp-input/otp-input.tsx';
@@ -277,6 +284,19 @@ export {
   type RecordListSize,
   type RecordListTool,
 } from './record-list/record-list.tsx';
+export {
+  ReportChart,
+  type ReportChartItem,
+  type ReportChartProps,
+  type ReportChartValue,
+} from './report-chart/report-chart.tsx';
+export {
+  type ReportCellTone,
+  ReportTable,
+  type ReportTableCell,
+  type ReportTableProps,
+  type ReportTableRow,
+} from './report-table/report-table.tsx';
 export {
   SegmentedControl,
   type SegmentedControlItem,

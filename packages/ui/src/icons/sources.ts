@@ -30,6 +30,8 @@ export const SOLAR_UI = {
   'caret-down': { solar: 'alt-arrow-down' },
   'caret-forward': { solar: 'alt-arrow-right' },
   'caret-up': { solar: 'alt-arrow-up' },
+  // A-12-05: «التقارير» in the navigation.
+  chart: { solar: 'chart-2' },
   check: { solar: 'check' },
   'check-circle': { solar: 'check-circle' },
   clock: { solar: 'clock-circle' },
@@ -37,6 +39,8 @@ export const SOLAR_UI = {
   // A-01-10: copy and share of a value shown once (CopyField).
   copy: { solar: 'copy' },
   dots: { solar: 'menu-dots' },
+  // A-12-05: a report's file.
+  download: { solar: 'download-minimalistic' },
   eye: { solar: 'eye' },
   'eye-slash': { solar: 'eye-closed' },
   'file-text': { solar: 'document-text' },

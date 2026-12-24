@@ -30,6 +30,12 @@
   --container-week-strip-wide: 480px;
 }
 
+/* MessageTaskRow's own width from which its actions stand beside the words (A-09-05): four buttons,
+ * the hour and a full name fit in one line. `@message-row:` is the variant. */
+@theme {
+  --container-message-row: 640px;
+}
+
 /* CalendarGrid's blocks (A-04-01) draw their type and «إضافي» mark from data attributes. A
  * block's name says time, name, type and mark in order; axe (WCAG 2.5.3) wants the words seen to
  * run in that order too, and its icon-ligature check drops Arabic words at random, so the block

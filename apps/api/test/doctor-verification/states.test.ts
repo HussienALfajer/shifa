@@ -328,7 +328,8 @@ describe('the audit', () => {
     ]) {
       expect(events.has(`verification.${event}` as never), event).toBe(true);
     }
-    const text = JSON.stringify(rows);
+    // Without the random ids: one of them may hold «4471» by chance.
+    const text = JSON.stringify(rows).replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'id');
     for (const typed of ['رنا', 'أحمد', '4471', 'واضحة', 'الترخيص', 'احمد']) {
       expect(text.includes(typed), typed).toBe(false);
     }

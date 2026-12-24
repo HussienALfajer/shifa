@@ -74,8 +74,10 @@ export const PARTS: Record<string, string> = {
   ToolbarSeparator: 'Toolbar',
   AlertChipList: 'AlertChip',
   PrescriptionLineList: 'PrescriptionLine',
+  FigureTiles: 'FigureTile',
   Sparkline: 'VitalTile',
   SoundResult: 'SoundState',
+  NoticeBell: 'NoticeItem',
 };
 
 /** Cards of the design system that stand for a provider export, by the provider's name. */

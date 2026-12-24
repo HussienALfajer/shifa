@@ -8,7 +8,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { type QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
-import { billingKey, QUIET } from './data.ts';
+import { billingKey, QUIET, reportsKey } from './data.ts';
 import { type BillingOutcome, sendBilling } from './errors.ts';
 import { type Command, type Invoice, invoiceKey } from './invoice-data.ts';
 
@@ -35,6 +35,7 @@ export const balanceKey = (tenantId: string, patientId: string) =>
 export function settleInvoices(queryClient: QueryClient, tenantId: string, invoices: Invoice[]) {
   const ids = new Set(invoices.map((inv) => inv.id));
   for (const inv of invoices) queryClient.setQueryData(invoiceKey(tenantId, inv.id), inv);
+  void queryClient.invalidateQueries({ queryKey: reportsKey(tenantId) });
   const one = invoiceKey(tenantId, '').slice(0, -1);
   void queryClient.invalidateQueries({
     queryKey: billingKey(tenantId),
