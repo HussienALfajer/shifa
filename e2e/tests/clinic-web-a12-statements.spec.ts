@@ -67,7 +67,7 @@ async function inviteDoctor(browser: Browser): Promise<string> {
 test.beforeAll(async ({ browser }) => {
   const context = await browser.newContext({
     ...CONTEXT,
-    viewport: { width: 1440, height: 1000 },
+    viewport: WIDE,
   });
   owner = await context.newPage();
   const clinic = seeded().clinics[28];
@@ -134,6 +134,17 @@ test.beforeAll(async ({ browser }) => {
   await paidLastMonth(draft.id, paid.receipt.id);
 });
 
+const WIDE = { width: 1440, height: 1000 };
+/** The same screen on a tablet and on a phone too. */
+async function lookEach(name: string) {
+  await look(owner, name);
+  await owner.setViewportSize({ width: 820, height: 1180 });
+  await look(owner, `${name}-tablet`);
+  await owner.setViewportSize({ width: 390, height: 844 });
+  await look(owner, `${name}-phone`);
+  await owner.setViewportSize(WIDE);
+}
+
 const badge = (page: Page, word: string) => page.getByRole('main').getByText(word, { exact: true });
 
 test('(1) the owner opens the month, prints it and approves it', async () => {
@@ -148,12 +159,12 @@ test('(1) the owner opens the month, prints it and approves it', async () => {
   await expect(row).toContainText('100.00 دولار');
   await expect(row).toContainText('40.00 دولار');
   await expect(row).toContainText('جاهز للموافقة');
-  await look(owner, 'a12-statements');
+  await lookEach('a12-statements');
   await row.getByRole('link').click();
   await expect(owner.getByRole('heading', { name: DOCTOR, level: 1 })).toBeVisible();
   await expect(owner.getByTestId('lines')).toContainText(nameOf(PATIENT));
   await expect(owner.getByTestId('checks')).toContainText('يساوي ما في الكشوف');
-  await look(owner, 'a12-statement-ready');
+  await lookEach('a12-statement-ready');
   await printed(owner, () => owner.getByRole('button', { name: 'اطبع' }).click());
   await owner.getByRole('button', { name: 'وافق على الكشف' }).click();
   const dialog = owner.getByRole('dialog', { name: 'الموافقة على الكشف' });
@@ -170,7 +181,7 @@ test('(2) pays part of it from the drawer, then the rest', async () => {
   await owner.getByRole('button', { name: 'سجّل دفعة' }).click();
   await expect(amount).toHaveValue('40');
   await expect(pay.getByTestId('pay-says')).toContainText('يُقفل الكشف كاملًا');
-  await look(owner, 'a12-pay');
+  await lookEach('a12-pay');
   await amount.fill('15');
   await expect(pay.getByTestId('pay-says')).not.toContainText('يُقفل');
   await pay.getByRole('button', { name: 'سجّل الدفعة' }).click();

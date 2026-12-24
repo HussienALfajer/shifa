@@ -46,7 +46,7 @@ test.beforeAll(async ({ browser }) => {
       locale: 'ar-SY',
       serviceWorkers: 'block',
       acceptDownloads: true,
-      viewport: { width: 1440, height: 1000 },
+      viewport: WIDE,
     });
   owner = await (await context()).newPage();
   admin = await (await context()).newPage();
@@ -70,6 +70,17 @@ test.beforeAll(async ({ browser }) => {
   });
 });
 
+const WIDE = { width: 1440, height: 1000 };
+/** The same screen on a tablet and on a phone too. */
+async function lookEach(name: string) {
+  await look(owner, name);
+  await owner.setViewportSize({ width: 820, height: 1180 });
+  await look(owner, `${name}-tablet`);
+  await owner.setViewportSize({ width: 390, height: 844 });
+  await look(owner, `${name}-phone`);
+  await owner.setViewportSize(WIDE);
+}
+
 const job = () => owner.getByTestId('export-job');
 
 /** Downloads the first part through the page. */
@@ -89,7 +100,7 @@ test('(1) the owner starts an export with a password and a code', async () => {
   await expect(
     owner.getByRole('heading', { name: 'تصدير بيانات العيادة', level: 1 }),
   ).toBeVisible();
-  await look(owner, 'a12-export-page');
+  await lookEach('a12-export-page');
   await owner.getByRole('button', { name: 'ابدأ التصدير' }).click();
   const first = owner.getByRole('dialog', { name: 'كلمة مرور الأرشيف' });
   // A suggested one is shown to copy, and typed again by the person; this journey types its own.
@@ -111,7 +122,7 @@ test('(1) the owner starts an export with a password and a code', async () => {
 test('(2) downloads it, and only its password opens it', async () => {
   await expect(job()).toContainText('التصدير جاهز', { timeout: 120_000 });
   await expect(owner.getByTestId('export-part')).toHaveCount(1);
-  await look(owner, 'a12-export-ready');
+  await lookEach('a12-export-ready');
   const file = await download('نزّل الجزء 1');
   const entries = openZip(file, ARCHIVE);
   const patients = [...entries].find(([name]) => name.endsWith('/patient.csv'));
@@ -132,7 +143,7 @@ test('(3) the owner of a suspended clinic has this page and no other', async () 
   await expect(owner.getByText('العيادة موقوفة')).toBeVisible();
   await expect(owner.getByRole('navigation')).toHaveCount(0);
   expect((await sessionOf(owner)).suspended).toBe(true);
-  await look(owner, 'a12-export-suspended');
+  await lookEach('a12-export-suspended');
   const file = await download('نزّل ثانية الجزء 1');
   expect(openZip(file, ARCHIVE).size > 0).toBe(true);
   await owner.goto(`${urls().clinic}/reports`);
