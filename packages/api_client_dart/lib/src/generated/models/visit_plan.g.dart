@@ -13,7 +13,7 @@ VisitPlan _$VisitPlanFromJson(Map<String, dynamic> json) => VisitPlan(
       .toList(),
   followUp: json['followUp'] == null
       ? null
-      : PlannedFollowUp.fromJson(json['followUp'] as Map<String, dynamic>),
+      : VisitPlannedFollowUp.fromJson(json['followUp'] as Map<String, dynamic>),
   plan: VisitSection.fromJson(json['plan'] as Map<String, dynamic>),
   prescription: json['prescription'] == null
       ? null

@@ -24,7 +24,7 @@ import {
 } from './invoices-store.ts';
 import { movementsPage } from './patient-movements.ts';
 import { type PatientReach, patientReach } from './patient-reach.ts';
-import { nextOf, planView } from './plans-store.ts';
+import { nextOf, planFacts } from './plans-store.ts';
 
 /** The overdue installment first, then the earliest date. */
 function earlier(a: NextInstallment, b: NextInstallment): boolean {
@@ -130,7 +130,7 @@ export class BillingPatientBalanceService {
     let best: NextInstallment | null = null;
     for (const r of open) {
       const today = (await moneyIn(r.branchId)).today;
-      const next = nextOf(r, await planView(tx, r, today));
+      const next = nextOf(r, await planFacts(tx, r, today));
       if (next && (best === null || earlier(next, best))) best = next;
     }
     return best;

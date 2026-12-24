@@ -12,7 +12,7 @@ BundlePreviewFollowUp _$BundlePreviewFollowUpFromJson(
   planned: PlannedFollowUp.fromJson(json['planned'] as Map<String, dynamic>),
   replaces: json['replaces'] == null
       ? null
-      : PlannedFollowUp.fromJson(json['replaces'] as Map<String, dynamic>),
+      : VisitPlannedFollowUp.fromJson(json['replaces'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$BundlePreviewFollowUpToJson(

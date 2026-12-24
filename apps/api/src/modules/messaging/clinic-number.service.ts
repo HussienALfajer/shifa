@@ -14,6 +14,7 @@ import { type Tx, whatsappRiskAcceptance, whatsappSession } from '@shifa/db';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { MessageEngine } from './engine/engine.service.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { inviteTo, linkedNumber } from './opt-ins.ts';
 import { linkingQr } from './qr.ts';
@@ -50,6 +51,7 @@ export class ClinicNumber {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(GATEWAY) private readonly gateway: WhatsAppGateway | null,
     @Inject(SessionRemoval) private readonly removal: SessionRemoval,
+    @Inject(MessageEngine) private readonly engine: MessageEngine,
   ) {}
 
   read(scope: RequestScope, support: boolean): Promise<WhatsAppState> {
@@ -159,7 +161,7 @@ export class ClinicNumber {
     expectVersion: number,
     requestId: string,
   ): Promise<WhatsAppUnlinked> {
-    await this.tenants.run(scope, async (tx) => {
+    const movedToTasks = await this.tenants.run(scope, async (tx) => {
       const row = await expected(tx, expectVersion);
       if (row.status !== 'linked' && row.status !== 'unlinked_by_phone') {
         throw new ApiError(409, 'not_linked');
@@ -167,9 +169,10 @@ export class ClinicNumber {
       // A pause outlives the link: WhatsApp's warning is not ended by unlinking.
       await saveSession(tx, row, { ...NOT_LINKED, statusAt: this.clock.now() });
       await auditWhatsApp(tx, { ...scope, requestId }, 'whatsapp.unlinked', { by: 'owner' });
+      return this.engine.handOver(tx, scope.tenantId);
     });
     await this.removal.clinic(scope.tenantId);
-    return { whatsapp: await this.read(scope, false), movedToTasks: 0 };
+    return { whatsapp: await this.read(scope, false), movedToTasks };
   }
 
   resume(scope: RequestScope, expectVersion: number, requestId: string): Promise<WhatsAppState> {

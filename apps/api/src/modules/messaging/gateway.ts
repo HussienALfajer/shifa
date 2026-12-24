@@ -34,7 +34,8 @@ export type SessionInfo =
 export type SendOutcome =
   | { kind: 'sent'; key: string | null }
   | { kind: 'refused_by_whatsapp'; cause: 'restricted' | 'capped' }
-  | { kind: 'failed' }
+  /** `notSent`: nobody answers at the gateway, so nothing left. */
+  | { kind: 'failed'; notSent?: true }
   /** May have been sent: never sent again. */
   | { kind: 'unknown' };
 
@@ -172,7 +173,10 @@ export class WhatsAppGateway {
     if (!this.mayReceive(to.phoneE164)) return { kind: 'failed' };
     const chatId = to.chat ?? chatOfPhone(to.phoneE164);
     const chat = { session, chatId };
-    await this.#call(container, 'POST', '/api/sendSeen', chat);
+    const seen = await this.#call(container, 'POST', '/api/sendSeen', chat);
+    // Nobody there: the message itself was never handed over.
+    if (seen.kind === 'refused' || seen.kind === 'unknown')
+      return { kind: 'failed', notSent: true };
     await this.#call(container, 'POST', '/api/startTyping', chat);
     await pause(Math.min(text.length * this.#typing.perChar, this.#typing.max));
     await this.#call(container, 'POST', '/api/stopTyping', chat);
@@ -190,6 +194,6 @@ export class WhatsAppGateway {
       const cause = refusalCode(answer.text);
       return cause === null ? { kind: 'failed' } : { kind: 'refused_by_whatsapp', cause };
     }
-    return answer.kind === 'refused' ? { kind: 'failed' } : { kind: 'unknown' };
+    return answer.kind === 'refused' ? { kind: 'failed', notSent: true } : { kind: 'unknown' };
   }
 }

@@ -50,6 +50,8 @@ export const CLINICAL_OWNED: readonly string[] = [
   'reportDraft',
   'planBundle',
   'planBundleApplication',
+  // A-09-03: when the patient should come again, booked or not
+  'visitFollowUpPlan',
   'auditEvent',
 ];
 

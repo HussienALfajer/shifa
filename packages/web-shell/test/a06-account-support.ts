@@ -54,6 +54,7 @@ const installment = (
   state: 'upcoming' as const,
   overdueDays: 0,
   paid: tl('0'),
+  reminder: null,
   ...extra,
 });
 
@@ -93,6 +94,7 @@ export function onPlan(extra: Partial<Invoice> = {}): Invoice {
         installment(3, '2027-01-23', '40000'),
       ],
       version: 1,
+      reminders: { on: true, clinicOn: true },
     },
     version: 6,
     ...extra,

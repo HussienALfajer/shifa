@@ -3,6 +3,7 @@
 // there already struck out, and a drug that meets a recorded allergy asking for a tick of its own.
 import { Badge, Checkbox, Icon } from '@shifa/ui';
 import type { ReactNode } from 'react';
+import { fullDate } from '../../appointments/time.ts';
 import { nameOf as diagnosisName } from '../diagnosis/model.ts';
 import { alertOf } from '../prescription/checks.ts';
 import { drugWords, instructionWords, lineOf, nameOf } from '../prescription/model.ts';
@@ -170,7 +171,10 @@ export function PreviewParts({
               ? []
               : [
                   text('applyFollowUpReplaces', {
-                    after: text(AFTER_WORD[followUp.replaces.interval]),
+                    after:
+                      followUp.replaces.interval === 'other'
+                        ? fullDate(followUp.replaces.date)
+                        : text(AFTER_WORD[followUp.replaces.interval]),
                   }),
                 ]),
           ].join(' ')}
