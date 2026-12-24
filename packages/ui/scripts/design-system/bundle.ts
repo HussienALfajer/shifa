@@ -108,6 +108,10 @@ export const BUNDLE_COMPONENTS = [
   'DocumentPreview',
   'ToggleChip',
   'ImageUploadField',
+  'SoundState',
+  'VolumeSlider',
+  'PlayButton',
+  'CallConfirm',
 ] as const;
 
 /** The "Shifa Components" canvas: one sheet per component, every state, working in Play (ADR-0048). */
@@ -191,9 +195,13 @@ export async function buildBundle(out: string): Promise<void> {
     // One types file for the system: the data-display types follow the rest (without their import).
     const tail = (file: string) =>
       readFileSync(join(here, file), 'utf8').replace(/^[\s\S]*?import type[^\n]*\n/, '');
+    const parts = ['data', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10'];
     writeFileSync(
       join(dir, 'index.d.ts'),
-      `${readFileSync(join(here, 'index.d.ts'), 'utf8')}\n${tail('index-data.d.ts')}\n${tail('index-a03.d.ts')}\n${tail('index-a04.d.ts')}\n${tail('index-a05.d.ts')}\n${tail('index-a06.d.ts')}\n${tail('index-a07.d.ts')}\n${tail('index-a08.d.ts')}`,
+      [
+        readFileSync(join(here, 'index.d.ts'), 'utf8'),
+        ...parts.map((part) => tail(`index-${part}.d.ts`)),
+      ].join('\n'),
     );
     for (const name of BUNDLE_COMPONENTS) {
       mkdirSync(join(dir, name), { recursive: true });
