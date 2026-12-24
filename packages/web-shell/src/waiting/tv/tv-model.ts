@@ -1,6 +1,6 @@
 // The waiting-room screen's rules (spec A-05 criteria 17, 19, 45; drawing A05Tv; improvements 23,
 // 24, 25): pure, so the timings and the call queue are tested without a screen.
-import type { ScreenCall, ScreenColumn, ScreenState } from '@shifa/contracts';
+import type { PlayList, ScreenCall, ScreenColumn, ScreenState } from '@shifa/contracts';
 
 export const TV_RULES = {
   /** Columns on one page; more alternate (G18, I24). */
@@ -83,6 +83,17 @@ export function burnIn(step: number): { x: number; y: number } {
 export function scaleFor(width: number, height: number): number {
   if (width <= 0 || height <= 0) return 1;
   return Math.round(Math.min(width / 1920, height / 1080) * 10_000) / 10_000;
+}
+
+/** A play list as the API or the reception sends it, checked before its clips are fetched. */
+export function isPlayList(value: unknown): value is PlayList {
+  if (typeof value !== 'object' || value === null) return false;
+  const { packVersion, clips } = value as Partial<Record<keyof PlayList, unknown>>;
+  if (typeof packVersion !== 'string' || typeof clips !== 'object' || clips === null) return false;
+  // The hash becomes a path of the API.
+  return Object.values(clips as Record<string, { sha256?: unknown } | null>).every(
+    (clip) => typeof clip?.sha256 === 'string' && /^[0-9a-f]{64}$/.test(clip.sha256),
+  );
 }
 
 /** A screen state as the API or the reception window sends it, checked before it is drawn. */

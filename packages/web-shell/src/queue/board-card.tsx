@@ -1,16 +1,26 @@
 // One doctor's card on «الدور اليوم» (slice A-05-11): QueueCard from @shifa/ui fed by `cardView`,
 // with each press sent through the board (`useBoard`) and the sentence a refusal left above it
 // (the other device's call, a refused arrival). Read only (accountant, support) shows no action.
-import { Callout, QueueCard, type QueueCardAction, type QueueRowAction } from '@shifa/ui';
+import {
+  CallConfirm,
+  Callout,
+  QueueCard,
+  type QueueCardAction,
+  type QueueRowAction,
+} from '@shifa/ui';
 import { useKeptAppointments, withVitals } from '../clinical/vitals/queue-vitals.tsx';
-import type { QueueCard as Card, QueueEntry } from './data.ts';
+import type { QueueCard as Card, QueueEntry, QueueToday } from './data.ts';
 import type { Ask } from './dialogs.tsx';
+import { unheardOf } from './heard.ts';
 import type { Board } from './use-board.ts';
 import { cardView, isEnded, type OfflineMarks, type ViewClock } from './view.ts';
+import { callNoticeText } from './voice-alert.tsx';
 
 export interface CardActions {
   /** «التالي» of this card (also F1–F4). */
   next: (card: Card) => void;
+  /** «إعادة نداء», also from the notice «لم يؤكَّد سماع النداء». */
+  recall: (card: Card) => void;
   arrive: (card: Card, id: string) => void;
   /** «إعادة طباعة التذكرة»: the copy of the ticket (`GET /queue/entries/:id/ticket`). */
   reprint: (id: string) => void;
@@ -30,6 +40,7 @@ export function BoardCard({
   rooms,
   actions,
   marks,
+  sound,
 }: {
   card: Card;
   index: number;
@@ -37,6 +48,8 @@ export function BoardCard({
   board: Board;
   /** Offline: the rows waiting to sync and the numbers minted on this device (A-05-13). */
   marks?: OfflineMarks | undefined;
+  /** The day with its screens, which says why a call was not heard; null offline (A-10-04). */
+  sound: QueueToday | null;
   readOnly: boolean;
   rooms: readonly { value: string; label: string }[];
   actions: CardActions;
@@ -50,6 +63,10 @@ export function BoardCard({
       (e) => e?.appointmentId === id,
     )?.patient.displayName ?? '';
   const notice = board.notices[card.queueId];
+  const unheard = sound ? unheardOf(card, clock.now) : null;
+  const recall = () => {
+    actions.recall(card);
+  };
 
   const onRowAction = (action: QueueRowAction, id: string) => {
     const name = entryName(id);
@@ -149,19 +166,26 @@ export function BoardCard({
         onNext={() => {
           actions.next(card);
         }}
-        onRecall={() => {
-          void write(
-            card.queueId,
-            (env) => writes.recall(card.queueId, env),
-            twins?.recall(card) ?? null,
-            (v) => {
-              toast.show({ title: text('recalledToast', { number: v.number ?? '' }) });
-            },
-          ).then((answer) => {
-            if (answer)
-              toast.show({ title: text('recalledToast', { number: answer.call.ticketNumber }) });
-          });
-        }}
+        onRecall={recall}
+        callNotice={
+          sound &&
+          unheard && (
+            <CallConfirm
+              text={callNoticeText(unheard, sound, text)}
+              actionPlace="below"
+              actionSize="md"
+              recall={
+                readOnly || isEnded(card)
+                  ? undefined
+                  : {
+                      label: text('recallNumber', { number: unheard.number }),
+                      onClick: recall,
+                      loading: board.busy.has(card.queueId),
+                    }
+              }
+            />
+          )
+        }
         onEditDelay={() => {
           onCardAction('delay');
         }}

@@ -42,6 +42,7 @@ import { historyItemCase, historyItemRevisionCase, historyReviewCase } from './h
 import { installmentCallCase } from './installment-call.ts';
 import { billingCommandCase, invoiceCase, invoiceCounterCase, invoiceLineCase } from './invoice.ts';
 import { membershipCase } from './membership.ts';
+import { messageReplyCase, noticeCase, noticeReadCase } from './message-replies.ts';
 import {
   messageAttemptCase,
   messageCase,
@@ -308,5 +309,8 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   messageCase,
   messageAttemptCase,
   messageTaskCase,
+  messageReplyCase,
+  noticeCase,
+  noticeReadCase,
   visitFollowUpPlanCase,
 ];

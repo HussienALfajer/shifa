@@ -43,6 +43,15 @@
   "tvRegion": "شاشة الانتظار",
   "tvRevokedText": "لإعادتها: في شفاء افتح الإعدادات ← الشاشات ← إضافة شاشة، واكتب الرمز التالي أو امسح الرمز بالهاتف.",
   "tvRevokedTitle": "أُلغي ربط هذه الشاشة",
+  "tvSoundBlocked": "الصوت غير مفعّل",
+  "tvSoundDownloading": "تنزل الأصوات {percent}%",
+  "tvSoundMuted": "مكتومة حتى {time}",
+  "tvSoundNoCalls": "لا يصل نداء",
+  "tvSoundOn": "الصوت يعمل",
+  "tvSoundQuiet": "صامتة حتى {time}",
+  "tvSoundQuietAll": "صامتة الآن",
   "tvStarts": "تبدأ {time}",
+  "tvTap": "اضغط لتفعيل الصوت",
+  "tvTapHint": "المس الشاشة، أو اضغط OK على جهاز التحكم. مرة واحدة تكفي.",
   "tvTest": "اختبار"
 }

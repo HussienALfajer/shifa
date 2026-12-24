@@ -13,6 +13,10 @@ NeedsMovingItem _$NeedsMovingItemFromJson(
   cause: $enumDecode(_$NeedsMovingCauseEnumMap, json['cause']),
   causeAt: DateTime.parse(json['causeAt'] as String),
   causeDetail: json['causeDetail'] as String?,
+  confirmedVia: $enumDecodeNullable(
+    _$ConfirmedViaEnumMap,
+    json['confirmedVia'],
+  ),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
   id: json['id'] as String,
@@ -24,6 +28,7 @@ NeedsMovingItem _$NeedsMovingItemFromJson(
   queue: json['queue'] == null
       ? null
       : AppointmentQueue.fromJson(json['queue'] as Map<String, dynamic>),
+  reply: $enumDecodeNullable(_$AppointmentReplyEnumMap, json['reply']),
   room: json['room'] == null
       ? null
       : AppointmentRoom.fromJson(json['room'] as Map<String, dynamic>),
@@ -40,6 +45,7 @@ Map<String, dynamic> _$NeedsMovingItemToJson(NeedsMovingItem instance) =>
       'cause': instance.cause,
       'causeAt': instance.causeAt.toIso8601String(),
       'causeDetail': instance.causeDetail,
+      'confirmedVia': instance.confirmedVia,
       'doctor': instance.doctor,
       'end': instance.end.toIso8601String(),
       'id': instance.id,
@@ -47,6 +53,7 @@ Map<String, dynamic> _$NeedsMovingItemToJson(NeedsMovingItem instance) =>
       'overbooked': instance.overbooked,
       'patient': instance.patient,
       'queue': instance.queue,
+      'reply': instance.reply,
       'room': instance.room,
       'source': instance.source,
       'start': instance.start.toIso8601String(),
@@ -62,6 +69,18 @@ const _$NeedsMovingCauseEnumMap = {
   NeedsMovingCause.roomArchived: 'room_archived',
   NeedsMovingCause.typeLimits: 'type_limits',
   NeedsMovingCause.hoursChanged: 'hours_changed',
+};
+
+const _$ConfirmedViaEnumMap = {
+  ConfirmedVia.phone: 'phone',
+  ConfirmedVia.whatsapp: 'whatsapp',
+  ConfirmedVia.inPerson: 'in_person',
+  ConfirmedVia.patient: 'patient',
+};
+
+const _$AppointmentReplyEnumMap = {
+  AppointmentReply.cancelRequested: 'cancel_requested',
+  AppointmentReply.unclear: 'unclear',
 };
 
 const _$AppointmentSourceEnumMap = {

@@ -13,10 +13,11 @@ import {
   messageAttempt,
   messageEvent,
   messageTask,
+  patient,
   type TaskReason,
   type Tx,
 } from '@shifa/db';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, isNull, ne, not, sql } from 'drizzle-orm';
 import { signal } from '../../realtime/index.ts';
 
 export type MessageRow = typeof message.$inferSelect;
@@ -85,7 +86,40 @@ export async function plan(tx: Tx, rows: readonly NewMessage[], now: Date): Prom
   return written;
 }
 
-/** What was waiting is not sent, and the tasks of what waited for a member close. */
+/** Whether a member sent the message by hand, or called (A-09-04). */
+export const doneByHand = (tx: Tx) =>
+  exists(
+    tx
+      .select({ id: messageTask.id })
+      .from(messageTask)
+      .where(
+        and(
+          eq(messageTask.messageId, message.id),
+          eq(messageTask.state, 'done'),
+          ne(messageTask.reason, 'no_reply'),
+        ),
+      ),
+  );
+
+/**
+ * Waits for the rows and holds them, in one order. What a member's hand did meanwhile is in the task,
+ * which only a statement after this one sees (READ COMMITTED).
+ */
+async function hold(tx: Tx, ids: readonly string[]): Promise<ReadonlySet<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await tx
+    .select({ id: message.id })
+    .from(message)
+    .where(inArray(message.id, [...ids]))
+    .orderBy(asc(message.id))
+    .for('update');
+  return new Set(rows.map((r) => r.id));
+}
+
+/**
+ * What was waiting is not sent, and the tasks of what waited for a member close. What a member
+ * already sent by hand stays as they said.
+ */
 export async function drop(
   tx: Tx,
   rows: readonly Pick<MessageRow, 'id' | 'branchId'>[],
@@ -95,10 +129,11 @@ export async function drop(
 ): Promise<void> {
   if (rows.length === 0) return;
   const ids = rows.map((r) => r.id);
+  await hold(tx, ids);
   await tx
     .update(message)
     .set({ state: 'dropped', reason, updatedAt: now })
-    .where(and(inArray(message.id, ids), inArray(message.state, [...from])));
+    .where(and(inArray(message.id, ids), inArray(message.state, [...from]), not(doneByHand(tx))));
   await closeTasks(tx, ids, now);
 }
 
@@ -121,13 +156,27 @@ export async function endSends(
   await closeTasks(tx, ids, now);
 }
 
-/** Closes the open tasks of `ids`; the branches whose list changed. */
-export async function closeTasks(tx: Tx, ids: readonly string[], now: Date): Promise<void> {
+/**
+ * Closes the open tasks of `ids`. `but`: not the one that asks why nobody answered, when the news
+ * is only that the message arrived.
+ */
+export async function closeTasks(
+  tx: Tx,
+  ids: readonly string[],
+  now: Date,
+  { but }: { but?: TaskReason } = {},
+): Promise<void> {
   if (ids.length === 0) return;
   const closed = await tx
     .update(messageTask)
     .set({ state: 'closed', version: sql`${messageTask.version} + 1`, updatedAt: now })
-    .where(and(inArray(messageTask.messageId, [...ids]), eq(messageTask.state, 'open')))
+    .where(
+      and(
+        inArray(messageTask.messageId, [...ids]),
+        eq(messageTask.state, 'open'),
+        but === undefined ? undefined : ne(messageTask.reason, but),
+      ),
+    )
     .returning({ tenantId: messageTask.tenantId, branchId: messageTask.branchId });
   await tellTasks(tx, closed);
 }
@@ -211,6 +260,10 @@ export async function toTasks(
         reason: sql`excluded.reason`,
         state: 'open',
         closesAt: sql`excluded.closes_at`,
+        // Back after it closed, nobody has taken it, and its branch hears of it again.
+        takenBy: sql`case when ${messageTask.state} = 'open' then ${messageTask.takenBy} end`,
+        takenAt: sql`case when ${messageTask.state} = 'open' then ${messageTask.takenAt} end`,
+        noticedAt: sql`case when ${messageTask.state} = 'open' then ${messageTask.noticedAt} end`,
         version: sql`${messageTask.version} + 1`,
         updatedAt: now,
       },
@@ -222,6 +275,56 @@ export async function toTasks(
     kept.map((k) => k.row),
   );
   return kept.length;
+}
+
+/**
+ * A phone turned the clinic's messages on: what waited for a member only because it had not goes
+ * by itself while there is time, unless a member has it in hand (A-09-04). WhatsApp must be
+ * linked; the caller holds its row.
+ */
+export async function backToQueue(tx: Tx, phoneE164: string, now: Date): Promise<void> {
+  const untaken = () =>
+    tx
+      .select({ id: message.id })
+      .from(messageTask)
+      .innerJoin(message, eq(message.id, messageTask.messageId))
+      .innerJoin(patient, eq(patient.id, message.patientId))
+      .where(
+        and(
+          eq(patient.contactPhone, phoneE164),
+          eq(messageTask.state, 'open'),
+          inArray(messageTask.reason, ['no_opt_in', 'opted_out']),
+          isNull(messageTask.takenBy),
+          eq(message.state, 'manual'),
+          gt(message.latestAt, now),
+        ),
+      );
+  const held = await hold(
+    tx,
+    (await untaken()).map((r) => r.id),
+  );
+  if (held.size === 0) return;
+  // Read again: a member may have taken or sent one while its row was waited for.
+  const ids = (await untaken()).map((r) => r.id).filter((id) => held.has(id));
+  if (ids.length === 0) return;
+  const moved = await tx
+    .update(message)
+    .set({ state: 'waiting', channel: null, reason: null, dueAt: now, updatedAt: now })
+    .where(and(inArray(message.id, ids), eq(message.state, 'manual'), not(doneByHand(tx))))
+    .returning({ id: message.id });
+  const back = moved.map((m) => m.id);
+  if (back.length === 0) return;
+  await tx
+    .update(messageAttempt)
+    .set({ state: 'dropped' })
+    .where(
+      and(
+        inArray(messageAttempt.messageId, back),
+        eq(messageAttempt.channel, 'manual'),
+        eq(messageAttempt.state, 'waiting'),
+      ),
+    );
+  await closeTasks(tx, back, now);
 }
 
 async function moveTo(

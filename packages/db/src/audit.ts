@@ -476,6 +476,10 @@ export const TENANT_EVENTS = [
   // chart is the target) and the phone verified (the claim is the target; how many charts)
   'patient.phone_claim_viewed',
   'patient.phone_verified',
+  // A-09-04 (criteria 37, 39): a member had an appointment's message sent again (the appointment is
+  // the target) or a follow-up reminded (the visit is); the event's key and the message's id
+  'messaging.sent_again',
+  'messaging.follow_up_reminded',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

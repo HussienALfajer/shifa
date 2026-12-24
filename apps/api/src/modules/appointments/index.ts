@@ -26,6 +26,7 @@ export {
 } from './free-time-facts.ts';
 export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
 export { lastEventOf, lockAppointment, namesByMember, namesByUser } from './lifecycle-store.ts';
+export { patientMarks } from './patient-answers.ts';
 export {
   type DoneVisit,
   delaysByQueue,

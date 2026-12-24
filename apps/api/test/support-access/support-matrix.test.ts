@@ -287,6 +287,10 @@ beforeAll(async () => {
     'GET /billing/patients/:patientId/movements',
     `/billing/patients/${ANY_ID}/movements`,
   );
+  // A-09-04: reception's list, follow-ups and replies of a branch: states, no name.
+  for (const list of ['tasks', 'tasks/count', 'follow-ups', 'replies']) {
+    samples.set(`GET /messaging/${list}`, `/messaging/${list}?branchId=${branchId}`);
+  }
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
@@ -343,6 +347,10 @@ function expected(route: string): { status: number; code?: string } | null {
   if (route === 'GET /me/clinics') return { status: 404, code: 'no_clinic' };
   // The spec's Permissions table keeps these owner reads from support (review 2).
   if (NOT_IN_SUPPORT.has(route)) return { status: 403, code: 'forbidden' };
+  // A-09-04: a message's text holds a name; the screen contract gives it this code.
+  if (route === 'GET /messaging/messages/:id/text') {
+    return { status: 403, code: 'support_read_only' };
+  }
   if (CLINICAL_READS.has(route)) return { status: 404, code: 'not_found' };
   const platformOnly = row.platform_admin === 200 && row.owner === 403;
   return { status: platformOnly ? 403 : row.owner };

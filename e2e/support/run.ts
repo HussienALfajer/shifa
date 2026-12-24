@@ -21,6 +21,8 @@ export interface Seeded {
   consoleAdmin: SeededPerson;
   /** A seventh super admin, for the A-02-10 journeys seen in clinic web. */
   clinicWebAdmin: SeededPerson;
+  /** An eighth super admin, for the A-10-04 journeys: publishes a voice pack. */
+  voiceAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

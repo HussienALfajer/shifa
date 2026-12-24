@@ -103,6 +103,7 @@ describe('verify parts', () => {
       '@shifa/dart-name-key',
       '@shifa/dart-testing',
       '@shifa/dart-ui',
+      '@shifa/patient-app',
     ]);
     assert.deepEqual(
       filters(turboOf(part('dart'))),

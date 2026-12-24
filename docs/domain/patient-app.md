@@ -9,7 +9,7 @@ Related: [messaging and verification](messaging-and-verification.md) · [schedul
 
 ## 1. Platform and quality targets
 
-- PAT-01 The app is built with Flutter (the version pinned in `.fvmrc`; 3.50.x since slice 0.4-08) using the official MVVM layering (views → view models → repositories → services), with Riverpod 3, go_router and freezed. The API client is generated from the NestJS OpenAPI spec (swagger_parser) into its own package (ADR-0013) [RN-19 §B2–B4].
+- PAT-01 The app is built with Flutter (the version pinned in `.fvmrc`; 3.50.x since slice 0.4-08) using the official MVVM layering (views → view models → repositories → services), with Riverpod 3 and go_router ([ADR-0065](../adr/0065-patient-app-built-with-fewer-packages.md)). The API client is generated from the NestJS OpenAPI spec (swagger_parser) into its own package (ADR-0013) [RN-19 §B2–B4].
 - PAT-02 Release 1 ships an Android build only. The iOS app comes Later. iPhone users use the public booking pages until then.
 - PAT-03 The app is distributed through Google Play from the owner's existing developer account, with a signed direct APK as a fallback.
 - PAT-04 Performance budget, tested on a 2–3 GB RAM Android device:
@@ -17,7 +17,7 @@ Related: [messaging and verification](messaging-and-verification.md) · [schedul
   - scrolling at 60 fps on lists;
   - APK under 30 MB per ABI split (target, to measure).
 - PAT-05 The UI is Arabic-first RTL, built on Shifa's own design system generated from shared design tokens, the same source as the web (ADR-0011). There is no stock Material look.
-- PAT-06 "Professional and creative": a few signature Rive animations (booking confirmed, your turn), purposeful motion, and accessible type sizes. Motion is reduced when the system "reduce motion" setting is on.
+- PAT-06 "Professional and creative": a few signature animations drawn in Flutter ([ADR-0065](../adr/0065-patient-app-built-with-fewer-packages.md)) (booking confirmed, your turn), purposeful motion, and accessible type sizes. Motion is reduced when the system "reduce motion" setting is on.
 - PAT-07 Digits use one consistent style app-wide. The style is Western digits, 0–9 (OD-20, closed 2026-11-20).
 - PAT-08 The app tolerates being offline: appointments, tickets and the medical file are cached in drift (SQLCipher-encrypted), and actions taken offline are queued as pending writes.
 

@@ -52,6 +52,8 @@ export interface QueueCardProps {
   delay?: string;
   inRoom?: { number: string | number; name: string; detail?: string; recallCount?: number };
   roomEmpty?: string;
+  /** Under who is in the room: a CallConfirm for a call nobody confirmed. */
+  callNotice?: unknown;
   /** In the server's order. */
   waiting: QueueWaitingEntry[];
   more?: string;
@@ -101,10 +103,14 @@ export interface TvColumnProps {
 export declare const TvColumn: (props: TvColumnProps) => unknown;
 
 export interface CallFlashProps {
-  call: { id: string; number: string | number; to: string } | null;
+  call: { id: string; number: string | number; to: string; recall?: boolean } | null;
   queued?: { number: string | number; to: string }[];
-  /** Milliseconds on screen (default 8000). */
-  duration?: number;
+  /** Milliseconds on screen (default 8000); null: as long as `call` is given. */
+  duration?: number | null;
+  /** The bars that move while it is heard. */
+  sounds?: boolean;
+  /** A sound test: «اختبار», and that it calls nobody. */
+  test?: boolean;
 }
 export declare const CallFlash: (props: CallFlashProps) => unknown;
 

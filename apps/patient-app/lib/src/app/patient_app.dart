@@ -1,0 +1,113 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/connection_state.dart';
+import 'package:patient_app/src/app/file_lock.dart';
+import 'package:patient_app/src/app/gate_state.dart';
+import 'package:patient_app/src/app/router.dart';
+import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:shifa_ui/shifa_ui.dart';
+
+/// The app: Arabic, right to left, light or dark as the phone is, its text as
+/// large as the phone asks up to twice (criterion 33).
+class PatientApp extends ConsumerStatefulWidget {
+  /// The app, opened at [initialLocation] or at the home.
+  const new({this.initialLocation, super.key});
+
+  /// Where a notification leads.
+  final String? initialLocation;
+
+  /// The largest text the screens are drawn for.
+  static const double maxTextScale = 2;
+
+  @override
+  ConsumerState<PatientApp> createState() => _PatientAppState();
+}
+
+class _PatientAppState extends ConsumerState<PatientApp> {
+  final _gate = ValueNotifier<Gate>(const GateOpening());
+  late final GoRouter _router = buildRouter(
+    _gate,
+    initialLocation: widget.initialLocation,
+  );
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: _left, onShow: _returned);
+    ref
+      ..listenManual(
+        appGateProvider.select((state) => state.gate),
+        (_, gate) => _gate.value = gate,
+        fireImmediately: true,
+      )
+      // Alive as long as the app is, whichever screen is open.
+      ..listenManual(onlineProvider, (_, _) {})
+      ..listenManual(fileLockProvider, (_, _) {});
+  }
+
+  void _left() {
+    ref.read(fileLockProvider.notifier).left();
+    ref.read(onlineProvider.notifier).pause();
+  }
+
+  void _returned() {
+    ref.read(fileLockProvider.notifier).returned();
+    ref.read(onlineProvider.notifier).resume();
+    ref.read(appGateProvider.notifier).cameBack();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _router.dispose();
+    _gate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final theme = dark ? ShifaThemeData.dark() : ShifaThemeData.light();
+    return ShifaTheme(
+      data: theme,
+      child: WidgetsApp.router(
+        routerConfig: _router,
+        color: theme.colors.bgApp,
+        onGenerateTitle: (context) => AppWords.of(context).patientAppName,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: const [
+          AppWords.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _bars(theme, dark: dark),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: PatientApp.maxTextScale,
+            child: ColoredBox(color: theme.colors.bgApp, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The system's bars lie over the app: clear, their icons read on its ground.
+SystemUiOverlayStyle _bars(ShifaThemeData theme, {required bool dark}) {
+  final clear = theme.colors.bgApp.withValues(alpha: 0);
+  final icons = dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: clear,
+    statusBarIconBrightness: icons,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: clear,
+    systemNavigationBarIconBrightness: icons,
+    systemNavigationBarContrastEnforced: false,
+  );
+}

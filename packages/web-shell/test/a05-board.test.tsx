@@ -189,7 +189,10 @@ describe('the screens strip', () => {
     expect(strip).toContain('متصلة');
     expect(strip).toContain('آخر نداء 12 · 10:31');
     expect(strip).toContain('شاشة المدخل');
-    expect(strip).toContain('غير متصلة · 08:55');
+    expect(strip).toContain('غير متصلة');
+    expect(strip).toContain('آخر ظهور 08:55');
+    // A branch without voice: nothing of the sound, and no doubt cast on a call nobody spoke.
+    expect(strip).not.toContain('لا تأكيد');
   });
 
   it('names a polling screen «تحديث كل 15 ث»', async () => {
@@ -212,7 +215,7 @@ describe('the screens strip', () => {
     bench.api.answers[TEST] = () => errorAnswer(409, 'screen_offline');
     await click(buttonNamed(root, 'اختبار الشاشة: شاشة الصالة'));
     await flush(60);
-    expect(root.textContent).toContain('شاشة الصالة غير متصلة الآن');
+    expect(root.textContent).toContain('لم يصل الاختبار إلى شاشة الصالة');
   });
 
   it('says when the branch has no screens', async () => {

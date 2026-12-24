@@ -1,6 +1,251 @@
 {
   "valid": [
     {
+      "name": "messages that wait for a member: one taken, and a call",
+      "schema": "TaskList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b01",
+            "event": "moved",
+            "reason": "no_opt_in",
+            "patient": { "id": "0193a4c2-7d1e-7a00-8000-000000000b02", "name": "مريض تجريبي" },
+            "phone": "+963980055001",
+            "appointment": {
+              "id": "0193a4c2-7d1e-7a00-8000-000000000b03",
+              "startsAt": "2026-12-25T08:00:00.000Z",
+              "doctorName": "طبيب تجريبي"
+            },
+            "dueDate": null,
+            "text": "نُقل موعدك إلى الغد.",
+            "callOnly": false,
+            "taken": {
+              "memberId": "0193a4c2-7d1e-7a00-8000-000000000b04",
+              "name": "موظف تجريبي",
+              "at": "2026-12-24T07:30:00.000Z"
+            },
+            "closesAt": "2026-12-25T08:00:00.000Z",
+            "version": 2,
+            "allowed": ["take_over"]
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b05",
+            "event": "installment",
+            "reason": "opted_out",
+            "patient": { "id": "0193a4c2-7d1e-7a00-8000-000000000b06", "name": null },
+            "phone": null,
+            "appointment": null,
+            "dueDate": "2026-12-26",
+            "text": null,
+            "callOnly": true,
+            "taken": null,
+            "closesAt": "2026-12-26T21:00:00.000Z",
+            "version": 1,
+            "allowed": []
+          }
+        ],
+        "counts": { "all": 2, "whatsapp": 1, "call": 1, "no_reply": 0 },
+        "whatsapp": "linked",
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "follow-ups nobody booked",
+      "schema": "FollowUpList",
+      "body": {
+        "items": [
+          {
+            "visitId": "0193a4c2-7d1e-7a00-8000-000000000b07",
+            "patient": { "id": "0193a4c2-7d1e-7a00-8000-000000000b02", "name": "مريض تجريبي" },
+            "doctorName": "طبيب تجريبي",
+            "date": "2026-12-26",
+            "overdueDays": -2,
+            "optIn": "on",
+            "lastReminder": { "at": "2026-12-23T08:00:00.000Z", "state": "delivered" },
+            "remindable": false
+          }
+        ],
+        "total": 1,
+        "eventOn": true,
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "follow-ups reminded: one leaves, one by hand, one skipped",
+      "schema": "FollowUpsReminded",
+      "body": {
+        "queued": 1,
+        "manual": 1,
+        "skipped": [
+          { "visitId": "0193a4c2-7d1e-7a00-8000-000000000b07", "reason": "reminded_recently" }
+        ]
+      }
+    },
+    {
+      "name": "a patient who asked to cancel",
+      "schema": "ReplyList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b08",
+            "kind": "cancel_request",
+            "appointment": {
+              "id": "0193a4c2-7d1e-7a00-8000-000000000b03",
+              "startsAt": "2026-12-25T08:00:00.000Z",
+              "doctorName": "طبيب تجريبي",
+              "state": "booked",
+              "updatedAt": "2026-12-23T08:00:00.000Z"
+            },
+            "patient": { "id": "0193a4c2-7d1e-7a00-8000-000000000b02", "name": "مريض تجريبي" },
+            "at": "2026-12-24T07:30:00.000Z",
+            "handled": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "a chart's messages",
+      "schema": "MessageHistory",
+      "body": {
+        "optIn": {
+          "state": "on",
+          "since": "2026-12-20T08:00:00.000Z",
+          "charts": 2,
+          "phoneVerifiedAt": null
+        },
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b09",
+            "event": "reminder",
+            "appointmentId": "0193a4c2-7d1e-7a00-8000-000000000b03",
+            "subjectAt": "2026-12-25T08:00:00.000Z",
+            "dueDate": null,
+            "channel": null,
+            "state": "waiting",
+            "at": "2026-12-23T08:00:00.000Z",
+            "dueAt": "2026-12-24T08:00:00.000Z",
+            "reason": null,
+            "byName": null
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b10",
+            "event": "moved",
+            "appointmentId": "0193a4c2-7d1e-7a00-8000-000000000b03",
+            "subjectAt": "2026-12-25T08:00:00.000Z",
+            "dueDate": null,
+            "channel": "manual",
+            "state": "manual",
+            "at": "2026-12-23T08:05:00.000Z",
+            "dueAt": null,
+            "reason": null,
+            "byName": "موظف تجريبي"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "the bell: two requests of a day, and WhatsApp paused",
+      "schema": "NoticeList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b11",
+            "kind": "cancel_request",
+            "at": "2026-12-24T07:30:00.000Z",
+            "count": 2,
+            "branchId": "01960000-0000-4000-8000-0000000000f1",
+            "subject": null,
+            "readAt": null,
+            "handledBy": null
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b12",
+            "kind": "tasks_due",
+            "at": "2026-12-24T06:30:00.000Z",
+            "count": 3,
+            "branchId": "01960000-0000-4000-8000-0000000000f1",
+            "subject": {
+              "appointmentId": null,
+              "patientName": null,
+              "doctorName": null,
+              "startsAt": "2026-12-24T08:30:00.000Z"
+            },
+            "readAt": "2026-12-24T07:00:00.000Z",
+            "handledBy": null
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000b13",
+            "kind": "whatsapp_paused",
+            "at": "2026-12-23T06:30:00.000Z",
+            "count": 1,
+            "branchId": null,
+            "subject": null,
+            "readAt": null,
+            "handledBy": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "error task_closed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "task_closed", "message": "The task is closed" } }
+    },
+    {
+      "name": "error already_waiting",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_waiting", "message": "The message waits to be sent already" }
+      }
+    },
+    {
+      "name": "error already_sent",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "already_sent", "message": "The patient was told already" } }
+    },
+    {
+      "name": "error not_true_now",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_true_now",
+          "message": "What the message would say is no longer so"
+        }
+      }
+    },
+    {
+      "name": "error taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "taken",
+          "message": "Another member is sending this",
+          "taken": {
+            "memberId": "0193a4c2-7d1e-7a00-8000-000000000b04",
+            "name": "موظف تجريبي",
+            "at": "2026-12-24T07:30:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "error reply_handled",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "reply_handled",
+          "message": "Someone dealt with this reply already",
+          "replyHandled": {
+            "outcome": "kept",
+            "byName": "موظف تجريبي",
+            "at": "2026-12-24T07:30:00.000Z"
+          }
+        }
+      }
+    },
+    {
       "name": "a full export another owner made, ready",
       "schema": "ClinicExportPage",
       "body": {
@@ -3867,7 +4112,9 @@
         "status": "booked",
         "overbooked": false,
         "source": "phone",
-        "updatedAt": "2026-12-01T08:15:00.000Z"
+        "updatedAt": "2026-12-01T08:15:00.000Z",
+        "reply": "cancel_requested",
+        "confirmedVia": null
       }
     },
     {
@@ -4363,7 +4610,9 @@
           "emergencyReason": null,
           "recallCount": 0,
           "noShowBy": null,
-          "noShowAt": null
+          "noShowAt": null,
+          "reply": null,
+          "confirmedVia": null
         },
         "patient": { "id": "3c4d5e6f-7081-4b92-8c3d-4e5f60718294", "fileNumber": 1043 },
         "card": {
@@ -4463,7 +4712,9 @@
                 "emergencyReason": null,
                 "recallCount": 0,
                 "noShowBy": null,
-                "noShowAt": null
+                "noShowAt": null,
+                "reply": null,
+                "confirmedVia": "patient"
               }
             ],
             "notArrived": [],
@@ -4675,7 +4926,9 @@
           "emergencyReason": null,
           "recallCount": 0,
           "noShowBy": "system",
-          "noShowAt": "2026-12-09T11:00:00.000Z"
+          "noShowAt": "2026-12-09T11:00:00.000Z",
+          "reply": null,
+          "confirmedVia": null
         },
         "card": {
           "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
@@ -4733,6 +4986,8 @@
             "recallCount": 0,
             "noShowBy": null,
             "noShowAt": null,
+            "reply": "unclear",
+            "confirmedVia": null,
             "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
             "phoneMasked": "0930 ••• 2345",
             "actions": { "arrive": true }
@@ -4793,6 +5048,8 @@
         "overbooked": false,
         "source": "phone",
         "updatedAt": "2026-12-02T09:00:00.000Z",
+        "reply": null,
+        "confirmedVia": null,
         "note": null,
         "cancelReason": "patient_request",
         "cancelledByName": "سمر قدور",
@@ -4878,6 +5135,8 @@
             "overbooked": false,
             "source": "phone",
             "updatedAt": "2026-12-01T08:15:00.000Z",
+            "reply": null,
+            "confirmedVia": "phone",
             "cause": "doctor_leave",
             "causeDetail": null,
             "causeAt": "2026-11-30T10:00:00.000Z",
@@ -9958,7 +10217,9 @@
         "status": "arrived",
         "overbooked": false,
         "source": "phone",
-        "updatedAt": "2026-12-01T08:15:00.000Z"
+        "updatedAt": "2026-12-01T08:15:00.000Z",
+        "reply": null,
+        "confirmedVia": null
       }
     },
     {

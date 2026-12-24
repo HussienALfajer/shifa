@@ -2,6 +2,7 @@
 // installments are due, and the patient app (A-11) which phones have an account and devices. Each is
 // a global provider of its own module; until A-11 nobody has the app.
 import type { MessageEventKey, Tx } from '@shifa/db';
+import type { RequestScope } from '../../../access/index.ts';
 
 /** Billing's: provided by the billing module. */
 export const INSTALLMENTS_PORT = Symbol('INSTALLMENTS_PORT');
@@ -16,6 +17,47 @@ export interface InstallmentsPort {
     day: string,
     patientIds?: readonly string[],
   ): Promise<{ patientId: string; branchId: string }[]>;
+}
+
+/** The clinical module's (A-09-04): the follow-ups nobody booked. */
+export const UNBOOKED_FOLLOW_UPS_PORT = Symbol('UNBOOKED_FOLLOW_UPS_PORT');
+
+/** No clinical text: the visit, whose it is, and the date the doctor meant. */
+export interface UnbookedFollowUpRow {
+  visitId: string;
+  patientId: string;
+  memberId: string;
+  branchId: string;
+  /** `YYYY-MM-DD`. */
+  dueOn: string;
+}
+
+export interface UnbookedFollowUpsPort {
+  /** Those of a branch between two days, or those still unbooked among `visitIds`. */
+  unbooked(
+    tx: Tx,
+    of: { branchId: string; from: string; to: string } | { visitIds: readonly string[] },
+  ): Promise<UnbookedFollowUpRow[]>;
+}
+
+/** The appointments module's (A-09-04): a patient's «تأكيد». */
+export const PATIENT_ANSWERS_PORT = Symbol('PATIENT_ANSWERS_PORT');
+
+export interface PatientAnswersPort {
+  /**
+   * Confirms the booking, by the patient, with its history and audit rows; the caller holds the
+   * appointment. What follows the commit (today's board) is returned.
+   */
+  confirm(
+    tx: Tx,
+    of: { tenantId: string; appointmentId: string; requestId: string },
+  ): Promise<(scope: RequestScope) => Promise<void>>;
+}
+
+/** What the truth of a message is asked of outside this module. */
+export interface TruthPorts {
+  installments: InstallmentsPort;
+  followUps: UnbookedFollowUpsPort;
 }
 
 /** The patient app's (A-11). */

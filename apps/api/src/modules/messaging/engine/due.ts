@@ -12,7 +12,7 @@ import { type Carrier, carrierOf, lateReason, refusalOf, wordsOf } from './carri
 import { type ChartFacts, chartFacts, textFacts, textOf } from './content.ts';
 import { fullPhones, sentLastHour } from './counts.ts';
 import { drop, type MessageRow, toTasks } from './ledger.ts';
-import type { AppDevice, InstallmentsPort, PatientAppPort } from './ports.ts';
+import type { AppDevice, PatientAppPort, TruthPorts } from './ports.ts';
 import { HOURLY_CAP, isQuiet, postponed } from './timing.ts';
 import { sortTruth } from './truth.ts';
 
@@ -22,8 +22,7 @@ const GATEWAY_WAIT = 30 * 60_000;
 export const SEND_MS = 120_000;
 const BATCH = 500;
 
-export interface Ports {
-  installments: InstallmentsPort;
+export interface Ports extends TruthPorts {
   app: PatientAppPort;
   /** The push service has credentials. */
   pushOn: boolean;
@@ -68,7 +67,7 @@ export async function lookAt(
     await drop(tx, due, 'clinic_suspended', now);
     return { claimed: [], tasks: 0 };
   }
-  const { live, stale } = await sortTruth(tx, due, ports.installments);
+  const { live, stale } = await sortTruth(tx, due, ports);
   for (const [reason, rows] of stale) await drop(tx, rows, reason, now);
   const zones = await zonesOf(
     tx,
@@ -267,7 +266,7 @@ export async function stillToSend(
   tx: Tx,
   tenantId: string,
   { row: { id }, attemptId, phoneE164 }: Claimed,
-  installments: InstallmentsPort,
+  ports: TruthPorts,
   now: Date,
 ): Promise<boolean> {
   const { session, state } = await carrierOf(tx, tenantId, now, { lock: true });
@@ -277,7 +276,7 @@ export async function stillToSend(
     .where(and(eq(message.id, id), eq(message.state, 'sending')))
     .for('update');
   if (!row) return false;
-  const { live } = await sortTruth(tx, [row], installments);
+  const { live } = await sortTruth(tx, [row], ports);
   const words = await wordsOf(tx, [phoneE164], session?.numberE164 ?? null);
   const goes = live.length === 1 && refusalOf(words.get(phoneE164), state) === null;
   if (!goes) await tx.delete(messageAttempt).where(eq(messageAttempt.id, attemptId));

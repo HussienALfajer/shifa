@@ -13,6 +13,7 @@ class ConfirmAppointmentRequest {
   const ConfirmAppointmentRequest({
     required this.channel,
     required this.expectedUpdatedAt,
+    this.replyId,
   });
 
   factory ConfirmAppointmentRequest.fromJson(Map<String, Object?> json) =>
@@ -20,6 +21,8 @@ class ConfirmAppointmentRequest {
 
   final ConfirmChannel channel;
   final DateTime expectedUpdatedAt;
+  @JsonKey(includeIfNull: false)
+  final String? replyId;
 
   Map<String, Object?> toJson() => _$ConfirmAppointmentRequestToJson(this);
 }

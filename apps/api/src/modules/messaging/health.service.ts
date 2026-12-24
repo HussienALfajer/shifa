@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { WhatsAppContainer } from '@shifa/contracts';
-import { dueWhatsAppSessions, type ShifaDb } from '@shifa/db';
+import { dueWhatsAppSessions, type ShifaDb, type Tx } from '@shifa/db';
 import { gatewayScope, NO_PERSON, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
@@ -17,9 +17,11 @@ import { ClinicEvents } from './clinic-events.ts';
 import { NOT_LINKED } from './clinic-number.service.ts';
 import { PLATFORM_SESSION, type SessionInfo, sessionOf, WhatsAppGateway } from './gateway.ts';
 import { type GatewayEvent, numberOf } from './gateway-events.ts';
+import { addNotice, toldSince } from './notices/notice-store.ts';
 import { PlatformEvents } from './platform-events.ts';
 import { SessionRemoval } from './removal.ts';
 import { auditWhatsApp, saveSession, sessionRow } from './session-store.ts';
+import { unseenDays } from './state.ts';
 import { GATEWAY } from './tokens.ts';
 
 const EVERY_MS = 5 * 60_000;
@@ -165,6 +167,7 @@ export class WhatsAppHealth {
     }
     if (event !== null) {
       await this.clinics.observe(tenantId, event, requestId);
+      await this.tenants.run(scope, (tx) => this.#tellUnseen(tx, tenantId));
       return;
     }
     await this.tenants.run(scope, async (tx) => {
@@ -172,6 +175,16 @@ export class WhatsAppHealth {
       if (now?.status !== 'linked' || now.gatewayDownAt !== null || now.statusAt > at) return;
       await saveSession(tx, now, { gatewayDownAt: at });
     });
+  }
+
+  /** The phone was not online for ten days: its owners are told once (A-09-04, criterion 43). */
+  async #tellUnseen(tx: Tx, tenantId: string): Promise<void> {
+    const now = this.clock.now();
+    const row = await sessionRow(tx);
+    if (row === null || unseenDays(row, now) === null) return;
+    const seen = row.lastSeenAt ?? row.linkedAt ?? now;
+    if (await toldSince(tx, 'whatsapp_unseen', seen)) return;
+    await addNotice(tx, { tenantId, kind: 'whatsapp_unseen', branchId: null, at: now });
   }
 
   async #checkPlatform(gateway: WhatsAppGateway, before: Date): Promise<void> {

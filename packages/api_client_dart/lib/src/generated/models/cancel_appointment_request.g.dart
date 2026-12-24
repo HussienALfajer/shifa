@@ -11,6 +11,7 @@ CancelAppointmentRequest _$CancelAppointmentRequestFromJson(
 ) => CancelAppointmentRequest(
   expectedUpdatedAt: DateTime.parse(json['expectedUpdatedAt'] as String),
   reason: $enumDecode(_$CancelReasonEnumMap, json['reason']),
+  replyId: json['replyId'] as String?,
 );
 
 Map<String, dynamic> _$CancelAppointmentRequestToJson(
@@ -18,6 +19,7 @@ Map<String, dynamic> _$CancelAppointmentRequestToJson(
 ) => <String, dynamic>{
   'expectedUpdatedAt': instance.expectedUpdatedAt.toIso8601String(),
   'reason': instance.reason,
+  'replyId': ?instance.replyId,
 };
 
 const _$CancelReasonEnumMap = {

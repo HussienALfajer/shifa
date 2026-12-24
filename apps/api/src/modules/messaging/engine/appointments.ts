@@ -31,12 +31,12 @@ export const expectedAt = (row: Pick<AppointmentRow, 'startsAt' | 'queueExpected
   row.queueExpectedAt ?? row.startsAt;
 
 /** The appointment, event and time a message is of. */
-const keyOf = (event: News | Reminder, row: AppointmentRow): string =>
+export const keyOf = (event: News | Reminder, row: AppointmentRow): string =>
   `${event}:${row.id}:${expectedAt(row).toISOString()}${
     row.queueNumber === null ? '' : `:${String(row.queueNumber)}`
   }`;
 
-function messageOf(
+export function messageOf(
   event: News | Reminder,
   row: AppointmentRow,
   key: string,
@@ -135,7 +135,7 @@ export async function appointmentTold(
 }
 
 /** The first of `key`, `key#2`, …: back at a time it had before, the patient is told once more. */
-async function freeKey(tx: Tx, key: string): Promise<string> {
+export async function freeKey(tx: Tx, key: string): Promise<string> {
   const rows = await tx
     .select({ key: message.key })
     .from(message)

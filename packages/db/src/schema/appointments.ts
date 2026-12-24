@@ -265,7 +265,12 @@ export const appointmentEvent = pgTable(
     check('appointment_event_data_check', sql`octet_length(${t.data}::text) <= 1024`),
     // A-05-02 (security review L4): only the automatic no-show is the system's; every other
     // change names its member.
-    check('appointment_event_by_check', sql`${t.by} is not null or ${t.kind} = 'no_show'`),
+    // A-09-04: and the confirmation by the patient, who answered a reminder.
+    check(
+      'appointment_event_by_check',
+      sql`${t.by} is not null or ${t.kind} = 'no_show'
+        or (${t.kind} = 'confirmed' and coalesce(${t.data} ->> 'actor', '') = 'patient')`,
+    ),
   ],
 );
 
