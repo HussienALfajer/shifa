@@ -41,7 +41,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.existingName,
+    this.drug,
     this.candidates,
     this.cap,
     this.card,
@@ -56,8 +56,8 @@ class ErrorBody {
     this.difference,
     this.documentId,
     this.drafts,
-    this.drug,
     this.accessReason,
+    this.existingName,
     this.fieldKeys,
     this.fields,
     this.firstPostingAt,
@@ -71,6 +71,7 @@ class ErrorBody {
     this.maxBytes,
     this.maxPct,
     this.call,
+    this.missing,
     this.offset,
     this.paid,
     this.visitIds,
@@ -159,6 +160,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final String? maxPct;
   final String message;
+  @JsonKey(includeIfNull: false)
+  final int? missing;
   @JsonKey(includeIfNull: false)
   final int? offset;
   @JsonKey(includeIfNull: false)

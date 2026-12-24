@@ -27,6 +27,7 @@
     "storage:down": "node scripts/storage.mjs down",
     "pdf:up": "node scripts/pdf.mjs up",
     "pdf:down": "node scripts/pdf.mjs down",
+    "voice:pack": "pnpm --filter @shifa/voice-pack generate",
     "obs:reset": "node scripts/obs.mjs reset",
     "obs:smoke": "node scripts/obs.mjs smoke",
     "backup:up": "node scripts/backup.mjs up",

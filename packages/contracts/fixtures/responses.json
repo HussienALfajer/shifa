@@ -8250,6 +8250,196 @@
           "message": "Something the bundle added was changed since"
         }
       }
+    },
+    {
+      "name": "the voice packs: one in use, one that failed its check",
+      "schema": "VoicePackList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000a01",
+            "version": "2026.2",
+            "state": "published",
+            "clipCount": 1065,
+            "bytes": 4100000,
+            "uploadedAt": "2026-12-24T08:00:00.000Z",
+            "uploadedBy": "مشرف تجريبي",
+            "publishedAt": "2026-12-24T10:00:00.000Z",
+            "progress": [
+              { "group": "base", "total": 2, "approved": 2, "wrong": 0 },
+              { "group": "high", "total": 699, "approved": 10, "wrong": 1 }
+            ],
+            "checks": [],
+            "screens": 0,
+            "updatedAt": "2026-12-24T10:00:00.000Z",
+            "allowed": ["review"]
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000a02",
+            "version": "2026.2",
+            "state": "failed",
+            "clipCount": 1065,
+            "bytes": 4100000,
+            "uploadedAt": "2026-12-24T08:00:00.000Z",
+            "uploadedBy": "مشرف تجريبي",
+            "publishedAt": null,
+            "progress": [
+              { "group": "base", "total": 2, "approved": 2, "wrong": 0 },
+              { "group": "high", "total": 699, "approved": 10, "wrong": 1 }
+            ],
+            "checks": [{ "key": "n.8", "problem": "loudness" }],
+            "screens": 0,
+            "updatedAt": "2026-12-24T10:00:00.000Z",
+            "allowed": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a voice pack's clips: a kept mark and one waiting",
+      "schema": "VoiceClipList",
+      "body": {
+        "items": [
+          {
+            "key": "n.103",
+            "group": "low",
+            "text": "الرقم مئة وثلاثة",
+            "sha256": "abababababababababababababababababababababababababababababababab",
+            "ms": 1460,
+            "mark": {
+              "verdict": "right",
+              "reviewer": "مستمع تجريبي",
+              "at": "2026-12-24T09:00:00.000Z",
+              "kept": true
+            },
+            "usable": true
+          },
+          {
+            "key": "n.104",
+            "group": "low",
+            "text": "الرقم مئة وثلاثة",
+            "sha256": "abababababababababababababababababababababababababababababababab",
+            "ms": 1460,
+            "mark": null,
+            "usable": false
+          }
+        ],
+        "counts": { "waiting": 1, "wrong": 0, "right": 1064, "all": 1065 },
+        "nextCursor": "n.104"
+      }
+    },
+    {
+      "name": "a voice clip marked, and its pack",
+      "schema": "MarkedVoiceClip",
+      "body": {
+        "clip": {
+          "key": "n.103",
+          "group": "low",
+          "text": "الرقم مئة وثلاثة",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "ms": 1460,
+          "mark": {
+            "verdict": "right",
+            "reviewer": "مستمع تجريبي",
+            "at": "2026-12-24T09:00:00.000Z",
+            "kept": true
+          },
+          "usable": true
+        },
+        "pack": {
+          "id": "0193a4c2-7d1e-7a00-8000-000000000a01",
+          "version": "2026.2",
+          "state": "published",
+          "clipCount": 1065,
+          "bytes": 4100000,
+          "uploadedAt": "2026-12-24T08:00:00.000Z",
+          "uploadedBy": "مشرف تجريبي",
+          "publishedAt": "2026-12-24T10:00:00.000Z",
+          "progress": [
+            { "group": "base", "total": 2, "approved": 2, "wrong": 0 },
+            { "group": "high", "total": 699, "approved": 10, "wrong": 1 }
+          ],
+          "checks": [],
+          "screens": 0,
+          "updatedAt": "2026-12-24T10:00:00.000Z",
+          "allowed": ["review"]
+        }
+      }
+    },
+    {
+      "name": "what a screen may play",
+      "schema": "PlayList",
+      "body": {
+        "packVersion": "2026.2",
+        "clips": {
+          "chime": {
+            "sha256": "abababababababababababababababababababababababababababababababab",
+            "ms": 1000
+          },
+          "n.103": {
+            "sha256": "abababababababababababababababababababababababababababababababab",
+            "ms": 1460
+          }
+        }
+      }
+    },
+    {
+      "name": "error not_a_pack",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_a_pack",
+          "message": "The archive is not a voice pack"
+        }
+      }
+    },
+    {
+      "name": "error version_taken",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "version_taken",
+          "message": "The version is already uploaded"
+        }
+      }
+    },
+    {
+      "name": "error not_played",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_played",
+          "message": "The clip was not played to its end"
+        }
+      }
+    },
+    {
+      "name": "error not_ready",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_ready",
+          "message": "Clips still wait for a listener",
+          "missing": 3
+        }
+      }
+    },
+    {
+      "name": "error not_restorable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_restorable",
+          "message": "The version was never in use"
+        }
+      }
+    },
+    {
+      "name": "error no_pack",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_pack", "requestId": null, "message": "لا توجد حزمة صوت منشورة بعد." }
+      }
     }
   ],
   "invalid": [

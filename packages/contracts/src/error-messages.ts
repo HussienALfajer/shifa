@@ -180,4 +180,10 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   not_cancelled: 'The document was not cancelled after it was printed',
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
+  not_a_pack: 'The archive is not a voice pack',
+  version_taken: 'A voice pack of this version is already here',
+  not_played: 'The clip was not played to its end',
+  not_ready: 'The voice pack is not fully reviewed',
+  not_restorable: 'This voice pack version cannot be returned to',
+  no_pack: 'No voice pack is published yet',
 };

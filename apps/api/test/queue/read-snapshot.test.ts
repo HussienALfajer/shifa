@@ -3,6 +3,7 @@
 // gave a version newer than the entries, and the board ignored that write's signal (the
 // clinic-web-a05-board (2) flake). The database side is pinned in packages/db with-tenant.test.ts;
 // this pins that the reads ask for it.
+import type { ShifaDb } from '@shifa/db';
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/tenant-db.ts';
 import type { Who } from '../../src/modules/queue/access.ts';
@@ -29,7 +30,7 @@ function service() {
   } as unknown as TenantDb;
   const moves = { sweep: () => Promise.resolve() } as unknown as QueueMovesService;
   const clock: Clock = { now: () => new Date('2026-12-14T08:00:00Z') };
-  return { calls, reads: new QueueReadsService(tenants, clock, moves) };
+  return { calls, reads: new QueueReadsService(tenants, clock, moves, {} as ShifaDb) };
 }
 
 const who = { scope: { branchId: BRANCH } } as unknown as Who;
