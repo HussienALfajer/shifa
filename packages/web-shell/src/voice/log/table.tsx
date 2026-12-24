@@ -1,12 +1,12 @@
-// The calls of «سجل النداءات» (slice A-10-05; drawing `A10CallLog`): a table on a computer and a tablet, the
-// same cells gathered under the number on a phone.
+// The calls of «سجل النداءات» (slice A-10-05; drawing `A10CallLog`): a table on a computer, the same
+// cells gathered under the number on a tablet and a phone.
 import { Badge, cn, SoundResult } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { wallClock } from '../../appointments/time.ts';
 import { useVoiceText } from '../text.ts';
 import { type LogRow, saidOf } from './rows.ts';
 
-const ROW = 'grid grid-cols-6 gap-x-4 gap-y-1 border-t border-border-default py-3 md:grid-cols-12';
+const ROW = 'grid grid-cols-6 gap-x-4 gap-y-1 border-t border-border-default py-3 lg:grid-cols-12';
 
 export function LogTable({
   rows,
@@ -22,12 +22,12 @@ export function LogTable({
 }) {
   const text = useVoiceText();
   const heads: [string, string][] = [
-    [text('logAt'), 'md:col-span-1'],
-    [text('logNumber'), 'md:col-span-1'],
-    [text('logTo'), own ? 'md:col-span-3' : 'md:col-span-2'],
-    ...(own ? [] : [[text('logDoctor'), 'md:col-span-2'] satisfies [string, string]]),
-    [text('logBy'), own ? 'md:col-span-3' : 'md:col-span-2'],
-    [text('logResults'), 'md:col-span-4'],
+    [text('logAt'), 'lg:col-span-1'],
+    [text('logNumber'), 'lg:col-span-1'],
+    [text('logTo'), own ? 'lg:col-span-3' : 'lg:col-span-2'],
+    ...(own ? [] : [[text('logDoctor'), 'lg:col-span-2'] satisfies [string, string]]),
+    [text('logBy'), own ? 'lg:col-span-3' : 'lg:col-span-2'],
+    [text('logResults'), 'lg:col-span-4'],
   ];
   const cell = (at: number, className: string, children: ReactNode) => (
     <span role="cell" className={cn('min-w-0', className, heads[at]?.[1])}>
@@ -43,7 +43,7 @@ export function LogTable({
       data-testid="call-log"
       className="rounded-surface border border-border-default bg-bg-surface px-4 text-data leading-body"
     >
-      <div role="row" className={cn(ROW, 'border-t-0 text-caption text-text-muted max-md:sr-only')}>
+      <div role="row" className={cn(ROW, 'border-t-0 text-caption text-text-muted max-lg:sr-only')}>
         {heads.map(([label, span]) => (
           <span key={label} role="columnheader" className={span}>
             {label}
@@ -74,10 +74,10 @@ export function LogTable({
               )}
             </>,
           )}
-          {!own && cell(3, 'col-span-3 break-words max-md:text-caption', row.doctorName)}
+          {!own && cell(3, 'col-span-3 break-words max-lg:text-caption', row.doctorName)}
           {cell(
             own ? 3 : 4,
-            'col-span-3 break-words text-text-muted max-md:text-caption',
+            'col-span-3 break-words text-text-muted max-lg:text-caption',
             row.calledBy ?? '',
           )}
           {cell(

@@ -188,7 +188,9 @@ describe('the list', () => {
       ),
     );
     await flush(40);
-    await click(buttonNamed(document, 'أوقفه: 46'));
+    // By its key in the player too, not at once.
+    await press('2');
+    expect(server.marks).toHaveLength(0);
     await flush(40);
     expect(one('[role="alertdialog"]').textContent).toContain('إيقاف صوت «46»؟');
     await click(buttonNamed(one('[role="alertdialog"]'), 'أوقف هذا الصوت'));

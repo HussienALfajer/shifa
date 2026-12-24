@@ -166,7 +166,12 @@ export function ListenCard({
               onAuto={review.setAuto}
               onPlay={review.play}
               onStop={review.stop}
-              onMark={(verdict) => void review.mark(verdict)}
+              onMark={(verdict) => {
+                // Clinics hear it now: asked first, as from the list.
+                if (live && verdict === 'wrong' && review.clip?.mark?.verdict === 'right')
+                  onStop(review.clip);
+                else void review.mark(verdict);
+              }}
               onNext={review.next}
             />
           )}
