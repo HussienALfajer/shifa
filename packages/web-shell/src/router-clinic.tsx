@@ -52,6 +52,9 @@ export interface ClinicPages {
   visit?: ComponentType;
   /** «الوصفة» (A-08-06): a prescription of a visit, written before it is issued. */
   prescription?: ComponentType;
+  /** «تقرير جديد» and a report's draft (A-08-07), of a patient, from a visit or from the chart. */
+  reportNew?: ComponentType;
+  report?: ComponentType;
   phrases?: ComponentType;
   /** «بانتظار التوقيع» (A-07-12): a doctor's own drafts; the owner's counts by doctor. */
   unsigned?: ComponentType;
@@ -68,6 +71,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/patients/$id', 'patient'],
   ['/patients/$id/merge', 'patientMerge'],
   ['/patients/$id/reads', 'patientReads'],
+  ['/patients/$id/reports/new', 'reportNew'],
+  ['/patients/$id/reports/$reportId', 'report'],
   ['/settings/patient-fields', 'patientFields'],
   ['/settings/scheduling/hours', 'schedulingHours'],
   ['/settings/scheduling/exceptions', 'schedulingExceptions'],

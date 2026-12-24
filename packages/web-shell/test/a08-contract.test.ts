@@ -13,6 +13,8 @@ import {
   PrescriptionPage,
   PrescriptionPreview,
   PrintedDocument,
+  ReportKind,
+  ReportPage,
   SavePrescriptionRequest,
   Visit,
 } from '@shifa/contracts';
@@ -36,6 +38,7 @@ import {
   SORE_THROAT,
   start,
 } from './a08-prescription-support.ts';
+import { REPORT_HEAD, report, reportRead } from './a08-reports-support.ts';
 
 const parses = (schema: { parse: (v: unknown) => unknown }, value: unknown) => {
   expect(() => schema.parse(value)).not.toThrow();
@@ -68,6 +71,14 @@ describe('the answers parse with the contracts', () => {
     parses(DocumentView, documentView(CANCELLED));
     parses(CancelledDocument, { document: CANCELLED, draftId: RX_ID });
     parses(PrintedDocument, printed());
+  });
+
+  it('a report’s draft of each kind, begun and written', () => {
+    for (const kind of ReportKind.options) parses(ReportPage, reportRead(report(kind)));
+    const said = { leave_start: '2026-12-01', leave_days: '3' };
+    parses(ReportPage, reportRead(report('sick_leave', said)));
+    parses(ReportPage, reportRead(report('referral', { allergies: 'لا شيء' })));
+    parses(DocumentView, documentView(REPORT_HEAD('sick_leave')));
   });
 });
 

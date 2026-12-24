@@ -13,11 +13,22 @@ import { oneLine } from '../prescription/model.ts';
 import type { CancelRequest, DocumentView } from './data.ts';
 import { type DocumentHead, documentTitle, drugsLine, useDocumentText } from './text.ts';
 
-const CHIPS = [
-  { word: 'cancelDose', reasonKey: 'wrong_content' },
-  { word: 'cancelDrug', reasonKey: 'wrong_content' },
-  { word: 'cancelPatient', reasonKey: 'wrong_patient' },
-] as const satisfies readonly { word: DocumentsKey; reasonKey: CancelRequest['reasonKey'] }[];
+interface Chip {
+  word: DocumentsKey;
+  reasonKey: CancelRequest['reasonKey'];
+}
+const PATIENT: Chip = { word: 'cancelPatient', reasonKey: 'wrong_patient' };
+const CONTENT: Chip = { word: 'reasonWrongContent', reasonKey: 'wrong_content' };
+const CHIPS: Readonly<Record<DocumentHead['kind'], readonly Chip[]>> = {
+  prescription: [
+    { word: 'cancelDose', reasonKey: 'wrong_content' },
+    { word: 'cancelDrug', reasonKey: 'wrong_content' },
+    PATIENT,
+  ],
+  sick_leave: [{ word: 'reasonWrongDates', reasonKey: 'wrong_dates' }, CONTENT, PATIENT],
+  medical_report: [CONTENT, PATIENT],
+  referral: [CONTENT, PATIENT],
+};
 
 export interface Cancelled {
   document: DocumentHead;
@@ -37,10 +48,11 @@ export function CancelDialog({
   onStale: () => void;
   onClose: () => void;
 }) {
-  const text = useDocumentText();
   const { shell } = useShell();
   const online = useOnline();
   const { document, medicationsAdded } = view;
+  const text = useDocumentText(document.kind);
+  const chips = CHIPS[document.kind];
   const [why, setWhy] = useState('');
   const [ending, setEnding] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -48,7 +60,7 @@ export function CancelDialog({
   const [problem, setProblem] = useState<DocumentsKey | null>(null);
   const command = useRef({ id: '', said: '' });
   const said = oneLine(why).trim();
-  const chip = CHIPS.find(({ word }) => text(word) === said);
+  const chip = chips.find(({ word }) => text(word) === said);
   const wrongPatient = chip?.reasonKey === 'wrong_patient';
 
   const cancel = async (replace: boolean) => {
@@ -103,7 +115,7 @@ export function CancelDialog({
           onValueChange={setWhy}
         />
         <div role="group" aria-label={text('cancelReasons')} className="flex flex-wrap gap-2">
-          {CHIPS.map(({ word }) => (
+          {chips.map(({ word }) => (
             <ToggleChip
               key={word}
               pressed={text(word) === said}

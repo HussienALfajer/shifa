@@ -14,6 +14,7 @@ import { monthWord, useAppointmentText } from '../../appointments/text.ts';
 import { dayIn, monthOf } from '../../appointments/time.ts';
 import { useDocumentText } from '../documents/text.ts';
 import { Panel } from '../panel.tsx';
+import { NewReportLink } from '../reports/entry.tsx';
 import { dateOn, useClinicalText } from '../text.ts';
 import {
   type ChartSummary,
@@ -99,6 +100,7 @@ export function TimelineCard({
   onFilter,
   lastVisit,
   attaches,
+  reports,
   online,
   onDocument,
 }: {
@@ -110,6 +112,8 @@ export function TimelineCard({
   onFilter: (filter: TimelineFilter) => void;
   lastVisit: ChartSummary['lastVisits'][number] | undefined;
   attaches: boolean;
+  /** This member writes reports here. */
+  reports: boolean;
   online: boolean;
   onDocument: (id: string) => void;
 }) {
@@ -137,7 +141,14 @@ export function TimelineCard({
             ? text('chartTimelineOrder')
             : text('chartTimelineLast', { date: dateOn(lastVisit.at, DEFAULT_ZONE) })
       }
-      action={attaches && <AttachButton patientId={patientId} name={name} />}
+      action={
+        (attaches || reports) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {reports && <NewReportLink patientId={patientId} visitId={null} />}
+            {attaches && <AttachButton patientId={patientId} name={name} />}
+          </div>
+        )
+      }
     >
       {!(nothing && !filtered) && (
         <div className="flex flex-wrap items-end gap-3">

@@ -121,11 +121,11 @@ function Opened({
 
 export function DocumentViewer(props: DocumentViewerProps) {
   const { tenantId, id: first, onClose } = props;
-  const text = useDocumentText();
   // From a cancelled one to its replacement and back, in the same place.
   const [id, setId] = useState(first);
   const read = useDocument(tenantId, id);
   const view = read.data;
+  const text = useDocumentText(view?.document.kind);
   let title = text('loading');
   let body: ReactNode;
   if (view !== undefined) {

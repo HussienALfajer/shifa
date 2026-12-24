@@ -20522,19 +20522,32 @@
   "@documentsBeforeIssue": {
     "description": "documents.beforeIssue"
   },
-  "documentsCancel": "ألغِها",
+  "documentsCancel": "{kind, select, medical_report {ألغِه} other {ألغِها}}",
   "@documentsCancel": {
-    "description": "documents.cancel"
+    "description": "documents.cancel",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
-  "documentsCancelArchived": "الملف مؤرشف، فلا تُنهى أدويته الحالية. ألغِها دون إنهائها.",
+  "documentsCancelArchived": "{kind, select, prescription {الملف مؤرشف، فلا تُنهى أدويته الحالية. ألغِها دون إنهائها.} other {الملف مؤرشف، فلا يُكتب فيه بديل. اختر «ألغِ فقط».}}",
   "@documentsCancelArchived": {
-    "description": "documents.cancelArchived"
+    "description": "documents.cancelArchived",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
-  "documentsCancelDeparted": "لا تُلغى، لأن {doctor} لم يعد في العيادة. أصدر مستندًا جديدًا عند الحاجة.",
+  "documentsCancelDeparted": "{kind, select, medical_report {لا يُلغى، لأن {doctor} لم يعد في العيادة. أصدر مستندًا جديدًا عند الحاجة.} other {لا تُلغى، لأن {doctor} لم يعد في العيادة. أصدر مستندًا جديدًا عند الحاجة.}}",
   "@documentsCancelDeparted": {
     "description": "documents.cancelDeparted",
     "placeholders": {
       "doctor": {
+        "type": "String"
+      },
+      "kind": {
         "type": "String"
       }
     }
@@ -20547,9 +20560,14 @@
   "@documentsCancelDrug": {
     "description": "documents.cancelDrug"
   },
-  "documentsCancelLost": "لم يصل تأكيد الإلغاء. أعد المحاولة: لن تُلغى مرتين.",
+  "documentsCancelLost": "{kind, select, medical_report {لم يصل تأكيد الإلغاء. أعد المحاولة: لن يُلغى مرتين.} other {لم يصل تأكيد الإلغاء. أعد المحاولة: لن تُلغى مرتين.}}",
   "@documentsCancelLost": {
-    "description": "documents.cancelLost"
+    "description": "documents.cancelLost",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsCancelMedications": "أُضيف منها إلى الأدوية الحالية",
   "@documentsCancelMedications": {
@@ -20568,11 +20586,14 @@
   "@documentsCancelOnly": {
     "description": "documents.cancelOnly"
   },
-  "documentsCancelOnlyDoctor": "يلغيها {doctor} وحده، لأنه من أصدرها.",
+  "documentsCancelOnlyDoctor": "{kind, select, medical_report {يلغيه {doctor} وحده، لأنه من أصدره.} other {يلغيها {doctor} وحده، لأنه من أصدرها.}}",
   "@documentsCancelOnlyDoctor": {
     "description": "documents.cancelOnlyDoctor",
     "placeholders": {
       "doctor": {
+        "type": "String"
+      },
+      "kind": {
         "type": "String"
       }
     }
@@ -20581,7 +20602,7 @@
   "@documentsCancelPatient": {
     "description": "documents.cancelPatient"
   },
-  "documentsCancelPatientText": "البيانات تخص شخصًا آخر، فلا يُنسخ منها بديل. ألغِها واكتب مستندًا جديدًا في الملف الصحيح.",
+  "documentsCancelPatientText": "البيانات تخص شخصًا آخر، فلا يُنسخ منها بديل. اختر «ألغِ فقط» واكتب مستندًا جديدًا في الملف الصحيح.",
   "@documentsCancelPatientText": {
     "description": "documents.cancelPatientText"
   },
@@ -20597,7 +20618,7 @@
   "@documentsCancelReasons": {
     "description": "documents.cancelReasons"
   },
-  "documentsCancelRefused": "لم تُلغَ. أعد فتح المستند ثم حاول ثانية.",
+  "documentsCancelRefused": "لم يُلغَ المستند. أعد فتحه ثم حاول ثانية.",
   "@documentsCancelRefused": {
     "description": "documents.cancelRefused"
   },
@@ -20605,9 +20626,14 @@
   "@documentsCancelReplace": {
     "description": "documents.cancelReplace"
   },
-  "documentsCancelText": "تبقى في الملف وعليها «ملغاة»، ولا يعود رقمها. إن خرجت الورقة من العيادة فاستردّها.",
+  "documentsCancelText": "{kind, select, medical_report {يبقى في الملف وعليه «ملغى»، ولا يعود رقمه. إن خرجت الورقة من العيادة فاستردّها.} other {تبقى في الملف وعليها «ملغاة»، ولا يعود رقمها. إن خرجت الورقة من العيادة فاستردّها.}}",
   "@documentsCancelText": {
-    "description": "documents.cancelText"
+    "description": "documents.cancelText",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsCancelTitle": "إلغاء {title}؟",
   "@documentsCancelTitle": {
@@ -20618,11 +20644,14 @@
       }
     }
   },
-  "documentsCancelledBy": "ألغاها {doctor} {time}",
+  "documentsCancelledBy": "{kind, select, medical_report {ألغاه {doctor} {time}} other {ألغاها {doctor} {time}}}",
   "@documentsCancelledBy": {
     "description": "documents.cancelledBy",
     "placeholders": {
       "doctor": {
+        "type": "String"
+      },
+      "kind": {
         "type": "String"
       },
       "time": {
@@ -20634,9 +20663,14 @@
   "@documentsCancelledDraft": {
     "description": "documents.cancelledDraft"
   },
-  "documentsCancelledNow": "أُلغيت الآن",
+  "documentsCancelledNow": "{kind, select, medical_report {أُلغي الآن} other {أُلغيت الآن}}",
   "@documentsCancelledNow": {
-    "description": "documents.cancelledNow"
+    "description": "documents.cancelledNow",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsCancelledReason": "السبب: {reason}",
   "@documentsCancelledReason": {
@@ -20700,7 +20734,7 @@
   "@documentsDoctor": {
     "description": "documents.doctor"
   },
-  "documentsFailedText": "الوصفة نفسها سليمة في الملف. لم يصل الرد من الخادم، فأعد المحاولة.",
+  "documentsFailedText": "المستند نفسه سليم في الملف. لم يصل الرد من الخادم، فأعد المحاولة.",
   "@documentsFailedText": {
     "description": "documents.failedText"
   },
@@ -20739,9 +20773,14 @@
   "@documentsIssueTitle": {
     "description": "documents.issueTitle"
   },
-  "documentsIssuedAt": "صدرت",
+  "documentsIssuedAt": "{kind, select, medical_report {صدر} other {صدرت}}",
   "@documentsIssuedAt": {
-    "description": "documents.issuedAt"
+    "description": "documents.issuedAt",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsIssuedCaption": "كما صدرت",
   "@documentsIssuedCaption": {
@@ -20824,18 +20863,26 @@
       }
     }
   },
-  "documentsMergedText": "بقي عليها رقم الملف {number} كما طُبع يوم الإصدار.",
+  "documentsMergedText": "{kind, select, medical_report {بقي عليه رقم الملف {number} كما طُبع يوم الإصدار.} other {بقي عليها رقم الملف {number} كما طُبع يوم الإصدار.}}",
   "@documentsMergedText": {
     "description": "documents.mergedText",
     "placeholders": {
+      "kind": {
+        "type": "String"
+      },
       "number": {
         "type": "String"
       }
     }
   },
-  "documentsMergedTitle": "صدرت في ملف دُمج",
+  "documentsMergedTitle": "{kind, select, medical_report {صدر في ملف دُمج} other {صدرت في ملف دُمج}}",
   "@documentsMergedTitle": {
-    "description": "documents.mergedTitle"
+    "description": "documents.mergedTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsMissingText": "ليس ضمن ما يظهر لك، أو لم تعد لديك صلاحية قراءته.",
   "@documentsMissingText": {
@@ -20894,10 +20941,13 @@
   "@documentsOpenPrescription": {
     "description": "documents.openPrescription"
   },
-  "documentsOpenReplaced": "افتح الملغاة {number}",
+  "documentsOpenReplaced": "{kind, select, medical_report {افتح الملغى {number}} other {افتح الملغاة {number}}}",
   "@documentsOpenReplaced": {
     "description": "documents.openReplaced",
     "placeholders": {
+      "kind": {
+        "type": "String"
+      },
       "number": {
         "type": "String"
       }
@@ -20916,7 +20966,7 @@
   "@documentsPaper": {
     "description": "documents.paper"
   },
-  "documentsPaperFailedText": "الوصفة نفسها سليمة. أعد فتحها، أو اطبعها.",
+  "documentsPaperFailedText": "المستند نفسه سليم. أعد فتحه، أو اطبعه.",
   "@documentsPaperFailedText": {
     "description": "documents.paperFailedText"
   },
@@ -20996,10 +21046,13 @@
   "@documentsPrintAgain": {
     "description": "documents.printAgain"
   },
-  "documentsPrintAgainText": "طُبعت قبل قليل. من طبعها أولًا تبقى طباعته أصلًا حتى {minutes} دقائق من أول مرة، وغيره تُطبع له «نسخة».",
+  "documentsPrintAgainText": "{kind, select, medical_report {طُبع قبل قليل. من طبعه أولًا تبقى طباعته أصلًا حتى {minutes} دقائق من أول مرة، وغيره تُطبع له «نسخة».} other {طُبعت قبل قليل. من طبعها أولًا تبقى طباعته أصلًا حتى {minutes} دقائق من أول مرة، وغيره تُطبع له «نسخة».}}",
   "@documentsPrintAgainText": {
     "description": "documents.printAgainText",
     "placeholders": {
+      "kind": {
+        "type": "String"
+      },
       "minutes": {
         "type": "String"
       }
@@ -21009,13 +21062,23 @@
   "@documentsPrintBusyText": {
     "description": "documents.printBusyText"
   },
-  "documentsPrintCancelled": "اطبعها وعليها «ملغاة»",
+  "documentsPrintCancelled": "{kind, select, medical_report {اطبعه وعليه «ملغى»} other {اطبعها وعليها «ملغاة»}}",
   "@documentsPrintCancelled": {
-    "description": "documents.printCancelled"
+    "description": "documents.printCancelled",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
-  "documentsPrintCancelledText": "لا تُطبع إلا بهذه العلامة.",
+  "documentsPrintCancelledText": "{kind, select, medical_report {لا يُطبع إلا بهذه العلامة.} other {لا تُطبع إلا بهذه العلامة.}}",
   "@documentsPrintCancelledText": {
-    "description": "documents.printCancelledText"
+    "description": "documents.printCancelledText",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsPrintCopy": "اطبع نسخة",
   "@documentsPrintCopy": {
@@ -21058,9 +21121,14 @@
   "@documentsPrintUnopenedText": {
     "description": "documents.printUnopenedText"
   },
-  "documentsPrintedNever": "لم تُطبع بعد",
+  "documentsPrintedNever": "{kind, select, medical_report {لم يُطبع بعد} other {لم تُطبع بعد}}",
   "@documentsPrintedNever": {
-    "description": "documents.printedNever"
+    "description": "documents.printedNever",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsPrintedTimes": "{count, plural, zero {لم تُطبع بعد} one {مرة واحدة · {time}} two {مرتان · آخرهما {time}} few {{count} مرات · آخرها {time}} many {{count} مرة · آخرها {time}} other {{count} مرة · آخرها {time}}}",
   "@documentsPrintedTimes": {
@@ -21172,10 +21240,13 @@
   "@documentsRefusedTitle": {
     "description": "documents.refusedTitle"
   },
-  "documentsReplacedBy": "بديلها {number}",
+  "documentsReplacedBy": "{kind, select, medical_report {بديله {number}} other {بديلها {number}}}",
   "@documentsReplacedBy": {
     "description": "documents.replacedBy",
     "placeholders": {
+      "kind": {
+        "type": "String"
+      },
       "number": {
         "type": "String"
       }
@@ -21190,9 +21261,14 @@
       }
     }
   },
-  "documentsReplacementText": "أُلغيت الأولى، وهذه صدرت مكانها برقم جديد.",
+  "documentsReplacementText": "{kind, select, medical_report {أُلغي الأول، وهذا صدر مكانه برقم جديد.} other {أُلغيت الأولى، وهذه صدرت مكانها برقم جديد.}}",
   "@documentsReplacementText": {
-    "description": "documents.replacementText"
+    "description": "documents.replacementText",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsRetry": "إعادة المحاولة",
   "@documentsRetry": {
@@ -21242,13 +21318,23 @@
   "@documentsSigning": {
     "description": "documents.signing"
   },
-  "documentsStateCancelled": "ملغاة",
+  "documentsStateCancelled": "{kind, select, medical_report {ملغى} other {ملغاة}}",
   "@documentsStateCancelled": {
-    "description": "documents.stateCancelled"
+    "description": "documents.stateCancelled",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
-  "documentsStateIssued": "صادرة",
+  "documentsStateIssued": "{kind, select, medical_report {صادر} other {صادرة}}",
   "@documentsStateIssued": {
-    "description": "documents.stateIssued"
+    "description": "documents.stateIssued",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   },
   "documentsSummary": "ما ستُصدره",
   "@documentsSummary": {
@@ -28847,6 +28933,645 @@
   "queueSetupWidthLabel": "عرض لفّة الطابعة",
   "@queueSetupWidthLabel": {
     "description": "queueSetup.widthLabel"
+  },
+  "reportsAddressee": "موجّه إلى",
+  "@reportsAddressee": {
+    "description": "reports.addressee"
+  },
+  "reportsAllergies": "الحساسية",
+  "@reportsAllergies": {
+    "description": "reports.allergies"
+  },
+  "reportsAllergyBack": "أعدها من الملف",
+  "@reportsAllergyBack": {
+    "description": "reports.allergyBack"
+  },
+  "reportsAllergyChangedKeep": "راجعتها، أبقِ ما كتبته",
+  "@reportsAllergyChangedKeep": {
+    "description": "reports.allergyChangedKeep"
+  },
+  "reportsAllergyChangedText": "في الملف الآن: {words}. راجعها قبل الإصدار: لم يصدر شيء ولم يُستهلك رقم.",
+  "@reportsAllergyChangedText": {
+    "description": "reports.allergyChangedText",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAllergyChangedTitle": "{sex, select, female {تغيّرت الحساسية في ملفها منذ فتحت الرسالة} other {تغيّرت الحساسية في ملفه منذ فتحت الرسالة}}",
+  "@reportsAllergyChangedTitle": {
+    "description": "reports.allergyChangedTitle",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAllergyOmittedText": "{sex, select, female {مسجّلة في ملفها: {words}} other {مسجّلة في ملفه: {words}}}",
+  "@reportsAllergyOmittedText": {
+    "description": "reports.allergyOmittedText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAllergyOmittedTitle": "الرسالة لا تذكر الحساسية: {agents}",
+  "@reportsAllergyOmittedTitle": {
+    "description": "reports.allergyOmittedTitle",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAllergyUnknownText": "{sex, select, female {اسألها وسجّلها، ثم خذها من الملف. إن أصدرت الآن طُبع «لم تُسجَّل».} other {اسأله وسجّلها، ثم خذها من الملف. إن أصدرت الآن طُبع «لم تُسجَّل».}}",
+  "@reportsAllergyUnknownText": {
+    "description": "reports.allergyUnknownText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAllergyUnknownTitle": "{sex, select, female {لم تُسجَّل الحساسية في ملفها} other {لم تُسجَّل الحساسية في ملفه}}",
+  "@reportsAllergyUnknownTitle": {
+    "description": "reports.allergyUnknownTitle",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsArchivedText": "ما كتبته آخرًا هنا لم يُحفظ. يُستعاد الملف أولًا، ثم أعد فتح المسودة.",
+  "@reportsArchivedText": {
+    "description": "reports.archivedText"
+  },
+  "reportsArchivedTitle": "الملف مؤرشف",
+  "@reportsArchivedTitle": {
+    "description": "reports.archivedTitle"
+  },
+  "reportsBackToChart": "رجوع إلى الملف",
+  "@reportsBackToChart": {
+    "description": "reports.backToChart"
+  },
+  "reportsBackToVisit": "رجوع إلى الزيارة",
+  "@reportsBackToVisit": {
+    "description": "reports.backToVisit"
+  },
+  "reportsBackdatedText": "يبقى تاريخ الإصدار الحقيقي {date} مطبوعًا على الورقة. تابع إن كانت الأيام السابقة مبررة طبيًا.",
+  "@reportsBackdatedText": {
+    "description": "reports.backdatedText",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsBackdatedTitle": "تبدأ قبل يوم إصدارها",
+  "@reportsBackdatedTitle": {
+    "description": "reports.backdatedTitle"
+  },
+  "reportsCancel": "إلغاء",
+  "@reportsCancel": {
+    "description": "reports.cancel"
+  },
+  "reportsCardText": "إجازة مرضية أو تقرير طبي أو رسالة إحالة من هذه الزيارة. ما صدر منها في ملف المريض.",
+  "@reportsCardText": {
+    "description": "reports.cardText"
+  },
+  "reportsCardTitle": "التقارير",
+  "@reportsCardTitle": {
+    "description": "reports.cardTitle"
+  },
+  "reportsChartNow": "في الملف الآن: {words}",
+  "@reportsChartNow": {
+    "description": "reports.chartNow",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsChooseReferral": "إلى طبيب أو قسم آخر، مع الأدوية الحالية والحساسية.",
+  "@reportsChooseReferral": {
+    "description": "reports.chooseReferral"
+  },
+  "reportsChooseReport": "بيان الحالة: القصة والفحص والتشخيص والتوصية.",
+  "@reportsChooseReport": {
+    "description": "reports.chooseReport"
+  },
+  "reportsChooseSickLeave": "لجهة العمل أو الدراسة: من يوم إلى يوم.",
+  "@reportsChooseSickLeave": {
+    "description": "reports.chooseSickLeave"
+  },
+  "reportsChooseText": "لكل نوع مسودته، فلا يضيع ما كتبته حين تنتقل بينها.",
+  "@reportsChooseText": {
+    "description": "reports.chooseText"
+  },
+  "reportsChooseTitle": "ماذا تريد أن تكتب؟",
+  "@reportsChooseTitle": {
+    "description": "reports.chooseTitle"
+  },
+  "reportsClosing": "عبارة الختام (اختياري)",
+  "@reportsClosing": {
+    "description": "reports.closing"
+  },
+  "reportsDeniedText": "{sex, select, female {تستطيع فتح التقارير الصادرة وطباعتها من ملف المريضة.} other {تستطيع فتح التقارير الصادرة وطباعتها من ملف المريض.}}",
+  "@reportsDeniedText": {
+    "description": "reports.deniedText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsDeniedTitle": "كتابة التقارير للأطباء",
+  "@reportsDeniedTitle": {
+    "description": "reports.deniedTitle"
+  },
+  "reportsDiagnosis": "التشخيص",
+  "@reportsDiagnosis": {
+    "description": "reports.diagnosis"
+  },
+  "reportsDiscardText": "يُحذف ما كتبته فيها ولا يعود. لم يصدر منها شيء.",
+  "@reportsDiscardText": {
+    "description": "reports.discardText"
+  },
+  "reportsDiscardTitle": "حذف مسودة التقرير؟",
+  "@reportsDiscardTitle": {
+    "description": "reports.discardTitle"
+  },
+  "reportsDraftRefused": "لم يقبل الخادم آخر تعديل. راجع الحقول.",
+  "@reportsDraftRefused": {
+    "description": "reports.draftRefused"
+  },
+  "reportsDraftSaved": "مسودة · حُفظت {time}",
+  "@reportsDraftSaved": {
+    "description": "reports.draftSaved",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsDraftSaving": "مسودة · تُحفظ…",
+  "@reportsDraftSaving": {
+    "description": "reports.draftSaving"
+  },
+  "reportsDraftUnsaved": "آخر تعديل لم يُحفظ على الخادم",
+  "@reportsDraftUnsaved": {
+    "description": "reports.draftUnsaved"
+  },
+  "reportsDraftWaiting": "لم يصل الرد، تُعاد المحاولة",
+  "@reportsDraftWaiting": {
+    "description": "reports.draftWaiting"
+  },
+  "reportsEmployer": "جهة العمل أو الدراسة (اختياري)",
+  "@reportsEmployer": {
+    "description": "reports.employer"
+  },
+  "reportsFailedText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@reportsFailedText": {
+    "description": "reports.failedText"
+  },
+  "reportsFailedTitle": "تعذّر فتح التقرير",
+  "@reportsFailedTitle": {
+    "description": "reports.failedTitle"
+  },
+  "reportsFindings": "الفحص",
+  "@reportsFindings": {
+    "description": "reports.findings"
+  },
+  "reportsFromChartText": "الأدوية والحساسية من الملف الآن. تعديلها هنا لا يغيّر الملف.",
+  "@reportsFromChartText": {
+    "description": "reports.fromChartText"
+  },
+  "reportsGoneIssuedOpen": "افتح المستند",
+  "@reportsGoneIssuedOpen": {
+    "description": "reports.goneIssuedOpen"
+  },
+  "reportsGoneIssuedText": "لم يعد مسودة، فلا يُعدَّل. افتحه لتقرأه أو تطبعه.",
+  "@reportsGoneIssuedText": {
+    "description": "reports.goneIssuedText"
+  },
+  "reportsGoneIssuedTitle": "صدر هذا التقرير",
+  "@reportsGoneIssuedTitle": {
+    "description": "reports.goneIssuedTitle"
+  },
+  "reportsHistory": "القصة المرضية",
+  "@reportsHistory": {
+    "description": "reports.history"
+  },
+  "reportsIssueNote": "بعد الإصدار لا يُعدَّل. يُصحَّح بإلغائه وإصدار بديل برقم جديد.",
+  "@reportsIssueNote": {
+    "description": "reports.issueNote"
+  },
+  "reportsIssuedOnlyText": "لم تخرج ورقة بعد. تطبع الأصل الآن، أو يُطبع لاحقًا من الملف.",
+  "@reportsIssuedOnlyText": {
+    "description": "reports.issuedOnlyText"
+  },
+  "reportsIssuedOnlyTitle": "{kind, select, sick_leave {صدرت الإجازة {number}} medical_report {صدر التقرير {number}} other {صدرت الإحالة {number}}}",
+  "@reportsIssuedOnlyTitle": {
+    "description": "reports.issuedOnlyTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsIssuedPrintedText": "إن لم تخرج فاطبع ثانية: خلال {minutes} دقائق من أول طباعة تبقى أصلًا. لا تُصدرها مرة أخرى.",
+  "@reportsIssuedPrintedText": {
+    "description": "reports.issuedPrintedText",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsIssuedPrintedTitle": "{kind, select, sick_leave {صدرت الإجازة {number}. هل خرجت الورقة؟} medical_report {صدر التقرير {number}. هل خرجت الورقة؟} other {صدرت الإحالة {number}. هل خرجت الورقة؟}}",
+  "@reportsIssuedPrintedTitle": {
+    "description": "reports.issuedPrintedTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsKindReferral": "رسالة إحالة",
+  "@reportsKindReferral": {
+    "description": "reports.kindReferral"
+  },
+  "reportsKindReport": "تقرير طبي",
+  "@reportsKindReport": {
+    "description": "reports.kindReport"
+  },
+  "reportsKindSickLeave": "إجازة مرضية",
+  "@reportsKindSickLeave": {
+    "description": "reports.kindSickLeave"
+  },
+  "reportsLeaveCount": "عدد الأيام",
+  "@reportsLeaveCount": {
+    "description": "reports.leaveCount"
+  },
+  "reportsLeaveDays": "{count, plural, zero {{count} يوم} one {يوم واحد} two {يومان} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@reportsLeaveDays": {
+    "description": "reports.leaveDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "reportsLeaveGo": "غادر دون حفظ",
+  "@reportsLeaveGo": {
+    "description": "reports.leaveGo"
+  },
+  "reportsLeaveLengths": "المدة:",
+  "@reportsLeaveLengths": {
+    "description": "reports.leaveLengths"
+  },
+  "reportsLeaveLess": "أنقص يومًا",
+  "@reportsLeaveLess": {
+    "description": "reports.leaveLess"
+  },
+  "reportsLeaveMore": "زد يومًا",
+  "@reportsLeaveMore": {
+    "description": "reports.leaveMore"
+  },
+  "reportsLeaveSpan": "من {from} إلى {to} ضمنًا. أول يوم بعدها {after}.",
+  "@reportsLeaveSpan": {
+    "description": "reports.leaveSpan",
+    "placeholders": {
+      "after": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsLeaveStart": "أول يوم",
+  "@reportsLeaveStart": {
+    "description": "reports.leaveStart"
+  },
+  "reportsLeaveStartMissing": "اختر أول يوم",
+  "@reportsLeaveStartMissing": {
+    "description": "reports.leaveStartMissing"
+  },
+  "reportsLeaveStay": "البقاء في التقرير",
+  "@reportsLeaveStay": {
+    "description": "reports.leaveStay"
+  },
+  "reportsLeaveText": "لم يصل آخر ما كتبته إلى الخادم. إن غادرت الآن يضيع.",
+  "@reportsLeaveText": {
+    "description": "reports.leaveText"
+  },
+  "reportsLeaveTitle": "مغادرة التقرير قبل حفظه؟",
+  "@reportsLeaveTitle": {
+    "description": "reports.leaveTitle"
+  },
+  "reportsLoading": "جارٍ فتح التقرير",
+  "@reportsLoading": {
+    "description": "reports.loading"
+  },
+  "reportsMedications": "الأدوية الحالية",
+  "@reportsMedications": {
+    "description": "reports.medications"
+  },
+  "reportsMissing": "ينقص قبل الإصدار: {fields}",
+  "@reportsMissing": {
+    "description": "reports.missing",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsMissingText": "المسودة غير موجودة، أو حُذفت، أو كتبها طبيب آخر.",
+  "@reportsMissingText": {
+    "description": "reports.missingText"
+  },
+  "reportsMissingTitle": "لا مسودة هنا",
+  "@reportsMissingTitle": {
+    "description": "reports.missingTitle"
+  },
+  "reportsNewReport": "تقرير جديد",
+  "@reportsNewReport": {
+    "description": "reports.newReport"
+  },
+  "reportsNumberLater": "يُعطى الرقم عند الإصدار.",
+  "@reportsNumberLater": {
+    "description": "reports.numberLater"
+  },
+  "reportsOfflineText": "الإصدار يحتاج اتصالًا. اترك هذه الصفحة مفتوحة، ويُحفظ ما كتبته حين يعود.",
+  "@reportsOfflineText": {
+    "description": "reports.offlineText"
+  },
+  "reportsOfflineTitle": "غير متصل",
+  "@reportsOfflineTitle": {
+    "description": "reports.offlineTitle"
+  },
+  "reportsOneSection": "قسم واحد على الأقل",
+  "@reportsOneSection": {
+    "description": "reports.oneSection"
+  },
+  "reportsOtherKind": "نوع آخر",
+  "@reportsOtherKind": {
+    "description": "reports.otherKind"
+  },
+  "reportsOverlapRow": "{number} من {doctor}، من {from} إلى {to}.",
+  "@reportsOverlapRow": {
+    "description": "reports.overlapRow",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsOverlapText": "هذا تنبيه، ولا يمنع الإصدار.",
+  "@reportsOverlapText": {
+    "description": "reports.overlapText"
+  },
+  "reportsOverlapTitle": "{sex, select, female {لها إجازة سابقة تتداخل مع هذه} other {له إجازة سابقة تتداخل مع هذه}}",
+  "@reportsOverlapTitle": {
+    "description": "reports.overlapTitle",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsPatients": "المرضى",
+  "@reportsPatients": {
+    "description": "reports.patients"
+  },
+  "reportsPreviewLabel": "{kind, select, sick_leave {معاينة الإجازة المرضية} medical_report {معاينة التقرير الطبي} other {معاينة رسالة الإحالة}}",
+  "@reportsPreviewLabel": {
+    "description": "reports.previewLabel",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsPrintDiagnosis": "اطبع التشخيص: {diagnosis}",
+  "@reportsPrintDiagnosis": {
+    "description": "reports.printDiagnosis",
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsPrintDiagnosisText": "غير محدد دائمًا. جهة العمل تقرأ هذه الورقة.",
+  "@reportsPrintDiagnosisText": {
+    "description": "reports.printDiagnosisText"
+  },
+  "reportsReason": "سبب الإحالة",
+  "@reportsReason": {
+    "description": "reports.reason"
+  },
+  "reportsReasonMissing": "اكتب سبب الإحالة",
+  "@reportsReasonMissing": {
+    "description": "reports.reasonMissing"
+  },
+  "reportsReasonOptional": "السبب (اختياري)",
+  "@reportsReasonOptional": {
+    "description": "reports.reasonOptional"
+  },
+  "reportsRecentEmployer": "جهات كتبت لها مؤخرًا:",
+  "@reportsRecentEmployer": {
+    "description": "reports.recentEmployer"
+  },
+  "reportsRecentReferral": "أحلت إليهم مؤخرًا:",
+  "@reportsRecentReferral": {
+    "description": "reports.recentReferral"
+  },
+  "reportsRecentReport": "كتبت إليهم مؤخرًا:",
+  "@reportsRecentReport": {
+    "description": "reports.recentReport"
+  },
+  "reportsRecommendation": "التوصية",
+  "@reportsRecommendation": {
+    "description": "reports.recommendation"
+  },
+  "reportsReferTo": "إلى من",
+  "@reportsReferTo": {
+    "description": "reports.referTo"
+  },
+  "reportsRefusedArchived": "الملف مؤرشف، فلا يصدر منه مستند جديد.",
+  "@reportsRefusedArchived": {
+    "description": "reports.refusedArchived"
+  },
+  "reportsRefusedMissing": "حقل مطلوب ناقص. أكمله ثم أعد المحاولة.",
+  "@reportsRefusedMissing": {
+    "description": "reports.refusedMissing"
+  },
+  "reportsRefusedOther": "لم يقبله الخادم. راجع الحقول ثم أعد المحاولة.",
+  "@reportsRefusedOther": {
+    "description": "reports.refusedOther"
+  },
+  "reportsRefusedStale": "تغيّرت المسودة على جهاز آخر، وهذه نسختها الأحدث. راجعها ثم أصدرها.",
+  "@reportsRefusedStale": {
+    "description": "reports.refusedStale"
+  },
+  "reportsRefusedTitle": "لم يصدر شيء",
+  "@reportsRefusedTitle": {
+    "description": "reports.refusedTitle"
+  },
+  "reportsReplacingText": "نُسخت بياناتها لتصححها. يصدر البديل برقم جديد، ويُطبع عليه الرقم القديم.",
+  "@reportsReplacingText": {
+    "description": "reports.replacingText"
+  },
+  "reportsReplacingTitle": "{kind, select, sick_leave {بديل عن الإجازة الملغاة {number}} medical_report {بديل عن التقرير الملغى {number}} other {بديل عن الإحالة الملغاة {number}}}",
+  "@reportsReplacingTitle": {
+    "description": "reports.replacingTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsReport": "تقرير",
+  "@reportsReport": {
+    "description": "reports.report"
+  },
+  "reportsRetry": "إعادة المحاولة",
+  "@reportsRetry": {
+    "description": "reports.retry"
+  },
+  "reportsSignImageText": "يُطبع توقيعك وختمك على الورقة.",
+  "@reportsSignImageText": {
+    "description": "reports.signImageText"
+  },
+  "reportsStaleMine": "احفظ نسختي",
+  "@reportsStaleMine": {
+    "description": "reports.staleMine"
+  },
+  "reportsStaleText": "ما كتبته هنا باقٍ أمامك ولم يُحفظ. احفظ نسختك مكانها، أو خذ النسخة الأحدث.",
+  "@reportsStaleText": {
+    "description": "reports.staleText"
+  },
+  "reportsStaleTheirs": "خذ الأحدث",
+  "@reportsStaleTheirs": {
+    "description": "reports.staleTheirs"
+  },
+  "reportsStaleTitle": "عُدّلت هذه المسودة على جهاز آخر {time}",
+  "@reportsStaleTitle": {
+    "description": "reports.staleTitle",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsStartArchived": "الملف مؤرشف أو مدموج، فلا يُكتب فيه تقرير جديد.",
+  "@reportsStartArchived": {
+    "description": "reports.startArchived"
+  },
+  "reportsStartDenied": "ليست لديك صلاحية كتابة تقرير في هذا الفرع.",
+  "@reportsStartDenied": {
+    "description": "reports.startDenied"
+  },
+  "reportsStartFailed": "لم تُفتح المسودة. أعد المحاولة.",
+  "@reportsStartFailed": {
+    "description": "reports.startFailed"
+  },
+  "reportsStartMissing": "الزيارة أو الملف ليس ضمن ما يظهر لك.",
+  "@reportsStartMissing": {
+    "description": "reports.startMissing"
+  },
+  "reportsStartOffline": "غير متصل: كتابة التقارير تحتاج اتصالًا.",
+  "@reportsStartOffline": {
+    "description": "reports.startOffline"
+  },
+  "reportsSummary": "ملخص الحالة",
+  "@reportsSummary": {
+    "description": "reports.summary"
+  },
+  "reportsTakeChart": "خذ من الملف:",
+  "@reportsTakeChart": {
+    "description": "reports.takeChart"
+  },
+  "reportsTakeDiagnosis": "التشخيص",
+  "@reportsTakeDiagnosis": {
+    "description": "reports.takeDiagnosis"
+  },
+  "reportsTakeFindings": "الفحص",
+  "@reportsTakeFindings": {
+    "description": "reports.takeFindings"
+  },
+  "reportsTakeFrom": "خذ من زيارة {date}:",
+  "@reportsTakeFrom": {
+    "description": "reports.takeFrom",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsTakeFromChart": "خذها من الملف",
+  "@reportsTakeFromChart": {
+    "description": "reports.takeFromChart"
+  },
+  "reportsTakeHistory": "القصة",
+  "@reportsTakeHistory": {
+    "description": "reports.takeHistory"
+  },
+  "reportsTakeRecommendation": "التوصية",
+  "@reportsTakeRecommendation": {
+    "description": "reports.takeRecommendation"
+  },
+  "reportsTakeToday": "خذ من زيارة اليوم:",
+  "@reportsTakeToday": {
+    "description": "reports.takeToday"
+  },
+  "reportsUnsavedTitle": "ما لم يُحفظ من كلامك",
+  "@reportsUnsavedTitle": {
+    "description": "reports.unsavedTitle"
+  },
+  "reportsVisit": "الزيارة",
+  "@reportsVisit": {
+    "description": "reports.visit"
+  },
+  "reportsWording": "عبارات جاهزة",
+  "@reportsWording": {
+    "description": "reports.wording"
+  },
+  "reportsWordingFor": "عبارات جاهزة لحقل {field}",
+  "@reportsWordingFor": {
+    "description": "reports.wordingFor",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
   },
   "schedulingAddAction": "إضافة",
   "@schedulingAddAction": {

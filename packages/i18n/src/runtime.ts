@@ -26,6 +26,8 @@ import prescriptions from './locales/ar/prescriptions.json' with { type: 'json' 
 import queue from './locales/ar/queue.json' with { type: 'json' };
 // A-05-15: «إعدادات الدور» and «الشاشات».
 import queueSetup from './locales/ar/queueSetup.json' with { type: 'json' };
+// A-08-07: writing and issuing a medical report.
+import reports from './locales/ar/reports.json' with { type: 'json' };
 // A-04-08: the scheduling settings' words.
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
@@ -50,6 +52,7 @@ const RESOURCES = {
     prescriptions,
     queue,
     queueSetup,
+    reports,
     scheduling,
     waitingRoom,
   },
@@ -109,6 +112,7 @@ export function createI18n(): i18n {
       'prescriptions',
       'queue',
       'queueSetup',
+      'reports',
       'scheduling',
       'waitingRoom',
     ],

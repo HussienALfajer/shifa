@@ -15,6 +15,7 @@ export type {
   PrescriptionsKey,
   QueueKey,
   QueueSetupKey,
+  ReportsKey,
   SchedulingKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';

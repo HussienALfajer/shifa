@@ -5,22 +5,42 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent }
 import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { holdSignOut } from '../../sign-out-guard.tsx';
-import type { DraftSaver, DraftView } from './draft-saver.ts';
 import { useRxText } from './text.ts';
 
 /** How long leaving waits for the last save before it asks. */
 const LEAVE_MS = 3000;
 
+/** A draft's saver, of a prescription or of a report (A-08-07). */
+interface Leaves {
+  readonly unsaved: boolean;
+  flush: () => Promise<boolean>;
+}
+export interface LeaveWords {
+  title: string;
+  text: string;
+  stay: string;
+  go: string;
+}
+
 export function LeaveQuestion({
   saver,
   view,
   online,
+  words,
 }: {
-  saver: DraftSaver;
-  view: DraftView;
+  saver: Leaves;
+  view: { state: { kind: string } };
   online: boolean;
+  /** A prescription's when left out. */
+  words?: LeaveWords;
 }) {
   const text = useRxText();
+  const { title, stay, go, ...said } = words ?? {
+    title: text('leaveTitle'),
+    text: text('leaveText'),
+    stay: text('leaveStay'),
+    go: text('leaveGo'),
+  };
   const safe = useCallback(async () => {
     if (!saver.unsaved) return true;
     if (!online) return false;
@@ -73,15 +93,15 @@ export function LeaveQuestion({
         if (!open) answer(false);
       }}
     >
-      <AlertDialogContent tone="danger" title={text('leaveTitle')} description={text('leaveText')}>
-        <AlertDialogCancel>{text('leaveStay')}</AlertDialogCancel>
+      <AlertDialogContent tone="danger" title={title} description={said.text}>
+        <AlertDialogCancel>{stay}</AlertDialogCancel>
         <AlertDialogAction
           variant="danger"
           onAction={() => {
             answer(true);
           }}
         >
-          {text('leaveGo')}
+          {go}
         </AlertDialogAction>
       </AlertDialogContent>
     </AlertDialog>
