@@ -1,0 +1,18 @@
+{
+  "shifa:core/sick-leave|1": "dbc34f3eb30a7685eba0682d8500c5024f4077786a3a437f8e0c629844217c0d",
+  "shifa:core/medical-report|1": "eaea289fc92fef5a0772c7025f56415ac839dd065fd16ac7261bcf27f0f572e9",
+  "shifa:core/referral|1": "e658cc4080e1775513bb7387e15c5cde9f9423d3d90a75e9b5a88d22d018083e",
+  "linkId:leave_start": "the first day of the leave",
+  "linkId:leave_days": "the whole days of the leave, the first and the last among them",
+  "linkId:employer": "the employer or school the leave is for",
+  "linkId:addressee": "to whom the report or letter is written",
+  "linkId:reason": "why the leave is given or the patient referred",
+  "linkId:diagnosis": "the diagnosis as the reader of the paper may see it",
+  "linkId:history": "the history of the condition, for the reader of the report",
+  "linkId:findings": "what was found on examination and tests, for the reader of the report",
+  "linkId:recommendation": "what the doctor recommends to the reader of the report",
+  "linkId:summary": "the case in short, for the doctor referred to",
+  "linkId:medications": "the current medications as the letter names them",
+  "linkId:allergies": "the allergies as the letter names them",
+  "linkId:closing": "the closing words of the report"
+}

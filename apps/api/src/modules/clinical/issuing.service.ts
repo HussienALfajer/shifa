@@ -3,7 +3,6 @@
 // history's checks the allergies against the chart as it is now, takes the number, freezes all the
 // paper prints, closes the draft and adds the ticked medicines. Asked again it answers the document
 // it issued, whichever tab asks.
-import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { missingParts } from '@shifa/clinical-templates/instruction';
 import {
@@ -28,17 +27,11 @@ import { MemberLimit } from '../patients/index.ts';
 import { signal } from '../realtime/index.ts';
 import { auditedRead } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
-import { owePdf } from './document-copies-store.ts';
+import { writeDocument } from './document-issue.ts';
 import { type Page, prescriptionPage } from './document-page.ts';
 import { branchZone, DocumentPictures, picturesNow } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
-import {
-  documentHead,
-  findDocument,
-  insertDocument,
-  nextSequence,
-  numberOfDocument,
-} from './documents-store.ts';
+import { documentHead, findDocument, numberOfDocument } from './documents-store.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
 import { clinicDay, lockHistory } from './history-store.ts';
 import { addMedications } from './prescribed-medications.ts';
@@ -241,39 +234,18 @@ export class IssuingService {
     tx: Tx,
     actor: RxActor,
     { row, visit }: HeldPrescription,
-    { frozen, signer }: Page,
+    page: Page,
     medications: number,
   ): Promise<string> {
-    const { tenantId, userId, at } = actor;
-    const id = randomUUID();
-    const image = frozen.signing === 'image';
-    const signature = image ? signer.signature : null;
-    const stamp = image ? signer.stamp : null;
-    const year = Number(frozen.issuedOn.slice(0, 4));
-    // Last of the locks: the clinic's other doctors wait for the number alone.
-    const sequence = await nextSequence(tx, tenantId, 'prescription', year);
-    await insertDocument(tx, {
-      tenantId,
-      id,
+    const { tenantId } = actor;
+    const { frozen } = page;
+    const id = await writeDocument(tx, actor, page, {
       patientId: visit.chart.id,
       visitId: row.visitId,
       branchId: visit.row.branchId,
       doctorMemberId: visit.row.doctorMemberId,
-      kind: 'prescription',
-      year,
-      sequence,
-      issuedAt: at,
-      issuedBy: userId,
-      content: { ...frozen },
-      signing: frozen.signing,
-      signatureFileId: signature?.fileId ?? null,
-      signatureClean: signature?.clean ?? null,
-      stampFileId: stamp?.fileId ?? null,
-      stampClean: stamp?.clean ?? null,
-      logoFileId: frozen.clinic.logo?.fileId ?? null,
       replacesDocumentId: row.replacesDocumentId,
     });
-    await owePdf(tx, { tenantId, documentId: id, at });
     const closed = await touchPrescription(tx, actor, row.id, { state: 'issued', documentId: id });
     await auditRx(tx, actor, 'clinical.document_issued', id, {
       patientId: visit.chart.id,

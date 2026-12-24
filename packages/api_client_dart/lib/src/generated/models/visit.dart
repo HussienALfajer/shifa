@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'addendum.dart';
 import 'alert_chip.dart';
+import 'applied_bundle.dart';
 import 'attachment_summary.dart';
 import 'clinical_action.dart';
 import 'diagnosis.dart';
@@ -34,6 +35,7 @@ class Visit {
     required this.appointment,
     required this.attachments,
     required this.branchId,
+    required this.bundles,
     required this.createdAt,
     required this.diagnoses,
     required this.doctor,
@@ -68,6 +70,7 @@ class Visit {
   final VisitAppointment? appointment;
   final List<AttachmentSummary> attachments;
   final String branchId;
+  final List<AppliedBundle> bundles;
   final DateTime createdAt;
   final List<Diagnosis> diagnoses;
   final VisitDoctor doctor;

@@ -23,6 +23,7 @@ import 'queue_call.dart';
 import 'queue_card.dart';
 import 'rates_now.dart';
 import 'refund_cap.dart';
+import 'report_draft.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -40,7 +41,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.drug,
+    this.existingName,
     this.candidates,
     this.cap,
     this.card,
@@ -55,8 +56,8 @@ class ErrorBody {
     this.difference,
     this.documentId,
     this.drafts,
+    this.drug,
     this.accessReason,
-    this.existingName,
     this.fieldKeys,
     this.fields,
     this.firstPostingAt,
@@ -71,13 +72,14 @@ class ErrorBody {
     this.maxPct,
     this.call,
     this.offset,
+    this.paid,
     this.visitIds,
-    this.place,
     this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
     this.reason,
+    this.reportDraft,
     this.savedSections,
     this.serviceCode,
     this.serviceId,
@@ -89,7 +91,7 @@ class ErrorBody {
     this.status,
     this.supportEnded,
     this.until,
-    this.paid,
+    this.place,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -173,6 +175,8 @@ class ErrorBody {
   final RatesNow? rates;
   @JsonKey(includeIfNull: false)
   final SessionEndReason? reason;
+  @JsonKey(includeIfNull: false)
+  final ReportDraft? reportDraft;
   @JsonKey(includeIfNull: false)
   final List<VisitSection>? savedSections;
   @JsonKey(includeIfNull: false)

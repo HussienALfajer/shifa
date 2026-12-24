@@ -4041,6 +4041,8 @@ export type ErrorsKey =
   | 'branch_not_archived'
   | 'branch_not_held'
   | 'branch_required'
+  | 'bundle_changed'
+  | 'changed_since'
   | 'checksum_mismatch'
   | 'clinic_suspended'
   | 'clock_skew'

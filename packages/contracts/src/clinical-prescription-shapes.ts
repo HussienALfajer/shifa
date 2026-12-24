@@ -245,7 +245,8 @@ export type UnacknowledgedLine = z.infer<typeof UnacknowledgedLine>;
 
 // ---- What a line is sent as ----
 
-const noControl = (t: string) => !/\p{Cc}/u.test(t);
+/** Nor half of a surrogate pair, which PostgreSQL's JSON refuses. */
+const noControl = (t: string) => !/\p{Cc}/u.test(t) && t.isWellFormed();
 /** One line of text. */
 export const rxText = (max: number) => z.string().trim().min(1).max(max).refine(noControl);
 

@@ -29,11 +29,15 @@ import {
 import {
   FIFTEEN,
   free,
+  HISTORY,
   IMAGES,
+  LEAVE,
   LOGO_ONLY,
+  LONG_HISTORY,
   LONG_LINES,
   LONG_NAME,
   page,
+  report,
   THREE,
 } from './fixtures.ts';
 
@@ -154,6 +158,101 @@ describe('a prescription on paper', () => {
     expect(said[1]).toMatch(signed);
     expect(said[1]).not.toMatch(goesOn);
     for (const text of said) expect(text).toContain('15');
+  });
+});
+
+const FIELDS = [
+  { label: 'جهة العمل', value: 'معمل تجريبي' },
+  { label: 'رقم التأمين', value: 'A-1001' },
+];
+const REPORTS: readonly [string, PageData, typeof IMAGES, number][] = [
+  [
+    'a4-sick-leave',
+    report(
+      'sick_leave',
+      { employer: 'مدرسة النور التجريبية', reason: 'التهاب قصبات حاد' },
+      { leave: LEAVE },
+      { customFields: FIELDS },
+    ),
+    LOGO_ONLY,
+    1,
+  ],
+  [
+    'a4-sick-leave-long',
+    report(
+      'sick_leave',
+      { reason: LONG_HISTORY, closing: 'يرجى تفضلكم بالعلم.' },
+      { leave: LEAVE, visitDay: null },
+      { mark: CANCELLED },
+    ),
+    LOGO_ONLY,
+    2,
+  ],
+  [
+    'a4-medical-report',
+    report(
+      'medical_report',
+      {
+        addressee: 'من يهمّه الأمر',
+        history: HISTORY,
+        findings: 'الحرارة 38.2، الصدر سليم.',
+        diagnosis: 'التهاب قصبات حاد (مؤكد)',
+        recommendation: 'راحة وسوائل ومراجعة بعد أسبوع.',
+        closing: 'أُعطي هذا التقرير بناءً على طلب المريضة.',
+      },
+      {},
+      { signing: 'image', stamped: true, replacesNumber: '2026-000430' },
+    ),
+    IMAGES,
+    1,
+  ],
+  [
+    'a4-medical-report-long',
+    report(
+      'medical_report',
+      { addressee: 'من يهمّه الأمر', history: LONG_HISTORY, recommendation: 'راحة.' },
+      {},
+      { mark: COPY },
+    ),
+    LOGO_ONLY,
+    2,
+  ],
+  [
+    'a4-referral',
+    report('referral', {
+      addressee: 'د. مثال، اختصاصي أمراض الصدر',
+      reason: 'تقييم سعال مستمر',
+      summary: HISTORY,
+      medications: 'Paracetamol 500 mg: حبة واحدة · 3 مرات يوميًا',
+      allergies: 'بنسلين: طفح جلدي (متوسط)',
+    }),
+    LOGO_ONLY,
+    1,
+  ],
+  [
+    'a4-referral-long',
+    report('referral', {
+      addressee: 'د. مثال، اختصاصي أمراض الصدر',
+      reason: 'تقييم سعال مستمر',
+      summary: LONG_HISTORY,
+      allergies: 'لا حساسية معروفة',
+    }),
+    LOGO_ONLY,
+    2,
+  ],
+];
+
+describe('a report on paper (slice A-08-05)', () => {
+  it.each(REPORTS)('%s', async (name, data, images, pages) => {
+    const made = await pagesOf(documentHtml(data, images, server));
+    if (!UPDATE) expect(made).toHaveLength(pages);
+    for (const { widthMm, heightMm, text } of made) {
+      expect([widthMm, heightMm]).toEqual([210, 297]);
+      // No page is without its number and its patient.
+      expect(text).toContain('2026-000431');
+      expect(text).toContain('10233');
+    }
+    matchesGolden(name, made);
   });
 });
 

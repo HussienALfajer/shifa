@@ -15,6 +15,7 @@ import {
   clinicalDocument,
   historyItem,
   historyItemRevision,
+  reportDraft,
   type Tx,
   visit,
 } from '@shifa/db';
@@ -359,6 +360,21 @@ export async function moveDocuments(tx: Tx, merge: MergeContext): Promise<void> 
     .where(and(eq(clinicalDocument.tenantId, tenantId), eq(clinicalDocument.patientId, otherId)))
     .returning({ id: clinicalDocument.id });
   await auditMoves(tx, merge, 'clinical.document_moved', moved);
+}
+
+/**
+ * Reports being written (A-08-05) follow their chart, so their doctor goes on with them; an issued
+ * one's row follows too, and what it was issued as is a document. Two open drafts of one kind may
+ * meet: both stay.
+ */
+export async function moveReports(tx: Tx, merge: MergeContext): Promise<void> {
+  const { tenantId, keepId, otherId } = merge;
+  const moved = await tx
+    .update(reportDraft)
+    .set({ patientId: keepId, version: sql`${reportDraft.version} + 1` })
+    .where(and(eq(reportDraft.tenantId, tenantId), eq(reportDraft.patientId, otherId)))
+    .returning({ id: reportDraft.id });
+  await auditMoves(tx, merge, 'clinical.report_moved', moved);
 }
 
 /** The preview's counts: numbers alone, for an owner who may not read the record. */

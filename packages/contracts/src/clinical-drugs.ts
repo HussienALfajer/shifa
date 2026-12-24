@@ -10,6 +10,7 @@
 import { z } from 'zod';
 import { ClinicDrugState, Dose, Drug, DrugForm, DrugSource } from './clinical-drug-shapes.ts';
 import { FoundSafety } from './clinical-prescription-shapes.ts';
+import { ReportKind } from './clinical-report-shapes.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 
@@ -118,10 +119,6 @@ export const PlatformRxTemplates = z
   .meta({ id: 'PlatformRxTemplates' });
 export type PlatformRxTemplates = z.infer<typeof PlatformRxTemplates>;
 
-export const ReportKind = z
-  .enum(['sick_leave', 'medical_report', 'referral'])
-  .meta({ id: 'ReportKind' });
-export type ReportKind = z.infer<typeof ReportKind>;
 export const ReportWording = z
   .object({
     id: z.string(),

@@ -73,6 +73,11 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   prescription_template: ['SELECT', 'INSERT', 'DELETE'],
   clinical_document: ['SELECT', 'INSERT'],
   document_counter: ['SELECT', 'INSERT'],
+  // A-08-05: a report's draft and a plan bundle are deleted by their doctor; what applying one added
+  // is kept
+  report_draft: ['SELECT', 'INSERT', 'DELETE'],
+  plan_bundle: ['SELECT', 'INSERT', 'DELETE'],
+  plan_bundle_application: ['SELECT', 'INSERT'],
   // A-08-04: the PDF kept with a document (its file by column, once), and its prints
   document_pdf: ['SELECT', 'INSERT'],
   document_print: ['SELECT', 'INSERT'],

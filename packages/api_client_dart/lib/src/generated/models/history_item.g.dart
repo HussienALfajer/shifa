@@ -100,6 +100,11 @@ const _$ClinicalActionEnumMap = {
   ClinicalAction.cancelDocument: 'cancel_document',
   ClinicalAction.replaceDocument: 'replace_document',
   ClinicalAction.copyLines: 'copy_lines',
+  ClinicalAction.editReport: 'edit_report',
+  ClinicalAction.issueReport: 'issue_report',
+  ClinicalAction.discardReport: 'discard_report',
+  ClinicalAction.editBundle: 'edit_bundle',
+  ClinicalAction.shareBundle: 'share_bundle',
 };
 
 const _$AllergySeverityEnumMap = {

@@ -19,6 +19,15 @@ export async function findDocument(tx: Tx, id: string): Promise<DocumentRow | un
   return row;
 }
 
+/** Its row held until the transaction ends, for a document no visit holds. */
+export async function lockDocument(tx: Tx, id: string): Promise<void> {
+  await tx
+    .select({ id: clinicalDocument.id })
+    .from(clinicalDocument)
+    .where(eq(clinicalDocument.id, id))
+    .for('no key update');
+}
+
 export async function numberOfDocument(tx: Tx, id: string): Promise<string> {
   const [row] = await tx
     .select({ year: clinicalDocument.year, sequence: clinicalDocument.sequence })

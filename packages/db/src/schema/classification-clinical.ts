@@ -59,6 +59,11 @@ export const CLINICAL_TABLES: TableClassification = {
   // A-08-04: the PDF kept with an issued document (named once, by a guard), and its prints
   document_pdf: { kind: 'tenant' },
   document_print: { kind: 'tenant', access: 'append-only' },
+  // A-08-05: a doctor's reports while they are written (closed by a guard once issued), the plan
+  // bundles, and what applying one added to a visit
+  report_draft: { kind: 'tenant' },
+  plan_bundle: { kind: 'tenant' },
+  plan_bundle_application: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

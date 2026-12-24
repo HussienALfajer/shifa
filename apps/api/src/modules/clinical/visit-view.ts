@@ -15,12 +15,14 @@ import { headOf } from './age.ts';
 import { alertsOf, fileOf } from './alerts.ts';
 import type { AttachmentViews } from './attachment-views.ts';
 import { chartAttachments } from './attachments-store.ts';
+import { appliedView, standingApplications } from './bundles-store.ts';
 import { copiedMarks, hasCopyable, previousSigned } from './copied-sections.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { followUpOf } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
 import { visitPrescriptions } from './prescription-view.ts';
+import { hasReport } from './reports-store.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
 import { chartVisits } from './timeline.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
@@ -95,7 +97,8 @@ export async function visitView(
     attachments.length === 0 &&
     prescriptions.length === 0 &&
     services.every((s) => s.addedByName === null && row.appointmentId !== null) &&
-    followUp === null;
+    followUp === null &&
+    !(await hasReport(tx, row.id));
   return {
     id: row.id,
     patient: headOf(chart, today),
@@ -126,6 +129,7 @@ export async function visitView(
     servicesVersion: servicesVersion(services),
     prescriptions,
     followUp,
+    bundles: (await standingApplications(tx, row.id)).map(appliedView),
     attachments,
     signed: row.signedAt && {
       at: row.signedAt.toISOString(),
