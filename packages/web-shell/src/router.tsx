@@ -42,6 +42,8 @@ export interface ShellPages extends ClinicPages {
   about: ComponentType;
   /** Clinic web only: the setup link page and the page naming admin web. */
   setup?: ComponentType;
+  /** Clinic web only: «نسيت كلمة المرور» (A-09-05); a super admin's way is a recovery code. */
+  forgotPassword?: ComponentType;
   adminWeb?: ComponentType;
   /** Clinic web only: the clinic chooser with its branch step (A-01-07 checkpoint 4). */
   choose?: ComponentType;
@@ -58,6 +60,8 @@ export interface ShellPages extends ClinicPages {
   flags?: ComponentType;
   announcements?: ComponentType;
   places?: ComponentType;
+  /** Admin web only: «واتساب المنصة» (A-09-05). */
+  platformMessaging?: ComponentType;
   /** Admin web only: «القوائم السريرية» (A-07-15). */
   clinicalLists?: ComponentType;
   notFound?: ComponentType;
@@ -95,6 +99,14 @@ const teamSearch = (search: Record<string, unknown>): TeamSearch => {
   const branch = search['branch'];
   return typeof branch === 'string' && UUID.test(branch) ? { branch } : {};
 };
+
+export interface ClinicSearch {
+  /** The tab a link opens the clinic at: «الرسائل» from «واتساب المنصة» (A-09-05). */
+  tab?: 'messages';
+}
+
+const clinicSearch = (search: Record<string, unknown>): ClinicSearch =>
+  search['tab'] === 'messages' ? { tab: 'messages' } : {};
 
 const searchFor = (reason: string | undefined): SignInSearch =>
   reason === undefined || reason === 'unauthorized' ? {} : { reason };
@@ -210,15 +222,31 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
           }),
         ]
       : [];
+  const clinic =
+    app === 'admin' && pages.clinic
+      ? [
+          createRoute({
+            getParentRoute: () => root,
+            path: '/clinics/$id',
+            validateSearch: clinicSearch,
+            beforeLoad: guard('signed-in'),
+            component: pages.clinic,
+          }),
+        ]
+      : [];
   const children = [
     signIn,
     ...team,
+    ...clinic,
     route('/mfa', 'mfa', pages.mfa),
     route('/', 'signed-in', app === 'admin' && pages.clinics ? pages.clinics : pages.home),
     route('/about', 'open', pages.about),
   ];
   // The setup link page serves both apps (a super admin's link opens on admin web).
   if (pages.setup) children.push(route('/setup', 'open', pages.setup));
+  if (app === 'clinic' && pages.forgotPassword) {
+    children.push(route('/forgot-password', 'signed-out', pages.forgotPassword));
+  }
   if (app === 'clinic' && pages.adminWeb) {
     children.push(route('/admin-web', 'admin-web', pages.adminWeb));
   }
@@ -235,15 +263,15 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));
   }
-  if (app === 'admin' && pages.clinic) {
-    children.push(route('/clinics/$id', 'signed-in', pages.clinic));
-  }
   if (app === 'admin') {
     if (pages.flags) children.push(route('/flags', 'signed-in', pages.flags));
     if (pages.announcements) {
       children.push(route('/announcements', 'signed-in', pages.announcements));
     }
     if (pages.places) children.push(route('/places', 'signed-in', pages.places));
+    if (pages.platformMessaging) {
+      children.push(route('/whatsapp', 'signed-in', pages.platformMessaging));
+    }
     if (pages.clinicalLists) {
       children.push(route('/clinical-lists', 'signed-in', pages.clinicalLists));
     }

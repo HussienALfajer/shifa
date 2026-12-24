@@ -211,10 +211,9 @@ export function messageText(wording: string, values: MessageValues): string {
     : `${text.slice(0, MESSAGE_RULES.messageMax - 1)}…`;
 }
 
-/** The page's live sample: made-up people and places. */
-export const SAMPLE_VALUES: Readonly<Record<MessagePlaceholderKey, string>> = {
+/** The page's live sample: made-up people and places. Its day is tomorrow, which the server names. */
+export const SAMPLE_VALUES: Readonly<Record<Exclude<MessagePlaceholderKey, 'day'>, string>> = {
   name: 'ريم',
-  day: 'غدًا الخميس 24/12',
   time: '10:15',
   new_time: '10:55',
   doctor: 'د. سامر حداد',

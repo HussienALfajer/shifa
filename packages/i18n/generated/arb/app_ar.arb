@@ -15776,18 +15776,6 @@
       }
     }
   },
-  "commonChooserInviteExpires": "تنتهي الدعوة {date} الساعة {time}",
-  "@commonChooserInviteExpires": {
-    "description": "common.chooserInviteExpires",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "commonChooserInviteFrom": "{clinic} يدعوك",
   "@commonChooserInviteFrom": {
     "description": "common.chooserInviteFrom",
@@ -15796,10 +15784,6 @@
         "type": "String"
       }
     }
-  },
-  "commonChooserInviteHow": "لقبولها افتح الرابط الذي أرسلته لك العيادة. تظهر هنا بعد القبول.",
-  "@commonChooserInviteHow": {
-    "description": "common.chooserInviteHow"
   },
   "commonChooserInvitesTitle": "دعوات بانتظارك",
   "@commonChooserInvitesTitle": {
@@ -20419,9 +20403,17 @@
   "@commonSwitcherCurrent": {
     "description": "common.switcherCurrent"
   },
-  "commonSwitcherInviteHow": "افتحها من الرابط الذي وصلك",
+  "commonSwitcherInviteAnswer": "اقبلها أو ارفضها من صفحة العيادات",
+  "@commonSwitcherInviteAnswer": {
+    "description": "common.switcherInviteAnswer"
+  },
+  "commonSwitcherInviteHow": "وثّق رقمك لتقبلها، أو افتح الرابط الذي وصلك",
   "@commonSwitcherInviteHow": {
     "description": "common.switcherInviteHow"
+  },
+  "commonSwitcherInviteOpen": "افتح صفحة العيادات والدعوات",
+  "@commonSwitcherInviteOpen": {
+    "description": "common.switcherInviteOpen"
   },
   "commonSwitcherInvites": "دعوات تنتظر ردّك",
   "@commonSwitcherInvites": {
@@ -22731,6 +22723,2308 @@
   "errorsVoided": "هذه الفاتورة ملغاة.",
   "@errorsVoided": {
     "description": "errors.voided"
+  },
+  "messagingActionFailedNetwork": "لا اتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.",
+  "@messagingActionFailedNetwork": {
+    "description": "messaging.actionFailedNetwork"
+  },
+  "messagingActionFailedServer": "حدث خطأ في الخادم. أعد المحاولة بعد قليل.",
+  "@messagingActionFailedServer": {
+    "description": "messaging.actionFailedServer"
+  },
+  "messagingActionFailedTitle": "لم يكتمل ذلك",
+  "@messagingActionFailedTitle": {
+    "description": "messaging.actionFailedTitle"
+  },
+  "messagingActionGateway": "خدمة الإرسال متوقفة عندنا الآن. لم يتغير شيء، أعد المحاولة بعد قليل.",
+  "@messagingActionGateway": {
+    "description": "messaging.actionGateway"
+  },
+  "messagingActionStale": "تغيّرت الحالة في مكان آخر. قرأناها من جديد، فراجعها ثم أعد المحاولة.",
+  "@messagingActionStale": {
+    "description": "messaging.actionStale"
+  },
+  "messagingAdminAllow": "أعد السماح بالإرسال",
+  "@messagingAdminAllow": {
+    "description": "messaging.adminAllow"
+  },
+  "messagingAdminAllowedDone": "عاد السماح بالإرسال.",
+  "@messagingAdminAllowedDone": {
+    "description": "messaging.adminAllowedDone"
+  },
+  "messagingAdminAllowedText": "تخرج رسائل العيادة من جديد إن كان رقمها مربوطًا.",
+  "@messagingAdminAllowedText": {
+    "description": "messaging.adminAllowedText"
+  },
+  "messagingAdminAwaitingText": "لا يعود الإرسال حتى يستأنفه المالك.",
+  "@messagingAdminAwaitingText": {
+    "description": "messaging.adminAwaitingText"
+  },
+  "messagingAdminAwaitingTitle": "انتهت 24 ساعة على تنبيه واتساب.",
+  "@messagingAdminAwaitingTitle": {
+    "description": "messaging.adminAwaitingTitle"
+  },
+  "messagingAdminClinicTitle": "واتساب العيادة",
+  "@messagingAdminClinicTitle": {
+    "description": "messaging.adminClinicTitle"
+  },
+  "messagingAdminDaysFailed": "آخر 30 يومًا · {count, plural, zero {لا رسائل صارت مهام} one {رسالة واحدة صارت مهمة عند الاستقبال} two {رسالتان صارتا مهمتين عند الاستقبال} few {{count} رسائل صارت مهام عند الاستقبال} many {{count} رسالة صارت مهام عند الاستقبال} other {{count} رسالة صارت مهام عند الاستقبال}}",
+  "@messagingAdminDaysFailed": {
+    "description": "messaging.adminDaysFailed",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingAdminDaysSent": "آخر 30 يومًا · {count, plural, zero {لا رسائل} one {رسالة واحدة} two {رسالتان} few {{count} رسائل} many {{count} رسالة} other {{count} رسالة}}",
+  "@messagingAdminDaysSent": {
+    "description": "messaging.adminDaysSent",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingAdminDownText": "العطل عندنا، لا في هاتف العيادة. ما اقترب وقته يذهب إلى استقبالها.",
+  "@messagingAdminDownText": {
+    "description": "messaging.adminDownText"
+  },
+  "messagingAdminDownTitle": "خدمة الإرسال لا ترد منذ {when}.",
+  "@messagingAdminDownTitle": {
+    "description": "messaging.adminDownTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminFailedDaysTitle": "لم تُرسل كل يوم",
+  "@messagingAdminFailedDaysTitle": {
+    "description": "messaging.adminFailedDaysTitle"
+  },
+  "messagingAdminFailedText": "لم يصل الرد من الخادم.",
+  "@messagingAdminFailedText": {
+    "description": "messaging.adminFailedText"
+  },
+  "messagingAdminFailedTitle": "تعذّر تحميل الحالة",
+  "@messagingAdminFailedTitle": {
+    "description": "messaging.adminFailedTitle"
+  },
+  "messagingAdminHidden": "رسائل من رقم مخفي في 30 يومًا",
+  "@messagingAdminHidden": {
+    "description": "messaging.adminHidden"
+  },
+  "messagingAdminMessages": "{count, plural, zero {لا رسائل} one {رسالة واحدة} two {رسالتان} few {{count} رسائل} many {{count} رسالة} other {{count} رسالة}}",
+  "@messagingAdminMessages": {
+    "description": "messaging.adminMessages",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingAdminNav": "واتساب المنصة",
+  "@messagingAdminNav": {
+    "description": "messaging.adminNav"
+  },
+  "messagingAdminNeverLinked": "لم يربط المالك رقمًا",
+  "@messagingAdminNeverLinked": {
+    "description": "messaging.adminNeverLinked"
+  },
+  "messagingAdminNoPatients": "لا تظهر هنا أرقام المرضى ولا أسماؤهم ولا نصوص الرسائل.",
+  "@messagingAdminNoPatients": {
+    "description": "messaging.adminNoPatients"
+  },
+  "messagingAdminNotIncluded": "messaging.whatsapp متوقفة في الاشتراك",
+  "@messagingAdminNotIncluded": {
+    "description": "messaging.adminNotIncluded"
+  },
+  "messagingAdminOptIns": "فعّلوا التذكيرات",
+  "@messagingAdminOptIns": {
+    "description": "messaging.adminOptIns"
+  },
+  "messagingAdminPausedText": "ينتهي الإيقاف {until}، ثم ينتظر أن يستأنف المالك.",
+  "@messagingAdminPausedText": {
+    "description": "messaging.adminPausedText",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminPausedTitle": "نبّه واتساب الرقم {when}.",
+  "@messagingAdminPausedTitle": {
+    "description": "messaging.adminPausedTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminReason": "السبب",
+  "@messagingAdminReason": {
+    "description": "messaging.adminReason"
+  },
+  "messagingAdminReasonAllHint": "يقرؤه المالكون.",
+  "@messagingAdminReasonAllHint": {
+    "description": "messaging.adminReasonAllHint"
+  },
+  "messagingAdminReasonHint": "يقرؤه مالك العيادة. لا تكتب اسم مريض.",
+  "@messagingAdminReasonHint": {
+    "description": "messaging.adminReasonHint"
+  },
+  "messagingAdminReasonLogHint": "يُحفظ في سجل الإدارة.",
+  "@messagingAdminReasonLogHint": {
+    "description": "messaging.adminReasonLogHint"
+  },
+  "messagingAdminReasonShort": "اكتب السبب في 3 أحرف على الأقل.",
+  "@messagingAdminReasonShort": {
+    "description": "messaging.adminReasonShort"
+  },
+  "messagingAdminSentTitle": "أُرسلت كل يوم",
+  "@messagingAdminSentTitle": {
+    "description": "messaging.adminSentTitle"
+  },
+  "messagingAdminSince": "منذ {when} · الرقم مخفي هنا",
+  "@messagingAdminSince": {
+    "description": "messaging.adminSince",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminStateAwaiting": "ينتظر المالك",
+  "@messagingAdminStateAwaiting": {
+    "description": "messaging.adminStateAwaiting"
+  },
+  "messagingAdminStateDown": "عطل عندنا",
+  "@messagingAdminStateDown": {
+    "description": "messaging.adminStateDown"
+  },
+  "messagingAdminStateLinked": "مربوط",
+  "@messagingAdminStateLinked": {
+    "description": "messaging.adminStateLinked"
+  },
+  "messagingAdminStateLinking": "جارٍ الربط",
+  "@messagingAdminStateLinking": {
+    "description": "messaging.adminStateLinking"
+  },
+  "messagingAdminStateNotIncluded": "غير مشمول",
+  "@messagingAdminStateNotIncluded": {
+    "description": "messaging.adminStateNotIncluded"
+  },
+  "messagingAdminStateNotLinked": "غير مربوط",
+  "@messagingAdminStateNotLinked": {
+    "description": "messaging.adminStateNotLinked"
+  },
+  "messagingAdminStatePaused": "موقوف 24 ساعة",
+  "@messagingAdminStatePaused": {
+    "description": "messaging.adminStatePaused"
+  },
+  "messagingAdminStateScanning": "بانتظار المسح",
+  "@messagingAdminStateScanning": {
+    "description": "messaging.adminStateScanning"
+  },
+  "messagingAdminStateStopped": "أوقفته الإدارة",
+  "@messagingAdminStateStopped": {
+    "description": "messaging.adminStateStopped"
+  },
+  "messagingAdminStateUnlinked": "مفكوك من الهاتف",
+  "@messagingAdminStateUnlinked": {
+    "description": "messaging.adminStateUnlinked"
+  },
+  "messagingAdminStateUnseen": "غائب",
+  "@messagingAdminStateUnseen": {
+    "description": "messaging.adminStateUnseen"
+  },
+  "messagingAdminStop": "أوقف إرسال هذه العيادة",
+  "@messagingAdminStop": {
+    "description": "messaging.adminStop"
+  },
+  "messagingAdminStopConfirm": "أوقف الإرسال",
+  "@messagingAdminStopConfirm": {
+    "description": "messaging.adminStopConfirm"
+  },
+  "messagingAdminStopOwner": "يرى مالك العيادة أن الإدارة أوقفت الإرسال ويقرأ السبب. الربط يبقى.",
+  "@messagingAdminStopOwner": {
+    "description": "messaging.adminStopOwner"
+  },
+  "messagingAdminStopText": "يتوقف الإرسال التلقائي الآن",
+  "@messagingAdminStopText": {
+    "description": "messaging.adminStopText"
+  },
+  "messagingAdminStopTitle": "توقف إرسال {clinic}؟",
+  "@messagingAdminStopTitle": {
+    "description": "messaging.adminStopTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminStopWaits": "الرسائل التي تنتظر تنتقل إلى الاستقبال.",
+  "@messagingAdminStopWaits": {
+    "description": "messaging.adminStopWaits"
+  },
+  "messagingAdminStoppedAll": "الإرسال متوقف في كل العيادات من «واتساب المنصة».",
+  "@messagingAdminStoppedAll": {
+    "description": "messaging.adminStoppedAll"
+  },
+  "messagingAdminStoppedDone": "أُوقف إرسال هذه العيادة.",
+  "@messagingAdminStoppedDone": {
+    "description": "messaging.adminStoppedDone"
+  },
+  "messagingAdminStoppedMoved": "{count, plural, zero {لم تكن رسائل تنتظر.} one {انتقلت رسالة واحدة إلى الاستقبال.} two {انتقلت رسالتان إلى الاستقبال.} few {انتقلت {count} رسائل إلى الاستقبال.} many {انتقلت {count} رسالة إلى الاستقبال.} other {انتقلت {count} رسالة إلى الاستقبال.}}",
+  "@messagingAdminStoppedMoved": {
+    "description": "messaging.adminStoppedMoved",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingAdminStoppedText": "السبب: {reason}",
+  "@messagingAdminStoppedText": {
+    "description": "messaging.adminStoppedText",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminStoppedTitle": "أوقفته الإدارة {when}.",
+  "@messagingAdminStoppedTitle": {
+    "description": "messaging.adminStoppedTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminTab": "الرسائل",
+  "@messagingAdminTab": {
+    "description": "messaging.adminTab"
+  },
+  "messagingAdminUnlinkedText": "رسائل العيادة تذهب إلى استقبالها. لا يعيد الربط إلا المالك.",
+  "@messagingAdminUnlinkedText": {
+    "description": "messaging.adminUnlinkedText"
+  },
+  "messagingAdminUnlinkedTitle": "انفكّ الربط {when}.",
+  "@messagingAdminUnlinkedTitle": {
+    "description": "messaging.adminUnlinkedTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingAdminWarnings": "تنبيهات في 30 يومًا",
+  "@messagingAdminWarnings": {
+    "description": "messaging.adminWarnings"
+  },
+  "messagingBack": "رجوع",
+  "@messagingBack": {
+    "description": "messaging.back"
+  },
+  "messagingCardByHand": "أو أرسل {keyword} إلى",
+  "@messagingCardByHand": {
+    "description": "messaging.cardByHand",
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingCardScan": "امسح الرمز، ثم اضغط إرسال في واتساب.",
+  "@messagingCardScan": {
+    "description": "messaging.cardScan"
+  },
+  "messagingCardTitle": "راسلنا لتصلك تذكيرات مواعيدك",
+  "@messagingCardTitle": {
+    "description": "messaging.cardTitle"
+  },
+  "messagingCardTurn": "أدِر الشاشة إلى المريض.",
+  "@messagingCardTurn": {
+    "description": "messaging.cardTurn"
+  },
+  "messagingClose": "إغلاق",
+  "@messagingClose": {
+    "description": "messaging.close"
+  },
+  "messagingCrumbSettings": "الإعدادات",
+  "@messagingCrumbSettings": {
+    "description": "messaging.crumbSettings"
+  },
+  "messagingEdCancel": "إلغاء",
+  "@messagingEdCancel": {
+    "description": "messaging.edCancel"
+  },
+  "messagingEdCount": "{count} من {max} حرف",
+  "@messagingEdCount": {
+    "description": "messaging.edCount",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEdDiscardConfirm": "أغلق دون حفظ",
+  "@messagingEdDiscardConfirm": {
+    "description": "messaging.edDiscardConfirm"
+  },
+  "messagingEdDiscardKeep": "أكمل الكتابة",
+  "@messagingEdDiscardKeep": {
+    "description": "messaging.edDiscardKeep"
+  },
+  "messagingEdDiscardText": "ما كتبته في الصيغ لم يُحفظ بعد.",
+  "@messagingEdDiscardText": {
+    "description": "messaging.edDiscardText"
+  },
+  "messagingEdDiscardTitle": "تغلق دون حفظ؟",
+  "@messagingEdDiscardTitle": {
+    "description": "messaging.edDiscardTitle"
+  },
+  "messagingEdEmpty": "اكتب نص الصيغة.",
+  "@messagingEdEmpty": {
+    "description": "messaging.edEmpty"
+  },
+  "messagingEdForm": "الصيغة {number}",
+  "@messagingEdForm": {
+    "description": "messaging.edForm",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEdFormFaulty": "الصيغة {number}، فيها ما يمنع الحفظ",
+  "@messagingEdFormFaulty": {
+    "description": "messaging.edFormFaulty",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEdForms": "الصيغ",
+  "@messagingEdForms": {
+    "description": "messaging.edForms"
+  },
+  "messagingEdLink": "احذف الرابط. الروابط ممنوعة لأنها تعرّض الرقم للحظر.",
+  "@messagingEdLink": {
+    "description": "messaging.edLink"
+  },
+  "messagingEdMissing": "ينقص النص: {names}",
+  "@messagingEdMissing": {
+    "description": "messaging.edMissing",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEdRestore": "أعد نصوص شفاء",
+  "@messagingEdRestore": {
+    "description": "messaging.edRestore"
+  },
+  "messagingEdRestoreConfirm": "أعد الأصلية",
+  "@messagingEdRestoreConfirm": {
+    "description": "messaging.edRestoreConfirm"
+  },
+  "messagingEdRestoreKeep": "أبقِ صيغي",
+  "@messagingEdRestoreKeep": {
+    "description": "messaging.edRestoreKeep"
+  },
+  "messagingEdRestoreText": "تُستبدل صيغك كلها لهذه الرسالة وحدها.",
+  "@messagingEdRestoreText": {
+    "description": "messaging.edRestoreText"
+  },
+  "messagingEdRestoreTitle": "تعيد صيغ شفاء الأصلية؟",
+  "@messagingEdRestoreTitle": {
+    "description": "messaging.edRestoreTitle"
+  },
+  "messagingEdRestored": "عادت نصوص شفاء.",
+  "@messagingEdRestored": {
+    "description": "messaging.edRestored"
+  },
+  "messagingEdSample": "كما تصل إلى المريض · بيانات تجريبية",
+  "@messagingEdSample": {
+    "description": "messaging.edSample"
+  },
+  "messagingEdSave": "احفظ",
+  "@messagingEdSave": {
+    "description": "messaging.edSave"
+  },
+  "messagingEdSaved": "حُفظت الصيغ.",
+  "@messagingEdSaved": {
+    "description": "messaging.edSaved"
+  },
+  "messagingEdSavedText": "تُستعمل من الرسالة القادمة. ما أُرسل قبلها لا يتغير.",
+  "@messagingEdSavedText": {
+    "description": "messaging.edSavedText"
+  },
+  "messagingEdSlots": "اضغط لإضافة ما تملؤه شفاء. المعلَّم بنجمة لازم.",
+  "@messagingEdSlots": {
+    "description": "messaging.edSlots"
+  },
+  "messagingEdSlotsLabel": "ما تملؤه شفاء",
+  "@messagingEdSlotsLabel": {
+    "description": "messaging.edSlotsLabel"
+  },
+  "messagingEdStale": "حُفظت نصوص أخرى أثناء كتابتك. نصّك ما زال هنا: احفظه ليحلّ محلّها، أو أغلق دون حفظ لترى المحفوظ.",
+  "@messagingEdStale": {
+    "description": "messaging.edStale"
+  },
+  "messagingEdText": "{count, plural, zero {لا صيغ} one {صيغة واحدة} two {صيغتان} few {{count} صيغ} many {{count} صيغة} other {{count} صيغة}} للمعنى نفسه، ترسل شفاء واحدة منها كل مرة. تنوّعها يحمي الرقم من الحظر.",
+  "@messagingEdText": {
+    "description": "messaging.edText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingEdTooLong": "النص أطول من {max} حرف.",
+  "@messagingEdTooLong": {
+    "description": "messaging.edTooLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEdUnknown": "بين القوسين كلمة لا تعرفها شفاء لهذه الرسالة. استعمل الأزرار أسفل النص.",
+  "@messagingEdUnknown": {
+    "description": "messaging.edUnknown"
+  },
+  "messagingEventAlways": "دائمًا",
+  "@messagingEventAlways": {
+    "description": "messaging.eventAlways"
+  },
+  "messagingEventBooked": "تأكيد الحجز",
+  "@messagingEventBooked": {
+    "description": "messaging.eventBooked"
+  },
+  "messagingEventBookedWhen": "فور الحجز",
+  "@messagingEventBookedWhen": {
+    "description": "messaging.eventBookedWhen"
+  },
+  "messagingEventCancelled": "إلغاء من العيادة",
+  "@messagingEventCancelled": {
+    "description": "messaging.eventCancelled"
+  },
+  "messagingEventCancelledWhen": "فور الإلغاء",
+  "@messagingEventCancelledWhen": {
+    "description": "messaging.eventCancelledWhen"
+  },
+  "messagingEventDelay": "تأخّر الطبيب",
+  "@messagingEventDelay": {
+    "description": "messaging.eventDelay"
+  },
+  "messagingEventDelayCleared": "زوال التأخير",
+  "@messagingEventDelayCleared": {
+    "description": "messaging.eventDelayCleared"
+  },
+  "messagingEventDelayClearedWhen": "حين يزول التأخير، لمن وصلته رسالته فقط",
+  "@messagingEventDelayClearedWhen": {
+    "description": "messaging.eventDelayClearedWhen"
+  },
+  "messagingEventDelayWhen": "حين يرسله الاستقبال من «الدور اليوم»",
+  "@messagingEventDelayWhen": {
+    "description": "messaging.eventDelayWhen"
+  },
+  "messagingEventFollowUp": "المتابعة مستحقة",
+  "@messagingEventFollowUp": {
+    "description": "messaging.eventFollowUp"
+  },
+  "messagingEventFollowUpWhen": "حين يرسله الاستقبال من «متابعات لم تُحجز»",
+  "@messagingEventFollowUpWhen": {
+    "description": "messaging.eventFollowUpWhen"
+  },
+  "messagingEventInstallment": "قسط مستحق",
+  "@messagingEventInstallment": {
+    "description": "messaging.eventInstallment"
+  },
+  "messagingEventInstallmentWhen": "قبل موعده بيوم، يذكر التاريخ دون المبلغ",
+  "@messagingEventInstallmentWhen": {
+    "description": "messaging.eventInstallmentWhen"
+  },
+  "messagingEventMoved": "نقل الموعد",
+  "@messagingEventMoved": {
+    "description": "messaging.eventMoved"
+  },
+  "messagingEventMovedWhen": "فور النقل",
+  "@messagingEventMovedWhen": {
+    "description": "messaging.eventMovedWhen"
+  },
+  "messagingEventOff": "متوقف",
+  "@messagingEventOff": {
+    "description": "messaging.eventOff"
+  },
+  "messagingEventOffConfirm": "أوقفها",
+  "@messagingEventOffConfirm": {
+    "description": "messaging.eventOffConfirm"
+  },
+  "messagingEventOffKeep": "أبقِها مفعّلة",
+  "@messagingEventOffKeep": {
+    "description": "messaging.eventOffKeep"
+  },
+  "messagingEventOffText": "{count, plural, zero {لا رسائل منه تنتظر الآن.} one {رسالة واحدة منه تنتظر، ولن تُرسل ولن تصير مهمة.} two {رسالتان منه تنتظران، ولن تُرسلا ولن تصيرا مهمتين.} few {{count} رسائل منه تنتظر، ولن تُرسل ولن تصير مهام.} many {{count} رسالة منه تنتظر، ولن تُرسل ولن تصير مهام.} other {{count} رسالة منه تنتظر، ولن تُرسل ولن تصير مهام.}}",
+  "@messagingEventOffText": {
+    "description": "messaging.eventOffText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingEventOffTitle": "توقف «{name}»؟",
+  "@messagingEventOffTitle": {
+    "description": "messaging.eventOffTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEventOn": "مفعّل",
+  "@messagingEventOn": {
+    "description": "messaging.eventOn"
+  },
+  "messagingEventReminder": "تذكير قبل الموعد بيوم",
+  "@messagingEventReminder": {
+    "description": "messaging.eventReminder"
+  },
+  "messagingEventReminderSoon": "تذكير قبل الموعد بساعتين",
+  "@messagingEventReminderSoon": {
+    "description": "messaging.eventReminderSoon"
+  },
+  "messagingEventReminderSoonWhen": "قبله بساعتين",
+  "@messagingEventReminderSoonWhen": {
+    "description": "messaging.eventReminderSoonWhen"
+  },
+  "messagingEventReminderWhen": "قبله بـ 24 ساعة، ويطلب «تأكيد» أو «إلغاء»",
+  "@messagingEventReminderWhen": {
+    "description": "messaging.eventReminderWhen"
+  },
+  "messagingEventStoppedText": "ما كان ينتظر منه لا يُرسل ولا يصير مهمة. الاستقبال يستطيع المراسلة بيده من الموعد.",
+  "@messagingEventStoppedText": {
+    "description": "messaging.eventStoppedText"
+  },
+  "messagingEventStoppedTitle": "أُوقف «{name}».",
+  "@messagingEventStoppedTitle": {
+    "description": "messaging.eventStoppedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEventWordings": "النصوص",
+  "@messagingEventWordings": {
+    "description": "messaging.eventWordings"
+  },
+  "messagingEventWordingsOf": "نصوص «{name}»",
+  "@messagingEventWordingsOf": {
+    "description": "messaging.eventWordingsOf",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingEventsDeniedText": "اطلب من مالك العيادة صلاحية «إعداد الرسائل».",
+  "@messagingEventsDeniedText": {
+    "description": "messaging.eventsDeniedText"
+  },
+  "messagingEventsDeniedTitle": "هذه الصفحة لمن يدير الرسائل",
+  "@messagingEventsDeniedTitle": {
+    "description": "messaging.eventsDeniedTitle"
+  },
+  "messagingEventsFailedTitle": "تعذّر تحميل الرسائل",
+  "@messagingEventsFailedTitle": {
+    "description": "messaging.eventsFailedTitle"
+  },
+  "messagingEventsNotIncludedText": "ما تفعّله هنا يصير مهام عند الاستقبال. لإضافة واتساب تواصل مع إدارة شفاء.",
+  "@messagingEventsNotIncludedText": {
+    "description": "messaging.eventsNotIncludedText"
+  },
+  "messagingEventsNotIncludedTitle": "رسائل واتساب ليست في اشتراك العيادة.",
+  "@messagingEventsNotIncludedTitle": {
+    "description": "messaging.eventsNotIncludedTitle"
+  },
+  "messagingEventsNotLinkedText": "ما تفعّله هنا يصير مهام عند الاستقبال حتى تربط الرقم.",
+  "@messagingEventsNotLinkedText": {
+    "description": "messaging.eventsNotLinkedText"
+  },
+  "messagingEventsNotLinkedTitle": "لم يُربط واتساب بعد.",
+  "@messagingEventsNotLinkedTitle": {
+    "description": "messaging.eventsNotLinkedTitle"
+  },
+  "messagingEventsNotSendingText": "ما تفعّله هنا يصير مهام عند الاستقبال حتى يعود الإرسال.",
+  "@messagingEventsNotSendingText": {
+    "description": "messaging.eventsNotSendingText"
+  },
+  "messagingEventsNotSendingTitle": "الإرسال التلقائي متوقف الآن.",
+  "@messagingEventsNotSendingTitle": {
+    "description": "messaging.eventsNotSendingTitle"
+  },
+  "messagingEventsOfflineText": "ترى آخر ما وصل. التعديل يحتاج اتصالًا.",
+  "@messagingEventsOfflineText": {
+    "description": "messaging.eventsOfflineText"
+  },
+  "messagingEventsText": "ما يصل المرضى من العيادة ومتى. لا يُذكر فيها نوع الموعد ولا الخدمة ولا أي مبلغ.",
+  "@messagingEventsText": {
+    "description": "messaging.eventsText"
+  },
+  "messagingEventsTitle": "الرسائل والتذكيرات",
+  "@messagingEventsTitle": {
+    "description": "messaging.eventsTitle"
+  },
+  "messagingFailedText": "لم يصل الرد من الخادم. لم يتغير شيء؛ أعد المحاولة بعد قليل.",
+  "@messagingFailedText": {
+    "description": "messaging.failedText"
+  },
+  "messagingForgotBack": "رجوع إلى تسجيل الدخول",
+  "@messagingForgotBack": {
+    "description": "messaging.forgotBack"
+  },
+  "messagingForgotChange": "غيّر الرقم",
+  "@messagingForgotChange": {
+    "description": "messaging.forgotChange"
+  },
+  "messagingForgotContinue": "متابعة",
+  "@messagingForgotContinue": {
+    "description": "messaging.forgotContinue"
+  },
+  "messagingForgotDoneText": "خرجت كل أجهزتك. ادخل بكلمتك الجديدة، وسيُطلب رمز التحقق بخطوتين إن كان مفعّلًا عندك.",
+  "@messagingForgotDoneText": {
+    "description": "messaging.forgotDoneText"
+  },
+  "messagingForgotDoneTitle": "تغيّرت كلمة المرور",
+  "@messagingForgotDoneTitle": {
+    "description": "messaging.forgotDoneTitle"
+  },
+  "messagingForgotDown": "اطلب من مالك العيادة رابط إعداد جديدًا، أو أعد المحاولة بعد قليل.",
+  "@messagingForgotDown": {
+    "description": "messaging.forgotDown"
+  },
+  "messagingForgotErrCommon": "هذه كلمة شائعة. اختر غيرها.",
+  "@messagingForgotErrCommon": {
+    "description": "messaging.forgotErrCommon"
+  },
+  "messagingForgotErrLong": "كلمة المرور أطول من {max} حرفًا.",
+  "@messagingForgotErrLong": {
+    "description": "messaging.forgotErrLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingForgotErrMatch": "الكلمتان لا تتطابقان.",
+  "@messagingForgotErrMatch": {
+    "description": "messaging.forgotErrMatch"
+  },
+  "messagingForgotErrPhone": "كلمة المرور تحوي رقم هاتفك. اختر غيرها.",
+  "@messagingForgotErrPhone": {
+    "description": "messaging.forgotErrPhone"
+  },
+  "messagingForgotErrShort": "كلمة المرور أقصر من {min} أحرف.",
+  "@messagingForgotErrShort": {
+    "description": "messaging.forgotErrShort",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingForgotHidden": "اطلب من مالك العيادة رابط إعداد جديدًا.",
+  "@messagingForgotHidden": {
+    "description": "messaging.forgotHidden"
+  },
+  "messagingForgotLink": "نسيت كلمة المرور؟",
+  "@messagingForgotLink": {
+    "description": "messaging.forgotLink"
+  },
+  "messagingForgotMany": "جرّب بعد {time}، أو اطلب من مالك العيادة رابط إعداد جديدًا.",
+  "@messagingForgotMany": {
+    "description": "messaging.forgotMany",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingForgotManyNoTime": "جرّب بعد قليل، أو اطلب من مالك العيادة رابط إعداد جديدًا.",
+  "@messagingForgotManyNoTime": {
+    "description": "messaging.forgotManyNoTime"
+  },
+  "messagingForgotNew": "كلمة المرور الجديدة",
+  "@messagingForgotNew": {
+    "description": "messaging.forgotNew"
+  },
+  "messagingForgotNewTitle": "كلمة مرور جديدة",
+  "@messagingForgotNewTitle": {
+    "description": "messaging.forgotNewTitle"
+  },
+  "messagingForgotNoWayMember": "موظف أو طبيب: اطلب من مالك عيادتك رابط إعداد، أو تأكد من الرقم المسجّل عنده.",
+  "@messagingForgotNoWayMember": {
+    "description": "messaging.forgotNoWayMember"
+  },
+  "messagingForgotNoWayOwner": "مالك عيادة: ادخل برمز استرداد، أو تواصل مع إدارة شفاء.",
+  "@messagingForgotNoWayOwner": {
+    "description": "messaging.forgotNoWayOwner"
+  },
+  "messagingForgotNoWayText": "ثبت أن الهاتف لك، لكن هذه الطريقة لا تصلح له.",
+  "@messagingForgotNoWayText": {
+    "description": "messaging.forgotNoWayText"
+  },
+  "messagingForgotNoWayTitle": "لا تتغير كلمة المرور من هنا لهذا الرقم",
+  "@messagingForgotNoWayTitle": {
+    "description": "messaging.forgotNoWayTitle"
+  },
+  "messagingForgotOther": "أرسلها من الرقم الذي كتبته، أو ارجع وغيّر الرقم.",
+  "@messagingForgotOther": {
+    "description": "messaging.forgotOther"
+  },
+  "messagingForgotOwnerText": "استعمل رمز استرداد إن كان عندك، أو تواصل مع إدارة شفاء. هذه الطريقة للموظفين والأطباء.",
+  "@messagingForgotOwnerText": {
+    "description": "messaging.forgotOwnerText"
+  },
+  "messagingForgotOwnerTitle": "مالك عيادة أو من إدارة شفاء؟",
+  "@messagingForgotOwnerTitle": {
+    "description": "messaging.forgotOwnerTitle"
+  },
+  "messagingForgotPhone": "رقم الهاتف المسجّل في العيادة",
+  "@messagingForgotPhone": {
+    "description": "messaging.forgotPhone"
+  },
+  "messagingForgotPhoneHint": "مثال: {local} أو {international}",
+  "@messagingForgotPhoneHint": {
+    "description": "messaging.forgotPhoneHint",
+    "placeholders": {
+      "international": {
+        "type": "String"
+      },
+      "local": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingForgotPhoneInvalid": "اكتب رقم الهاتف كاملًا.",
+  "@messagingForgotPhoneInvalid": {
+    "description": "messaging.forgotPhoneInvalid"
+  },
+  "messagingForgotProveTitle": "أثبت أن الهاتف لك",
+  "@messagingForgotProveTitle": {
+    "description": "messaging.forgotProveTitle"
+  },
+  "messagingForgotProvenText": "بعد الحفظ تخرج كل أجهزتك.",
+  "@messagingForgotProvenText": {
+    "description": "messaging.forgotProvenText"
+  },
+  "messagingForgotProvenTitle": "ثبت أن الهاتف لك.",
+  "@messagingForgotProvenTitle": {
+    "description": "messaging.forgotProvenTitle"
+  },
+  "messagingForgotRepeat": "أعد كتابتها",
+  "@messagingForgotRepeat": {
+    "description": "messaging.forgotRepeat"
+  },
+  "messagingForgotRuleCommon": "ليست كلمة شائعة (تُفحص عند الحفظ)",
+  "@messagingForgotRuleCommon": {
+    "description": "messaging.forgotRuleCommon"
+  },
+  "messagingForgotRuleLength": "{min} أحرف على الأقل",
+  "@messagingForgotRuleLength": {
+    "description": "messaging.forgotRuleLength",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingForgotRulePhone": "لا تحوي رقم هاتفك",
+  "@messagingForgotRulePhone": {
+    "description": "messaging.forgotRulePhone"
+  },
+  "messagingForgotSave": "احفظ كلمة المرور",
+  "@messagingForgotSave": {
+    "description": "messaging.forgotSave"
+  },
+  "messagingForgotSignIn": "تسجيل الدخول",
+  "@messagingForgotSignIn": {
+    "description": "messaging.forgotSignIn"
+  },
+  "messagingForgotText": "أثبت أن الهاتف لك برسالة واتساب، ثم اختر كلمة مرور جديدة.",
+  "@messagingForgotText": {
+    "description": "messaging.forgotText"
+  },
+  "messagingForgotTitle": "نسيت كلمة المرور",
+  "@messagingForgotTitle": {
+    "description": "messaging.forgotTitle"
+  },
+  "messagingGroupAfterVisit": "بعد الزيارة",
+  "@messagingGroupAfterVisit": {
+    "description": "messaging.groupAfterVisit"
+  },
+  "messagingGroupAppointments": "المواعيد",
+  "@messagingGroupAppointments": {
+    "description": "messaging.groupAppointments"
+  },
+  "messagingInviteAccept": "اقبل الدعوة",
+  "@messagingInviteAccept": {
+    "description": "messaging.inviteAccept"
+  },
+  "messagingInviteAcceptedText": "ظهرت العيادة في قائمتك.",
+  "@messagingInviteAcceptedText": {
+    "description": "messaging.inviteAcceptedText"
+  },
+  "messagingInviteAcceptedTitle": "انضممت إلى {clinic}.",
+  "@messagingInviteAcceptedTitle": {
+    "description": "messaging.inviteAcceptedTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingInviteDecline": "ارفض",
+  "@messagingInviteDecline": {
+    "description": "messaging.inviteDecline"
+  },
+  "messagingInviteDeclineAsk": "ترفض الدعوة؟",
+  "@messagingInviteDeclineAsk": {
+    "description": "messaging.inviteDeclineAsk"
+  },
+  "messagingInviteDeclineConfirm": "نعم، ارفضها",
+  "@messagingInviteDeclineConfirm": {
+    "description": "messaging.inviteDeclineConfirm"
+  },
+  "messagingInviteDeclineText": "تعلم العيادة أنك رفضت، ولا ترجع إلا بدعوة جديدة.",
+  "@messagingInviteDeclineText": {
+    "description": "messaging.inviteDeclineText"
+  },
+  "messagingInviteDeclinedText": "إن غيّرت رأيك فاطلب منهم دعوة جديدة.",
+  "@messagingInviteDeclinedText": {
+    "description": "messaging.inviteDeclinedText"
+  },
+  "messagingInviteDeclinedTitle": "رفضت دعوة {clinic}.",
+  "@messagingInviteDeclinedTitle": {
+    "description": "messaging.inviteDeclinedTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingInviteExpiredAt": "انتهت الدعوة {date} الساعة {time}",
+  "@messagingInviteExpiredAt": {
+    "description": "messaging.inviteExpiredAt",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingInviteExpiredText": "اطلب من العيادة دعوة جديدة.",
+  "@messagingInviteExpiredText": {
+    "description": "messaging.inviteExpiredText"
+  },
+  "messagingInviteExpiredTitle": "انتهت هذه الدعوة.",
+  "@messagingInviteExpiredTitle": {
+    "description": "messaging.inviteExpiredTitle"
+  },
+  "messagingInviteExpires": "تنتهي الدعوة {date} الساعة {time}",
+  "@messagingInviteExpires": {
+    "description": "messaging.inviteExpires",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingInviteFailedTitle": "لم يُسجَّل جوابك.",
+  "@messagingInviteFailedTitle": {
+    "description": "messaging.inviteFailedTitle"
+  },
+  "messagingInviteGone": "لم تعد هذه الدعوة قائمة. حدّثنا القائمة.",
+  "@messagingInviteGone": {
+    "description": "messaging.inviteGone"
+  },
+  "messagingInviteVerify": "وثّق رقمك لتقبلها من هنا، أو افتح الرابط الذي أرسلته لك العيادة.",
+  "@messagingInviteVerify": {
+    "description": "messaging.inviteVerify"
+  },
+  "messagingLoading": "جارٍ التحميل",
+  "@messagingLoading": {
+    "description": "messaging.loading"
+  },
+  "messagingMomentDate": "{date} الساعة {time}",
+  "@messagingMomentDate": {
+    "description": "messaging.momentDate",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingMomentNever": "لا يوجد",
+  "@messagingMomentNever": {
+    "description": "messaging.momentNever"
+  },
+  "messagingMomentNow": "الآن",
+  "@messagingMomentNow": {
+    "description": "messaging.momentNow"
+  },
+  "messagingMomentToday": "اليوم {time}",
+  "@messagingMomentToday": {
+    "description": "messaging.momentToday",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingMomentTomorrow": "غدًا {time}",
+  "@messagingMomentTomorrow": {
+    "description": "messaging.momentTomorrow",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingMomentYesterday": "أمس {time}",
+  "@messagingMomentYesterday": {
+    "description": "messaging.momentYesterday",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingOfflineTitle": "غير متصل",
+  "@messagingOfflineTitle": {
+    "description": "messaging.offlineTitle"
+  },
+  "messagingOptBar": "{count} من {total}",
+  "@messagingOptBar": {
+    "description": "messaging.optBar",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingOptNone": "لم يراسل أحد الرقم بعد.",
+  "@messagingOptNone": {
+    "description": "messaging.optNone"
+  },
+  "messagingOptOf": "من {total, plural, zero {{total} مريض} one {مريض واحد} two {مريضين} few {{total} مرضى} many {{total} مريضًا} other {{total} مريض}} في العيادة",
+  "@messagingOptOf": {
+    "description": "messaging.optOf",
+    "placeholders": {
+      "total": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingOptText": "المريض يفعّلها بنفسه حين يراسل رقم العيادة. لا يفعّلها أحد عنه.",
+  "@messagingOptText": {
+    "description": "messaging.optText"
+  },
+  "messagingOptTitle": "من فعّل التذكيرات",
+  "@messagingOptTitle": {
+    "description": "messaging.optTitle"
+  },
+  "messagingOptWeek": "{count, plural, zero {لم يزد عددهم في الأسبوع الماضي.} one {زاد عددهم مريضًا واحدًا في الأسبوع الماضي.} two {زاد عددهم مريضين في الأسبوع الماضي.} few {زاد عددهم {count} مرضى في الأسبوع الماضي.} many {زاد عددهم {count} مريضًا في الأسبوع الماضي.} other {زاد عددهم {count} مريض في الأسبوع الماضي.}}",
+  "@messagingOptWeek": {
+    "description": "messaging.optWeek",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingOtherContinue": "تابع إلى رقم آخر",
+  "@messagingOtherContinue": {
+    "description": "messaging.otherContinue"
+  },
+  "messagingOtherCount": "{count, plural, zero {لم يفعّل أحد التذكيرات على الرقم الحالي بعد.} one {مريض واحد فعّل التذكيرات على الرقم الحالي.} two {مريضان فعّلا التذكيرات على الرقم الحالي.} few {{count} مرضى فعّلوا التذكيرات على الرقم الحالي.} many {{count} مريضًا فعّلوا التذكيرات على الرقم الحالي.} other {{count} مريض فعّلوا التذكيرات على الرقم الحالي.}}",
+  "@messagingOtherCount": {
+    "description": "messaging.otherCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingOtherOpen": "اربط رقمًا آخر",
+  "@messagingOtherOpen": {
+    "description": "messaging.otherOpen"
+  },
+  "messagingOtherText": "التفعيل يتبع الرقم الذي راسله المريض",
+  "@messagingOtherText": {
+    "description": "messaging.otherText"
+  },
+  "messagingOtherTitle": "تربط رقمًا آخر؟",
+  "@messagingOtherTitle": {
+    "description": "messaging.otherTitle"
+  },
+  "messagingOtherWarn": "لن تصل رسائل من الرقم الجديد إلى أحد حتى يراسله. اطبع ملصقًا جديدًا بعد الربط، فرمز الملصق القديم يفتح الرقم القديم. ومن لحظة ظهور الرمز يُفكّ الرقم الحالي.",
+  "@messagingOtherWarn": {
+    "description": "messaging.otherWarn"
+  },
+  "messagingPlatformAll": "الإرسال في كل العيادات",
+  "@messagingPlatformAll": {
+    "description": "messaging.platformAll"
+  },
+  "messagingPlatformAllowText": "يستأنفها مالك كل منها بنفسه. تعود الرسائل متباعدة في بقية العيادات.",
+  "@messagingPlatformAllowText": {
+    "description": "messaging.platformAllowText"
+  },
+  "messagingPlatformAllowTitle": "تعيد الإرسال في كل العيادات؟",
+  "@messagingPlatformAllowTitle": {
+    "description": "messaging.platformAllowTitle"
+  },
+  "messagingPlatformAllowWarned": "العيادات التي نبّهها واتساب تبقى موقوفة.",
+  "@messagingPlatformAllowWarned": {
+    "description": "messaging.platformAllowWarned"
+  },
+  "messagingPlatformAllowedDone": "عاد السماح بالإرسال في كل العيادات.",
+  "@messagingPlatformAllowedDone": {
+    "description": "messaging.platformAllowedDone"
+  },
+  "messagingPlatformAttention": "تحتاج انتباهًا",
+  "@messagingPlatformAttention": {
+    "description": "messaging.platformAttention"
+  },
+  "messagingPlatformAttentionNobody": "لم تربط أي عيادة رقمها بعد.",
+  "@messagingPlatformAttentionNobody": {
+    "description": "messaging.platformAttentionNobody"
+  },
+  "messagingPlatformAttentionNone": "كل العيادات المربوطة تعمل.",
+  "@messagingPlatformAttentionNone": {
+    "description": "messaging.platformAttentionNone"
+  },
+  "messagingPlatformDownTitle": "لا يعمل التحقق من الهواتف الآن.",
+  "@messagingPlatformDownTitle": {
+    "description": "messaging.platformDownTitle"
+  },
+  "messagingPlatformFailedToday": "{count, plural, zero {لم تتعثر أي رسالة} one {واحدة لم تُرسل} two {اثنتان لم تُرسلا} few {{count} لم تُرسل} many {{count} لم تُرسل} other {{count} لم تُرسل}}",
+  "@messagingPlatformFailedToday": {
+    "description": "messaging.platformFailedToday",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingPlatformGatewayText": "خدمة الإرسال لا ترد. من يحاول التحقق الآن يُطلب منه الانتظار أو رابط من مالك عيادته.",
+  "@messagingPlatformGatewayText": {
+    "description": "messaging.platformGatewayText"
+  },
+  "messagingPlatformHaltedText": "السبب: {reason}. التحقق من الهواتف ما زال يعمل.",
+  "@messagingPlatformHaltedText": {
+    "description": "messaging.platformHaltedText",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformHaltedTitle": "الإرسال متوقف في كل العيادات منذ {when}.",
+  "@messagingPlatformHaltedTitle": {
+    "description": "messaging.platformHaltedTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformHidden": "من رقم مخفي اليوم",
+  "@messagingPlatformHidden": {
+    "description": "messaging.platformHidden"
+  },
+  "messagingPlatformIncomplete": "لم يكتمل اليوم",
+  "@messagingPlatformIncomplete": {
+    "description": "messaging.platformIncomplete"
+  },
+  "messagingPlatformLink": "اربط رقم التحقق",
+  "@messagingPlatformLink": {
+    "description": "messaging.platformLink"
+  },
+  "messagingPlatformLinkAgain": "اربطه من جديد",
+  "@messagingPlatformLinkAgain": {
+    "description": "messaging.platformLinkAgain"
+  },
+  "messagingPlatformLinkedClinics": "{count, plural, zero {لا عيادات مربوطة} one {عيادة واحدة مربوطة} two {عيادتان مربوطتان} few {{count} عيادات مربوطة} many {{count} عيادة مربوطة} other {{count} عيادة مربوطة}}",
+  "@messagingPlatformLinkedClinics": {
+    "description": "messaging.platformLinkedClinics",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingPlatformNever": "هذا الرقم لا يبدأ محادثة أبدًا. يرد مرة واحدة على رسالة التحقق.",
+  "@messagingPlatformNever": {
+    "description": "messaging.platformNever"
+  },
+  "messagingPlatformNone": "لا رقم بعد",
+  "@messagingPlatformNone": {
+    "description": "messaging.platformNone"
+  },
+  "messagingPlatformNumber": "رقم التحقق",
+  "@messagingPlatformNumber": {
+    "description": "messaging.platformNumber"
+  },
+  "messagingPlatformOpen": "افتح",
+  "@messagingPlatformOpen": {
+    "description": "messaging.platformOpen"
+  },
+  "messagingPlatformOpenOf": "افتح {clinic}",
+  "@messagingPlatformOpenOf": {
+    "description": "messaging.platformOpenOf",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformScanSub": "امسح الرمز من هاتف المنصة",
+  "@messagingPlatformScanSub": {
+    "description": "messaging.platformScanSub"
+  },
+  "messagingPlatformSentToday": "{count, plural, zero {لا رسائل اليوم} one {رسالة واحدة اليوم} two {رسالتان اليوم} few {{count} رسائل اليوم} many {{count} رسالة اليوم} other {{count} رسالة اليوم}}",
+  "@messagingPlatformSentToday": {
+    "description": "messaging.platformSentToday",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingPlatformSinceDown": "لا يرد منذ {when}",
+  "@messagingPlatformSinceDown": {
+    "description": "messaging.platformSinceDown",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformSinceUnlinked": "انفكّ {when}",
+  "@messagingPlatformSinceUnlinked": {
+    "description": "messaging.platformSinceUnlinked",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformSinceUnseen": "آخر ظهور {when}",
+  "@messagingPlatformSinceUnseen": {
+    "description": "messaging.platformSinceUnseen",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformSinceWarned": "نبّهه واتساب {when}",
+  "@messagingPlatformSinceWarned": {
+    "description": "messaging.platformSinceWarned",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingPlatformStepDevices": "اختر «الأجهزة المرتبطة» ثم «ربط جهاز».",
+  "@messagingPlatformStepDevices": {
+    "description": "messaging.platformStepDevices"
+  },
+  "messagingPlatformStepOpen": "افتح واتساب على هاتف المنصة.",
+  "@messagingPlatformStepOpen": {
+    "description": "messaging.platformStepOpen"
+  },
+  "messagingPlatformStepScan": "وجّه الكاميرا إلى الرمز.",
+  "@messagingPlatformStepScan": {
+    "description": "messaging.platformStepScan"
+  },
+  "messagingPlatformStopAll": "أوقف الإرسال كله",
+  "@messagingPlatformStopAll": {
+    "description": "messaging.platformStopAll"
+  },
+  "messagingPlatformStopText": "يرى كل مالك أن الإدارة أوقفت الإرسال. التحقق من الهواتف يبقى يعمل.",
+  "@messagingPlatformStopText": {
+    "description": "messaging.platformStopText"
+  },
+  "messagingPlatformStopTitle": "توقف الإرسال في كل العيادات؟",
+  "@messagingPlatformStopTitle": {
+    "description": "messaging.platformStopTitle"
+  },
+  "messagingPlatformStopWaiting": "{count, plural, zero {لا رسائل تنتظر الآن.} one {رسالة واحدة تنتظر تنتقل إلى الاستقبال في عيادتها.} two {رسالتان تنتظران تنتقلان إلى الاستقبال في عيادتيهما.} few {{count} رسائل تنتظر تنتقل إلى الاستقبال في عياداتها.} many {{count} رسالة تنتظر تنتقل إلى الاستقبال في عياداتها.} other {{count} رسالة تنتظر تنتقل إلى الاستقبال في عياداتها.}}",
+  "@messagingPlatformStopWaiting": {
+    "description": "messaging.platformStopWaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingPlatformStopped": "متوقف",
+  "@messagingPlatformStopped": {
+    "description": "messaging.platformStopped"
+  },
+  "messagingPlatformStoppedDone": "توقف الإرسال في كل العيادات.",
+  "@messagingPlatformStoppedDone": {
+    "description": "messaging.platformStoppedDone"
+  },
+  "messagingPlatformText": "رقم التحقق من الهواتف، والإرسال في كل العيادات.",
+  "@messagingPlatformText": {
+    "description": "messaging.platformText"
+  },
+  "messagingPlatformUnlinkText": "يتوقف التحقق في كل شفاء",
+  "@messagingPlatformUnlinkText": {
+    "description": "messaging.platformUnlinkText"
+  },
+  "messagingPlatformUnlinkTitle": "تفكّ رقم التحقق؟",
+  "@messagingPlatformUnlinkTitle": {
+    "description": "messaging.platformUnlinkTitle"
+  },
+  "messagingPlatformUnlinkWarn": "لن يستعيد أحد كلمة مروره بواتساب.",
+  "@messagingPlatformUnlinkWarn": {
+    "description": "messaging.platformUnlinkWarn"
+  },
+  "messagingPlatformUnlinkWarnText": "ولن يوثّق مريض رقمه إلا في الاستقبال، حتى تربط رقمًا من جديد.",
+  "@messagingPlatformUnlinkWarnText": {
+    "description": "messaging.platformUnlinkWarnText"
+  },
+  "messagingPlatformUnlinkedText": "انفكّ الربط من الهاتف. من يحاول التحقق الآن يُطلب منه الانتظار أو رابط من مالك عيادته.",
+  "@messagingPlatformUnlinkedText": {
+    "description": "messaging.platformUnlinkedText"
+  },
+  "messagingPlatformVerified": "تحقق ناجح اليوم",
+  "@messagingPlatformVerified": {
+    "description": "messaging.platformVerified"
+  },
+  "messagingPlatformWorks": "يعمل",
+  "@messagingPlatformWorks": {
+    "description": "messaging.platformWorks"
+  },
+  "messagingPosterA4": "A4 للحائط",
+  "@messagingPosterA4": {
+    "description": "messaging.posterA4"
+  },
+  "messagingPosterA5": "A5 لطاولة الاستقبال",
+  "@messagingPosterA5": {
+    "description": "messaging.posterA5"
+  },
+  "messagingPosterAlsoPapers": "أسفل تذكرة الدور والإيصال، لمن لم يفعّل بعد.",
+  "@messagingPosterAlsoPapers": {
+    "description": "messaging.posterAlsoPapers"
+  },
+  "messagingPosterAlsoTitle": "أين يظهر الرمز أيضًا",
+  "@messagingPosterAlsoTitle": {
+    "description": "messaging.posterAlsoTitle"
+  },
+  "messagingPosterChanged": "إن غيّرت رقم واتساب العيادة فاطبع ملصقًا جديدًا.",
+  "@messagingPosterChanged": {
+    "description": "messaging.posterChanged"
+  },
+  "messagingPosterDeniedText": "اطلب من مالك العيادة صلاحية «الاطلاع على الرسائل».",
+  "@messagingPosterDeniedText": {
+    "description": "messaging.posterDeniedText"
+  },
+  "messagingPosterDeniedTitle": "الملصق لمن يتابع الرسائل",
+  "@messagingPosterDeniedTitle": {
+    "description": "messaging.posterDeniedTitle"
+  },
+  "messagingPosterFailedTitle": "تعذّر تحميل الملصق",
+  "@messagingPosterFailedTitle": {
+    "description": "messaging.posterFailedTitle"
+  },
+  "messagingPosterNoNumberText": "الرمز يفتح محادثة مع رقم العيادة، فلا يُطبع قبل ربطه.",
+  "@messagingPosterNoNumberText": {
+    "description": "messaging.posterNoNumberText"
+  },
+  "messagingPosterNoNumberTitle": "اربط رقم العيادة أولًا",
+  "@messagingPosterNoNumberTitle": {
+    "description": "messaging.posterNoNumberTitle"
+  },
+  "messagingPosterOfflineText": "الملصق يحتاج اتصالًا ليُقرأ رقم العيادة. ما ظهر هنا تستطيع طباعته.",
+  "@messagingPosterOfflineText": {
+    "description": "messaging.posterOfflineText"
+  },
+  "messagingPosterPreview": "الملصق",
+  "@messagingPosterPreview": {
+    "description": "messaging.posterPreview"
+  },
+  "messagingPosterPrint": "اطبع",
+  "@messagingPosterPrint": {
+    "description": "messaging.posterPrint"
+  },
+  "messagingPosterPrintFailed": "تعذّرت الطباعة. أعد المحاولة.",
+  "@messagingPosterPrintFailed": {
+    "description": "messaging.posterPrintFailed"
+  },
+  "messagingPosterPrintTitle": "اطبع الملصق",
+  "@messagingPosterPrintTitle": {
+    "description": "messaging.posterPrintTitle"
+  },
+  "messagingPosterPrintedText": "جرّب الرمز بهاتفك قبل أن تعلّقه.",
+  "@messagingPosterPrintedText": {
+    "description": "messaging.posterPrintedText"
+  },
+  "messagingPosterPrintedTitle": "أُرسل إلى الطابعة.",
+  "@messagingPosterPrintedTitle": {
+    "description": "messaging.posterPrintedTitle"
+  },
+  "messagingPosterShowCard": "البطاقة التي يعرضها الاستقبال",
+  "@messagingPosterShowCard": {
+    "description": "messaging.posterShowCard"
+  },
+  "messagingPosterSizes": "مقاس الورق",
+  "@messagingPosterSizes": {
+    "description": "messaging.posterSizes"
+  },
+  "messagingPosterSupportText": "عليه رقم واتساب العيادة، ولا يراه إلا أهلها.",
+  "@messagingPosterSupportText": {
+    "description": "messaging.posterSupportText"
+  },
+  "messagingPosterSupportTitle": "الملصق لا يظهر في دخول الدعم",
+  "@messagingPosterSupportTitle": {
+    "description": "messaging.posterSupportTitle"
+  },
+  "messagingPosterText": "يفعّل المريض التذكيرات بنفسه: يمسح الرمز ويضغط إرسال.",
+  "@messagingPosterText": {
+    "description": "messaging.posterText"
+  },
+  "messagingPosterTitle": "الملصق والبطاقة",
+  "@messagingPosterTitle": {
+    "description": "messaging.posterTitle"
+  },
+  "messagingProofByHand": "أو أرسل بنفسك «{message}» إلى",
+  "@messagingProofByHand": {
+    "description": "messaging.proofByHand",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingProofCodeUntil": "رمزك، صالح حتى {time}",
+  "@messagingProofCodeUntil": {
+    "description": "messaging.proofCodeUntil",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingProofDownTitle": "التحقق بواتساب متوقف الآن.",
+  "@messagingProofDownTitle": {
+    "description": "messaging.proofDownTitle"
+  },
+  "messagingProofExpiredText": "يصلح الرمز {minutes} دقائق ولمرة واحدة.",
+  "@messagingProofExpiredText": {
+    "description": "messaging.proofExpiredText",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingProofExpiredTitle": "انتهت صلاحية الرمز.",
+  "@messagingProofExpiredTitle": {
+    "description": "messaging.proofExpiredTitle"
+  },
+  "messagingProofHiddenText": "وصلت رسالتك، لكن واتساب عندك يخفي رقمك، فلا نستطيع مطابقته.",
+  "@messagingProofHiddenText": {
+    "description": "messaging.proofHiddenText"
+  },
+  "messagingProofHiddenTitle": "لم يصلنا رقمك من واتساب.",
+  "@messagingProofHiddenTitle": {
+    "description": "messaging.proofHiddenTitle"
+  },
+  "messagingProofLateText": "تأكد أنك أرسلتها من الرقم {phone} نفسه، وأن هاتفك متصل.",
+  "@messagingProofLateText": {
+    "description": "messaging.proofLateText",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingProofLateTitle": "لم تصل رسالتك بعد.",
+  "@messagingProofLateTitle": {
+    "description": "messaging.proofLateTitle"
+  },
+  "messagingProofManyTitle": "محاولات كثيرة من هذا الجهاز.",
+  "@messagingProofManyTitle": {
+    "description": "messaging.proofManyTitle"
+  },
+  "messagingProofNew": "رمز جديد",
+  "@messagingProofNew": {
+    "description": "messaging.proofNew"
+  },
+  "messagingProofOfflineText": "تأكد من الإنترنت. نتابع تلقائيًا حين يعود الاتصال.",
+  "@messagingProofOfflineText": {
+    "description": "messaging.proofOfflineText"
+  },
+  "messagingProofOfflineTitle": "لا اتصال بالخادم.",
+  "@messagingProofOfflineTitle": {
+    "description": "messaging.proofOfflineTitle"
+  },
+  "messagingProofOtherTitle": "وصلت الرسالة من رقم آخر.",
+  "@messagingProofOtherTitle": {
+    "description": "messaging.proofOtherTitle"
+  },
+  "messagingProofPhone": "الرقم",
+  "@messagingProofPhone": {
+    "description": "messaging.proofPhone"
+  },
+  "messagingProofPress": "اضغط الزر، ثم اضغط إرسال دون تغيير النص.",
+  "@messagingProofPress": {
+    "description": "messaging.proofPress"
+  },
+  "messagingProofQrLabel": "رمز يفتح واتساب",
+  "@messagingProofQrLabel": {
+    "description": "messaging.proofQrLabel"
+  },
+  "messagingProofScan": "ثم اضغط إرسال في واتساب دون تغيير النص.",
+  "@messagingProofScan": {
+    "description": "messaging.proofScan"
+  },
+  "messagingProofScanLead": "امسح الرمز بهاتفك",
+  "@messagingProofScanLead": {
+    "description": "messaging.proofScanLead"
+  },
+  "messagingProofSend": "أرسل الرمز بواتساب",
+  "@messagingProofSend": {
+    "description": "messaging.proofSend"
+  },
+  "messagingProofThisDevice": "واتساب على هذا الجهاز",
+  "@messagingProofThisDevice": {
+    "description": "messaging.proofThisDevice"
+  },
+  "messagingProofWaiting": "ننتظر رسالتك. تتابع هذه الصفحة تلقائيًا.",
+  "@messagingProofWaiting": {
+    "description": "messaging.proofWaiting"
+  },
+  "messagingQuietHours": "لا يُرسل شيء بين {from} و{to} بتوقيت الفرع. تذكير وقع في الليل يُرسل في المساء الذي قبله.",
+  "@messagingQuietHours": {
+    "description": "messaging.quietHours",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingQuietPace": "تخرج الرسائل متباعدة، وبعدد محدود كل ساعة، لحماية الرقم. تضبطه إدارة شفاء.",
+  "@messagingQuietPace": {
+    "description": "messaging.quietPace"
+  },
+  "messagingQuietTitle": "أوقات الإرسال",
+  "@messagingQuietTitle": {
+    "description": "messaging.quietTitle"
+  },
+  "messagingResumeAfter": "يعود الإرسال ببطء. ما فات وقته لا يُرسل، وما انتقل إلى الاستقبال يبقى هناك.",
+  "@messagingResumeAfter": {
+    "description": "messaging.resumeAfter"
+  },
+  "messagingResumeCanSend": "أستطيع إرسال رسالة منه إلى هاتفي",
+  "@messagingResumeCanSend": {
+    "description": "messaging.resumeCanSend"
+  },
+  "messagingResumeCheck": "افتح واتساب على هاتف العيادة وتأكد من أمرين:",
+  "@messagingResumeCheck": {
+    "description": "messaging.resumeCheck"
+  },
+  "messagingResumeNoWarning": "لا تظهر فيه رسالة تحذير أو حظر",
+  "@messagingResumeNoWarning": {
+    "description": "messaging.resumeNoWarning"
+  },
+  "messagingResumeText": "مضت 24 ساعة على تنبيه واتساب",
+  "@messagingResumeText": {
+    "description": "messaging.resumeText"
+  },
+  "messagingResumeTitle": "تستأنف الإرسال؟",
+  "@messagingResumeTitle": {
+    "description": "messaging.resumeTitle"
+  },
+  "messagingResumedText": "تخرج الرسائل متباعدة من الآن.",
+  "@messagingResumedText": {
+    "description": "messaging.resumedText"
+  },
+  "messagingResumedTitle": "عاد الإرسال.",
+  "@messagingResumedTitle": {
+    "description": "messaging.resumedTitle"
+  },
+  "messagingRetry": "إعادة المحاولة",
+  "@messagingRetry": {
+    "description": "messaging.retry"
+  },
+  "messagingRiskAccept": "أوافق، أظهر الرمز",
+  "@messagingRiskAccept": {
+    "description": "messaging.riskAccept"
+  },
+  "messagingRiskAgree": "قرأت هذا وأتحمّل مسؤولية الرقم",
+  "@messagingRiskAgree": {
+    "description": "messaging.riskAgree"
+  },
+  "messagingRiskChangedText": "هذه نسخته الجديدة. اقرأها ثم وافق من جديد.",
+  "@messagingRiskChangedText": {
+    "description": "messaging.riskChangedText"
+  },
+  "messagingRiskChangedTitle": "تغيّر هذا النص.",
+  "@messagingRiskChangedTitle": {
+    "description": "messaging.riskChangedTitle"
+  },
+  "messagingRiskDedicatedNumber": "استعمل رقمًا وهاتفًا مخصّصين للعيادة.",
+  "@messagingRiskDedicatedNumber": {
+    "description": "messaging.riskDedicatedNumber"
+  },
+  "messagingRiskFailedTitle": "تعذّرت قراءة النص",
+  "@messagingRiskFailedTitle": {
+    "description": "messaging.riskFailedTitle"
+  },
+  "messagingRiskHowSent": "ترسل شفاء ببطء وعلى دفعات، ولا ترسل ليلًا، ولا إلا لمن راسل العيادة.",
+  "@messagingRiskHowSent": {
+    "description": "messaging.riskHowSent"
+  },
+  "messagingRiskIfBanned": "إن حُظر الرقم يتوقف الإرسال التلقائي، وتُرسل الرسائل يدويًا من الاستقبال. كل شيء آخر يبقى يعمل.",
+  "@messagingRiskIfBanned": {
+    "description": "messaging.riskIfBanned"
+  },
+  "messagingRiskKeepOnline": "أبقِ الهاتف مشحونًا ومتصلًا بالإنترنت.",
+  "@messagingRiskKeepOnline": {
+    "description": "messaging.riskKeepOnline"
+  },
+  "messagingRiskMayBeBannedText": "الربط يعمل عبر «الأجهزة المرتبطة»، وليس الخدمة الرسمية للشركات لأنها غير متاحة في سوريا. شفاء تقلّل الخطر ولا تلغيه.",
+  "@messagingRiskMayBeBannedText": {
+    "description": "messaging.riskMayBeBannedText"
+  },
+  "messagingRiskMayBeBannedTitle": "قد يحظر واتساب هذا الرقم.",
+  "@messagingRiskMayBeBannedTitle": {
+    "description": "messaging.riskMayBeBannedTitle"
+  },
+  "messagingRiskNoPersonalUse": "لا تستعمل الرقم للمجموعات ولا للمحادثات الشخصية ولا للإعلانات.",
+  "@messagingRiskNoPersonalUse": {
+    "description": "messaging.riskNoPersonalUse"
+  },
+  "messagingRiskSaved": "يُحفظ اسمك والوقت ونسخة النص.",
+  "@messagingRiskSaved": {
+    "description": "messaging.riskSaved"
+  },
+  "messagingRiskStep": "الخطوة 1 من 2 · نسخة النص {version}",
+  "@messagingRiskStep": {
+    "description": "messaging.riskStep",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingRiskTitle": "اقرأ قبل أن تربط الرقم",
+  "@messagingRiskTitle": {
+    "description": "messaging.riskTitle"
+  },
+  "messagingScanExpired": "توقف التجديد لأن أحدًا لم يمسح الرمز خلال {minutes} دقائق.",
+  "@messagingScanExpired": {
+    "description": "messaging.scanExpired",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingScanFourDevices": "واتساب يقبل 4 أجهزة مرتبطة. إن امتلأت، افصل جهازًا قديمًا من الصفحة نفسها.",
+  "@messagingScanFourDevices": {
+    "description": "messaging.scanFourDevices"
+  },
+  "messagingScanGatewayDown": "خدمة الإرسال لا ترد الآن. نعيد المحاولة تلقائيًا.",
+  "@messagingScanGatewayDown": {
+    "description": "messaging.scanGatewayDown"
+  },
+  "messagingScanLinking": "مُسح الرمز. جارٍ الربط، قد يستغرق دقيقة. لا تغلق واتساب.",
+  "@messagingScanLinking": {
+    "description": "messaging.scanLinking"
+  },
+  "messagingScanNew": "أظهر رمزًا جديدًا",
+  "@messagingScanNew": {
+    "description": "messaging.scanNew"
+  },
+  "messagingScanOtherDeviceText": "هاتف العيادة هو الذي يمسح الرمز، فيلزم أن يظهر على شاشة غيره: حاسوب أو لوحي أو هاتف ثانٍ.",
+  "@messagingScanOtherDeviceText": {
+    "description": "messaging.scanOtherDeviceText"
+  },
+  "messagingScanOtherDeviceTitle": "افتح هذه الصفحة على جهاز آخر",
+  "@messagingScanOtherDeviceTitle": {
+    "description": "messaging.scanOtherDeviceTitle"
+  },
+  "messagingScanPreparing": "نجهّز الرمز.",
+  "@messagingScanPreparing": {
+    "description": "messaging.scanPreparing"
+  },
+  "messagingScanQrLabel": "رمز ربط واتساب",
+  "@messagingScanQrLabel": {
+    "description": "messaging.scanQrLabel"
+  },
+  "messagingScanStep": "الخطوة 2 من 2 · الرمز لك وحدك، لا تصوّره ولا ترسله لأحد.",
+  "@messagingScanStep": {
+    "description": "messaging.scanStep"
+  },
+  "messagingScanStepDevices": "من القائمة أو الإعدادات اختر «الأجهزة المرتبطة».",
+  "@messagingScanStepDevices": {
+    "description": "messaging.scanStepDevices"
+  },
+  "messagingScanStepOpen": "افتح واتساب على هاتف العيادة.",
+  "@messagingScanStepOpen": {
+    "description": "messaging.scanStepOpen"
+  },
+  "messagingScanStepScan": "اضغط «ربط جهاز»، ثم وجّه الكاميرا إلى هذا الرمز.",
+  "@messagingScanStepScan": {
+    "description": "messaging.scanStepScan"
+  },
+  "messagingScanStop": "أوقف الربط",
+  "@messagingScanStop": {
+    "description": "messaging.scanStop"
+  },
+  "messagingScanSupport": "المالك يربط الرقم الآن. الرمز يظهر له وحده.",
+  "@messagingScanSupport": {
+    "description": "messaging.scanSupport"
+  },
+  "messagingScanTitle": "امسح الرمز من هاتف العيادة",
+  "@messagingScanTitle": {
+    "description": "messaging.scanTitle"
+  },
+  "messagingScanWaiting": "ننتظر المسح. يتجدد الرمز تلقائيًا.",
+  "@messagingScanWaiting": {
+    "description": "messaging.scanWaiting"
+  },
+  "messagingStatRoom": "تتسع لها هذه الساعة",
+  "@messagingStatRoom": {
+    "description": "messaging.statRoom"
+  },
+  "messagingStatSeen": "آخر ظهور للهاتف",
+  "@messagingStatSeen": {
+    "description": "messaging.statSeen"
+  },
+  "messagingStatSent": "أُرسلت اليوم",
+  "@messagingStatSent": {
+    "description": "messaging.statSent"
+  },
+  "messagingStatWaiting": "تنتظر دورها",
+  "@messagingStatWaiting": {
+    "description": "messaging.statWaiting"
+  },
+  "messagingStateAwaiting": "انتهت 24 ساعة، والإرسال ما زال موقوفًا",
+  "@messagingStateAwaiting": {
+    "description": "messaging.stateAwaiting"
+  },
+  "messagingStateAwaitingBadge": "ينتظر قرارك",
+  "@messagingStateAwaitingBadge": {
+    "description": "messaging.stateAwaitingBadge"
+  },
+  "messagingStateAwaitingText": "تأكد من هاتف العيادة أولًا ثم استأنف.",
+  "@messagingStateAwaitingText": {
+    "description": "messaging.stateAwaitingText"
+  },
+  "messagingStateAwaitingTitle": "لا يعود الإرسال تلقائيًا.",
+  "@messagingStateAwaitingTitle": {
+    "description": "messaging.stateAwaitingTitle"
+  },
+  "messagingStateDown": "خدمة الإرسال متوقفة عندنا",
+  "@messagingStateDown": {
+    "description": "messaging.stateDown"
+  },
+  "messagingStateDownBadge": "عطل مؤقت",
+  "@messagingStateDownBadge": {
+    "description": "messaging.stateDownBadge"
+  },
+  "messagingStateDownText": "لا تفكّ الربط. ما اقترب وقته انتقل إلى الاستقبال، والباقي يُرسل حين تعود الخدمة.",
+  "@messagingStateDownText": {
+    "description": "messaging.stateDownText"
+  },
+  "messagingStateDownTitle": "العطل عند شفاء، لا في هاتفك ولا في الرقم.",
+  "@messagingStateDownTitle": {
+    "description": "messaging.stateDownTitle"
+  },
+  "messagingStateJustLinked": "رُبط الرقم",
+  "@messagingStateJustLinked": {
+    "description": "messaging.stateJustLinked"
+  },
+  "messagingStateJustLinkedText": "لا يصل شيء لمريض قبل أن يراسل رقم العيادة. علّق الملصق عند الاستقبال ليبدؤوا.",
+  "@messagingStateJustLinkedText": {
+    "description": "messaging.stateJustLinkedText"
+  },
+  "messagingStateJustLinkedTitle": "جاهز.",
+  "@messagingStateJustLinkedTitle": {
+    "description": "messaging.stateJustLinkedTitle"
+  },
+  "messagingStateLinkAgain": "اربط الرقم من جديد",
+  "@messagingStateLinkAgain": {
+    "description": "messaging.stateLinkAgain"
+  },
+  "messagingStateLinked": "واتساب يعمل",
+  "@messagingStateLinked": {
+    "description": "messaging.stateLinked"
+  },
+  "messagingStateLinkedBadge": "مربوط",
+  "@messagingStateLinkedBadge": {
+    "description": "messaging.stateLinkedBadge"
+  },
+  "messagingStateLinkedOn": "رُبط {date}",
+  "@messagingStateLinkedOn": {
+    "description": "messaging.stateLinkedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateLinkedOnBy": "رُبط {date} · {name}",
+  "@messagingStateLinkedOnBy": {
+    "description": "messaging.stateLinkedOnBy",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateNotIncludedText": "رسائل المرضى يرسلها الاستقبال بيده. لتفعيله تواصل مع إدارة شفاء.",
+  "@messagingStateNotIncludedText": {
+    "description": "messaging.stateNotIncludedText"
+  },
+  "messagingStateNotIncludedTitle": "واتساب غير مشمول في اشتراك العيادة",
+  "@messagingStateNotIncludedTitle": {
+    "description": "messaging.stateNotIncludedTitle"
+  },
+  "messagingStateNumber": "الرقم",
+  "@messagingStateNumber": {
+    "description": "messaging.stateNumber"
+  },
+  "messagingStatePaused": "أوقفنا الإرسال 24 ساعة",
+  "@messagingStatePaused": {
+    "description": "messaging.statePaused"
+  },
+  "messagingStatePausedBadge": "موقوف مؤقتًا",
+  "@messagingStatePausedBadge": {
+    "description": "messaging.statePausedBadge"
+  },
+  "messagingStatePausedText": "أوقفنا الإرسال لحماية الرقم، وانتقلت الرسائل المنتظرة إلى الاستقبال. تستطيع الاستئناف {until}. حتى ذلك الوقت لا ترسل من الهاتف رسائل كثيرة.",
+  "@messagingStatePausedText": {
+    "description": "messaging.statePausedText",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStatePausedTitle": "نبّه واتساب هذا الرقم {when}.",
+  "@messagingStatePausedTitle": {
+    "description": "messaging.statePausedTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateResume": "استأنف الإرسال",
+  "@messagingStateResume": {
+    "description": "messaging.stateResume"
+  },
+  "messagingStateStopped": "أوقفت إدارة شفاء الإرسال",
+  "@messagingStateStopped": {
+    "description": "messaging.stateStopped"
+  },
+  "messagingStateStoppedAllText": "أوقفته الإدارة في كل العيادات {when}. تُرسل الرسائل يدويًا من الاستقبال حتى يعود.",
+  "@messagingStateStoppedAllText": {
+    "description": "messaging.stateStoppedAllText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateStoppedBadge": "موقوف",
+  "@messagingStateStoppedBadge": {
+    "description": "messaging.stateStoppedBadge"
+  },
+  "messagingStateStoppedPlain": "أوقفته إدارة شفاء.",
+  "@messagingStateStoppedPlain": {
+    "description": "messaging.stateStoppedPlain"
+  },
+  "messagingStateStoppedText": "أوقفته الإدارة {when}. تُرسل الرسائل يدويًا من الاستقبال. للمتابعة تواصل مع إدارة شفاء.",
+  "@messagingStateStoppedText": {
+    "description": "messaging.stateStoppedText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateStoppedTitle": "السبب: {reason}",
+  "@messagingStateStoppedTitle": {
+    "description": "messaging.stateStoppedTitle",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStateUnlinked": "انفكّ الربط من الهاتف",
+  "@messagingStateUnlinked": {
+    "description": "messaging.stateUnlinked"
+  },
+  "messagingStateUnlinkedBadge": "مفكوك",
+  "@messagingStateUnlinkedBadge": {
+    "description": "messaging.stateUnlinkedBadge"
+  },
+  "messagingStateUnlinkedText": "توقف الإرسال التلقائي، وانتقلت الرسائل المنتظرة إلى الاستقبال. تفعيل المرضى محفوظ، ويعود حين تربط الرقم نفسه.",
+  "@messagingStateUnlinkedText": {
+    "description": "messaging.stateUnlinkedText"
+  },
+  "messagingStateUnlinkedTitle": "فُصل الجهاز من واتساب الهاتف.",
+  "@messagingStateUnlinkedTitle": {
+    "description": "messaging.stateUnlinkedTitle"
+  },
+  "messagingStateUnseen": "لم يظهر هاتف العيادة منذ {days, plural, zero {{days} يوم} one {يوم} two {يومين} few {{days} أيام} many {{days} يومًا} other {{days} يوم}}",
+  "@messagingStateUnseen": {
+    "description": "messaging.stateUnseen",
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingStateUnseenBadge": "يحتاج انتباهًا",
+  "@messagingStateUnseenBadge": {
+    "description": "messaging.stateUnseenBadge"
+  },
+  "messagingStateUnseenText": "شغّل الهاتف وصله بالإنترنت وافتح واتساب. الإرسال ما زال يعمل.",
+  "@messagingStateUnseenText": {
+    "description": "messaging.stateUnseenText"
+  },
+  "messagingStateUnseenTitle": "{left, plural, zero {قد يفكّ واتساب الربط في أي وقت.} one {بعد يوم واحد يفكّ واتساب الربط.} two {بعد يومين يفكّ واتساب الربط.} few {بعد {left} أيام يفكّ واتساب الربط.} many {بعد {left} يومًا يفكّ واتساب الربط.} other {بعد {left} يوم يفكّ واتساب الربط.}}",
+  "@messagingStateUnseenTitle": {
+    "description": "messaging.stateUnseenTitle",
+    "placeholders": {
+      "left": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingStillPaused": "لم تنتهِ 24 ساعة بعد. تستطيع الاستئناف {until}.",
+  "@messagingStillPaused": {
+    "description": "messaging.stillPaused",
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingStopWord": "إيقاف",
+  "@messagingStopWord": {
+    "description": "messaging.stopWord"
+  },
+  "messagingSupportText": "ترى الحالة كما هي. لا يظهر رمز الربط ولا رقم العيادة، ولا يُحفظ أي تغيير.",
+  "@messagingSupportText": {
+    "description": "messaging.supportText"
+  },
+  "messagingSupportTitle": "دخول الدعم · للقراءة فقط",
+  "@messagingSupportTitle": {
+    "description": "messaging.supportTitle"
+  },
+  "messagingTabsLabel": "صفحات الرسائل",
+  "@messagingTabsLabel": {
+    "description": "messaging.tabsLabel"
+  },
+  "messagingTimelineBooked": "تأكيد الحجز",
+  "@messagingTimelineBooked": {
+    "description": "messaging.timelineBooked"
+  },
+  "messagingTimelineDelay": "رسالة بالوقت المتوقع الجديد",
+  "@messagingTimelineDelay": {
+    "description": "messaging.timelineDelay"
+  },
+  "messagingTimelineDelayOff": "لا شيء، الرسالة متوقفة",
+  "@messagingTimelineDelayOff": {
+    "description": "messaging.timelineDelayOff"
+  },
+  "messagingTimelineExample": "مثال: حجزت ريم اليوم موعدًا {day} الساعة {time}",
+  "@messagingTimelineExample": {
+    "description": "messaging.timelineExample",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTimelineIfDelay": "إن تأخر الطبيب",
+  "@messagingTimelineIfDelay": {
+    "description": "messaging.timelineIfDelay"
+  },
+  "messagingTimelineReminder": "تذكير قبل يوم، ويطلب التأكيد",
+  "@messagingTimelineReminder": {
+    "description": "messaging.timelineReminder"
+  },
+  "messagingTimelineReminderSoon": "تذكير قبل ساعتين",
+  "@messagingTimelineReminderSoon": {
+    "description": "messaging.timelineReminderSoon"
+  },
+  "messagingTimelineTitle": "ماذا يصل المريض",
+  "@messagingTimelineTitle": {
+    "description": "messaging.timelineTitle"
+  },
+  "messagingTryAsSeen": "هكذا يراها المريض:",
+  "@messagingTryAsSeen": {
+    "description": "messaging.tryAsSeen"
+  },
+  "messagingTryByHand": "أو أرسل كلمة {keyword} بنفسك إلى",
+  "@messagingTryByHand": {
+    "description": "messaging.tryByHand",
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTryDelivered": "وصلت رسالة التجربة إلى {phone}.",
+  "@messagingTryDelivered": {
+    "description": "messaging.tryDelivered",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTryFailedLater": "لم يوصلها واتساب إلى هاتفك. جرّب مرة أخرى بعد قليل.",
+  "@messagingTryFailedLater": {
+    "description": "messaging.tryFailedLater"
+  },
+  "messagingTryFailedText": "أغلق هذه النافذة وجرّب مرة أخرى بعد قليل.",
+  "@messagingTryFailedText": {
+    "description": "messaging.tryFailedText"
+  },
+  "messagingTryFailedTitle": "لم تصل رسالة التجربة.",
+  "@messagingTryFailedTitle": {
+    "description": "messaging.tryFailedTitle"
+  },
+  "messagingTryOpen": "جرّب على رقمي",
+  "@messagingTryOpen": {
+    "description": "messaging.tryOpen"
+  },
+  "messagingTryOpenWhatsapp": "راسل العيادة بواتساب",
+  "@messagingTryOpenWhatsapp": {
+    "description": "messaging.tryOpenWhatsapp"
+  },
+  "messagingTryPhone": "اضغط الزر من هاتفك الذي تدخل به إلى شفاء ({phone})، ثم اضغط إرسال. تصلك بعدها رسالة تجربة، ولا تُحسب من رسائل المرضى.",
+  "@messagingTryPhone": {
+    "description": "messaging.tryPhone",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTryPreparing": "نجهّز التجربة.",
+  "@messagingTryPreparing": {
+    "description": "messaging.tryPreparing"
+  },
+  "messagingTryQrLabel": "رمز مراسلة العيادة",
+  "@messagingTryQrLabel": {
+    "description": "messaging.tryQrLabel"
+  },
+  "messagingTryRateText": "تستطيع {count, plural, zero {{count} تجربة} one {تجربة واحدة} two {تجربتين} few {{count} تجارب} many {{count} تجربة} other {{count} تجربة}} كل ساعة. أعد المحاولة لاحقًا.",
+  "@messagingTryRateText": {
+    "description": "messaging.tryRateText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingTryRateTitle": "جرّبت كثيرًا.",
+  "@messagingTryRateTitle": {
+    "description": "messaging.tryRateTitle"
+  },
+  "messagingTryScan": "امسح الرمز بهاتفك الذي تدخل به إلى شفاء ({phone})، واضغط إرسال. تصلك بعدها رسالة تجربة، ولا تُحسب من رسائل المرضى.",
+  "@messagingTryScan": {
+    "description": "messaging.tryScan",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTrySending": "وصلت رسالتك. نرسل رسالة التجربة الآن.",
+  "@messagingTrySending": {
+    "description": "messaging.trySending"
+  },
+  "messagingTrySent": "أُرسلت رسالة التجربة إلى {phone}.",
+  "@messagingTrySent": {
+    "description": "messaging.trySent",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingTryText": "تصل الرسائل لمن راسل العيادة فقط، وأنت أيضًا",
+  "@messagingTryText": {
+    "description": "messaging.tryText"
+  },
+  "messagingTryTitle": "جرّب كأنك مريض",
+  "@messagingTryTitle": {
+    "description": "messaging.tryTitle"
+  },
+  "messagingTryWaiting": "ننتظر رسالتك.",
+  "@messagingTryWaiting": {
+    "description": "messaging.tryWaiting"
+  },
+  "messagingUnlinkConfirm": "فكّ الربط",
+  "@messagingUnlinkConfirm": {
+    "description": "messaging.unlinkConfirm"
+  },
+  "messagingUnlinkKept": "{count, plural, zero {لم يفعّل أحد التذكيرات بعد.} one {يبقى تفعيل مريض واحد محفوظًا مع هذا الرقم، ويعود إن ربطته من جديد.} two {يبقى تفعيل مريضين محفوظًا مع هذا الرقم، ويعود إن ربطته من جديد.} few {يبقى تفعيل {count} مرضى محفوظًا مع هذا الرقم، ويعود إن ربطته من جديد.} many {يبقى تفعيل {count} مريضًا محفوظًا مع هذا الرقم، ويعود إن ربطته من جديد.} other {يبقى تفعيل {count} مريض محفوظًا مع هذا الرقم، ويعود إن ربطته من جديد.}}",
+  "@messagingUnlinkKept": {
+    "description": "messaging.unlinkKept",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingUnlinkNumber": "الرقم {phone}",
+  "@messagingUnlinkNumber": {
+    "description": "messaging.unlinkNumber",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingUnlinkOpen": "فكّ الربط",
+  "@messagingUnlinkOpen": {
+    "description": "messaging.unlinkOpen"
+  },
+  "messagingUnlinkPhone": "لا يُحذف شيء من هاتف العيادة.",
+  "@messagingUnlinkPhone": {
+    "description": "messaging.unlinkPhone"
+  },
+  "messagingUnlinkTitle": "تفكّ ربط واتساب؟",
+  "@messagingUnlinkTitle": {
+    "description": "messaging.unlinkTitle"
+  },
+  "messagingUnlinkWaiting": "{count, plural, zero {لا رسائل تنتظر الآن.} one {تنتقل رسالة واحدة تنتظر إلى الاستقبال ليرسلها بيده.} two {تنتقل رسالتان تنتظران إلى الاستقبال ليرسلهما بيده.} few {تنتقل {count} رسائل تنتظر إلى الاستقبال ليرسلها بيده.} many {تنتقل {count} رسالة تنتظر إلى الاستقبال ليرسلها بيده.} other {تنتقل {count} رسالة تنتظر إلى الاستقبال ليرسلها بيده.}}",
+  "@messagingUnlinkWaiting": {
+    "description": "messaging.unlinkWaiting",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingUnlinkedText": "{count, plural, zero {لم تكن رسائل تنتظر.} one {انتقلت رسالة واحدة إلى الاستقبال.} two {انتقلت رسالتان إلى الاستقبال.} few {انتقلت {count} رسائل إلى الاستقبال.} many {انتقلت {count} رسالة إلى الاستقبال.} other {انتقلت {count} رسالة إلى الاستقبال.}}",
+  "@messagingUnlinkedText": {
+    "description": "messaging.unlinkedText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "messagingUnlinkedTitle": "فُكّ الربط.",
+  "@messagingUnlinkedTitle": {
+    "description": "messaging.unlinkedTitle"
+  },
+  "messagingUnverifiedBadge": "غير موثّق",
+  "@messagingUnverifiedBadge": {
+    "description": "messaging.unverifiedBadge"
+  },
+  "messagingVerifiedBadge": "موثّق",
+  "@messagingVerifiedBadge": {
+    "description": "messaging.verifiedBadge"
+  },
+  "messagingVerifiedOn": "وُثّق {date} {time}. إن تغيّر رقمك وثّق الجديد.",
+  "@messagingVerifiedOn": {
+    "description": "messaging.verifiedOn",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingVerifyDoneChooser": "تستطيع الآن الرد على دعواتك من هنا.",
+  "@messagingVerifyDoneChooser": {
+    "description": "messaging.verifyDoneChooser"
+  },
+  "messagingVerifyDoneText": "تقبل الآن دعوات العيادات من صفحة اختيار العيادة.",
+  "@messagingVerifyDoneText": {
+    "description": "messaging.verifyDoneText"
+  },
+  "messagingVerifyDoneTitle": "وُثّق رقمك.",
+  "@messagingVerifyDoneTitle": {
+    "description": "messaging.verifyDoneTitle"
+  },
+  "messagingVerifyDown": "أعد المحاولة بعد قليل. دخولك لا يتأثر.",
+  "@messagingVerifyDown": {
+    "description": "messaging.verifyDown"
+  },
+  "messagingVerifyHidden": "يبقى دخولك كما هو، وتقبل الدعوات من الرابط الذي ترسله العيادة.",
+  "@messagingVerifyHidden": {
+    "description": "messaging.verifyHidden"
+  },
+  "messagingVerifyMany": "جرّب بعد {time}. دخولك لا يتأثر.",
+  "@messagingVerifyMany": {
+    "description": "messaging.verifyMany",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingVerifyManyNoTime": "جرّب بعد قليل. دخولك لا يتأثر.",
+  "@messagingVerifyManyNoTime": {
+    "description": "messaging.verifyManyNoTime"
+  },
+  "messagingVerifyNumber": "الرقم {phone}",
+  "@messagingVerifyNumber": {
+    "description": "messaging.verifyNumber",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingVerifyOpen": "وثّق رقمي",
+  "@messagingVerifyOpen": {
+    "description": "messaging.verifyOpen"
+  },
+  "messagingVerifyOther": "أرسلها من {phone}، وهو رقم دخولك.",
+  "@messagingVerifyOther": {
+    "description": "messaging.verifyOther",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingVerifyTitle": "توثيق رقمي",
+  "@messagingVerifyTitle": {
+    "description": "messaging.verifyTitle"
+  },
+  "messagingVerifyWhy": "وثّق رقمك لتقبل دعوات العيادات بعد دخولك، دون فتح رابط.",
+  "@messagingVerifyWhy": {
+    "description": "messaging.verifyWhy"
+  },
+  "messagingWaDeniedText": "اطلب من مالك العيادة ما تحتاجه منها.",
+  "@messagingWaDeniedText": {
+    "description": "messaging.waDeniedText"
+  },
+  "messagingWaDeniedTitle": "واتساب العيادة لمالكها وحده",
+  "@messagingWaDeniedTitle": {
+    "description": "messaging.waDeniedTitle"
+  },
+  "messagingWaFailedTitle": "تعذّرت قراءة حالة واتساب",
+  "@messagingWaFailedTitle": {
+    "description": "messaging.waFailedTitle"
+  },
+  "messagingWaNewBadge": "غير مربوط",
+  "@messagingWaNewBadge": {
+    "description": "messaging.waNewBadge"
+  },
+  "messagingWaNewText": "إلى أن يُربط، تنتظر الرسائل أن يرسلها الاستقبال بيده.",
+  "@messagingWaNewText": {
+    "description": "messaging.waNewText"
+  },
+  "messagingWaNewTitle": "لم يُربط رقم بعد",
+  "@messagingWaNewTitle": {
+    "description": "messaging.waNewTitle"
+  },
+  "messagingWaOfflineText": "ترى آخر حالة وصلت {time}. الربط وفكّه يحتاجان اتصالًا.",
+  "@messagingWaOfflineText": {
+    "description": "messaging.waOfflineText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "messagingWaPrepareApp": "واتساب مثبّت عليه",
+  "@messagingWaPrepareApp": {
+    "description": "messaging.waPrepareApp"
+  },
+  "messagingWaPrepareAppText": "باسم العيادة وصورتها، ليعرف المريض من يكتب له.",
+  "@messagingWaPrepareAppText": {
+    "description": "messaging.waPrepareAppText"
+  },
+  "messagingWaPrepareNumber": "رقم مخصّص للعيادة.",
+  "@messagingWaPrepareNumber": {
+    "description": "messaging.waPrepareNumber"
+  },
+  "messagingWaPrepareNumberText": "لا رقمك الشخصي ولا رقم طبيب.",
+  "@messagingWaPrepareNumberText": {
+    "description": "messaging.waPrepareNumberText"
+  },
+  "messagingWaPreparePhone": "هاتف يبقى في العيادة",
+  "@messagingWaPreparePhone": {
+    "description": "messaging.waPreparePhone"
+  },
+  "messagingWaPreparePhoneText": "مشحونًا ومتصلًا بالإنترنت. إن بقي مغلقًا 14 يومًا يفكّ واتساب الربط.",
+  "@messagingWaPreparePhoneText": {
+    "description": "messaging.waPreparePhoneText"
+  },
+  "messagingWaPrepareTitle": "جهّز هذه قبل الربط",
+  "@messagingWaPrepareTitle": {
+    "description": "messaging.waPrepareTitle"
+  },
+  "messagingWaStart": "ابدأ الربط",
+  "@messagingWaStart": {
+    "description": "messaging.waStart"
+  },
+  "messagingWaText": "رقم واحد للعيادة بكل فروعها. تخرج منه التذكيرات تلقائيًا إلى من راسله.",
+  "@messagingWaText": {
+    "description": "messaging.waText"
+  },
+  "messagingWaTitle": "واتساب العيادة",
+  "@messagingWaTitle": {
+    "description": "messaging.waTitle"
   },
   "myQueueBack": "أعِده للانتظار",
   "@myQueueBack": {

@@ -28,6 +28,7 @@ import {
   MenuTrigger,
   useToast,
 } from '@shifa/ui';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { type MyClinic, useMyClinics } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
@@ -71,13 +72,15 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const text = useText();
   const phone = useIsPhone();
   const toast = useToast();
+  const navigate = useNavigate();
   const clinics = useMyClinics(session);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
   const list = clinics.data?.clinics ?? [];
-  const invitations = clinics.data?.invitations ?? [];
+  // One that ran out waits for nobody (the chooser says to ask for a new one).
+  const invitations = (clinics.data?.invitations ?? []).filter((i) => !i.expired);
   const here = list.find((c) => c.tenantId === session.tenantId);
 
   /**
@@ -172,6 +175,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
             setStep(null);
             flow.clear();
           }
+          if (value === 'invitations') void navigate({ to: '/choose' });
         }}
       >
         <MenuTrigger
@@ -289,12 +293,16 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
                               ? text(ROLE_TEXT[r.role])
                               : `${text(ROLE_TEXT[r.role])} · ${r.branchName}`,
                           ),
-                          text('switcherInviteHow'),
+                          text(i.canAnswer ? 'switcherInviteAnswer' : 'switcherInviteHow'),
                         ].join(' · ')}
                       >
                         {i.clinicName}
                       </MenuNote>
                     ))}
+                    {/* Answered in the chooser, by a verified phone (A-09-05; spec A-09 criterion 30). */}
+                    <MenuItem value="invitations" icon="arrow-forward">
+                      {text('switcherInviteOpen')}
+                    </MenuItem>
                   </MenuGroup>
                 </>
               )}

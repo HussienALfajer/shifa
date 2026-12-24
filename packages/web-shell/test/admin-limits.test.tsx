@@ -33,11 +33,18 @@ async function limits(fake = tabsApi()) {
 }
 
 describe('Admin web: the clinic page tabs', () => {
-  it('has five tabs; «العيادة» keeps the A-01-10 cards', async () => {
+  it('has six tabs, the messages last (A-09-05); «العيادة» keeps the A-01-10 cards', async () => {
     shown = await openClinic(tabsApi());
     await flush(40);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim());
-    expect(tabs).toEqual(['العيادة', 'الاشتراك والحدود', 'الإعدادات', 'دخول الدعم', 'الاستخدام']);
+    expect(tabs).toEqual([
+      'العيادة',
+      'الاشتراك والحدود',
+      'الإعدادات',
+      'دخول الدعم',
+      'الاستخدام',
+      'الرسائل',
+    ]);
     expect(document.querySelector('[data-testid="owner-card"]')).not.toBeNull();
     expect(text()).toContain('نهاية الاشتراك');
   });

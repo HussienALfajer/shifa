@@ -5,6 +5,7 @@
 // the header badge when two or fewer recovery codes are left (improvement b). Password and
 // sessions: `account-password.test.tsx`, `account-sessions.test.tsx`.
 import { afterEach, describe, expect, it } from 'vitest';
+import { nationalPhone } from '../src/patients/format.ts';
 import {
   accountApi,
   CLINIC,
@@ -54,7 +55,7 @@ describe('My account: profile and frame', () => {
     expect(text()).toContain(OWNER_NAME);
     expect(text()).toContain(`مالك العيادة · ${CLINIC}`);
     const phone = r.container.querySelector('[data-testid="my-phone"]');
-    expect(phone?.textContent).toContain(PHONE.slice(-4));
+    expect(phone?.textContent).toBe(nationalPhone(PHONE));
     expect(phone?.getAttribute('dir')).toBe('ltr');
     expect(r.container.querySelector('input[type="tel"]')).toBeNull();
     expect(text()).toContain('لتغيير الاسم أو رقم الدخول تواصل مع إدارة شفاء.');
