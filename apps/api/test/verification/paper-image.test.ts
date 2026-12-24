@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { paperOf, paperPage } from '../../src/modules/verification/paper-image.ts';
 import { png, turnedJpeg } from '../files/support.ts';
-import { sheets } from './support.ts';
+import { bomb, sheets } from './support.ts';
 
 describe('what a paper is', () => {
   it('counts a PDF’s pages, and an image is one', async () => {
@@ -20,6 +20,13 @@ describe('what a paper is', () => {
     ['an SVG', () => Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')],
   ])('refuses %s', async (_, make) => {
     expect(await paperOf(make())).toBeNull();
+  });
+});
+
+describe('a small file that unpacks to more than its share', () => {
+  it('is refused, while one that stays small opens', async () => {
+    expect(await paperOf(bomb(1))).toEqual({ mime: 'application/pdf', pages: 1 });
+    expect(await paperOf(bomb(400))).toBeNull();
   });
 });
 

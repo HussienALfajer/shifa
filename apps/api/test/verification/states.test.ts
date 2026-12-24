@@ -213,6 +213,7 @@ describe('a verified doctor (criterion 4)', () => {
     const change = await submitOf(w.app, doctor.cookie, version, {
       name: 'رنا أحمد العلي',
       specialty: 'dental',
+      licenceNumber: 'حلب-9900',
       licenceEndsOn: ends,
     });
     expect(change.json()).toMatchObject({
@@ -222,6 +223,9 @@ describe('a verified doctor (criterion 4)', () => {
     });
     const [item] = (await queueOf(w.app, w.admin, 'waiting')).items;
     expect(item).toMatchObject({ id: doctor.userId, kind: 'change', state: 'in_review' });
+    // The number approved is still this doctor's, while another waits (criterion 63).
+    const { sameLicence } = await review(w.app, w.admin, other.userId);
+    expect(sameLicence.map((s) => s.id)).toEqual([doctor.userId]);
   });
 
   it('a change returned keeps the doctor verified', async () => {

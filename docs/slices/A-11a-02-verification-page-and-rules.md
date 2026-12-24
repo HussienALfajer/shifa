@@ -27,7 +27,7 @@ Built (2026-12-24), 43 routes. The screens are A-11a-03's, booking itself A-11a-
 All by Claude (delegated).
 - **Papers have their own store and key slot:** one bucket for the platform, each paper sealed with its own data key under the platform's root keys. No clinic route can name a paper.
 - **A paper is opened as pictures only.** Images are made again; a PDF's pages are drawn in a worker with a time and memory limit. The original bytes never reach a browser.
-- **How long papers stay:** the identity 30 days after a decision (approval, stop or return); the degree and licence as long as the doctor is verified, and 12 months after a stop; an upload not finished one day, a finished one not sent 30 days, a replaced one goes at the next hourly run. The key goes first, so a paper is unreadable even if the store fails; every deletion is audited.
+- **How long papers stay:** the identity 30 days after a decision (approval, stop or return); the degree and licence as long as the doctor is verified, and 12 months after a stop or a return the doctor never answers (the spec names no end for that last case; the owner may change it); an upload not finished one day, a finished one not sent 30 days, a replaced one goes at the next hourly run. The key goes first, so a paper is unreadable even if the store fails; every deletion is audited.
 - **The published copy** is built again after each change made on these screens, and by any read that finds it older than 45 seconds, so a change made anywhere else (a suspension, an entitlement, a deactivation) is on the page within the 60 s of criterion 8. A copy older than a minute is never answered; there is no timer.
 - **The public reads** use one new narrow lookup, from an address to a clinic and its state, and `publicScope()`, a read of that clinic with no member behind it.
 - **An approval needs 3 hours** whatever notice the clinic set (gap 26); a queue shift ignores the notice.
@@ -35,7 +35,7 @@ All by Claude (delegated).
 - **The privacy text** is version 1, in the code; its legal review is in the [backlog](../backlog.md).
 
 ## Database
-Migrations `20261224122446_a11_public_directory` and `20261224122447_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
+Migrations `20261224125702_a11_public_directory` and `20261224125704_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
 Rollback: the earlier build runs with them in place, as nothing older reads them. Turning `public.booking` off closes a clinic's page at once.
 
 ## Evidence
@@ -53,7 +53,15 @@ Files are in `apps/api/test/`.
 | 52 | `public-page/public-leaks.test.ts`: every public answer, its headers and the log; `telemetry/verification-leak.test.ts` |
 | Isolation | `packages/db/test/public-directory.test.ts`, the isolation cases, the route and support matrices |
 
-REVIEWS
+- Reviews (`reviewer`, `security-reviewer`). Fixed, with tests:
+  - one long text could hold the API for minutes (a slow pattern read before the length was refused);
+  - a PDF of 1 KB could take gigabytes of memory: PDFium's own memory is now capped at 256 MB;
+  - the identity paper stayed for good when another paper was returned and the doctor never answered;
+  - a branch added or restored after publishing skipped the platform's look at its place;
+  - an impossible date answered 500; ordinary sentences and «2010-2015» were refused as links or numbers; a photo too large answered another code than the contract's; two branches with their own prices showed the list's; «معاينة أولاد» read as a first visit;
+  - the warning of a licence number used twice missed the approved number while a change waited;
+  - a stranger's reads now run in read-only transactions; more names of our own servers are reserved.
+- Left for the release ([backlog](../backlog.md)): the public limits behind the reverse proxy.
 
 ### Locked test changes
 None were locked (built in a project thread): no earlier assertion was removed. Three paths moved to `openapi.paths.screens.ts` for the 400-line rule.

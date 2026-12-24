@@ -82,11 +82,14 @@ export class DecisionsService {
         for (const { kind, note } of papers) {
           const paper = waitingPaper(held, kind);
           for (const old of ofKind(held.papers, kind, 'returned')) await replace(tx, old, now);
+          await change(tx, paper, { state: 'returned', note });
+        }
+        // What was sent waits for the doctor, never for good: a request nobody sends again loses
+        // its papers as a stopped one does, returned or not (criterion 5). Sending clears it.
+        for (const paper of held.papers.filter(isKept)) {
+          if (paper.state !== 'in_review') continue;
           await change(tx, paper, {
-            state: 'returned',
-            note,
-            // An identity paper never waits for good, sent again or not (criterion 5).
-            ...(kind === 'identity' && isKept(paper) ? { deleteAfter: identityEnds(now) } : {}),
+            deleteAfter: paper.kind === 'identity' ? identityEnds(now) : papersEnd(now),
           });
         }
         return { profile: { request: 'returned' }, verification: {} };
@@ -136,6 +139,7 @@ export class DecisionsService {
             },
             verification: {
               approvedLicence: verification.sentLicence,
+              approvedLicenceKey: verification.licenceKey,
               approvedLicenceEndsOn: verification.sentLicenceEndsOn,
               stopReason: null,
             },

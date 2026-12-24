@@ -1,6 +1,8 @@
 // Helpers of the A-11a-02 verification tests: a paper sent in chunks and kept, a request with its
 // three papers, the super admin's reads and decisions, and a PDF that really opens (made here).
+
 import { randomUUID } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import {
   FILE_RULES,
   type PaperKind,
@@ -47,6 +49,33 @@ export function sheets(pages: number): Buffer {
   text += `xref\n0 ${size}\n0000000000 65535 f \n${table}`;
   text += `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${end}\n%%EOF\n`;
   return Buffer.from(text, 'latin1');
+}
+
+/**
+ * A PDF of one page and about 1 KB whose table unpacks to `mebibytes` of zeros: what PDFium alone
+ * would accept, and pay for with the process's memory.
+ */
+export function bomb(mebibytes: number): Buffer {
+  let text = '%PDF-1.5\n';
+  const at: number[] = [];
+  for (const body of [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>',
+  ]) {
+    at.push(text.length);
+    text += `${String(at.length)} 0 obj\n${body}\nendobj\n`;
+  }
+  const start = text.length;
+  const table = Buffer.alloc(mebibytes * 1024 * 1024);
+  [...at, start].forEach((offset, i) => {
+    table.writeUInt8(1, (i + 1) * 4);
+    table.writeUInt16BE(offset, (i + 1) * 4 + 1);
+  });
+  const packed = deflateSync(deflateSync(table));
+  text += `4 0 obj\n<< /Type /XRef /Size 5 /Root 1 0 R /W [1 2 1] /Filter [/FlateDecode /FlateDecode] /Length ${String(packed.length)} >>\nstream\n`;
+  const end = `\nendstream\nendobj\nstartxref\n${String(start)}\n%%EOF\n`;
+  return Buffer.concat([Buffer.from(text, 'latin1'), packed, Buffer.from(end, 'latin1')]);
 }
 
 export function ok(res: LightMyRequestResponse): unknown {

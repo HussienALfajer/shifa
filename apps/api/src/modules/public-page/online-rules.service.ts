@@ -99,7 +99,9 @@ export class OnlineRulesService {
       if (!(await bookingBranch(tx, branchId))) throw new NotFoundException();
       const me = reach === 'own' ? await memberOfUser(tx, scope.userId) : null;
       const facts = await clinicFacts(tx, this.clock.now(), entitled);
-      return { items: rulesIn(facts, branchId).filter((r) => !me || r.doctor.memberId === me) };
+      return {
+        items: rulesIn(facts, branchId).filter((r) => reach === 'all' || r.doctor.memberId === me),
+      };
     });
   }
 

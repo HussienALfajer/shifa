@@ -286,8 +286,8 @@ export const myPublicProfilePhoto = defineContract({
   method: 'PUT',
   path: '/me/public-profile/photo',
   summary: 'Save one’s photo: the square the page cropped, without its place or camera',
-  // 400 `unsupported_type`, `file_too_large` (`maxBytes`).
-  request: { query: ProfilePhotoQuery, binary: { maxBytes: PUBLIC_RULES.photoMaxBytes } },
+  // 400 `unsupported_type`, `file_too_large` (`maxBytes`); above the API's body limit 413.
+  request: { query: ProfilePhotoQuery, binary: { maxBytes: 1024 * 1024 } },
   responses: profile,
 });
 

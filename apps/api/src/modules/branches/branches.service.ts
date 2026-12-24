@@ -36,7 +36,7 @@ import { ClinicLimits } from '../entitlements/index.ts';
 import { MemberAccounts } from '../identity/index.ts';
 import { branchPlaces, nextBranchPlace } from '../places/index.ts';
 import { recordGauges } from '../usage/index.ts';
-import { placeChanged, publicColumns, publicFields } from './public-place.ts';
+import { placeAdded, placeChanged, publicColumns, publicFields } from './public-place.ts';
 
 type BranchRow = typeof branch.$inferSelect;
 
@@ -90,6 +90,7 @@ export class BranchesService {
       await audit(tx, scope, 'branch.created', row.id, requestId);
       await recordGauges(tx, this.clock.now());
       if (row.cityId) await auditPlace(tx, scope, row, requestId);
+      await placeAdded(tx, scope, row, this.clock.now());
       return branchView(tx, row);
     });
   }
@@ -195,6 +196,7 @@ export class BranchesService {
         .returning();
       if (!row) throw new NotFoundException();
       await audit(tx, scope, 'branch.restored', row.id, requestId);
+      await placeAdded(tx, scope, row, this.clock.now());
       await recordGauges(tx, this.clock.now());
       return branchView(tx, row);
     });

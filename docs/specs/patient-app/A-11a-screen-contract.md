@@ -158,7 +158,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Open (`live`, `off`, `why`, `notV`, `hidden`) | `GET /me/public-profile` (new) | | `text`, `photo`, `clinics[]` (`clinicId`, `name`, `agreed`, `listing`, `hiddenByClinic`), `version`; one photo and text for every clinic, agreement per clinic (gap 18) | | own, doctor role | A-11a-02 |
 | Show me, hide me (`offAsk`) | `PUT /me/public-profile/clinics/:clinicId` (new) | `commandId`, `agreed`, `expectVersion` | the read; `onlineBookings` in the question; gone within 60 s, bookings stay | 409 `stale` | own | A-11a-02 (count A-11a-04) |
 | Text (`edit`, `badText`, `saved`) | `PUT /me/public-profile/text` (new) | `commandId`, `text` (≤ 500), `expectVersion` | the read | 400 `validation_failed` `reason: link`, `number`, `too_long`; the page says it while typing with the server's function | own | A-11a-02 |
-| Photo (`photo`; improvement 8) | `PUT`, `DELETE /me/public-profile/photo` (new) | the image, square crop | the read; its place, size and camera data are removed | 400 `unsupported_type`, `file_too_large`; the dark or many faces hint is the browser's and never blocks; the picture is not sent anywhere for it | own | A-11a-02 |
+| Photo (`photo`; improvement 8) | `PUT`, `DELETE /me/public-profile/photo` (new) | the image, square crop | the read; its place, size and camera data are removed | 400 `unsupported_type`, `file_too_large` (1 MB; 413 above 1 MiB); the dark or many faces hint is the browser's and never blocks; the picture is not sent anywhere for it | own | A-11a-02 |
 
 ## Contract: admin web
 

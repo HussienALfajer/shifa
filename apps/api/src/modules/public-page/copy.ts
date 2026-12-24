@@ -5,7 +5,7 @@
 import { Fee, GeoPin, MedicalSpecialty, PublicHours, timeOf } from '@shifa/contracts';
 import { z } from 'zod';
 import { type ClinicFacts, clinicPhone, type DoctorFacts } from './facts.ts';
-import { feeOf } from './fees.ts';
+import { feeAcross, feeOf } from './fees.ts';
 import { isHalted, listingOf } from './listing.ts';
 import { takesOnline } from './rule-store.ts';
 
@@ -105,7 +105,11 @@ function copyDoctor(facts: ClinicFacts, doctor: DoctorFacts, halted: boolean): C
       halted,
       photoId: row.hidePhoto || halted ? null : profile.photoId,
       text: row.hideText || halted ? null : profile.bio,
-      fee: branches.length === 1 ? only.fee : feeOf(facts.prices, row.feeServiceId),
+      fee: feeAcross(
+        facts.prices,
+        row.feeServiceId,
+        branches.map((b) => b.id),
+      ),
       branches,
     },
   ];

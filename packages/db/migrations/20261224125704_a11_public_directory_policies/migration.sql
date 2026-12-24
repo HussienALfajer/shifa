@@ -55,7 +55,8 @@ CREATE POLICY doctor_verification_self_read ON "doctor_verification" FOR SELECT 
 --> statement-breakpoint
 CREATE POLICY doctor_verification_self_send ON "doctor_verification" FOR INSERT TO shifa_app
   WITH CHECK (user_id = current_user_id() AND sent_clinic_id = current_tenant_id()
-              AND approved_licence IS NULL AND approved_licence_ends_on IS NULL
+              AND approved_licence IS NULL AND approved_licence_key IS NULL
+              AND approved_licence_ends_on IS NULL
               AND decision IS NULL AND decided_by_name IS NULL AND stop_reason IS NULL
               AND opened_by IS NULL AND opened_by_name IS NULL AND opened_at IS NULL);
 --> statement-breakpoint
@@ -65,8 +66,8 @@ CREATE POLICY doctor_verification_self_change ON "doctor_verification" FOR UPDAT
 --> statement-breakpoint
 GRANT SELECT ON "doctor_verification" TO shifa_platform;
 --> statement-breakpoint
-GRANT UPDATE (approved_licence, approved_licence_ends_on, decision, decided_at, decided_by,
-  decided_by_name, stop_reason, opened_by, opened_by_name, opened_at, version, last_command_id,
+GRANT UPDATE (approved_licence, approved_licence_key, approved_licence_ends_on, decision,
+  decided_at, decided_by, decided_by_name, stop_reason, opened_by, opened_by_name, opened_at, version, last_command_id,
   updated_at) ON "doctor_verification" TO shifa_platform;
 --> statement-breakpoint
 CREATE POLICY doctor_verification_platform_read ON "doctor_verification" FOR SELECT

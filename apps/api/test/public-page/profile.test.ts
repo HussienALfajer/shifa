@@ -131,8 +131,9 @@ describe('the photo (criterion 9)', () => {
   it('refuses what is no picture, and one too large', async () => {
     expect(refusal(await photo('PUT', pdf()))).toEqual([400, 'unsupported_type']);
     expect(refusal(await photo('PUT', Buffer.from('<svg/>')))).toEqual([400, 'unsupported_type']);
-    const large = await photo('PUT', Buffer.alloc(1_000_001, 1));
-    expect([400, 413]).toContain(large.statusCode);
+    const large = (bytes: number) => photo('PUT', Buffer.alloc(bytes, 1));
+    expect(refusal(await large(1_000_001))).toEqual([400, 'file_too_large']);
+    expect((await large(1024 * 1024 + 1)).statusCode).toBe(413);
   });
 
   it('an old photo’s address, or another doctor’s, answers nothing', async () => {

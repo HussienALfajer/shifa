@@ -18,6 +18,7 @@ export const PUBLIC_BOOKING = 'public.booking';
 const FRESH_MS = 45_000;
 
 export interface FoundClinic {
+  /** A stranger's: read only. */
   scope: RequestScope;
   /** The address now; `moved`: the asked one is an old one. */
   address: string;
@@ -49,7 +50,7 @@ export class PublishedCopies {
     const found = await lookupPublicClinic(this.db, address.toLowerCase());
     const now = this.clock.now().getTime();
     if (!found || (found.redirectsUntil && found.redirectsUntil.getTime() <= now)) return null;
-    const scope = publicScope({ tenantId: found.clinicId });
+    const scope = publicScope({ tenantId: found.clinicId, readOnly: true });
     const held = PublishedCopy.safeParse(found.copy?.content);
     const age = found.copy && held.success ? now - found.copy.builtAt.getTime() : null;
     const answer = (copy: PublishedCopy, builtAt: Date): FoundClinic => ({
@@ -63,7 +64,7 @@ export class PublishedCopies {
       return answer(held.data, found.copy.builtAt);
     }
     try {
-      const built = await this.#build(scope);
+      const built = await this.#build(publicScope({ tenantId: found.clinicId }));
       return answer(built.copy, built.at);
     } catch (err) {
       this.#log.warn({ err: describeError(err), tenantId: scope.tenantId }, 'copy not built');

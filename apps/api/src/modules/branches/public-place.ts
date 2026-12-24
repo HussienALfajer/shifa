@@ -1,7 +1,7 @@
 // A branch's place as patients read it (spec A-11a criterion 50, gap 21; slice A-11a-02): its pin,
 // landmark and public phone, and the platform's look at it. Once the clinic's page was published,
-// a changed address, landmark or pin shows at once and joins the platform's queue; the first
-// publishing sends every branch with an address. What was found right last stays beside the change.
+// a changed address, landmark or pin shows at once and joins the platform's queue, as does a branch
+// added or restored; the first publishing sends every branch with an address. What was found right last stays beside the change.
 import type { Branch, UpdateBranchRequest } from '@shifa/contracts';
 import { type branch, branchPlaceCheck, membership, publicPage, type Tx } from '@shifa/db';
 import { eq, inArray, sql } from 'drizzle-orm';
@@ -100,7 +100,27 @@ export async function placeChanged(
   now: Date,
 ): Promise<void> {
   if (JSON.stringify(placeOf(before)) === JSON.stringify(placeOf(after))) return;
+  await sendOnceShown(tx, scope, after, now);
+}
+
+/** A branch added or back from the archive: its address may stand on the page from now on. */
+export async function placeAdded(
+  tx: Tx,
+  scope: RequestScope,
+  row: BranchRow,
+  now: Date,
+): Promise<void> {
+  if (row.address === null) return;
+  await sendOnceShown(tx, scope, row, now);
+}
+
+async function sendOnceShown(
+  tx: Tx,
+  scope: RequestScope,
+  row: BranchRow,
+  now: Date,
+): Promise<void> {
   const [page] = await tx.select({ state: publicPage.state }).from(publicPage);
   if (page === undefined || page.state === 'never') return;
-  await sendPlaces(tx, scope, [after], now);
+  await sendPlaces(tx, scope, [row], now);
 }

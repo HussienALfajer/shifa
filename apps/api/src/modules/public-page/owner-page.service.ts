@@ -35,7 +35,7 @@ import { sendPlaces } from '../branches/index.ts';
 import { PublishedCopies } from './copies.service.ts';
 import { copyOf, doctorSlug } from './copy.ts';
 import { type ClinicFacts, clinicFacts, clinicPhone, type DoctorFacts } from './facts.ts';
-import { AT_CLINIC, feeOf } from './fees.ts';
+import { feeAcross } from './fees.ts';
 import { listingOf, pageChecks } from './listing.ts';
 import { type Command, pageForChange, saveListing, savePage } from './page-store.ts';
 import { PublicSiteLimiter } from './public-limits.ts';
@@ -71,9 +71,11 @@ function doctorView(facts: ClinicFacts, doctor: DoctorFacts): PublicPageDoctor {
   const { memberId, name, profile, row, weeks } = doctor;
   const serviceId = row?.feeServiceId ?? null;
   const branches = facts.branches.filter((b) => weeks.some((w) => w.branchId === b.id));
-  const shown = serviceId
-    ? feeOf(facts.prices, serviceId, branches.length === 1 ? branches[0]?.id : undefined)
-    : AT_CLINIC;
+  const shown = feeAcross(
+    facts.prices,
+    serviceId,
+    branches.map((b) => b.id),
+  );
   return {
     memberId,
     name,
@@ -81,7 +83,7 @@ function doctorView(facts: ClinicFacts, doctor: DoctorFacts): PublicPageDoctor {
     slug: row ? doctorSlug(row.number) : null,
     branches: branches.map((b) => ({ id: b.id, name: b.name })),
     listing: listingOf(facts, doctor),
-    fee: { serviceId, fell: serviceId !== null && shown.kind === 'at_clinic', shown },
+    fee: { serviceId, fell: serviceId !== null && !facts.prices.get(serviceId)?.active, shown },
     hidden: { photo: row?.hidePhoto ?? false, text: row?.hideText ?? false },
     hasPhoto: (profile?.photoId ?? null) !== null,
     text: profile?.bio ?? null,

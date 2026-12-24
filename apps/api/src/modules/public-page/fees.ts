@@ -23,6 +23,17 @@ export function feeOf(
   };
 }
 
+/** Before a branch is chosen: the price when it is one in every branch, else said in the clinic. */
+export function feeAcross(
+  prices: ReadonlyMap<string, ShownPrice>,
+  serviceId: string | null | undefined,
+  branchIds: readonly string[],
+): Fee {
+  const [first, ...rest] = branchIds.map((id) => feeOf(prices, serviceId, id));
+  if (!first) return feeOf(prices, serviceId);
+  return rest.every((fee) => JSON.stringify(fee) === JSON.stringify(first)) ? first : AT_CLINIC;
+}
+
 /** What a type costs with a doctor who shows a price (`priced`), or whose fee is at the clinic. */
 export const typeFeeOf = (
   prices: ReadonlyMap<string, ShownPrice>,

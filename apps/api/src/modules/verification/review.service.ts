@@ -12,7 +12,7 @@ import {
   verificationPaper,
 } from '@shifa/db';
 import { ObjectMissingError } from '@shifa/storage';
-import { and, asc, eq, isNull, ne } from 'drizzle-orm';
+import { and, asc, eq, isNull, ne, or } from 'drizzle-orm';
 import type { Principal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { Turns } from '../files/index.ts';
@@ -115,7 +115,10 @@ export class ReviewService {
       .leftJoin(tenant, eq(tenant.id, doctorVerification.sentClinicId))
       .where(
         and(
-          eq(doctorVerification.licenceKey, verification.licenceKey),
+          or(
+            eq(doctorVerification.licenceKey, verification.licenceKey),
+            eq(doctorVerification.approvedLicenceKey, verification.licenceKey),
+          ),
           ne(doctorVerification.userId, verification.userId),
         ),
       )

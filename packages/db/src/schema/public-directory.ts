@@ -81,6 +81,8 @@ export const doctorVerification = pgTable(
       .references(() => tenant.id),
     sentCityId: uuid('sent_city_id').references(() => city.id),
     approvedLicence: text('approved_licence'),
+    /** As `licence_key`, of the approved one: a change on its way does not free the number. */
+    approvedLicenceKey: text('approved_licence_key'),
     approvedLicenceEndsOn: date('approved_licence_ends_on', { mode: 'string' }),
     decision: text('decision').$type<VerificationDecisionName>(),
     decidedAt: at('decided_at'),

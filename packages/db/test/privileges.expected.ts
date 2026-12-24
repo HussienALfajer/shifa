@@ -118,7 +118,7 @@ const PUBLIC_UPDATES: readonly [role: string, table: string, columns: string][] 
   [
     'shifa_platform',
     'doctor_verification',
-    'approved_licence approved_licence_ends_on decision decided_at decided_by decided_by_name stop_reason opened_by opened_by_name opened_at version last_command_id updated_at',
+    'approved_licence approved_licence_ends_on approved_licence_key decision decided_at decided_by decided_by_name stop_reason opened_by opened_by_name opened_at version last_command_id updated_at',
   ],
   [
     'shifa_platform',

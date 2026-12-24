@@ -68,10 +68,16 @@ export function ticketScope(scope: { tenantId: string }): RequestScope {
  * The fourth exception (A-11a-02, ADR-0063): the public site acts in the clinic of a public address
  * found in the directory, or a change made elsewhere rebuilds a clinic's published copy; nobody is
  * signed in there. With `userId`, one's own appearance in another clinic one is a doctor of: call
- * only with a clinic found among that person's active memberships on the auth path.
+ * only with a clinic found among that person's active memberships on the auth path. A stranger's
+ * reads are `readOnly`: the database refuses any write in them.
  */
-export function publicScope(scope: { tenantId: string; userId?: string }): RequestScope {
-  return issue({ tenantId: scope.tenantId, branchId: null, userId: scope.userId ?? NO_PERSON });
+export function publicScope(scope: {
+  tenantId: string;
+  userId?: string;
+  readOnly?: true;
+}): RequestScope {
+  const { tenantId, userId = NO_PERSON, readOnly } = scope;
+  return issue({ tenantId, branchId: null, userId, ...(readOnly ? { readOnly } : {}) });
 }
 
 /**

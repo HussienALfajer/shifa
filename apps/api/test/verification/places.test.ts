@@ -97,6 +97,26 @@ describe('a branch’s place (criterion 50)', () => {
     expect(refusal(await check({ ok: true }, version))).toEqual([409, 'stale']);
   });
 
+  it('a branch added later, or back from the archive, waits too', async () => {
+    const waiting = async () =>
+      (await queueOf(w.app, w.admin, 'places')).items.map((item) => item.id);
+    const add = async (body: Record<string, unknown>) =>
+      (await post(w.app, '/branches', body, w.owner)).json<{ id: string }>().id;
+    const bare = await add({ name: 'فرع بلا عنوان' });
+    const added = await add({ name: 'فرع جديد', address: 'شارع فيصل' });
+    expect(await waiting()).toContain(added);
+    expect(await waiting()).not.toContain(bare);
+
+    expect(
+      (await post(w.app, `/platform/places/${added}/check`, { ...command(1), ok: true }, w.admin))
+        .statusCode,
+    ).toBe(200);
+    for (const act of ['archive', 'restore']) {
+      expect((await post(w.app, `/branches/${added}/${act}`, {}, w.owner)).statusCode).toBe(200);
+    }
+    expect(await waiting()).toContain(added);
+  });
+
   it('refuses a landmark with a link or a number', async () => {
     const save = (landmark: string) =>
       patch(w.app, `/branches/${w.clinic.branchId}`, { landmark }, w.owner);

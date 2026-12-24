@@ -6,9 +6,15 @@ import { BillingCurrency, MinorUnits } from './money-shapes.ts';
 import { WallTime } from './schedules.ts';
 
 const Stamp = z.iso.datetime();
+const realDate = (day: string): boolean => {
+  const [y = 0, m = 0, d = 0] = day.split('-').map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d;
+};
 export const PublicDay = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+  .refine(realDate)
   .meta({ id: 'PublicDay', description: 'A date `YYYY-MM-DD` of the branch’s zone.' });
 
 /** Verified specialties (criterion 1). */

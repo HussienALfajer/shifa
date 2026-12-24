@@ -61,6 +61,7 @@ const unit = [
   'test/clinical/age.test.ts',
   'test/clinical/diagnosis-search.test.ts',
   'test/clinical/plan-words.test.ts',
+  'test/public-page/fees.test.ts',
   'test/public-page/online-times.test.ts',
   'test/public-page/map-tiles.test.ts',
   'test/verification/paper-image.test.ts',

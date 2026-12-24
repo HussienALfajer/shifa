@@ -14,7 +14,7 @@ import type {
 import { PUBLIC_RULES } from '@shifa/contracts';
 import { doctorPhoto, publicVisitDaily } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
-import { TenantDb } from '../../access/index.ts';
+import { publicScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError, describeError, MovedPermanently } from '../../platform/errors.ts';
@@ -33,10 +33,13 @@ import { branchesOf, clinicView, doctorPageView, nextView, type Site } from './v
 const BOT =
   /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|viber|skype|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|uptime/i;
 
+/** «أول زيارة», «مريض جديد»; not «أولاد» or «تجديد». */
+const FIRST = /(?<!\p{L})(?:(?:ال)?(?:[أا]ول|[أا]ولى|جديد|جديدة)|first|new)(?!\p{L})/iu;
+
 /** What a type's own name says it is for; its words are the clinic's (contract: `hint`). */
-function hintOf(name: string): PublicType['hint'] {
+export function hintOf(name: string): PublicType['hint'] {
   if (/مراجع|متابع|follow|control/iu.test(name)) return 'follow_up';
-  return /[أا]ول|جديد|first|new/iu.test(name) ? 'first' : null;
+  return FIRST.test(name) ? 'first' : null;
 }
 
 interface At {
@@ -165,10 +168,12 @@ export class PublicSiteService {
     const found = await this.#published(address, ip);
     if (!userAgent || BOT.test(userAgent)) return;
     const day = todayIn(found.copy.branches[0]?.timeZone ?? DEFAULT_TIME_ZONE, this.clock);
-    await this.tenants.run(found.scope, (tx) =>
+    // The one write a stranger causes: a number.
+    const { tenantId } = found.scope;
+    await this.tenants.run(publicScope({ tenantId }), (tx) =>
       tx
         .insert(publicVisitDaily)
-        .values({ tenantId: found.scope.tenantId, day, visits: 1 })
+        .values({ tenantId, day, visits: 1 })
         .onConflictDoUpdate({
           target: [publicVisitDaily.tenantId, publicVisitDaily.day],
           set: { visits: sql`${publicVisitDaily.visits} + 1` },

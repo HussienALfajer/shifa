@@ -27,17 +27,25 @@ const asciiDigits = (text: string) =>
     .replace(/[\u06F0-\u06F9]/g, (d) => String((d.codePointAt(0) ?? 0) - 0x06f0));
 
 /** Marks nobody sees, used to break a word or a number apart. */
-const HIDDEN = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/g;
+const HIDDEN = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]|[\uFE00-\uFE0F]/g;
 
 /** Endings a link is written with; «Dr. Samer» is none of them. */
 const ENDINGS =
   'com|net|org|info|biz|sy|tr|me|io|co|ly|gl|gg|to|link|app|site|online|shop|store|page|website|web|dev|xyz|top|club|clinic|health|doctor|care|dental|chat|bio|cc|tv|ws|ru|de|uk|eu';
-/** A scheme, `www.`, an at sign, or a word, a dot and one of the endings (`wa.me/…`). */
+/** Endings that are no words: written apart from their dot they are still a link. */
+const APART = 'com|net|org|sy|xyz';
+/**
+ * A scheme, `www.`, an at sign, or a word, a dot and one of the endings (`wa.me/…`, `site .me`).
+ * A sentence may end and the next begin with «To» or «Dental».
+ */
 const LINK = new RegExp(
-  `[a-z][a-z0-9+.-]*://|(?:^|[^a-z])www\\.|@|[\\p{L}\\p{N}-]\\s?[.\\u3002]\\s?(?:${ENDINGS})(?![\\p{L}\\p{N}])`,
+  `[a-z0-9+.-]://|(?:^|[^a-z])www\\.|@|[\\p{L}\\p{N}-](?:\\s?[.\\u3002](?:${ENDINGS})|\\s[.\\u3002]\\s(?:${ENDINGS})|[.\\u3002]\\s(?:${APART}))(?![\\p{L}\\p{N}])`,
   'iu',
 );
 
+/** Two years with a dash between («2010-2015»), with no other digit beside them. */
+const YEARS =
+  /(?<!\d[\s()+./_*\u2010-\u2015-]{0,3})(?:19|20)\d\d\s?[\u2010-\u2015-]\s?(?:19|20)\d\d(?![\s()+./_*\u2010-\u2015-]{0,3}\d)/g;
 /** Six digits or more with only spaces or number signs between them: a phone, never a year. */
 const NUMBER = /\d(?:[\s()+./_*\u2010-\u2015-]{0,3}\d){5,}/;
 
@@ -48,10 +56,12 @@ export function publicTextProblem(
   text: string,
   max: number = PUBLIC_RULES.textMax,
 ): PublicTextProblem | null {
+  // Before any pattern reads it: a body may be a megabyte.
+  if (text.length > max * 4) return 'too_long';
   const seen = asciiDigits(text.normalize('NFKC').replace(HIDDEN, ''));
   if (LINK.test(seen)) return 'link';
-  if (NUMBER.test(seen)) return 'number';
-  return [...text.trim()].length > max ? 'too_long' : null;
+  if (NUMBER.test(seen.replace(YEARS, '…'))) return 'number';
+  return Array.from(text.trim()).length > max ? 'too_long' : null;
 }
 
 /** A text for a public page: 1 to `max` characters, with the reason when it is refused. */
@@ -75,6 +85,8 @@ const RESERVED: ReadonlySet<string> = new Set([
   ...['privacy', 'terms', 'legal', 'about', 'contact', 'help', 'support', 'status', 'blog', 'news'],
   ...['test', 'dev', 'staging', 'demo', 'beta', 'local', 'localhost', 'internal', 'files', 'maps'],
   ...['pay', 'payment', 'payments', 'billing', 'security', 'abuse', 'postmaster', 'webmaster'],
+  ...['autodiscover', 'autoconfig', 'wpad', 'sso', 'storage', 'docs', 'grafana', 'realtime'],
+  ...['adminweb', 'clinicweb', 'bookingweb', 'backup', 'metrics', 'errors', 'monitor', 'proxy'],
   ...['screen', 'display', 'queue', 'ticket', 'public', 'health', 'ministry', 'moh', 'gov'],
 ]);
 

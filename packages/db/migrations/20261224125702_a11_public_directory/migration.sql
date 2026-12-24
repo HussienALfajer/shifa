@@ -71,6 +71,7 @@ CREATE TABLE "doctor_verification" (
 	"sent_clinic_id" uuid NOT NULL,
 	"sent_city_id" uuid,
 	"approved_licence" text,
+	"approved_licence_key" text,
 	"approved_licence_ends_on" date,
 	"decision" text,
 	"decided_at" timestamp with time zone,

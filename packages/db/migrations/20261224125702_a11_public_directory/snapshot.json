@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "eabfdbcd-bc1c-47b6-8438-315c0f20f8c3",
+  "id": "442e6f67-c663-408c-b0e2-e6a2188f4960",
   "prevIds": [
     "352a5032-01de-4f0b-a561-7a46aaba423c"
   ],
@@ -1985,6 +1985,22 @@
         "schema": "public",
         "table": "doctor_verification",
         "name": "approved_licence",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_verification",
+        "name": "approved_licence_key",
         "type": "text",
         "typeSchema": null,
         "notNull": false,
