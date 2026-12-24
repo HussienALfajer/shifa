@@ -49,6 +49,25 @@ export const PLATFORM_EVENTS = [
   'announcement.edited',
   'announcement.ended',
   'clinic.usage_viewed',
+  // A-11a-02 (spec A-11a criteria 3 to 5, 7, 48 to 51): the queue of doctors' requests, a search
+  // (never the name), one request opened (the user is the target), a paper opened (its id), each
+  // decision (the paper kinds returned; the specialty key), papers deleted by the job (how many;
+  // the actor is the nil id), a branch's place read or answered (the branch), and a clinic's public
+  // address read or changed (the clinic; never the address or the reason)
+  'verification.listed',
+  'verification.searched',
+  'verification.viewed',
+  'verification.paper_opened',
+  'verification.returned',
+  'verification.approved',
+  'verification.stopped',
+  'verification.reopened',
+  'verification.papers_deleted',
+  'place.viewed',
+  'place.checked',
+  'place.returned',
+  'clinic.address_viewed',
+  'clinic.address_changed',
   // A-07-04: the platform's clinical lists (spec A-07 criterion 60): the lists or a version read,
   // a version's review recorded, a version enabled and a list hidden for every clinic; the list
   // and version in the data, the reason and the reviewer on the rows
@@ -393,6 +412,21 @@ export const TENANT_EVENTS = [
   // target; the session and file ids); never an amount or a note
   'billing.expense_photo_attached',
   'billing.expense_photo_opened',
+  // A-11a-02: a doctor's paper uploaded (its id and kind) and a request sent (the user is the
+  // target); the public page published or stopped, a doctor's price or hidden parts changed (the
+  // member; ids and flags), a doctor's agreement, text or photo changed (flags only), a
+  // schedule's online rules saved (which fields) and what a type asks to bring. Never a name, a
+  // text, a licence number or an address
+  'verification.paper_added',
+  'verification.sent',
+  'public_page.published',
+  'public_page.stopped',
+  'public_page.fee_changed',
+  'public_page.parts_hidden',
+  'public_page.doctor_agreed',
+  'public_page.profile_changed',
+  'booking.online_rules_changed',
+  'booking.bring_changed',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),

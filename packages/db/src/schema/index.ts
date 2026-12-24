@@ -290,6 +290,8 @@ export {
   SIGNING_CHOICES,
   type SigningChoiceName,
 } from './print.ts';
+export * from './public-directory.ts';
+export * from './public-page.ts';
 export {
   EMERGENCY_REASONS,
   NIL_ANCHOR,

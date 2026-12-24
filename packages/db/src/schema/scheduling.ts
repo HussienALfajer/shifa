@@ -110,8 +110,16 @@ export const appointmentType = pgTable(
     updatedBy: uuid('updated_by').notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+    /** What a patient who booked online brings (A-11a-02), saved apart from the type's own form. */
+    bring: text('bring'),
+    bringVersion: integer('bring_version').notNull().default(0),
+    bringCommandId: uuid('bring_command_id'),
   },
   (t) => [
+    check(
+      'appointment_type_bring_check',
+      sql`(${t.bring} is null or char_length(${t.bring}) between 1 and 200) and ${t.bringVersion} >= 0`,
+    ),
     unique('appointment_type_tenant_id_id_key').on(t.tenantId, t.id),
     uniqueIndex('appointment_type_tenant_id_name_key_active_key')
       .on(t.tenantId, t.nameKey)

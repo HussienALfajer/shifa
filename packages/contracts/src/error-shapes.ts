@@ -60,6 +60,21 @@ export const ExistingDrug = z
   .meta({ id: 'ExistingDrug' });
 export type ExistingDrug = z.infer<typeof ExistingDrug>;
 
+/** What publishing the clinic's page needs (A-11a criterion 42): with 409 `not_ready`. */
+export const PublicPageCheckKey = z
+  .enum(['doctor_ready', 'branch_address', 'public_phone', 'schedule'])
+  .meta({ id: 'PublicPageCheckKey' });
+export const PublicPageCheck = z
+  .object({ key: PublicPageCheckKey, ok: z.boolean() })
+  .meta({ id: 'PublicPageCheck' });
+export type PublicPageCheck = z.infer<typeof PublicPageCheck>;
+
+/** Which super admin decided first, and when: with 409 `already_decided` (A-11a criterion 48). */
+export const AlreadyDecided = z
+  .object({ at: z.iso.datetime(), byName: z.string().nullable() })
+  .meta({ id: 'AlreadyDecided' });
+export type AlreadyDecided = z.infer<typeof AlreadyDecided>;
+
 /** Who saved a record last and when: with 409 `stale` (A-03 criterion 28). */
 export const StaleChange = z
   .object({

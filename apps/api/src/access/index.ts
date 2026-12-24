@@ -49,6 +49,7 @@ export {
   gatewayScope,
   linkScope,
   NO_PERSON,
+  publicScope,
   type RequestScope,
   ticketScope,
 } from './scope.ts';

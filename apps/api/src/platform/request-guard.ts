@@ -11,6 +11,8 @@
 import {
   BINARY_BODY,
   fileUploadChunk,
+  myPublicProfilePhoto,
+  myVerificationPaperChunk,
   platformVoicePackChunk,
   whatsappWebhook,
 } from '@shifa/contracts';
@@ -21,7 +23,9 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const ALLOWED_FETCH_SITES = new Set(['same-origin', 'none']);
 /** The contracts whose request is `binary`, by method and route template. */
 const BINARY_ROUTES = new Set(
-  [fileUploadChunk, platformVoicePackChunk].map((c) => `${c.method} ${c.path}`),
+  [fileUploadChunk, platformVoicePackChunk, myVerificationPaperChunk, myPublicProfilePhoto].map(
+    (c) => `${c.method} ${c.path}`,
+  ),
 );
 /**
  * JSON that stays bytes until its signature is checked (A-09-02): the header is rewritten, so

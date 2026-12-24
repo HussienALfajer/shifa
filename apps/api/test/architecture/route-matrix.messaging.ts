@@ -7,6 +7,14 @@ import { randomUUID } from 'node:crypto';
 import { ORIGINAL_WORDINGS } from '@shifa/contracts';
 import type { Expected, Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
 
+/** Routes whose credential is in the request (route-matrix.expected.ts, CREDENTIAL_ROUTES). */
+export const MESSAGING_CREDENTIAL_ROUTES: readonly string[] = [
+  'POST /auth/password-reset',
+  'GET /auth/password-reset/:id',
+  'POST /auth/password-reset/:id/complete',
+  'POST /webhooks/whatsapp/:container',
+];
+
 /** `clinic.settings.manage`: the clinic's number is its owner's alone (spec A-09, Permissions). */
 const owner = (answer: Expected): MatrixRow => ({
   anonymous: 401,

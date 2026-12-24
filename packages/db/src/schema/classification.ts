@@ -20,6 +20,7 @@ import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
+import { PUBLIC_TABLES } from './classification-public.ts';
 import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 
 /** Policy name → why that role needs it. */
@@ -290,6 +291,7 @@ export const TABLE_CLASSIFICATION: TableClassification = {
   ...BILLING_TABLES,
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
+  ...PUBLIC_TABLES,
   ...MESSAGING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {

@@ -224,6 +224,24 @@ enum ValidationIssueReason {
   missingRequired('missing_required'),
   @JsonValue('empty_bundle')
   emptyBundle('empty_bundle'),
+  @JsonValue('link')
+  link('link'),
+  @JsonValue('number')
+  number('number'),
+  @JsonValue('too_long')
+  tooLong('too_long'),
+  @JsonValue('shape')
+  shape('shape'),
+  @JsonValue('reserved')
+  reserved('reserved'),
+  @JsonValue('no_type')
+  noType('no_type'),
+  @JsonValue('paper_missing')
+  paperMissing('paper_missing'),
+  @JsonValue('nothing_changed')
+  nothingChanged('nothing_changed'),
+  @JsonValue('ended')
+  ended('ended'),
   @JsonValue('periods_overlap')
   periodsOverlap('periods_overlap'),
   @JsonValue('period_empty')
@@ -250,8 +268,6 @@ enum ValidationIssueReason {
   placeholderMissing('placeholder_missing'),
   @JsonValue('link_not_allowed')
   linkNotAllowed('link_not_allowed'),
-  @JsonValue('too_long')
-  tooLong('too_long'),
   @JsonValue('unknown_placeholder')
   unknownPlaceholder('unknown_placeholder');
 

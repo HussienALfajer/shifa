@@ -15,6 +15,8 @@ The clinics' files (attachments, expense photos) are in Garage, one bucket and o
 
 Without the `STORAGE_*` keys the API still starts, and the file routes answer 503 `service_unavailable`.
 
+**The doctors' identity papers** (A-11a-02) are apart: one bucket of the platform, each paper under a data key of its own sealed by the same root keys (`apps/api/src/modules/verification/paper-storage.ts`). No clinic route reaches them. Losing the root keys loses them too; doctors would send them again.
+
 ## Run it locally
 | Command | What it does |
 |---|---|

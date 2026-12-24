@@ -29,6 +29,8 @@ import '../models/add_visit_service_request.dart';
 import '../models/add_walk_in_request.dart';
 import '../models/add_walk_in_result.dart';
 import '../models/addendum.dart';
+import '../models/address_answer.dart';
+import '../models/agree_to_show_request.dart';
 import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
@@ -41,6 +43,7 @@ import '../models/appointment_type_list.dart';
 import '../models/appointment_type_preview.dart';
 import '../models/approval_request.dart';
 import '../models/approve_statement_request.dart';
+import '../models/approve_verification_request.dart';
 import '../models/archive_branch_preview.dart';
 import '../models/area.dart';
 import '../models/attach_context.dart';
@@ -68,6 +71,7 @@ import '../models/cancel_appointment_request.dart';
 import '../models/cancel_document_request.dart';
 import '../models/cancelled_document.dart';
 import '../models/capabilities.dart';
+import '../models/change_address_request.dart';
 import '../models/change_attachment_request.dart';
 import '../models/change_billing_base_request.dart';
 import '../models/change_bundle_request.dart';
@@ -81,6 +85,8 @@ import '../models/chart_read_page.dart';
 import '../models/chart_reads_filter.dart';
 import '../models/chart_summary.dart';
 import '../models/chart_timeline.dart';
+import '../models/check_address_request.dart';
+import '../models/check_place_request.dart';
 import '../models/city.dart';
 import '../models/city_list.dart';
 import '../models/clinic_created.dart';
@@ -93,6 +99,7 @@ import '../models/clinic_list.dart';
 import '../models/clinic_messaging.dart';
 import '../models/clinic_messaging_stopped.dart';
 import '../models/clinic_places.dart';
+import '../models/clinic_public_address.dart';
 import '../models/clinic_setting_list.dart';
 import '../models/clinic_settings.dart';
 import '../models/clinic_support_grants.dart';
@@ -140,6 +147,7 @@ import '../models/diagnosis_search_result.dart';
 import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/doctor_phrase.dart';
+import '../models/doctor_public_profile.dart';
 import '../models/document_head.dart';
 import '../models/document_view.dart';
 import '../models/drug_search_request.dart';
@@ -169,6 +177,7 @@ import '../models/free_time.dart';
 import '../models/health_status.dart';
 import '../models/hidden_clinical_list.dart';
 import '../models/hide_attachment_request.dart';
+import '../models/hide_doctor_parts_request.dart';
 import '../models/history_item.dart';
 import '../models/history_review_result.dart';
 import '../models/history_revisions.dart';
@@ -223,6 +232,10 @@ import '../models/offline_commands_request.dart';
 import '../models/offline_commands_result.dart';
 import '../models/offline_cursor.dart';
 import '../models/offline_snapshot.dart';
+import '../models/online_count.dart';
+import '../models/online_rule.dart';
+import '../models/online_rule_list.dart';
+import '../models/online_type.dart';
 import '../models/open_invoice_request.dart';
 import '../models/open_session_request.dart';
 import '../models/open_support_grant_request.dart';
@@ -273,6 +286,7 @@ import '../models/phone_claim_verified.dart';
 import '../models/phone_proof.dart';
 import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
+import '../models/place_review.dart';
 import '../models/plan_bundle.dart';
 import '../models/plan_bundles.dart';
 import '../models/plan_follow_up_request.dart';
@@ -292,8 +306,19 @@ import '../models/print_document_request.dart';
 import '../models/print_profile.dart';
 import '../models/print_settings.dart';
 import '../models/printed_document.dart';
+import '../models/privacy_text.dart';
 import '../models/problem.dart';
+import '../models/public_clinic.dart';
+import '../models/public_day.dart';
+import '../models/public_doctor_page.dart';
+import '../models/public_free_time.dart';
+import '../models/public_next_list.dart';
+import '../models/public_page.dart';
+import '../models/public_page_figures.dart';
+import '../models/public_poster.dart';
 import '../models/public_queue_status.dart';
+import '../models/public_type_list.dart';
+import '../models/publish_page_request.dart';
 import '../models/queue_arrive_result.dart';
 import '../models/queue_branch_settings_result.dart';
 import '../models/queue_call_entry_request.dart';
@@ -337,6 +362,7 @@ import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/reopen_verification_request.dart';
 import '../models/report.dart';
 import '../models/report_addressees.dart';
 import '../models/report_draft.dart';
@@ -357,6 +383,7 @@ import '../models/resolve_problem_request.dart';
 import '../models/resolved_shift_list.dart';
 import '../models/restore_message_wordings.dart';
 import '../models/resume_whats_app.dart';
+import '../models/return_verification_request.dart';
 import '../models/reverse_payout_request.dart';
 import '../models/review_clinical_list_request.dart';
 import '../models/room.dart';
@@ -367,9 +394,11 @@ import '../models/safe_deposit_request.dart';
 import '../models/save_message_wordings.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
+import '../models/save_online_rule_request.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
+import '../models/save_profile_text_request.dart';
 import '../models/save_queue_voice.dart';
 import '../models/save_report_request.dart';
 import '../models/schedule.dart';
@@ -385,6 +414,7 @@ import '../models/screen_realtime_token.dart';
 import '../models/screen_state.dart';
 import '../models/screen_voice_report.dart';
 import '../models/search_clinical_list_request.dart';
+import '../models/search_verifications_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
@@ -395,6 +425,8 @@ import '../models/session_expense_result.dart';
 import '../models/session_list.dart';
 import '../models/session_movement.dart';
 import '../models/session_view.dart';
+import '../models/set_bring_request.dart';
+import '../models/set_doctor_fee_request.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
@@ -406,6 +438,7 @@ import '../models/setup_link_view.dart';
 import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
 import '../models/signing_image_kind.dart';
+import '../models/start_paper_request.dart';
 import '../models/start_upload_request.dart';
 import '../models/start_voice_pack_request.dart';
 import '../models/starter_set_request.dart';
@@ -414,6 +447,9 @@ import '../models/statement_list.dart';
 import '../models/statement_month.dart';
 import '../models/stop_all_messaging.dart';
 import '../models/stop_clinic_messaging.dart';
+import '../models/stop_page_request.dart';
+import '../models/stop_verification_request.dart';
+import '../models/submit_verification_request.dart';
 import '../models/subscription.dart';
 import '../models/support_grant_view.dart';
 import '../models/support_handoff.dart';
@@ -460,6 +496,10 @@ import '../models/upload.dart';
 import '../models/upload_offset.dart';
 import '../models/uploaded_file.dart';
 import '../models/used_phrase_request.dart';
+import '../models/verification_list_key.dart';
+import '../models/verification_queue.dart';
+import '../models/verification_review.dart';
+import '../models/verification_state.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
 import '../models/visit_plan.dart';
@@ -934,6 +974,32 @@ abstract class CoreClient {
   @POST('/billing/settings/base')
   Future<BillingSettings> billingBaseChange({
     @Body() required ChangeBillingBaseRequest body,
+  });
+
+  /// The online rules of a branch’s doctors; a doctor’s own only
+  @GET('/booking/online-rules')
+  Future<OnlineRuleList> onlineRulesList({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Save what a doctor’s schedule in a branch offers online
+  @PUT('/booking/online-rules/{scheduleId}')
+  Future<OnlineRule> onlineRuleSave({
+    @Path('scheduleId') required String scheduleId,
+    @Body() required SaveOnlineRuleRequest body,
+  });
+
+  /// The online bookings and requests that stay when it is switched off
+  @GET('/booking/online-rules/{scheduleId}/online-count')
+  Future<OnlineCount> onlineRuleCount({
+    @Path('scheduleId') required String scheduleId,
+  });
+
+  /// What a patient brings to a type of appointment: one text for every doctor
+  @PUT('/booking/types/{typeId}/bring')
+  Future<OnlineType> onlineTypeBring({
+    @Path('typeId') required String typeId,
+    @Body() required SetBringRequest body,
   });
 
   /// The clinic’s active and archived branches
@@ -1818,6 +1884,38 @@ abstract class CoreClient {
   @DioResponseType(ResponseType.stream)
   Stream<String> mePrintImage({@Path('kind') required SigningImageKind kind});
 
+  /// The signed-in doctor’s text, photo and where they appear to patients
+  @GET('/me/public-profile')
+  Future<DoctorPublicProfile> myPublicProfile();
+
+  /// Show me to patients in this clinic, or hide me there
+  @PUT('/me/public-profile/clinics/{clinicId}')
+  Future<DoctorPublicProfile> myPublicProfileAgree({
+    @Path('clinicId') required String clinicId,
+    @Body() required AgreeToShowRequest body,
+  });
+
+  /// Remove one’s photo everywhere
+  @DELETE('/me/public-profile/photo')
+  Future<DoctorPublicProfile> myPublicProfilePhotoRemove({
+    @Query('commandId') required String commandId,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// Save one’s photo: the square the page cropped, without its place or camera
+  @PUT('/me/public-profile/photo')
+  Future<DoctorPublicProfile> myPublicProfilePhoto({
+    @Query('commandId') required String commandId,
+    @Query('expectVersion') required int expectVersion,
+    @Body() required File body,
+  });
+
+  /// Save one’s text for every clinic
+  @PUT('/me/public-profile/text')
+  Future<DoctorPublicProfile> myPublicProfileText({
+    @Body() required SaveProfileTextRequest body,
+  });
+
   /// To whom the doctor last addressed reports of a kind (of a sick leave: the employers)
   @GET('/me/report-addressees')
   Future<ReportAddressees> meReportAddressees({
@@ -1827,6 +1925,36 @@ abstract class CoreClient {
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')
   Future<ActiveClinic> meSwitch({@Body() required SwitchRequest body});
+
+  /// The signed-in doctor’s own verification
+  @GET('/me/verification')
+  Future<VerificationState> myVerification();
+
+  /// Start sending one paper; it takes the place of the one of its kind not sent yet
+  @POST('/me/verification/papers')
+  Future<Upload> myVerificationPaperStart({
+    @Body() required StartPaperRequest body,
+  });
+
+  /// Send the chunk that starts at `offset`
+  @PUT('/me/verification/papers/{paperId}/chunks/{offset}')
+  Future<UploadOffset> myVerificationPaperChunk({
+    @Path('paperId') required String paperId,
+    @Path('offset') required int offset,
+    @Body() required File body,
+  });
+
+  /// Check the whole paper and keep it; again, the same answer
+  @POST('/me/verification/papers/{paperId}/commit')
+  Future<VerificationState> myVerificationPaperCommit({
+    @Path('paperId') required String paperId,
+  });
+
+  /// Send the request, one returned paper again, a new licence or a change
+  @POST('/me/verification/submit')
+  Future<VerificationState> myVerificationSubmit({
+    @Body() required SubmitVerificationRequest body,
+  });
 
   /// The events patients hear of, and which are on
   @GET('/messaging/events')
@@ -2284,6 +2412,19 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// The clinic’s public address
+  @GET('/platform/clinics/{id}/public-address')
+  Future<ClinicPublicAddress> platformClinicAddress({
+    @Path('id') required String id,
+  });
+
+  /// Change a clinic’s public address; the old one leads to it for 12 months
+  @PUT('/platform/clinics/{id}/public-address')
+  Future<ClinicPublicAddress> platformClinicAddressChange({
+    @Path('id') required String id,
+    @Body() required ChangeAddressRequest body,
+  });
+
   /// Every setting of a clinic with its effective value, source and lock
   @GET('/platform/clinics/{id}/settings')
   Future<ClinicSettingList> platformClinicSettings({
@@ -2364,6 +2505,17 @@ abstract class CoreClient {
     @Body() required StopAllMessaging body,
   });
 
+  /// A branch’s place: before and after, and who changed it
+  @GET('/platform/places/{id}')
+  Future<PlaceReview> platformPlace({@Path('id') required String id});
+
+  /// The place is right, or goes back to the owner with a note
+  @POST('/platform/places/{id}/check')
+  Future<PlaceReview> platformPlaceCheck({
+    @Path('id') required String id,
+    @Body() required CheckPlaceRequest body,
+  });
+
   /// End this super admin’s open grant
   @POST('/platform/support-grants/{id}/end')
   Future<SupportGrantView> platformEndSupportGrant({
@@ -2374,6 +2526,62 @@ abstract class CoreClient {
   @POST('/platform/support-grants/{id}/handoff')
   Future<SupportHandoff> platformSupportHandoff({
     @Path('id') required String id,
+  });
+
+  /// The doctors’ requests, branch places and ending licences, oldest first
+  @GET('/platform/verifications')
+  Future<VerificationQueue> platformVerifications({
+    @Query('list') required VerificationListKey list,
+    @Query('cursor') String? cursor,
+  });
+
+  /// Doctors’ requests by a part of the name
+  @POST('/platform/verifications/search')
+  Future<VerificationQueue> platformVerificationSearch({
+    @Body() required SearchVerificationsRequest body,
+  });
+
+  /// One doctor: what was sent beside what is approved, and the papers
+  @GET('/platform/verifications/{id}')
+  Future<VerificationReview> platformVerification({
+    @Path('id') required String id,
+  });
+
+  /// Verify the doctor for every clinic they work in
+  @POST('/platform/verifications/{id}/approve')
+  Future<VerificationReview> platformVerificationApprove({
+    @Path('id') required String id,
+    @Body() required ApproveVerificationRequest body,
+  });
+
+  /// One page of a paper as an image; each opening is audited
+  @GET('/platform/verifications/{id}/papers/{paperId}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> platformVerificationPaper({
+    @Path('id') required String id,
+    @Path('paperId') required String paperId,
+    @Query('page') int? page,
+  });
+
+  /// Let a stopped doctor send again
+  @POST('/platform/verifications/{id}/reopen')
+  Future<VerificationReview> platformVerificationReopen({
+    @Path('id') required String id,
+    @Body() required ReopenVerificationRequest body,
+  });
+
+  /// Send papers back, each with a note
+  @POST('/platform/verifications/{id}/return')
+  Future<VerificationReview> platformVerificationReturn({
+    @Path('id') required String id,
+    @Body() required ReturnVerificationRequest body,
+  });
+
+  /// Refuse a request, or stop a verified doctor: out of the public pages at once
+  @POST('/platform/verifications/{id}/stop')
+  Future<VerificationReview> platformVerificationStop({
+    @Path('id') required String id,
+    @Body() required StopVerificationRequest body,
   });
 
   /// The versions of the voice pack, newest first, with checks and progress
@@ -2437,6 +2645,111 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Body() required VoicePackChangeRequest body,
   });
+
+  /// The clinic’s public page: its state, what is missing and its doctors
+  @GET('/public-page')
+  Future<PublicPage> publicPageRead();
+
+  /// Whether an address may be chosen
+  @POST('/public-page/address/check')
+  Future<AddressAnswer> publicPageAddressCheck({
+    @Body() required CheckAddressRequest body,
+  });
+
+  /// Which service’s price the page shows for a doctor, or none
+  @PUT('/public-page/doctors/{memberId}/fee')
+  Future<PublicPage> publicPageFee({
+    @Path('memberId') required String memberId,
+    @Body() required SetDoctorFeeRequest body,
+  });
+
+  /// Hide or show a doctor’s photo or text on the clinic’s page
+  @PUT('/public-page/doctors/{memberId}/hidden')
+  Future<PublicPage> publicPageHidden({
+    @Path('memberId') required String memberId,
+    @Body() required HideDoctorPartsRequest body,
+  });
+
+  /// Visits, bookings and cancellations since publishing, as counts
+  @GET('/public-page/figures')
+  Future<PublicPageFigures> publicPageFigures();
+
+  /// What the clinic’s or a doctor’s poster prints
+  @GET('/public-page/poster')
+  Future<PublicPoster> publicPagePoster();
+
+  /// Publish the page, the first time with its address, or publish it again
+  @POST('/public-page/publish')
+  Future<PublicPage> publicPagePublish({
+    @Body() required PublishPageRequest body,
+  });
+
+  /// Stop the page: it gives the phone only; bookings and the address stay
+  @POST('/public-page/stop')
+  Future<PublicPage> publicPageStop({@Body() required StopPageRequest body});
+
+  /// A clinic’s public page, or that it is stopped
+  @GET('/public/clinics/{address}')
+  Future<PublicClinic> publicClinic({@Path('address') required String address});
+
+  /// A listed doctor in one branch, or the branches to choose from
+  @GET('/public/clinics/{address}/doctors/{slug}')
+  Future<PublicDoctorPage> publicDoctor({
+    @Path('address') required String address,
+    @Path('slug') required String slug,
+    @Query('branch') String? branch,
+  });
+
+  /// The free times and numbers of a type under the clinic’s online rules
+  @GET('/public/clinics/{address}/doctors/{slug}/free-time')
+  Future<PublicFreeTime> publicDoctorFreeTime({
+    @Path('address') required String address,
+    @Path('slug') required String slug,
+    @Query('from') required PublicDay from,
+    @Query('typeId') required String typeId,
+    @Query('branch') String? branch,
+    @Query('days') int? days,
+  });
+
+  /// The photo of a listed doctor, unless the clinic hides it
+  @GET('/public/clinics/{address}/doctors/{slug}/photo/{photoId}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> publicDoctorPhoto({
+    @Path('address') required String address,
+    @Path('slug') required String slug,
+    @Path('photoId') required String photoId,
+  });
+
+  /// The appointment types the doctor takes online in the branch
+  @GET('/public/clinics/{address}/doctors/{slug}/types')
+  Future<PublicTypeList> publicDoctorTypes({
+    @Path('address') required String address,
+    @Path('slug') required String slug,
+    @Query('branch') String? branch,
+  });
+
+  /// The nearest free time of each listed doctor who takes online bookings
+  @GET('/public/clinics/{address}/next')
+  Future<PublicNextList> publicClinicNext({
+    @Path('address') required String address,
+  });
+
+  /// Count one visit of today: no cookie, no address and nothing of the visitor is kept
+  @POST('/public/clinics/{address}/visits')
+  Future<void> publicClinicVisit({@Path('address') required String address});
+
+  /// A vector tile of Syria from the platform’s own server
+  @GET('/public/map/tiles/{z}/{x}/{y}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> publicMapTile({
+    @Path('z') required int z,
+    @Path('x') required int x,
+    @Path('y') required int y,
+  });
+
+  /// The privacy text in force and what changed in it
+  @GET('/public/privacy')
+  Future<PrivacyText> publicPrivacy();
 
   /// A ticket’s place in the queue, for the QR page: numbers only, no personal data
   @GET('/public/queue/{token}')

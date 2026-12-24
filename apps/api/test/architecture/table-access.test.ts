@@ -19,7 +19,13 @@ import {
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
 import { MESSAGING_EXCEPTIONS, MESSAGING_OWNED } from './table-access.messaging.ts';
-import { PLATFORM_OWNED, QUEUE_EXCEPTIONS, QUEUE_OWNED } from './table-access.queue.ts';
+import { PUBLIC_EXCEPTIONS, PUBLIC_OWNED, PUBLIC_WRITES } from './table-access.public.ts';
+import {
+  APPOINTMENT_EXCEPTIONS,
+  PLATFORM_OWNED,
+  QUEUE_EXCEPTIONS,
+  QUEUE_OWNED,
+} from './table-access.queue.ts';
 import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
@@ -116,12 +122,15 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   print: ['clinicBranding', 'branchBranding', 'printLayout', 'doctorPrintProfile', 'auditEvent'],
   messaging: MESSAGING_OWNED,
   ...PLATFORM_OWNED,
+  // A-11a-02: verification and the public page: table-access.public.ts
+  ...PUBLIC_OWNED,
   // A-12: the reports (table-access.reports.ts)
   reports: REPORTS_OWNED,
 };
 
 /** Tables a module reaches outside what it owns, each with its reason. */
 const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ...PUBLIC_EXCEPTIONS,
   identity: {
     tenant:
       'the principal reads the active clinic’s idle limit and status; the chooser lists clinics',
@@ -152,6 +161,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     tenant: 'read: the subscription card shows the clinic’s plan, status and end date (A-02 6)',
   },
   branches: {
+    ...PUBLIC_EXCEPTIONS['branches'],
     membership: 'read: the members whose sessions end when a branch is archived (A-01b 4, 9)',
     roleAssignment: 'read: who holds a role in a branch (cards, archive preview)',
   },
@@ -189,18 +199,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     uploadSession: 'a merge moves the other chart’s uploads to the kept chart (A-07-08)',
     message: 'a merge moves the other chart’s messages to the kept chart (A-09-03)',
   },
-  appointments: {
-    membership:
-      'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
-    queueEntry:
-      'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39)',
-    queueOccurrence:
-      'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
-    memberDevice:
-      'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
-    queueDelay:
-      'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
-  },
+  appointments: APPOINTMENT_EXCEPTIONS,
   queue: QUEUE_EXCEPTIONS,
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,
@@ -225,6 +224,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 
 /** Exception tables a module also writes, each with its reason. */
 const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ...PUBLIC_WRITES,
   patients: {
     appointment:
       'the merge step of `appointment_patient_fk` sets the kept chart on the other chart’s appointments (A-03 criterion 8)',

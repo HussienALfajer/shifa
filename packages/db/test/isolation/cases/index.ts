@@ -85,6 +85,13 @@ import {
   printLayoutCase,
 } from './print.ts';
 import {
+  branchPlaceCheckCase,
+  doctorListingCase,
+  onlineRuleCase,
+  publicPageCase,
+  publicVisitDailyCase,
+} from './public-page.ts';
+import {
   memberDeviceCase,
   queueCommandCase,
   queueEntryCase,
@@ -276,6 +283,11 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   storedFileCase,
   attachmentCase,
   cashMovementPhotoCase,
+  publicPageCase,
+  doctorListingCase,
+  onlineRuleCase,
+  publicVisitDailyCase,
+  branchPlaceCheckCase,
   whatsappSessionCase,
   whatsappRiskAcceptanceCase,
   whatsappOptInCase,

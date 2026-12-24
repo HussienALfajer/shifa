@@ -36,8 +36,8 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **A phone notification names nothing:** neither the person nor the clinic's text; the text is in the app's inbox.
 
 ## Migrations
-- `20261224153027_a09_message_engine` (expand, generated): `message`, `message_attempt`, `message_task`, `message_event`, `message_wording_set`, `visit_follow_up_plan`; `installment_plan.reminders_on`; the send's time on `whatsapp_session`.
-- `20261224153030_a09_message_engine_policies` (expand, custom): row security, grants, three functions that return ids or one number, the guard that refuses a message on a merged chart.
+- `20261224155152_a09_message_engine` (expand, generated): `message`, `message_attempt`, `message_task`, `message_event`, `message_wording_set`, `visit_follow_up_plan`; `installment_plan.reminders_on`; the send's time on `whatsapp_session`.
+- `20261224155155_a09_message_engine_policies` (expand, custom): row security, grants, three functions that return ids or one number, the guard that refuses a message on a merged chart.
 - Rollback: as in the second file's header.
 
 ## Locked test changes
