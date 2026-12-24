@@ -92,8 +92,6 @@ const EXPECTED: Readonly<Record<string, Readonly<Record<string, readonly Priv[]>
     // A-05-03: a doctor × branch's walk-in rule and default room, never deleted
     queue_setting: ['SELECT', 'INSERT', 'UPDATE'],
     ...CALLS_APP,
-    // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
-    realtime_outbox: ['SELECT', 'INSERT'],
     // A-05-07: tickets' token hashes, minted once and deleted two days after their day
     queue_ticket_token: ['SELECT', 'INSERT', 'DELETE'],
     // A-05-08: the change counter (moved, never deleted) and its changes (never updated)

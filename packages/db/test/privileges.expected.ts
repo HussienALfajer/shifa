@@ -17,6 +17,8 @@ export const CALLS_APP: Readonly<Record<string, readonly Priv[]>> = {
   queue_call: ['SELECT', 'INSERT', 'UPDATE'],
   queue_delay: ['SELECT', 'INSERT'],
   queue_doctor_room: ['SELECT', 'INSERT', 'UPDATE'],
+  // A-05-05: signals waiting for the relay; the relay's functions alone delete or re-time them
+  realtime_outbox: ['SELECT', 'INSERT'],
   // A-05-06: a branch's screens, revoked (never deleted)
   queue_screen: ['SELECT', 'INSERT', 'UPDATE'],
   // A-10-03: a branch's voice, its rooms' phrases and its screens' sound changed in place, never
