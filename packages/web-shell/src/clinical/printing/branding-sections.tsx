@@ -64,7 +64,10 @@ export function IdentitySection({
   upload,
   onPick,
   onRemove,
+  missing,
 }: SectionProps & {
+  /** Asked for, and the branch on the sample has none saved. */
+  missing: readonly ('showAddress' | 'showPhones')[];
   /** The picture as the papers take it. */
   logo: string | undefined;
   upload: ImageUpload;
@@ -141,6 +144,15 @@ export function IdentitySection({
           >
             {text(key)}
           </Checkbox>
+        ))}
+        {missing.map((key) => (
+          <span
+            key={key}
+            role="status"
+            className="text-caption leading-body text-status-warning-fg"
+          >
+            {text(key === 'showAddress' ? 'noAddress' : 'noPhone')}
+          </span>
         ))}
         <span className="text-caption leading-body text-text-muted">{text('fromBranchText')}</span>
       </div>

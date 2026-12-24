@@ -8,6 +8,7 @@ import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useIsPhone } from '../../auth/media.ts';
 import { nameOf } from '../diagnosis/model.ts';
+import { type DraftContent, drugWords, instructionWords } from '../prescription/model.ts';
 import { type ClinicalText, useClinicalText } from '../text.ts';
 import { sentValues } from '../vitals/model.ts';
 import { NamedValues } from '../vitals/named-values.tsx';
@@ -29,6 +30,30 @@ function writeName(text: ClinicalText, row: KeptWrite): string {
     case 'prescription':
       return text('keptRx', { drugs: drugsOf(text, row) });
   }
+}
+
+/** The words of a draft that no page opens any more, whole, to be copied into a new one. */
+function KeptLines({ content: { lines, advice } }: { content: DraftContent }) {
+  const text = useClinicalText();
+  return (
+    <ul className="m-0 flex list-none flex-col gap-1 p-0 text-data leading-body select-text">
+      {lines.map((line) => (
+        <li key={line.id} className="break-words">
+          <b className="font-semibold">
+            {line.drug === null ? line.free?.name : drugWords(line.drug)}
+          </b>
+          {[instructionWords(line), line.note.trim()]
+            .filter((words) => words !== '')
+            .map((words) => ` · ${words}`)}
+        </li>
+      ))}
+      {advice.trim() !== '' && (
+        <li className="break-words whitespace-pre-wrap">
+          <b className="font-semibold">{text('keptRxAdvice')}</b> · {advice.trim()}
+        </li>
+      )}
+    </ul>
+  );
 }
 
 export function KeptTray() {
@@ -141,6 +166,9 @@ export function KeptTray() {
                   {row.kind === 'prescription' ? `${name} · ${momentOf(row.at)}` : name}
                 </span>
                 {row.kind === 'vitals' && <NamedValues values={sentValues(row.body.values)} />}
+                {row.problem === 'draft_closed' && row.kind === 'prescription' && (
+                  <KeptLines content={row.draft.content} />
+                )}
                 {here ? (
                   <span className="text-caption leading-body">{text('keptOpenNow')}</span>
                 ) : row.kind === 'prescription' ? (

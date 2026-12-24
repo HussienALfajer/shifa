@@ -85,7 +85,7 @@ export class ClinicalDevice {
         this.wake();
         return;
       }
-      if (event.data === 'cleared') for (const page of this.#pages()) page.forget();
+      if (event.data === 'cleared') for (const page of this.#pages()) void page.discard();
       // Another tab types: what waits after a lost answer keeps its own time.
       void this.#reload().then(() => {
         if (!this.#resting) this.wake();
@@ -267,7 +267,7 @@ export class ClinicalDevice {
 
   /** Deletes everything kept here, typed or queued, and keeps nothing more. */
   async clear(): Promise<void> {
-    for (const page of this.#pages()) page.forget();
+    await Promise.all(this.#pages().map((page) => page.forget()));
     this.#channel?.postMessage('cleared' satisfies Message);
     await this.#store?.clear();
     await this.#reload();

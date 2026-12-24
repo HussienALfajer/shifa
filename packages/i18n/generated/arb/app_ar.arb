@@ -26093,6 +26093,10 @@
   "@prescriptionsLeaveTitle": {
     "description": "prescriptions.leaveTitle"
   },
+  "prescriptionsListHiddenOffline": "فحص الحساسية يقارن الأسماء فقط.",
+  "@prescriptionsListHiddenOffline": {
+    "description": "prescriptions.listHiddenOffline"
+  },
   "prescriptionsListHiddenText": "تنتظر مراجعة صيدلاني. تعمل الآن أدوية العيادة والنص الحر، وفحص الحساسية يقارن الأسماء فقط.",
   "@prescriptionsListHiddenText": {
     "description": "prescriptions.listHiddenText"
@@ -26718,6 +26722,10 @@
   "@printingBlankDoctor": {
     "description": "printing.blankDoctor"
   },
+  "printingBlankDoctorsFailed": "لم تصل أسماء أطباء الفرع من الخادم.",
+  "@printingBlankDoctorsFailed": {
+    "description": "printing.blankDoctorsFailed"
+  },
   "printingBlankEarly": "اطبع منها قبل أن تحتاجها: بعد انقطاع الكهرباء لا تعمل الطابعة.",
   "@printingBlankEarly": {
     "description": "printing.blankEarly"
@@ -26874,6 +26882,15 @@
   "printingFileNumber": "اطبع رقم الملف",
   "@printingFileNumber": {
     "description": "printing.fileNumber"
+  },
+  "printingFixFirst": "صحّح ما في «{section}» أولًا، ثم احفظ.",
+  "@printingFixFirst": {
+    "description": "printing.fixFirst",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
   },
   "printingFooter": "نص أسفل الورقة",
   "@printingFooter": {
@@ -27081,6 +27098,10 @@
   "@printingNameTitle": {
     "description": "printing.nameTitle"
   },
+  "printingNoAddress": "لا عنوان محفوظ لهذا الفرع، فلا يُطبع شيء مكانه.",
+  "@printingNoAddress": {
+    "description": "printing.noAddress"
+  },
   "printingNoLogoText": "دون شعار تُطبع الأوراق باسم العيادة وعنوان الفرع. أضف الشعار متى شئت.",
   "@printingNoLogoText": {
     "description": "printing.noLogoText"
@@ -27088,6 +27109,10 @@
   "printingNoLogoTitle": "تستطيع الطباعة من الآن",
   "@printingNoLogoTitle": {
     "description": "printing.noLogoTitle"
+  },
+  "printingNoPhone": "لا هاتف محفوظ لهذا الفرع، فلا يُطبع شيء مكانه.",
+  "@printingNoPhone": {
+    "description": "printing.noPhone"
   },
   "printingOfflineText": "التعديل والحفظ يحتاجان اتصالًا.",
   "@printingOfflineText": {
@@ -27530,6 +27555,24 @@
   "printingSigningDefault": "عند كل إصدار، ابدأ بـ",
   "@printingSigningDefault": {
     "description": "printing.signingDefault"
+  },
+  "printingSpaceBottom": "أسفل الورق المطبوع · {mm} مم",
+  "@printingSpaceBottom": {
+    "description": "printing.spaceBottom",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "printingSpaceTop": "مساحة ترويسة ورق العيادة المطبوع · {mm} مم · لا يُطبع هنا شيء",
+  "@printingSpaceTop": {
+    "description": "printing.spaceTop",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
   },
   "printingSpecialty": "الاختصاص المطبوع",
   "@printingSpecialty": {

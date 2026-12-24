@@ -10,6 +10,7 @@ import { useRef, useState } from 'react';
 import { papersHtml, printHtml } from '../../print/document-page.ts';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
+import { useSameMember } from '../same-member.ts';
 import { papersKey } from './data.ts';
 import { type SentPapers, stateOf, type TodayDocument } from './papers-model.ts';
 
@@ -35,6 +36,7 @@ export interface PapersPrint {
 export function usePapersPrint(tenantId: string, branchId: string | null): PapersPrint {
   const { shell } = useShell();
   const queryClient = useQueryClient();
+  const sameMember = useSameMember();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<DocumentsKey | null>(null);
   const [backFailed, setBackFailed] = useState(false);
@@ -60,6 +62,7 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
   };
 
   const print: PapersPrint['print'] = async (papers) => {
+    const here = sameMember();
     setBusy(true);
     setProblem(null);
     const given: PrintedPage[] = [];
@@ -68,6 +71,7 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
       // One after another: what one refusal stops, the next would meet too.
       for (const paper of papers) {
         const result = await give(paper.id);
+        if (!here()) return;
         if (result.kind !== 'ok') {
           setProblem(result.kind === 'refused' ? wordOf(result.status) : 'printFailedText');
           break;
@@ -78,9 +82,11 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
       }
       const [first, ...rest] = given;
       if (first === undefined) return;
+      // The server has them printed: until somebody answers they are asked about, also when the
+      // printer's window did not open.
+      setSent((held) => ({ ...held, ...now }));
       try {
         await printHtml(papersHtml([first, ...rest]));
-        setSent((held) => ({ ...held, ...now }));
       } catch {
         setProblem('printUnopenedText');
       }

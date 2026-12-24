@@ -187,7 +187,7 @@ test('(1) the owner’s logo and words are on the sample, then on what is issued
   await lookAtAll(owner, 'branding-ready');
 
   await owner.getByRole('button', { name: 'أوراق التقارير' }).click();
-  await expect.poll(() => paperIn(sample(owner))).toContain('القصة المرضية');
+  await expect.poll(() => paperIn(sample(owner))).toContain('أول يوم بعد الإجازة');
   await lookAtAll(owner, 'branding-report');
   await owner.getByRole('button', { name: 'ورقة الوصفة' }).click();
   await owner.getByRole('radio', { name: 'ورقي مطبوع مسبقًا' }).click();

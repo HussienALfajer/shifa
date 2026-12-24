@@ -62,7 +62,9 @@ export async function laidOut(
   const until = Date.now() + waitMs;
   for (;;) {
     const doc = frame.contentWindow?.document;
-    if (doc?.documentElement.dataset['ready'] === 'true') return doc;
+    // Between two documents a frame has one without its root yet.
+    const root = doc?.documentElement as HTMLElement | null | undefined;
+    if (doc !== undefined && root?.dataset['ready'] === 'true') return doc;
     if (signal?.aborted === true || Date.now() >= until) throw new Error('paper not laid out');
     await new Promise((resolve) => {
       setTimeout(resolve, LOOK_MS);

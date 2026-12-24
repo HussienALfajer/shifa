@@ -5,8 +5,10 @@
 import { FILE_RULES } from '@shifa/contracts';
 import type { PrintingKey } from '@shifa/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSignedIn } from '../../account/data.ts';
 import { useShell } from '../../providers.tsx';
 import { megabytes, sha256Of, typeOf } from '../files/formats.ts';
+import { notTheirs } from '../files/queue-owner.ts';
 import { cancelUpload, type SendOutcome, type SentFile, sendFile } from '../files/send-file.ts';
 
 export type PrintPurpose = 'logo' | 'signature' | 'stamp';
@@ -59,6 +61,7 @@ export function usePrintImage(
   onSent: (sent: SentFile, chosen: File) => void | Promise<void>,
 ): { upload: ImageUpload; pick: (file: File) => void; clear: () => void } {
   const { shell } = useShell();
+  const session = useSignedIn();
   const [upload, setUpload] = useState<ImageUpload>({ kind: 'idle' });
   const run = useRef<AbortController | null>(null);
   const arrived = useRef(onSent);
@@ -71,6 +74,7 @@ export function usePrintImage(
 
   const send = async (file: File) => {
     stop();
+    const owner = { tenantId: session?.tenantId ?? '', userId: session?.userId ?? '' };
     const mine = new AbortController();
     run.current = mine;
     const { signal } = mine;
@@ -96,6 +100,8 @@ export function usePrintImage(
           { blob: file, mime: checked.mime, sha256, fileName: '', patientId: null, purpose },
           uploadId,
           {
+            // Another clinic or member in this browser meanwhile: a signature never starts over there.
+            notTheirs: () => notTheirs(shell.api, owner),
             onUpload: (id) => {
               uploadId = id;
               if (signal.aborted && id !== null) void cancelUpload(shell.api, id);

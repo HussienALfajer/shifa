@@ -32,7 +32,7 @@ import {
   NOTHING,
   without,
 } from './my-print-draft.ts';
-import { sampleOf } from './sample.ts';
+import { sampleOf, spacesNamed } from './sample.ts';
 import { useSettled } from './sample-panel.tsx';
 import { SaveBar } from './save-bar.tsx';
 import { type ImageProps, SigningPanel } from './signing-images.tsx';
@@ -220,7 +220,9 @@ export function MyPrintForm({
   const sample = useSettled(JSON.stringify([page, images]));
   const html = useMemo(() => {
     const [of, pictures] = JSON.parse(sample) as [PageData, PageImages];
-    return paperHtml(of, pictures);
+    const paper = paperHtml(of, pictures);
+    return spacesNamed(text, paper, of.layout) ?? paper;
+    // Without `text`: a new function at each render that says the same words.
   }, [sample]);
 
   return (
@@ -313,7 +315,10 @@ export function MyPrintForm({
             }}
           />
         </div>
-        <section aria-label={text('sampleLabel')} className="min-w-0 lg:col-span-2">
+        <section
+          aria-label={text('sampleLabel')}
+          className="min-w-0 lg:sticky lg:top-4 lg:col-span-2"
+        >
           <HtmlPreview
             html={html}
             size={layout.paper}

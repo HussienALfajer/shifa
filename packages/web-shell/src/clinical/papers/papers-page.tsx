@@ -18,7 +18,7 @@ import { Chips } from '../printing/branding-sections.tsx';
 import { PageDenied, PageFailed, PageLoading } from '../printing/page-parts.tsx';
 import { usePrintingText } from '../printing/text.ts';
 import { BlankSheetDialog } from './blank-sheet-dialog.tsx';
-import { useBlankSheet, usePapersSignal, useTodaysPapers } from './data.ts';
+import { PapersDenied, useBlankSheetsAhead, usePapersSignal, useTodaysPapers } from './data.ts';
 import { PapersList } from './papers-list.tsx';
 import {
   type Shown,
@@ -191,6 +191,9 @@ function Papers({
     }
   }, [online, refetch]);
 
+  // The names already here go too.
+  if (today.error instanceof PapersDenied)
+    return <PageDenied title={text('papersDeniedTitle')} text={text('papersDeniedText')} />;
   if (read === undefined) {
     if (!online)
       return (
@@ -211,6 +214,7 @@ function Papers({
     doctorId === null &&
     items.some((i) => i.cancelledAt === null) &&
     !waiting &&
+    printing.problem === null &&
     Object.keys(printing.sent).length === 0;
   return (
     <>
@@ -272,8 +276,7 @@ export function PapersPage() {
   const allowed = holds(session, 'clinical.documents.print') && !support;
   const ready = allowed && branchId !== null;
   const doctors = useBookingDoctors(tenantId, branchId ?? '', ready);
-  // Read before it is asked for, so that it is here when the line is not.
-  useBlankSheet(tenantId, branchId, ready ? (doctors.data?.[0]?.memberId ?? null) : null);
+  useBlankSheetsAhead(tenantId, branchId, ready ? (doctors.data ?? []).map((d) => d.memberId) : []);
   const [blank, setBlank] = useState(false);
   const [blankSent, setBlankSent] = useState<number | null>(null);
   if (!session) return null;
@@ -303,6 +306,9 @@ export function PapersPage() {
             tenantId={tenantId}
             branchId={branchId}
             doctors={doctors.data ?? []}
+            retryDoctors={
+              doctors.isError && doctors.data === undefined ? () => void doctors.refetch() : null
+            }
             onClose={() => {
               setBlank(false);
             }}

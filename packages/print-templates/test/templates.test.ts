@@ -14,6 +14,7 @@ import {
   measuringSheetHtml,
   samplePage,
   sampleReportPage,
+  withSpacesNamed,
 } from '../src/index.ts';
 import { fontAssets } from '../src/node.ts';
 import { PAGES_SCRIPT, PAGES_SCRIPT_HASH } from '../src/pages-script.ts';
@@ -164,8 +165,21 @@ describe('what is printed', () => {
     const said = bodyOf(
       documentHtml(sampleReportPage(page().clinic, LAYOUT, '2026-12-24'), IMAGES, options),
     );
-    for (const words of ['تقرير طبي', 'القصة المرضية', 'الفحص', 'التشخيص', 'التوصية'])
+    for (const words of ['إجازة مرضية', '3 أيام', '24/12/2026', '26/12/2026', '27/12/2026'])
       expect(said).toContain(words);
+  });
+
+  it('names the spaces of paper printed beforehand on a screen only', () => {
+    const plain = documentHtml(
+      samplePage(page().clinic, { ...LAYOUT, header: 'preprinted' }, '2026-12-24'),
+      IMAGES,
+      options,
+    );
+    const named = withSpacesNamed(plain, { top: 'ترويسة "</style>', bottom: 'أسفل' });
+    expect(plain).not.toContain('outline');
+    expect(named).toContain('content:"ترويسة /style>"');
+    expect(named).toContain('.empty.bottom::before{content:"أسفل"}');
+    expect(bodyOf(named)).toBe(bodyOf(plain));
   });
 
   it('refuses a report without its words', () => {

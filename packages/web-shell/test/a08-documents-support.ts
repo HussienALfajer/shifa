@@ -161,15 +161,19 @@ export function printer(ready = true) {
         document: doc,
         focus: vi.fn(),
         print: () => {
+          if (tray.shut) throw new Error('the printer’s window did not open');
           papers.push(this.srcdoc);
         },
       };
     },
   });
-  return {
+  const tray = {
     papers,
+    /** The browser refuses to open the printer's window. */
+    shut: false,
     restore: () => {
       Object.defineProperty(proto, 'contentWindow', before);
     },
   };
+  return tray;
 }

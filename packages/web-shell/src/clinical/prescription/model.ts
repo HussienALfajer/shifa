@@ -308,7 +308,8 @@ export function withCopied(
 
 export type Difference = 'same' | 'differs' | 'only';
 
-const contentKey = (line: DraftLine) => {
+/** What a line says to the server, as text; null while it says nothing. */
+export const contentKey = (line: DraftLine) => {
   const input = inputOf(line);
   return input === null ? null : JSON.stringify(saidOf(input));
 };

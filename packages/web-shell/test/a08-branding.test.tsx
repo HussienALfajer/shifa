@@ -24,6 +24,7 @@ import {
   BRANDING_PAGE,
   type BrandingBench,
   brandingBench,
+  LOGO_API,
   PNG_URL,
   pickPicture,
   pngFile,
@@ -168,6 +169,27 @@ describe('the logo', () => {
     await press('احفظ');
     expect(saves(bench)[0]?.branding.logo).toBeNull();
   });
+
+  it('one that is saved and cannot be read is not taken for none', async () => {
+    const settings = printSettings();
+    settings.branding.logo = { fileId: SECOND_BRANCH, width: 400, height: 200 };
+    const bench = brandingBench('owner', settings);
+    bench.api.answers[LOGO_API] = () => errorAnswer(503, 'unavailable');
+    await open(bench);
+    expect(shown()).toContain('تعذّر عرض الصورة المحفوظة.');
+    expect(shown()).not.toContain('تستطيع الطباعة من الآن');
+  });
+});
+
+describe('the address and the phone', () => {
+  it('say so when they are to be printed and the branch has none', async () => {
+    await open();
+    expect(shown()).toContain('لا عنوان محفوظ لهذا الفرع');
+    expect(shown()).toContain('لا هاتف محفوظ لهذا الفرع');
+    await click(one('[role="checkbox"]'));
+    await flush(60);
+    expect(shown()).not.toContain('لا عنوان محفوظ لهذا الفرع');
+  });
 });
 
 describe('the papers', () => {
@@ -194,6 +216,32 @@ describe('the papers', () => {
     });
   });
 
+  it('names the spaces it leaves on the screen, and prints them empty', async () => {
+    await open();
+    await press('ورقة الوصفة');
+    await segment('ورقي مطبوع مسبقًا');
+    expect(sampleHtml()).toContain('مساحة ترويسة ورق العيادة المطبوع · 35 مم');
+    await press('طباعة تجريبية');
+    await flush(100);
+    expect(paperTray.papers).toHaveLength(1);
+    expect(paperTray.papers[0]).not.toContain('مساحة ترويسة');
+  });
+
+  it('a number left wrong stops the save only while it counts, and is named from elsewhere', async () => {
+    const bench = await open();
+    await press('ورقة الوصفة');
+    await segment('ورقي مطبوع مسبقًا');
+    await typeNumber(field(document.body, 'اترك أعلى الورقة'), '');
+    await press('الشعار والنصوص');
+    expect(bar()?.textContent).toContain('صحّح ما في «ورقة الوصفة» أولًا');
+    expect(buttonNamed(document, 'احفظ').disabled).toBe(true);
+    await press('ورقة الوصفة');
+    await segment('تُطبع من النظام');
+    expect(buttonNamed(document, 'احفظ').disabled).toBe(false);
+    await press('احفظ');
+    expect(saves(bench)[0]?.layouts.prescription).toMatchObject({ header: 'system', topMm: 35 });
+  });
+
   it('the sample is of the paper being set', async () => {
     await open();
     await press('ورقة الوصفة');
@@ -201,7 +249,7 @@ describe('the papers', () => {
     expect(sampleHtml()).toContain('Paracetamol');
     await press('أوراق التقارير');
     await flush(350);
-    expect(sampleHtml()).toContain('القصة المرضية');
+    expect(sampleHtml()).toContain('أول يوم بعد الإجازة');
     expect(sampleHtml()).not.toContain('Paracetamol');
   });
 

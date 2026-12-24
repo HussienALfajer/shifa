@@ -281,7 +281,11 @@ describe('a prescription’s draft on the device', () => {
     saver.change(plus());
     await page.persist();
     expect(device.waiting()).toBe(true);
+    // One more write is on its way when the device is cleared.
+    saver.change(plus(drugLine(AMOXICILLIN)));
+    void page.persist();
     await device.clear();
+    expect(await kept.writes.all()).toEqual([]);
     saver.change(plus(drugLine(AMOXICILLIN)));
     await page.persist();
     expect(device.waiting()).toBe(false);
@@ -299,6 +303,54 @@ describe('typed before the device answered', () => {
       AMOXICILLIN.id,
       IBUPROFEN.id,
     ]);
+  });
+
+  const noted =
+    (note: string) =>
+    (c: DraftContent): DraftContent => ({
+      ...c,
+      lines: c.lines.map((l, i) => (i === 0 ? { ...l, note } : l)),
+    });
+  const notes = (saver: DraftSaver) => saver.view().lines.map((l) => l.note);
+
+  it('a line changed on the device is not lost to the old one', () => {
+    const saver = saverOf(benchOf(someone()));
+    const old = saver.view().lines[0]?.note ?? '';
+    saver.change(plus());
+    saver.restore(row(noted('حبتان لا حبة')).draft);
+    expect(old).not.toBe('حبتان لا حبة');
+    expect(notes(saver)).toEqual(['حبتان لا حبة', '']);
+  });
+
+  it('a line taken away on the device stays away', () => {
+    const saver = saverOf(benchOf(someone()));
+    saver.change(plus());
+    saver.restore(row((c) => ({ ...c, lines: [], advice: 'راحة' })).draft);
+    expect(saver.view().lines.map((l) => l.drug?.id)).toEqual([IBUPROFEN.id]);
+    expect(saver.view().advice).toBe('راحة');
+  });
+
+  it('a line changed in both stays twice, marked for the doctor', () => {
+    const saver = saverOf(benchOf(someone()));
+    saver.change(noted('من هنا'));
+    saver.restore(row(noted('من الجهاز')).draft);
+    expect(notes(saver)).toEqual(['من هنا', 'من الجهاز']);
+    expect(saver.view().lines.map((l) => l.mark?.kind)).toEqual(['merged', 'merged']);
+    expect(new Set(saver.view().lines.map((l) => l.id)).size).toBe(2);
+  });
+
+  it('over a draft changed elsewhere, the doctor is asked which version stays', async () => {
+    const bench = benchOf(someone());
+    const held = rxOf(bench);
+    held.rx = prescription([line(1, AMOXICILLIN)], { version: 5 });
+    const saver = saverOf(bench, held.rx);
+    saver.open();
+    saver.change(plus());
+    saver.restore(row(noted('من الجهاز')).draft);
+    await saver.flush();
+    expect(saver.view().state.kind).toBe('stale');
+    expect(held.rx.version).toBe(5);
+    expect(saver.view().theirs?.content.lines).toHaveLength(1);
   });
 });
 

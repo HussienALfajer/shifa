@@ -36,7 +36,7 @@ import {
   rxServer,
 } from './a08-prescription-support.ts';
 import { click, field, flush, type } from './render.tsx';
-import { json } from './support.ts';
+import { errorAnswer, json } from './support.ts';
 
 let online: (() => Promise<void>) | undefined;
 let server: RxServer;
@@ -158,6 +158,26 @@ describe('lines typed without a connection', () => {
     await until(() => server.held.rx.lines.length === 2, 'the line');
     await until(() => !document.body.textContent.includes('بانتظار الإرسال'), 'the tray to go');
     expect(await heldRows()).toEqual([]);
+  });
+
+  it('whose draft was issued elsewhere meanwhile are still there to be read, whole', async () => {
+    await openKept();
+    await offline();
+    await add('Amoxicillin');
+    await typeAdvice('سوائل دافئة');
+    await flush(400);
+    await click(must(part('bar').querySelector('a'), 'way back'));
+    await until(() => routerOf().state.location.pathname === VISIT_PAGE, 'the visit');
+    answer = () => errorAnswer(409, 'document_issued');
+    await back();
+    const stopped = 'واحد لم يُرسل وينتظر قرارك';
+    await until(() => document.body.textContent.includes(stopped), 'the tray');
+    await click(buttonNamed(document, stopped));
+    await flush(60);
+    const row = must(document.querySelector('[data-testid="kept-row"]'), 'the row');
+    expect(row.textContent).toContain('انقل ما يلزم إلى وصفة جديدة');
+    expect(row.textContent).toContain('Amoxicillin');
+    expect(row.textContent).toContain('سوائل دافئة');
   });
 
   it('changed elsewhere meanwhile: both versions wait for the doctor', async () => {

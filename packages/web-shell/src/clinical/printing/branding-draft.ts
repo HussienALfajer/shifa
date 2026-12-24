@@ -54,6 +54,11 @@ export const changesOf = (page: PrintSettings, draft: Draft): string[] =>
     })
     .map(([path]) => path);
 
+const within = (min: number, max: number) => (value: number | null) =>
+  value !== null && value >= min && value <= max;
+const topFits = within(PRINT_RULES.topMin, PRINT_RULES.topMax);
+const bottomFits = within(PRINT_RULES.bottomMin, PRINT_RULES.bottomMax);
+
 /** The page with the draft over it, as it is typed. */
 export function applied(page: PrintSettings, draft: Draft): PrintSettings {
   const of = <T extends object>(group: string, held: T): T =>
@@ -63,21 +68,26 @@ export function applied(page: PrintSettings, draft: Draft): PrintSettings {
         return [key, path in draft ? draft[path] : value];
       }),
     ) as T;
+  const layoutOf = (kind: LayoutKind): Layout => {
+    const saved = page.layouts[kind];
+    const now = of(`layouts.${kind}`, saved);
+    if (now.header === 'preprinted') return now;
+    // Out of sight with the letterhead of the system: a number left wrong there blocks nothing.
+    return {
+      ...now,
+      topMm: topFits(now.topMm) ? now.topMm : saved.topMm,
+      bottomMm: bottomFits(now.bottomMm) ? now.bottomMm : saved.bottomMm,
+    };
+  };
   return {
     ...page,
     branding: of('branding', page.branding),
-    layouts: {
-      prescription: of('layouts.prescription', page.layouts.prescription),
-      report: of('layouts.report', page.layouts.report),
-    },
+    layouts: { prescription: layoutOf('prescription'), report: layoutOf('report') },
     branches: page.branches.map((b) => of(`branches.${b.id}`, b)),
   };
 }
 
 export type Problem = 'printedNameMissing' | 'mmRange';
-
-const within = (value: number | null, min: number, max: number) =>
-  value !== null && value >= min && value <= max;
 
 /** What cannot be saved, by field. */
 export function problemsOf(page: PrintSettings): Readonly<Record<string, Problem>> {
@@ -86,10 +96,8 @@ export function problemsOf(page: PrintSettings): Readonly<Record<string, Problem
     problems['branding.printedName'] = 'printedNameMissing';
   for (const kind of LAYOUT_KINDS) {
     const { topMm, bottomMm } = page.layouts[kind];
-    if (!within(topMm, PRINT_RULES.topMin, PRINT_RULES.topMax))
-      problems[`layouts.${kind}.topMm`] = 'mmRange';
-    if (!within(bottomMm, PRINT_RULES.bottomMin, PRINT_RULES.bottomMax))
-      problems[`layouts.${kind}.bottomMm`] = 'mmRange';
+    if (!topFits(topMm)) problems[`layouts.${kind}.topMm`] = 'mmRange';
+    if (!bottomFits(bottomMm)) problems[`layouts.${kind}.bottomMm`] = 'mmRange';
   }
   return problems;
 }

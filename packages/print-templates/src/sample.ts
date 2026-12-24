@@ -1,5 +1,6 @@
 // The live sample of «هوية العيادة والطباعة» and its «طباعة تجريبية» (spec A-08 criteria 29, 52): the
 // clinic's letterhead and choices around an invented doctor and patient. Never a real signature.
+import { addDays } from '@shifa/clinical-templates/report';
 import type { Drug, PageData, PrintLayout, RxLineContent } from '@shifa/contracts';
 
 const drug = (
@@ -53,32 +54,29 @@ const LINES: readonly RxLineContent[] = [
   ),
 ];
 
-const REPORT_WORDS = [
-  [
-    'history',
-    'سعال جاف مع حرارة منذ أربعة أيام، يزداد ليلًا. لا ضيق نفس ولا ألم صدري. تناولت خافض حرارة وتحسنت جزئيًا.',
-  ],
-  ['findings', 'الحرارة 37.8. البلعوم محتقن دون نتحة. الصدر صافٍ على الجانبين.'],
-  ['diagnosis', 'التهاب بلعوم فيروسي حاد.'],
-  ['recommendation', 'راحة وسوائل دافئة، ومراجعة بعد أسبوع إن لم تتحسن.'],
-] as const;
+const LEAVE_DAYS = 3;
 
-/** A medical report of nobody, likewise: what the layout of the reports looks like. */
+/** A sick leave of nobody, likewise (`A08Branding`): what the layout of the reports looks like. */
 export const sampleReportPage = (
   clinic: PageData['clinic'],
   layout: PrintLayout,
   today: string,
 ): PageData => ({
   ...samplePage(clinic, layout, today),
-  kind: 'medical_report',
+  kind: 'sick_leave',
   content: { lines: [], advice: null },
   template: { url: 'shifa:print/report', version: 1 },
   report: {
-    template: { url: 'shifa:core/medical-report', version: 1 },
-    answers: REPORT_WORDS.map(([linkId, text]) => ({ linkId, text })),
+    template: { url: 'shifa:core/sick-leave', version: 1 },
+    answers: [{ linkId: 'reason', text: 'التهاب بلعوم حاد مع حرارة، ويلزم الراحة.' }],
     visitDay: today,
     ownVisit: true,
-    leave: null,
+    leave: {
+      from: today,
+      to: addDays(today, LEAVE_DAYS - 1),
+      days: LEAVE_DAYS,
+      firstDayAfter: addDays(today, LEAVE_DAYS),
+    },
   },
 });
 

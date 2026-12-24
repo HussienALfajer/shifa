@@ -1,7 +1,7 @@
 // The live sample of «هوية العيادة والطباعة» and «طباعتي» (slice A-08-08; spec A-08 criteria 29, 52, 53):
 // the clinic's own letterhead around nobody. The same page the printer gets, saved or not.
 import type { Schemas } from '@shifa/api-client-ts';
-import { samplePage, sampleReportPage } from '@shifa/print-templates';
+import { samplePage, sampleReportPage, withSpacesNamed } from '@shifa/print-templates';
 import type { PageData } from '../../print/document-page.ts';
 import type { PrintSettings } from './data.ts';
 import type { PrintingText } from './text.ts';
@@ -39,6 +39,19 @@ const whole = (layout: PageData['layout']): PageData['layout'] => ({
   topMm: millimetres(layout.topMm),
   bottomMm: millimetres(layout.bottomMm),
 });
+
+/** On paper printed beforehand, what is left empty says so on the screen; nothing otherwise. */
+export const spacesNamed = (
+  text: PrintingText,
+  html: string,
+  { header, topMm, bottomMm }: PageData['layout'],
+): string | undefined =>
+  header === 'preprinted'
+    ? withSpacesNamed(html, {
+        top: text('spaceTop', { mm: String(millimetres(topMm)) }),
+        bottom: text('spaceBottom', { mm: String(millimetres(bottomMm)) }),
+      })
+    : undefined;
 
 export function sampleOf(
   text: PrintingText,

@@ -27,7 +27,8 @@ export function useSettled<T>(value: T): T {
 }
 
 export type Shown =
-  | { kind: 'paper' | 'measure'; html: string; size: 'a5' | 'a4' }
+  /** `named`: the same page with the spaces left empty named, for the screen alone. */
+  | { kind: 'paper' | 'measure'; html: string; named?: string | undefined; size: 'a5' | 'a4' }
   | { kind: 'receipt'; doc: PrintDoc };
 
 export function SamplePanel({
@@ -43,7 +44,8 @@ export function SamplePanel({
   const [blackWhite, setBlackWhite] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<PrintingKey | null>(null);
-  const html = useSettled(shown.kind === 'receipt' ? null : shown.html);
+  const onScreen = shown.kind === 'receipt' ? null : (shown.named ?? shown.html);
+  const html = useSettled(onScreen);
   const caption = text(shown.kind === 'measure' ? 'measureSheet' : 'sample');
   const print = async () => {
     setBusy(true);
@@ -72,7 +74,7 @@ export function SamplePanel({
         </div>
       ) : (
         <HtmlPreview
-          html={html ?? shown.html}
+          html={html ?? onScreen}
           size={shown.size}
           label={caption}
           caption={caption}

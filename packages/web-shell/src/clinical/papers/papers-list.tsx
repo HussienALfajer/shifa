@@ -14,6 +14,9 @@ import {
 } from './papers-model.ts';
 import type { PapersPrint } from './use-papers-print.ts';
 
+/** Under a finger the row's buttons are full size: a slip prints a second paper. */
+const TOUCH = 'pointer-coarse:min-h-(--shifa-size-control-md)';
+
 interface ListProps {
   zone: string;
   printing: PapersPrint;
@@ -54,7 +57,9 @@ function Badges({
       )}
       {toTakeBack(paper) && <Badge tone="danger">{text('badgeTakeBack')}</Badge>}
       {paper.recoveredAt !== null && <Badge tone="neutral">{text('badgeBack')}</Badge>}
-      {fresh && <Badge tone="info">{text('badgeNew')}</Badge>}
+      {fresh && sent === undefined && state === 'waiting' && (
+        <Badge tone="info">{text('badgeNew')}</Badge>
+      )}
     </>
   );
 }
@@ -86,6 +91,7 @@ function Row({
   const print = (
     <Button
       size="sm"
+      className={TOUCH}
       variant={sent !== undefined ? 'secondary' : state === 'waiting' ? 'primary' : 'ghost'}
       startIcon="printer"
       disabled={locked || busy}
@@ -118,6 +124,7 @@ function Row({
             <span className="text-data font-semibold">{text('paperOut')}</span>
             <Button
               size="sm"
+              className={TOUCH}
               variant="primary"
               startIcon="check"
               aria-label={`${text('paperYes')}: ${name}`}
@@ -133,6 +140,7 @@ function Row({
         {sent === undefined && toTakeBack(paper) && (
           <Button
             size="sm"
+            className={TOUCH}
             variant="secondary"
             startIcon="check"
             disabled={locked || busy}
@@ -182,6 +190,7 @@ export function PapersList({
               {waiting.length > 1 && (
                 <Button
                   size="sm"
+                  className={TOUCH}
                   variant="secondary"
                   startIcon="printer"
                   disabled={locked || printing.busy}
@@ -193,6 +202,7 @@ export function PapersList({
               {sent.length > 1 && (
                 <Button
                   size="sm"
+                  className={TOUCH}
                   variant="primary"
                   startIcon="check"
                   onClick={() => {

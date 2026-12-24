@@ -34,6 +34,7 @@ import {
   savedPart,
   withDrugsOf,
 } from './model.ts';
+import { rejoined } from './rejoin.ts';
 
 export type { AckAnswer, DraftAnswer, DraftView } from './draft-types.ts';
 
@@ -111,8 +112,17 @@ export class DraftSaver {
   restore = ({ content, version, savedKey, command, templateId }: KeptRx): void => {
     this.#template ??= templateId;
     const onlyBlank = command === null && keyOf(content) === savedKey;
-    if (this.unsaved || this.#running !== null) this.#content = merged(this.#content, content);
-    else if (onlyBlank && version !== this.#version) this.#content = this.#withBlank(content);
+    if (this.unsaved || this.#running !== null) {
+      const sending = this.#command !== null || this.#running !== null || command !== null;
+      this.#content = rejoined(this.#content, content, savedKey);
+      // Changed elsewhere since the device's words: the next save asks which version stays.
+      if (!onlyBlank && !sending && this.#stale === null && version !== this.#version) {
+        this.#version = version;
+        this.#savedKey = savedKey;
+        this.#checks = new Map();
+      }
+      this.#firstUnsavedAt ??= Date.now();
+    } else if (onlyBlank && version !== this.#version) this.#content = this.#withBlank(content);
     else {
       this.#content = content;
       if (version !== this.#version) this.#checks = new Map();

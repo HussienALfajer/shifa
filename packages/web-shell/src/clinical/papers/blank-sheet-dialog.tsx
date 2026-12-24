@@ -20,9 +20,12 @@ export function BlankSheetDialog({
   tenantId,
   branchId,
   doctors,
+  retryDoctors,
   onClose,
   onSent,
 }: {
+  /** Their names did not come: reads them again. */
+  retryDoctors: (() => void) | null;
   tenantId: string;
   branchId: string;
   doctors: readonly Doctor[];
@@ -64,7 +67,14 @@ export function BlankSheetDialog({
         description={text('blankText')}
         closeLabel={text('close')}
       >
-        {doctors.length === 0 ? (
+        {retryDoctors !== null ? (
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-data">
+            {text('blankDoctorsFailed')}
+            <Button size="sm" variant="secondary" onClick={retryDoctors}>
+              {text('retry')}
+            </Button>
+          </div>
+        ) : doctors.length === 0 ? (
           <p role="status" className="m-0 text-body leading-body">
             {text('blankNoDoctors')}
           </p>
@@ -115,7 +125,8 @@ export function BlankSheetDialog({
             <p className="m-0 text-caption leading-body text-text-muted">{text('blankEarly')}</p>
           </>
         )}
-        <DialogActions>
+        {/* Always in sight: the paper is taller than a small screen. */}
+        <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mx-(--shifa-inset-surface) -mb-(--shifa-inset-surface) border-t border-border-default bg-bg-surface px-(--shifa-inset-surface) py-4">
           <Button variant="ghost" onClick={onClose}>
             {text('back')}
           </Button>

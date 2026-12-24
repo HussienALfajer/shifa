@@ -152,6 +152,38 @@ describe('the papers', () => {
     await press(named('اطبع ثانية', 'وصفة', RX));
     expect(prints(bench, RX)[2]).not.toEqual(second);
   });
+
+  it('asks about one whose printer’s window did not open, and never says that all are printed', async () => {
+    await open(papersBench([RX]));
+    paperTray.shut = true;
+    await press(named('اطبع', 'وصفة', RX));
+    expect(paperTray.papers).toHaveLength(0);
+    expect(row(RX).textContent).toContain('هل خرجت؟');
+    expect(hasButton(document, named('اطبع ثانية', 'وصفة', RX))).toBe(true);
+    expect(shown()).not.toContain('طُبعت كل أوراق اليوم');
+  });
+
+  it('prints nothing once its member signed out', async () => {
+    const bench = await open(papersBench([RX]));
+    const path = `/api/clinical/documents/${RX.id}/prints`;
+    const { [path]: answer } = bench.api.answers;
+    let give: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      give = resolve;
+    });
+    bench.api.answers[path] = async (body, url) => {
+      await held;
+      if (!answer) throw new Error('no answer');
+      return answer(body, url);
+    };
+    await press(named('اطبع', 'وصفة', RX));
+    await press('خروج');
+    await flush(100);
+    expect(bench.api.calls).toContain('POST /api/auth/sign-out');
+    give();
+    await flush(200);
+    expect(paperTray.papers).toHaveLength(0);
+  });
 });
 
 describe('cancelled after it was printed', () => {
@@ -196,13 +228,18 @@ describe('finding one', () => {
   });
 
   it('says so when there is nothing yet, and that one just came', async () => {
-    const bench = await open(papersBench([]));
+    const bench = papersBench([RX]);
+    bench.papers = [];
+    await open(bench);
     expect(shown()).toContain('لا أوراق بعد');
     bench.papers = [RX];
     await line(false);
     await line(true);
     await flush(100);
     expect(row(RX).textContent).toContain('وصلت الآن');
+    // Printed, it is news no more.
+    await press(named('اطبع', 'وصفة', RX));
+    expect(row(RX).textContent).not.toContain('وصلت الآن');
   });
 });
 
@@ -257,9 +294,46 @@ describe('the blank sheet', () => {
     expect(dialog().textContent).toContain('لم يصل شكل الورقة من الخادم.');
     expect(buttonNamed(dialog(), 'اطبع').disabled).toBe(true);
   });
+
+  it('is read ahead for each doctor, so another’s prints without a line too', async () => {
+    const bench = await open(papersBench([]));
+    expect(bench.api.requested).toContain(`${BLANK_API}?doctorId=${DIMA.memberId}`);
+    await line(false);
+    bench.api.answers[BLANK_API] = () => errorAnswer(503, 'unavailable');
+    await press('ورقة وصفة فارغة');
+    await chooseOption(dialog(), 'باسم الطبيب', DIMA.name);
+    await flush(60);
+    await press('اطبع', dialog());
+    expect(paperTray.papers).toHaveLength(1);
+  });
+
+  it('does not take doctors that did not come for a branch without any', async () => {
+    const bench = papersBench([]);
+    const path = '/api/scheduling/doctors';
+    const { [path]: answer } = bench.api.answers;
+    bench.api.answers[path] = () => errorAnswer(503, 'unavailable');
+    await open(bench);
+    await press('ورقة وصفة فارغة');
+    expect(dialog().textContent).toContain('لم تصل أسماء أطباء الفرع من الخادم.');
+    expect(dialog().textContent).not.toContain('لا طبيب في هذا الفرع بعد');
+    if (answer) bench.api.answers[path] = answer;
+    await press('إعادة المحاولة', dialog());
+    expect(buttonNamed(dialog(), 'اطبع').disabled).toBe(false);
+  });
 });
 
 describe('whose it is', () => {
+  it('the names go when the right is taken away meanwhile', async () => {
+    const bench = await open(papersBench([RX]));
+    expect(rows()).toBe(1);
+    bench.api.answers[TODAY_API] = () => errorAnswer(403, 'forbidden');
+    await line(false);
+    await line(true);
+    await flush(100);
+    expect(shown()).toContain('طباعة الأوراق الطبية ليست مفعّلة لك');
+    expect(shown()).not.toContain(RX.patient.displayName);
+  });
+
   it('without the print key there is no item, no list and no sheet', async () => {
     const bench = await open(papersBench([RX], { holds: false }));
     expect(shown()).toContain('طباعة الأوراق الطبية ليست مفعّلة لك');

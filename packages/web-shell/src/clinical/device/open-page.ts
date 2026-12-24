@@ -119,14 +119,13 @@ export class OpenPage<Kept> {
   /** «احذفه من هذا الجهاز»: gone from the device, and not written again from this page. */
   async discard(): Promise<void> {
     const store = this.#store;
-    this.forget();
-    await this.#writing;
+    await this.forget();
     if (store !== null) await this.#options.place.remove(store);
     this.#options.onChanged();
   }
 
-  /** The member had it all deleted: nothing more is written. */
-  forget(): void {
+  /** The member had it all deleted: nothing more is written once a write on its way has landed. */
+  forget(): Promise<unknown> {
     this.#stop.abort();
     if (this.#timer !== null) clearTimeout(this.#timer);
     this.#timer = null;
@@ -134,6 +133,7 @@ export class OpenPage<Kept> {
     this.#dropped = true;
     this.#written = '';
     this.#set(false);
+    return this.#writing;
   }
 
   async #open(): Promise<void> {

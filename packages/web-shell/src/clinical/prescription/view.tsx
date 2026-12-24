@@ -120,7 +120,7 @@ function Notices({
       )}
       {writing && hidden && (
         <Callout tone="info" title={text('listHiddenTitle')}>
-          {text('listHiddenText')}
+          {text(online ? 'listHiddenText' : 'listHiddenOffline')}
         </Callout>
       )}
       {writing && copied[0] !== undefined && (

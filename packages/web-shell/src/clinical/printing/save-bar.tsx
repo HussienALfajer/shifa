@@ -8,9 +8,12 @@ export function SaveBar({
   busy,
   blocked,
   notice,
+  fix = null,
   onDiscard,
   onSave,
 }: {
+  /** What stops the save, when it is not in sight. */
+  fix?: string | null;
   busy: boolean;
   /** Offline, read only, or something typed cannot be saved. */
   blocked: boolean;
@@ -27,7 +30,7 @@ export function SaveBar({
     >
       {notice !== null && <div className="basis-full">{notice}</div>}
       <span role="status" className="min-w-0 basis-full text-data leading-body sm:flex-1">
-        {text('dirty')}
+        {fix ?? text('dirty')}
       </span>
       <Button variant="secondary" disabled={busy} onClick={onDiscard}>
         {text('discard')}

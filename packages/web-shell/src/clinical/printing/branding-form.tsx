@@ -37,7 +37,7 @@ import {
 } from './branding-sections.tsx';
 import { type PrintSettings, printSettingsKey, useSavedLogo } from './data.ts';
 import { pngUrlOf } from './picture-url.ts';
-import { clinicOf, sampleOf } from './sample.ts';
+import { clinicOf, sampleOf, spacesNamed } from './sample.ts';
 import { SamplePanel, type Shown } from './sample-panel.tsx';
 import { SaveBar } from './save-bar.tsx';
 import { type PrintingText, usePrintingText } from './text.ts';
@@ -51,6 +51,14 @@ const TABS = {
   branches: 'tabBranches',
 } as const satisfies Record<string, PrintingKey>;
 type Tab = keyof typeof TABS;
+
+const TAB_ORDER = ['identity', 'prescription', 'report'] as const satisfies readonly Tab[];
+const tabOf = (path: string): Tab =>
+  path.startsWith('layouts.prescription')
+    ? 'prescription'
+    : path.startsWith('layouts.report')
+      ? 'report'
+      : 'identity';
 
 const LOGO = 'branding.logo';
 
@@ -122,6 +130,12 @@ export function BrandingForm({
 
   const shownBranch = tab === 'branches' ? branch : (here ?? read.branches[0]?.id ?? null);
   const clinic = clinicOf(page, shownBranch, branches);
+  const lacking = [
+    ...(page.branding.showAddress && clinic.address === null ? (['showAddress'] as const) : []),
+    ...(page.branding.showPhones && clinic.phones.length === 0 ? (['showPhones'] as const) : []),
+  ];
+  // A field that cannot be saved may be on another section: the bar names it.
+  const wrong = TAB_ORDER.find((t) => Object.keys(problems).some((path) => tabOf(path) === t));
   const kind = tab === 'report' ? 'report' : 'prescription';
   const layout = page.layouts[kind];
   const measures = measuring && (tab === 'prescription' || tab === 'report');
@@ -149,7 +163,12 @@ export function BrandingForm({
             logo,
           ),
         }
-      : { kind: measures ? 'measure' : 'paper', html, size: layout.paper };
+      : {
+          kind: measures ? 'measure' : 'paper',
+          html,
+          named: measures ? undefined : spacesNamed(text, html, layout),
+          size: layout.paper,
+        };
 
   function stale({ stale: change, printSettings: now, changedFields = [] }: ErrorBody): void {
     if (now === undefined) return;
@@ -227,6 +246,9 @@ export function BrandingForm({
           {text('noLogoText')}
         </Callout>
       )}
+      {savedLogo.isError && !(LOGO in draft) && (
+        <Callout tone="warning">{text('pictureFailed')}</Callout>
+      )}
       {conflicts !== null && (
         <Conflicts
           page={read}
@@ -257,6 +279,7 @@ export function BrandingForm({
                 <IdentitySection
                   {...section}
                   logo={logo}
+                  missing={branches === undefined ? [] : lacking}
                   upload={picture.upload}
                   onPick={picture.pick}
                   onRemove={() => {
@@ -283,7 +306,7 @@ export function BrandingForm({
             </div>
           </Panel>
         </div>
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0 lg:sticky lg:top-4 lg:col-span-2">
           <SamplePanel key={tab} shown={shown} dirty={dirty} locked={locked} />
         </div>
       </div>
@@ -298,6 +321,11 @@ export function BrandingForm({
             picture.upload.kind === 'sending'
           }
           notice={notice}
+          fix={
+            wrong === undefined || wrong === tab
+              ? null
+              : text('fixFirst', { section: text(TABS[wrong]) })
+          }
           onDiscard={() => {
             setDraft(EMPTY);
             setNotice(null);
