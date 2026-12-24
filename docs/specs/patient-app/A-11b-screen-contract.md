@@ -1,6 +1,6 @@
 # A-11b screen-to-API contract
 
-Status: Draft, waits for the owner's approval of the drawings ([A-11b-01](../../slices/A-11b-01-design-and-screen-contract.md)) · Date: 2026-12-24 · Owner: product owner
+Status: Final for A-11b-02 to A-11b-06. Drawn in [A-11b-01](../../slices/A-11b-01-design-and-screen-contract.md) and approved by the owner 2026-12-24 · Date: 2026-12-24 · Owner: product owner
 Companion of [spec A-11b](A-11b-patient-app.md) (ADR-0047). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it

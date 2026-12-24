@@ -1,6 +1,6 @@
 # A-11b-01 Design slice: every patient app screen, the clinic's side and the screen-to-API contract
 
-Status: In progress (waits for the owner's approval) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11b-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11b-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), section "Screens" (all of it), criteria 1–35 as seen on screen · Requirements: PAT-01 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25 to PAT-27, PAT-29, PAT-30, PLT-07, PLT-08, CLN-13, CLN-20, SCH-19, SCH-24, VOX-26 · Decisions: ADR-0012, ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0063, OD-264, OD-276, OD-277, OD-280
 
 First slice of A-11b: no screen of it is built before its drawings, contract and kept improvements are approved. No product code.
@@ -9,7 +9,7 @@ First slice of A-11b: no screen of it is built before its drawings, contract and
 The owner tests every A-11b screen in Play, keeps or drops each gap answer and improvement knowing its cost, and a written [screen-to-API contract](../specs/patient-app/A-11b-screen-contract.md) follows, which A-11b-03 and A-11b-04 build and A-11b-02, A-11b-05 and A-11b-06 draw from.
 
 ## Stopped at
-Drawings, contract and slice files are ready; they wait for the owner's approval.
+Done. The owner approved every screen on 2026-12-24 with gap answers ف1–ف28, improvements 1–8, all kept, and six slices: criteria 36–75 of the spec. The contract is final. Next: A-11b-02 and A-11b-03, beside A-09.
 
 ## What is drawn
 A canvas of its own, "Shifa Screens · Patient app": 14 boards with 239 states, copies on a small phone, with text at twice the size and in the dark for the main ones, and the component sheet. "Shifa Screens · Clinic web", page "Proposals", last row under «A-11b»: 8 boards (chart card, release, issue, settings, arrival, identity at the desk, deletion page, waiting-room screen) with tablet and phone copies. Approved boards are copied, not changed.
@@ -47,7 +47,7 @@ New components on `A11bSheetComponents` with every state: tab bar, turn card, th
 | ف27 | Opening a closed or lost account | Identity at reception, which sees no account | 74 |
 | ف28 | Checking in again after reception undid it | Reception only | 75 |
 
-| # | Improvement (proposed) | Lines | Slices |
+| # | Improvement (all kept) | Lines | Slices |
 |---|---|---|---|
 | 1 | Ongoing notification of the live turn | ~150 | 04, 05 |
 | 2 | «متى أنطلق؟» | ~60 | 04, 05 |
@@ -74,7 +74,7 @@ Few and large, as the owner asked for A-08 (OD-264); above ADR-0032's budget, bu
 **Merged work only, can start now beside A-09:** 02, and 03 (it changes the schema: one migration at a time with A-09-02 and A-11a-02). **Waits:** 04 needs A-09-02 to A-09-04, A-10-03, A-11a-02 and A-11a-04, and 03. 05 needs 02 and 04. 06 runs beside 05 and needs 02 and 04; its clinic release screens need 03 only.
 
 ## Evidence
-- Owner's approval: waiting
+- Owner's approval 2026-12-24 (decision card «أعتمد الكل»): all drawings, gap answers, improvements and slices
 - Critic: one round on both canvases; its findings were fixed or answered: a queue number could not be cancelled from the live view, one timeline over all boards, loading and error states, support seeing whose account is linked, consent steps ticked beforehand, a dead end after three failed tries, a QR too small for a wall
 - Every state of the app rendered locally at three sizes (normal, small phone, text at twice the size) without overflow, page errors or targets under 44 px; the clinic's boards in every desktop state. Dark was rendered for the main boards only. The canvas viewer itself was not opened from the session
 - Reviewer on the contract: 27 findings; all taken. The gravest: a file opened by what the account says of itself; a recycled number opening an account through reception; a message betraying who ended a consent; tries renewed by a new account; a cancelled prescription served as a clean PDF; a patient's «لا يوجد» read as a checked allergy. They added ف23–ف28, seven app states and the board `A11bIdentity`, rendered locally like the rest
