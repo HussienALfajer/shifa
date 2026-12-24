@@ -213,8 +213,8 @@ export function collectedCtes(s: ReportScope): SQL {
       as: 'base',
     })}),
     priced as materialized (
-      select p, day, pool, doc_id, at, branch_id, patient_id, invoice_id, invoice_line_id,
-        doctor_member_id, service_id, cur, own, base, round(base * rate) as val
+      select p, day, pool, doc_id, at, branch_id, patient_id, allocation_id, invoice_id,
+        invoice_line_id, doctor_member_id, service_id, cur, own, base, round(base * rate) as val
       from collected
     ),
     got as materialized (

@@ -70,6 +70,12 @@ export type ErrorFigures = Pick<
   | 'drafts'
   | 'reportDraft'
   | 'missing'
+  | 'limit'
+  | 'rows'
+  | 'month'
+  | 'statement'
+  | 'holds'
+  | 'payoutPreview'
   | 'voice'
 >;
 

@@ -60,12 +60,16 @@ const toggle = (key: string, held: boolean) => ({
   overridden: false,
 });
 // A-08-02: printing issued documents; A-09-02: the clinic's number and vouching for a phone;
-// A-12-02: the money reports, last in the catalogue. The number and the reports are the owner's.
+// A-12-02: the money reports; A-12-03: report files, paying doctors and a doctor's open month, last
+// in the catalogue. All but the phone and the open month are the owner's.
 const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
   toggle('clinical.documents.print', print),
   toggle('messages.setup.manage', owner),
   toggle('patients.phone.verify', verify),
   toggle('reports.finance', owner),
+  toggle('reports.export', owner),
+  toggle('commissions.pay', owner),
+  toggle('commissions.own_live', false),
 ];
 const billingToggles = (held: readonly string[]) =>
   BILLING_SENSITIVE.map((key) => ({

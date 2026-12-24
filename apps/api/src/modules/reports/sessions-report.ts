@@ -1,13 +1,7 @@
 // «إغلاقات الصناديق» (spec A-12 criterion 15; slice A-12-02): the drawers counted in the period, one
 // line per session and currency with what was expected, counted, the difference, who approved it and
 // how many offline movements came after the count. The members chosen are the cashiers.
-import {
-  REPORT_LIMITS,
-  type Report,
-  type ReportGroup,
-  type ReportPoint,
-  type ReportRows,
-} from '@shifa/contracts';
+import type { Report, ReportGroup, ReportPoint, ReportRows } from '@shifa/contracts';
 import { cashMovement, cashSession, cashSessionCurrency, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, count, eq, gte, inArray, isNotNull, lt, or } from 'drizzle-orm';
@@ -148,7 +142,7 @@ async function lateMovements(tx: Tx, ids: readonly string[]): Promise<Map<string
 export async function sessionsReport(tx: Tx, s: ReportScope): Promise<Report> {
   const now = await countedIn(tx, s, 'now');
   const before = await countedIn(tx, s, 'before');
-  const shown = now.slice(0, REPORT_LIMITS.maxGroups);
+  const shown = now.slice(0, s.limits.groups);
   const late = await lateMovements(
     tx,
     shown.map((r) => r.sessionId),
@@ -231,6 +225,7 @@ export async function sessionRows(
         all.filter((r, i) => all[i - 1]?.sessionId !== r.sessionId)
       : all.filter((r) => sign(r) !== 0n);
   const page = pageOfList(
+    s,
     mine.map((r) => ({
       ...r,
       // A cursor is written in small letters.

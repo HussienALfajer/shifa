@@ -8,12 +8,13 @@ import {
   auditEvent,
   branch,
   membership,
+  permissionOverride,
   roleAssignment,
   setupLink,
   type Tx,
 } from '@shifa/db';
 import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
-import type { RequestScope } from '../../access/index.ts';
+import type { PermissionKey, RequestScope } from '../../access/index.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { activeOwners } from './members.read.ts';
@@ -197,4 +198,32 @@ export async function audit(
     requestId,
     data,
   });
+}
+
+/** One switch of a member (`granted` null: back to their roles' own), audited. */
+export async function setMemberSwitch(
+  tx: Tx,
+  scope: RequestScope,
+  { memberId, key, granted }: { memberId: string; key: PermissionKey; granted: boolean | null },
+  requestId: string,
+): Promise<void> {
+  if (granted === null) {
+    await tx
+      .delete(permissionOverride)
+      .where(and(eq(permissionOverride.membershipId, memberId), eq(permissionOverride.key, key)));
+  } else {
+    // Upsert: two switches of the same key at once never collide on the unique key.
+    await tx
+      .insert(permissionOverride)
+      .values({ tenantId: scope.tenantId, membershipId: memberId, key, granted })
+      .onConflictDoUpdate({
+        target: [
+          permissionOverride.tenantId,
+          permissionOverride.membershipId,
+          permissionOverride.key,
+        ],
+        set: { granted, updatedAt: new Date() },
+      });
+  }
+  await audit(tx, scope, 'member.permissions_changed', memberId, requestId, { key, granted });
 }

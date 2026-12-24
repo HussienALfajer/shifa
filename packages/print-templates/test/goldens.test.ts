@@ -1,14 +1,10 @@
 // Spec A-08 criteria 23–25, 27, 29, 44, 52 (slice A-08-04; ADR-0034): the papers as the pinned PDF
 // service makes them, compared with goldens a person has looked at, and what they say as text; the
 // same page printed by a browser is the same paper; nothing is ever loaded by address.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
 import type { PageData } from '@shifa/contracts';
-import pixelmatch from 'pixelmatch';
 import { type Browser, chromium } from 'playwright';
-import { PNG } from 'pngjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankSheetHtml,
@@ -19,13 +15,7 @@ import {
   READY_EXPRESSION,
 } from '../src/index.ts';
 import { convertToPdf, fontAssets, PdfServiceError, SERVER_FONT_CSS } from '../src/node.ts';
-import {
-  type PdfPage,
-  readPdf,
-  squash,
-  startPdfService,
-  type TestPdfService,
-} from '../test-harness/index.ts';
+import { readPdf, squash, startPdfService, type TestPdfService } from '../test-harness/index.ts';
 import {
   FIFTEEN,
   free,
@@ -40,12 +30,8 @@ import {
   report,
   THREE,
 } from './fixtures.ts';
+import { DIFFERENT_SHARE, different, matchesGolden, UPDATE } from './golden.ts';
 
-const GOLDENS = join(import.meta.dirname, 'goldens');
-const DIFFS = join(import.meta.dirname, '..', '..', '..', '.verify', 'print-goldens');
-const UPDATE = process.env['UPDATE_GOLDENS'] === '1';
-/** Dots that may differ: another processor smooths an edge differently (spike S3). */
-const DIFFERENT_SHARE = 0.005;
 const server = { fontCss: SERVER_FONT_CSS };
 
 let service: TestPdfService;
@@ -59,35 +45,6 @@ afterAll(async () => {
 const pdfOf = (html: string) =>
   convertToPdf(service.config, html, fontAssets(), { timeoutMs: 30_000 });
 const pagesOf = async (html: string) => readPdf(await pdfOf(html));
-
-function different(a: PNG, b: PNG, name: string): number {
-  if (a.width !== b.width || a.height !== b.height) return 1;
-  const diff = new PNG({ width: a.width, height: a.height });
-  const dots = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
-  const share = dots / (a.width * a.height);
-  if (share > DIFFERENT_SHARE) {
-    mkdirSync(DIFFS, { recursive: true });
-    writeFileSync(join(DIFFS, `${name}.diff.png`), PNG.sync.write(diff));
-    writeFileSync(join(DIFFS, `${name}.actual.png`), PNG.sync.write(b));
-  }
-  return share;
-}
-
-function matchesGolden(name: string, pages: readonly PdfPage[]): void {
-  pages.forEach(({ png }, i) => {
-    const file = `${name}-${String(i + 1)}`;
-    const path = join(GOLDENS, `${file}.png`);
-    if (UPDATE) {
-      mkdirSync(GOLDENS, { recursive: true });
-      writeFileSync(path, PNG.sync.write(png));
-      return;
-    }
-    expect(existsSync(path), `${file}: no golden; run pnpm goldens and look at it`).toBe(true);
-    expect(different(PNG.sync.read(readFileSync(path)), png, file), file).toBeLessThanOrEqual(
-      DIFFERENT_SHARE,
-    );
-  });
-}
 
 const COPY = { kind: 'copy', printedAt: '2026-12-16T08:32:00.000Z', cancelledAt: null } as const;
 const CANCELLED = {

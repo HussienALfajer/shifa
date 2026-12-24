@@ -1,14 +1,7 @@
 // The rows behind a figure or a group of the event reports (spec A-12 criteria 5, 25, 26, 52; slice
 // A-12-02): the documents of its events, oldest first, whose sum is the figure. Names only of the
 // page asked for; no clinical field.
-import {
-  REPORT_LIMITS,
-  type ReportCell,
-  type ReportColumn,
-  type ReportKey,
-  type ReportLink,
-  type ReportRows,
-} from '@shifa/contracts';
+import type { ReportCell, ReportColumn, ReportKey, ReportLink, ReportRows } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { EVENT_REPORTS, groupingOf, isEventReport } from './event-reports.ts';
 import { type EventRow, pageOf } from './events.ts';
@@ -134,7 +127,7 @@ export async function eventRows(
     by: groupingOf(s),
     group,
     after: afterOf(asked.cursor),
-    limit: REPORT_LIMITS.rowsPage,
+    limit: s.limits.rows,
   });
   const names = await namesOf(tx, who, s, page.rows);
   const shown = SHOWN[s.key] ?? [];

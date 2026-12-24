@@ -3,6 +3,15 @@ export { documentHtml, documentsHtml, type PrintedPage } from './document.ts';
 export { FONT_FILES, type FontFile, fontCss } from './fonts.ts';
 export { READY_EXPRESSION } from './pages-script.ts';
 export { type PageOptions, withSpacesNamed } from './parts.ts';
+export { reportHtml } from './report-page.ts';
+export {
+  type PaperColumn,
+  type PaperTable,
+  type ReportPaper,
+  type ReportSource,
+  reportPaper,
+} from './report-tables.ts';
+export { codeText, SECTIONS } from './report-words.ts';
 export { samplePage, sampleReportPage } from './sample.ts';
 export { blankSheetHtml, measuringSheetHtml } from './sheets.ts';
 export { PAPERS, type PaperSize } from './style.ts';

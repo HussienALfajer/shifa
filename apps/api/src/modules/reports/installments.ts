@@ -1,12 +1,6 @@
 // «الأقساط» (spec A-12 criteria 12, 56; slice A-12-02): the installments due in the period, or all
 // those past their date and unpaid now, each with the phone to call and the last call about it.
-import {
-  type InstallmentCall,
-  REPORT_LIMITS,
-  type Report,
-  type ReportInstallment,
-  type ReportRows,
-} from '@shifa/contracts';
+import type { InstallmentCall, Report, ReportInstallment, ReportRows } from '@shifa/contracts';
 import { installmentCall, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { desc, inArray } from 'drizzle-orm';
@@ -107,7 +101,7 @@ export async function installments(tx: Tx, who: Who, s: ReportScope): Promise<Re
     s.basis === 'due' && s.totals
       ? await dueParts(tx, s, s.period.before.from, s.period.before.to)
       : null;
-  const shown = parts.slice(0, REPORT_LIMITS.maxGroups);
+  const shown = parts.slice(0, s.limits.groups);
   const faces = await facesOf(tx, who, shown);
   return {
     ...frameOf(s),
@@ -172,7 +166,7 @@ export async function installmentRows(
       at: new Date(`${p.since}T00:00:00Z`),
       value: p.worth[of],
     }));
-  const page = pageOfList(list, asked.cursor);
+  const page = pageOfList(s, list, asked.cursor);
   const faces = await facesOf(tx, who, page.items);
   const links = await readableLinks(
     tx,
