@@ -19,6 +19,8 @@ import {
   type PrintedPage,
   type ReportPaper,
   reportHtml,
+  type StatementPaper,
+  statementHtml,
 } from '@shifa/print-templates';
 
 type BlankSheet = Schemas['BlankSheet'];
@@ -50,6 +52,9 @@ export const blankHtml = (sheet: BlankSheet, copies = 1): string =>
   blankSheetHtml(sheet, options(), copies);
 /** A report of the clinic as the server's PDF lays it out, without the logo (A-12-05). */
 export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper, null, options());
+/** A doctor's monthly statement (A-12-06). */
+export const statementPaperHtml = (paper: StatementPaper): string =>
+  statementHtml(paper, options());
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 

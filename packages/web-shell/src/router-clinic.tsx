@@ -73,6 +73,13 @@ export interface ClinicPages {
   reportsHome?: ComponentType;
   reportFiles?: ComponentType;
   reportsOne?: ComponentType;
+  /** «كشوف الأطباء» (A-12-06, `commissions.view`) and a doctor's own «كشفي» (`commissions.own`). */
+  statements?: ComponentType;
+  statement?: ComponentType;
+  myStatements?: ComponentType;
+  myStatement?: ComponentType;
+  /** «تصدير بيانات العيادة» (A-12-06): its route stands apart, open to a suspended clinic's owner. */
+  clinicExport?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -121,6 +128,10 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/papers', 'papers'],
   ['/reports', 'reportsHome'],
   ['/reports/files', 'reportFiles'],
+  ['/reports/statements', 'statements'],
+  ['/reports/statements/$memberId/$month', 'statement'],
+  ['/reports/mine', 'myStatements'],
+  ['/reports/mine/$month', 'myStatement'],
   ['/reports/$key', 'reportsOne'],
 ];
 

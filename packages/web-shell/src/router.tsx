@@ -141,10 +141,11 @@ function guard(kind: RouteKind) {
     // Signed in to answer an invitation (A-01-08): a finished session on clinic web goes back to
     // the invitation, whose token waits in memory (auth/held-invitation.ts).
     const finished =
-      outcome.action === 'stay' || (outcome.action === 'redirect' && outcome.to === '/choose');
+      outcome.action === 'stay' ||
+      (outcome.action === 'redirect' && ['/choose', '/settings/export'].includes(outcome.to));
     if (
       context.app === 'clinic' &&
-      (kind === 'signed-in' || kind === 'choose') &&
+      (kind === 'signed-in' || kind === 'choose' || kind === 'export') &&
       finished &&
       hasHeldInvitation()
     ) {
@@ -231,6 +232,9 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
   }
   if (app === 'clinic') {
     children.push(...clinicRoutes(pages, (path, page) => route(path, 'signed-in', page)));
+    if (pages.clinicExport) {
+      children.push(route('/settings/export', 'export', pages.clinicExport));
+    }
   }
   if (app === 'admin' && pages.createClinic) {
     children.push(route('/clinics/new', 'signed-in', pages.createClinic));

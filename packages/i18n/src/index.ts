@@ -5,6 +5,7 @@ export type {
   BillingKey,
   ClinicalKey,
   ClinicalSetupKey,
+  ClinicExportKey,
   CommonKey,
   DocumentsKey,
   ErrorsKey,
@@ -19,6 +20,7 @@ export type {
   ReportingKey,
   ReportsKey,
   SchedulingKey,
+  StatementsKey,
   TemplatesKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';

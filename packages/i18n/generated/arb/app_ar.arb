@@ -8208,6 +8208,957 @@
       }
     }
   },
+  "clinicExportAccountPassword": "كلمة مرور حسابك",
+  "@clinicExportAccountPassword": {
+    "description": "clinicExport.accountPassword"
+  },
+  "clinicExportAttemptsLeft": "{count, plural, zero {لم تبق محاولات.} one {بقيت محاولة واحدة.} two {بقيت محاولتان.} few {بقيت {n} محاولات.} many {بقيت {n} محاولة.} other {بقيت {n} محاولة.}}",
+  "@clinicExportAttemptsLeft": {
+    "description": "clinicExport.attemptsLeft",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportBack": "رجوع إلى إعدادات العيادة",
+  "@clinicExportBack": {
+    "description": "clinicExport.back"
+  },
+  "clinicExportBeforeKept": "تبقى الأجزاء {hours} ساعة ثم تُحذف. تصدير واحد في اليوم.",
+  "@clinicExportBeforeKept": {
+    "description": "clinicExport.beforeKept",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportBeforeNotice": "يصل إشعار إلى كل مالك في العيادة عند البدء.",
+  "@clinicExportBeforeNotice": {
+    "description": "clinicExport.beforeNotice"
+  },
+  "clinicExportBeforePassword": "تختار كلمة مرور للأرشيف. إن ضاعت فلا نستطيع فتحه، وتحتاج تصديرًا جديدًا.",
+  "@clinicExportBeforePassword": {
+    "description": "clinicExport.beforePassword"
+  },
+  "clinicExportBeforeProgram": "يُفتح ببرنامج {first} أو {second}، لا بأداة ويندوز وحدها.",
+  "@clinicExportBeforeProgram": {
+    "description": "clinicExport.beforeProgram",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportBeforeTitle": "قبل أن تبدأ",
+  "@clinicExportBeforeTitle": {
+    "description": "clinicExport.beforeTitle"
+  },
+  "clinicExportCancel": "رجوع",
+  "@clinicExportCancel": {
+    "description": "clinicExport.cancel"
+  },
+  "clinicExportCancelExport": "ألغِ هذا التصدير",
+  "@clinicExportCancelExport": {
+    "description": "clinicExport.cancelExport"
+  },
+  "clinicExportChooserExport": "موقوفة. يمكنك تصدير بياناتها",
+  "@clinicExportChooserExport": {
+    "description": "clinicExport.chooserExport"
+  },
+  "clinicExportClinicalText": "حسابك لا يقرأ الملاحظات الطبية. لتضمّها: «الفريق»، ثم صفحتك، ثم فعّل «رؤية الملاحظات السريرية».",
+  "@clinicExportClinicalText": {
+    "description": "clinicExport.clinicalText"
+  },
+  "clinicExportClinicalTextSuspended": "حسابك لا يقرأ الملاحظات الطبية، ولا تُفتح صفحة «الفريق» لتغيير ذلك والعيادة موقوفة. تواصل مع شفاء لتضمّها.",
+  "@clinicExportClinicalTextSuspended": {
+    "description": "clinicExport.clinicalTextSuspended"
+  },
+  "clinicExportClinicalTitle": "السجل الطبي خارج هذا التصدير",
+  "@clinicExportClinicalTitle": {
+    "description": "clinicExport.clinicalTitle"
+  },
+  "clinicExportClose": "إغلاق",
+  "@clinicExportClose": {
+    "description": "clinicExport.close"
+  },
+  "clinicExportCode": "رمز تطبيق المصادقة",
+  "@clinicExportCode": {
+    "description": "clinicExport.code"
+  },
+  "clinicExportContentsAppointments": "المواعيد والدور",
+  "@clinicExportContentsAppointments": {
+    "description": "clinicExport.contentsAppointments"
+  },
+  "clinicExportContentsAudit": "سجل التغييرات",
+  "@clinicExportContentsAudit": {
+    "description": "clinicExport.contentsAudit"
+  },
+  "clinicExportContentsBilling": "الفواتير والمقبوضات والأقساط",
+  "@clinicExportContentsBilling": {
+    "description": "clinicExport.contentsBilling"
+  },
+  "clinicExportContentsBooks": "كتب Excel جاهزة للقراءة",
+  "@clinicExportContentsBooks": {
+    "description": "clinicExport.contentsBooks"
+  },
+  "clinicExportContentsCash": "الصناديق والمصاريف وكشوف الأطباء",
+  "@clinicExportContentsCash": {
+    "description": "clinicExport.contentsCash"
+  },
+  "clinicExportContentsClinical": "الزيارات والوصفات والتقارير الطبية",
+  "@clinicExportContentsClinical": {
+    "description": "clinicExport.contentsClinical"
+  },
+  "clinicExportContentsGuide": "شرح عربي لكل جدول وعمود",
+  "@clinicExportContentsGuide": {
+    "description": "clinicExport.contentsGuide"
+  },
+  "clinicExportContentsNever": "لا يحوي كلمات المرور ولا رموز الدخول ولا بيانات أي عيادة أخرى.",
+  "@clinicExportContentsNever": {
+    "description": "clinicExport.contentsNever"
+  },
+  "clinicExportContentsNoClinical": "ناقص: الزيارات والوصفات والتقارير الطبية",
+  "@clinicExportContentsNoClinical": {
+    "description": "clinicExport.contentsNoClinical"
+  },
+  "clinicExportContentsPatients": "المرضى وملفاتهم",
+  "@clinicExportContentsPatients": {
+    "description": "clinicExport.contentsPatients"
+  },
+  "clinicExportContentsTeam": "الفريق والإعدادات",
+  "@clinicExportContentsTeam": {
+    "description": "clinicExport.contentsTeam"
+  },
+  "clinicExportContentsTitle": "ماذا في التصدير",
+  "@clinicExportContentsTitle": {
+    "description": "clinicExport.contentsTitle"
+  },
+  "clinicExportCopyRefused": "لم يُنسخ. انسخها بيدك.",
+  "@clinicExportCopyRefused": {
+    "description": "clinicExport.copyRefused"
+  },
+  "clinicExportCutText": "ما نزل محفوظ في هذه الصفحة. اضغط «أكمل التنزيل» حين يعود الاتصال.",
+  "@clinicExportCutText": {
+    "description": "clinicExport.cutText"
+  },
+  "clinicExportCutTitle": "انقطع التنزيل",
+  "@clinicExportCutTitle": {
+    "description": "clinicExport.cutTitle"
+  },
+  "clinicExportDeleteFailed": "لم يُنفَّذ. أعد المحاولة.",
+  "@clinicExportDeleteFailed": {
+    "description": "clinicExport.deleteFailed"
+  },
+  "clinicExportDeleteGo": "احذف الأجزاء",
+  "@clinicExportDeleteGo": {
+    "description": "clinicExport.deleteGo"
+  },
+  "clinicExportDeleteNow": "حذف الآن",
+  "@clinicExportDeleteNow": {
+    "description": "clinicExport.deleteNow"
+  },
+  "clinicExportDeleteText": "تُحذف الأجزاء الآن ولا ترجع، ويبقى السجل. بيانات العيادة لا تتغير.",
+  "@clinicExportDeleteText": {
+    "description": "clinicExport.deleteText"
+  },
+  "clinicExportDeleteTitle": "حذف أجزاء التصدير؟",
+  "@clinicExportDeleteTitle": {
+    "description": "clinicExport.deleteTitle"
+  },
+  "clinicExportDeniedText": "لا يُفتح لعضو آخر بأي صلاحية. اطلبه من مالك العيادة.",
+  "@clinicExportDeniedText": {
+    "description": "clinicExport.deniedText"
+  },
+  "clinicExportDeniedTitle": "التصدير الكامل للمالك وحده",
+  "@clinicExportDeniedTitle": {
+    "description": "clinicExport.deniedTitle"
+  },
+  "clinicExportDialogConfirm": "تأكيد الهوية",
+  "@clinicExportDialogConfirm": {
+    "description": "clinicExport.dialogConfirm"
+  },
+  "clinicExportDialogPassword": "كلمة مرور الأرشيف",
+  "@clinicExportDialogPassword": {
+    "description": "clinicExport.dialogPassword"
+  },
+  "clinicExportDialogStep": "الخطوة {n} من {all}",
+  "@clinicExportDialogStep": {
+    "description": "clinicExport.dialogStep",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportDownload": "نزّل",
+  "@clinicExportDownload": {
+    "description": "clinicExport.download"
+  },
+  "clinicExportDownloadAgain": "نزّل ثانية",
+  "@clinicExportDownloadAgain": {
+    "description": "clinicExport.downloadAgain"
+  },
+  "clinicExportDownloadOf": "{action} الجزء {n}",
+  "@clinicExportDownloadOf": {
+    "description": "clinicExport.downloadOf",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportDownloadStop": "أوقف",
+  "@clinicExportDownloadStop": {
+    "description": "clinicExport.downloadStop"
+  },
+  "clinicExportDownloading": "نزل {n} بالمئة",
+  "@clinicExportDownloading": {
+    "description": "clinicExport.downloading",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportErrorText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@clinicExportErrorText": {
+    "description": "clinicExport.errorText"
+  },
+  "clinicExportErrorTitle": "تعذّر فتح الصفحة",
+  "@clinicExportErrorTitle": {
+    "description": "clinicExport.errorTitle"
+  },
+  "clinicExportExpected": "{count, plural, zero {الحجم المتوقع: نحو {size}} one {الحجم المتوقع: نحو {size} في جزء واحد} two {الحجم المتوقع: نحو {size} في جزأين} few {الحجم المتوقع: نحو {size} في {n} أجزاء} many {الحجم المتوقع: نحو {size} في {n} جزءًا} other {الحجم المتوقع: نحو {size} في {n} جزء}}",
+  "@clinicExportExpected": {
+    "description": "clinicExport.expected",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportFailBadge": "تعذّر",
+  "@clinicExportFailBadge": {
+    "description": "clinicExport.failBadge"
+  },
+  "clinicExportFailBusy": "محاولات كثيرة. انتظر ثم أعد المحاولة.",
+  "@clinicExportFailBusy": {
+    "description": "clinicExport.failBusy"
+  },
+  "clinicExportFailMfa": "التصدير يحتاج تطبيق مصادقة على حسابك. فعّله من «حسابي».",
+  "@clinicExportFailMfa": {
+    "description": "clinicExport.failMfa"
+  },
+  "clinicExportFailOffline": "لم يصل الرد. قد يكون التصدير بدأ: أعد المحاولة، ولن يبدأ مرتين.",
+  "@clinicExportFailOffline": {
+    "description": "clinicExport.failOffline"
+  },
+  "clinicExportFailOther": "لم يبدأ التصدير. أغلق النافذة وأعد المحاولة.",
+  "@clinicExportFailOther": {
+    "description": "clinicExport.failOther"
+  },
+  "clinicExportFailRunning": "في العيادة تصدير يعمل الآن. أغلق النافذة لتراه.",
+  "@clinicExportFailRunning": {
+    "description": "clinicExport.failRunning"
+  },
+  "clinicExportFailText": "حُذف ما كُتب منه، ولا يُحسب من حدّ اليوم. يمكنك البدء من جديد.",
+  "@clinicExportFailText": {
+    "description": "clinicExport.failText"
+  },
+  "clinicExportFailTitle": "تعذّر التصدير",
+  "@clinicExportFailTitle": {
+    "description": "clinicExport.failTitle"
+  },
+  "clinicExportFilesLabel": "الملفات المرفوعة والأوراق الصادرة",
+  "@clinicExportFilesLabel": {
+    "description": "clinicExport.filesLabel"
+  },
+  "clinicExportFilesNone": "لا ملفات مرفوعة ولا أوراق صادرة في العيادة. نحو {size}.",
+  "@clinicExportFilesNone": {
+    "description": "clinicExport.filesNone",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportFilesWith": "مع الملفات نفسها",
+  "@clinicExportFilesWith": {
+    "description": "clinicExport.filesWith"
+  },
+  "clinicExportFilesWithNoClinical": "صور المصاريف والشعار فقط. مرفقات المرضى وأوراقهم الطبية خارج هذا التصدير. نحو {size}.",
+  "@clinicExportFilesWithNoClinical": {
+    "description": "clinicExport.filesWithNoClinical",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportFilesWithText": "مرفقات المرضى، والوصفات والتقارير الصادرة، وصور المصاريف، والشعار والتواقيع. نحو {size}.",
+  "@clinicExportFilesWithText": {
+    "description": "clinicExport.filesWithText",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportFilesWithout": "دون الملفات",
+  "@clinicExportFilesWithout": {
+    "description": "clinicExport.filesWithout"
+  },
+  "clinicExportFilesWithoutText": "قائمة بأسمائها فقط. نحو {size}.",
+  "@clinicExportFilesWithoutText": {
+    "description": "clinicExport.filesWithoutText",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportGoneBadge": "حُذف",
+  "@clinicExportGoneBadge": {
+    "description": "clinicExport.goneBadge"
+  },
+  "clinicExportGoneText": "حُذفت الأجزاء. السجل باقٍ",
+  "@clinicExportGoneText": {
+    "description": "clinicExport.goneText"
+  },
+  "clinicExportGoneTitle": "انتهت مدة الملفات",
+  "@clinicExportGoneTitle": {
+    "description": "clinicExport.goneTitle"
+  },
+  "clinicExportLoading": "جارٍ التحميل…",
+  "@clinicExportLoading": {
+    "description": "clinicExport.loading"
+  },
+  "clinicExportLogDeleted": "حُذف {when}",
+  "@clinicExportLogDeleted": {
+    "description": "clinicExport.logDeleted",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogDeletedBy": "حذفه {name} {when}",
+  "@clinicExportLogDeletedBy": {
+    "description": "clinicExport.logDeletedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogDownloaded": "نُزّل {when}",
+  "@clinicExportLogDownloaded": {
+    "description": "clinicExport.logDownloaded",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogEmpty": "لم تُصدَّر بيانات العيادة من قبل.",
+  "@clinicExportLogEmpty": {
+    "description": "clinicExport.logEmpty"
+  },
+  "clinicExportLogExpired": "انتهت مدته {when}",
+  "@clinicExportLogExpired": {
+    "description": "clinicExport.logExpired",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogFailed": "تعذّر {when}",
+  "@clinicExportLogFailed": {
+    "description": "clinicExport.logFailed",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogNever": "لم يُنزَّل بعد",
+  "@clinicExportLogNever": {
+    "description": "clinicExport.logNever"
+  },
+  "clinicExportLogNeverGone": "لم يُنزَّل",
+  "@clinicExportLogNeverGone": {
+    "description": "clinicExport.logNeverGone"
+  },
+  "clinicExportLogParts": "{count, plural, zero {لا أجزاء} one {جزء واحد} two {جزءان} few {{n} أجزاء} many {{n} جزءًا} other {{n} جزء}}",
+  "@clinicExportLogParts": {
+    "description": "clinicExport.logParts",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogReady": "جاهز حتى {when}",
+  "@clinicExportLogReady": {
+    "description": "clinicExport.logReady",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogSome": "نُزّل {done} من {all} أجزاء",
+  "@clinicExportLogSome": {
+    "description": "clinicExport.logSome",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportLogText": "يراه كل مالك.",
+  "@clinicExportLogText": {
+    "description": "clinicExport.logText"
+  },
+  "clinicExportLogTitle": "السجل",
+  "@clinicExportLogTitle": {
+    "description": "clinicExport.logTitle"
+  },
+  "clinicExportLogWith": "مع الملفات",
+  "@clinicExportLogWith": {
+    "description": "clinicExport.logWith"
+  },
+  "clinicExportLogWithout": "دون الملفات",
+  "@clinicExportLogWithout": {
+    "description": "clinicExport.logWithout"
+  },
+  "clinicExportNext": "التالي",
+  "@clinicExportNext": {
+    "description": "clinicExport.next"
+  },
+  "clinicExportNotSeen": "كما كان {time}",
+  "@clinicExportNotSeen": {
+    "description": "clinicExport.notSeen",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportNotice": "بدأ {name} تصدير بيانات العيادة كلها",
+  "@clinicExportNotice": {
+    "description": "clinicExport.notice",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportNoticeDismiss": "أخفِ الإشعار",
+  "@clinicExportNoticeDismiss": {
+    "description": "clinicExport.noticeDismiss"
+  },
+  "clinicExportNoticeOpen": "افتح الصفحة",
+  "@clinicExportNoticeOpen": {
+    "description": "clinicExport.noticeOpen"
+  },
+  "clinicExportNoticeText": "{when}. إن لم توافق فافتح الصفحة واحذف الأجزاء.",
+  "@clinicExportNoticeText": {
+    "description": "clinicExport.noticeText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportOffline": "حال التصدير كما وصل {time}. البدء والتنزيل يحتاجان اتصالًا.",
+  "@clinicExportOffline": {
+    "description": "clinicExport.offline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportOfflineEmpty": "تظهر حال التصدير حين يعود الاتصال.",
+  "@clinicExportOfflineEmpty": {
+    "description": "clinicExport.offlineEmpty"
+  },
+  "clinicExportOfflineTitle": "لا اتصال بالإنترنت",
+  "@clinicExportOfflineTitle": {
+    "description": "clinicExport.offlineTitle"
+  },
+  "clinicExportOtherClinics": "عيادات أخرى",
+  "@clinicExportOtherClinics": {
+    "description": "clinicExport.otherClinics"
+  },
+  "clinicExportOtherText": "التنزيل له وحده لأن كلمة المرور عنده. يمكنك حذف الأجزاء الآن إن لم توافق على التصدير.",
+  "@clinicExportOtherText": {
+    "description": "clinicExport.otherText"
+  },
+  "clinicExportOtherTitle": "بدأ {name} هذا التصدير",
+  "@clinicExportOtherTitle": {
+    "description": "clinicExport.otherTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPartDownloaded": "نُزّل {when}",
+  "@clinicExportPartDownloaded": {
+    "description": "clinicExport.partDownloaded",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPartGone": "لم يعد هذا الجزء موجودًا.",
+  "@clinicExportPartGone": {
+    "description": "clinicExport.partGone"
+  },
+  "clinicExportPartOf": "الجزء {n} من {all}",
+  "@clinicExportPartOf": {
+    "description": "clinicExport.partOf",
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPartPrint": "البصمة {sha}",
+  "@clinicExportPartPrint": {
+    "description": "clinicExport.partPrint",
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPartRefused": "لم يُفتح التنزيل. حدّث الحال ثم أعد المحاولة.",
+  "@clinicExportPartRefused": {
+    "description": "clinicExport.partRefused"
+  },
+  "clinicExportPartsText": "نزّل كل الأجزاء في مجلد واحد، ثم افتح الجزء الأول ببرنامج {first} أو {second}. إن انقطع التنزيل فاضغطه ثانية ليكمل من حيث توقف، ما دامت الصفحة مفتوحة.",
+  "@clinicExportPartsText": {
+    "description": "clinicExport.partsText",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPassword": "كلمة المرور",
+  "@clinicExportPassword": {
+    "description": "clinicExport.password"
+  },
+  "clinicExportPasswordHint": "{min} حرفًا أو أكثر، بحروف لوحة المفاتيح الإنكليزية وأرقامها.",
+  "@clinicExportPasswordHint": {
+    "description": "clinicExport.passwordHint",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPasswordLetters": "استعمل حروف لوحة المفاتيح الإنكليزية وأرقامها ورموزها فقط، حتى يفتحها كل برنامج.",
+  "@clinicExportPasswordLetters": {
+    "description": "clinicExport.passwordLetters"
+  },
+  "clinicExportPasswordLong": "أطول من {max} حرفًا.",
+  "@clinicExportPasswordLong": {
+    "description": "clinicExport.passwordLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPasswordShort": "أقصر من {min} حرفًا.",
+  "@clinicExportPasswordShort": {
+    "description": "clinicExport.passwordShort",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportPrevious": "السابق",
+  "@clinicExportPrevious": {
+    "description": "clinicExport.previous"
+  },
+  "clinicExportProgress": "تقدّم التصدير",
+  "@clinicExportProgress": {
+    "description": "clinicExport.progress"
+  },
+  "clinicExportProgressPct": "{n} بالمئة",
+  "@clinicExportProgressPct": {
+    "description": "clinicExport.progressPct",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportReadyBadge": "جاهز",
+  "@clinicExportReadyBadge": {
+    "description": "clinicExport.readyBadge"
+  },
+  "clinicExportReadySize": "{count, plural, zero {{size}} one {{size} في جزء واحد} two {{size} في جزأين} few {{size} في {n} أجزاء} many {{size} في {n} جزءًا} other {{size} في {n} جزء}}",
+  "@clinicExportReadySize": {
+    "description": "clinicExport.readySize",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportReadyTitle": "التصدير جاهز",
+  "@clinicExportReadyTitle": {
+    "description": "clinicExport.readyTitle"
+  },
+  "clinicExportReadyUntil": "يُحذف {when}",
+  "@clinicExportReadyUntil": {
+    "description": "clinicExport.readyUntil",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportRefresh": "حدّث الحال",
+  "@clinicExportRefresh": {
+    "description": "clinicExport.refresh"
+  },
+  "clinicExportRepeat": "أعد كتابتها",
+  "@clinicExportRepeat": {
+    "description": "clinicExport.repeat"
+  },
+  "clinicExportRepeatOther": "لا تطابق الكلمة الأولى",
+  "@clinicExportRepeatOther": {
+    "description": "clinicExport.repeatOther"
+  },
+  "clinicExportRestart": "ابدأ من جديد",
+  "@clinicExportRestart": {
+    "description": "clinicExport.restart"
+  },
+  "clinicExportResume": "أكمل التنزيل",
+  "@clinicExportResume": {
+    "description": "clinicExport.resume"
+  },
+  "clinicExportRetry": "أعد المحاولة",
+  "@clinicExportRetry": {
+    "description": "clinicExport.retry"
+  },
+  "clinicExportRunBadge": "يعمل",
+  "@clinicExportRunBadge": {
+    "description": "clinicExport.runBadge"
+  },
+  "clinicExportRunText": "يمكنك إغلاق الصفحة، والعيادة تعمل كالمعتاد.",
+  "@clinicExportRunText": {
+    "description": "clinicExport.runText"
+  },
+  "clinicExportRunTextSuspended": "يمكنك إغلاق الصفحة والرجوع لاحقًا.",
+  "@clinicExportRunTextSuspended": {
+    "description": "clinicExport.runTextSuspended"
+  },
+  "clinicExportRunTitle": "يُجهَّز التصدير",
+  "@clinicExportRunTitle": {
+    "description": "clinicExport.runTitle"
+  },
+  "clinicExportSettingsLink": "تصدير بيانات العيادة",
+  "@clinicExportSettingsLink": {
+    "description": "clinicExport.settingsLink"
+  },
+  "clinicExportSizeG": "{n} غيغابايت",
+  "@clinicExportSizeG": {
+    "description": "clinicExport.sizeG",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportSizeK": "{n} كيلوبايت",
+  "@clinicExportSizeK": {
+    "description": "clinicExport.sizeK",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportSizeM": "{n} ميغابايت",
+  "@clinicExportSizeM": {
+    "description": "clinicExport.sizeM",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportSomeone": "مالك سابق",
+  "@clinicExportSomeone": {
+    "description": "clinicExport.someone"
+  },
+  "clinicExportStart": "ابدأ التصدير",
+  "@clinicExportStart": {
+    "description": "clinicExport.start"
+  },
+  "clinicExportStartFrom": "ممكن من {day} {time}.",
+  "@clinicExportStartFrom": {
+    "description": "clinicExport.startFrom",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportStartNote": "نطلب كلمة مرورك ورمز تطبيق المصادقة.",
+  "@clinicExportStartNote": {
+    "description": "clinicExport.startNote"
+  },
+  "clinicExportStartStorage": "خدمة التخزين لا تجيب الآن، فلم يبدأ التصدير ولم يُحسب. أعد المحاولة بعد قليل.",
+  "@clinicExportStartStorage": {
+    "description": "clinicExport.startStorage"
+  },
+  "clinicExportStartedBy": "بدأه {name} {when}",
+  "@clinicExportStartedBy": {
+    "description": "clinicExport.startedBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportStepBooks": "كتب Excel",
+  "@clinicExportStepBooks": {
+    "description": "clinicExport.stepBooks"
+  },
+  "clinicExportStepDone": "انتهى",
+  "@clinicExportStepDone": {
+    "description": "clinicExport.stepDone"
+  },
+  "clinicExportStepFiles": "الملفات",
+  "@clinicExportStepFiles": {
+    "description": "clinicExport.stepFiles"
+  },
+  "clinicExportStepLater": "لم يبدأ",
+  "@clinicExportStepLater": {
+    "description": "clinicExport.stepLater"
+  },
+  "clinicExportStepNow": "الآن",
+  "@clinicExportStepNow": {
+    "description": "clinicExport.stepNow"
+  },
+  "clinicExportStepOf": "{step}: {done} من {total}",
+  "@clinicExportStepOf": {
+    "description": "clinicExport.stepOf",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportStepSeal": "التحقق من البصمات والتقسيم إلى أجزاء",
+  "@clinicExportStepSeal": {
+    "description": "clinicExport.stepSeal"
+  },
+  "clinicExportStepTables": "الجداول",
+  "@clinicExportStepTables": {
+    "description": "clinicExport.stepTables"
+  },
+  "clinicExportStop": "أوقف التصدير",
+  "@clinicExportStop": {
+    "description": "clinicExport.stop"
+  },
+  "clinicExportStopGo": "أوقفه",
+  "@clinicExportStopGo": {
+    "description": "clinicExport.stopGo"
+  },
+  "clinicExportStopText": "يُحذف ما كُتب منه ولا يُحسب من حدّ اليوم. بيانات العيادة لا تتغير.",
+  "@clinicExportStopText": {
+    "description": "clinicExport.stopText"
+  },
+  "clinicExportStopTitle": "إيقاف التصدير؟",
+  "@clinicExportStopTitle": {
+    "description": "clinicExport.stopTitle"
+  },
+  "clinicExportStoppedBadge": "توقّف",
+  "@clinicExportStoppedBadge": {
+    "description": "clinicExport.stoppedBadge"
+  },
+  "clinicExportStoppedHint": "لا نحفظها، لذلك نطلبها لنبدأ من جديد. لا يُحسب هذا من حدّ اليوم.",
+  "@clinicExportStoppedHint": {
+    "description": "clinicExport.stoppedHint"
+  },
+  "clinicExportStoppedLate": "مضى يوم على بدئه، فلا يُكمَل. ألغِه وابدأ تصديرًا جديدًا.",
+  "@clinicExportStoppedLate": {
+    "description": "clinicExport.stoppedLate"
+  },
+  "clinicExportStoppedOther": "يبدأه من جديد من بدأه، لأن كلمة المرور عنده. يمكنك إلغاؤه.",
+  "@clinicExportStoppedOther": {
+    "description": "clinicExport.stoppedOther"
+  },
+  "clinicExportStoppedPassword": "كلمة مرور الأرشيف",
+  "@clinicExportStoppedPassword": {
+    "description": "clinicExport.stoppedPassword"
+  },
+  "clinicExportStoppedText": "لم يضع شيء من بيانات العيادة",
+  "@clinicExportStoppedText": {
+    "description": "clinicExport.stoppedText"
+  },
+  "clinicExportStoppedTitle": "توقّف التصدير",
+  "@clinicExportStoppedTitle": {
+    "description": "clinicExport.stoppedTitle"
+  },
+  "clinicExportStorageText": "خدمة التخزين لا تجيب. الأجزاء محفوظة. أعد المحاولة بعد قليل.",
+  "@clinicExportStorageText": {
+    "description": "clinicExport.storageText"
+  },
+  "clinicExportStorageTitle": "التنزيل متوقف الآن",
+  "@clinicExportStorageTitle": {
+    "description": "clinicExport.storageTitle"
+  },
+  "clinicExportSuggest": "اقترح كلمة قوية",
+  "@clinicExportSuggest": {
+    "description": "clinicExport.suggest"
+  },
+  "clinicExportSuggestAnother": "اقترح غيرها",
+  "@clinicExportSuggestAnother": {
+    "description": "clinicExport.suggestAnother"
+  },
+  "clinicExportSuggested": "احفظها الآن في مكان آمن",
+  "@clinicExportSuggested": {
+    "description": "clinicExport.suggested"
+  },
+  "clinicExportSupportText": "لا يبدأه دخول الدعم ولا يراه ولا ينزّله.",
+  "@clinicExportSupportText": {
+    "description": "clinicExport.supportText"
+  },
+  "clinicExportSupportTitle": "التصدير الكامل مغلق على الدعم",
+  "@clinicExportSupportTitle": {
+    "description": "clinicExport.supportTitle"
+  },
+  "clinicExportSuspendedText": "كل الصفحات مغلقة إلا هذه. يمكنك تصدير بيانات عيادتك وتنزيلها. لإعادة التفعيل تواصل مع شفاء.",
+  "@clinicExportSuspendedText": {
+    "description": "clinicExport.suspendedText"
+  },
+  "clinicExportSuspendedTitle": "العيادة موقوفة",
+  "@clinicExportSuspendedTitle": {
+    "description": "clinicExport.suspendedTitle"
+  },
+  "clinicExportText": "نسخة كاملة من سجل العيادة، تفتحها دون شفاء.",
+  "@clinicExportText": {
+    "description": "clinicExport.text"
+  },
+  "clinicExportTitle": "تصدير بيانات العيادة",
+  "@clinicExportTitle": {
+    "description": "clinicExport.title"
+  },
+  "clinicExportUsedText": "التصدير التالي ممكن من {day} {time}. إن توقف تصدير أو تعذّر فلا يُحسب.",
+  "@clinicExportUsedText": {
+    "description": "clinicExport.usedText",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportUsedTitle": "صُدّرت البيانات اليوم",
+  "@clinicExportUsedTitle": {
+    "description": "clinicExport.usedTitle"
+  },
+  "clinicExportWaitBadge": "ينتظر",
+  "@clinicExportWaitBadge": {
+    "description": "clinicExport.waitBadge"
+  },
+  "clinicExportWaitPlace": "{count, plural, zero {دوره الآن} one {أمامه تصدير واحد} two {أمامه تصديران} few {أمامه {n} تصديرات} many {أمامه {n} تصديرًا} other {أمامه {n} تصدير}}",
+  "@clinicExportWaitPlace": {
+    "description": "clinicExport.waitPlace",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicExportWaitText": "يبدأ وحده حين يأتي دوره. يمكنك إغلاق الصفحة.",
+  "@clinicExportWaitText": {
+    "description": "clinicExport.waitText"
+  },
+  "clinicExportWaitTitle": "التصدير في الدور",
+  "@clinicExportWaitTitle": {
+    "description": "clinicExport.waitTitle"
+  },
+  "clinicExportWrongCode": "الرمز غير صحيح أو انتهت مدته.",
+  "@clinicExportWrongCode": {
+    "description": "clinicExport.wrongCode"
+  },
+  "clinicExportWrongPassword": "كلمة المرور غير صحيحة.",
+  "@clinicExportWrongPassword": {
+    "description": "clinicExport.wrongPassword"
+  },
   "clinicalAddenda": "الملاحق",
   "@clinicalAddenda": {
     "description": "clinical.addenda"
@@ -36024,6 +36975,1136 @@
   "schedulingZoneVienna": "فيينا",
   "@schedulingZoneVienna": {
     "description": "scheduling.zoneVienna"
+  },
+  "statementsAdjustmentOf": "لشهر {month}",
+  "@statementsAdjustmentOf": {
+    "description": "statements.adjustmentOf",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsAdjustmentsText": "ما تغيّر بعد الموافقة على شهره يدخل هنا، ولا يغيّر الكشف القديم.",
+  "@statementsAdjustmentsText": {
+    "description": "statements.adjustmentsText"
+  },
+  "statementsApprove": "وافق على الكشف",
+  "@statementsApprove": {
+    "description": "statements.approve"
+  },
+  "statementsApproveAlready": "وافق مالك آخر على هذا الكشف قبلك.",
+  "@statementsApproveAlready": {
+    "description": "statements.approveAlready"
+  },
+  "statementsApproveChangedText": "كان المجموع {was}، وصار {now}. راجع الرقم الجديد ثم وافق.",
+  "@statementsApproveChangedText": {
+    "description": "statements.approveChangedText",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "was": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsApproveChangedTitle": "تغيّر المجموع وأنت تقرأ",
+  "@statementsApproveChangedTitle": {
+    "description": "statements.approveChangedTitle"
+  },
+  "statementsApproveDone": "أُقفل الكشف",
+  "@statementsApproveDone": {
+    "description": "statements.approveDone"
+  },
+  "statementsApproveGo": "وافق وأقفل الكشف",
+  "@statementsApproveGo": {
+    "description": "statements.approveGo"
+  },
+  "statementsApproveLabText": "إن وافقت الآن فتكلفتها تدخل كشف الشهر التالي باسم «تسوية».",
+  "@statementsApproveLabText": {
+    "description": "statements.approveLabText"
+  },
+  "statementsApproveLabTitle": "{count, plural, zero {لا أعمال بلا تكلفة مخبر} one {عمل واحد بلا تكلفة مخبر} two {عملان بلا تكلفة مخبر} few {{n} أعمال بلا تكلفة مخبر} many {{n} عملًا بلا تكلفة مخبر} other {{n} عمل بلا تكلفة مخبر}}",
+  "@statementsApproveLabTitle": {
+    "description": "statements.approveLabTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsApproveNoRule": "أوافق على حصة صفر: لا قاعدة لهذا الطبيب",
+  "@statementsApproveNoRule": {
+    "description": "statements.approveNoRule"
+  },
+  "statementsApproveNoRulePart": "أوافق على حصة صفر للأعمال التي لا قاعدة لها",
+  "@statementsApproveNoRulePart": {
+    "description": "statements.approveNoRulePart"
+  },
+  "statementsApproveText": "بعد الموافقة لا يتغيّر هذا الكشف، ولا يغيّره أحد. ما يصل لاحقًا يدخل كشف الشهر التالي باسم «تسوية».",
+  "@statementsApproveText": {
+    "description": "statements.approveText"
+  },
+  "statementsApproveTitle": "الموافقة على الكشف",
+  "@statementsApproveTitle": {
+    "description": "statements.approveTitle"
+  },
+  "statementsAttention": "{count, plural, zero {لا كشوف تنتظر الموافقة} one {كشف طبيب ينتظر الموافقة} two {كشفا طبيبين ينتظران الموافقة} few {{n} كشوف أطباء تنتظر الموافقة} many {{n} كشف طبيب تنتظر الموافقة} other {{n} كشف طبيب تنتظر الموافقة}}",
+  "@statementsAttention": {
+    "description": "statements.attention",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsBack": "رجوع إلى الكشوف",
+  "@statementsBack": {
+    "description": "statements.back"
+  },
+  "statementsCardNone": "لا كشف ينتظر الموافقة",
+  "@statementsCardNone": {
+    "description": "statements.cardNone"
+  },
+  "statementsCauseLab": "تكلفة مخبر لعمل {day}",
+  "@statementsCauseLab": {
+    "description": "statements.causeLab",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCauseLate": "إيصال متأخر {day}",
+  "@statementsCauseLate": {
+    "description": "statements.causeLate",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCauseRefund": "استرداد {day}",
+  "@statementsCauseRefund": {
+    "description": "statements.causeRefund",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCheckDiffers": "المقبوض في تقرير الإيراد لا يساوي ما في الكشف. أعد فتح الكشف، فإن بقي الفرق فتواصل مع شفاء قبل الموافقة.",
+  "@statementsCheckDiffers": {
+    "description": "statements.checkDiffers"
+  },
+  "statementsCheckLab": "تكلفة المخبر مسجلة لكل عمل يحتاجها",
+  "@statementsCheckLab": {
+    "description": "statements.checkLab"
+  },
+  "statementsCheckLabMissing": "أعمال بلا تكلفة مخبر مسجلة. حصته أعلى من حقه حتى تُسجَّل:",
+  "@statementsCheckLabMissing": {
+    "description": "statements.checkLabMissing"
+  },
+  "statementsCheckLabMore": "{count, plural, zero {لا أعمال أخرى} one {وعمل آخر} two {وعملان آخران} few {و{n} أعمال أخرى} many {و{n} عملًا آخر} other {و{n} عمل آخر}}",
+  "@statementsCheckLabMore": {
+    "description": "statements.checkLabMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCheckMatches": "المقبوض في تقرير الإيراد يساوي ما في الكشوف",
+  "@statementsCheckMatches": {
+    "description": "statements.checkMatches"
+  },
+  "statementsCheckRule": "لا قاعدة لهذا الطبيب، فحصته صفر. ضع قاعدة من «عمولة الأطباء».",
+  "@statementsCheckRule": {
+    "description": "statements.checkRule"
+  },
+  "statementsCheckRulePart": "أعمال قبل بدء القاعدة، فحصتها صفر. راجع تاريخ القاعدة في «عمولة الأطباء».",
+  "@statementsCheckRulePart": {
+    "description": "statements.checkRulePart"
+  },
+  "statementsCheckSession": "صندوق {name} · {day}",
+  "@statementsCheckSession": {
+    "description": "statements.checkSession",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCheckSessionMore": "{count, plural, zero {لا صناديق أخرى} one {وصندوق آخر} two {وصندوقان آخران} few {و{n} صناديق أخرى} many {و{n} صندوقًا آخر} other {و{n} صندوق آخر}}",
+  "@statementsCheckSessionMore": {
+    "description": "statements.checkSessionMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCheckSessions": "كل صناديق {month} مغلقة ومتزامنة",
+  "@statementsCheckSessions": {
+    "description": "statements.checkSessions",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsCheckSessionsOpen": "صناديق لم تُغلق في {month}. قد يصل منها قبض يغيّر الكشف:",
+  "@statementsCheckSessionsOpen": {
+    "description": "statements.checkSessionsOpen",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsChecksTitle": "قبل الموافقة",
+  "@statementsChecksTitle": {
+    "description": "statements.checksTitle"
+  },
+  "statementsColCollected": "المقبوض",
+  "@statementsColCollected": {
+    "description": "statements.colCollected"
+  },
+  "statementsColDay": "التاريخ",
+  "@statementsColDay": {
+    "description": "statements.colDay"
+  },
+  "statementsColLab": "تكلفة المخبر",
+  "@statementsColLab": {
+    "description": "statements.colLab"
+  },
+  "statementsColOwn": "الأصل",
+  "@statementsColOwn": {
+    "description": "statements.colOwn"
+  },
+  "statementsColPatient": "المريض",
+  "@statementsColPatient": {
+    "description": "statements.colPatient"
+  },
+  "statementsColPct": "النسبة",
+  "@statementsColPct": {
+    "description": "statements.colPct"
+  },
+  "statementsColShare": "الحصة",
+  "@statementsColShare": {
+    "description": "statements.colShare"
+  },
+  "statementsCollected": "المقبوض",
+  "@statementsCollected": {
+    "description": "statements.collected"
+  },
+  "statementsEmptyText": "تظهر الكشوف حين يكون للطبيب عمل مقبوض. ضع قاعدة لكل طبيب من «الحسابات»، ثم «عمولة الأطباء».",
+  "@statementsEmptyText": {
+    "description": "statements.emptyText"
+  },
+  "statementsEmptyTitle": "لا كشوف في هذا الشهر",
+  "@statementsEmptyTitle": {
+    "description": "statements.emptyTitle"
+  },
+  "statementsErrorText": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل.",
+  "@statementsErrorText": {
+    "description": "statements.errorText"
+  },
+  "statementsErrorTitle": "تعذّر فتح الصفحة",
+  "@statementsErrorTitle": {
+    "description": "statements.errorTitle"
+  },
+  "statementsFailEarlier": "وافق على كشف {month} أولًا.",
+  "@statementsFailEarlier": {
+    "description": "statements.failEarlier",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsFailForbidden": "لم تعد لك هذه الصلاحية. راجع المالك.",
+  "@statementsFailForbidden": {
+    "description": "statements.failForbidden"
+  },
+  "statementsFailMonthOpen": "الشهر لم ينتهِ بعد، فلا يُوافق على كشفه.",
+  "@statementsFailMonthOpen": {
+    "description": "statements.failMonthOpen"
+  },
+  "statementsFailOffline": "لم يصل الرد. قد يكون الطلب وصل: أعد المحاولة، ولن يُسجَّل مرتين.",
+  "@statementsFailOffline": {
+    "description": "statements.failOffline"
+  },
+  "statementsFailOther": "لم يُنفَّذ الطلب. أغلق النافذة وافتح الكشف من جديد.",
+  "@statementsFailOther": {
+    "description": "statements.failOther"
+  },
+  "statementsGoneText": "لم يبدأ الطبيب عمله بعد في هذا الشهر، أو أن الشهر لم يأتِ.",
+  "@statementsGoneText": {
+    "description": "statements.goneText"
+  },
+  "statementsGoneTitle": "لا كشف لهذا الشهر",
+  "@statementsGoneTitle": {
+    "description": "statements.goneTitle"
+  },
+  "statementsLabFull": "تكلفة المخبر تُطرح قبل النسبة",
+  "@statementsLabFull": {
+    "description": "statements.labFull"
+  },
+  "statementsLabOff": "المخبر على العيادة",
+  "@statementsLabOff": {
+    "description": "statements.labOff"
+  },
+  "statementsLabPart": "{pct} بالمئة من تكلفة المخبر تُطرح قبل النسبة",
+  "@statementsLabPart": {
+    "description": "statements.labPart",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLadderAdjustments": "تسويات من أشهر سابقة",
+  "@statementsLadderAdjustments": {
+    "description": "statements.ladderAdjustments"
+  },
+  "statementsLadderAfterLab": "الباقي بعد المخبر",
+  "@statementsLadderAfterLab": {
+    "description": "statements.ladderAfterLab"
+  },
+  "statementsLadderCarried": "يُنقل إلى {month}",
+  "@statementsLadderCarried": {
+    "description": "statements.ladderCarried",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLadderCarriedIn": "سالب منقول من شهر سابق",
+  "@statementsLadderCarriedIn": {
+    "description": "statements.ladderCarriedIn"
+  },
+  "statementsLadderCollected": "المقبوض من أعماله",
+  "@statementsLadderCollected": {
+    "description": "statements.ladderCollected"
+  },
+  "statementsLadderDue": "المستحق له",
+  "@statementsLadderDue": {
+    "description": "statements.ladderDue"
+  },
+  "statementsLadderLab": "تكلفة المخبر المطروحة",
+  "@statementsLadderLab": {
+    "description": "statements.ladderLab"
+  },
+  "statementsLadderLeft": "الباقي",
+  "@statementsLadderLeft": {
+    "description": "statements.ladderLeft"
+  },
+  "statementsLadderOwn": "حصته من أعمال الشهر",
+  "@statementsLadderOwn": {
+    "description": "statements.ladderOwn"
+  },
+  "statementsLadderPaid": "دُفع",
+  "@statementsLadderPaid": {
+    "description": "statements.ladderPaid"
+  },
+  "statementsLadderPct": "نسبته {pct} بالمئة",
+  "@statementsLadderPct": {
+    "description": "statements.ladderPct",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLadderShare": "حصته",
+  "@statementsLadderShare": {
+    "description": "statements.ladderShare"
+  },
+  "statementsLadderShareOf": "حصته: {pct} بالمئة",
+  "@statementsLadderShareOf": {
+    "description": "statements.ladderShareOf",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLadderSoFar": "حصته حتى الآن",
+  "@statementsLadderSoFar": {
+    "description": "statements.ladderSoFar"
+  },
+  "statementsLadderTitle": "الحساب",
+  "@statementsLadderTitle": {
+    "description": "statements.ladderTitle"
+  },
+  "statementsLeft": "بقي {amount}",
+  "@statementsLeft": {
+    "description": "statements.left",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLinesFailed": "لم تصل بقية المبالغ. أعد المحاولة.",
+  "@statementsLinesFailed": {
+    "description": "statements.linesFailed"
+  },
+  "statementsLinesRest": "أظهر الباقي ({n})",
+  "@statementsLinesRest": {
+    "description": "statements.linesRest",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLinesText": "{count, plural, zero {لا مبالغ في هذا الشهر.} one {مبلغ واحد، والاسترداد بالسالب. «الأصل» ما دفعه المريض بعملته.} two {مبلغان، والاسترداد بالسالب. «الأصل» ما دفعه المريض بعملته.} few {{n} مبالغ، والاسترداد بالسالب. «الأصل» ما دفعه المريض بعملته.} many {{n} مبلغًا، والاسترداد بالسالب. «الأصل» ما دفعه المريض بعملته.} other {{n} مبلغ، والاسترداد بالسالب. «الأصل» ما دفعه المريض بعملته.}}",
+  "@statementsLinesText": {
+    "description": "statements.linesText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsLinesTitle": "ما قُبض من أعماله",
+  "@statementsLinesTitle": {
+    "description": "statements.linesTitle"
+  },
+  "statementsLive": "يرى أرقام الشهر المفتوح",
+  "@statementsLive": {
+    "description": "statements.live"
+  },
+  "statementsLiveFailed": "لم يُحفظ. أعد المحاولة.",
+  "@statementsLiveFailed": {
+    "description": "statements.liveFailed"
+  },
+  "statementsLiveText": "يراها من «كشفي» مع كلمة «غير نهائي». لا يراها غيره.",
+  "@statementsLiveText": {
+    "description": "statements.liveText"
+  },
+  "statementsLoading": "جارٍ حساب الحصص…",
+  "@statementsLoading": {
+    "description": "statements.loading"
+  },
+  "statementsMineBack": "رجوع إلى كشفي",
+  "@statementsMineBack": {
+    "description": "statements.mineBack"
+  },
+  "statementsMineCard": "حصتك من كل شهر بعد موافقة المالك",
+  "@statementsMineCard": {
+    "description": "statements.mineCard"
+  },
+  "statementsMineCollected": "المقبوض من أعمالك",
+  "@statementsMineCollected": {
+    "description": "statements.mineCollected"
+  },
+  "statementsMineDue": "المستحق لك",
+  "@statementsMineDue": {
+    "description": "statements.mineDue"
+  },
+  "statementsMineEmptyText": "يظهر كشفك هنا بعد أن ينتهي شهرك الأول ويوافق عليه المالك.",
+  "@statementsMineEmptyText": {
+    "description": "statements.mineEmptyText"
+  },
+  "statementsMineEmptyTitle": "لا كشف بعد",
+  "@statementsMineEmptyTitle": {
+    "description": "statements.mineEmptyTitle"
+  },
+  "statementsMineGoneText": "لم يوافق المالك على هذا الشهر بعد، أو أغلق عرض الشهر المفتوح لك.",
+  "@statementsMineGoneText": {
+    "description": "statements.mineGoneText"
+  },
+  "statementsMineLines": "ما قُبض من أعمالك",
+  "@statementsMineLines": {
+    "description": "statements.mineLines"
+  },
+  "statementsMineNegativeText": "حصتك سالبة: ما استُرد أكثر مما قُبض. يُنقل المبلغ إلى كشف {month}.",
+  "@statementsMineNegativeText": {
+    "description": "statements.mineNegativeText",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsMineNoRuleText": "يحدّد المالك نسبتك من «عمولة الأطباء».",
+  "@statementsMineNoRuleText": {
+    "description": "statements.mineNoRuleText"
+  },
+  "statementsMineNoRuleTitle": "لم تُحدَّد حصتك بعد",
+  "@statementsMineNoRuleTitle": {
+    "description": "statements.mineNoRuleTitle"
+  },
+  "statementsMineNotFinalText": "تتغير مع كل قبض أو استرداد حتى يوافق المالك على الشهر.",
+  "@statementsMineNotFinalText": {
+    "description": "statements.mineNotFinalText"
+  },
+  "statementsMineNotFinalTitle": "أرقام غير نهائية",
+  "@statementsMineNotFinalTitle": {
+    "description": "statements.mineNotFinalTitle"
+  },
+  "statementsMineOffline": "كشفك كما وصل {time}.",
+  "@statementsMineOffline": {
+    "description": "statements.mineOffline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsMineOwn": "حصتك من أعمال الشهر",
+  "@statementsMineOwn": {
+    "description": "statements.mineOwn"
+  },
+  "statementsMinePaid": "دُفع {amount}",
+  "@statementsMinePaid": {
+    "description": "statements.minePaid",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsMinePct": "نسبتك {pct} بالمئة",
+  "@statementsMinePct": {
+    "description": "statements.minePct",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsMineShare": "حصتك",
+  "@statementsMineShare": {
+    "description": "statements.mineShare"
+  },
+  "statementsMineShareOf": "حصتك: {pct} بالمئة",
+  "@statementsMineShareOf": {
+    "description": "statements.mineShareOf",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsMineSoFar": "حصتك حتى الآن",
+  "@statementsMineSoFar": {
+    "description": "statements.mineSoFar"
+  },
+  "statementsMineText": "حصتك من كل شهر بعد موافقة المالك. لا يرى طبيب كشف غيره.",
+  "@statementsMineText": {
+    "description": "statements.mineText"
+  },
+  "statementsMineTitle": "كشفي",
+  "@statementsMineTitle": {
+    "description": "statements.mineTitle"
+  },
+  "statementsMineTotal": "حصتك",
+  "@statementsMineTotal": {
+    "description": "statements.mineTotal"
+  },
+  "statementsMonth": "الشهر",
+  "@statementsMonth": {
+    "description": "statements.month"
+  },
+  "statementsMonthOpen": "{month} (مفتوح)",
+  "@statementsMonthOpen": {
+    "description": "statements.monthOpen",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsNegativeText": "الحصة سالبة: ما استُرد أكثر مما قُبض. يُنقل المبلغ إلى كشف {month}.",
+  "@statementsNegativeText": {
+    "description": "statements.negativeText",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsNegativeTitle": "لا دفع في هذا الشهر",
+  "@statementsNegativeTitle": {
+    "description": "statements.negativeTitle"
+  },
+  "statementsNoPatient": "ملف غير مفتوح لك",
+  "@statementsNoPatient": {
+    "description": "statements.noPatient"
+  },
+  "statementsOffline": "الكشوف كما وصلت {time}. الموافقة والدفع يحتاجان اتصالًا.",
+  "@statementsOffline": {
+    "description": "statements.offline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsOfflineEmpty": "الحصص تُحسب على الخادم. تظهر حين يعود الاتصال.",
+  "@statementsOfflineEmpty": {
+    "description": "statements.offlineEmpty"
+  },
+  "statementsOpenMonthText": "الأرقام تتغير مع كل قبض. تصير الموافقة ممكنة من {day}.",
+  "@statementsOpenMonthText": {
+    "description": "statements.openMonthText",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsOpenMonthTitle": "الشهر لم ينتهِ",
+  "@statementsOpenMonthTitle": {
+    "description": "statements.openMonthTitle"
+  },
+  "statementsOpenOne": "افتح الكشف",
+  "@statementsOpenOne": {
+    "description": "statements.openOne"
+  },
+  "statementsOpenOneOf": "افتح كشف {name} عن {month}",
+  "@statementsOpenOneOf": {
+    "description": "statements.openOneOf",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsOrderGo": "افتح كشف {month}",
+  "@statementsOrderGo": {
+    "description": "statements.orderGo",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsOrderText": "كشوف الطبيب تُقفل بالترتيب، حتى تقع كل تسوية في مكانها.",
+  "@statementsOrderText": {
+    "description": "statements.orderText"
+  },
+  "statementsOrderTitle": "وافق على {month} أولًا",
+  "@statementsOrderTitle": {
+    "description": "statements.orderTitle",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsOwnerText": "تظهر «سجّل دفعة» هنا بعد أن يوافق.",
+  "@statementsOwnerText": {
+    "description": "statements.ownerText"
+  },
+  "statementsOwnerTitle": "الموافقة للمالك",
+  "@statementsOwnerTitle": {
+    "description": "statements.ownerTitle"
+  },
+  "statementsPay": "سجّل دفعة",
+  "@statementsPay": {
+    "description": "statements.pay"
+  },
+  "statementsPayAbove": "أكثر من الباقي له",
+  "@statementsPayAbove": {
+    "description": "statements.payAbove"
+  },
+  "statementsPayAmount": "المبلغ",
+  "@statementsPayAmount": {
+    "description": "statements.payAmount"
+  },
+  "statementsPayCloses": "يُقفل الكشف كاملًا.",
+  "@statementsPayCloses": {
+    "description": "statements.payCloses"
+  },
+  "statementsPayClosesLess": "يُقفل الكشف كاملًا. الكسر {amount} يبقى للعيادة ويدخل تقرير التقريب.",
+  "@statementsPayClosesLess": {
+    "description": "statements.payClosesLess",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayClosesMore": "يُقفل الكشف كاملًا. الكسر {amount} تزيده العيادة ويدخل تقرير التقريب.",
+  "@statementsPayClosesMore": {
+    "description": "statements.payClosesMore",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayCurrency": "العملة",
+  "@statementsPayCurrency": {
+    "description": "statements.payCurrency"
+  },
+  "statementsPayDone": "سُجّلت الدفعة",
+  "@statementsPayDone": {
+    "description": "statements.payDone"
+  },
+  "statementsPayDrawer": "من صندوقي المفتوح",
+  "@statementsPayDrawer": {
+    "description": "statements.payDrawer"
+  },
+  "statementsPayDrawerNone": "لا صندوق مفتوح باسمك الآن. افتحه من «صندوقي»، أو سجّل الدفعة من خارج الصندوق.",
+  "@statementsPayDrawerNone": {
+    "description": "statements.payDrawerNone"
+  },
+  "statementsPayDrawerPlain": "تظهر في تقرير إغلاقه باسم «حصة طبيب».",
+  "@statementsPayDrawerPlain": {
+    "description": "statements.payDrawerPlain"
+  },
+  "statementsPayDrawerText": "صندوق {name} · {branch}. تظهر في تقرير إغلاقه باسم «حصة طبيب».",
+  "@statementsPayDrawerText": {
+    "description": "statements.payDrawerText",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayGo": "سجّل الدفعة",
+  "@statementsPayGo": {
+    "description": "statements.payGo"
+  },
+  "statementsPayLeft": "الباقي له",
+  "@statementsPayLeft": {
+    "description": "statements.payLeft"
+  },
+  "statementsPayNoRateText": "سجّل السعر من «أسعار الصرف» أو ادفع بعملة أخرى. لا نستعمل سعر أمس.",
+  "@statementsPayNoRateText": {
+    "description": "statements.payNoRateText"
+  },
+  "statementsPayNoRateTitle": "لا سعر إعطاء اليوم لعملة: {currency}",
+  "@statementsPayNoRateTitle": {
+    "description": "statements.payNoRateTitle",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayNote": "ملاحظة",
+  "@statementsPayNote": {
+    "description": "statements.payNote"
+  },
+  "statementsPayNoteNeeded": "مطلوبة: كيف دُفعت، مثل رقم الحوالة.",
+  "@statementsPayNoteNeeded": {
+    "description": "statements.payNoteNeeded"
+  },
+  "statementsPayOutside": "من خارج الصندوق",
+  "@statementsPayOutside": {
+    "description": "statements.payOutside"
+  },
+  "statementsPayOutsideText": "حوالة أو نقد لم يمرّ على الصندوق. لا يتغيّر رصيد أي صندوق.",
+  "@statementsPayOutsideText": {
+    "description": "statements.payOutsideText"
+  },
+  "statementsPayPreviewFailed": "لم يصل الحساب من الخادم.",
+  "@statementsPayPreviewFailed": {
+    "description": "statements.payPreviewFailed"
+  },
+  "statementsPayRate": "سعر الإعطاء اليوم {rate} {symbol} لكل {unit}. المبلغ يعادل {amount}.",
+  "@statementsPayRate": {
+    "description": "statements.payRate",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayRateChanged": "تغيّر سعر الإعطاء. راجع المبلغ ثم سجّل الدفعة.",
+  "@statementsPayRateChanged": {
+    "description": "statements.payRateChanged"
+  },
+  "statementsPayShortGo": "ادفع {amount} الآن",
+  "@statementsPayShortGo": {
+    "description": "statements.payShortGo",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayShortHidden": "لا يكفي ما في صندوقك",
+  "@statementsPayShortHidden": {
+    "description": "statements.payShortHidden"
+  },
+  "statementsPayShortPlain": "ادفع مبلغًا أقل، أو اختر عملة أخرى، أو «من خارج الصندوق».",
+  "@statementsPayShortPlain": {
+    "description": "statements.payShortPlain"
+  },
+  "statementsPayShortText": "ادفع هذا القدر الآن والباقي لاحقًا، أو اختر عملة أخرى، أو «من خارج الصندوق».",
+  "@statementsPayShortText": {
+    "description": "statements.payShortText"
+  },
+  "statementsPayShortTitle": "في صندوقك {amount} فقط",
+  "@statementsPayShortTitle": {
+    "description": "statements.payShortTitle",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPaySource": "من أين تُدفع",
+  "@statementsPaySource": {
+    "description": "statements.paySource"
+  },
+  "statementsPayStale": "سُجّل شيء آخر على هذا الكشف وأنت تكتب. راجع الباقي ثم سجّل الدفعة.",
+  "@statementsPayStale": {
+    "description": "statements.payStale"
+  },
+  "statementsPayTitle": "تسجيل دفعة",
+  "@statementsPayTitle": {
+    "description": "statements.payTitle"
+  },
+  "statementsPayTooSmall": "المبلغ أصغر من أصغر ورقة في هذه العملة. اختر عملة أخرى.",
+  "@statementsPayTooSmall": {
+    "description": "statements.payTooSmall"
+  },
+  "statementsPayUnit": "لا تُدفع هذه القيمة نقدًا. أقرب مبلغ ممكن {amount}.",
+  "@statementsPayUnit": {
+    "description": "statements.payUnit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayUnitGo": "اجعله {amount}",
+  "@statementsPayUnitGo": {
+    "description": "statements.payUnitGo",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayWorking": "جارٍ حساب المبلغ…",
+  "@statementsPayWorking": {
+    "description": "statements.payWorking"
+  },
+  "statementsPayoutDrawer": "من الصندوق",
+  "@statementsPayoutDrawer": {
+    "description": "statements.payoutDrawer"
+  },
+  "statementsPayoutEquals": "تعادل {amount} بسعر {rate}",
+  "@statementsPayoutEquals": {
+    "description": "statements.payoutEquals",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayoutFraction": "أقفلت الكشف، والكسر {amount} في تقرير التقريب",
+  "@statementsPayoutFraction": {
+    "description": "statements.payoutFraction",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayoutOutside": "خارج الصندوق",
+  "@statementsPayoutOutside": {
+    "description": "statements.payoutOutside"
+  },
+  "statementsPayoutReversed": "عُكست {day} · {reason}",
+  "@statementsPayoutReversed": {
+    "description": "statements.payoutReversed",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPayoutsHidden": "لا يرى الدعم ما دُفع للأطباء.",
+  "@statementsPayoutsHidden": {
+    "description": "statements.payoutsHidden"
+  },
+  "statementsPayoutsNone": "لم يُدفع شيء بعد.",
+  "@statementsPayoutsNone": {
+    "description": "statements.payoutsNone"
+  },
+  "statementsPayoutsTitle": "الدفعات",
+  "@statementsPayoutsTitle": {
+    "description": "statements.payoutsTitle"
+  },
+  "statementsPercent": "{n} بالمئة",
+  "@statementsPercent": {
+    "description": "statements.percent",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsPrint": "اطبع",
+  "@statementsPrint": {
+    "description": "statements.print"
+  },
+  "statementsPrintFailed": "لم تُفتح الطباعة. أعد المحاولة.",
+  "@statementsPrintFailed": {
+    "description": "statements.printFailed"
+  },
+  "statementsReverse": "اعكس الدفعة",
+  "@statementsReverse": {
+    "description": "statements.reverse"
+  },
+  "statementsReverseAlready": "عُكست هذه الدفعة من قبل.",
+  "@statementsReverseAlready": {
+    "description": "statements.reverseAlready"
+  },
+  "statementsReverseDone": "عُكست الدفعة",
+  "@statementsReverseDone": {
+    "description": "statements.reverseDone"
+  },
+  "statementsReverseDrawer": "تبقى الدفعة في السجل، ويعود مبلغها اليوم إلى صندوقك المفتوح. ويعود إلى الباقي للطبيب.",
+  "@statementsReverseDrawer": {
+    "description": "statements.reverseDrawer"
+  },
+  "statementsReverseNoSession": "لا صندوق مفتوح باسمك يعود إليه المبلغ. افتحه من «صندوقي» ثم أعد المحاولة.",
+  "@statementsReverseNoSession": {
+    "description": "statements.reverseNoSession"
+  },
+  "statementsReverseOf": "اعكس دفعة {amount} يوم {day}",
+  "@statementsReverseOf": {
+    "description": "statements.reverseOf",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsReverseOutside": "تبقى الدفعة في السجل، وتُسجَّل دفعة معاكسة لها خارج الصندوق. يعود المبلغ إلى الباقي للطبيب.",
+  "@statementsReverseOutside": {
+    "description": "statements.reverseOutside"
+  },
+  "statementsReverseReason": "السبب",
+  "@statementsReverseReason": {
+    "description": "statements.reverseReason"
+  },
+  "statementsReverseReasonHint": "مطلوب ويُحفظ في السجل.",
+  "@statementsReverseReasonHint": {
+    "description": "statements.reverseReasonHint"
+  },
+  "statementsReverseTitle": "عكس الدفعة",
+  "@statementsReverseTitle": {
+    "description": "statements.reverseTitle"
+  },
+  "statementsRuleNone": "لا قاعدة حصة",
+  "@statementsRuleNone": {
+    "description": "statements.ruleNone"
+  },
+  "statementsRulePct": "{pct} بالمئة من {day}",
+  "@statementsRulePct": {
+    "description": "statements.rulePct",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsRuleThen": "ثم {rule}",
+  "@statementsRuleThen": {
+    "description": "statements.ruleThen",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsSectionDoctors": "حصص الأطباء",
+  "@statementsSectionDoctors": {
+    "description": "statements.sectionDoctors"
+  },
+  "statementsSelfText": "يسجّل دفعته المالك أو محاسب آخر.",
+  "@statementsSelfText": {
+    "description": "statements.selfText"
+  },
+  "statementsSelfTitle": "هذا كشفك أنت",
+  "@statementsSelfTitle": {
+    "description": "statements.selfTitle"
+  },
+  "statementsShare": "الحصة",
+  "@statementsShare": {
+    "description": "statements.share"
+  },
+  "statementsSigned": "وافق {name} {day}",
+  "@statementsSigned": {
+    "description": "statements.signed",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsSignedPlain": "تمت الموافقة {day}",
+  "@statementsSignedPlain": {
+    "description": "statements.signedPlain",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsSoFar": "حتى اليوم",
+  "@statementsSoFar": {
+    "description": "statements.soFar"
+  },
+  "statementsStateApproved": "وافق عليه المالك",
+  "@statementsStateApproved": {
+    "description": "statements.stateApproved"
+  },
+  "statementsStateCarried": "سالب، يُنقل",
+  "@statementsStateCarried": {
+    "description": "statements.stateCarried"
+  },
+  "statementsStateNoRule": "لا قاعدة",
+  "@statementsStateNoRule": {
+    "description": "statements.stateNoRule"
+  },
+  "statementsStateNotFinal": "غير نهائي",
+  "@statementsStateNotFinal": {
+    "description": "statements.stateNotFinal"
+  },
+  "statementsStateOpen": "الشهر لم ينتهِ",
+  "@statementsStateOpen": {
+    "description": "statements.stateOpen"
+  },
+  "statementsStatePaid": "مدفوع",
+  "@statementsStatePaid": {
+    "description": "statements.statePaid"
+  },
+  "statementsStatePartly": "دُفع بعضه",
+  "@statementsStatePartly": {
+    "description": "statements.statePartly"
+  },
+  "statementsStateReady": "جاهز للموافقة",
+  "@statementsStateReady": {
+    "description": "statements.stateReady"
+  },
+  "statementsStateWaits": "ينتظر شهرًا أسبق",
+  "@statementsStateWaits": {
+    "description": "statements.stateWaits"
+  },
+  "statementsText": "حصة كل طبيب مما قُبض من أعماله، من كل الفروع.",
+  "@statementsText": {
+    "description": "statements.text"
+  },
+  "statementsTileApproved": "من الكشوف الموافق عليها",
+  "@statementsTileApproved": {
+    "description": "statements.tileApproved"
+  },
+  "statementsTileAwaiting": "وينتظر الموافقة {amount}",
+  "@statementsTileAwaiting": {
+    "description": "statements.tileAwaiting",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsTileHidden": "لا يراه الدعم",
+  "@statementsTileHidden": {
+    "description": "statements.tileHidden"
+  },
+  "statementsTileLeft": "بقي للدفع",
+  "@statementsTileLeft": {
+    "description": "statements.tileLeft"
+  },
+  "statementsTilePaid": "دُفع",
+  "@statementsTilePaid": {
+    "description": "statements.tilePaid"
+  },
+  "statementsTilePaidNote": "بسعر الإعطاء يوم كل دفعة",
+  "@statementsTilePaidNote": {
+    "description": "statements.tilePaidNote"
+  },
+  "statementsTileShares": "مجموع الحصص",
+  "@statementsTileShares": {
+    "description": "statements.tileShares"
+  },
+  "statementsTimeoutText": "الحساب أطول من المعتاد الآن. أعد المحاولة بعد قليل.",
+  "@statementsTimeoutText": {
+    "description": "statements.timeoutText"
+  },
+  "statementsTitle": "كشوف الأطباء",
+  "@statementsTitle": {
+    "description": "statements.title"
+  },
+  "statementsWaitingText": "افتح الكشف وراجعه، ثم وافق. لا يُدفع كشف قبل الموافقة عليه.",
+  "@statementsWaitingText": {
+    "description": "statements.waitingText"
+  },
+  "statementsWaitingTitle": "{count, plural, zero {لا كشوف تنتظر موافقتك} one {كشف واحد ينتظر موافقتك} two {كشفان ينتظران موافقتك} few {{n} كشوف تنتظر موافقتك} many {{n} كشفًا تنتظر موافقتك} other {{n} كشف تنتظر موافقتك}}",
+  "@statementsWaitingTitle": {
+    "description": "statements.waitingTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
   },
   "templatesAdvice": "نصائح تُضاف إلى الخطة",
   "@templatesAdvice": {

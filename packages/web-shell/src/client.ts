@@ -36,6 +36,8 @@ const LONGER: readonly { path: RegExp; answer: number; whole: number }[] = [
   // A file's chunk, and its commit (A-07-14).
   { path: /^\/files\/uploads\/[^/]+\/(?:chunks\/\d+|commit)$/, answer: CHUNK_MS, whole: CHUNK_MS },
   { path: /^\/files\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
+  // A range of an export's part (A-12-06).
+  { path: /^\/clinic\/exports\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
 ];
 const USUAL = { answer: ANSWER_MS, whole: WHOLE_MS };
 

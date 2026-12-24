@@ -11,6 +11,7 @@ import type { ReportsHome } from '../data.ts';
 import type { Filters } from '../filters.ts';
 import { cellText, changeOf, countText, wasText } from '../format.ts';
 import { useWords } from '../frame.tsx';
+import { useStatementsText } from '../statements/words.ts';
 import { labelOf, REPORT_WORDS, type ReportKey, useReportingText } from '../text.ts';
 
 type Card = Schemas['ReportCard'];
@@ -27,6 +28,9 @@ const SECTIONS: readonly { title: ReportingKey; keys: readonly ReportKey[] }[] =
 const FOCUS =
   'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus';
 
+const CARD = `flex min-w-0 flex-col gap-1 rounded-surface border border-border-default bg-bg-surface p-4 text-text-default no-underline transition-colors duration-(--shifa-motion-duration-fast) motion-reduce:transition-none hover:border-border-strong hover:bg-selection-subtle ${FOCUS}`;
+const CHIP = `flex min-h-(--shifa-size-control-md) items-center gap-2 rounded-control border border-status-warning-border bg-status-warning-bg px-3 text-data leading-body text-status-warning-fg no-underline hover:underline max-md:min-h-(--shifa-size-control-lg) ${FOCUS}`;
+
 function ReportCardLink({ card: { key, figure } }: { card: Card }) {
   const words = useWords();
   const { text } = words;
@@ -42,12 +46,7 @@ function ReportCardLink({ card: { key, figure } }: { card: Card }) {
             .join(' · ')
         : text(now);
   return (
-    <Link
-      to="/reports/$key"
-      params={{ key }}
-      data-testid={`report-card-${key}`}
-      className={`flex min-w-0 flex-col gap-1 rounded-surface border border-border-default bg-bg-surface p-4 text-text-default no-underline transition-colors duration-(--shifa-motion-duration-fast) motion-reduce:transition-none hover:border-border-strong hover:bg-selection-subtle ${FOCUS}`}
-    >
+    <Link to="/reports/$key" params={{ key }} data-testid={`report-card-${key}`} className={CARD}>
       <span className="flex items-center justify-between gap-3">
         <span className="text-body leading-heading font-medium">
           {text(REPORT_WORDS[key].title)}
@@ -64,7 +63,44 @@ function ReportCardLink({ card: { key, figure } }: { card: Card }) {
   );
 }
 
-/** What each asks to look at; statements to approve come with their own screens (A-12-06). */
+/**
+ * «كشوف الأطباء» and «كشفي» (A-12-06): how many wait for approval, which the home says without
+ * working out a share.
+ */
+export function StatementCards({ waiting, mine }: { waiting: number | null; mine: boolean }) {
+  const text = useStatementsText();
+  const title = useId();
+  if (waiting === null && !mine) return null;
+  const card = (to: '/reports/statements' | '/reports/mine', name: string, caption: string) => (
+    <Link to={to} className={CARD}>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-body leading-heading font-medium">{name}</span>
+        <Icon name="caret-forward" />
+      </span>
+      <span className="text-caption leading-body text-text-muted tabular-nums">{caption}</span>
+    </Link>
+  );
+  return (
+    <section aria-labelledby={title} className="flex flex-col gap-3">
+      <h2 id={title} className="m-0 text-body leading-heading font-medium text-text-muted">
+        {text('sectionDoctors')}
+      </h2>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {waiting !== null &&
+          card(
+            '/reports/statements',
+            text('title'),
+            waiting === 0
+              ? text('cardNone')
+              : text('attention', { count: waiting, n: countText(waiting) }),
+          )}
+        {mine && card('/reports/mine', text('mineTitle'), text('mineCard'))}
+      </div>
+    </section>
+  );
+}
+
+/** What each report's item asks to look at. */
 const ATTENTION: Partial<Record<Attention['key'], { word: ReportingKey; icon: IconName }>> = {
   overdue: { word: 'attentionOverdue', icon: 'phone' },
   session_difference: { word: 'attentionSessions', icon: 'banknote' },
@@ -92,6 +128,7 @@ export function AttentionStrip({
   change: (part: Partial<Filters>) => void;
 }) {
   const text = useReportingText();
+  const statements = useStatementsText();
   const title = useId();
   const shown = items.flatMap((item) => {
     const look = ATTENTION[item.key];
@@ -99,13 +136,23 @@ export function AttentionStrip({
       ? [{ ...look, ...item, report: item.report }]
       : [];
   });
-  if (shown.length === 0) return null;
+  // The statements have a page of their own, not a report.
+  const waiting = items.find((item) => item.key === 'unapproved')?.count ?? 0;
+  if (shown.length === 0 && waiting === 0) return null;
   return (
     <section aria-labelledby={title} className="flex flex-col gap-3">
       <h2 id={title} className="m-0 text-body leading-heading font-medium text-text-muted">
         {text('attentionTitle')}
       </h2>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {waiting > 0 && (
+          <li className="max-md:w-full">
+            <Link to="/reports/statements" className={CHIP}>
+              <Icon name="file-text" />
+              {statements('attention', { count: waiting, n: countText(waiting) })}
+            </Link>
+          </li>
+        )}
         {shown.map(({ key, word, icon, count, report }) => (
           <li key={key} className="max-md:w-full">
             <Link
@@ -114,7 +161,7 @@ export function AttentionStrip({
               onClick={() => {
                 change({ branchId: null, memberId: null, ...countedOver(key, today) });
               }}
-              className={`flex min-h-(--shifa-size-control-md) items-center gap-2 rounded-control border border-status-warning-border bg-status-warning-bg px-3 text-data leading-body text-status-warning-fg no-underline hover:underline max-md:min-h-(--shifa-size-control-lg) ${FOCUS}`}
+              className={CHIP}
             >
               <Icon name={icon} />
               {text(word, { count, n: countText(count) })}

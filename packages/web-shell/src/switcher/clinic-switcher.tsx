@@ -31,8 +31,10 @@ import {
 import { useState } from 'react';
 import { type MyClinic, useMyClinics } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
+import { exportsOnly } from '../chooser/chooser-cards.tsx';
 import { lastActive, listOf, ROLE_TEXT } from '../chooser/chooser-text.ts';
 import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switch.ts';
+import { useExportText } from '../clinic-export/text.ts';
 import type { SessionView } from '../session.ts';
 import { useText } from '../text.ts';
 
@@ -58,7 +60,7 @@ export const PROBLEM: Record<
 };
 
 /** Roles in two or more branches and none tenant-wide: the branch step. */
-const needsBranch = (c: MyClinic) => !c.tenantWide && c.branches.length > 1;
+const needsBranch = (c: MyClinic) => !exportsOnly(c) && !c.tenantWide && c.branches.length > 1;
 
 /** The branches offered for the current clinic: none for a solo clinic. */
 function branchOptions(c: MyClinic): { id: string; name: string | null }[] {
@@ -69,6 +71,7 @@ function branchOptions(c: MyClinic): { id: string; name: string | null }[] {
 
 export function ClinicSwitcher({ session }: { session: SessionView }) {
   const text = useText();
+  const exportText = useExportText();
   const phone = useIsPhone();
   const toast = useToast();
   const clinics = useMyClinics(session);
@@ -101,7 +104,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
       setOpen(false);
       const to = list.find((c) => c.tenantId === tenantId);
       if (!to) return;
-      const branch = branchName(to, branchId);
+      const branch = exportsOnly(to) ? '' : branchName(to, branchId);
       toast.show({
         type: 'success',
         title: text('switcherNowIn', { clinic: to.name }),
@@ -117,9 +120,12 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
     return <span className="min-w-0 truncate text-data font-medium">{here.name}</span>;
   }
 
+  // A suspended clinic its owner may still export opens that page alone (A-12-06).
+  const isOff = (c: MyClinic) =>
+    (!c.selectable && !exportsOnly(c)) || flow.suspended.has(c.tenantId);
   const roles = (c: MyClinic) => listOf(c.roles.map((r) => text(ROLE_TEXT[r])));
   const describe = (c: MyClinic) => {
-    if (!c.selectable) return text('switcherSuspendedLine');
+    if (exportsOnly(c)) return exportText('chooserExport');
     const scope = c.solo
       ? []
       : c.tenantWide
@@ -137,7 +143,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const pickClinic = (tenantId: string) => {
     if (flow.busy || tenantId === here.tenantId) return;
     const c = list.find((x) => x.tenantId === tenantId);
-    if (!c?.selectable || flow.suspended.has(tenantId)) return;
+    if (!c || isOff(c)) return;
     flow.clear();
     if (needsBranch(c)) {
       setStep(tenantId);
@@ -233,14 +239,15 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
                 onValueChange={pickClinic}
               >
                 {list.map((c) => {
-                  const off = !c.selectable || flow.suspended.has(c.tenantId);
+                  const off = isOff(c);
                   return (
                     <MenuRadioItem
                       key={c.tenantId}
                       value={c.tenantId}
                       avatar={c.name}
                       description={off ? text('switcherSuspendedLine') : describe(c)}
-                      {...(off ? { badge: text('chooserSuspended'), disabled: true } : {})}
+                      {...(off || exportsOnly(c) ? { badge: text('chooserSuspended') } : {})}
+                      {...(off ? { disabled: true } : {})}
                       busy={busy(c.tenantId)}
                       busyLabel={text('switcherBusy')}
                       checkedLabel={text('switcherCurrent')}

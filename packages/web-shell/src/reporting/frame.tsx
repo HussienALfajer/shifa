@@ -1,6 +1,6 @@
 // The reports' pages and what they share (slice A-12-05; drawings `A12Home`, `A12Report`,
-// `A12Files`): who reads and in which branches, the tabs «التقارير» and «ملفاتي» (with
-// `reports.export` only) and the cards that stand where a page would be.
+// `A12Files`): who reads and in which branches, the tabs of the pages they have («التقارير»,
+// «كشوف الأطباء», «كشفي», «ملفاتي») and the cards that stand where a page would be.
 import {
   Button,
   Callout,
@@ -26,6 +26,7 @@ import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { kindOf, type ReportsAccess, reportsAccess } from './data.ts';
 import type { Currency, FilterOwner } from './filters.ts';
 import type { Words } from './format.ts';
+import { useStatementsText } from './statements/words.ts';
 import { useReportingText } from './text.ts';
 
 export interface ReportsPlace {
@@ -75,7 +76,24 @@ export function ReportsPlaceGate({ children }: { children: (place: ReportsPlace)
   );
 }
 
-const PATHS = { home: '/reports', files: '/reports/files' } as const;
+const PATHS = {
+  home: '/reports',
+  statements: '/reports/statements',
+  mine: '/reports/mine',
+  files: '/reports/files',
+} as const;
+type TabKey = keyof typeof PATHS;
+
+/** The pages of the reports this member has, in their order. */
+export const tabsOf = (access: ReportsAccess): TabKey[] => [
+  ...(access.reports ? (['home'] as const) : []),
+  ...(access.statements ? (['statements'] as const) : []),
+  ...(access.mine ? (['mine'] as const) : []),
+  ...(access.export ? (['files'] as const) : []),
+];
+
+/** The first page of the reports a member has. */
+export const firstPage = (access: ReportsAccess) => PATHS[tabsOf(access)[0] ?? 'home'];
 
 /** The head of a page: its title, a line under it, and what stands at the end. */
 export function Head({
@@ -105,18 +123,26 @@ export function ReportsFrame({
   place,
   children,
 }: {
-  tab: keyof typeof PATHS;
+  tab: TabKey;
   title: string;
   text: string;
   place: ReportsPlace;
   children: ReactNode;
 }) {
   const say = useReportingText();
+  const doctors = useStatementsText();
   const navigate = useNavigate();
+  const tabs = tabsOf(place.access);
+  const words: Record<TabKey, string> = {
+    home: say('tabHome'),
+    statements: doctors('title'),
+    mine: doctors('mineTitle'),
+    files: say('tabFiles'),
+  };
   return (
     <AppFrame current="reports" title="" description="">
       <Head title={title} text={text} actions={place.access.support && <ReadOnlyNote />} />
-      {place.access.export ? (
+      {tabs.length > 1 ? (
         <Tabs
           value={tab}
           onValueChange={(value) => {
@@ -124,8 +150,11 @@ export function ReportsFrame({
           }}
         >
           <TabList aria-label={say('tabs')}>
-            <Tab value="home">{say('tabHome')}</Tab>
-            <Tab value="files">{say('tabFiles')}</Tab>
+            {tabs.map((key) => (
+              <Tab key={key} value={key}>
+                {words[key]}
+              </Tab>
+            ))}
           </TabList>
           <TabPanel value={tab} className="flex flex-col gap-5 pt-5">
             {children}
@@ -225,6 +254,8 @@ export function ReportFailed({
     timeout: ['timeoutTitle', 'timeoutText'],
     busy: ['busyTitle', 'busyText'],
     failed: ['errorTitle', 'errorText'],
+    // No report answers so: only a statement can be missing (statements/).
+    gone: ['errorTitle', 'errorText'],
   } as const;
   const [title, description] = words[kind];
   return <Failed title={text(title)} description={text(description)} retry={retry} />;

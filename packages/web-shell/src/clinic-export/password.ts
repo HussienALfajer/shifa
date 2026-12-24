@@ -1,0 +1,49 @@
+// The archive's password (slice A-12-06; spec A-12 criteria 33, 34; improvement 7): the contract's
+// rule said before anything is sent, and one suggested from the browser's secure source. It lives in
+// the dialog's state only: in no request before the start, no storage, no log, no query's cache.
+import { CLINIC_EXPORT_RULES } from '@shifa/contracts';
+
+export type PasswordProblem = 'short' | 'long' | 'letters';
+
+const { passwordMin, passwordMax } = CLINIC_EXPORT_RULES;
+
+export function passwordProblem(password: string): PasswordProblem | null {
+  // The letters first: twelve Arabic letters are long enough and still refused.
+  if (!/^[\x20-\x7e]*$/.test(password)) return 'letters';
+  if (password.length < passwordMin) return 'short';
+  return password.length > passwordMax ? 'long' : null;
+}
+
+/** 64 words that are easy to read, say and type: 6 bits each. */
+const WORDS = [
+  ...['qamar', 'zaytun', 'barada', 'yasmin', 'nahr', 'jabal', 'bahr', 'rumman'],
+  ...['warda', 'najma', 'shams', 'matar', 'thalj', 'rabee', 'sayf', 'kharif'],
+  ...['shita', 'sabah', 'masa', 'layl', 'fajr', 'ghaym', 'reeh', 'barq'],
+  ...['laymun', 'tuffah', 'inab', 'teen', 'jawz', 'lawz', 'fustuq', 'karaz'],
+  ...['asal', 'khubz', 'qahwa', 'shay', 'naana', 'zaatar', 'summaq', 'kamun'],
+  ...['kitab', 'qalam', 'daftar', 'waraq', 'baab', 'shubbak', 'miftah', 'sirag'],
+  ...['asfour', 'hamam', 'ghazal', 'faras', 'nahla', 'farasha', 'samak', 'nisr'],
+  ...['azraq', 'akhdar', 'ahmar', 'abyad', 'fidda', 'dahab', 'lulu', 'marjan'],
+] as const;
+
+/** One of `below` with no lean to any: a value past the last whole turn is thrown away. */
+function pick(below: number): number {
+  const limit = Math.floor(2 ** 32 / below) * below;
+  const box = new Uint32Array(1);
+  for (;;) {
+    crypto.getRandomValues(box);
+    const [value = 0] = box;
+    if (value < limit) return value % below;
+  }
+}
+
+const word = () => WORDS[pick(WORDS.length)] ?? WORDS[0];
+
+/**
+ * «qamar-7294-zaytun-barada-nahr-3018»: four words and two numbers of four, over 50 bits, and the
+ * archive's key derivation makes each guess slow. Longer than the drawn example on purpose.
+ */
+export function suggestPassword(): string {
+  const number = () => String(pick(10_000)).padStart(4, '0');
+  return [word(), number(), word(), word(), word(), number()].join('-');
+}

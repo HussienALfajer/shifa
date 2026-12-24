@@ -12,6 +12,8 @@ import billing from './locales/ar/billing.json' with { type: 'json' };
 import clinical from './locales/ar/clinical.json' with { type: 'json' };
 // A-07-15: «الإعدادات السريرية» and admin web's «القوائم السريرية».
 import clinicalSetup from './locales/ar/clinicalSetup.json' with { type: 'json' };
+// A-12-06: «تصدير بيانات العيادة».
+import clinicExport from './locales/ar/clinicExport.json' with { type: 'json' };
 import common from './locales/ar/common.json' with { type: 'json' };
 // A-08-06: issuing, printing and reading an issued document.
 import documents from './locales/ar/documents.json' with { type: 'json' };
@@ -34,6 +36,8 @@ import reporting from './locales/ar/reporting.json' with { type: 'json' };
 import reports from './locales/ar/reports.json' with { type: 'json' };
 // A-04-08: the scheduling settings' words.
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
+// A-12-06: «كشوف الأطباء» and «كشفي».
+import statements from './locales/ar/statements.json' with { type: 'json' };
 // A-08-07: «قوالبي وباقاتي», a bundle on a visit, and «أدوية العيادة».
 import templates from './locales/ar/templates.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
@@ -48,6 +52,7 @@ const RESOURCES = {
   ar: {
     appointments,
     billing,
+    clinicExport,
     clinical,
     clinicalSetup,
     common,
@@ -62,6 +67,7 @@ const RESOURCES = {
     reporting,
     reports,
     scheduling,
+    statements,
     templates,
     waitingRoom,
   },

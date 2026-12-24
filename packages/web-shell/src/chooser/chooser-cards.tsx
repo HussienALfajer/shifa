@@ -9,12 +9,17 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { Avatar, Badge, Card, CardLink, Icon } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { clockTime, dayDate } from '../auth/dates.ts';
+import { useExportText } from '../clinic-export/text.ts';
 import { useText } from '../text.ts';
 import { lastActive, listOf, ROLE_TEXT } from './chooser-text.ts';
 
 export type MyClinic = Schemas['MyClinic'];
 export type MyInvitation = Schemas['MyInvitation'];
 export type MyBranch = Schemas['MyBranch'];
+
+/** A suspended clinic the person owns: chosen for its data export alone (A-12-06). */
+export const exportsOnly = (clinic: Pick<MyClinic, 'exportOnly'>): boolean =>
+  clinic.exportOnly === true;
 
 const ROW = 'flex min-w-0 items-center gap-4 p-(--shifa-card-padding)';
 
@@ -75,7 +80,9 @@ export function ClinicCard({
   onPick: () => void;
 }) {
   const text = useText();
-  const lastUsed = first && !suspended && clinic.lastActiveAt !== null;
+  const exportText = useExportText();
+  const exports = !suspended && exportsOnly(clinic);
+  const lastUsed = first && !suspended && !exports && clinic.lastActiveAt !== null;
   const meta: string[] = [];
   if (clinic.lastActiveAt !== null) {
     const phrase = lastActive(Date.parse(clinic.lastActiveAt), now);
@@ -99,7 +106,7 @@ export function ClinicCard({
               {text('chooserTrial')}
             </Badge>
           )}
-          {suspended && <Badge tone="warning">{text('chooserSuspended')}</Badge>}
+          {(suspended || exports) && <Badge tone="warning">{text('chooserSuspended')}</Badge>}
           {lastUsed && (
             <Badge tone="neutral" icon={false}>
               {text('chooserLastUsed')}
@@ -107,7 +114,11 @@ export function ClinicCard({
           )}
         </span>
         <span className="text-data leading-body text-text-muted">
-          {suspended ? text('chooserSuspendedText') : meta.join(' · ')}
+          {suspended
+            ? text('chooserSuspendedText')
+            : exports
+              ? exportText('chooserExport')
+              : meta.join(' · ')}
         </span>
       </span>
       {!suspended && <Icon name="caret-forward" size="md" />}

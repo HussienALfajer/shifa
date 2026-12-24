@@ -8,9 +8,7 @@
 import type { CommonKey } from '@shifa/i18n';
 import { Button, Callout, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useState } from 'react';
-import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.svg';
-import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
+import { useState } from 'react';
 import { CodesLeftNotice } from '../auth/codes-left-notice.tsx';
 import { useMyName } from '../auth/me.ts';
 import { SessionEndsNotice } from '../idle-dialog.tsx';
@@ -21,10 +19,12 @@ import { useSignOut } from '../use-sign-out.ts';
 import {
   BranchCard,
   ClinicCard,
+  exportsOnly,
   InvitationCard,
   type MyClinic,
   type MyInvitation,
 } from './chooser-cards.tsx';
+import { ChooserFrame } from './chooser-frame.tsx';
 import { ROLE_TEXT } from './chooser-text.ts';
 import { type SwitchProblem, useClinicSwitch } from './use-clinic-switch.ts';
 
@@ -35,7 +35,8 @@ class ClinicsLoadError extends Error {
 }
 
 /** Roles in two or more branches and none tenant-wide: the branch step (A-01-09). */
-export const needsBranch = (clinic: MyClinic) => !clinic.tenantWide && clinic.branches.length > 1;
+export const needsBranch = (clinic: MyClinic) =>
+  !exportsOnly(clinic) && !clinic.tenantWide && clinic.branches.length > 1;
 
 function useMyClinics(userId: string) {
   const { shell } = useShell();
@@ -97,32 +98,6 @@ function ProblemCallout({ problem, onRetry }: { problem: SwitchProblem; onRetry:
     >
       {text(look.body)}
     </Callout>
-  );
-}
-
-function ChooserFrame({ name, children }: { name: string | undefined; children: ReactNode }) {
-  const text = useText();
-  const signOutNow = useSignOut();
-  const appName = text('appName');
-  return (
-    <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-text-default">
-      <header className="flex items-center gap-3 border-b border-border-default bg-bg-surface px-4 py-3 md:px-6">
-        <img src={logoColour} alt={appName} className="h-auto w-(--shifa-width-24) dark:hidden" />
-        <img
-          src={logoReverse}
-          alt={appName}
-          className="hidden h-auto w-(--shifa-width-24) dark:block"
-        />
-        <span className="flex-1" />
-        {name !== undefined && <span className="text-body leading-body font-medium">{name}</span>}
-        <Button size="sm" variant="ghost" startIcon="sign-out" onClick={signOutNow}>
-          {text('signOutShort')}
-        </Button>
-      </header>
-      <main className="flex flex-1 justify-center px-4 py-8 md:px-8 md:py-12">
-        <div className="flex w-full flex-col gap-4 md:w-(--shifa-width-140)">{children}</div>
-      </main>
-    </div>
   );
 }
 
@@ -213,8 +188,11 @@ function Chooser({ userId }: { userId: string }) {
 
   const { invitations } = clinics.data;
   const list = clinics.data.clinics;
-  const isOff = (c: MyClinic) => !c.selectable || flow.suspended.has(c.tenantId);
-  const ordered = [...list.filter((c) => !isOff(c)), ...list.filter(isOff)];
+  // A suspended clinic its owner may still export opens that page alone (A-12-06).
+  const isOff = (c: MyClinic) =>
+    (!c.selectable && !exportsOnly(c)) || flow.suspended.has(c.tenantId);
+  const last = (c: MyClinic) => isOff(c) || exportsOnly(c);
+  const ordered = [...list.filter((c) => !last(c)), ...list.filter(last)];
   const choosing = branchOf === null ? undefined : list.find((c) => c.tenantId === branchOf);
   const problem =
     flow.problem === undefined ? null : (
