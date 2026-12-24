@@ -776,6 +776,8 @@ export 'models/screen_show_by.dart';
 export 'models/screen_state.dart';
 export 'models/search_clinical_list_request.dart';
 export 'models/section_copied_from.dart';
+export 'models/seen_allergy.dart';
+export 'models/seen_safety.dart';
 export 'models/service.dart';
 export 'models/service_active_filter.dart';
 export 'models/service_branch_price.dart';

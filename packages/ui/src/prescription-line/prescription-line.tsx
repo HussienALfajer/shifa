@@ -238,6 +238,8 @@ function AlertBox({
       )}
       {asks && !readOnly && (
         <Decision
+          // Another warning is another question: a reason typed for the last one does not answer it.
+          key={`${alert.title}\n${alert.text}`}
           name={name}
           alert={alert}
           reasons={reasons}

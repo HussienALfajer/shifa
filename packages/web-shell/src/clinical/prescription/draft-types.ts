@@ -1,4 +1,5 @@
 // What passes between the draft's saver, the server's answers and the screen (slice A-08-06).
+import type { Schemas } from '@shifa/api-client-ts';
 import type { DraftContent, LineSafety, Prescription, ServerLine } from './model.ts';
 
 export type DraftAnswer =
@@ -37,12 +38,17 @@ export interface DraftView extends DraftContent {
   theirs: { content: DraftContent; at: string } | null;
 }
 
-/** What a reason answers: which allergies the drug meets, and what is recorded of each. */
-export const metBy = (safety: LineSafety | undefined): string =>
-  JSON.stringify([
-    safety?.state ?? null,
-    (safety?.allergies ?? []).map((a) => [a.historyItemId, a.agent, a.severity, a.reaction]),
-  ]);
+/**
+ * What a reason answers: which allergies the drug meets, each as it was recorded when the doctor
+ * read it. The server compares it with the chart, and refuses a reason given for older words.
+ */
+export type Seen = Schemas['SeenSafety'];
+export const seenOf = (safety: LineSafety): Seen => ({
+  state: safety.state,
+  allergies: safety.allergies.map(({ historyItemId, revision }) => ({ historyItemId, revision })),
+});
+export const metBy = (safety: LineSafety | undefined): string | null =>
+  safety === undefined ? null : JSON.stringify(seenOf(safety));
 
 export const checksOf = ({ lines }: Prescription): ReadonlyMap<string, LineSafety> =>
   new Map(lines.map((l) => [l.id, l.safety]));

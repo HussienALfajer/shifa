@@ -8,6 +8,7 @@ import type { ShellClient } from '../../client.ts';
 import { useShell } from '../../providers.tsx';
 import { clinicalKey, clinicalResult } from '../data.ts';
 import type { AckAnswer, DraftAnswer } from './draft-saver.ts';
+import type { Seen } from './draft-types.ts';
 import type { Dose, Drug, SaveRequest } from './model.ts';
 
 export type PrescriptionPage = Schemas['PrescriptionPage'];
@@ -25,12 +26,16 @@ const ONCE = {
   refetchOnReconnect: false,
 } as const;
 
-const rxKey = (tenantId: string, ...rest: string[]) =>
+export const rxKey = (tenantId: string, ...rest: string[]) =>
   [...clinicalKey(tenantId), 'prescription', ...rest] as const;
 
 /** Why there is no draft to show: not there, not this member's to read, or issued meanwhile. */
 export class NoDraft extends Error {
-  constructor(readonly why: 'missing' | 'denied' | 'issued') {
+  constructor(
+    readonly why: 'missing' | 'denied' | 'issued',
+    /** What it was issued as. */
+    readonly documentId: string | null = null,
+  ) {
     super(why);
   }
 }
@@ -45,7 +50,8 @@ export function usePrescription(tenantId: string, id: string) {
       );
       if (result.kind === 'ok') return result.value;
       if (result.kind === 'refused') {
-        if (result.code === 'document_issued') throw new NoDraft('issued');
+        if (result.code === 'document_issued')
+          throw new NoDraft('issued', result.error.documentId ?? null);
         if (result.status === 403) throw new NoDraft('denied');
         if (result.status === 404 || result.status === 400) throw new NoDraft('missing');
       }
@@ -168,11 +174,11 @@ export const draftSender =
 
 export const acknowledger =
   (api: Api, id: string, lineId: string, reason: string) =>
-  async (expectVersion: number): Promise<AckAnswer> => {
+  async (expectVersion: number, seen: Seen): Promise<AckAnswer> => {
     const result = await clinicalResult(() =>
       api.PUT('/clinical/prescriptions/{id}/lines/{lineId}/acknowledgement', {
         params: { path: { id, lineId } },
-        body: { expectVersion, reason },
+        body: { expectVersion, reason, seen },
       }),
     );
     if (result.kind === 'ok') {

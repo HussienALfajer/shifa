@@ -14,6 +14,7 @@ TimelineItem _$TimelineItemFromJson(Map<String, dynamic> json) => TimelineItem(
   document: json['document'] == null
       ? null
       : DocumentHead.fromJson(json['document'] as Map<String, dynamic>),
+  drugs: (json['drugs'] as List<dynamic>).map((e) => e as String).toList(),
   kind: $enumDecode(_$TimelineItemKindEnumMap, json['kind']),
   visit: json['visit'] == null
       ? null
@@ -25,6 +26,7 @@ Map<String, dynamic> _$TimelineItemToJson(TimelineItem instance) =>
       'at': instance.at.toIso8601String(),
       'attachment': instance.attachment,
       'document': instance.document,
+      'drugs': instance.drugs,
       'kind': instance.kind,
       'visit': instance.visit,
     };

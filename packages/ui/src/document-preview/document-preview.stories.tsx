@@ -22,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The frame of a printed document as it will come out of the printer. `children` is the paper, the same template that prints it, filling the real `size` (`a5`, `a4`) in millimetres; the frame scales it to its own width. `caption` stands over it; `page`, `pages` and `onPageChange` turn the pages; `blackWhite` shows what a black printer gives; `loading` holds the paper’s place; `error` says what still works. The marks («نسخة», «ملغاة») and the header belong to the template.\n\n**Accessibility.** The paper is a group with a name (`label`) whose text a screen reader can read; it holds nothing to press and takes no keyboard focus. The page buttons are reached with Tab and pressed with Enter or Space, and the page number is announced politely. The wait has its own name, and a failure is an alert.',
+          'The frame of a printed document as it will come out of the printer. `children` is the paper, the same template that prints it, filling the real `size` (`a5`, `a4`) in millimetres; the frame scales it to its own width, up to 360 px, or 560 px with `wide`. `caption` stands over it; `page`, `pages` and `onPageChange` turn the pages; `blackWhite` shows what a black printer gives; `loading` holds the paper’s place; `error` says what still works. The marks («نسخة», «ملغاة») and the header belong to the template.\n\n**Accessibility.** The paper is a group with a name (`label`) whose text a screen reader can read; it holds nothing to press and takes no keyboard focus. The page buttons are reached with Tab and pressed with Enter or Space, and the page number is announced politely. The wait has its own name, and a failure is an alert.',
       },
     },
   },

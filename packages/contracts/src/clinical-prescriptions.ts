@@ -16,6 +16,7 @@ import {
   RxLineInput,
   RxTemplateLineInput,
   rxText,
+  SafetyState,
 } from './clinical-prescription-shapes.ts';
 import { PatientHead } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
@@ -82,9 +83,19 @@ export const SavePrescriptionRequest = z
   .meta({ id: 'SavePrescriptionRequest' });
 export type SavePrescriptionRequest = z.infer<typeof SavePrescriptionRequest>;
 
+export const SeenAllergy = z
+  .strictObject({ historyItemId: z.uuid(), revision: z.int().min(0) })
+  .meta({ id: 'SeenAllergy' });
+/** The line's `safety` as it was on the screen when the reason was given. */
+export const SeenSafety = z
+  .strictObject({ state: SafetyState, allergies: z.array(SeenAllergy).max(500) })
+  .meta({ id: 'SeenSafety' });
+export type SeenSafety = z.infer<typeof SeenSafety>;
+
 export const AcknowledgeAllergyRequest = z
   .strictObject({
     expectVersion: z.int().min(1),
+    seen: SeenSafety,
     reason: z
       .string()
       .trim()
@@ -93,6 +104,7 @@ export const AcknowledgeAllergyRequest = z
       .refine((t) => t !== '', { params: { reason: 'reason_required' } }),
   })
   .meta({ id: 'AcknowledgeAllergyRequest' });
+export type AcknowledgeAllergyRequest = z.infer<typeof AcknowledgeAllergyRequest>;
 
 /** The line acknowledged, and the draft's version after it. */
 export const AcknowledgedLine = z
@@ -200,8 +212,9 @@ export const clinicalAllergyAcknowledge = defineContract({
   method: 'PUT',
   path: '/clinical/prescriptions/:id/lines/:lineId/acknowledgement',
   summary: 'Keep a drug that meets a recorded allergy, with the reason; one audit row',
-  // 409 `stale`, `document_issued`; 400 `reason_required`, `nothing_to_acknowledge` (the line meets
-  // no allergy now); 404 for a line that is not there.
+  // 409 `stale` with the draft: another version, or the check does not say what `seen` says any more
+  // (an allergy recorded, corrected or ended since); `document_issued`; 400 `reason_required`,
+  // `nothing_to_acknowledge` (the line meets no allergy now); 404 for a line that is not there.
   request: { params: PrescriptionLineParams, body: AcknowledgeAllergyRequest },
   responses: { 200: AcknowledgedLine, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

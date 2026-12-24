@@ -23,6 +23,7 @@
     "@shifa/clinical-templates": "workspace:*",
     "@shifa/i18n": "workspace:*",
     "@shifa/money": "workspace:*",
+    "@shifa/print-templates": "workspace:*",
     "@shifa/ui": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-query": "5.108.3",

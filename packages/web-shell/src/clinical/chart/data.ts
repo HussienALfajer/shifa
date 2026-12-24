@@ -13,7 +13,7 @@ export type TimelineItem = Schemas['TimelineItem'];
 export type ChartVisit = Schemas['ChartVisit'];
 export type VitalTrend = Schemas['VitalTrend'];
 export type PatientHistory = Schemas['PatientHistory'];
-export type TimelineType = 'all' | 'visits' | 'files';
+export type TimelineType = 'all' | 'visits' | 'prescriptions' | 'reports' | 'files';
 
 export interface TimelineFilter {
   type: TimelineType;

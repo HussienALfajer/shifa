@@ -52,4 +52,6 @@ Planned (2026-12-23).
 - Reviewer findings fixed: —; deferred to backlog: —
 
 ## Notes for the next session
-None yet.
+From A-08-06:
+- `signImageNone` of the issue dialog links to «طباعتي» once it exists (criterion 30).
+- `issuedOnlyText` may say again that reception prints from «أوراق اليوم»; `paperSystem` and `paperPreprinted` already name «هوية العيادة والطباعة».

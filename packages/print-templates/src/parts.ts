@@ -66,8 +66,9 @@ function logoImg(clinic: Clinic, place: 'right' | 'centre', url: string): string
   return `<img class="logo" style="width:${wide}mm;height:${String(high)}mm" src="${url}" alt="">`;
 }
 
+/** A name written with its title in the team already is not given it twice: «د. د. سامر». */
 export const doctorName = ({ title, name }: Doctor): string =>
-  `<b>${bdi(`${TITLE_TEXT[title]} ${name}`)}</b>`;
+  `<b>${bdi(`${TITLE_TEXT[title]} ${name.replace(/^(أ\.\s*)?د\.\s*/u, '')}`)}</b>`;
 
 const licence = ({ licence: held }: Doctor): string | null =>
   held === null ? null : `${LICENCE_TEXT[held.kind]} ${ltr(held.number)}`;

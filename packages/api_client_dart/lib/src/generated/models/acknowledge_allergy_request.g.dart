@@ -11,6 +11,7 @@ AcknowledgeAllergyRequest _$AcknowledgeAllergyRequestFromJson(
 ) => AcknowledgeAllergyRequest(
   expectVersion: (json['expectVersion'] as num).toInt(),
   reason: json['reason'] as String,
+  seen: SeenSafety.fromJson(json['seen'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$AcknowledgeAllergyRequestToJson(
@@ -18,4 +19,5 @@ Map<String, dynamic> _$AcknowledgeAllergyRequestToJson(
 ) => <String, dynamic>{
   'expectVersion': instance.expectVersion,
   'reason': instance.reason,
+  'seen': instance.seen,
 };

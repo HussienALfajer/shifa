@@ -216,6 +216,7 @@ export function ChartTabs({
               tenantId={tenantId}
               patientId={patientId}
               name={chart.displayName}
+              fileNumber={chart.fileNumber}
               record={record}
               onHistory={() => {
                 toHistory({ card: 'medication' });

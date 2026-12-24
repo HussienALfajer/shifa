@@ -47,7 +47,7 @@ import { UndoStrip } from './undo-strip.tsx';
 import type { Change, Undo } from './use-undo.ts';
 
 /** What was added from `from`, and what was not. */
-function addedWords(text: RxText, { count, left }: Added, from: string): string {
+export function addedWords(text: RxText, { count, left }: Added, from: string): string {
   if (count === 0) return text(left === 'room' ? 'addedNoRoom' : 'addedNone', { from });
   const added = text('added', { count, from });
   if (left === 'none') return added;

@@ -147,6 +147,19 @@ export function draftOfServer(
   };
 }
 
+/** Each drug as the lists have it now: a copied line, or one edited or withdrawn since, says it so. */
+export function withDrugsOf(content: DraftContent, { lines }: Prescription): DraftContent {
+  const now = new Map(lines.map((l) => [l.id, l.drug]));
+  return {
+    ...content,
+    lines: content.lines.map((line) => {
+      const drug = now.get(line.id) ?? null;
+      const same = drug?.id === line.drug?.id && drug?.source === line.drug?.source;
+      return drug !== null && same ? { ...line, drug } : line;
+    }),
+  };
+}
+
 /** A new dose; the number of pieces follows it unless the doctor typed one. */
 export function withDose(line: DraftLine, dose: Dose): DraftLine {
   if (!isCountable(dose.unit)) return { ...line, dose, quantity: null };

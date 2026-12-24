@@ -5163,6 +5163,7 @@ export interface components {
         AcknowledgeAllergyRequest: {
             expectVersion: number;
             reason: string;
+            seen: components["schemas"]["SeenSafety"];
         };
         AcknowledgedLine: {
             line: components["schemas"]["PrescriptionLine"];
@@ -6754,7 +6755,7 @@ export interface components {
         DocumentView: {
             document: components["schemas"]["DocumentHead"];
             images: components["schemas"]["PageImages"] | null;
-            medicationsAdded: number;
+            medicationsAdded: string[];
             page: components["schemas"]["PageData"];
             /** Format: uuid */
             patientId: string;
@@ -9766,6 +9767,7 @@ export interface components {
             /** Format: uuid */
             historyItemId: string;
             reaction: string | null;
+            revision: number;
             severity: components["schemas"]["AllergySeverity"] | null;
         };
         /** @enum {string} */
@@ -9987,6 +9989,15 @@ export interface components {
             signedAt: string;
             /** Format: uuid */
             visitId: string;
+        };
+        SeenAllergy: {
+            /** Format: uuid */
+            historyItemId: string;
+            revision: number;
+        };
+        SeenSafety: {
+            allergies: components["schemas"]["SeenAllergy"][];
+            state: components["schemas"]["SafetyState"];
         };
         Service: {
             active: boolean;
@@ -10431,6 +10442,7 @@ export interface components {
             at: string;
             attachment: components["schemas"]["AttachmentSummary"] | null;
             document: components["schemas"]["DocumentHead"] | null;
+            drugs: string[];
             kind: components["schemas"]["TimelineItemKind"];
             visit: components["schemas"]["ChartVisit"] | null;
         };
@@ -10871,8 +10883,10 @@ export interface components {
             version: number;
         };
         VisitPrescription: {
+            allowed: components["schemas"]["ClinicalAction"][];
             document: components["schemas"]["DocumentHead"] | null;
             draft: components["schemas"]["PrescriptionDraft"] | null;
+            drugs: string[];
         };
         VisitSection: {
             copiedFrom: components["schemas"]["SectionCopiedFrom"] | null;

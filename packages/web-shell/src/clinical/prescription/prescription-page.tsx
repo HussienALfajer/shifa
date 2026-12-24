@@ -12,13 +12,15 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts';
-import { useVisit, VisitDenied, VisitMissing } from '../data.ts';
+import { useVisit, VisitDenied, VisitMissing, visitKey } from '../data.ts';
+import { DocumentViewer } from '../documents/viewer.tsx';
 import { NoDraft, usePrescription } from './data.ts';
 import { useRxText } from './text.ts';
 import { PrescriptionView } from './view.tsx';
@@ -116,6 +118,14 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
     },
     [],
   );
+  // What was written, issued or deleted here is on the visit's own card: it is read again there.
+  const queryClient = useQueryClient();
+  useEffect(
+    () => () => {
+      void queryClient.invalidateQueries({ queryKey: visitKey(tenantId, visitId) });
+    },
+    [queryClient, tenantId, visitId],
+  );
   const gone = goneOf(draft.error, visit.error);
   const back = (
     <Link to="/visits/$id" params={{ id: visitId }} className={buttonLinkClass('secondary')}>
@@ -125,13 +135,46 @@ function OnePrescription({ visitId, id }: { visitId: string; id: string }) {
   let body: ReactNode;
   // A draft of another visit is not this address's.
   const page = draft.data?.prescription.visitId === visitId ? draft.data : undefined;
+  // Issued meanwhile: its document is one press away.
+  const issued = draft.error instanceof NoDraft ? draft.error.documentId : null;
+  const [opened, setOpened] = useState(false);
   const pageOf = (why: NoDraft['why']) => (
-    <Whole
-      icon={GONE[why].icon}
-      title={text(GONE[why].title)}
-      text={text(GONE[why].text)}
-      action={why === 'denied' ? undefined : back}
-    />
+    <>
+      <Whole
+        icon={GONE[why].icon}
+        title={text(GONE[why].title)}
+        text={text(GONE[why].text)}
+        action={
+          why === 'denied' ? undefined : (
+            <>
+              {issued !== null && (
+                <Button
+                  variant="primary"
+                  startIcon="eye"
+                  onClick={() => {
+                    setOpened(true);
+                  }}
+                >
+                  {text('issuedOpen')}
+                </Button>
+              )}
+              {back}
+            </>
+          )
+        }
+      />
+      {opened && issued !== null && (
+        <DocumentViewer
+          tenantId={tenantId}
+          id={issued}
+          openVisits={visit.data?.allowed.includes('write_prescription') === true ? [visitId] : []}
+          onChanged={() => undefined}
+          onClose={() => {
+            setOpened(false);
+          }}
+        />
+      )}
+    </>
   );
   // The clinical content leaves the screen with the right to see it; a draft issued or deleted
   // elsewhere leaves it once nothing typed here would go with it.

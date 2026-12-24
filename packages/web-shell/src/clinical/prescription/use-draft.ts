@@ -73,7 +73,7 @@ export function useFreshAlerts(
 }
 
 /** Reads the draft again when it changed elsewhere, once however many signs of it there are. */
-export function useDraftSignals(saver: DraftSaver, visitId: string, reread: () => void): void {
+export function useDraftSignals(saver: DraftSaver, id: string, reread: () => void): void {
   const online = useOnline();
   const heard = useRef(0);
   const settle = useCallback(() => {
@@ -85,7 +85,8 @@ export function useDraftSignals(saver: DraftSaver, visitId: string, reread: () =
   }, [saver, reread]);
   useEffect(() => saver.subscribe(settle), [saver, settle]);
   useQueueSignals((signal) => {
-    if (signal.kind !== 'clinical.prescription' || signal.visitId !== visitId) return;
+    // Another prescription of the same visit is not this one.
+    if (signal.kind !== 'clinical.prescription' || signal.prescriptionId !== id) return;
     heard.current = Math.max(heard.current, signal.version);
     settle();
   }, reread);

@@ -66,10 +66,10 @@ export async function visitSignal(
 export async function prescriptionSignal(
   tx: Tx,
   tenantId: string,
-  visitId: string,
-  version: number,
+  of: { visitId: string; prescriptionId: string; version: number },
 ): Promise<void> {
-  const payload = SignalSchema.parse({ kind: 'clinical.prescription', visitId, version });
+  const { visitId } = of;
+  const payload = SignalSchema.parse({ kind: 'clinical.prescription', ...of });
   await tx
     .insert(realtimeOutbox)
     .values({ tenantId, channel: visitChannel(tenantId, visitId), payload });

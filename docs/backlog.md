@@ -595,6 +595,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - The named pharmacist who reviews the drug list also reviews its groups: a drug of any group now asks for a reason when the chart has an allergy to another medicine of that group, also in wide groups such as «مضادات جرثومية أخرى»; and steroids by mouth, on the skin and inhaled are three groups that do not name each other.
 
 ## From A-08-06 (the prescription screen)
-- **Before issuing is on screen (part 3):** `PUT /clinical/prescriptions/:id/lines/:lineId/acknowledgement` takes only the version and the reason, and keeps every allergy met at that moment. An allergy changed by a colleague a moment before is recorded as acknowledged though the doctor saw its older words. Send the ids and versions seen, and answer 409 when they differ. The screen already asks again when it can see the difference (security review 2).
-- The signal `clinical.prescription` names the visit, not the prescription: each autosave makes every open copy of the visit read it again (audited), and a second draft of the same visit does the same to the first. Add `prescriptionId`, and gather these signals longer on the visit's page (security review 4).
 - A history write sends no signal: an open prescription learns of an allergy recorded elsewhere with its next save only.
+- «الأدوية الحالية» of the chart opens the prescription that added a medicine, but does not name its number (drawn): the answer has `documentId` only. Add the number to `CurrentMedication`.
+- The viewer offers no way to the stored PDF and does not list who printed and when: neither is drawn. Draw both if a clinic asks.
+- The chart does not say which of its open visits is the member's own: copying a prescription's drugs from the chart asks the server for each. Add `own` to `ChartVisit`.

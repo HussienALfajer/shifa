@@ -85,10 +85,15 @@ export const ClinicalAttachmentSignal = z
   .meta({ id: 'ClinicalAttachmentSignal' });
 /**
  * A prescription of a visit changed (A-08-03), on the visit's channel: an open prescription screen
- * refetches it, and the visit screen its card.
+ * refetches it, and the visit screen its card. `version` is that prescription's own.
  */
 export const ClinicalPrescriptionSignal = z
-  .object({ kind: z.literal('clinical.prescription'), visitId: z.uuid(), version })
+  .object({
+    kind: z.literal('clinical.prescription'),
+    visitId: z.uuid(),
+    prescriptionId: z.uuid(),
+    version,
+  })
   .strict()
   .meta({ id: 'ClinicalPrescriptionSignal' });
 /**

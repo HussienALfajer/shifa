@@ -46,6 +46,7 @@ import {
   line,
   MATCH,
   PARACETAMOL,
+  PENICILLIN,
   prescription,
   RX_API,
   rxServer,
@@ -82,12 +83,13 @@ describe('the page', () => {
     expect(saves()).toHaveLength(0);
   });
 
-  it('issuing says honestly that it is not there yet, and what stands in its way before', async () => {
+  it('issuing says what stands in its way, and is there once nothing does', async () => {
     await open(rxServer(prescription([line(1, PARACETAMOL), line(2, AMOXICILLIN)])));
     expect(buttonNamed(part('bar'), 'معاينة وإصدار').disabled).toBe(true);
     expect(bar()).toContain('دواء واحد ينتظر قرارك بسبب الحساسية');
     await click(buttonNamed(lineAt(2), 'احذف Amoxicillin'));
-    expect(bar()).toContain('لم تُفعَّل بعد');
+    expect(bar()).not.toContain('ينتظر قرارك');
+    expect(buttonNamed(part('bar'), 'معاينة وإصدار').disabled).toBe(false);
   });
 
   it('is for reading when the draft is another doctor’s', async () => {
@@ -159,7 +161,11 @@ describe('adding a drug', () => {
 
   it('to the clinic’s own drugs, once, and into the prescription', async () => {
     const { api } = await open(empty());
-    const added = drug(EYE_DROPS.id, { source: 'clinic', nameAr: 'مرهم زنك', form: 'ointment' });
+    const added = drug(EYE_DROPS.id.replace(/.$/, 'f'), {
+      source: 'clinic',
+      nameAr: 'مرهم زنك',
+      form: 'ointment',
+    });
     api.answers['/api/clinical/clinic-drugs'] = () =>
       errorAnswer(409, 'duplicate_drug', { drug: { ...added, state: 'archived' } });
     await search('مرهم زنك');
@@ -326,9 +332,12 @@ describe('a drug that meets a recorded allergy', () => {
     await until(() => lineAt(1).textContent.includes('أُقِرَّ بالتنبيه'), 'the acknowledgement');
     expect(lineAt(1).textContent).toContain('لا بديل مناسب');
     expect(lineAt(1).textContent).toContain('10:47');
-    expect(server.api.bodies[ACK]).toEqual([{ expectVersion: 2, reason: 'لا بديل مناسب' }]);
+    // With what the doctor saw: the server refuses a reason given for another warning.
+    const { historyItemId, revision } = PENICILLIN;
+    const seen = { state: 'match', allergies: [{ historyItemId, revision }] };
+    expect(server.api.bodies[ACK]).toEqual([{ expectVersion: 2, reason: 'لا بديل مناسب', seen }]);
     expect(part('checks').textContent).toContain('السطر 1: تنبيه حساسية أُقرَّ به');
-    expect(bar()).toContain('لم تُفعَّل بعد');
+    expect(buttonNamed(part('bar'), 'معاينة وإصدار').disabled).toBe(false);
   });
 
   it('is deleted in one press instead', async () => {
