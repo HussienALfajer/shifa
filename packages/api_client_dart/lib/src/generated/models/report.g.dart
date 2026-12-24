@@ -23,6 +23,9 @@ Report _$ReportFromJson(Map<String, dynamic> json) => Report(
       ? null
       : ReportComparison.fromJson(json['comparedTo'] as Map<String, dynamic>),
   coverage: ReportCoverage.fromJson(json['coverage'] as Map<String, dynamic>),
+  doctorPayouts: json['doctorPayouts'] == null
+      ? null
+      : Money.fromJson(json['doctorPayouts'] as Map<String, dynamic>),
   figures: (json['figures'] as List<dynamic>)
       .map((e) => ReportFigure.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -57,6 +60,7 @@ Map<String, dynamic> _$ReportToJson(Report instance) => <String, dynamic>{
   'columns': instance.columns,
   'comparedTo': instance.comparedTo,
   'coverage': instance.coverage,
+  'doctorPayouts': instance.doctorPayouts,
   'figures': instance.figures,
   'filters': instance.filters,
   'generatedAt': instance.generatedAt.toIso8601String(),

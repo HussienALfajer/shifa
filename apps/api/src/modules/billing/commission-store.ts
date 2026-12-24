@@ -123,7 +123,7 @@ async function collectedSince(tx: Tx, memberId: string, joinedAt: string): Promi
   });
 }
 
-function ruleWire(r: RuleRow, names: ReadonlyMap<string, string>): CommissionRule {
+export function ruleWire(r: RuleRow, names: ReadonlyMap<string, string>): CommissionRule {
   return {
     pct: decimalText(r.pct),
     effectiveFrom: r.effectiveFrom,

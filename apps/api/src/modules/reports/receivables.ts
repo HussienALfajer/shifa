@@ -1,7 +1,7 @@
 // «الذمم» (spec A-12 criteria 11, 12, 51; slice A-12-02): what is owed now, per patient and invoice
 // currency, in four ages; no period and nothing to compare with. A patient's credit stands apart, in
 // the base currency it is kept in, and is never taken off what they owe.
-import { REPORT_LIMITS, type Report, type ReportGroup, type ReportRows } from '@shifa/contracts';
+import type { Report, ReportGroup, ReportRows } from '@shifa/contracts';
 import { patientCreditEntry, type Tx } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { inArray, sql } from 'drizzle-orm';
@@ -103,7 +103,7 @@ export async function receivables(tx: Tx, who: Who, s: ReportScope): Promise<Rep
     figures: s.totals ? figuresOf(s, parts, all ? credit : null) : [],
     columns: COLUMNS,
     rowCount: sorted.length,
-    groups: sorted.slice(0, REPORT_LIMITS.maxGroups).map(([key, g]): ReportGroup => {
+    groups: sorted.slice(0, s.limits.groups).map(([key, g]): ReportGroup => {
       const mine = g.currency === s.base ? credit.get(g.patientId) : undefined;
       return {
         key,
@@ -192,7 +192,7 @@ export async function receivableRows(
       at: p.issuedAt,
       value: p.worth.left,
     }));
-  const page = pageOfList(list, asked.cursor);
+  const page = pageOfList(s, list, asked.cursor);
   const { names } = await patientNames(
     tx,
     who,
@@ -246,6 +246,7 @@ async function creditRows(
   );
   // They are all of now, so the page goes by the patient's id alone.
   const page = pageOfList(
+    s,
     list.map((r) => ({ ...r, at: new Date(0) })),
     cursor,
   );

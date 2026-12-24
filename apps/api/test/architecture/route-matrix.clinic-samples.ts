@@ -2,6 +2,7 @@
 // route-matrix.expected.ts stays under the file-length limit as contexts are added.
 import { BILLING_SAMPLES } from './route-matrix.billing.ts';
 import { CLINICAL_SAMPLES } from './route-matrix.clinical.ts';
+import { COMMISSION_SAMPLES } from './route-matrix.commissions.ts';
 import type { Sample } from './route-matrix.expected.ts';
 import { FILE_SAMPLES } from './route-matrix.files.ts';
 import { MESSAGING_SAMPLES } from './route-matrix.messaging.ts';
@@ -17,6 +18,7 @@ export const CLINIC_SAMPLES: Readonly<Record<string, Sample>> = {
   ...PRESCRIPTION_SAMPLES,
   ...REPORT_SAMPLES,
   ...MONEY_REPORT_SAMPLES,
+  ...COMMISSION_SAMPLES,
   ...FILE_SAMPLES,
   ...MESSAGING_SAMPLES,
   ...VOICE_SAMPLES,

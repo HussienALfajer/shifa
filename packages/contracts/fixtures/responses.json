@@ -192,6 +192,7 @@
               "expenses": { "currency": "SYP", "minor": "5000" },
               "safeDeposits": { "currency": "SYP", "minor": "0" },
               "floatAdjustments": { "currency": "SYP", "minor": "0" },
+              "doctorPayouts": { "currency": "SYP", "minor": "0" },
               "counted": null
             }
           ],
@@ -288,6 +289,7 @@
             "expenses": { "currency": "USD", "minor": "0" },
             "safeDeposits": { "currency": "USD", "minor": "0" },
             "floatAdjustments": { "currency": "USD", "minor": "0" },
+            "doctorPayouts": { "currency": "USD", "minor": "0" },
             "expected": { "currency": "USD", "minor": "10000" },
             "counted": { "currency": "USD", "minor": "0" },
             "difference": { "currency": "USD", "minor": "-10000" }
@@ -8843,6 +8845,7 @@
             "noShowRate": "25"
           }
         ],
+        "doctorPayouts": { "currency": "USD", "minor": "50000" },
         "generatedAt": "2026-12-01T06:00:00.000Z",
         "timeZone": "Asia/Damascus",
         "allowed": ["export"]
@@ -8921,6 +8924,343 @@
         "error": {
           "code": "report_timeout",
           "message": "The report took too long; choose a shorter period"
+        }
+      }
+    },
+    {
+      "name": "the statements of a month",
+      "schema": "StatementList",
+      "body": {
+        "month": "2026-11",
+        "items": [
+          {
+            "memberId": "01960000-0000-7000-8000-0000000000a1",
+            "name": "طبيب تجريبي",
+            "active": true,
+            "month": "2026-11",
+            "state": "ready",
+            "rule": {
+              "pct": "35",
+              "effectiveFrom": "2026-11-01",
+              "lab": "full",
+              "labPct": null,
+              "byName": "مالك تجريبي",
+              "at": "2026-11-01T06:00:00.000Z"
+            },
+            "collected": { "currency": "USD", "minor": "10000" },
+            "share": { "currency": "USD", "minor": "3500" },
+            "paid": { "currency": "USD", "minor": "0" },
+            "remaining": { "currency": "USD", "minor": "0" },
+            "blockedBy": "2026-10",
+            "version": 0,
+            "allowed": ["approve", "show_live"]
+          }
+        ],
+        "totals": {
+          "share": { "currency": "USD", "minor": "3500" },
+          "paid": { "currency": "USD", "minor": "0" },
+          "remaining": { "currency": "USD", "minor": "0" },
+          "awaiting": { "currency": "USD", "minor": "3500" }
+        },
+        "months": ["2026-12", "2026-11", "2026-10"]
+      }
+    },
+    {
+      "name": "an approved statement with a payment and an adjustment",
+      "schema": "Statement",
+      "body": {
+        "memberId": "01960000-0000-7000-8000-0000000000a1",
+        "name": "طبيب تجريبي",
+        "active": true,
+        "month": "2026-11",
+        "state": "partly_paid",
+        "rule": null,
+        "collected": { "currency": "USD", "minor": "10000" },
+        "share": { "currency": "USD", "minor": "3400" },
+        "paid": { "currency": "USD", "minor": "1000" },
+        "remaining": { "currency": "USD", "minor": "2400" },
+        "blockedBy": null,
+        "version": 2,
+        "allowed": ["pay", "reverse"],
+        "ladder": {
+          "collected": { "currency": "USD", "minor": "10000" },
+          "labCost": { "currency": "USD", "minor": "0" },
+          "afterLab": { "currency": "USD", "minor": "10000" },
+          "pct": null,
+          "own": { "currency": "USD", "minor": "3500" },
+          "adjustments": { "currency": "USD", "minor": "-100" },
+          "carriedIn": { "currency": "USD", "minor": "0" },
+          "total": { "currency": "USD", "minor": "3400" },
+          "carriedOut": { "currency": "USD", "minor": "0" }
+        },
+        "rules": [],
+        "lines": [
+          {
+            "receiptId": "01960000-0000-7000-8000-0000000000b1",
+            "invoiceId": "01960000-0000-7000-8000-0000000000a3",
+            "patientName": null,
+            "service": "تنظيف",
+            "on": "2026-11-02",
+            "collected": { "currency": "USD", "minor": "10000" },
+            "labCost": { "currency": "USD", "minor": "0" },
+            "pct": "35",
+            "share": { "currency": "USD", "minor": "3500" },
+            "own": { "currency": "SYP", "minor": "1300000" }
+          }
+        ],
+        "lineCount": 1,
+        "nextCursor": null,
+        "adjustments": [
+          {
+            "month": "2026-10",
+            "causeKey": "refund",
+            "on": "2026-11-03",
+            "invoiceId": "01960000-0000-7000-8000-0000000000a4",
+            "patientName": "مريض تجريبي",
+            "service": "حشوة",
+            "amount": { "currency": "USD", "minor": "-100" }
+          }
+        ],
+        "payouts": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000b2",
+            "at": "2026-12-02T09:00:00.000Z",
+            "byName": "محاسب تجريبي",
+            "source": "drawer",
+            "sessionId": "0193a4c2-7d1e-7a00-8000-000000000501",
+            "amount": { "currency": "USD", "minor": "1000" },
+            "rate": "1",
+            "baseEquivalent": { "currency": "USD", "minor": "1000" },
+            "fraction": { "currency": "USD", "minor": "0" },
+            "note": null,
+            "reverses": null,
+            "reversedBy": null
+          }
+        ],
+        "checks": null,
+        "approval": { "byName": "مالك تجريبي", "at": "2026-12-01T09:00:00.000Z" },
+        "liveForDoctor": false
+      }
+    },
+    {
+      "name": "a payment that closes a statement",
+      "schema": "PayoutPreview",
+      "body": {
+        "source": "drawer",
+        "currency": "SYP",
+        "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+        "rate": "128",
+        "rounded": { "currency": "SYP", "minor": "128000" },
+        "baseEquivalent": { "currency": "USD", "minor": "1000" },
+        "fraction": { "currency": "USD", "minor": "3" },
+        "closes": true,
+        "drawerHolds": { "currency": "SYP", "minor": "500000" },
+        "version": 1
+      }
+    },
+    {
+      "name": "the open month shown to its doctor",
+      "schema": "LiveStatement",
+      "body": { "memberId": "01960000-0000-7000-8000-0000000000a1", "liveForDoctor": true }
+    },
+    {
+      "name": "a doctor’s own statements",
+      "schema": "MyStatements",
+      "body": {
+        "items": [
+          {
+            "month": "2026-11",
+            "state": "paid",
+            "share": { "currency": "USD", "minor": "3500" },
+            "paid": { "currency": "USD", "minor": "3500" },
+            "remaining": { "currency": "USD", "minor": "0" }
+          }
+        ],
+        "live": null
+      }
+    },
+    {
+      "name": "the reports made into files",
+      "schema": "ReportFileList",
+      "body": {
+        "items": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000b3",
+            "reportKey": "receivables",
+            "format": "xlsx",
+            "filters": {
+              "period": "month",
+              "from": null,
+              "to": null,
+              "branchIds": ["01960000-0000-4000-8000-0000000000f1"],
+              "memberIds": [],
+              "currency": "USD",
+              "groupBy": null,
+              "basis": null
+            },
+            "state": "ready",
+            "rows": 12,
+            "bytes": 8192,
+            "createdAt": "2026-12-01T06:00:00.000Z",
+            "expiresAt": "2026-12-02T06:00:10.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a report on its way to a file",
+      "schema": "ReportFile",
+      "body": {
+        "id": "01960000-0000-7000-8000-0000000000b4",
+        "reportKey": "revenue",
+        "format": "pdf",
+        "filters": {
+          "period": "custom",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "branchIds": ["01960000-0000-4000-8000-0000000000f1"],
+          "memberIds": [],
+          "currency": "USD",
+          "groupBy": "doctor",
+          "basis": null
+        },
+        "state": "preparing",
+        "rows": 574,
+        "bytes": null,
+        "createdAt": "2026-12-01T06:00:00.000Z",
+        "expiresAt": null
+      }
+    },
+    {
+      "name": "error pdf_unavailable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "pdf_unavailable",
+          "message": "No PDF can be made now; print the page from the browser"
+        }
+      }
+    },
+    {
+      "name": "error storage_unavailable",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "storage_unavailable", "message": "The file storage is not available" }
+      }
+    },
+    {
+      "name": "error total_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "total_changed",
+          "message": "The total of the statement changed since it was read"
+        }
+      }
+    },
+    {
+      "name": "error month_open",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "month_open", "message": "The month has not ended yet" } }
+    },
+    {
+      "name": "error earlier_month_open",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "earlier_month_open",
+          "message": "An earlier month must be approved first",
+          "month": "2026-10"
+        }
+      }
+    },
+    {
+      "name": "error no_rule",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "no_rule",
+          "message": "The doctor has no commission rule; accept a share of zero"
+        }
+      }
+    },
+    {
+      "name": "error already_approved",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_approved", "message": "The statement is approved already" }
+      }
+    },
+    {
+      "name": "error not_approved",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "not_approved", "message": "The statement is not approved yet" }
+      }
+    },
+    {
+      "name": "error drawer_short",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "drawer_short",
+          "message": "The drawer holds less than the payment",
+          "holds": { "currency": "SYP", "minor": "500000" }
+        }
+      }
+    },
+    {
+      "name": "error above_remaining",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "above_remaining", "message": "The payment is more than what is left" }
+      }
+    },
+    {
+      "name": "error rate_changed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "rate_changed",
+          "message": "The rate changed since the payment was worked out",
+          "payoutPreview": {
+            "source": "outside",
+            "currency": "SYP",
+            "rateId": "4c738495-a0b1-4c23-b4d5-e6f708192a3b",
+            "rate": "128",
+            "rounded": { "currency": "SYP", "minor": "128000" },
+            "baseEquivalent": { "currency": "USD", "minor": "1000" },
+            "fraction": { "currency": "USD", "minor": "0" },
+            "closes": false,
+            "drawerHolds": null,
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "error own_statement",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "own_statement", "message": "Nobody pays or reverses their own share" }
+      }
+    },
+    {
+      "name": "error already_reversed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "already_reversed", "message": "The payment is reversed already" }
+      }
+    },
+    {
+      "name": "error too_many_rows",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "too_many_rows",
+          "message": "The report has more rows than this format takes",
+          "limit": 2000,
+          "rows": 5210
         }
       }
     },

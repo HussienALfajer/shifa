@@ -3,7 +3,7 @@
 // run. Nothing of a page is logged or kept here.
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import type { PageData, PageImages } from '@shifa/contracts';
-import { documentHtml } from '@shifa/print-templates';
+import { documentHtml, type ReportPaper, reportHtml } from '@shifa/print-templates';
 import {
   convertToPdf,
   fontAssets,
@@ -35,9 +35,17 @@ export class PdfRenderer {
   }
 
   /** 503 while there is no service, or it does not answer. */
-  async render(page: PageData, images: PageImages): Promise<Buffer> {
+  render(page: PageData, images: PageImages): Promise<Buffer> {
+    return this.#pdf(documentHtml(page, images, { fontCss: SERVER_FONT_CSS }));
+  }
+
+  /** A report on the clinic's letterhead (A-12-03); the same 503. */
+  report(paper: ReportPaper, logo: string | null): Promise<Buffer> {
+    return this.#pdf(reportHtml(paper, logo, { fontCss: SERVER_FONT_CSS }));
+  }
+
+  async #pdf(html: string): Promise<Buffer> {
     if (!this.#config) throw new ServiceUnavailableException();
-    const html = documentHtml(page, images, { fontCss: SERVER_FONT_CSS });
     try {
       return await convertToPdf(this.#config, html, this.#fonts, { timeoutMs: TIMEOUT_MS });
     } catch (err) {

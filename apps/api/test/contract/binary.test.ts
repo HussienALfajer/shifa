@@ -65,6 +65,8 @@ describe('contracts of bytes', () => {
         // A-08-04: the PDF kept with an issued document
         'get /clinical/documents/{id}/file answers 200 application/pdf',
         'get /files/content/{token} answers 200 application/pdf',
+        // A-12-03: a report as an Excel file
+        'get /files/content/{token} answers 200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'get /files/content/{token} answers 200 image/jpeg',
         'get /files/content/{token} answers 200 image/png',
         'get /files/content/{token} answers 200 image/webp',

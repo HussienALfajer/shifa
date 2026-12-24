@@ -26,7 +26,7 @@ import {
 } from './openapi.paths.clinical.ts';
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
 import { PUBLIC_PAGE_PATHS } from './openapi.paths.public.ts';
-import { REPORT_PATHS } from './openapi.paths.reports.ts';
+import { COMMISSION_PATHS, REPORT_PATHS } from './openapi.paths.reports.ts';
 import { SCHEDULING_PATHS } from './openapi.paths.scheduling.ts';
 import { QUEUE_PATHS, SCREEN_DEVICE_PATHS, VOICE_PACK_PATHS } from './openapi.paths.screens.ts';
 import { TEAM_PATHS } from './openapi.paths.team.ts';
@@ -301,6 +301,7 @@ describe('OpenAPI document', () => {
         '/clinic/support-grants',
         '/clinic/support-grants/{id}/end',
         ...CLINICAL_PATHS,
+        ...COMMISSION_PATHS,
         '/devices',
         ...FILE_PATHS,
         '/health/live',

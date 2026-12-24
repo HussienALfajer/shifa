@@ -16,6 +16,7 @@ import 'invoice.dart';
 import 'invoice_state.dart';
 import 'limit_reached.dart';
 import 'money.dart';
+import 'payout_preview.dart';
 import 'place_kind.dart';
 import 'prescription.dart';
 import 'prescription_draft.dart';
@@ -29,6 +30,8 @@ import 'report_draft.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
+import 'statement.dart';
+import 'statement_month.dart';
 import 'support_ended.dart';
 import 'unacknowledged_line.dart';
 import 'validation_issue.dart';
@@ -44,7 +47,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.existingName,
+    this.fields,
     this.candidates,
     this.cap,
     this.card,
@@ -61,12 +64,14 @@ class ErrorBody {
     this.documentId,
     this.drafts,
     this.drug,
-    this.accessReason,
+    this.existingName,
     this.fieldKeys,
-    this.fields,
+    this.accessReason,
     this.firstPostingAt,
+    this.holds,
     this.invoice,
     this.invoiceId,
+    this.limit,
     this.limitPct,
     this.limitReached,
     this.lineAllergies,
@@ -76,9 +81,11 @@ class ErrorBody {
     this.maxPct,
     this.call,
     this.missing,
+    this.month,
     this.offset,
     this.pageChecks,
     this.paid,
+    this.payoutPreview,
     this.voice,
     this.prescription,
     this.previous,
@@ -86,6 +93,7 @@ class ErrorBody {
     this.rates,
     this.reason,
     this.reportDraft,
+    this.rows,
     this.savedSections,
     this.serviceCode,
     this.serviceId,
@@ -94,6 +102,7 @@ class ErrorBody {
     this.shiftOverlap,
     this.stale,
     this.state,
+    this.statement,
     this.status,
     this.supportEnded,
     this.until,
@@ -150,9 +159,13 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final DateTime? firstPostingAt;
   @JsonKey(includeIfNull: false)
+  final Money? holds;
+  @JsonKey(includeIfNull: false)
   final Invoice? invoice;
   @JsonKey(includeIfNull: false)
   final String? invoiceId;
+  @JsonKey(includeIfNull: false)
+  final int? limit;
   @JsonKey(includeIfNull: false)
   final String? limitPct;
   @JsonKey(includeIfNull: false)
@@ -171,11 +184,15 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final int? missing;
   @JsonKey(includeIfNull: false)
+  final StatementMonth? month;
+  @JsonKey(includeIfNull: false)
   final int? offset;
   @JsonKey(includeIfNull: false)
   final List<PublicPageCheck>? pageChecks;
   @JsonKey(includeIfNull: false)
   final Money? paid;
+  @JsonKey(includeIfNull: false)
+  final PayoutPreview? payoutPreview;
   @JsonKey(includeIfNull: false)
   final PlaceKind? place;
   @JsonKey(includeIfNull: false)
@@ -190,6 +207,8 @@ class ErrorBody {
   final SessionEndReason? reason;
   @JsonKey(includeIfNull: false)
   final ReportDraft? reportDraft;
+  @JsonKey(includeIfNull: false)
+  final int? rows;
   @JsonKey(includeIfNull: false)
   final List<VisitSection>? savedSections;
   @JsonKey(includeIfNull: false)
@@ -206,6 +225,8 @@ class ErrorBody {
   final StaleChange? stale;
   @JsonKey(includeIfNull: false)
   final InvoiceState? state;
+  @JsonKey(includeIfNull: false)
+  final Statement? statement;
   @JsonKey(includeIfNull: false)
   final AppointmentStatus? status;
   @JsonKey(includeIfNull: false)

@@ -72,6 +72,12 @@ export type ErrorFigures = Pick<
   | 'pageChecks'
   | 'decided'
   | 'missing'
+  | 'limit'
+  | 'rows'
+  | 'month'
+  | 'statement'
+  | 'holds'
+  | 'payoutPreview'
   | 'voice'
 >;
 

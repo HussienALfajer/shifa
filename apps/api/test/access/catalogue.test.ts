@@ -99,6 +99,13 @@ describe('the A-01 catalogue and grants', () => {
       // A-12-02: the clinic's money reports, switchable per member, and the visit reports
       ['reports.finance', true],
       ['reports.activity', false],
+      // A-12-03: a report as a file, the doctors' statements and their payments
+      ['reports.export', true],
+      ['commissions.view', false],
+      ['commissions.approve', false],
+      ['commissions.pay', true],
+      ['commissions.own', false],
+      ['commissions.own_live', true],
     ]);
   });
 
@@ -122,6 +129,9 @@ describe('the A-01 catalogue and grants', () => {
       'clinic.capabilities.view',
       'clinic.settings.manage',
       'clinical.setup.manage',
+      'commissions.approve',
+      'commissions.pay',
+      'commissions.view',
       'files.use',
       'members.manage',
       'members.view',
@@ -142,6 +152,7 @@ describe('the A-01 catalogue and grants', () => {
       'queue.setup.manage',
       'queue.view',
       'reports.activity',
+      'reports.export',
       'reports.finance',
       'schedules.manage',
       'schedules.manage_own',
@@ -179,6 +190,8 @@ describe('the A-01 catalogue and grants', () => {
       'messages.view',
       // A-12-02: the visit reports of their own patients.
       'reports.activity',
+      // A-12-03: their own approved statements; nobody has the open month by their role.
+      'commissions.own',
     ]);
     expect(PRODUCTION_GRANTS.assistant).toEqual([
       'clinical.notes.view',
@@ -226,6 +239,10 @@ describe('the A-01 catalogue and grants', () => {
       'billing.cash.approve',
       'files.use',
       'reports.finance',
+      'reports.export',
+      // A-12-03: the statements to read and pay; approving them is the owner's.
+      'commissions.view',
+      'commissions.pay',
     ]);
     expect(PRODUCTION_GRANTS.platform_admin).toEqual([]);
   });

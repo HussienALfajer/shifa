@@ -1,8 +1,19 @@
 // The reports module's tables and reads for table-access.test.ts (spec A-12; slice A-12-02). Its
 // contexts keep their tables: a report only sums and lists them, in the reader's branches.
 
-/** The tables the reports module owns: the calls about installments (append-only). */
-export const REPORTS_OWNED: readonly string[] = ['installmentCall'];
+/**
+ * The tables the reports module owns: the calls about installments, the doctors' statements and
+ * their payments (append-only), and the reports asked for as files; audit rows are written in the
+ * change's transaction.
+ */
+export const REPORTS_OWNED: readonly string[] = [
+  'installmentCall',
+  'doctorStatement',
+  'doctorStatementLine',
+  'doctorPayout',
+  'reportFile',
+  'auditEvent',
+];
 
 const REVENUE = 'read: «الإيراد والتحصيل» and its reconciliation (A-12 criteria 8 to 10)';
 const DEBTS = 'read: «الذمم» and «الأقساط» age what is owed now (A-12 criteria 11, 12)';
@@ -29,6 +40,10 @@ export const REPORTS_EXCEPTIONS: Readonly<Record<string, string>> = {
   cashMovement: DRAWERS,
   cashMovementPhoto: DRAWERS,
   expenseCategory: DRAWERS,
+  membership:
+    'read: a payment to a doctor names them among the drawer’s expenses (A-12 criterion 21)',
+  commissionRule: 'read: a settled collection keeps the rule it was settled by (A-12 criterion 18)',
+  permissionOverride: 'read: whether the doctor is shown the open month (A-12 criterion 50)',
   appointment: VISITS,
   patient: VISITS,
   patientTreatingDoctor: VISITS,

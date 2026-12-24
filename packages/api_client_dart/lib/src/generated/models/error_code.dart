@@ -449,6 +449,34 @@ enum ErrorCode {
   installmentPaid('installment_paid'),
   @JsonValue('report_timeout')
   reportTimeout('report_timeout'),
+  @JsonValue('too_many_rows')
+  tooManyRows('too_many_rows'),
+  @JsonValue('pdf_unavailable')
+  pdfUnavailable('pdf_unavailable'),
+  @JsonValue('storage_unavailable')
+  storageUnavailable('storage_unavailable'),
+  @JsonValue('total_changed')
+  totalChanged('total_changed'),
+  @JsonValue('month_open')
+  monthOpen('month_open'),
+  @JsonValue('earlier_month_open')
+  earlierMonthOpen('earlier_month_open'),
+  @JsonValue('no_rule')
+  noRule('no_rule'),
+  @JsonValue('already_approved')
+  alreadyApproved('already_approved'),
+  @JsonValue('not_approved')
+  notApproved('not_approved'),
+  @JsonValue('drawer_short')
+  drawerShort('drawer_short'),
+  @JsonValue('above_remaining')
+  aboveRemaining('above_remaining'),
+  @JsonValue('rate_changed')
+  rateChanged('rate_changed'),
+  @JsonValue('own_statement')
+  ownStatement('own_statement'),
+  @JsonValue('already_reversed')
+  alreadyReversed('already_reversed'),
   @JsonValue('voice_off')
   voiceOff('voice_off'),
   @JsonValue('muted')

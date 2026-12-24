@@ -132,6 +132,12 @@ import {
   visitObservationCase,
   visitServiceCase,
 } from './signing.ts';
+import {
+  doctorPayoutCase,
+  doctorStatementCase,
+  doctorStatementLineCase,
+  reportFileCase,
+} from './statements.ts';
 import { supportAccessGrantCase } from './support-access-grant.ts';
 import {
   clinicalCommandCase,
@@ -223,6 +229,10 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   installmentCase,
   commissionRuleCase,
   installmentCallCase,
+  doctorStatementCase,
+  doctorStatementLineCase,
+  doctorPayoutCase,
+  reportFileCase,
   visitCase,
   visitSectionCase,
   visitSectionRevisionCase,

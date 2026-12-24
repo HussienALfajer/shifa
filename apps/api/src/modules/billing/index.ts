@@ -1,7 +1,15 @@
 // Public surface of the billing module: other code imports from here, never from its files.
 export { BillingModule } from './billing.module.ts';
+export {
+  COMMISSION_ZONE,
+  type DoctorRow,
+  doctorRows,
+  type RuleRow,
+  rulesOf,
+  ruleWire,
+} from './commission-store.ts';
 export { visibleInvoiceCharts, writeReach } from './invoice-access.ts';
-export { memberNames, numberText, userNames } from './invoices-store.ts';
+export { linesOf, memberNames, numberText, userNames } from './invoices-store.ts';
 export { heldBillingCommand } from './invoices-writes.ts';
 export {
   type OfflineBillingResult,
@@ -21,6 +29,15 @@ export {
   markDeviceSnapshot,
   offlineBilling,
 } from './offline-snapshot.ts';
+export { netOfLines } from './payment-rules.ts';
+export {
+  drawerFor,
+  heldIn,
+  type PayoutMoney,
+  payoutMoney,
+  seesHeld,
+  writePayoutMovement,
+} from './payout-drawer.ts';
 export { fill, type InstallmentRow } from './plans-store.ts';
 export { appointmentInvoices } from './queue-invoices.ts';
 export {

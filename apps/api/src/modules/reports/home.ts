@@ -30,6 +30,7 @@ import {
   type Who,
 } from './report-scope.ts';
 import { sessionsReport } from './sessions-report.ts';
+import { waitingMonths } from './statement-build.ts';
 
 const KEYS = Object.keys(RIGHT_OF) as ReportKey[];
 /** The unbooked follow-ups worth a call now: as A-09's list, 3 days ahead to 14 behind. */
@@ -118,11 +119,23 @@ export async function reportsHome(
     const item = await ATTENTION[key]?.(tx, s);
     if (item && item.count > 0) attention.push(item);
   }
+  let statements: ReportsHome['statements'] = null;
+  if (who.permissions.holds(who.principal, 'commissions.view')) {
+    statements = { waiting: await waitingMonths(tx, todayIn(DEFAULT_TIME_ZONE, clock)) };
+    if (statements.waiting > 0) {
+      attention.push({
+        key: 'unapproved',
+        count: statements.waiting,
+        amount: null,
+        report: null,
+      });
+    }
+  }
   return {
     month,
     currency: facts.currency,
     cards,
-    statements: null,
+    statements,
     attention,
     generatedAt: clock.now().toISOString(),
     timeZone: zone,

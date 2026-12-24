@@ -427,6 +427,16 @@ export const TENANT_EVENTS = [
   'public_page.profile_changed',
   'booking.online_rules_changed',
   'booking.bring_changed',
+  // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
+  // the member's id and the month), a payment to them made or undone (the payment is the target;
+  // the member's id, the month, its source and currency, and of a reversal the payment it undoes),
+  // and a report asked for as a file (the file is the target; its report, format, days and number
+  // of rows) or opened; never a name, a note or an amount
+  'commission.statement_approved',
+  'commission.payout_made',
+  'commission.payout_reversed',
+  'reports.file_asked',
+  'reports.file_opened',
   // A-09-02 (spec A-09 criteria 13, 14, 19, 48): the clinic's WhatsApp being linked (the accepted
   // risk version, whether another number replaces the linked one), linked, stopped before a scan,
   // unlinked, paused by a warning (its kind), resumed by an owner and tried; never a number

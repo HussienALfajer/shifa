@@ -24,6 +24,7 @@ import {
   RequirePermission,
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
+import { ReportFileJob } from './report-file-job.ts';
 import type { Who } from './report-scope.ts';
 import { ReportsService } from './reports.service.ts';
 
@@ -32,6 +33,7 @@ export class ReportsController {
   constructor(
     @Inject(ReportsService) private readonly reports: ReportsService,
     @Inject(PermissionCheck) private readonly permissions: PermissionCheck,
+    @Inject(ReportFileJob) private readonly files: ReportFileJob,
   ) {}
 
   #who(scope: RequestScope, principal: Principal): Who {
@@ -46,6 +48,8 @@ export class ReportsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<ReportsHome> {
+    // After a restart no timer is left: the files whose day is over go now.
+    this.files.nudge(scope);
     return this.reports.home(this.#who(scope, principal), query);
   }
 
