@@ -17,3 +17,18 @@ export const AppointmentStatus = z
   .enum(['booked', 'confirmed', 'waiting', 'in_room', 'done', 'no_show', 'cancelled'])
   .meta({ id: 'AppointmentStatus' });
 export type AppointmentStatus = z.infer<typeof AppointmentStatus>;
+
+/** What the patient answered and a person must decide (A-09 criterion 17); a mark on the row. */
+export const AppointmentReply = z
+  .enum(['cancel_requested', 'unclear'])
+  .meta({ id: 'AppointmentReply' });
+export type AppointmentReply = z.infer<typeof AppointmentReply>;
+
+/**
+ * How the appointment was confirmed: a member's word with its channel (A-04 criterion 35), or
+ * `patient`, who answered «تأكيد» to a reminder (A-09-04).
+ */
+export const ConfirmedVia = z
+  .enum(['phone', 'whatsapp', 'in_person', 'patient'])
+  .meta({ id: 'ConfirmedVia' });
+export type ConfirmedVia = z.infer<typeof ConfirmedVia>;

@@ -6,10 +6,12 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_doctor.dart';
 import 'appointment_queue.dart';
+import 'appointment_reply.dart';
 import 'appointment_room.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'appointment_type_ref.dart';
+import 'confirmed_via.dart';
 import 'nearest_free.dart';
 import 'needs_moving_cause.dart';
 import 'needs_moving_patient.dart';
@@ -23,6 +25,7 @@ class NeedsMovingItem {
     required this.cause,
     required this.causeAt,
     required this.causeDetail,
+    required this.confirmedVia,
     required this.doctor,
     required this.end,
     required this.id,
@@ -30,6 +33,7 @@ class NeedsMovingItem {
     required this.overbooked,
     required this.patient,
     required this.queue,
+    required this.reply,
     required this.room,
     required this.source,
     required this.start,
@@ -46,6 +50,8 @@ class NeedsMovingItem {
   final DateTime causeAt;
   @JsonKey(includeIfNull: true)
   final String? causeDetail;
+  @JsonKey(includeIfNull: true)
+  final ConfirmedVia? confirmedVia;
   final AppointmentDoctor doctor;
   final DateTime end;
   final String id;
@@ -55,6 +61,8 @@ class NeedsMovingItem {
   final NeedsMovingPatient patient;
   @JsonKey(includeIfNull: true)
   final AppointmentQueue? queue;
+  @JsonKey(includeIfNull: true)
+  final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final AppointmentRoom? room;
   final AppointmentSource source;

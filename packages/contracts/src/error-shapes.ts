@@ -75,6 +75,29 @@ export const AlreadyDecided = z
   .meta({ id: 'AlreadyDecided' });
 export type AlreadyDecided = z.infer<typeof AlreadyDecided>;
 
+/** Who holds a message task, and since when: with 409 `taken` (A-09 criterion 36). */
+export const TaskTaken = z
+  .object({ memberId: z.uuid(), name: z.string().nullable(), at: z.iso.datetime() })
+  .meta({ id: 'TaskTaken' });
+export type TaskTaken = z.infer<typeof TaskTaken>;
+
+/** What became of a patient's reply; `ended`: the visit went on without it. */
+export const ReplyOutcome = z
+  .enum(['cancelled', 'confirmed', 'kept', 'seen', 'moved', 'arrived', 'ended'])
+  .meta({ id: 'ReplyOutcome' });
+export type ReplyOutcome = z.infer<typeof ReplyOutcome>;
+
+/** Who dealt with a reply first: with 409 `reply_handled` (A-09-04). */
+export const ReplyHandled = z
+  .object({
+    outcome: ReplyOutcome,
+    /** The member as the clinic typed it; null when the patient's next answer closed it. */
+    byName: z.string().nullable(),
+    at: z.iso.datetime(),
+  })
+  .meta({ id: 'ReplyHandled' });
+export type ReplyHandled = z.infer<typeof ReplyHandled>;
+
 /** Who saved a record last and when: with 409 `stale` (A-03 criterion 28). */
 export const StaleChange = z
   .object({

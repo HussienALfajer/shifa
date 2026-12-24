@@ -34,10 +34,17 @@ const messageReaders = (answer: Expected): MatrixRow => ({
   assistant: answer,
 });
 
-/** `patients.phone.verify`: the owner and reception. */
+/** `patients.phone.verify`, `messages.send`: the owner and reception. */
 const phoneVerifiers = (answer: Expected): MatrixRow => ({
   ...owner(answer),
   receptionist: answer,
+});
+const senders = phoneVerifiers;
+
+/** Every clinic role has a bell; what it holds is decided by what each may act on. */
+const members = (answer: Expected): MatrixRow => ({
+  ...messageReaders(answer),
+  accountant: answer,
 });
 
 const superAdmin = (answer: Expected): MatrixRow => ({
@@ -74,6 +81,28 @@ export const MESSAGING_ROWS: Matrix = {
   'GET /messaging/events/:event/wordings': owner(200),
   'PUT /messaging/events/:event/wordings': owner(409),
   'POST /messaging/events/:event/wordings/restore': owner(409),
+  // messages.send (A-09-04): what waits for a member, and patients' replies. The samples name no
+  // task, reply or appointment: whoever passes the guard reaches 404
+  'GET /messaging/tasks': senders(200),
+  'GET /messaging/tasks/count': senders(200),
+  'PUT /messaging/tasks/:id/taken': senders(404),
+  'DELETE /messaging/tasks/:id/taken': senders(404),
+  'POST /messaging/tasks/:id/done': senders(404),
+  'POST /messaging/tasks/:id/dismiss': senders(404),
+  'POST /messaging/tasks/:id/reopen': senders(404),
+  'GET /messaging/follow-ups': senders(200),
+  'POST /messaging/follow-ups/remind': senders(200),
+  'GET /messaging/replies': senders(200),
+  'POST /messaging/replies/:id/keep': senders(404),
+  'POST /messaging/replies/:id/seen': senders(404),
+  'POST /appointments/:id/messages': senders(404),
+  // messages.view: how messages stand, and the text of one
+  'GET /patients/:id/messages': messageReaders(404),
+  'GET /appointments/:id/messages': messageReaders(404),
+  'GET /messaging/messages/:id/text': messageReaders(404),
+  'GET /me/notices/count': members(200),
+  'GET /me/notices': members(200),
+  'POST /me/notices/read': members(200),
   // The super admin's: states and counts, never a clinic's number
   'GET /platform/clinics/:id/messaging': superAdmin(200),
   'PUT /platform/clinics/:id/messaging/stop': superAdmin(409),
@@ -100,8 +129,43 @@ export const MESSAGING_ROWS: Matrix = {
 };
 
 const version = () => ({ body: { expectVersion: 7 } });
+const ofBranch =
+  (path: string): Sample =>
+  async (ctx) => ({ url: `${path}?branchId=${await ctx.branchId()}` });
+const ofNobody =
+  (before: string, after: string, body?: () => object): Sample =>
+  () => ({ url: `${before}/${randomUUID()}/${after}`, ...(body ? { body: body() } : {}) });
+const command = () => ({ commandId: randomUUID() });
 
 export const MESSAGING_SAMPLES: Readonly<Record<string, Sample>> = {
+  'GET /messaging/tasks': ofBranch('/messaging/tasks'),
+  'GET /messaging/tasks/count': ofBranch('/messaging/tasks/count'),
+  'PUT /messaging/tasks/:id/taken': ofNobody('/messaging/tasks', 'taken', () => ({
+    expectVersion: 1,
+  })),
+  'DELETE /messaging/tasks/:id/taken': ofNobody('/messaging/tasks', 'taken'),
+  'POST /messaging/tasks/:id/done': ofNobody('/messaging/tasks', 'done', () => ({
+    ...command(),
+    way: 'call',
+  })),
+  'POST /messaging/tasks/:id/dismiss': ofNobody('/messaging/tasks', 'dismiss', command),
+  'POST /messaging/tasks/:id/reopen': ofNobody('/messaging/tasks', 'reopen', command),
+  'GET /messaging/follow-ups': ofBranch('/messaging/follow-ups'),
+  // A visit nobody has: skipped, nothing sent.
+  'POST /messaging/follow-ups/remind': () => ({
+    body: { ...command(), visitIds: [randomUUID()] },
+  }),
+  'GET /messaging/replies': ofBranch('/messaging/replies'),
+  'POST /messaging/replies/:id/keep': ofNobody('/messaging/replies', 'keep', command),
+  'POST /messaging/replies/:id/seen': ofNobody('/messaging/replies', 'seen', command),
+  'POST /appointments/:id/messages': ofNobody('/appointments', 'messages', () => ({
+    ...command(),
+    event: 'reminder',
+  })),
+  'GET /patients/:id/messages': ofNobody('/patients', 'messages'),
+  'GET /appointments/:id/messages': ofNobody('/appointments', 'messages'),
+  'GET /messaging/messages/:id/text': ofNobody('/messaging/messages', 'text'),
+  'POST /me/notices/read': () => ({ body: { ids: [randomUUID()] } }),
   'POST /messaging/whatsapp/link': () => ({
     body: { commandId: randomUUID(), riskVersion: 1, replace: false },
   }),

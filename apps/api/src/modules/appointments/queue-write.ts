@@ -6,6 +6,7 @@
 import type { AppointmentStatus } from '@shifa/contracts';
 import { type AuditEventName, appointment, appointmentEvent, auditEvent, type Tx } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
+import { settleReplies } from '../messaging/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
 
 type EventKind = (typeof appointmentEvent.$inferInsert)['kind'];
@@ -59,6 +60,16 @@ export async function writeQueueStatus(
     .returning();
   if (!row) throw new Error('appointment not changed');
   await writeRows(tx, actor, id, change);
+  // A-09-04: the patient came, or did not: nobody decides on their reply any more.
+  if (change.status !== 'booked' && change.status !== 'confirmed') {
+    await settleReplies(tx, {
+      tenantId: actor.tenantId,
+      appointmentId: id,
+      outcome: change.status === 'no_show' ? 'ended' : 'arrived',
+      userId: actor.userId,
+      now: actor.at,
+    });
+  }
   return row;
 }
 

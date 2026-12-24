@@ -4,13 +4,13 @@
 // in any order and only move a message forward; one from the phone takes back "it failed". What
 // failed is a member's only while it is still so: a move or a new delay may have come meanwhile.
 import { type MessageEventKey, message, messageAttempt, messageTask, type Tx } from '@shifa/db';
-import { and, eq, gt, inArray, lt } from 'drizzle-orm';
+import { and, eq, gt, inArray, lt, ne } from 'drizzle-orm';
 import { pauseSending } from '../breaker.ts';
 import type { SendOutcome } from '../gateway.ts';
 import { countToday, saveSession, sessionRow } from '../session-store.ts';
 import { type Claimed, SEND_MS } from './due.ts';
 import { closeTasks, endSends, type MessageRow, toTasks } from './ledger.ts';
-import type { InstallmentsPort } from './ports.ts';
+import type { TruthPorts } from './ports.ts';
 import type { PushOutcome } from './push.ts';
 import { gapMs } from './timing.ts';
 import { sortTruth } from './truth.ts';
@@ -26,7 +26,7 @@ export async function recordSend(
   tx: Tx,
   claimed: Claimed,
   sent: SendOutcome,
-  of: { now: Date; random: number; installments: InstallmentsPort },
+  of: { now: Date; random: number; ports: TruthPorts },
 ): Promise<void> {
   const { now } = of;
   const { row, attemptId } = claimed;
@@ -78,17 +78,17 @@ export async function recordSend(
   const state = maybe ? 'maybe' : 'failed';
   await moveAttempt(tx, attemptId, { state, reason, ...(maybe ? {} : { failedAt: now }) });
   await countToday(tx, tenantId, 'failed', now);
-  await giveUp(tx, [row], { reason, installments: of.installments, now });
+  await giveUp(tx, [row], { reason, ports: of.ports, now });
 }
 
 /** Sends that did not succeed: to members what still holds, and only that. */
 async function giveUp(
   tx: Tx,
   rows: readonly MessageRow[],
-  of: { reason: 'failed' | 'maybe_sent'; installments: InstallmentsPort | null; now: Date },
+  of: { reason: 'failed' | 'maybe_sent'; ports: TruthPorts | null; now: Date },
 ): Promise<void> {
   const { reason, now } = of;
-  const { live, stale } = await sortTruth(tx, rows, of.installments);
+  const { live, stale } = await sortTruth(tx, rows, of.ports);
   for (const [why, ended] of stale) await endSends(tx, ended, { failure: reason, why, now });
   await toTasks(
     tx,
@@ -101,11 +101,7 @@ const moveAttempt = (tx: Tx, id: string, set: Partial<Attempt>) =>
   tx.update(messageAttempt).set(set).where(eq(messageAttempt.id, id));
 
 /** Sends that nobody answered in two minutes: their process is gone, and they may have left. */
-export async function endLostSends(
-  tx: Tx,
-  installments: InstallmentsPort,
-  now: Date,
-): Promise<void> {
+export async function endLostSends(tx: Tx, ports: TruthPorts, now: Date): Promise<void> {
   const lost = await tx
     .select()
     .from(message)
@@ -131,7 +127,7 @@ export async function endLostSends(
   const pushed = lost.filter((r) => r.channel === 'push');
   for (const row of pushed) await afterPush(tx, row, { heard: false, now });
   const left = lost.filter((r) => r.channel !== 'push');
-  await giveUp(tx, left, { reason: 'maybe_sent', installments, now });
+  await giveUp(tx, left, { reason: 'maybe_sent', ports, now });
 }
 
 /** What a push service accepted waits for the app's receipt, then goes on (ADR-0038). */
@@ -249,7 +245,7 @@ export async function messageTick(
   await moveAttempt(tx, attempt.id, { state, reason: null, failedAt: null, ...times });
   // A member may have dealt with it after a failure: their word stays. An open task closes.
   if (!(await isOurs(tx, row))) return 'moved';
-  await closeTasks(tx, [row.id], now);
+  await closeTasks(tx, [row.id], now, { but: 'no_reply' });
   await tx
     .update(message)
     .set({ state, channel: 'whatsapp', reason: null, ...times, updatedAt: now })
@@ -263,7 +259,8 @@ async function isOurs(tx: Tx, row: MessageRow): Promise<boolean> {
   const [task] = await tx
     .select({ state: messageTask.state })
     .from(messageTask)
-    .where(eq(messageTask.messageId, row.id));
+    // Asking why nobody answered says nothing of the message itself.
+    .where(and(eq(messageTask.messageId, row.id), ne(messageTask.reason, 'no_reply')));
   return task === undefined || task.state === 'open' || task.state === 'closed';
 }
 
@@ -278,7 +275,7 @@ async function sendFailed(
   await moveAttempt(tx, attempt.id, { state: 'failed', reason: 'failed', failedAt: now });
   await countToday(tx, row.tenantId, 'failed', now);
   if (row.state === 'sent' && row.channel === 'whatsapp') {
-    await giveUp(tx, [row], { reason: 'failed', installments: null, now });
+    await giveUp(tx, [row], { reason: 'failed', ports: null, now });
   }
   return 'moved';
 }

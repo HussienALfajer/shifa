@@ -121,6 +121,10 @@ const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   message: DML,
   message_attempt: DML,
   message_task: DML,
+  // A-09-04: replies are deleted with the messages, notices (and who read them) after 30 days
+  message_reply: DML,
+  notice: ['SELECT', 'INSERT', 'DELETE'],
+  notice_read: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 /**

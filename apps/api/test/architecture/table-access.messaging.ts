@@ -21,6 +21,10 @@ export const MESSAGING_OWNED: readonly string[] = [
   'message',
   'messageAttempt',
   'messageTask',
+  // A-09-04: patients' answers that a member decides, and what members are told of
+  'messageReply',
+  'notice',
+  'noticeRead',
   'auditEvent',
 ];
 
@@ -36,7 +40,10 @@ export const MESSAGING_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: a message is checked against its appointment as it leaves, so none tells of a moved or cancelled one (A-09 criteria 3, 32)',
   branch: 'read: a message names its branch and its hours are that branch’s (A-09 criteria 2, 6)',
   queueDelay: 'read: a delay’s message carries the minutes recorded (A-09 criterion 7)',
-  roleAssignment: 'read: only the clinic’s owners are told (A-09 criterion 14)',
+  roleAssignment:
+    'read: only the clinic’s owners are told of its WhatsApp, and a branch’s senders of its tasks and replies (A-09 criteria 14, 43)',
+  verifiedPhone:
+    'read: a chart’s messages say when reception proved its phone (A-09 criteria 28, 37)',
   phoneProof: 'read: today’s proven and unfinished codes, as integers (A-09 criterion 31)',
   platformInbound: 'read: today’s hidden senders, as an integer (A-09 criterion 27)',
 };
