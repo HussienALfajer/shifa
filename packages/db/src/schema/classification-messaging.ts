@@ -11,11 +11,16 @@ const PLATFORM_READS_ONLY =
   'restrictive: even with a tenant set, shifa_platform reads here only in clinic.messaging_viewed, platform.messaging_viewed and the stop actions, and writes nothing';
 
 /**
- * SECURITY DEFINER function of the health check (A-09-02): owned by the NOLOGIN role
- * shifa_gateway, which reads four columns of whatsapp_session alone; EXECUTE for shifa_app alone.
- * Pinned in test/messaging-policies.test.ts. Signature → what the job does with it.
+ * SECURITY DEFINER functions of the messaging jobs (A-09-02, A-09-03): owned by the NOLOGIN role
+ * shifa_gateway, which reads a few columns of whatsapp_session, tenant, message and installment
+ * alone; EXECUTE for shifa_app alone. Pinned in test/messaging-policies.test.ts. Signature → what
+ * the job does with it.
  */
 export const GATEWAY_FUNCTIONS: Readonly<Record<string, string>> = {
+  'messages_due(timestamp with time zone,integer)':
+    'the clinics with a message due, one a channel never answered for, or one past its 12 months: their ids only; the worker then opens each clinic’s own scope',
+  'installments_due_clinics(date,date)':
+    'the clinics with an installment due between two days: their ids only; the worker then asks in each clinic’s own scope what is unpaid',
   'whatsapp_sessions_due(timestamp with time zone,integer)':
     'the clinics whose WhatsApp session was last checked before a time, oldest first: their ids only; the job then opens each clinic’s own scope',
 };
@@ -30,6 +35,19 @@ export const MESSAGING_TABLES: TableClassification = {
         'shifa_gateway (NOLOGIN) owns whatsapp_sessions_due() (GATEWAY_FUNCTIONS) and reads which clinics are due for a health check through it only (spec A-09 criterion 19)',
     },
   },
+  // A-09-03: the switches, the wordings, the messages with their attempts and tasks. A clinic takes
+  // its switches, wordings, messages, attempts and tasks with it (ADR-0062).
+  message_event: { kind: 'tenant' },
+  message_wording_set: { kind: 'tenant', access: 'append-only' },
+  message: {
+    kind: 'tenant',
+    roleAccess: {
+      message_due_read:
+        'shifa_gateway (NOLOGIN) owns messages_due() (GATEWAY_FUNCTIONS) and messages_waiting_count() (COUNT_FUNCTIONS) and reads the state and times of messages through them only (spec A-09 criteria 19, 46)',
+    },
+  },
+  message_attempt: { kind: 'tenant' },
+  message_task: { kind: 'tenant' },
   whatsapp_risk_acceptance: { kind: 'tenant', access: 'append-only' },
   whatsapp_opt_in: { kind: 'tenant' },
   verified_phone: { kind: 'tenant' },

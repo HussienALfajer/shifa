@@ -4100,6 +4100,7 @@ export type ErrorsKey =
   | 'duplicate_phrase'
   | 'earlier_month_open'
   | 'empty_invoice'
+  | 'event_locked'
   | 'exceeds_drawer'
   | 'exception_overlap'
   | 'exception_past'

@@ -93,7 +93,7 @@ export async function auditWhatsApp(
 export async function countToday(
   tx: Tx,
   tenantId: string,
-  what: 'warnings' | 'hidden',
+  what: 'sent' | 'failed' | 'warnings' | 'hidden',
   now: Date,
 ): Promise<void> {
   await tx

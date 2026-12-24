@@ -112,6 +112,8 @@ export const BILLING_ROWS: Matrix = {
   'POST /billing/refunds/preview': notFoundFor(rateManagers),
   'POST /billing/refunds': deviceFirst(notFoundFor(rateManagers)),
   'PUT /billing/invoices/:id/plan': notFoundFor(billingViewers),
+  // A-09-03: «لا تذكّر» (billing.charge)
+  'PUT /billing/invoices/:id/plan/reminders': notFoundFor(billingViewers),
   'GET /billing/patients/:patientId/balance': notFoundFor(billingViewers),
   'GET /billing/patients/:patientId/movements': notFoundFor(billingViewers),
   'GET /billing/commission-rules': ownerOnly,
@@ -298,6 +300,10 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
       downPayment: '0',
       installments: [{ dueDate: '2030-01-05', amount: '100' }],
     },
+  }),
+  'PUT /billing/invoices/:id/plan/reminders': () => ({
+    url: `/billing/invoices/${randomUUID()}/plan/reminders`,
+    body: { commandId: randomUUID(), expectVersion: 1, on: false },
   }),
   'GET /billing/patients/:patientId/balance': () => ({
     url: `/billing/patients/${randomUUID()}/balance`,

@@ -19,6 +19,7 @@ import {
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { appointmentTold } from '../messaging/index.ts';
 import { chartToBook, isActiveDoctor, joinTreatingDoctor } from '../patients/index.ts';
 import { bookingBranch, bookingType, typeListsRooms } from '../scheduling/index.ts';
 import {
@@ -149,6 +150,8 @@ export class BookingService {
         if (visitId !== undefined) {
           await this.followUps.booked(tx, who, { visitId, appointmentId: row.id }, requestId);
         }
+        // A-09-03: the confirmation and the reminders wait with the booking, or not at all.
+        await appointmentTold(tx, 'booked', { row, now: this.clock.now() });
         written = [row];
         return this.#card(tx, row);
       });

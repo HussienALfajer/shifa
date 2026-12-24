@@ -15,6 +15,7 @@ class QueueDelayRequest {
     required this.deviceTime,
     this.deviceId,
     this.minutes,
+    this.notify,
     this.reason,
     this.started,
   });
@@ -28,6 +29,8 @@ class QueueDelayRequest {
   final DateTime deviceTime;
   @JsonKey(includeIfNull: false)
   final int? minutes;
+  @JsonKey(includeIfNull: false)
+  final bool? notify;
   @JsonKey(includeIfNull: false)
   final QueueDelayReason? reason;
   @JsonKey(includeIfNull: false)

@@ -12,6 +12,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   date,
   foreignKey,
@@ -43,6 +44,8 @@ export const installmentPlan = pgTable(
     version: integer('version').notNull().default(1),
     downPaymentMinor: minor('down_payment_minor').notNull(),
     paidBeforeMinor: minor('paid_before_minor').notNull(),
+    /** False: «لا تذكّر», the clinic agreed otherwise (A-09-03, OD-268). */
+    remindersOn: boolean('reminders_on').notNull().default(true),
     /** User ids (audit actors; no foreign key). */
     createdBy: uuid('created_by').notNull(),
     updatedBy: uuid('updated_by').notNull(),
@@ -79,6 +82,10 @@ export const installment = pgTable(
   (t) => [
     primaryKey({ name: 'installment_pkey', columns: [t.tenantId, t.id] }),
     index('installment_tenant_id_plan_id_idx').on(t.tenantId, t.planId),
+    // A-09-03: what is due tomorrow, for its one reminder.
+    index('installment_tenant_id_due_date_idx')
+      .on(t.tenantId, t.dueDate)
+      .where(sql`${t.retiredAt} is null`),
     uniqueIndex('installment_tenant_id_plan_id_position_key')
       .on(t.tenantId, t.planId, t.position)
       .where(sql`${t.retiredAt} is null`),

@@ -447,6 +447,16 @@ export const TENANT_EVENTS = [
   'whatsapp.paused',
   'whatsapp.resumed',
   'whatsapp.tested',
+  // A-09-03 (spec A-09 criteria 5, 6, 8, 39): an event switched on or off (its key), its
+  // wordings saved or the original ones brought back (the clinic is the target; the event's key and
+  // how many wordings, never a text); a plan's reminders turned on or off
+  // (the invoice is the target); the follow-up a doctor means, picked or removed (the visit is the
+  // target; the interval's key, never a date)
+  'messaging.event_switched',
+  'messaging.wordings_saved',
+  'messaging.wordings_restored',
+  'billing.plan_reminders_changed',
+  'clinical.follow_up_planned',
   // A-09-02 (criterion 28): a claim shown at reception opened (one row per chart on its phone, the
   // chart is the target) and the phone verified (the claim is the target; how many charts)
   'patient.phone_claim_viewed',
