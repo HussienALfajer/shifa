@@ -195,6 +195,13 @@ export const ValidationIssueReason = z
     'incomplete_line',
     'unknown_line',
     'replace_not_allowed',
+    // reports (A-08-05): a leave of no whole number of days from 1 to 365; a day out of reach; a
+    // field a report is not issued without
+    'days_range',
+    'day_range',
+    'missing_required',
+    // plan bundles (A-08-05): one with nothing in it
+    'empty_bundle',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;

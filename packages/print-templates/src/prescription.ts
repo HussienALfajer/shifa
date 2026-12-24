@@ -3,38 +3,10 @@
 // allergy check, its reasons, a phone of the patient or a price.
 import type { PageData, PageImages, RxLineContent } from '@shifa/contracts';
 import { footOf, headOf, paperClass, type Sheet, signature } from './parts.ts';
-import { ageText, bdi, dayText, esc, FORM_TEXT, ltr, momentText, SEX_TEXT } from './text.ts';
+import { across, mark, who } from './patient.ts';
+import { bdi, esc, FORM_TEXT, ltr } from './text.ts';
 
-const field = (label: string, value: string, className = '') =>
-  `<div${className === '' ? '' : ` class="${className}"`}><span class="k">${label}:</span><b>${value}</b></div>`;
-
-function who(page: PageData): string {
-  const { patient, layout, issuedOn, number, replacesNumber, diagnosis } = page;
-  return `<div class="who">${[
-    field('الاسم', bdi(patient.name), 'name'),
-    field('العمر', ageText(patient.age)),
-    field('الجنس', SEX_TEXT[patient.sex]),
-    ...(layout.fileNumber ? [field('الملف', ltr(String(patient.fileNumber)))] : []),
-    field('التاريخ', ltr(dayText(issuedOn))),
-    ...(number === null ? [] : [field('رقم الوصفة', ltr(number))]),
-    ...(replacesNumber === null ? [] : [field('بديل عن رقم', ltr(replacesNumber))]),
-  ].join('')}${
-    diagnosis === null
-      ? ''
-      : `<div class="wide" data-first><span class="k">التشخيص:</span><b>${bdi(diagnosis)}</b></div>`
-  }</div>`;
-}
-
-/** «نسخة», «ملغاة», and «تابع الوصفة» on the pages after the first. */
-function mark({ mark: said, timeZone }: PageData): string {
-  const goesOn = 'تابع الوصفة';
-  if (said === null) return `<div class="mark" data-next hidden>${goesOn}</div>`;
-  const text =
-    said.kind === 'copy'
-      ? `نسخة${said.printedAt === null ? '' : ` · طُبعت ${momentText(said.printedAt, timeZone)}`}`
-      : `ملغاة · لا تُصرف${said.cancelledAt === null ? '' : ` · ${momentText(said.cancelledAt, timeZone)}`}`;
-  return `<div class="mark">${text}<span data-next hidden> · ${goesOn}</span></div>`;
-}
+const WORDS = { cancelled: 'ملغاة · لا تُصرف', goesOn: 'تابع الوصفة' } as const;
 
 /** The name in the letters it was typed in, with its strength beside it in one piece. */
 function drugName({ drug, freeText }: RxLineContent): string {
@@ -63,14 +35,12 @@ function line(content: RxLineContent, i: number): string {
 const RX =
   '<svg class="rx" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 27V4h9.5a6.7 6.7 0 0 1 0 13.4H5M12 17.4 27 34M27 21 13.5 34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg>';
 
-const ACROSS = '<div class="across"><span>ملغاة</span></div>';
-
 export function prescriptionSheet(page: PageData, images: PageImages | null): Sheet {
   const { layout, content, signing } = page;
   const { lines, advice } = content;
   return {
     paper: layout.paper,
-    html: `<div class="${paperClass(layout)}">${headOf(page, layout, images?.logo ?? null)}${who(page)}${mark(page)}${RX}<ol class="lines">${lines
+    html: `<div class="${paperClass(layout)}">${headOf(page, layout, images?.logo ?? null)}${who(page, 'رقم الوصفة')}${mark(page, WORDS)}${RX}<ol class="lines">${lines
       .map(line)
       .join(
         '',
@@ -80,7 +50,7 @@ export function prescriptionSheet(page: PageData, images: PageImages | null): Sh
         : `<div class="advice" data-tail="before"><b>نصائح:</b><p>${bdi(advice)}</p></div>`
     }<span class="space"></span>${signature(
       signing === 'image' ? (images ?? { signature: null, stamp: null }) : null,
-    )}${footOf(page.clinic, layout)}${page.mark?.kind === 'cancelled' ? ACROSS : ''}</div>`,
+    )}${footOf(page.clinic, layout)}${across(page, 'ملغاة')}</div>`,
   };
 }
 

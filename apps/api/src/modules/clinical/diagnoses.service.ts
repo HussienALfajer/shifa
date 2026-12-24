@@ -16,10 +16,8 @@ import {
 import type { AuditEventName, Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
-import { versionsGiven } from '../clinical-lists/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
@@ -34,12 +32,11 @@ import {
   removeDiagnosis,
   removedDiagnosis,
 } from './diagnoses-store.ts';
+import { assertSide, namedInput } from './diagnosis-input.ts';
 import {
   DIAGNOSIS_LISTS,
   type DiagnosisLists,
-  itemOf,
   liveList,
-  type NamedRow,
   namedOf,
   sameDiagnosis,
   searchList,
@@ -56,9 +53,6 @@ import {
 } from './visit-store.ts';
 
 type Actor = ClinicalActor & { userId: string };
-
-const invalid = (field: string, reason: 'not_lateral' | 'unknown_diagnosis') =>
-  new RequestValidationError([{ path: `body.${field}`, code: 'custom', reason }]);
 
 @Injectable()
 export class DiagnosesService {
@@ -120,8 +114,8 @@ export class DiagnosesService {
         return diagnosisView(this.lists, added);
       }
       if (row.state !== 'draft') throw new ApiError(409, 'visit_signed');
-      const named = await this.#named(tx, body);
-      if (body.laterality !== null) this.#assertSide(named);
+      const named = await namedInput(tx, this.lists, body);
+      if (body.laterality !== null) assertSide(this.lists, named);
       const view = namedOf(this.lists, named);
       const held = await diagnosesOf(tx, visitId);
       if (held.some((d) => sameDiagnosis(namedOf(this.lists, d), view))) {
@@ -154,7 +148,7 @@ export class DiagnosesService {
   ): Promise<Diagnosis> {
     return this.tenants.run(who.scope, async (tx) => {
       const { row, current } = await this.#writable(tx, who, visitId, id, expectVersion);
-      if (set.laterality) this.#assertSide(current);
+      if (set.laterality) assertSide(this.lists, current);
       const next = {
         laterality: set.laterality === undefined ? current.laterality : set.laterality,
         certainty: set.certainty ?? current.certainty,
@@ -218,25 +212,6 @@ export class DiagnosesService {
       });
     }
     return { row, current };
-  }
-
-  /** What is added: free text, or an item of a version clinics were given. */
-  async #named(tx: Tx, { kind, code, listVersion, text }: AddDiagnosisRequest): Promise<NamedRow> {
-    if (kind === 'free_text') return { kind, code: null, listVersion: null, text: text ?? '' };
-    const list = this.lists.find((l) => l.version === listVersion);
-    const known =
-      list !== undefined &&
-      itemOf(list, code ?? '') !== undefined &&
-      (await versionsGiven(tx, 'diagnoses')).has(list.version);
-    if (!known) throw invalid('code', 'unknown_diagnosis');
-    return { kind, code: code ?? null, listVersion: list.version, text: null };
-  }
-
-  /** A side belongs to free text and to the list's `lateral` items (criterion 40). */
-  #assertSide(row: NamedRow): void {
-    if (namedOf(this.lists, row).list?.lateral === false) {
-      throw invalid('laterality', 'not_lateral');
-    }
   }
 
   /** The visit's next version, its audit row (ids, version and field names) and its signal. */

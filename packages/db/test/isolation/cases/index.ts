@@ -84,6 +84,7 @@ import {
   receiptLineCase,
   receiptPrintCase,
 } from './receipt.ts';
+import { planBundleApplicationCase, planBundleCase, reportDraftCase } from './reports.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
 import {
   scheduleCase,
@@ -219,6 +220,9 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   documentCounterCase,
   documentPdfCase,
   documentPrintCase,
+  reportDraftCase,
+  planBundleCase,
+  planBundleApplicationCase,
   historyItemCase,
   historyItemRevisionCase,
   historyReviewCase,

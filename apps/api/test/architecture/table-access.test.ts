@@ -244,6 +244,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     uploadSession: 'the merge step of `upload_session_patient_fk` moves them (A-07-08)',
     attachment: 'the merge step of `attachment_patient_fk` moves them (A-07-09)',
     clinicalDocument: 'the merge step of `clinical_document_patient_fk` moves them (A-08-03)',
+    reportDraft: 'the merge step of `report_draft_patient_fk` moves them (A-08-05)',
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
   },
   usage: {

@@ -3,8 +3,9 @@
 // such, comes back after the page was lost and goes by itself; and a sign-out the member chooses
 // asks first, with each way out of it.
 import 'fake-indexeddb/auto';
+import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openDeviceStore } from '../src/clinical/device/store.ts';
+import { draftsName, openDeviceStore } from '../src/clinical/device/store.ts';
 import { deleteStore, enqueue, openStore } from '../src/offline/store.ts';
 import { sessionQueryKey } from '../src/session.ts';
 import { must } from './a03-support.ts';
@@ -101,10 +102,11 @@ async function write(words = WORDS) {
 afterEach(async () => {
   await online?.();
   online = undefined;
-  const kept = await theirs();
   await closePage();
-  await kept.clear();
-  kept.close();
+  // The page left writes its last words after it is gone, then closes its store: the deletion waits
+  // for that. Cleared at once instead, those words could land after it, in the next test.
+  const { tenantId, userId } = must(a07Api().session, 'session');
+  await deleteDB(draftsName({ tenantId: tenantId ?? '', userId }));
 });
 
 describe('the note without a connection', () => {

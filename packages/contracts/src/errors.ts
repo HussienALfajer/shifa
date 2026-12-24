@@ -10,6 +10,7 @@ import {
   PrescriptionDraft,
   UnacknowledgedLine,
 } from './clinical-prescription-shapes.ts';
+import { ReportDraft } from './clinical-report-shapes.ts';
 import { VisitConflict, VisitSection } from './clinical-shapes.ts';
 import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
@@ -307,6 +308,10 @@ export const ErrorCode = z
     // printing documents (A-08-04): the stored PDF is still being made; no paper to take back
     'copy_pending',
     'not_cancelled',
+    // plan bundles (A-08-05): changed since the doctor read it; undoing one of whose parts was
+    // changed since
+    'bundle_changed',
+    'changed_since',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -433,7 +438,7 @@ export const ErrorBody = z
     changedFields: z.array(z.string()).optional(),
     /** The draft as the server holds it: only with `stale` on a prescription (A-08-03). */
     prescription: Prescription.optional(),
-    /** What the draft was issued as: only with `document_issued` (A-08-03). */
+    /** What the draft was issued as: only with `document_issued` (A-08-03, A-08-05). */
     documentId: z.uuid().optional(),
     /** With `allergy_unacknowledged`, and with 400 `incomplete_line` (A-08-03). */
     lineIds: z.array(z.uuid()).optional(),
@@ -441,6 +446,8 @@ export const ErrorBody = z
     lineAllergies: z.array(UnacknowledgedLine).optional(),
     /** The visit's drafts: only with `draft_prescription` (A-08-03). */
     drafts: z.array(PrescriptionDraft).optional(),
+    /** The report as the server holds it: only with `stale` on a report (A-08-05). */
+    reportDraft: ReportDraft.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

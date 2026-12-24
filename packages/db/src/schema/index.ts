@@ -93,6 +93,12 @@ export {
   type HideReasonName,
 } from './clinical-attachments.ts';
 export {
+  BUNDLE_FOLLOW_UPS,
+  type BundleFollowUpName,
+  planBundle,
+  planBundleApplication,
+} from './clinical-bundles.ts';
+export {
   type CertaintyName,
   chartProblem,
   type DiagnosisKindName,
@@ -135,6 +141,13 @@ export {
   prescriptionLine,
   prescriptionTemplate,
 } from './clinical-prescriptions.ts';
+export {
+  REPORT_KINDS,
+  REPORT_STATES,
+  type ReportKindName,
+  type ReportStateName,
+  reportDraft,
+} from './clinical-reports.ts';
 export {
   type AddendumReasonName,
   type ObservedName,

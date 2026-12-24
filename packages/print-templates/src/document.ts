@@ -3,6 +3,7 @@
 import type { PageData, PageImages } from '@shifa/contracts';
 import { type PageOptions, pageHtml, type Sheet } from './parts.ts';
 import { prescriptionSheet } from './prescription.ts';
+import { reportSheet } from './report.ts';
 import { KIND_TEXT } from './text.ts';
 
 export interface PrintedPage {
@@ -12,9 +13,10 @@ export interface PrintedPage {
 }
 
 function sheetOf({ page, images }: PrintedPage): Sheet {
-  // The reports' papers come with A-08-05.
-  if (page.kind !== 'prescription') throw new Error(`no print template for ${page.kind}`);
-  return prescriptionSheet(page, images);
+  if (page.kind === 'prescription') return prescriptionSheet(page, images);
+  // A paper of a report without its words would print as a true one.
+  if (page.report === null) throw new Error(`a ${page.kind} without its content`);
+  return reportSheet(page, page.kind, page.report, images);
 }
 
 /** «وصفة 2026-000123»: never a name, a drug or a diagnosis. */

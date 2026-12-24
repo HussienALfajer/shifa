@@ -23,6 +23,9 @@ Visit _$VisitFromJson(Map<String, dynamic> json) => Visit(
       .map((e) => AttachmentSummary.fromJson(e as Map<String, dynamic>))
       .toList(),
   branchId: json['branchId'] as String,
+  bundles: (json['bundles'] as List<dynamic>)
+      .map((e) => AppliedBundle.fromJson(e as Map<String, dynamic>))
+      .toList(),
   createdAt: DateTime.parse(json['createdAt'] as String),
   diagnoses: (json['diagnoses'] as List<dynamic>)
       .map((e) => Diagnosis.fromJson(e as Map<String, dynamic>))
@@ -69,6 +72,7 @@ Map<String, dynamic> _$VisitToJson(Visit instance) => <String, dynamic>{
   'appointment': instance.appointment,
   'attachments': instance.attachments,
   'branchId': instance.branchId,
+  'bundles': instance.bundles,
   'createdAt': instance.createdAt.toIso8601String(),
   'diagnoses': instance.diagnoses,
   'doctor': instance.doctor,
@@ -125,6 +129,11 @@ const _$ClinicalActionEnumMap = {
   ClinicalAction.cancelDocument: 'cancel_document',
   ClinicalAction.replaceDocument: 'replace_document',
   ClinicalAction.copyLines: 'copy_lines',
+  ClinicalAction.editReport: 'edit_report',
+  ClinicalAction.issueReport: 'issue_report',
+  ClinicalAction.discardReport: 'discard_report',
+  ClinicalAction.editBundle: 'edit_bundle',
+  ClinicalAction.shareBundle: 'share_bundle',
 };
 
 const _$VisitStateEnumMap = {

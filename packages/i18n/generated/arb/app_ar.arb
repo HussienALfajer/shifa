@@ -21370,6 +21370,14 @@
   "@errorsBranchRequired": {
     "description": "errors.branch_required"
   },
+  "errorsBundleChanged": "تغيّرت هذه الباقة منذ فتحتها. افتحها من جديد ثم أضفها.",
+  "@errorsBundleChanged": {
+    "description": "errors.bundle_changed"
+  },
+  "errorsChangedSince": "عُدّلت بعد التطبيق، احذف ما تريد يدوياً.",
+  "@errorsChangedSince": {
+    "description": "errors.changed_since"
+  },
   "errorsChecksumMismatch": "لم يصل الملف كاملاً كما أُرسل. ارفعه من جديد.",
   "@errorsChecksumMismatch": {
     "description": "errors.checksum_mismatch"
@@ -21446,7 +21454,7 @@
   "@errorsDoctorNotMember": {
     "description": "errors.doctor_not_member"
   },
-  "errorsDocumentIssued": "صدرت هذه الوصفة ولا تتغير. ألغِها ثم اكتب بديلاً عنها.",
+  "errorsDocumentIssued": "صدر هذا المستند ولا يتغير. ألغِه ثم اكتب بديلاً عنه.",
   "@errorsDocumentIssued": {
     "description": "errors.document_issued"
   },

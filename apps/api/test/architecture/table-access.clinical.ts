@@ -46,6 +46,10 @@ export const CLINICAL_OWNED: readonly string[] = [
   // A-08-04: a document's prints and the PDF kept with it
   'documentPrint',
   'documentPdf',
+  // A-08-05: report drafts, a doctor's plan bundles and their uses on a visit
+  'reportDraft',
+  'planBundle',
+  'planBundleApplication',
   'auditEvent',
 ];
 
@@ -59,6 +63,7 @@ export const MERGED_CLINICAL: Readonly<Record<string, string>> = {
   historyItemRevision: 'a merge that adds «تنبيه» to a kept item keeps what it was (A-07-05)',
   attachment: 'a merge moves the other chart’s attachments to the kept chart (A-07-09)',
   clinicalDocument: 'a merge moves the other chart’s issued documents, as printed (A-08-03)',
+  reportDraft: 'a merge moves the other chart’s open reports to the kept chart (A-08-05)',
 };
 
 /** Tables the clinical module reads outside what it owns, each with its reason. */

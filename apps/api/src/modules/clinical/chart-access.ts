@@ -22,7 +22,8 @@ export type ChartPart =
   | 'history_revisions'
   | 'problems'
   | 'attachments'
-  | 'last_prescription';
+  | 'last_prescription'
+  | 'report';
 
 const rolesOf = (who: ClinicalWho) => [...new Set(clinicRoles(who.principal))].sort();
 

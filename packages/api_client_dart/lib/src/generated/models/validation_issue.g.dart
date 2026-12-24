@@ -144,4 +144,8 @@ const _$ValidationIssueReasonEnumMap = {
   ValidationIssueReason.incompleteLine: 'incomplete_line',
   ValidationIssueReason.unknownLine: 'unknown_line',
   ValidationIssueReason.replaceNotAllowed: 'replace_not_allowed',
+  ValidationIssueReason.daysRange: 'days_range',
+  ValidationIssueReason.dayRange: 'day_range',
+  ValidationIssueReason.missingRequired: 'missing_required',
+  ValidationIssueReason.emptyBundle: 'empty_bundle',
 };

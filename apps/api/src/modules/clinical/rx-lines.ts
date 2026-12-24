@@ -125,10 +125,13 @@ export function contentOf(book: DrugBook, said: LineSaid): RxLineContent {
   return { drug, freeText: null, dose, quantity: quantityIn(said), note, instruction };
 }
 
-/** 400 for a drug clinics were never given, or a number typed for what is not counted. */
-export function assertLines(book: DrugBook, lines: readonly LineSaid[]): void {
+/**
+ * 400 for a drug clinics were never given, or a number typed for what is not counted; `at`: where
+ * the lines are in the request.
+ */
+export function assertLines(book: DrugBook, lines: readonly LineSaid[], at = 'body.lines'): void {
   const issues = lines.flatMap(({ drug, dose, quantity }, i): ValidationIssue[] => {
-    const path = `body.lines.${String(i)}`;
+    const path = `${at}.${String(i)}`;
     if (drug !== null && !book.of(drug)) {
       return [{ path: `${path}.drug`, code: 'custom', reason: 'unknown_drug' }];
     }

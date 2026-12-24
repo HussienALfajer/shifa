@@ -594,6 +594,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From A-08-03 (prescriptions)
 - The named pharmacist who reviews the drug list also reviews its groups: a drug of any group now asks for a reason when the chart has an allergy to another medicine of that group, also in wide groups such as «مضادات جرثومية أخرى»; and steroids by mouth, on the skin and inhaled are three groups that do not name each other.
 
+## From A-08-05 (reports and bundles)
+- **A referral issued past a new allergy** (security review): an allergy recorded after the draft was read is a warning on the next read only. Send the allergies seen with the issue and answer 409 when they differ, as the acknowledgement of a line does since A-08-06.
+- **Undoing a bundle does not bring back the plan's «منسوخ من» mark** that applying it ended (review): keep the mark's source with the application, and restore it when the plan is again word for word what was copied.
+
 ## From A-08-06 (the prescription screen)
 - A history write sends no signal: an open prescription learns of an allergy recorded elsewhere with its next save only.
 - «الأدوية الحالية» of the chart opens the prescription that added a medicine, but does not name its number (drawn): the answer has `documentId` only. Add the number to `CurrentMedication`.

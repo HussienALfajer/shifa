@@ -15,6 +15,7 @@ import '../models/acknowledge_allergy_request.dart';
 import '../models/acknowledged_line.dart';
 import '../models/active_clinic.dart';
 import '../models/add_addendum_request.dart';
+import '../models/add_bundle_request.dart';
 import '../models/add_clinic_drug_request.dart';
 import '../models/add_diagnosis_request.dart';
 import '../models/add_favourite_text_request.dart';
@@ -22,6 +23,7 @@ import '../models/add_history_item_request.dart';
 import '../models/add_member_request.dart';
 import '../models/add_phrase_request.dart';
 import '../models/add_prescription_request.dart';
+import '../models/add_report_request.dart';
 import '../models/add_rx_template_request.dart';
 import '../models/add_visit_service_request.dart';
 import '../models/add_walk_in_request.dart';
@@ -31,6 +33,7 @@ import '../models/allergen_list.dart';
 import '../models/announcement.dart';
 import '../models/announcement_list.dart';
 import '../models/announcement_status.dart';
+import '../models/apply_bundle_request.dart';
 import '../models/appointment_card.dart';
 import '../models/appointment_detail.dart';
 import '../models/appointment_type.dart';
@@ -52,6 +55,9 @@ import '../models/booking_doctor_list.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
 import '../models/branch_service_list.dart';
+import '../models/bundle_preview.dart';
+import '../models/bundle_preview_request.dart';
+import '../models/bundle_scope.dart';
 import '../models/calendar_day.dart';
 import '../models/calendar_group_by.dart';
 import '../models/calendar_month.dart';
@@ -62,6 +68,7 @@ import '../models/cancelled_document.dart';
 import '../models/capabilities.dart';
 import '../models/change_attachment_request.dart';
 import '../models/change_billing_base_request.dart';
+import '../models/change_bundle_request.dart';
 import '../models/change_clinic_drug_request.dart';
 import '../models/change_diagnosis_request.dart';
 import '../models/change_history_item_request.dart';
@@ -103,6 +110,7 @@ import '../models/commission_rule_request.dart';
 import '../models/commission_rules.dart';
 import '../models/confirm_appointment_request.dart';
 import '../models/confirm_history_item_request.dart';
+import '../models/copy_bundle_request.dart';
 import '../models/correct_vitals_request.dart';
 import '../models/count_request.dart';
 import '../models/create_announcement_request.dart';
@@ -167,6 +175,7 @@ import '../models/invoice_print.dart';
 import '../models/invoice_void_result.dart';
 import '../models/issue_invoice_request.dart';
 import '../models/issue_prescription_request.dart';
+import '../models/issue_report_request.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
 import '../models/lock_setting_request.dart';
@@ -232,6 +241,8 @@ import '../models/payment_result.dart';
 import '../models/permission_defaults.dart';
 import '../models/phrase_book.dart';
 import '../models/place_name_request.dart';
+import '../models/plan_bundle.dart';
+import '../models/plan_bundles.dart';
 import '../models/plan_request.dart';
 import '../models/platform_rx_templates.dart';
 import '../models/platform_support_grants.dart';
@@ -287,7 +298,10 @@ import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
 import '../models/renew_recovery_codes.dart';
+import '../models/report_addressees.dart';
+import '../models/report_draft.dart';
 import '../models/report_kind.dart';
+import '../models/report_page.dart';
 import '../models/report_wordings.dart';
 import '../models/reschedule_appointment_request.dart';
 import '../models/resolve_problem_request.dart';
@@ -303,6 +317,7 @@ import '../models/save_note_result.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
+import '../models/save_report_request.dart';
 import '../models/schedule.dart';
 import '../models/schedule_doctor_list.dart';
 import '../models/schedule_exception.dart';
@@ -383,6 +398,7 @@ import '../models/uploaded_file.dart';
 import '../models/used_phrase_request.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
+import '../models/visit_plan.dart';
 import '../models/visit_service.dart';
 import '../models/visit_service_choices.dart';
 import '../models/vitals_context.dart';
@@ -935,6 +951,39 @@ abstract class CoreClient {
     @Query('doctorId') required String doctorId,
   });
 
+  /// «باقاتي», or those the clinic’s other doctors share
+  @GET('/clinical/bundles')
+  Future<PlanBundles> clinicalBundles({
+    @Query('scope') required BundleScope scope,
+  });
+
+  /// Keep a bundle, from scratch or from one’s own visit
+  @POST('/clinical/bundles')
+  Future<PlanBundle> clinicalBundleAdd({
+    @Body() required AddBundleRequest body,
+  });
+
+  /// Delete one’s bundle; copies of it and what it was applied to stay
+  @DELETE('/clinical/bundles/{id}')
+  Future<void> clinicalBundleRemove({
+    @Path('id') required String id,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// Change one’s bundle: its name, its parts and whether it is shared
+  @PUT('/clinical/bundles/{id}')
+  Future<PlanBundle> clinicalBundleChange({
+    @Path('id') required String id,
+    @Body() required ChangeBundleRequest body,
+  });
+
+  /// Copy a bundle to one’s own, not shared; a name already used gains a number
+  @POST('/clinical/bundles/{id}/copy')
+  Future<PlanBundle> clinicalBundleCopy({
+    @Path('id') required String id,
+    @Body() required CopyBundleRequest body,
+  });
+
   /// Add a drug of the clinic’s own; a repeated command answers what it added
   @POST('/clinical/clinic-drugs')
   Future<ClinicDrug> clinicalClinicDrugAdd({
@@ -1095,6 +1144,13 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Begin a report from a visit or the chart, or go on with one’s open draft of that kind there (writes one `clinical.chart_viewed` audit row)
+  @POST('/clinical/patients/{id}/reports')
+  Future<ReportDraft> clinicalReportAdd({
+    @Path('id') required String id,
+    @Body() required AddReportRequest body,
+  });
+
   /// The chart’s cards: problems, medications, last visits, vitals trend
   @GET('/clinical/patients/{id}/summary')
   Future<ChartSummary> clinicalChartSummary({@Path('id') required String id});
@@ -1163,6 +1219,31 @@ abstract class CoreClient {
     @Query('kind') required ReportKind kind,
   });
 
+  /// Delete one’s own draft
+  @DELETE('/clinical/reports/{id}')
+  Future<void> clinicalReportDiscard({
+    @Path('id') required String id,
+    @Query('expectVersion') required int expectVersion,
+  });
+
+  /// One’s own report’s draft (writes one `clinical.chart_viewed` audit row)
+  @GET('/clinical/reports/{id}')
+  Future<ReportPage> clinicalReportGet({@Path('id') required String id});
+
+  /// Save the draft whole over the version it was typed on
+  @PUT('/clinical/reports/{id}')
+  Future<ReportDraft> clinicalReportSave({
+    @Path('id') required String id,
+    @Body() required SaveReportRequest body,
+  });
+
+  /// Issue one’s own report: a number, frozen content; issued already, it answers its document
+  @POST('/clinical/reports/{id}/issue')
+  Future<DocumentHead> clinicalReportIssue({
+    @Path('id') required String id,
+    @Body() required IssueReportRequest body,
+  });
+
   /// «قوالب شفاء»: the platform’s prescription templates, while the drug list is live too
   @GET('/clinical/rx-templates')
   Future<PlatformRxTemplates> clinicalRxTemplates();
@@ -1227,6 +1308,27 @@ abstract class CoreClient {
   /// A visit in its timeline row (writes one `clinical.visit_viewed` audit row)
   @GET('/clinical/visits/{id}/brief')
   Future<VisitBrief> clinicalVisitBrief({@Path('id') required String id});
+
+  /// What a bundle would add to one’s own draft visit (writes one `clinical.visit_viewed` audit row)
+  @POST('/clinical/visits/{id}/bundle-preview')
+  Future<BundlePreview> clinicalBundlePreview({
+    @Path('id') required String id,
+    @Body() required BundlePreviewRequest body,
+  });
+
+  /// Add the ticked parts of a bundle to one’s own draft visit, all of them or none
+  @POST('/clinical/visits/{id}/bundles')
+  Future<VisitPlan> clinicalBundleApply({
+    @Path('id') required String id,
+    @Body() required ApplyBundleRequest body,
+  });
+
+  /// Take out all a bundle added; asked again, it answers the visit as it is
+  @DELETE('/clinical/visits/{id}/bundles/{applicationId}')
+  Future<VisitPlan> clinicalBundleUndo({
+    @Path('id') required String id,
+    @Path('applicationId') required String applicationId,
+  });
 
   /// Add a diagnosis to one’s own draft visit, from the list or as free text
   @POST('/clinical/visits/{id}/diagnoses')
@@ -1527,6 +1629,12 @@ abstract class CoreClient {
   @GET('/me/print-profile/images/{kind}')
   @DioResponseType(ResponseType.stream)
   Stream<String> mePrintImage({@Path('kind') required SigningImageKind kind});
+
+  /// To whom the doctor last addressed reports of a kind (of a sick leave: the employers)
+  @GET('/me/report-addressees')
+  Future<ReportAddressees> meReportAddressees({
+    @Query('kind') required ReportKind kind,
+  });
 
   /// Switch the session to one of the person’s clinics and branches
   @POST('/me/switch')

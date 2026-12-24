@@ -44,6 +44,7 @@ export const paper = (extra: Partial<Page> = {}): Page => ({
     fileNumber: PATIENT.fileNumber,
   },
   content: { lines: [content(PARACETAMOL)], advice: null },
+  report: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',

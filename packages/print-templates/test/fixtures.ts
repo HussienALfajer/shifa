@@ -129,6 +129,7 @@ export const page = (
     fileNumber: 10233,
   },
   content: { lines: [...THREE], advice: ADVICE },
+  report: null,
   diagnosis: null,
   customFields: [],
   signing: 'hand',
@@ -145,6 +146,56 @@ export const page = (
 });
 const DOCTOR = name('male');
 export const PATIENT = name('female');
+
+// ---- Reports ----
+
+const TEMPLATES = {
+  sick_leave: 'shifa:core/sick-leave',
+  medical_report: 'shifa:core/medical-report',
+  referral: 'shifa:core/referral',
+} as const;
+type Content = NonNullable<PageData['report']>;
+
+/** A report's paper, A4 as the clinic's layout says for reports. */
+export const report = (
+  kind: keyof typeof TEMPLATES,
+  answers: Readonly<Record<string, string>>,
+  content: Partial<Content> = {},
+  extra: Partial<PageData> = {},
+): PageData =>
+  page(
+    {
+      kind,
+      content: { lines: [], advice: null },
+      template: { url: 'shifa:print/report', version: 1 },
+      report: {
+        template: { url: TEMPLATES[kind], version: 1 },
+        answers: Object.entries(answers).map(([linkId, text]) => ({ linkId, text })),
+        visitDay: '2026-12-16',
+        ownVisit: true,
+        leave: null,
+        ...content,
+      },
+      ...extra,
+    },
+    { paper: 'a4' },
+  );
+
+/** Over the end of the year. */
+export const LEAVE = {
+  from: '2026-12-30',
+  to: '2027-01-03',
+  days: 5,
+  firstDayAfter: '2027-01-04',
+} as const;
+
+export const HISTORY =
+  'سعال جاف مع حرارة منذ أربعة أيام، يزداد ليلًا. لا ضيق نفس ولا ألم صدري. تناولت خافض حرارة وتحسنت جزئيًا.';
+/** Twelve paragraphs: more than one A4 page beside the others. */
+export const LONG_HISTORY = Array.from(
+  { length: 12 },
+  (_, i) => `الزيارة ${String(i + 1)}: ${HISTORY} ${HISTORY}`,
+).join('\n');
 
 type Draw = (x: number, y: number) => readonly [number, number, number, number] | null;
 function picture(width: number, height: number, draw: Draw): string {

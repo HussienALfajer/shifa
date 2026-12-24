@@ -26,6 +26,9 @@ PageData _$PageDataFromJson(Map<String, dynamic> json) => PageData(
   number: json['number'] as DocumentNumber?,
   patient: FrozenPatient.fromJson(json['patient'] as Map<String, dynamic>),
   replacesNumber: json['replacesNumber'] as DocumentNumber?,
+  report: json['report'] == null
+      ? null
+      : ReportContent.fromJson(json['report'] as Map<String, dynamic>),
   signing: $enumDecode(_$SigningChoiceEnumMap, json['signing']),
   stamped: json['stamped'] as bool,
   template: DocumentTemplate.fromJson(json['template'] as Map<String, dynamic>),
@@ -46,6 +49,7 @@ Map<String, dynamic> _$PageDataToJson(PageData instance) => <String, dynamic>{
   'number': instance.number,
   'patient': instance.patient,
   'replacesNumber': instance.replacesNumber,
+  'report': instance.report,
   'signing': instance.signing,
   'stamped': instance.stamped,
   'template': instance.template,

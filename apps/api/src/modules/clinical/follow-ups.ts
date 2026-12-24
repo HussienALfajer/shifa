@@ -3,7 +3,7 @@
 // transaction, whether the visit is the member's own and of the same patient, and records the
 // appointment on it. Booking never moves the visit's version, so it works after signing too.
 import { Inject, Injectable } from '@nestjs/common';
-import type { FollowUpInterval, VisitFollowUp } from '@shifa/contracts';
+import type { BundleFollowUp, FollowUpInterval, VisitFollowUp } from '@shifa/contracts';
 import { type Tx, visitFollowUp } from '@shifa/db';
 import { desc, eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
@@ -21,14 +21,22 @@ function addMonths(day: string, months: number): string {
   return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
 }
 
+/** The usual intervals, each to its day after the visit's. */
+const AFTER = {
+  '1w': (day: string) => addDays(day, 7),
+  '2w': (day: string) => addDays(day, 14),
+  '1m': (day: string) => addMonths(day, 1),
+  '3m': (day: string) => addMonths(day, 3),
+} as const satisfies Record<BundleFollowUp, (day: string) => string>;
+const USUAL = ['1w', '2w', '1m', '3m'] as const;
+
+/** The day a usual interval after the visit's. */
+export const dayAfter = (visitDay: string, interval: BundleFollowUp): string =>
+  AFTER[interval](visitDay);
+
 /** Which of the usual intervals `date` is after the visit's day. */
-export function intervalOf(visitDay: string, date: string): FollowUpInterval {
-  if (date === addDays(visitDay, 7)) return '1w';
-  if (date === addDays(visitDay, 14)) return '2w';
-  if (date === addMonths(visitDay, 1)) return '1m';
-  if (date === addMonths(visitDay, 3)) return '3m';
-  return 'other';
-}
+export const intervalOf = (visitDay: string, date: string): FollowUpInterval =>
+  USUAL.find((interval) => dayAfter(visitDay, interval) === date) ?? 'other';
 
 /** Whether anything was booked from the visit. */
 export async function hasFollowUp(tx: Tx, visitId: string): Promise<boolean> {
