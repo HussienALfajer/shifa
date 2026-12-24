@@ -20,6 +20,8 @@ export interface RequestMeta {
   host: string | undefined;
   /** The signature of a gateway's webhook (`X-Webhook-Hmac`, A-09-02). Never logged. */
   webhookSignature: string | undefined;
+  /** `Range` and `If-Range`, as sent (a download that goes on, A-12-04). */
+  range: { asked: string | undefined; ifRange: string | undefined };
   /** Value of one cookie, or undefined. */
   cookie(name: string): string | undefined;
   /** Adds one Set-Cookie line to the reply. */
@@ -29,6 +31,10 @@ export interface RequestMeta {
    * its body (answers.ts, A-10-02).
    */
   setEtag(value: string): void;
+  /** The answer is these bytes (both in it) of `size`: its 200 leaves as 206 (answers.ts). */
+  setContentRange(from: number, to: number, size: number): void;
+  /** The name a browser saves the answer under: ASCII, never personal data. */
+  setDownloadName(name: string): void;
   /** An info line on the request's logger (ids and enum words only; never values from input). */
   logInfo(fields: Record<string, string | number | boolean | null>, message: string): void;
 }
@@ -69,12 +75,20 @@ export function requestMetaFactory(_data: unknown, context: ExecutionContext): R
     screenToken: screen?.[1],
     host: request.headers.host,
     webhookSignature: typeof signature === 'string' ? signature : undefined,
+    range: { asked: request.headers.range, ifRange: request.headers['if-range']?.toString() },
     cookie: (name) => parseCookies(cookieHeader).get(name),
     setCookie: (line) => {
       void reply.header('set-cookie', line);
     },
     setEtag: (value) => {
       void reply.header('etag', `"${value}"`);
+    },
+    setContentRange: (from, to, size) => {
+      void reply.header('content-range', `bytes ${String(from)}-${String(to)}/${String(size)}`);
+    },
+    setDownloadName: (name) => {
+      if (!/^[A-Za-z0-9._-]+$/.test(name)) throw new Error('a download has a plain name');
+      void reply.header('content-disposition', `attachment; filename="${name}"`);
     },
     logInfo: (fields, message) => {
       request.log.info(fields, message);

@@ -4,7 +4,7 @@ import type { TableClassification } from './classification.ts';
 
 const ACTIONS = 'only in voice pack actions (A-10 criteria 7–11)';
 
-export const VOICE_TABLES: TableClassification = {
+export const VOICE_TABLES = {
   voice_pack_upload: {
     kind: 'global',
     reason:
@@ -67,13 +67,13 @@ export const VOICE_TABLES: TableClassification = {
         'a super admin publishes or returns to a checked version, as themselves, stamped now, each in its action',
     },
   },
-};
+} satisfies TableClassification;
 
 /**
  * What a branch says and what became of each call (A-10-03): its document and mute, each room's
  * phrase, each screen's sound (none ever deleted), and the screens' results (append-only).
  */
-export const BRANCH_VOICE_TABLES: TableClassification = {
+export const BRANCH_VOICE_TABLES = {
   queue_voice: { kind: 'tenant' },
   queue_voice_room: { kind: 'tenant' },
   queue_voice_screen: {
@@ -84,7 +84,7 @@ export const BRANCH_VOICE_TABLES: TableClassification = {
     },
   },
   queue_call_result: { kind: 'tenant', access: 'append-only' },
-};
+} satisfies TableClassification;
 
 /**
  * SECURITY DEFINER functions of the voice packs (A-10-02, A-10-03): owned by the NOLOGIN role

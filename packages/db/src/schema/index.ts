@@ -188,6 +188,12 @@ export {
   tenantOverrideEvent,
 } from './entitlements.ts';
 export {
+  type ClinicExportState,
+  type ClinicExportStep,
+  clinicExport,
+  clinicExportPart,
+} from './exports.ts';
+export {
   FILE_PURPOSES,
   FILE_TYPES,
   type FilePurposeName,

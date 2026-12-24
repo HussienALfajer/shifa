@@ -35,7 +35,7 @@ import {
   type PermissionCatalogue,
   type PermissionKey,
 } from './permissions.ts';
-import { isGranted, mfaBlock, type Principal } from './principal.ts';
+import { isGranted, mfaBlock, ownerWhenSuspended, type Principal } from './principal.ts';
 import type { RoleGrants } from './roles.ts';
 import { bindScope, type RequestScope } from './scope.ts';
 import { findSupportAudit } from './support.ts';
@@ -87,7 +87,7 @@ export class AccessGuard implements CanActivate {
     }
     if (access.isPublic) return true;
 
-    const principal = await this.auth.authenticate(request as FastifyRequest);
+    let principal = await this.auth.authenticate(request as FastifyRequest);
     if (principal === null) {
       // info, not warn: anonymous probes are routine and must not flood the warning stream.
       request.log.info({ status: 401, handler, route }, 'access denied');
@@ -112,12 +112,18 @@ export class AccessGuard implements CanActivate {
       this.#deny(request, { handler, route, userId: principal.userId, platformAdmin: true });
     }
     if (principal.clinicSuspended) {
-      // Tenant routes only: @SignedIn routes (/me/*, sign-out) went through above.
-      request.log.info(
-        { status: 403, handler, route, userId: principal.userId, reason: 'clinic_suspended' },
-        'access denied',
-      );
-      throw new ApiError(403, 'clinic_suspended');
+      // Tenant routes only: @SignedIn routes (/me/*, sign-out) went through above. The one way in
+      // is its owner's, to the routes marked for it (A-12-04): the permission is checked below.
+      const owner = access.openWhenSuspended ? ownerWhenSuspended(principal) : null;
+      if (owner === null) {
+        request.log.info(
+          { status: 403, handler, route, userId: principal.userId, reason: 'clinic_suspended' },
+          'access denied',
+        );
+        throw new ApiError(403, 'clinic_suspended');
+      }
+      principal = owner;
+      rememberPrincipal(request, owner);
     }
     const scope = { tenantId: principal.tenantId, branchId: principal.branchId };
     // One key, or any of several (@RequireAnyPermission; the start-up check knows them all).

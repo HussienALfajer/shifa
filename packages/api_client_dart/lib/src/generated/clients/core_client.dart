@@ -95,6 +95,10 @@ import '../models/clinic_drug.dart';
 import '../models/clinic_drug_search_request.dart';
 import '../models/clinic_drugs.dart';
 import '../models/clinic_entitlements.dart';
+import '../models/clinic_export_notices.dart';
+import '../models/clinic_export_page.dart';
+import '../models/clinic_export_restart.dart';
+import '../models/clinic_export_start.dart';
 import '../models/clinic_list.dart';
 import '../models/clinic_messaging.dart';
 import '../models/clinic_messaging_stopped.dart';
@@ -165,6 +169,7 @@ import '../models/exception_preview.dart';
 import '../models/exception_when.dart';
 import '../models/expense_photo_request.dart';
 import '../models/expense_request.dart';
+import '../models/export_job.dart';
 import '../models/favourite_diagnosis.dart';
 import '../models/favourite_drug_request.dart';
 import '../models/favourite_drugs.dart';
@@ -1049,6 +1054,53 @@ abstract class CoreClient {
   /// What the active clinic may use: features, limits with use, evaluated flags
   @GET('/clinic/capabilities')
   Future<Capabilities> clinicCapabilities();
+
+  /// What a full export would hold, the one there is, and the list of those before
+  @GET('/clinic/exports')
+  Future<ClinicExportPage> clinicExportPage();
+
+  /// Starts a full export, with the owner’s password and a fresh code
+  @POST('/clinic/exports')
+  Future<ExportJob> clinicExportStart({
+    @Body() required ClinicExportStart body,
+  });
+
+  /// The bytes of a part, or of the range asked for, through its link
+  @GET('/clinic/exports/content/{token}')
+  @DioResponseType(ResponseType.stream)
+  Stream<String> clinicExportPartContent({
+    @Path('token') required String token,
+  });
+
+  /// The exports another owner started that the caller has not put away
+  @GET('/clinic/exports/notices')
+  Future<ClinicExportNotices> clinicExportNotices();
+
+  /// Stops an export, or deletes it with its parts
+  @DELETE('/clinic/exports/{id}')
+  Future<ExportJob> clinicExportDelete({@Path('id') required String id});
+
+  /// One export as it is now
+  @GET('/clinic/exports/{id}')
+  Future<ExportJob> clinicExportStatus({@Path('id') required String id});
+
+  /// Puts the notice of an export away, for the caller alone
+  @POST('/clinic/exports/{id}/notice/dismiss')
+  Future<void> clinicExportNoticeDismiss({@Path('id') required String id});
+
+  /// A link of five minutes to a part of the caller’s own export
+  @POST('/clinic/exports/{id}/parts/{n}/link')
+  Future<FileLink> clinicExportPartLink({
+    @Path('id') required String id,
+    @Path('n') required int n,
+  });
+
+  /// Begins a stopped export again, from its beginning
+  @POST('/clinic/exports/{id}/restart')
+  Future<ExportJob> clinicExportRestart({
+    @Path('id') required String id,
+    @Body() required ClinicExportRestart body,
+  });
 
   /// Cities and areas a branch may take, and the archived ones a branch of this clinic holds
   @GET('/clinic/places')

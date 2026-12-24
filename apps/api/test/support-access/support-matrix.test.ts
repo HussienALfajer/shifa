@@ -66,6 +66,11 @@ const NOT_IN_SUPPORT = new Set([
   'GET /messaging/opt-in',
   // A-12-03: a report's file leaves the clinic
   'GET /reports/files',
+  // A-12-04: the clinic's whole record leaves with its owner alone
+  'GET /clinic/exports',
+  'GET /clinic/exports/notices',
+  'GET /clinic/exports/content/:token',
+  'GET /clinic/exports/:id',
 ]);
 /**
  * Clinical reads a support session makes though the owner role lacks the key (OD-245, spec A-07
