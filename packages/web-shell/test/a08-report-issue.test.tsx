@@ -85,6 +85,30 @@ describe('the issue', () => {
     expect(server.issues()[1]).toEqual(server.issues()[0]);
   });
 
+  it('without an answer keeps the signing it was asked with', async () => {
+    const server = await openReport(reportServer(report('sick_leave', READY)));
+    server.api.answers[REPORT_ISSUE_API] = () => Promise.reject(new TypeError('Failed to fetch'));
+    await click(chip('إصدار فقط'));
+    await until(() => shownBy('issue-lost'), 'the lost answer');
+    await click(radioNamed(reportPage(), 'توقيع وختم بالصورة'));
+    await click(chip('إصدار فقط'));
+    await until(() => server.issues().length === 2, 'the second');
+    expect(server.issues()[1]).toEqual(server.issues()[0]);
+  });
+
+  it('issued elsewhere as another version says so, and never shows these words as it', async () => {
+    const server = await openReport(reportServer(report('sick_leave', READY)));
+    const head = REPORT_HEAD('sick_leave');
+    server.api.answers[REPORT_ISSUE_API] = () =>
+      errorAnswer(409, 'document_issued', { documentId: head.id });
+    server.api.answers[documentApi(head.id)] = () => json(200, documentView(head));
+    await click(chip('إصدار فقط'));
+    await until(() => shownBy('report-closed'), 'why');
+    expect(shownBy('issued')).toBe(false);
+    await click(chip('افتح المستند'));
+    await until(() => shownBy('document-viewer'), 'the document');
+  });
+
   it('refused says why, and that nothing was issued', async () => {
     const server = await openReport(reportServer(report('sick_leave', READY)));
     server.api.answers[REPORT_ISSUE_API] = () => errorAnswer(409, 'patient_archived');

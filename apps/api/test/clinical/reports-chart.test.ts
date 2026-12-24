@@ -1,16 +1,17 @@
 // Spec A-08 criteria 33, 50 (slice A-08-05, part 1): the clinic's own fields on a report are those
 // marked for print that its doctor may see; a merged chart takes the other's; no clinic reaches
 // another's.
-import { patientField, permissionOverride, reportDraft } from '@shifa/db';
+import { documentCounter, patientField, permissionOverride, reportDraft } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { and, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { and, eq, sql } from 'drizzle-orm';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { memberWith } from '../appointments/support.ts';
 import { merged } from '../patients/merge-support.ts';
 import { registered } from '../patients/support.ts';
 import { fieldOf } from '../patients/values-support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { addBranch } from '../team/support.ts';
+import { addItemOf, item } from './history-support.ts';
 import { documentOf, visitFor } from './prescriptions-support.ts';
 import {
   addReport,
@@ -24,6 +25,7 @@ import {
   reportRaw,
   reportRows,
   saveReport,
+  seenIn,
 } from './reports-support.ts';
 import { clinicalAudit } from './support.ts';
 
@@ -41,6 +43,19 @@ afterAll(async () => {
 
 const begin = (patientId: string, body: Record<string, unknown>) =>
   addReport(w, doctor.cookie, patientId, body);
+
+/** Until a transaction of this database waits for a lock of one of these kinds. */
+const waiting = (...kinds: string[]) =>
+  vi.waitFor(
+    async () => {
+      const { rows } = await superuserDb(workerDatabaseName()).execute<{ kind: string }>(
+        sql`select wait_event as kind from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock'`,
+      );
+      if (!rows.some((r) => kinds.includes(r.kind))) throw new Error(`no wait: ${kinds.join()}`);
+    },
+    { timeout: 10_000, interval: 50 },
+  );
 
 it('prints the clinic’s fields marked for it that its doctor may view, never a sensitive one', async () => {
   const add = (extra: Record<string, unknown>) => fieldOf(w.world.app, w.owner, 'text', extra);
@@ -80,6 +95,43 @@ it('a merged chart takes the drafts and the papers of the other (criterion 50)',
   expect(await reportRows(leave.patientId)).toEqual([]);
   const moved = await clinicalAudit(w.clinic.clinicId, 'clinical.report_moved');
   expect(moved.some((r) => r.targetId === id)).toBe(true);
+});
+
+it('an allergy recorded while a letter is being issued waits for it (A-08-07)', async () => {
+  const letter = async () => {
+    const { patientId } = await visitFor(w, doctor);
+    const { id } = report(await begin(patientId, { kind: 'referral' }));
+    return report(await saveReport(w, doctor.cookie, id, 1, ENOUGH.referral));
+  };
+  const first = await letter();
+  issuedReport(await issueReport(w, doctor.cookie, first.id, first.version, seenIn(first)));
+  const next = await letter();
+  const ended: string[] = [];
+  const held = await superuserDb(workerDatabaseName()).transaction(async (tx) => {
+    // A colleague is issuing too: this letter waits for its number, with the allergies looked at.
+    await tx
+      .select()
+      .from(documentCounter)
+      .where(eq(documentCounter.tenantId, w.clinic.clinicId))
+      .for('update');
+    const then = async <T>(name: string, answer: PromiseLike<T>): Promise<T> => {
+      const res = await answer;
+      ended.push(name);
+      return res;
+    };
+    const issuing = then(
+      'letter',
+      issueReport(w, doctor.cookie, next.id, next.version, seenIn(next)),
+    );
+    await waiting('transactionid', 'tuple');
+    const allergy = { type: 'allergy', flagged: false, agent: 'البنسلين' };
+    const adding = then('allergy', addItemOf(w, doctor.cookie, next.patientId, allergy));
+    await waiting('advisory');
+    return { issuing, adding };
+  });
+  issuedReport(await held.issuing);
+  expect(item(await held.adding).agent).toBe('البنسلين');
+  expect(ended).toEqual(['letter', 'allergy']);
 });
 
 it('another clinic reaches none of it', async () => {

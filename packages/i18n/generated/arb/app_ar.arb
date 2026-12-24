@@ -32317,7 +32317,7 @@
   "@templatesAlreadyVisit": {
     "description": "templates.alreadyVisit"
   },
-  "templatesAppliedAdvice": "النصائح",
+  "templatesAppliedAdvice": "النصائح في خطة الزيارة",
   "@templatesAppliedAdvice": {
     "description": "templates.appliedAdvice"
   },
@@ -32393,15 +32393,6 @@
   "templatesApplyDrugs": "الأدوية · في وصفة مسودة",
   "@templatesApplyDrugs": {
     "description": "templates.applyDrugs"
-  },
-  "templatesApplyDrugsOnly": "يُضاف {names} فقط.",
-  "@templatesApplyDrugsOnly": {
-    "description": "templates.applyDrugsOnly",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
   },
   "templatesApplyDrugsRoom": "{count, plural, zero {لا مكان لها: بلغت الوصفة المسودة حدها. أصدرها أو احذف منها أولًا.} one {لا مكان لها: تتسع الوصفة المسودة لدواء واحد فقط.} two {لا مكان لها: تتسع الوصفة المسودة لدواءين فقط.} few {لا مكان لها: تتسع الوصفة المسودة لـ{count} أدوية فقط.} many {لا مكان لها: تتسع الوصفة المسودة لـ{count} دواءً فقط.} other {لا مكان لها: تتسع الوصفة المسودة لـ{count} دواء فقط.}}",
   "@templatesApplyDrugsRoom": {
@@ -32701,10 +32692,6 @@
   "templatesClinicDrugsOffline": "الإضافة والتعديل والبحث تحتاج اتصالًا.",
   "@templatesClinicDrugsOffline": {
     "description": "templates.clinicDrugsOffline"
-  },
-  "templatesClinicDrugsOpen": "افتح أدوية العيادة",
-  "@templatesClinicDrugsOpen": {
-    "description": "templates.clinicDrugsOpen"
   },
   "templatesClinicDrugsText": "أدوية يضيفها أطباؤكم لأنها ليست في قائمة شفاء. يراها أطباء هذه العيادة وحدهم.",
   "@templatesClinicDrugsText": {
@@ -33126,10 +33113,6 @@
       }
     }
   },
-  "templatesPartDiagnosis": "تشخيص",
-  "@templatesPartDiagnosis": {
-    "description": "templates.partDiagnosis"
-  },
   "templatesPartFollowUp": "متابعة {after}",
   "@templatesPartFollowUp": {
     "description": "templates.partFollowUp",
@@ -33324,7 +33307,11 @@
   "@templatesSaveVisitSavedText": {
     "description": "templates.saveVisitSavedText"
   },
-  "templatesSaveVisitText": "يُؤخذ منها التشخيص والأدوية ونصائح الوصفة والمتابعة المحجوزة فقط. لا يُحفظ اسم المريض ولا ملاحظته.",
+  "templatesSaveVisitShare": "يقرأ أطباء العيادة النصائح وملاحظات الأدوية كما كتبتها. تأكد أنها لا تذكر اسم المريض ولا ما يدل عليه.",
+  "@templatesSaveVisitShare": {
+    "description": "templates.saveVisitShare"
+  },
+  "templatesSaveVisitText": "يُؤخذ منها التشخيص والأدوية ونصائح الوصفة والمتابعة المحجوزة. أما ما كتبته في قسم الخطة فلا يُحفظ: أضفه لاحقًا من «قوالبي وباقاتي».",
   "@templatesSaveVisitText": {
     "description": "templates.saveVisitText"
   },

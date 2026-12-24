@@ -72,15 +72,26 @@ export function partOf(prefill: Prefill, part: TakePart): string {
     .join('\n');
 }
 
-/** Pressed once it adds `part` under what is written; pressed again it takes it out. */
+/** Where `part` stands in what is written, on lines of its own; -1 when it does not. */
+function placeOf(written: string, part: string): number {
+  for (let at = written.indexOf(part); at !== -1; at = written.indexOf(part, at + 1)) {
+    const end = at + part.length;
+    const starts = at === 0 || written[at - 1] === '\n';
+    if (starts && (end === written.length || written[end] === '\n')) return at;
+  }
+  return -1;
+}
+
+export const hasPart = (written: string, part: string) => placeOf(written, part) !== -1;
+
+/** Pressed once it adds `part` under what is written; pressed again it takes its lines out. */
 export function togglePart(written: string, part: string): string {
-  const now = written.trim();
-  if (now.includes(part))
-    return now
-      .replace(part, '')
-      .replace(/\n{2,}/g, '\n')
-      .trim();
-  return now === '' ? part : `${now}\n${part}`;
+  const at = placeOf(written, part);
+  if (at === -1) return written.trim() === '' ? part : `${written.trimEnd()}\n${part}`;
+  const before = written.slice(0, at);
+  const after = written.slice(at + part.length);
+  // One line break goes with it: the one before it, or the one after when it comes first.
+  return before === '' ? after.replace(/^\n/, '') : `${before.slice(0, -1)}${after}`;
 }
 
 // ---- The allergies a letter goes out over ----

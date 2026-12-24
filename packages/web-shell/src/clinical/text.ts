@@ -38,6 +38,15 @@ export const SEVERITY_WORD = {
   severe: 'severitySevere',
 } as const satisfies Record<string, ClinicalKey>;
 
+/** «بنسلين (شديدة)، أسبرين». */
+export const agentWords = (
+  text: ClinicalText,
+  allergies: readonly { agent: string; severity: keyof typeof SEVERITY_WORD | null }[],
+) =>
+  allergies
+    .map((a) => (a.severity === null ? a.agent : `${a.agent} (${text(SEVERITY_WORD[a.severity])})`))
+    .join('، ');
+
 export const SIDE_WORD = {
   right: 'sideRight',
   left: 'sideLeft',

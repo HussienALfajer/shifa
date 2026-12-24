@@ -5,7 +5,7 @@ import type { TemplatesKey } from '@shifa/i18n';
 import { Button, Callout, CountBadge, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
@@ -80,6 +80,17 @@ function TemplatesBody({ tenantId }: { tenantId: string }) {
   const [open, setOpen] = useState<SectionId>('templates');
   const [editing, setEditing] = useState<Editing | null>(null);
   const [removing, setRemoving] = useState<Own | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const listed = editing === null;
+  // On a phone the tabs run past the screen: the open one is brought into it.
+  useEffect(() => {
+    if (!listed) return;
+    root.current
+      ?.querySelector(
+        `[role="tab"]:nth-of-type(${String(SECTIONS.findIndex(([id]) => id === open) + 1)})`,
+      )
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [open, listed]);
 
   const lists = {
     favourites: listOf(start, (a) => a.favourites),
@@ -152,7 +163,6 @@ function TemplatesBody({ tenantId }: { tenantId: string }) {
         }}
         read={lists.templates}
         sortable
-        add={newOf('template')}
         callouts={
           <>
             {limitCallout('template')}
@@ -177,7 +187,6 @@ function TemplatesBody({ tenantId }: { tenantId: string }) {
         }}
         read={lists.bundles}
         sortable
-        add={newOf('bundle')}
         callouts={limitCallout('bundle')}
       >
         {(items, order) => <Bundles {...tools} items={items} order={order} />}
@@ -227,7 +236,7 @@ function TemplatesBody({ tenantId }: { tenantId: string }) {
   };
 
   return (
-    <div data-testid="templates" className="flex flex-col gap-5">
+    <div ref={root} data-testid="templates" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
           <h1 className="m-0 text-heading-md leading-heading font-semibold">{text('title')}</h1>

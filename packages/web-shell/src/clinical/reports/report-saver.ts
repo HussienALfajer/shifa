@@ -49,6 +49,8 @@ export class ReportSaver {
   #answers: Answers;
   #draft: ReportDraft;
   #savedKey: string;
+  /** What was sent and never answered: a draft that says one of them was changed here. */
+  readonly #unanswered = new Set<string>();
   readonly #send: ReportSaverOptions['send'];
   #theirs: ReportDraft | null = null;
   #refused: Refused | null = null;
@@ -79,7 +81,7 @@ export class ReportSaver {
   view = (): ReportView => this.#view;
 
   get #dirty(): boolean {
-    return keyOf(this.#answers) !== this.#savedKey;
+    return keyOf(this.#answers) !== this.#savedKey || this.#unanswered.size > 0;
   }
 
   /** Something written here is not on the server. */
@@ -104,7 +106,17 @@ export class ReportSaver {
   adopt(draft: ReportDraft): void {
     if (draft.version < this.#draft.version) return;
     if (draft.version === this.#draft.version) this.#draft = draft;
-    else this.#meet(draft);
+    else {
+      this.#meet(draft);
+      this.#schedule();
+    }
+    this.#publish();
+  }
+
+  /** It takes no more words: another request of this page was told so. */
+  close(refused: Refused): void {
+    this.#stopTimer();
+    this.#refused = refused;
     this.#publish();
   }
 
@@ -206,6 +218,7 @@ export class ReportSaver {
       answers: listOf(sent),
     });
     if (answer.kind === 'none') {
+      this.#unanswered.add(keyOf(sent));
       this.#waiting = true;
       const wait = this.#retry;
       this.#retry = Math.min(wait * 2, REPORT_TIMES.retryMaxMs);
@@ -225,6 +238,7 @@ export class ReportSaver {
     }
     this.#draft = answer.draft;
     this.#savedKey = keyOf(sent);
+    this.#unanswered.clear();
     return true;
   }
 
@@ -232,7 +246,9 @@ export class ReportSaver {
 
   #meet(draft: ReportDraft): void {
     const theirs = keyOf(answersOf(draft));
-    if (theirs === keyOf(this.#answers)) {
+    const own = theirs === keyOf(this.#answers) || this.#unanswered.has(theirs);
+    this.#unanswered.clear();
+    if (own) {
       this.#draft = draft;
       this.#savedKey = theirs;
     } else if (this.#dirty) this.#theirs = draft;

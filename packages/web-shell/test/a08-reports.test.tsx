@@ -4,7 +4,7 @@
 // not there. Issuing is in a08-report-issue.test.tsx.
 import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { must } from './a03-support.ts';
 import { AID } from './a04-support.ts';
 import {
@@ -268,6 +268,51 @@ describe('the draft', () => {
     await click(chip('افتح المستند'));
     await until(() => shownBy('document-viewer'), 'the document');
     expect(wordsOf('document-viewer')).toContain('صدر');
+  });
+
+  it('the chart leaves the screen with the right to read it, and one’s own words stay', async () => {
+    const { api } = await openReport(reportServer(report('medical_report')));
+    api.answers[REPORT_API] = () => errorAnswer(403, 'forbidden');
+    await type(area('القصة المرضية'), 'كُتبت هنا');
+    await until(() => shownBy('report-unsaved'), 'why');
+    expect(reportPage().textContent).toContain('كتابة التقارير للأطباء');
+    expect(wordsOf('report-unsaved')).toContain('كُتبت هنا');
+    expect(document.querySelector('[aria-label="تنبيهات المريض"]')).toBeNull();
+    expect(shownBy('paper')).toBe(false);
+    expect(reportPage().textContent).not.toContain(visit().patient.displayName);
+  });
+
+  it('of an archived chart is closed, and may still be deleted', async () => {
+    const extra = { allowed: ['discard_report' as const] };
+    await openReport(reportServer(report('sick_leave', { leave_days: '2' }, extra)));
+    expect(wordsOf('report-locked')).toContain('الملف مؤرشف');
+    expect(chip('3 أيام').disabled).toBe(true);
+    expect(chip('إصدار فقط').disabled).toBe(true);
+    expect(chip('احذف المسودة').disabled).toBe(false);
+    await closePage();
+    // Archived while it is written.
+    const { api } = await openReport(reportServer(report('medical_report')));
+    api.answers[REPORT_API] = () => errorAnswer(409, 'patient_archived');
+    await type(area('القصة المرضية'), 'كُتبت هنا');
+    await until(() => shownBy('report-closed'), 'why');
+    expect(chip('احذف المسودة').disabled).toBe(false);
+  });
+
+  it('on a tablet or a phone shows the paper once it is asked for, over the issue', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('63.99rem'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      await openReport(reportServer(report('sick_leave', { leave_days: '2' })));
+      expect(shownBy('paper')).toBe(false);
+      await click(chip('اعرض الورقة'));
+      const order = one('[data-testid="paper"]').compareDocumentPosition(chip('إصدار وطباعة'));
+      expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('is not issued without a connection, and goes when it is back', async () => {

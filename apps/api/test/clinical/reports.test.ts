@@ -292,6 +292,9 @@ describe('issuing', () => {
     expect(head).toMatchObject({ kind: 'sick_leave', state: 'issued', replaces: null });
     expect(issuedReport(await issue(id, next.version, body)).id).toBe(head.id);
     expect(issuedReport(await issue(id, next.version)).id).toBe(head.id);
+    // Another tab with an older version: this is not the paper seen there.
+    const older = refused(await issue(id, next.version - 1));
+    expect([older.code, older.documentId]).toEqual(['document_issued', head.id]);
     const gone = refused(await reportRaw(w, doctor.cookie, id));
     expect([gone.code, gone.documentId]).toEqual(['document_issued', head.id]);
     expect(refused(await save(id, next.version, {})).code).toBe('document_issued');

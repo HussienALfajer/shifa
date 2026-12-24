@@ -182,7 +182,8 @@ export function PrescriptionView({
   const bundling = writing && visit.allowed.includes('edit_note');
   const bundles = useBundles({
     tenantId,
-    visit,
+    // An allergy recorded here is on the draft's page first.
+    visit: { ...visit, alerts },
     online,
     here: prescription.id,
     flush: () => saver.flush(),

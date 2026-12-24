@@ -1,13 +1,13 @@
 // The parts of a bundle over a visit (slice A-08-07; `A08ApplyBundle` states `ready`, `allergy`, `mixed`,
 // `already`, `long`; spec A-08 criteria 18, 46): each with its tick and what it would add, what is
 // there already struck out, and a drug that meets a recorded allergy asking for a tick of its own.
-import { Badge, Callout, Checkbox } from '@shifa/ui';
+import { Badge, Checkbox, Icon } from '@shifa/ui';
 import type { ReactNode } from 'react';
 import { nameOf as diagnosisName } from '../diagnosis/model.ts';
 import { alertOf } from '../prescription/checks.ts';
 import { drugWords, instructionWords, lineOf, nameOf } from '../prescription/model.ts';
 import { useRxText } from '../prescription/text.ts';
-import { SIDE_WORD, useClinicalText } from '../text.ts';
+import { agentWords, SIDE_WORD, useClinicalText } from '../text.ts';
 import {
   meets,
   type PartKey,
@@ -66,7 +66,7 @@ function LineItem({
       {isGone(line) && <Badge tone="warning">{text('lineGone')}</Badge>}
       {safety.state === 'related' && (
         <Badge tone="warning">
-          {text('allergyRelated', { agents: safety.allergies.map((a) => a.agent).join('، ') })}
+          {text('allergyRelated', { agents: agentWords(clinical, safety.allergies) })}
         </Badge>
       )}
       {safety.state === 'unchecked' &&
@@ -77,10 +77,17 @@ function LineItem({
         )}
       {met && alert !== undefined && (
         <div data-testid="bundle-allergy" className="flex w-full flex-col gap-1">
-          <Callout tone="danger" icon="warning" title={alert.title}>
-            {alert.text}
-            {!forced && ` ${text('allergyLeftOut')}`}
-          </Callout>
+          {/* As every recorded allergy is said, stronger than any other notice. */}
+          <div className="flex flex-col gap-1 rounded-input border border-alert-critical-border bg-alert-critical-bg p-4 text-alert-critical-fg">
+            <strong className="flex items-start gap-2">
+              <Icon name="warning" className="mt-0.5 shrink-0" />
+              {alert.title}
+            </strong>
+            <span className="break-words">
+              {alert.text}
+              {!forced && ` ${text('allergyLeftOut')}`}
+            </span>
+          </div>
           <Checkbox checked={forced} onCheckedChange={onForce}>
             {text('allergyForce', { name: nameOf(draft) })}
           </Checkbox>

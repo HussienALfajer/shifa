@@ -190,7 +190,8 @@ function Ready({
       )}
       <PreviewParts preview={preview} plan={plan} ticks={ticks} onTicks={onTicks} />
       <p className="m-0 text-caption leading-body text-text-muted">{text('applyKeeps')}</p>
-      <DialogActions>
+      {/* A long bundle scrolls under them: they stay at the dialog's end, over its padding. */}
+      <DialogActions className="sticky -bottom-(--shifa-inset-surface) -mx-(--shifa-inset-surface) -mb-(--shifa-inset-surface) border-t border-border-default bg-bg-surface px-(--shifa-inset-surface) py-3">
         <Button variant="ghost" disabled={busy} onClick={other}>
           {text('applyOther')}
         </Button>

@@ -1,15 +1,14 @@
 // A report being written (slice A-08-07; `A08Report`, desktop, tablet and phone; spec A-08 criteria
 // 19–21, 47, 48): the form of its kind beside the paper as it will be printed, drawn again as the
-// doctor types. It saves itself; when it is issued the same page says so and prints it.
-import type { ReportsKey } from '@shifa/i18n';
-import { Button, Callout, cn } from '@shifa/ui';
+// doctor types; below a desktop's width the paper is asked for, just over the issue. It saves
+// itself; when it is issued the same page says so and prints it.
+import { Button, cn } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
-import { dayIn, fullDate, wallClock } from '../../appointments/time.ts';
-import { useIsPhone } from '../../auth/media.ts';
+import { useBelowDesktop } from '../../auth/media.ts';
 import { PaperPreview, type Printable } from '../documents/paper.tsx';
-import { numberWords, useDocumentText } from '../documents/text.ts';
+import { useDocumentText } from '../documents/text.ts';
 import { DocumentViewer } from '../documents/viewer.tsx';
 import { Panel } from '../panel.tsx';
 import { LeaveQuestion } from '../prescription/leave-question.tsx';
@@ -17,16 +16,10 @@ import { ReportHead } from './head.tsx';
 import { IssuedPart, IssuePart } from './issue-part.tsx';
 import { LeaveForm } from './leave-form.tsx';
 import { MedicalReportForm, ReferralForm } from './letter-forms.tsx';
-import {
-  type Answers,
-  answersOf,
-  listOf,
-  pageOf,
-  type ReportPageData,
-  type Signing,
-} from './model.ts';
+import { type Answers, pageOf, type ReportPageData, type Signing } from './model.ts';
+import { closedWhy, momentOf, NoLongerHere, Notices } from './notices.tsx';
 import type { FormProps } from './parts.tsx';
-import type { ReportSaver, ReportView } from './report-saver.ts';
+import type { ReportView } from './report-saver.ts';
 import { KIND_WORD, type ReportText, useReportText } from './text.ts';
 import { useAlertsNow, useIssueReport, useReportSaver } from './use-report-draft.ts';
 
@@ -46,13 +39,6 @@ function usePaper(read: ReportPageData, answers: Answers, signing: Signing): Pri
   }, [read, answers, signing]);
   return paper;
 }
-
-const momentOf = (at: string, read: ReportPageData) => {
-  const { timeZone, issuedOn } = read.page;
-  const day = dayIn(at, timeZone);
-  const time = wallClock(at, timeZone);
-  return day === issuedOn ? time : `${fullDate(day)} ${time}`;
-};
 
 function savedWords(
   text: ReportText,
@@ -78,117 +64,57 @@ function savedWords(
   }
 }
 
-const CLOSED = {
-  issued: ['goneIssuedTitle', 'goneIssuedText'],
-  archived: ['archivedTitle', 'archivedText'],
-  missing: ['missingTitle', 'missingText'],
-  denied: ['deniedTitle', 'startDenied'],
-} as const satisfies Record<string, readonly [ReportsKey, ReportsKey]>;
-
-/** Which version to keep, why it takes no more words, and which paper it is written instead of. */
-function Notices({
-  read,
-  view,
-  saver,
-  online,
-  onOpen,
+/** Beside the form; on a tablet or a phone, once it is asked for. */
+function Preview({
+  paper,
+  issued,
+  kind,
 }: {
-  read: ReportPageData;
-  view: ReportView;
-  saver: ReportSaver;
-  online: boolean;
-  onOpen: (documentId: string) => void;
+  paper: Printable;
+  issued: boolean;
+  kind: ReportView['draft']['kind'];
 }) {
   const text = useReportText();
-  const { state, draft } = view;
-  // What no longer has a place, to be copied out: the fields themselves are closed.
-  const kept = answersOf(draft);
-  const words = listOf(view.answers).flatMap((a) => (kept[a.linkId] === a.text ? [] : [a.text]));
+  const documentText = useDocumentText();
+  const folded = useBelowDesktop();
+  const [open, setOpen] = useState(false);
   return (
-    <>
-      {!online && (
-        <Callout tone="warning" icon="wifi-slash" title={text('offlineTitle')}>
-          {text('offlineText')}
-        </Callout>
-      )}
-      {state.kind === 'stale' && (
-        <div data-testid="report-stale" className="flex flex-col gap-2">
-          <Callout tone="warning" title={text('staleTitle', { time: momentOf(state.at, read) })}>
-            {text('staleText')}
-          </Callout>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="primary"
-              onClick={() => {
-                saver.keepMine();
-              }}
-            >
-              {text('staleMine')}
-            </Button>
-            <Button
-              onClick={() => {
-                saver.keepTheirs();
-              }}
-            >
-              {text('staleTheirs')}
-            </Button>
-          </div>
-        </div>
-      )}
-      {state.kind === 'refused' && state.why !== 'invalid' && (
-        <Callout
-          tone="danger"
-          data-testid="report-closed"
-          title={text(CLOSED[state.why][0])}
-          action={
-            state.documentId !== null && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  onOpen(state.documentId ?? '');
-                }}
-              >
-                {text('goneIssuedOpen')}
-              </Button>
-            )
-          }
+    <div className="flex w-full min-w-0 flex-col items-center gap-3">
+      {folded && (
+        <Button
+          startIcon={open ? 'eye-slash' : 'eye'}
+          onClick={() => {
+            setOpen(!open);
+          }}
         >
-          {text(CLOSED[state.why][1])}
-        </Callout>
+          {documentText(open ? 'sheetHide' : 'sheetShow')}
+        </Button>
       )}
-      {state.kind === 'refused' && state.why !== 'invalid' && words.length > 0 && (
-        <Panel title={text('unsavedTitle')} data-testid="report-unsaved">
-          <p dir="auto" className="m-0 text-data leading-body break-words whitespace-pre-line">
-            {words.join('\n')}
-          </p>
-        </Panel>
+      {(!folded || open) && (
+        <>
+          <PaperPreview
+            paper={paper}
+            label={text('previewLabel', { kind })}
+            caption={documentText(issued ? 'issuedCaption' : 'previewCaption')}
+            wide
+            live
+          />
+          {!issued && (
+            <span className="text-caption leading-body text-text-muted">{text('numberLater')}</span>
+          )}
+        </>
       )}
-      {draft.replaces !== null && (
-        <Callout
-          tone="info"
-          data-testid="report-replacing"
-          title={text('replacingTitle', {
-            kind: draft.kind,
-            number: numberWords(draft.replaces.number),
-          })}
-        >
-          {text('replacingText')}
-        </Callout>
-      )}
-    </>
+    </div>
   );
 }
 
 export function ReportEditor({ tenantId, read }: { tenantId: string; read: ReportPageData }) {
   const text = useReportText();
-  const documentText = useDocumentText();
   const online = useOnline();
-  const phone = useIsPhone();
+  const folded = useBelowDesktop();
   const navigate = useNavigate();
   const { saver, view } = useReportSaver(read.report);
   const issuing = useIssueReport(read, saver, view);
-  const [sheet, setSheet] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
   const [left, setLeft] = useState(false);
   const paper = usePaper(read, view.answers, issuing.signing);
@@ -197,13 +123,17 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
   const visitId = visit?.id ?? null;
   const alerts = useAlertsNow(tenantId, read, view);
   const issued = issuing.phase === 'issued';
-  const closed = state.kind === 'refused' && state.why !== 'invalid';
+  const why = closedWhy(view);
   const saved = savedWords(text, view, read, online);
   const form: FormProps = {
     tenantId,
     read,
     view,
-    locked: closed || state.kind === 'stale' || issuing.busy !== null,
+    locked:
+      why !== null ||
+      state.kind === 'stale' ||
+      issuing.busy !== null ||
+      !draft.allowed.includes('edit_report'),
     set: (fields) => {
       saver.change(fields);
     },
@@ -223,90 +153,84 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
       params: { id: patientId },
       search: visitId === null ? {} : { visit: visitId },
     });
+  const preview = <Preview paper={issuing.paper ?? paper} issued={issued} kind={kind} />;
+  let body: ReactNode;
+  if (!issued && (why === 'missing' || why === 'denied'))
+    body = <NoLongerHere view={view} why={why} />;
+  else
+    body = (
+      <>
+        <ReportHead
+          patient={read.patient}
+          alerts={alerts}
+          visitId={visitId}
+          title={text(KIND_WORD[kind])}
+        />
+        <h1 className="sr-only">{text(KIND_WORD[kind])}</h1>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <div className="flex min-w-0 flex-1 flex-col gap-5">
+            {!issued && (
+              <Notices read={read} view={view} saver={saver} online={online} onOpen={setOpened} />
+            )}
+            <Panel
+              title={text(KIND_WORD[kind])}
+              caption={
+                issued ? undefined : (
+                  <span data-testid="save-state" data-state={state.kind}>
+                    <span className={cn(saved.wrong && 'text-status-danger-fg')}>
+                      {saved.words}
+                    </span>
+                    <span role="status" className="sr-only">
+                      {saved.wrong ? saved.words : ''}
+                    </span>
+                  </span>
+                )
+              }
+              action={
+                !issued &&
+                draft.replaces === null && (
+                  <Button variant="ghost" size="sm" onClick={another}>
+                    {text('otherKind')}
+                  </Button>
+                )
+              }
+            >
+              {issued ? (
+                <>
+                  <IssuedPart view={view} issuing={issuing} online={online} onFinish={leave} />
+                  {folded && preview}
+                </>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {kind === 'sick_leave' && <LeaveForm {...form} />}
+                  {kind === 'medical_report' && <MedicalReportForm {...form} />}
+                  {kind === 'referral' && <ReferralForm {...form} issuing={issuing} />}
+                  <IssuePart
+                    read={read}
+                    view={view}
+                    saver={saver}
+                    issuing={issuing}
+                    online={online}
+                    preview={folded ? preview : null}
+                    onDiscarded={() => {
+                      setLeft(true);
+                    }}
+                  />
+                </div>
+              )}
+            </Panel>
+          </div>
+          {!folded && (
+            <div className="lg:sticky lg:top-4 lg:w-(--shifa-width-80) lg:shrink-0 xl:w-(--shifa-width-120)">
+              {preview}
+            </div>
+          )}
+        </div>
+      </>
+    );
   return (
     <div data-testid="report" data-state={state.kind} className="flex flex-col gap-5">
-      <ReportHead
-        patient={read.patient}
-        alerts={alerts}
-        visitId={visitId}
-        title={text(KIND_WORD[kind])}
-      />
-      <h1 className="sr-only">{text(KIND_WORD[kind])}</h1>
-      <div className="flex flex-col gap-5 md:flex-row md:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {!issued && (
-            <Notices read={read} view={view} saver={saver} online={online} onOpen={setOpened} />
-          )}
-          <Panel
-            title={text(KIND_WORD[kind])}
-            caption={
-              issued ? undefined : (
-                <span data-testid="save-state" data-state={state.kind}>
-                  <span className={cn(saved.wrong && 'text-status-danger-fg')}>{saved.words}</span>
-                  <span role="status" className="sr-only">
-                    {saved.wrong ? saved.words : ''}
-                  </span>
-                </span>
-              )
-            }
-            action={
-              !issued &&
-              draft.replaces === null && (
-                <Button variant="ghost" size="sm" onClick={another}>
-                  {text('otherKind')}
-                </Button>
-              )
-            }
-          >
-            {issued ? (
-              <IssuedPart view={view} issuing={issuing} online={online} onFinish={leave} />
-            ) : (
-              <div className="flex flex-col gap-4">
-                {kind === 'sick_leave' && <LeaveForm {...form} />}
-                {kind === 'medical_report' && <MedicalReportForm {...form} />}
-                {kind === 'referral' && <ReferralForm {...form} issuing={issuing} />}
-                <IssuePart
-                  read={read}
-                  view={view}
-                  saver={saver}
-                  issuing={issuing}
-                  online={online}
-                  onDiscarded={() => {
-                    setLeft(true);
-                  }}
-                />
-              </div>
-            )}
-          </Panel>
-        </div>
-        <div className="flex w-full flex-col items-center gap-3 md:sticky md:top-4 md:w-(--shifa-width-80) md:shrink-0 lg:w-(--shifa-width-90) xl:w-(--shifa-width-120)">
-          {phone && (
-            <Button
-              startIcon={sheet ? 'eye-slash' : 'eye'}
-              onClick={() => {
-                setSheet(!sheet);
-              }}
-            >
-              {documentText(sheet ? 'sheetHide' : 'sheetShow')}
-            </Button>
-          )}
-          {(!phone || sheet) && (
-            <>
-              <PaperPreview
-                paper={issuing.paper ?? paper}
-                label={text('previewLabel', { kind })}
-                caption={documentText(issued ? 'issuedCaption' : 'previewCaption')}
-                wide
-              />
-              {!issued && (
-                <span className="text-caption leading-body text-text-muted">
-                  {text('numberLater')}
-                </span>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+      {body}
       {opened !== null && (
         <DocumentViewer
           tenantId={tenantId}

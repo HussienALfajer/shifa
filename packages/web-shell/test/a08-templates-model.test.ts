@@ -19,8 +19,17 @@ import {
 } from '../src/clinical/templates/model.ts';
 import { must } from './a03-support.ts';
 import { AID } from './a04-support.ts';
-import { IBUPROFEN, MATCH } from './a08-prescription-support.ts';
-import { APPLIED_ID, bundle, PART, PLATFORM, preview, SHARED } from './a08-templates-support.ts';
+import {
+  IBUPROFEN,
+  line,
+  MATCH,
+  PARACETAMOL,
+  prescription,
+  RX_ID,
+} from './a08-prescription-support.ts';
+import { bundle, PART, PLATFORM, plan, preview, SHARED } from './a08-templates-support.ts';
+
+const MATCH_SEVERITY = MATCH.allergies[0]?.severity;
 
 const off = (...keys: PartKey[]): Ticks => ({ ...ALL_ON, off: new Set(keys) });
 const forced: Ticks = { ...ALL_ON, forced: new Set([PART.amoxicillin]) };
@@ -32,7 +41,6 @@ describe('what is added', () => {
     expect(plan.ids).toEqual([PART.diagnosis, PART.paracetamol, ADVICE_PART, FOLLOW_UP_PART]);
     expect(plan.skipped.map((l) => l.id)).toEqual([PART.amoxicillin]);
     expect(planOf(preview(), forced).ids).toContain(PART.amoxicillin);
-    expect(planOf(preview(), forced).forced.map((l) => l.id)).toEqual([PART.amoxicillin]);
   });
 
   it('a drug related to an allergy is ticked, with its warning', () => {
@@ -71,15 +79,24 @@ describe('what is added', () => {
   });
 
   it('is said afterwards: what joined, what was kept out and why', () => {
-    const answer = { applicationId: APPLIED_ID, prescription: { id: AID(800) } };
+    const answer = plan({ prescription: prescription([line(1, PARACETAMOL)]) });
     const said = appliedOf(preview(), planOf(preview(), ALL_ON), answer);
     expect(said.drugs).toHaveLength(1);
-    expect(said.skipped.agents).toEqual(['بنسلين']);
-    expect(said.prescriptionId).toBe(AID(800));
+    expect(said.skipped.allergies).toEqual([{ agent: 'بنسلين', severity: MATCH_SEVERITY }]);
+    expect(said.forced.names).toEqual([]);
+    expect(said.prescriptionId).toBe(RX_ID);
     // The doctor wanted none of the drugs: nothing was kept out, and no draft is named.
     const none = appliedOf(preview(), planOf(preview(), off('lines')), answer);
     expect(none.skipped.names).toEqual([]);
     expect(none.prescriptionId).toBeNull();
+  });
+
+  it('a drug that meets an allergy recorded since the preview is said to wait for its reason', () => {
+    const met = { ...line(1, PARACETAMOL), safety: MATCH };
+    const answer = plan({ prescription: prescription([met]) });
+    const said = appliedOf(preview(), planOf(preview(), ALL_ON), answer);
+    expect(said.forced.names).toEqual(said.drugs);
+    expect(said.forced.allergies[0]?.agent).toBe('بنسلين');
   });
 });
 

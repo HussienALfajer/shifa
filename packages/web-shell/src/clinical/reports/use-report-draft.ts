@@ -137,6 +137,11 @@ export function useIssueReport(
     // Nothing was issued: a changed choice, or the same one again, is a new command.
     command.current = { id: '', said: '' };
     setPhase('write');
+    if (result.code === 'document_issued') {
+      // Issued elsewhere, and not as it is here: its own document says what it says.
+      saver.close({ why: 'issued', documentId: result.error.documentId ?? null });
+      return;
+    }
     const draft = result.code === 'stale' ? result.error.reportDraft : undefined;
     if (draft) {
       saver.adopt(draft);

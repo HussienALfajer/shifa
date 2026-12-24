@@ -4,7 +4,7 @@
 import { ADVICE_PART, FOLLOW_UP_PART } from '@shifa/contracts';
 import { nameOf as diagnosisName } from '../diagnosis/model.ts';
 import { nameOf } from '../prescription/model.ts';
-import type { BundlePreview } from './data.ts';
+import type { BundlePreview, VisitPlan } from './data.ts';
 
 export type PartKey = 'diagnoses' | 'lines' | 'advice' | 'followUp';
 export type PreviewLine = BundlePreview['lines'][number];
@@ -35,8 +35,6 @@ export interface Plan {
   /** The lines that would join the draft, and those an allergy keeps out. */
   added: PreviewLine[];
   skipped: PreviewLine[];
-  /** Those joining over an allergy. */
-  forced: PreviewLine[];
   /** More lines than the draft takes. */
   noRoom: boolean;
   /** The doctor wants none of the lines: nothing is said to have been kept out. */
@@ -78,7 +76,6 @@ export function planOf(preview: BundlePreview, { off, forced }: Ticks): Plan {
     ids: on.flatMap((key) => has[key].ids),
     added: linesOn ? added : [],
     skipped,
-    forced: linesOn ? added.filter(meets) : [],
     noRoom,
     linesOff: off.has('lines'),
   };
@@ -90,24 +87,42 @@ export interface Applied {
   diagnoses: string[];
   drugs: string[];
   advice: boolean;
-  skipped: { names: string[]; agents: string[] };
-  forced: { names: string[]; agents: string[] };
+  skipped: Met;
+  /** Those in the draft that wait for the reason to go on, as the server checked them. */
+  forced: Met;
   /** The draft its lines are in. */
   prescriptionId: string | null;
 }
 
-const lineName = (line: PreviewLine): string => nameOf({ drug: line.drug, free: line.freeText });
-const metBy = (lines: readonly PreviewLine[]) => ({
-  names: lines.map(lineName),
-  agents: [...new Set(lines.flatMap((l) => l.safety.allergies.map((a) => a.agent)))],
-});
+type Line = Pick<PreviewLine, 'drug' | 'freeText' | 'safety'>;
+export type MetAllergy = Pick<Line['safety']['allergies'][number], 'agent' | 'severity'>;
+export interface Met {
+  names: string[];
+  allergies: MetAllergy[];
+}
+
+const lineName = (line: Line): string => nameOf({ drug: line.drug, free: line.freeText });
+const metBy = (lines: readonly Line[]): Met => {
+  const allergies = new Map<string, MetAllergy>();
+  for (const { agent, severity } of lines.flatMap((l) => l.safety.allergies))
+    allergies.set(agent, { agent, severity });
+  return { names: lines.map(lineName), allergies: [...allergies.values()] };
+};
 
 export function appliedOf(
   preview: BundlePreview,
   plan: Plan,
-  answer: { applicationId: string; prescription: { id: string } | null },
+  answer: Pick<VisitPlan, 'applicationId'> & {
+    prescription: Pick<NonNullable<VisitPlan['prescription']>, 'id' | 'lines'> | null;
+  },
 ): Applied {
   const on = new Set(plan.parts.filter((p) => p.on).map((p) => p.key));
+  const added = new Set(plan.added.map(lineName));
+  // An allergy recorded while the dialog was open is only in the answer.
+  const waiting = (answer.prescription?.lines ?? []).filter(
+    (l) =>
+      added.has(lineName(l)) && l.safety.state === 'match' && l.safety.acknowledgement === null,
+  );
   return {
     applicationId: answer.applicationId,
     diagnoses: on.has('diagnoses')
@@ -116,7 +131,7 @@ export function appliedOf(
     drugs: plan.added.map(lineName),
     advice: on.has('advice'),
     skipped: metBy(plan.linesOff ? [] : plan.skipped),
-    forced: metBy(plan.forced),
+    forced: metBy(waiting),
     prescriptionId: plan.added.length > 0 ? (answer.prescription?.id ?? null) : null,
   };
 }

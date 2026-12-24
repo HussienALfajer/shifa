@@ -11,7 +11,7 @@ import {
   Callout,
   SegmentedControl,
 } from '@shifa/ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
 import { numberWords, useDocumentText } from '../documents/text.ts';
@@ -86,7 +86,6 @@ function Discard({
         variant="ghost"
         startIcon="trash"
         disabled={disabled}
-        className="md:ms-auto"
         onClick={() => {
           setChanged(false);
           setAsking(true);
@@ -122,6 +121,7 @@ export function IssuePart({
   saver,
   issuing,
   online,
+  preview,
   onDiscarded,
 }: {
   read: ReportPageData;
@@ -129,6 +129,8 @@ export function IssuePart({
   saver: ReportSaver;
   issuing: Issuing;
   online: boolean;
+  /** The paper, where it has no column of its own: looked at before it goes out. */
+  preview: ReactNode;
   onDiscarded: () => void;
 }) {
   const text = useReportText();
@@ -138,14 +140,23 @@ export function IssuePart({
   const missing = missingWords(text, draft.kind, missingOf(draft, answers));
   const noImage = !read.signing.imageAvailable;
   const closed = state.kind === 'stale' || state.kind === 'refused';
-  const off = missing !== '' || !online || closed || issuing.allergiesChanged || busy !== null;
+  const off =
+    missing !== '' ||
+    !online ||
+    closed ||
+    issuing.allergiesChanged ||
+    busy !== null ||
+    !draft.allowed.includes('issue_report');
+  // A draft of an archived chart takes no words and is still one's own to delete.
+  const kept = closed && !(state.kind === 'refused' && state.why === 'archived');
   return (
     <>
       <Part title={documentText('signing')}>
         <SegmentedControl
           aria-label={documentText('signing')}
           value={signing}
-          disabled={busy !== null}
+          // Without an answer it may be issued as it was signed then: only the same goes again.
+          disabled={busy !== null || issuing.phase === 'lost'}
           items={[
             { value: 'hand', label: documentText('signHand') },
             { value: 'image', label: documentText('signImage'), disabled: noImage },
@@ -162,6 +173,7 @@ export function IssuePart({
               : documentText('signHandText')}
         </span>
       </Part>
+      {preview}
       <Problems issuing={issuing} />
       <div className="flex flex-col gap-2">
         {missing !== '' && (
@@ -197,7 +209,7 @@ export function IssuePart({
             <Discard
               id={draft.id}
               saver={saver}
-              disabled={!online || closed || busy !== null}
+              disabled={!online || kept || busy !== null}
               onDiscarded={onDiscarded}
             />
           )}
@@ -226,6 +238,30 @@ export function IssuedPart({
   if (document === null) return null;
   const printed = document.printed !== null;
   const values = { kind: view.draft.kind, number: numberWords(document.number) };
+  const finish = (
+    <Button
+      key="finish"
+      variant={printed ? 'primary' : 'ghost'}
+      size="lg"
+      disabled={printing.busy}
+      onClick={onFinish}
+    >
+      {documentText(printed ? 'issuedDone' : 'finish')}
+    </Button>
+  );
+  const print = (
+    <Button
+      key="print"
+      variant={printed ? 'secondary' : 'primary'}
+      size="lg"
+      startIcon="printer"
+      loading={printing.busy}
+      disabled={!online}
+      onClick={() => void issuing.print()}
+    >
+      {documentText(printed ? 'issuedReprint' : 'issuedPrint')}
+    </Button>
+  );
   return (
     <>
       <Outcome key={String(printed)}>
@@ -244,25 +280,9 @@ export function IssuedPart({
           {documentText(printing.problem)}
         </Callout>
       )}
+      {/* What is asked for now comes first: the paper, then going back to the visit. */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant={printed ? 'primary' : 'ghost'}
-          size="lg"
-          disabled={printing.busy}
-          onClick={onFinish}
-        >
-          {documentText(printed ? 'issuedDone' : 'finish')}
-        </Button>
-        <Button
-          variant={printed ? 'secondary' : 'primary'}
-          size="lg"
-          startIcon="printer"
-          loading={printing.busy}
-          disabled={!online}
-          onClick={() => void issuing.print()}
-        >
-          {documentText(printed ? 'issuedReprint' : 'issuedPrint')}
-        </Button>
+        {printed ? [finish, print] : [print, finish]}
       </div>
     </>
   );

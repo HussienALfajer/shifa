@@ -16,7 +16,17 @@ import {
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
 import { callsTo, signedVisit, VISIT_API, VISIT_ID, VISIT_PAGE } from './a07-visit-support.ts';
-import { RX_ID, RX_PAGE, rxServer, rxVisit } from './a08-prescription-support.ts';
+import {
+  AMOXICILLIN,
+  line,
+  MATCH,
+  PARACETAMOL,
+  prescription,
+  RX_ID,
+  RX_PAGE,
+  rxServer,
+  rxVisit,
+} from './a08-prescription-support.ts';
 import {
   APPLIED_ID,
   APPLY_API,
@@ -90,13 +100,17 @@ describe('in the visit', () => {
     ]);
     expect(noDialog()).toBe(true);
     expect(applied()).toContain('أُضيفت باقة «التهاب بلعوم بسيط»');
-    expect(applied()).toContain('لدى المريضة حساسية مسجّلة: بنسلين');
+    expect(applied()).toContain('لدى المريضة حساسية مسجّلة: بنسلين (شديدة)');
     expect(document.querySelector(`a[href$="/prescriptions/${RX_ID}"]`)).not.toBeNull();
   });
 
   it('adds it over the allergy when it is ticked itself, its reason still owed', async () => {
     const api = await open();
-    takes(api);
+    api.answers[APPLY_API] = () => {
+      api.answers[VISIT_API] = () => json(200, withBundle());
+      const lines = [line(1, PARACETAMOL), { ...line(2, AMOXICILLIN), safety: MATCH }];
+      return json(200, plan({ prescription: prescription(lines) }));
+    };
     await pick();
     await tick('مع ذلك');
     await tick('نصائح في قسم الخطة');
@@ -211,6 +225,10 @@ describe('in the visit', () => {
     await press('احفظ', dialog());
     expect(dialog().textContent).toContain('اكتب اسمًا قبل الحفظ.');
     await type(field(dialog(), 'الاسم'), 'التهاب حلق');
+    // Before the others read it: free text may name the patient.
+    await tick('شاركها');
+    expect(one('[data-testid="share-warning"]').textContent).toContain('لا تذكر اسم المريض');
+    await tick('شاركها');
     const list = must(api.answers[BUNDLES_API]);
     api.answers[BUNDLES_API] = (body, url) =>
       body === undefined
@@ -242,7 +260,10 @@ describe('in the visit', () => {
 
 describe('in the prescription', () => {
   it('adds from its own bar, and offers no way to where one is', async () => {
-    const server = rxServer();
+    // The draft's page has an allergy recorded since the visit was read.
+    const [first] = rxVisit().alerts;
+    const alerts = [{ ...must(first), label: 'أسبرين' }];
+    const server = rxServer(undefined, { alerts });
     const { api } = server;
     const routes = bundlesApi().answers;
     for (const path of [BUNDLES_API, PREVIEW_API]) api.answers[path] = must(routes[path]);
@@ -250,6 +271,7 @@ describe('in the prescription', () => {
     await openPage(api, RX_PAGE);
     await until(() => hasButton(document, 'باقة'), 'the prescription');
     await pick();
+    expect(one('[aria-label="تنبيهات المريض"]', dialog()).textContent).toContain('أسبرين');
     await press('أضف ما عدا دواء الحساسية', dialog());
     expect(sent(api)).toHaveLength(1);
     expect(applied()).toContain('أُضيفت باقة');

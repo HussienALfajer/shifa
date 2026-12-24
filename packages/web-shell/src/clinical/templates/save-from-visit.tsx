@@ -95,6 +95,11 @@ export function SaveFromVisit({
       <Checkbox checked={shared} description={text('shareText')} onCheckedChange={setShared}>
         {text('share')}
       </Checkbox>
+      {shared && (
+        <Callout tone="warning" data-testid="share-warning">
+          {text('saveVisitShare')}
+        </Callout>
+      )}
       <DialogActions>
         <Button variant="secondary" disabled={busy} onClick={onBack}>
           {text('back')}

@@ -595,7 +595,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - The named pharmacist who reviews the drug list also reviews its groups: a drug of any group now asks for a reason when the chart has an allergy to another medicine of that group, also in wide groups such as «مضادات جرثومية أخرى»; and steroids by mouth, on the skin and inhaled are three groups that do not name each other.
 
 ## From A-08-05 (reports and bundles)
-- **A referral issued past a new allergy** (security review): an allergy recorded after the draft was read is a warning on the next read only. Send the allergies seen with the issue and answer 409 when they differ, as the acknowledgement of a line does since A-08-06.
 - **Undoing a bundle does not bring back the plan's «منسوخ من» mark** that applying it ended (review): keep the mark's source with the application, and restore it when the plan is again word for word what was copied.
 
 ## From A-08-06 (the prescription screen)
@@ -603,3 +602,9 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - «الأدوية الحالية» of the chart opens the prescription that added a medicine, but does not name its number (drawn): the answer has `documentId` only. Add the number to `CurrentMedication`.
 - The viewer offers no way to the stored PDF and does not list who printed and when: neither is drawn. Draw both if a clinic asks.
 - The chart does not say which of its open visits is the member's own: copying a prescription's drugs from the chart asks the server for each. Add `own` to `ChartVisit`.
+
+## From A-08-07 (reports, templates, bundles, clinic drugs)
+- **A bundle's line that meets an allergy recorded while the dialog is open is still added** (review): the answer says so on the screen and the prescription cannot be issued without a reason, but the apply itself could answer 409 and show the preview again, as a referral's issue does.
+- **`POST /clinical/bundles/:id/copy` has no caller**: a colleague's bundle is copied through the editor, so that it is read and renamed first. Remove the route, or use it for a copy in one press.
+- **Keeping a visit's plan as a bundle does not show what is taken** (security review): sharing it warns that its free text is read by the others; a list of the parts before saving needs a drawing.
+- **Starting a report writes two read rows in the audit** (security review): the start's answer and the page's own read.

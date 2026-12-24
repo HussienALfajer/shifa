@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult, type Visit } from '../data.ts';
-import { momentOn } from '../text.ts';
+import { agentWords, momentOn, useClinicalText } from '../text.ts';
 import type { Applied } from './apply-model.ts';
 import { AFTER_WORD, useTemplateText } from './text.ts';
 import type { ApplyProps } from './use-apply.ts';
@@ -63,6 +63,7 @@ function One({
   here: string | null;
 } & Pick<ApplyProps, 'flush' | 'around'>) {
   const text = useTemplateText();
+  const clinical = useClinicalText();
   const toast = useToast();
   const { shell } = useShell();
   const [busy, setBusy] = useState(false);
@@ -125,12 +126,12 @@ function One({
       {problem === 'failed' && <Callout tone="danger">{text('undoFailed')}</Callout>}
       {made !== null && made.skipped.names.length > 0 && (
         <Callout tone="warning" title={text('skippedTitle', { names: names(made.skipped.names) })}>
-          {text('skippedText', { sex, agents: made.skipped.agents.join('، ') })}
+          {text('skippedText', { sex, agents: agentWords(clinical, made.skipped.allergies) })}
         </Callout>
       )}
       {made !== null && made.forced.names.length > 0 && (
         <Callout tone="warning" title={text('forcedTitle', { names: names(made.forced.names) })}>
-          {text('forcedText', { agents: made.forced.agents.join('، ') })}
+          {text('forcedText', { agents: agentWords(clinical, made.forced.allergies) })}
         </Callout>
       )}
       <div className="flex flex-wrap items-center gap-2">

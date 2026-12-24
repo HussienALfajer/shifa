@@ -5,7 +5,7 @@ import { DRUG_GROUPS_2026_1 } from '@shifa/clinical-templates/drug-groups';
 import type { IconName, PrescriptionLineAlert, PrescriptionLineBadge } from '@shifa/ui';
 import type { Alert } from '../alerts.tsx';
 import type { PatientHead } from '../data.ts';
-import { SEVERITY_WORD, type useClinicalText } from '../text.ts';
+import { agentWords, type useClinicalText } from '../text.ts';
 import type { DraftView } from './draft-saver.ts';
 import { type DraftLine, duplicatesOf, type LineSafety } from './model.ts';
 import { drugsCount, type RxText, spokenName } from './text.ts';
@@ -82,11 +82,7 @@ export function alertOf(
   safety: LineSafety | null,
 ): PrescriptionLineAlert | undefined {
   if (safety?.state !== 'match' && safety?.state !== 'related') return undefined;
-  const agents = safety.allergies
-    .map((a) =>
-      a.severity === null ? a.agent : `${a.agent} (${clinical(SEVERITY_WORD[a.severity])})`,
-    )
-    .join('، ');
+  const agents = agentWords(clinical, safety.allergies);
   const reactions = safety.allergies.flatMap((a) => a.reaction ?? []).join('، ');
   const group = groupName(line.drug?.group);
   const name = spokenName(line);

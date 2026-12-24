@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   allergyKey,
   answersOf,
+  hasPart,
   type listOf,
   partOf,
   seenOf,
@@ -157,6 +158,42 @@ describe('without an answer', () => {
   });
 });
 
+describe('a save that landed and was never answered', () => {
+  const landed = report('medical_report', { ...ALL, history: 'ألم' }, { version: 3 });
+
+  it('is one’s own: what was typed since goes over it, with no question', async () => {
+    const { saver, sent } = begin({ kind: 'none' }, { kind: 'stale', draft: landed });
+    saver.change({ addressee: '', history: 'ألم' });
+    await vi.advanceTimersByTimeAsync(1000);
+    saver.change({ history: 'ألم وحرارة' });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(state(saver)).toBe('saved');
+    expect(sent.map((b) => b.expectVersion)).toEqual([2, 2, 3]);
+    expect(said(sent[2], 'history')).toBe('ألم وحرارة');
+  });
+
+  it('is taken back when the words are what they were before it', async () => {
+    const { saver, sent } = begin({ kind: 'none' }, { kind: 'stale', draft: landed });
+    const { answers } = saver.view();
+    saver.change({ addressee: '', history: 'ألم' });
+    await vi.advanceTimersByTimeAsync(1000);
+    saver.change({ history: '', ...answers });
+    expect(saver.unsaved).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(state(saver)).toBe('saved');
+    expect(said(sent.at(-1), 'history')).toBeUndefined();
+    expect(sent.at(-1)?.expectVersion).toBe(3);
+  });
+
+  it('is not another’s: what a colleague’s device wrote still asks', async () => {
+    const theirs = report('medical_report', { history: 'كُتبت هناك' }, { version: 3 });
+    const { saver } = begin({ kind: 'none' }, { kind: 'stale', draft: theirs });
+    saver.change({ history: 'ألم' });
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(state(saver)).toBe('stale');
+  });
+});
+
 describe('another version', () => {
   const theirs = report('medical_report', { history: 'كُتبت هناك' }, { version: 7 });
 
@@ -241,6 +278,15 @@ describe('what the record has', () => {
     expect(both).toBe('كتبته أنا\nمن الزيارة');
     expect(togglePart(both, 'من الزيارة')).toBe('كتبته أنا');
     expect(togglePart(' ', 'من الزيارة')).toBe('من الزيارة');
+  });
+
+  it('is only there on lines of its own, and nothing else is moved with it', () => {
+    // «سكري» inside «سكري حملي» is not the part.
+    expect(hasPart('سكري حملي', 'سكري')).toBe(false);
+    expect(togglePart('سكري حملي', 'سكري')).toBe('سكري حملي\nسكري');
+    expect(togglePart('سكري حملي\nسكري', 'سكري')).toBe('سكري حملي');
+    expect(togglePart('أول\n\nسكري\n\nآخر', 'سكري')).toBe('أول\n\n\nآخر');
+    expect(togglePart('سكري\nآخر', 'سكري')).toBe('آخر');
   });
 
   it('two reads differ by an allergy, its wording or its state, not by their order', () => {

@@ -27,7 +27,6 @@ export function Section<T>({
   read,
   sortable = false,
   callouts,
-  add,
   children,
 }: {
   words: SectionWords;
@@ -35,8 +34,6 @@ export function Section<T>({
   /** One's own list, most used first until asked by name. */
   sortable?: boolean;
   callouts?: ReactNode;
-  /** The way to the first one. */
-  add?: ReactNode;
   children: (items: T[], order: Order) => ReactNode;
 }) {
   const text = useTemplateText();
@@ -68,7 +65,6 @@ export function Section<T>({
         art="jasmine"
         title={text(words.emptyTitle)}
         description={text(words.emptyText)}
-        {...(add === undefined ? {} : { actions: add })}
       />
     );
   else body = children(items, order);

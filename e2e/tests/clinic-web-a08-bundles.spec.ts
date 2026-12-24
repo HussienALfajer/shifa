@@ -111,7 +111,9 @@ test('(1) a drug of the clinic’s own is added, archived and brought back', asy
   const page = doctor.getByTestId('clinic-drugs');
   await expect(page).toContainText('لا أدوية بعد');
   await press(page, 'أضف دواء');
-  await dialog().getByRole('textbox', { name: /^الاسم كما/ }).fill(SYRUP);
+  await dialog()
+    .getByRole('textbox', { name: /^الاسم كما/ })
+    .fill(SYRUP);
   await dialog()
     .getByRole('textbox', { name: /^العيار/ })
     .fill('120 mg/5 ml');
@@ -126,7 +128,9 @@ test('(1) a drug of the clinic’s own is added, archived and brought back', asy
 
   // The very same one is there already.
   await press(page, 'أضف دواء');
-  await dialog().getByRole('textbox', { name: /^الاسم كما/ }).fill(SYRUP);
+  await dialog()
+    .getByRole('textbox', { name: /^الاسم كما/ })
+    .fill(SYRUP);
   await dialog()
     .getByRole('textbox', { name: /^العيار/ })
     .fill('120 mg/5 ml');

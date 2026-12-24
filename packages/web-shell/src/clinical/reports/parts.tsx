@@ -17,7 +17,14 @@ import { type ReactNode, useId } from 'react';
 import { fullDate } from '../../appointments/time.ts';
 import { insertPhrase } from '../visit/insert.ts';
 import { useAddressees, useWording } from './data.ts';
-import { type Answers, partOf, type ReportPageData, type TakePart, togglePart } from './model.ts';
+import {
+  type Answers,
+  hasPart,
+  partOf,
+  type ReportPageData,
+  type TakePart,
+  togglePart,
+} from './model.ts';
 import type { ReportView } from './report-saver.ts';
 import { useReportText } from './text.ts';
 
@@ -218,7 +225,7 @@ export function TakeChips({
         return (
           <ToggleChip
             key={part}
-            pressed={now.includes(words)}
+            pressed={hasPart(now, words)}
             disabled={locked || next.length > lengthOf(view, linkId)}
             onClick={() => {
               set({ [linkId]: next });
