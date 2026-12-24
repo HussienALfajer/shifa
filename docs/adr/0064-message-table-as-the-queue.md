@@ -1,6 +1,6 @@
 # ADR-0064: Patients' messages wait in their own table; no pg-boss
 
-Status: Accepted (Claude under the owner's delegation, 2026-12-24, OD-281; reversible) · Date: 2026-12-24 · Deciders: Claude, told to the product owner · Amends: [ADR-0003](0003-nestjs-modular-monolith.md) (the queue), [ADR-0036](0036-whatsapp-gateway-pacing-and-reverse-verification.md) (pg-boss per session)
+Status: Accepted (Claude under the owner's delegation, 2026-12-24, OD-284; reversible) · Date: 2026-12-24 · Deciders: Claude, told to the product owner · Amends: [ADR-0003](0003-nestjs-modular-monolith.md) (the queue), [ADR-0036](0036-whatsapp-gateway-pacing-and-reverse-verification.md) (pg-boss per session)
 
 ## Context
 ADR-0003 and ADR-0036 name pg-boss as the job queue, and spike 0.3-S5 used it to send one message at a time for a clinic's WhatsApp session. Building A-09-03 showed that the queue would hold a second copy of what the `message` table must hold anyway: the state a member sees, its reason, its attempts and its history for 12 months. Whether a message still goes is decided from the clinic's rows at the moment it leaves, under row-level security, not from a job's payload.

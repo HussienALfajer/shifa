@@ -21,7 +21,7 @@ Estimated hand-written lines: ~8,500 (above ADR-0032 by the owner's choice, OD-2
 Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by A-09-03. Texts carry the branch's phone; «العيادة» and «هاتف الفرع» are required placeholders. Backlog to close: template variable bounds, ERROR after a delivery tick, spread of the first sends after 08:00.
 
 ## Decided while building
-- **The `message` table is the queue** ([ADR-0064](../adr/0064-message-table-as-the-queue.md), OD-281), with a worker in the API instead of pg-boss.
+- **The `message` table is the queue** ([ADR-0064](../adr/0064-message-table-as-the-queue.md), OD-284), with a worker in the API instead of pg-boss.
 - **What becomes a task** (OD-282): a move, a cancellation, the day-before reminder, a delay, an installment. «تم الحجز» and the reminder two hours before are dropped with their reason.
 - **The truth is read when a message leaves:** the appointment's time and state, the chart's phone, its opt-in, the installment. What is no longer true is dropped as `changed`, `settled`, `replaced`, `event_off`, `too_late` or `clinic_suspended`. It is read once more right before the gateway is called, and again when a send fails, so a member is never given what no longer holds.
 - **An archived chart** gets nothing by itself, and one phone at most 6 messages an hour (OD-283).
