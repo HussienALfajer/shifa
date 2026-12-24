@@ -20,7 +20,7 @@ import { RealtimeProvider, useShellRealtimeToken } from '../../realtime/index.ts
 import { clockIn, longDate, todayIn } from '../../scheduling/format.ts';
 import type { SessionView } from '../../session.ts';
 import { useVoiceText } from '../text.ts';
-import { useCallLog } from './data.ts';
+import { useCallLog, useReadBefore } from './data.ts';
 import { Filters, More, NoCalls, Totals } from './parts.tsx';
 import { deviceRows, offlineRows, rowOf, totalsOf } from './rows.ts';
 import { LogTable } from './table.tsx';
@@ -85,6 +85,8 @@ export function CallLogPage() {
   );
 }
 
+const TAKEN = new Set(['applied', 'replayed']);
+
 /** The commands this device sent today or still holds. */
 function useDeviceCommands() {
   const { db, outbox, resultsVersion } = useOffline();
@@ -95,7 +97,8 @@ function useDeviceCommands() {
     let left = false;
     resultsOf(db)
       .then((results) => {
-        if (!left) setSent(results);
+        // What the server refused called nobody.
+        if (!left) setSent(results.filter((r) => TAKEN.has(r.result.outcome)));
       })
       .catch(() => undefined);
     return () => {
@@ -134,21 +137,33 @@ function LogBody({
   const read = useCallLog(tenantId, branchId, { memberId, unheard });
   const today = useQueueToday(own ? '' : tenantId, branchId);
   const cards = (desk.local?.day ?? today.data?.day)?.cards ?? [];
-  const doctors = [...new Map(cards.map((c) => [c.doctor.memberId, c.doctor.name]))].map(
+  const inDay = [...new Map(cards.map((c) => [c.doctor.memberId, c.doctor.name]))].map(
     ([value, label]) => ({ value, label }),
   );
-  const doctorName = doctors.find((d) => d.value === memberId)?.label;
-
   const pages = read.data?.pages;
-  const newest = pages?.[0];
   const known = (pages ?? []).flatMap((page) => page.items).map(rowOf);
-  const rows = offline
+  const doctorName = inDay.find((d) => d.value === memberId)?.label ?? known[0]?.doctorName;
+  // One who has no card today is chosen all the same, and can be let go.
+  const doctors =
+    memberId === null || inDay.some((d) => d.value === memberId)
+      ? inDay
+      : [...inDay, { value: memberId, label: doctorName ?? text('logOneDoctor') }];
+  const readBefore = useReadBefore(tenantId, branchId, memberId);
+  const before = offline ? readBefore() : null;
+  const newest = pages?.[0] ?? before?.page;
+  // Offline the unheard cannot be told: every call this page knows is shown.
+  const rows = before
     ? offlineRows(
         deviceRows(commands, desk.local, me).filter(
-          (r) => !unheard && (memberId === null || r.doctorName === doctorName),
+          (r) => memberId === null || r.doctorName === doctorName,
         ),
         // Read before the link went: what this member called.
-        known.filter((r) => own || r.calledBy === me),
+        before.calls
+          .filter(
+            ({ call, whole }) => !whole || memberId === null || call.doctorName === doctorName,
+          )
+          .map(({ call }) => rowOf(call))
+          .filter((r) => own || r.calledBy === me),
       )
     : known;
   const zone =
@@ -200,11 +215,11 @@ function LogBody({
           onDoctor={(doctor) => {
             void navigate({ to: '.', search: doctor === null ? {} : { doctor }, replace: true });
           }}
-          unheard={voiceEnabled ? unheard : null}
+          unheard={voiceEnabled && !offline ? unheard : null}
           onUnheard={setUnheard}
         />
         {rows.length === 0 ? (
-          <NoCalls unheard={unheard} ofOne={memberId !== null && !own} />
+          <NoCalls unheard={unheard && !offline} ofOne={memberId !== null && !own} />
         ) : (
           <LogTable rows={rows} own={own} voiceEnabled={voiceEnabled} zone={zone} />
         )}
@@ -217,7 +232,9 @@ function LogBody({
             onMore={() => void read.fetchNextPage()}
           />
         )}
-        <p className="m-0 text-caption leading-body text-text-muted">{text('logNoNames')}</p>
+        <p className="m-0 text-caption leading-body text-text-muted">
+          {text(own ? 'logMineNoNames' : 'logNoNames')}
+        </p>
       </>
     );
   return (
@@ -226,11 +243,11 @@ function LogBody({
       <Crumbs
         items={[
           own ? (
-            <Link key="from" to="/queue/mine">
+            <Link key="from" to="/queue/mine" className="font-medium text-brand-primary">
               {text('logMyQueue')}
             </Link>
           ) : (
-            <Link key="from" to="/queue">
+            <Link key="from" to="/queue" className="font-medium text-brand-primary">
               {text('logBoard')}
             </Link>
           ),

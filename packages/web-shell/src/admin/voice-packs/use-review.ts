@@ -36,11 +36,13 @@ export const FILTERS = [
 const AHEAD = 10;
 
 /** The answer of a mark, wherever the clip and its pack are held. */
-export function holdMark(
+export async function holdMark(
   queryClient: QueryClient,
   before: PackClip['mark'],
   { clip, pack }: MarkedClip,
-): void {
+): Promise<void> {
+  // A page on its way holds the list as it was before this mark.
+  await queryClient.cancelQueries({ queryKey: clipsKey(pack.id) });
   for (const { value } of FILTERS) {
     queryClient.setQueryData<ClipPages>(
       [...clipsKey(pack.id), value],
@@ -50,6 +52,12 @@ export function holdMark(
   queryClient.setQueryData<VoicePack[]>(packListKey, (held) =>
     held?.map((p) => (p.id === pack.id ? pack : p)),
   );
+  // One that had not read anything yet begins again.
+  void queryClient.refetchQueries({
+    queryKey: clipsKey(pack.id),
+    type: 'active',
+    predicate: (query) => query.state.data === undefined,
+  });
 }
 
 export function useReview({
@@ -125,6 +133,8 @@ export function useReview({
       playedToEnd: heard === clip.sha256,
       reviewer,
     });
+    const cut = read.isFetchingNextPage;
+    if (outcome.kind === 'ok') await holdMark(queryClient, clip.mark, outcome.value);
     setBusy(false);
     // The button pressed may be closed now: the keys go on working.
     card.current?.focus();
@@ -136,8 +146,8 @@ export function useReview({
       }
       return;
     }
-    holdMark(queryClient, clip.mark, outcome.value);
     show(next);
+    if (cut) void read.fetchNextPage();
     if (auto && next !== null) play(next);
     setLastWrong(verdict === 'wrong' ? outcome.value.clip : null);
   };

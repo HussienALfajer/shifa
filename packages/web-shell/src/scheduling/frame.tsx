@@ -7,10 +7,11 @@
 // one here, since hours and exceptions are per branch.
 import { Select, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { Navigate, useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { useCapabilities } from '../capabilities.ts';
+import { AskLeave } from '../clinical/leave.tsx';
 import type { SessionView } from '../session.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { VOICE_FEATURE } from '../voice/feature.ts';
@@ -87,9 +88,11 @@ interface Props {
   children: (place: SchedulingPlace) => ReactNode;
   /** Beside the title («إضافة شاشة», A-05-15). */
   actions?: (place: SchedulingPlace) => ReactNode;
+  /** The page holds changes: another branch is asked about first (the page has its own `Leave`). */
+  unsaved?: { readonly current: boolean };
 }
 
-export function SchedulingFrame({ tab, own, title, subtitle, children, actions }: Props) {
+export function SchedulingFrame({ tab, own, title, subtitle, children, actions, unsaved }: Props) {
   const text = useSchedulingText();
   const navigate = useNavigate();
   const session = useSignedIn();
@@ -97,6 +100,15 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
   const tenantId = session?.tenantId ?? null;
   // «الصوت» is there for a plan that calls by voice (spec A-10 criterion 28).
   const voice = useCapabilities(tenantId).data?.entitlements[VOICE_FEATURE] === true;
+  // On a phone and a tablet the tabs run past the screen: the open one is brought into it.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current
+      ?.querySelector('[role="tab"][aria-selected="true"]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [tab, voice]);
+  /** The branch chosen over changes that are not saved. */
+  const [asked, setAsked] = useState<string | null>(null);
   const [picked, setPicked] = useState(() => (tenantId ? chosen.get(tenantId) : undefined));
   if (!session || tenantId === null) return null;
   const access = schedulingAccess(session);
@@ -110,6 +122,10 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
         ? access.setup
         : access.manage;
   if (!allowed) return <Navigate to={elsewhere(tab, own, access)} replace />;
+  const choose = (value: string) => {
+    chosen.set(tenantId, value);
+    setPicked(value);
+  };
   const branches = clinic?.branches ?? [];
   const branchId =
     session.branchId ??
@@ -169,13 +185,23 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
             value={branchId}
             items={branches.map((b) => ({ value: b.id, label: b.name }))}
             onValueChange={(value) => {
-              if (value === null) return;
-              chosen.set(tenantId, value);
-              setPicked(value);
+              if (value === null || value === branchId) return;
+              if (unsaved?.current) setAsked(value);
+              else choose(value);
             }}
           />
         )}
       </div>
+      <AskLeave
+        open={asked !== null}
+        onStay={() => {
+          setAsked(null);
+        }}
+        onGo={() => {
+          if (asked !== null) choose(asked);
+          setAsked(null);
+        }}
+      />
       <Tabs
         value={tab}
         onValueChange={(value) => {
@@ -185,13 +211,15 @@ export function SchedulingFrame({ tab, own, title, subtitle, children, actions }
           });
         }}
       >
-        <TabList aria-label={own ? text('ownTabs') : text('settingsTabs')}>
-          {tabs.map((t) => (
-            <Tab key={t.value} value={t.value}>
-              {t.label}
-            </Tab>
-          ))}
-        </TabList>
+        <div ref={list}>
+          <TabList aria-label={own ? text('ownTabs') : text('settingsTabs')}>
+            {tabs.map((t) => (
+              <Tab key={t.value} value={t.value}>
+                {t.label}
+              </Tab>
+            ))}
+          </TabList>
+        </div>
         <TabPanel value={tab} className="flex flex-col gap-5 pt-5">
           {children(place)}
         </TabPanel>

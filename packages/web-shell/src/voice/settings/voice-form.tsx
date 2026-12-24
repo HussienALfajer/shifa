@@ -4,7 +4,7 @@
 import type { VoiceSettings } from '@shifa/contracts';
 import { Callout } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { wallClock } from '../../appointments/time.ts';
 import { Leave } from '../../clinical/leave.tsx';
 import { SaveBar } from '../../clinical/printing/save-bar.tsx';
@@ -38,6 +38,7 @@ export function VoiceForm({
   zone,
   now,
   readOnly,
+  onUnsaved,
 }: {
   tenantId: string;
   branchId: string;
@@ -46,6 +47,8 @@ export function VoiceForm({
   now: number;
   /** Offline or a support session. */
   readOnly: boolean;
+  /** Changes are held here, or no more. */
+  onUnsaved: (held: boolean) => void;
 }) {
   const text = useVoiceText();
   const { shell } = useShell();
@@ -64,6 +67,15 @@ export function VoiceForm({
   const stale = edit !== null && lines.length > 0;
   const basis = stale ? edit.basis : latest;
   const patch = edit ? (stale ? edit.patch : changed(latest, edit.patch)) : null;
+  const dirty = patch !== null;
+  const told = useRef(onUnsaved);
+  told.current = onUnsaved;
+  useEffect(() => {
+    told.current(dirty);
+    return () => {
+      told.current(false);
+    };
+  }, [dirty]);
   const draft = draftOf(basis, patch ?? {});
   const locked = readOnly || busy || stale || !latest.allowed.includes('save');
   const problems = periodProblems(draft.periods);
@@ -110,7 +122,7 @@ export function VoiceForm({
   const fix = [...problems.values()];
   return (
     <>
-      <Leave dirty={patch !== null} />
+      <Leave dirty={dirty} />
       {ended === 'saved' && (
         <Callout tone="success" title={text('savedTitle')} data-testid="voice-saved">
           {text('savedText')}

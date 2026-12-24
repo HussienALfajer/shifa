@@ -4,7 +4,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import { VOICE_SOUND_RULES } from '@shifa/contracts';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { QUIET } from '../../appointments/data.ts';
 import { useShell } from '../../providers.tsx';
 import { queueKey } from '../../queue/data.ts';
@@ -17,13 +17,61 @@ export interface LogFilter {
   unheard: boolean;
 }
 
-/** After the server's own 15 seconds. */
-const SLACK_MS = 1000;
+type CallLogItem = CallLogPage['items'][number];
+
+/** The server's own 15 seconds, and one more. */
+const WAIT_MS = VOICE_SOUND_RULES.confirmSeconds * 1000 + 1000;
+
+const logKey = (tenantId: string, branchId: string) =>
+  [...queueKey(tenantId), 'calls', branchId] as const;
+
+/** Runs `then` once a call made now can wait no more; each ask runs. */
+function useAfterWait(then: () => unknown): () => void {
+  const latest = useRef(then);
+  latest.current = then;
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const held = timers.current;
+    return () => {
+      for (const timer of held) clearTimeout(timer);
+      held.clear();
+    };
+  }, []);
+  return useCallback(() => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      void latest.current();
+    }, WAIT_MS);
+    timers.current.add(timer);
+  }, []);
+}
+
+/** The pages read before the link went, of this filter or wider: the newest first, each call once. */
+export function useReadBefore(tenantId: string, branchId: string, memberId: string | null) {
+  const queryClient = useQueryClient();
+  return () => {
+    const held = queryClient
+      .getQueryCache()
+      .findAll({ queryKey: logKey(tenantId, branchId) })
+      .flatMap((query) => {
+        const of = query.queryKey.at(-1) as LogFilter;
+        const data = query.state.data as { pages: CallLogPage[] } | undefined;
+        if (!data || (of.memberId !== null && of.memberId !== memberId)) return [];
+        return [{ whole: of.memberId === null, at: query.state.dataUpdatedAt, pages: data.pages }];
+      })
+      .sort((a, b) => b.at - a.at);
+    const calls = new Map<string, { call: CallLogItem; whole: boolean }>();
+    for (const { whole, pages } of held)
+      for (const call of pages.flatMap((page) => page.items))
+        if (!calls.has(call.callId)) calls.set(call.callId, { call, whole });
+    return { page: held[0]?.pages[0], calls: [...calls.values()] };
+  };
+}
 
 export function useCallLog(tenantId: string, branchId: string, filter: LogFilter) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
-  const all = [...queueKey(tenantId), 'calls', branchId] as const;
+  const all = logKey(tenantId, branchId);
   const read = useInfiniteQuery({
     queryKey: [...all, filter],
     queryFn: async ({ pageParam }): Promise<CallLogPage> => {
@@ -45,7 +93,14 @@ export function useCallLog(tenantId: string, branchId: string, filter: LogFilter
     ...QUIET,
   });
   useRefetchOnSignal(all);
+  const { unheard } = filter;
+  const afterWait = useAfterWait(read.refetch);
+  // The unheard alone hold no waiting call: each word may end in one more of them.
+  useEffect(() => {
+    if (unheard) afterWait();
+  }, [unheard, afterWait]);
   useQueueSignals((signal) => {
+    if (unheard) afterWait();
     if (signal.kind === 'call_result' || signal.kind === 'screens') {
       void queryClient.invalidateQueries({ queryKey: all });
     }
@@ -57,10 +112,7 @@ export function useCallLog(tenantId: string, branchId: string, filter: LogFilter
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
   useEffect(() => {
     if (!waits) return undefined;
-    const timer = setTimeout(
-      () => void refetch(),
-      VOICE_SOUND_RULES.confirmSeconds * 1000 + SLACK_MS,
-    );
+    const timer = setTimeout(() => void refetch(), WAIT_MS);
     return () => {
       clearTimeout(timer);
     };

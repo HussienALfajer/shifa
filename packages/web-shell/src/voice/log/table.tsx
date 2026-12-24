@@ -7,6 +7,8 @@ import { useVoiceText } from '../text.ts';
 import { type LogRow, saidOf } from './rows.ts';
 
 const ROW = 'grid grid-cols-6 gap-x-4 gap-y-1 border-t border-border-default py-3 lg:grid-cols-12';
+/** Below the destination on a phone and a tablet, its own column on a computer. */
+const UNDER = 'order-3 col-span-5 col-start-2 max-lg:text-caption lg:order-none lg:col-start-auto';
 
 export function LogTable({
   rows,
@@ -56,9 +58,13 @@ export function LogTable({
           role="row"
           data-testid="call-row"
           data-undone={row.undone || undefined}
-          className={cn(ROW, row.undone && 'text-text-muted')}
+          className={cn(ROW, 'max-lg:nth-2:border-t-0', row.undone && 'text-text-muted')}
         >
-          {cell(0, 'col-span-1 tabular-nums text-text-muted', <bdi>{wallClock(row.at, zone)}</bdi>)}
+          {cell(
+            0,
+            'order-2 col-span-1 text-end tabular-nums text-text-muted lg:order-none lg:text-start',
+            <bdi>{wallClock(row.at, zone)}</bdi>,
+          )}
           {cell(
             1,
             'col-span-1 text-heading-sm leading-heading font-semibold tabular-nums',
@@ -66,7 +72,7 @@ export function LogTable({
           )}
           {cell(
             2,
-            'col-span-4 flex flex-wrap items-center gap-2',
+            'order-1 col-span-4 flex flex-wrap items-center gap-2',
             <>
               <span className="min-w-0 break-words">{row.destination}</span>
               {(row.undone || row.kind === 'recall') && (
@@ -74,15 +80,25 @@ export function LogTable({
               )}
             </>,
           )}
-          {!own && cell(3, 'col-span-3 break-words max-lg:text-caption', row.doctorName)}
+          {!own &&
+            cell(
+              3,
+              cn(UNDER, 'break-words', row.doctorName === row.destination && 'max-lg:sr-only'),
+              row.doctorName,
+            )}
           {cell(
             own ? 3 : 4,
-            'col-span-3 break-words text-text-muted max-lg:text-caption',
-            row.calledBy ?? '',
+            cn(UNDER, 'break-words text-text-muted'),
+            row.calledBy !== null && (
+              <>
+                <span className="lg:hidden">{text('logCaller', { name: row.calledBy })}</span>
+                <span className="max-lg:hidden">{row.calledBy}</span>
+              </>
+            ),
           )}
           {cell(
             last,
-            'col-span-full flex flex-col gap-2',
+            cn(UNDER, 'flex flex-col gap-2'),
             saidOf(text, row, voiceEnabled).map((said) => (
               <span key={said.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {said.kind !== null && <SoundResult result={said.kind} />}

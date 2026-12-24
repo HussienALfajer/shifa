@@ -11,14 +11,20 @@ import { clipName, dateSaid, megabytes, PROBLEM_WORD } from './words.ts';
 const LOOK: Record<VoicePack['state'], { word: VoicePacksKey; tone: BadgeTone; icon: IconName }> = {
   checking: { word: 'stateChecking', tone: 'info', icon: 'clock' },
   failed: { word: 'stateFailed', tone: 'danger', icon: 'x-circle' },
-  in_review: { word: 'stateReview', tone: 'warning', icon: 'clock' },
-  ready: { word: 'stateReady', tone: 'info', icon: 'check' },
+  in_review: { word: 'stateReview', tone: 'brand', icon: 'clock' },
+  ready: { word: 'stateReady', tone: 'brand', icon: 'check' },
   published: { word: 'statePublished', tone: 'success', icon: 'check-circle' },
   superseded: { word: 'stateSuperseded', tone: 'neutral', icon: 'archive' },
 };
 
 /** Problems shown by name; the rest are counted. */
 const SHOWN = 8;
+
+/** «الرقم 47»: a bare number beside a fault reads as a count. */
+const problemOf = (text: PacksText, key: string) => {
+  const name = clipName(text, { key, text: voiceClip(key)?.text ?? key });
+  return /^\d+$/.test(name) ? text('numberNamed', { name }) : name;
+};
 
 export function Problems({ checks }: { checks: VoicePack['checks'] }) {
   const text: PacksText = usePacksText();
@@ -33,10 +39,7 @@ export function Problems({ checks }: { checks: VoicePack['checks'] }) {
             <Icon name="x-circle" />
           </span>
           <span className="min-w-0">
-            <b className="font-semibold">
-              {clipName(text, { key, text: voiceClip(key)?.text ?? key })}
-            </b>
-            : {text(PROBLEM_WORD[problem])}
+            <b className="font-semibold">{problemOf(text, key)}</b>: {text(PROBLEM_WORD[problem])}
           </span>
         </li>
       ))}

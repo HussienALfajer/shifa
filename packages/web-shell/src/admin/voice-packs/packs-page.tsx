@@ -2,6 +2,7 @@
 // spec A-10 criteria 8–11, 34, 35, 43–45): the versions of the sounds every clinic calls with, one
 // uploaded and checked, heard clip by clip by a person, published, stopped in part or returned to.
 // Platform data: no clinic and no patient.
+import { VOICE_NUMBERS } from '@shifa/contracts';
 import {
   Button,
   Callout,
@@ -18,6 +19,7 @@ import { useShell } from '../../providers.tsx';
 import { AdminFrame } from '../admin-frame.tsx';
 import {
   type PackClip,
+  type PacksText,
   packListKey,
   packsKey,
   packWrites,
@@ -44,6 +46,14 @@ type Open =
 const Room = ({ children }: { children: ReactNode }) => (
   <Card className="p-(--shifa-card-padding)">{children}</Card>
 );
+
+function publishAsked(text: PacksText, pack: VoicePack): string {
+  const above = pack.progress.find((g) => g.group === 'high')?.approved ?? 0;
+  const { reviewedFirst, last } = VOICE_NUMBERS;
+  return above === 0
+    ? text('publishTextNone', { from: reviewedFirst + 1, to: last })
+    : text('publishText', { high: text('clips', { count: above }) });
+}
 
 export function VoicePacksPage() {
   const text = usePacksText();
@@ -139,6 +149,7 @@ export function VoicePacksPage() {
             key={pack.id}
             pack={pack}
             earlier={packs.some((p) => p.id !== pack.id && p.publishedAt !== null)}
+            liveElsewhere={packs.some((p) => p.id !== pack.id && p.state === 'published')}
             reviewer={reviewer}
             onReviewer={(name) => {
               written = { sessionId, name };
@@ -196,11 +207,7 @@ export function VoicePacksPage() {
       {open?.kind === 'publish' && (
         <AskDialog
           title={text('publishTitle', { version: open.pack.version })}
-          description={text('publishText', {
-            high: text('clips', {
-              count: open.pack.progress.find((g) => g.group === 'high')?.approved ?? 0,
-            }),
-          })}
+          description={publishAsked(text, open.pack)}
           action={text('publishDo')}
           ask={() => writes.publish(open.pack)}
           onDone={() => {
@@ -237,7 +244,7 @@ export function VoicePacksPage() {
             })
           }
           onDone={(marked) => {
-            holdMark(queryClient, open.clip.mark, marked);
+            void holdMark(queryClient, open.clip.mark, marked);
             done(text('stopped', { name: clipName(text, open.clip) }), text('stoppedText'));
           }}
           onOvertaken={overtaken}

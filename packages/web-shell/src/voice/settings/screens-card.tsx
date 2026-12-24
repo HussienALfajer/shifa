@@ -2,8 +2,9 @@
 // 26, 29): each paired screen and the reception's own window speaks or only shows, with its
 // correction and what the room hears now; and what to do once on the screens themselves.
 import { correctedVolume, VOICE_RULES, type VoiceScreen } from '@shifa/contracts';
-import { EmptyState, NumberInput, SoundState, Switch } from '@shifa/ui';
+import { NumberInput, SoundState, Switch } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { wallClock } from '../../appointments/time.ts';
 import { Panel } from '../../clinical/panel.tsx';
 import { useVoiceText } from '../text.ts';
@@ -34,6 +35,44 @@ function ScreenSound({
   );
 }
 
+/** What is half typed stays in the field («3» on the way to «30»); it is in tens once left. */
+function Correction({
+  value,
+  disabled,
+  onValue,
+}: {
+  value: number;
+  disabled: boolean;
+  onValue: (correction: number) => void;
+}) {
+  const text = useVoiceText();
+  const [half, setHalf] = useState<{ typed: number | null } | null>(null);
+  return (
+    <div
+      className="min-w-0"
+      onBlur={() => {
+        setHalf(null);
+      }}
+    >
+      <NumberInput
+        className="min-w-0 max-w-(--shifa-width-60)"
+        label={text('correction')}
+        unit="%"
+        min={-VOICE_RULES.correctionMax}
+        max={VOICE_RULES.correctionMax}
+        step={VOICE_RULES.step}
+        value={half === null ? value : half.typed}
+        disabled={disabled}
+        onValueChange={(typed) => {
+          const correction = correctionOf(typed);
+          setHalf(correction === typed ? null : { typed });
+          onValue(correction);
+        }}
+      />
+    </div>
+  );
+}
+
 export function ScreensCard({
   draft,
   volume,
@@ -55,10 +94,17 @@ export function ScreensCard({
       data-testid="voice-screens"
       title={text('screensTitle')}
       caption={text('screensText')}
-      action={<Link to="/settings/screens">{text('screensLink')}</Link>}
+      action={
+        <Link to="/settings/screens" className="text-data font-medium text-brand-primary">
+          {text('screensLink')}
+        </Link>
+      }
     >
       {!screens.some((s) => s.screenId !== null) && (
-        <EmptyState art="star" title={text('screensNone')} description={text('screensNoneText')} />
+        <p className="m-0 flex flex-col gap-1 text-data leading-body">
+          <b className="font-semibold">{text('screensNone')}</b>
+          <span className="text-text-muted">{text('screensNoneText')}</span>
+        </p>
       )}
       <ul className="m-0 flex list-none flex-col p-0">
         {screens.map((screen) => {
@@ -85,23 +131,21 @@ export function ScreensCard({
                 <span className="sr-only">{name}: </span>
                 {text(screen.speaks ? 'speaks' : 'showsOnly')}
               </Switch>
-              <NumberInput
-                className="min-w-0 max-w-(--shifa-width-60)"
-                label={text('correction')}
-                unit="%"
-                min={-VOICE_RULES.correctionMax}
-                max={VOICE_RULES.correctionMax}
-                step={VOICE_RULES.step}
+              <Correction
                 value={screen.correction}
                 disabled={locked || !screen.speaks}
-                onValueChange={(typed) => {
-                  onSet(screen, { correction: correctionOf(typed) });
+                onValue={(correction) => {
+                  onSet(screen, { correction });
                 }}
               />
               <span className="flex min-w-0 flex-col gap-1 text-data leading-body">
                 {screen.speaks && enabled && (
                   <span data-testid="voice-heard">
-                    {heard === null ? text('silentNow') : text('heardNow', { volume: heard })}
+                    {heard === null
+                      ? text('silentNow')
+                      : text(screen.sound.state === 'on' ? 'heardNow' : 'heardWill', {
+                          volume: heard,
+                        })}
                   </span>
                 )}
                 {screen.screenId === null && (

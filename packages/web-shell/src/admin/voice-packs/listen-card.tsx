@@ -68,6 +68,7 @@ function publishSaid(text: PacksText, pack: VoicePack, needed: number): string {
 export function ListenCard({
   pack,
   earlier,
+  liveElsewhere,
   reviewer,
   onReviewer,
   onPublish,
@@ -77,6 +78,8 @@ export function ListenCard({
   pack: VoicePack;
   /** A version before it was published: its marks were kept for the sounds that did not change. */
   earlier: boolean;
+  /** Another version is the one clinics hear. */
+  liveElsewhere: boolean;
   reviewer: string;
   onReviewer: (name: string) => void;
   onPublish: () => void;
@@ -167,9 +170,12 @@ export function ListenCard({
               onPlay={review.play}
               onStop={review.stop}
               onMark={(verdict) => {
-                // Clinics hear it now: asked first, as from the list.
-                if (live && verdict === 'wrong' && review.clip?.mark?.verdict === 'right')
-                  onStop(review.clip);
+                // Clinics hear it now, or may: asked first, as from the list. A mark is of the sound
+                // itself, so it also stops the one the published version shares with this one.
+                const right = review.clip?.mark?.verdict === 'right' ? review.clip : null;
+                const shared =
+                  liveElsewhere && (right?.mark?.kept === true || pack.state === 'superseded');
+                if (right && verdict === 'wrong' && (live || shared)) onStop(right);
                 else void review.mark(verdict);
               }}
               onNext={review.next}

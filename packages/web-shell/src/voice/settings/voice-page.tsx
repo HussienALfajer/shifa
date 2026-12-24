@@ -4,7 +4,7 @@
 import { Button, Callout, Card, EmptyState, SkeletonGroup, SkeletonText } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
@@ -40,6 +40,7 @@ export function VoicePage() {
   const text = useVoiceText();
   const session = useSignedIn();
   const fetchToken = useShellRealtimeToken();
+  const unsaved = useRef(false);
   if (!session) return null;
   if (!schedulingAccess(session).queueSetup) {
     return (
@@ -59,6 +60,7 @@ export function VoicePage() {
   return (
     <SchedulingFrame
       tab="voice"
+      unsaved={unsaved}
       own={false}
       title={() => text('title')}
       subtitle={(place) => text('subtitle', { branch: place.branchName })}
@@ -69,14 +71,14 @@ export function VoicePage() {
           fetchToken={fetchToken}
           off={session.branchId === null}
         >
-          <VoiceBody place={place} />
+          <VoiceBody place={place} unsaved={unsaved} />
         </RealtimeProvider>
       )}
     </SchedulingFrame>
   );
 }
 
-function VoiceBody({ place }: { place: SchedulingPlace }) {
+function VoiceBody({ place, unsaved }: { place: SchedulingPlace; unsaved: { current: boolean } }) {
   const text = useVoiceText();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -101,6 +103,9 @@ function VoiceBody({ place }: { place: SchedulingPlace }) {
         voice={read.data.voice}
         zone={zone}
         now={now}
+        onUnsaved={(held) => {
+          unsaved.current = held;
+        }}
         readOnly={access.readOnly || !online}
       />
     );

@@ -15,7 +15,7 @@ import { megabytes } from './words.ts';
 type Begun = Extract<SendPack, { kind: 'lost' }>['upload'];
 
 type Step =
-  | { at: 'choose'; wrong: 'tooBig' | 'emptyFile' | null }
+  | { at: 'choose'; wrong: 'tooBig' | 'emptyFile' | 'unreadable' | null }
   | { at: 'sending'; file: File; sent: number }
   | { at: 'lost'; file: File; from: Begun }
   | { at: 'refused'; code: string }
@@ -82,10 +82,17 @@ export function UploadDialog({
     work.current = mine;
     const before = new Set(packs.map((p) => p.id));
     setStep({ at: 'sending', file, sent: from?.offset ?? 0 });
+    const bytes = await file.arrayBuffer().catch(() => null);
+    // Changed or taken away since it was chosen.
+    if (bytes === null) {
+      if (work.current !== mine) return;
+      setStep({ at: 'choose', wrong: 'unreadable' });
+      return;
+    }
     const outcome = await sendPack(
       shell.api,
       file,
-      await sha256Of(await file.arrayBuffer()),
+      await sha256Of(bytes),
       from,
       (sent) => {
         if (!mine.signal.aborted) setStep({ at: 'sending', file, sent });
@@ -109,14 +116,15 @@ export function UploadDialog({
       pack ? { at: 'checking', packId: pack.id } : { at: 'lost', file, from: outcome.upload },
     );
   };
+  const begin = (file: File, from: Begun) =>
+    void send(file, from).catch(() => {
+      setStep({ at: 'lost', file, from });
+    });
   const pick = (file: File | undefined) => {
     if (!file) return;
     if (file.size === 0) setStep({ at: 'choose', wrong: 'emptyFile' });
     else if (file.size > VOICE_PACK_RULES.maxBytes) setStep({ at: 'choose', wrong: 'tooBig' });
-    else
-      void send(file, null).catch(() => {
-        setStep({ at: 'lost', file, from: null });
-      });
+    else begin(file, null);
   };
 
   const choosing = step.at === 'choose' || step.at === 'refused' || failed !== null;
@@ -217,7 +225,12 @@ export function UploadDialog({
             {text(step.at === 'sending' ? 'stopUpload' : 'close')}
           </Button>
           {step.at === 'lost' && (
-            <Button variant="primary" onClick={() => void send(step.file, step.from)}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                begin(step.file, step.from);
+              }}
+            >
               {text('resume')}
             </Button>
           )}

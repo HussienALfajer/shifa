@@ -6,7 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { wrongListText } from '../src/admin/voice-packs/wrong-list.ts';
 import { must } from './a03-support.ts';
 import { buttonNamed, closePage, hasButton, one, openAdminPage } from './a10p-page.ts';
-import { OLD, PACK_ID, PACKS_API, PACKS_PAGE, packServer, REVIEWER } from './a10p-support.ts';
+import {
+  markedAs,
+  OLD,
+  PACK_ID,
+  PACKS_API,
+  PACKS_PAGE,
+  pack,
+  packServer,
+  REVIEWER,
+} from './a10p-support.ts';
 import { fakeSound } from './a10v-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer } from './support.ts';
@@ -198,5 +207,20 @@ describe('the list', () => {
     expect(server.marks).toMatchObject([{ key: 'n.46', verdict: 'wrong', playedToEnd: false }]);
     expect(document.querySelector('[role="alertdialog"]')).toBeNull();
     expect(one('[data-key="n.46"]').textContent).toContain('موقوف');
+  });
+  it('one kept from the version clinics hear is asked about too', async () => {
+    const server = packServer([pack(), { ...OLD, state: 'published' }]);
+    server.clips = server.clips.map((c) =>
+      c.key === 'n.46' ? { ...c, usable: true, mark: markedAs('right', true) } : c,
+    );
+    await opened(server);
+    const all = [...document.querySelectorAll('[role="radio"]')].find((r) =>
+      r.textContent.includes('كل الأصوات'),
+    );
+    await click(must(all, 'filter'));
+    await flush(40);
+    await press('2');
+    expect(server.marks).toHaveLength(0);
+    expect(one('[role="alertdialog"]').textContent).toContain('إيقاف صوت «46»؟');
   });
 });

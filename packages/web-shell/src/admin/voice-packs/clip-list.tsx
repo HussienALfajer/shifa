@@ -53,6 +53,9 @@ export function ClipList({
     );
   return (
     <>
+      {live && !named && (
+        <p className="m-0 text-caption leading-body text-text-muted">{text('stopName')}</p>
+      )}
       <ul
         aria-label={text('list')}
         data-testid="pack-clips"
@@ -79,7 +82,7 @@ export function ClipList({
               data-testid="pack-clip"
               data-key={clip.key}
               className={cn(
-                'flex flex-wrap items-center gap-2 border-t border-border-default py-1 first:border-t-0',
+                'flex flex-wrap items-center gap-2 border-t border-border-default py-1 pe-2 first:border-t-0',
                 clip.key === current && 'rounded-input bg-selection-default',
               )}
             >
@@ -92,7 +95,7 @@ export function ClipList({
                 }}
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-data leading-body">
+                  <span className="text-data leading-body font-regular text-text-default">
                     <span className="sr-only">{text('keyListen')}: </span>
                     <bdi className="font-semibold">{name}</bdi> · {clip.text}
                   </span>

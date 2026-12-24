@@ -2,7 +2,9 @@
 // 42): each call with what every screen did, the totals, the unheard, a doctor's own, a branch that
 // does not call by voice, and this device's own calls offline.
 import { createI18n } from '@shifa/i18n/runtime';
-import { afterEach, describe, expect, it } from 'vitest';
+import { onlineManager } from '@tanstack/react-query';
+import { act } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LocalDay } from '../src/offline/local-day.ts';
 import {
   deviceRows,
@@ -118,6 +120,39 @@ describe('the page', () => {
     await flush(40);
     expect(api.requested.at(-1)).toContain('unheard=true');
     expect(document.body.textContent).toContain('كل النداءات سُمعت');
+  });
+
+  it('offline the unheard cannot be told: every call read stays, and none is said heard', async () => {
+    const api = voiceApi('reception');
+    await openPage(api, LOG_PAGE);
+    expect(rows()).toHaveLength(2);
+    api.answers[LOG_API] = () => json(200, callLog([]));
+    await click(one('[role="checkbox"]'));
+    await flush(40);
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await Promise.resolve();
+    });
+    expect(document.body.textContent).not.toContain('كل النداءات سُمعت');
+    expect(document.querySelector('[role="checkbox"]')).toBeNull();
+  });
+
+  it('the unheard are read again once a call can wait no more', async () => {
+    const api = voiceApi('reception');
+    api.answers[LOG_API] = () => json(200, callLog([]));
+    await openPage(api, LOG_PAGE);
+    const later = vi.spyOn(globalThis, 'setTimeout');
+    await click(one('[role="checkbox"]'));
+    await flush(40);
+    const wait = later.mock.calls.find(([, ms]) => ms === 16_000)?.[0] as () => void;
+    later.mockRestore();
+    api.answers[LOG_API] = () => json(200, callLog([call(15, { state: 'unconfirmed' })]));
+    await act(async () => {
+      wait();
+      await Promise.resolve();
+    });
+    await flush(40);
+    expect(rows()).toHaveLength(1);
   });
 
   it('the next page comes under the first', async () => {

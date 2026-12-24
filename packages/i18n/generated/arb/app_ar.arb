@@ -35372,7 +35372,7 @@
   "@voiceBarLabel": {
     "description": "voice.barLabel"
   },
-  "voiceBarPart": "من {from} إلى {to} بقوة {volume}%",
+  "voiceBarPart": "من {from} إلى {to} بقوة ⁦{volume}%⁩",
   "@voiceBarPart": {
     "description": "voice.barPart",
     "placeholders": {
@@ -35455,9 +35455,18 @@
   "@voiceGeneral": {
     "description": "voice.general"
   },
-  "voiceHeardNow": "تُسمع الآن {volume}%",
+  "voiceHeardNow": "تُسمع الآن ⁦{volume}%⁩",
   "@voiceHeardNow": {
     "description": "voice.heardNow",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceHeardWill": "ستُسمع بقوة ⁦{volume}%⁩",
+  "@voiceHeardWill": {
+    "description": "voice.heardWill",
     "placeholders": {
       "volume": {
         "type": "String"
@@ -35508,6 +35517,15 @@
   "@voiceLogBy": {
     "description": "voice.logBy"
   },
+  "voiceLogCaller": "نادى: {name}",
+  "@voiceLogCaller": {
+    "description": "voice.logCaller",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "voiceLogCalls": "نداءات اليوم",
   "@voiceLogCalls": {
     "description": "voice.logCalls"
@@ -35539,6 +35557,10 @@
   "voiceLogLoading": "جارٍ تحميل السجل",
   "@voiceLogLoading": {
     "description": "voice.logLoading"
+  },
+  "voiceLogMineNoNames": "بلا أسماء مرضى. لمعرفة صاحب الرقم افتح «دوري».",
+  "@voiceLogMineNoNames": {
+    "description": "voice.logMineNoNames"
   },
   "voiceLogMineTitle": "سجل نداءاتي",
   "@voiceLogMineTitle": {
@@ -35621,6 +35643,10 @@
   "voiceLogOfflineTitle": "نداءات هذا الجهاز فقط",
   "@voiceLogOfflineTitle": {
     "description": "voice.logOfflineTitle"
+  },
+  "voiceLogOneDoctor": "الطبيب المختار",
+  "@voiceLogOneDoctor": {
+    "description": "voice.logOneDoctor"
   },
   "voiceLogOnlyUnheard": "ما لم يُسمع فقط",
   "@voiceLogOnlyUnheard": {
@@ -35760,7 +35786,7 @@
       }
     }
   },
-  "voiceNowGeneral": "{volume}% (الصوت العام)",
+  "voiceNowGeneral": "⁦{volume}%⁩ (الصوت العام)",
   "@voiceNowGeneral": {
     "description": "voice.nowGeneral",
     "placeholders": {
@@ -35778,7 +35804,7 @@
       }
     }
   },
-  "voiceNowPeriod": "{volume}% (فترة خاصة)",
+  "voiceNowPeriod": "⁦{volume}%⁩ (فترة خاصة)",
   "@voiceNowPeriod": {
     "description": "voice.nowPeriod",
     "placeholders": {
@@ -35820,7 +35846,7 @@
   "@voiceOnce": {
     "description": "voice.once"
   },
-  "voicePercent": "بقوة {volume}%",
+  "voicePercent": "بقوة ⁦{volume}%⁩",
   "@voicePercent": {
     "description": "voice.percent",
     "placeholders": {
@@ -36010,7 +36036,7 @@
   "@voiceScreensLink": {
     "description": "voice.screensLink"
   },
-  "voiceScreensNone": "لا شاشة في هذا الفرع بعد",
+  "voiceScreensNone": "لا شاشة مربوطة في هذا الفرع",
   "@voiceScreensNone": {
     "description": "voice.screensNone"
   },
@@ -36072,7 +36098,7 @@
   "@voiceStalePeriodsNone": {
     "description": "voice.stalePeriodsNone"
   },
-  "voiceStaleScreen": "تتكلّم، والتصحيح {correction}%",
+  "voiceStaleScreen": "تتكلّم، والتصحيح ⁦{correction}%⁩",
   "@voiceStaleScreen": {
     "description": "voice.staleScreen",
     "placeholders": {
@@ -36315,7 +36341,7 @@
   "@voicePacksEmptyFile": {
     "description": "voicePacks.emptyFile"
   },
-  "voicePacksFailedCheckText": "ولّد هذه الأصوات من جديد، ثم ارفع الملف مرة أخرى.",
+  "voicePacksFailedCheckText": "أعد توليد ما يظهر هنا، ثم ارفع الملف مرة أخرى.",
   "@voicePacksFailedCheckText": {
     "description": "voicePacks.failedCheckText"
   },
@@ -36395,6 +36421,10 @@
   "voicePacksGroupNeeded": "شرط للنشر",
   "@voicePacksGroupNeeded": {
     "description": "voicePacks.groupNeeded"
+  },
+  "voicePacksHintChime": "هل الجرس واضح ونظيف؟",
+  "@voicePacksHintChime": {
+    "description": "voicePacks.hintChime"
   },
   "voicePacksHintHeard": "هل نُطق كما هو مكتوب؟",
   "@voicePacksHintHeard": {
@@ -36589,6 +36619,15 @@
   "@voicePacksNothingTitle": {
     "description": "voicePacks.nothingTitle"
   },
+  "voicePacksNumberNamed": "الرقم {name}",
+  "@voicePacksNumberNamed": {
+    "description": "voicePacks.numberNamed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "voicePacksOpen": "استمع إليها",
   "@voicePacksOpen": {
     "description": "voicePacks.open"
@@ -36679,6 +36718,18 @@
     "description": "voicePacks.publishText",
     "placeholders": {
       "high": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePacksPublishTextNone": "اعتُمد كل ما يلزم للنشر. الأرقام من {from} إلى {to} يُسمع فيها الجرس فقط حتى تعتمدها.",
+  "@voicePacksPublishTextNone": {
+    "description": "voicePacks.publishTextNone",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
         "type": "String"
       }
     }
@@ -36840,6 +36891,10 @@
   "@voicePacksStopDo": {
     "description": "voicePacks.stopDo"
   },
+  "voicePacksStopName": "لإيقاف صوت، اكتب اسم المستمع أولًا.",
+  "@voicePacksStopName": {
+    "description": "voicePacks.stopName"
+  },
   "voicePacksStopText": "يتوقف في كل العيادات عند اتصال شاشاتها التالي: يُسمع الجرس ويظهر الرقم. النسخة نفسها لا تتغيّر، ويعود الصوت بنسخة مصحّحة.",
   "@voicePacksStopText": {
     "description": "voicePacks.stopText"
@@ -36894,6 +36949,10 @@
         "type": "String"
       }
     }
+  },
+  "voicePacksUnreadable": "تعذّرت قراءة الملف: تغيّر أو نُقل من مكانه. اختره من جديد.",
+  "@voicePacksUnreadable": {
+    "description": "voicePacks.unreadable"
   },
   "voicePacksUpload": "ارفع حزمة",
   "@voicePacksUpload": {
@@ -36960,7 +37019,7 @@
   "@voicePacksWrong": {
     "description": "voicePacks.wrong"
   },
-  "voicePacksWrongText": "نزّل قائمتها، وأعد توليدها على جهازك، ثم ارفع نسخة جديدة. ما اعتمدته يبقى معتمدًا.",
+  "voicePacksWrongText": "نزّل قائمة الأخطاء، وأعد توليد ما فيها على جهازك، ثم ارفع نسخة جديدة. ما اعتمدته يبقى معتمدًا.",
   "@voicePacksWrongText": {
     "description": "voicePacks.wrongText"
   },

@@ -27,7 +27,7 @@ import {
   voiceApi,
   voiceSettings,
 } from './a10v-support.ts';
-import { click, flush } from './render.tsx';
+import { click, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
 const part = (id: string) => one(`[data-testid="voice-${id}"]`);
@@ -89,6 +89,28 @@ describe('the document', () => {
     expect(document.body.textContent).toContain('لم يُحفظ');
     expect(switchOf(part('call')).getAttribute('aria-checked')).toBe('false');
     expect(hasButton(document, 'احفظ')).toBe(true);
+  });
+});
+
+describe('a screen’s correction', () => {
+  it('typed over another, key by key, is what is saved', async () => {
+    const screens = voiceSettings().screens.map((s) => ({ ...s, speaks: true, correction: 20 }));
+    const api = voiceApi('owner', queueVoice({ screens }));
+    await openPage(api, VOICE_PAGE);
+    const input = one('[role="spinbutton"]', item('شاشة الصالة')) as HTMLInputElement;
+    await act(async () => {
+      input.focus();
+      await Promise.resolve();
+    });
+    for (const typed of ['-', '-3', '-30']) await type(input, typed);
+    expect(input.value).toContain('30');
+    await act(async () => {
+      input.blur();
+      await Promise.resolve();
+    });
+    await click(buttonNamed(document, 'احفظ'));
+    await flush(40);
+    expect(putsOf(api)[0]).toMatchObject({ screens: [{ correction: -30 }] });
   });
 });
 
@@ -185,7 +207,7 @@ describe('somebody else saved first', () => {
 
   it('asks which stays, both beside each other; mine goes over theirs', async () => {
     const api = await overtaken();
-    expect(part('stale').textContent).toContain('عنده بقوة 60%');
+    expect(part('stale').textContent).toContain('عنده بقوة \u206660%\u2069');
     expect(part('stale').textContent).toContain('عندك دون تغيير');
     expect(hasButton(document, 'احفظ')).toBe(false);
     await click(buttonNamed(document, 'أبقِ تعديلي'));

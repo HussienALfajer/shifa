@@ -3,6 +3,7 @@
 // keyboard while this card is focused, so a thousand clips are heard without a mouse. The keys work
 // here only: single letters elsewhere belong to the person's own tools.
 
+import { CHIME_KEY } from '@shifa/contracts';
 import type { VoicePacksKey } from '@shifa/i18n';
 import { Button, Checkbox, PlayButton, ToggleChip } from '@shifa/ui';
 import { type KeyboardEvent, type RefObject, useId } from 'react';
@@ -74,11 +75,8 @@ export function PlayerCard(props: PlayerCardProps) {
     event.preventDefault();
     if (verdict === 'right' ? !rightOff : !wrongOff) props.onMark(verdict);
   };
-  const said = !named
-    ? text('hintReviewer')
-    : last
-      ? text('hintWrong', { name: clipName(text, last.clip) })
-      : text(heard ? 'hintHeard' : 'hintListen');
+  const hearing = clip?.key === CHIME_KEY ? 'hintChime' : 'hintHeard';
+  const said = text(!named ? 'hintReviewer' : heard ? hearing : 'hintListen');
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: the keys of the review work on this card only.
     <div
@@ -112,7 +110,9 @@ export function PlayerCard(props: PlayerCardProps) {
           >
             <bdi>{clipName(text, clip)}</bdi>
           </span>
-          <span className="text-heading-sm leading-heading font-semibold">«{clip.text}»</span>
+          {clip.key !== CHIME_KEY && (
+            <span className="text-heading-sm leading-heading font-semibold">«{clip.text}»</span>
+          )}
           <PlayButton
             size="lg"
             playing={playing}
@@ -152,10 +152,14 @@ export function PlayerCard(props: PlayerCardProps) {
             {said}
           </span>
           {last && (
-            <fieldset className="m-0 flex flex-wrap items-center justify-center gap-2 border-0 p-0">
-              <legend className="mx-auto mb-1 text-caption leading-body text-text-muted">
-                {text('why')}
-              </legend>
+            <fieldset className="m-0 flex w-full flex-wrap items-center justify-center gap-2 rounded-input border-0 bg-bg-surface p-3">
+              <legend className="sr-only">{text('why')}</legend>
+              <span
+                role="status"
+                className="basis-full text-data leading-body font-medium text-text-default"
+              >
+                {text('hintWrong', { name: clipName(text, last.clip) })} {text('why')}
+              </span>
               {WHYS.map((why) => (
                 <ToggleChip
                   key={why}
