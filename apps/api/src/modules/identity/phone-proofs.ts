@@ -49,10 +49,15 @@ const PHRASES: Record<ProofPurpose, string> = {
 };
 
 /**
- * Codes one browser may ask for in an hour, one network without signing in (a signed-in person is
- * not held up by strangers on the same address), and messages read from one phone.
+ * Codes one browser may ask for in an hour, one signed-in person on any device, one network without
+ * signing in (strangers on the same address hold up no member), and messages read from one phone.
  */
-export const PROOF_LIMITS = { perDevice: 5, perNetwork: 30, perSender: 20 } as const;
+export const PROOF_LIMITS = {
+  perDevice: 5,
+  perPerson: 10,
+  perNetwork: 30,
+  perSender: 20,
+} as const;
 
 export type ProofRow = typeof phoneProof.$inferSelect;
 
@@ -110,13 +115,17 @@ export class PhoneProofs {
     const ipHmac = this.#keys.network(request.ip);
     const expiresAt = new Date(now.getTime() + PROOF_RULES.minutes * MINUTE);
     const made = await this.authDb.withAuth(async (tx) => {
-      // One network's requests one at a time, so a burst cannot pass the limits.
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${ipHmac}, 7309))`);
+      // One person's or network's requests one at a time, so a burst cannot pass the limits.
+      const asker = of.userId ?? ipHmac;
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${asker}, 7309))`);
       await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, new Date(now.getTime() - DAY)));
       await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), PROOF_LIMITS.perDevice, now);
       if (of.userId === null) {
         const anonymous = and(eq(phoneProof.ipHmac, ipHmac), ne(phoneProof.purpose, 'staff_phone'));
         await limit(tx, anonymous, PROOF_LIMITS.perNetwork, now);
+      } else {
+        const own = and(eq(phoneProof.userId, of.userId), eq(phoneProof.purpose, of.purpose));
+        await limit(tx, own, PROOF_LIMITS.perPerson, now);
       }
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const code = newProofCode();
@@ -228,8 +237,7 @@ export class PhoneProofs {
         .from(phoneProof)
         .where(eq(phoneProof.codeHmac, this.#keys.of('code', said.code)))
         .for('update');
-      // After the words of something else it was not asked for: nothing the person meant.
-      if (!proof || PHRASES[proof.purpose] !== said.phrase) return null;
+      if (!proof) return null;
       const failed = async (reason: ProofFailure) => {
         if (reason === 'hidden_number' || reason === 'wrong_sender') {
           await tx.update(phoneProof).set({ state: reason }).where(eq(phoneProof.id, proof.id));
@@ -241,6 +249,8 @@ export class PhoneProofs {
         );
         return null;
       };
+      // After the words of something else: not what the person meant, whoever told them to send it.
+      if (PHRASES[proof.purpose] !== said.phrase) return failed('wrong_phrase');
       if (proof.state === 'verified') return failed('already_used');
       if (proof.expiresAt <= now) return failed('expired');
       if (message.phoneE164 === null) return failed('hidden_number');

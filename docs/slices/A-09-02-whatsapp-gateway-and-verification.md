@@ -23,7 +23,7 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **WhatsApp state is one row per clinic** (`whatsapp_session`), changed only by newer events. Events older than ten minutes are refused, a seen one is dropped by its hash, kept a day.
 - **A pause outlives the link:** unlinking or linking again does not end it, a later refusal only lengthens it, and a warning that still stands after the owner resumed does not pause again.
 - **The gateway answers nothing it need not:** with it down, linking and testing answer 503. Unlinking goes through: the row says so at once, and the session left behind is owed a removal, which the health check or its next event carries out. Nothing it still sends counts, except a patient's opt-out. The health check waits longer between runs while the database or the gateway is away.
-- **A code** is stored as an HMAC, unique, and matched only with the sender's own number. Limits: 5 an hour by device, 30 by network (only for people who are not signed in), 20 messages by sender; nothing is counted against the number typed.
+- **A code** is stored as an HMAC, unique, and matched only with the sender's own number. Limits: 5 an hour by device, 10 by signed-in person, 30 by network for people who are not signed in, 20 messages by sender; nothing is counted against the number typed.
 - **A new password has a phrase of its own** ([ADR-0061](../adr/0061-password-recovery-phrase-of-its-own.md)), after the security review.
 - **A verified phone is written in the clinic's own table** (`verified_phone`: phone, time, claim), beside the global claim that says where and by whom. The same command repeated writes nothing twice and makes a lost write good; another clinic gets 409.
 - **An opt-out and an opt-in each keep their own time,** so messages that arrive out of order end in the right state.
@@ -45,7 +45,7 @@ The tests were locked after `8b56caa`. Changed since, without weakening an expec
 - After the reviews: the password phrase of its own (`password-reset`, `proof-code`); an audited used code; a claim repeated by another clinic is refused; opt-in counts are of charts; `not_included` offers `unlink`; the opt-in poster is closed to support. New cases for every finding fixed.
 
 ## Evidence
-- Reviews (2026-12-24): `reviewer` 3 blocking and 14 other findings, `security-reviewer` none high, 2 medium and 9 low. All blocking and medium ones and most others are fixed; the rest are in the backlog.
+- Reviews (2026-12-24): `reviewer` 3 blocking and 14 other findings, `security-reviewer` none high, 2 medium and 9 low. A second security pass over the fixes found two low ones, both fixed. All blocking and medium ones and most others are fixed; the rest are in the backlog.
 - Slice tests, `pnpm verify:full` and CI: results in the PR.
 
 ## Stopped at

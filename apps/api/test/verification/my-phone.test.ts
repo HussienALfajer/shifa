@@ -67,6 +67,16 @@ describe('my phone', () => {
     expect(rows).toMatchObject([{ actorId: m.userId, data: { purpose: 'staff_phone' } }]);
   });
 
+  it('gives one person ten codes an hour, also without the browser’s cookie', async () => {
+    const m = await member();
+    for (let i = 0; i < 10; i += 1) {
+      expect((await startMyPhone(w, m.cookie)).statusCode).toBe(201);
+    }
+    const next = await startMyPhone(w, m.cookie);
+    expect([next.statusCode, errorCode(next)]).toEqual([429, 'rate_limited']);
+    expect((await startMyPhone(w, (await member()).cookie)).statusCode).toBe(201);
+  });
+
   it('is read by its person in its browser alone, and never as another purpose', async () => {
     const m = await member();
     const other = await member();

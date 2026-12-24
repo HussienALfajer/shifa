@@ -25,7 +25,13 @@ export type SessionEndReason =
   | 'support_ended';
 
 /** Why a message with a code proved nothing (A-09-02). */
-export type ProofFailure = 'expired' | 'hidden_number' | 'wrong_sender' | 'already_used';
+export type ProofFailure =
+  | 'expired'
+  | 'hidden_number'
+  | 'wrong_sender'
+  | 'already_used'
+  /** Sent after the words of another purpose: perhaps someone was talked into it (ADR-0061). */
+  | 'wrong_phrase';
 
 /** The allowlisted `data` of each event; nothing else can be written. */
 export type IdentityEvent =

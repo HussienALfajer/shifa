@@ -203,6 +203,7 @@ describe('the message', () => {
     const rows = await su().select().from(auditEvent).where(eq(auditEvent.targetId, proof.id));
     expect(rows.map((r) => [r.event, r.data])).toEqual([
       ['auth.phone_proof_started', { purpose: 'staff_password' }],
+      ['auth.phone_proof_failed', { purpose: 'staff_password', reason: 'wrong_phrase' }],
       ['auth.phone_proof_failed', { purpose: 'staff_password', reason: 'expired' }],
     ]);
   });
