@@ -64,9 +64,10 @@ export PATH="$sdk/flutter/bin:$PATH" PUB_CACHE="$sdk/pub-cache"
 flutter --disable-analytics > /dev/null
 mkdir -p /work
 cd /src
+# Every member of the pub workspace, or pub refuses to resolve it.
+members="$(sed -n '/^workspace:/,/^$/s/^  - //p' pubspec.yaml)"
 tar --exclude=.dart_tool --exclude=build --exclude=node_modules --exclude='test/goldens/failures' \
-  -cf - pubspec.yaml pubspec.lock analysis_options.yaml \
-  packages/shifa_ui packages/api_client_dart packages/shifa_testing | tar -xf - -C /work
+  -cf - pubspec.yaml pubspec.lock analysis_options.yaml $members | tar -xf - -C /work
 cd /work
 flutter pub get --enforce-lockfile > /dev/null
 cd packages/shifa_ui

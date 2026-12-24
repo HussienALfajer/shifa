@@ -29,6 +29,8 @@ export const THEME_NAMES = {
     '600',
     '700',
     '800',
+    '900',
+    '1000',
     'caption',
     'data',
     'body',
@@ -39,7 +41,7 @@ export const THEME_NAMES = {
     'display',
   ],
   'font-weight': ['regular', 'medium', 'semibold', 'bold', 'body', 'label', 'heading', 'display'],
-  leading: ['tight', 'normal', 'relaxed', 'body', 'heading', 'reading'],
+  leading: ['none', 'call', 'tight', 'normal', 'relaxed', 'body', 'heading', 'reading'],
   ease: ['standard', 'enter', 'exit'],
 } as const;
 

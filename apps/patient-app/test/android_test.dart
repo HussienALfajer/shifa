@@ -1,0 +1,53 @@
+// What the Android project promises before Flutter runs: nothing kept on the
+// phone is copied off it, a release speaks HTTPS only, and the ground of the
+// launch picture is the app's.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shifa_ui/shifa_ui.dart';
+
+String read(String path) => File('android/app/src/$path').readAsStringSync();
+
+void main() {
+  test('the store is in no backup and no copy to a new phone', () {
+    final manifest = read('main/AndroidManifest.xml');
+    expect(manifest, contains('android:allowBackup="false"'));
+    expect(
+      manifest,
+      contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+    );
+    final rules = read('main/res/xml/data_extraction_rules.xml');
+    for (final domain in ['root', 'file', 'database', 'sharedpref']) {
+      expect(
+        '<exclude domain="$domain"/>'.allMatches(rules),
+        hasLength(2),
+        reason: domain,
+      );
+    }
+    expect(rules, isNot(contains('<include')));
+  });
+
+  test('a release never speaks plain HTTP', () {
+    expect(
+      read('main/AndroidManifest.xml'),
+      contains('android:usesCleartextTraffic="false"'),
+    );
+    expect(Directory('android/app/src/release').existsSync(), isFalse);
+  });
+
+  test("the launch ground is the app's, light and dark", () {
+    for (final (folder, theme) in [
+      ('values', ShifaThemeData.light()),
+      ('values-night', ShifaThemeData.dark()),
+    ]) {
+      final rgb = theme.colors.bgApp.toARGB32() & 0xFFFFFF;
+      expect(
+        read('main/res/$folder/colors.xml').toUpperCase(),
+        contains(
+          '#${rgb.toRadixString(16).padLeft(6, '0')}</color>'.toUpperCase(),
+        ),
+        reason: folder,
+      );
+    }
+  });
+}
