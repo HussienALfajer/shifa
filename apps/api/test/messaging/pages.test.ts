@@ -12,7 +12,7 @@ const rows: Place[] = Array.from({ length: 25 }, (_, n) => ({
 function walked(all: readonly Place[], desc: boolean): string[] {
   const seen: string[] = [];
   let cursor: string | undefined;
-  for (let i = 0; i < all.length; i += 1) {
+  while (seen.length <= all.length) {
     const page = pageOf(all, { place: (r) => r, after: placeAt(cursor), size: 4, desc });
     seen.push(...page.items.map((r) => r.id));
     if (page.nextCursor === null) return seen;

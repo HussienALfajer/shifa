@@ -141,7 +141,8 @@ describe('how messages stand', () => {
     expect(seen.items).toHaveLength(2);
     expect(seen.items.every((m) => m.byName === null)).toBe(true);
     const views = await viewRows(w.linked, p.id);
-    expect(views.at(-1)?.data).toMatchObject({ part: 'messages', grantId: expect.any(String) });
+    const grantId = expect.any(String) as unknown;
+    expect(views.at(-1)?.data).toMatchObject({ part: 'messages', grantId });
     expect(refused(await textRes((await messageOf(p.id, 'booked')).id, tab))).toMatchObject({
       status: 403,
       code: 'support_read_only',
@@ -219,9 +220,8 @@ describe('sending one again', () => {
       .select({ data: auditEvent.data, requestId: auditEvent.requestId })
       .from(auditEvent)
       .where(and(eq(auditEvent.targetId, card.id), eq(auditEvent.event, 'messaging.sent_again')));
-    expect(asked).toEqual([
-      { data: { event: 'moved', messageId: first.message.id }, requestId: expect.any(String) },
-    ]);
+    const requestId = expect.any(String) as unknown;
+    expect(asked).toEqual([{ data: { event: 'moved', messageId: first.message.id }, requestId }]);
     await w.drain();
     expect(textsTo(w, p.phone)).toHaveLength(1);
   });

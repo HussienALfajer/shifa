@@ -8,12 +8,12 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import {
   type AppointmentCard,
   type AppointmentDetail,
-  type CancelledAppointment,
   appointmentsCancel,
   appointmentsConfirm,
   appointmentsCreate,
   appointmentsDetail,
   appointmentsReschedule,
+  type CancelledAppointment,
   type FreeTime,
   type RequestBody,
   type RequestParams,

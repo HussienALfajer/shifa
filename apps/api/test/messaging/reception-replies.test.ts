@@ -332,7 +332,7 @@ describe('a person decides', () => {
     const lost = both.find((r) => r.statusCode === 409);
     const refusal = lost && refused(lost);
     expect(refusal).toMatchObject({ code: 'reply_handled' });
-    const kept = both[0]?.statusCode === 200;
+    const kept = both[0].statusCode === 200;
     expect(await statusOf(p)).toBe(kept ? 'booked' : 'cancelled');
   });
 

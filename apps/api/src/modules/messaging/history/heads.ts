@@ -8,7 +8,7 @@ import type { ReadAudit, TenantDb } from '../../../access/index.ts';
 import { isSupport, type MessagingWho, readableOf, rolesIn } from '../access.ts';
 import type { MessageRow } from '../engine/ledger.ts';
 import { optInsOf } from '../opt-in-state.ts';
-import { pageOf, type Place, placeAt } from '../pages.ts';
+import { type Place, pageOf, placeAt } from '../pages.ts';
 import { memberNames } from '../replies/reply-store.ts';
 
 const PAGE = 30;

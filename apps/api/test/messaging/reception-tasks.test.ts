@@ -101,7 +101,8 @@ describe('the list', () => {
     ]);
     const times = list.items.map((t) => t.appointment?.startsAt ?? '');
     expect(times).toEqual([...times].sort());
-    const row = rows[1] as Task;
+    const row = rows[1];
+    if (!row) throw new Error('no row');
     expect(row).toMatchObject({
       phone: never.phone,
       taken: null,

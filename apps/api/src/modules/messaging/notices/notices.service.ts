@@ -13,7 +13,7 @@ import { memberSignal } from '../../realtime/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, wallClockOf } from '../../scheduling/index.ts';
 import { isSupport, type MessagingWho, visibleTo } from '../access.ts';
 import { expectedAt } from '../engine/appointments.ts';
-import { compare, pageOf, type Place, placeAt } from '../pages.ts';
+import { compare, type Place, pageOf, placeAt } from '../pages.ts';
 import { lateSince, memberNames } from '../replies/reply-store.ts';
 import { keptSince } from './notice-store.ts';
 

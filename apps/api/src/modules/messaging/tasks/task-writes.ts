@@ -3,7 +3,7 @@
 // reminder without an answer becomes a task here, when somebody first touches it; its message stays
 // as it was sent.
 import { NotFoundException } from '@nestjs/common';
-import { message, messageAttempt, messageTask, type MessageTaskState, type Tx } from '@shifa/db';
+import { type MessageTaskState, message, messageAttempt, messageTask, type Tx } from '@shifa/db';
 import { and, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 import { ApiError } from '../../../platform/errors.ts';
 import { assertSends, assertVisible, type MessagingWho } from '../access.ts';

@@ -24,6 +24,7 @@ import {
 } from './engine-support.ts';
 import { chatOf, type Method } from './support.ts';
 
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the caller names the answer's shape, as `res.json<T>()` does
 export const ok = <T>(res: LightMyRequestResponse): T => {
   if (res.statusCode !== 200) throw new Error(`${String(res.statusCode)} ${res.body}`);
   return res.json<T>();

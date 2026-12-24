@@ -389,8 +389,7 @@ export async function cardsOf(
     tx,
     rows.map((r) => r.patientId),
   );
-  const queues = await queueOf(tx, rows, now);
-  const marks = await patientMarks(tx, rows);
+  const [queues, marks] = [await queueOf(tx, rows, now), await patientMarks(tx, rows)];
   return rows.map((r) => {
     const chart = charts.get(r.patientId);
     const type = types.get(r.typeId);
