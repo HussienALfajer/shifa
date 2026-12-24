@@ -58,7 +58,7 @@ What we will do, stated precisely.
 | [0018](0018-money-three-currencies.md) | Money: SYP/TRY/USD, minor units, clinic rates, mixed-currency receipts, cash sessions | Accepted |
 | [0019](0019-imaging-orthanc-ohif.md) | Imaging: unmodified Orthanc per tenant behind our gateway; OHIF viewer | Accepted (amended by 0035) |
 | [0020](0020-voice-calling-voice-packs.md) | Voice calling with pre-generated TTS voice packs played locally | Accepted (amended by 0037 and 0059) |
-| [0021](0021-supporting-services.md) | Garage, Valkey, Gotenberg, ExcelJS, Postgres Arabic search | Accepted (amended by 0034) |
+| [0021](0021-supporting-services.md) | Garage, Valkey, Gotenberg, ExcelJS, Postgres Arabic search | Accepted (amended by 0034, 0062) |
 | [0022](0022-deployment-portable-hosting.md) | Docker Compose + Kamal on portable hosting; location pending legal opinion | Proposed (OD-01) |
 | [0023](0023-no-real-patient-data-in-dev.md) | No real patient data in development or AI-agent environments | Accepted |
 | [0024](0024-licensed-clinical-content-gating.md) | Licensed clinical content gated per tenant until licences are signed | Accepted |
@@ -98,3 +98,4 @@ What we will do, stated precisely.
 | [0058](0058-issued-documents-printed-and-kept-from-one-template.md) | Issued documents are printed by the browser and kept as an encrypted PDF from one template package; pages laid out by a script inside the page, allowed by its hash; pictures inside the answer; the PDF made after issuing by a worker per clinic with retries; Gotenberg 8.40.0 internal, uploaded files only; amends 0034 | Accepted (by Claude under the owner's delegation, 2026-12-24; pending owner confirmation) |
 | [0059](0059-voice-pack-made-once-ready-destinations.md) | One voice pack made ahead on the owner's machine and approved clip by clip for all clinics; numbers and about 60 ready destinations, no speech generation in production; amends 0020 and 0037 | Accepted |
 | [0060](0060-whatsapp-opt-out-stays-and-hidden-numbers.md) | A WhatsApp opt-out lasts until the patient writes `اشتراك` or uses the opt-in link; a sender whose number is hidden neither verifies nor opts in; amends 0036 | Accepted |
+| [0062](0062-clinic-export-by-table-classification.md) | A clinic's full export decided table by table in the classification (a new table fails the check until decided), written as an AES-256 archive; Excel written with `write-excel-file` instead of ExcelJS; amends 0021 | Proposed |
