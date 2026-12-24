@@ -188,6 +188,11 @@ export function branches(): Branch[] {
     // A-04-02: every branch has a zone and its last save.
     timeZone: 'Asia/Damascus',
     updatedAt: ago(minutes(60 * 24 * 90)),
+    // A-11a-02: its place on the public page.
+    pin: null,
+    landmark: null,
+    publicPhone: null,
+    placeCheck: null,
   }));
 }
 

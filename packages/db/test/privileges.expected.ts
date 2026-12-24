@@ -12,7 +12,7 @@ export type Priv =
 export const DML: readonly Priv[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 
 /** What shifa_app holds on the clinical tables (A-07). */
-export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
+const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-07-02: visits and a draft's sections updated in place, never deleted; the replaced texts
   // and the command ids of clinical writes append-only
   visit: ['SELECT', 'INSERT', 'UPDATE'],
@@ -84,7 +84,7 @@ export const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
 };
 
 /** What shifa_app holds on the verification and public-page tables (A-11a-02). */
-export const PUBLIC_APP: Readonly<Record<string, readonly Priv[]>> = {
+const PUBLIC_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A person's own rows; what a decision writes is no column of these grants (below)
   doctor_verification: ['SELECT', 'INSERT'],
   doctor_profile: ['SELECT', 'INSERT'],
@@ -227,4 +227,10 @@ export const AUTH_AND_PLATFORM: Readonly<
     voice_clip_mark: ['SELECT', 'INSERT'],
     voice_pack_release: ['SELECT', 'INSERT'],
   },
+};
+
+/** What shifa_app holds on the tables kept in this file. */
+export const LATER_APP: Readonly<Record<string, readonly Priv[]>> = {
+  ...CLINICAL_APP,
+  ...PUBLIC_APP,
 };
