@@ -114,7 +114,6 @@ Everything A-10 needs is merged; it waits for neither A-09 nor A-11. Only VOX-26
 Calling by name, doctors' names and free room text (OD-270); Turkish (OD-271); a choice of male or female voice (one approved voice, ADR-0037); music and messages between calls; calls from the billing desk; a LAN relay box (VOX-21); the patient's push (VOX-26); speech generated in production.
 
 ## Open questions
-- OD-270 What is spoken: numbers and ready destinations, or also the clinic's own texts, or also first names.
 - OD-271 Turkish for Azaz now or later.
 - OD-272 How many numbers are reviewed before the first publishing.
 
