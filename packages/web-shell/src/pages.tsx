@@ -53,6 +53,10 @@ import { MergePage } from './patients/merge/merge-page.tsx';
 import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
+import { OnlineBookingPage } from './public-page/online-page.tsx';
+import { BranchPlacePage } from './public-page/place-page.tsx';
+import { PosterPage } from './public-page/poster-page.tsx';
+import { PublicPagePage } from './public-page/public-page.tsx';
 import { QueueBoardPage } from './queue/board-page.tsx';
 import { MyQueuePage } from './queue/mine/mine-page.tsx';
 import { QueueOfflinePage } from './queue/offline-page.tsx';
@@ -279,6 +283,10 @@ export const shellPages: ShellPages = {
   branding: BrandingPage,
   myPrint: MyPrintPage,
   papers: PapersPage,
+  publicPage: PublicPagePage,
+  poster: PosterPage,
+  onlineBooking: OnlineBookingPage,
+  branchPlace: BranchPlacePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

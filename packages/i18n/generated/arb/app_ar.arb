@@ -28074,9 +28074,1329 @@
   "@printingValueYes": {
     "description": "printing.valueYes"
   },
+  "publicPageAddressChecking": "نتأكد من الاسم",
+  "@publicPageAddressChecking": {
+    "description": "publicPage.addressChecking"
+  },
+  "publicPageAddressFixed": "لتغييره راسل فريق شفاء.",
+  "@publicPageAddressFixed": {
+    "description": "publicPage.addressFixed"
+  },
+  "publicPageAddressFree": "هذا الاسم متاح.",
+  "@publicPageAddressFree": {
+    "description": "publicPage.addressFree"
+  },
+  "publicPageAddressLabel": "الاسم بالإنكليزية",
+  "@publicPageAddressLabel": {
+    "description": "publicPage.addressLabel"
+  },
+  "publicPageAddressOnce": "تختاره مرة واحدة. يظهر في الرابط وعلى الملصق.",
+  "@publicPageAddressOnce": {
+    "description": "publicPage.addressOnce"
+  },
+  "publicPageAddressReserved": "هذا الاسم محجوز للمنصة. اختر اسمًا آخر.",
+  "@publicPageAddressReserved": {
+    "description": "publicPage.addressReserved"
+  },
+  "publicPageAddressRule": "من {min} إلى {max}: أحرف إنكليزية وأرقام، ويمكن وضع شرطة واحدة بين حرفين أو رقمين.",
+  "@publicPageAddressRule": {
+    "description": "publicPage.addressRule",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageAddressSuggest": "متاح الآن:",
+  "@publicPageAddressSuggest": {
+    "description": "publicPage.addressSuggest"
+  },
+  "publicPageAddressTaken": "هذا الاسم لعيادة أخرى.",
+  "@publicPageAddressTaken": {
+    "description": "publicPage.addressTaken"
+  },
+  "publicPageAddressTitle": "عنوان الصفحة",
+  "@publicPageAddressTitle": {
+    "description": "publicPage.addressTitle"
+  },
+  "publicPageAddressUnchecked": "تعذّر التأكد من الاسم الآن. أعد المحاولة بعد قليل.",
+  "@publicPageAddressUnchecked": {
+    "description": "publicPage.addressUnchecked"
+  },
+  "publicPageAddressWillBe": "سيكون العنوان:",
+  "@publicPageAddressWillBe": {
+    "description": "publicPage.addressWillBe"
+  },
+  "publicPageBack": "رجوع",
+  "@publicPageBack": {
+    "description": "publicPage.back"
+  },
+  "publicPageBringFailedText": "ما كتبته باقٍ. أعد الحفظ.",
+  "@publicPageBringFailedText": {
+    "description": "publicPage.bringFailedText"
+  },
+  "publicPageBringFailedTitle": "حُفظت القواعد، ولم يُحفظ ما يحضره المريض.",
+  "@publicPageBringFailedTitle": {
+    "description": "publicPage.bringFailedTitle"
+  },
+  "publicPageCheckAddress": "عنوان الفرع",
+  "@publicPageCheckAddress": {
+    "description": "publicPage.checkAddress"
+  },
+  "publicPageCheckAddressOk": "مكتوب في صفحة الفرع",
+  "@publicPageCheckAddressOk": {
+    "description": "publicPage.checkAddressOk"
+  },
+  "publicPageCheckBranchMissing": "أضفه في صفحة الفرع",
+  "@publicPageCheckBranchMissing": {
+    "description": "publicPage.checkBranchMissing"
+  },
+  "publicPageCheckDoctor": "طبيب واحد على الأقل جاهز للظهور",
+  "@publicPageCheckDoctor": {
+    "description": "publicPage.checkDoctor"
+  },
+  "publicPageCheckDoctorMissing": "لا طبيب جاهز بعد. يوثّق الطبيب نفسه من «حسابي»، ويوافق على الظهور للمرضى.",
+  "@publicPageCheckDoctorMissing": {
+    "description": "publicPage.checkDoctorMissing"
+  },
+  "publicPageCheckDoctorOk": "{count, plural, zero {لا طبيب جاهز} one {طبيب واحد جاهز} two {طبيبان جاهزان} few {{count} أطباء جاهزون} many {{count} طبيبًا جاهزًا} other {{count} طبيب جاهز}}",
+  "@publicPageCheckDoctorOk": {
+    "description": "publicPage.checkDoctorOk",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageCheckNotOk": "ناقص",
+  "@publicPageCheckNotOk": {
+    "description": "publicPage.checkNotOk"
+  },
+  "publicPageCheckOk": "مكتمل",
+  "@publicPageCheckOk": {
+    "description": "publicPage.checkOk"
+  },
+  "publicPageCheckPhone": "هاتف يراه المرضى",
+  "@publicPageCheckPhone": {
+    "description": "publicPage.checkPhone"
+  },
+  "publicPageCheckPhoneOk": "مكتوب في صفحة الفرع",
+  "@publicPageCheckPhoneOk": {
+    "description": "publicPage.checkPhoneOk"
+  },
+  "publicPageCheckSchedule": "دوام منشور",
+  "@publicPageCheckSchedule": {
+    "description": "publicPage.checkSchedule"
+  },
+  "publicPageCheckScheduleMissing": "اكتب أوقات عمل الطبيب الجاهز للظهور",
+  "@publicPageCheckScheduleMissing": {
+    "description": "publicPage.checkScheduleMissing"
+  },
+  "publicPageCheckScheduleOk": "يظهر على الصفحة",
+  "@publicPageCheckScheduleOk": {
+    "description": "publicPage.checkScheduleOk"
+  },
+  "publicPageChecksLeft": "{count, plural, zero {كل شيء جاهز} one {بقي شيء واحد من أربعة} two {بقي اثنان من أربعة} few {بقي {count} من أربعة} many {بقي {count} من أربعة} other {بقي {count} من أربعة}}",
+  "@publicPageChecksLeft": {
+    "description": "publicPage.checksLeft",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageChecksTitle": "قبل النشر",
+  "@publicPageChecksTitle": {
+    "description": "publicPage.checksTitle"
+  },
+  "publicPageClose": "إغلاق",
+  "@publicPageClose": {
+    "description": "publicPage.close"
+  },
+  "publicPageCopied": "نُسخ",
+  "@publicPageCopied": {
+    "description": "publicPage.copied"
+  },
+  "publicPageCopy": "انسخ",
+  "@publicPageCopy": {
+    "description": "publicPage.copy"
+  },
+  "publicPageCopyFailed": "تعذّر النسخ",
+  "@publicPageCopyFailed": {
+    "description": "publicPage.copyFailed"
+  },
+  "publicPageDiscard": "تراجع",
+  "@publicPageDiscard": {
+    "description": "publicPage.discard"
+  },
+  "publicPageDoctorListed": "يظهر",
+  "@publicPageDoctorListed": {
+    "description": "publicPage.doctorListed"
+  },
+  "publicPageDoctorName": "د. {name}",
+  "@publicPageDoctorName": {
+    "description": "publicPage.doctorName",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageDoctorNotListed": "لا يظهر",
+  "@publicPageDoctorNotListed": {
+    "description": "publicPage.doctorNotListed"
+  },
+  "publicPageDoctorReady": "جاهز",
+  "@publicPageDoctorReady": {
+    "description": "publicPage.doctorReady"
+  },
+  "publicPageDoctorsNone": "لا طبيب في العيادة بعد. أضف الأطباء من «الفريق».",
+  "@publicPageDoctorsNone": {
+    "description": "publicPage.doctorsNone"
+  },
+  "publicPageDoctorsText": "يكتب الطبيب نصه وصورته بنفسه. تختار أنت السعر، وتخفي ما لا يناسب.",
+  "@publicPageDoctorsText": {
+    "description": "publicPage.doctorsText"
+  },
+  "publicPageDoctorsTitle": "الأطباء على الصفحة",
+  "@publicPageDoctorsTitle": {
+    "description": "publicPage.doctorsTitle"
+  },
+  "publicPageDone": "تم",
+  "@publicPageDone": {
+    "description": "publicPage.done"
+  },
+  "publicPageFailedText": "تحقق من الاتصال ثم أعد المحاولة.",
+  "@publicPageFailedText": {
+    "description": "publicPage.failedText"
+  },
+  "publicPageFailedTitle": "تعذّر تحميل الصفحة",
+  "@publicPageFailedTitle": {
+    "description": "publicPage.failedTitle"
+  },
+  "publicPageFeatureText": "راسل فريق شفاء لإضافتها.",
+  "@publicPageFeatureText": {
+    "description": "publicPage.featureText"
+  },
+  "publicPageFeatureTitle": "باقة العيادة لا تشمل الصفحة العامة.",
+  "@publicPageFeatureTitle": {
+    "description": "publicPage.featureTitle"
+  },
+  "publicPageFeeAtClinic": "السعر في العيادة",
+  "@publicPageFeeAtClinic": {
+    "description": "publicPage.feeAtClinic"
+  },
+  "publicPageFeeDiffers": "سعر هذه الخدمة مختلف بين فروع الطبيب، فتعرض الصفحة «السعر في العيادة».",
+  "@publicPageFeeDiffers": {
+    "description": "publicPage.feeDiffers"
+  },
+  "publicPageFeeFell": "أُوقفت الخدمة التي اخترتها، فعاد السعر إلى «السعر في العيادة».",
+  "@publicPageFeeFell": {
+    "description": "publicPage.feeFell"
+  },
+  "publicPageFeeItem": "{name} {amount}",
+  "@publicPageFeeItem": {
+    "description": "publicPage.feeItem",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageFeeLabel": "السعر المعروض",
+  "@publicPageFeeLabel": {
+    "description": "publicPage.feeLabel"
+  },
+  "publicPageFeeOf": "السعر المعروض لـ{doctor}",
+  "@publicPageFeeOf": {
+    "description": "publicPage.feeOf",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageFiguresBooked": "حجزوا منها",
+  "@publicPageFiguresBooked": {
+    "description": "publicPage.figuresBooked"
+  },
+  "publicPageFiguresCancelled": "ألغوا بأنفسهم",
+  "@publicPageFiguresCancelled": {
+    "description": "publicPage.figuresCancelled"
+  },
+  "publicPageFiguresFailed": "تعذّرت قراءة الأعداد الآن.",
+  "@publicPageFiguresFailed": {
+    "description": "publicPage.figuresFailed"
+  },
+  "publicPageFiguresSince": "منذ النشر في {date}",
+  "@publicPageFiguresSince": {
+    "description": "publicPage.figuresSince",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageFiguresTitle": "زيارات الصفحة",
+  "@publicPageFiguresTitle": {
+    "description": "publicPage.figuresTitle"
+  },
+  "publicPageFiguresVisits": "زاروا الصفحة",
+  "@publicPageFiguresVisits": {
+    "description": "publicPage.figuresVisits"
+  },
+  "publicPageHiddenBoth": "الصورة والنص مخفيان",
+  "@publicPageHiddenBoth": {
+    "description": "publicPage.hiddenBoth"
+  },
+  "publicPageHiddenPhoto": "الصورة مخفية",
+  "@publicPageHiddenPhoto": {
+    "description": "publicPage.hiddenPhoto"
+  },
+  "publicPageHiddenText": "النص مخفي",
+  "@publicPageHiddenText": {
+    "description": "publicPage.hiddenText"
+  },
+  "publicPageHideNoPhoto": "لا صورة بعد",
+  "@publicPageHideNoPhoto": {
+    "description": "publicPage.hideNoPhoto"
+  },
+  "publicPageHideNoText": "لا نص بعد",
+  "@publicPageHideNoText": {
+    "description": "publicPage.hideNoText"
+  },
+  "publicPageHideNote": "يبقى الطبيب على الصفحة باسمه واختصاصه، ويقرأ في حسابه ما أُخفي.",
+  "@publicPageHideNote": {
+    "description": "publicPage.hideNote"
+  },
+  "publicPageHideOpen": "أخفِ صورة أو نصًا",
+  "@publicPageHideOpen": {
+    "description": "publicPage.hideOpen"
+  },
+  "publicPageHideOpenOf": "أخفِ صورة {doctor} أو نصه",
+  "@publicPageHideOpenOf": {
+    "description": "publicPage.hideOpenOf",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageHidePhoto": "الصورة",
+  "@publicPageHidePhoto": {
+    "description": "publicPage.hidePhoto"
+  },
+  "publicPageHideSave": "احفظ الاختيار",
+  "@publicPageHideSave": {
+    "description": "publicPage.hideSave"
+  },
+  "publicPageHideText": "النص",
+  "@publicPageHideText": {
+    "description": "publicPage.hideText"
+  },
+  "publicPageHideTitle": "إخفاء من الصفحة",
+  "@publicPageHideTitle": {
+    "description": "publicPage.hideTitle"
+  },
+  "publicPageLess": "أقل",
+  "@publicPageLess": {
+    "description": "publicPage.less"
+  },
+  "publicPageListComma": "{first}، {rest}",
+  "@publicPageListComma": {
+    "description": "publicPage.listComma",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageListJoin": "{first} و{last}",
+  "@publicPageListJoin": {
+    "description": "publicPage.listJoin",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageLoading": "جارٍ التحميل",
+  "@publicPageLoading": {
+    "description": "publicPage.loading"
+  },
+  "publicPageLostText": "ما كتبته باقٍ. أعد المحاولة.",
+  "@publicPageLostText": {
+    "description": "publicPage.lostText"
+  },
+  "publicPageLostTitle": "لم يصل الرد.",
+  "@publicPageLostTitle": {
+    "description": "publicPage.lostTitle"
+  },
+  "publicPageMore": "أكثر",
+  "@publicPageMore": {
+    "description": "publicPage.more"
+  },
+  "publicPageMovedText": "العنوان الجديد {address}. القديم {old} يحوّل الزائر إليه حتى {date}، فاطبع ملصقًا جديدًا قبل هذا التاريخ.",
+  "@publicPageMovedText": {
+    "description": "publicPage.movedText",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageMovedTitle": "غيّرت المنصة عنوان صفحتك.",
+  "@publicPageMovedTitle": {
+    "description": "publicPage.movedTitle"
+  },
+  "publicPageNotReadyText": "تغيّر شيء مما يلزم للنشر. راجع القائمة ثم أعد المحاولة.",
+  "@publicPageNotReadyText": {
+    "description": "publicPage.notReadyText"
+  },
+  "publicPageNotReadyTitle": "لم تُنشر الصفحة.",
+  "@publicPageNotReadyTitle": {
+    "description": "publicPage.notReadyTitle"
+  },
+  "publicPageOffAskBooked": "{count, plural, zero {لا مواعيد محجوزة من الإنترنت.} one {موعد واحد محجوز يبقى كما هو.} two {موعدان محجوزان يبقيان كما هما.} few {{count} مواعيد محجوزة تبقى كما هي.} many {{count} موعدًا محجوزًا تبقى كما هي.} other {{count} موعد محجوز تبقى كما هي.}}",
+  "@publicPageOffAskBooked": {
+    "description": "publicPage.offAskBooked",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageOffAskNone": "لا تُقبل حجوزات جديدة من الإنترنت.",
+  "@publicPageOffAskNone": {
+    "description": "publicPage.offAskNone"
+  },
+  "publicPageOffAskRequests": "{count, plural, zero {لا طلبات تنتظر.} one {طلب واحد ينتظر ردك.} two {طلبان ينتظران ردك.} few {{count} طلبات تنتظر ردك.} many {{count} طلبًا تنتظر ردك.} other {{count} طلب تنتظر ردك.}}",
+  "@publicPageOffAskRequests": {
+    "description": "publicPage.offAskRequests",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageOffAskTitle": "إيقاف الحجز عبر الإنترنت",
+  "@publicPageOffAskTitle": {
+    "description": "publicPage.offAskTitle"
+  },
+  "publicPageOffAskUnknown": "المواعيد والطلبات الموجودة تبقى كما هي.",
+  "@publicPageOffAskUnknown": {
+    "description": "publicPage.offAskUnknown"
+  },
+  "publicPageOffGo": "أوقف الحجز",
+  "@publicPageOffGo": {
+    "description": "publicPage.offGo"
+  },
+  "publicPageOfflineText": "تقرأ آخر ما وصل. التغيير يحتاج اتصالًا.",
+  "@publicPageOfflineText": {
+    "description": "publicPage.offlineText"
+  },
+  "publicPageOfflineTitle": "لا اتصال بالإنترنت",
+  "@publicPageOfflineTitle": {
+    "description": "publicPage.offlineTitle"
+  },
+  "publicPageOnlineAhead": "يحجز قبل الموعد حتى",
+  "@publicPageOnlineAhead": {
+    "description": "publicPage.onlineAhead"
+  },
+  "publicPageOnlineAheadError": "من {min} إلى {max} يومًا.",
+  "@publicPageOnlineAheadError": {
+    "description": "publicPage.onlineAheadError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageOnlineAheadUnit": "يومًا",
+  "@publicPageOnlineAheadUnit": {
+    "description": "publicPage.onlineAheadUnit"
+  },
+  "publicPageOnlineAsk": "بعد موافقة العيادة",
+  "@publicPageOnlineAsk": {
+    "description": "publicPage.onlineAsk"
+  },
+  "publicPageOnlineAskQueueText": "يظهر في «طلبات الحجز». لك نصف ساعة على الأقل للرد، ثم يُلغى الطلب وحده.",
+  "@publicPageOnlineAskQueueText": {
+    "description": "publicPage.onlineAskQueueText"
+  },
+  "publicPageOnlineAskText": "يظهر في «طلبات الحجز». إن لم ترد خلال {answer} ساعة، أو قبل الموعد بساعتين، يُلغى الطلب وحده. لذلك لا نعرض على المريض إلا وقتًا بعد {ahead} ساعات على الأقل.",
+  "@publicPageOnlineAskText": {
+    "description": "publicPage.onlineAskText",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageOnlineBoth": "مواعيد ودور بأرقام",
+  "@publicPageOnlineBoth": {
+    "description": "publicPage.onlineBoth"
+  },
+  "publicPageOnlineBring": "ماذا يحضر المريض معه؟",
+  "@publicPageOnlineBring": {
+    "description": "publicPage.onlineBring"
+  },
+  "publicPageOnlineBringHint": "مثال: تحاليل سابقة",
+  "@publicPageOnlineBringHint": {
+    "description": "publicPage.onlineBringHint"
+  },
+  "publicPageOnlineBringLink": "احذف الرابط أو البريد من النص.",
+  "@publicPageOnlineBringLink": {
+    "description": "publicPage.onlineBringLink"
+  },
+  "publicPageOnlineBringLong": "النص أطول من {max} حرف.",
+  "@publicPageOnlineBringLong": {
+    "description": "publicPage.onlineBringLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageOnlineBringNone": "لا شيء مكتوب",
+  "@publicPageOnlineBringNone": {
+    "description": "publicPage.onlineBringNone"
+  },
+  "publicPageOnlineBringNumber": "احذف الرقم الطويل من النص. هاتف العيادة يظهر وحده.",
+  "@publicPageOnlineBringNumber": {
+    "description": "publicPage.onlineBringNumber"
+  },
+  "publicPageOnlineBringRead": "تكتبه إدارة العيادة، ويظهر قبل تأكيد الحجز وفي «مواعيدي».",
+  "@publicPageOnlineBringRead": {
+    "description": "publicPage.onlineBringRead"
+  },
+  "publicPageOnlineBringText": "اختياري. يظهر قبل تأكيد الحجز وفي «مواعيدي»، لكل طبيب يقدّم النوع نفسه.",
+  "@publicPageOnlineBringText": {
+    "description": "publicPage.onlineBringText"
+  },
+  "publicPageOnlineCap": "حد لحجوزات الإنترنت في الفترة",
+  "@publicPageOnlineCap": {
+    "description": "publicPage.onlineCap"
+  },
+  "publicPageOnlineCapError": "من {min} إلى {max} حجز.",
+  "@publicPageOnlineCapError": {
+    "description": "publicPage.onlineCapError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageOnlineCapLabel": "أكثر عدد في الفترة",
+  "@publicPageOnlineCapLabel": {
+    "description": "publicPage.onlineCapLabel"
+  },
+  "publicPageOnlineCapUnit": "حجزًا",
+  "@publicPageOnlineCapUnit": {
+    "description": "publicPage.onlineCapUnit"
+  },
+  "publicPageOnlineChoose": "الطبيب والفرع",
+  "@publicPageOnlineChoose": {
+    "description": "publicPage.onlineChoose"
+  },
+  "publicPageOnlineConfirm": "كيف يثبت الموعد؟",
+  "@publicPageOnlineConfirm": {
+    "description": "publicPage.onlineConfirm"
+  },
+  "publicPageOnlineConfirmLabel": "تأكيد الحجز",
+  "@publicPageOnlineConfirmLabel": {
+    "description": "publicPage.onlineConfirmLabel"
+  },
+  "publicPageOnlineDeadline": "يلغي أو ينقل بنفسه حتى قبل",
+  "@publicPageOnlineDeadline": {
+    "description": "publicPage.onlineDeadline"
+  },
+  "publicPageOnlineDeniedText": "اطلب من مالك العيادة صلاحية «قواعد الحجز عبر الإنترنت».",
+  "@publicPageOnlineDeniedText": {
+    "description": "publicPage.onlineDeniedText"
+  },
+  "publicPageOnlineDeniedTitle": "هذه الصفحة لمن يدير الحجز",
+  "@publicPageOnlineDeniedTitle": {
+    "description": "publicPage.onlineDeniedTitle"
+  },
+  "publicPageOnlineDoctors": "الأطباء",
+  "@publicPageOnlineDoctors": {
+    "description": "publicPage.onlineDoctors"
+  },
+  "publicPageOnlineHourUnit": "ساعة",
+  "@publicPageOnlineHourUnit": {
+    "description": "publicPage.onlineHourUnit"
+  },
+  "publicPageOnlineHoursError": "من {min} إلى {max} ساعة.",
+  "@publicPageOnlineHoursError": {
+    "description": "publicPage.onlineHoursError",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageOnlineMinutes": "{count, plural, zero {{count} دقيقة} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
+  "@publicPageOnlineMinutes": {
+    "description": "publicPage.onlineMinutes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageOnlineNoType": "اختر نوعًا واحدًا على الأقل.",
+  "@publicPageOnlineNoType": {
+    "description": "publicPage.onlineNoType"
+  },
+  "publicPageOnlineNoTypes": "لا يقدّم الطبيب نوعًا من المواعيد بعد. اختر أنواعه من «أنواع المواعيد».",
+  "@publicPageOnlineNoTypes": {
+    "description": "publicPage.onlineNoTypes"
+  },
+  "publicPageOnlineNoneText": "تظهر قواعد الطبيب هنا حين تُكتب أوقات عمله في فرع.",
+  "@publicPageOnlineNoneText": {
+    "description": "publicPage.onlineNoneText"
+  },
+  "publicPageOnlineNoneTitle": "لا أطباء بأوقات عمل بعد",
+  "@publicPageOnlineNoneTitle": {
+    "description": "publicPage.onlineNoneTitle"
+  },
+  "publicPageOnlineNotListedText": "شغّل الحجز لتجهيز القواعد الآن. يبدأ حين يظهر الطبيب على الصفحة العامة.",
+  "@publicPageOnlineNotListedText": {
+    "description": "publicPage.onlineNotListedText"
+  },
+  "publicPageOnlineNotListedTitle": "لا يظهر الطبيب للمرضى بعد.",
+  "@publicPageOnlineNotListedTitle": {
+    "description": "publicPage.onlineNotListedTitle"
+  },
+  "publicPageOnlineNotice": "أقل مهلة قبل الموعد",
+  "@publicPageOnlineNotice": {
+    "description": "publicPage.onlineNotice"
+  },
+  "publicPageOnlineNoticeHint": "صفر: حتى بدء الموعد",
+  "@publicPageOnlineNoticeHint": {
+    "description": "publicPage.onlineNoticeHint"
+  },
+  "publicPageOnlineNow": "فورًا",
+  "@publicPageOnlineNow": {
+    "description": "publicPage.onlineNow"
+  },
+  "publicPageOnlineNowText": "يدخل الموعد التقويم حالًا.",
+  "@publicPageOnlineNowText": {
+    "description": "publicPage.onlineNowText"
+  },
+  "publicPageOnlineOff": "متوقف",
+  "@publicPageOnlineOff": {
+    "description": "publicPage.onlineOff"
+  },
+  "publicPageOnlineOffText": "يرى المرضى الطبيب ودوامه ورقم الهاتف، ولا يحجزون من الإنترنت.",
+  "@publicPageOnlineOffText": {
+    "description": "publicPage.onlineOffText"
+  },
+  "publicPageOnlineOn": "يعمل",
+  "@publicPageOnlineOn": {
+    "description": "publicPage.onlineOn"
+  },
+  "publicPageOnlineQueue": "دور بأرقام",
+  "@publicPageOnlineQueue": {
+    "description": "publicPage.onlineQueue"
+  },
+  "publicPageOnlineSavedText": "يراها المرضى خلال دقيقة.",
+  "@publicPageOnlineSavedText": {
+    "description": "publicPage.onlineSavedText"
+  },
+  "publicPageOnlineSavedTitle": "حُفظت القواعد.",
+  "@publicPageOnlineSavedTitle": {
+    "description": "publicPage.onlineSavedTitle"
+  },
+  "publicPageOnlineSlots": "مواعيد",
+  "@publicPageOnlineSlots": {
+    "description": "publicPage.onlineSlots"
+  },
+  "publicPageOnlineSummary": "ملخص القواعد",
+  "@publicPageOnlineSummary": {
+    "description": "publicPage.onlineSummary"
+  },
+  "publicPageOnlineSwitchOff": "الحجز متوقف",
+  "@publicPageOnlineSwitchOff": {
+    "description": "publicPage.onlineSwitchOff"
+  },
+  "publicPageOnlineSwitchOn": "الحجز يعمل",
+  "@publicPageOnlineSwitchOn": {
+    "description": "publicPage.onlineSwitchOn"
+  },
+  "publicPageOnlineText": "لكل طبيب في كل فرع قواعده. يسري التغيير على الحجوزات الجديدة فقط.",
+  "@publicPageOnlineText": {
+    "description": "publicPage.onlineText"
+  },
+  "publicPageOnlineTitle": "الحجز عبر الإنترنت",
+  "@publicPageOnlineTitle": {
+    "description": "publicPage.onlineTitle"
+  },
+  "publicPageOnlineTypes": "الأنواع المعروضة",
+  "@publicPageOnlineTypes": {
+    "description": "publicPage.onlineTypes"
+  },
+  "publicPageOpenBranch": "افتح الفرع",
+  "@publicPageOpenBranch": {
+    "description": "publicPage.openBranch"
+  },
+  "publicPageOpenHours": "افتح أوقات العمل",
+  "@publicPageOpenHours": {
+    "description": "publicPage.openHours"
+  },
+  "publicPageOpenOnline": "الحجز عبر الإنترنت",
+  "@publicPageOpenOnline": {
+    "description": "publicPage.openOnline"
+  },
+  "publicPageOpenPage": "افتح الصفحة",
+  "@publicPageOpenPage": {
+    "description": "publicPage.openPage"
+  },
+  "publicPageOpenTeam": "افتح الفريق",
+  "@publicPageOpenTeam": {
+    "description": "publicPage.openTeam"
+  },
+  "publicPagePageDeniedText": "اطلب من المالك نشر الصفحة أو تغييرها.",
+  "@publicPagePageDeniedText": {
+    "description": "publicPage.pageDeniedText"
+  },
+  "publicPagePageDeniedTitle": "الصفحة العامة لمالك العيادة",
+  "@publicPagePageDeniedTitle": {
+    "description": "publicPage.pageDeniedTitle"
+  },
+  "publicPagePageText": "صفحة يراها المرضى: أطباؤك الموثّقون ودوامهم وأقرب موعد عندهم.",
+  "@publicPagePageText": {
+    "description": "publicPage.pageText"
+  },
+  "publicPagePageTitle": "الصفحة العامة",
+  "@publicPagePageTitle": {
+    "description": "publicPage.pageTitle"
+  },
+  "publicPagePlaceAddress": "العنوان",
+  "@publicPagePlaceAddress": {
+    "description": "publicPage.placeAddress"
+  },
+  "publicPagePlaceAddressTitle": "العنوان",
+  "@publicPagePlaceAddressTitle": {
+    "description": "publicPage.placeAddressTitle"
+  },
+  "publicPagePlaceBranches": "الفروع",
+  "@publicPagePlaceBranches": {
+    "description": "publicPage.placeBranches"
+  },
+  "publicPagePlaceChecked": "تأكدنا منه",
+  "@publicPagePlaceChecked": {
+    "description": "publicPage.placeChecked"
+  },
+  "publicPagePlaceDeniedText": "اطلب من المالك تغيير عنوان الفرع أو هاتفه.",
+  "@publicPagePlaceDeniedText": {
+    "description": "publicPage.placeDeniedText"
+  },
+  "publicPagePlaceDeniedTitle": "الفروع لمالك العيادة",
+  "@publicPagePlaceDeniedTitle": {
+    "description": "publicPage.placeDeniedTitle"
+  },
+  "publicPagePlaceGoneText": "أُرشف الفرع أو تغيّر. افتحه من «الفروع».",
+  "@publicPagePlaceGoneText": {
+    "description": "publicPage.placeGoneText"
+  },
+  "publicPagePlaceGoneTitle": "لا فرع بهذا العنوان",
+  "@publicPagePlaceGoneTitle": {
+    "description": "publicPage.placeGoneTitle"
+  },
+  "publicPagePlaceHasPin": "ضع الدبوس على مدخل البناء.",
+  "@publicPagePlaceHasPin": {
+    "description": "publicPage.placeHasPin"
+  },
+  "publicPagePlaceHere": "أنا في الفرع الآن",
+  "@publicPagePlaceHere": {
+    "description": "publicPage.placeHere"
+  },
+  "publicPagePlaceHereBusy": "جارٍ تحديد المكان",
+  "@publicPagePlaceHereBusy": {
+    "description": "publicPage.placeHereBusy"
+  },
+  "publicPagePlaceHereDenied": "لم يسمح المتصفح بمعرفة المكان. ضع الدبوس على الخريطة.",
+  "@publicPagePlaceHereDenied": {
+    "description": "publicPage.placeHereDenied"
+  },
+  "publicPagePlaceHereFailed": "تعذّر تحديد المكان الآن. ضع الدبوس على الخريطة.",
+  "@publicPagePlaceHereFailed": {
+    "description": "publicPage.placeHereFailed"
+  },
+  "publicPagePlaceHereRough": "المكان تقريبي. حرّك الدبوس إلى مدخل البناء.",
+  "@publicPagePlaceHereRough": {
+    "description": "publicPage.placeHereRough"
+  },
+  "publicPagePlaceKeys": "أو اضغط على الخريطة، أو حرّك الدبوس بالأسهم من لوحة المفاتيح.",
+  "@publicPagePlaceKeys": {
+    "description": "publicPage.placeKeys"
+  },
+  "publicPagePlaceLandmark": "علامة قريبة (اختياري)",
+  "@publicPagePlaceLandmark": {
+    "description": "publicPage.placeLandmark"
+  },
+  "publicPagePlaceLandmarkHint": "ما يقوله الناس لسائق التاكسي.",
+  "@publicPagePlaceLandmarkHint": {
+    "description": "publicPage.placeLandmarkHint"
+  },
+  "publicPagePlaceLandmarkLink": "احذف الرابط من العلامة.",
+  "@publicPagePlaceLandmarkLink": {
+    "description": "publicPage.placeLandmarkLink"
+  },
+  "publicPagePlaceLandmarkLong": "العلامة أطول من {max} حرفًا.",
+  "@publicPagePlaceLandmarkLong": {
+    "description": "publicPage.placeLandmarkLong",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePlaceLandmarkNumber": "احذف الرقم الطويل من العلامة. الهاتف له حقله.",
+  "@publicPagePlaceLandmarkNumber": {
+    "description": "publicPage.placeLandmarkNumber"
+  },
+  "publicPagePlaceMapFailed": "لم تُحمَّل الخريطة. احفظ العنوان الآن، وضع الدبوس لاحقًا.",
+  "@publicPagePlaceMapFailed": {
+    "description": "publicPage.placeMapFailed"
+  },
+  "publicPagePlaceMapLoading": "جارٍ تحميل الخريطة",
+  "@publicPagePlaceMapLoading": {
+    "description": "publicPage.placeMapLoading"
+  },
+  "publicPagePlaceMapOf": "خريطة {branch}",
+  "@publicPagePlaceMapOf": {
+    "description": "publicPage.placeMapOf",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePlaceMapTitle": "المكان على الخريطة",
+  "@publicPagePlaceMapTitle": {
+    "description": "publicPage.placeMapTitle"
+  },
+  "publicPagePlaceNoPin": "لا دبوس بعد. يظهر العنوان وحده دون خريطة.",
+  "@publicPagePlaceNoPin": {
+    "description": "publicPage.placeNoPin"
+  },
+  "publicPagePlaceOpen": "ما يراه المرضى",
+  "@publicPagePlaceOpen": {
+    "description": "publicPage.placeOpen"
+  },
+  "publicPagePlaceOpenOf": "ما يراه المرضى عن {branch}",
+  "@publicPagePlaceOpenOf": {
+    "description": "publicPage.placeOpenOf",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePlacePhone": "هاتف يراه المرضى",
+  "@publicPagePlacePhone": {
+    "description": "publicPage.placePhone"
+  },
+  "publicPagePlacePhoneError": "اكتب رقم هاتف صحيحًا.",
+  "@publicPagePlacePhoneError": {
+    "description": "publicPage.placePhoneError"
+  },
+  "publicPagePlacePin": "دبوس {branch}",
+  "@publicPagePlacePin": {
+    "description": "publicPage.placePin",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePlaceRemove": "أزل الدبوس",
+  "@publicPagePlaceRemove": {
+    "description": "publicPage.placeRemove"
+  },
+  "publicPagePlaceReturned": "يحتاج تصحيحًا",
+  "@publicPagePlaceReturned": {
+    "description": "publicPage.placeReturned"
+  },
+  "publicPagePlaceReturnedPlain": "راجع العنوان والدبوس. صفحتك لم تتأثر.",
+  "@publicPagePlaceReturnedPlain": {
+    "description": "publicPage.placeReturnedPlain"
+  },
+  "publicPagePlaceReturnedText": "كتب فريق شفاء: «{note}». صفحتك لم تتأثر.",
+  "@publicPagePlaceReturnedText": {
+    "description": "publicPage.placeReturnedText",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePlaceReturnedTitle": "يحتاج عنوان الفرع إلى تصحيح.",
+  "@publicPagePlaceReturnedTitle": {
+    "description": "publicPage.placeReturnedTitle"
+  },
+  "publicPagePlaceSavedText": "يراه المرضى على الصفحة العامة، ويتأكد منه فريق شفاء خلال أيام.",
+  "@publicPagePlaceSavedText": {
+    "description": "publicPage.placeSavedText"
+  },
+  "publicPagePlaceSavedTitle": "حُفظ عنوان الفرع.",
+  "@publicPagePlaceSavedTitle": {
+    "description": "publicPage.placeSavedTitle"
+  },
+  "publicPagePlaceText": "ما يراه المرضى عن الفرع: عنوانه وعلامة قريبة منه وهاتفه ومكانه على الخريطة.",
+  "@publicPagePlaceText": {
+    "description": "publicPage.placeText"
+  },
+  "publicPagePlaceUnsaved": "لم يُحفظ",
+  "@publicPagePlaceUnsaved": {
+    "description": "publicPage.placeUnsaved"
+  },
+  "publicPagePlaceWaiting": "قيد التأكد",
+  "@publicPagePlaceWaiting": {
+    "description": "publicPage.placeWaiting"
+  },
+  "publicPagePosterAll": "كل أطباء العيادة",
+  "@publicPagePosterAll": {
+    "description": "publicPage.posterAll"
+  },
+  "publicPagePosterDeniedText": "اطلب من مالك العيادة طباعة الملصق.",
+  "@publicPagePosterDeniedText": {
+    "description": "publicPage.posterDeniedText"
+  },
+  "publicPagePosterDeniedTitle": "الملصق لمالك العيادة",
+  "@publicPagePosterDeniedTitle": {
+    "description": "publicPage.posterDeniedTitle"
+  },
+  "publicPagePosterDesk": "{paper} للطاولة",
+  "@publicPagePosterDesk": {
+    "description": "publicPage.posterDesk",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePosterDoor": "{paper} للباب",
+  "@publicPagePosterDoor": {
+    "description": "publicPage.posterDoor",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPagePosterFirstGo": "افتح الصفحة العامة",
+  "@publicPagePosterFirstGo": {
+    "description": "publicPage.posterFirstGo"
+  },
+  "publicPagePosterFirstText": "يفتح الملصق صفحة العيادة، ولا عنوان لها قبل النشر.",
+  "@publicPagePosterFirstText": {
+    "description": "publicPage.posterFirstText"
+  },
+  "publicPagePosterFirstTitle": "انشر الصفحة أولًا",
+  "@publicPagePosterFirstTitle": {
+    "description": "publicPage.posterFirstTitle"
+  },
+  "publicPagePosterOther": "ملصق واتساب غيره.",
+  "@publicPagePosterOther": {
+    "description": "publicPage.posterOther"
+  },
+  "publicPagePosterOtherText": "ملصق «راسلنا بواتساب» يجعل المريض يستقبل التذكيرات. اطبع الاثنين إن أردت.",
+  "@publicPagePosterOtherText": {
+    "description": "publicPage.posterOtherText"
+  },
+  "publicPagePosterPreview": "الملصق كما يُطبع",
+  "@publicPagePosterPreview": {
+    "description": "publicPage.posterPreview"
+  },
+  "publicPagePosterPrint": "اطبع",
+  "@publicPagePosterPrint": {
+    "description": "publicPage.posterPrint"
+  },
+  "publicPagePosterPrintFailed": "لم يُطبع الملصق. أعد المحاولة.",
+  "@publicPagePosterPrintFailed": {
+    "description": "publicPage.posterPrintFailed"
+  },
+  "publicPagePosterSize": "حجم الورق",
+  "@publicPagePosterSize": {
+    "description": "publicPage.posterSize"
+  },
+  "publicPagePosterStays": "يبقى الرمز صالحًا إن تغيّر الأطباء أو الأسعار أو الدوام.",
+  "@publicPagePosterStays": {
+    "description": "publicPage.posterStays"
+  },
+  "publicPagePosterText": "يمسحه المريض بهاتفه فتفتح له صفحة العيادة.",
+  "@publicPagePosterText": {
+    "description": "publicPage.posterText"
+  },
+  "publicPagePosterWhat": "ماذا تطبع؟",
+  "@publicPagePosterWhat": {
+    "description": "publicPage.posterWhat"
+  },
+  "publicPagePosterWho": "الملصق",
+  "@publicPagePosterWho": {
+    "description": "publicPage.posterWho"
+  },
+  "publicPagePreviewBook": "احجز",
+  "@publicPagePreviewBook": {
+    "description": "publicPage.previewBook"
+  },
+  "publicPagePreviewText": "مثال من بيانات عيادتك. يرى المريض أقرب موعد عند كل طبيب.",
+  "@publicPagePreviewText": {
+    "description": "publicPage.previewText"
+  },
+  "publicPagePreviewTitle": "كما يراها المريض",
+  "@publicPagePreviewTitle": {
+    "description": "publicPage.previewTitle"
+  },
+  "publicPagePublish": "انشر الصفحة",
+  "@publicPagePublish": {
+    "description": "publicPage.publish"
+  },
+  "publicPagePublishAgain": "انشرها من جديد",
+  "@publicPagePublishAgain": {
+    "description": "publicPage.publishAgain"
+  },
+  "publicPagePublishAskText": "{count, plural, zero {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث.} one {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث، وفيها طبيب واحد.} two {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث، وفيها طبيبان.} few {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث، وفيها {count} أطباء.} many {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث، وفيها {count} طبيبًا.} other {يُثبَّت العنوان بعد النشر، ولا يغيّره إلا فريق شفاء. تظهر الصفحة للجميع وفي محركات البحث، وفيها {count} طبيب.}}",
+  "@publicPagePublishAskText": {
+    "description": "publicPage.publishAskText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPagePublishAskTitle": "نشر الصفحة",
+  "@publicPagePublishAskTitle": {
+    "description": "publicPage.publishAskTitle"
+  },
+  "publicPagePublishFirst": "أكمل ما ينقص أولًا.",
+  "@publicPagePublishFirst": {
+    "description": "publicPage.publishFirst"
+  },
+  "publicPagePublishGo": "انشر",
+  "@publicPagePublishGo": {
+    "description": "publicPage.publishGo"
+  },
+  "publicPagePublishedText": "تظهر للمرضى خلال دقيقة. اطبع الملصق وعلّقه على الباب.",
+  "@publicPagePublishedText": {
+    "description": "publicPage.publishedText"
+  },
+  "publicPagePublishedTitle": "نُشرت الصفحة.",
+  "@publicPagePublishedTitle": {
+    "description": "publicPage.publishedTitle"
+  },
+  "publicPageRefusedText": "حدّث الصفحة ثم أعد المحاولة.",
+  "@publicPageRefusedText": {
+    "description": "publicPage.refusedText"
+  },
+  "publicPageRefusedTitle": "لم يُحفظ التغيير.",
+  "@publicPageRefusedTitle": {
+    "description": "publicPage.refusedTitle"
+  },
+  "publicPageRetry": "أعد المحاولة",
+  "@publicPageRetry": {
+    "description": "publicPage.retry"
+  },
+  "publicPageSave": "احفظ",
+  "@publicPageSave": {
+    "description": "publicPage.save"
+  },
+  "publicPageSaveRegion": "حفظ التغييرات",
+  "@publicPageSaveRegion": {
+    "description": "publicPage.saveRegion"
+  },
   "publicPageSettings": "الإعدادات",
   "@publicPageSettings": {
     "description": "publicPage.settings"
+  },
+  "publicPageSpecialtyDental": "أسنان",
+  "@publicPageSpecialtyDental": {
+    "description": "publicPage.specialtyDental"
+  },
+  "publicPageSpecialtyGeneral": "طب عام",
+  "@publicPageSpecialtyGeneral": {
+    "description": "publicPage.specialtyGeneral"
+  },
+  "publicPageSpecialtyOrthopedics": "عظمية",
+  "@publicPageSpecialtyOrthopedics": {
+    "description": "publicPage.specialtyOrthopedics"
+  },
+  "publicPageStaleText": "حُدِّثت الصفحة. راجعها ثم أعد التغيير.",
+  "@publicPageStaleText": {
+    "description": "publicPage.staleText"
+  },
+  "publicPageStaleTitle": "تغيّر هذا للتو من جهاز آخر.",
+  "@publicPageStaleTitle": {
+    "description": "publicPage.staleTitle"
+  },
+  "publicPageStateNever": "غير منشورة",
+  "@publicPageStateNever": {
+    "description": "publicPage.stateNever"
+  },
+  "publicPageStatePublished": "منشورة",
+  "@publicPageStatePublished": {
+    "description": "publicPage.statePublished"
+  },
+  "publicPageStateStopped": "متوقفة",
+  "@publicPageStateStopped": {
+    "description": "publicPage.stateStopped"
+  },
+  "publicPageStop": "أوقف الصفحة",
+  "@publicPageStop": {
+    "description": "publicPage.stop"
+  },
+  "publicPageStopAskNone": "يتوقف الحجز من الإنترنت لكل الأطباء، ويجد من يفتح الرابط رقم الهاتف وحده.",
+  "@publicPageStopAskNone": {
+    "description": "publicPage.stopAskNone"
+  },
+  "publicPageStopAskText": "{count, plural, zero {يتوقف الحجز من الإنترنت لكل الأطباء.} one {يتوقف الحجز من الإنترنت لكل الأطباء. موعد واحد محجوز من الإنترنت يبقى كما هو.} two {يتوقف الحجز من الإنترنت لكل الأطباء. موعدان محجوزان من الإنترنت يبقيان كما هما.} few {يتوقف الحجز من الإنترنت لكل الأطباء. {count} مواعيد محجوزة من الإنترنت تبقى كما هي.} many {يتوقف الحجز من الإنترنت لكل الأطباء. {count} موعدًا محجوزًا من الإنترنت تبقى كما هي.} other {يتوقف الحجز من الإنترنت لكل الأطباء. {count} موعد محجوز من الإنترنت تبقى كما هي.}}",
+  "@publicPageStopAskText": {
+    "description": "publicPage.stopAskText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageStopText": "تختفي عن المرضى خلال دقيقة، وتبقى المواعيد والعنوان.",
+  "@publicPageStopText": {
+    "description": "publicPage.stopText"
+  },
+  "publicPageStopTitle": "إيقاف الصفحة",
+  "@publicPageStopTitle": {
+    "description": "publicPage.stopTitle"
+  },
+  "publicPageStoppedText": "من يفتح الرابط يقرأ أن الصفحة متوقفة ويجد رقم الهاتف. المواعيد المحجوزة باقية، وعنوانك محفوظ لك.",
+  "@publicPageStoppedText": {
+    "description": "publicPage.stoppedText"
+  },
+  "publicPageStoppedTitle": "الصفحة متوقفة الآن.",
+  "@publicPageStoppedTitle": {
+    "description": "publicPage.stoppedTitle"
+  },
+  "publicPageSumAheadNotice": "يحجز المريض حتى {days} مقدمًا، وقبل الموعد ب{hours} على الأقل.",
+  "@publicPageSumAheadNotice": {
+    "description": "publicPage.sumAheadNotice",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageSumAheadOnly": "يحجز المريض حتى {days} مقدمًا، وإلى بدء الموعد.",
+  "@publicPageSumAheadOnly": {
+    "description": "publicPage.sumAheadOnly",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageSumAsk": "ينتظر الموعد موافقة العيادة.",
+  "@publicPageSumAsk": {
+    "description": "publicPage.sumAsk"
+  },
+  "publicPageSumCap": "{count, plural, zero {لا حجوزات من الإنترنت في الفترة.} one {حجز واحد من الإنترنت على الأكثر في الفترة.} two {حجزان من الإنترنت على الأكثر في الفترة.} few {{count} حجوزات من الإنترنت على الأكثر في الفترة.} many {{count} حجزًا من الإنترنت على الأكثر في الفترة.} other {{count} حجز من الإنترنت على الأكثر في الفترة.}}",
+  "@publicPageSumCap": {
+    "description": "publicPage.sumCap",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageSumDays": "{count, plural, zero {{count} يوم} one {يوم واحد} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@publicPageSumDays": {
+    "description": "publicPage.sumDays",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageSumDeadline": "يلغي بنفسه حتى قبل الموعد ب{hours}.",
+  "@publicPageSumDeadline": {
+    "description": "publicPage.sumDeadline",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageSumDeadlineNone": "يلغي بنفسه إلى بدء الموعد.",
+  "@publicPageSumDeadlineNone": {
+    "description": "publicPage.sumDeadlineNone"
+  },
+  "publicPageSumHours": "{count, plural, zero {{count} ساعة} one {ساعة} two {ساعتين} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}",
+  "@publicPageSumHours": {
+    "description": "publicPage.sumHours",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "publicPageSumNow": "يثبت الموعد فورًا.",
+  "@publicPageSumNow": {
+    "description": "publicPage.sumNow"
+  },
+  "publicPageSumQueue": "يأخذ المريض دورًا لليوم نفسه ما دامت الفترة مفتوحة وفيها مكان، ويلغيه بنفسه إلى أن يُنادى.",
+  "@publicPageSumQueue": {
+    "description": "publicPage.sumQueue"
+  },
+  "publicPageSumQueueAsk": "ينتظر الدور موافقة العيادة.",
+  "@publicPageSumQueueAsk": {
+    "description": "publicPage.sumQueueAsk"
+  },
+  "publicPageSumQueueNow": "يثبت الدور فورًا.",
+  "@publicPageSumQueueNow": {
+    "description": "publicPage.sumQueueNow"
+  },
+  "publicPageSupportText": "ترى الصفحة كما يراها المالك، ولا يمكنك تغيير شيء.",
+  "@publicPageSupportText": {
+    "description": "publicPage.supportText"
+  },
+  "publicPageSupportTitle": "دخول الدعم: للقراءة فقط",
+  "@publicPageSupportTitle": {
+    "description": "publicPage.supportTitle"
+  },
+  "publicPageTabOnline": "الحجز عبر الإنترنت",
+  "@publicPageTabOnline": {
+    "description": "publicPage.tabOnline"
+  },
+  "publicPageTabPage": "صفحة العيادة",
+  "@publicPageTabPage": {
+    "description": "publicPage.tabPage"
+  },
+  "publicPageTabPoster": "الملصق",
+  "@publicPageTabPoster": {
+    "description": "publicPage.tabPoster"
+  },
+  "publicPageTabs": "صفحات الظهور للمرضى",
+  "@publicPageTabs": {
+    "description": "publicPage.tabs"
+  },
+  "publicPageUnsaved": "تغييرات لم تُحفظ",
+  "@publicPageUnsaved": {
+    "description": "publicPage.unsaved"
+  },
+  "publicPageVerified": "موثّق",
+  "@publicPageVerified": {
+    "description": "publicPage.verified"
+  },
+  "publicPageWhyAgreed": "وافق على الظهور",
+  "@publicPageWhyAgreed": {
+    "description": "publicPage.whyAgreed"
+  },
+  "publicPageWhyAgreedHint": "«أظهرني للمرضى» من حسابه",
+  "@publicPageWhyAgreedHint": {
+    "description": "publicPage.whyAgreedHint"
+  },
+  "publicPageWhyAgreedNot": "لم يوافق على الظهور بعد",
+  "@publicPageWhyAgreedNot": {
+    "description": "publicPage.whyAgreedNot"
+  },
+  "publicPageWhyEntitled": "الباقة تشمل الصفحة العامة",
+  "@publicPageWhyEntitled": {
+    "description": "publicPage.whyEntitled"
+  },
+  "publicPageWhyEntitledNot": "الباقة لا تشمل الصفحة العامة",
+  "@publicPageWhyEntitledNot": {
+    "description": "publicPage.whyEntitledNot"
+  },
+  "publicPageWhyOf": "لماذا لا يظهر {doctor}؟",
+  "@publicPageWhyOf": {
+    "description": "publicPage.whyOf",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "publicPageWhyOpen": "لماذا؟",
+  "@publicPageWhyOpen": {
+    "description": "publicPage.whyOpen"
+  },
+  "publicPageWhyPage": "صفحة العيادة منشورة",
+  "@publicPageWhyPage": {
+    "description": "publicPage.whyPage"
+  },
+  "publicPageWhyPageNot": "الصفحة غير منشورة بعد",
+  "@publicPageWhyPageNot": {
+    "description": "publicPage.whyPageNot"
+  },
+  "publicPageWhyPageStopped": "الصفحة متوقفة",
+  "@publicPageWhyPageStopped": {
+    "description": "publicPage.whyPageStopped"
+  },
+  "publicPageWhyPageSuspended": "حساب العيادة موقوف",
+  "@publicPageWhyPageSuspended": {
+    "description": "publicPage.whyPageSuspended"
+  },
+  "publicPageWhyVerified": "حسابه موثّق",
+  "@publicPageWhyVerified": {
+    "description": "publicPage.whyVerified"
+  },
+  "publicPageWhyVerifiedInReview": "توثيق حسابه قيد المراجعة",
+  "@publicPageWhyVerifiedInReview": {
+    "description": "publicPage.whyVerifiedInReview"
+  },
+  "publicPageWhyVerifiedNotSent": "لم يوثّق حسابه بعد",
+  "@publicPageWhyVerifiedNotSent": {
+    "description": "publicPage.whyVerifiedNotSent"
+  },
+  "publicPageWhyVerifiedReturned": "أُعيدت إليه ورقة ليصححها",
+  "@publicPageWhyVerifiedReturned": {
+    "description": "publicPage.whyVerifiedReturned"
+  },
+  "publicPageWhyVerifiedStopped": "أوقف فريق شفاء توثيقه",
+  "@publicPageWhyVerifiedStopped": {
+    "description": "publicPage.whyVerifiedStopped"
+  },
+  "publicPageWhyWeek": "له دوام في فرع",
+  "@publicPageWhyWeek": {
+    "description": "publicPage.whyWeek"
+  },
+  "publicPageWhyWeekNot": "لا أوقات عمل له بعد",
+  "@publicPageWhyWeekNot": {
+    "description": "publicPage.whyWeekNot"
   },
   "publicSiteAddressAndHours": "العنوان والدوام",
   "@publicSiteAddressAndHours": {

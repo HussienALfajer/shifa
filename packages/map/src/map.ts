@@ -27,6 +27,8 @@ export interface MapOptions {
   centre?: Point | undefined;
   /** Makes the pin the owner's to set: called with each new place. */
   onMove?: ((to: Point) => void) | undefined;
+  /** The name of the pin a press on the map puts, when none was there before. */
+  pinLabel?: string | undefined;
   /** A tile could not be read before any was: there is no map to show. */
   onFail?: (() => void) | undefined;
 }
@@ -120,7 +122,7 @@ export function openMap(options: MapOptions): OpenMap {
   }
 
   let own: Marker | null = null;
-  const label = first?.label ?? '';
+  const label = options.pinLabel ?? first?.label ?? '';
   const setPin = (pin: MapPin | null) => {
     if (pin === null) {
       own?.remove();

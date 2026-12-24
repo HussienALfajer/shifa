@@ -3,6 +3,7 @@ export { documentHtml, documentsHtml, type PrintedPage } from './document.ts';
 export { FONT_FILES, type FontFile, fontCss } from './fonts.ts';
 export { READY_EXPRESSION } from './pages-script.ts';
 export { type PageOptions, withSpacesNamed } from './parts.ts';
+export { type Poster, posterHtml } from './poster.ts';
 export { reportHtml } from './report-page.ts';
 export {
   type PaperColumn,

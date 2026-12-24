@@ -6,10 +6,16 @@
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
-/** The precache: every emitted file but source maps, the worker itself and anything under api/. */
+/**
+ * The precache: every emitted file but source maps, the worker itself, anything under api/ and the
+ * map (A-11a-03: 1.5 MB one owner's page asks for, and of no use without a line for its tiles).
+ */
 export function precacheList(files: readonly string[]): string[] {
   return files
-    .filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !/^api(?:\/|$)/.test(f))
+    .filter(
+      (f) =>
+        f !== 'sw.js' && !f.endsWith('.map') && !/^api(?:\/|$)/.test(f) && !/maplibre/.test(f),
+    )
     .map((f) => `/${f}`)
     .sort();
 }

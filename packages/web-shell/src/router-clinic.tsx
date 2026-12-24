@@ -69,6 +69,11 @@ export interface ClinicPages {
   myPrint?: ComponentType;
   /** «أوراق اليوم» (A-08-08, `clinical.documents.print`). */
   papers?: ComponentType;
+  /** «الصفحة العامة», «الملصق», «الحجز عبر الإنترنت» and what patients see of a branch (A-11a-03). */
+  publicPage?: ComponentType;
+  poster?: ComponentType;
+  onlineBooking?: ComponentType;
+  branchPlace?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -115,6 +120,10 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/print', 'branding'],
   ['/account/print', 'myPrint'],
   ['/papers', 'papers'],
+  ['/settings/public-page', 'publicPage'],
+  ['/settings/poster', 'poster'],
+  ['/settings/online-booking', 'onlineBooking'],
+  ['/branches/$id/place', 'branchPlace'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

@@ -15,11 +15,13 @@ import {
   SkeletonText,
 } from '@shifa/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { isOwner } from '../../account/data.ts';
+import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { useShell } from '../../providers.tsx';
+import { usePublicPageText } from '../../public-page/text.ts';
 import { type ScheduleDoctor, schedulingKey, useScheduleDoctors } from '../data.ts';
 import { shortDate, todayIn } from '../format.ts';
 import { SchedulingFrame, type SchedulingPlace } from '../frame.tsx';
@@ -238,11 +240,25 @@ function Subtitle({ place }: { place: SchedulingPlace }) {
   return place.own ? text('myHoursLine') : text('hoursLine', { branch: place.branchName, zone });
 }
 
+/** «الحجز عبر الإنترنت» of these hours, for whoever sets it (A-11a-03). */
+const onlineLink = ({ session }: SchedulingPlace) =>
+  session.permissions.includes('booking.online.manage') && <OnlineLink />;
+
+function OnlineLink() {
+  const text = usePublicPageText();
+  return (
+    <Link to="/settings/online-booking" className={buttonLinkClass('secondary')}>
+      {text('openOnline')}
+    </Link>
+  );
+}
+
 export function HoursPage() {
   const text = useSchedulingText();
   return (
     <SchedulingFrame
       tab="hours"
+      actions={onlineLink}
       own={false}
       title={() => text('hoursTitle')}
       subtitle={(place) => <Subtitle place={place} />}
@@ -257,6 +273,7 @@ export function MyHoursPage() {
   return (
     <SchedulingFrame
       tab="hours"
+      actions={onlineLink}
       own
       title={() => text('myHoursTitle')}
       subtitle={(place) => <Subtitle place={place} />}

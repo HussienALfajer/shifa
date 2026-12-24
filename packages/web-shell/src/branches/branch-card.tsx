@@ -3,9 +3,10 @@
 // «عرض فريقه», «تعديل», «أرشفة»; the archived row's date and «استعادة».
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { Button, Card, IconButton } from '@shifa/ui';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 import { dayDate } from '../auth/dates.ts';
+import { usePublicPageText } from '../public-page/text.ts';
 import { clockIn } from '../scheduling/format.ts';
 import { useSchedulingText } from '../scheduling/text.ts';
 import { zoneLabel } from '../scheduling/zones.ts';
@@ -56,6 +57,7 @@ export function BranchCard({
   onArchive: () => void;
 }) {
   const text = useText();
+  const publicPage = usePublicPageText();
   const navigate = useNavigate();
   const readOnly = useReadOnly();
   const reasonId = useId();
@@ -97,6 +99,13 @@ export function BranchCard({
             {text('branchLastActive')}
           </p>
         )}
+        <Link
+          to="/branches/$id/place"
+          params={{ id: branch.id }}
+          className="self-start text-data leading-body font-medium text-brand-primary focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-border-focus"
+        >
+          {publicPage('placeOpen')}
+        </Link>
         <span className="flex-1" />
         <div className="flex flex-wrap gap-2">
           <Button
