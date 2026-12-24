@@ -11,6 +11,8 @@ import {
   type WhatsAppQr,
 } from '@shifa/contracts';
 import {
+  messagesWaitingCount,
+  messagingDaily,
   messagingStop,
   type PlatformDb,
   type PlatformEvent,
@@ -21,7 +23,7 @@ import {
   tenant,
   whatsappSession,
 } from '@shifa/db';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, ne, sql, sum } from 'drizzle-orm';
 import type { Principal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -100,12 +102,16 @@ export class PlatformMessagingAdmin {
         }
       }
       attention.sort((a, b) => a.since.localeCompare(b.since));
+      const [sending] = await tx
+        .select({ sent: sum(messagingDaily.sent), failed: sum(messagingDaily.failed) })
+        .from(messagingDaily)
+        .where(eq(messagingDaily.day, damascusDay(now)));
       return {
         number: { ...numberState(row), today: await today(tx, now) },
         clinics: {
           linked: sessions.filter((s) => s.status === 'linked').length,
-          sentToday: 0,
-          failedToday: 0,
+          sentToday: Number(sending?.sent ?? 0),
+          failedToday: Number(sending?.failed ?? 0),
         },
         attention,
         stoppedAll: {
@@ -113,7 +119,7 @@ export class PlatformMessagingAdmin {
           reason: row?.stopReason ?? null,
           at: iso(row?.stopChangedAt),
         },
-        waiting: 0,
+        waiting: await messagesWaitingCount(tx, now),
       };
     });
   }

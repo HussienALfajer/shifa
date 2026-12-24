@@ -60,7 +60,11 @@ describe('the owner’s trial', () => {
       keyword: 'اشتراك',
       phoneMasked: `+963 ••• ••• ${clinic.ownerPhone.slice(-3)}`,
     });
-    expect(trial.text).toContain('عيادة الشفاء التخصصية');
+    // A booking's message as a patient reads it, of a made-up patient (A-09-03).
+    for (const word of ['رسالة تجربة', 'عيادة الشفاء التخصصية', 'تم حجز موعد ريم']) {
+      expect(trial.text).toContain(word);
+    }
+    expect(trial.text).not.toMatch(/[{}]/);
 
     // Someone else's message is a patient's, not the owner's.
     const stranger = w.phone();

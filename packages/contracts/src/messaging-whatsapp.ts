@@ -1,8 +1,8 @@
 // «واتساب العيادة» (spec A-09 criteria 13–16, 18, 34, 42, 48, 49; slice A-09-02; the screen contract's
 // rows of that page). One number per clinic, linked by its owner alone. A number leaves the API
 // masked, except the clinic's own on the poster and papers; the QR value is answered to the owner
-// only, never stored or logged. Counts of a queue (`sentToday`, `roomThisHour`, `waiting`,
-// `movedToTasks`) are 0 until A-09-03 builds it.
+// only, never stored or logged. `sentToday`, `roomThisHour`, `waiting` and `movedToTasks` count the
+// clinic's messages (A-09-03).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';

@@ -8,6 +8,7 @@ import {
   type ApplyBundleRequest,
   type BundlePreview,
   FOLLOW_UP_PART,
+  type PlannedFollowUp,
   PRESCRIPTION_RULES,
   type VisitPlan,
 } from '@shifa/contracts';
@@ -28,8 +29,6 @@ import {
   type KeptParts,
   lockBundle,
   partsOf,
-  plannedOf,
-  standingApplications,
   undoApplication,
   usableBundle,
 } from './bundles-store.ts';
@@ -38,6 +37,7 @@ import { copiedMarks } from './copied-sections.ts';
 import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists, namedOf, sameDiagnosis } from './diagnosis-list.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
+import { plannedFollowUpOf } from './follow-up-plans.ts';
 import { dayAfter } from './follow-ups.ts';
 import { activeHistory } from './history-store.ts';
 import { says } from './plan-words.ts';
@@ -136,7 +136,7 @@ export class VisitBundlesService {
           return { ...view, already: written.some((w) => sameLine(w, l)), safety };
         }),
         advice: parts.advice === null ? null : await this.#advice(tx, row, parts.advice),
-        followUp: planned && { planned, replaces: await this.#proposed(tx, visitId) },
+        followUp: planned && { planned, replaces: await plannedFollowUpOf(tx, visitId) },
         prescription: draft ? ((await draftHeads(tx, [draft])).get(draft.id) ?? null) : null,
         linesLeft: Math.max(0, PRESCRIPTION_RULES.linesMax - written.length),
       };
@@ -284,17 +284,11 @@ export class VisitBundlesService {
     tx: Tx,
     row: VisitRow,
     interval: KeptParts['followUp'],
-  ): Promise<VisitPlan['followUp']> {
+  ): Promise<PlannedFollowUp | null> {
     if (interval === null) return null;
     const branch = await appointmentBranch(tx, row.branchId);
     if (!branch) throw new Error('a visit without its branch');
     return { interval, date: dayAfter(wallClockOf(row.createdAt, branch.timeZone).date, interval) };
-  }
-
-  /** The follow-up the last bundle with one proposed. */
-  async #proposed(tx: Tx, visitId: string): Promise<VisitPlan['followUp']> {
-    const applied = await standingApplications(tx, visitId);
-    return applied.map(plannedOf).findLast((p) => p !== null) ?? null;
   }
 
   async #plan(
@@ -319,7 +313,7 @@ export class VisitBundlesService {
       },
       diagnoses: (await diagnosesOf(tx, row.id)).map((d) => diagnosisView(this.lists, d)),
       prescription: draft ? await prescriptionView(tx, this, who, visit, draft) : null,
-      followUp: await this.#proposed(tx, row.id),
+      followUp: await plannedFollowUpOf(tx, row.id),
     };
   }
 }

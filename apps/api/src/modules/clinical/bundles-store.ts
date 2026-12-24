@@ -191,7 +191,7 @@ export async function begunByBundle(tx: Tx, prescriptionId: string): Promise<boo
 }
 
 /** The follow-up an application proposed. */
-export const plannedOf = ({ followUp, followUpOn }: ApplicationRow): AppliedBundle['followUp'] =>
+const plannedOf = ({ followUp, followUpOn }: ApplicationRow): AppliedBundle['followUp'] =>
   followUp === null || followUpOn === null ? null : { interval: followUp, date: followUpOn };
 
 export const appliedView = (row: ApplicationRow): AppliedBundle => ({

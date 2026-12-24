@@ -16,6 +16,7 @@
 // * `PUT /billing/invoices/:id/plan` (`billing.charge`; A-06-07): the installment plan of an issued
 //   or partly paid invoice (409 `not_issued`, `paid_installment_locked`, `stale`; 400
 //   `plan_sum_mismatch` with `difference`, `past_due_date`); audited.
+// * `PUT /billing/invoices/:id/plan/reminders` (`billing.charge`; A-09-03): «لا تذكّر»; audited.
 // * `GET /billing/services/frequent?doctorMemberId=&branchId=` (`billing.charge`): the doctor's
 //   most used services of the last 30 days (improvement 6; OD-194).
 import { z } from 'zod';
@@ -31,7 +32,7 @@ import {
   UnpaidInvoiceList,
   VoidReasonCode,
 } from './billing-invoices.ts';
-import { PlanRequest } from './billing-plans.ts';
+import { PlanRemindersRequest, PlanRequest } from './billing-plans.ts';
 import { BranchServiceList } from './billing-services.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -227,5 +228,15 @@ export const billingInvoicePlan = defineContract({
   path: '/billing/invoices/:id/plan',
   summary: 'Write the invoice’s installment plan (paid installments kept)',
   request: { params: InvoiceIdParams, body: PlanRequest },
+  responses: { 200: Invoice, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+export const billingInvoicePlanReminders = defineContract({
+  operationId: 'billingInvoicePlanReminders',
+  method: 'PUT',
+  path: '/billing/invoices/:id/plan/reminders',
+  summary: 'Remind the patient of the plan’s installments, or not',
+  // 404 also for an invoice without a plan; 409 `stale`.
+  request: { params: InvoiceIdParams, body: PlanRemindersRequest },
   responses: { 200: Invoice, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

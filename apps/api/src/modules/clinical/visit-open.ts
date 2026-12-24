@@ -10,6 +10,7 @@ import { hasVisitServices } from '../billing/index.ts';
 import { joinTreatingDoctor } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
+import { plannedFollowUpOf } from './follow-up-plans.ts';
 import { hasFollowUp } from './follow-ups.ts';
 import { prescriptionsOf } from './prescription-store.ts';
 import {
@@ -113,6 +114,7 @@ export async function openVisitForAppointment(
   if ((await diagnosesOf(tx, held.id)).length > 0) return held;
   if (await hasVisitServices(tx, held)) return held;
   if (await hasFollowUp(tx, held.id)) return held;
+  if (await plannedFollowUpOf(tx, held.id)) return held;
   if ((await prescriptionsOf(tx, held.id)).length > 0) return held;
   const moved = await touchVisit(tx, actor, held.id, {
     doctorMemberId: appointment.memberId,

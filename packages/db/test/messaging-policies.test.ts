@@ -90,13 +90,17 @@ describe('whatsapp_sessions_due()', () => {
     expect(await dueWhatsAppSessions(testDb(), later, 10)).toEqual([A]);
   });
 
-  it('is owned by shifa_gateway, which never logs in and reads four columns', async () => {
+  it('is owned by shifa_gateway, which never logs in and reads few columns', async () => {
     const { rows } = await ownerDb().execute(sql`
       select p.proowner::regrole::text as owner, r.rolcanlogin as login, r.rolbypassrls as bypass,
              p.proconfig as config,
-             array(select a.attname::text from pg_attribute a
-                    where a.attrelid = 'public.whatsapp_session'::regclass and a.attnum > 0
-                      and has_column_privilege('shifa_gateway', a.attrelid, a.attnum, 'SELECT')
+             array(select c.relname || '.' || a.attname from pg_attribute a
+                     join pg_class c on c.oid = a.attrelid
+                     join pg_namespace n on n.oid = c.relnamespace
+                    where n.nspname = 'public' and c.relkind = 'r' and a.attnum > 0
+                      and not a.attisdropped
+                      and has_column_privilege('shifa_gateway', a.attrelid, a.attnum,
+                                               'SELECT, INSERT, UPDATE')
                     order by 1) as columns,
              array(select c.relname::text from pg_class c
                      join pg_namespace n on n.oid = c.relnamespace
@@ -110,20 +114,35 @@ describe('whatsapp_sessions_due()', () => {
              array(select m.member::regrole::text || ' ' || m.inherit_option from pg_auth_members m
                     where m.roleid = r.oid) as members
         from pg_proc p join pg_roles r on r.oid = p.proowner
-       where p.proname = 'whatsapp_sessions_due'`);
-    expect(rows).toEqual([
-      {
-        owner: 'shifa_gateway',
-        login: false,
-        bypass: false,
-        config: ['search_path=pg_catalog, public'],
-        columns: ['checked_at', 'removal_owed', 'status', 'tenant_id'],
-        tables: [],
-        creates: false,
-        runs: ['shifa_app'],
-        members: ['shifa_owner false'],
-      },
-    ]);
+       where r.rolname = 'shifa_gateway'
+       order by p.proname`);
+    const gateway = {
+      owner: 'shifa_gateway',
+      login: false,
+      bypass: false,
+      config: ['search_path=pg_catalog, public'],
+      columns: [
+        'installment.due_date',
+        'installment.retired_at',
+        'installment.tenant_id',
+        'message.due_at',
+        'message.ends_at',
+        'message.state',
+        'message.tenant_id',
+        'message.updated_at',
+        'tenant.id',
+        'whatsapp_session.checked_at',
+        'whatsapp_session.removal_owed',
+        'whatsapp_session.status',
+        'whatsapp_session.tenant_id',
+      ],
+      tables: [],
+      creates: false,
+      runs: ['shifa_app'],
+      members: ['shifa_owner false'],
+    };
+    // installments_due_clinics, messages_due, messages_waiting_count, whatsapp_sessions_due
+    expect(rows).toEqual([gateway, gateway, { ...gateway, runs: ['shifa_platform'] }, gateway]);
   });
 });
 

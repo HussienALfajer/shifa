@@ -229,6 +229,12 @@ export const ValidationIssueReason = z
     'unknown_rows',
     'unknown_group_by',
     'promise_in_past',
+    // wordings of patients' messages (A-09-03): a required placeholder left out; a link; over 500
+    // characters; braces around a word that is no placeholder of the event
+    'placeholder_missing',
+    'link_not_allowed',
+    'too_long',
+    'unknown_placeholder',
   ])
   .meta({ id: 'ValidationIssueReason' });
 export type ValidationIssueReason = z.infer<typeof ValidationIssueReason>;
