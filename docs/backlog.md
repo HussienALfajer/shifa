@@ -613,3 +613,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - «أوراق اليوم» says «طُبعت» without the time it is drawn with: `TodayDocument.printed` is a yes or no. Add the time of the first print.
 - The offline sign-out question (A-07-16) puts deletion before «اخرج وأبقِها على الجهاز» and shows a disabled main button (critic): draw it again with keeping as the main action.
 - «طباعتي» shows the name beside the title as the team wrote it, so a name that already holds «د.» reads twice in the form (it is printed once).
+
+## From spec A-12 (reports and export)
+- **One patient's file as an export:** data handling §4 supports a patient's request for their data; A-12 exports the whole clinic only. Draw «تصدير ملف المريض» (a PDF and the files) when a clinic asks, or with A-11, where patients see their released items.
