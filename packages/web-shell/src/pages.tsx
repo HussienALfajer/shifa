@@ -65,6 +65,9 @@ import { MyQueuePage } from './queue/mine/mine-page.tsx';
 import { QueueOfflinePage } from './queue/offline-page.tsx';
 import { QueueScreenAddPage, QueueScreensPage } from './queue/setup/screens-page.tsx';
 import { QueueSettingsPage } from './queue/setup/settings-page.tsx';
+import { ReportFilesPage } from './reporting/files/files-page.tsx';
+import { ReportsHomePage } from './reporting/home/home-page.tsx';
+import { ReportsOnePage } from './reporting/report/report-page.tsx';
 import type { ShellPages } from './router.tsx';
 import { ExceptionsPage, MyLeavePage } from './scheduling/exceptions/exceptions-page.tsx';
 import { HoursPage, MyHoursPage } from './scheduling/hours/hours-page.tsx';
@@ -294,6 +297,9 @@ export const shellPages: ShellPages = {
   branchPlace: BranchPlacePage,
   verification: VerifyPage,
   myPublicProfile: DoctorProfilePage,
+  reportsHome: ReportsHomePage,
+  reportFiles: ReportFilesPage,
+  reportsOne: ReportsOnePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

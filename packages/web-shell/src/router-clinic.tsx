@@ -77,6 +77,10 @@ export interface ClinicPages {
   /** A doctor's «توثيق حسابي» and «ظهوري للمرضى» (A-11a-03). */
   verification?: ComponentType;
   myPublicProfile?: ComponentType;
+  /** «التقارير», one report, and «ملفاتي» (A-12-05; any report's key, `reports.export`). */
+  reportsHome?: ComponentType;
+  reportFiles?: ComponentType;
+  reportsOne?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -129,6 +133,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/branches/$id/place', 'branchPlace'],
   ['/account/verification', 'verification'],
   ['/account/public-profile', 'myPublicProfile'],
+  ['/reports', 'reportsHome'],
+  ['/reports/files', 'reportFiles'],
+  ['/reports/$key', 'reportsOne'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

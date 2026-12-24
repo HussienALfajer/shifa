@@ -32,6 +32,8 @@ import publicSite from './locales/ar/publicSite.json' with { type: 'json' };
 import queue from './locales/ar/queue.json' with { type: 'json' };
 // A-05-15: «إعدادات الدور» and «الشاشات».
 import queueSetup from './locales/ar/queueSetup.json' with { type: 'json' };
+// A-12-05: the clinic's reports, their rows and files.
+import reporting from './locales/ar/reporting.json' with { type: 'json' };
 // A-08-07: writing and issuing a medical report.
 import reports from './locales/ar/reports.json' with { type: 'json' };
 // A-04-08: the scheduling settings' words.
@@ -65,6 +67,7 @@ const RESOURCES = {
     publicSite,
     queue,
     queueSetup,
+    reporting,
     reports,
     scheduling,
     templates,
@@ -130,6 +133,7 @@ export function createI18n(): i18n {
       'publicSite',
       'queue',
       'queueSetup',
+      'reporting',
       'reports',
       'scheduling',
       'templates',

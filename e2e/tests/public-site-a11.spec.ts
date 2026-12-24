@@ -80,7 +80,7 @@ test.beforeAll(async ({ browser }) => {
     return context.newPage();
   };
   [owner, doctor, admin] = [await open(), await open(), await open()];
-  const clinic = seeded().clinics[26]?.owner;
+  const clinic = seeded().clinics[27]?.owner;
   if (!clinic) throw new Error('the twenty-seventh seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
@@ -283,7 +283,7 @@ test('(4) a stranger reads the page, scripts or none, on a slow phone', async ({
 });
 
 test('(5) the address moves, the old one leads on, and the owner stops the page', async () => {
-  const tenant = seeded().clinics[26]?.tenantId ?? '';
+  const tenant = seeded().clinics[27]?.tenantId ?? '';
   await admin.goto(`${urls().admin}/clinics/${tenant}`);
   await admin.getByRole('button', { name: 'غيّر العنوان' }).click();
   await admin.getByLabel('الاسم الجديد بالإنكليزية').fill(MOVED);

@@ -18,6 +18,7 @@ export type {
   PublicSiteKey,
   QueueKey,
   QueueSetupKey,
+  ReportingKey,
   ReportsKey,
   SchedulingKey,
   TemplatesKey,

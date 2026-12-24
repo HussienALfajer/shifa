@@ -17,7 +17,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useShell } from '../../providers.tsx';
-import { type BillingContext, billingKey, type RatesNow } from '../data.ts';
+import { type BillingContext, billingKey, type RatesNow, reportsKey } from '../data.ts';
 import { type BillingFailure, figure } from '../errors.ts';
 import { rateTable } from '../format.ts';
 import {
@@ -323,6 +323,7 @@ export function usePay(tenantId: string, ctx: BillingContext, now: RatesNow, tar
         queryClient.setQueryData(invoiceKey(tenantId, fresh.id), fresh);
       }
       void queryClient.invalidateQueries({ queryKey: billingKey(tenantId) });
+      void queryClient.invalidateQueries({ queryKey: reportsKey(tenantId) });
       setSaved(outcome.data);
       return;
     }

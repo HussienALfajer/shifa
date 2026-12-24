@@ -117,6 +117,9 @@ export const BUNDLE_COMPONENTS = [
   'TimeButton',
   'PaperRow',
   'MapBox',
+  'FigureTile',
+  'ReportChart',
+  'ReportTable',
 ] as const;
 
 /** The "Shifa Components" canvas: one sheet per component, every state, working in Play (ADR-0048). */
@@ -200,7 +203,7 @@ export async function buildBundle(out: string): Promise<void> {
     // One types file for the system: the data-display types follow the rest (without their import).
     const tail = (file: string) =>
       readFileSync(join(here, file), 'utf8').replace(/^[\s\S]*?import type[^\n]*\n/, '');
-    const parts = ['data', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'a11'];
+    const parts = ['data', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'a11', 'a12'];
     writeFileSync(
       join(dir, 'index.d.ts'),
       [

@@ -19,6 +19,8 @@ import {
   type Poster,
   type PrintedPage,
   posterHtml,
+  type ReportPaper,
+  reportHtml,
 } from '@shifa/print-templates';
 
 type BlankSheet = Schemas['BlankSheet'];
@@ -48,6 +50,8 @@ export const papersHtml = (papers: readonly [PrintedPage, ...PrintedPage[]]): st
 /** «ورقة وصفة فارغة», as many as asked for. */
 export const blankHtml = (sheet: BlankSheet, copies = 1): string =>
   blankSheetHtml(sheet, options(), copies);
+/** A report of the clinic as the server's PDF lays it out, without the logo (A-12-05). */
+export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper, null, options());
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 /** The poster whose code opens the clinic's page or one doctor's (A-11a-03). */
@@ -76,8 +80,14 @@ export async function laidOut(
   }
 }
 
-/** Prints a paper from a hidden page, which is then removed; throws when it was not printed. */
-export async function printHtml(html: string): Promise<void> {
+/**
+ * Prints a paper from a hidden page, which is then removed; throws when it was not printed. Laying
+ * it out takes a moment: nothing opens once `stillHere` says that who asked has left.
+ */
+export async function printHtml(
+  html: string,
+  stillHere: () => boolean = () => true,
+): Promise<void> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
@@ -96,6 +106,7 @@ export async function printHtml(html: string): Promise<void> {
     await laidOut(frame);
     const win = frame.contentWindow;
     if (win === null) throw new Error('the print page did not open');
+    if (!stillHere()) return;
     win.focus();
     win.print();
   } finally {

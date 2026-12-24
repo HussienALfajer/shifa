@@ -35,8 +35,9 @@ interface EventReport {
   type: 'money' | 'count';
   /** The figures' keys, each a kind of event, the first the report's columns too. */
   figures: (s: ReportScope) => string[];
-  /** What the home's card shows. */
+  /** What the home's card shows, unless `card` names another; what a group opens. */
   main: string;
+  card?: string;
   series: string[];
   /** What the groups are ordered by, largest first. */
   order: string;
@@ -100,6 +101,8 @@ export const EVENT_REPORTS: Readonly<Record<EventKey, EventReport>> = {
     type: 'count',
     figures: always('attended', 'coming', 'missed', 'cancelled', 'unbooked'),
     main: 'attended',
+    // Who still waits for a date (drawing `A12Home`), not who came.
+    card: 'unbooked',
     series: ['attended', 'missed'],
     order: 'attended',
   },
@@ -300,9 +303,10 @@ export async function eventReport(tx: Tx, s: ReportScope, key: EventKey): Promis
 export async function eventCard(tx: Tx, s: ReportScope, key: EventKey) {
   const def = EVENT_REPORTS[key];
   const sums = await sumsOf(tx, s, def.events(s), null);
-  const one = { ...def, series: [def.main] };
+  const card = def.card ?? def.main;
+  const one = { ...def, series: [card] };
   return {
-    figure: eventFigures(s, def, sums).find((f) => f.key === def.main) ?? null,
+    figure: eventFigures(s, def, sums).find((f) => f.key === card) ?? null,
     series: seriesOf(s, one, sums),
   };
 }

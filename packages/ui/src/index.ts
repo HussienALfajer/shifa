@@ -144,6 +144,12 @@ export {
 } from './empty-state/empty-state.tsx';
 export { Field, type FieldProps } from './field/field.tsx';
 export {
+  FigureTile,
+  type FigureTileProps,
+  FigureTiles,
+  type FigureTrend,
+} from './figure-tile/figure-tile.tsx';
+export {
   Form,
   FormField,
   type FormFieldControl,
@@ -278,6 +284,19 @@ export {
   type RecordListSize,
   type RecordListTool,
 } from './record-list/record-list.tsx';
+export {
+  ReportChart,
+  type ReportChartItem,
+  type ReportChartProps,
+  type ReportChartValue,
+} from './report-chart/report-chart.tsx';
+export {
+  type ReportCellTone,
+  ReportTable,
+  type ReportTableCell,
+  type ReportTableProps,
+  type ReportTableRow,
+} from './report-table/report-table.tsx';
 export {
   SegmentedControl,
   type SegmentedControlItem,
