@@ -195,6 +195,9 @@ export function wallDate(instant: string, timeZone: string): string {
     weekday: 'long',
     day: 'numeric',
     month: 'numeric',
-  }).format(new Date(instant));
+  })
+    .format(new Date(instant))
+    // The mark between day and month turns them round on a page in Arabic: «12/5» for 5/12.
+    .replaceAll('\u200f', '');
   return `${day} · ${wallClock(instant, timeZone)}`;
 }

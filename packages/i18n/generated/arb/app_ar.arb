@@ -28981,7 +28981,7 @@
   "@queueMutedBody": {
     "description": "queue.mutedBody"
   },
-  "queueMutedBy": "كتمه {name}.",
+  "queueMutedBy": "بطلب من {name}.",
   "@queueMutedBy": {
     "description": "queue.mutedBy",
     "placeholders": {
@@ -29429,7 +29429,7 @@
       }
     }
   },
-  "queueScreenMutedBy": "كتمها {name}",
+  "queueScreenMutedBy": "بطلب من {name}",
   "@queueScreenMutedBy": {
     "description": "queue.screenMutedBy",
     "placeholders": {
@@ -29939,6 +29939,15 @@
   "@queueUnheardCardNoAnswer": {
     "description": "queue.unheardCardNoAnswer"
   },
+  "queueUnheardCardNoAnswerOf": "لا رد من «{screen}». أعد النداء، أو نادِ المريض بنفسك.",
+  "@queueUnheardCardNoAnswerOf": {
+    "description": "queue.unheardCardNoAnswerOf",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
   "queueUnheardCardOffline": "«{screen}» غير متصلة. نادِ المريض بنفسك.",
   "@queueUnheardCardOffline": {
     "description": "queue.unheardCardOffline",
@@ -29955,6 +29964,15 @@
   "queueUnheardNoAnswer": "لم تؤكّد أي شاشة أنها نطقته. أعد النداء، أو نادِ المريض بنفسك.",
   "@queueUnheardNoAnswer": {
     "description": "queue.unheardNoAnswer"
+  },
+  "queueUnheardNoAnswerOf": "لا رد من «{screen}». تأكد أن التلفاز يعمل ثم أعد النداء، أو نادِ المريض بنفسك.",
+  "@queueUnheardNoAnswerOf": {
+    "description": "queue.unheardNoAnswerOf",
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
   },
   "queueUnheardOffline": "«{screen}» غير متصلة منذ {time}.",
   "@queueUnheardOffline": {
@@ -30958,6 +30976,10 @@
   "queueSetupScreensTitle": "الشاشات",
   "@queueSetupScreensTitle": {
     "description": "queueSetup.screensTitle"
+  },
+  "queueSetupSeenNow": "الآن",
+  "@queueSetupSeenNow": {
+    "description": "queueSetup.seenNow"
   },
   "queueSetupSeenRetrying": "{time} · تحاول وحدها كل {seconds} ث",
   "@queueSetupSeenRetrying": {

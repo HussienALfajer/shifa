@@ -75,7 +75,9 @@ export function soundNow(sound: Sound, status: Status): Sound['state'] {
     sound.state === 'on' || sound.state === 'blocked' || sound.state === 'downloading'
       ? sound.state
       : null;
-  return said !== null && (status === 'offline' || status === 'unpaired') ? 'unknown' : sound.state;
+  if (said !== null && (status === 'offline' || status === 'unpaired')) return 'unknown';
+  // It says that it speaks, and a call passed without a word from it: not to be trusted.
+  return said === 'on' && sound.silentSince !== null ? 'unknown' : sound.state;
 }
 
 export function ScreenSound({

@@ -149,7 +149,8 @@ export function useDeviceVoice({
         if (stopped) return;
         if (answer.status === 200 && isPlayList(answer.body)) {
           engine.offer(answer.body, answer.etag);
-        } else if (answer.status !== 304) next = DEVICE_VOICE_RULES.retryMs;
+        } else if (answer.status === 304) engine.retry();
+        else next = DEVICE_VOICE_RULES.retryMs;
       } catch {
         next = DEVICE_VOICE_RULES.retryMs;
       }

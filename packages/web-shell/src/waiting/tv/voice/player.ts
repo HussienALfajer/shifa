@@ -248,7 +248,9 @@ export class CallPlayer {
     const hearing = this.#deps.hearing();
     const quiet = (outcome: Outcome): Plan => ({ ...outcome, parts: [], volume: 0 });
     if (voice === null) return quiet({ result: 'silent', reason: 'voice_off' });
-    if (!hearing.speaks && !(isTest(item) && hearing.reason === 'quiet')) {
+    // A test is asked for by somebody who listens: only the voice off, or muted, keeps it silent.
+    const tested = isTest(item) && !hearing.speaks && hearing.reason !== 'muted';
+    if (!hearing.speaks && !tested) {
       return quiet({ result: 'silent', reason: hearing.reason });
     }
     const ready = await speaker.ready();

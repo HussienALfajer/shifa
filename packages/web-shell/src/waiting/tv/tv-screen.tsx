@@ -177,7 +177,8 @@ export function TvScreen({ state, polling, failed, test, voice }: TvScreenProps)
                 // A column's place on the page is its identity; labels may repeat.
                 key={`${String(i)}-${c.label}`}
                 room={c.label}
-                doctor={c.doctorName ?? undefined}
+                // A screen that shows doctors is labelled with their name already.
+                doctor={c.doctorName === c.label ? undefined : (c.doctorName ?? undefined)}
                 now={c.nowNumber}
                 nowLabel={
                   c.state === 'before' && c.startsAt !== null

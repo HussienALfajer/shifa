@@ -630,3 +630,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).
 - **A screen whose sound flaps** (`on`, `blocked`, `on`…) signals the board at each change, up to 60 a minute (security review): hold these signals to one every few seconds per screen.
 - **An unknown key in `plan_feature`** makes a running earlier instance refuse every plan limit (both reviews): warn and skip it when resolving, keep the refusal at the start.
+
+## From slice A-10-04 (the speaking screen)
+- **The reception's window is fed only while «الدور اليوم» is open:** on another page of the same browser it keeps the last numbers and gets no call. Host it above the pages, or say so in the window.
+- **The TV shows a doctor's name twice** when the screen shows doctors and the branch's label is doctor and room (A-05): show the room under the name.
+- **Who runs the whole board** is guessed from the roles in the browser: a doctor who is also receptionist in a clinic with «my patients only» sees mute and sound-test buttons that the API refuses. Let `GET /queue/today` say it.
+- **A TV paired today** reports the calls made before it was paired as «late»: the call log would show them so.
+- **«الدور اليوم» on a wide desktop:** the header and the search leave the cards low on the page, and the strip's third column stays empty with two screens (critic, both older than this slice).

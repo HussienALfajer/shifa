@@ -10,6 +10,7 @@ import { type ScreenClientFactory, useDeviceScreen } from './screen-source.ts';
 import { TvPairing } from './tv-pairing.tsx';
 import { TvFrame, TvMiddle, TvScreen, TvTest } from './tv-screen.tsx';
 import type { VoiceEngine } from './voice/engine.ts';
+import { DEVICE_SCOPE, forgetReports, openVoiceStore } from './voice/store.ts';
 import { useDeviceVoice, type VoiceParts } from './voice/use-voice.ts';
 
 export type { ScreenClientLike } from './screen-source.ts';
@@ -109,11 +110,13 @@ export function TvApp({
   const t = useWaitingText();
   const [token, setToken] = useState(() => readToken(storage));
   const [revoked, setRevoked] = useState(false);
+  const storeOf = voiceParts?.store;
   const onRevoked = useCallback(() => {
     writeToken(storage, null);
     setRevoked(true);
     setToken(null);
-  }, [storage]);
+    void forgetReports((storeOf ?? openVoiceStore)(), DEVICE_SCOPE);
+  }, [storage, storeOf]);
   const onPaired = useCallback(
     (next: string) => {
       writeToken(storage, next);

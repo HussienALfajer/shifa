@@ -89,7 +89,11 @@ export function scaleFor(width: number, height: number): number {
 export function isPlayList(value: unknown): value is PlayList {
   if (typeof value !== 'object' || value === null) return false;
   const { packVersion, clips } = value as Partial<Record<keyof PlayList, unknown>>;
-  return typeof packVersion === 'string' && typeof clips === 'object' && clips !== null;
+  if (typeof packVersion !== 'string' || typeof clips !== 'object' || clips === null) return false;
+  // The hash becomes a path of the API.
+  return Object.values(clips as Record<string, { sha256?: unknown } | null>).every(
+    (clip) => typeof clip?.sha256 === 'string' && /^[0-9a-f]{64}$/.test(clip.sha256),
+  );
 }
 
 /** A screen state as the API or the reception window sends it, checked before it is drawn. */

@@ -76,6 +76,7 @@
   "showsRooms": "{names} (تسمية الغرفة)",
   "lastSeen": "آخر ظهور",
   "neverSeen": "لم تظهر بعد",
+  "seenNow": "الآن",
   "seenRetrying": "{time} · تحاول وحدها كل {seconds} ث",
   "lastCall": "آخر نداء",
   "lastCallValue": "{number} إلى {label}، {time}",

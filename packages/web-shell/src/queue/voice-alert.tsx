@@ -32,16 +32,18 @@ export function callNoticeText(unheard: Unheard, day: QueueToday, text: QueueTex
         ? fault
           ? text('unheardCardBlocked', { screen: nameOf(fault, text) })
           : text('unheardCardBlockedAny')
-        : text('unheardCardNoAnswer');
+        : fault
+          ? text('unheardCardNoAnswerOf', { screen: nameOf(fault, text) })
+          : text('unheardCardNoAnswer');
   if (!unheard.again) return why;
   return `${text('unheardAgain', { time: wallClock(unheard.at, day.timeZone) })} ${why}`;
 }
 
 /** Whether opening the reception's window would speak now: its switch, and it is not open yet. */
-const windowHelps = (day: QueueToday, windowOpen: boolean) =>
-  !windowOpen && day.voice.window?.speaks === true;
+const windowHelps = (day: QueueToday, canOpenWindow: boolean) =>
+  canOpenWindow && day.voice.window?.speaks === true;
 
-function alertText(unheard: Unheard, day: QueueToday, windowOpen: boolean, text: QueueText) {
+function alertText(unheard: Unheard, day: QueueToday, canOpenWindow: boolean, text: QueueText) {
   const { cause } = unheard;
   const fault = faultOf(day, cause);
   const time = fault?.since ? wallClock(fault.since, day.timeZone) : null;
@@ -50,12 +52,16 @@ function alertText(unheard: Unheard, day: QueueToday, windowOpen: boolean, text:
       ? text('unheardBlocked', { screen: nameOf(fault, text), time })
       : text('unheardBlockedAny');
   }
-  if (cause !== 'offline') return text('unheardNoAnswer');
+  if (cause !== 'offline') {
+    return fault
+      ? text('unheardNoAnswerOf', { screen: nameOf(fault, text) })
+      : text('unheardNoAnswer');
+  }
   const why =
     fault && time !== null
       ? text('unheardOffline', { screen: nameOf(fault, text), time })
       : text('unheardOfflineAny');
-  return `${why} ${text(windowHelps(day, windowOpen) ? 'unheardOpenWindow' : 'unheardSelf')}`;
+  return `${why} ${text(windowHelps(day, canOpenWindow) ? 'unheardOpenWindow' : 'unheardSelf')}`;
 }
 
 function Bar({
@@ -100,7 +106,7 @@ export function VoiceAlerts({
   day,
   now,
   text,
-  windowOpen,
+  canOpenWindow,
   isBusy,
   onRecall,
   onOpenWindow,
@@ -110,7 +116,7 @@ export function VoiceAlerts({
   day: QueueToday;
   now: number;
   text: QueueText;
-  windowOpen: boolean;
+  canOpenWindow: boolean;
   isBusy: (queueId: string) => boolean;
   onRecall: (card: QueueCard) => void;
   onOpenWindow: () => void;
@@ -134,7 +140,7 @@ export function VoiceAlerts({
   if (newest) {
     const { card, unheard } = newest;
     const words = [
-      alertText(unheard, day, windowOpen, text),
+      alertText(unheard, day, canOpenWindow, text),
       ...(unheard.again ? [text('unheardAgain', { time: wallClock(unheard.at, zone) })] : []),
       ...(others.length > 0
         ? [
@@ -148,7 +154,7 @@ export function VoiceAlerts({
           ]
         : []),
     ];
-    const openFirst = unheard.cause === 'offline' && windowHelps(day, windowOpen);
+    const openFirst = unheard.cause === 'offline' && windowHelps(day, canOpenWindow);
     unheardBar = (
       <Bar
         testId="queue-unheard"

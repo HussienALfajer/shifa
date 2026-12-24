@@ -182,7 +182,9 @@ export function ScreenCard({
                           time: wallClock(screen.lastSeenAt, zone),
                           seconds: 15,
                         })
-                      : wallClock(screen.lastSeenAt, zone),
+                      : screen.status === 'online'
+                        ? text('seenNow')
+                        : wallClock(screen.lastSeenAt, zone),
               },
               {
                 id: 'call',
@@ -235,9 +237,14 @@ export function ScreenCard({
 
 /** «28/11» in the branch's zone. */
 function day(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('ar-SY-u-nu-latn', {
-    timeZone,
-    day: 'numeric',
-    month: 'numeric',
-  }).format(new Date(instant));
+  return (
+    new Intl.DateTimeFormat('ar-SY-u-nu-latn', {
+      timeZone,
+      day: 'numeric',
+      month: 'numeric',
+    })
+      .format(new Date(instant))
+      // The mark between day and month turns them round on a page in Arabic: «12/28» for 28/12.
+      .replaceAll('\u200f', '')
+  );
 }

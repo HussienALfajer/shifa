@@ -65,6 +65,10 @@ describe('the screen at fault', () => {
     const shows = { ...other, sound: sound('show_only') };
     expect(faultOf({ screens: [off, shows], voice }, 'offline')?.name).toBe(HALL.name);
     expect(faultOf({ screens: [off], voice }, 'no_answer')).toBeNull();
+    // Connected, says that it speaks, and answered nothing.
+    const mute = { ...silent, status: 'online' as const };
+    expect(faultOf({ screens: [HALL, mute], voice }, 'no_answer')?.name).toBe('شاشة المدخل');
+    expect(faultOf({ screens: [HALL], voice }, 'no_answer')).toBeNull();
   });
 
   it('is the reception’s own window when that one is blocked', () => {

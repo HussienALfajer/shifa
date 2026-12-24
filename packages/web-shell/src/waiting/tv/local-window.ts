@@ -47,7 +47,9 @@ export function useLocalWindow(branchId: string, parts?: VoiceParts): LocalWindo
         case 'reported':
           void engine.current?.sent(message.callIds);
           break;
+        // The reception reaches the server again.
         case 'ask':
+          engine.current?.retry();
           report();
           break;
         case 'test':

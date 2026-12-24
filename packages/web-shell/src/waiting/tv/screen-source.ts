@@ -97,8 +97,12 @@ export function useDeviceScreen({
       );
     };
 
+    let asked = 0;
+    let drawn = 0;
     const read = async (): Promise<void> => {
       clearTimeout(next);
+      asked += 1;
+      const mine = asked;
       try {
         const { status, body } = await publicFetch(
           live ? '/screen/state?live=true' : '/screen/state',
@@ -113,7 +117,11 @@ export function useDeviceScreen({
           return;
         }
         if (status !== 200 || !isScreenState(body)) throw new Error(String(status));
-        setState(body);
+        // Two signals close together: the answer to the older question may land last.
+        if (mine > drawn) {
+          drawn = mine;
+          setState(body);
+        }
         setFailed(false);
       } catch {
         if (stopped) return;

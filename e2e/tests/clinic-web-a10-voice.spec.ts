@@ -49,12 +49,14 @@ async function enrol(page: Page) {
 /** Counts the sounds the pages of `context` start. */
 const countSounds = (context: BrowserContext) =>
   context.addInitScript(() => {
-    const heard = window as unknown as { played: number };
+    const heard = window as unknown as { played: number; starts: number[] };
     heard.played = 0;
+    heard.starts = [];
     // eslint-disable-next-line @typescript-eslint/unbound-method -- called on its own node below
     const { start } = AudioBufferSourceNode.prototype;
     AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...args) {
       heard.played += 1;
+      heard.starts.push(Date.now());
       start.apply(this, args);
     };
   });
@@ -78,6 +80,14 @@ const waitForPress = (context: BrowserContext) =>
       }
     };
   });
+/** Milliseconds from the press at `callsAt` to the first sound after it. */
+const soundAfter = (page: Page, callsAt: number) =>
+  page.evaluate(
+    (from) =>
+      ((window as unknown as { starts: number[] }).starts.find((at) => at >= from) ?? Infinity) -
+      from,
+    callsAt,
+  );
 const played = (page: Page) =>
   page.evaluate(() => (window as unknown as { played: number }).played);
 
@@ -115,6 +125,7 @@ test.beforeAll(async ({ browser }) => {
 
   ownerContext = await open({ width: 1440, height: 1000 });
   await countSounds(ownerContext);
+  await waitForPress(ownerContext);
   owner = await ownerContext.newPage();
   const clinic = seeded().clinics[26]?.owner;
   if (!clinic) throw new Error('the twenty-seventh seeded clinic is missing');
@@ -165,10 +176,12 @@ async function openBoard() {
 }
 
 /** Presses «التالي» and answers the number it called. */
+let pressedAt = 0;
 async function callNext(): Promise<string> {
   const next = card(owner).getByRole('button', { name: /^التالي: \d+$/ });
   const number = /\d+/.exec((await next.textContent()) ?? '')?.[0] ?? '';
   expect(number).not.toBe('');
+  pressedAt = Date.now();
   await next.click();
   // Called less than a minute after the last one: asked once.
   const sure = owner.getByRole('alertdialog').getByRole('button').first();
@@ -177,7 +190,10 @@ async function callNext(): Promise<string> {
     .getByRole('button', { name: `إعادة نداء ${number}` })
     .first();
   await expect(recall.or(sure).first()).toBeVisible();
-  if (await sure.isVisible()) await sure.click();
+  if (await sure.isVisible()) {
+    pressedAt = Date.now();
+    await sure.click();
+  }
   await expect(recall).toBeVisible();
   return number;
 }
@@ -213,6 +229,8 @@ test('(1) no sound until the TV is pressed once; then a call is played and heard
   await lookAtScreen(tv, 'a10-tv-call');
   // The chime, «الرقم», the number and the room: more than one sound.
   await expect.poll(() => played(tv)).toBeGreaterThan(before + 2);
+  // Within 2 s of the press on a local network (criterion 13).
+  expect(await soundAfter(tv, pressedAt)).toBeLessThan(2000);
   await expect(cell('شاشة الصالة')).toContainText(`آخر نداء ${number}، سُمع`, {
     timeout: CONFIRM_MS,
   });
@@ -275,6 +293,11 @@ test('(4) without internet the second window speaks, and the server learns of it
   // the sounds all the same.
   await expect(cell('نافذة الاستقبال')).toContainText('للعرض فقط', { timeout: 15_000 });
   await expect.poll(() => soundsKept(window), { timeout: 60_000 }).toBe('2026.1');
+  // It asks for its one press now, not when the first call without internet is lost to it.
+  await window.locator('[data-slot="tv-tap"]').click();
+  await expect(window.locator('[data-slot="tv-tap"]')).toHaveCount(0);
+  await expect.poll(() => played(window)).toBeGreaterThan(0);
+  await window.waitForTimeout(6000);
 
   await ownerContext.setOffline(true);
   for (const page of [owner, window]) {
@@ -289,6 +312,8 @@ test('(4) without internet the second window speaks, and the server learns of it
   const number = await callNext();
   await expect(window.locator('[data-slot="call-flash"]')).toContainText(number);
   await expect.poll(() => played(window)).toBeGreaterThan(before + 2);
+  // Within 1 s on the same device (criterion 13).
+  expect(await soundAfter(window, pressedAt)).toBeLessThan(1000);
   await look(owner, 'a10-board-offline');
 
   await window.waitForTimeout(6000);
