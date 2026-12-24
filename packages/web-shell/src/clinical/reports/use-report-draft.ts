@@ -7,6 +7,7 @@ import type { DocumentsKey, ReportsKey } from '@shifa/i18n';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
+import { useAlerts } from '../chart/data.ts';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
 import type { Printable } from '../documents/paper.tsx';
 import { type Printing, printedOnce, usePrintDocument } from '../documents/use-print.ts';
@@ -44,6 +45,19 @@ export function useReportSaver(draft: ReportPageData['report']) {
     };
   }, [saver]);
   return { saver, view };
+}
+
+/** The chart's alerts, read again once an answer shows other allergies than the page opened with. */
+export function useAlertsNow(tenantId: string, read: ReportPageData, view: ReportView) {
+  const { data, refetch } = useAlerts(tenantId, read.patient.id, false);
+  const now = allergyKey(view.draft.prefill);
+  const seen = useRef(now);
+  useEffect(() => {
+    if (seen.current === now) return;
+    seen.current = now;
+    void refetch();
+  }, [now, refetch]);
+  return data?.alerts ?? read.alerts;
 }
 
 /** The recorded allergies the letter leaves out, as far as this screen knows. */

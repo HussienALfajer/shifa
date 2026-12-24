@@ -149,7 +149,7 @@ export const REPORT_HEAD = (kind: Kind, extra: Partial<Schemas['DocumentHead']> 
 export interface ReportServer {
   api: FakeApi;
   /** As the server holds it; a test may change it as another device, or the chart, would. */
-  held: { report: Draft };
+  held: { report: Draft; alerts: Schemas['PatientAlerts']['alerts'] };
   saves: () => SaveRequestOf[];
   issues: () => Schemas['IssueReportRequest'][];
 }
@@ -161,7 +161,7 @@ export function reportServer(
   role: A07Role = 'doctor',
 ): ReportServer {
   const api = a07Api(role);
-  const held = { report: shown };
+  const held = { report: shown, alerts: visit().alerts };
   const { kind } = shown;
   const head = REPORT_HEAD(kind);
   api.answers[REPORT_API] = (body) => {
@@ -179,6 +179,8 @@ export function reportServer(
     );
     return json(200, held.report);
   };
+  api.answers[REPORT_ALERTS_API] = () =>
+    json(200, { patient: visit().patient, alerts: held.alerts });
   api.answers[REPORT_ISSUE_API] = () => json(200, head);
   api.answers[`${documentApi(head.id)}/prints`] = () =>
     json(200, {

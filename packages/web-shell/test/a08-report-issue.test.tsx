@@ -138,6 +138,10 @@ describe('a referral and the chart’s allergies', () => {
       const { seen } = IssueReportRequest.parse(body);
       if (seen?.allergies.length !== 2) {
         held.report = report('referral', LETTER, { prefill: two });
+        held.alerts = held.alerts.flatMap((a) => [
+          a,
+          { ...a, label: ASPIRIN_ITEM.agent, historyItemId: ASPIRIN_ITEM.historyItemId },
+        ]);
         return errorAnswer(409, 'stale', { reportDraft: held.report });
       }
       return real ? real(body, url) : json(200, {});
@@ -152,6 +156,9 @@ describe('a referral and the chart’s allergies', () => {
     const server = await changed();
     expect(wordsOf('allergy-changed')).toContain('أسبرين: ضيق تنفس (شديدة)');
     expect(wordsOf('allergy-changed')).toContain('لم يصدر شيء');
+    // Over the letter too, among the chart's alerts.
+    const alerts = () => one('[aria-label="تنبيهات المريض"]').textContent;
+    await until(() => alerts().includes('أسبرين'), 'the new alert');
     expect(chip('إصدار فقط').disabled).toBe(true);
     await click(chip('خذها من الملف'));
     expect(area('الحساسية').value).toContain('أسبرين');

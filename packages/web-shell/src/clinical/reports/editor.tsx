@@ -28,7 +28,7 @@ import {
 import type { FormProps } from './parts.tsx';
 import type { ReportSaver, ReportView } from './report-saver.ts';
 import { KIND_WORD, type ReportText, useReportText } from './text.ts';
-import { useIssueReport, useReportSaver } from './use-report-draft.ts';
+import { useAlertsNow, useIssueReport, useReportSaver } from './use-report-draft.ts';
 
 /** How long the words rest before the paper is drawn again. */
 const DRAW_MS = 500;
@@ -195,6 +195,7 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
   const { draft, state } = view;
   const { kind, visit, patientId } = draft;
   const visitId = visit?.id ?? null;
+  const alerts = useAlertsNow(tenantId, read, view);
   const issued = issuing.phase === 'issued';
   const closed = state.kind === 'refused' && state.why !== 'invalid';
   const saved = savedWords(text, view, read, online);
@@ -226,7 +227,7 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
     <div data-testid="report" data-state={state.kind} className="flex flex-col gap-5">
       <ReportHead
         patient={read.patient}
-        alerts={read.alerts}
+        alerts={alerts}
         visitId={visitId}
         title={text(KIND_WORD[kind])}
       />

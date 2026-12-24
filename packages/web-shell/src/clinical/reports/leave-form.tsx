@@ -77,6 +77,7 @@ export function LeaveForm(form: FormProps) {
           }}
         />
         <NumberInput
+          className="w-(--shifa-width-37-5)"
           label={text('leaveCount')}
           required
           disabled={locked}
