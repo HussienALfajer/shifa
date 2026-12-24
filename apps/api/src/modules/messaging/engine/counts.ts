@@ -2,9 +2,9 @@
 // integers only. "Waiting" is what should have left by now; a reminder of next week waits for its
 // own hour and is counted under its event alone.
 import { message, messageAttempt, messagingDaily, type Tx } from '@shifa/db';
-import { and, asc, count, eq, gt, lte } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, lte } from 'drizzle-orm';
 import { damascusDay } from '../../usage/index.ts';
-import { HOURLY_CAP } from './timing.ts';
+import { HOURLY_CAP, PHONE_CAP } from './timing.ts';
 
 const HOUR = 3_600_000;
 
@@ -21,6 +21,22 @@ export async function sentLastHour(tx: Tx, now: Date): Promise<Date[]> {
     )
     .orderBy(asc(messageAttempt.startedAt));
   return rows.map((r) => r.at);
+}
+
+/** The phones that had all the messages one phone gets in an hour. */
+export async function fullPhones(tx: Tx, now: Date): Promise<ReadonlySet<string | null>> {
+  const rows = await tx
+    .select({ phone: messageAttempt.phoneE164 })
+    .from(messageAttempt)
+    .where(
+      and(
+        eq(messageAttempt.channel, 'whatsapp'),
+        gt(messageAttempt.startedAt, new Date(now.getTime() - HOUR)),
+      ),
+    )
+    .groupBy(messageAttempt.phoneE164)
+    .having(gte(count(), PHONE_CAP));
+  return new Set(rows.map((r) => r.phone));
 }
 
 export async function sendingCounts(

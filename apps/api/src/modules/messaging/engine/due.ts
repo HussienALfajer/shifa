@@ -2,29 +2,19 @@
 // ADR-0036, ADR-0064), in one transaction that holds the clinic's WhatsApp row: what is no longer
 // true is dropped, what no channel carries becomes a task, and at most one message is claimed to be
 // sent. The appointment, the chart's phone, its opt-in and the installment are read now, not when
-// the message was planned. Nothing is sent here: the gateway is called after the commit.
-import type { WhatsAppStateName } from '@shifa/contracts';
-import {
-  appointment,
-  message,
-  messageAttempt,
-  queueDelay,
-  type TaskReason,
-  type Tx,
-  tenant,
-  whatsappOptIn,
-} from '@shifa/db';
+// the message was planned. Nothing is sent here: the gateway is called after the commit, and asks
+// once more (`stillToSend`), as other work of the clinic may have gone before it.
+import { message, messageAttempt, type TaskReason, type Tx, tenant } from '@shifa/db';
 import { and, asc, desc, eq, inArray, lte } from 'drizzle-orm';
-import { featureOn } from '../../entitlements/index.ts';
-import { WHATSAPP_FEATURE } from '../opt-ins.ts';
-import { platformStop, type SessionRow, sessionRow } from '../session-store.ts';
-import { stateName } from '../state.ts';
+import type { SessionRow } from '../session-store.ts';
 import { zonesOf } from './appointments.ts';
+import { type Carrier, carrierOf, lateReason, refusalOf, wordsOf } from './carrier.ts';
 import { type ChartFacts, chartFacts, textFacts, textOf } from './content.ts';
-import { sentLastHour } from './counts.ts';
+import { fullPhones, sentLastHour } from './counts.ts';
 import { drop, type MessageRow, toTasks } from './ledger.ts';
 import type { AppDevice, InstallmentsPort, PatientAppPort } from './ports.ts';
 import { HOURLY_CAP, isQuiet, postponed } from './timing.ts';
+import { sortTruth } from './truth.ts';
 
 /** How long messages wait for a gateway that is away before members take over. */
 const GATEWAY_WAIT = 30 * 60_000;
@@ -51,59 +41,6 @@ export interface Look {
   claimed: Claimed[];
   /** How many became a member's task. */
   tasks: number;
-}
-
-/** How the clinic's WhatsApp stands for a message now. */
-export interface Carrier {
-  session: SessionRow | null;
-  state: WhatsAppStateName;
-}
-
-export async function carrierOf(
-  tx: Tx,
-  tenantId: string,
-  now: Date,
-  { lock = false } = {},
-): Promise<Carrier> {
-  const session = await sessionRow(tx, { lock });
-  const included = await featureOn(tx, tenantId, WHATSAPP_FEATURE, now);
-  const stopped = included && (await platformStop(tx)) !== null;
-  return { session, state: stateName(session, { included, stopped, now }) };
-}
-
-/** What the phones said to the clinic's number, or to an earlier one for those who said stop. */
-export async function wordsOf(
-  tx: Tx,
-  phones: readonly string[],
-  number: string | null,
-): Promise<ReadonlyMap<string, 'on' | 'stopped'>> {
-  const asked = [...new Set(phones)];
-  if (asked.length === 0) return new Map();
-  const rows = await tx
-    .select({
-      phone: whatsappOptIn.phoneE164,
-      number: whatsappOptIn.numberE164,
-      state: whatsappOptIn.state,
-    })
-    .from(whatsappOptIn)
-    .where(inArray(whatsappOptIn.phoneE164, asked));
-  const words = new Map<string, 'on' | 'stopped'>();
-  for (const row of rows) {
-    if (row.number === number) words.set(row.phone, row.state);
-    // Who stopped the messages of the number before wants no message from a member's phone either.
-    else if (row.state === 'stopped' && !words.has(row.phone)) words.set(row.phone, 'stopped');
-  }
-  return words;
-}
-
-/** Why a chart gets no message by itself; null when WhatsApp may carry one. */
-export function refusalOf(
-  word: 'on' | 'stopped' | undefined,
-  state: WhatsAppStateName,
-): Extract<TaskReason, 'opted_out' | 'whatsapp_stopped' | 'no_opt_in'> | null {
-  if (word === 'stopped') return 'opted_out';
-  if (state !== 'linked') return 'whatsapp_stopped';
-  return word === 'on' ? null : 'no_opt_in';
 }
 
 /** Ends what the clinic has due; `claim`: and takes the next to send. */
@@ -155,8 +92,7 @@ export async function lookAt(
     if (chart === undefined) continue;
     const refusal = refusalOf(words.get(chart.phone), carrier.state);
     if (row.latestAt <= now) {
-      const asked = refusal === 'opted_out' || refusal === 'no_opt_in' ? refusal : 'too_late';
-      tasks.push({ row, reason: asked });
+      tasks.push({ row, reason: lateReason(refusal) });
       continue;
     }
     const of = ports.pushOn ? (accounts.get(chart.phone) ?? []) : [];
@@ -180,7 +116,7 @@ export async function lookAt(
   }
   const made = await toTasks(tx, tasks, now);
   if (!claim) return { claimed: [], tasks: made };
-  const next = (await hasTurn(tx, carrier.session, now)) ? sends.slice(0, 1) : [];
+  const next = await nextToSend(tx, carrier.session, sends, now);
   const claimed = await claimAll(tx, tenantId, { pushes, sends: next, carrier }, now);
   return { claimed, tasks: made };
 }
@@ -197,17 +133,26 @@ const waitsForGateway = ({ session, state }: Carrier, now: Date): boolean =>
   session.gatewayDownAt !== null &&
   now.getTime() - session.gatewayDownAt.getTime() < GATEWAY_WAIT;
 
-/** One at a time, a gap between two, and no more than the hour allows (ADR-0036). */
-async function hasTurn(tx: Tx, session: SessionRow | null, now: Date): Promise<boolean> {
-  if (session === null) return false;
-  if (session.nextSendAt !== null && session.nextSendAt > now) return false;
+/**
+ * One at a time, a gap between two, and no more than the hour allows, for the clinic (ADR-0036) and
+ * for one phone: a phone that had its share waits, and those behind it go first.
+ */
+async function nextToSend(
+  tx: Tx,
+  session: SessionRow | null,
+  sends: readonly Ready[],
+  now: Date,
+): Promise<Ready[]> {
+  if (session === null || sends.length === 0) return [];
+  if (session.nextSendAt !== null && session.nextSendAt > now) return [];
   const [busy] = await tx
     .select({ id: message.id })
     .from(message)
     .where(and(eq(message.state, 'sending'), eq(message.channel, 'whatsapp')))
     .limit(1);
-  if (busy) return false;
-  return (await sentLastHour(tx, now)).length < HOURLY_CAP;
+  if (busy || (await sentLastHour(tx, now)).length >= HOURLY_CAP) return [];
+  const full = await fullPhones(tx, now);
+  return sends.filter((s) => !full.has(s.chart.phone)).slice(0, 1);
 }
 
 /** `inbox:<id>` and `push:<id>` of the messages the app already has. */
@@ -313,71 +258,32 @@ async function claimAll(
   return claimed;
 }
 
-/** What still holds, and why the rest does not (criterion 3). */
-async function sortTruth(tx: Tx, due: readonly MessageRow[], installments: InstallmentsPort) {
-  const live: MessageRow[] = [];
-  const stale = new Map<'changed' | 'settled' | 'replaced', MessageRow[]>([
-    ['changed', []],
-    ['settled', []],
-    ['replaced', []],
-  ]);
-  const ids = due.flatMap((r) => (r.appointmentId === null ? [] : [r.appointmentId]));
-  const appointments =
-    ids.length === 0
-      ? []
-      : await tx
-          .select()
-          .from(appointment)
-          .where(inArray(appointment.id, [...new Set(ids)]));
-  const byId = new Map(appointments.map((a) => [a.id, a]));
-  const cleared = await clearedDelays(tx, due);
-  const days = [
-    ...new Set(due.flatMap((r) => (r.event === 'installment' && r.dueDay ? [r.dueDay] : []))),
-  ];
-  const owed = new Set<string>();
-  for (const day of days) {
-    const charts = due.filter((r) => r.dueDay === day).map((r) => r.patientId);
-    for (const o of await installments.due(tx, day, charts)) owed.add(`${o.patientId}:${day}`);
-  }
-  for (const row of due) {
-    if (row.event === 'installment') {
-      const holds = owed.has(`${row.patientId}:${row.dueDay ?? ''}`);
-      (holds ? live : stale.get('settled'))?.push(row);
-      continue;
-    }
-    if (row.appointmentId === null) {
-      live.push(row);
-      continue;
-    }
-    const now = byId.get(row.appointmentId);
-    const same =
-      now !== undefined &&
-      now.startsAt.getTime() === row.subjectAt?.getTime() &&
-      now.queueNumber === row.queueNumber;
-    const wanted =
-      row.event === 'cancelled'
-        ? now?.status === 'cancelled'
-        : now?.status === 'booked' || now?.status === 'confirmed';
-    if (!same || !wanted) stale.get('changed')?.push(row);
-    else if (row.delayId !== null && cleared.has(row.delayId)) stale.get('replaced')?.push(row);
-    else live.push(row);
-  }
-  return { live, stale };
-}
-
-/** The delays among `rows` after which another was recorded for the same shift. */
-async function clearedDelays(tx: Tx, rows: readonly MessageRow[]): Promise<ReadonlySet<string>> {
-  const ids = [...new Set(rows.flatMap((r) => (r.delayId === null ? [] : [r.delayId])))];
-  if (ids.length === 0) return new Set();
-  const own = await tx
-    .select({ id: queueDelay.id, queueId: queueDelay.queueId })
-    .from(queueDelay)
-    .where(inArray(queueDelay.id, ids));
-  const newest = await tx
-    .selectDistinctOn([queueDelay.queueId], { id: queueDelay.id, queueId: queueDelay.queueId })
-    .from(queueDelay)
-    .where(inArray(queueDelay.queueId, [...new Set(own.map((o) => o.queueId))]))
-    .orderBy(queueDelay.queueId, desc(queueDelay.at));
-  const last = new Set(newest.map((n) => n.id));
-  return new Set(ids.filter((id) => !last.has(id)));
+/**
+ * Asked right before the gateway is called: the claim may have waited behind other work of the
+ * clinic. True holds the message for two minutes more. Taken by a member since then, it is left to
+ * them; anything else that changed puts it back for the next look, which says why it does not go.
+ */
+export async function stillToSend(
+  tx: Tx,
+  tenantId: string,
+  { row: { id }, attemptId, phoneE164 }: Claimed,
+  installments: InstallmentsPort,
+  now: Date,
+): Promise<boolean> {
+  const { session, state } = await carrierOf(tx, tenantId, now, { lock: true });
+  const [row] = await tx
+    .select()
+    .from(message)
+    .where(and(eq(message.id, id), eq(message.state, 'sending')))
+    .for('update');
+  if (!row) return false;
+  const { live } = await sortTruth(tx, [row], installments);
+  const words = await wordsOf(tx, [phoneE164], session?.numberE164 ?? null);
+  const goes = live.length === 1 && refusalOf(words.get(phoneE164), state) === null;
+  if (!goes) await tx.delete(messageAttempt).where(eq(messageAttempt.id, attemptId));
+  await tx
+    .update(message)
+    .set(goes ? { updatedAt: now } : { state: 'waiting', channel: null, updatedAt: now })
+    .where(eq(message.id, id));
+  return goes;
 }

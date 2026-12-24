@@ -91,13 +91,33 @@ export async function drop(
   rows: readonly Pick<MessageRow, 'id' | 'branchId'>[],
   reason: DropReason | TaskReason,
   now: Date,
+  from: readonly MessageRowState[] = ['waiting', 'manual'],
 ): Promise<void> {
   if (rows.length === 0) return;
   const ids = rows.map((r) => r.id);
   await tx
     .update(message)
     .set({ state: 'dropped', reason, updatedAt: now })
-    .where(and(inArray(message.id, ids), inArray(message.state, ['waiting', 'manual'])));
+    .where(and(inArray(message.id, ids), inArray(message.state, [...from])));
+  await closeTasks(tx, ids, now);
+}
+
+/**
+ * Sends that did not succeed, of what is of no use any more (`why`): nobody is asked to repeat
+ * them. One that may have left stays "maybe". None is left as being sent, which would hold the
+ * clinic's turn.
+ */
+export async function endSends(
+  tx: Tx,
+  rows: readonly MessageRow[],
+  { failure, why, now }: { failure: TaskReason; why: DropReason; now: Date },
+): Promise<void> {
+  if (failure !== 'maybe_sent') {
+    await drop(tx, rows, why, now, ['waiting', 'manual', 'sending', 'sent']);
+    return;
+  }
+  const ids = rows.map((r) => r.id);
+  await moveTo(tx, ids, { state: 'maybe', reason: failure, now });
   await closeTasks(tx, ids, now);
 }
 
@@ -133,12 +153,10 @@ export async function toTasks(
   now: Date,
 ): Promise<number> {
   const over = items.filter(({ row }) => row.endsAt <= now);
-  await drop(
-    tx,
-    over.map((i) => i.row),
-    'expired',
-    now,
-  );
+  for (const failure of new Set(over.map((i) => i.reason))) {
+    const rows = over.filter((i) => i.reason === failure).map((i) => i.row);
+    await endSends(tx, rows, { failure, why: 'expired', now });
+  }
   const live = items.filter(({ row }) => row.endsAt > now);
   for (const reason of new Set(live.map((i) => i.reason))) {
     const of = live.filter((i) => i.reason === reason);

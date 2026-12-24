@@ -25,7 +25,7 @@ import { Background } from '../background.ts';
 import { type SendOutcome, sessionOf, WhatsAppGateway } from '../gateway.ts';
 import { sessionRow } from '../session-store.ts';
 import { GATEWAY } from '../tokens.ts';
-import { type Claimed, type Look, lookAt, type Ports } from './due.ts';
+import { type Claimed, type Look, lookAt, type Ports, stillToSend } from './due.ts';
 import { planInstallments } from './installments.ts';
 import { endLostSends, recordPush, recordSend } from './outcome.ts';
 import {
@@ -145,7 +145,7 @@ export class MessageEngine {
       const now = this.clock.now();
       // First the clinic's row, then its messages: the order of every writer here.
       await sessionRow(tx, { lock: true });
-      await endLostSends(tx, now);
+      await endLostSends(tx, this.#ports.installments, now);
       await forget(tx, now);
       return lookAt(tx, tenantId, this.#ports, now, { claim: true });
     });
@@ -171,12 +171,21 @@ export class MessageEngine {
 
   async #send(tenantId: string, one: Claimed): Promise<void> {
     const to = { phoneE164: one.phoneE164 };
+    const { installments } = this.#ports;
+    const goes = await this.tenants.run(gatewayScope({ tenantId }), (tx) =>
+      stillToSend(tx, tenantId, one, installments, this.clock.now()),
+    );
+    if (!goes) return;
     const sent: SendOutcome =
       this.gateway === null
         ? { kind: 'failed' }
         : await this.gateway.send('clinics', sessionOf(tenantId), to, one.text);
     await this.tenants.run(gatewayScope({ tenantId }), (tx) =>
-      recordSend(tx, one, sent, { now: this.clock.now(), random: randomInt(1000) / 1000 }),
+      recordSend(tx, one, sent, {
+        now: this.clock.now(),
+        random: randomInt(1000) / 1000,
+        installments,
+      }),
     );
   }
 

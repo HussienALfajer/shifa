@@ -22,7 +22,7 @@ Two WAHA containers: one holds the platform's number, which verifies phones; the
 
 ## What leaves, and when
 - The API's own worker looks every 5 seconds ([ADR-0064](../adr/0064-message-table-as-the-queue.md)); without the `WHATSAPP_*` keys it still runs, and what is due becomes a task for reception.
-- One message at a time per clinic, 20 to 60 seconds between two, at most 30 an hour, none from 21:00 to 08:00 on the branch's clock. With the gateway away for 30 minutes, what waits becomes tasks.
+- One message at a time per clinic, 20 to 60 seconds between two, at most 30 an hour and 6 to one phone, none from 21:00 to 08:00 on the branch's clock. With the gateway away for 30 minutes, what waits becomes tasks.
 - **Phone notifications** go before WhatsApp once the patient app exists (A-11): the three `FCM_*` keys of a Firebase service account in `apps/api/.env`, all or none. Without them no notification is sent.
 
 ## When something is wrong

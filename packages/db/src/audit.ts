@@ -397,9 +397,9 @@ export const TENANT_EVENTS = [
   'whatsapp.paused',
   'whatsapp.resumed',
   'whatsapp.tested',
-  // A-09-03 (spec A-09 criteria 5, 6, 8, 39): an event switched on or off (its key, how many waiting
-  // messages it dropped), its wordings saved or the original ones brought back (the clinic is the
-  // target; the event's key and the version, never a text); a plan's reminders turned on or off
+  // A-09-03 (spec A-09 criteria 5, 6, 8, 39): an event switched on or off (its key), its
+  // wordings saved or the original ones brought back (the clinic is the target; the event's key and
+  // how many wordings, never a text); a plan's reminders turned on or off
   // (the invoice is the target); the follow-up a doctor means, picked or removed (the visit is the
   // target; the interval's key, never a date)
   'messaging.event_switched',

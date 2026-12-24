@@ -2,11 +2,30 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "e46b4d4b-448c-4088-9ea6-415a9b402e9a",
+  "id": "86468060-4d11-49e3-b7e4-3d73d1fb477a",
   "prevIds": [
     "0a2b9265-ad40-42c0-963c-09e78cea3418"
   ],
   "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up_plan"
+      ],
+      "writes": [
+        "s|tbl|public.visit_follow_up_plan",
+        "n|tbl|public.visit_follow_up_plan",
+        "e|tbl|public.visit_follow_up_plan",
+        "n|rel|public.visit_follow_up_plan",
+        "n|type|public.visit_follow_up_plan",
+        "n|rel|public.visit_follow_up_plan_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -103,25 +122,6 @@
       ]
     },
     {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "visit_follow_up_plan"
-      ],
-      "writes": [
-        "s|tbl|public.visit_follow_up_plan",
-        "n|tbl|public.visit_follow_up_plan",
-        "e|tbl|public.visit_follow_up_plan",
-        "n|rel|public.visit_follow_up_plan",
-        "n|type|public.visit_follow_up_plan",
-        "n|rel|public.visit_follow_up_plan_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
       "statementType": "add_column",
       "statementTarget": [
         "column",
@@ -176,6 +176,28 @@
         "n|sch|public",
         "n|col|public.installment.tenant_id",
         "n|col|public.installment.due_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "visit_follow_up_plan",
+        "visit_follow_up_plan_tenant_id_visit_id_set_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
+        "n|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
+        "e|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
+        "n|rel|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up_plan",
+        "n|sch|public",
+        "n|col|public.visit_follow_up_plan.tenant_id",
+        "n|col|public.visit_follow_up_plan.visit_id",
+        "n|col|public.visit_follow_up_plan.set_at"
       ]
     },
     {
@@ -395,6 +417,27 @@
       "statementTarget": [
         "index",
         "public",
+        "message_event",
+        "message_event_tenant_id_event_key"
+      ],
+      "writes": [
+        "s|idx|public.message_event_tenant_id_event_key",
+        "n|idx|public.message_event_tenant_id_event_key",
+        "e|idx|public.message_event_tenant_id_event_key",
+        "n|rel|public.message_event_tenant_id_event_key"
+      ],
+      "reads": [
+        "n|tbl|public.message_event",
+        "n|sch|public",
+        "n|col|public.message_event.tenant_id",
+        "n|col|public.message_event.event"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "message_task",
         "message_task_tenant_id_message_id_key"
       ],
@@ -477,25 +520,51 @@
       ]
     },
     {
-      "statementType": "create_index",
+      "statementType": "create_fk",
       "statementTarget": [
-        "index",
+        "table",
         "public",
-        "visit_follow_up_plan",
-        "visit_follow_up_plan_tenant_id_visit_id_set_at_idx"
+        "visit_follow_up_plan"
       ],
       "writes": [
-        "s|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
-        "n|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
-        "e|idx|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
-        "n|rel|public.visit_follow_up_plan_tenant_id_visit_id_set_at_idx"
+        "s|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
+        "n|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
+        "e|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
+        "n|con|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey"
       ],
       "reads": [
         "n|tbl|public.visit_follow_up_plan",
         "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.visit_follow_up_plan.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "visit_follow_up_plan"
+      ],
+      "writes": [
+        "s|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
+        "n|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
+        "e|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
+        "n|con|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.visit_follow_up_plan",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
         "n|col|public.visit_follow_up_plan.tenant_id",
         "n|col|public.visit_follow_up_plan.visit_id",
-        "n|col|public.visit_follow_up_plan.set_at"
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
       ]
     },
     {
@@ -839,54 +908,6 @@
       ]
     },
     {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "visit_follow_up_plan"
-      ],
-      "writes": [
-        "s|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
-        "n|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
-        "e|fk|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey",
-        "n|con|public.visit_follow_up_plan.visit_follow_up_plan_tenant_id_tenant_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.visit_follow_up_plan",
-        "n|sch|public",
-        "n|tbl|public.tenant",
-        "n|sch|public",
-        "n|col|public.visit_follow_up_plan.tenant_id",
-        "n|col|public.tenant.id",
-        "e|uniqueness|public.tenant.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "visit_follow_up_plan"
-      ],
-      "writes": [
-        "s|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
-        "n|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
-        "e|fk|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk",
-        "n|con|public.visit_follow_up_plan.visit_follow_up_plan_visit_fk"
-      ],
-      "reads": [
-        "n|tbl|public.visit_follow_up_plan",
-        "n|sch|public",
-        "n|tbl|public.visit",
-        "n|sch|public",
-        "n|col|public.visit_follow_up_plan.tenant_id",
-        "n|col|public.visit_follow_up_plan.visit_id",
-        "n|col|public.visit.tenant_id",
-        "n|col|public.visit.id",
-        "e|uniqueness|public.visit.id.tenant_id"
-      ]
-    },
-    {
       "statementType": "alter_check",
       "statementTarget": [
         "table",
@@ -906,6 +927,15 @@
     }
   ],
   "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "visit_follow_up_plan",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
     {
       "op": "create",
       "row": {
@@ -955,15 +985,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "name": "visit_follow_up_plan",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "installment_plan",
         "name": "reminders_on",
         "type": "boolean",
@@ -971,6 +992,134 @@
         "notNull": true,
         "dimensions": 0,
         "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "interval",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "due_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "set_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "set_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "whatsapp_session",
+        "name": "next_send_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"
@@ -1653,6 +1802,22 @@
       "row": {
         "schema": "public",
         "table": "message_event",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "message_event",
         "name": "event",
         "type": "text",
         "typeSchema": null,
@@ -2036,134 +2201,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "tenant_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "uuidv7()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "visit_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "interval",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "due_on",
-        "type": "date",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "set_by",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "set_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "whatsapp_session",
-        "name": "next_send_at",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "installment",
         "name": "installment_tenant_id_due_date_idx",
         "nameExplicit": true,
@@ -2185,6 +2222,44 @@
         ],
         "isUnique": false,
         "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "set_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
         "with": "",
         "method": "btree",
         "concurrently": false,
@@ -2519,6 +2594,37 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "message_event",
+        "name": "message_event_tenant_id_event_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "event",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "message_task",
         "name": "message_task_tenant_id_message_id_key",
         "nameExplicit": true,
@@ -2658,37 +2764,41 @@
       "row": {
         "schema": "public",
         "table": "visit_follow_up_plan",
-        "name": "visit_follow_up_plan_tenant_id_visit_id_set_at_idx",
+        "name": "visit_follow_up_plan_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "visit_follow_up_plan",
+        "name": "visit_follow_up_plan_visit_fk",
         "nameExplicit": true,
         "columns": [
-          {
-            "value": "tenant_id",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          },
-          {
-            "value": "visit_id",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          },
-          {
-            "value": "set_at",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          }
+          "tenant_id",
+          "visit_id"
         ],
-        "isUnique": false,
-        "where": null,
-        "with": "",
-        "method": "btree",
-        "concurrently": false,
-        "entityType": "indexes"
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
       }
     },
     {
@@ -2994,41 +3104,13 @@
       "row": {
         "schema": "public",
         "table": "visit_follow_up_plan",
-        "name": "visit_follow_up_plan_tenant_id_tenant_id_fkey",
-        "nameExplicit": false,
+        "name": "visit_follow_up_plan_pkey",
         "columns": [
-          "tenant_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "tenant",
-        "columnsTo": [
+          "tenant_id",
           "id"
         ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "visit_follow_up_plan_visit_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "visit_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "visit",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "NO ACTION",
-        "entityType": "fks"
+        "entityType": "pks"
       }
     },
     {
@@ -3067,7 +3149,7 @@
         "name": "message_event_pkey",
         "columns": [
           "tenant_id",
-          "event"
+          "id"
         ],
         "nameExplicit": true,
         "entityType": "pks"
@@ -3106,13 +3188,9 @@
       "row": {
         "schema": "public",
         "table": "visit_follow_up_plan",
-        "name": "visit_follow_up_plan_pkey",
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
-        "nameExplicit": true,
-        "entityType": "pks"
+        "name": "visit_follow_up_plan_check",
+        "value": "(\"interval\" is null) = (\"due_on\" is null) and \"interval\" in ('1w', '2w', '1m', '3m', 'other')",
+        "entityType": "checks"
       }
     },
     {
@@ -3312,16 +3390,6 @@
         "table": "message_wording_set",
         "name": "message_wording_set_items_check",
         "value": "\"version\" > 0 and cardinality(\"items\") between 1 and 5 and array_position(\"items\", null) is null and char_length(array_to_string(\"items\", '')) <= 2500",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "visit_follow_up_plan",
-        "name": "visit_follow_up_plan_check",
-        "value": "(\"interval\" is null) = (\"due_on\" is null) and \"interval\" in ('1w', '2w', '1m', '3m', 'other')",
         "entityType": "checks"
       }
     },

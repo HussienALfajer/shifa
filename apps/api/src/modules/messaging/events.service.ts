@@ -34,9 +34,10 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { planReminders } from './engine/appointments.ts';
+import { carrierOf } from './engine/carrier.ts';
 import { wordingsNow } from './engine/content.ts';
-import { carrierOf } from './engine/due.ts';
 import { drop } from './engine/ledger.ts';
+import { sessionRow } from './session-store.ts';
 
 type EventRow = typeof messageEvent.$inferSelect;
 
@@ -89,6 +90,8 @@ export class MessagingEventsService {
     if (!input.on && LOCKED_EVENTS.has(event)) throw new ApiError(409, 'event_locked');
     return this.tenants.run(scope, async (tx) => {
       const now = this.clock.now();
+      // First the clinic's WhatsApp row, then its messages: the worker's order.
+      await sessionRow(tx, { lock: true });
       // Every switch has its row, so that holding them all orders two members' changes.
       await tx
         .insert(messageEvent)

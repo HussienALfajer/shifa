@@ -189,7 +189,7 @@ export type MessageValues = Partial<Record<MessagePlaceholderKey, string>>;
 /** A name inside a message: one line, no control or direction mark, never longer than the rule. */
 export function messageName(name: string): string {
   const plain = name.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim();
-  const letters = [...plain];
+  const letters = Array.from(plain);
   if (letters.length <= MESSAGE_RULES.nameMax) return plain;
   return `${letters
     .slice(0, MESSAGE_RULES.nameMax - 1)

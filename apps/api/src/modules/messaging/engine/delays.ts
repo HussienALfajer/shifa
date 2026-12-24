@@ -5,10 +5,11 @@
 import type { DelayAudience, DelayTold } from '@shifa/contracts';
 import { message, messageTask, type TaskReason, type Tx } from '@shifa/db';
 import { and, eq, inArray } from 'drizzle-orm';
+import { sessionRow } from '../session-store.ts';
 import { type AppointmentRow, expectedAt } from './appointments.ts';
+import { type Carrier, carrierOf, refusalOf, wordsOf } from './carrier.ts';
 import { chartFacts, textFacts, textOf } from './content.ts';
 import { sentLastHour } from './counts.ts';
-import { type Carrier, carrierOf, refusalOf, wordsOf } from './due.ts';
 import {
   closeTasks,
   drop,
@@ -153,6 +154,8 @@ const subjectOf = (person: AppointmentRow, delayId: string | null) => ({
 /** What earlier delays of the shift still had waiting is over: another was recorded, or none is. */
 export async function endDelays(tx: Tx, delayIds: readonly string[], now: Date): Promise<void> {
   if (delayIds.length === 0) return;
+  // First the clinic's row, then its messages: the worker's order.
+  await sessionRow(tx, { lock: true });
   const rows = await tx
     .select({ id: message.id, branchId: message.branchId, state: message.state })
     .from(message)

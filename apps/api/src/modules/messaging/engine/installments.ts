@@ -8,6 +8,7 @@ import { zonesOf } from './appointments.ts';
 import { eventsOn, type NewMessage, plan } from './ledger.ts';
 import type { InstallmentsPort } from './ports.ts';
 import { installmentWindow } from './timing.ts';
+import { archivedCharts } from './truth.ts';
 
 export const installmentKey = (patientId: string, dueDay: string): string =>
   `installment:${patientId}:${dueDay}`;
@@ -23,7 +24,12 @@ export async function planInstallments(
   const today = todayIn('UTC', { now: () => now });
   const rows = new Map<string, NewMessage>();
   for (const day of [today, addDays(today, 1), addDays(today, 2)]) {
-    const due = await port.due(tx, day);
+    const owed = await port.due(tx, day);
+    const archived = await archivedCharts(
+      tx,
+      owed.map((d) => d.patientId),
+    );
+    const due = owed.filter((d) => !archived.has(d.patientId));
     const zones = await zonesOf(
       tx,
       due.map((d) => d.branchId),

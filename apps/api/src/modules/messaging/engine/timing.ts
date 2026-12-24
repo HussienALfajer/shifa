@@ -126,3 +126,6 @@ export const gapMs = (random: number): number => Math.round((20 + random * 40) *
 
 /** Messages a clinic's number sends in any 60 minutes (ADR-0036; a platform value, OD-12). */
 export const HOURLY_CAP = 30;
+
+/** Of these, to one phone (OD-283): a family's bookings fit, a member moving one back and forth not. */
+export const PHONE_CAP = 6;

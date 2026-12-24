@@ -23,7 +23,9 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 ## Decided while building
 - **The `message` table is the queue** ([ADR-0064](../adr/0064-message-table-as-the-queue.md), OD-281), with a worker in the API instead of pg-boss.
 - **What becomes a task** (OD-282): a move, a cancellation, the day-before reminder, a delay, an installment. «تم الحجز» and the reminder two hours before are dropped with their reason.
-- **The truth is read when a message leaves:** the appointment's time and state, the chart's phone, its opt-in, the installment. What is no longer true is dropped as `changed`, `settled`, `replaced`, `too_late` or `clinic_suspended`.
+- **The truth is read when a message leaves:** the appointment's time and state, the chart's phone, its opt-in, the installment. What is no longer true is dropped as `changed`, `settled`, `replaced`, `event_off`, `too_late` or `clinic_suspended`. It is read once more right before the gateway is called, and again when a send fails, so a member is never given what no longer holds.
+- **An archived chart** gets nothing by itself, and one phone at most 6 messages an hour (OD-283).
+- **The owner's trial** now shows the clinic's own booking text with sample values.
 - **Morning and evening:** the first messages after 08:00 are spread over a time taken from each message's key, so they do not leave together; a reminder that would fall in the quiet hours goes the evening before.
 - **Ticks only move forward.** A failure reported after a delivery is ignored; a delivery reported after a failure wins and closes the task (0.3-S5a review N7).
 - **The gateway away:** a message that never reached it waits again; after 30 minutes what is due becomes tasks. A send whose answer was lost is marked as possibly sent and never repeated by itself.
@@ -34,16 +36,17 @@ Every row of the [contract](../specs/messaging/A-09-screen-contract.md) owned by
 - **A phone notification names nothing:** neither the person nor the clinic's text; the text is in the app's inbox.
 
 ## Migrations
-- `20261224135225_a09_message_engine` (expand, generated): `message`, `message_attempt`, `message_task`, `message_event`, `message_wording_set`, `visit_follow_up_plan`; `installment_plan.reminders_on`; the send's time on `whatsapp_session`.
-- `20261224135229_a09_message_engine_policies` (expand, custom): row security, grants, three functions that return ids or one number, the guard that refuses a message on a merged chart.
+- `20261224144441_a09_message_engine` (expand, generated): `message`, `message_attempt`, `message_task`, `message_event`, `message_wording_set`, `visit_follow_up_plan`; `installment_plan.reminders_on`; the send's time on `whatsapp_session`.
+- `20261224144444_a09_message_engine_policies` (expand, custom): row security, grants, three functions that return ids or one number, the guard that refuses a message on a merged chart.
 - Rollback: as in the second file's header.
 
 ## Locked test changes
-The engine was written before its tests in this slice, against the workflow: the contracts and the plan's test list came first, the tests after the code. They found real faults: a missing grant that made «لا تذكّر» answer 500, and a drain that stopped too early in the tests themselves. No assertion was loosened to pass.
-Earlier slices' tests, for what this one adds: the tables' owners and grants, the route matrix, `plannedFollowUp` and `told` in fixtures, the platform's stop counting what waits, sent messages in the last 30 days.
+The engine was written before its tests in this slice, against the workflow: the contracts and the plan's test list came first, the tests after the code. They found real faults: a missing grant that made «لا تذكّر» answer 500 among them. No assertion was loosened to pass.
+Earlier slices' tests, for what this one adds: the tables' owners and grants, the route matrix, `plannedFollowUp` and `told` in fixtures, the platform's stop counting what waits, sent messages in the last 30 days, a gateway that nobody answers now says that nothing left, and the trial's text.
 
 ## Evidence
-@@EVIDENCE@@
+- Reviews (2026-12-24): `reviewer` 3 blocking and 7 other findings, `security-reviewer` none high or medium, 5 low and 4 notes. All are fixed with tests (`engine-claims.test.ts`, `follow-up-plan.test.ts`, `trials.test.ts`). The worst: a send that ended after its appointment stayed "being sent" and stopped the clinic's messages for good; «احذف الفارغة» deleted a visit that held only a follow-up date.
+- Slice tests, `pnpm verify` and CI: results in the PR.
 
 ## Stopped at
 Built. No screen uses it yet (A-09-05, A-09-06). Phone notifications need Firebase keys and the patient app (A-11). Nothing was sent to a real number.

@@ -98,6 +98,7 @@ export const messageEvent = pgTable(
   'message_event',
   {
     tenantId: tenantId(),
+    id: uuid('id').notNull().default(sql`uuidv7()`),
     event: text('event').$type<MessageEventKey>().notNull(),
     isOn: boolean('is_on').notNull(),
     /** Rises with each switch; the list's version is their sum. */
@@ -108,7 +109,8 @@ export const messageEvent = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    primaryKey({ name: 'message_event_pkey', columns: [t.tenantId, t.event] }),
+    primaryKey({ name: 'message_event_pkey', columns: [t.tenantId, t.id] }),
+    uniqueIndex('message_event_tenant_id_event_key').on(t.tenantId, t.event),
     check('message_event_event_check', sql`${t.event} in (${oneOf(MESSAGE_EVENT_KEYS)})`),
     check('message_event_locked_check', sql`${t.isOn} or ${t.event} not in ('moved', 'cancelled')`),
     check('message_event_version_check', sql`${t.version} >= 0`),

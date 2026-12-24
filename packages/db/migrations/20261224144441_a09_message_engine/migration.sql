@@ -1,3 +1,15 @@
+CREATE TABLE "visit_follow_up_plan" (
+	"tenant_id" uuid,
+	"id" uuid DEFAULT uuidv7(),
+	"visit_id" uuid NOT NULL,
+	"interval" text,
+	"due_on" date,
+	"set_by" uuid NOT NULL,
+	"set_at" timestamp with time zone NOT NULL,
+	CONSTRAINT "visit_follow_up_plan_pkey" PRIMARY KEY("tenant_id","id"),
+	CONSTRAINT "visit_follow_up_plan_check" CHECK (("interval" is null) = ("due_on" is null) and "interval" in ('1w', '2w', '1m', '3m', 'other'))
+);
+--> statement-breakpoint
 CREATE TABLE "message" (
 	"tenant_id" uuid,
 	"id" uuid DEFAULT uuidv7(),
@@ -63,13 +75,14 @@ CREATE TABLE "message_attempt" (
 --> statement-breakpoint
 CREATE TABLE "message_event" (
 	"tenant_id" uuid,
-	"event" text,
+	"id" uuid DEFAULT uuidv7(),
+	"event" text NOT NULL,
 	"is_on" boolean NOT NULL,
 	"version" integer DEFAULT 0 NOT NULL,
 	"command_id" uuid,
 	"changed_by" uuid,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "message_event_pkey" PRIMARY KEY("tenant_id","event"),
+	CONSTRAINT "message_event_pkey" PRIMARY KEY("tenant_id","id"),
 	CONSTRAINT "message_event_event_check" CHECK ("event" in ('booked', 'moved', 'cancelled', 'reminder', 'reminder_soon', 'delay', 'delay_cleared', 'follow_up', 'installment')),
 	CONSTRAINT "message_event_locked_check" CHECK ("is_on" or "event" not in ('moved', 'cancelled')),
 	CONSTRAINT "message_event_version_check" CHECK ("version" >= 0)
@@ -106,21 +119,10 @@ CREATE TABLE "message_wording_set" (
 	CONSTRAINT "message_wording_set_items_check" CHECK ("version" > 0 and cardinality("items") between 1 and 5 and array_position("items", null) is null and char_length(array_to_string("items", '')) <= 2500)
 );
 --> statement-breakpoint
-CREATE TABLE "visit_follow_up_plan" (
-	"tenant_id" uuid,
-	"id" uuid DEFAULT uuidv7(),
-	"visit_id" uuid NOT NULL,
-	"interval" text,
-	"due_on" date,
-	"set_by" uuid NOT NULL,
-	"set_at" timestamp with time zone NOT NULL,
-	CONSTRAINT "visit_follow_up_plan_pkey" PRIMARY KEY("tenant_id","id"),
-	CONSTRAINT "visit_follow_up_plan_check" CHECK (("interval" is null) = ("due_on" is null) and "interval" in ('1w', '2w', '1m', '3m', 'other'))
-);
---> statement-breakpoint
 ALTER TABLE "installment_plan" ADD COLUMN "reminders_on" boolean DEFAULT true NOT NULL;--> statement-breakpoint
 ALTER TABLE "whatsapp_session" ADD COLUMN "next_send_at" timestamp with time zone;--> statement-breakpoint
 CREATE INDEX "installment_tenant_id_due_date_idx" ON "installment" ("tenant_id","due_date") WHERE "retired_at" is null;--> statement-breakpoint
+CREATE INDEX "visit_follow_up_plan_tenant_id_visit_id_set_at_idx" ON "visit_follow_up_plan" ("tenant_id","visit_id","set_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "message_tenant_id_key_key" ON "message" ("tenant_id","key");--> statement-breakpoint
 CREATE INDEX "message_tenant_id_due_at_waiting_idx" ON "message" ("tenant_id","due_at") WHERE "state" = 'waiting';--> statement-breakpoint
 CREATE INDEX "message_tenant_id_updated_at_sending_idx" ON "message" ("tenant_id","updated_at") WHERE "state" = 'sending';--> statement-breakpoint
@@ -131,11 +133,13 @@ CREATE INDEX "message_tenant_id_delay_id_idx" ON "message" ("tenant_id","delay_i
 CREATE INDEX "message_attempt_tenant_id_message_id_idx" ON "message_attempt" ("tenant_id","message_id");--> statement-breakpoint
 CREATE INDEX "message_attempt_tenant_id_message_key_idx" ON "message_attempt" ("tenant_id","message_key");--> statement-breakpoint
 CREATE INDEX "message_attempt_tenant_id_channel_started_at_idx" ON "message_attempt" ("tenant_id","channel","started_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "message_event_tenant_id_event_key" ON "message_event" ("tenant_id","event");--> statement-breakpoint
 CREATE UNIQUE INDEX "message_task_tenant_id_message_id_key" ON "message_task" ("tenant_id","message_id");--> statement-breakpoint
 CREATE INDEX "message_task_tenant_id_branch_id_closes_at_open_idx" ON "message_task" ("tenant_id","branch_id","closes_at") WHERE "state" = 'open';--> statement-breakpoint
 CREATE UNIQUE INDEX "message_wording_set_tenant_id_event_version_key" ON "message_wording_set" ("tenant_id","event","version");--> statement-breakpoint
 CREATE UNIQUE INDEX "message_wording_set_tenant_id_command_id_key" ON "message_wording_set" ("tenant_id","command_id");--> statement-breakpoint
-CREATE INDEX "visit_follow_up_plan_tenant_id_visit_id_set_at_idx" ON "visit_follow_up_plan" ("tenant_id","visit_id","set_at");--> statement-breakpoint
+ALTER TABLE "visit_follow_up_plan" ADD CONSTRAINT "visit_follow_up_plan_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
+ALTER TABLE "visit_follow_up_plan" ADD CONSTRAINT "visit_follow_up_plan_visit_fk" FOREIGN KEY ("tenant_id","visit_id") REFERENCES "visit"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "message" ADD CONSTRAINT "message_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
 ALTER TABLE "message" ADD CONSTRAINT "message_patient_fk" FOREIGN KEY ("tenant_id","patient_id") REFERENCES "patient"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "message" ADD CONSTRAINT "message_branch_fk" FOREIGN KEY ("tenant_id","branch_id") REFERENCES "branch"("tenant_id","id");--> statement-breakpoint
@@ -150,6 +154,4 @@ ALTER TABLE "message_task" ADD CONSTRAINT "message_task_tenant_id_tenant_id_fkey
 ALTER TABLE "message_task" ADD CONSTRAINT "message_task_message_fk" FOREIGN KEY ("tenant_id","message_id") REFERENCES "message"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "message_task" ADD CONSTRAINT "message_task_branch_fk" FOREIGN KEY ("tenant_id","branch_id") REFERENCES "branch"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "message_wording_set" ADD CONSTRAINT "message_wording_set_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
-ALTER TABLE "visit_follow_up_plan" ADD CONSTRAINT "visit_follow_up_plan_tenant_id_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"("id");--> statement-breakpoint
-ALTER TABLE "visit_follow_up_plan" ADD CONSTRAINT "visit_follow_up_plan_visit_fk" FOREIGN KEY ("tenant_id","visit_id") REFERENCES "visit"("tenant_id","id");--> statement-breakpoint
 ALTER TABLE "clinical_command" DROP CONSTRAINT "clinical_command_kind_check", ADD CONSTRAINT "clinical_command_kind_check" CHECK ("kind" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply', 'follow_up_plan'));

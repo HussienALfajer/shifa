@@ -16,6 +16,7 @@ import { errorCode } from '../team/support.ts';
 import { addBundle, applied, bundle, partsWith, undoBundle } from './bundles-support.ts';
 import { bookOf, followUpBody } from './extras-support.ts';
 import { visitFor } from './prescriptions-support.ts';
+import { deleted, deleteEmptyOf } from './signing-support.ts';
 import { clinicalAudit, signDirectly, visited, visitOf } from './support.ts';
 
 let w: DayWorld;
@@ -100,7 +101,19 @@ describe('PUT /clinical/visits/:id/follow-up', () => {
       });
     }
     expect((await planRaw(visitId, { interval: 'other' })).statusCode).toBe(400);
+    const none = await planRaw(visitId, { interval: 'other', date: '2027-02-31' });
+    expect(none.statusCode).toBe(400);
     expect((await read(visitId)).plannedFollowUp).toEqual(week);
+  });
+
+  it('is something written: the visit is not among the empty ones until it is removed', async () => {
+    const { visitId } = await visitFor(w, doctor);
+    await plan(visitId, { interval: '1m' });
+    const kept = await deleteEmptyOf(w, doctor.cookie, [visitId]);
+    expect([kept.statusCode, errorCode(kept)]).toEqual([409, 'not_empty']);
+    w.clock.advanceBy(1000);
+    await plan(visitId, { interval: null });
+    expect(deleted(await deleteEmptyOf(w, doctor.cookie, [visitId]))).toBe(1);
   });
 
   it('answers a repeated command once, and refuses it for anything else', async () => {

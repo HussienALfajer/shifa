@@ -5,7 +5,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   maskPhone,
+  messageName,
+  messageText,
   OPT_IN_KEYWORD,
+  SAMPLE_VALUES,
   WHATSAPP_RULES,
   type WhatsAppTest as WhatsAppTrial,
 } from '@shifa/contracts';
@@ -17,6 +20,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { MemberAccounts } from '../identity/index.ts';
 import { Background } from './background.ts';
 import { pauseSending } from './breaker.ts';
+import { wordingsNow } from './engine/content.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { trialText } from './reply-texts.ts';
 import { auditWhatsApp, type SessionRow, sessionRow, tellOwners } from './session-store.ts';
@@ -28,6 +32,14 @@ type TrialRow = typeof whatsappTest.$inferSelect;
 const HOUR = 3_600_000;
 /** A send that has not answered by then never will: its process is gone. */
 const SENDING_MS = 120_000;
+
+/** What a patient would read of a booking: the clinic's first wording, with sample values. */
+async function textOfTrial(tx: Tx, tenantId: string): Promise<string> {
+  const clinic = await clinicNameOf(tx, tenantId);
+  const items = (await wordingsNow(tx, ['booked'])).get('booked')?.items ?? [];
+  const sample = messageText(items[0] ?? '', { ...SAMPLE_VALUES, clinic: messageName(clinic) });
+  return trialText(clinic, sample);
+}
 
 /** What the owner sees of a trial that waited too long, or whose send was lost. */
 function stateNow(row: TrialRow, now: Date): TrialRow['state'] {
@@ -115,7 +127,7 @@ export class Trials {
       phone: session.numberE164,
       keyword: OPT_IN_KEYWORD,
       phoneMasked: maskPhone(row.phoneE164),
-      text: trialText(await clinicNameOf(tx, row.tenantId)),
+      text: await textOfTrial(tx, row.tenantId),
     };
   }
 
@@ -136,7 +148,7 @@ export class Trials {
         .where(and(eq(whatsappTest.id, id), eq(whatsappTest.state, 'sending')));
       if (!row || !trial) return null;
       if (await maySend(tx, row, this.clock.now())) {
-        return { phoneE164: trial.phoneE164, text: trialText(await clinicNameOf(tx, tenantId)) };
+        return { phoneE164: trial.phoneE164, text: await textOfTrial(tx, tenantId) };
       }
       await this.#move(tx, id, 'failed', null);
       await tellOwners(tx, row);

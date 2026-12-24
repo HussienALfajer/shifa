@@ -4,6 +4,8 @@
 // A walk-in stands in the clinic: nobody writes to them.
 import { appointment, branch, type DropReason, message, type Tx } from '@shifa/db';
 import { and, eq, gt, inArray, like } from 'drizzle-orm';
+import { carrierOf, lateReason, refusalOf, wordsOf } from './carrier.ts';
+import { chartFacts } from './content.ts';
 import { drop, eventsOn, type NewMessage, plan, toTasks } from './ledger.ts';
 import { newsWindow, reminderWindow, type Window } from './timing.ts';
 
@@ -118,9 +120,16 @@ export async function appointmentTold(
   }
   if (event !== 'cancelled') rows.push(...reminders(row, { on, zone, now, madeAt: now }));
   const written = await plan(tx, rows, now);
+  const byHand = written.filter((m) => late.has(m.key));
+  if (byHand.length === 0) return;
+  // Someone who wants no messages is called, never written to (criterion 22).
+  const { session, state } = await carrierOf(tx, row.tenantId, now);
+  const phone = (await chartFacts(tx, [row.patientId])).get(row.patientId)?.phone ?? '';
+  const words = await wordsOf(tx, [phone], session?.numberE164 ?? null);
+  const reason = lateReason(refusalOf(words.get(phone), state));
   await toTasks(
     tx,
-    written.filter((m) => late.has(m.key)).map((m) => ({ row: m, reason: 'too_late' as const })),
+    byHand.map((m) => ({ row: m, reason })),
     now,
   );
 }

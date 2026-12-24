@@ -3,11 +3,11 @@
 // that reception finds who was never booked. After signing too, as booking is; the visit's version
 // does not move and the last save wins.
 import { z } from 'zod';
+import { RealDate } from './billing-dates.ts';
 import { FollowUpInterval, VisitPlannedFollowUp } from './clinical-shapes.ts';
 import { VisitParams } from './clinical-visits.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { CalendarDate } from './patient-input.ts';
 
 /**
  * `interval: null` removes it. `date` belongs to `other`; a usual interval's day is counted from the
@@ -17,7 +17,7 @@ export const PlanFollowUpRequest = z
   .strictObject({
     commandId: z.uuid(),
     interval: FollowUpInterval.nullable(),
-    date: CalendarDate.optional(),
+    date: RealDate.optional(),
   })
   .refine((b) => b.interval !== 'other' || b.date !== undefined, { path: ['date'] })
   .meta({ id: 'PlanFollowUpRequest' });
