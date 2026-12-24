@@ -1,6 +1,6 @@
 # A-12-01 Design slice: every report, statement and export screen, and the screen-to-API contract
 
-Status: In review (drawn 2026-12-24, waits for the owner) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-12-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-12-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), section "Screens" (all of it), criteria 1–42 as seen on screen · Requirements: BIL-34, BIL-36 to BIL-38, PLT-46, PLT-49 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0062, OD-08, OD-09, OD-264, OD-273 to OD-275
 
 First slice of A-12: nothing of A-12 is built before its drawings, contract and kept improvements are approved. No product code.
@@ -20,12 +20,12 @@ Tests written first: none (no code). Proof: the owner's approval, the contract r
 Estimated hand-written lines: ~700 in the repository.
 
 ## Stopped at
-Everything is drawn and the contract is written. Waiting for the owner's answer on the drawings, gap answers, improvements and count.
+Done. The owner approved every screen on 2026-12-24 with all gap answers ف1–ف16, improvements 1–8 and six slices. They are criteria 1, 14, 21, 23 and 31 (amended) and 43–62 of the spec, the contract is final, and A-12-02 to A-12-06 have slice files. Next: A-12-02.
 
 ## What is drawn
 Page "Proposals" of "Shifa Screens · Clinic web", below everything already there: `A12Home` «التقارير», `A12Report` (nine reports), `A12Files` «ملفاتي», `A12Statements` «كشوف الأطباء», `A12MyStatement` «كشفي», `A12Export` «تصدير بيانات العيادة» (tablet and phone beside each), `A12Sheets` (statement and report on A4, the Excel file, the archive), `A12SheetComponents`.
 
-Spec gaps answered on the drawing (amber «ف»); approved answers become criteria from 43 or amend the criterion named:
+Spec gaps answered on the drawing (amber «ف»); approved, they are criteria 43–54 or amend the criterion named:
 
 | # | Gap | Answer drawn | Touches |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Spec gaps answered on the drawing (amber «ف»); approved answers become criter
 | ف15 | Where the new rights are switched | The existing team screen, as further rows; not drawn | Permissions; A-12-02, A-12-03 |
 | ف16 | A payout in the drawer's close | Its own line «حصة طبيب» in the session and the Z report | Criterion 21; A-12-03 |
 
-Improvements (blue numbers), each the owner keeps or drops:
+Improvements (blue numbers), all kept by the owner, criteria 55–62:
 
 | # | Improvement | Source | Adds | Lines | Slices |
 |---|---|---|---|---|---|
@@ -63,8 +63,8 @@ The links rest on search summaries; the pages were not read in full.
 
 **New components** on `A12SheetComponents` with every state: ReportChart, FigureTile, ReportTable; and two icons missing from the bundle: chart, download. The chart uses one brand hue, issued outlined and collected filled: green beside gold failed the check for colour-blind readers.
 
-## Proposed slices
-Few and large, as the owner asked for A-08 (OD-264); above the size budget of ADR-0032 and built and reviewed part by part.
+## Re-estimate
+Few and large, as the owner asked for A-08 (OD-264); above the size budget of ADR-0032 and built and reviewed part by part. The owner approved the count on 2026-12-24.
 
 | Slice | What it does | Tier | Lines |
 |---|---|---|---|
@@ -74,9 +74,10 @@ Few and large, as the owner asked for A-08 (OD-264); above the size budget of AD
 | A-12-05 | UI code 1: components, «التقارير», the report page, «ملفاتي» | T0 | ~7,500 |
 | A-12-06 | UI code 2: «كشوف الأطباء», «كشفي», the printed statement, «تصدير بيانات العيادة» | T0 | ~7,000 |
 
-02, 03 and 04 one after another (all change the schema); 05 can run beside 04; 06 after 04 and 05. Total ~36,500 lines with this slice.
+02, 03 and 04 one after another (all change the schema); 05 can run beside 04; 06 after 04 and 05. Total ~37,200 lines with this slice.
 
 ## Evidence
+- Owner's approval 2026-12-24 (decision card): all drawings, gap answers, improvements and the count
 - Critic: one round, ten findings and small points, all fixed, among them: the statement did not show what remained after the lab cost; the printed statement lacked the original amount; the error states showed no real difference
 - Local renders of every state of the six screens on desktop, and a selection on tablet, phone and dark, without page errors, unfilled holes or overflow. The canvas viewer itself could not be checked from the session
 
