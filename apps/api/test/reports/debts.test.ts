@@ -199,10 +199,10 @@ describe('«الأقساط»', () => {
     expect(r.groups).toEqual([
       expect.objectContaining({
         key: plan[1]?.id,
-        label: expect.any(String),
+        label: expect.any(String) as unknown,
         installment: {
           id: plan[1]?.id,
-          phone: expect.stringMatching(/^\+\d+$/),
+          phone: expect.stringMatching(/^\+\d+$/) as unknown,
           overdueDays: 35,
           lastCall: null,
         },
@@ -267,7 +267,11 @@ describe('POST /reports/installments/:id/calls', () => {
   it('keeps each call with who and when; the last one shows', async () => {
     expect(called(await callAbout(desk, late(), { result: 'no_answer' }))).toMatchObject({
       installmentId: late(),
-      lastCall: { result: 'no_answer', promisedOn: null, byName: expect.any(String) },
+      lastCall: {
+        result: 'no_answer',
+        promisedOn: null,
+        byName: expect.any(String) as unknown,
+      },
     });
     w.day.clock.advanceBy(60_000);
     const commandId = randomUUID();

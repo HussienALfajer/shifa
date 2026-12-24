@@ -122,7 +122,8 @@ export function percentText(part: bigint, whole: bigint): string | null {
   const size = whole < 0n ? -whole : whole;
   const up = part < 0n ? -part : part;
   const tenths = (up * 2000n + size) / (2n * size);
-  const text = tenths % 10n === 0n ? `${tenths / 10n}` : `${tenths / 10n}.${tenths % 10n}`;
+  const units = String(tenths / 10n);
+  const text = tenths % 10n === 0n ? units : `${units}.${String(tenths % 10n)}`;
   return part < 0n !== whole < 0n && tenths !== 0n ? `-${text}` : text;
 }
 

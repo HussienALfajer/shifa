@@ -172,7 +172,8 @@ const GROUP_COLUMN: Readonly<Partial<Record<ReportGroupBy | 'currency', SQL>>> =
 };
 
 type Raw = Record<string, unknown>;
-const big = (v: unknown): bigint => BigInt(String(v ?? '0').split('.')[0] ?? '0');
+/** A whole amount PostgreSQL wrote as text (`12` or `12.00`). */
+const big = (v: unknown): bigint => BigInt((typeof v === 'string' ? v : '0').split('.')[0] ?? '0');
 
 /**
  * The sums of `source`: its CTEs, the last one `events` with the columns `p, kind, at, day,

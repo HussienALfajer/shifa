@@ -4,7 +4,8 @@
 // EXCEPTIONS may only be read: `.insert(t)`, `.update(t)` or `.delete(t)` on it fails unless
 // WRITES lists it with its reason (A-01-05). Companion of module-imports.test.ts, which checks
 // how modules import each other.
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import * as shifaDb from '@shifa/db';
 import { is, Table } from 'drizzle-orm';
@@ -409,9 +410,7 @@ describe('module table access', () => {
     expect(scan(join(SRC, 'modules')).exceptionWrites).toEqual(listed.sort());
   });
 
-  it('red: a module reaching into another module’s tables fails', async () => {
-    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
-    const { tmpdir } = await import('node:os');
+  it('red: a module reaching into another module’s tables fails', () => {
     const root = mkdtempSync(join(tmpdir(), 'shifa-table-access-'));
     try {
       mkdirSync(join(root, 'team'));
@@ -434,9 +433,7 @@ describe('module table access', () => {
     }
   });
 
-  it('red: a write to a table reached only for reads fails', async () => {
-    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
-    const { tmpdir } = await import('node:os');
+  it('red: a write to a table reached only for reads fails', () => {
     const root = mkdtempSync(join(tmpdir(), 'shifa-table-writes-'));
     try {
       mkdirSync(join(root, 'team'));

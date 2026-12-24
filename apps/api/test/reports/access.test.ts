@@ -162,7 +162,7 @@ describe('«إغلاقات الصناديق»', () => {
       expected: '130000',
       counted: '260000',
       difference: '130000',
-      approver: expect.stringMatching(/./),
+      approver: expect.stringMatching(/./) as unknown,
       lateMovements: '0',
     });
     expect(table(r)[`${mine.id}:USD`]).toMatchObject({ difference: '-2000' });

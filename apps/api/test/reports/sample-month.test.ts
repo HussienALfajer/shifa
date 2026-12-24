@@ -242,7 +242,8 @@ describe('«الإيراد والتحصيل» of the month', () => {
     ]);
     expect(daily.series).toHaveLength(Number(monthSpan(LAST).to.slice(8)));
     const byBranch = table(await reportOf(who, 'revenue', { ...USD, groupBy: 'branch' }));
-    expect(byBranch).toEqual({ [w.branchId]: expect.objectContaining({ received: '6277' }) });
+    expect(Object.keys(byBranch)).toEqual([w.branchId]);
+    expect(byBranch[w.branchId]).toMatchObject({ received: '6277' });
   });
 
   it('one doctor alone: their lines, without what only receipts have', async () => {

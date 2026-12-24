@@ -151,7 +151,7 @@ beforeAll(async () => {
   );
   await copies(
     'plan_bundle_application',
-    plan.applicationId ?? '',
+    plan.applicationId,
     VISITS / 5,
     sql`jsonb_build_object('id', ${idOf('bundle', n)}, 'visit_id', ${idOf('visit', sql`n * 5`)},
       'command_id', ${idOf('bundle command', n)}, 'applied_at', ${WHEN},

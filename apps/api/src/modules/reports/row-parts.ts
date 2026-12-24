@@ -74,7 +74,7 @@ export interface ListPage<T> {
 /** One page of a whole list, oldest first, with what all of it adds up to. */
 export function pageOfList<T extends Listed>(list: readonly T[], cursor: string | undefined) {
   const after = afterOf(cursor);
-  const us = (r: Listed) => `${r.at.getTime()}000`;
+  const us = (r: Listed) => `${String(r.at.getTime())}000`;
   const sorted = [...list].sort(
     (a, b) => a.at.getTime() - b.at.getTime() || (a.id < b.id ? -1 : 1),
   );
