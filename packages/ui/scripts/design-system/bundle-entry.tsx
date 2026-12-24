@@ -22,7 +22,10 @@ import {
   Icon,
   IconButton,
   Input,
+  MessageBubble,
+  MessageState,
   MultiCombobox,
+  NoticeItem,
   NumberInput,
   OtpInput,
   PairingCode,
@@ -57,6 +60,7 @@ import {
   PrescriptionLine,
   ToggleChip,
 } from './compound-a08.tsx';
+import { MessageTaskRow } from './compound-a09.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
 import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { CommandPalette } from './compound-command.tsx';
@@ -152,6 +156,10 @@ const COMPONENTS = {
   VolumeSlider,
   PlayButton,
   CallConfirm,
+  MessageState,
+  MessageBubble,
+  MessageTaskRow,
+  NoticeItem,
   FigureTile,
   ReportChart,
   ReportTable,

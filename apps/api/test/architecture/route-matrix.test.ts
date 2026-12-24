@@ -42,6 +42,7 @@ import {
   type SampleContext,
   TEST_ONLY_ROUTES,
 } from './route-matrix.expected.ts';
+import { OPEN_WHEN_SUSPENDED } from './route-matrix.exports.ts';
 import {
   announcementOf,
   appointmentTypeOf,
@@ -61,6 +62,7 @@ import {
   totpState,
 } from './route-matrix.fixtures.ts';
 import { doctorLeaveOf, doctorScheduleOf } from './route-matrix.schedules.ts';
+import { whenSuspended } from './route-matrix.suspended.ts';
 
 const CALLERS: readonly Caller[] = ['anonymous', ...ROLES];
 
@@ -385,6 +387,12 @@ describe('route permission matrix', () => {
 
   it('matches the committed matrix', () => {
     expect(diffMatrix(observed, EXPECTED_MATRIX)).toEqual([]);
+  });
+
+  it('the owner of a suspended clinic reaches the routes of its export alone (OD-274)', async () => {
+    const { closed, open } = await whenSuspended(withTestAuth);
+    expect(closed.length).toBeGreaterThan(200);
+    expect(open.sort()).toEqual([...OPEN_WHEN_SUSPENDED].sort());
   });
 
   it('production auth: every protected route answers 401 to every caller', async () => {

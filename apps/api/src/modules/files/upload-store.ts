@@ -1,7 +1,14 @@
 // The rows of uploads and stored files (slice A-07-08): every statement of the module, in the
 // caller's transaction. Never holds one open across a call to Garage.
 import { FILE_RULES, type UploadedFile } from '@shifa/contracts';
-import { storedFile, type Tx, tenantStorage, uploadSession, XLSX_TYPE } from '@shifa/db';
+import {
+  type StoredPurposeName,
+  storedFile,
+  type Tx,
+  tenantStorage,
+  uploadSession,
+  XLSX_TYPE,
+} from '@shifa/db';
 import type { FileRef, TenantBucket, WrappedKey } from '@shifa/storage';
 import { and, asc, eq, exists, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 
@@ -187,6 +194,27 @@ export async function findFiles(tx: Tx, ids: readonly string[]): Promise<FileRow
     .select()
     .from(storedFile)
     .where(inArray(storedFile.id, [...ids]));
+}
+
+/** The files in use of these purposes after `after`, by id: up to `batch` (the full export). */
+export function usedFiles(
+  tx: Tx,
+  purposes: readonly StoredPurposeName[],
+  after: string | null,
+  batch: number,
+): Promise<FileRow[]> {
+  return tx
+    .select()
+    .from(storedFile)
+    .where(
+      and(
+        inArray(storedFile.purpose, [...purposes]),
+        isNotNull(storedFile.claimedAt),
+        after === null ? undefined : gt(storedFile.id, after),
+      ),
+    )
+    .orderBy(asc(storedFile.id))
+    .limit(batch);
 }
 
 /** Removes a file nothing uses: false when something does (or it is gone). */

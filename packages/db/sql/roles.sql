@@ -42,6 +42,9 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_voice') THEN
     CREATE ROLE shifa_voice NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shifa_export') THEN
+    CREATE ROLE shifa_export NOLOGIN;
+  END IF;
 END
 $$;
 
@@ -69,6 +72,13 @@ GRANT shifa_gateway TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 -- realtime_outbox alone. As shifa_ticket, shifa_owner may SET ROLE to it without inheriting.
 ALTER ROLE shifa_voice NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
 GRANT shifa_voice TO shifa_owner WITH INHERIT FALSE, SET TRUE;
+
+-- shifa_export (A-12-04): never logs in; it owns made_files_due(), the clinics with a made file to go
+-- on with or delete, and clinic_exports_ahead(), an export's place in the platform's line. It reads
+-- ids, states and times of report_file and clinic_export alone, by column. As shifa_ticket,
+-- shifa_owner may SET ROLE to it without inheriting.
+ALTER ROLE shifa_export NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+GRANT shifa_export TO shifa_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Re-assert the safety attributes on every run, in case someone changed them by hand.
 ALTER ROLE shifa_owner NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;

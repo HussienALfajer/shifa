@@ -1,12 +1,17 @@
 // A report as an Excel file (spec A-12 criterion 28; ADR-0062; slice A-12-03), written only: no
-// spreadsheet is ever read. Every sheet goes right to left; the first says what the file is.
-// * Text is stored as text, whatever it begins with: `=1+1` is a name, never a formula.
-// * An amount is a number with its currency in the column after it; a date is a date.
+// spreadsheet is ever read. Every sheet goes right to left; the first says what the file is. The
+// cells: `platform/excel-cells.ts`.
 import { setImmediate } from 'node:timers/promises';
 import type { ReportCell } from '@shifa/contracts';
-import { type Currency, minorToMajor } from '@shifa/money';
 import { codeText, type PaperTable, type ReportPaper } from '@shifa/print-templates';
-import writeExcel, { type CellObject, type Row } from 'write-excel-file/node';
+import writeExcel, { type Row } from 'write-excel-file/node';
+import {
+  amountCell as amountOf,
+  dayCell as day,
+  headCell as head,
+  momentCell as moment,
+  textCell as text,
+} from '../../platform/excel-cells.ts';
 
 export const REPORT_WRITER = Symbol('REPORT_WRITER');
 /** Behind an interface, so that another library may take its place (ADR-0062). */
@@ -14,51 +19,8 @@ export interface ReportWriter {
   write(paper: ReportPaper): Promise<Buffer>;
 }
 
-const AMOUNT = '#,##0.00';
-const DAY = 'yyyy-mm-dd';
-const MOMENT = 'yyyy-mm-dd hh:mm';
 /** What Excel takes in a name of a sheet. */
 const SHEET_NAME = 31;
-/** The longest text of a cell. */
-const CELL_TEXT = 32_767;
-
-/** Text without what XML cannot hold: control characters and halves of a pair. */
-const clean = (value: string): string =>
-  value
-    .toWellFormed()
-    .replace(/[\p{Cc}\ufffe\uffff]/gu, (c) => (c === '\n' || c === '\t' ? c : ''))
-    .slice(0, CELL_TEXT);
-
-const text = (value: string): CellObject => ({ type: String, value: clean(value) });
-const head = (value: string): CellObject => ({ ...text(value), fontWeight: 'bold' });
-const amountOf = (currency: Currency, minor: string): CellObject => ({
-  type: Number,
-  // Two digits after the point: exact in a spreadsheet's number far past any clinic's money.
-  value: Number(minorToMajor(currency, BigInt(minor))),
-  format: AMOUNT,
-});
-const day = (value: string): CellObject => ({
-  type: Date,
-  value: new Date(`${value}T00:00:00Z`),
-  format: DAY,
-});
-
-/** The moment as the clinic's clock shows it: a spreadsheet knows no zone. */
-function moment(at: string, timeZone: string): CellObject {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(at));
-  const of = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? '';
-  const shown = `${of('year')}-${of('month')}-${of('day')}T${of('hour')}:${of('minute')}:00Z`;
-  return { type: Date, value: new Date(shown), format: MOMENT };
-}
 
 /** One cell, or two for an amount. */
 function cellsOf(cell: ReportCell, type: string): Row {

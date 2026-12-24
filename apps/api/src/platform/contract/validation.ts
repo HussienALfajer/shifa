@@ -79,6 +79,7 @@ export type ErrorFigures = Pick<
   | 'holds'
   | 'payoutPreview'
   | 'voice'
+  | 'nextAllowedAt'
 >;
 
 /** A request that does not match its contract; the filter answers 400 `validation_failed`. */

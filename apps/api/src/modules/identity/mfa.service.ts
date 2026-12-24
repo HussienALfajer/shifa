@@ -17,11 +17,12 @@ import type {
   TotpEnrolStart,
 } from '@shifa/contracts';
 import { type AuthDb, type Tx, twoFactor, user } from '@shifa/db';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Principal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { IdentityAudit } from './identity-audit.ts';
+import { type FactorRow, lockError, lockRow, MfaAttempts } from './mfa-attempts.ts';
 import { openSecret, sealSecret } from './secret-box.ts';
 import { SessionIssuer } from './session-issuer.ts';
 import { SessionsService } from './sessions.service.ts';
@@ -36,11 +37,6 @@ import {
   TOTP_SKEW_HINT_WINDOW,
   TOTP_WINDOW,
 } from './totp.ts';
-
-export const MFA_MAX_FAILURES = 5;
-export const MFA_LOCK_MS = 15 * 60_000;
-
-type FactorRow = typeof twoFactor.$inferSelect;
 
 /** What one attempt decided, committed before the answer. */
 type Outcome =
@@ -66,6 +62,7 @@ export class MfaService {
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
     @Inject(SessionsService) private readonly sessions: SessionsService,
     @Inject(SessionIssuer) private readonly issuer: SessionIssuer,
+    @Inject(MfaAttempts) private readonly attempts: MfaAttempts,
   ) {}
 
   /** A new key; replaces an unconfirmed one but keeps its failure count and lock. */
@@ -177,7 +174,7 @@ export class MfaService {
       if (!row?.verified) return { ok: false, error: new ApiError(409, 'mfa_not_enrolled') };
       const locked = lockError(row, now);
       if (locked) return { ok: false, error: locked };
-      if (!(await this.#useTotp(tx, row, code, now))) {
+      if (!(await this.attempts.useTotp(tx, row, code, now))) {
         return this.#failure(tx, row, now, meta, 'invalid_code');
       }
       const recoveryCodes = newRecoveryCodes();
@@ -210,7 +207,7 @@ export class MfaService {
       if (!row?.verified) return { ok: false, error: new ApiError(409, 'mfa_not_enrolled') };
       const locked = lockError(row, now);
       if (locked) return { ok: false, error: locked };
-      if (!(await this.#useTotp(tx, row, code, now))) {
+      if (!(await this.attempts.useTotp(tx, row, code, now))) {
         return this.#failure(tx, row, now, meta, 'invalid_code');
       }
       await tx
@@ -285,7 +282,7 @@ export class MfaService {
       // The codes left after this attempt, or null when it failed.
       const left =
         input.method === 'totp'
-          ? (await this.#useTotp(tx, row, input.code, now))
+          ? (await this.attempts.useTotp(tx, row, input.code, now))
             ? codesLeft(row.backupCodes)
             : null
           : await this.#useRecoveryCode(tx, row, input.code);
@@ -308,19 +305,6 @@ export class MfaService {
     if (!outcome.ok) throw outcome.error;
     const { view, cookie } = await this.#rotate(principal, meta);
     return { body: { session: view, recoveryCodesLeft: outcome.recoveryCodesLeft ?? 0 }, cookie };
-  }
-
-  async #useTotp(tx: Tx, row: FactorRow, code: string, now: Date): Promise<boolean> {
-    if (!/^[0-9]{6}$/.test(code)) return false;
-    const secret = openSecret(row.secret, this.secrets.betterAuthSecret);
-    const step = matchStep(secret, code, now, TOTP_WINDOW);
-    // Never the same code twice, nor an older one (A-01a criterion 12).
-    if (step === null || (row.lastUsedStep !== null && step <= row.lastUsedStep)) return false;
-    await tx
-      .update(twoFactor)
-      .set({ lastUsedStep: step, failedVerificationCount: 0 })
-      .where(eq(twoFactor.id, row.id));
-    return true;
   }
 
   /** Uses one recovery code; the number left, or null when it is not one of them. */
@@ -349,25 +333,8 @@ export class MfaService {
     meta: MfaMeta,
     code: 'invalid_code' | 'clock_skew',
   ): Promise<Outcome> {
-    const failures = (row.failedVerificationCount ?? 0) + 1;
-    if (failures < MFA_MAX_FAILURES) {
-      await tx
-        .update(twoFactor)
-        .set({ failedVerificationCount: failures })
-        .where(eq(twoFactor.id, row.id));
-      return { ok: false, error: new ApiError(400, code) };
-    }
-    const until = new Date(now.getTime() + MFA_LOCK_MS);
-    await tx
-      .update(twoFactor)
-      .set({ failedVerificationCount: 0, lockedUntil: until })
-      .where(eq(twoFactor.id, row.id));
-    await this.audit.record(
-      { event: 'auth.mfa_locked' },
-      { actorId: null, targetId: row.userId, requestId: meta.requestId },
-      tx,
-    );
-    return { ok: false, error: new ApiError(429, 'mfa_locked', until) };
+    const counted = await this.attempts.failure(tx, row, now, meta.requestId);
+    return { ok: false, error: 'locked' in counted ? counted.locked : new ApiError(400, code) };
   }
 
   async #rotate(
@@ -379,20 +346,4 @@ export class MfaService {
     if (!next) throw new Error('the rotated session was not found');
     return { view: await this.sessions.view(next), cookie: issued.cookie };
   }
-}
-
-/** The person's two_factor row, locked for this transaction. */
-async function lockRow(tx: Tx, userId: string): Promise<FactorRow | undefined> {
-  const [row] = await tx
-    .select()
-    .from(twoFactor)
-    .where(and(eq(twoFactor.userId, userId)))
-    .for('update');
-  return row;
-}
-
-function lockError(row: FactorRow, now: Date): ApiError | null {
-  return row.lockedUntil && row.lockedUntil > now
-    ? new ApiError(429, 'mfa_locked', row.lockedUntil)
-    : null;
 }
