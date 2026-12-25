@@ -65,6 +65,7 @@ export type { DbObserver, PoolState, QueryFacts } from './observer.ts';
 export {
   accountActiveBookings,
   chartsOnMyPhone,
+  clinicsOfAccount,
   clinicsWithAppNews,
   clinicsWithRequestsDue,
   createPatientDb,

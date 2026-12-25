@@ -127,7 +127,8 @@ beforeEach(() => {
 async function withApp(silent = false): Promise<Person & { device: string }> {
   const p = await person(w);
   const device = `device-${p.id}`;
-  accounts.set(p.id, [{ id: device, accountId: p.id, token: `token-${p.id}`, silent }]);
+  const token = `token-${p.id}`;
+  accounts.set(p.id, [{ id: device, accountId: p.id, token, silent, hearsPrivate: true }]);
   return { ...p, device };
 }
 const pushesOf = (p: Person) => pushed.filter((x) => x.message.token === `token-${p.id}`);

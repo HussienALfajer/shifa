@@ -20,7 +20,7 @@ export interface DoctorFilter {
   specialty?: MedicalSpecialtyName | undefined;
 }
 
-const hasAll = (key: typeof publishedDoctor.nameKey | typeof publishedDoctor.clinicKey) => {
+const hasAll = (key: typeof publishedDoctor.nameKey) => {
   return (words: readonly string[]): SQL =>
     sql.join([sql`true`, ...words.map((w) => sql`strpos(${key}, ${w}) > 0`)], sql` and `);
 };

@@ -22,7 +22,6 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { settleMergedLinks } from './account-links.ts';
 import { audit } from './chart-input.ts';
 import {
   type ChartReader,
@@ -39,6 +38,7 @@ import { relationOn } from './family.ts';
 import { fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
 import { holds } from './fields/field-values.ts';
+import { settleMergedLinks } from './link-changes.ts';
 import { differencesOf, mergedIdentity, previewCards } from './merge.ts';
 import { clinicalCountsOf } from './merge-clinical.ts';
 import { runMergeSteps } from './merge-steps.ts';

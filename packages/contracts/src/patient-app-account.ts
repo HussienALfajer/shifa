@@ -9,8 +9,8 @@ import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BirthYearOf, NewPersonName, PatientSession } from './patient-account.ts';
-import { AccountPerson } from './patient-family.ts';
 import { Sex } from './patient-card.ts';
+import { AccountPerson } from './patient-family.ts';
 import { BirthDateInput } from './patient-input.ts';
 import { PhoneProof, PhoneProofParams, PhoneProofState, ProofWay } from './phone-verification.ts';
 
@@ -86,6 +86,8 @@ export const AccountRecoveryRead = z
   .object({
     state: AccountRecoveryState,
     expiresAt: Stamp,
+    /** `waiting` after the paper agreed, while the older account is open on a phone: when it opens. */
+    opensAt: Stamp.nullable(),
     /** Once, with `done`: the older account's session; the one that asked is over. */
     token: z.string().nullable(),
   })
@@ -96,7 +98,8 @@ export const patientRecoveryStart = defineContract({
   operationId: 'patientRecoveryStart',
   method: 'POST',
   path: '/patient/account/recovery',
-  summary: 'Ask for the account another number of mine opened; the answer never says if there is one',
+  summary:
+    'Ask for the account another number of mine opened; the answer never says if there is one',
   request: { body: AccountRecoveryRequest },
   // 400 a phone that is none; 409 `account_in_use`: this account names somebody or booked already;
   // 409 `claim_stopped`.
@@ -195,9 +198,7 @@ export const patientPhoneChangeTake = defineContract({
 });
 
 // Deletion, in the app.
-export const DeletionAppointments = z
-  .enum(['keep', 'cancel'])
-  .meta({ id: 'DeletionAppointments' });
+export const DeletionAppointments = z.enum(['keep', 'cancel']).meta({ id: 'DeletionAppointments' });
 export type DeletionAppointments = z.infer<typeof DeletionAppointments>;
 export const DeletionPlan = z
   .object({

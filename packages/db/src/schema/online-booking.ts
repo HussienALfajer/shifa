@@ -24,7 +24,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { appointment } from './appointments.ts';
-import { createdAt } from './columns.ts';
+import { createdAt, SHA256_HEX_CHECK } from './columns.ts';
 import { PERSON_RELATIONS, type PersonRelationName } from './patient-accounts.ts';
 import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
@@ -104,6 +104,8 @@ export const chartLink = pgTable(
     accountId: uuid('account_id').notNull(),
     personId: uuid('person_id').notNull(),
     patientId: uuid('patient_id').notNull(),
+    /** The account's proven phone when it was linked (a keyed hash): what was closed to it stays so. */
+    phoneHmac: text('phone_hmac'),
     /** `file` only while it is open: row security of the papers reads it. */
     access: text('access').$type<LinkAccess>().notNull().default('appointments'),
     /** A-11b-04: why the file is or was open. */
@@ -170,6 +172,10 @@ export const chartLink = pgTable(
       foreignColumns: [patient.tenantId, patient.id],
     }),
     check('chart_link_access_check', sql`${t.access} in ('appointments', 'file')`),
+    check(
+      'chart_link_phone_check',
+      sql`${t.phoneHmac} is null or ${t.phoneHmac} ~ ${sql.raw(SHA256_HEX_CHECK)}`,
+    ),
   ],
 );
 

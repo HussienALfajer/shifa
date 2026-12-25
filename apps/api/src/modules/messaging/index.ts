@@ -26,6 +26,7 @@ export {
   PATIENT_APP_PORT,
   type PatientAnswersPort,
   type PatientAppPort,
+  PRIVATE_EVENTS,
   UNBOOKED_FOLLOW_UPS_PORT,
   type UnbookedFollowUpRow,
   type UnbookedFollowUpsPort,

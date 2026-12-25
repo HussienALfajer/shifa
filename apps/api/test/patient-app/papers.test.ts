@@ -203,8 +203,11 @@ describe('a summary (criteria 23, 24)', () => {
     expect((await read(app, id)).summary?.changed).toEqual([
       { field: 'todo', before: WORDS.todo, after: todo },
     ]);
-    released(await withdrawRaw(w, doctor.cookie, visitId, second.version));
+    const back = released(await withdrawRaw(w, doctor.cookie, visitId, second.version));
     expect(said(await paperRaw(app, id))).toEqual([410, 'withdrawn']);
+    // Shown again in other words, it never repeats those that were taken back.
+    released(await sendRaw(w, doctor.cookie, visitId, back.version, { todo: 'راحة يومين' }));
+    expect((await read(app, id)).summary).toMatchObject({ todo: 'راحة يومين', changed: [] });
   });
 });
 
@@ -229,7 +232,7 @@ describe('who reads (criteria 9, 25, security)', () => {
   it('only of the person asked for', async () => {
     const { app, chart, me } = await withOwnChart(w);
     const { id } = await prescribed(app, chart.id);
-    const other = await app.add('child', `${w.clock.now().getUTCFullYear() - 5}-01-01`);
+    const other = await app.add('child', `${String(w.clock.now().getUTCFullYear() - 5)}-01-01`);
     expect((await listOf(app, `?personId=${me.id}`)).items.map((p) => p.id)).toEqual([id]);
     expect((await listOf(app, `?personId=${other.id}`)).items).toEqual([]);
     expect((await app.raw('GET', '/patient/papers?cursor=nothing')).statusCode).toBe(400);

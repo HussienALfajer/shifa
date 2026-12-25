@@ -26,6 +26,8 @@ export const PATIENT_APP_FUNCTIONS: Readonly<Record<string, string>> = {
     'shifa_patient: the clinics with a chart on the signed-in account’s own proven number, their ids only; each is then read in its own transaction',
   'app_clinics_due(timestamp with time zone,integer)':
     'shifa_app: the clinics with app news to send or a time to leave to watch, their ids only; the job then opens each clinic’s own scope',
+  'clinics_of_account(uuid)':
+    'shifa_auth: the clinics that hold a row with an account’s id, their ids only; the erasing then opens each clinic’s own scope',
 };
 
 export const PATIENT_APP_TABLES = {
@@ -85,8 +87,11 @@ export const PATIENT_APP_TABLES = {
     reason:
       'the listed doctors strangers search (ADR-0063): public fields and the ids that refresh them; no patient data. shifa_app writes its own clinic’s rows only',
   },
-  chart_link_attempt: { kind: 'tenant' },
-  health_sharing: { kind: 'tenant' },
+  chart_link_attempt: {
+    kind: 'tenant',
+    roleAccess: { chart_link_attempt_link_read: LINK_OWNER },
+  },
+  health_sharing: { kind: 'tenant', roleAccess: { health_sharing_link_read: LINK_OWNER } },
   turn_alert: { kind: 'tenant', roleAccess: { turn_alert_link_read: LINK_OWNER } },
   release_opening: { kind: 'tenant', access: 'append-only' },
   app_news: { kind: 'tenant', roleAccess: { app_news_link_read: LINK_OWNER } },

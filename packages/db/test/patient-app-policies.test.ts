@@ -7,6 +7,7 @@ import {
   chartLink,
   chartsOnMyPhone,
   clinicalDocument,
+  clinicsOfAccount,
   clinicsWithAppNews,
   patient,
   patientAccount,
@@ -108,9 +109,9 @@ describe('a released paper', () => {
     const broken = { code: '23514' };
     await expect(add({ access: 'file' })).rejects.toMatchObject(broken);
     await expect(add({ access: 'file', why: 'consent' })).rejects.toMatchObject(broken);
-    await expect(
-      add({ access: 'file', why: 'child', fileClosedAt: NOW }),
-    ).rejects.toMatchObject(broken);
+    await expect(add({ access: 'file', why: 'child', fileClosedAt: NOW })).rejects.toMatchObject(
+      broken,
+    );
     await expect(add({ consentAt: NOW, consentWay: 'in_person' })).rejects.toMatchObject(broken);
     await expect(add({ endReason: 'by_mistake' })).rejects.toMatchObject(broken);
   });
@@ -208,12 +209,12 @@ describe('the account’s own rows', () => {
 
   it('are never written for another account, and claims never by a patient', async () => {
     await refused(
-      own(MINE, (tx) => tx.insert(patientTry).values({ accountId: OTHER, kind: 'check_in', at: NOW })),
+      own(MINE, (tx) =>
+        tx.insert(patientTry).values({ accountId: OTHER, kind: 'check_in', at: NOW }),
+      ),
     );
     await refused(own(MINE, (tx) => tx.select().from(patientIdentityClaim)));
-    await refused(
-      own(MINE, (tx) => tx.execute(sql`update patient_account set phone_e164 = null`)),
-    );
+    await refused(own(MINE, (tx) => tx.execute(sql`update patient_account set phone_e164 = null`)));
     await refused(
       own(MINE, (tx) => tx.execute(sql`update patient_consent_code set used_at = now()`)),
     );
@@ -238,9 +239,7 @@ describe('across clinics', () => {
     expect(await clinics(OTHER)).toEqual([]);
     await refused(inClinic(A, chartsOnMyPhone));
     await refused(
-      testPatientDb().withAccount(MINE, (tx) =>
-        tx.execute(sql`select app_clinics_due(now(), 5)`),
-      ),
+      testPatientDb().withAccount(MINE, (tx) => tx.execute(sql`select app_clinics_due(now(), 5)`)),
     );
     expect(await clinicsWithAppNews(testDb(), NOW, 5)).toEqual([]);
     for (const column of ['given_name', 'birth_date', 'id']) {
@@ -249,6 +248,22 @@ describe('across clinics', () => {
       );
       expect(rows).toEqual([{ ok: false }]);
     }
+  });
+
+  it('the clinics an account left are found for its erasing, by the auth path alone', async () => {
+    const clinics = (account: string) =>
+      testAuthDb().withAuth((tx) => clinicsOfAccount(tx, account));
+    expect(await clinics(MINE)).toEqual([]);
+    await inClinic(B, (tx) =>
+      tx.insert(chartLink).values({
+        ...{ tenantId: B, accountId: MINE, personId: id('p'), patientId: chartId(0) },
+        endedAt: NOW,
+      }),
+    );
+    expect(await clinics(MINE)).toEqual([B]);
+    expect(await clinics(OTHER)).toEqual([]);
+    await refused(inClinic(B, (tx) => clinicsOfAccount(tx, MINE)));
+    await refused(testPatientDb().withAccount(MINE, (tx) => clinicsOfAccount(tx, MINE)));
   });
 
   it('a clinic writes its own doctors in the search and reads all', async () => {

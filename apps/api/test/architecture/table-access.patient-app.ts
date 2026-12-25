@@ -18,7 +18,8 @@ export const PATIENT_APP_EXCEPTIONS: Readonly<Record<string, string>> = {
   phoneProof: 'a deletion is a phone proof, used once (criterion 6)',
   patientDevice: 'the phones an account is told on, and «أجهزتي» (criteria 5, 28)',
   patientInbox: '«الإشعارات»: read, marked read, and written as news leaves (criterion 30)',
-  chartLink: 'read: whom a clinic’s news is for; every change goes through the patients module',
+  chartLink:
+    'whom a clinic’s news is for; every change but the erasing goes through the patients module',
   chartLinkAttempt: 'the tries to link a chart, counted per chart and number (criteria 8, 73)',
   healthSharing: 'an erased account’s own answers go from the clinics (criteria 6, 27)',
   onlineBooking: 'read: who booked, for the news of a turn and a deletion’s count (18, 51)',
@@ -39,7 +40,9 @@ export const PATIENT_APP_WRITES: Readonly<Record<string, string>> = {
   phoneProof: 'marks the proof used, in the transaction that closes the account',
   patientDevice: 'registers a phone’s push address, and forgets one the service refused (28)',
   patientInbox: 'a line for each piece of news, and which were read (criterion 30)',
-  chartLinkAttempt: 'counts a wrong year; an erased account’s tries go (criteria 8, 73)',
+  chartLink: 'an erased account’s number goes from its ended links (criterion 6)',
+  chartLinkAttempt:
+    'counts a wrong year; an erased account’s tries go on counting, of nobody (criteria 8, 73)',
   healthSharing: 'an erased account’s answers are emptied and shared no more (criterion 6)',
   turnAlert: 'an erased account’s alerts go (criterion 6)',
   appNews: 'news that left, or that nobody is there for, is removed (criterion 28)',

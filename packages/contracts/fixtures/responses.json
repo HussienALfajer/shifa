@@ -260,6 +260,7 @@
         "kind": "prescription",
         "title": null,
         "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "linkId": "0193a4c2-7d1e-7a00-8000-000000000e01",
         "clinicName": "عيادة تجريبية",
         "doctorName": "طبيب تجريبي",
         "date": "2026-12-25",
@@ -341,6 +342,16 @@
         ],
         "nextCursor": null,
         "unread": 1
+      }
+    },
+    {
+      "name": "an account that is open on another phone waits a day to come back",
+      "schema": "AccountRecoveryRead",
+      "body": {
+        "state": "waiting",
+        "expiresAt": "2026-12-27T07:00:00.000Z",
+        "opensAt": "2026-12-26T07:00:00.000Z",
+        "token": null
       }
     },
     {

@@ -7,7 +7,14 @@ import { PersonHealth } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PUBLISHED_CONTENT } from '../../src/modules/clinical-lists/index.ts';
 import { enableList } from '../clinical/diagnoses-support.ts';
-import { alerts, alertsOf, confirmOf, history, historyOf } from '../clinical/history-support.ts';
+import {
+  alerts,
+  alertsOf,
+  confirmOf,
+  endItemOf,
+  history,
+  historyOf,
+} from '../clinical/history-support.ts';
 import {
   AMOXICILLIN,
   draftOf,
@@ -22,6 +29,7 @@ import {
   type AppWorld,
   appWorld,
   auditOf,
+  corrected,
   LAILA,
   ok,
   said,
@@ -152,6 +160,22 @@ describe('shared with a clinic (criteria 48, 49)', () => {
     expect(kept).toMatchObject({ id: told?.id, ended: null });
   });
 
+  it('what a member ended comes back only when it is said anew', async () => {
+    const { app, chart, me } = await withOwnChart(w);
+    await save(app, me.id, { allergies: items('بنسلين') }, 0);
+    await share(app, me.id, true);
+    const active = async () =>
+      history(await historyOf(w, doctor.cookie, chart.id)).items.filter((i) => i.ended === null);
+    const [told] = await active();
+    const end = { expectVersion: 1, on: '2026-12-01', reason: 'نُفيت' };
+    ok(await endItemOf(w, doctor.cookie, told?.id ?? '', end));
+    await save(app, me.id, { allergies: items('بنسلين'), chronic: items('ربو') }, 1);
+    expect((await active()).map((i) => i.type)).toEqual(['chronic']);
+    await save(app, me.id, { chronic: items('ربو') }, 2);
+    await save(app, me.id, { allergies: items('بنسلين'), chronic: items('ربو') }, 3);
+    expect((await active()).map((i) => i.type).sort()).toEqual(['allergy', 'chronic']);
+  });
+
   it('goes nowhere it is not linked, and stops with the link', async () => {
     const { app, chart, me, link } = await withOwnChart(w);
     await save(app, me.id, { allergies: items('بنسلين') }, 0);
@@ -186,5 +210,24 @@ describe('an adult’s own answers (criterion 49)', () => {
     const seen = await read(app, person.id);
     expect(seen).toMatchObject({ allergies: items('بنسلين'), readOnly: true });
     expect((await saveRaw(app, person.id, {}, 1)).statusCode).toBe(403);
+    // The clinic the consent was given in keeps that they were read, by the link alone.
+    const kept = await auditOf(giver.chart.id, 'patient.health_read');
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.map((e) => [e.actorId, e.data])).toContainEqual([
+      null,
+      { linkId: (await app.person(person.id)).links[0]?.id },
+    ]);
+  });
+
+  it('are said by them alone: another account writes nothing into their chart', async () => {
+    const wife = await withOwnChart(w);
+    const app = await w.phoneApp();
+    await corrected(w, wife.chart, { secondPhone: app.phone });
+    const person = await app.add('spouse', '1984-01-01', { name: LAILA, sex: 'female' });
+    await app.linkNamed(LAILA.given, person.id, 1984);
+    await save(app, person.id, { allergies: items('بنسلين') }, 0);
+    await share(app, person.id, true);
+    const { items: told, patientSays } = history(await historyOf(w, doctor.cookie, wife.chart.id));
+    expect([told, patientSays]).toEqual([[], null]);
   });
 });

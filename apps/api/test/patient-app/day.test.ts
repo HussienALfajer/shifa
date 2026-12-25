@@ -10,11 +10,12 @@ import {
   PatientAppSettings,
   PatientHome,
 } from '@shifa/contracts';
-import { queueCall } from '@shifa/db';
+import { queueCall, turnAlert } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckInCodes } from '../../src/modules/identity/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { reschedule } from '../appointments/lifecycle-support.ts';
 import { booked as deskBooked } from '../appointments/support.ts';
 import {
   at,
@@ -30,7 +31,7 @@ import {
   slot,
 } from '../online-booking/support.ts';
 import { get, online, post, put } from '../public-page/support.ts';
-import { called, nextOf } from '../queue/call-support.ts';
+import { backOf, called, carded, nextOf } from '../queue/call-support.ts';
 import { cardOf, command, moveTo, today } from '../queue/support.ts';
 import { type App, type AppWorld, db, ok, said, withApps, withOwnChart } from './support.ts';
 
@@ -255,6 +256,38 @@ describe('«سجّل وصولي» (criteria 20, 47, 73)', () => {
     // Five minutes on, «تفضّل» is over by itself.
     await moveTo(w, '07:46');
     expect((await turnOf(app, mine.id)).state).toBe('in_room');
+
+    // Called and put back among those who wait: they are here, whatever they recorded.
+    const { call: second } = called(await nextOf(w, w.dentist.cookie, queueId));
+    expect(second?.ticketNumber).toBe(2);
+    carded(await backOf(w, w.dentist.cookie, two.id));
+    expect(said(await undo(two.id))).toEqual([409, 'already_called']);
+  });
+
+  it('an arrival taken back is of its day: moved, the patient records the next one', async () => {
+    const app = await w.phoneApp();
+    const mine = await booked(w, app, slot('09:40'));
+    ok(await alertsRaw(app, mine.id, 5, 30));
+    // Self check-in is open for the time it moves to, too.
+    await moveTo(w, '07:51');
+    ok(await arriveRaw(app, codeOf()));
+    const { version } = cardOf(await today(w), w.dentist.membershipId);
+    const undo = command(w.clock, { expectVersion: version });
+    ok(await post(w.app, `/appointments/${mine.id}/undo-arrival`, undo, w.desk.cookie));
+    const told = { nearTold: 5, leaveToldAt: w.clock.now() };
+    const its = eq(turnAlert.appointmentId, mine.id);
+    const [before] = await db().update(turnAlert).set(told).where(its).returning();
+    const { updatedAt } = await mineOf(app, mine.id);
+    const [doctorId, typeId] = [w.dentist.membershipId, w.typeId];
+    const to = { doctorId, typeId, start: at(DAY, '09:50'), expectedUpdatedAt: updatedAt };
+    ok(await reschedule(w.app, w.desk.cookie, mine.id, to));
+    const [after] = await db().select().from(turnAlert).where(its);
+    expect(after).toMatchObject({ near: 5, nearTold: null, leaveToldAt: null });
+    expect((after?.until.getTime() ?? 0) - (before?.until.getTime() ?? 0)).toBe(10 * 60_000);
+    const turn = await turnOf(app, mine.id);
+    expect(turn).toMatchObject({ state: 'before_arrival', arrival: null });
+    expect((await arrive(app, codeOf())).arrived).toHaveLength(1);
+    expect((await turnOf(app, mine.id)).state).toBe('waiting');
   });
 });
 

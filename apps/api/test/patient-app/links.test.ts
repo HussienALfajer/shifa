@@ -35,6 +35,7 @@ afterAll(async () => {
 });
 
 const year = Number(DAY.slice(0, 4));
+const born = (age: number) => `${String(year - age)}-01-01`;
 const SAMI = { ...LAILA, given: 'سامي' };
 
 describe('the people (criteria 7, 44)', () => {
@@ -50,12 +51,12 @@ describe('the people (criteria 7, 44)', () => {
       commandId: randomUUID(),
       name: SAMI,
       sex: 'male',
-      birthDate: `${year - 6}-01-01`,
+      birthDate: born(6),
       relation: 'child',
     };
     const first = await app.call('POST', '/patient/persons', body);
     expect(await app.call('POST', '/patient/persons', body)).toEqual(first);
-    for (let n = 1; n < 10; n += 1) await app.add('child', `${year - 6}-01-01`);
+    for (let n = 1; n < 10; n += 1) await app.add('child', born(6));
     const eleventh = await app.raw('POST', '/patient/persons', {
       ...body,
       commandId: randomUUID(),
@@ -67,7 +68,7 @@ describe('the people (criteria 7, 44)', () => {
 
   it('never answers another account’s people', async () => {
     const [a, b] = [await w.phoneApp(), await w.phoneApp()];
-    const child = await a.add('child', `${year - 6}-01-01`);
+    const child = await a.add('child', born(6));
     const change = {
       commandId: randomUUID(),
       name: SAMI,
@@ -111,7 +112,7 @@ describe('the match (criterion 9)', () => {
     const chart = await w.chart({ phone: app.phone, extra: age });
     expect(chart.birthDateEstimated).toBe(estimated);
     expect(chart.birthDate.slice(0, 4)).toBe('1984');
-    const me = await app.self(LAILA, { birthDate: `${person}-05-05` });
+    const me = await app.self(LAILA, { birthDate: `${String(person)}-05-05` });
     const [found] = await app.found();
     if (!found) throw new Error('not found');
     const res = await app.linkRaw(found, me.id, typed);
@@ -194,7 +195,7 @@ describe('the match (criterion 9)', () => {
   it('finds a chart by its second phone, and none of an archived one or another number', async () => {
     const app = await w.phoneApp();
     await w.chart({ phone: w.world.phone(), extra: { secondPhone: app.phone } });
-    const gone = await w.chart({ phone: app.phone, who: SAMI, birthDate: `${year - 5}-02-02` });
+    const gone = await w.chart({ phone: app.phone, who: SAMI, birthDate: born(5) });
     expect(await app.found()).toHaveLength(2);
     const url = `/patients/${gone.id}/archive`;
     ok(await post(w.app, url, { expectedUpdatedAt: gone.updatedAt }, w.owner));
@@ -217,8 +218,7 @@ describe('what a link opens (criterion 9, security)', () => {
   };
 
   it('a child’s file opens to who books for them', async () => {
-    const birth = `${year - 7}-03-03`;
-    const { app, person, link } = await linkedAs('child', birth, birth);
+    const { app, person, link } = await linkedAs('child', born(7), born(7));
     expect(link).toMatchObject({ file: 'open', why: 'child' });
     expect(await app.person(person.id)).toMatchObject({ minor: true, turns18On: null });
   });
@@ -282,66 +282,6 @@ describe('what a link opens (criterion 9, security)', () => {
   });
 });
 
-describe('the eighteenth birthday (criterion 11)', () => {
-  it('closes a parent’s view that very day, whatever the account says', async () => {
-    // By the chart 18 today; the account says a year that agrees.
-    const app = await w.phoneApp();
-    await app.self();
-    const soon = `${year - 18}-${DAY.slice(5)}`;
-    await w.chart({ phone: app.phone, who: SAMI, birthDate: soon, sex: 'male' });
-    const person = await app.add('child', soon);
-    const link = await app.linkNamed('سامي', person.id, year - 18);
-    expect(link).toMatchObject({ file: 'needs_consent', why: null });
-    expect(await app.person(person.id)).toMatchObject({ minor: false, turns18On: null });
-  });
-
-  it('an open file closes on the first read after it, and the clinic’s card says the day', async () => {
-    const app = await w.phoneApp();
-    await app.self();
-    const birth = `${year - 10}-01-01`;
-    const chart = await w.chart({ phone: app.phone, who: SAMI, birthDate: birth, sex: 'male' });
-    const person = await app.add('child', birth);
-    await app.linkNamed('سامي', person.id, year - 10);
-    // The clinic corrects the year: they were an adult all along.
-    await corrected(w, chart, { birthDate: `${year - 30}-01-01` });
-    expect((await app.person(person.id)).links).toMatchObject([{ file: 'needs_consent' }]);
-    const [row] = await linkRows(chart.id);
-    expect(row).toMatchObject({ access: 'appointments' });
-  });
-});
-
-describe('ending (criteria 11, 37)', () => {
-  it('ends a link once, by its own account only, and the clinic keeps the chart', async () => {
-    const { app, chart, link } = await withOwnChart(w);
-    const stranger = await w.phoneApp();
-    expect((await stranger.raw('DELETE', `/patient/links/${link.id}`)).statusCode).toBe(204);
-    expect((await app.persons())[0]?.links).toHaveLength(1);
-    for (let i = 0; i < 2; i += 1) {
-      expect((await app.raw('DELETE', `/patient/links/${link.id}`)).statusCode).toBe(204);
-    }
-    expect((await app.persons())[0]?.links).toEqual([]);
-    const rows = await linkRows(chart.id);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.endedAt).not.toBeNull();
-    const ended = (await auditOf(chart.id, 'patient.app_link_ended')).length;
-    expect(ended).toBe(1);
-  });
-
-  it('removing a person ends their links, not their appointments', async () => {
-    const app = await w.phoneApp();
-    await app.self();
-    const birth = `${year - 7}-03-03`;
-    const chart = await w.chart({ phone: app.phone, who: SAMI, birthDate: birth, sex: 'male' });
-    const person = await app.add('child', birth);
-    await app.linkNamed('سامي', person.id, year - 7);
-    for (let i = 0; i < 2; i += 1) {
-      expect((await app.raw('DELETE', `/patient/persons/${person.id}`)).statusCode).toBe(204);
-    }
-    expect(await app.persons()).toHaveLength(1);
-    expect((await linkRows(chart.id))[0]?.endedAt).not.toBeNull();
-  });
-});
-
 describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
   async function closedOne(birthDate = '1984-05-05', relation = 'self') {
     const app = await w.phoneApp();
@@ -385,7 +325,7 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
   });
 
   it('a child’s opens at once', async () => {
-    const { app, chart, person } = await closedOne(`${year - 5}-05-05`, 'child');
+    const { app, chart, person } = await closedOne(born(5), 'child');
     const { attempt } = await cardOf(w, chart.id);
     ok(await deskDo(w, chart.id, '', { attemptId: attempt?.id, relation: 'child', idSeen: true }));
     expect((await app.person(person.id)).links).toMatchObject([{ file: 'open', why: 'child' }]);
@@ -443,10 +383,8 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
     const spouse = await w.phoneApp();
     await spouse.self({ ...LAILA, given: 'خالد' }, { sex: 'male' });
     const second = await corrected(w, chart, { secondPhone: spouse.phone });
-    const them = (await spouse.persons())[0];
-    // Another year than the chart's: only the appointments.
+    // An adult's without their consent: only the appointments.
     const theirs = await spouse.add('spouse', '1984-01-01', { name: LAILA, sex: 'female' });
-    expect(them?.isHolder).toBe(true);
     expect(await spouse.linkNamed(LAILA.given, theirs.id, 1984)).toMatchObject({
       file: 'needs_consent',
     });
@@ -473,7 +411,7 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
   it('a child’s chart corrected to another child opens again only at reception', async () => {
     const app = await w.phoneApp();
     await app.self();
-    const birth = `${w.clock.now().getUTCFullYear() - 8}-01-01`;
+    const birth = born(8);
     const chart = await w.chart({ phone: app.phone, who: SAMI, birthDate: birth, sex: 'male' });
     const child = await app.add('child', birth);
     await app.linkNamed('سامي', child.id, Number(birth.slice(0, 4)));

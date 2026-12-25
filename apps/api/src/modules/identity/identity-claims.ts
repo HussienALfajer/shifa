@@ -121,15 +121,17 @@ export class IdentityClaims {
 
   /**
    * What reception read off the paper, compared by `agrees` with each account that may be meant.
-   * Agreed only when it is exactly one of them. The same command again answers the same.
+   * Agreed only when it is exactly one of them. The same command again answers the same. The claim
+   * that this very call agreed to, else null.
    */
   async decide(
     id: string,
     commandId: string,
     by: { tenantId: string; userId: string; requestId: string },
     agrees: (accountId: string) => Promise<boolean>,
-  ): Promise<void> {
+  ): Promise<IdentityClaimRow | null> {
     const now = this.clock.now();
+    let agreed: IdentityClaimRow | null = null;
     const left = await this.authDb.withAuth(async (tx): Promise<number | null> => {
       const [asked] = await tx
         .select({ subjectKey: patientIdentityClaim.subjectKey })
@@ -170,6 +172,7 @@ export class IdentityClaims {
           { actorId: by.userId, targetId: subjectId, requestId: by.requestId },
           tx,
         );
+        agreed = { ...row, ...decided, state: 'agreed', subjectId };
         return null;
       }
       await tx
@@ -192,6 +195,7 @@ export class IdentityClaims {
     });
     // Thrown after the commit: the miss is counted.
     if (left !== null) throw ApiError.noMatch(left);
+    return agreed;
   }
 
   /** The newest claim of a proof or of an asking account, in `tx`; null for none. */

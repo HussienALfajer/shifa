@@ -73,6 +73,10 @@ export const PUBLIC_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, 
 };
 
 export const PUBLIC_WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  appointments: {
+    queueEntry: 'a move forgets an arrival taken back on the day it had (A-11b criterion 75)',
+    turnAlert: 'a move forgets what was told of the turn it had (A-11b criterion 16)',
+  },
   branches: {
     branchPlaceCheck: 'sends the place to the platform; answering it is the platform’s alone',
   },

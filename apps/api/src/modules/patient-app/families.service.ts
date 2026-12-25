@@ -228,6 +228,19 @@ export class Families {
     await this.links.run(found.clinicId, requestId, (tx, actor) => endLink(tx, actor, found.row));
   }
 
+  /**
+   * After a chart was linked to `linked`: the clinic's transaction could not hold who they are, so
+   * somebody removed meanwhile keeps no link, and somebody changed no file that agrees no more.
+   */
+  async settle(accountId: string, linked: PersonRow, requestId: string): Promise<void> {
+    const now = (await this.db.withAccount(accountId, personsIn)).find((r) => r.id === linked.id);
+    if (!now) {
+      await this.leave(accountId, (l) => l.row.personId === linked.id, [linked.id], requestId);
+    } else if (now.version !== linked.version) {
+      await this.#narrow(accountId, now, requestId, 'corrected');
+    }
+  }
+
   /** Closes the files that opened by who somebody was and do not agree with who they are now. */
   async #narrow(
     accountId: string,

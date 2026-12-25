@@ -74,11 +74,12 @@ export async function writeArrived(
   by: 'staff' | 'patient' = 'staff',
 ): Promise<number> {
   const { rule } = await bumpOccurrence(tx, actor, o);
-  // An arrival that was taken back left its number.
-  const kept = (await entriesByAppointment(tx, [row.id])).get(row.id);
+  // An arrival that was taken back left its number, in this queue alone.
+  const left = (await entriesByAppointment(tx, [row.id])).get(row.id);
+  const kept = left?.arrivalUndoneAt && left.queueId === o.queueId ? left.ticketNumber : null;
   const ticket =
     row.queueNumber ??
-    (kept?.arrivalUndoneAt ? kept.ticketNumber : null) ??
+    kept ??
     (await takeNumber(tx, actor.tenantId, row.memberId, row.branchId, o.date, o.shiftStart));
   const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, actor.at);
   await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter, by);

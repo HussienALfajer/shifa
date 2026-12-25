@@ -12,6 +12,7 @@ part 'account_recovery_read.g.dart';
 class AccountRecoveryRead {
   const AccountRecoveryRead({
     required this.expiresAt,
+    required this.opensAt,
     required this.state,
     required this.token,
   });
@@ -20,6 +21,8 @@ class AccountRecoveryRead {
       _$AccountRecoveryReadFromJson(json);
 
   final DateTime expiresAt;
+  @JsonKey(includeIfNull: true)
+  final DateTime? opensAt;
   final AccountRecoveryState state;
   @JsonKey(includeIfNull: true)
   final String? token;

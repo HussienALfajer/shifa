@@ -13,7 +13,7 @@ import { type Carrier, carrierOf, lateReason, refusalOf, wordsOf } from './carri
 import { type ChartFacts, chartFacts, chartPhones, textFacts, textOf } from './content.ts';
 import { fullPhones, sentLastHour } from './counts.ts';
 import { drop, type MessageRow, toTasks } from './ledger.ts';
-import type { AppDevice, PatientAppPort, TruthPorts } from './ports.ts';
+import { type AppDevice, heardBy, type PatientAppPort, type TruthPorts } from './ports.ts';
 import type { PushAbout } from './push.ts';
 import { HOURLY_CAP, isQuiet, postponed } from './timing.ts';
 import { sortTruth } from './truth.ts';
@@ -96,7 +96,7 @@ export async function lookAt(
       tasks.push({ row, reason: lateReason(refusal) });
       continue;
     }
-    const of = ports.pushOn ? (accounts.get(row.patientId) ?? []) : [];
+    const of = ports.pushOn ? heardBy(accounts, row.patientId, row.event) : [];
     const zone = zones.get(row.branchId) ?? 'UTC';
     const push = of.length > 0 && !tried.has(`push:${row.id}`);
     // Nothing leaves in the quiet hours; what a member must do shows at once.

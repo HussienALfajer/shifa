@@ -9066,6 +9066,7 @@ export interface components {
         AccountRecoveryRead: {
             /** Format: date-time */
             expiresAt: string;
+            opensAt: string | null;
             state: components["schemas"]["AccountRecoveryState"];
             token: string | null;
         };

@@ -6,6 +6,7 @@
 // somebody by joining.
 import type { OnlineChartAnswer } from '@shifa/db';
 import {
+  historyItem,
   invoice,
   onlineChart,
   patientCreditEntry,
@@ -14,12 +15,12 @@ import {
   type Tx,
   uploadSession,
 } from '@shifa/db';
-import { eq, sql } from 'drizzle-orm';
-import type { RequestScope } from '../../access/index.ts';
-import { moveLinks, settleMergedLinks } from './account-links.ts';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
+import { NO_PERSON, type RequestScope } from '../../access/index.ts';
 import { audit } from './chart-input.ts';
 import { type ChartRow, findChart, nextStamp } from './charts.ts';
-import { clinicalCountsOf } from './merge-clinical.ts';
+import { moveLinks, settleMergedLinks } from './link-changes.ts';
+import { clinicalCountsOf, moveHistory } from './merge-clinical.ts';
 import { joinDoctors, moveAppointments, moveMessages, moveSharing } from './merge-steps.ts';
 import { archiveJoined } from './online-charts.ts';
 import { viewerOf } from './visibility.ts';
@@ -59,10 +60,14 @@ export async function chartPair(
   return online && existing ? { online, existing } : null;
 }
 
-/** Whether the chart holds nothing but its bookings: no visit, no money, no file, no field. */
+/**
+ * Whether the chart holds nothing but its bookings, and what the patient said of their health in the
+ * app that no member touched: no visit, no money, no file, no field.
+ */
 export async function onlyBooked(tx: Tx, id: string): Promise<boolean> {
-  const clinical = await clinicalCountsOf(tx, id);
+  const { history, ...clinical } = await clinicalCountsOf(tx, id);
   if (Object.values(clinical).some((n) => n > 0)) return false;
+  if (history > (await tx.$count(historyItem, saidOnly(id)))) return false;
   const counts = [
     await tx.$count(invoice, eq(invoice.patientId, id)),
     await tx.$count(receipt, eq(receipt.patientId, id)),
@@ -72,6 +77,16 @@ export async function onlyBooked(tx: Tx, id: string): Promise<boolean> {
   ];
   return counts.every((n) => n === 0);
 }
+
+/** What an account said of the chart's patient, as it said it. */
+const saidOnly = (patientId: string) =>
+  and(
+    eq(historyItem.patientId, patientId),
+    isNull(historyItem.combinedIntoId),
+    eq(historyItem.source, 'self_reported'),
+    eq(historyItem.savedBy, NO_PERSON),
+    or(isNull(historyItem.endedBy), eq(historyItem.endedBy, NO_PERSON)),
+  );
 
 /** The caller holds both charts and saw them active and `online` holding bookings alone. */
 export async function joinOnlineChart(
@@ -98,6 +113,7 @@ export async function joinOnlineChart(
   await joinDoctors(tx, merge);
   await moveAppointments(tx, merge);
   await moveMessages(tx, merge);
+  await moveHistory(tx, merge);
   const actor = { scope, requestId, now };
   await settleMergedLinks(tx, actor, { keep: existing, other: online, merged: existing });
   await moveLinks(tx, actor, { from: online.id, to: existing.id });

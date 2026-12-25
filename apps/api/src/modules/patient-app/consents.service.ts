@@ -20,7 +20,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, ChartHashKey } from '../identity/index.ts';
 import { MyPlaces } from '../online-booking/index.ts';
-import { PATIENT_DB, type PersonRow, personsIn } from '../patient-account/index.ts';
+import { PATIENT_DB, type PersonRow, personsIn, phoneIn } from '../patient-account/index.ts';
 import {
   agrees,
   asciiDigits,
@@ -30,6 +30,7 @@ import {
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
+  linkPhoneKey,
   linksOfChart,
   openLink,
   setFile,
@@ -125,18 +126,22 @@ export class Consents {
     const { person, tryId } = await this.#try(accountId, personId);
     const typed = asciiDigits(code).replace(/\D/gu, '');
     const found = await this.#find(typed, { accountId, personId, commandId });
-    const charts = found && person.relation !== 'self' ? await this.#chartsOf(found, person) : [];
+    const charts =
+      found && person.relation !== 'self' ? await this.#chartsOf(found, accountId, person) : [];
     const used =
       found && charts.length > 0
         ? await this.#use(found, { accountId, personId, commandId })
         : null;
     if (!used) throw new ApiError(409, 'code_invalid');
     await forgetTry(this.db, accountId, tryId);
+    const phone = await this.db.withAccount(accountId, (tx) => phoneIn(tx, accountId));
+    const phoneHmac = linkPhoneKey(this.hashKey.key, phone);
     for (const { clinicId, patientId } of charts) {
       await this.links.run(clinicId, requestId, (tx, actor) =>
-        this.#open(tx, actor, { accountId, person, patientId, commandId, code: used }),
+        this.#open(tx, actor, { accountId, phoneHmac, person, patientId, commandId, code: used }),
       );
     }
+    await this.families.settle(accountId, person, requestId);
     return this.families.one(accountId, personId);
   }
 
@@ -168,22 +173,22 @@ export class Consents {
   /** From the other account's next request on. The same again answers as things stand. */
   async end(patient: PatientPrincipal, id: string, requestId: string): Promise<FileViewerList> {
     const { accountId } = patient;
-    let known = false;
+    const known = new Set<string>();
     for (const clinicId of await this.places.clinics(accountId)) {
       await this.links.run(clinicId, requestId, async (tx, actor) => {
         for (const own of await this.#own(tx, actor, accountId)) {
           const theirs = (await lastLinksOfChart(tx, own.row.patientId)).filter(
             (l) => l.personId === id && l.accountId !== accountId,
           );
-          known ||= theirs.length > 0;
           for (const link of theirs) {
+            known.add(link.id);
             if (link.endedAt !== null || link.why !== 'consent') continue;
             await setFile(tx, actor, link, { why: null, closed: true, because: 'stopped' });
           }
         }
       });
     }
-    if (!known) throw new NotFoundException();
+    if (known.size === 0) throw new NotFoundException();
     return this.viewers(patient);
   }
 
@@ -261,15 +266,24 @@ export class Consents {
     return row && row.accountId !== by.accountId ? row : null;
   }
 
-  /** The giver's own open charts that agree with the person, as they are now. */
+  /**
+   * The giver's own open charts that agree with the person, as they are now; none that is linked to
+   * another of the people of the account that typed the code, which could not open it.
+   */
   async #chartsOf(
-    { accountId }: CodeRow,
+    { accountId: giver }: CodeRow,
+    accountId: string,
     person: PersonRow,
   ): Promise<{ clinicId: string; patientId: string }[]> {
-    const { books } = await this.links.all(accountId);
+    const { books } = await this.links.all(giver);
+    const taken = new Set(
+      (await this.links.all(accountId)).books.flatMap(({ links }) =>
+        links.filter((l) => l.row.personId !== person.id).map((l) => l.row.patientId),
+      ),
+    );
     return books.flatMap(({ clinicId, links }) =>
       links
-        .filter((l) => this.#isOwn(l) && agrees(person, l.chart))
+        .filter((l) => this.#isOwn(l) && agrees(person, l.chart) && !taken.has(l.row.patientId))
         .map((l) => ({ clinicId, patientId: l.row.patientId })),
     );
   }
@@ -301,6 +315,7 @@ export class Consents {
     actor: LinkActor,
     of: {
       accountId: string;
+      phoneHmac: string;
       person: PersonRow;
       patientId: string;
       commandId: string;
@@ -333,6 +348,7 @@ export class Consents {
           accountId,
           personId: person.id,
           patientId,
+          phoneHmac: of.phoneHmac,
           relation: person.relation,
           why: 'consent',
           how: 'code',
@@ -369,7 +385,7 @@ export class Consents {
   /** The same six digits for the same command, so an answer that was lost can be asked again. */
   #digits(accountId: string, commandId: string, attempt: number): string {
     const seed = createHmac('sha256', this.hashKey.key)
-      .update(`consent-digits:${accountId}:${commandId}:${attempt}`)
+      .update(`consent-digits:${accountId}:${commandId}:${String(attempt)}`)
       .digest();
     return String(seed.readUIntBE(0, 6) % 1_000_000).padStart(6, '0');
   }

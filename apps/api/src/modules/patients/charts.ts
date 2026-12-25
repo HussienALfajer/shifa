@@ -87,6 +87,10 @@ export function requestHash(key: Buffer, input: Readonly<Record<string, unknown>
   return createHmac('sha256', key).update(JSON.stringify(entries)).digest('hex');
 }
 
+/** The keyed hash an account's links and tries know its proven number by (A-11b-04). */
+export const linkPhoneKey = (key: Buffer, phoneE164: string): string =>
+  createHmac('sha256', key).update(`link-phone:${phoneE164}`).digest('hex');
+
 /** A timestamp after `previous` (ms precision, as the answer shows it), so `stale` sees every save. */
 export function nextStamp(now: Date, previous?: Date): Date {
   const at = Math.floor(now.getTime());

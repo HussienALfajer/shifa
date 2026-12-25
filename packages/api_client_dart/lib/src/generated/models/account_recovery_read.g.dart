@@ -9,6 +9,9 @@ part of 'account_recovery_read.dart';
 AccountRecoveryRead _$AccountRecoveryReadFromJson(Map<String, dynamic> json) =>
     AccountRecoveryRead(
       expiresAt: DateTime.parse(json['expiresAt'] as String),
+      opensAt: json['opensAt'] == null
+          ? null
+          : DateTime.parse(json['opensAt'] as String),
       state: $enumDecode(_$AccountRecoveryStateEnumMap, json['state']),
       token: json['token'] as String?,
     );
@@ -17,6 +20,7 @@ Map<String, dynamic> _$AccountRecoveryReadToJson(
   AccountRecoveryRead instance,
 ) => <String, dynamic>{
   'expiresAt': instance.expiresAt.toIso8601String(),
+  'opensAt': instance.opensAt?.toIso8601String(),
   'state': instance.state,
   'token': instance.token,
 };

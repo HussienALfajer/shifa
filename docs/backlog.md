@@ -628,6 +628,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **An owner who is not a doctor has no list** of what a doctor who left had released (OD-293): they reach a paper from the chart, and a summary only by its visit. Draw a list when a clinic asks.
 - **News is pushed at most once:** a push that Google refuses is not sent again; the inbox keeps its line. Try again if receipts show that many are lost.
 - **The marked copy of a cancelled paper** is made again after 15 minutes in memory: store it if many are opened.
+- **Changing the «near» distance back and forth** may tell a patient twice for one distance: keep every distance told if somebody complains.
 
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.

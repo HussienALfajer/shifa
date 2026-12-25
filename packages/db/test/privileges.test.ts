@@ -17,6 +17,7 @@ import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
 import { AREAS_APP, AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
 
+const unspaced = (fn: string) => fn.replaceAll(' ', '');
 const ALL: readonly Priv[] = [...DML, 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 
 /** Table-level privileges each role holds; every table not listed: none. */
@@ -468,11 +469,9 @@ describe('application role privileges', () => {
         ...Object.keys(COUNT_FUNCTIONS),
         ...Object.keys(RELAY_FUNCTIONS),
         ...Object.keys(TICKET_FUNCTIONS),
-        ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
-        ...Object.keys(EXPORT_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
+        ...Object.keys({ ...GATEWAY_FUNCTIONS, ...EXPORT_FUNCTIONS }).map(unspaced),
         ...Object.keys(VOICE_FUNCTIONS),
-        ...Object.keys(PATIENT_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
-        ...Object.keys(PATIENT_APP_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
+        ...Object.keys({ ...PATIENT_FUNCTIONS, ...PATIENT_APP_FUNCTIONS }).map(unspaced),
       ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {

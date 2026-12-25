@@ -22,8 +22,8 @@ import {
   patientPerson,
   type Tx,
 } from '@shifa/db';
-import { and, desc, eq, gte } from 'drizzle-orm';
-import { type RequestScope, TenantDb } from '../../access/index.ts';
+import { and, desc, eq, gte, ne } from 'drizzle-orm';
+import { NO_PERSON, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
@@ -46,6 +46,7 @@ import {
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
+  linkPhoneKey,
   linksOfChart,
   openLink,
   openWhy,
@@ -53,7 +54,6 @@ import {
 } from '../patients/index.ts';
 import { addAppNews } from '../realtime/index.ts';
 import { damascusDay } from '../usage/index.ts';
-import { triedPhone } from './found-charts.service.ts';
 import { fileOf } from './link-books.ts';
 
 export interface LinkWho {
@@ -129,14 +129,19 @@ export class AppLinksService {
       if (!attempt || attempt.misses < FAMILY_RULES.matchTries) throw gone;
       if (links.some((l) => l.accountId === attempt.accountId)) throw gone;
       // The number may be somebody else's since, and the person of the account gone.
-      if (!(await this.#stands(attempt))) throw gone;
+      const person = await this.#whoTried(attempt);
+      if (!person) throw gone;
+      // Only the account's own holder is «self», whatever the reception was told.
+      const isSelf = body.relation === 'self' && person.relation === 'self';
+      const relation = body.relation === 'self' ? person.relation : body.relation;
       const minor = isMinor(chart, damascusToday(this.clock));
       await openLink(tx, this.#actor(who), {
         accountId: attempt.accountId,
         personId: attempt.personId,
         patientId: chart.id,
-        relation: body.relation,
-        why: minor ? (body.relation === 'self' ? 'holder' : 'child') : null,
+        phoneHmac: attempt.phoneHmac,
+        relation,
+        why: minor ? (isSelf ? 'holder' : 'child') : null,
         how: 'reception',
         commandId: body.commandId,
       });
@@ -243,6 +248,8 @@ export class AppLinksService {
         and(
           eq(chartLinkAttempt.patientId, chart.id),
           gte(chartLinkAttempt.misses, FAMILY_RULES.matchTries),
+          // Of an account that was deleted: the tries still count, there is nobody to link.
+          ne(chartLinkAttempt.accountId, NO_PERSON),
         ),
       )
       .orderBy(desc(chartLinkAttempt.at))
@@ -315,19 +322,16 @@ export class AppLinksService {
       id: attempt.id,
       at: attempt.at.toISOString(),
       phoneTail: attempt.phoneTail,
-      samePhone: phones.some((p) => triedPhone(this.hashKey.key, p) === attempt.phoneHmac),
+      samePhone: phones.some((p) => linkPhoneKey(this.hashKey.key, p) === attempt.phoneHmac),
       mismatch: attempt.mismatch === 'sex' ? ('sex' as const) : ('birth_year' as const),
     };
   }
 
-  /** Whether the account that tried still has that number and that person. */
-  async #stands({ accountId, personId, phoneHmac }: AttemptRow): Promise<boolean> {
+  /** Whom the account that tried chose, while it still has that number and that person. */
+  async #whoTried({ accountId, personId, phoneHmac }: AttemptRow) {
     const { phone, persons } = await this.#people(accountId);
-    return (
-      phone !== null &&
-      triedPhone(this.hashKey.key, phone) === phoneHmac &&
-      persons.some((p) => p.id === personId)
-    );
+    if (phone === null || linkPhoneKey(this.hashKey.key, phone) !== phoneHmac) return undefined;
+    return persons.find((p) => p.id === personId);
   }
 
   async #account(accountId: string): Promise<{ phone: string | null; holderName: string | null }> {

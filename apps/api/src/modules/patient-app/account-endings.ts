@@ -32,7 +32,9 @@ import {
   PatientAccounts,
   PatientSessions,
 } from '../patient-account/index.ts';
+import { isMinor } from '../patients/index.ts';
 import { PublishedCopies } from '../public-page/index.ts';
+import { damascusDay } from '../usage/index.ts';
 import type { AskRow } from './deletion-proofs.ts';
 
 const DAY = 86_400_000;
@@ -166,8 +168,10 @@ export class AccountEndings {
           );
         const own = new Set(booked.map((b) => b.id));
         const mines = (await minesOf(tx, accountId, ids, now)).filter(({ row, booking }) => {
-          const relation = persons.get(booking.personId)?.relation;
-          return own.has(row.id) || relation === 'self' || relation === 'child';
+          const person = persons.get(booking.personId);
+          // A child who is of age cancels their own.
+          const isChild = person?.relation === 'child' && isMinor(person, damascusDay(now));
+          return own.has(row.id) || person?.relation === 'self' || isChild;
         });
         const views = await myViews(tx, { found, mines, persons, now });
         const coming: Coming[] = [];
