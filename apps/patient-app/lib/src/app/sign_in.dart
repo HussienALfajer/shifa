@@ -160,11 +160,16 @@ class SignIn extends Notifier<SignInState> {
   /// The privacy text agreed to, before the number is asked.
   int? get agreed => _agreed;
 
-  /// Agreed to the privacy text [version].
-  void agree(int version) => _agreed = version;
+  /// Agreed to the privacy text [version]: the number comes next.
+  void agree(int version) {
+    _agreed = version;
+    state = const SignInState();
+  }
 
-  /// Starts over; [holdId] is a time kept for a booking meanwhile.
+  /// Starts over from the privacy text; [holdId] is a time kept for a booking
+  /// meanwhile.
   void begin({String? holdId}) {
+    _agreed = null;
     _holdId = holdId;
     state = const SignInState();
   }
@@ -198,8 +203,9 @@ class SignIn extends Notifier<SignInState> {
 
   /// Asks for a code to send from [phone]. Throws `privacy_changed` when the
   /// text agreed to is no longer the one in force.
-  Future<void> start(String phone) async {
-    state = SignInState(phone: phone, code: state.code);
+  Future<void> start(String phone) => _start(phone);
+
+  Future<void> _start(String phone, {bool atReception = false}) async {
     try {
       final here = ref.read(phoneProvider);
       final code = await _repository.startSignIn(
@@ -208,27 +214,40 @@ class SignIn extends Notifier<SignInState> {
         holdId: _holdId,
         model: here.model,
         appVersion: here.appVersion,
+        atReception: atReception,
       );
       if (!ref.mounted) return;
-      state = SignInState(step: SignInStep.code, phone: phone, code: code);
-      await _keep(code);
+      state = SignInState(
+        step: atReception ? state.step : SignInStep.code,
+        phone: phone,
+        code: code,
+        // It holds nothing to send: the way back from reception is a new one.
+        proof: atReception ? ProofState.expired : ProofState.waiting,
+      );
+      // Only a code to send is gone on with after a stop.
+      if (!atReception) await _keep(code);
     } on TooManyError catch (error) {
-      _trouble(SignInTrouble.tooMany, error.until ?? _after(error.retryAfter));
+      final wait = error.retryAfter;
+      _trouble(
+        phone,
+        SignInTrouble.tooMany,
+        error.until ?? (wait == null ? null : _now.add(wait)),
+      );
     } on RefusedError catch (error) {
       if (error.code != 'verification_down') rethrow;
-      _trouble(SignInTrouble.down, null);
+      _trouble(phone, SignInTrouble.down);
     }
   }
 
-  DateTime? _after(Duration? wait) => wait == null ? null : _now.add(wait);
-
-  void _trouble(SignInTrouble trouble, DateTime? until) => state = SignInState(
-    step: SignInStep.code,
-    phone: state.phone,
-    code: state.code,
-    trouble: trouble,
-    troubleUntil: until,
-  );
+  void _trouble(String phone, SignInTrouble trouble, [DateTime? until]) {
+    if (!ref.mounted) return;
+    state = SignInState(
+      step: SignInStep.code,
+      phone: phone,
+      trouble: trouble,
+      troubleUntil: until,
+    );
+  }
 
   Future<void> _keep(PhoneCode code) async => await _store?.setMeta(
     _keptName,
@@ -248,9 +267,7 @@ class SignIn extends Notifier<SignInState> {
 
   /// Opens WhatsApp with the message written; false when the phone has none.
   Future<bool> openWhatsApp() async {
-    final opened = await ref
-        .read(phoneProvider)
-        .open(state.code!.whatsApp);
+    final opened = await ref.read(phoneProvider).open(state.code!.whatsApp);
     if (opened && ref.mounted) {
       state = state.at(
         SignInStep.code,
@@ -269,7 +286,7 @@ class SignIn extends Notifier<SignInState> {
         code.expiresAt.isAfter(_now) &&
         state.proof != ProofState.expired;
     if ((phone != null && phone != state.phone) || !live) {
-      await start(phone ?? state.phone!);
+      await _start(phone ?? state.phone!, atReception: true);
       if (state.trouble != null) return;
     }
     final counter = await _repository.claimPhone(state.code!.id);
@@ -304,8 +321,8 @@ class SignIn extends Notifier<SignInState> {
   }
 
   static bool _waits(SignInState state) => switch (state.step) {
-    SignInStep.code => state.trouble == null &&
-        state.proof != ProofState.expired,
+    SignInStep.code =>
+      state.trouble == null && state.proof != ProofState.expired,
     SignInStep.counter || SignInStep.identity => true,
     _ => false,
   };
@@ -365,9 +382,7 @@ class SignIn extends Notifier<SignInState> {
     await store?.setMeta(_keptName, '');
     if (!ref.mounted) return;
     ref.invalidate(ownPhoneProvider);
-    state = leaving
-        ? const SignInState(step: SignInStep.done)
-        : state.at(then);
+    state = leaving ? const SignInState(step: SignInStep.done) : state.at(then);
   }
 
   /// Reception confirmed the number and the patient has read it.
@@ -390,8 +405,7 @@ class SignIn extends Notifier<SignInState> {
     }
   }
 
-  void _ended() =>
-      state = state.at(SignInStep.code, proof: ProofState.expired);
+  void _ended() => state = state.at(SignInStep.code, proof: ProofState.expired);
 
   /// Asks whether to start an empty account.
   void askNewNumber() => state = state.at(SignInStep.newNumber);
@@ -425,10 +439,7 @@ class SignIn extends Notifier<SignInState> {
     } on RefusedError catch (error) {
       if (error.code == 'proof_expired') return _ended();
       if (error.code != 'claim_stopped') rethrow;
-      state = state.at(
-        SignInStep.reception,
-        identity: IdentityCheck.stopped,
-      );
+      state = state.at(SignInStep.reception, identity: IdentityCheck.stopped);
     }
   }
 }

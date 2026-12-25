@@ -100,8 +100,8 @@ enum RecoveryState {
 /// What deleting the account would meet.
 typedef DeletionPlan = ({int upcoming, int cancellable, int days});
 
-/// How the change of the account's number stands. [phoneMasked] is what the
-/// account has, once it [moved].
+/// How the change of the account's number stands: `phoneMasked` is what the
+/// account has once it `moved`.
 typedef PhoneMove = ({ProofState state, bool moved, String? phoneMasked});
 
 /// The account: opening it, its number, its privacy text and its end.
@@ -112,13 +112,15 @@ class AccountRepository {
   final api.CoreClient _api;
 
   /// A code to send from [phone]. Agrees to the privacy text [privacyVersion];
-  /// [holdId] is a time that waits meanwhile.
+  /// [holdId] is a time that waits meanwhile. One to prove [atReception] has
+  /// no code: it is had also while our WhatsApp is off.
   Future<PhoneCode> startSignIn({
     required String phone,
     required int privacyVersion,
     required String model,
     required String appVersion,
     String? holdId,
+    bool atReception = false,
   }) async => PhoneCode.of(
     await answerOf(
       _api.patientSignInStart(
@@ -127,6 +129,7 @@ class AccountRepository {
           privacyVersion: privacyVersion,
           holdId: holdId,
           client: 'app',
+          way: atReception ? api.ProofWay.reception : null,
           device: api.SignInDevice(model: model, appVersion: appVersion),
         ),
       ),
@@ -257,9 +260,18 @@ class AccountRepository {
     );
   }
 
-  /// A code that proves the account's own number again.
-  Future<PhoneCode> startDeletionProof() async =>
-      PhoneCode.of(await answerOf(_api.patientDeletionProof()));
+  /// A code that proves the account's own number again; without one when it is
+  /// proven [atReception].
+  Future<PhoneCode> startDeletionProof({bool atReception = false}) async =>
+      PhoneCode.of(
+        await answerOf(
+          _api.patientDeletionProof(
+            body: api.DeletionProofRequest(
+              way: atReception ? api.ProofWay.reception : null,
+            ),
+          ),
+        ),
+      );
 
   /// How that proof stands.
   Future<ProofState> deletionProof(String id) async => ProofState.of(

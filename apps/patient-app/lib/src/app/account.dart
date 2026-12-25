@@ -61,9 +61,10 @@ class AccountNotifier extends CachedNotifier<Account> {
 }
 
 /// The privacy text in force; kept, to be read again without a connection.
-final privacyProvider = NotifierProvider<PrivacyNotifier, Loaded<PrivacyTextNow>>(
-  PrivacyNotifier.new,
-);
+final privacyProvider =
+    NotifierProvider<PrivacyNotifier, Loaded<PrivacyTextNow>>(
+      PrivacyNotifier.new,
+    );
 
 /// See [privacyProvider].
 class PrivacyNotifier extends CachedNotifier<PrivacyTextNow> {

@@ -44,5 +44,8 @@ class Messages extends Notifier<Message?> {
   bool updateShouldNotify(Message? previous, Message? next) => next != null;
 
   /// Says [message].
-  void say(Message message) => state = message;
+  void say(Message message) {
+    // What was asked may answer after the app has ended.
+    if (ref.mounted) state = message;
+  }
 }

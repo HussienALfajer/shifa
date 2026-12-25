@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/messages.dart';

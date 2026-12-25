@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/account.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
+import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/session.dart';
+import 'package:patient_app/src/data/account/account.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 /// The frame of the app's five main screens (criterion 36): the open tab and
 /// the bar below it. Each tab keeps its place while another is open.
-class ShellScreen extends StatelessWidget {
+class ShellScreen extends ConsumerStatefulWidget {
   /// The frame around [tabs].
   const new({required this.tabs, super.key});
 
@@ -15,9 +22,29 @@ class ShellScreen extends StatelessWidget {
   final StatefulNavigationShell tabs;
 
   @override
+  ConsumerState<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends ConsumerState<ShellScreen> {
+  /// Asked once while the app is open; booking asks again.
+  bool _askedToAgree = false;
+
+  void _account(Loaded<Account>? _, Loaded<Account> account) {
+    final behind = account.value?.mustAgree ?? false;
+    if (_askedToAgree || !behind || account.stale) return;
+    _askedToAgree = true;
+    unawaited(context.push(Routes.reconsent));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final words = context.words;
+    final tabs = widget.tabs;
     final current = tabs.currentIndex;
+    ref.listen(accountProvider, _account);
+    // Without an account only the search is open, with its own way back.
+    final guest = ref.watch(sessionProvider) != SessionState.open;
+    if (guest) return tabs;
     return PopScope(
       // Android's back leaves the app from the home only.
       canPop: current == 0,

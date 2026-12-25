@@ -198,7 +198,7 @@ class _Grabber extends StatelessWidget {
       semanticLabel: label,
       builder: (context, state) => SizedBox(
         width: spacing.space12 + spacing.space4,
-        height: spacing.touchTarget - spacing.space3,
+        height: spacing.touchTarget,
         child: Center(
           child: Container(
             width: spacing.space8 + spacing.space1,

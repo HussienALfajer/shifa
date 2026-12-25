@@ -17,6 +17,43 @@ final familyProvider = NotifierProvider<FamilyNotifier, Loaded<Family>>(
   FamilyNotifier.new,
 );
 
+/// What the clinics have on the proven number; those that did not answer are
+/// `missing`.
+typedef FoundOnMyNumber = ({
+  List<ChartOnMyNumber> charts,
+  List<String> missing,
+});
+
+/// The charts on the proven number, and the clinics that did not answer. Not
+/// kept: a chart is offered only while the server says so.
+final FutureProvider<FoundOnMyNumber> foundChartsProvider =
+    FutureProvider.autoDispose<FoundOnMyNumber>((ref) async {
+      final (charts, missing) = await ref
+          .watch(familyRepositoryProvider)
+          .chartsOnMyNumber();
+      return (charts: charts, missing: missing);
+    }, retry: (_, _) => null);
+
+/// Who sees the holder's file from their own account.
+final AsyncNotifierProvider<FileViewers, ViewersNow> fileViewersProvider =
+    AsyncNotifierProvider.autoDispose<FileViewers, ViewersNow>(
+      FileViewers.new,
+      retry: (_, _) => null,
+    );
+
+/// See [fileViewersProvider].
+class FileViewers extends AsyncNotifier<ViewersNow> {
+  @override
+  Future<ViewersNow> build() =>
+      ref.watch(familyRepositoryProvider).fileViewers();
+
+  /// Closes the holder's file to [viewer].
+  Future<void> end(FileViewer viewer) async {
+    final left = await ref.read(familyRepositoryProvider).endConsent(viewer.id);
+    if (ref.mounted) state = AsyncData(left);
+  }
+}
+
 /// Reads the family, and erases what the phone keeps of a file that is no
 /// longer open to this account (criteria 31, 39).
 class FamilyNotifier extends CachedNotifier<Family> {

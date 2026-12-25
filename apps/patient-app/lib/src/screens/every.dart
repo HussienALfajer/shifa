@@ -29,7 +29,13 @@ class Every extends ConsumerStatefulWidget {
 }
 
 class _EveryState extends ConsumerState<Every> {
-  late Timer _timer = _start();
+  late Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = _start();
+  }
 
   Timer _start() => Timer.periodic(widget.period, (_) => _tick());
 

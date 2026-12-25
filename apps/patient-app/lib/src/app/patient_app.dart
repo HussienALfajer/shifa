@@ -9,6 +9,7 @@ import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/router.dart';
+import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
@@ -29,9 +30,9 @@ class PatientApp extends ConsumerStatefulWidget {
 }
 
 class _PatientAppState extends ConsumerState<PatientApp> {
-  final _gate = ValueNotifier<Gate>(const GateOpening());
+  final _entry = ValueNotifier<Entry>(const Entry(gate: GateOpening()));
   late final GoRouter _router = buildRouter(
-    _gate,
+    _entry,
     initialLocation: widget.initialLocation,
   );
   late final AppLifecycleListener _life;
@@ -42,8 +43,8 @@ class _PatientAppState extends ConsumerState<PatientApp> {
     _life = AppLifecycleListener(onHide: _left, onShow: _returned);
     ref
       ..listenManual(
-        appGateProvider.select((state) => state.gate),
-        (_, gate) => _gate.value = gate,
+        entryProvider,
+        (_, entry) => _entry.value = entry,
         fireImmediately: true,
       )
       // Alive as long as the app is, whichever screen is open.
@@ -67,7 +68,7 @@ class _PatientAppState extends ConsumerState<PatientApp> {
   void dispose() {
     _life.dispose();
     _router.dispose();
-    _gate.dispose();
+    _entry.dispose();
     super.dispose();
   }
 

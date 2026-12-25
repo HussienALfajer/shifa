@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/account.dart';
-import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/sign_in.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
@@ -42,10 +43,10 @@ class StartPrivacyScreen extends ConsumerWidget {
             value == null
                 ? null
                 : () {
-                    ref.read(signInProvider.notifier)
-                      ..begin()
-                      ..agree(value.version);
-                    context.push(Routes.signIn);
+                    ref.read(signInProvider.notifier).agree(value.version);
+                    // Not on top of this page: a signed-in patient is sent
+                    // away from it, and with it from what stands above.
+                    context.go(Routes.signIn);
                   },
             busy: value == null,
           ),
@@ -184,9 +185,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen>
           ),
         ],
         children: [
-          Say(
-            words.patientAppReconsentIntro(date: ltr(dateText(text.date))),
-          ),
+          Say(words.patientAppReconsentIntro(date: ltr(dateText(text.date)))),
           if (text.changes.isNotEmpty)
             ShifaCard(
               child: ShifaFacts(

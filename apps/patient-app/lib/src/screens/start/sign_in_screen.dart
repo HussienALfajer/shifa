@@ -122,7 +122,7 @@ class _PhoneStepState extends ConsumerState<PhoneStep> with Pressing {
     void start() => _go(signIn.start, 'main');
     return AppPage(
       title: words.patientAppPhoneTitle,
-      fallback: Routes.welcome,
+      fallback: Routes.startPrivacy,
       band: words.patientAppSignInOffline,
       foot: [
         MainButton(

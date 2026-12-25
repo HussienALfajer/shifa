@@ -1,5 +1,6 @@
 import 'package:patient_app/src/data/store/patient_store.dart';
 
+import 'app.dart';
 import 'store.dart';
 
 /// Answers as the server gives them, about the family of the drawings.
@@ -117,3 +118,108 @@ Json familyList([List<Json>? people, List<String> unavailable = const []]) => {
 };
 
 const personsPath = '/patient/persons';
+const sessionPath = '/patient/session';
+const privacyPath = '/public/privacy';
+const signInPath = '/patient/sign-in';
+const proofId = 'f0000000-0000-4000-8000-000000000001';
+
+/// The app with an account open, its family and its privacy text agreed to.
+TestApp signedInApp({Json? family, Json? session}) => TestApp(signedIn: true)
+  ..api.answers[personsPath] = (200, family ?? familyList())
+  ..api.answers[sessionPath] = (200, session ?? accountSession())
+  ..api.answers[privacyPath] = (200, privacyText());
+
+/// The app of nobody, with a server that lets them in.
+TestApp guestApp() =>
+    TestApp()..api.answers[privacyPath] = (200, privacyText());
+
+Json privacyText({int version = 1}) => {
+  'version': version,
+  'date': version == 1 ? '2026-12-01' : '2027-03-15',
+  'sections': [
+    {
+      'title': 'ماذا نحفظ',
+      'paragraphs': [
+        'رقم هاتفك واسمك وتاريخ ميلادك وجنسك، وأفراد عائلتك الذين تضيفهم.',
+      ],
+    },
+    {
+      'title': 'من يراه',
+      'paragraphs': ['العيادة التي تحجز عندها ترى الاسم والهاتف والموعد.'],
+    },
+  ],
+  'changes': [
+    if (version > 1) 'صار سجل «من فتح ملفي في العيادة» يحفظ 12 شهرًا',
+  ],
+};
+
+Json accountSession({int agreed = 1, int current = 1, String? deletesOn}) => {
+  'phoneMasked': '+963 ••• 123',
+  'persons': const <Json>[],
+  'consentVersion': agreed,
+  'currentVersion': current,
+  'expiresAt': '2027-03-20T08:00:00.000Z',
+  'deletesOn': deletesOn,
+  'family': 3,
+  'fileViewers': 1,
+  'sharedClinics': 1,
+  'devices': 2,
+};
+
+Json phoneProof({String code = 'K7M4PX', String state = 'waiting'}) => {
+  'id': proofId,
+  'code': code,
+  'phrase': 'رمز التحقق في شفاء:',
+  'platformPhone': code.isEmpty ? '' : '+963930000100',
+  'expiresAt': '2026-12-20T08:10:00.000Z',
+  'state': state,
+};
+
+Json signInRead({
+  String state = 'waiting',
+  String? next,
+  int? attemptsLeft,
+  String? identity,
+  String? token,
+}) => {
+  'state': state,
+  'expiresAt': '2026-12-20T08:10:00.000Z',
+  'next': next,
+  'birthYearOf': next == 'birth_year' ? 'holder' : null,
+  'attemptsLeft': attemptsLeft,
+  'identity': identity,
+  'deletesOn': null,
+  'token': token,
+  'hold': null,
+};
+
+Json receptionCode([String code = '7Q2M8D']) => {
+  'code': code,
+  'qr': code,
+  'expiresAt': '2026-12-20T08:10:00.000Z',
+};
+
+Json foundChart(
+  String given, {
+  String id = 'e0000000-0000-4000-8000-000000000001',
+  String state = 'free',
+}) => {
+  'id': id,
+  'givenName': given,
+  'clinicName': 'مجمع النجار الطبي',
+  'clinicPhone': '+963212123456',
+  'state': state,
+  'triesLeft': state == 'free' ? 3 : 0,
+};
+
+const foundPath = '/patient/charts/found';
+const viewersPath = '/patient/consents';
+
+Json fileViewer({String? name = 'ريم أحمد العلي'}) => {
+  'id': 'd0000000-0000-4000-8000-000000000001',
+  'name': name,
+  'relation': 'parent',
+  'since': '2026-12-19T08:00:00.000Z',
+  'clinics': ['مجمع النجار الطبي'],
+  'way': 'own_phone',
+};

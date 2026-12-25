@@ -6,7 +6,7 @@ enum PhoneCountry {
   /// Türkiye.
   turkiye('90', 10);
 
-  const PhoneCountry(this.code, this.digits);
+  new(this.code, this.digits);
 
   /// The calling code.
   final String code;

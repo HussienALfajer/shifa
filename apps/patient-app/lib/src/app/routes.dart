@@ -29,6 +29,78 @@ abstract final class Routes {
   /// «الإشعارات».
   static const inbox = '/inbox';
 
+  /// The first screen without an account.
+  static const welcome = '/welcome';
+
+  /// «خصوصيتك», before the number is asked.
+  static const startPrivacy = '/start/privacy';
+
+  /// The whole privacy text.
+  static const privacyText = '/privacy';
+
+  /// The privacy text changed.
+  static const reconsent = '/reconsent';
+
+  /// Signing in, whichever step.
+  static const signIn = '/sign-in';
+
+  /// «عرّفنا بنفسك».
+  static const me = '/start/me';
+
+  /// «استعد حسابك القديم».
+  static const recover = '/start/recover';
+
+  /// The charts on the number, right after the first sign-in.
+  static const found = '/start/found';
+
+  /// The account is being deleted.
+  static const restore = '/restore';
+
+  /// «عائلتي».
+  static const family = '/family';
+
+  /// «فرد جديد».
+  static const familyAdd = '/family/add';
+
+  /// «ملفات على رقمك».
+  static const charts = '/family/charts';
+
+  /// «من صاحب هذا الملف؟» of one of them.
+  static String chart(String id) => '$charts/$id';
+
+  /// One person of the family.
+  static String person(String id) => '/family/person/$id';
+
+  /// Their data.
+  static String personEdit(String id) => '${person(id)}/edit';
+
+  /// The ways to an adult's consent.
+  static String consent(String id) => '${person(id)}/consent';
+
+  /// At reception.
+  static String consentAtClinic(String id) => '${consent(id)}/clinic';
+
+  /// By a code from their phone.
+  static String consentCode(String id) => '${consent(id)}/code';
+
+  /// «من يرى ملفي من عائلتي».
+  static const viewers = '/file-viewers';
+
+  /// A code for one of them.
+  static const viewersGive = '/file-viewers/give';
+
+  /// What was said of a person's health (A-11b-06).
+  static String health(String personId) => '/file/health/$personId';
+
+  /// Who opened a person's file in the clinics (A-11b-06).
+  static String openings(String personId) => '/file/openings/$personId';
+
+  /// Open to everyone, signed in or not.
+  static const List<String> always = [privacyText, about];
+
+  /// Open without an account (criterion 60).
+  static const List<String> ofGuests = [welcome, startPrivacy, signIn, search];
+
   /// The first moment of a cold start.
   static const opening = '/opening';
 

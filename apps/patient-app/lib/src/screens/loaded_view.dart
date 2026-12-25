@@ -101,9 +101,7 @@ class FailedNotice extends StatelessWidget {
       title: offline
           ? words.patientAppOfflineTitle
           : words.patientAppErrorTitle,
-      text: offline
-          ? words.patientAppOfflineText
-          : errorWords(words, error),
+      text: offline ? words.patientAppOfflineText : errorWords(words, error),
       action: ShifaButton(
         label: words.patientAppRetry,
         onPressed: () => unawaited(onRetry()),
