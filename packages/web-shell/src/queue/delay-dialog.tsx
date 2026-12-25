@@ -22,10 +22,11 @@ import { telUrl } from '../appointments/links.ts';
 import { wallClock } from '../appointments/time.ts';
 import { isSupport } from '../guard.ts';
 import { messagingKey } from '../messaging/data.ts';
-import { useDelayAudience } from '../messaging/delay-data.ts';
 import { DelayAudienceBox } from '../messaging/delay-audience.tsx';
+import { useDelayAudience } from '../messaging/delay-data.ts';
 import { sendsMessages } from '../messaging/reception-data.ts';
 import { isolated, useMessagingText } from '../messaging/text.ts';
+import { nationalPhone } from '../patients/format.ts';
 import { type DelayReason, QUEUE_LIMITS } from './data.ts';
 import type { Ask, AskAnswers, DelayDone } from './dialogs.tsx';
 import { DELAY_REASON_WORD, useQueueText } from './text.ts';
@@ -160,7 +161,7 @@ export function DelayDialog({
             </ToggleChip>
           ))}
         </div>
-        <div className="grid items-start gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <NumberInput
             label={text('delayOther')}
             hint={queue('delayMinutesHint', {
@@ -307,7 +308,7 @@ function DelayResult({
                   <strong className="font-semibold break-words">{person.name}</strong>
                   <span className="text-caption text-text-muted">
                     {wallClock(person.startsAt, ask.timeZone)}
-                    {person.phone !== null && ` · ${isolated(person.phone)}`}
+                    {person.phone !== null && ` · ${isolated(nationalPhone(person.phone))}`}
                   </span>
                 </span>
                 {person.phone !== null && (

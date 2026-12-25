@@ -16,12 +16,12 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { DEFAULT_ZONE, useOnline } from '../../appointments/book/use-booking.ts';
-import { clockTime, dayDate } from '../../auth/dates.ts';
+import { clockTime } from '../../auth/dates.ts';
 import { isSupport } from '../../guard.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { useOptIn } from '../data.ts';
 import { OptInCardDialog } from '../opt-in-card.tsx';
-import { isolated, useMessagingText } from '../text.ts';
+import { dayDate, isolated, useMessagingText } from '../text.ts';
 import { type HistoryOf, type MessageHistory, seesMessages, useMessageHistory } from './data.ts';
 import { MessageLine, type Resend } from './message-line.tsx';
 
@@ -185,7 +185,10 @@ function Phone({ optIn, online }: { optIn: OptIn; online: boolean }) {
   }
   if (!online || session?.permissions.includes('patients.phone.verify') !== true) return null;
   return (
-    <Link to="/patients/verify-phone" className="self-start text-data leading-body">
+    <Link
+      to="/patients/verify-phone"
+      className="self-start text-data leading-body text-brand-primary underline"
+    >
       {text('messagesVerify')}
     </Link>
   );

@@ -3,7 +3,8 @@
 // screen). In order, on one clinic: (1) reception's screens with nothing waiting; (2) a patient turns
 // the messages on, is reminded and answers «تأكيد», which the appointment shows by itself; (3) the
 // same patient answers «إلغاء», the bell tells reception, who accepts; (4) a delay is told: nobody
-// booked today ever wrote, so each becomes a message to send by hand; (5) opening WhatsApp marks
+// booked today ever wrote, so each becomes a message to send
+// by hand, or a call where no time is left; (5) opening WhatsApp marks
 // nothing done, the row asks after a reload too, «تم» waits for the network, and neither the phone
 // nor the text is in any address of ours; (6) WhatsApp warns the number, reception reads that it
 // stopped, the owner resumes a day later; (7) the pages of a phone's proof and of follow-ups.
@@ -20,7 +21,7 @@ import type { AppointmentCard, PatientChart, TotpEnrolStart } from '@shifa/contr
 import { createRandom, generatePersonName } from '@shifa/testing';
 import { damascusDate } from '../scripts/seed-a04.ts';
 import { type A05World, seedA05World } from '../scripts/seed-a05.ts';
-import { atNoon, pauseIsOver, reminderFallsDue } from '../support/clock.ts';
+import { atNoon, isExpectedIn, pauseIsOver, reminderFallsDue } from '../support/clock.ts';
 import { look } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
 import { clinicOf, isWarned, messagesTo, scans, writes } from '../support/phone.ts';
@@ -228,6 +229,10 @@ test('(3) «إلغاء» reaches the bell, and reception accepts it', async () =
 });
 
 test('(4) a delay is told: who never wrote is sent to by hand', async () => {
+  // The nearest is too near for a message; the others have an hour and more.
+  for (const [i, minutes] of [12, 60, 75, 90].entries()) {
+    await isExpectedIn(world.bookings[i]?.id ?? '', minutes);
+  }
   await desk.goto(`${urls().clinic}/queue`);
   const card = desk.getByRole('region', { name: `دور ${world.doctor.name}` });
   await pressOn(card, `إجراءات دور ${world.doctor.name}`);
@@ -240,12 +245,14 @@ test('(4) a delay is told: who never wrote is sent to by hand', async () => {
   await lookAtAll(desk, 'delay-result');
   await pressOn(dialog, 'افتح القائمة');
   await expect(rows()).toHaveCount(4);
-  await expect(rows().first()).toContainText('لم يراسل العيادة');
+  await expect(rows().first()).toContainText('اتصال فقط');
+  await expect(rows().nth(1)).toContainText('لم يراسل العيادة');
   await lookAtAll(desk, 'tasks');
 });
 
 test('(5) opening WhatsApp marks nothing done; «تم» waits for the network', async () => {
-  const first = rows().first();
+  // The nearest is to be called; the next is written to.
+  const first = rows().nth(1);
   const [popup] = await Promise.all([desk.waitForEvent('popup'), pressOn(first, /^افتح واتساب/)]);
   expect(popup.url().startsWith('https://wa.me/963'), 'WhatsApp opens on the phone').toBe(true);
   await popup.close();
@@ -278,7 +285,9 @@ test('(5) opening WhatsApp marks nothing done; «تم» waits for the network', 
 
 test('(6) WhatsApp warns the number: it stops, and the owner resumes', async () => {
   await isWarned(line());
-  await expect(desk.getByText('واتساب العيادة متوقف.').first()).toBeVisible({ timeout: 20_000 });
+  // Only owners are signalled of the number itself; the list says it the next time it is read.
+  await desk.reload();
+  await expect(desk.getByText('واتساب العيادة متوقف.').first()).toBeVisible();
   await lookAtAll(desk, 'tasks-stopped');
   await owner.goto(`${urls().clinic}/settings/whatsapp`);
   await expect(owner.getByTestId('whatsapp-state')).toHaveAttribute('data-state', 'paused');
@@ -289,7 +298,9 @@ test('(6) WhatsApp warns the number: it stops, and the owner resumes', async () 
   for (const box of await ask.getByRole('checkbox').all()) await box.check();
   await pressOn(ask, 'استأنف الإرسال');
   await expect(owner.getByText('عاد الإرسال.')).toBeVisible();
-  await expect(desk.getByText('واتساب العيادة متوقف.')).toHaveCount(0, { timeout: 20_000 });
+  await desk.reload();
+  await expect(rows().first()).toBeVisible();
+  await expect(desk.getByText('واتساب العيادة متوقف.')).toHaveCount(0);
 });
 
 test('(7) proving a phone at the desk, and the follow-ups', async () => {

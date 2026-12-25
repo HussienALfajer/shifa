@@ -41,6 +41,13 @@ export const reminderFallsDue = (appointmentId: string) =>
     [appointmentId],
   );
 
+/** The number's turn is expected so many minutes from now: a booking of today may be past already. */
+export const isExpectedIn = (appointmentId: string, minutes: number) =>
+  change(
+    `UPDATE appointment SET queue_expected_at = now() + make_interval(mins => $2::int) WHERE id = $1`,
+    [appointmentId, String(minutes)],
+  );
+
 /** The 24 hours after a warning are over. */
 export const pauseIsOver = (tenantId: string) =>
   change(

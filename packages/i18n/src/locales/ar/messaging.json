@@ -642,7 +642,7 @@
   "delayUndoQuiet": "ألغِه دون إبلاغ",
   "delayResultTitle": "سُجّل التأخير",
   "delayResultClearedTitle": "أُلغي التأخير",
-  "delayResultText": "{count, plural, zero {لم يتغيّر وقت أحد.} one {تغيّر الوقت المتوقع لواحد.} two {تغيّر الوقت المتوقع لاثنين.} few {تغيّر الوقت المتوقع لـ {count}.} many {تغيّر الوقت المتوقع لـ {count}.} other {تغيّر الوقت المتوقع لـ {count}.}}",
+  "delayResultText": "{count, plural, zero {لا أحد ينتظر في العيادة الآن.} one {تغيّر الوقت المتوقع لواحد.} two {تغيّر الوقت المتوقع لاثنين.} few {تغيّر الوقت المتوقع لـ {count}.} many {تغيّر الوقت المتوقع لـ {count}.} other {تغيّر الوقت المتوقع لـ {count}.}}",
   "delayResultAutomatic": "{count, plural, zero {لا رسائل تخرج تلقائيًا.} one {رسالة واحدة تخرج تلقائيًا الآن.} two {رسالتان تخرجان تلقائيًا الآن.} few {{count} رسائل تخرج تلقائيًا، واحدة بعد أخرى.} many {{count} رسالةً تخرج تلقائيًا، واحدة بعد أخرى.} other {{count} رسالة تخرج تلقائيًا، واحدة بعد أخرى.}}",
   "delayResultManual": "{count, plural, zero {لا شيء ترسله بيدك.} one {رسالة واحدة ترسلها بيدك.} two {رسالتان ترسلهما بيدك.} few {{count} رسائل ترسلها بيدك.} many {{count} رسالةً ترسلها بيدك.} other {{count} رسالة ترسلها بيدك.}}",
   "delayResultCall": "اتصل الآن: لا وقت للرسالة",
