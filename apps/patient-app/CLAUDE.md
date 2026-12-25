@@ -19,10 +19,10 @@ The patients' Android app (spec A-11b, ADR-0012 as amended by ADR-0065). Arabic,
 - After a change (a push, a signal, an own write) a kept answer is asked for with `again()`, not `refresh()`.
 - What comes from Android or another app (a payload, a tag, a link) is read by `Push.of`, `NoticeTag` or `wayOfLink` only; a payload never holds a route.
 - No fake screens.
-- No code generation here (ADR-0065). Plain classes, sealed states.
+- No code generation here (ADR-0065).
 
 ## Tests
-- `test/support/app.dart` starts the whole app with a memory keystore, a fake API and a fake network; `store.dart` opens a real SQLCipher file. A screen is checked at 200 % text, 48 dp and with labels.
+- `test/support/app.dart` starts the whole app with a memory keystore, a fake API and a fake network; `store.dart` opens a real SQLCipher file. Screens: 200 % text, 48 dp, labels.
 - `store/ar/` is the listing's text; `store_listing_test.dart` keeps it within the store's limits.
 - Pictures to look at: `SHIFA_PICTURES=<folder> node ../../scripts/dart.mjs flutter test test/screens`.
 
