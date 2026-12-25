@@ -124,6 +124,8 @@ export const PublicFreeTime = z
     /** The first time or number from now under the clinic's rules. */
     nearest: NextFree,
     searchedUntil: PublicDay,
+    /** The clinic answers a booking or a move first (A-11a-05): said before it is asked for. */
+    needsApproval: z.boolean(),
   })
   .meta({ id: 'PublicFreeTime' });
 export type PublicFreeTime = z.infer<typeof PublicFreeTime>;

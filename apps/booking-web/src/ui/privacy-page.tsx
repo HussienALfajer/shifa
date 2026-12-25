@@ -11,7 +11,7 @@ import { H1, H2, TEXT_LINK } from './parts.tsx';
 export async function PrivacyPage({ name, back }: { name: string; back?: string }) {
   const { version, date, sections, changes } = await settled(readPrivacy());
   return (
-    <Frame name={name} slim>
+    <Frame name={name} slim mine={back !== undefined}>
       {back !== undefined && (
         <a href={back} className={TEXT_LINK}>
           {text('privacyBack')}

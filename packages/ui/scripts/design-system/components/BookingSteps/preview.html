@@ -1,0 +1,31 @@
+<!-- @dsCard group="Scheduling" height=180 subtitle="Second and last step · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 16px; width: 358px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    [
+      { step: 2, label: 'لمن الموعد' },
+      { step: 4, label: 'المراجعة' }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'BookingSteps', props);
+    });
+  });
+</script>
+</body>
+</html>

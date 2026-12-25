@@ -234,10 +234,12 @@ test('(4) a stranger reads the page, scripts or none, on a slow phone', async ({
   await expect(still.getByText('أعالج السكري والضغط، وأستقبل الكبار والمسنين.')).toBeVisible();
   await expect(still.getByText(STREET)).toBeVisible();
   await expect(still.getByText('الدور اليوم')).toBeVisible();
-  await expect(still.getByRole('link', { name: 'خذ رقمًا' })).toHaveAttribute(
+  // Since A-11a-05 it leads to the booking; the phone stays beside it.
+  await expect(still.getByRole('link', { name: 'خذ رقمًا' }).first()).toHaveAttribute(
     'href',
-    'tel:+963930012345',
+    /\/book\?/,
   );
+  await expect(still.locator('a[href="tel:+963930012345"]').first()).toBeVisible();
 
   const context = await browser.newContext({ ...phone });
   contexts.push(context);

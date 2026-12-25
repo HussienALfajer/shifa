@@ -40,6 +40,30 @@ export interface BookingDaysProps {
 }
 export declare const BookingDays: (props: BookingDaysProps) => unknown;
 
+export interface BookingStepsProps {
+  /** From 1. */
+  step: number;
+  /** 4 by default. */
+  total?: number;
+  /** «لمن الموعد». */
+  label: string;
+}
+export declare const BookingSteps: (props: BookingStepsProps) => unknown;
+
+export interface BookingSummaryProps {
+  /** «الخميس 24/12/2026، 10:15». */
+  title: string;
+  /** «د. سامر حداد · استشارة جديدة». */
+  detail?: string;
+  /** Seconds the time is still kept, drawn standing still; under 60 it warns. */
+  secondsLeft?: number;
+  /** «09:52», in place of the count. */
+  endsAtTime?: string;
+  /** Without «غيّر». */
+  fixed?: boolean;
+}
+export declare const BookingSummary: (props: BookingSummaryProps) => unknown;
+
 export interface TimeButtonProps {
   /** "HH:mm". */
   time: string;

@@ -15,6 +15,7 @@ class PublicFreeTime {
   const PublicFreeTime({
     required this.days,
     required this.nearest,
+    required this.needsApproval,
     required this.searchedUntil,
     required this.timeZone,
   });
@@ -24,6 +25,7 @@ class PublicFreeTime {
 
   final List<PublicFreeDay> days;
   final NextFree nearest;
+  final bool needsApproval;
   final PublicDay searchedUntil;
   final String timeZone;
 

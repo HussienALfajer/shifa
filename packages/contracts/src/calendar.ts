@@ -79,7 +79,10 @@ export const CalendarPatient = AppointmentPatient.extend({
   contactPhone: z.string().optional(),
 }).meta({ id: 'CalendarPatient' });
 
-export const CalendarCard = AppointmentCard.extend({ patient: CalendarPatient }).meta({
+/** A-11a-05: as on the queue's entry: only `true`, for who answers requests in the branch. */
+const similar = z.literal(true).optional();
+
+export const CalendarCard = AppointmentCard.extend({ patient: CalendarPatient, similar }).meta({
   id: 'CalendarCard',
 });
 export type CalendarCard = z.infer<typeof CalendarCard>;
@@ -101,6 +104,7 @@ export const CalendarQueueNumber = z
     arrivedAt: Stamp.nullable(),
     /** A-11a-04: waits for the clinic. */
     approval: WaitingApproval.nullable(),
+    similar,
   })
   .meta({ id: 'CalendarQueueNumber' });
 

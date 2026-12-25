@@ -4,6 +4,7 @@
 import i18next, { type i18n } from 'i18next';
 import ICU from 'i18next-icu';
 import type { CommonKey, Namespace } from '../generated/keys.ts';
+import { FORMAT_LOCALE } from './format-locale.ts';
 // A-04-07: the appointment screens' words.
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 // A-06-10: the billing screens' words.
@@ -22,6 +23,8 @@ import errors from './locales/ar/errors.json' with { type: 'json' };
 import messaging from './locales/ar/messaging.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
 import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
+// A-11a-05: «طلبات الحجز», comparing two charts and the marks of online bookings.
+import onlineRequests from './locales/ar/onlineRequests.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
 import patients from './locales/ar/patients.json' with { type: 'json' };
 // A-08-06: the prescription, its card in a visit and the question at signing.
@@ -57,8 +60,7 @@ import waitingRoom from './locales/ar/waitingRoom.json' with { type: 'json' };
 
 export type { i18n as I18n } from 'i18next';
 
-/** The locale plural rules and numbers are formatted in: Arabic, Latin digits (OD-20). */
-export const FORMAT_LOCALE = 'ar-SY-u-nu-latn';
+export { FORMAT_LOCALE };
 
 const RESOURCES = {
   ar: {
@@ -72,6 +74,7 @@ const RESOURCES = {
     errors,
     messaging,
     myQueue,
+    onlineRequests,
     patients,
     prescriptions,
     printing,
@@ -89,8 +92,9 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // `patientApp` is left out: only the Flutter app reads it, from the generated ARB (A-11b-02).
-} satisfies Record<string, Record<Exclude<Namespace, 'patientApp'>, object>>;
+  // Left out: `patientApp`, which only the Flutter app reads, from the generated ARB (A-11b-02), and
+  // `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
+} satisfies Record<string, Record<Exclude<Namespace, 'patientApp' | 'publicBooking'>, object>>;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */
 export const SHELL_KEYS = [
@@ -143,6 +147,7 @@ export function createI18n(): i18n {
       'errors',
       'messaging',
       'myQueue',
+      'onlineRequests',
       'patients',
       'prescriptions',
       'printing',

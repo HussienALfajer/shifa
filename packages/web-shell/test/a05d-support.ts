@@ -266,4 +266,4 @@ export const noDialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') === null;
 
 export const toasts = () =>
-  document.querySelector<HTMLElement>('[aria-label="الإشعارات"]')?.textContent ?? '';
+  document.querySelector<HTMLElement>(':not(button)[aria-label="الإشعارات"]')?.textContent ?? '';

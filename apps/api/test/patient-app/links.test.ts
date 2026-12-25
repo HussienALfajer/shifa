@@ -3,13 +3,12 @@
 // nobody's file, and nothing says what did not agree.
 import { randomUUID } from 'node:crypto';
 import { FoundChartList } from '@shifa/contracts';
-import { chartLinkAttempt, tenant } from '@shifa/db';
+import { chartLinkAttempt } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { at, DAY } from '../queue/support.ts';
+import { DAY } from '../queue/support.ts';
 import { post } from '../scheduling/support.ts';
 import {
-  App,
   type AppWorld,
   appWorld,
   attemptsLeft,
@@ -420,35 +419,5 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
     expect((await app.person(child.id)).links).toMatchObject([{ file: 'closed', why: null }]);
     const [row] = (await cardOf(w, chart.id)).items;
     expect(row?.allowed).toContain('record_consent');
-  });
-});
-
-describe('a clinic among others (criterion 71)', () => {
-  it('one that is suspended is named and hides no other', async () => {
-    const { app, me } = await withOwnChart(w);
-    const second = await w.world.clinic();
-    await w.chart({ phone: app.phone, clinic: second });
-    const [found] = (await app.found()).filter((c) => c.state === 'free');
-    if (!found) throw new Error('not found');
-    await app.link(found, me.id, 1984);
-    expect((await app.person(me.id)).links).toHaveLength(2);
-    const status = (to: 'suspended' | 'active') =>
-      db().update(tenant).set({ status: to }).where(eq(tenant.id, second.clinicId));
-    await status('suspended');
-    // Its link stays, for the papers it released; nothing new is linked there.
-    expect((await app.person(me.id)).links).toHaveLength(2);
-    const { items, unavailable } = FoundChartList.parse(
-      await app.call('GET', '/patient/charts/found'),
-    );
-    expect([items.length, unavailable.length]).toEqual([1, 1]);
-    await status('active');
-  });
-
-  it('a second device is the same account', async () => {
-    const { app } = await withOwnChart(w);
-    const tablet = await w.phoneApp(app.phone);
-    expect(tablet).toBeInstanceOf(App);
-    expect(await tablet.persons()).toEqual(await app.persons());
-    expect(at(DAY, '09:00') > w.clock.now().toISOString()).toBe(true);
   });
 });

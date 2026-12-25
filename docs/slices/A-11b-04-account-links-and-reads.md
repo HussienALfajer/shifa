@@ -50,6 +50,7 @@ Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned
 - **News** is pushed at most once and stays in the inbox. «Near» is said once for each distance and only once the shift runs. A call taken back sends `turn_over`. The inbox goes to every linked account; only the one on the chart's own number replaces a WhatsApp message.
 - **Pushes hold** a general title, `event` and record ids; never a person, a clinic's specialty or a paper's kind.
 - **The search** reads the published copies alone, is refreshed by a clinic's change and at least every five minutes, and answers 500 doctors at most.
+- **The clinics' site** («مواعيدي», A-11a-05) says the new states: a number that was passed, a queue stopped, a doctor away, a clinic that is unavailable, and an account being deleted, which it asks to take back. None of these was drawn: they use the components of `A11My` and wait for the owner's look. «توثيق الرقم» answers an identity code as unknown until A-11b-06 brings its step.
 - **Changes to the contract** are in its rows and under "As built by A-11b-04".
 
 ## Tests changed that existed before

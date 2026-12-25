@@ -210,6 +210,8 @@ beforeAll(async () => {
   const chartId = chart.json<{ id?: string }>().id ?? ANY_ID;
   samples.set('GET /patients/:id', `/patients/${chartId}`); // A-03-07: the chart's read log, as the owner reads it.
   samples.set('GET /patients/:id/reads', `/patients/${chartId}/reads`);
+  // A-11b-04: the accounts linked to it, as every member reads them.
+  samples.set('GET /patients/:id/app-links', `/patients/${chartId}/app-links`);
   // A-04-05: an appointment's detail (a read); written as the superuser (the invited doctor has
   // no week to book on).
   const db = superuserDb(workerDatabaseName());

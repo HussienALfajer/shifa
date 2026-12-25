@@ -37,7 +37,6 @@ import {
 } from '../messaging/index.ts';
 import {
   chartForDetail,
-  chartVisibility,
   type DetailChart,
   isActiveDoctor,
   joinTreatingDoctor,
@@ -72,7 +71,7 @@ import {
   detailOf,
   lockAppointment,
 } from './lifecycle-store.ts';
-import { onlineOf, similarByChart } from './online-detail.ts';
+import { onlineOf, similarSeen } from './online-detail.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 import { queueDayOf } from './queue-day.ts';
 import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
@@ -360,11 +359,8 @@ export class LifecycleService {
 
   /** «ملف مشابه» (A-11a-04): for who answers requests here and may see that chart too. */
   async #similar(tx: Tx, actor: Actor, row: AppointmentRow): Promise<AppointmentDetail['similar']> {
-    const { permissions, principal, scope } = actor;
-    const { here } = permissions.rolesGranting(principal, 'booking.requests.decide', row.branchId);
-    if (here.length === 0) return null;
-    const { visible } = await chartVisibility(tx, scope, rolesIn(principal, row.branchId));
-    return (await similarByChart(tx, [row.patientId], visible)).get(row.patientId) ?? null;
+    const found = await similarSeen(tx, actor, row.branchId, [row.patientId]);
+    return found.get(row.patientId) ?? null;
   }
 
   /** Whether the member may move this appointment in the queue (`queue.manage`, A-05). */

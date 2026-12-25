@@ -100,6 +100,8 @@ describe('the A-01 catalogue and grants', () => {
       ['messages.send', false],
       ['messages.setup.manage', true],
       ['patients.phone.verify', true],
+      // A-11b-04: linking a chart to a patient's app, and undoing it (owner and reception)
+      ['patients.app_links.manage', true],
       // A-12-02: the clinic's money reports, switchable per member, and the visit reports
       ['reports.finance', true],
       ['reports.activity', false],
@@ -145,6 +147,7 @@ describe('the A-01 catalogue and grants', () => {
       'messages.send',
       'messages.setup.manage',
       'messages.view',
+      'patients.app_links.manage',
       'patients.archive',
       'patients.fields.manage',
       'patients.manage',
@@ -230,6 +233,7 @@ describe('the A-01 catalogue and grants', () => {
       'messages.view',
       'messages.send',
       'patients.phone.verify',
+      'patients.app_links.manage',
     ]);
     // A-06-02: billing to every role but the assistant (spec A-06 Permissions).
     expect(PRODUCTION_GRANTS.accountant).toEqual([

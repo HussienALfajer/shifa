@@ -3,6 +3,7 @@
 // doctor offers (preset with its hint), the date, the room (the first free one preset, busy ones
 // disabled), «حجز إضافي» with its count, SlotPicker at the doctor's step by part of day or in
 // queue mode, «أقرب وقت متاح», the empty day with its next free date; the source and the note.
+import type { Schemas } from '@shifa/api-client-ts';
 import {
   Button,
   Callout,
@@ -18,6 +19,18 @@ import { joined, longDay, nearDay, useAppointmentText } from '../text.ts';
 import { dayIn, todayIn, wallClock } from '../time.ts';
 import { dayIsEmpty, isFull, overbookCount, roomChoices } from './model.ts';
 import type { Booking } from './use-booking.ts';
+
+/** The answer names one doctor's holds: a start inside one of them is being booked online now. */
+function isHeld(holds: Schemas['FreeTime']['holds'] | undefined, start: string): boolean {
+  const at = Date.parse(start);
+  return (holds ?? []).some(
+    (h) =>
+      h.endsAt !== null &&
+      Date.parse(h.until) > Date.now() &&
+      Date.parse(h.startsAt) <= at &&
+      at < Date.parse(h.endsAt),
+  );
+}
 
 export function TimeStep({ b }: { b: Booking }) {
   const text = useAppointmentText();
@@ -209,6 +222,11 @@ export function TimeStep({ b }: { b: Booking }) {
           }}
           foot={text('pickerFootQueue')}
         />
+      )}
+      {picked !== undefined && isHeld(b.free.data?.holds, picked.start) && (
+        <Callout tone="info" icon="clock" title={text('heldTitle')}>
+          {text('heldPicked')}
+        </Callout>
       )}
       {picked?.state === 'taken' && (
         <Callout tone="warning" title={text('overbookNoteTitle', { time: picked.time })}>

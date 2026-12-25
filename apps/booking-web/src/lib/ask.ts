@@ -36,7 +36,8 @@ export async function ask(path: string, asked: Headers): Promise<Read<unknown>> 
     signal: AbortSignal.timeout(PATIENCE),
   });
   if (response.status === 200) return { found: (await response.json()) as unknown };
-  if (response.status === 404) return null;
+  // 409 `online_off`: nothing to book, as for a page that is not there.
+  if (response.status === 404 || response.status === 409) return null;
   // The API names the new address beside the old one, as a relative link.
   const to = MOVED.exec(new URL(response.headers.get('location') ?? '', url).pathname)?.[1];
   if (response.status === 301 && to !== undefined) return { movedTo: to };

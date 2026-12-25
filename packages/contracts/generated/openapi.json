@@ -5462,6 +5462,10 @@
               }
             ]
           },
+          "similar": {
+            "const": true,
+            "type": "boolean"
+          },
           "source": {
             "$ref": "#/components/schemas/AppointmentSource"
           },
@@ -5872,6 +5876,10 @@
           },
           "patientName": {
             "type": "string"
+          },
+          "similar": {
+            "const": true,
+            "type": "boolean"
           },
           "source": {
             "$ref": "#/components/schemas/AppointmentSource"
@@ -25122,6 +25130,9 @@
           "sex": {
             "$ref": "#/components/schemas/Sex"
           },
+          "similar": {
+            "$ref": "#/components/schemas/SimilarChart"
+          },
           "state": {
             "$ref": "#/components/schemas/PatientState"
           },
@@ -26490,6 +26501,9 @@
           },
           "sex": {
             "$ref": "#/components/schemas/Sex"
+          },
+          "similar": {
+            "$ref": "#/components/schemas/SimilarChart"
           },
           "state": {
             "$ref": "#/components/schemas/PatientState"
@@ -30177,6 +30191,9 @@
           "nearest": {
             "$ref": "#/components/schemas/NextFree"
           },
+          "needsApproval": {
+            "type": "boolean"
+          },
           "searchedUntil": {
             "$ref": "#/components/schemas/PublicDay"
           },
@@ -30188,7 +30205,8 @@
           "timeZone",
           "days",
           "nearest",
-          "searchedUntil"
+          "searchedUntil",
+          "needsApproval"
         ],
         "type": "object"
       },
@@ -31710,6 +31728,10 @@
               }
             ]
           },
+          "similar": {
+            "const": true,
+            "type": "boolean"
+          },
           "slotStart": {
             "anyOf": [
               {
@@ -32791,6 +32813,10 @@
                 "type": "null"
               }
             ]
+          },
+          "similar": {
+            "const": true,
+            "type": "boolean"
           },
           "slotStart": {
             "anyOf": [

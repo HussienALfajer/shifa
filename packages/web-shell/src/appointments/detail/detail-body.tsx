@@ -16,6 +16,7 @@ import { MessagesCard } from '../../messaging/history/messages-card.tsx';
 import { sendsMessages } from '../../messaging/reception-data.ts';
 import { type Answered, REPLY_MARK, ReplyBox } from '../../messaging/replies/reply-box.tsx';
 import { useMessagingText } from '../../messaging/text.ts';
+import { OnlineNotices, useOnlineRows } from '../../online-requests/detail-online.tsx';
 import { holds } from '../../patients/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../../patients/text.ts';
@@ -92,6 +93,7 @@ export function DetailBody({
     return false;
   }
 
+  const onlineRows = useOnlineRows(d);
   const q = d.queue;
   const day = longDay(text, dayIn(d.start, zone));
   const line = joined(
@@ -152,6 +154,7 @@ export function DetailBody({
               })}
         </Callout>
       )}
+      <OnlineNotices d={d} zone={zone} tenantId={tenantId} onReload={onReload} />
       {d.reply === null && <DetailNotices d={d} zone={zone} />}
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
@@ -255,6 +258,7 @@ export function DetailBody({
               },
               ...(d.room ? [{ id: 'r', label: text('labelRoom'), value: d.room.name }] : []),
               ...(d.note ? [{ id: 'n', label: text('labelNote'), value: d.note }] : []),
+              ...onlineRows,
             ],
           },
         ]}

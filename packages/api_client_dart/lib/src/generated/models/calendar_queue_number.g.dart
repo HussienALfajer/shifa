@@ -21,6 +21,7 @@ CalendarQueueNumber _$CalendarQueueNumberFromJson(Map<String, dynamic> json) =>
       patientName: json['patientName'] as String,
       source: $enumDecode(_$AppointmentSourceEnumMap, json['source']),
       status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
+      similar: json['similar'] as bool?,
     );
 
 Map<String, dynamic> _$CalendarQueueNumberToJson(
@@ -33,6 +34,7 @@ Map<String, dynamic> _$CalendarQueueNumberToJson(
   'number': instance.number,
   'overbooked': instance.overbooked,
   'patientName': instance.patientName,
+  'similar': ?instance.similar,
   'source': instance.source,
   'status': instance.status,
 };

@@ -4,8 +4,10 @@
 import type { AppointmentOnline, Fee, SimilarChart } from '@shifa/contracts';
 import { chartLink, onlineBooking, type ShownFee, type Tx } from '@shifa/db';
 import { and, eq, isNull } from 'drizzle-orm';
-import { similarCharts } from '../patients/index.ts';
+import type { PermissionCheck, Principal, RequestScope } from '../../access/index.ts';
+import { chartVisibility, similarCharts } from '../patients/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
+import { rolesIn } from './booking-access.ts';
 import { noShowCounts } from './queue-facts.ts';
 
 /** The stored fee as an answer carries it: whole minor units, as a string. */
@@ -53,6 +55,23 @@ export async function onlineOf(
     phoneVerified: link !== undefined,
     shownFee: feeView(found.shownFee),
   };
+}
+
+/**
+ * «ملف مشابه» (spec A-11a criterion 40): the charts of these that look like another and nobody has
+ * said, for a member who answers requests in the branch and may see both; none for anyone else.
+ */
+export async function similarSeen(
+  tx: Tx,
+  who: { scope: RequestScope; permissions: PermissionCheck; principal: Principal },
+  branchId: string,
+  patientIds: readonly string[],
+): Promise<Map<string, SimilarChart>> {
+  const { permissions, principal, scope } = who;
+  const { here } = permissions.rolesGranting(principal, 'booking.requests.decide', branchId);
+  if (here.length === 0 || patientIds.length === 0) return new Map();
+  const { visible } = await chartVisibility(tx, scope, rolesIn(principal, branchId));
+  return similarByChart(tx, patientIds, visible);
 }
 
 /** The chart each new online chart looks like, where nobody has said and `visible` shows it. */

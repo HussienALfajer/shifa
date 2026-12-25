@@ -70,6 +70,12 @@ function marksOf(entry: QueueEntry, text: QueueText, offline: OfflineMarks): Que
   else if (entry.status === 'confirmed' && entry.confirmedVia === 'patient') {
     marks.push({ kind: 'confirmed-whatsapp' });
   }
+  // A-11a-05: booked by the patient, waiting for the clinic, its chart like another one.
+  if (entry.source === 'web' || entry.source === 'app') {
+    marks.push({ kind: 'online', source: entry.source });
+  }
+  if (entry.approval !== null) marks.push({ kind: 'awaiting-approval' });
+  if (entry.similar === true) marks.push({ kind: 'similar' });
   if (entry.patient.noShowCount > 0) {
     marks.push({ kind: 'no-shows', count: entry.patient.noShowCount });
   }
@@ -132,6 +138,9 @@ const BOOKED_MARKS: ReadonlySet<QueueMark['kind']> = new Set([
   'cancel-requested',
   'unclear-reply',
   'confirmed-whatsapp',
+  'online',
+  'awaiting-approval',
+  'similar',
 ]);
 
 function bookedOf(

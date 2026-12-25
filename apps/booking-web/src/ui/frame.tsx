@@ -1,9 +1,9 @@
 // The frame of every public page (slice A-11a-03; drawings `A11Clinic`, `A11Doctor`, `A11Privacy`):
-// the clinic's name on top, the page, «الخصوصية» at its foot. «مواعيدي» joins the top with booking
-// (A-11a-05).
+// the clinic's name on top, «مواعيدي» beside it (A-11a-05), the page, «الخصوصية» at its foot.
 import { cn, Icon, Portrait } from '@shifa/ui/server';
 import type { ReactNode } from 'react';
 import { text } from '../lib/text.ts';
+import { TEXT_LINK } from './bits.tsx';
 import { PageLife } from './page-life.tsx';
 
 const LINK = cn(
@@ -17,15 +17,22 @@ export interface FrameProps {
   visits?: string;
   /** A page to read: a narrower column. */
   slim?: boolean;
+  /** «مواعيدي» on top; not on the platform's own page, nor there itself. */
+  mine?: boolean;
   children: ReactNode;
 }
 
-export function Frame({ name, visits, slim = false, children }: FrameProps) {
+export function Frame({ name, visits, slim = false, mine = true, children }: FrameProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg-app font-ui text-body leading-body text-text-default">
       <header className="flex min-h-(--shifa-size-row) items-center gap-3 border-b border-border-default bg-bg-surface px-4 py-2">
         <Portrait name={name} size="sm" />
         <strong className="text-data leading-heading font-semibold">{name}</strong>
+        {mine && (
+          <a href="/my" className={cn(TEXT_LINK, 'ms-auto shrink-0')}>
+            {text('mine')}
+          </a>
+        )}
       </header>
       {visits !== undefined && (
         <PageLife address={visits}>

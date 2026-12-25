@@ -1,7 +1,6 @@
 // A doctor's page (slice A-11a-03, spec A-11a criteria 9 to 11, 31, drawing `A11Doctor`): who they are, the
 // price, the branch, then the nearest times or today's number. A doctor in two branches is asked
-// for the branch before any time (criterion 31). Booking itself comes with A-11a-05: until then
-// «احجز موعدًا» calls the clinic, and the times are there to read.
+// for the branch before any time (criterion 31). «احجز موعدًا» and each time lead into the booking (A-11a-05).
 import type { PublicBranch, PublicDoctorPage } from '@shifa/contracts';
 import { Badge, Callout, cn, Icon, Portrait } from '@shifa/ui/server';
 import { clockOf, pageUrl } from '../lib/load.ts';

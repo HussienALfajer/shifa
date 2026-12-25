@@ -3,8 +3,8 @@
 // an account or its number does not open by linking, booking or a new account; a link stands on the
 // number that is on the chart; and the answers of a chart that a booking made go with it.
 import { randomUUID } from 'node:crypto';
-import { AccountPerson, ConsentCode, SimilarCharts } from '@shifa/contracts';
-import { chartLink, onlineBooking } from '@shifa/db';
+import { AccountPerson, ConsentCode, FoundChartList, SimilarCharts } from '@shifa/contracts';
+import { chartLink, onlineBooking, tenant } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { history, historyOf } from '../clinical/history-support.ts';
@@ -245,6 +245,34 @@ describe('the answers of a chart that a booking made', () => {
     expect(items).toMatchObject([{ type: 'allergy', source: 'self_reported', ended: null }]);
     expect(patientSays?.chronic).toBe('none');
     expect((await linkRows(old.id)).map((l) => l.accountId)).toEqual([app.accountId]);
+  });
+});
+
+describe('a clinic among others (criterion 71)', () => {
+  it('one that is suspended is named and hides no other', async () => {
+    const { app, me } = await withOwnChart(w);
+    const second = await w.world.clinic();
+    await w.chart({ phone: app.phone, clinic: second });
+    const [found] = (await app.found()).filter((c) => c.state === 'free');
+    if (!found) throw new Error('not found');
+    await app.link(found, me.id, 1984);
+    expect((await app.person(me.id)).links).toHaveLength(2);
+    const status = (to: 'suspended' | 'active') =>
+      db().update(tenant).set({ status: to }).where(eq(tenant.id, second.clinicId));
+    await status('suspended');
+    // Its link stays, for the papers it released; nothing new is linked there.
+    expect((await app.person(me.id)).links).toHaveLength(2);
+    const { items, unavailable } = FoundChartList.parse(
+      await app.call('GET', '/patient/charts/found'),
+    );
+    expect([items.length, unavailable.length]).toEqual([1, 1]);
+    await status('active');
+  });
+
+  it('a second device is the same account', async () => {
+    const { app } = await withOwnChart(w);
+    const tablet = await w.phoneApp(app.phone);
+    expect(await tablet.persons()).toEqual(await app.persons());
   });
 });
 
