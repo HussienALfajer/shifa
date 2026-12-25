@@ -2436,12 +2436,6 @@ abstract class AppWords {
   /// **'لم يفتح أحد هذا الملف بعد'**
   String get patientFileOpeningsEmptyTitle;
 
-  /// patientFile.openingsFailedTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'لم نصل إلى السجل'**
-  String get patientFileOpeningsFailedTitle;
-
   /// patientFile.openingsMissing
   ///
   /// In ar, this message translates to:
@@ -2732,12 +2726,6 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'ترى من أوراقها ما حُفظ على هاتفك فقط.'**
   String get patientFileUnavailableText;
-
-  /// patientFile.unavailableTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'لم نصل إلى {clinics}'**
-  String patientFileUnavailableTitle({required String clinics});
 
   /// patientFile.understood
   ///

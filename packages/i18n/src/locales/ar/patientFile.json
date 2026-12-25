@@ -34,7 +34,6 @@
   "noLinkTitle": "لا ملف ل{name} في أي عيادة",
   "noLinkText": "يُنشأ عند أول زيارة، أو اعثر على ملف سابق.",
   "findChart": "اعثر على ملف",
-  "unavailableTitle": "لم نصل إلى {clinics}",
   "unavailableText": "ترى من أوراقها ما حُفظ على هاتفك فقط.",
   "lockedTitle": "ملفك مقفل",
   "lockedText": "يُقفل بعد خمس دقائق من الخروج.",
@@ -133,6 +132,5 @@
   "openingsEmptyTitle": "لم يفتح أحد هذا الملف بعد",
   "openingsEmptyText": "يظهر هنا كل من فتحه في عياداتك.",
   "openingsOlder": "اعرض الأقدم",
-  "openingsFailedTitle": "لم نصل إلى السجل",
   "openingsMissing": "لم نصل إلى {clinics}، فسجلها ناقص هنا."
 }

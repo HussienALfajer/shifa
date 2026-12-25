@@ -2105,10 +2105,6 @@
   "@patientFileOpeningsEmptyTitle": {
     "description": "patientFile.openingsEmptyTitle"
   },
-  "patientFileOpeningsFailedTitle": "لم نصل إلى السجل",
-  "@patientFileOpeningsFailedTitle": {
-    "description": "patientFile.openingsFailedTitle"
-  },
   "patientFileOpeningsMissing": "لم نصل إلى {clinics}، فسجلها ناقص هنا.",
   "@patientFileOpeningsMissing": {
     "description": "patientFile.openingsMissing",
@@ -2371,15 +2367,6 @@
   "patientFileUnavailableText": "ترى من أوراقها ما حُفظ على هاتفك فقط.",
   "@patientFileUnavailableText": {
     "description": "patientFile.unavailableText"
-  },
-  "patientFileUnavailableTitle": "لم نصل إلى {clinics}",
-  "@patientFileUnavailableTitle": {
-    "description": "patientFile.unavailableTitle",
-    "placeholders": {
-      "clinics": {
-        "type": "String"
-      }
-    }
   },
   "patientFileUnderstood": "فهمت",
   "@patientFileUnderstood": {

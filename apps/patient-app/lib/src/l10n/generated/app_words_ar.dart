@@ -1789,9 +1789,6 @@ class AppWordsAr extends AppWords {
   String get patientFileOpeningsEmptyTitle => 'لم يفتح أحد هذا الملف بعد';
 
   @override
-  String get patientFileOpeningsFailedTitle => 'لم نصل إلى السجل';
-
-  @override
   String patientFileOpeningsMissing({required String clinics}) {
     return 'لم نصل إلى $clinics، فسجلها ناقص هنا.';
   }
@@ -1990,11 +1987,6 @@ class AppWordsAr extends AppWords {
   @override
   String get patientFileUnavailableText =>
       'ترى من أوراقها ما حُفظ على هاتفك فقط.';
-
-  @override
-  String patientFileUnavailableTitle({required String clinics}) {
-    return 'لم نصل إلى $clinics';
-  }
 
   @override
   String get patientFileUnderstood => 'فهمت';

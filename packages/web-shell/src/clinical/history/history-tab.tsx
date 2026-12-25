@@ -12,12 +12,12 @@ import {
   useToast,
 } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
-import { useOnline } from '../../appointments/book/use-booking.ts';
+import { DEFAULT_ZONE, useOnline } from '../../appointments/book/use-booking.ts';
 import { fullDate } from '../../appointments/time.ts';
 import type { PatientHistory } from '../chart/data.ts';
 import type { ChartRecord } from '../chart/use-chart-record.ts';
 import { Nothing, Panel } from '../panel.tsx';
-import { useClinicalText } from '../text.ts';
+import { dateOn, useClinicalText } from '../text.ts';
 import { HistoryEditor, historyRefusal } from './editor.tsx';
 import { EndDialog } from './end-dialog.tsx';
 import { ItemRow } from './item-row.tsx';
@@ -143,6 +143,26 @@ function NoKnownAllergy({
         {text('allergiesNone')}
       </Button>
     </div>
+  );
+}
+
+const SAID = { allergy: 'allergies', chronic: 'chronic', medication: 'medicines' } as const;
+
+/** «ذكر المريض: لا يوجد» from the app (A-11b criterion 27): to ask about, never a record. */
+function PatientSaid({ history, card }: { history: PatientHistory; card: HistoryCard['id'] }) {
+  const text = useClinicalText();
+  const { patientSays, noKnownAllergy } = history;
+  if (patientSays === null || !(card in SAID)) return null;
+  if (card === 'allergy' && noKnownAllergy !== null) return null;
+  const word = patientSays[SAID[card as keyof typeof SAID]];
+  if (word === null) return null;
+  return (
+    <p data-testid="patient-said" className="m-0 text-caption leading-body text-text-muted">
+      {text('patientSaidOn', {
+        words: text(word === 'none' ? 'patientSaidNone' : 'patientSaidUnknown'),
+        date: dateOn(patientSays.at, DEFAULT_ZONE),
+      })}
+    </p>
   );
 }
 
@@ -300,6 +320,7 @@ export function HistoryTab({
                   )
                 }
               >
+                {active.length === 0 && <PatientSaid history={history} card={card.id} />}
                 {isAllergy && active.length === 0 && (
                   <NoKnownAllergy
                     history={history}

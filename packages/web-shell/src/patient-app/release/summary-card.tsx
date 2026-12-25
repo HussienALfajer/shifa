@@ -29,7 +29,7 @@ import { PhonePreview } from './preview.tsx';
 const isEdited = ({ version, earlierOpenedAt }: Release) => version > 1 || earlierOpenedAt !== null;
 
 function captionOf(text: ClinicAppText, release: Release | undefined, zone: string): string {
-  if (release?.at == null) return text('summaryBefore');
+  if (release === undefined || release.at === null) return text('summaryBefore');
   const at = momentWords(text, release.at, zone);
   if (!isShown(release)) return text('summaryWithdrawnAt', { at });
   if (release.state === 'waiting_account') return text('summarySavedAt', { at });
@@ -251,7 +251,7 @@ export function SummaryCard({
           </Button>
         )}
       </div>
-      {release !== undefined && release.allowed.length === 0 && !support && (
+      {release?.allowed.length === 0 && !support && (
         <p className="m-0 text-caption leading-body text-text-muted">
           {text('summaryOnlyDoctor', { name: visit.doctor.name })}
         </p>

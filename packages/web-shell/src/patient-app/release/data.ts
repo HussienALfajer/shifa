@@ -15,7 +15,11 @@ export type Release = Schemas['Release'];
 export type IssuedDocument = Schemas['IssuedDocument'];
 export type ReleasedAttachment = Schemas['ReleasedAttachment'];
 export type SummaryWords = Schemas['VisitSummaryDraft'];
-export type Paper = { kind: 'document' | 'attachment'; id: string; version: number };
+export interface Paper {
+  kind: 'document' | 'attachment';
+  id: string;
+  version: number;
+}
 
 const releasesKey = (tenantId: string) => [...clinicalKey(tenantId), 'release'] as const;
 const releaseKey = (tenantId: string, visitId: string) =>

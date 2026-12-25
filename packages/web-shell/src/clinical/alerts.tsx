@@ -25,8 +25,12 @@ export function AlertChips({
         id: idOf(a),
         kind: a.kind,
         severity: a.severity,
-        source: a.source ?? 'clinic',
+        // Nothing is recorded, so nothing waits to be confirmed: what the patient said is told instead.
+        source: a.kind === 'allergy_not_recorded' ? 'clinic' : (a.source ?? 'clinic'),
         ...(a.label === null ? {} : { label: a.label }),
+        ...(a.kind === 'allergy_not_recorded' && a.source === 'self_reported'
+          ? { detail: text('patientSaidNone') }
+          : {}),
         ...(a.detail === null
           ? {}
           : {
