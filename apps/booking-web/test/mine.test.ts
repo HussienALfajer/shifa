@@ -17,6 +17,7 @@ import {
   uuid,
   type World,
 } from './fake-patient.ts';
+import { turnOf } from './steps.ts';
 
 let site: Browsed;
 beforeAll(async () => {
@@ -275,16 +276,7 @@ describe('the day itself (criterion 28)', () => {
     const { page, world } = await site.visit(ONE, {
       world: (w) => {
         mine(of(today(31)))(w);
-        w.turn = {
-          state: 'before_arrival',
-          now: 24,
-          yours: 31,
-          ahead: 6,
-          aheadEstimated: true,
-          startsAt: at(0, '23:50'),
-          expectedAt: at(0, '23:55'),
-          delayMinutes: 15,
-        };
+        w.turn = turnOf({ now: 24, ahead: 6, aheadEstimated: true, delayMinutes: 15 });
       },
     });
     await reads(page, 'اليوم، دورك 31', 'الآن', '24', 'أمامك نحو', 'العيادة متأخرة نحو 15 دقيقة');
@@ -304,16 +296,13 @@ describe('the day itself (criterion 28)', () => {
     const { page, world } = await site.visit(ONE, {
       world: (w) => {
         mine(of(today(31)))(w);
-        w.turn = {
+        w.turn = turnOf({
           state: 'waiting',
           now: 29,
-          yours: 31,
           ahead: 1,
-          aheadEstimated: false,
-          startsAt: at(0, '23:50'),
           expectedAt: inMinutes(10),
           delayMinutes: 0,
-        };
+        });
       },
     });
     await reads(page, 'اقترب دورك', '29');

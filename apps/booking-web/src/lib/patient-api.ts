@@ -15,6 +15,8 @@ interface Route {
   query?: readonly string[];
   /** The clinic of this address is written into the query: «مواعيدي» of its own site only. */
   ownClinic?: true;
+  /** Only from the platform's own address, where no other of these routes answers. */
+  platform?: true;
 }
 
 const ROUTES: readonly Route[] = [
@@ -37,6 +39,14 @@ const ROUTES: readonly Route[] = [
   { path: at(`/patient/appointments/${ID}`), methods: ['GET'] },
   { path: at(`/patient/appointments/${ID}/(?:move|cancel)`), methods: ['POST'] },
   { path: at(`/patient/appointments/${ID}/turn`), methods: ['GET'] },
+  { path: at('/patient/account/restore'), methods: ['POST'] },
+  { path: at('/public/account-deletion'), methods: ['POST'], platform: true },
+  { path: at(`/public/account-deletion/${ID}`), methods: ['GET'], platform: true },
+  {
+    path: at(`/public/account-deletion/${ID}/(?:claim|identity-claim|birth-year|confirm)`),
+    methods: ['POST'],
+    platform: true,
+  },
 ];
 
 const COOKIES = ['__Host-shifa.patient', '__Host-shifa.proof'];
@@ -56,13 +66,13 @@ const own = (cookies: string | null): string =>
 
 const empty = (status: number): Response => new Response(null, { status });
 
-function queryOf(route: Route, asked: URLSearchParams, address: string): string {
+function queryOf(route: Route, asked: URLSearchParams, address: string | null): string {
   const out = new URLSearchParams();
   for (const key of route.query ?? []) {
     const value = asked.get(key);
     if (value !== null) out.set(key, value);
   }
-  if (route.ownClinic) out.set('address', address);
+  if (route.ownClinic && address !== null) out.set('address', address);
   const text = out.toString();
   return text === '' ? '' : `?${text}`;
 }
@@ -90,8 +100,8 @@ async function bodyOf(request: Request): Promise<string | number | undefined> {
 
 export interface PatientAsk {
   path: string;
-  /** The clinic this address belongs to. */
-  address: string;
+  /** The clinic this address belongs to; null at the platform's own. */
+  address: string | null;
   /** The visitor's own headers that pass. */
   headers: Headers;
 }
@@ -103,7 +113,7 @@ export async function askAsPatient(
 ): Promise<Response> {
   const { method } = request;
   const route = ROUTES.find((r) => r.methods.includes(method) && r.path.test(path));
-  if (route === undefined) return empty(404);
+  if (route === undefined || (route.platform ?? false) !== (address === null)) return empty(404);
   const changes = method !== 'GET';
   if (changes && isForeign(request.headers)) return empty(403);
   const body = changes ? await bodyOf(request) : undefined;

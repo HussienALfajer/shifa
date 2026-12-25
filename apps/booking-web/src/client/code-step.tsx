@@ -10,6 +10,7 @@ import { phoneIn } from '../lib/say.ts';
 import { Card, LinkButton } from '../ui/bits.tsx';
 import { type Answer, call, deviceTime } from './call.ts';
 import { CAPTION, CallUs, codeWords, StepActs, Title } from './look.tsx';
+import { Restore } from './restore.tsx';
 import { text, timeOf } from './when.ts';
 
 const POLL = 3000;
@@ -40,7 +41,8 @@ function useSignIn(id: string, onRead: (read: PatientSignIn) => Promise<boolean>
   const [read, setRead] = useState<PatientSignIn | null>(null);
   const [gone, setGone] = useState(false);
   const settled = useEffectEvent((next: PatientSignIn) => onRead(next));
-  const over = gone || read?.state === 'expired' || read?.next === 'birth_year';
+  const over =
+    gone || read?.state === 'expired' || read?.next === 'birth_year' || read?.next === 'restore';
   useEffect(() => {
     if (over) return;
     let left = false;
@@ -69,7 +71,7 @@ function useSignIn(id: string, onRead: (read: PatientSignIn) => Promise<boolean>
   return { read, setRead, gone };
 }
 
-const isHandset = (): boolean => /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+export const isHandset = (): boolean => /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
 
 export const messageOf = ({ phrase, code }: PhoneProof): string => `${phrase} ${code ?? ''}`.trim();
 export const whatsAppLink = (proof: PhoneProof): string =>
@@ -92,6 +94,21 @@ export function Proving(props: ProvingProps) {
   }, [proof.id]);
   if (read?.next === 'birth_year') {
     return <BirthYear id={proof.id} read={read} {...props} onRead={setRead} />;
+  }
+  if (read?.next === 'restore') {
+    return (
+      <Restore
+        deletesOn={read.deletesOn}
+        zone={props.zone}
+        onRestored={onOpen}
+        onLeave={async () => {
+          const answer = await call('DELETE', '/patient/session');
+          if (answer.kind === 'lost') return false;
+          onChangeNumber();
+          return true;
+        }}
+      />
+    );
   }
   const state = gone || proof.code === null ? 'expired' : (read?.state ?? 'waiting');
   const again = state === 'wrong_sender' || state === 'expired';

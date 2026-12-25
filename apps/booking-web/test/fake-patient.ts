@@ -9,10 +9,10 @@ import type {
   PatientSignIn,
   Person,
   PhoneProof,
-  PublicFreeTime,
   PublicType,
 } from '@shifa/contracts';
 import { createRandom, generatePersonName } from '@shifa/testing';
+import { DELETION, newDeletable } from './fake-deletion.ts';
 
 const random = createRandom(1105);
 const HOUR = 3_600_000;
@@ -114,6 +114,9 @@ export function newWorld() {
     lose: new Set<string>(),
     /** No answer at all, until taken away. */
     down: false,
+    /** When the account goes, once it was asked to. */
+    deletesOn: null as string | null,
+    deletion: newDeletable(),
     proofs: 60,
     asked: [] as Asked[],
   };
@@ -138,6 +141,11 @@ export const sessionOf = (world: World): PatientSession => ({
   consentVersion: 1,
   currentVersion: world.privacyVersion,
   expiresAt: inMinutes(30 * 24 * 60),
+  deletesOn: world.deletesOn,
+  family: 0,
+  fileViewers: 0,
+  sharedClinics: 0,
+  devices: 1,
 });
 
 export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): MyAppointment {
@@ -158,44 +166,12 @@ export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): 
     movesLeft: 3,
     bring: TYPES[0]?.bring ?? null,
     allowed: ['move', 'cancel'],
+    confirmed: null,
+    movedByClinic: null,
+    unavailable: false,
+    papers: 0,
     updatedAt: inMinutes(-60),
     ...more,
-  };
-}
-
-export function freeTime(world: World): PublicFreeTime {
-  const days = [0, 1, 2, 3, 4, 5, 6].map((n) => {
-    const date = dateOf(new Date(Date.now() + n * DAY));
-    const free = !world.noTimes;
-    return {
-      date,
-      times: free && !world.queue && (n === 1 || n === 3) ? TIMES.map((t) => at(n, t)) : [],
-      queues:
-        free && world.queue && n === 1
-          ? [
-              {
-                date,
-                shiftId: '09:00',
-                now: null,
-                nextNumber: 31,
-                expectedAt: at(1, '11:50'),
-                openUntil: at(1, '13:00'),
-                full: null,
-              },
-            ]
-          : [],
-      closed: n === 5,
-    };
-  });
-  const until = dateOf(new Date(Date.now() + 30 * DAY));
-  return {
-    timeZone: ZONE,
-    days,
-    nearest: world.noTimes
-      ? { kind: 'none', searchedUntil: until }
-      : { kind: 'slot', startsAt: at(1, '09:15') },
-    searchedUntil: until,
-    needsApproval: world.needsApproval,
   };
 }
 
@@ -256,6 +232,9 @@ const signIn = (world: World): PatientSignIn => ({
   birthYearOf: world.signIn.next === 'birth_year' ? 'holder' : null,
   attemptsLeft: world.signIn.next === 'birth_year' ? 3 : null,
   hold: world.hold,
+  identity: null,
+  deletesOn: null,
+  token: null,
   ...world.signIn,
 });
 const opened = (world: World): Answered => {
@@ -389,7 +368,19 @@ const ROUTES: Record<string, Route> = {
   },
   'GET /patient/appointments/:id/turn': (world) =>
     world.turn ? ok(world.turn) : refusal({ status: 409, code: 'not_today' }),
+  'POST /patient/account/restore': (world) => {
+    world.deletesOn = null;
+    world.signIn = { state: 'verified', next: 'open' };
+    world.session = sessionOf(world);
+    return ok(world.session);
+  },
 };
+for (const [line, route] of Object.entries(DELETION)) {
+  ROUTES[line] = (world, _, { body }) => {
+    const answered = route(world.deletion, body, uuid((world.proofs += 1)));
+    return 'code' in answered ? refusal(answered) : answered;
+  };
+}
 
 /** `lost`: the line went with the answer; null: none of these routes. */
 export function answerPatient(

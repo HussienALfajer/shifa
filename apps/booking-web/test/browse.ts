@@ -34,8 +34,8 @@ export interface Visiting {
   agent?: string;
   width?: number;
   dark?: boolean;
-  /** The clinic's address. */
-  clinic?: string;
+  /** The clinic's address; null for the platform's own name. */
+  clinic?: string | null;
   /** Changes the world before the page is asked for. */
   world?: (world: World) => void;
 }
@@ -46,13 +46,14 @@ export async function startBrowsing(): Promise<Browsed> {
   const browser: Browser = await chromium.launch();
   const open: BrowserContext[] = [];
   const device = async (path: string, more: Visiting = {}): Promise<Visit> => {
+    const label = more.clinic === null ? '' : `${more.clinic ?? 'yasmin'}.`;
     const context = await browser.newContext({
       userAgent: more.agent ?? PHONE_AGENT,
       viewport: { width: more.width ?? 390, height: 844 },
       hasTouch: true,
       locale: 'ar',
       colorScheme: more.dark ? 'dark' : 'light',
-      baseURL: `http://${more.clinic ?? 'yasmin'}.localhost:${String(site.port)}`,
+      baseURL: `http://${label}localhost:${String(site.port)}`,
     });
     open.push(context);
     context.setDefaultTimeout(8000);

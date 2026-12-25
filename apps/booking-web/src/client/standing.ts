@@ -51,6 +51,13 @@ function turnBadge(turn: MyTurn | null): Standing | null {
     case 'before_arrival':
       if (turn.ahead !== null && turn.ahead <= NEAR) return badge('info', 'stNear');
       return turn.state === 'waiting' ? badge('info', 'stArrived') : null;
+    case 'cancelled':
+      return badge('neutral', 'stCancelled', 'x-circle');
+    // The appointment's own badge says enough; the clinic's phone is beside it.
+    case 'passed':
+    case 'stopped':
+    case 'day_off':
+      return null;
   }
 }
 
