@@ -13,6 +13,7 @@
 // ticket frame). Paper sizes are millimetres: they are the paper's, not design values.
 import type { CSSProperties } from 'react';
 import { cn } from '../lib/cn.ts';
+import { PaperInvite, type PaperInviteData } from '../paper-invite/paper-invite.tsx';
 
 export type ReceiptWidth = 80 | 58 | 'a5' | 'a4';
 
@@ -55,6 +56,8 @@ export interface ReceiptProps {
   /** Made offline: the time of the rates used («09:05»). */
   offlineRatesAt?: string | undefined;
   lines: readonly ReceiptLine[];
+  /** For who never wrote to the clinic on WhatsApp (A-09-06): last on the receipt. */
+  optIn?: PaperInviteData | undefined;
   className?: string | undefined;
 }
 
@@ -102,6 +105,7 @@ export function Receipt({
   copyAt,
   offlineRatesAt,
   lines,
+  optIn,
   className,
 }: ReceiptProps) {
   const paper = PAPER[width];
@@ -162,6 +166,7 @@ export function Receipt({
         // The lines are a fixed document: their order is their identity.
         <Line key={i} line={line} text={text} narrow={width === 58} />
       ))}
+      {optIn !== undefined && <PaperInvite invite={optIn} size={width === 58 ? 21 : 24} />}
       {paper.roll && (
         <div
           data-slot="receipt-tear"

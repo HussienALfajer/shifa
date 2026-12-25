@@ -2,35 +2,35 @@
 // would reach that patient with the switches as they stand.
 import { MESSAGE_RULES } from '@shifa/contracts';
 import { FORMAT_LOCALE } from '@shifa/i18n/runtime';
-import { clockTime, dayDate } from '../auth/dates.ts';
+import { DEFAULT_ZONE } from '../appointments/book/use-booking.ts';
+import { addDays, dayIn, instantOf, wallClock } from '../appointments/time.ts';
 import { MessagingCard } from './parts.tsx';
-import { momentOf, useMessagingText } from './text.ts';
+import { dayDate, momentOf, useMessagingText } from './text.ts';
 
-const WEEKDAY = new Intl.DateTimeFormat(FORMAT_LOCALE, { weekday: 'long' });
+const WEEKDAY = new Intl.DateTimeFormat(FORMAT_LOCALE, {
+  weekday: 'long',
+  timeZone: DEFAULT_ZONE,
+});
 /** «الأحد 27/12». */
 const dayOf = (at: number) => `${WEEKDAY.format(at)} ${dayDate(at).slice(0, 5)}`;
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
-/** The example's hour: in the working day, so no reminder of it falls in the quiet hours. */
-function exampleAt(now: number): number {
-  const at = new Date(now + 3 * DAY_MS);
-  at.setHours(10, 15, 0, 0);
-  return at.getTime();
-}
+const hourOf = (time: string) => Number.parseInt(time, 10);
 
-/** When a booking made now would be told: at once, or when the quiet hours end. */
+/** The example's hour: in the working day, so no reminder of it falls in the quiet hours. */
+const exampleAt = (now: number): number =>
+  Date.parse(instantOf(dayIn(now + 3 * DAY_MS, DEFAULT_ZONE), '10:15', DEFAULT_ZONE));
+
+/** When a booking made now would be told: at once, or when the clinic's quiet hours end. */
 function toldAt(now: number): number {
-  const at = new Date(now);
-  const hour = at.getHours();
-  const [from, to] = [MESSAGE_RULES.quietFrom, MESSAGE_RULES.quietTo].map((t) =>
-    Number.parseInt(t, 10),
-  );
-  if (from === undefined || to === undefined || (hour < from && hour >= to)) return now;
-  if (hour >= from) at.setDate(at.getDate() + 1);
-  at.setHours(to, 0, 0, 0);
-  return at.getTime();
+  const { quietFrom, quietTo } = MESSAGE_RULES;
+  const hour = hourOf(wallClock(now, DEFAULT_ZONE));
+  if (hour < hourOf(quietFrom) && hour >= hourOf(quietTo)) return now;
+  const today = dayIn(now, DEFAULT_ZONE);
+  const day = hour >= hourOf(quietFrom) ? addDays(today, 1) : today;
+  return Date.parse(instantOf(day, quietTo, DEFAULT_ZONE));
 }
 
 export function Timeline({
@@ -56,12 +56,12 @@ export function Timeline({
     },
     reminder && {
       key: 'reminder',
-      when: `${dayOf(day)} ${clockTime(day)}`,
+      when: `${dayOf(day)} ${wallClock(day, DEFAULT_ZONE)}`,
       what: text('timelineReminder'),
     },
     soon && {
       key: 'soon',
-      when: `${dayOf(at)} ${clockTime(at - 2 * HOUR_MS)}`,
+      when: `${dayOf(at)} ${wallClock(at - 2 * HOUR_MS, DEFAULT_ZONE)}`,
       what: text('timelineReminderSoon'),
     },
     {
@@ -73,7 +73,7 @@ export function Timeline({
   return (
     <MessagingCard
       title={text('timelineTitle')}
-      text={text('timelineExample', { day: dayOf(at), time: clockTime(at) })}
+      text={text('timelineExample', { day: dayOf(at), time: wallClock(at, DEFAULT_ZONE) })}
     >
       <dl className="m-0 flex flex-col gap-4" data-testid="timeline">
         {steps.map((step) => (

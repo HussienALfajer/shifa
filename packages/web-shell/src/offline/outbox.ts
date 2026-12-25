@@ -125,7 +125,8 @@ export interface Queueing {
 
 export type SendResult<T> =
   | QueueResult<T>
-  | { kind: 'queued'; commandId: string; view: CommandView };
+  /** `attempted`: it was sent too and no answer came, so the server may have done it already. */
+  | { kind: 'queued'; commandId: string; view: CommandView; attempted?: true };
 
 export const envelope = (): Envelope => ({
   commandId: crypto.randomUUID(),
@@ -144,18 +145,23 @@ export async function sendOrQueue<T>(
   view: CommandView,
 ): Promise<SendResult<T>> {
   const env = envelope();
-  const queue = async (): Promise<SendResult<T>> => {
+  const queue = async (attempted = false): Promise<SendResult<T>> => {
     if (!q || !twin) throw new Error('nothing to queue');
     const built = typeof twin === 'function' ? await twin() : twin;
     const shown = built.view ?? view;
     await enqueue(q.db, { ...env, type: built.type, payload: built.payload }, shown);
-    return { kind: 'queued', commandId: env.commandId, view: shown };
+    return {
+      kind: 'queued',
+      commandId: env.commandId,
+      view: shown,
+      ...(attempted ? { attempted } : {}),
+    };
   };
   if (q && twin && q.queueing()) return queue();
   const result = await online(env);
   if (result.kind === 'noAnswer' && result.network && q && twin) {
     q.lost();
-    return queue();
+    return queue(true);
   }
   return result;
 }

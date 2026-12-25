@@ -2,7 +2,8 @@
 // its keys, and the moments these screens name («اليوم 09:20», «غدًا 08:12»).
 import type { MessagingKey } from '@shifa/i18n';
 import { useTranslation } from 'react-i18next';
-import { clockTime, dayDate } from '../auth/dates.ts';
+import { DEFAULT_ZONE } from '../appointments/book/use-booking.ts';
+import { dayIn, fullDate, wallClock } from '../appointments/time.ts';
 
 export type MessagingText = (key: MessagingKey, values?: Record<string, unknown>) => string;
 
@@ -11,12 +12,13 @@ export function useMessagingText(): MessagingText {
   return (key, values) => t(key, values ?? {});
 }
 
-/** Whole local days from `now` to `at`: 0 today, 1 tomorrow, -1 yesterday. */
+/** The clinic's day and hour, whatever the device's clock is set to: an appointment is one of them. */
+export const dayDate = (at: number): string => fullDate(dayIn(at, DEFAULT_ZONE));
+const clockTime = (at: number): string => wallClock(at, DEFAULT_ZONE);
+
+/** Whole days from `now` to `at`: 0 today, 1 tomorrow, -1 yesterday. */
 function daysUntil(at: number, now: number): number {
-  const day = (t: number) => {
-    const d = new Date(t);
-    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  };
+  const day = (t: number) => Date.parse(`${dayIn(t, DEFAULT_ZONE)}T00:00:00Z`);
   return Math.round((day(at) - day(now)) / 86_400_000);
 }
 
