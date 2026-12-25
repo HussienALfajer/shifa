@@ -156,4 +156,13 @@ export const FLUTTER_GLYPHS = {
   download: 'download-minimalistic',
   rotate: 'restart',
   banknote: 'banknote-2',
+  // A-11b-05: the account, the live turn and the check-in.
+  eye: 'eye',
+  eyeOff: 'eye-closed',
+  pencil: 'pen-2',
+  sun: 'sun-2',
+  signOut: 'logout-2',
+  list: 'list',
+  stethoscope: 'stethoscope',
+  drop: 'waterdrop',
 } as const satisfies Record<string, string>;
