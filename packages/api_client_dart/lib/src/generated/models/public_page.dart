@@ -9,6 +9,7 @@ import 'moved_from.dart';
 import 'public_page_check.dart';
 import 'public_page_doctor.dart';
 import 'public_page_state.dart';
+import 'public_site_origin.dart';
 
 part 'public_page.g.dart';
 
@@ -21,6 +22,7 @@ class PublicPage {
     required this.movedFrom,
     required this.onlineBookings,
     required this.services,
+    required this.site,
     required this.state,
     required this.version,
   });
@@ -36,6 +38,7 @@ class PublicPage {
   final MovedFrom? movedFrom;
   final int onlineBookings;
   final List<FeeService> services;
+  final PublicSiteOrigin site;
   final PublicPageState state;
   final int version;
 

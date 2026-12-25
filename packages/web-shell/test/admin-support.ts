@@ -132,6 +132,9 @@ export function adminApi(clinics: Summary[] = FIVE): FakeApi {
         200,
         body === undefined ? detailOf(c, LINK.expiresAt) : { ...detailOf(c), ...(body as object) },
       );
+    // No public page yet (A-11a-03).
+    fake.answers[`/api/platform/clinics/${c.id}/public-address`] = () =>
+      json(200, { address: null, site: 'https://shifa.example', redirectsUntil: null, version: 0 });
   }
   return fake;
 }

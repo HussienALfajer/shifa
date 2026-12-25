@@ -9,6 +9,7 @@ The doctor's page shows a branch on a map only when the visitor presses for it. 
 |---|---|---|
 | The file | `MAP_TILES_PATH` on the API's host | Vector tiles of Syria from OpenStreetMap data (ODbL: the page must show «© OpenStreetMap»). |
 | The route | `GET /public/map/tiles/{z}/{x}/{y}` (`apps/api/src/modules/public-page/map-tiles.ts`) | One tile, `application/vnd.mapbox-vector-tile`; 404 outside the file; 1,200 a minute per network. |
+| The drawing | `packages/map` (`@shifa/map`) | MapLibre with our own style, used by `apps/booking-web` and by the branch's place on clinic web; loaded on a press. |
 
 Without `MAP_TILES_PATH`, or when the file does not open, tiles answer 503 `service_unavailable` and the page shows the address and landmark in words. A file that failed is tried again after a minute.
 

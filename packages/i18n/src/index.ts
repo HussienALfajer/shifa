@@ -15,12 +15,15 @@ export type {
   PatientsKey,
   PrescriptionsKey,
   PrintingKey,
+  PublicPageKey,
+  PublicSiteKey,
   QueueKey,
   QueueSetupKey,
   ReportingKey,
   ReportsKey,
   SchedulingKey,
   TemplatesKey,
+  VerificationKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';
 export {

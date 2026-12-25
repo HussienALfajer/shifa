@@ -20,6 +20,8 @@ describe('A-03 client formats', () => {
 
   it('shows a phone in its national form', () => {
     expect(nationalPhone('+963930012345')).toBe('0930 012 345');
+    // A landline by its city's code (A-11a-03: the phone patients see of a branch).
+    expect(nationalPhone('+963210001234')).toBe('021 000 1234');
     expect(nationalPhone('+905320012345')).toBe('+90 532 001 23 45');
     expect(nationalPhone('+12025550100')).toBe('+12025550100');
   });

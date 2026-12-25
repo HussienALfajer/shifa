@@ -16,13 +16,15 @@ import type { Principal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { BOOKING_WEB_URL } from './site-origin.ts';
 
 export const PUBLIC_PAGE_PLATFORM_DB = Symbol('PUBLIC_PAGE_PLATFORM_DB');
 
 type AddressRow = typeof publicAddress.$inferSelect;
 
-const viewOf = (rows: readonly AddressRow[]): ClinicPublicAddress => ({
+const viewOf = (rows: readonly AddressRow[], site: string): ClinicPublicAddress => ({
   address: rows.find((r) => r.redirectsUntil === null)?.address ?? null,
+  site,
   redirectsUntil:
     rows.find((r) => r.redirectsUntil !== null)?.redirectsUntil?.toISOString() ?? null,
   version: rows.find((r) => r.redirectsUntil === null)?.version ?? 0,
@@ -43,12 +45,13 @@ export class ClinicAddressService {
   constructor(
     @Inject(PUBLIC_PAGE_PLATFORM_DB) private readonly platformDb: PlatformDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKING_WEB_URL) private readonly site: string,
   ) {}
 
   read({ userId }: Principal, clinicId: string, requestId: string): Promise<ClinicPublicAddress> {
     return this.platformDb.withPlatformAdmin(
       { actorId: userId, event: 'clinic.address_viewed', requestId, targetId: clinicId },
-      async (tx) => viewOf(await rowsOf(tx, clinicId)),
+      async (tx) => viewOf(await rowsOf(tx, clinicId), this.site),
     );
   }
 
@@ -65,7 +68,7 @@ export class ClinicAddressService {
           sql`select pg_advisory_xact_lock(hashtext('public_address'), hashtext(${clinicId}))`,
         );
         const rows = await rowsOf(tx, clinicId);
-        if (rows.some((r) => r.commandId === commandId)) return viewOf(rows);
+        if (rows.some((r) => r.commandId === commandId)) return viewOf(rows, this.site);
         const current = rows.find((r) => r.redirectsUntil === null);
         if (!current) throw new ApiError(409, 'not_published');
         if (current.version !== expectVersion) throw new ApiError(409, 'stale');
@@ -98,7 +101,7 @@ export class ClinicAddressService {
             .returning({ address: publicAddress.address });
           if (added.length === 0) throw new ApiError(409, 'address_taken');
         }
-        return viewOf(await rowsOf(tx, clinicId));
+        return viewOf(await rowsOf(tx, clinicId), this.site);
       },
     );
   }

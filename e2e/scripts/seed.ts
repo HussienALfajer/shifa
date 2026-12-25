@@ -146,6 +146,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // a call about an installment (A-12-05, clinic-web-a12-reports.spec.ts). The
     // twenty-eighth calls by voice (A-10-04, clinic-web-a10-voice.spec.ts). The twenty-ninth links
     // its WhatsApp, and a member's password is forgotten (A-09-05, clinic-web-a09-messages.spec.ts).
+    // The thirtieth has the public page: its doctor is verified, its owner publishes, a stranger
+    // reads (A-11a-03, public-site-a11.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -168,6 +170,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات أرقام العيادة': 'multi_doctor',
       'عيادة رحلات النداء الصوتي': 'multi_doctor',
       [MESSAGING_CLINIC]: 'multi_doctor',
+      'عيادة رحلات الصفحة العامة': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -199,6 +202,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات أرقام العيادة',
       'عيادة رحلات النداء الصوتي',
       MESSAGING_CLINIC,
+      'عيادة رحلات الصفحة العامة',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -231,6 +235,16 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const messagingToken = new URL(messaging.setupUrl).hash.slice(1);
+    // The A-11a-03 journey's super admin: verifies a doctor, then moves the clinic's address.
+    const verifyPhone = generatePhone(random, 'SY');
+    const verifyAdmin = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: verifyPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const verifyToken = new URL(verifyAdmin.setupUrl).hash.slice(1);
     return {
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
       superAdmin: { phone: adminPhone, token: adminToken },
@@ -241,6 +255,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       consoleAdmin: { phone: consolePhone, token: consoleToken },
       clinicWebAdmin: { phone: clinicWebPhone, token: clinicWebToken },
       voiceAdmin: { phone: voicePhone, token: new URL(voiceAdmin.setupUrl).hash.slice(1) },
+      verifyAdmin: { phone: verifyPhone, token: verifyToken },
       clinics,
     };
   } finally {

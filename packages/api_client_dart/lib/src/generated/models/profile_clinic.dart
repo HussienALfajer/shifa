@@ -18,6 +18,7 @@ class ProfileClinic {
     required this.listing,
     required this.name,
     required this.onlineBookings,
+    required this.page,
   });
 
   factory ProfileClinic.fromJson(Map<String, Object?> json) =>
@@ -29,6 +30,8 @@ class ProfileClinic {
   final Listing listing;
   final String name;
   final int onlineBookings;
+  @JsonKey(includeIfNull: true)
+  final String? page;
 
   Map<String, Object?> toJson() => _$ProfileClinicToJson(this);
 }

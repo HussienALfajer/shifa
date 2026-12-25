@@ -108,5 +108,21 @@ export function addressProblem(address: string): Exclude<AddressProblem, 'taken'
   return address.startsWith('shifa-') || address.endsWith('-shifa') ? 'reserved' : null;
 }
 
+/**
+ * Where the clinics' pages live: the origin an address goes in front of («https://shifa.example»
+ * gives «https://najjar.shifa.example»). The API's BOOKING_WEB_URL.
+ */
+export const PublicSiteOrigin = z
+  .string()
+  .regex(/^https?:\/\/[^/?#]+$/)
+  .meta({ id: 'PublicSiteOrigin' });
+
+/** What follows the address in every clinic's name: «.shifa.example». */
+export const publicSiteSuffix = (site: string) => `.${site.replace(/^https?:\/\//, '')}`;
+
+/** The clinic's page, or its doctor's. */
+export const publicPageUrl = (site: string, address: string, slug?: string) =>
+  `${site.startsWith('http:') ? 'http' : 'https'}://${address}${publicSiteSuffix(site)}${slug === undefined ? '' : `/${slug}`}`;
+
 /** As typed; its shape is answered by the check, never by 400. */
 export const TypedAddress = z.string().min(1).max(100).meta({ id: 'TypedAddress' });

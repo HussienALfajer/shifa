@@ -9,7 +9,7 @@ import { defineContract } from './define.ts';
 import { AlreadyDecided } from './error-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { GeoPin, MedicalSpecialty } from './public-shapes.ts';
-import { TypedAddress } from './public-text.ts';
+import { PublicSiteOrigin, TypedAddress } from './public-text.ts';
 import {
   PaperKind,
   PaperState,
@@ -199,7 +199,12 @@ export type CheckPlaceRequest = z.infer<typeof CheckPlaceRequest>;
 
 /** `version` 0: the clinic has no page yet. */
 export const ClinicPublicAddress = z
-  .object({ address: z.string().nullable(), redirectsUntil: Stamp.nullable(), version: z.int() })
+  .object({
+    address: z.string().nullable(),
+    site: PublicSiteOrigin,
+    redirectsUntil: Stamp.nullable(),
+    version: z.int(),
+  })
   .meta({ id: 'ClinicPublicAddress' });
 export type ClinicPublicAddress = z.infer<typeof ClinicPublicAddress>;
 export const ChangeAddressRequest = z

@@ -17,6 +17,9 @@ import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
 import { PlacesPage } from './admin/places/places-page.tsx';
 import { PlatformMessagingPage } from './admin/platform-messaging-page.tsx';
+import { PlaceReviewPage } from './admin/verification/place-review-page.tsx';
+import { VerificationQueuePage } from './admin/verification/queue-page.tsx';
+import { VerificationReviewPage } from './admin/verification/review-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
@@ -58,6 +61,10 @@ import { MergePage } from './patients/merge/merge-page.tsx';
 import { ReadLogPage } from './patients/reads/read-log-page.tsx';
 import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
+import { OnlineBookingPage } from './public-page/online-page.tsx';
+import { BranchPlacePage } from './public-page/place-page.tsx';
+import { PagePosterPage } from './public-page/poster-page.tsx';
+import { PublicPagePage } from './public-page/public-page.tsx';
 import { QueueBoardPage } from './queue/board-page.tsx';
 import { MyQueuePage } from './queue/mine/mine-page.tsx';
 import { QueueOfflinePage } from './queue/offline-page.tsx';
@@ -78,6 +85,8 @@ import { TeamPage } from './team/team-page.tsx';
 import { useText } from './text.ts';
 import { type ThemePreference, useThemePreference } from './theme.ts';
 import { useSignOut } from './use-sign-out.ts';
+import { DoctorProfilePage } from './verification/profile-page.tsx';
+import { VerifyPage } from './verification/verify-page.tsx';
 
 export { useText };
 
@@ -288,6 +297,12 @@ export const shellPages: ShellPages = {
   branding: BrandingPage,
   myPrint: MyPrintPage,
   papers: PapersPage,
+  publicPage: PublicPagePage,
+  poster: PagePosterPage,
+  onlineBooking: OnlineBookingPage,
+  branchPlace: BranchPlacePage,
+  verification: VerifyPage,
+  myPublicProfile: DoctorProfilePage,
   reportsHome: ReportsHomePage,
   reportFiles: ReportFilesPage,
   reportsOne: ReportsOnePage,
@@ -310,5 +325,8 @@ export const shellPages: ShellPages = {
   places: PlacesPage,
   platformMessaging: PlatformMessagingPage,
   clinicalLists: ClinicalListsPage,
+  verificationQueue: VerificationQueuePage,
+  verificationReview: VerificationReviewPage,
+  placeReview: PlaceReviewPage,
   notFound: NotFoundPage,
 };

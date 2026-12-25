@@ -79,6 +79,7 @@ export async function createApp({
   storage,
   pdf,
   mapTilesPath,
+  bookingWebUrl,
   whatsapp,
   testRoutes = false,
 }: {
@@ -96,6 +97,8 @@ export async function createApp({
   pdf?: PdfServiceConfig | undefined;
   /** The map's PMTiles file (A-11a-02). */
   mapTilesPath?: string | undefined;
+  /** Origin of the clinics' public pages (A-11a-03). */
+  bookingWebUrl?: string | undefined;
   /** The WhatsApp gateway's containers and the health check (A-09-02). */
   whatsapp?: WhatsAppOptions | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
@@ -112,6 +115,7 @@ export async function createApp({
       storage,
       pdf,
       mapTilesPath,
+      bookingWebUrl,
       whatsapp,
       testRoutes,
     }),

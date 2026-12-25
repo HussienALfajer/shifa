@@ -1,0 +1,2 @@
+# Next writes it on every start; src/next.d.ts names the same types.
+next-env.d.ts
