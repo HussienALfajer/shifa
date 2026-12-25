@@ -23,4 +23,4 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 - `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium: `playwright install chromium`).
 - `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s screens for the drawings.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `test-results/`.
-- The apps by hand on the real backend: `tail -f /dev/null | node e2e/scripts/backend.ts` (stdin must stay open).
+- The apps by hand on the real backend: `tail -f /dev/null | node e2e/scripts/backend.ts`.
