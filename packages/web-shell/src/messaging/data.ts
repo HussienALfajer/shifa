@@ -20,7 +20,7 @@ export type MessagingEvents = Schemas['MessagingEvents'];
 export type MessageEvent = Schemas['MessageEvent'];
 export type MessageWordings = Schemas['MessageWordings'];
 
-const QUIET = {
+export const QUIET = {
   retry: false,
   refetchOnWindowFocus: false,
   refetchOnReconnect: false,
@@ -29,7 +29,7 @@ const QUIET = {
   networkMode: 'always',
 } as const;
 
-const messagingKey = (tenantId: string) => ['clinic', tenantId, 'messaging'] as const;
+export const messagingKey = (tenantId: string) => ['clinic', tenantId, 'messaging'] as const;
 export const whatsappKey = (tenantId: string) => [...messagingKey(tenantId), 'whatsapp'] as const;
 export const eventsKey = (tenantId: string) => [...messagingKey(tenantId), 'events'] as const;
 export const wordingsKey = (tenantId: string, event: MessageEvent) =>
@@ -147,10 +147,12 @@ export function useTrialState(tenantId: string, first: WhatsAppTest | null): Wha
 /** What a patient writes to: the poster and the card; null while no number is linked. */
 export function useOptIn(tenantId: string, enabled: boolean) {
   const { shell } = useShell();
+  const stillThisClinic = useStillThisClinic(tenantId);
   return useQuery({
     queryKey: [...messagingKey(tenantId), 'opt-in'],
     queryFn: async (): Promise<OptInPoster | null> => {
       const { data, error } = await shell.api.GET('/messaging/opt-in');
+      if (!(await stillThisClinic())) throw new Error('the answer may be of another clinic');
       if (data) return data;
       if (errorFacts(error).code === 'not_linked') return null;
       throw new Error('GET /messaging/opt-in failed');
@@ -196,7 +198,19 @@ export function useWordings(tenantId: string, event: MessageEvent) {
 /** How a command ended: its answer, or the server's code (`network` when none came). */
 export type Outcome<T> =
   | { kind: 'ok'; data: T }
-  | { kind: 'refused'; code: string; until?: number | undefined };
+  | {
+      kind: 'refused';
+      code: string;
+      until?: number | undefined;
+      /** With `taken` and `reply_handled`: the colleague who was first. */
+      who?: string | undefined;
+    };
+
+/** The colleague a refusal names; for the page's own sentence, never a log. */
+function whoOf(error: unknown): string | undefined {
+  const facts = (error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
+  return facts?.taken?.name ?? facts?.replyHandled?.byName ?? undefined;
+}
 
 interface Answer<T> {
   data?: T | undefined;
@@ -226,7 +240,7 @@ export function useCommand() {
       if (response.status < 500) kept.current = null;
       if (data !== undefined) return { kind: 'ok', data };
       const { code, until } = errorFacts(error);
-      return { kind: 'refused', code, until };
+      return { kind: 'refused', code, until, who: whoOf(error) };
     } catch {
       return { kind: 'refused', code: 'network' };
     } finally {

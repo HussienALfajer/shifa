@@ -14,6 +14,7 @@
 import type { CSSProperties } from 'react';
 import { cn } from '../lib/cn.ts';
 import { toWesternDigits } from '../lib/digits.ts';
+import { PaperInvite, type PaperInviteData } from '../paper-invite/paper-invite.tsx';
 import { QrCode } from '../qr-code/qr-code.tsx';
 
 export type TicketWidth = 80 | 58;
@@ -40,14 +41,29 @@ export interface TicketProps {
   printedAt: string;
   /** The reprint's time, after «نسخة». */
   copyAt?: string | undefined;
+  /** For who never wrote to the clinic on WhatsApp (A-09-06); absent, the ticket is as it was. */
+  optIn?: PaperInviteData | undefined;
   className?: string | undefined;
 }
 
 /** Per roll: the printable width, the QR, and the number's size from the type scale. */
 const ROLL = {
-  80: { width: '72mm', qr: 30, number: 'calc(var(--shifa-text-size-heading-md) * 2.56)' },
-  58: { width: '48mm', qr: 26, number: 'calc(var(--shifa-text-size-heading-md) * 2.12)' },
-} as const satisfies Record<TicketWidth, { width: string; qr: number; number: string }>;
+  80: {
+    width: '72mm',
+    qr: 30,
+    invite: 24,
+    number: 'calc(var(--shifa-text-size-heading-md) * 2.56)',
+  },
+  58: {
+    width: '48mm',
+    qr: 26,
+    invite: 21,
+    number: 'calc(var(--shifa-text-size-heading-md) * 2.12)',
+  },
+} as const satisfies Record<
+  TicketWidth,
+  { width: string; qr: number; invite: number; number: string }
+>;
 
 /** The 10 mm tear-off block. */
 const TEAR: CSSProperties = { height: '10mm' };
@@ -88,6 +104,7 @@ export function Ticket({
   url,
   printedAt,
   copyAt,
+  optIn,
   className,
 }: TicketProps) {
   const roll = ROLL[width];
@@ -156,6 +173,7 @@ export function Ticket({
         </>
       )}
       {provisional && <div className="text-caption">قد يتغيّر الرقم بعد عودة الاتصال</div>}
+      {optIn !== undefined && <PaperInvite invite={optIn} size={roll.invite} />}
       <div dir="ltr" className="text-caption tabular-nums">
         {printedAt}
       </div>

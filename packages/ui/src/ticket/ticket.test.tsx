@@ -27,6 +27,13 @@ const BASE: TicketProps = {
   printedAt: '02/12/2026 · 10:22',
 };
 
+/** Who never wrote to the clinic (A-09-06, drawing `A09Papers`). */
+const OPT_IN = {
+  link: 'https://wa.me/963930000418?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83',
+  phone: '0930 000 418',
+  keyword: 'اشتراك',
+};
+
 const root = () => one('[data-slot="ticket"]');
 /** Millimetres in CSS pixels (96 dpi). */
 const mm = (n: number) => (n * 96) / 25.4;
@@ -119,6 +126,27 @@ describe.each(DIRS)('Ticket in a %s page', (dir) => {
     expect(getComputedStyle(root()).fontFamily).toContain('Vazirmatn');
     await screen.unmount();
   });
+
+  it.each([
+    [80, 30, 24],
+    [58, 26, 21],
+  ] as const)(
+    'on %s mm invites to WhatsApp under the queue’s own larger code',
+    async (width, queue, invite) => {
+      const screen = await renderDir(<Ticket {...BASE} width={width} optIn={OPT_IN} />, { dir });
+      const codes = [...root().querySelectorAll('[data-slot="qr-code"]')];
+      expect(codes).toHaveLength(2);
+      const [own, asks] = codes.map((c) => c.getBoundingClientRect());
+      expect(own?.width).toBeCloseTo(mm(queue), 0);
+      expect(asks?.width).toBeCloseTo(mm(invite), 0);
+      expect(asks?.top).toBeGreaterThan(own?.bottom ?? 0);
+      expect(one('[data-slot="paper-invite"]', root()).textContent).toContain(
+        'أرسل «اشتراك» إلى 0930 000 418',
+      );
+      expect(root().scrollWidth).toBeLessThanOrEqual(root().clientWidth);
+      await screen.unmount();
+    },
+  );
 
   it('without a link the QR is not drawn and no scan line is shown', async () => {
     const noUrl = { ...BASE, url: undefined };

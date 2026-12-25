@@ -267,6 +267,10 @@ async function openFollow(shown: Visit, answer = free(IN_2W)): Promise<FakeApi> 
   api.answers['/api/scheduling/rooms'] = () => json(200, ROOMS);
   api.answers[`/api/patients/${PATIENT.id}/appointments`] = () =>
     json(200, patientCard({ upcoming: [] }));
+  api.answers[`${VISIT_API}/follow-up`] = (body) => {
+    const { interval, date = IN_2W } = body as { interval: string | null; date?: string };
+    return json(200, { plannedFollowUp: interval === null ? null : { interval, date } });
+  };
   api.answers['/api/appointments'] = () => json(201, slotCard(1, '10:15'));
   await openPage(api, VISIT_PAGE);
   await flush(100);
