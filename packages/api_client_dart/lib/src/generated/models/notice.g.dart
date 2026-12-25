@@ -40,4 +40,10 @@ const _$NoticeKindEnumMap = {
   NoticeKind.whatsappPaused: 'whatsapp_paused',
   NoticeKind.whatsappUnlinked: 'whatsapp_unlinked',
   NoticeKind.whatsappUnseen: 'whatsapp_unseen',
+  NoticeKind.onlineBooking: 'online_booking',
+  NoticeKind.bookingRequest: 'booking_request',
+  NoticeKind.onlineMove: 'online_move',
+  NoticeKind.onlineCancel: 'online_cancel',
+  NoticeKind.verificationDecided: 'verification_decided',
+  NoticeKind.licenceEnding: 'licence_ending',
 };

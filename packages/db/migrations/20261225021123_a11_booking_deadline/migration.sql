@@ -1,0 +1,2 @@
+ALTER TABLE "online_booking" ADD COLUMN "deadline_hours" integer DEFAULT 4 NOT NULL;--> statement-breakpoint
+ALTER TABLE "online_booking" ADD CONSTRAINT "online_booking_deadline_check" CHECK ("deadline_hours" between 0 and 72);

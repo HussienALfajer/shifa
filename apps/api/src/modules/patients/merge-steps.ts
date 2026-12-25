@@ -10,8 +10,10 @@ import type { ChartForeignKey } from '@shifa/db';
 import {
   appointment,
   appointmentEvent,
+  chartLink,
   invoice,
   message,
+  onlineChart,
   patientCreditEntry,
   patientNameToken,
   patientTreatingDoctor,
@@ -48,7 +50,10 @@ export interface MergeStep {
 }
 
 /** Treating doctors (A-03-04): the other's doctors join the kept list once; its rows go. */
-async function joinDoctors(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+export async function joinDoctors(
+  tx: Tx,
+  { tenantId, keepId, otherId }: MergeContext,
+): Promise<void> {
   const rows = await tx
     .select()
     .from(patientTreatingDoctor)
@@ -84,7 +89,7 @@ async function dropTokens(tx: Tx, { tenantId, otherId }: MergeContext): Promise<
  * times, numbers and history stay (the double-booking constraints do not look at the chart). Each
  * gains a `moved_chart` history line by the merging user (A-04-05; ids only).
  */
-async function moveAppointments(
+export async function moveAppointments(
   tx: Tx,
   { tenantId, keepId, otherId, actorId }: MergeContext,
 ): Promise<void> {
@@ -146,7 +151,7 @@ async function moveUploads(tx: Tx, { tenantId, keepId, otherId }: MergeContext):
  * An installment's reminder is one per chart and day, so one still waiting is dropped and planned
  * again for the kept chart; one that went counts as the kept chart's, which hears nothing twice.
  */
-async function moveMessages(
+export async function moveMessages(
   tx: Tx,
   { tenantId, keepId, otherId, at }: MergeContext,
 ): Promise<void> {
@@ -241,6 +246,32 @@ const keepOrigin = (): Promise<void> => Promise.resolve();
  */
 const keepReviews = (): Promise<void> => Promise.resolve();
 
+/**
+ * Links of patients' accounts (A-11a-04): they go on with the kept chart, open to its appointments
+ * as before. A link counts at a booking only while the chart's phone is the account's own.
+ */
+async function moveLinks(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+  await tx
+    .update(chartLink)
+    .set({ patientId: keepId })
+    .where(and(eq(chartLink.tenantId, tenantId), eq(chartLink.patientId, otherId)));
+}
+
+/**
+ * Charts that looked like the other one look like the kept one now; the kept chart itself no longer
+ * looks like any (A-11a-04). Where a chart was made online stays its own.
+ */
+async function moveSimilar(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+  const others = and(eq(onlineChart.tenantId, tenantId), eq(onlineChart.similarId, otherId));
+  await tx
+    .update(onlineChart)
+    .set({ similarId: null })
+    .where(and(others, eq(onlineChart.patientId, keepId)));
+  await tx.update(onlineChart).set({ similarId: keepId }).where(others);
+}
+
+const keepOnlineOrigin = (): Promise<void> => Promise.resolve();
+
 export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'patient_name_token_patient_fk', run: dropTokens },
   { constraint: 'patient_treating_doctor_patient_fk', run: joinDoctors },
@@ -264,6 +295,9 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'clinical_document_from_patient_fk', run: keepOrigin },
   { constraint: 'report_draft_patient_fk', run: moveReports },
   { constraint: 'message_patient_fk', run: moveMessages },
+  { constraint: 'chart_link_patient_fk', run: moveLinks },
+  { constraint: 'online_chart_patient_fk', run: keepOnlineOrigin },
+  { constraint: 'online_chart_similar_fk', run: moveSimilar },
 ];
 
 export const MERGE_STEP_KEYS: ReadonlySet<string> = new Set(MERGE_STEPS.map((s) => s.constraint));

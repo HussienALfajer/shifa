@@ -11,6 +11,9 @@ const EVENT: Words = {
   delay_cleared: 'انتهاء التأخير',
   follow_up: 'تذكير بالمراجعة',
   installment: 'تذكير بقسط',
+  request_accepted: 'قُبل طلب المريض',
+  request_declined: 'لم يُقبل طلب المريض',
+  request_unanswered: 'لم تُجب العيادة على طلب المريض',
 };
 const CHANNEL: Words = {
   inbox: 'صندوق رسائل التطبيق',

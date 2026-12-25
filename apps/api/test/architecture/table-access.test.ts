@@ -200,6 +200,9 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...MERGED_CLINICAL,
     uploadSession: 'a merge moves the other chart’s uploads to the kept chart (A-07-08)',
     message: 'a merge moves the other chart’s messages to the kept chart (A-09-03)',
+    chartLink: 'joining and merging charts moves an account’s link to the kept chart (A-11a 40)',
+    onlineChart: 'a chart made by an online booking, until it is joined or kept (A-11a 40)',
+    receipt: 'read: a chart with a receipt is not joined away without a merge (A-11a 40)',
   },
   appointments: APPOINTMENT_EXCEPTIONS,
   queue: QUEUE_EXCEPTIONS,
@@ -249,6 +252,8 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     reportDraft: 'the merge step of `report_draft_patient_fk` moves them (A-08-05)',
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
     message: 'the merge step of `message_patient_fk` moves them (A-09-03)',
+    chartLink: 'the merge step of `chart_link_patient_fk`, and joining a chart (A-11a-04)',
+    onlineChart: 'the merge step of `online_chart_patient_fk`, and joining a chart (A-11a-04)',
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

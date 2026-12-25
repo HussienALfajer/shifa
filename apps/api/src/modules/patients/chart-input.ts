@@ -88,7 +88,8 @@ export async function audit(
 ): Promise<void> {
   await tx.insert(auditEvent).values({
     tenantId: scope.tenantId,
-    actorId: scope.userId,
+    // A-11a-04: nobody, when the patient made it online.
+    actorId: scope.actor === undefined ? scope.userId : null,
     targetId,
     event,
     requestId,

@@ -8,7 +8,7 @@ part of 'message_wordings.dart';
 
 MessageWordings _$MessageWordingsFromJson(Map<String, dynamic> json) =>
     MessageWordings(
-      event: $enumDecode(_$MessageEventEnumMap, json['event']),
+      event: $enumDecode(_$ClinicEventEnumMap, json['event']),
       items: (json['items'] as List<dynamic>).map((e) => e as String).toList(),
       maxLength: (json['maxLength'] as num).toInt(),
       original: (json['original'] as List<dynamic>)
@@ -34,14 +34,14 @@ Map<String, dynamic> _$MessageWordingsToJson(MessageWordings instance) =>
       'version': instance.version,
     };
 
-const _$MessageEventEnumMap = {
-  MessageEvent.booked: 'booked',
-  MessageEvent.moved: 'moved',
-  MessageEvent.cancelled: 'cancelled',
-  MessageEvent.reminder: 'reminder',
-  MessageEvent.reminderSoon: 'reminder_soon',
-  MessageEvent.delay: 'delay',
-  MessageEvent.delayCleared: 'delay_cleared',
-  MessageEvent.followUp: 'follow_up',
-  MessageEvent.installment: 'installment',
+const _$ClinicEventEnumMap = {
+  ClinicEvent.booked: 'booked',
+  ClinicEvent.moved: 'moved',
+  ClinicEvent.cancelled: 'cancelled',
+  ClinicEvent.reminder: 'reminder',
+  ClinicEvent.reminderSoon: 'reminder_soon',
+  ClinicEvent.delay: 'delay',
+  ClinicEvent.delayCleared: 'delay_cleared',
+  ClinicEvent.followUp: 'follow_up',
+  ClinicEvent.installment: 'installment',
 };

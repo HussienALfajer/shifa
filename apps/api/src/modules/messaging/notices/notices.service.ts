@@ -5,13 +5,26 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Notice, NoticeCount, NoticeList, ReadNotices } from '@shifa/contracts';
 import { appointment, messageReply, notice, noticeRead, type Tx } from '@shifa/db';
-import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
-import { TenantDb } from '../../../access/index.ts';
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
+import { type PermissionKey, TenantDb } from '../../../access/index.ts';
 import { CLOCK, type Clock } from '../../../platform/clock.ts';
 import { bookedCharts } from '../../patients/index.ts';
 import { memberSignal } from '../../realtime/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, wallClockOf } from '../../scheduling/index.ts';
 import { isSupport, type MessagingWho, visibleTo } from '../access.ts';
+import { ONLINE_NOTICES } from '../audience.ts';
 import { expectedAt } from '../engine/appointments.ts';
 import { compare, type Place, pageOf, placeAt } from '../pages.ts';
 import { lateSince, memberNames } from '../replies/reply-store.ts';
@@ -20,6 +33,8 @@ import { keptSince } from './notice-store.ts';
 const PAGE = 30;
 /** Of a clinic's 30 days; far above what any has. */
 const MOST = 5000;
+/** Of booking online, each with its own readers. */
+const ONLINE = [...ONLINE_NOTICES, 'booking_request' as const];
 
 interface Seen {
   row: typeof notice.$inferSelect;
@@ -92,7 +107,12 @@ export class NoticesService {
     const { permissions, principal, scope } = who;
     const now = this.clock.now();
     const memberId = isSupport(who) ? null : await memberOfUser(tx, scope.userId);
-    const branches = permissions.branchesHolding(principal, 'messages.send');
+    const inBranches = (key: PermissionKey) => {
+      const held = permissions.branchesHolding(principal, key);
+      return held === null
+        ? isNotNull(notice.branchId)
+        : and(isNotNull(notice.branchId), inArray(notice.branchId, [...held]));
+    };
     const owner = permissions.holds(principal, 'clinic.settings.manage');
     const found = await tx
       .select({
@@ -111,15 +131,26 @@ export class NoticesService {
         ),
       )
       .leftJoin(messageReply, eq(messageReply.id, notice.replyId))
-      .leftJoin(appointment, eq(appointment.id, messageReply.appointmentId))
+      .leftJoin(
+        appointment,
+        eq(appointment.id, sql`coalesce(${messageReply.appointmentId}, ${notice.appointmentId})`),
+      )
       .where(
         and(
           gt(notice.at, keptSince(now)),
           or(
-            owner ? isNull(notice.branchId) : undefined,
-            branches === null
-              ? isNotNull(notice.branchId)
-              : inArray(notice.branchId, [...branches]),
+            owner ? and(isNull(notice.branchId), isNull(notice.memberId)) : undefined,
+            // A-11a-04: a doctor's own verification.
+            memberId === null ? undefined : eq(notice.memberId, memberId),
+            and(notInArray(notice.kind, ONLINE), inBranches('messages.send')),
+            and(inArray(notice.kind, [...ONLINE_NOTICES]), inBranches('appointments.view')),
+            // Answered or ended, a request leaves nothing to act on.
+            and(
+              eq(notice.kind, 'booking_request'),
+              inBranches('booking.requests.decide'),
+              eq(appointment.approval, 'waiting'),
+              eq(appointment.status, 'booked'),
+            ),
           ),
           // The patient's own next answer, or the visit itself, left nothing to act on. Asked here,
           // before the limit, so what is over never pushes out what waits.
@@ -144,7 +175,21 @@ export class NoticesService {
         )
       ).map((b) => b.id),
     );
-    return { rows: found.filter((m) => m.booking === null || charts.has(m.booking.id)), memberId };
+    // A doctor alone hears of their own calendar only (OD-155).
+    const ownOnly = (branchId: string) =>
+      permissions
+        .rolesGranting(principal, 'appointments.view', branchId)
+        .here.every((role) => role === 'doctor');
+    const rows = found.filter(({ row, booking }) => {
+      if (booking === null) return true;
+      if (!charts.has(booking.id)) return false;
+      return (
+        !ONLINE_NOTICES.includes(row.kind) ||
+        booking.memberId === memberId ||
+        !ownOnly(booking.branchId)
+      );
+    });
+    return { rows, memberId };
   }
 }
 

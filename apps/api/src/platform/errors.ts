@@ -28,6 +28,10 @@ import { type Logger, routeTemplate } from './logging.ts';
 // The envelope, the code catalogue and the fixed messages live in @shifa/contracts.
 export { type ErrorEnvelope, envelopeFor };
 
+export type OnlineRefusal = Partial<
+  Pick<ErrorEnvelope['error'], 'nearest' | 'bookingLimit' | 'clinicPhone' | 'requestHandled'>
+>;
+
 /**
  * An answer with its own code from the catalogue (and, for locks, when it ends). The message is
  * the code's fixed text: nothing from the request ever reaches it.
@@ -235,6 +239,26 @@ export class ApiError extends HttpException {
     return error;
   }
 
+  /** What an online booking's refusal carries (A-11a-04; see ErrorEnvelope). */
+  online?: OnlineRefusal;
+
+  /** 409 `slot_taken`, `queue_full`, `limit_reached`, `call_clinic` or `request_handled`. */
+  static online(
+    code: 'slot_taken' | 'queue_full' | 'limit_reached' | 'call_clinic' | 'request_handled',
+    fields: OnlineRefusal,
+  ): ApiError {
+    const error = new ApiError(409, code);
+    error.online = fields;
+    return error;
+  }
+
+  /** 409 `year_wrong` with the tries left (A-11a criterion 52). */
+  static yearWrong(attemptsLeft: number): ApiError {
+    const error = new ApiError(409, 'year_wrong');
+    error.attemptsLeft = attemptsLeft;
+    return error;
+  }
+
   /** 409 `possible_duplicate` with the candidates (A-03 criterion 7); nothing was saved. */
   static possibleDuplicate(candidates: readonly DuplicateCandidate[]): ApiError {
     const n = undefined;
@@ -277,6 +301,7 @@ function bodyFor(exception: unknown, status: number): ErrorEnvelope {
           ? { firstPostingAt: exception.firstPostingAt.toISOString() }
           : {}),
         ...exception.figures,
+        ...exception.online,
       },
     };
   }

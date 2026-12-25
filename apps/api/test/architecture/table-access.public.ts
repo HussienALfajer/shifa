@@ -13,6 +13,16 @@ export const PUBLIC_OWNED: Readonly<Record<string, readonly string[]>> = {
     'onlineRule',
     'auditEvent',
   ],
+  // A-11a-04: a patient's account across clinics, on their own login (shifa_patient)
+  'patient-account': [
+    'patientAccount',
+    'patientSignIn',
+    'patientSession',
+    'patientPerson',
+    'patientConsent',
+  ],
+  // A-11a-04: the times a device holds, what was booked online, and whose chart an account books on
+  'online-booking': ['bookingHold', 'onlineBooking', 'chartLink', 'onlineChart'],
 };
 
 export const PUBLIC_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -35,6 +45,15 @@ export const PUBLIC_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, 
     roleAssignment: 'read: who holds the doctor role (A-11a criterion 8)',
     tenant: 'read: the clinic’s name and whether it is suspended (A-11a criteria 8, 11)',
   },
+  'patient-account': {
+    phoneProof: 'a sign-in is a phone proof; it is used once, with the account (A-11a 18, 19)',
+  },
+  'online-booking': {
+    appointment:
+      'read: the patient’s own appointments, the limits and the requests that wait; every change goes through the appointments module (A-11a criteria 22, 25, 34)',
+    appointmentEvent:
+      'read: who ended an appointment and which command was answered already (A-11a 21, 35)',
+  },
 };
 
 export const PUBLIC_WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -46,5 +65,8 @@ export const PUBLIC_WRITES: Readonly<Record<string, Readonly<Record<string, stri
   },
   'public-page': {
     doctorProfile: 'the text and the photo only; the standing is the verification module’s',
+  },
+  'patient-account': {
+    phoneProof: 'marks the proof used, in the transaction that opens the account',
   },
 };

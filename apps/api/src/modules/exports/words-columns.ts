@@ -2,9 +2,11 @@
 // stands, and another in `OF_TABLE` where a table means something else by it. A test compares them
 // with the export plan, so a column without words fails it.
 import { LATE_COLUMN_WORDS, minor } from './words-columns-late.ts';
+import { ONLINE_COLUMN_WORDS, ONLINE_OF_TABLE } from './words-online.ts';
 import { APP_COLUMN_WORDS } from './words-patient-app.ts';
 
 export const COLUMN_WORDS: Readonly<Record<string, string>> = {
+  ...ONLINE_COLUMN_WORDS,
   ...LATE_COLUMN_WORDS,
   agreed: 'وافق الطبيب على الظهور',
   agreed_at: 'وقت الموافقة',
@@ -358,6 +360,7 @@ export const COLUMN_WORDS: Readonly<Record<string, string>> = {
 /** Where a table means something else. */
 export const OF_TABLE: Readonly<Record<string, string>> = {
   ...APP_COLUMN_WORDS,
+  ...ONLINE_OF_TABLE,
   'chart_problem.code': 'رمز التشخيص (ICD-10)',
   'doctor_diagnosis_favourite.code': 'رمز التشخيص (ICD-10)',
   'visit_condition.code': 'رمز التشخيص (ICD-10)',

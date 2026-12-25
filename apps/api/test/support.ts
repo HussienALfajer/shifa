@@ -5,7 +5,7 @@ import type { Type } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { type Contract, defineContract, type HttpMethod } from '@shifa/contracts';
-import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { AuthDb, PatientDb, PlatformDb, ShifaDb } from '@shifa/db';
 import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import type { FastifyInstance } from 'fastify';
@@ -135,6 +135,17 @@ export function offlinePlatformDb(): PlatformDb {
   };
 }
 
+/** A patient's database that must never be reached (apps without a patient's call). */
+export function offlinePatientDb(): PatientDb {
+  const refuse = () => Promise.reject(new Error('offline test patient database'));
+  return {
+    withAccount: refuse,
+    withAccountIn: refuse,
+    withDevice: refuse,
+    close: () => Promise.resolve(),
+  };
+}
+
 /** Test-only secrets: never used outside tests. */
 export const TEST_SECRETS = {
   betterAuthSecret: 'test-better-auth-secret-0123456789abcdef',
@@ -152,6 +163,7 @@ export async function buildTestApp({
   db,
   authDb = offlineAuthDb(),
   platformDb = offlinePlatformDb(),
+  patientDb = offlinePatientDb(),
   clock,
   clinicWebUrl,
   beforeInit,
@@ -177,6 +189,8 @@ export async function buildTestApp({
   authDb?: AuthDb;
   /** shifa_platform handle for the super-admin API; offline by default. */
   platformDb?: PlatformDb;
+  /** shifa_patient handle for a patient's own reads (A-11a-04); offline by default. */
+  patientDb?: PatientDb;
   /** Origin of the clinic web app in setup links. */
   clinicWebUrl?: string;
   /** Clock of the identity module (session limits, locks); the system clock by default. */
@@ -227,6 +241,7 @@ export async function buildTestApp({
         db,
         authDb,
         platformDb,
+        patientDb,
         secrets: TEST_SECRETS,
         clinicWebUrl,
         ...(clock ? { clock } : {}),

@@ -21,7 +21,7 @@ import {
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { assertCalendar, type BookingReach } from '../appointments/index.ts';
+import { assertCalendar, type BookingReach, onlineCounts } from '../appointments/index.ts';
 import {
   bookingBranch,
   type DoctorWeek,
@@ -164,11 +164,11 @@ export class OnlineRulesService {
     return saved;
   }
 
-  /** What stays when it is switched off (criterion 45): nothing until booking comes (A-11a-04). */
+  /** What stays when it is switched off (criterion 45). */
   count(scope: RequestScope, principal: Principal, scheduleId: string): Promise<OnlineCount> {
     return this.tenants.run(scope, async (tx) => {
-      await this.#schedule(tx, scope, principal, scheduleId);
-      return { booked: 0, requests: 0 };
+      const at = await this.#schedule(tx, scope, principal, scheduleId);
+      return onlineCounts(tx, this.clock.now(), at);
     });
   }
 

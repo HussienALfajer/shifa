@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import '../models/accept_online_request.dart';
 import '../models/accept_platform_ranges_request.dart';
 import '../models/acknowledge_allergy_request.dart';
 import '../models/acknowledged_line.dart';
@@ -55,7 +56,9 @@ import '../models/billing_context.dart';
 import '../models/billing_currency.dart';
 import '../models/billing_settings.dart';
 import '../models/blank_sheet.dart';
+import '../models/booked_appointment.dart';
 import '../models/booking_doctor_list.dart';
+import '../models/booking_review.dart';
 import '../models/branch.dart';
 import '../models/branch_list.dart';
 import '../models/branch_service_list.dart';
@@ -69,6 +72,7 @@ import '../models/calendar_week.dart';
 import '../models/call_log.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/cancel_document_request.dart';
+import '../models/cancel_my_appointment_request.dart';
 import '../models/cancelled_appointment.dart';
 import '../models/cancelled_document.dart';
 import '../models/capabilities.dart';
@@ -96,6 +100,7 @@ import '../models/clinic_drug.dart';
 import '../models/clinic_drug_search_request.dart';
 import '../models/clinic_drugs.dart';
 import '../models/clinic_entitlements.dart';
+import '../models/clinic_event.dart';
 import '../models/clinic_export_notices.dart';
 import '../models/clinic_export_page.dart';
 import '../models/clinic_export_restart.dart';
@@ -125,6 +130,7 @@ import '../models/commission_doctor.dart';
 import '../models/commission_rule_request.dart';
 import '../models/commission_rules.dart';
 import '../models/confirm_appointment_request.dart';
+import '../models/confirm_booking_request.dart';
 import '../models/confirm_history_item_request.dart';
 import '../models/copy_bundle_request.dart';
 import '../models/correct_vitals_request.dart';
@@ -134,12 +140,14 @@ import '../models/create_appointment_request.dart';
 import '../models/create_appointment_type_request.dart';
 import '../models/create_branch_request.dart';
 import '../models/create_clinic_request.dart';
+import '../models/create_hold_request.dart';
 import '../models/create_patient_field_request.dart';
 import '../models/create_patient_request.dart';
 import '../models/create_queue_screen.dart';
 import '../models/create_room_request.dart';
 import '../models/create_schedule_exception_request.dart';
 import '../models/create_service_request.dart';
+import '../models/decline_online_request.dart';
 import '../models/delay_audience.dart';
 import '../models/delay_audience_request.dart';
 import '../models/delete_empty_visits_request.dart';
@@ -189,6 +197,7 @@ import '../models/hide_doctor_parts_request.dart';
 import '../models/history_item.dart';
 import '../models/history_review_result.dart';
 import '../models/history_revisions.dart';
+import '../models/hold.dart';
 import '../models/installment_basis.dart';
 import '../models/installment_call_request.dart';
 import '../models/installment_call_result.dart';
@@ -203,6 +212,9 @@ import '../models/issue_invoice_request.dart';
 import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
 import '../models/issued_document.dart';
+import '../models/join_online_patient.dart';
+import '../models/joined_patient.dart';
+import '../models/keep_online_patient.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
 import '../models/link_platform_number.dart';
@@ -217,7 +229,6 @@ import '../models/member_detail.dart';
 import '../models/member_link_issued.dart';
 import '../models/member_list.dart';
 import '../models/member_phone_request.dart';
-import '../models/message_event.dart';
 import '../models/message_history.dart';
 import '../models/message_sent_again.dart';
 import '../models/message_text.dart';
@@ -226,8 +237,12 @@ import '../models/messaging_events.dart';
 import '../models/mfa_enrolled.dart';
 import '../models/mfa_passed.dart';
 import '../models/mfa_status.dart';
+import '../models/move_my_appointment_request.dart';
 import '../models/mute_queue_voice.dart';
 import '../models/my_announcements.dart';
+import '../models/my_appointment.dart';
+import '../models/my_appointment_detail.dart';
+import '../models/my_appointment_list.dart';
 import '../models/my_clinics.dart';
 import '../models/my_patients_impact.dart';
 import '../models/my_profile.dart';
@@ -235,6 +250,7 @@ import '../models/my_rx_template.dart';
 import '../models/my_rx_templates.dart';
 import '../models/my_session.dart';
 import '../models/my_statements.dart';
+import '../models/my_turn.dart';
 import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
@@ -247,6 +263,8 @@ import '../models/offline_commands_result.dart';
 import '../models/offline_cursor.dart';
 import '../models/offline_snapshot.dart';
 import '../models/online_count.dart';
+import '../models/online_request_list.dart';
+import '../models/online_requests_count.dart';
 import '../models/online_rule.dart';
 import '../models/online_rule_list.dart';
 import '../models/online_type.dart';
@@ -269,6 +287,7 @@ import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
 import '../models/patient_balance.dart';
 import '../models/patient_chart.dart';
+import '../models/patient_consent.dart';
 import '../models/patient_count.dart';
 import '../models/patient_doctors.dart';
 import '../models/patient_family.dart';
@@ -285,6 +304,9 @@ import '../models/patient_merge_result.dart';
 import '../models/patient_movements.dart';
 import '../models/patient_search_request.dart';
 import '../models/patient_search_results.dart';
+import '../models/patient_session.dart';
+import '../models/patient_sign_in.dart';
+import '../models/patient_sign_in_request.dart';
 import '../models/patient_state_change_request.dart';
 import '../models/payment_preview.dart';
 import '../models/payment_preview_request.dart';
@@ -294,6 +316,7 @@ import '../models/payout_preview.dart';
 import '../models/payout_preview_request.dart';
 import '../models/payout_request.dart';
 import '../models/permission_defaults.dart';
+import '../models/person_list.dart';
 import '../models/phone_claim.dart';
 import '../models/phone_claim_confirm.dart';
 import '../models/phone_claim_find.dart';
@@ -405,6 +428,7 @@ import '../models/restore_message_wordings.dart';
 import '../models/resume_whats_app.dart';
 import '../models/return_verification_request.dart';
 import '../models/reverse_payout_request.dart';
+import '../models/review_booking_request.dart';
 import '../models/review_clinical_list_request.dart';
 import '../models/room.dart';
 import '../models/room_archive_preview.dart';
@@ -451,6 +475,7 @@ import '../models/session_view.dart';
 import '../models/set_bring_request.dart';
 import '../models/set_doctor_fee_request.dart';
 import '../models/set_flag_request.dart';
+import '../models/set_online_booking.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
 import '../models/set_release_request.dart';
@@ -459,9 +484,11 @@ import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
 import '../models/setup_link_request.dart';
 import '../models/setup_link_view.dart';
+import '../models/sign_in_birth_year.dart';
 import '../models/sign_in_request.dart';
 import '../models/sign_visit_request.dart';
 import '../models/signing_image_kind.dart';
+import '../models/similar_charts.dart';
 import '../models/start_paper_request.dart';
 import '../models/start_upload_request.dart';
 import '../models/start_voice_pack_request.dart';
@@ -1020,6 +1047,26 @@ abstract class CoreClient {
     @Body() required ChangeBillingBaseRequest body,
   });
 
+  /// Put the online bookings on the existing chart and archive the new one
+  @POST('/booking/online-patients/{patientId}/join')
+  Future<JoinedPatient> onlinePatientJoin({
+    @Path('patientId') required String patientId,
+    @Body() required JoinOnlinePatient body,
+  });
+
+  /// They are two people: the new chart stays
+  @POST('/booking/online-patients/{patientId}/keep')
+  Future<void> onlinePatientKeep({
+    @Path('patientId') required String patientId,
+    @Body() required KeepOnlinePatient body,
+  });
+
+  /// The chart a booking made beside the one it looks like; logged as both opened
+  @GET('/booking/online-patients/{patientId}/similar')
+  Future<SimilarCharts> onlinePatientSimilar({
+    @Path('patientId') required String patientId,
+  });
+
   /// The online rules of a branch’s doctors; a doctor’s own only
   @GET('/booking/online-rules')
   Future<OnlineRuleList> onlineRulesList({
@@ -1037,6 +1084,33 @@ abstract class CoreClient {
   @GET('/booking/online-rules/{scheduleId}/online-count')
   Future<OnlineCount> onlineRuleCount({
     @Path('scheduleId') required String scheduleId,
+  });
+
+  /// The online bookings and moves of a branch that wait for an answer
+  @GET('/booking/requests')
+  Future<OnlineRequestList> onlineRequestsList({
+    @Query('branchId') required String branchId,
+    @Query('cursor') String? cursor,
+  });
+
+  /// How many wait, and whether the menu shows them
+  @GET('/booking/requests/count')
+  Future<OnlineRequestsCount> onlineRequestsCount({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Accept a booking, or a move, whose old time is free at once
+  @POST('/booking/requests/{appointmentId}/accept')
+  Future<AppointmentCard> onlineRequestAccept({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required AcceptOnlineRequest body,
+  });
+
+  /// Decline with a reason the patient reads; the time is free again
+  @POST('/booking/requests/{appointmentId}/decline')
+  Future<AppointmentCard> onlineRequestDecline({
+    @Path('appointmentId') required String appointmentId,
+    @Body() required DeclineOnlineRequest body,
   });
 
   /// What a patient brings to a type of appointment: one text for every doctor
@@ -2104,27 +2178,27 @@ abstract class CoreClient {
   /// Switch an event on or off; off drops what waits
   @PUT('/messaging/events/{event}')
   Future<MessagingEvents> messagingEventSwitch({
-    @Path('event') required MessageEvent event,
+    @Path('event') required ClinicEvent event,
     @Body() required SwitchMessagingEvent body,
   });
 
   /// An event’s wordings, their placeholders and a sample
   @GET('/messaging/events/{event}/wordings')
   Future<MessageWordings> messagingWordings({
-    @Path('event') required MessageEvent event,
+    @Path('event') required ClinicEvent event,
   });
 
   /// Save an event’s wordings
   @PUT('/messaging/events/{event}/wordings')
   Future<MessageWordings> messagingWordingsSave({
-    @Path('event') required MessageEvent event,
+    @Path('event') required ClinicEvent event,
     @Body() required SaveMessageWordings body,
   });
 
   /// Bring Shifa’s own wordings of an event back
   @POST('/messaging/events/{event}/wordings/restore')
   Future<MessageWordings> messagingWordingsRestore({
-    @Path('event') required MessageEvent event,
+    @Path('event') required ClinicEvent event,
     @Body() required RestoreMessageWordings body,
   });
 
@@ -2274,6 +2348,84 @@ abstract class CoreClient {
     @Query('branchId') required String branchId,
   });
 
+  /// What this account booked, in one clinic or in all
+  @GET('/patient/appointments')
+  Future<MyAppointmentList> patientAppointments({
+    @Query('address') String? address,
+    @Query('cursor') String? cursor,
+  });
+
+  /// One appointment of this account
+  @GET('/patient/appointments/{id}')
+  Future<MyAppointmentDetail> patientAppointment({
+    @Path('id') required String id,
+  });
+
+  /// Cancel until the deadline; a number until it is called; a request while it waits
+  @POST('/patient/appointments/{id}/cancel')
+  Future<MyAppointment> patientAppointmentCancel({
+    @Path('id') required String id,
+    @Body() required CancelMyAppointmentRequest body,
+  });
+
+  /// Move to another free time, at once or as a request while the old time stays
+  @POST('/patient/appointments/{id}/move')
+  Future<MyAppointment> patientAppointmentMove({
+    @Path('id') required String id,
+    @Body() required MoveMyAppointmentRequest body,
+  });
+
+  /// The turn on the day
+  @GET('/patient/appointments/{id}/turn')
+  Future<MyTurn> patientAppointmentTurn({@Path('id') required String id});
+
+  /// Book what is held; the same id again answers the same booking
+  @POST('/patient/bookings')
+  Future<BookedAppointment> patientBookingCreate({
+    @Body() required ConfirmBookingRequest body,
+  });
+
+  /// What is about to be booked; nothing is written
+  @POST('/patient/bookings/review')
+  Future<BookingReview> patientBookingReview({
+    @Body() required ReviewBookingRequest body,
+  });
+
+  /// Agree to the privacy text in force
+  @PUT('/patient/consent')
+  Future<PatientSession> patientConsentSave({
+    @Body() required PatientConsent body,
+  });
+
+  /// The people this account books for
+  @GET('/patient/persons')
+  Future<PersonList> patientPersons();
+
+  /// Sign out: the device forgets the account and any proof still open
+  @DELETE('/patient/session')
+  Future<void> patientSessionEnd();
+
+  /// The account open on this device
+  @GET('/patient/session')
+  Future<PatientSession> patientSessionRead();
+
+  /// A code to send from the phone; one answer for every number
+  @POST('/patient/sign-in')
+  Future<PhoneProof> patientSignInStart({
+    @Body() required PatientSignInRequest body,
+  });
+
+  /// How the proof stands; the first read after it opens the account on this device
+  @GET('/patient/sign-in/{id}')
+  Future<PatientSignIn> patientSignInRead({@Path('id') required String id});
+
+  /// Open an account that exists by its holder’s birth year, or start an empty one
+  @POST('/patient/sign-in/{id}/birth-year')
+  Future<PatientSignIn> patientSignInBirthYear({
+    @Path('id') required String id,
+    @Body() required SignInBirthYear body,
+  });
+
   /// Register a chart; the same id and body again returns the stored chart
   @POST('/patients')
   Future<PatientChart> patientsCreate({
@@ -2415,6 +2567,13 @@ abstract class CoreClient {
   Future<MessageHistory> patientsMessages({
     @Path('id') required String id,
     @Query('cursor') String? cursor,
+  });
+
+  /// Stop or allow online booking for a chart
+  @PUT('/patients/{id}/online-booking')
+  Future<PatientChart> patientsOnlineBooking({
+    @Path('id') required String id,
+    @Body() required SetOnlineBooking body,
   });
 
   /// Who opened this chart, newest first, by page (writes no read row)
@@ -2968,6 +3127,22 @@ abstract class CoreClient {
   /// Count one visit of today: no cookie, no address and nothing of the visitor is kept
   @POST('/public/clinics/{address}/visits')
   Future<void> publicClinicVisit({@Path('address') required String address});
+
+  /// Hold a time or a number for five minutes while booking
+  @POST('/public/holds')
+  Future<Hold> publicHoldCreate({@Body() required CreateHoldRequest body});
+
+  /// Leave the time to others
+  @DELETE('/public/holds/{id}')
+  Future<void> publicHoldRelease({@Path('id') required String id});
+
+  /// Whether the hold still stands, for the device that made it
+  @GET('/public/holds/{id}')
+  Future<Hold> publicHoldRead({@Path('id') required String id});
+
+  /// Five more minutes, fifteen in all
+  @POST('/public/holds/{id}/extend')
+  Future<Hold> publicHoldExtend({@Path('id') required String id});
 
   /// A vector tile of Syria from the platform’s own server
   @GET('/public/map/tiles/{z}/{x}/{y}')

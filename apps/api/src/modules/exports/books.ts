@@ -112,7 +112,7 @@ export const BOOKS: readonly Book[] = [
         join branch b on b.tenant_id = a.tenant_id and b.id = a.branch_id
         join appointment_type t on t.tenant_id = a.tenant_id and t.id = a.type_id
         left join room r on r.tenant_id = a.tenant_id and r.id = a.room_id
-       where ${mine('a')}
+       where ${mine('a')} and a.move_of_id is null
        order by a.starts_at, a.id`,
   },
   {

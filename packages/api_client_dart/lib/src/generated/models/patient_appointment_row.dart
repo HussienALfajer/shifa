@@ -5,7 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_card.dart';
-import 'cancel_reason.dart';
+import 'appointment_end_reason.dart';
 
 part 'patient_appointment_row.g.dart';
 
@@ -30,7 +30,7 @@ class PatientAppointmentRow {
   @JsonKey(includeIfNull: true)
   final String? branchName;
   @JsonKey(includeIfNull: true)
-  final CancelReason? cancelReason;
+  final AppointmentEndReason? cancelReason;
   final String doctorName;
   final bool past;
   final bool readOnly;

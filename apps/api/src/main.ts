@@ -3,8 +3,10 @@ import {
   chartForeignKeys,
   createAuthDb,
   createDb,
+  createPatientDb,
   createPlatformDb,
   entitlementKeysInUse,
+  patientPerson,
   settingKeysInUse,
   user,
 } from '@shifa/db';
@@ -41,6 +43,8 @@ const DRAIN_MS = 10_000;
 /** A crash waits this long for its error event to be sent before the process exits. */
 const CRASH_FLUSH_MS = 2000;
 const SIGNALS = ['SIGTERM', 'SIGINT'] as const;
+/** No account has it: the start-up check of the patient's pool reads nothing. */
+const NOBODY = '00000000-0000-0000-0000-000000000000';
 
 function readConfig() {
   try {
@@ -101,10 +105,20 @@ async function main(): Promise<void> {
     },
     observer: dbObserver('platform'),
   });
+  // A-11a-04 (ADR-0063): what a signed-in patient reads, and the times their device holds.
+  const patientDb = createPatientDb(config.identity.databaseUrlPatient, {
+    onIdleError: (err) => {
+      logger.warn({ err: describeError(err) }, 'idle patient database connection failed');
+    },
+    observer: dbObserver('patient'),
+  });
   // Fail fast: each factory refuses any role but its own (owner, superuser, BYPASSRLS) on first use.
   try {
     await db.ping();
     await authDb.withAuth((tx) => tx.select({ id: user.id }).from(user).limit(1));
+    await patientDb.withAccount(NOBODY, (tx) =>
+      tx.select({ id: patientPerson.id }).from(patientPerson).limit(1),
+    );
     // A-02 criterion 2: a key the plans or add-ons hold that the catalogue does not list.
     assertEntitlementKeysKnown(
       new EntitlementCatalogue(PRODUCTION_ENTITLEMENTS),
@@ -119,6 +133,7 @@ async function main(): Promise<void> {
     await db.close().catch(() => undefined);
     await authDb.close().catch(() => undefined);
     await platformDb.close().catch(() => undefined);
+    await patientDb.close().catch(() => undefined);
     process.exit(1);
   }
 
@@ -126,6 +141,7 @@ async function main(): Promise<void> {
     db,
     authDb,
     platformDb,
+    patientDb,
     clinicWebUrl: config.identity.clinicWebUrl,
     secrets: {
       betterAuthSecret: config.identity.betterAuthSecret,

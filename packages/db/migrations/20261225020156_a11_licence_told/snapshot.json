@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8de275c8-f403-4548-acc6-7b4426406601",
+  "prevIds": [
+    "d5732448-8b4a-405d-b477-9da4cc752d87"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "doctor_verification",
+        "licence_told_for"
+      ],
+      "writes": [
+        "s|col|public.doctor_verification.licence_told_for",
+        "n|col|public.doctor_verification.licence_told_for",
+        "e|col|public.doctor_verification.licence_told_for"
+      ],
+      "reads": [
+        "n|tbl|public.doctor_verification",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "doctor_verification",
+        "name": "licence_told_for",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

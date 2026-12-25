@@ -33,6 +33,7 @@ export { WhatsAppHealth } from './health.service.ts';
 export { auditedMessages, messageHistory } from './history/heads.ts';
 export { SendAgain } from './history/send-again.ts';
 export { MessagingModule, type WhatsAppOptions } from './messaging.module.ts';
+export { addNotice, type NewNotice } from './notices/notice-store.ts';
 export { optInInvites } from './opt-ins.ts';
 export {
   assertAnswers,

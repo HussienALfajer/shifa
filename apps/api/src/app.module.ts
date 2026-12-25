@@ -1,5 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { AuthDb, PatientDb, PlatformDb, ShifaDb } from '@shifa/db';
 import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import { AccessModule, type PermissionDefinition } from './access/index.ts';
@@ -22,6 +22,8 @@ import {
   type IdentitySecrets,
 } from './modules/identity/index.ts';
 import { MessagingModule, type WhatsAppOptions } from './modules/messaging/index.ts';
+import { OnlineBookingModule } from './modules/online-booking/index.ts';
+import { PatientAccountModule } from './modules/patient-account/index.ts';
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
@@ -50,6 +52,7 @@ export class AppModule {
     db,
     authDb,
     platformDb,
+    patientDb,
     secrets,
     clock,
     clinicWebUrl,
@@ -72,6 +75,8 @@ export class AppModule {
     authDb: AuthDb;
     /** shifa_platform (ADR-0043): the super-admin API, audited per call. */
     platformDb: PlatformDb;
+    /** shifa_patient (ADR-0063): a signed-in patient's own reads. Closed at shutdown. */
+    patientDb: PatientDb;
     secrets: IdentitySecrets;
     /** Defaults to the system clock; tests pass one they move. */
     clock?: Clock;
@@ -120,6 +125,14 @@ export class AppModule {
       ...(flagKeys ? { flags: flagKeys } : {}),
     });
     const reports = ReportsModule.register({ identity });
+    const patientAccount = PatientAccountModule.register({ patientDb, identity });
+    const publicPage = PublicPageModule.register({
+      platformDb,
+      identity,
+      entitlements,
+      mapTilesPath,
+      bookingWebUrl,
+    });
     return {
       module: AppModule,
       imports: [
@@ -154,13 +167,9 @@ export class AppModule {
         ClinicalModule.register({ identity, content: clinicalContent, patientAppSince }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
-        PublicPageModule.register({
-          platformDb,
-          identity,
-          entitlements,
-          mapTilesPath,
-          bookingWebUrl,
-        }),
+        publicPage,
+        patientAccount,
+        OnlineBookingModule.register({ identity, patientAccount, publicPage }),
         reports,
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),

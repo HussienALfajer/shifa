@@ -18,16 +18,15 @@ import { publicScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError, describeError, MovedPermanently } from '../../platform/errors.ts';
-import { shownPrices } from '../billing/index.ts';
-import { addDays, DEFAULT_TIME_ZONE, offeredTypes, todayIn } from '../scheduling/index.ts';
+import { addDays, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { type FoundClinic, PublishedCopies } from './copies.service.ts';
 import type { CopyBranch, CopyDoctor } from './copy.ts';
-import { typeFeeOf } from './fees.ts';
+import { branchOf, doctorOf, onlineOfferOf } from './online-offer.ts';
 import { freeDay, nearestOf } from './online-times.ts';
 import { PublicSiteLimiter } from './public-limits.ts';
-import { ruleOf, rulesOf, takesOnline } from './rule-store.ts';
+import { takesOnline } from './rule-store.ts';
 import { PublicTimes } from './times.service.ts';
-import { branchesOf, clinicView, doctorPageView, nextView, type Site } from './views.ts';
+import { clinicView, doctorPageView, nextView, type Site } from './views.ts';
 
 /** Programs that open a page without a person: crawlers, link previews, monitors. */
 const BOT =
@@ -100,24 +99,20 @@ export class PublicSiteService {
     this.limit('reads', ip);
     const { found, doctor, place } = await this.#online(at, branch, ip);
     return this.tenants.read(found.scope, async (tx) => {
-      const offered = (await offeredTypes(tx))(doctor.memberId);
-      const held = doctor.branches.find((b) => b.id === place.id);
-      const rows = await rulesOf(tx, held ? [held.scheduleId] : []);
-      const rule = ruleOf(rows.get(held?.scheduleId ?? ''), offered);
+      const { rule, offered, feeOf } = await onlineOfferOf(tx, doctor, place.id);
       if (!takesOnline(rule)) throw new ApiError(409, 'online_off');
-      const prices = await shownPrices(tx);
-      return {
-        items: offered
-          .filter((t) => rule.typeIds.includes(t.id))
-          .map((t) => ({
-            id: t.id,
-            name: t.name,
-            minutes: t.durationMinutes,
-            hint: hintOf(t.name),
-            fee: typeFeeOf(prices, held?.fee.kind === 'service', t.defaultServiceId, place.id),
-            bring: t.bring,
-          })),
-      };
+      const items: PublicType[] = [];
+      for (const t of offered.filter((o) => rule.typeIds.includes(o.id))) {
+        items.push({
+          id: t.id,
+          name: t.name,
+          minutes: t.durationMinutes,
+          hint: hintOf(t.name),
+          fee: await feeOf(t),
+          bring: t.bring,
+        });
+      }
+      return { items };
     });
   }
 
@@ -135,10 +130,7 @@ export class PublicSiteService {
     this.limit('times', ip);
     const { found, doctor, place } = await this.#online(at, query.branch, ip);
     return this.tenants.read(found.scope, async (tx) => {
-      const held = doctor.branches.find((b) => b.id === place.id);
-      const rows = await rulesOf(tx, held ? [held.scheduleId] : []);
-      const offered = (await offeredTypes(tx))(doctor.memberId);
-      const rule = ruleOf(rows.get(held?.scheduleId ?? ''), offered);
+      const { rule } = await onlineOfferOf(tx, doctor, place.id);
       if (!takesOnline(rule)) throw new ApiError(409, 'online_off');
       const times = await this.times.ofType(tx, found.scope, doctor, place, query.typeId, rule);
       if (!times) {
@@ -220,23 +212,4 @@ export class PublicSiteService {
     if (!place) throw new ApiError(400, 'branch_required');
     return { found, doctor, place };
   }
-}
-
-function doctorOf({ copy }: FoundClinic, slug: string): CopyDoctor {
-  const doctor = copy.doctors.find((d) => d.slug === slug);
-  if (!doctor) throw new NotFoundException();
-  return doctor;
-}
-
-/** The chosen branch, or the only one; null when there is one to choose. */
-function branchOf(
-  found: FoundClinic,
-  doctor: CopyDoctor,
-  slug: string | undefined,
-): CopyBranch | null {
-  const branches = branchesOf(found, doctor);
-  if (slug === undefined) return branches.length === 1 ? (branches[0] ?? null) : null;
-  const branch = branches.find((b) => b.slug === slug);
-  if (!branch) throw new NotFoundException();
-  return branch;
 }

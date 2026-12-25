@@ -13,6 +13,8 @@ import { treatingDoctorsOf } from './doctors.ts';
 import { familyOf } from './family.ts';
 import { loadFields } from './fields/field-store.ts';
 import { chartFieldsOf } from './fields/field-values.ts';
+import { chartNoShows } from './no-shows.ts';
+import { madeOnline } from './online-charts.ts';
 import { type Viewer, viewerOf, visibleChart } from './visibility.ts';
 
 export type ChartRow = typeof patient.$inferSelect;
@@ -193,7 +195,9 @@ async function leadsTo(
 export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Promise<PatientChart> {
   const names = await namesOf(
     tx,
-    [row.createdBy, row.updatedBy, row.archivedBy].filter((id): id is string => id !== null),
+    [row.createdBy, row.updatedBy, row.archivedBy, row.onlineBlockedBy].filter(
+      (id): id is string => id !== null,
+    ),
   );
   const [registered] = row.registeredBranchId
     ? await tx
@@ -235,6 +239,16 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
         ? []
         : await chartFieldsOf(tx, row.id, await loadFields(tx, reader.now), reader.roles),
     allowed: allowedOf(row, reader.access),
+    // A-11a-04 (criteria 20, 26): made by an online booking; no more of them for this chart.
+    origin: (await madeOnline(tx, row.id)) ? 'online' : null,
+    onlineBlocked:
+      row.onlineBlockedAt === null
+        ? null
+        : {
+            at: row.onlineBlockedAt.toISOString(),
+            byName: names.get(row.onlineBlockedBy ?? '') ?? null,
+          },
+    noShowCount: (await chartNoShows(tx, [row.id])).get(row.id) ?? 0,
   };
 }
 

@@ -45,8 +45,16 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'a published clip’s sound for the public route: platform data without a clinic (A-10-02)',
     'public-page/copies.service.ts':
       'the public site finds a clinic by its published address only through lookupPublicClinic (public columns alone), before any clinic is known (A-11a-02)',
+    'online-booking/request-sweep.ts':
+      'the sweep of requests nobody answered (A-11a-04) learns which clinics are due only through the online_requests_due SECURITY DEFINER function (ids, never tenant rows)',
   },
   publicScope: {
+    'online-booking/holds.service.ts':
+      'a time held by a stranger, in the published clinic its address names: a hold’s row and nothing of a patient (A-11a criterion 17)',
+    'verification/doctor-bell.ts':
+      'the bell of a doctor in the clinics they are active in, after the platform’s audited decision (A-11a criterion 6)',
+    'verification/review.service.ts':
+      'one number in each clinic the doctor is active in, READ ONLY: the online bookings a stop leaves standing (A-11a criterion 5)',
     'public-page/copies.service.ts':
       'the public site has no session: its clinic comes from a published address; or a change just made in that clinic writes its copy (A-11a-02)',
     'public-page/public-site.service.ts':
@@ -97,6 +105,14 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the clinics made_files_due names, for their own files (A-12-04)',
     'exports/export-job.ts':
       'an export outlives the request that asked for it: the clinic and owner the guard checked then, and the owner’s role again while it is made (A-12-04)',
+  },
+  patientScope: {
+    'online-booking/bookings.service.ts':
+      'a signed-in patient’s booking, in the clinic of the time their own device holds (A-11a criterion 20)',
+    'online-booking/my-appointments.service.ts':
+      'reading an appointment that the database, under the patient’s own login, says is the account’s',
+    'online-booking/my-changes.service.ts': 'cancelling and moving it, after the same check',
+    'online-booking/request-sweep.ts': 'the clinics online_requests_due names, as the system',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',

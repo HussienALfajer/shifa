@@ -37,9 +37,11 @@ import {
   wallClockOf,
 } from '../scheduling/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { notAnAskedMove } from './approval.ts';
 import { manageReachOrNull, rolesIn } from './booking-access.ts';
 import { bandTime, type Column, columnOf, type DayRows } from './calendar-columns.ts';
 import { MovingService } from './moving.service.ts';
+import { holdMarks } from './online-holds.ts';
 
 export interface Who {
   scope: RequestScope;
@@ -224,11 +226,24 @@ export class CalendarService {
         scope: frame.scope,
         doctors,
         rooms,
+        holds: await this.#holds(frame, date),
         closure: closure ? { reason: closure.reason } : null,
         needsMovingCount: await this.#count(frame),
         // Any doctor of the branch, whatever the filter (review N4).
         hasAnySchedule: await branchHasSchedule(tx, q.branchId),
       };
+    });
+  }
+
+  /** «يُحجز الآن من الإنترنت» that day with the doctors shown (A-11a criterion 60). */
+  #holds(frame: Frame, date: string): Promise<CalendarDay['holds']> {
+    const { start: from, end: to } = dayBounds(date, frame.zone);
+    return holdMarks(frame.tx, {
+      memberIds: frame.doctors.map((d) => d.memberId),
+      branchId: frame.branchId,
+      from,
+      to,
+      now: this.clock.now(),
     });
   }
 
@@ -346,6 +361,8 @@ export class CalendarService {
           eq(appointment.branchId, frame.branchId),
           inArray(appointment.memberId, ids),
           ne(appointment.status, 'cancelled'),
+          // A-11a-04: a move asked for is the appointment it would move, counted once.
+          notAnAskedMove,
           gte(appointment.startsAt, dayBounds(dates[0] ?? '', frame.zone).start),
           lt(appointment.startsAt, dayBounds(dates.at(-1) ?? '', frame.zone).end),
         ),

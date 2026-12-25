@@ -1,4 +1,5 @@
 // Public surface of the patients module: other code imports from here, never from its files.
+export { type Birth, birthOf, damascusToday } from './birth.ts';
 export {
   type BookedChart,
   bookedCharts,
@@ -26,5 +27,23 @@ export { printedFields } from './fields/printed-fields.ts';
 export { MemberLimit } from './member-limit.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
 export { type OfflineChart, offlineChart } from './offline-chart.ts';
+export {
+  alikeOnline,
+  comparedChart,
+  isBlockedAlike,
+  type LinkedChart,
+  linkedChart,
+  type OnlinePerson,
+  registerOnlineChart,
+  similarCharts,
+} from './online-charts.ts';
+export {
+  chartPair,
+  joinOnlineChart,
+  keepOnlineChart,
+  onlineChartOf,
+  onlyBooked,
+} from './online-join.ts';
 export { PatientsModule } from './patients.module.ts';
+export { chartViewRow, writeChartView } from './reads.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';

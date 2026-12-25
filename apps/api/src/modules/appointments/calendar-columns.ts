@@ -7,6 +7,7 @@ import type { CalendarCard } from '@shifa/contracts';
 import { timeOf } from '@shifa/contracts';
 import type { DoctorMovingFacts, ResolvedShift } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
+import { waitingApproval } from './approval.ts';
 
 export interface Column {
   shifts: {
@@ -34,6 +35,8 @@ export interface Column {
       status: CalendarCard['status'];
       source: CalendarCard['source'];
       arrivedAt: string | null;
+      /** A-11a-04: waits for the clinic. */
+      approval: CalendarCard['approval'];
     }[];
   }[];
 }
@@ -113,6 +116,7 @@ export function columnOf(
             status: r.status,
             source: r.source,
             arrivedAt: card?.queue?.arrivedAt ?? null,
+            approval: waitingApproval(r),
           };
         }),
       };

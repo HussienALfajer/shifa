@@ -23,7 +23,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { findAppointment } from '../appointments/index.ts';
+import { findAppointment, isWaiting } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { settleDeposits } from './deposit-issue.ts';
@@ -110,7 +110,9 @@ export class BillingInvoicesService {
           appointment?.patientId !== body.patientId ||
           appointment.branchId !== body.branchId ||
           appointment.memberId !== body.doctorMemberId ||
-          appointment.status === 'cancelled'
+          appointment.status === 'cancelled' ||
+          // A request nobody accepted yet is no appointment to charge for (A-11a-04).
+          isWaiting(appointment)
         ) {
           throw new NotFoundException();
         }

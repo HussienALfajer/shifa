@@ -73,8 +73,11 @@ function staleness(row: MessageRow, of: Facts): Stale | null {
     now !== undefined &&
     now.startsAt.getTime() === row.subjectAt?.getTime() &&
     now.queueNumber === row.queueNumber;
+  // A-11a-04: a request declined or left unanswered is a cancelled row, as a cancellation is.
   const wanted =
-    row.event === 'cancelled'
+    row.event === 'cancelled' ||
+    row.event === 'request_declined' ||
+    row.event === 'request_unanswered'
       ? now?.status === 'cancelled'
       : now?.status === 'booked' || now?.status === 'confirmed';
   if (!same || !wanted) return 'changed';

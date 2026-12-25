@@ -90,7 +90,8 @@ GRANT SELECT, INSERT, DELETE ON "patient_session" TO shifa_auth;
 CREATE POLICY patient_session_auth_all ON "patient_session" TO shifa_auth
   USING (true) WITH CHECK (true);
 --> statement-breakpoint
-GRANT SELECT (id, account_id, relation, birth_date) ON "patient_person" TO shifa_auth;
+GRANT SELECT (id, account_id, relation, birth_date, birth_date_estimated) ON "patient_person"
+  TO shifa_auth;
 --> statement-breakpoint
 CREATE POLICY patient_person_auth_years ON "patient_person" FOR SELECT TO shifa_auth USING (true);
 --> statement-breakpoint

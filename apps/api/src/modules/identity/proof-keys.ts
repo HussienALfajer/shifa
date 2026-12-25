@@ -2,6 +2,7 @@
 // code, a device secret or an address, and a proof or an inbound message never a number. Every key
 // is derived from AUTH_HMAC_KEY with its own label, as ScreenDevices does; none is ever logged.
 import { createHmac, randomBytes } from 'node:crypto';
+import type { RequestMeta } from '../../platform/request-meta.ts';
 import { networkOf } from './screen-devices.ts';
 
 /** Ties a proof to the browser that asked for it; it opens nothing else. */
@@ -11,6 +12,18 @@ const SECRET = /^[A-Za-z0-9_-]{43}$/;
 
 export const proofCookieFor = (secret: string): string =>
   `${PROOF_COOKIE}=${secret}; Max-Age=${String(DAY_SECONDS)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+
+/** A patient's sign-out: the device forgets the proofs and the times it held (A-11a-04). */
+export const CLEAR_PROOF_COOKIE = `${PROOF_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
+
+/** What a proof reads of the request: its device's cookie and the address its limits count. */
+export const proofRequest = (
+  request: RequestMeta,
+): { requestId: string; ip: string; cookie: string | undefined } => ({
+  requestId: request.requestId,
+  ip: request.ip,
+  cookie: request.cookie(PROOF_COOKIE),
+});
 
 /** The device's secret from its cookie, or null for none or a malformed one. */
 export const deviceSecretOf = (cookie: string | undefined): string | null =>

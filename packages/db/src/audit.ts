@@ -63,6 +63,7 @@ export const PLATFORM_EVENTS = [
   'verification.stopped',
   'verification.reopened',
   'verification.papers_deleted',
+  'verification.licences_told',
   'place.viewed',
   'place.checked',
   'place.returned',

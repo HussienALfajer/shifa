@@ -3,6 +3,7 @@
 // way to set a cookie on the reply. One parameter decorator, so handlers never take `@Req()`; the
 // contract check knows it (routes.ts) and refuses every other own decorator.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
+import { PATIENT_CLIENT_APP, PATIENT_CLIENT_HEADER } from '@shifa/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 export interface RequestMeta {
@@ -20,6 +21,8 @@ export interface RequestMeta {
   host: string | undefined;
   /** The signature of a gateway's webhook (`X-Webhook-Hmac`, A-09-02). Never logged. */
   webhookSignature: string | undefined;
+  /** True for the patient app, which names itself (`x-shifa-client: app`, A-11a-04): a label only. */
+  fromApp: boolean;
   /** `Range` and `If-Range`, as sent (a download that goes on, A-12-04). */
   range: { asked: string | undefined; ifRange: string | undefined };
   /** Value of one cookie, or undefined. */
@@ -75,6 +78,7 @@ export function requestMetaFactory(_data: unknown, context: ExecutionContext): R
     screenToken: screen?.[1],
     host: request.headers.host,
     webhookSignature: typeof signature === 'string' ? signature : undefined,
+    fromApp: request.headers[PATIENT_CLIENT_HEADER] === PATIENT_CLIENT_APP,
     range: { asked: request.headers.range, ifRange: request.headers['if-range']?.toString() },
     cookie: (name) => parseCookies(cookieHeader).get(name),
     setCookie: (line) => {

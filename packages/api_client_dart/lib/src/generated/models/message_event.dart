@@ -23,7 +23,13 @@ enum MessageEvent {
   @JsonValue('follow_up')
   followUp('follow_up'),
   @JsonValue('installment')
-  installment('installment');
+  installment('installment'),
+  @JsonValue('request_accepted')
+  requestAccepted('request_accepted'),
+  @JsonValue('request_declined')
+  requestDeclined('request_declined'),
+  @JsonValue('request_unanswered')
+  requestUnanswered('request_unanswered');
 
   const MessageEvent(this.json);
 

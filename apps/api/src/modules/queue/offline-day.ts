@@ -13,7 +13,13 @@ import type {
 } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
 import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
-import { lastNumbers, noShowCounts, occurrenceKey } from '../appointments/index.ts';
+import {
+  lastNumbers,
+  noShowCounts,
+  notAnAskedMove,
+  occurrenceKey,
+  waitingApproval,
+} from '../appointments/index.ts';
 import { optInInvites } from '../messaging/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { dayBounds } from '../scheduling/index.ts';
@@ -49,6 +55,7 @@ async function cancelledOf(tx: Tx, day: Day, reach: Reach) {
         inArray(appointment.memberId, ids),
         eq(appointment.branchId, day.branchId),
         eq(appointment.status, 'cancelled'),
+        notAnAskedMove,
         gte(appointment.startsAt, bounds.start),
         lt(appointment.startsAt, bounds.end),
       ),
@@ -103,6 +110,7 @@ export async function offlineDay(
         ? r.queueNumber
         : (board.entries.get(r.id)?.ticketNumber ?? r.queueNumber),
     updatedAt: iso(r.updatedAt),
+    approval: waitingApproval(r),
   }));
   appointments.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
   const ids = [...new Set(appointments.map((a) => a.patientId))];

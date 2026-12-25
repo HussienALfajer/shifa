@@ -37,6 +37,7 @@ import {
 } from '../messaging/index.ts';
 import {
   chartForDetail,
+  chartVisibility,
   type DetailChart,
   isActiveDoctor,
   joinTreatingDoctor,
@@ -49,6 +50,8 @@ import {
   typeListsRooms,
 } from '../scheduling/index.ts';
 import { type AppointmentRow, findAppointment } from './appointment-store.ts';
+import { isWaiting } from './approval.ts';
+import { endAskedMove } from './asked-move.ts';
 import {
   assertCalendar,
   assertOverbook,
@@ -69,6 +72,7 @@ import {
   detailOf,
   lockAppointment,
 } from './lifecycle-store.ts';
+import { onlineOf, similarByChart } from './online-detail.ts';
 import { invalid, type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 import { queueDayOf } from './queue-day.ts';
 import { TODAY_CHANGES_PORT, type TodayChangesPort } from './today-port.ts';
@@ -124,7 +128,7 @@ export class LifecycleService {
   }
 
   confirm(actor: Actor, id: string, input: ConfirmAppointmentRequest, requestId: string) {
-    return this.#change(actor, id, 'confirm', input, (tx, row) =>
+    return this.#change(actor, id, 'confirm', { ...input, requestId }, (tx, row) =>
       applyChange(
         tx,
         actor.scope,
@@ -147,14 +151,14 @@ export class LifecycleService {
     requestId: string,
   ): Promise<CancelledAppointment> {
     let freed: FreedPlace | null = null;
-    const detail = await this.#change(actor, id, 'cancel', input, (tx, row) => {
+    const detail = await this.#change(actor, id, 'cancel', { ...input, requestId }, (tx, row) => {
       freed = freedBy(row, this.clock.now());
       return applyChange(
         tx,
         actor.scope,
         row.id,
         {
-          set: cancelColumns(input.reason, actor.scope.userId),
+          set: cancelColumns(input.reason, actor.scope),
           kind: 'cancelled',
           event: 'appointment.cancelled',
           data: { reason: input.reason },
@@ -166,7 +170,7 @@ export class LifecycleService {
   }
 
   reschedule(actor: Actor, id: string, input: RescheduleAppointmentRequest, requestId: string) {
-    return this.#change(actor, id, 'reschedule', input, (tx, row) =>
+    return this.#change(actor, id, 'reschedule', { ...input, requestId }, (tx, row) =>
       this.#move(tx, actor, row, input, requestId),
     );
   }
@@ -176,7 +180,11 @@ export class LifecycleService {
     actor: Actor,
     id: string,
     action: LifecycleAction,
-    { expectedUpdatedAt, replyId }: { expectedUpdatedAt: string; replyId?: string | undefined },
+    {
+      expectedUpdatedAt,
+      replyId,
+      requestId,
+    }: { expectedUpdatedAt: string; replyId?: string | undefined; requestId: string },
     plan: Plan,
   ): Promise<AppointmentDetail> {
     const view = viewReach(actor.permissions, actor.principal);
@@ -199,6 +207,12 @@ export class LifecycleService {
         await assertFresh(tx, row, expectedUpdatedAt);
         const refusal = refusalOf(row.status, action, hasPassed(row, this.clock.now()));
         if (refusal) throw new ApiError(409, refusal);
+        // A-11a-04: a request is accepted or declined, nothing else; and a move the patient asked for
+        // ends here, before the plan, which may want that very time.
+        if (isWaiting(row)) throw new ApiError(409, 'conflict');
+        if (action !== 'confirm') {
+          await endAskedMove(tx, actor.scope.tenantId, id, requestId);
+        }
         const written = await plan(tx, row);
         const now = this.clock.now();
         // Another room or type alone decides nothing of what the patient asked.
@@ -329,14 +343,28 @@ export class LifecycleService {
     const day = await queueDayOf(tx, row, branch?.timeZone ?? DEFAULT_TIME_ZONE, now);
     const queue = await this.#managesQueue(tx, actor, row);
     const allowed = {
-      ...(manages ? allowedMoves(row.status, hasPassed(row, now)) : NONE),
+      ...(manages && !isWaiting(row) ? allowedMoves(row.status, hasPassed(row, now)) : NONE),
       arrive: queue && day.arrive,
       noShow: queue && day.noShow,
     };
     // The phone is for those who call about the appointment: who manages it (security review
     // L2); the accountant, a support session and another branch's reader get none.
     const shown = manages ? chart : { ...chart, contactPhone: null };
-    return detailOf(tx, row, shown, allowed, branch?.phone ?? null, { ...day, now });
+    return detailOf(tx, row, shown, allowed, branch?.phone ?? null, {
+      ...day,
+      online: await onlineOf(tx, row, { named: actor.principal.support === undefined }),
+      similar: await this.#similar(tx, actor, row),
+      now,
+    });
+  }
+
+  /** «ملف مشابه» (A-11a-04): for who answers requests here and may see that chart too. */
+  async #similar(tx: Tx, actor: Actor, row: AppointmentRow): Promise<AppointmentDetail['similar']> {
+    const { permissions, principal, scope } = actor;
+    const { here } = permissions.rolesGranting(principal, 'booking.requests.decide', row.branchId);
+    if (here.length === 0) return null;
+    const { visible } = await chartVisibility(tx, scope, rolesIn(principal, row.branchId));
+    return (await similarByChart(tx, [row.patientId], visible)).get(row.patientId) ?? null;
   }
 
   /** Whether the member may move this appointment in the queue (`queue.manage`, A-05). */

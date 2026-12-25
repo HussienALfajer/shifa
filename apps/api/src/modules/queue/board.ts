@@ -17,6 +17,7 @@ import {
   patientMarks,
   type QueueEntryRow,
   queueItemOf,
+  waitingApproval,
 } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { typeRefs } from '../scheduling/index.ts';
@@ -173,6 +174,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       recallCount: 0,
       noShowBy: r.status === 'no_show' ? (entry?.noShowBy ?? null) : null,
       noShowAt: r.status === 'no_show' ? iso(entry?.noShowAt) : null,
+      approval: waitingApproval(r),
       ...marksOf(r),
     });
   }

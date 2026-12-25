@@ -19,7 +19,19 @@ enum NoticeKind {
   @JsonValue('whatsapp_unlinked')
   whatsappUnlinked('whatsapp_unlinked'),
   @JsonValue('whatsapp_unseen')
-  whatsappUnseen('whatsapp_unseen');
+  whatsappUnseen('whatsapp_unseen'),
+  @JsonValue('online_booking')
+  onlineBooking('online_booking'),
+  @JsonValue('booking_request')
+  bookingRequest('booking_request'),
+  @JsonValue('online_move')
+  onlineMove('online_move'),
+  @JsonValue('online_cancel')
+  onlineCancel('online_cancel'),
+  @JsonValue('verification_decided')
+  verificationDecided('verification_decided'),
+  @JsonValue('licence_ending')
+  licenceEnding('licence_ending');
 
   const NoticeKind(this.json);
 

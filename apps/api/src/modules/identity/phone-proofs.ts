@@ -165,6 +165,21 @@ export class PhoneProofs {
     };
   }
 
+  /**
+   * The same device that a proof is tied to, for what else it holds before anyone is signed in
+   * (A-11a-04: the time held): its keyed hash, or null without the cookie.
+   */
+  deviceHmac(cookie: string | undefined): string | null {
+    const secret = deviceSecretOf(cookie);
+    return secret === null ? null : this.#keys.of('device', secret);
+  }
+
+  /** The same, with the cookie to set: a device seen for the first time gets one. */
+  device(cookie: string | undefined): { hmac: string; cookie: string } {
+    const secret = deviceSecretOf(cookie) ?? newDeviceSecret();
+    return { hmac: this.#keys.of('device', secret), cookie: proofCookieFor(secret) };
+  }
+
   /** The proof this device started, or null for any other device, purpose or id. */
   async find(id: string, purpose: ProofPurpose, cookie: string | undefined, tx?: Tx) {
     const secret = deviceSecretOf(cookie);

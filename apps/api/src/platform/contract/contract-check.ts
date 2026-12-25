@@ -82,7 +82,15 @@ const NEEDS_PART: Readonly<Record<string, (typeof PARTS)[number]>> = {
  * Parameter decorators that read nothing a client can shape beyond headers: Nest's own, and the
  * two known own ones (routes.ts KNOWN_FACTORIES).
  */
-const HARMLESS = new Set(['HEADERS', 'IP', 'HOST', 'PRINCIPAL', 'SCOPE', 'REQUEST_META']);
+const HARMLESS = new Set([
+  'HEADERS',
+  'IP',
+  'HOST',
+  'PRINCIPAL',
+  'PATIENT',
+  'SCOPE',
+  'REQUEST_META',
+]);
 
 /**
  * Route features the contract cannot see: input read without a schema (`@Req()`, `@RawBody()`,
@@ -106,6 +114,13 @@ function routeShapeProblems(route: RouteHandler, contract: Contract): string[] {
   // A public route authenticates nobody: the principal would be missing at request time.
   if (route.public && route.args.includes('PRINCIPAL')) {
     problems.push('@CurrentPrincipal() on a @Public route');
+  }
+  // Only @PatientOnly finds a patient, and it finds no member (A-11a-04).
+  if (!route.patientOnly && route.args.includes('PATIENT')) {
+    problems.push('@CurrentPatient() on a route without @PatientOnly');
+  }
+  if (route.patientOnly && route.args.includes('PRINCIPAL')) {
+    problems.push('@CurrentPrincipal() on a @PatientOnly route');
   }
   // A public contract declares no 401: only a @Public route may use one (A-01-09).
   if (!route.public && contract.public === true) {

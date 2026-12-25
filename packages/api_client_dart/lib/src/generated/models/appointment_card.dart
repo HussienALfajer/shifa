@@ -13,12 +13,14 @@ import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'appointment_type_ref.dart';
 import 'confirmed_via.dart';
+import 'waiting_approval.dart';
 
 part 'appointment_card.g.dart';
 
 @JsonSerializable()
 class AppointmentCard {
   const AppointmentCard({
+    required this.approval,
     required this.branchId,
     required this.confirmedVia,
     required this.doctor,
@@ -39,6 +41,8 @@ class AppointmentCard {
   factory AppointmentCard.fromJson(Map<String, Object?> json) =>
       _$AppointmentCardFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   final String branchId;
   @JsonKey(includeIfNull: true)
   final ConfirmedVia? confirmedVia;

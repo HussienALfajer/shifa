@@ -8,7 +8,14 @@ import type { NextFree, PublicFreeDay } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
-import { type FreeTimeFacts, freeTimeContext, freeTimeFacts } from '../appointments/index.ts';
+import {
+  type Apart,
+  type FreeTimeFacts,
+  freeTimeContext,
+  freeTimeFacts,
+  onlineTaken,
+  withoutTaken,
+} from '../appointments/index.ts';
 import { TenantCache } from '../entitlements/index.ts';
 import { numbersInRoom } from '../queue/index.ts';
 import {
@@ -131,7 +138,7 @@ export class PublicTimes {
     }
     const each: FreeTimeFacts[] = [];
     for (const type of await shortestPerRooms(tx, types)) {
-      each.push(await factsOf(tx, memberId, place, type, offer));
+      each.push(await factsOf(tx, { doctorId: memberId, place, type, offer, rule }));
     }
     const facts = mergedFacts(each);
     if (!facts) return { next: null, days: [] };
@@ -146,19 +153,32 @@ export class PublicTimes {
     return { next: nearestOf(times), days };
   }
 
-  /** One type's free time under the rule, from today to its last day, read now. */
+  /**
+   * One type's free time under the rule, from today to its last day, read now. `date`: that day
+   * alone, for one who holds or books it (A-11a-04); `apart`: their own hold or the appointment
+   * that moves, which is in nobody's way but others'.
+   */
   async ofType(
     tx: Tx,
     scope: RequestScope,
-    doctor: CopyDoctor,
-    place: CopyBranch,
+    doctor: Pick<CopyDoctor, 'memberId'>,
+    place: Pick<CopyBranch, 'id' | 'timeZone'>,
     typeId: string,
     rule: Rule,
+    { date, apart }: { date?: string; apart?: Apart } = {},
   ): Promise<TypeTimes | null> {
     const type = await bookingType(tx, typeId, doctor.memberId, place.id);
     if (!type?.offered || !rule.typeIds.includes(typeId)) return null;
     const offer = offerOf(rule, place.timeZone, this.clock.now());
-    const facts = await factsOf(tx, doctor.memberId, place, type, offer);
+    const facts = await factsOf(tx, {
+      doctorId: doctor.memberId,
+      place,
+      type,
+      offer,
+      rule,
+      ...(date === undefined ? {} : { dates: [date] }),
+      ...(apart === undefined ? {} : { apart }),
+    });
     const numberNow = await numbersNow(tx, scope, doctor.memberId, place.id, facts, offer);
     return { offer, facts, numberNow };
   }
@@ -171,13 +191,20 @@ export function datesOf({ today, until }: Offer): string[] {
   return dates;
 }
 
+/** What is free online: reception's free time, less what others hold and full shifts (A-11a-04). */
 async function factsOf(
   tx: Tx,
-  doctorId: string,
-  place: CopyBranch,
-  type: BookingType,
-  offer: Offer,
+  of: {
+    doctorId: string;
+    place: Pick<CopyBranch, 'id' | 'timeZone'>;
+    type: BookingType;
+    offer: Offer;
+    rule: Pick<Rule, 'maxPerShift'>;
+    dates?: string[];
+    apart?: Apart;
+  },
 ): Promise<FreeTimeFacts> {
+  const { doctorId, place, type, offer } = of;
   const ctx = await freeTimeContext({
     tx,
     doctorId,
@@ -185,8 +212,19 @@ async function factsOf(
     zone: place.timeZone,
     type,
     now: offer.now,
+    ...(of.apart?.moving === undefined || of.apart.keeps ? {} : { moving: of.apart.moving }),
   });
-  return freeTimeFacts(ctx, datesOf(offer));
+  const facts = await freeTimeFacts(ctx, of.dates ?? datesOf(offer));
+  const taken = await onlineTaken(
+    tx,
+    { memberId: doctorId, branchId: place.id, shifts: facts.shifts, now: offer.now },
+    of.apart,
+  );
+  return withoutTaken(facts, taken, {
+    branchId: place.id,
+    lengthMinutes: type.durationMinutes + type.bufferMinutes,
+    maxPerShift: of.rule.maxPerShift,
+  });
 }
 
 /**

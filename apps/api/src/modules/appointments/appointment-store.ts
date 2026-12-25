@@ -20,6 +20,7 @@ import { and, desc, eq, gt, gte, inArray, isNull, lt, ne, sql } from 'drizzle-or
 import type { RequestScope } from '../../access/index.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { roomRefs, typeRefs } from '../scheduling/index.ts';
+import { waitingApproval } from './approval.ts';
 import type { Busy } from './free-time.ts';
 import { patientMarks } from './patient-answers.ts';
 import { expectedByAppointment } from './queue-expected.ts';
@@ -86,7 +87,13 @@ const holdsTime = and(
 );
 
 /** The doctor's busy ranges meeting [from, to), in any branch. */
-export async function doctorBusy(tx: Tx, memberId: string, from: Date, to: Date): Promise<Busy[]> {
+export async function doctorBusy(
+  tx: Tx,
+  memberId: string,
+  from: Date,
+  to: Date,
+  moving: string | null = null,
+): Promise<Busy[]> {
   const rows = await tx
     .select({ start: appointment.startsAt, end: appointment.bufferUntil })
     .from(appointment)
@@ -94,6 +101,7 @@ export async function doctorBusy(tx: Tx, memberId: string, from: Date, to: Date)
       and(
         eq(appointment.memberId, memberId),
         holdsTime,
+        notThe(moving),
         lt(appointment.startsAt, to),
         gt(appointment.bufferUntil, from),
       ),
@@ -321,13 +329,15 @@ export async function insertAppointment(
     overbooked: row.overbooked,
     source: row.source,
     ...(row.queueNumber === null ? {} : { queueNumber: row.queueNumber }),
+    // A-11a-04: booked by the patient, whom no history row names.
+    ...(scope.actor === undefined ? {} : { actor: scope.actor }),
   };
   await tx.insert(appointmentEvent).values({
     tenantId: scope.tenantId,
     appointmentId: row.id,
     kind: 'created',
     at: row.createdAt,
-    by: scope.userId,
+    by: scope.actor === undefined ? scope.userId : null,
     data,
   });
   await audit(tx, scope, 'appointment.created', row.id, requestId, data);
@@ -344,7 +354,7 @@ async function audit(
 ): Promise<void> {
   await tx.insert(auditEvent).values({
     tenantId: scope.tenantId,
-    actorId: scope.userId,
+    actorId: scope.actor === undefined ? scope.userId : null,
     targetId,
     event,
     requestId,
@@ -408,6 +418,7 @@ export async function cardsOf(
       overbooked: r.overbooked,
       source: r.source,
       updatedAt: r.updatedAt.toISOString(),
+      approval: waitingApproval(r),
       ...marks(r),
     };
   });

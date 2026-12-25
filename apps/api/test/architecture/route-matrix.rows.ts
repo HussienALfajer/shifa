@@ -9,6 +9,7 @@ import { EXPORT_ROWS } from './route-matrix.exports.ts';
 import { FILE_ROWS } from './route-matrix.files.ts';
 import { MESSAGING_ROWS } from './route-matrix.messaging.ts';
 import { MONEY_REPORT_ROWS } from './route-matrix.money-reports.ts';
+import { ONLINE_ROWS } from './route-matrix.online.ts';
 import { PRESCRIPTION_ROWS } from './route-matrix.prescriptions.ts';
 import { PUBLIC_ROWS } from './route-matrix.public.ts';
 import { RELEASE_ROWS } from './route-matrix.releases.ts';
@@ -74,6 +75,8 @@ export const CLINIC_ROWS: Matrix = {
   ...VOICE_ROWS,
   // A-11a-02: verification, the public page, the online rules and the public site
   ...PUBLIC_ROWS,
+  // A-11a-04: booking online and the patient's account (route-matrix.online.ts)
+  ...ONLINE_ROWS,
   // A-03-02: charts. patients.view (every clinic role), patients.manage (not the accountant),
   // patients.archive (owner only)
   'GET /patients/count': clinicMember,

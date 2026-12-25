@@ -103,6 +103,9 @@ export const PRODUCTION_PERMISSIONS = [
   // a doctor their own only, decided in the handlers).
   { key: 'public.page.manage', sensitive: false },
   { key: 'booking.online.manage', sensitive: false },
+  // A-11a-04 (spec A-11a Permissions; PLT-46): answering what patients ask for online, joining the
+  // charts it made, and stopping a chart's online booking (owner; receptionist in their branches).
+  { key: 'booking.requests.decide', sensitive: false },
   // A-09-02 (spec A-09 Permissions; PLT-46): how a patient's messages stand and the opt-in card;
   // sending by hand and answering requests (the routes from A-09-04); events and texts, sensitive,
   // the owner's (A-09-03); confirming a patient's phone at reception, sensitive. The clinic's number

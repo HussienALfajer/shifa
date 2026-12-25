@@ -56,6 +56,8 @@ export const onlineBooking = pgTable(
     shownFee: jsonb('shown_fee').$type<ShownFee>().notNull(),
     /** Which privacy text they had agreed to. */
     privacyVersion: integer('privacy_version').notNull(),
+    /** Hours before the time until which it is changed online, as when it was booked (14). */
+    deadlineHours: integer('deadline_hours').notNull().default(4),
     /** Moves by the patient that took place (criterion 38). */
     moves: integer('moves').notNull().default(0),
     createdAt: createdAt(),
@@ -75,6 +77,7 @@ export const onlineBooking = pgTable(
         and (not ${t.forSelf} or ${t.bookerName} is null)
         and octet_length(${t.shownFee}::text) <= 1024`,
     ),
+    check('online_booking_deadline_check', sql`${t.deadlineHours} between 0 and 72`),
   ],
 );
 

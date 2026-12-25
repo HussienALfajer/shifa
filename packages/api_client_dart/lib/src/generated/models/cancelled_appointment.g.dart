@@ -10,9 +10,12 @@ CancelledAppointment _$CancelledAppointmentFromJson(
   Map<String, dynamic> json,
 ) => CancelledAppointment(
   allowed: AppointmentAllowed.fromJson(json['allowed'] as Map<String, dynamic>),
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   cancelReason: $enumDecodeNullable(
-    _$CancelReasonEnumMap,
+    _$AppointmentEndReasonEnumMap,
     json['cancelReason'],
   ),
   cancelledAt: json['cancelledAt'] == null
@@ -25,6 +28,10 @@ CancelledAppointment _$CancelledAppointmentFromJson(
     json['confirmedVia'],
   ),
   dayRefusal: $enumDecodeNullable(_$QueueDayRefusalEnumMap, json['dayRefusal']),
+  declineReason: $enumDecodeNullable(
+    _$DeclineReasonEnumMap,
+    json['declineReason'],
+  ),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
   freed: json['freed'] == null
@@ -38,6 +45,9 @@ CancelledAppointment _$CancelledAppointmentFromJson(
       ? null
       : LateArrival.fromJson(json['lateArrival'] as Map<String, dynamic>),
   note: json['note'] as String?,
+  online: json['online'] == null
+      ? null
+      : AppointmentOnline.fromJson(json['online'] as Map<String, dynamic>),
   overbooked: json['overbooked'] as bool,
   patient: AppointmentDetailPatient.fromJson(
     json['patient'] as Map<String, dynamic>,
@@ -49,6 +59,9 @@ CancelledAppointment _$CancelledAppointmentFromJson(
   room: json['room'] == null
       ? null
       : AppointmentRoom.fromJson(json['room'] as Map<String, dynamic>),
+  similar: json['similar'] == null
+      ? null
+      : SimilarChart.fromJson(json['similar'] as Map<String, dynamic>),
   source: $enumDecode(_$AppointmentSourceEnumMap, json['source']),
   start: DateTime.parse(json['start'] as String),
   status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
@@ -60,6 +73,7 @@ Map<String, dynamic> _$CancelledAppointmentToJson(
   CancelledAppointment instance,
 ) => <String, dynamic>{
   'allowed': instance.allowed,
+  'approval': instance.approval,
   'branchId': instance.branchId,
   'cancelReason': instance.cancelReason,
   'cancelledAt': instance.cancelledAt?.toIso8601String(),
@@ -67,6 +81,7 @@ Map<String, dynamic> _$CancelledAppointmentToJson(
   'clinicPhone': instance.clinicPhone,
   'confirmedVia': instance.confirmedVia,
   'dayRefusal': instance.dayRefusal,
+  'declineReason': instance.declineReason,
   'doctor': instance.doctor,
   'end': instance.end.toIso8601String(),
   'freed': instance.freed,
@@ -74,11 +89,13 @@ Map<String, dynamic> _$CancelledAppointmentToJson(
   'id': instance.id,
   'lateArrival': instance.lateArrival,
   'note': instance.note,
+  'online': instance.online,
   'overbooked': instance.overbooked,
   'patient': instance.patient,
   'queue': instance.queue,
   'reply': instance.reply,
   'room': instance.room,
+  'similar': instance.similar,
   'source': instance.source,
   'start': instance.start.toIso8601String(),
   'status': instance.status,
@@ -86,11 +103,14 @@ Map<String, dynamic> _$CancelledAppointmentToJson(
   'updatedAt': instance.updatedAt.toIso8601String(),
 };
 
-const _$CancelReasonEnumMap = {
-  CancelReason.patientRequest: 'patient_request',
-  CancelReason.clinic: 'clinic',
-  CancelReason.doctorLeave: 'doctor_leave',
-  CancelReason.other: 'other',
+const _$AppointmentEndReasonEnumMap = {
+  AppointmentEndReason.patientRequest: 'patient_request',
+  AppointmentEndReason.clinic: 'clinic',
+  AppointmentEndReason.doctorLeave: 'doctor_leave',
+  AppointmentEndReason.other: 'other',
+  AppointmentEndReason.declined: 'declined',
+  AppointmentEndReason.unanswered: 'unanswered',
+  AppointmentEndReason.moveEnded: 'move_ended',
 };
 
 const _$ConfirmedViaEnumMap = {
@@ -105,6 +125,13 @@ const _$QueueDayRefusalEnumMap = {
   QueueDayRefusal.outsideArrivalWindow: 'outside_arrival_window',
 };
 
+const _$DeclineReasonEnumMap = {
+  DeclineReason.doctorUnavailable: 'doctor_unavailable',
+  DeclineReason.otherDoctor: 'other_doctor',
+  DeclineReason.callUs: 'call_us',
+  DeclineReason.dayFull: 'day_full',
+};
+
 const _$AppointmentReplyEnumMap = {
   AppointmentReply.cancelRequested: 'cancel_requested',
   AppointmentReply.unclear: 'unclear',
@@ -114,6 +141,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

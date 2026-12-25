@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'free_time_day.dart';
+import 'online_hold.dart';
 
 part 'free_time.g.dart';
 
@@ -13,6 +14,7 @@ class FreeTime {
   const FreeTime({
     required this.days,
     required this.earliest,
+    required this.holds,
     required this.nextFreeDate,
     required this.timeZone,
   });
@@ -23,6 +25,7 @@ class FreeTime {
   final List<FreeTimeDay> days;
   @JsonKey(includeIfNull: true)
   final DateTime? earliest;
+  final List<OnlineHold> holds;
   @JsonKey(includeIfNull: true)
   final String? nextFreeDate;
   final String timeZone;

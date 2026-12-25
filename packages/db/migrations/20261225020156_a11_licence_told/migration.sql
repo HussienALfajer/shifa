@@ -1,0 +1,1 @@
+ALTER TABLE "doctor_verification" ADD COLUMN "licence_told_for" date;

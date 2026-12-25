@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import { publicScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { onlineUpcoming } from '../appointments/index.ts';
 import { IMAGE_OPTIONS, inspect, sniff, Turns } from '../files/index.ts';
 import { type DoctorClinic, DoctorClinics } from '../identity/index.ts';
 import { PublishedCopies } from './copies.service.ts';
@@ -67,13 +68,20 @@ export class MyProfileService {
   }
 
   /** Where the doctor appears in one of their clinics, and what is missing (criterion 46). */
-  async #clinic(userId: string, { clinicId, name }: DoctorClinic): Promise<ProfileClinic[]> {
+  async #clinic(
+    userId: string,
+    { clinicId, name, memberId }: DoctorClinic,
+  ): Promise<ProfileClinic[]> {
     const scope = publicScope({ tenantId: clinicId, userId });
     const entitled = await this.copies.entitled(scope);
-    const { facts, address } = await this.tenants.run(scope, async (tx) => {
+    const { facts, address, onlineBookings } = await this.tenants.run(scope, async (tx) => {
       const now = this.clock.now();
       const { current } = await addressesOf(tx, clinicId, now);
-      return { facts: await clinicFacts(tx, now, entitled), address: current };
+      return {
+        facts: await clinicFacts(tx, now, entitled),
+        address: current,
+        onlineBookings: await onlineUpcoming(tx, now, { memberId }),
+      };
     });
     const me = facts.doctors.find((d) => d.userId === userId);
     if (!me) return [];
@@ -89,7 +97,7 @@ export class MyProfileService {
           listing.listed && me.row && address !== null
             ? publicPageUrl(this.site, address, doctorSlug(me.row.number))
             : null,
-        onlineBookings: 0,
+        onlineBookings,
       },
     ];
   }

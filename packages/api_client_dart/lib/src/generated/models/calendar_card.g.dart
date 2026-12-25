@@ -7,6 +7,9 @@ part of 'calendar_card.dart';
 // **************************************************************************
 
 CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   confirmedVia: $enumDecodeNullable(
     _$ConfirmedViaEnumMap,
@@ -33,6 +36,7 @@ CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
 
 Map<String, dynamic> _$CalendarCardToJson(CalendarCard instance) =>
     <String, dynamic>{
+      'approval': instance.approval,
       'branchId': instance.branchId,
       'confirmedVia': instance.confirmedVia,
       'doctor': instance.doctor,
@@ -66,6 +70,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

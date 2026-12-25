@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1d224e27-506a-48f7-b061-65b45f32bf81",
+  "prevIds": [
+    "670f34d8-e952-4b3b-9c8a-e1ded23f7399"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "online_booking",
+        "deadline_hours"
+      ],
+      "writes": [
+        "s|col|public.online_booking.deadline_hours",
+        "n|col|public.online_booking.deadline_hours",
+        "e|col|public.online_booking.deadline_hours"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_booking"
+      ],
+      "writes": [
+        "s|ck|public.online_booking.online_booking_deadline_check",
+        "n|ck|public.online_booking.online_booking_deadline_check",
+        "e|ck|public.online_booking.online_booking_deadline_check",
+        "n|con|public.online_booking.online_booking_deadline_check"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public",
+        "n|col|public.online_booking.deadline_hours"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "deadline_hours",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "4",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_deadline_check",
+        "value": "\"deadline_hours\" between 0 and 72",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

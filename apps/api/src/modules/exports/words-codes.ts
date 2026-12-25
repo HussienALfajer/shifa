@@ -2,6 +2,7 @@
 // of the database's own checks: a test compares both, so a code without a meaning fails it.
 import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
+import { ONLINE_CODE_WORDS } from './words-online.ts';
 import { APP_CODE_WORDS } from './words-patient-app.ts';
 
 type Words = Readonly<Record<string, string>>;
@@ -51,6 +52,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   ...DAY_CODE_WORDS,
   ...MESSAGE_CODE_WORDS,
   ...APP_CODE_WORDS,
+  ...ONLINE_CODE_WORDS,
   'visit_follow_up_plan.interval': { ...FOLLOW_UP, other: 'تاريخ اختاره الطبيب' },
   'appointment.status': {
     booked: 'محجوز',
@@ -61,12 +63,21 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     no_show: 'لم يحضر',
     cancelled: 'ملغى',
   },
-  'appointment.source': { phone: 'هاتف', in_person: 'حضورياً', walk_in: 'بلا موعد' },
+  'appointment.source': {
+    phone: 'هاتف',
+    in_person: 'حضورياً',
+    walk_in: 'بلا موعد',
+    web: 'المريض من الموقع',
+    app: 'المريض من التطبيق',
+  },
   'appointment.cancel_reason': {
     patient_request: 'طلب المريض',
     clinic: 'العيادة',
     doctor_leave: 'إجازة الطبيب',
     other: 'غير ذلك',
+    declined: 'لم تقبل العيادة الطلب',
+    unanswered: 'لم تُجب العيادة على الطلب في وقته',
+    move_ended: 'انتهى طلب نقل موعد آخر',
   },
   'appointment.confirmed_channel': { phone: 'هاتف', whatsapp: 'واتساب', in_person: 'حضورياً' },
   'appointment_event.kind': {
@@ -74,6 +85,8 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     rescheduled: 'نُقل إلى وقت آخر',
     confirmed: 'أُكّد',
     cancelled: 'أُلغي',
+    request_accepted: 'قبلت العيادة الطلب',
+    move_requested: 'طلب المريض وقتاً آخر',
     moved_chart: 'نُقل إلى ملف آخر عند الدمج',
     arrived: 'وصل المريض',
     called: 'نودي عليه',

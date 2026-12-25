@@ -39,7 +39,12 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
   ['shifa_app', 'booking_hold', 'UPDATE', 'released_at used_by'],
   ['shifa_auth', 'patient_account', 'UPDATE', 'phone_e164 retired_at year_misses'],
   // The birth years of the question on a new device; never a name
-  ['shifa_auth', 'patient_person', 'SELECT', 'id account_id relation birth_date'],
+  [
+    'shifa_auth',
+    'patient_person',
+    'SELECT',
+    'id account_id relation birth_date birth_date_estimated',
+  ],
   ['shifa_patient', 'patient_account', 'SELECT', 'id phone_e164'],
   ['shifa_patient', 'booking_hold', 'UPDATE', 'until proven released_at'],
   // Whose, where and when; never the note, nor who booked

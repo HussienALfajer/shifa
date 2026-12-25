@@ -1,5 +1,5 @@
 // Start-up check: every controller route handler carries exactly one of @Public, @SignedIn,
-// @RequirePermission or @PlatformAdmin, and @BeforeMfa only together with @SignedIn. Runs on
+// @RequirePermission, @PatientOnly or @PlatformAdmin, and @BeforeMfa only together with @SignedIn. Runs on
 // application bootstrap (inside configureApp's app.init()), so the production server, the boot
 // check and every test app refuse to start otherwise.
 import { Inject, Injectable, type OnApplicationBootstrap, RequestMethod } from '@nestjs/common';
@@ -12,6 +12,7 @@ import {
   FLAG_GATE_METADATA,
   NOT_IN_SUPPORT_METADATA,
   OPEN_WHEN_SUSPENDED_METADATA,
+  PATIENT_METADATA,
   PERMISSION_METADATA,
   PLATFORM_ADMIN_METADATA,
   PUBLIC_METADATA,
@@ -46,6 +47,8 @@ export interface AccessAnnotations {
   anyPermission: readonly string[] | undefined;
   signedIn: boolean;
   platformAdmin: boolean;
+  /** @PatientOnly (A-11a-04): a patient's own session, never a member's. */
+  patientOnly: boolean;
   beforeMfa: boolean;
   /** @RequireEntitlement(key) (A-02-03). */
   entitlementGate: string | undefined;
@@ -78,6 +81,7 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     anyPermission: Array.isArray(any) ? any.map(String) : undefined,
     signedIn: flag(SIGNED_IN_METADATA),
     platformAdmin: flag(PLATFORM_ADMIN_METADATA),
+    patientOnly: flag(PATIENT_METADATA),
     beforeMfa: flag(BEFORE_MFA_METADATA),
     entitlementGate: text(ENTITLEMENT_GATE_METADATA),
     flagGate: text(FLAG_GATE_METADATA),
@@ -96,6 +100,7 @@ export function annotationCount(a: AccessAnnotations): number {
     a.anyPermission !== undefined,
     a.signedIn,
     a.platformAdmin,
+    a.patientOnly,
   ].filter(Boolean).length;
 }
 
@@ -129,8 +134,8 @@ export class AccessCheck implements OnApplicationBootstrap {
     const problems = this.problems();
     if (problems.length > 0) {
       throw new AccessAnnotationError(
-        'Every route handler needs exactly one of @Public(), @SignedIn(), @RequirePermission(key) ' +
-          `or @PlatformAdmin(), and @BeforeMfa() only with @SignedIn():\n${problems.join('\n')}`,
+        'Every route handler needs exactly one of @Public(), @SignedIn(), @RequirePermission(key), ' +
+          `@PatientOnly() or @PlatformAdmin(), and @BeforeMfa() only with @SignedIn():\n${problems.join('\n')}`,
       );
     }
   }

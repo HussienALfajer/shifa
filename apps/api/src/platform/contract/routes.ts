@@ -15,11 +15,13 @@ import {
   ANY_PERMISSION_METADATA,
   BEFORE_MFA_METADATA,
   currentPrincipalFactory,
+  PATIENT_METADATA,
   PERMISSION_METADATA,
   PLATFORM_ADMIN_METADATA,
   PUBLIC_METADATA,
   SIGNED_IN_METADATA,
 } from '../../access/decorators.ts';
+import { currentPatientFactory } from '../../access/patient.port.ts';
 import { currentScopeFactory } from '../../access/scope.ts';
 import { requestMetaFactory } from '../request-meta.ts';
 import { CONTRACT_METADATA } from './decorator.ts';
@@ -43,6 +45,8 @@ export interface RouteHandler {
   signedIn: boolean;
   /** @PlatformAdmin(): super admins only. */
   platformAdmin: boolean;
+  /** @PatientOnly(): a patient's own session. */
+  patientOnly: boolean;
   /** @BeforeMfa(): reachable before the second factor (never answers an MFA 403). */
   beforeMfa: boolean;
   /** The route's key, or its keys joined by ` | ` (@RequireAnyPermission). */
@@ -72,6 +76,7 @@ export function joinPath(...parts: string[]): string {
  */
 const KNOWN_FACTORIES = new Map<unknown, string>([
   [currentPrincipalFactory, 'PRINCIPAL'],
+  [currentPatientFactory, 'PATIENT'],
   [currentScopeFactory, 'SCOPE'],
   [requestMetaFactory, 'REQUEST_META'],
 ]);
@@ -127,6 +132,7 @@ export function routeHandlers({ discovery, scanner, reflector }: RouteDiscovery)
         public: reflector.get<unknown>(PUBLIC_METADATA, handler) === true,
         signedIn: reflector.get<unknown>(SIGNED_IN_METADATA, handler) === true,
         platformAdmin: reflector.get<unknown>(PLATFORM_ADMIN_METADATA, handler) === true,
+        patientOnly: reflector.get<unknown>(PATIENT_METADATA, handler) === true,
         beforeMfa: reflector.get<unknown>(BEFORE_MFA_METADATA, handler) === true,
         permission: typeof permission === 'string' ? permission : undefined,
       });

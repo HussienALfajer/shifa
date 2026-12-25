@@ -1,6 +1,322 @@
 {
   "valid": [
     {
+      "name": "a held time, five more minutes possible",
+      "schema": "Hold",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000d01",
+        "state": "held",
+        "until": "2026-12-25T07:05:00.000Z",
+        "extendable": true,
+        "kind": "slot",
+        "startsAt": "2026-12-26T07:00:00.000Z",
+        "number": null,
+        "expectedAt": null,
+        "nearest": []
+      }
+    },
+    {
+      "name": "a sign-in that asks the holder’s birth year",
+      "schema": "PatientSignIn",
+      "body": {
+        "state": "verified",
+        "expiresAt": "2026-12-25T07:15:00.000Z",
+        "next": "birth_year",
+        "birthYearOf": "holder",
+        "attemptsLeft": 2,
+        "hold": null
+      }
+    },
+    {
+      "name": "a patient’s session with one person",
+      "schema": "PatientSession",
+      "body": {
+        "phoneMasked": "+963 ••• ••• 123",
+        "persons": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000d02",
+            "name": { "given": "ليلى", "father": null, "family": "التجريبي" },
+            "sex": "female",
+            "birthDate": "1990-01-01",
+            "birthDateEstimated": true,
+            "relation": "self"
+          }
+        ],
+        "consentVersion": 1,
+        "currentVersion": 1,
+        "expiresAt": "2027-01-24T07:00:00.000Z"
+      }
+    },
+    {
+      "name": "a booking about to be made, a number that needs approval",
+      "schema": "BookingReview",
+      "body": {
+        "clinic": { "name": "عيادة تجريبية", "address": "tajribiya", "phone": "+963940044111" },
+        "branch": {
+          "slug": "main",
+          "name": "الفرع الرئيسي",
+          "address": "شارع النيل",
+          "landmark": null,
+          "phone": null,
+          "pin": null,
+          "timeZone": "Asia/Damascus"
+        },
+        "doctor": { "slug": "d-1", "name": "طبيب تجريبي", "specialty": "dental" },
+        "type": {
+          "id": "0193a4c2-7d1e-7a00-8000-000000000d03",
+          "name": "معاينة",
+          "minutes": 20
+        },
+        "startsAt": "2026-12-26T15:20:00.000Z",
+        "queue": {
+          "date": "2026-12-26",
+          "shiftId": "17:00",
+          "number": 3,
+          "expectedAt": "2026-12-26T15:20:00.000Z"
+        },
+        "person": {
+          "id": null,
+          "name": { "given": "ليلى", "father": "سعيد", "family": "التجريبي" },
+          "relation": "child"
+        },
+        "fee": { "kind": "at_clinic" },
+        "changeUntil": null,
+        "needsApproval": true,
+        "decideBy": "2026-12-26T07:00:00.000Z",
+        "arriveBefore": null,
+        "bring": "الصور السابقة"
+      }
+    },
+    {
+      "name": "a patient’s appointments: one with a move declined, a clinic not read",
+      "schema": "MyAppointmentList",
+      "body": {
+        "upcoming": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000d04",
+            "person": {
+              "id": "0193a4c2-7d1e-7a00-8000-000000000d02",
+              "name": { "given": "ليلى", "father": null, "family": "التجريبي" },
+              "relation": "self"
+            },
+            "clinic": { "name": "عيادة تجريبية", "address": null, "phone": null },
+            "branch": {
+              "slug": null,
+              "name": "الفرع الرئيسي",
+              "address": null,
+              "landmark": null,
+              "phone": null,
+              "pin": { "lat": 36.2, "lng": 37.13 },
+              "timeZone": "Asia/Damascus"
+            },
+            "doctor": { "slug": null, "name": "طبيب تجريبي", "specialty": null },
+            "type": {
+              "id": "0193a4c2-7d1e-7a00-8000-000000000d03",
+              "name": "معاينة",
+              "minutes": 20
+            },
+            "startsAt": "2026-12-27T07:00:00.000Z",
+            "queue": null,
+            "fee": {
+              "kind": "service",
+              "name": "معاينة",
+              "amount": "2500",
+              "currency": "USD"
+            },
+            "state": "confirmed",
+            "endedBy": null,
+            "move": {
+              "state": "declined",
+              "startsAt": "2026-12-28T07:00:00.000Z",
+              "decideBy": "2026-12-26T07:00:00.000Z",
+              "reason": "day_full"
+            },
+            "decideBy": null,
+            "reason": null,
+            "changeUntil": "2026-12-27T05:00:00.000Z",
+            "movesLeft": 3,
+            "bring": null,
+            "allowed": ["move", "cancel"],
+            "updatedAt": "2026-12-25T07:00:00.123Z"
+          }
+        ],
+        "past": [],
+        "nextCursor": null,
+        "failed": [{ "name": "عيادة أخرى" }]
+      }
+    },
+    {
+      "name": "the turn before the patient arrives",
+      "schema": "MyTurn",
+      "body": {
+        "state": "before_arrival",
+        "now": 2,
+        "yours": 5,
+        "ahead": 2,
+        "aheadEstimated": true,
+        "startsAt": "2026-12-26T14:00:00.000Z",
+        "expectedAt": "2026-12-26T15:20:00.000Z",
+        "delayMinutes": null
+      }
+    },
+    {
+      "name": "an online request to move, of a chart that looks like another",
+      "schema": "OnlineRequestList",
+      "body": {
+        "items": [
+          {
+            "appointmentId": "0193a4c2-7d1e-7a00-8000-000000000d05",
+            "kind": "move",
+            "from": "2026-12-27T07:00:00.000Z",
+            "person": {
+              "patientId": "0193a4c2-7d1e-7a00-8000-000000000d06",
+              "name": "ليلى التجريبي",
+              "sex": "female",
+              "ageYears": 36
+            },
+            "doctor": {
+              "memberId": "0193a4c2-7d1e-7a00-8000-000000000d07",
+              "name": "طبيب تجريبي"
+            },
+            "type": { "id": "0193a4c2-7d1e-7a00-8000-000000000d03", "name": "معاينة" },
+            "startsAt": "2026-12-28T07:00:00.000Z",
+            "number": null,
+            "source": "app",
+            "at": "2026-12-25T07:00:00.000Z",
+            "decideBy": "2026-12-26T07:00:00.000Z",
+            "noShows": null,
+            "similar": null,
+            "updatedAt": "2026-12-25T07:00:00.123Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "name": "error queue_full with the nearest",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "queue_full",
+          "message": "No number is left in this shift",
+          "nearest": [
+            {
+              "kind": "slot",
+              "startsAt": "2026-12-27T07:00:00.000Z",
+              "date": "2026-12-27"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "error busy",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "busy", "message": "Too many times are held" } }
+    },
+    {
+      "name": "error hold_ended",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "hold_ended", "message": "The hold is over" } }
+    },
+    {
+      "name": "error privacy_changed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "privacy_changed", "message": "The privacy text changed" } }
+    },
+    {
+      "name": "error year_wrong with the tries left",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "year_wrong", "message": "The year is not right", "attemptsLeft": 1 }
+      }
+    },
+    {
+      "name": "error too_late",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "too_late", "message": "The deadline has passed" } }
+    },
+    {
+      "name": "error moves_used",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "moves_used", "message": "No move is left" } }
+    },
+    {
+      "name": "error move_waiting",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "move_waiting", "message": "A move waits already" } }
+    },
+    {
+      "name": "error overlaps_own",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "overlaps_own", "message": "It overlaps your own time" } }
+    },
+    {
+      "name": "error not_movable",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_movable", "message": "A number is not moved" } }
+    },
+    {
+      "name": "error call_clinic with the phone",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "call_clinic",
+          "message": "Please call the clinic",
+          "clinicPhone": "+963940044111"
+        }
+      }
+    },
+    {
+      "name": "error limit_reached with the booking in the way",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "limit_reached",
+          "message": "The limit is reached",
+          "bookingLimit": {
+            "kind": "same_day",
+            "own": {
+              "appointmentId": "0193a4c2-7d1e-7a00-8000-000000000d04",
+              "startsAt": "2026-12-27T07:00:00.000Z",
+              "number": null,
+              "doctorName": "طبيب تجريبي"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "error request_handled with who was first",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "request_handled",
+          "message": "The request was answered",
+          "requestHandled": {
+            "outcome": "accepted",
+            "byName": "موظف تجريبي",
+            "at": "2026-12-25T07:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "error request_expired",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "request_expired", "message": "The request is over" } }
+    },
+    {
+      "name": "error original_closed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "original_closed", "message": "The appointment is closed" } }
+    },
+    {
+      "name": "error has_visit",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "has_visit", "message": "The chart has a visit" } }
+    },
+    {
       "name": "messages that wait for a member: one taken, and a call",
       "schema": "TaskList",
       "body": {
@@ -2541,6 +2857,9 @@
       "name": "a chart's summary, estimated birth date, registered in a branch",
       "schema": "PatientChart",
       "body": {
+        "origin": "online",
+        "onlineBlocked": null,
+        "noShowCount": 0,
         "id": "0b6f2f4e-5d7a-4c1e-9a3b-2f1e0d9c8b7a",
         "displayName": "ريم أحمد الحلبي",
         "fileNumber": 1043,
@@ -4083,6 +4402,7 @@
       "name": "a queue appointment card",
       "schema": "AppointmentCard",
       "body": {
+        "approval": null,
         "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
         "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
         "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
@@ -4121,6 +4441,7 @@
       "name": "free time with a taken slot and a queue occurrence",
       "schema": "FreeTime",
       "body": {
+        "holds": [],
         "timeZone": "Asia/Damascus",
         "days": [
           {
@@ -4588,6 +4909,7 @@
       "schema": "AddWalkInResult",
       "body": {
         "entry": {
+          "approval": null,
           "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f22",
           "ticketNumber": 4,
           "status": "waiting",
@@ -4691,6 +5013,7 @@
             "waiting": [
               {
                 "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+                "approval": null,
                 "ticketNumber": 14,
                 "status": "waiting",
                 "source": "phone",
@@ -4905,6 +5228,7 @@
       "body": {
         "entry": {
           "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+          "approval": null,
           "ticketNumber": null,
           "status": "no_show",
           "source": "in_person",
@@ -4964,6 +5288,7 @@
         "items": [
           {
             "appointmentId": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
+            "approval": null,
             "ticketNumber": 13,
             "status": "booked",
             "source": "phone",
@@ -5022,6 +5347,10 @@
       "name": "an appointment detail, cancelled, with its history",
       "schema": "AppointmentDetail",
       "body": {
+        "approval": null,
+        "declineReason": null,
+        "online": null,
+        "similar": null,
         "id": "5b0c7a1e-2f3d-4c5b-9a8e-7d6c5b4a3f21",
         "branchId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
         "doctor": { "memberId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182", "name": "د. سامر" },
@@ -5065,11 +5394,13 @@
             "reason": "patient_request",
             "channel": null,
             "actorKind": "member",
+            "source": null,
             "deviceLabel": "استقبال-1",
             "deviceTime": null,
             "ticketNumber": null
           },
           {
+            "source": null,
             "at": "2026-12-01T08:15:00.000Z",
             "actorName": "سمر قدور",
             "action": "confirmed",
@@ -5131,6 +5462,7 @@
             "start": "2026-12-09T07:15:00.000Z",
             "end": "2026-12-09T07:35:00.000Z",
             "queue": null,
+            "approval": null,
             "status": "booked",
             "overbooked": false,
             "source": "phone",
@@ -5149,6 +5481,7 @@
       "name": "a day of the branch with a slot and a queue",
       "schema": "CalendarDay",
       "body": {
+        "holds": [],
         "timeZone": "Asia/Damascus",
         "date": "2026-12-09",
         "today": false,
@@ -5191,6 +5524,7 @@
                     "patientName": "ريم أحمد",
                     "overbooked": false,
                     "expectedAt": "2026-12-09T14:00:00.000Z",
+                    "approval": null,
                     "status": "waiting",
                     "source": "walk_in",
                     "arrivedAt": "2026-12-09T13:52:00.000Z"
@@ -5275,6 +5609,7 @@
               "status": "waiting",
               "source": "phone",
               "ticketNumber": 14,
+              "approval": null,
               "updatedAt": "2026-12-09T07:26:00.000Z"
             }
           },

@@ -13,6 +13,9 @@ FreeTime _$FreeTimeFromJson(Map<String, dynamic> json) => FreeTime(
   earliest: json['earliest'] == null
       ? null
       : DateTime.parse(json['earliest'] as String),
+  holds: (json['holds'] as List<dynamic>)
+      .map((e) => OnlineHold.fromJson(e as Map<String, dynamic>))
+      .toList(),
   nextFreeDate: json['nextFreeDate'] as String?,
   timeZone: json['timeZone'] as String,
 );
@@ -20,6 +23,7 @@ FreeTime _$FreeTimeFromJson(Map<String, dynamic> json) => FreeTime(
 Map<String, dynamic> _$FreeTimeToJson(FreeTime instance) => <String, dynamic>{
   'days': instance.days,
   'earliest': instance.earliest?.toIso8601String(),
+  'holds': instance.holds,
   'nextFreeDate': instance.nextFreeDate,
   'timeZone': instance.timeZone,
 };

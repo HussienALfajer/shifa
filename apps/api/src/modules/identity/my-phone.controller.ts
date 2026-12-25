@@ -15,9 +15,8 @@ import { CurrentPrincipal, type Principal, SignedIn } from '../../access/index.t
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
 import { AccountService } from './account.service.ts';
-import { proofRequest } from './password-reset.controller.ts';
 import { PhoneProofs } from './phone-proofs.ts';
-import { PROOF_COOKIE } from './proof-keys.ts';
+import { PROOF_COOKIE, proofRequest } from './proof-keys.ts';
 import { SwitcherService } from './switcher.service.ts';
 
 @Controller('me')

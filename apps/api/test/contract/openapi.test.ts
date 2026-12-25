@@ -15,6 +15,7 @@ import {
   EXPECTED_MATRIX,
   TEST_ONLY_ROUTES,
 } from '../architecture/route-matrix.expected.ts';
+import { isPatientRoute } from '../architecture/route-matrix.online.ts';
 import { buildTestApp, offlineDb, type TestApp } from '../support.ts';
 import { BILLING_PATHS } from './openapi.paths.billing.ts';
 import {
@@ -48,6 +49,7 @@ interface Operation {
   'x-signed-in'?: boolean;
   'x-platform-admin'?: boolean;
   'x-before-mfa'?: boolean;
+  'x-patient'?: boolean;
 }
 
 function operations(doc: OpenApiDocument): [string, Operation][] {
@@ -231,7 +233,16 @@ describe('OpenAPI document', () => {
         Object.entries(row).every(([c, s]) =>
           c === 'anonymous' ? s === 401 : c === 'platform_admin' ? s !== 403 : s === 403,
         );
+      // A-11a-04: a patient's own route, which no member's session opens (401 for every role).
+      const isPatient = isPatientRoute(route);
+      expect(op?.['x-patient'] === true, route).toBe(isPatient);
       expect(op?.['x-public'] === true, route).toBe(isPublic);
+      if (isPatient) {
+        for (const note of ['x-signed-in', 'x-platform-admin', 'x-permission'] as const) {
+          expect(op?.[note], `${route} ${note}`).toBeUndefined();
+        }
+        continue;
+      }
       expect(op?.['x-signed-in'] === true, route).toBe(isSignedIn);
       expect(op?.['x-platform-admin'] === true, route).toBe(isPlatformAdmin);
       expect(typeof op?.['x-permission'] === 'string', route).toBe(

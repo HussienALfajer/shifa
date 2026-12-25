@@ -6,6 +6,7 @@ import type { QueueDayRefusal } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { todayIn } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
+import { isWaiting } from './approval.ts';
 import { queueRefusal } from './lifecycle.ts';
 import { entriesByAppointment, occurrenceOfAppointment } from './queue-facts.ts';
 import { dayRefusal, lateMinutes } from './queue-rules.ts';
@@ -41,9 +42,11 @@ export async function queueDayOf(
     row.queueNumber === null ? row.startsAt : null,
     entry?.arrivedAt ?? null,
   );
+  // A-11a-04: a request is not checked in before it is accepted.
+  const stands = !isWaiting(row);
   return {
-    arrive: queueRefusal(row.status, 'arrive') === null && arriveDay === null,
-    noShow: queueRefusal(row.status, 'no_show') === null && noShowDay === null,
+    arrive: stands && queueRefusal(row.status, 'arrive') === null && arriveDay === null,
+    noShow: stands && queueRefusal(row.status, 'no_show') === null && noShowDay === null,
     // A-05-14: a visit done on another day cannot be reopened («تراجع: أعِده إلى الغرفة»).
     // `dayRefusal` gives only `not_today` for a done visit (the arrival window is for booked ones).
     dayRefusal: DAY_BOUND.has(row.status) || row.status === 'done' ? arriveDay : null,

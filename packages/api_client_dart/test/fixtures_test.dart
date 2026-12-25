@@ -281,6 +281,14 @@ final _decoders = <String, Object Function(_Json)>{
   'PasswordResetStatus': (json) => PasswordResetStatus.fromJson(json).toJson(),
   'PhoneClaim': (json) => PhoneClaim.fromJson(json).toJson(),
   'PhoneClaimVerified': (json) => PhoneClaimVerified.fromJson(json).toJson(),
+  // A-11a-04: booking online, the patient's account, the clinic's requests
+  'Hold': (json) => Hold.fromJson(json).toJson(),
+  'PatientSignIn': (json) => PatientSignIn.fromJson(json).toJson(),
+  'PatientSession': (json) => PatientSession.fromJson(json).toJson(),
+  'BookingReview': (json) => BookingReview.fromJson(json).toJson(),
+  'MyAppointmentList': (json) => MyAppointmentList.fromJson(json).toJson(),
+  'MyTurn': (json) => MyTurn.fromJson(json).toJson(),
+  'OnlineRequestList': (json) => OnlineRequestList.fromJson(json).toJson(),
   // A-12-02
   'Report': (json) => Report.fromJson(json).toJson(),
   'ReportRows': (json) => ReportRows.fromJson(json).toJson(),

@@ -5,9 +5,10 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_action.dart';
-import 'cancel_reason.dart';
+import 'appointment_end_reason.dart';
 import 'confirm_channel.dart';
 import 'history_actor_kind.dart';
+import 'online_source.dart';
 
 part 'appointment_history_entry.g.dart';
 
@@ -25,6 +26,7 @@ class AppointmentHistoryEntry {
     required this.fromQueueNumber,
     required this.queueNumber,
     required this.reason,
+    required this.source,
     required this.ticketNumber,
   });
 
@@ -49,7 +51,9 @@ class AppointmentHistoryEntry {
   @JsonKey(includeIfNull: true)
   final int? queueNumber;
   @JsonKey(includeIfNull: true)
-  final CancelReason? reason;
+  final AppointmentEndReason? reason;
+  @JsonKey(includeIfNull: true)
+  final OnlineSource? source;
   @JsonKey(includeIfNull: true)
   final int? ticketNumber;
 

@@ -10,7 +10,7 @@ import { dirname } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { anonymousSchemas } from '@shifa/contracts';
-import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { AuthDb, PatientDb, PlatformDb, ShifaDb } from '@shifa/db';
 import { AppModule } from '../src/app.module.ts';
 import { configureApp, createAdapter } from '../src/app.ts';
 import { buildOpenApiDocument, serializeDocument } from '../src/platform/contract/openapi.ts';
@@ -38,6 +38,12 @@ const platformDb: PlatformDb = {
   withPlatformAdmin: refuse,
   close: () => Promise.resolve(),
 };
+const patientDb: PatientDb = {
+  withAccount: refuse,
+  withAccountIn: refuse,
+  withDevice: refuse,
+  close: () => Promise.resolve(),
+};
 // Never used: the generator signs no one in; the identity module only needs values of the shape.
 const secrets = {
   betterAuthSecret: 'openapi-generator-'.repeat(2),
@@ -46,7 +52,7 @@ const secrets = {
 
 const logger = createLogger({ level: 'silent' });
 const app = await NestFactory.create<NestFastifyApplication>(
-  AppModule.register({ db, authDb, platformDb, secrets }),
+  AppModule.register({ db, authDb, platformDb, patientDb, secrets }),
   createAdapter(logger),
   { logger: false },
 );

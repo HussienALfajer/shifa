@@ -44,15 +44,19 @@ function monthsBefore(day: string, months: number): string {
  * A date after today or more than 130 years back answers 400 on body.birthDate.
  */
 export function birthOf(input: { birthDate: string } | { age: PatientAge }, today: string): Birth;
-export function birthOf(input: BirthInput, today: string): Birth | undefined;
-export function birthOf(input: BirthInput, today: string): Birth | undefined {
+export function birthOf(input: BirthInput, today: string, path?: string): Birth | undefined;
+export function birthOf(
+  input: BirthInput,
+  today: string,
+  path = 'body.birthDate',
+): Birth | undefined {
   if (input.age !== undefined) {
     const months = input.age.unit === 'years' ? input.age.value * 12 : input.age.value;
     return { birthDate: monthsBefore(today, months), estimated: true };
   }
   if (input.birthDate === undefined) return undefined;
   if (input.birthDate > today || input.birthDate < monthsBefore(today, MAX_YEARS * 12)) {
-    throw new RequestValidationError([{ path: 'body.birthDate', code: 'invalid_value' }]);
+    throw new RequestValidationError([{ path, code: 'invalid_value' }]);
   }
   return { birthDate: input.birthDate, estimated: false };
 }

@@ -161,7 +161,7 @@ export async function tellClosed(
 ): Promise<void> {
   for (const branchId of new Set(rows.map((r) => r.branchId))) {
     await signal(tx, tenantId, branchId, { kind: 'messaging.replies' });
-    await tellNotices(tx, tenantId, branchId);
+    await tellNotices(tx, { tenantId, kind: 'cancel_request', branchId });
   }
 }
 

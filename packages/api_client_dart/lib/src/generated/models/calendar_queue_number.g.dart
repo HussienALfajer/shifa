@@ -9,6 +9,9 @@ part of 'calendar_queue_number.dart';
 CalendarQueueNumber _$CalendarQueueNumberFromJson(Map<String, dynamic> json) =>
     CalendarQueueNumber(
       appointmentId: json['appointmentId'] as String,
+      approval: json['approval'] == null
+          ? null
+          : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
       arrivedAt: json['arrivedAt'] == null
           ? null
           : DateTime.parse(json['arrivedAt'] as String),
@@ -24,6 +27,7 @@ Map<String, dynamic> _$CalendarQueueNumberToJson(
   CalendarQueueNumber instance,
 ) => <String, dynamic>{
   'appointmentId': instance.appointmentId,
+  'approval': instance.approval,
   'arrivedAt': instance.arrivedAt?.toIso8601String(),
   'expectedAt': instance.expectedAt.toIso8601String(),
   'number': instance.number,
@@ -37,6 +41,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

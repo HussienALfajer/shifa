@@ -15,12 +15,14 @@ import 'confirmed_via.dart';
 import 'nearest_free.dart';
 import 'needs_moving_cause.dart';
 import 'needs_moving_patient.dart';
+import 'waiting_approval.dart';
 
 part 'needs_moving_item.g.dart';
 
 @JsonSerializable()
 class NeedsMovingItem {
   const NeedsMovingItem({
+    required this.approval,
     required this.branchId,
     required this.cause,
     required this.causeAt,
@@ -45,6 +47,8 @@ class NeedsMovingItem {
   factory NeedsMovingItem.fromJson(Map<String, Object?> json) =>
       _$NeedsMovingItemFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   final String branchId;
   final NeedsMovingCause cause;
   final DateTime causeAt;

@@ -4,7 +4,14 @@
 // a process; a copy older than a minute is never answered.
 import { Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { PUBLIC_RULES } from '@shifa/contracts';
-import { lookupPublicClinic, newerCopyOnly, publishedClinic, type ShifaDb } from '@shifa/db';
+import {
+  lookupPublicClinic,
+  newerCopyOnly,
+  publicAddress,
+  publishedClinic,
+  type ShifaDb,
+} from '@shifa/db';
+import { and, eq, isNull } from 'drizzle-orm';
 import { publicScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
@@ -73,6 +80,17 @@ export class PublishedCopies {
       }
       throw new ServiceUnavailableException();
     }
+  }
+
+  /** The page of a clinic known by a hold or an appointment, or null for one without an address. */
+  async ofClinic(tenantId: string): Promise<FoundClinic | null> {
+    const [row] = await this.tenants.read(publicScope({ tenantId, readOnly: true }), (tx) =>
+      tx
+        .select({ address: publicAddress.address })
+        .from(publicAddress)
+        .where(and(eq(publicAddress.clinicId, tenantId), isNull(publicAddress.redirectsUntil))),
+    );
+    return row ? this.find(row.address) : null;
   }
 
   /**

@@ -33,6 +33,7 @@ import 'refund_reason_code.dart';
 import 'service_price_source.dart';
 import 'session_state.dart';
 import 'sex.dart';
+import 'waiting_approval.dart';
 import 'offline_doctor_day.dart';
 import 'offline_appointment.dart';
 import 'offline_patient.dart';
@@ -113,6 +114,8 @@ class OfflineChangeDataSealedOfflineDoctorDay extends OfflineChangeDataSealed
 class OfflineChangeDataSealedOfflineAppointment extends OfflineChangeDataSealed
     implements OfflineAppointment {
   @override
+  final WaitingApproval? approval;
+  @override
   final DateTime endsAt;
   @override
   final String id;
@@ -138,6 +141,7 @@ class OfflineChangeDataSealedOfflineAppointment extends OfflineChangeDataSealed
   final DateTime updatedAt;
 
   const OfflineChangeDataSealedOfflineAppointment({
+    required this.approval,
     required this.endsAt,
     required this.id,
     required this.memberId,

@@ -8,6 +8,7 @@ import { and, asc, gte, inArray, lt, ne } from 'drizzle-orm';
 import {
   type AppointmentRow,
   entriesByAppointment,
+  notAnAskedMove,
   occurrenceOfAppointment,
   occurrencesById,
   type QueueEntryRow,
@@ -130,6 +131,8 @@ export async function loadDay(
               inArray(appointment.memberId, ids),
               inArray(appointment.branchId, [branchId]),
               ne(appointment.status, 'cancelled'),
+              // A-11a-04: a move asked for is no visit until it is accepted.
+              notAnAskedMove,
               gte(appointment.startsAt, day.start),
               lt(appointment.startsAt, day.end),
             ),

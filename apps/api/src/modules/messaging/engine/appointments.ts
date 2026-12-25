@@ -21,7 +21,9 @@ export type AppointmentRow = Pick<
   | 'queueExpectedAt'
   | 'source'
 >;
-type News = 'booked' | 'moved' | 'cancelled';
+/** The clinic's answer to what a patient asked for online, or that none came (A-11a-04). */
+type Answered = 'request_accepted' | 'request_declined' | 'request_unanswered';
+type News = 'booked' | 'moved' | 'cancelled' | Answered;
 type Reminder = 'reminder' | 'reminder_soon';
 
 const HOUR = 3_600_000;
@@ -118,7 +120,9 @@ export async function appointmentTold(
       rows.push(messageOf(event, row, key, { dueAt: now, latestAt: now }));
     }
   }
-  if (event !== 'cancelled') rows.push(...reminders(row, { on, zone, now, madeAt: now }));
+  const ended = event === 'cancelled' || event === 'request_declined';
+  if (!ended && event !== 'request_unanswered')
+    rows.push(...reminders(row, { on, zone, now, madeAt: now }));
   const written = await plan(tx, rows, now);
   const byHand = written.filter((m) => late.has(m.key));
   if (byHand.length === 0) return;
@@ -170,7 +174,10 @@ export async function planReminders(tx: Tx, event: Reminder, now: Date): Promise
         gt(appointment.startsAt, new Date(now.getTime() - 12 * HOUR)),
       ),
     );
-  const ahead = rows.filter((r) => r.source !== 'walk_in' && expectedAt(r) > now);
+  // A-11a-04: a request is no appointment to be reminded of until it is accepted.
+  const ahead = rows.filter(
+    (r) => r.source !== 'walk_in' && r.approval !== 'waiting' && expectedAt(r) > now,
+  );
   const zones = await zonesOf(
     tx,
     ahead.map((r) => r.branchId),

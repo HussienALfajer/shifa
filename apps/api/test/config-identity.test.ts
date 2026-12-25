@@ -1,5 +1,5 @@
 // A-01-02 configuration: the identity keys (BETTER_AUTH_SECRET, AUTH_HMAC_KEY, DATABASE_URL_AUTH,
-// DATABASE_URL_PLATFORM) are required to run the API, validated, and never quoted in errors.
+// DATABASE_URL_PLATFORM, DATABASE_URL_PATIENT) are required to run the API, validated, and never quoted in errors.
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig, loadIdentityConfig } from '../src/config/env.ts';
 
@@ -8,12 +8,14 @@ const SECRET = 's'.repeat(40);
 const HMAC = 'synthetic-hmac-key-0123456789abcdefABCD';
 const AUTH_URL = 'postgres://shifa_auth:synthetic-pw-1@db.internal:5432/shifa';
 const PLATFORM_URL = 'postgres://shifa_platform:synthetic-pw-2@db.internal:5432/shifa';
+const PATIENT_URL = 'postgres://shifa_patient:synthetic-pw-3@db.internal:5432/shifa';
 
 const VALID = {
   BETTER_AUTH_SECRET: SECRET,
   AUTH_HMAC_KEY: HMAC,
   DATABASE_URL_AUTH: AUTH_URL,
   DATABASE_URL_PLATFORM: PLATFORM_URL,
+  DATABASE_URL_PATIENT: PATIENT_URL,
 };
 
 function messageOf(fn: () => unknown): string {
@@ -27,12 +29,13 @@ function messageOf(fn: () => unknown): string {
 }
 
 describe('identity configuration', () => {
-  it('reads the four keys', () => {
+  it('reads the five keys', () => {
     expect(loadIdentityConfig(VALID)).toEqual({
       betterAuthSecret: SECRET,
       hmacKey: HMAC,
       databaseUrlAuth: AUTH_URL,
       databaseUrlPlatform: PLATFORM_URL,
+      databaseUrlPatient: PATIENT_URL,
       clinicWebUrl: undefined,
     });
   });
@@ -65,7 +68,7 @@ describe('identity configuration', () => {
 
   it('names every missing key', () => {
     expect(messageOf(() => loadIdentityConfig({}))).toBe(
-      'missing or invalid configuration: AUTH_HMAC_KEY, BETTER_AUTH_SECRET, DATABASE_URL_AUTH, DATABASE_URL_PLATFORM',
+      'missing or invalid configuration: AUTH_HMAC_KEY, BETTER_AUTH_SECRET, DATABASE_URL_AUTH, DATABASE_URL_PATIENT, DATABASE_URL_PLATFORM',
     );
   });
 

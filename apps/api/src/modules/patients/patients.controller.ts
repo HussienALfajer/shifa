@@ -13,6 +13,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -36,6 +37,7 @@ import {
   patientsMerge,
   patientsMergePreview,
   patientsMyPatientsImpact,
+  patientsOnlineBooking,
   patientsReads,
   patientsRecent,
   patientsRestore,
@@ -235,6 +237,21 @@ export class PatientsController {
   ): Promise<PatientChart> {
     const access = this.#access(principal, scope);
     return this.patients.update(scope, access, params.id, body, request.requestId);
+  }
+
+  /** A-11a criterion 26: whether this patient books online. */
+  @RequirePermission('booking.requests.decide')
+  @Contract(patientsOnlineBooking)
+  @Put(':id/online-booking')
+  onlineBooking(
+    @Param() params: RequestParams<typeof patientsOnlineBooking>,
+    @Body() body: RequestBody<typeof patientsOnlineBooking>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<PatientChart> {
+    const access = this.#access(principal, scope);
+    return this.patients.onlineBooking(scope, access, params.id, body, request.requestId);
   }
 
   @RequirePermission('patients.archive')

@@ -8,6 +8,9 @@ part of 'offline_appointment.dart';
 
 OfflineAppointment _$OfflineAppointmentFromJson(Map<String, dynamic> json) =>
     OfflineAppointment(
+      approval: json['approval'] == null
+          ? null
+          : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
       endsAt: DateTime.parse(json['endsAt'] as String),
       id: json['id'] as String,
       memberId: json['memberId'] as String,
@@ -24,6 +27,7 @@ OfflineAppointment _$OfflineAppointmentFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$OfflineAppointmentToJson(OfflineAppointment instance) =>
     <String, dynamic>{
+      'approval': instance.approval,
       'endsAt': instance.endsAt.toIso8601String(),
       'id': instance.id,
       'memberId': instance.memberId,
@@ -42,6 +46,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

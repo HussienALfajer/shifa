@@ -93,6 +93,8 @@ describe('the A-01 catalogue and grants', () => {
       // A-11a-02: the public page (owner); the online rules (a doctor their own)
       ['public.page.manage', false],
       ['booking.online.manage', false],
+      // A-11a-04: answering online requests and joining the charts they made
+      ['booking.requests.decide', false],
       // A-09-02: messages and a patient's phone at reception (spec A-09 Permissions)
       ['messages.view', false],
       ['messages.send', false],
@@ -128,6 +130,7 @@ describe('the A-01 catalogue and grants', () => {
       'billing.view',
       'billing.void',
       'booking.online.manage',
+      'booking.requests.decide',
       'branches.manage',
       'clinic.capabilities.view',
       'clinic.export',
@@ -222,6 +225,7 @@ describe('the A-01 catalogue and grants', () => {
       'clinical.attachments.upload',
       'files.use',
       'booking.online.manage',
+      'booking.requests.decide',
       // A-09-02: reception sends messages by hand and verifies a patient's phone
       'messages.view',
       'messages.send',
