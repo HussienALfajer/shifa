@@ -61,13 +61,20 @@ export interface ReadableVisit {
   me: string | null;
 }
 
-/** `row` for this member, or 404. */
+/** Whether the member acts for this doctor without reading their notes (OD-293). */
+export type InStead = (doctorMemberId: string) => Promise<boolean>;
+
+/** `row` for this member, or 404; `inStead` lets in who takes back a doctor's work unread. */
 export async function readable(
   tx: Tx,
   who: ClinicalWho,
   row: VisitRow | undefined,
+  inStead?: InStead,
 ): Promise<ReadableVisit> {
-  if (!row || !mayRead(who, row.branchId)) throw new NotFoundException();
+  if (!row) throw new NotFoundException();
+  if (!mayRead(who, row.branchId) && !(await inStead?.(row.doctorMemberId))) {
+    throw new NotFoundException();
+  }
   const roles = rolesIn(who.principal, row.branchId);
   const chart = await clinicalChart(tx, who.scope, roles, row.patientId);
   if (!chart) throw new NotFoundException();

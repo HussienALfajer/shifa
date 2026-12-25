@@ -81,6 +81,15 @@ export {
 } from './platform.ts';
 export { type FoundPublicClinic, lookupPublicClinic, newerCopyOnly } from './public-directory.ts';
 export {
+  clinicsToIndex,
+  type DoctorFilter,
+  doctorPlaces,
+  doctorsByIds,
+  doctorsByMembers,
+  findClinics,
+  findDoctors,
+} from './public-doctors.ts';
+export {
   claimSignals,
   type OutboxRow,
   retrySignals,

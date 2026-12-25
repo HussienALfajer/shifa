@@ -221,17 +221,7 @@ export const patientTry = pgTable(
 
 /** Of one question: a list, «لا يوجد», «لا أعرف», or null while nobody answered it. */
 export type HealthAnswer = { says: 'none' | 'unknown' } | { says: 'items'; items: string[] };
-export const BLOOD_GROUPS = [
-  'A+',
-  'A-',
-  'B+',
-  'B-',
-  'AB+',
-  'AB-',
-  'O+',
-  'O-',
-  'unknown',
-] as const;
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown'] as const;
 export type BloodGroupName = (typeof BLOOD_GROUPS)[number];
 const answer = (column: AnyPgColumn) =>
   sql`(${column} is null or (jsonb_typeof(${column}) = 'object' and octet_length(${column}::text) <= 8000))`;

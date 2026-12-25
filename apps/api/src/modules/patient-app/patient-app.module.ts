@@ -1,7 +1,6 @@
 // The patient-app bounded context (spec A-11b; ADR-0063; slice A-11b-04): what the app reads and changes
 // of an account over every clinic it is linked to, and the news it sends. It owns `patient_favourite`,
-// `patient_consent_code`, `patient_try`, `chart_link_attempt`, `release_opening` and `published_doctor`;
-// the session, the devices, the inbox and the health answers are patient-account's, the bookings
+// `patient_consent_code`, `patient_try`, `chart_link_attempt` and `release_opening`; the session, the devices, the inbox and the health answers are patient-account's, the bookings
 // online-booking's, the turn's alerts the queue's, and the papers and the history clinical's.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { PatientAccountController, PhoneChangeController } from './account.controller.ts';

@@ -2,6 +2,7 @@
 // computed times. Each names its fields one by one, so an id the copy holds for the API reaches
 // nobody.
 import type {
+  FoundDoctor,
   PublicBranch,
   PublicClinic,
   PublicDoctor,
@@ -65,13 +66,23 @@ function doctorView(site: Site, d: CopyDoctor, branch?: CopyBranch): PublicDocto
   };
 }
 
+/** When they are next free in any branch, as `nearness` counts it. */
+export const nearestIn = (site: Site, d: CopyDoctor): number =>
+  Math.min(...d.branches.map((b) => nearness(timesAt(site, d, b.id).next)));
+
+/** As the search over all clinics shows them (A-11b criterion 60). */
+export const foundDoctorView = (site: Site, d: CopyDoctor): FoundDoctor => ({
+  ...doctorView(site, d),
+  clinicName: site.copy.name,
+  address: site.address,
+  places: branchesOf(site, d).map((b) => b.name),
+});
+
 /** Listed doctors, the nearest free time first, then by name (criterion 30). */
 function inOrder(site: Site): CopyDoctor[] {
-  const near = (d: CopyDoctor) =>
-    Math.min(...d.branches.map((b) => nearness(timesAt(site, d, b.id).next)));
   return site.copy.doctors
     .filter((d) => !d.halted)
-    .map((doctor) => ({ doctor, at: near(doctor) }))
+    .map((doctor) => ({ doctor, at: nearestIn(site, doctor) }))
     .sort(
       (a, b) => (a.at === b.at ? 0 : a.at - b.at) || collator.compare(a.doctor.name, b.doctor.name),
     )

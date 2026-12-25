@@ -8,6 +8,7 @@ export {
 } from './clinic-face.ts';
 export { type FoundClinic, PUBLIC_BOOKING, PublishedCopies } from './copies.service.ts';
 export { type CopyBranch, type CopyDoctor, doctorSlug, type PublishedCopy } from './copy.ts';
+export { DoctorIndex } from './doctor-index.ts';
 export { branchOf, doctorOf, type OnlineOffer, onlineOfferOf } from './online-offer.ts';
 export { freeDay, nearestOf, nearestSome, type Offer, offerOf } from './online-times.ts';
 export { PRIVACY_TEXT } from './privacy-text.ts';
