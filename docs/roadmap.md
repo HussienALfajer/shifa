@@ -368,7 +368,7 @@ A-11b is planned as six slices (approved by the owner 2026-12-24 with the drawin
 | A-11b-03 | API 1: what the clinic releases: the tick at issue, summary, attachments, the owner's kinds; criteria 21–24, 53–56, 70 in the API ([slice](slices/A-11b-03-clinic-release.md)); ~4,500 lines | T0 | Done (2026-12-24) |
 | A-11b-04 | API 2: account, family, links, consent, live turn, check-in, papers, health answers, inbox, search, deletion; criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API ([slice](slices/A-11b-04-account-links-and-reads.md)); ~9,500 lines | T0 | Planned |
 | A-11b-05 | UI code 1: start, home, family, search, booking, «مواعيدي», live turn, inbox, settings; criteria 1–11, 13–20, 27–31, 33, 34, 36–40, 42–47, 51, 52, 57–60, 62, 63, 71–75 on screen ([slice](slices/A-11b-05-ui-account-booking-and-turn.md)); ~9,500 lines | T0 | Planned |
-| A-11b-06 | UI code 2: the file, health answers, the clinic's screens, the deletion page, the full journeys; criteria 5, 6, 10, 12, 17, 20–27, 31–33, 35, 41, 42, 48–50, 53–56, 61, 64–70, 74 on screen ([slice](slices/A-11b-06-ui-file-and-clinic.md)); ~9,000 lines | T0 | Planned |
+| A-11b-06 | UI code 2: the file, health answers, the clinic's screens, the deletion page, the full journeys; criteria 5, 6, 10, 12, 17, 20–27, 31–33, 35, 41, 42, 48–50, 53–56, 61, 64–70, 74 on screen ([slice](slices/A-11b-06-ui-file-and-clinic.md)); ~9,000 lines | T0 | Built (2026-12-25) |
 
 A-12 is planned as six slices (approved by the owner 2026-12-24 with the drawings; above the size budget of ADR-0032 as for A-08, OD-264), in the order of ADR-0047. 02, 03 and 04 are serial (all change the schema); 05 can run beside 04; 06 comes last. Total ~37,200 hand-written lines.
 

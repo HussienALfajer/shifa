@@ -19,6 +19,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/messaging/` (A-09): the link QR, codes and phones in component state only; `proof.tsx` alone proves a phone.
 - `src/online-requests/` (A-11a-05): «طلبات الحجز», the comparison of two charts (read only once it is open: audited) and the marks other screens wear. A card with `approval` never offers «حضر».
 - `src/reporting/` (A-12): the server's figures only. `src/clinic-export/`: password and parts in memory only.
+- `src/patient-app/` (A-11b-06): `release/` (what the patient sees of a visit, in the visit, the issue dialog and the viewer), `account/` (who follows a chart, consent), `settings/`. `use-write.ts`: a lost answer sends the same command again.
 - `src/public-page/`, `src/verification/`, `src/admin/verification/` (A-11a): a paper is viewed, never kept; no name in a URL.
 - `src/pages.tsx`; `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.
