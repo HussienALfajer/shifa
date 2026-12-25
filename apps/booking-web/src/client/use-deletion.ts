@@ -140,6 +140,11 @@ export function useDeletion() {
     );
   };
   const take = (next: WebDeletion) => {
+    // Kept meanwhile, by a sign-in with the number: this deletion is over.
+    if (next.next === 'done' && next.deletion === null) {
+      again();
+      return;
+    }
     setRead(next);
     if (next.next !== null && next.next !== 'reception') setClaim(null);
     // Nothing of a person is left on a computer others use.

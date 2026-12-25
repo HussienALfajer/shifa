@@ -255,6 +255,12 @@ describe('deleting', () => {
     await reads(page, 'يُحذف حسابك يوم 6/1/2027.');
   });
 
+  it('begins again once the account was kept meanwhile', async () => {
+    const { page } = await proven({ state: 'verified', next: 'done', deletion: null });
+    await reads(page, 'احذف حسابك في شفاء');
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  });
+
   it('may be left before anything was asked', async () => {
     const { page, world } = await proven(provenWith(0));
     await reads(page, 'لا مواعيد قادمة لكم. يُحذف الحساب بعد 14 يومًا.');
