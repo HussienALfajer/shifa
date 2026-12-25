@@ -62,7 +62,15 @@ import {
 } from './compound-a08.tsx';
 import { MessageTaskRow } from './compound-a09.tsx';
 import { CallConfirm, PlayButton } from './compound-a10.tsx';
-import { BookingDays, DoctorCard, MapBox, PaperRow, TimeButton } from './compound-a11.tsx';
+import {
+  BookingDays,
+  BookingSteps,
+  BookingSummary,
+  DoctorCard,
+  MapBox,
+  PaperRow,
+  TimeButton,
+} from './compound-a11.tsx';
 import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
@@ -163,6 +171,8 @@ const COMPONENTS = {
   NoticeItem,
   DoctorCard,
   BookingDays,
+  BookingSteps,
+  BookingSummary,
   TimeButton,
   PaperRow,
   MapBox,
