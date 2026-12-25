@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
+import '../support/answers.dart';
 import '../support/app.dart';
 import '../support/store.dart';
 
@@ -47,7 +49,7 @@ void main() {
     testWidgets('are five, in order, right to left, the first one open', (
       tester,
     ) async {
-      await TestApp().pump(tester);
+      await signedInApp().pump(tester);
       expect(title('شفاء'), findsOneWidget);
       var before = double.infinity;
       for (final name in tabs) {
@@ -60,7 +62,7 @@ void main() {
     testWidgets('each opens and says honestly that it is not there yet', (
       tester,
     ) async {
-      await TestApp().pump(tester);
+      await signedInApp().pump(tester);
       for (final name in tabs.skip(1)) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
@@ -72,7 +74,7 @@ void main() {
     testWidgets('keep their place; pressing the open one goes to its start', (
       tester,
     ) async {
-      await TestApp().pump(tester);
+      await signedInApp().pump(tester);
       await tester.tap(tab('حسابي'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('عن التطبيق'));
@@ -88,7 +90,7 @@ void main() {
     });
 
     testWidgets("Android's back goes home first, then leaves", (tester) async {
-      await TestApp().pump(tester);
+      await signedInApp().pump(tester);
       await tester.tap(tab('ملفي'));
       await tester.pumpAndSettle();
       expect(await tester.binding.handlePopRoute(), isTrue);
@@ -97,7 +99,7 @@ void main() {
     });
 
     testWidgets('the inbox is under the bell', (tester) async {
-      await TestApp().pump(tester);
+      await signedInApp().pump(tester);
       await tester.tap(find.bySemanticsLabel('افتح الإشعارات'));
       await tester.pumpAndSettle();
       expect(title('الإشعارات'), findsOneWidget);
@@ -107,7 +109,7 @@ void main() {
     });
 
     testWidgets('the band of no connection comes and goes', (tester) async {
-      final app = TestApp();
+      final app = signedInApp();
       await app.pump(tester);
       expect(find.byType(ShifaOfflineBand), findsNothing);
       app.network.joined(false);
@@ -183,7 +185,7 @@ void main() {
   testWidgets('maintenance says until when, and opens when it is over', (
     tester,
   ) async {
-    final app = TestApp()
+    final app = signedInApp()
       ..api.answers[configPath] = (
         200,
         {'maintenanceUntil': '2026-12-20T09:30:00Z'},
@@ -200,26 +202,22 @@ void main() {
   testWidgets('a session that is over leads to the home, signed out', (
     tester,
   ) async {
-    final app = TestApp();
+    final app = signedInApp();
     await app.pump(tester, at: Routes.file);
-    app.api.answers[configPath] = (
-      401,
-      {
-        'error': {'code': 'session_expired', 'message': 'x'},
-      },
-    );
-    app.container.read(appGateProvider.notifier).cameBack();
+    app.api.answers[sessionPath] = (401, refusal('session_expired'));
+    app.container.read(resumedProvider.notifier).returned();
     await TestApp.settleScreen(tester);
     expect(find.text('ادخل من جديد'), findsOneWidget);
     expect(find.textContaining('90'), findsOneWidget);
     app.api.answers.clear();
     await tester.tap(find.text('ادخل برقم هاتفك'));
     await TestApp.settleScreen(tester);
-    expect(title('شفاء'), findsOneWidget);
+    expect(find.text('ابدأ برقم هاتفك'), findsOneWidget);
+    expect(find.byType(ShifaTabBar), findsNothing);
   });
 
   testWidgets('a store that does not open can be tried again', (tester) async {
-    final app = TestApp();
+    final app = signedInApp();
     app.disk.keys.unreadable = true;
     await app.pump(tester);
     expect(find.text('حدث خطأ'), findsOneWidget);
@@ -230,7 +228,7 @@ void main() {
   });
 
   testWidgets('an address nobody knows leads home', (tester) async {
-    await TestApp().pump(tester, at: '/from-a-newer-app');
+    await signedInApp().pump(tester, at: '/from-a-newer-app');
     expect(find.text('لم نجد هذه الصفحة'), findsOneWidget);
     await tester.tap(find.text('إلى الرئيسية'));
     await tester.pumpAndSettle();
@@ -238,7 +236,7 @@ void main() {
   });
 
   testWidgets('five minutes behind another app lock the file', (tester) async {
-    final app = TestApp();
+    final app = signedInApp();
     await app.pump(tester);
     app.container.read(fileLockProvider.notifier).unlock();
     void go(AppLifecycleState state) =>
@@ -256,7 +254,7 @@ void main() {
 
   group('about', () {
     testWidgets('names the version and whom to call', (tester) async {
-      final app = TestApp()
+      final app = signedInApp()
         ..api.answers[configPath] = (200, {'supportPhone': '000'});
       await app.pump(tester, at: Routes.about);
       expect(find.textContaining('1.0.0'), findsOneWidget);
@@ -267,7 +265,7 @@ void main() {
     testWidgets('the licences credit the Solar icons and open', (tester) async {
       LicenseRegistry.reset();
       registerShifaLicences();
-      await TestApp().pump(tester, at: Routes.licences);
+      await signedInApp().pump(tester, at: Routes.licences);
       expect(find.text('Solar Icons'), findsOneWidget);
       expect(find.textContaining('CC BY 4.0'), findsOneWidget);
       await tester.tap(find.text('Solar Icons'));

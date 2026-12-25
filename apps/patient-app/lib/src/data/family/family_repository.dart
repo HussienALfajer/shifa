@@ -119,6 +119,9 @@ class FileViewer {
   final bool fromOwnPhone;
 }
 
+/// Who sees the holder's file, and the clinics that did not answer.
+typedef ViewersNow = ({List<FileViewer> viewers, List<String> missing});
+
 /// The family, the charts linked to it and who sees whose file.
 class FamilyRepository {
   /// Asks [_api].
@@ -227,11 +230,11 @@ class FamilyRepository {
   Future<void> endConsentCode() => answerOf(_api.patientConsentCodeEnd());
 
   /// Who sees the holder's file.
-  Future<List<FileViewer>> fileViewers() async =>
+  Future<ViewersNow> fileViewers() async =>
       _viewers(await answerOf(_api.patientFileViewers()));
 
   /// Closes the holder's file to the viewer [id], who is told nothing.
-  Future<List<FileViewer>> endConsent(String id) async => _viewers(
+  Future<ViewersNow> endConsent(String id) async => _viewers(
     await answerOf(
       _api.patientConsentEnd(
         id: id,
@@ -240,9 +243,10 @@ class FamilyRepository {
     ),
   );
 
-  static List<FileViewer> _viewers(api.FileViewerList list) => [
-    for (final viewer in list.items) FileViewer.of(viewer),
-  ];
+  static ViewersNow _viewers(api.FileViewerList list) => (
+    viewers: [for (final viewer in list.items) FileViewer.of(viewer)],
+    missing: list.unavailable,
+  );
 
   static api.NewPersonName _name(NameParts name) => api.NewPersonName(
     given: name.given,

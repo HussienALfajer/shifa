@@ -32,6 +32,14 @@ class FakeApi implements HttpClientAdapter {
   /// Every request, in order.
   final requests = <RequestOptions>[];
 
+  /// The body last sent to [path] by [method], as the server reads it.
+  Map<String, Object?> sent(String method, String path) {
+    final request = requests.lastWhere(
+      (request) => request.method == method && request.uri.path == path,
+    );
+    return jsonDecode(jsonEncode(request.data)) as Map<String, Object?>;
+  }
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -79,6 +87,9 @@ class FakePhone implements Phone {
 
   @override
   final int? sdk;
+
+  @override
+  final String model = 'Phone A1';
 
   /// Whether it has an app store.
   bool hasStore = true;

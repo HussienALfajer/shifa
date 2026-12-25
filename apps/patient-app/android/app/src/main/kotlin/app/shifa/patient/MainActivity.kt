@@ -9,9 +9,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-// What only Android itself knows or does, for `shifa/phone`: its API level, so that a phone the
-// newest version does not run on is told so instead of being asked to update (lib/src/app/phone.dart),
-// the phone's lock, a page of a paper, and the share sheet.
+// What only Android itself knows or does (lib/src/app/phone*.dart): the API level, so that a phone
+// the newest version does not run on is told so instead of being asked to update, the phone's name,
+// its lock, a page of a paper, and the share sheet.
 class MainActivity : FlutterActivity() {
     private val lock = PhoneLock(this)
     private var pages: PaperPages? = null
@@ -45,6 +45,7 @@ class MainActivity : FlutterActivity() {
     ) {
         when (call.method) {
             "sdk" -> result.success(Build.VERSION.SDK_INT)
+            "model" -> result.success(model())
             "lockAvailable" -> result.success(lock.available())
             "unlock" -> lock.unlock(call.argument<String>("reason")!!, result)
             // Not in the list of open apps, nor in a screenshot.
@@ -66,6 +67,14 @@ class MainActivity : FlutterActivity() {
                 )
                 result.success(null)
             }
+            "shareWords" -> {
+                val send =
+                    Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, call.argument<String>("words")!!)
+                startActivity(Intent.createChooser(send, null))
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -77,5 +86,13 @@ class MainActivity : FlutterActivity() {
     ) {
         if (call.argument<Boolean>("on")!!) window.addFlags(flag) else window.clearFlags(flag)
         result.success(null)
+    }
+
+    // What «أجهزتي» calls this phone: «Samsung SM-A155F». Some makers begin the model with their
+    // own name already.
+    private fun model(): String {
+        val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val model = if (Build.MODEL.startsWith(maker, ignoreCase = true)) Build.MODEL else "$maker ${Build.MODEL}"
+        return model.trim().take(80)
     }
 }

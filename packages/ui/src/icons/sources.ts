@@ -156,10 +156,15 @@ export const FLUTTER_GLYPHS = {
   download: 'download-minimalistic',
   rotate: 'restart',
   banknote: 'banknote-2',
-  // A-11b-06: «ملفي» and «من فتح ملفي».
-  stethoscope: 'stethoscope',
-  bloodDrop: 'waterdrop',
+  // A-11b-05: the account, the live turn and the check-in.
   eye: 'eye',
-  eyeClosed: 'eye-closed',
+  eyeOff: 'eye-closed',
+  pencil: 'pen-2',
+  sun: 'sun-2',
+  signOut: 'logout-2',
+  list: 'list',
+  stethoscope: 'stethoscope',
+  drop: 'waterdrop',
+  // A-11b-06: a referral.
   arrowForward: 'arrow-right',
 } as const satisfies Record<string, string>;

@@ -328,6 +328,49 @@ void paintBanknote(Canvas c, Paint miter, Paint round) {
     ..drawPath(Path()..moveTo(15.9998, 19.9998)..lineTo(10.9998, 19.9998)..lineTo(10.9998, 19.9998)..cubicTo(8.17137, 19.9998, 6.75716, 19.9998, 5.87848, 19.1211)..cubicTo(5.37704, 18.6197, 5.16176, 17.9438, 5.06934, 16.9303), miter);
 }
 
+/// Solar eye-broken.
+void paintEye(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(9, 4.45962)..cubicTo(9.91153, 4.16968, 10.9104, 4, 12, 4)..cubicTo(16.1819, 4, 19.028, 6.49956, 20.7251, 8.70433)..cubicTo(21.575, 9.80853, 22, 10.3606, 22, 12)..cubicTo(22, 13.6394, 21.575, 14.1915, 20.7251, 15.2957)..cubicTo(19.028, 17.5004, 16.1819, 20, 12, 20)..cubicTo(7.81811, 20, 4.97196, 17.5004, 3.27489, 15.2957)..cubicTo(2.42496, 14.1915, 2, 13.6394, 2, 12)..cubicTo(2, 10.3606, 2.42496, 9.80853, 3.27489, 8.70433)..cubicTo(3.75612, 8.07914, 4.32973, 7.43025, 5, 6.82137), miter)
+    ..drawPath(Path()..moveTo(15, 12)..cubicTo(15, 13.6569, 13.6569, 15, 12, 15)..cubicTo(10.3431, 15, 9, 13.6569, 9, 12)..cubicTo(9, 10.3431, 10.3431, 9, 12, 9)..cubicTo(13.6569, 9, 15, 10.3431, 15, 12)..close(), miter);
+}
+
+/// Solar eye-closed-broken.
+void paintEyeOff(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(2, 7)..cubicTo(2, 7, 2.94141, 9.19661, 5, 11.1288)..cubicTo(6.61629, 12.6459, 8.92126, 14, 12, 14)..moveTo(22, 7)..cubicTo(22, 7, 21.0586, 9.19661, 19, 11.1288)..cubicTo(18.0872, 11.9856, 16.9547, 12.7904, 15.5872, 13.3287)..cubicTo(14.5334, 13.7435, 13.34, 14, 12, 14)..moveTo(12, 14)..lineTo(12, 16.5)..moveTo(5, 11.1288)..lineTo(3.5, 12.6288)..moveTo(15.5872, 13.3287)..lineTo(17, 15.5)..moveTo(19, 11.1288)..lineTo(20.5, 12.6288)..moveTo(8.41281, 13.3287)..lineTo(7, 15.5), miter);
+}
+
+/// Solar pen-2-broken.
+void paintPencil(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(12, 22)..lineTo(20, 22)..moveTo(4, 22)..lineTo(8, 22), miter)
+    ..drawPath(Path()..moveTo(13.8881, 3.66293)..lineTo(14.6296, 2.92142)..cubicTo(15.8581, 1.69286, 17.85, 1.69286, 19.0786, 2.92142)..cubicTo(20.3071, 4.14999, 20.3071, 6.14188, 19.0786, 7.37044)..lineTo(18.3371, 8.11195)..moveTo(13.8881, 3.66293)..cubicTo(13.8881, 3.66293, 13.9807, 5.23862, 15.3711, 6.62894)..cubicTo(16.7614, 8.01926, 18.3371, 8.11195, 18.3371, 8.11195)..moveTo(13.8881, 3.66293)..lineTo(7.07106, 10.4799)..cubicTo(6.60933, 10.9416, 6.37846, 11.1725, 6.17992, 11.4271)..cubicTo(5.94571, 11.7273, 5.74491, 12.0522, 5.58107, 12.396)..cubicTo(5.44219, 12.6874, 5.33894, 12.9972, 5.13245, 13.6167)..lineTo(4.25745, 16.2417)..moveTo(18.3371, 8.11195)..lineTo(14.9286, 11.5204)..moveTo(4.25745, 16.2417)..lineTo(4.04356, 16.8833)..cubicTo(3.94194, 17.1882, 4.02128, 17.5243, 4.2485, 17.7515)..cubicTo(4.47573, 17.9787, 4.81182, 18.0581, 5.11667, 17.9564)..lineTo(5.75834, 17.7426)..lineTo(8.38334, 16.8675)..lineTo(8.3834, 16.8675)..cubicTo(9.00284, 16.6611, 9.31256, 16.5578, 9.60398, 16.4189)..cubicTo(9.94775, 16.2551, 10.2727, 16.0543, 10.5729, 15.8201)..cubicTo(10.8275, 15.6215, 11.0583, 15.3907, 11.5201, 14.929)..lineTo(11.5201, 14.9289)..moveTo(5.75834, 17.7426)..lineTo(4.25745, 16.2417), miter);
+}
+
+/// Solar sun-2-broken.
+void paintSun(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(7.28451, 10.3333)..cubicTo(7.10026, 10.8546, 7, 11.4156, 7, 12)..cubicTo(7, 14.7614, 9.23858, 17, 12, 17)..cubicTo(14.7614, 17, 17, 14.7614, 17, 12)..cubicTo(17, 9.23858, 14.7614, 7, 12, 7)..cubicTo(11.4156, 7, 10.8546, 7.10026, 10.3333, 7.28451), miter)
+    ..drawPath(Path()..moveTo(12, 2)..lineTo(12, 4), miter)
+    ..drawPath(Path()..moveTo(12, 20)..lineTo(12, 22), miter)
+    ..drawPath(Path()..moveTo(4, 12)..lineTo(2, 12), miter)
+    ..drawPath(Path()..moveTo(22, 12)..lineTo(20, 12), miter)
+    ..drawPath(Path()..moveTo(19.7773, 4.22217)..lineTo(17.5553, 6.25375), miter)
+    ..drawPath(Path()..moveTo(4.22266, 4.22217)..lineTo(6.44467, 6.25375), miter)
+    ..drawPath(Path()..moveTo(6.44531, 17.5557)..lineTo(4.22309, 19.7779), miter)
+    ..drawPath(Path()..moveTo(19.7773, 19.7778)..lineTo(17.5553, 17.5555), miter);
+}
+
+/// Solar logout-2-broken.
+void paintSignOut(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(15, 12)..lineTo(2, 12)..moveTo(5.5, 15)..lineTo(2, 12)..lineTo(5.5, 9), round)
+    ..drawPath(Path()..moveTo(9.00195, 7)..cubicTo(9.01406, 4.82497, 9.11051, 3.64706, 9.87889, 2.87868)..cubicTo(10.7576, 2, 12.1718, 2, 15.0002, 2)..lineTo(16.0002, 2)..cubicTo(18.8286, 2, 20.2429, 2, 21.1215, 2.87868)..cubicTo(22.0002, 3.75736, 22.0002, 5.17157, 22.0002, 8)..lineTo(22.0002, 16)..cubicTo(22.0002, 18.8284, 22.0002, 20.2426, 21.1215, 21.1213)..cubicTo(20.3531, 21.8897, 19.1752, 21.9862, 17, 21.9983)..moveTo(9.00195, 17)..cubicTo(9.01406, 19.175, 9.11051, 20.3529, 9.87889, 21.1213)..cubicTo(10.5202, 21.7626, 11.4467, 21.9359, 13, 21.9827), miter);
+}
+
+/// Solar list-broken.
+void paintList(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(20, 7)..lineTo(4, 7), miter)
+    ..drawPath(Path()..moveTo(15, 12)..lineTo(4, 12), miter)
+    ..drawPath(Path()..moveTo(9, 17)..lineTo(4, 17), miter);
+}
+
 /// Solar stethoscope-broken.
 void paintStethoscope(Canvas c, Paint miter, Paint round) {
   c..drawPath(Path()..moveTo(9, 14.2354)..lineTo(9, 17.0001)..cubicTo(9, 19.0504, 10.2341, 20.8125, 12, 21.584)..moveTo(14.8824, 22.0001)..cubicTo(16.7691, 22.0001, 18.3595, 20.7311, 18.8465, 19.0001), miter)
@@ -338,20 +381,9 @@ void paintStethoscope(Canvas c, Paint miter, Paint round) {
 }
 
 /// Solar waterdrop-broken.
-void paintBloodDrop(Canvas c, Paint miter, Paint round) {
+void paintDrop(Canvas c, Paint miter, Paint round) {
   c..drawPath(Path()..moveTo(6.1813, 19.6349)..cubicTo(7.7115, 21.103, 9.75482, 21.9995, 11.9992, 21.9995)..cubicTo(16.7433, 21.9995, 20.5892, 17.9934, 20.5892, 13.0516)..cubicTo(20.5892, 9.95962, 17.2263, 5.83273, 14.7088, 3.17644)..cubicTo(13.2185, 1.60395, 10.7799, 1.60395, 9.28953, 3.17644)..cubicTo(6.77201, 5.83273, 3.40918, 9.95962, 3.40918, 13.0516)..cubicTo(3.40918, 14.0655, 3.57105, 15.0399, 3.86933, 15.9485), miter)
     ..drawPath(Path()..moveTo(7.64209, 10.7591)..cubicTo(8.68441, 9.27182, 9.91704, 7.84888, 11.0088, 6.6875), miter);
-}
-
-/// Solar eye-broken.
-void paintEye(Canvas c, Paint miter, Paint round) {
-  c..drawPath(Path()..moveTo(9, 4.45962)..cubicTo(9.91153, 4.16968, 10.9104, 4, 12, 4)..cubicTo(16.1819, 4, 19.028, 6.49956, 20.7251, 8.70433)..cubicTo(21.575, 9.80853, 22, 10.3606, 22, 12)..cubicTo(22, 13.6394, 21.575, 14.1915, 20.7251, 15.2957)..cubicTo(19.028, 17.5004, 16.1819, 20, 12, 20)..cubicTo(7.81811, 20, 4.97196, 17.5004, 3.27489, 15.2957)..cubicTo(2.42496, 14.1915, 2, 13.6394, 2, 12)..cubicTo(2, 10.3606, 2.42496, 9.80853, 3.27489, 8.70433)..cubicTo(3.75612, 8.07914, 4.32973, 7.43025, 5, 6.82137), miter)
-    ..drawPath(Path()..moveTo(15, 12)..cubicTo(15, 13.6569, 13.6569, 15, 12, 15)..cubicTo(10.3431, 15, 9, 13.6569, 9, 12)..cubicTo(9, 10.3431, 10.3431, 9, 12, 9)..cubicTo(13.6569, 9, 15, 10.3431, 15, 12)..close(), miter);
-}
-
-/// Solar eye-closed-broken.
-void paintEyeClosed(Canvas c, Paint miter, Paint round) {
-  c..drawPath(Path()..moveTo(2, 7)..cubicTo(2, 7, 2.94141, 9.19661, 5, 11.1288)..cubicTo(6.61629, 12.6459, 8.92126, 14, 12, 14)..moveTo(22, 7)..cubicTo(22, 7, 21.0586, 9.19661, 19, 11.1288)..cubicTo(18.0872, 11.9856, 16.9547, 12.7904, 15.5872, 13.3287)..cubicTo(14.5334, 13.7435, 13.34, 14, 12, 14)..moveTo(12, 14)..lineTo(12, 16.5)..moveTo(5, 11.1288)..lineTo(3.5, 12.6288)..moveTo(15.5872, 13.3287)..lineTo(17, 15.5)..moveTo(19, 11.1288)..lineTo(20.5, 12.6288)..moveTo(8.41281, 13.3287)..lineTo(7, 15.5), miter);
 }
 
 /// Solar arrow-right-broken.

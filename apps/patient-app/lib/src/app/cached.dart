@@ -64,6 +64,9 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
   /// Whether it belongs to an account: nothing is asked without one.
   bool get personal => true;
 
+  /// Whether the server answers it while the account is being deleted.
+  bool get whileLeaving => false;
+
   /// Asks the server; the answer as plain JSON.
   Future<Json> ask();
 
@@ -82,7 +85,7 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
   @override
   Loaded<T> build() {
     final store = ref.watch(appGateProvider.select((s) => s.store));
-    final signedIn = ref.watch(sessionProvider) == SessionState.open;
+    final signedIn = _answers(ref.watch(sessionProvider));
     _run = Object();
     _asking = null;
     _store = store;
@@ -134,7 +137,11 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     ).whenComplete(() => _asking = null);
   }
 
-  bool get _signedIn => ref.read(sessionProvider) == SessionState.open;
+  bool get _signedIn => _answers(ref.read(sessionProvider));
+
+  bool _answers(SessionState session) =>
+      session == SessionState.open ||
+      (whileLeaving && session == SessionState.leaving);
 
   Future<void> _refresh(PatientStore store, Object run) async {
     if (!state.loading) {

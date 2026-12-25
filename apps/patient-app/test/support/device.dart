@@ -77,6 +77,12 @@ class FakeDevice implements PhoneLock, PhoneScreen, PaperTools {
     return PdfPage(pages: pages, picture: image);
   }
 
+  /// The words given to the share sheet.
+  final said = <String>[];
+
+  @override
+  Future<void> shareWords(String words) async => said.add(words);
+
   @override
   Future<void> share(
     Uint8List bytes, {

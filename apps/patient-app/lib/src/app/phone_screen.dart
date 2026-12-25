@@ -57,6 +57,9 @@ abstract interface class PaperTools {
     required String name,
     required String mediaType,
   });
+
+  /// Opens the phone's share sheet with [words].
+  Future<void> shareWords(String words);
 }
 
 /// The real [PaperTools].
@@ -99,6 +102,10 @@ class AndroidPaperTools implements PaperTools {
     'name': name,
     'mime': mediaType,
   });
+
+  @override
+  Future<void> shareWords(String words) =>
+      phoneChannel.invokeMethod<void>('shareWords', {'words': words});
 }
 
 /// What the phone does with a paper.

@@ -1,0 +1,67 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/screens/family/charts_screens.dart';
+import 'package:patient_app/src/screens/family/consent_screens.dart';
+import 'package:patient_app/src/screens/family/family_screen.dart';
+import 'package:patient_app/src/screens/family/person_edit_screen.dart';
+import 'package:patient_app/src/screens/family/person_screen.dart';
+import 'package:patient_app/src/screens/family/viewers_screens.dart';
+import 'package:patient_app/src/screens/start/me_screens.dart';
+import 'package:patient_app/src/screens/start/privacy_screens.dart';
+import 'package:patient_app/src/screens/start/sign_in_screen.dart';
+import 'package:patient_app/src/screens/start/welcome_screen.dart';
+
+/// Makes the router's route of a path and its screen.
+typedef MakeRoute = GoRoute Function(
+  String path,
+  Widget Function(GoRouterState state) screen,
+);
+
+/// Signing in and the first steps of an account (board `A11bStart`).
+List<GoRoute> startRoutes(MakeRoute route) => [
+  route(Routes.welcome, (_) => const WelcomeScreen()),
+  route(Routes.startPrivacy, (_) => const StartPrivacyScreen()),
+  route(Routes.privacyText, (_) => const PrivacyTextScreen()),
+  route(Routes.reconsent, (_) => const ReconsentScreen()),
+  route(Routes.signIn, (_) => const SignInScreen()),
+  route(Routes.me, (_) => const MeScreen()),
+  route(Routes.recover, (_) => const RecoverScreen()),
+  route(Routes.found, (_) => const FoundScreen()),
+  route(Routes.restore, (_) => const RestoreScreen()),
+];
+
+String _person(GoRouterState state) => state.pathParameters['personId']!;
+
+/// The family and who sees whose file (board `A11bFamily`).
+List<GoRoute> familyRoutes(MakeRoute route) => [
+  route(Routes.family, (_) => const FamilyScreen()),
+  route(Routes.familyAdd, (_) => const PersonEditScreen()),
+  route(Routes.charts, (_) => const ChartsScreen()),
+  route(
+    Routes.chart(':chartId'),
+    (state) => MatchScreen(chartId: state.pathParameters['chartId']!),
+  ),
+  route(
+    Routes.person(':personId'),
+    (state) => PersonScreen(personId: _person(state)),
+  ),
+  route(
+    Routes.personEdit(':personId'),
+    (state) => PersonEditScreen(personId: _person(state)),
+  ),
+  route(
+    Routes.consent(':personId'),
+    (state) => ConsentScreen(personId: _person(state)),
+  ),
+  route(
+    Routes.consentAtClinic(':personId'),
+    (state) => ConsentAtClinicScreen(personId: _person(state)),
+  ),
+  route(
+    Routes.consentCode(':personId'),
+    (state) => ConsentCodeScreen(personId: _person(state)),
+  ),
+  route(Routes.viewers, (_) => const ViewersScreen()),
+  route(Routes.viewersGive, (_) => const GiveConsentScreen()),
+];

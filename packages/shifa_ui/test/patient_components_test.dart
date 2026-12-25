@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
+import 'support/account_samples.dart';
 import 'support/harness.dart';
 import 'support/patient_samples.dart';
 
@@ -33,7 +34,10 @@ Future<void> _pump(
 }
 
 void main() {
-  for (final MapEntry(key: name, value: states) in samples.entries) {
+  for (final MapEntry(key: name, value: states) in {
+    ...samples,
+    ...accountSamples,
+  }.entries) {
     group(name, () {
       for (final MapEntry(key: state, value: widget) in states.entries) {
         testWidgets('$state: pressed areas are 48 dp and named', (
