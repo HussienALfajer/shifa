@@ -5,7 +5,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 ## Layout
 - `src/client.ts` — `createShellClient()`: the typed client on the app's own `/api`; each 401 `unauthorized` or `session_expired` (not a failed sign-in) emits `session-ended` with its code and the server's `reason` (`idle`, `absolute`, `ended`); other 401 codes answer the request; nothing retries; deadlines: `src/deadline.ts` (OD-242).
 - `src/session.ts` — the `['session']` query (a 401 is "signed out", never cached), `watchFocus()`, `signOut()` (announces to the other tabs, `src/tabs.ts`, which ask the server before leaving).
-- `src/guard.ts` — `decideRoute()`, the one decision of every route's `beforeLoad` (MFA owed → `/mfa`; clinic web without a clinic → `/choose`); `src/router.tsx` builds the routes and the mid-session rule (401 with a known session → cache cleared → `/sign-in?reason=`).
+- `src/guard.ts` — `decideRoute()`, the one decision of every route's `beforeLoad` (MFA owed → `/mfa`; no clinic → `/choose`); `src/router.tsx` builds the routes and the mid-session rule (401 with a known session → cache cleared → `/sign-in?reason=`).
 - The router drops every cached query but the session when the person, session, clinic or branch changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`).
 - `src/idle-timer.ts` (pure, fake-clock tests, the server's clock) and `src/use-idle.tsx`: `IdleBoundary` at the root runs it for every page and draws `src/idle-dialog.tsx`; pages read `useIdleView()`.
 - `src/auth/` — signed-out screens (A-01-07): `sign-in-notice.tsx` (`?reason=`), `setup-link.tsx` (`/setup`, the token from the fragment, removed at once, sent in bodies only), `mfa.tsx` (challenge or enrolment, then `recovery-codes.tsx`), `lock.ts`, `me.ts` (GET /me).
@@ -17,7 +17,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/clinical/`: `visit/note-saver.ts` alone saves a note; reads audited, a chart's once an opening (`chart/data.ts`). `files/upload-queue.ts` alone sends a file; links in memory only. `device/` (ADR-0057): what waits; its key in memory only. `prescription/draft-saver.ts`, `reports/report-saver.ts` alone save a draft.
 - `src/voice/` (A-10-05): `player.ts` says `onEnd` only when heard whole. `src/admin/voice-packs/send-pack.ts` alone sends a pack.
 - `src/messaging/` (A-09): the link QR, codes and phones in component state only; `proof.tsx` alone proves a phone.
-- `src/online-requests/` (A-11a-05): comparing charts is audited: read once open.
+- `src/online-requests/` (A-11a-05): comparing charts is audited: read once.
 - `src/reporting/` (A-12): the server's figures only. `src/clinic-export/`: password and parts in memory only.
 - `src/public-page/`, `src/verification/`, `src/admin/verification/` (A-11a): a paper is viewed, never kept; no name in a URL.
 - `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
