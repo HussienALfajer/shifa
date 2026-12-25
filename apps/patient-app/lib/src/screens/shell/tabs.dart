@@ -44,18 +44,6 @@ class SearchTab extends StatelessWidget {
   );
 }
 
-/// «ملفي». Its content is A-11b-06's.
-class FileTab extends StatelessWidget {
-  /// The fourth tab.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => TabFrame(
-    title: context.words.patientAppTabFile,
-    child: const NotYet(glyph: ShifaGlyphs.document),
-  );
-}
-
 /// «حسابي»: for now what the app is made of; the rest is A-11b-05's.
 class AccountTab extends StatelessWidget {
   /// The fifth tab.

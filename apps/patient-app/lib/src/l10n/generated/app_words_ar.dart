@@ -1494,7 +1494,7 @@ class AppWordsAr extends AppWords {
   @override
   String patientFileAskMedicines({required String name, required String sex}) {
     String _temp0 = intl.Intl.selectLogic(sex, {
-      'female': 'هل تأخذ $name دواء بانتظام الآن؟',
+      'f': 'هل تأخذ $name دواء بانتظام الآن؟',
       'other': 'هل يأخذ $name دواء بانتظام الآن؟',
     });
     return '$_temp0';
@@ -1525,7 +1525,7 @@ class AppWordsAr extends AppWords {
   @override
   String patientFileClosedAsk({required String sex}) {
     String _temp0 = intl.Intl.selectLogic(sex, {
-      'female': 'اطلب موافقتها',
+      'f': 'اطلب موافقتها',
       'other': 'اطلب موافقته',
     });
     return '$_temp0';
@@ -1540,7 +1540,7 @@ class AppWordsAr extends AppWords {
   @override
   String patientFileClosedText({required String sex}) {
     String _temp0 = intl.Intl.selectLogic(sex, {
-      'female': 'ترى مواعيدها. أوراقها تُفتح حين توافق هي.',
+      'f': 'ترى مواعيدها. أوراقها تُفتح حين توافق هي.',
       'other': 'ترى مواعيده. أوراقه تُفتح حين يوافق هو.',
     });
     return '$_temp0';
@@ -1619,9 +1619,6 @@ class AppWordsAr extends AppWords {
   String get patientFileExampleMedicine => 'مثال: دواء الضغط';
 
   @override
-  String get patientFileFailedTitle => 'لم نصل إلى ملفك';
-
-  @override
   String get patientFileFetching =>
       'ننزّل الورقة ونتأكد أنها كما أصدرتها العيادة.';
 
@@ -1637,13 +1634,6 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientFileGoneTitle => 'لم تعد هذه الورقة ظاهرة';
-
-  @override
-  String get patientFileGuestText =>
-      'تجتمع هنا أوراقك وأوراق عائلتك من كل العيادات.';
-
-  @override
-  String get patientFileGuestTitle => 'ادخل لترى ملفك الطبي';
 
   @override
   String get patientFileHealthAllergies => 'الحساسية';

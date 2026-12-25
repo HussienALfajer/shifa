@@ -2004,7 +2004,7 @@ abstract class AppWords {
   /// patientFile.askMedicines
   ///
   /// In ar, this message translates to:
-  /// **'{sex, select, female {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}'**
+  /// **'{sex, select, f {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}'**
   String patientFileAskMedicines({required String name, required String sex});
 
   /// patientFile.bookFollowUp
@@ -2052,7 +2052,7 @@ abstract class AppWords {
   /// patientFile.closedAsk
   ///
   /// In ar, this message translates to:
-  /// **'{sex, select, female {اطلب موافقتها} other {اطلب موافقته}}'**
+  /// **'{sex, select, f {اطلب موافقتها} other {اطلب موافقته}}'**
   String patientFileClosedAsk({required String sex});
 
   /// patientFile.closedOwnText
@@ -2070,7 +2070,7 @@ abstract class AppWords {
   /// patientFile.closedText
   ///
   /// In ar, this message translates to:
-  /// **'{sex, select, female {ترى مواعيدها. أوراقها تُفتح حين توافق هي.} other {ترى مواعيده. أوراقه تُفتح حين يوافق هو.}}'**
+  /// **'{sex, select, f {ترى مواعيدها. أوراقها تُفتح حين توافق هي.} other {ترى مواعيده. أوراقه تُفتح حين يوافق هو.}}'**
   String patientFileClosedText({required String sex});
 
   /// patientFile.closedTitle
@@ -2154,12 +2154,6 @@ abstract class AppWords {
   /// **'مثال: دواء الضغط'**
   String get patientFileExampleMedicine;
 
-  /// patientFile.failedTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'لم نصل إلى ملفك'**
-  String get patientFileFailedTitle;
-
   /// patientFile.fetching
   ///
   /// In ar, this message translates to:
@@ -2189,18 +2183,6 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لم تعد هذه الورقة ظاهرة'**
   String get patientFileGoneTitle;
-
-  /// patientFile.guestText
-  ///
-  /// In ar, this message translates to:
-  /// **'تجتمع هنا أوراقك وأوراق عائلتك من كل العيادات.'**
-  String get patientFileGuestText;
-
-  /// patientFile.guestTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'ادخل لترى ملفك الطبي'**
-  String get patientFileGuestTitle;
 
   /// patientFile.healthAllergies
   ///

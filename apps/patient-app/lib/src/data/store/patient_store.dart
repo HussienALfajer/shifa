@@ -112,6 +112,16 @@ class PatientStore {
         [part.path, kind, id, jsonEncode(body), _millis(_now())],
       );
 
+  /// Erases one answer: what a clinic took back.
+  Future<void> removeDoc(StorePart part, String kind, String id) async {
+    await _db.customStatement(
+      'DELETE FROM doc WHERE part = ? AND kind = ? AND id = ?',
+      [part.path, kind, id],
+    );
+    await _forgetJournal();
+    _changed({kind});
+  }
+
   /// The kept [id] of [kind] in [part], or null.
   Future<StoredDoc?> doc(StorePart part, String kind, String id) async {
     final row = await _db

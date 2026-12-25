@@ -73,6 +73,13 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
   /// The app's own model of what [ask] or the store gave.
   T read(Json json);
 
+  /// The copy on the phone, as [ask] would answer it.
+  Future<StoredDoc?> kept(PatientStore store) => store.doc(part, kind, docId);
+
+  /// Keeps an answer for [kept].
+  Future<void> keep(PatientStore store, Json json) =>
+      store.putDoc(part, kind, docId, json);
+
   /// After an answer was kept.
   Future<void> answered(T value, PatientStore store) async {}
 
@@ -117,7 +124,7 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
 
   Future<(T, DateTime)?> _kept(PatientStore store) async {
     try {
-      final doc = await store.doc(part, kind, docId);
+      final doc = await kept(store);
       return doc == null ? null : (read(doc.body), doc.savedAt);
     } on Object {
       // Kept by a version that wrote it otherwise, or the store just closed:
@@ -169,7 +176,7 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     final value = read(json);
     state = Loaded(value: value, savedAt: ref.read(nowProvider)());
     try {
-      await store.putDoc(part, kind, docId, json);
+      await keep(store, json);
       if (_current(run)) await answered(value, store);
     } on Object {
       // The session ended meanwhile: the store is closed, and so is this.

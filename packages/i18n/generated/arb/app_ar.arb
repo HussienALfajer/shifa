@@ -1745,7 +1745,7 @@
       }
     }
   },
-  "patientFileAskMedicines": "{sex, select, female {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}",
+  "patientFileAskMedicines": "{sex, select, f {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}",
   "@patientFileAskMedicines": {
     "description": "patientFile.askMedicines",
     "placeholders": {
@@ -1785,7 +1785,7 @@
   "@patientFileCancelledTitle": {
     "description": "patientFile.cancelledTitle"
   },
-  "patientFileClosedAsk": "{sex, select, female {اطلب موافقتها} other {اطلب موافقته}}",
+  "patientFileClosedAsk": "{sex, select, f {اطلب موافقتها} other {اطلب موافقته}}",
   "@patientFileClosedAsk": {
     "description": "patientFile.closedAsk",
     "placeholders": {
@@ -1802,7 +1802,7 @@
   "@patientFileClosedOwnTitle": {
     "description": "patientFile.closedOwnTitle"
   },
-  "patientFileClosedText": "{sex, select, female {ترى مواعيدها. أوراقها تُفتح حين توافق هي.} other {ترى مواعيده. أوراقه تُفتح حين يوافق هو.}}",
+  "patientFileClosedText": "{sex, select, f {ترى مواعيدها. أوراقها تُفتح حين توافق هي.} other {ترى مواعيده. أوراقه تُفتح حين يوافق هو.}}",
   "@patientFileClosedText": {
     "description": "patientFile.closedText",
     "placeholders": {
@@ -1894,10 +1894,6 @@
   "@patientFileExampleMedicine": {
     "description": "patientFile.exampleMedicine"
   },
-  "patientFileFailedTitle": "لم نصل إلى ملفك",
-  "@patientFileFailedTitle": {
-    "description": "patientFile.failedTitle"
-  },
   "patientFileFetching": "ننزّل الورقة ونتأكد أنها كما أصدرتها العيادة.",
   "@patientFileFetching": {
     "description": "patientFile.fetching"
@@ -1917,14 +1913,6 @@
   "patientFileGoneTitle": "لم تعد هذه الورقة ظاهرة",
   "@patientFileGoneTitle": {
     "description": "patientFile.goneTitle"
-  },
-  "patientFileGuestText": "تجتمع هنا أوراقك وأوراق عائلتك من كل العيادات.",
-  "@patientFileGuestText": {
-    "description": "patientFile.guestText"
-  },
-  "patientFileGuestTitle": "ادخل لترى ملفك الطبي",
-  "@patientFileGuestTitle": {
-    "description": "patientFile.guestTitle"
   },
   "patientFileHealthAllergies": "الحساسية",
   "@patientFileHealthAllergies": {

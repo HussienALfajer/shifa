@@ -1,0 +1,300 @@
+import 'package:api_client_dart/api_client_dart.dart' as api;
+import 'package:flutter/foundation.dart';
+
+/// What a paper is.
+enum PaperKind {
+  /// «وصفة طبية».
+  prescription,
+
+  /// «إجازة مرضية».
+  leave,
+
+  /// «تقرير طبي».
+  report,
+
+  /// «إحالة إلى طبيب».
+  referral,
+
+  /// «ملخص الزيارة»: words, not a file.
+  summary,
+
+  /// A picture or a document the clinic added.
+  attachment,
+}
+
+/// A paper of «ملفي» as the list shows it.
+@immutable
+class Paper {
+  /// The paper [id].
+  const new({
+    required this.id,
+    required this.kind,
+    required this.personId,
+    required this.clinicName,
+    required this.day,
+    this.title,
+    this.doctorName,
+    this.fresh = false,
+    this.cancelled = false,
+    this.replacedBy,
+    this.editedAt,
+  });
+
+  /// From the server's model.
+  factory of(api.Paper paper) => Paper(
+    id: paper.id,
+    kind: _kindOf(paper.kind),
+    title: paper.title,
+    personId: paper.personId,
+    clinicName: paper.clinicName,
+    doctorName: paper.doctorName,
+    day: _dayOf(paper.date),
+    fresh: paper.isNew,
+    cancelled: paper.state == api.MyPaperState.cancelled,
+    replacedBy: paper.replacedBy,
+    editedAt: paper.editedAt,
+  );
+
+  /// Its id.
+  final String id;
+
+  /// What it is.
+  final PaperKind kind;
+
+  /// An attachment's own name.
+  final String? title;
+
+  /// Whose it is.
+  final String personId;
+
+  /// Where it was issued.
+  final String clinicName;
+
+  /// Who issued it; null of an attachment that no doctor added.
+  final String? doctorName;
+
+  /// The clinic's day it was issued; only its date is meant.
+  final DateTime day;
+
+  /// Not opened yet in the version it has now.
+  final bool fresh;
+
+  /// Void: it stays, marked.
+  final bool cancelled;
+
+  /// The paper that took a void one's place.
+  final String? replacedBy;
+
+  /// When a summary was last changed after it was sent.
+  final DateTime? editedAt;
+}
+
+/// The file of a paper.
+@immutable
+class PaperFile {
+  /// A file whose bytes have the hash [sha256].
+  const new({
+    required this.mediaType,
+    required this.sha256,
+    required this.canShare,
+  });
+
+  /// `application/pdf`, `image/jpeg`.
+  final String mediaType;
+
+  /// Of the exact bytes; null while the clinic's server still makes them.
+  final String? sha256;
+
+  /// Not of a void paper.
+  final bool canShare;
+
+  /// Whether it is a picture, not a document.
+  bool get isPicture => mediaType.startsWith('image/');
+}
+
+/// A line of a prescription, as the pharmacist reads it.
+@immutable
+class MedicineLine {
+  /// The medicine [name].
+  const new({
+    required this.name,
+    required this.directions,
+    this.strength,
+    this.form,
+    this.quantity,
+  });
+
+  /// «Paracetamol».
+  final String name;
+
+  /// «500 mg».
+  final String? strength;
+
+  /// «حبوب».
+  final String? form;
+
+  /// «حبة كل 8 ساعات».
+  final String directions;
+
+  /// How many.
+  final int? quantity;
+}
+
+/// A part of a visit's summary.
+enum SummaryPart {
+  /// «ما وجده الطبيب».
+  found,
+
+  /// «ما عليك فعله».
+  todo,
+
+  /// «المراجعة».
+  followUp,
+}
+
+/// What a doctor wrote for the patient after a visit.
+@immutable
+class VisitSummary {
+  /// Its three parts, and what [changed] since it was first sent.
+  const new({
+    required this.found,
+    required this.todo,
+    required this.followUp,
+    this.changed = const [],
+  });
+
+  /// What the doctor found.
+  final String found;
+
+  /// What the patient should do.
+  final String todo;
+
+  /// When to come again.
+  final String followUp;
+
+  /// The parts that were changed, with what they said before.
+  final List<({SummaryPart part, String before})> changed;
+}
+
+/// One paper, opened.
+@immutable
+class OpenedPaper {
+  /// Everything about [paper].
+  const new({
+    required this.paper,
+    this.number,
+    this.clinicPhone,
+    this.file,
+    this.lines = const [],
+    this.summary,
+  });
+
+  /// From the server's model.
+  factory of(api.PaperDetail detail) => OpenedPaper(
+    paper: Paper(
+      id: detail.id,
+      kind: _kindOf(detail.kind),
+      title: detail.title,
+      personId: detail.personId,
+      clinicName: detail.clinicName,
+      doctorName: detail.doctorName,
+      day: _dayOf(detail.date),
+      fresh: detail.isNew,
+      cancelled: detail.state == api.MyPaperState.cancelled,
+      replacedBy: detail.replacedBy,
+      editedAt: detail.editedAt,
+    ),
+    number: detail.number,
+    clinicPhone: detail.clinicPhone,
+    file: switch (detail.file) {
+      null => null,
+      final file => PaperFile(
+        mediaType: file.mime.toJson(),
+        sha256: file.sha256,
+        canShare: file.canShare,
+      ),
+    },
+    lines: [
+      for (final line in detail.lines)
+        MedicineLine(
+          name: line.name,
+          strength: line.strength,
+          form: line.form,
+          directions: line.directions,
+          quantity: line.quantity,
+        ),
+    ],
+    summary: switch (detail.summary) {
+      null => null,
+      final words => VisitSummary(
+        found: words.found,
+        todo: words.todo,
+        followUp: words.followUp,
+        changed: [
+          for (final change in words.changed)
+            (
+              part: switch (change.field) {
+                api.SummaryField.found => SummaryPart.found,
+                api.SummaryField.todo => SummaryPart.todo,
+                api.SummaryField.followUp => SummaryPart.followUp,
+              },
+              before: change.before,
+            ),
+        ],
+      ),
+    },
+  );
+
+  /// The paper.
+  final Paper paper;
+
+  /// «2026-000123».
+  final String? number;
+
+  /// Where the clinic answers.
+  final String? clinicPhone;
+
+  /// Null of a summary.
+  final PaperFile? file;
+
+  /// Of a prescription.
+  final List<MedicineLine> lines;
+
+  /// Of a summary.
+  final VisitSummary? summary;
+}
+
+/// Everything clinics released to the account.
+@immutable
+class PaperList {
+  /// The [items], newest first.
+  const new({
+    required this.items,
+    this.closed = const {},
+    this.failed = const [],
+    this.kept = const {},
+  });
+
+  /// The papers, newest first, over every clinic.
+  final List<Paper> items;
+
+  /// People with a chart whose file is not open.
+  final Set<String> closed;
+
+  /// Clinics that did not answer: of theirs, only what the phone kept.
+  final List<String> failed;
+
+  /// The papers that open without a connection.
+  final Set<String> kept;
+}
+
+PaperKind _kindOf(api.MyPaperKind kind) => switch (kind) {
+  api.MyPaperKind.prescription => PaperKind.prescription,
+  api.MyPaperKind.sickLeave => PaperKind.leave,
+  api.MyPaperKind.report => PaperKind.report,
+  api.MyPaperKind.referral => PaperKind.referral,
+  api.MyPaperKind.summary => PaperKind.summary,
+  api.MyPaperKind.attachment => PaperKind.attachment,
+};
+
+DateTime _dayOf(String date) => DateTime.parse('${date}T00:00:00Z');

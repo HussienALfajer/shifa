@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/account_routes.dart';
+import 'package:patient_app/src/app/file_routes.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/screens/account/about_screen.dart';
 import 'package:patient_app/src/screens/account/licences_screen.dart';
+import 'package:patient_app/src/screens/file/file_screen.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
 import 'package:patient_app/src/screens/shell/tabs.dart';
 import 'package:patient_app/src/screens/system/gate_screens.dart';
@@ -84,6 +86,7 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
       _route(Routes.inbox, (_) => const InboxScreen()),
       ...startRoutes(_route),
       ...familyRoutes(_route),
+      ...fileRoutes(_route),
       _route(Routes.opening, (_) => const OpeningScreen()),
       _route(Routes.failed, (_) => const FailedScreen()),
       _route(Routes.update, (_) => const UpdateScreen()),
