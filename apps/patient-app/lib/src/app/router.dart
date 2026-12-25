@@ -5,6 +5,7 @@ import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/screens/account/about_screen.dart';
+import 'package:patient_app/src/screens/account/account_screen.dart';
 import 'package:patient_app/src/screens/account/licences_screen.dart';
 import 'package:patient_app/src/screens/appointments/appointments_screen.dart';
 import 'package:patient_app/src/screens/home/home_screen.dart';
@@ -71,7 +72,7 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
           _tab(Routes.appointments, const AppointmentsScreen()),
           _tab(Routes.search, const SearchScreen()),
           _tab(Routes.file, const FileTab()),
-          _tab(Routes.account, const AccountTab(), [
+          _tab(Routes.account, const AccountScreen(), [
             _route('about', (_) => const AboutScreen(), [
               _route('licences', (_) => const LicencesScreen(), [
                 _route(
@@ -84,7 +85,7 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
           ]),
         ],
       ),
-      _route(Routes.inbox, (_) => const InboxScreen()),
+      ...settingsRoutes(_route),
       ...startRoutes(_route),
       ...familyRoutes(_route),
       ...doctorRoutes(_route),

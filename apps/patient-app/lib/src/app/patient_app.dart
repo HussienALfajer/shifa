@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -8,9 +10,12 @@ import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/gate_state.dart';
+import 'package:patient_app/src/app/look.dart';
 import 'package:patient_app/src/app/router.dart';
 import 'package:patient_app/src/app/start.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:patient_app/src/notices/hearing.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 /// The app: Arabic, right to left, light or dark as the phone is, its text as
@@ -36,6 +41,7 @@ class _PatientAppState extends ConsumerState<PatientApp> {
     initialLocation: widget.initialLocation,
   );
   late final AppLifecycleListener _life;
+  late final Hearing _hearing;
 
   @override
   void initState() {
@@ -49,7 +55,21 @@ class _PatientAppState extends ConsumerState<PatientApp> {
       )
       // Alive as long as the app is, whichever screen is open.
       ..listenManual(onlineProvider, (_, _) {})
-      ..listenManual(fileLockProvider, (_, _) {});
+      ..listenManual(fileLockProvider, (_, _) {})
+      ..listenManual(thisPhoneProvider, (_, _) {});
+    _hearing = Hearing(ref.read, _open);
+  }
+
+  /// Opens [way] from a notification, over the screen that is there.
+  void _open(String way) {
+    if (!mounted) return;
+    final at = _router.state.uri.toString();
+    if (at == way) return;
+    if (ref.read(appGateProvider).gate is GateOpen) {
+      unawaited(_router.push(way));
+    } else {
+      _router.go(way);
+    }
   }
 
   void _left() {
@@ -66,6 +86,7 @@ class _PatientAppState extends ConsumerState<PatientApp> {
 
   @override
   void dispose() {
+    _hearing.stop();
     _life.dispose();
     _router.dispose();
     _entry.dispose();
@@ -74,7 +95,9 @@ class _PatientAppState extends ConsumerState<PatientApp> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final look =
+        ref.watch(lookProvider) ?? MediaQuery.platformBrightnessOf(context);
+    final dark = look == Brightness.dark;
     final theme = dark ? ShifaThemeData.dark() : ShifaThemeData.light();
     return ShifaTheme(
       data: theme,

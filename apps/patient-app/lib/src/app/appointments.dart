@@ -154,27 +154,44 @@ class AppointmentNotifier extends CachedNotifier<AppointmentDetail> {
 
   /// It is kept once, in the list and on the home, and leaves with them.
   @override
-  Future<StoredDoc?> kept(PatientStore store) async {
-    for (final (kind, lists) in const [
-      (AppointmentsNotifier.keptAs, ['upcoming', 'past']),
-      ('home', ['upcoming']),
-    ]) {
-      final doc = await store.doc(const AccountPart(), kind, 'all');
-      for (final list in lists) {
-        if (doc?.body[list] case final List<Object?> items) {
-          for (final item in items) {
-            if (item is Json && item['id'] == id) {
-              return StoredDoc(id: id, body: item, savedAt: doc!.savedAt);
-            }
+  Future<StoredDoc?> kept(PatientStore store) => _keptAppointment(store, id);
+
+  @override
+  Future<void> keep(PatientStore store, Json json) async {}
+}
+
+/// The appointment [id] as a list or the home keeps it.
+Future<StoredDoc?> _keptAppointment(PatientStore store, String id) async {
+  for (final (kind, lists) in const [
+    (AppointmentsNotifier.keptAs, ['upcoming', 'past']),
+    ('home', ['upcoming', 'turns']),
+  ]) {
+    final doc = await store.doc(const AccountPart(), kind, 'all');
+    for (final list in lists) {
+      if (doc?.body[list] case final List<Object?> items) {
+        for (final entry in items) {
+          // One of today stands beside its turn.
+          final item = entry is Json && list == 'turns'
+              ? entry['appointment']
+              : entry;
+          if (item is Json && item['id'] == id) {
+            return StoredDoc(id: id, body: item, savedAt: doc!.savedAt);
           }
         }
       }
     }
+  }
+  return null;
+}
+
+/// See [_keptAppointment]; for a notification, which no screen stands behind.
+Future<Appointment?> keptAppointment(PatientStore store, String id) async {
+  try {
+    final doc = await _keptAppointment(store, id);
+    return doc == null ? null : Appointment.fromJson(doc.body);
+  } on Object {
     return null;
   }
-
-  @override
-  Future<void> keep(PatientStore store, Json json) async {}
 }
 
 /// The appointments that are over, of one person or of all.

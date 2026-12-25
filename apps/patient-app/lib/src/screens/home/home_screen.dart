@@ -9,6 +9,7 @@ import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/data/appointments/appointment.dart';
 import 'package:patient_app/src/data/appointments/appointment_lists.dart';
 import 'package:patient_app/src/screens/appointments/appointments_screen.dart';
@@ -54,6 +55,7 @@ class HomeScreen extends ConsumerWidget {
             const Shapes(count: 2)
         else ...[
           if (loaded.stale) AsOf(loaded, now: ref.read(nowProvider)()),
+          if (_deaf(ref.watch(thisPhoneProvider), home)) const _Deaf(),
           if (home.missing.isNotEmpty) MissingClinics(home.missing),
           for (final today in home.turns)
             TodayCard(today, old: old, key: ValueKey(today.appointment.id)),
@@ -67,6 +69,12 @@ class HomeScreen extends ConsumerWidget {
     if (!(live ?? false)) return page;
     return Live(onMoved: () => unawaited(notifier.refresh()), child: page);
   }
+
+  /// The phone would not ring, and something is coming, or the patient said no
+  /// before.
+  static bool _deaf(PhoneNotices notices, HomeNow home) =>
+      notices.off &&
+      (notices.asked || home.turns.isNotEmpty || home.coming.isNotEmpty);
 
   static List<Widget> _next(BuildContext context, WidgetRef ref, HomeNow home) {
     final words = context.words;
@@ -193,5 +201,25 @@ class HomeScreen extends ConsumerWidget {
           glyph: ShifaGlyphs.calendarAdd,
         ),
     ];
+  }
+}
+
+/// «الإشعارات متوقفة».
+class _Deaf extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    return ShifaNotice(
+      tone: ShifaStatusTone.warning,
+      glyph: ShifaGlyphs.bell,
+      title: words.patientAppHomeOffTitle,
+      text: words.patientAppHomeOffText,
+      action: ShifaButton(
+        label: words.patientAppHomeOffTurnOn,
+        onPressed: () => unawaited(context.push(Routes.notices)),
+      ),
+    );
   }
 }

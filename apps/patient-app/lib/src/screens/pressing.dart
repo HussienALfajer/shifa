@@ -16,6 +16,9 @@ String errorWords(AppWords words, AppError error) => switch (error) {
   _ => words.patientAppErrorText,
 };
 
+/// Whether the server answered that it cannot now.
+bool isDown(AppError error) => error is ServerError;
+
 /// Whether the server refused with [code].
 bool isRefused(AppError error, String code) =>
     error is RefusedError && error.code == code;

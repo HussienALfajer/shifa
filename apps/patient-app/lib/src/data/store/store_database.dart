@@ -88,6 +88,8 @@ DatabaseSetup _setup(String pragmaKey) => (db) {
     ..execute(pragmaKey)
     // The first read: a wrong key fails here, not on a patient's screen.
     ..select('SELECT count(*) FROM sqlite_master')
+    // A push may open it for a moment beside the app: one waits for the other.
+    ..execute('PRAGMA busy_timeout = 5000')
     ..execute('PRAGMA journal_mode = WAL')
     // What is erased is overwritten, not left in free pages.
     ..execute('PRAGMA secure_delete = ON');

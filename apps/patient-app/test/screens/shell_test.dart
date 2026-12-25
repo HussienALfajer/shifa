@@ -13,6 +13,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
+import '../support/shots.dart';
 import '../support/store.dart';
 
 const tabs = ['الرئيسية', 'مواعيدي', 'بحث', 'ملفي', 'حسابي'];
@@ -77,8 +78,7 @@ void main() {
       await signedInApp().pump(tester);
       await tester.tap(tab('حسابي'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('عن التطبيق'));
-      await tester.pumpAndSettle();
+      await press(tester, 'عن التطبيق');
       await tester.tap(tab('بحث'));
       await tester.pumpAndSettle();
       await tester.tap(tab('حسابي'));

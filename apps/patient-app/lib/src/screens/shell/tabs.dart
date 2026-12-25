@@ -1,7 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
-import 'package:patient_app/src/app/routes.dart';
-import 'package:patient_app/src/screens/shell/bell.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -15,33 +12,6 @@ class FileTab extends StatelessWidget {
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppTabFile,
     child: const NotYet(glyph: ShifaGlyphs.document),
-  );
-}
-
-/// «حسابي»: for now what the app is made of; the rest is A-11b-05's.
-class AccountTab extends StatelessWidget {
-  /// The fifth tab.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => TabFrame(
-    title: context.words.patientAppTabAccount,
-    actions: const [InboxBell()],
-    child: Column(
-      spacing: context.shifa.spacing.space6,
-      children: [
-        const NotYet(glyph: ShifaGlyphs.person),
-        ShifaRowList(
-          rows: [
-            ShifaRow(
-              title: context.words.patientAppAboutTitle,
-              leading: const ShifaIconBox(ShifaGlyphs.info),
-              onPressed: () => context.go(Routes.about),
-            ),
-          ],
-        ),
-      ],
-    ),
   );
 }
 
@@ -60,38 +30,4 @@ class NotYet extends StatelessWidget {
     title: context.words.patientAppNotYetTitle,
     text: context.words.patientAppNotYetText,
   );
-}
-
-/// «الإشعارات», under the bell. Its content is A-11b-05's.
-class InboxScreen extends StatelessWidget {
-  /// The inbox.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final spacing = context.shifa.spacing;
-    return Column(
-      children: [
-        ShifaAppBar(
-          title: words.patientAppInboxTitle,
-          backLabel: words.patientAppBack,
-          onBack: () => context.pop(),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: spacing.space4,
-              vertical: spacing.space5,
-            ),
-            child: ShifaEmptyState(
-              glyph: ShifaGlyphs.bell,
-              title: words.patientAppNotYetTitle,
-              text: words.patientAppNotificationsNotYetText,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

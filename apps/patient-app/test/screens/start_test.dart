@@ -141,6 +141,8 @@ void main() {
       await press(tester, 'متابعة');
       expect(find.text('وجدنا ملفين على رقمك'), findsOneWidget);
       await press(tester, 'ليس الآن');
+      expect(find.text('تقفل ملفك الطبي ببصمتك؟'), findsOneWidget);
+      await press(tester, 'ليس الآن');
       expect(find.byType(ShifaTabBar), findsOneWidget);
     });
 

@@ -49,19 +49,10 @@ abstract final class ShifaTokens {
   static const double radiusFull = 9999;
   static const double borderWidthThin = 1;
   static const double borderWidthThick = 2;
-  static const List<String> fontFamilySans = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> fontFamilySans = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const List<String> fontFamilySerif = ['Noto Naskh Arabic', 'serif'];
   static const List<String> fontFamilyMono = ['ui-monospace', 'monospace'];
-  static const List<String> fontFamilyVazirmatn = [
-    'Vazirmatn',
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> fontFamilyVazirmatn = ['Vazirmatn', 'Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const int fontWeightRegular = 400;
   static const int fontWeightMedium = 500;
   static const int fontWeightSemibold = 600;
@@ -82,18 +73,10 @@ abstract final class ShifaTokens {
   static const double fontLineHeightTight = 1.3;
   static const double fontLineHeightNormal = 1.6;
   static const double fontLineHeightRelaxed = 1.8;
-  static const List<ShifaShadowLayer> elevation1 = [
-    (color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0),
-  ];
-  static const List<ShifaShadowLayer> elevation2 = [
-    (color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2),
-  ];
-  static const List<ShifaShadowLayer> elevation3 = [
-    (color: Color(0x291D2A26), dx: 0, dy: 8, blur: 20, spread: -4),
-  ];
-  static const List<ShifaShadowLayer> elevationFocus = [
-    (color: Color(0x3D1F6F5C), dx: 0, dy: 0, blur: 0, spread: 4),
-  ];
+  static const List<ShifaShadowLayer> elevation1 = [(color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0)];
+  static const List<ShifaShadowLayer> elevation2 = [(color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2)];
+  static const List<ShifaShadowLayer> elevation3 = [(color: Color(0x291D2A26), dx: 0, dy: 8, blur: 20, spread: -4)];
+  static const List<ShifaShadowLayer> elevationFocus = [(color: Color(0x3D1F6F5C), dx: 0, dy: 0, blur: 0, spread: 4)];
   static const Duration motionDurationFast = Duration(milliseconds: 150);
   static const Duration motionDurationBase = Duration(milliseconds: 200);
   static const Duration motionDurationSlow = Duration(milliseconds: 240);
@@ -130,19 +113,10 @@ abstract final class ShifaTokens {
   static const double sizeIconSm = 20;
   static const double sizeIconMd = 24;
   static const double gapInline = 8;
-  static const List<String> textFamilyUi = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textFamilyUi = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const List<String> textFamilyReading = ['Noto Naskh Arabic', 'serif'];
   static const List<String> textFamilyCode = ['ui-monospace', 'monospace'];
-  static const List<String> textFamilyPrint = [
-    'Vazirmatn',
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textFamilyPrint = ['Vazirmatn', 'Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textSizeCaption = 12;
   static const double textSizeBodyLg = 18;
   static const double textSizeHeadingSm = 20;
@@ -156,111 +130,56 @@ abstract final class ShifaTokens {
   static const double textLeadingBody = 1.6;
   static const double textLeadingHeading = 1.3;
   static const double textLeadingReading = 1.8;
-  static const List<String> textStyleTitleDisplayFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleTitleDisplayFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleTitleDisplaySize = 44;
   static const int textStyleTitleDisplayWeight = 700;
   static const double textStyleTitleDisplayLeading = 1.3;
-  static const List<String> textStyleTitleLgFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleTitleLgFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleTitleLgSize = 31;
   static const int textStyleTitleLgWeight = 600;
   static const double textStyleTitleLgLeading = 1.3;
-  static const List<String> textStyleTitleMdFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleTitleMdFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleTitleMdSize = 25;
   static const int textStyleTitleMdWeight = 600;
   static const double textStyleTitleMdLeading = 1.3;
-  static const List<String> textStyleTitleSmFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleTitleSmFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleTitleSmSize = 20;
   static const int textStyleTitleSmWeight = 600;
   static const double textStyleTitleSmLeading = 1.3;
-  static const List<String> textStyleTurnNumberFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleTurnNumberFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleTurnNumberSize = 88;
   static const int textStyleTurnNumberWeight = 700;
   static const double textStyleTurnNumberLeading = 1;
-  static const List<String> textStyleCallNumberFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleCallNumberFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleCallNumberSize = 120;
   static const int textStyleCallNumberWeight = 700;
   static const double textStyleCallNumberLeading = 1;
-  static const List<String> textStyleCallTitleFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleCallTitleFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleCallTitleSize = 31;
   static const int textStyleCallTitleWeight = 600;
   static const double textStyleCallTitleLeading = 1.35;
-  static const List<String> textStyleLabelMdFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleLabelMdFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const int textStyleLabelMdWeight = 500;
   static const double textStyleLabelMdLeading = 1.3;
-  static const List<String> textStyleLabelSmFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleLabelSmFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleLabelSmSize = 14;
   static const int textStyleLabelSmWeight = 500;
   static const double textStyleLabelSmLeading = 1.3;
-  static const List<String> textStyleParagraphLgFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleParagraphLgFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleParagraphLgSize = 18;
   static const int textStyleParagraphLgWeight = 400;
   static const double textStyleParagraphLgLeading = 1.6;
-  static const List<String> textStyleParagraphMdFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleParagraphMdFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const int textStyleParagraphMdWeight = 400;
   static const double textStyleParagraphMdLeading = 1.6;
-  static const List<String> textStyleParagraphDataFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleParagraphDataFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const int textStyleParagraphDataWeight = 400;
   static const double textStyleParagraphDataLeading = 1.6;
-  static const List<String> textStyleParagraphCaptionFamily = [
-    'Shifa Sans Arabic',
-    'system-ui',
-    'sans-serif',
-  ];
+  static const List<String> textStyleParagraphCaptionFamily = ['Shifa Sans Arabic', 'system-ui', 'sans-serif'];
   static const double textStyleParagraphCaptionSize = 12;
   static const int textStyleParagraphCaptionWeight = 400;
   static const double textStyleParagraphCaptionLeading = 1.6;
-  static const List<String> textStyleParagraphReadingFamily = [
-    'Noto Naskh Arabic',
-    'serif',
-  ];
+  static const List<String> textStyleParagraphReadingFamily = ['Noto Naskh Arabic', 'serif'];
   static const double textStyleParagraphReadingSize = 18;
   static const int textStyleParagraphReadingWeight = 400;
   static const double textStyleParagraphReadingLeading = 1.8;
@@ -272,31 +191,17 @@ abstract final class ShifaTokens {
   static const double shapeRadiusPill = 9999;
   static const double shapeBorderDefault = 1;
   static const double shapeBorderFocus = 2;
-  static const List<ShifaShadowLayer> shadowCard = [
-    (color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0),
-  ];
-  static const List<ShifaShadowLayer> shadowDropdown = [
-    (color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2),
-  ];
-  static const List<ShifaShadowLayer> shadowRaised = [
-    (color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0),
-  ];
-  static const List<ShifaShadowLayer> shadowOverlay = [
-    (color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2),
-  ];
-  static const List<ShifaShadowLayer> shadowModal = [
-    (color: Color(0x291D2A26), dx: 0, dy: 8, blur: 20, spread: -4),
-  ];
-  static const List<ShifaShadowLayer> shadowFocus = [
-    (color: Color(0x3D1F6F5C), dx: 0, dy: 0, blur: 0, spread: 4),
-  ];
+  static const List<ShifaShadowLayer> shadowCard = [(color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0)];
+  static const List<ShifaShadowLayer> shadowDropdown = [(color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2)];
+  static const List<ShifaShadowLayer> shadowRaised = [(color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0)];
+  static const List<ShifaShadowLayer> shadowOverlay = [(color: Color(0x1F1D2A26), dx: 0, dy: 4, blur: 12, spread: -2)];
+  static const List<ShifaShadowLayer> shadowModal = [(color: Color(0x291D2A26), dx: 0, dy: 8, blur: 20, spread: -4)];
+  static const List<ShifaShadowLayer> shadowFocus = [(color: Color(0x3D1F6F5C), dx: 0, dy: 0, blur: 0, spread: 4)];
   static const double focusRingWidth = 2;
   static const double buttonRadius = 12;
   static const double inputRadius = 8;
   static const double cardRadius = 12;
-  static const List<ShifaShadowLayer> cardShadow = [
-    (color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0),
-  ];
+  static const List<ShifaShadowLayer> cardShadow = [(color: Color(0x141D2A26), dx: 0, dy: 1, blur: 2, spread: 0)];
 }
 
 /// Sizes of the comfortable density (touch, 44 px targets).

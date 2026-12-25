@@ -127,9 +127,11 @@ class SignedOutScreen extends ConsumerWidget {
     final gate = ref.watch(appGateProvider.select((state) => state.gate));
     final expired = gate is! GateSignedOut || gate.reason == SessionEnd.expired;
     return StateScreen(
-      glyph: ShifaGlyphs.lock,
+      glyph: expired ? ShifaGlyphs.lock : ShifaGlyphs.device,
       tone: ShifaIconBoxTone.quiet,
-      title: words.patientAppExpiredTitle,
+      title: expired
+          ? words.patientAppExpiredTitle
+          : words.patientAppEndedTitle,
       lines: [
         if (expired)
           words.patientAppExpiredText(days: '$sessionIdleDays')
@@ -138,7 +140,9 @@ class SignedOutScreen extends ConsumerWidget {
       ],
       actions: [
         ShifaButton(
-          label: words.patientAppSignInWithPhone,
+          label: expired
+              ? words.patientAppSignInWithPhone
+              : words.patientAppEndedSignIn,
           variant: ShifaButtonVariant.primary,
           expand: true,
           onPressed: ref.read(appGateProvider.notifier).leaveSignedOut,

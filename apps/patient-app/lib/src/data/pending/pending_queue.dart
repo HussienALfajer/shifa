@@ -113,6 +113,11 @@ class PendingQueue {
     return true;
   }
 
+  /// Whether the server took the write [commandId] from this queue.
+  bool sent(String commandId) => _sent.contains(commandId);
+
+  final _sent = <String>{};
+
   /// Never sent again, even by a round that read them a moment before.
   final _takenBack = <String>{};
 
@@ -187,6 +192,7 @@ class PendingQueue {
         await _store.setMayHaveArrived(write.commandId, value: true);
         switch (await _handlers[write.kind]!(write)) {
           case PendingDone():
+            _sent.add(write.commandId);
             await _store.removePending(write.commandId);
           case PendingRefused(:final code):
             await _store.refusePending(write.commandId, code);

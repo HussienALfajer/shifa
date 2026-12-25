@@ -1,9 +1,11 @@
 package app.shifa.patient
 
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.CalendarContract
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -12,9 +14,26 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 // What the app asks Android itself (lib/src/app/phone.dart): the API level, so that a phone the
-// newest version does not run on is told so instead of being asked to update, the phone's name, and
-// two hand-overs to other apps, which need no permission: the patient saves or sends it there.
+// newest version does not run on is told so instead of being asked to update, the phone's name, its
+// lock, whether it stops the app to save battery, its settings pages, and two hand-overs to other
+// apps, which need no permission: the patient saves or sends it there.
 class MainActivity : FlutterActivity() {
+    private val lock = PhoneLock(this)
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        lock.leave()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("FlutterActivity hears it this way")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        if (!lock.closed(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/phone")
@@ -22,6 +41,11 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "sdk" -> result.success(Build.VERSION.SDK_INT)
                     "model" -> result.success(model())
+                    "brand" -> result.success(brand())
+                    "battery" -> result.success(battery())
+                    "lockAvailable" -> result.success(lock.available())
+                    "unlock" -> lock.unlock(call.argument<String>("reason")!!, result)
+                    "noticeSettings" -> result.success(opens(noticeSettings()) || opens(settings()))
                     "calendar" -> result.success(opens(calendarEvent(call)))
                     "settings" -> result.success(opens(settings()))
                     "share" -> result.success(opens(shared(call)))
@@ -49,6 +73,34 @@ class MainActivity : FlutterActivity() {
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Uri.fromParts("package", packageName, null),
     )
+
+    // This app's notifications, whose switch is one level deeper than its own page.
+    private fun noticeSettings() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    } else {
+        settings()
+    }
+
+    // Whether the phone lets the app work while it is not in front. Nothing is asked for: the guide
+    // tells the patient where to change it.
+    private fun battery(): String {
+        val activity = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val power = getSystemService(POWER_SERVICE) as PowerManager
+        return when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && activity.isBackgroundRestricted -> "restricted"
+            power.isIgnoringBatteryOptimizations(packageName) -> "free"
+            else -> "unknown"
+        }
+    }
+
+    // «samsung»: whose battery guide fits. The brand, not the maker: a Redmi is made by Xiaomi.
+    private fun brand(): String? =
+        Build.BRAND
+            .lowercase()
+            .trim()
+            .take(40)
+            .ifEmpty { null }
 
     private fun opens(intent: Intent): Boolean = try {
         startActivity(intent)

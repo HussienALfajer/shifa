@@ -17,6 +17,7 @@ class PhoneFields extends StatefulWidget {
     required this.onCountry,
     this.label,
     this.wrong = false,
+    this.error,
     this.onSubmitted,
     super.key,
   });
@@ -35,6 +36,9 @@ class PhoneFields extends StatefulWidget {
 
   /// Whether the number is none.
   final bool wrong;
+
+  /// What else is wrong with it.
+  final String? error;
 
   /// Done typing.
   final VoidCallback? onSubmitted;
@@ -73,7 +77,7 @@ class _PhoneFieldsState extends State<PhoneFields> {
           autofillHints: const [AutofillHints.telephoneNumber],
           onSubmitted: (_) => widget.onSubmitted?.call(),
           error: !widget.wrong
-              ? null
+              ? widget.error
               : syria
               ? words.patientAppPhoneBadSyria(count: '10', start: ltr('09'))
               : words.patientAppPhoneBadTurkiye(count: '10', start: ltr('5')),
