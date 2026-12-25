@@ -3,9 +3,9 @@
 // two currencies, a payment with change, a visit with a follow-up a bundle set and one booked, an
 // expense), then copied over the year as the superuser with triggers off, under a new rate each
 // day; one invoice in twenty stays partly owed. The first run of each report warms the caches; the
-// time asserted is the better of two. The revenue report took about 3 s on the build machine, above
-// the target, which is measured again on the clinic's server before the pilot (docs/backlog.md):
-// here it only has to stay clear of the database's 8 s limit.
+// time asserted is the better of two. The revenue report is near the target on the build machine and
+// above it on a slow runner; it is measured again on the clinic's server before the pilot
+// (docs/backlog.md): here it only has to stay clear of the database's 8 s limit.
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { type SQL, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
