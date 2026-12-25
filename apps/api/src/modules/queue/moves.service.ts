@@ -214,7 +214,7 @@ export class QueueMovesService {
       await writeArrived(tx, actor, row, o);
       return;
     }
-    await bumpOccurrence(tx, actor.tenantId, o);
+    await bumpOccurrence(tx, actor, o);
     await writeNoShow(tx, actor, row.id, o.queueId);
     await writeQueueStatus(tx, actor, row.id, {
       status: queueTarget(row.status, move),

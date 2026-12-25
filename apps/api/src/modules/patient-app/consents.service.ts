@@ -13,15 +13,8 @@ import {
   type FileViewerList,
   type TypeConsentCode,
 } from '@shifa/contracts';
-import {
-  type AuthDb,
-  type PatientDb,
-  patientConsentCode,
-  patientPerson,
-  patientTry,
-  type Tx,
-} from '@shifa/db';
-import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm';
+import { type AuthDb, type PatientDb, patientConsentCode, patientPerson, type Tx } from '@shifa/db';
+import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -44,6 +37,7 @@ import {
 import { addAppNews } from '../realtime/index.ts';
 import { Families, lockPeople } from './families.service.ts';
 import { type BookLink, LinkBooks, linksIn } from './link-books.ts';
+import { forgetTry, takeTry } from './tries.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -137,9 +131,7 @@ export class Consents {
         ? await this.#use(found, { accountId, personId, commandId })
         : null;
     if (!used) throw new ApiError(409, 'code_invalid');
-    await this.db.withAccount(accountId, (tx) =>
-      tx.delete(patientTry).where(eq(patientTry.id, tryId)),
-    );
+    await forgetTry(this.db, accountId, tryId);
     for (const { clinicId, patientId } of charts) {
       await this.links.run(clinicId, requestId, (tx, actor) =>
         this.#open(tx, actor, { accountId, person, patientId, commandId, code: used }),
@@ -174,11 +166,7 @@ export class Consents {
   }
 
   /** From the other account's next request on. The same again answers as things stand. */
-  async end(
-    patient: PatientPrincipal,
-    id: string,
-    requestId: string,
-  ): Promise<FileViewerList> {
+  async end(patient: PatientPrincipal, id: string, requestId: string): Promise<FileViewerList> {
     const { accountId } = patient;
     let known = false;
     for (const clinicId of await this.places.clinics(accountId)) {
@@ -239,25 +227,10 @@ export class Consents {
   #try(accountId: string, personId: string): Promise<{ person: PersonRow; tryId: string }> {
     const now = this.clock.now();
     return this.db.withAccount(accountId, async (tx) => {
-      await lockPeople(tx, accountId);
       const person = (await personsIn(tx)).find((p) => p.id === personId);
       if (!person) throw new NotFoundException();
-      const { kind, at } = patientTry;
-      const tries = await tx
-        .select({ at })
-        .from(patientTry)
-        .where(and(eq(kind, 'consent_code'), gt(at, new Date(now.getTime() - HOUR))))
-        .orderBy(asc(at));
-      const [first] = tries;
-      if (first && tries.length >= FAMILY_RULES.consentTries) {
-        throw ApiError.rateLimited((first.at.getTime() + HOUR - now.getTime()) / 1000);
-      }
-      const [made] = await tx
-        .insert(patientTry)
-        .values({ accountId, kind: 'consent_code', at: now })
-        .returning({ id: patientTry.id });
-      if (!made) throw new Error('try not written');
-      return { person, tryId: made.id };
+      const max = FAMILY_RULES.consentTries;
+      return { person, tryId: await takeTry(tx, { accountId, kind: 'consent_code', max, now }) };
     });
   }
 
@@ -345,7 +318,9 @@ export class Consents {
     if (theirs && theirs.why !== null) return;
     if (code.repeated) {
       // What was closed after the code was used stays closed: this is no new consent.
-      const since = (await lastLinksOfChart(tx, patientId)).filter((l) => l.accountId === accountId);
+      const since = (await lastLinksOfChart(tx, patientId)).filter(
+        (l) => l.accountId === accountId,
+      );
       const closed = since.some((l) =>
         [l.endedAt, l.fileClosedAt].some((at) => at !== null && at >= code.usedAt),
       );

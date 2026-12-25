@@ -18,6 +18,7 @@ export {
   visitChannel,
   visitSignal,
 } from './signal.ts';
+export { TurnChannels, turnMoved, turnNews } from './turn-channels.ts';
 export {
   type OpenRecords,
   VISIT_CHANNELS_PORT,

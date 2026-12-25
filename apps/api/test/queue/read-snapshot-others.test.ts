@@ -7,7 +7,7 @@
 import type { ShifaDb } from '@shifa/db';
 import { describe, expect, it } from 'vitest';
 import type { TenantDb } from '../../src/access/tenant-db.ts';
-import type { ScreenDevices } from '../../src/modules/identity/index.ts';
+import type { CheckInCodes, ScreenDevices } from '../../src/modules/identity/index.ts';
 import type { Who } from '../../src/modules/queue/access.ts';
 import { QueueDayService } from '../../src/modules/queue/day-queue.service.ts';
 import type { QueueMovesService } from '../../src/modules/queue/moves.service.ts';
@@ -57,7 +57,9 @@ describe('the TV screen marks itself seen, then reads in one snapshot', () => {
     const devices = {
       verify: () => ({ tenantId: TENANT, screenId: SCREEN, secretHash: 'h' }),
     } as unknown as ScreenDevices;
-    const service = new ScreenDeviceService(tenants, clock, devices, {} as ScreenChannels, noDb);
+    const channels = {} as ScreenChannels;
+    const codes = {} as CheckInCodes;
+    const service = new ScreenDeviceService(tenants, clock, devices, channels, noDb, codes);
     return { calls, service };
   }
 

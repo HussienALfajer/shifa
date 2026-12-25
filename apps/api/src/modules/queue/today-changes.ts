@@ -36,7 +36,7 @@ export class TodayChanges implements TodayChangesPort {
           const o = await occurrenceOfRow(tx, scope.tenantId, row, zone);
           if (bumped.has(o.queueId)) continue;
           bumped.add(o.queueId);
-          await bumpOccurrence(tx, scope.tenantId, o);
+          await bumpOccurrence(tx, { tenantId: scope.tenantId, at: this.clock.now() }, o);
         }
       });
     } catch (err) {

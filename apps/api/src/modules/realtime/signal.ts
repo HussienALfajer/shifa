@@ -15,6 +15,11 @@ export const queueChannel = (tenantId: string, branchId: string): string =>
 
 let written = false;
 
+/** A signal was written by another writer of this module. */
+export function noteWritten(): void {
+  written = true;
+}
+
 /** True once since the last call when some request wrote a signal (the relay's nudge). */
 export function takeWritten(): boolean {
   const was = written;

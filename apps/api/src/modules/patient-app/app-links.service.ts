@@ -13,6 +13,7 @@ import type {
   RecordAppConsent,
   StopAppFile,
 } from '@shifa/contracts';
+import { FAMILY_RULES } from '@shifa/contracts';
 import {
   auditEvent,
   chartLinkAttempt,
@@ -22,16 +23,19 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
-import { FAMILY_RULES } from '@shifa/contracts';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { ChartHashKey } from '../identity/index.ts';
-import { PATIENT_APP_OPTIONS, PATIENT_DB, type PatientAppConfig } from '../patient-account/index.ts';
 import {
-  adultOn,
+  PATIENT_APP_OPTIONS,
+  PATIENT_DB,
+  type PatientAppConfig,
+} from '../patient-account/index.ts';
+import {
   type AppChart,
+  adultOn,
   appCharts,
   chartForLinks,
   damascusToday,
@@ -326,9 +330,7 @@ export class AppLinksService {
     );
   }
 
-  async #account(
-    accountId: string,
-  ): Promise<{ phone: string | null; holderName: string | null }> {
+  async #account(accountId: string): Promise<{ phone: string | null; holderName: string | null }> {
     const { phone, persons } = await this.#people(accountId);
     const self = persons.find((p) => p.relation === 'self');
     return { phone, holderName: self ? `${self.givenName} ${self.familyName}` : null };

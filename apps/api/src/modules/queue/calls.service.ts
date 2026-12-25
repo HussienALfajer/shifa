@@ -192,7 +192,7 @@ export class QueueCallsService {
       if (last && (await sinceCall(tx, last, actor, dayAt)) < gap) {
         throw new ApiError(429, 'recall_too_soon');
       }
-      const { version } = await bumpOccurrence(tx, actor.tenantId, o);
+      const { version } = await bumpOccurrence(tx, actor, o);
       const count = await writeRecall(tx, actor, state.inRoom.id);
       const roomId = await roomOf(tx, o, state.inRoom.id);
       const ticketNumber = ticketOf(state.inRoom);
@@ -250,7 +250,7 @@ export class QueueCallsService {
         ) {
           throw new ApiError(409, 'undo_expired');
         }
-        await bumpOccurrence(tx, actor.tenantId, o);
+        await bumpOccurrence(tx, actor, o);
         await writeOutOfRoom(tx, actor, call.appointmentId, 'waiting');
         await moveStatus(tx, actor, call.appointmentId, 'in_room', 'back_to_waiting', {
           kind: 'back_to_waiting',
@@ -297,7 +297,7 @@ export class QueueCallsService {
     );
     if (opened.claim === 'new') {
       this.#allowed(opened, 'back_to_waiting');
-      await bumpOccurrence(tx, opened.actor.tenantId, opened.occurrence);
+      await bumpOccurrence(tx, opened.actor, opened.occurrence);
       await toWaitingFirst(tx, opened.actor, opened.occurrence, id, {});
     }
     return answerOf(
@@ -337,7 +337,7 @@ export class QueueCallsService {
       this.#allowed(opened, 'reopen');
       const { actor, occurrence: o } = opened;
       const state = await callState(tx, o);
-      await bumpOccurrence(tx, actor.tenantId, o);
+      await bumpOccurrence(tx, actor, o);
       if (state.inRoom && state.inRoom.id !== id) {
         await toWaitingFirst(tx, actor, o, state.inRoom.id, { reopen: true });
       }

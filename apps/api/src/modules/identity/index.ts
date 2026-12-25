@@ -1,6 +1,7 @@
 // Public surface of the identity module: other code imports from here, never from its files.
 export { BetterAuthAdapter } from './better-auth.adapter.ts';
 export { ChartHashKey, chartHashKey } from './chart-hash-key.ts';
+export { CheckInCodes } from './check-in-codes.ts';
 export { ClinicalHashKey } from './clinical-hash-key.ts';
 export { type DoctorClinic, DoctorClinics } from './doctor-clinics.ts';
 export { IdentityModule, type IdentityModuleOptions } from './identity.module.ts';

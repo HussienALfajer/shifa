@@ -176,11 +176,7 @@ export async function openLinkOf(
     .select()
     .from(chartLink)
     .where(
-      and(
-        eq(chartLink.id, linkId),
-        eq(chartLink.accountId, accountId),
-        isNull(chartLink.endedAt),
-      ),
+      and(eq(chartLink.id, linkId), eq(chartLink.accountId, accountId), isNull(chartLink.endedAt)),
     )
     .for('update');
   return row;

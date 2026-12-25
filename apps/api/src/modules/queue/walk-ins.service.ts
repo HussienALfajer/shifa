@@ -200,7 +200,7 @@ export class WalkInsService {
     // The doctor treats the chart now, as a booking makes it (A-03 criterion 10; review N5).
     await joinTreatingDoctor(tx, who.scope, patient.id, body.doctorMemberId, requestId);
     const manageReach = await assertManage(tx, who, body.branchId, body.doctorMemberId, patient.id);
-    const { rule } = await bumpOccurrence(tx, who.scope.tenantId, o);
+    const { rule } = await bumpOccurrence(tx, actor, o);
     const number =
       o.mode === 'queue'
         ? await takeNumber(tx, who.scope.tenantId, o.memberId, o.branchId, o.date, o.shiftStart)

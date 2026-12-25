@@ -12,7 +12,12 @@ import {
 } from '@shifa/contracts';
 import { queueCall, type Tx } from '@shifa/db';
 import { and, asc, eq, isNull } from 'drizzle-orm';
-import { type AppointmentRow, entriesByAppointment } from '../appointments/index.ts';
+import {
+  type AppointmentRow,
+  entriesByAppointment,
+  isWaiting,
+  occurrencesById,
+} from '../appointments/index.ts';
 import { roomRefs, todayIn } from '../scheduling/index.ts';
 import type { Reach } from './access.ts';
 import { type Board, buildBoard } from './board.ts';
@@ -70,8 +75,59 @@ export async function turnDay(
   return { zone, day, board: await buildBoard(tx, day), occurrence };
 }
 
+/** The queue an appointment of today is in. */
+export async function queueOf(tx: Tx, tenantId: string, row: AppointmentRow): Promise<string> {
+  return (await occurrenceOfRow(tx, tenantId, row, await branchZone(tx, row.branchId))).queueId;
+}
+
+export interface MovedQueue {
+  /** When nothing of it is told any more. */
+  until: Date;
+  /** Its shift began, or its doctor sees somebody already. */
+  isRunning: boolean;
+  /** Those of today who are still to be seen, with the number ahead. */
+  coming: { row: AppointmentRow; number: number | null; ahead: number | null }[];
+}
+
+/** A queue that moved, read once for all who follow it; null when it is not of today. */
+export async function movedQueue(
+  tx: Tx,
+  tenantId: string,
+  queueId: string,
+  now: Date,
+): Promise<MovedQueue | null> {
+  const o = (await occurrencesById(tx, [queueId])).get(queueId);
+  if (!o) return null;
+  const { branchId, memberId, queueDate, startsAt, endsAt } = o;
+  if (queueDate !== todayIn(await branchZone(tx, branchId), { now: () => now })) return null;
+  const day = await loadDay(tx, tenantId, branchId, ALL, now, memberId, queueDate);
+  const board = await buildBoard(tx, day);
+  const coming = day.rows.filter(
+    (r) =>
+      day.queueOf.get(r.id) === queueId &&
+      !isWaiting(r) &&
+      (r.status === 'booked' || r.status === 'confirmed' || r.status === 'waiting'),
+  );
+  return {
+    until: endsAt,
+    isRunning: startsAt <= now || Boolean(board.cards.get(queueId)?.inRoom),
+    coming: coming.map((row) => ({
+      row,
+      number: board.entries.get(row.id)?.ticketNumber ?? row.queueNumber,
+      ahead: aheadOf({ day, board, occurrence: { queueId } }, row),
+    })),
+  };
+}
+
 /** The patients ahead: those waiting in the order now, or the numbers before one not arrived. */
-export function aheadOf({ day, board, occurrence }: TurnDay, row: AppointmentRow): number | null {
+export function aheadOf(
+  {
+    day,
+    board,
+    occurrence,
+  }: Pick<TurnDay, 'day' | 'board'> & { occurrence: Pick<DayOccurrence, 'queueId'> },
+  row: AppointmentRow,
+): number | null {
   const entry = board.entries.get(row.id);
   if (entry?.status === 'waiting') return entry.ahead;
   const yours = entry?.ticketNumber ?? null;

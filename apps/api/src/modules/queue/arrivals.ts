@@ -73,7 +73,7 @@ export async function writeArrived(
   o: DayOccurrence,
   by: 'staff' | 'patient' = 'staff',
 ): Promise<number> {
-  const { rule } = await bumpOccurrence(tx, actor.tenantId, o);
+  const { rule } = await bumpOccurrence(tx, actor, o);
   // An arrival that was taken back left its number.
   const kept = (await entriesByAppointment(tx, [row.id])).get(row.id);
   const ticket =
@@ -150,7 +150,7 @@ export async function undoArrival(
   row: AppointmentRow,
   o: DayOccurrence,
 ): Promise<void> {
-  await bumpOccurrence(tx, actor.tenantId, o);
+  await bumpOccurrence(tx, actor, o);
   await tx
     .update(queueEntry)
     .set({

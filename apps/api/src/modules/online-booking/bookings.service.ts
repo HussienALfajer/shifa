@@ -205,13 +205,7 @@ export class OnlineBookings {
         written = [row];
         // Last, in a transaction of the account: a booking that failed leaves nobody there.
         await this.accounts.keep(person);
-        return this.#view(
-          tx,
-          accountId,
-          held.found,
-          row,
-          new Map([[person.id, personOf(person)]]),
-        );
+        return this.#view(tx, accountId, held.found, row, new Map([[person.id, personOf(person)]]));
       });
     try {
       const booked = await withDeadlockRetry(attempt);

@@ -56,8 +56,10 @@ describe('patient app configuration', () => {
   });
 
   it('compares versions by number', () => {
-    expect([isOlder('1.9.0', '1.10.0'), isOlder('1.10.0', '1.9.0'), isOlder('1.0.0', '1.0.0')]).toEqual(
-      [true, false, false],
-    );
+    expect([
+      isOlder('1.9.0', '1.10.0'),
+      isOlder('1.10.0', '1.9.0'),
+      isOlder('1.0.0', '1.0.0'),
+    ]).toEqual([true, false, false]);
   });
 });

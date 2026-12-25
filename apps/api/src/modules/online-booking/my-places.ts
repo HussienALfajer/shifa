@@ -73,13 +73,15 @@ function ofPerson(tx: Tx, personId: string | undefined): SQL | undefined {
 
 function read(tx: Tx, where: SQL | undefined, order: 'soonest' | 'latest', limit: number) {
   const by = order === 'soonest' ? asc : desc;
-  return tx
-    .select({ id: appointment.id, startsAt: appointment.startsAt })
-    .from(appointment)
-    // A move that is asked for is shown on the appointment it is of.
-    .where(and(isNull(appointment.moveOfId), where))
-    .orderBy(by(appointment.startsAt), by(appointment.id))
-    .limit(limit);
+  return (
+    tx
+      .select({ id: appointment.id, startsAt: appointment.startsAt })
+      .from(appointment)
+      // A move that is asked for is shown on the appointment it is of.
+      .where(and(isNull(appointment.moveOfId), where))
+      .orderBy(by(appointment.startsAt), by(appointment.id))
+      .limit(limit)
+  );
 }
 
 @Injectable()
@@ -116,9 +118,7 @@ export class MyPlaces {
           chartLink,
           and(eq(chartLink.patientId, appointment.patientId), isNull(chartLink.endedAt)),
         )
-        .where(
-          and(isNull(appointment.moveOfId), ne(appointment.status, 'cancelled'), toCome(now)),
-        )
+        .where(and(isNull(appointment.moveOfId), ne(appointment.status, 'cancelled'), toCome(now)))
         .orderBy(asc(chartLink.createdAt), asc(chartLink.id));
       const counts = new Map<string, number>();
       const seen = new Set<string>();

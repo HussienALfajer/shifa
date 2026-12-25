@@ -171,8 +171,7 @@ export class AccessGuard implements CanActivate {
     access: AccessAnnotations,
     fields: { handler: string; route: string | undefined },
   ): Promise<true> {
-    const patient =
-      (await this.#patientPort()?.authenticate(request as FastifyRequest)) ?? null;
+    const patient = (await this.#patientPort()?.authenticate(request as FastifyRequest)) ?? null;
     if (patient === null) {
       request.log.info({ status: 401, ...fields }, 'access denied');
       throw new UnauthorizedException();
