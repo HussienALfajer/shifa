@@ -31,7 +31,7 @@ export const deviceSecretOf = (cookie: string | undefined): string | null =>
 
 export const newDeviceSecret = (): string => randomBytes(32).toString('base64url');
 
-type Kind = 'code' | 'claim' | 'device' | 'phone' | 'network';
+type Kind = 'code' | 'claim' | 'device' | 'phone' | 'account' | 'network';
 
 export class ProofKeys {
   readonly #keys: Readonly<Record<Kind, Buffer>>;
@@ -43,11 +43,12 @@ export class ProofKeys {
       claim: derive('shifa phone claim code'),
       device: derive('shifa phone proof device'),
       phone: derive('shifa phone proof phone'),
+      account: derive('shifa patient account asks'),
       network: derive('shifa phone proof network'),
     };
   }
 
-  /** The keyed hash of `value`, a code, a device's secret or an E.164 number. */
+  /** The keyed hash of `value`, a code, a device's secret, an account's id or an E.164 number. */
   of(kind: Exclude<Kind, 'network'>, value: string): string {
     return createHmac('sha256', this.#keys[kind]).update(value).digest('hex');
   }

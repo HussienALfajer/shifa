@@ -114,7 +114,7 @@ export const PublicPageFigures = z
   .object({
     since: Stamp.nullable(),
     visits: z.int().min(0),
-    /** Booked online, whatever became of it. */
+    /** Booked online, whatever became of it; a request the clinic never accepted is not one. */
     booked: z.int().min(0),
     cancelledByPatient: z.int().min(0),
   })

@@ -185,7 +185,10 @@ describe('an account that names someone (criteria 29, 32, 65)', () => {
     expect(PatientSignIn.parse(ok(await yearOf(b, id, { newHolder: true }))).next).toBe('open');
     expect((await sessionOf(b)).persons).toEqual([]);
     expect((await old.call('GET', '/patient/session')).statusCode).toBe(401);
-    expect((await accountOf(phone))?.id).not.toBe(before.id);
+    const after = await accountOf(phone);
+    expect(after?.id).not.toBe(before.id);
+    // What the number has booked stays in its limits.
+    expect(after?.earlierIds).toEqual([before.id]);
     expect((await yearOf(b, id, { newHolder: true })).statusCode).toBe(410);
   });
 });

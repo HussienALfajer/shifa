@@ -218,7 +218,8 @@ describe('on the day (criteria 24, 28, 53)', () => {
     });
     const here = await mineOf(p, number.id);
     expect(here.allowed).toEqual(['call']);
-    expect(said(await cancelOf(p, here))).toEqual([409, 'already_called']);
+    // In the clinic, reception changes it for everyone; nobody called it yet.
+    expect(said(await cancelOf(p, here))).toEqual([409, 'too_late']);
 
     // Its time went by: it is past, and a day later so is what was cancelled.
     await moveTo(w, '12:11');

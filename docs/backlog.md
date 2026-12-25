@@ -630,7 +630,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
 - **The map file** of Syria is made by hand ([how](process/map-tiles.md)); until then the page shows the address in words.
-- **`maxPerShift` is stored and not applied yet:** nobody books online before A-11a-04, which counts online bookings and applies it.
 
 ## From slice A-10-03 (voice settings, results and the log)
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).
@@ -673,3 +672,9 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A doctor is not told of a month that waits for the owner,** nor of the last payment's date in the list: add both to `/commissions/mine`.
 - **A dialog of billing answered after sign-out** may show its toast and fill the cleared cache (security review; fixed here for statements with `useSameMember`): check the older billing dialogs.
 - **Words that fit a man only** in `billing.json` (`drawerSubApproved`): word them as «الموافقة: …».
+
+## From slice A-11a-04 (the booking engine)
+- **Links of accounts in the audit** (security review): the opening, the move and the end of a `chart_link` are not audited; only the join is. A-11b-04 writes them (A-11b criterion 8).
+- **A patient's own cancellation becomes a task** for reception when WhatsApp carries nothing to them (security review): they cancelled it themselves, so no task is needed.
+- **A second account on one browser:** signing in replaces the cookie, and the first account's session lives on until its thirty days end. End it at the sign-in.
+- **The limits per network** (holds, sign-in) count the front server's address until it passes on the visitor's: the same gate as the public page's.

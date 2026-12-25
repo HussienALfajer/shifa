@@ -435,10 +435,8 @@ describe('application role privileges', () => {
                'EXECUTE') as ok
           from pg_roles r where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')
          order by 1`);
-      expect(
-        rows.every((r) => r.ok),
-        fn,
-      ).toBe(true);
+      const allMay = rows.every((r) => r.ok);
+      expect(allMay, fn).toBe(true);
       expect(await publicMayRun(fn), `${fn} granted to PUBLIC`).toBe(false);
     }
   });

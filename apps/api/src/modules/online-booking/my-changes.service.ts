@@ -155,7 +155,9 @@ export class MyChanges {
       throw new ApiError(409, 'too_late');
     }
     if (row.status !== 'booked' && row.status !== 'confirmed') {
-      throw new ApiError(409, row.queueNumber === null ? 'too_late' : 'already_called');
+      // In the clinic, reception changes it for everyone; called or not, the answer is true.
+      const called = row.status === 'in_room' && row.queueNumber !== null;
+      throw new ApiError(409, called ? 'already_called' : 'too_late');
     }
     const late = row.queueNumber === null && now > changeUntil(row.startsAt, booking.deadlineHours);
     // A request may be taken back for as long as it waits.

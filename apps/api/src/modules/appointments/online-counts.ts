@@ -4,8 +4,11 @@
 import type { OnlineCount } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
 import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
+import { standing } from './approval.ts';
 
 const ONLINE = inArray(appointment.source, ['web', 'app']);
+/** Confirmed by its patient or not. */
+const TO_COME = inArray(appointment.status, ['booked', 'confirmed']);
 
 /** Upcoming, of the clinic or of one doctor (in one branch): accepted ones and waiting requests. */
 export async function onlineCounts(
@@ -22,7 +25,7 @@ export async function onlineCounts(
     .where(
       and(
         ONLINE,
-        eq(appointment.status, 'booked'),
+        TO_COME,
         gt(appointment.endsAt, now),
         of.memberId === undefined ? undefined : eq(appointment.memberId, of.memberId),
         of.branchId === undefined ? undefined : eq(appointment.branchId, of.branchId),
@@ -44,7 +47,7 @@ export async function onlineUpcoming(
       and(
         ONLINE,
         isNull(appointment.moveOfId),
-        eq(appointment.status, 'booked'),
+        TO_COME,
         gt(appointment.endsAt, now),
         of.memberId === undefined ? undefined : eq(appointment.memberId, of.memberId),
       ),
@@ -52,7 +55,10 @@ export async function onlineUpcoming(
   return row?.n ?? 0;
 }
 
-/** Ever booked online, and how many of them the patient cancelled (criterion 61). */
+/**
+ * Ever booked online, and how many of them the patient cancelled (criterion 61). A request the clinic
+ * never accepted was no booking, so it is in neither.
+ */
 export async function onlineFigures(
   tx: Tx,
 ): Promise<{ booked: number; cancelledByPatient: number }> {
@@ -62,6 +68,6 @@ export async function onlineFigures(
       cancelledByPatient: sql<number>`(count(*) filter (where ${appointment.status} = 'cancelled' and ${appointment.cancelledByKind} = 'patient'))::int`,
     })
     .from(appointment)
-    .where(and(ONLINE, isNull(appointment.moveOfId)));
+    .where(and(ONLINE, isNull(appointment.moveOfId), standing));
   return { booked: row?.booked ?? 0, cancelledByPatient: row?.cancelledByPatient ?? 0 };
 }

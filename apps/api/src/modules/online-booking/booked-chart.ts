@@ -35,6 +35,8 @@ export interface Booker {
   accountId: string;
   /** The account's proven number. */
   phone: string;
+  /** The accounts that number opened before: a new holder's limit is not a new one. */
+  earlier: readonly string[];
   person: BookedPerson;
 }
 
@@ -55,8 +57,8 @@ const typedOf = ({ person, phone }: Booker): OnlinePerson => ({
   phoneE164: phone,
 });
 
-/** 409 `call_clinic` when the clinic takes no online booking of them. Nothing is written. */
-export async function planChart(tx: Tx, who: Booker, branchId: string): Promise<ChartPlan> {
+/** The chart the person is linked to, and the link. */
+async function linkOf(tx: Tx, who: Booker) {
   const [link] = await tx
     .select({ id: chartLink.id, patientId: chartLink.patientId })
     .from(chartLink)
@@ -67,9 +69,29 @@ export async function planChart(tx: Tx, who: Booker, branchId: string): Promise<
         isNull(chartLink.endedAt),
       ),
     );
+  return link;
+}
+
+/**
+ * 409 `call_clinic` when the clinic takes no online booking of them. Nothing is written. With `lock`
+ * the linked chart is held: a member who joins it with another finds this booking, or this booking
+ * finds the chart that was kept.
+ */
+export async function planChart(
+  tx: Tx,
+  who: Booker,
+  branchId: string,
+  { lock = false } = {},
+): Promise<ChartPlan> {
+  let link = await linkOf(tx, who);
+  if (link && lock) {
+    await linkedChart(tx, link.patientId, true);
+    // Joined while this waited: the link says where.
+    link = await linkOf(tx, who);
+  }
   let ends: string | null = null;
   if (link) {
-    const chart = await linkedChart(tx, link.patientId);
+    const chart = await linkedChart(tx, link.patientId, lock);
     if (!chart?.active || chart.blocked) throw await callClinic(tx, branchId);
     if (chart.contactPhone === who.phone) return { patientId: chart.id };
     // The clinic gave the chart another number: it is not this phone's any more.
@@ -165,13 +187,20 @@ async function ownOf(
   };
 }
 
-/** 409 `limit_reached` when the person or the account has as many bookings as they may. */
+const DAY = 86_400_000;
+/** Bookings a number makes in a clinic in a day, those it cancelled included. */
+export const MADE_PER_DAY = 15;
+
+/** 409 `limit_reached` when the person or the number has as many bookings as they may. */
 export async function assertWithinLimits(
   tx: Tx,
-  who: { accountId: string; personId: string; patientId: string | null },
+  booker: Booker,
+  patientId: string | null,
   at: DayOf,
   now: Date,
 ): Promise<void> {
+  const accountIds = [booker.accountId, ...booker.earlier];
+  const who = { accountId: booker.accountId, personId: booker.person.id, patientId };
   await assertDayFree(tx, who, at);
   const inClinic = await tx.$count(
     appointment,
@@ -185,7 +214,15 @@ export async function assertWithinLimits(
   if (inClinic >= PATIENT_BOOKING_RULES.personInClinic) {
     throw ApiError.online('limit_reached', { bookingLimit: { kind: 'clinic', own: null } });
   }
-  if ((await accountActiveBookings(tx, who.accountId, now)) >= PATIENT_BOOKING_RULES.account) {
+  const made = await tx.$count(
+    onlineBooking,
+    and(
+      inArray(onlineBooking.accountId, accountIds),
+      gt(onlineBooking.createdAt, new Date(now.getTime() - DAY)),
+    ),
+  );
+  const active = await accountActiveBookings(tx, accountIds, now);
+  if (made >= MADE_PER_DAY || active >= PATIENT_BOOKING_RULES.account) {
     throw ApiError.online('limit_reached', { bookingLimit: { kind: 'account', own: null } });
   }
 }

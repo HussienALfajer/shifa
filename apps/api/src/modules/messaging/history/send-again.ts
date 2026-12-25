@@ -27,7 +27,7 @@ import { taskView, writerOf } from '../tasks/tasks.service.ts';
 import { headsOf } from './heads.ts';
 
 /** What the appointment is now, beside the row its messages are of. */
-type Subject = AppointmentRow & { status: string };
+type Subject = AppointmentRow & { status: string; approval: string | null };
 
 const notTrue = () => new ApiError(409, 'not_true_now');
 

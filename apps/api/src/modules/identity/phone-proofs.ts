@@ -26,7 +26,7 @@ import {
   type Tx,
   user,
 } from '@shifa/db';
-import { and, asc, count, eq, gte, lt, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gte, lt, type SQL, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { userIdByPhone } from './accounts.ts';
@@ -56,6 +56,8 @@ export const PROOF_LIMITS = {
   perDevice: 5,
   perPerson: 10,
   perNetwork: 30,
+  /** A phone company's gateway is one network to many patients. */
+  patientsPerNetwork: 100,
   perSender: 20,
 } as const;
 
@@ -121,8 +123,11 @@ export class PhoneProofs {
       await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, new Date(now.getTime() - DAY)));
       await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), PROOF_LIMITS.perDevice, now);
       if (of.userId === null) {
-        const anonymous = and(eq(phoneProof.ipHmac, ipHmac), ne(phoneProof.purpose, 'staff_phone'));
-        await limit(tx, anonymous, PROOF_LIMITS.perNetwork, now);
+        // Each purpose apart: patients on a clinic's Wi-Fi hold up no member who lost a password.
+        const anonymous = and(eq(phoneProof.ipHmac, ipHmac), eq(phoneProof.purpose, of.purpose));
+        const patients = of.purpose === 'patient_sign_in';
+        const most = patients ? PROOF_LIMITS.patientsPerNetwork : PROOF_LIMITS.perNetwork;
+        await limit(tx, anonymous, most, now);
       } else {
         const own = and(eq(phoneProof.userId, of.userId), eq(phoneProof.purpose, of.purpose));
         await limit(tx, own, PROOF_LIMITS.perPerson, now);
@@ -178,6 +183,11 @@ export class PhoneProofs {
   device(cookie: string | undefined): { hmac: string; cookie: string } {
     const secret = deviceSecretOf(cookie) ?? newDeviceSecret();
     return { hmac: this.#keys.of('device', secret), cookie: proofCookieFor(secret) };
+  }
+
+  /** Who asks to hold a time, whatever its cookie says: the account, or the network of a stranger. */
+  askerHmac(of: { accountId: string } | { ip: string }): string {
+    return 'ip' in of ? this.#keys.network(of.ip) : this.#keys.of('account', of.accountId);
   }
 
   /** The proof this device started, or null for any other device, purpose or id. */
