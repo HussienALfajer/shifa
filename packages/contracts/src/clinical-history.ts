@@ -64,6 +64,7 @@ const OF_TYPE: Readonly<
   family: { needs: ['text'], may: [] },
   social: { needs: ['text'], may: [] },
   pregnancy: { needs: ['expectedDate'], may: [] },
+  blood_group: { needs: ['text'], may: [] },
 };
 
 /**
@@ -168,11 +169,28 @@ export const HistoryReviewed = z
   .meta({ id: 'HistoryReviewed' });
 export type HistoryReviewed = z.infer<typeof HistoryReviewed>;
 
+/**
+ * «ذكر المريض: لا يوجد» or «لا يعرف» (A-11b-04), from the app, for the questions without items of
+ * his; it is no record of the clinic's: a doctor states «لا حساسية معروفة» themselves.
+ */
+export const PatientWord = z.enum(['none', 'unknown']).meta({ id: 'PatientWord' });
+export const PatientSays = z
+  .object({
+    allergies: PatientWord.nullable(),
+    chronic: PatientWord.nullable(),
+    medicines: PatientWord.nullable(),
+    at: Stamp,
+  })
+  .meta({ id: 'PatientSays' });
+export type PatientSays = z.infer<typeof PatientSays>;
+
 export const PatientHistory = z
   .object({
     /** The chart read: the kept one when a merged chart's id was asked. */
     patientId: z.uuid(),
+    /** Stated or confirmed by the clinic; never the patient's word alone. */
     noKnownAllergy: NoKnownAllergy.nullable(),
+    patientSays: PatientSays.nullable(),
     /** Active items first, then the ended ones; newest first in each. */
     items: z.array(HistoryItem),
     reviewed: HistoryReviewed.nullable(),

@@ -49,6 +49,9 @@ export const QueueEntryType = z
   .object({ id: z.uuid(), name: z.string() })
   .meta({ id: 'QueueEntryType' });
 
+export const ArrivedBy = z.enum(['staff', 'patient']).meta({ id: 'ArrivedBy' });
+export type ArrivedBy = z.infer<typeof ArrivedBy>;
+
 /**
  * One appointment in a queue. `ticketNumber`: the queue number of a queue shift, or for a slot
  * the number taken at arrival (null before). `slotStart` null in a queue shift. `ahead` and
@@ -65,6 +68,8 @@ export const QueueEntry = z
     type: QueueEntryType,
     slotStart: Stamp.nullable(),
     arrivedAt: Stamp.nullable(),
+    /** A-11b-04: `patient`: «سجّل وصوله بنفسه»; null before the arrival. */
+    arrivedBy: ArrivedBy.nullable(),
     calledAt: Stamp.nullable(),
     inRoomSince: Stamp.nullable(),
     expectedAt: Stamp.nullable(),

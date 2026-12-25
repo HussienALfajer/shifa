@@ -70,6 +70,11 @@ export const MyPerson = z
   })
   .meta({ id: 'MyPerson' });
 
+/** «تأكيد»: the patient said that they come. */
+export const MyConfirmation = z.object({ at: Stamp }).meta({ id: 'MyConfirmation' });
+/** The clinic's last move of the time: from when. */
+export const MovedByClinic = z.object({ from: Stamp, at: Stamp }).meta({ id: 'MovedByClinic' });
+
 /** `past`: over, whatever became of it. `moved_by_clinic`: active, at another time than was booked. */
 export const MyAppointmentState = z
   .enum([
@@ -97,8 +102,12 @@ export const MyMove = z
   })
   .meta({ id: 'MyMove' });
 
+/**
+ * `confirm`: «تأكيد». `check_in`: «سجّل وصولي» is open now. `directions`: the branch has a place on
+ * the map. `follow`: the live view of today answers.
+ */
 export const MyAppointmentAct = z
-  .enum(['move', 'cancel', 'rebook', 'call'])
+  .enum(['move', 'cancel', 'rebook', 'call', 'confirm', 'check_in', 'directions', 'follow'])
   .meta({ id: 'MyAppointmentAct' });
 export type MyAppointmentAct = z.infer<typeof MyAppointmentAct>;
 
@@ -129,6 +138,13 @@ export const MyAppointment = z
     movesLeft: z.int().min(0),
     bring: z.string().nullable(),
     allowed: z.array(MyAppointmentAct),
+    /** A-11b-04. Null: not confirmed by the patient or for them. */
+    confirmed: MyConfirmation.nullable(),
+    movedByClinic: MovedByClinic.nullable(),
+    /** The clinic is suspended or left: «العيادة غير متاحة، اتصل بها». */
+    unavailable: z.boolean(),
+    /** Papers of its visit in «ملفي»; 0 while the file is not open. */
+    papers: z.int().min(0),
     /** Sent back with a change (409 `stale`). */
     updatedAt: Stamp,
   })

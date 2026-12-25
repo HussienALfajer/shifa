@@ -9,8 +9,18 @@ import { CalendarDate } from './patient-input.ts';
 
 const Stamp = z.iso.datetime();
 
+/** `blood_group` (A-11b-04): what the patient said of it, in `text`. */
 export const HistoryType = z
-  .enum(['allergy', 'chronic', 'medication', 'surgery', 'family', 'social', 'pregnancy'])
+  .enum([
+    'allergy',
+    'chronic',
+    'medication',
+    'surgery',
+    'family',
+    'social',
+    'pregnancy',
+    'blood_group',
+  ])
   .meta({ id: 'HistoryType' });
 export type HistoryType = z.infer<typeof HistoryType>;
 
@@ -113,7 +123,10 @@ export const AlertChip = z
     severity: AlertSeverity,
     label: z.string().nullable(),
     detail: z.string().nullable(),
-    /** Null with `allergy_not_recorded`, as `historyItemId`. */
+    /**
+     * With `allergy_not_recorded`: `self_reported` when the patient said «لا يوجد» and no doctor
+     * confirmed it (A-11b-04), else null, as `historyItemId`.
+     */
     source: HistorySource.nullable(),
     historyItemId: z.uuid().nullable(),
   })

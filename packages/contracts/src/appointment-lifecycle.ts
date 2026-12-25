@@ -76,6 +76,8 @@ export const AppointmentAction = z
     // Online (A-11a-04): the clinic accepted the request; the patient asked for another time.
     'request_accepted',
     'move_requested',
+    // Reception took back an arrival the patient recorded in the app (A-11b-04).
+    'arrival_undone',
   ])
   .meta({ id: 'AppointmentAction' });
 export type AppointmentAction = z.infer<typeof AppointmentAction>;

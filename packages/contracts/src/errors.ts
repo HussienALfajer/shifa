@@ -433,6 +433,41 @@ export const ErrorCode = z
     'request_expired',
     'original_closed',
     'has_visit',
+    // the patient app (A-11b-04). Its session: ended from another phone or with the account; an app
+    // older than the oldest (426); an account being deleted, which only restoring answers, or erased.
+    // Getting an account back: this one is in use; three identities did not agree today. A new
+    // number: another account has it. Deletion: the number is not proven for it
+    'session_ended',
+    'app_too_old',
+    'being_deleted',
+    'account_erased',
+    'account_in_use',
+    'claim_stopped',
+    'phone_in_use',
+    'proof_needed',
+    // its family and charts: ten already; the holder; what was typed does not agree (with
+    // `attemptsLeft`); three tries were wrong (with `clinicPhone`); no open chart of one's own to
+    // agree for; the clinic's card: the tries were cleared, the patient is under 18
+    'family_full',
+    'is_holder',
+    'no_match',
+    'reception_needed',
+    'no_own_chart',
+    'attempt_gone',
+    'is_minor',
+    // its day: over or waiting for the clinic; self check-in before its time (with `opensAt`),
+    // without an appointment there today, before the clinic's answer, switched off, or taken back by
+    // reception; an arrival the patient did not record; push does not reach the phone; a paper the
+    // clinic took back
+    'not_active',
+    'too_early',
+    'nothing_today',
+    'approval_waiting',
+    'check_in_off',
+    'reception_only',
+    'not_self_recorded',
+    'push_off',
+    'withdrawn',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -489,7 +524,9 @@ export const ErrorBody = z
     card: QueueCard.optional(),
     /** The call another device made first: only with `already_called` (A-05-04, G5). */
     call: QueueCall.optional(),
-    /** Tries left: with `code_invalid` (A-05-06, G19) and `year_wrong` (A-11a-04). */
+    /** When self check-in opens: only with `too_early` (A-11b-04). */
+    opensAt: z.iso.datetime().optional(),
+    /** Tries left: with `code_invalid` (A-05-06, G19), `year_wrong` (A-11a-04), `no_match`. */
     attemptsLeft: z.int().min(0).optional(),
     /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
     firstPostingAt: z.iso.datetime().optional(),
@@ -591,7 +628,7 @@ export const ErrorBody = z
     nearest: z.array(NextFree).optional(),
     /** Which limit of online booking: only with `limit_reached` there (A-11a-04). */
     bookingLimit: BookingLimit.optional(),
-    /** Whom to call: only with `call_clinic` (A-11a-04). */
+    /** Whom to call: with `call_clinic` (A-11a-04) and `reception_needed` (A-11b-04). */
     clinicPhone: z.string().nullable().optional(),
     /** Who answered the request first: only with `request_handled` (A-11a-04). */
     requestHandled: RequestHandled.optional(),

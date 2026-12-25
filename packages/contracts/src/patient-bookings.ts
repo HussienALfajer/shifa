@@ -1,8 +1,8 @@
 // Booking and changing it as a patient (spec A-11a criteria 16, 20 to 28, 34, 36 to 39, 53, 59, 64;
 // slice A-11a-04; the screen contract's rows of `A11Book` and `A11My`). Reads and changes reach this
 // account's appointments only: another's answers 404. Price, staff rights and notes are refused in a
-// body, not ignored. The site and the patient app call the same routes; the app says so by the header
-// `x-shifa-client: app`, and its bookings carry the source `app`.
+// body, not ignored. The site and the patient app call the same routes; what the app's session books
+// carries the source `app`, whatever the request says (A-11b-04).
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -20,13 +20,10 @@ import {
 } from './patient-booking-shapes.ts';
 import { isPatientNamePart } from './patient-input.ts';
 import { Fee, NextFree } from './public-shapes.ts';
+import { QueueDelayReason } from './queue-card.ts';
 
 const Stamp = z.iso.datetime();
 const Cursor = z.string().min(1).max(300);
-
-/** The header the patient app names itself with, and its value. */
-export const PATIENT_CLIENT_HEADER = 'x-shifa-client';
-export const PATIENT_CLIENT_APP = 'app';
 
 const whom = { person: NewPerson.optional(), personId: z.uuid().optional() };
 const oneOfThem = (
@@ -63,6 +60,8 @@ export const BookingReview = z
     /** «احضر قبل 10 دقائق»; null of a number, whose time is an estimate. */
     arriveBefore: Stamp.nullable(),
     bring: z.string().nullable(),
+    /** This person has health answers and the clinic was never asked about (A-11b criterion 27). */
+    askShareHealth: z.boolean(),
   })
   .meta({ id: 'BookingReview' });
 export type BookingReview = z.infer<typeof BookingReview>;
@@ -82,6 +81,8 @@ export const ConfirmBookingRequest = z
       .refine(isPatientNamePart)
       .nullable(),
     privacyVersion: z.int().min(1).max(100_000),
+    /** The answer to `askShareHealth`; left out when it was not asked. */
+    shareHealth: z.boolean().optional(),
   })
   .superRefine(oneOfThem)
   .meta({ id: 'ConfirmBookingRequest' });
@@ -95,9 +96,16 @@ export const BookedAppointment = MyAppointment.extend({
 }).meta({ id: 'BookedAppointment' });
 export type BookedAppointment = z.infer<typeof BookedAppointment>;
 
-/** `address`: one clinic's only, as its own site asks; an unknown one answers an empty list. */
+/**
+ * `address`: one clinic's only, as its own site asks; an unknown one answers an empty list.
+ * `personId`: one of the family's only.
+ */
 export const MyAppointmentsQuery = z
-  .object({ address: z.string().min(1).max(100).optional(), cursor: Cursor.optional() })
+  .object({
+    address: z.string().min(1).max(100).optional(),
+    personId: z.uuid().optional(),
+    cursor: Cursor.optional(),
+  })
   .meta({ id: 'MyAppointmentsQuery' });
 
 /** A clinic that could not be read just now: the others show. */
@@ -132,9 +140,36 @@ export const CancelMyAppointmentRequest = z
   .meta({ id: 'CancelMyAppointmentRequest' });
 export type CancelMyAppointmentRequest = z.infer<typeof CancelMyAppointmentRequest>;
 
+/**
+ * `passed`: called and not found, or marked absent: ask at reception. `stopped`: the clinic closed
+ * the queue early. `day_off`: the doctor is away. `cancelled`: today's appointment was cancelled.
+ */
 export const MyTurnState = z
-  .enum(['before_arrival', 'waiting', 'called', 'in_room', 'done'])
+  .enum([
+    'before_arrival',
+    'waiting',
+    'called',
+    'in_room',
+    'done',
+    'passed',
+    'stopped',
+    'day_off',
+    'cancelled',
+  ])
   .meta({ id: 'MyTurnState' });
+/** `undone`: reception took back what the patient recorded, and records it itself from then on. */
+export const TurnArrival = z.enum(['patient', 'staff', 'undone']).meta({ id: 'TurnArrival' });
+export const TurnCall = z.object({ at: Stamp }).meta({ id: 'TurnCall' });
+export const TurnAlerts = z
+  .object({
+    /** 2, 3, 5 or 10 ahead; null: not told. Before a choice, the clinic's own or the last one. */
+    near: z.int().min(1).max(10).nullable(),
+    travelMinutes: z.int().min(0).nullable(),
+  })
+  .meta({ id: 'TurnAlerts' });
+export type TurnAlerts = z.infer<typeof TurnAlerts>;
+export const MyTurnAct = z.enum(['check_in', 'cancel', 'alerts']).meta({ id: 'MyTurnAct' });
+export type MyTurnAct = z.infer<typeof MyTurnAct>;
 /** The day itself (criterion 28): what A-05's ticket page shows, and before the arrival too. */
 export const MyTurn = z
   .object({
@@ -149,6 +184,21 @@ export const MyTurn = z
     startsAt: Stamp,
     expectedAt: Stamp.nullable(),
     delayMinutes: z.int().min(0).nullable(),
+    /** A-11b-04. Where to go: the room, or the doctor's name; and what the clinic says of it. */
+    room: z.string().nullable(),
+    floor: z.string().nullable(),
+    shiftStartsAt: Stamp,
+    /** Why it is late, once the clinic said so. */
+    delayReason: QueueDelayReason.nullable(),
+    /** Null: not arrived. */
+    arrival: TurnArrival.nullable(),
+    /** The call and its recalls, oldest first. */
+    calls: z.array(TurnCall),
+    /** «متى أنطلق؟»: null without a travel time, or once it is no matter. */
+    leaveAt: Stamp.nullable(),
+    alerts: TurnAlerts,
+    allowed: z.array(MyTurnAct),
+    updatedAt: Stamp,
   })
   .meta({ id: 'MyTurn' });
 export type MyTurn = z.infer<typeof MyTurn>;
