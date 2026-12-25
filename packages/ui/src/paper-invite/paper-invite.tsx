@@ -8,7 +8,7 @@ import { QrCode } from '../qr-code/qr-code.tsx';
 export interface PaperInviteData {
   /** Opens WhatsApp on the clinic's number with the word typed in. */
   link: string;
-  /** The clinic's number as it is read («0900 000 418»). */
+  /** The clinic's number as it is read («0930 000 418»). */
   phone: string;
   /** The word that turns the messages on («اشتراك»). */
   keyword: string;

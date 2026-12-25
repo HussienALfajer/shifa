@@ -5,8 +5,8 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 ## Layout
 - `support/global-setup.ts` starts `scripts/backend.ts` with plain Node (Playwright's loader cannot) and hands the URLs and seed to the workers by their environment; closing its stdin stops it.
 - `scripts/backend.ts` — harness container under a DB test slot, Centrifugo, Garage (files), `startApi()` (`apps/api/scripts/api-process.ts`), both previews, then `scripts/seed.ts` (super admins, clinics and owners; synthetic). Its READY line carries URLs and tokens: stdout stays a pipe.
-- `support/page.ts` — API calls as a `fetch` run in the page (same origin, the cookie lands in the browser's jar): `callInPage()`, `expectCall()` (a wrong status names the code, never the body); raw database access only in `expireSession()`, `rewritePast()` and `support/clock.ts` (a reminder due now, a pause over).
-- `support/screens.ts` — the entry-path steps (setup link, enrolment, sign-in, challenge, `tabTo()`); `support/totp.ts` the journeys' authenticator (an unused 30 s step); `support/axe.ts` axe on a page (WCAG 2.2 A/AA).
+- `support/page.ts` — API calls as a `fetch` run in the page (same origin, the cookie lands in the browser's jar): `callInPage()`, `expectCall()` (a wrong status names the code, never the body); raw database access only in `expireSession()`, `rewritePast()` and `support/clock.ts`.
+- `support/screens.ts` — the entry-path steps (setup link, enrolment, sign-in, challenge, `tabTo()`); `support/totp.ts` the journeys' authenticator (an unused 30 s step); `support/axe.ts` axe on a page.
 - `support/prints.ts`: `catchPrints()` wherever a journey prints (`print()` hangs).
 - `support/phone.ts`: phones that scan and write, on the fake gateways of `scripts/whatsapp.ts`.
 - `support/look.ts`: axe in light and dark; `E2E_SHOTS` adds screenshots, secrets masked. `tests/account-clinics.spec.ts` (A-01-10), `admin-clinic-tabs.spec.ts` (A-02-08), `admin-console.spec.ts` (A-02-09): super admins 3, 5, 6.
