@@ -22,6 +22,8 @@ export interface AdminPages {
   verificationQueue?: ComponentType;
   verificationReview?: ComponentType;
   placeReview?: ComponentType;
+  /** «حزم الصوت» (A-10-05). */
+  voicePacks?: ComponentType;
 }
 
 export function adminRoutes<R>(
@@ -38,6 +40,7 @@ export function adminRoutes<R>(
     ['/verification', pages.verificationQueue],
     ['/verification/$id', pages.verificationReview],
     ['/verification/places/$id', pages.placeReview],
+    ['/voice-packs', pages.voicePacks],
   ];
   return all.flatMap(([path, page]) => (page === undefined ? [] : [route(path, page)]));
 }

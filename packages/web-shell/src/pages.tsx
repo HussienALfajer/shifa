@@ -20,6 +20,7 @@ import { PlatformMessagingPage } from './admin/platform-messaging-page.tsx';
 import { PlaceReviewPage } from './admin/verification/place-review-page.tsx';
 import { VerificationQueuePage } from './admin/verification/queue-page.tsx';
 import { VerificationReviewPage } from './admin/verification/review-page.tsx';
+import { VoicePacksPage } from './admin/voice-packs/packs-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
@@ -87,6 +88,8 @@ import { type ThemePreference, useThemePreference } from './theme.ts';
 import { useSignOut } from './use-sign-out.ts';
 import { DoctorProfilePage } from './verification/profile-page.tsx';
 import { VerifyPage } from './verification/verify-page.tsx';
+import { CallLogPage } from './voice/log/log-page.tsx';
+import { VoicePage } from './voice/settings/voice-page.tsx';
 
 export { useText };
 
@@ -276,6 +279,8 @@ export const shellPages: ShellPages = {
   queueSettings: QueueSettingsPage,
   queueScreens: QueueScreensPage,
   queueScreenAdd: QueueScreenAddPage,
+  voiceSettings: VoicePage,
+  callLog: CallLogPage,
   queueOffline: QueueOfflinePage,
   billingHome: BillingHomePage,
   billingRates: BillingRatesPage,
@@ -328,5 +333,6 @@ export const shellPages: ShellPages = {
   verificationQueue: VerificationQueuePage,
   verificationReview: VerificationReviewPage,
   placeReview: PlaceReviewPage,
+  voicePacks: VoicePacksPage,
   notFound: NotFoundPage,
 };

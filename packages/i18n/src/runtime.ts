@@ -44,6 +44,10 @@ import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 import templates from './locales/ar/templates.json' with { type: 'json' };
 // A-11a-03: «توثيق حسابي», «ظهوري للمرضى» and admin web's «توثيق الأطباء».
 import verification from './locales/ar/verification.json' with { type: 'json' };
+// A-10-05: «الصوت» and «سجل النداءات».
+import voice from './locales/ar/voice.json' with { type: 'json' };
+// A-10-05: admin web's «حزم الصوت».
+import voicePacks from './locales/ar/voicePacks.json' with { type: 'json' };
 // A-05-12: the waiting-room screen and the public QR page.
 import waitingRoom from './locales/ar/waitingRoom.json' with { type: 'json' };
 
@@ -75,6 +79,8 @@ const RESOURCES = {
     scheduling,
     templates,
     verification,
+    voice,
+    voicePacks,
     waitingRoom,
   },
   // `patientApp` is left out: only the Flutter app reads it, from the generated ARB (A-11b-02).
@@ -143,6 +149,8 @@ export function createI18n(): i18n {
       'scheduling',
       'templates',
       'verification',
+      'voice',
+      'voicePacks',
       'waitingRoom',
     ],
     defaultNS: 'common',

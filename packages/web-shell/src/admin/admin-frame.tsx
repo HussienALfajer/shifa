@@ -27,6 +27,7 @@ const ADMIN_NAV = [
   { to: '/announcements', icon: 'bell', label: 'navAnnouncements' },
   { to: '/places', icon: 'buildings', label: 'navPlaces' },
   { to: '/clinical-lists', icon: 'stethoscope', label: 'navClinicalLists' },
+  { to: '/voice-packs', icon: 'volume-loud', label: 'navVoicePacks' },
 ] as const;
 
 export function AdminFrame({

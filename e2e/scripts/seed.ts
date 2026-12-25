@@ -148,6 +148,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // its WhatsApp, and a member's password is forgotten (A-09-05, clinic-web-a09-messages.spec.ts).
     // The thirtieth has the public page: its doctor is verified, its owner publishes, a stranger
     // reads (A-11a-03, public-site-a11.spec.ts).
+    // The thirty-first's owner sets what the voice says (A-10-05, clinic-web-a10-settings.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -171,6 +172,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات النداء الصوتي': 'multi_doctor',
       [MESSAGING_CLINIC]: 'multi_doctor',
       'عيادة رحلات الصفحة العامة': 'multi_doctor',
+      'عيادة رحلات إعدادات الصوت': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -203,6 +205,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات النداء الصوتي',
       MESSAGING_CLINIC,
       'عيادة رحلات الصفحة العامة',
+      'عيادة رحلات إعدادات الصوت',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -245,6 +248,17 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const verifyToken = new URL(verifyAdmin.setupUrl).hash.slice(1);
+    // The A-10-05 journeys' super admin: uploads, hears and publishes a voice pack. Made last, so
+    // the phones of everyone before stay as they were.
+    const packsPhone = generatePhone(random, 'SY');
+    const packs = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: packsPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const packsToken = new URL(packs.setupUrl).hash.slice(1);
     return {
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
       superAdmin: { phone: adminPhone, token: adminToken },
@@ -256,6 +270,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebAdmin: { phone: clinicWebPhone, token: clinicWebToken },
       voiceAdmin: { phone: voicePhone, token: new URL(voiceAdmin.setupUrl).hash.slice(1) },
       verifyAdmin: { phone: verifyPhone, token: verifyToken },
+      packsAdmin: { phone: packsPhone, token: packsToken },
       clinics,
     };
   } finally {

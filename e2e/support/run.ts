@@ -27,6 +27,8 @@ export interface Seeded {
   messagingAdmin: SeededPerson;
   /** A tenth super admin, for the A-11a-03 journey: verifies a doctor, moves a clinic's address. */
   verifyAdmin: SeededPerson;
+  /** A later super admin, for the A-10-05 voice packs. */
+  packsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

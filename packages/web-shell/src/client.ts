@@ -42,6 +42,12 @@ const LONGER: readonly { path: RegExp; answer: number; whole: number }[] = [
     whole: CHUNK_MS,
   },
   { path: /^\/files\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
+  // A voice pack's chunk, and its commit, which unpacks it (A-10-05).
+  {
+    path: /^\/platform\/voice-packs\/uploads\/[^/]+\/(?:chunks\/\d+|commit)$/,
+    answer: CHUNK_MS,
+    whole: CHUNK_MS,
+  },
 ];
 const USUAL = { answer: ANSWER_MS, whole: WHOLE_MS };
 

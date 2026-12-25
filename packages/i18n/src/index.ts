@@ -24,6 +24,8 @@ export type {
   SchedulingKey,
   TemplatesKey,
   VerificationKey,
+  VoiceKey,
+  VoicePacksKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';
 export {

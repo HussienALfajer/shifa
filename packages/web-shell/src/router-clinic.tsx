@@ -35,6 +35,9 @@ export interface ClinicPages {
   queueSettings?: ComponentType;
   queueScreens?: ComponentType;
   queueScreenAdd?: ComponentType;
+  /** «الصوت» (A-10-05, `queue.setup.manage`) and «سجل النداءات» (`queue.view`). */
+  voiceSettings?: ComponentType;
+  callLog?: ComponentType;
   /** «العمل دون اتصال»: what works offline, the pending changes, the storage (A-05-13). */
   queueOffline?: ComponentType;
   /** «الحسابات» and «أسعار الصرف» (A-06-10, `billing.view`; the rates for their key). */
@@ -113,6 +116,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/queue', 'queueSettings'],
   ['/settings/screens', 'queueScreens'],
   ['/settings/screens/add', 'queueScreenAdd'],
+  ['/settings/voice', 'voiceSettings'],
+  ['/queue/calls', 'callLog'],
   ['/queue/offline', 'queueOffline'],
   ['/billing', 'billingHome'],
   ['/billing/rates', 'billingRates'],
