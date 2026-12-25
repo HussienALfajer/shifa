@@ -7,10 +7,12 @@ import 'package:json_annotation/json_annotation.dart';
 import 'appointment_doctor.dart';
 import 'appointment_patient.dart';
 import 'appointment_queue.dart';
+import 'appointment_reply.dart';
 import 'appointment_room.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
 import 'appointment_type_ref.dart';
+import 'confirmed_via.dart';
 
 part 'appointment_card.g.dart';
 
@@ -18,12 +20,14 @@ part 'appointment_card.g.dart';
 class AppointmentCard {
   const AppointmentCard({
     required this.branchId,
+    required this.confirmedVia,
     required this.doctor,
     required this.end,
     required this.id,
     required this.overbooked,
     required this.patient,
     required this.queue,
+    required this.reply,
     required this.room,
     required this.source,
     required this.start,
@@ -36,6 +40,8 @@ class AppointmentCard {
       _$AppointmentCardFromJson(json);
 
   final String branchId;
+  @JsonKey(includeIfNull: true)
+  final ConfirmedVia? confirmedVia;
   final AppointmentDoctor doctor;
   final DateTime end;
   final String id;
@@ -43,6 +49,8 @@ class AppointmentCard {
   final AppointmentPatient patient;
   @JsonKey(includeIfNull: true)
   final AppointmentQueue? queue;
+  @JsonKey(includeIfNull: true)
+  final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final AppointmentRoom? room;
   final AppointmentSource source;

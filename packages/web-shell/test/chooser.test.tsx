@@ -67,6 +67,8 @@ const INVITATION = {
   clinicName: CLINIC_INVITE,
   roles: [{ role: 'doctor', branchName: 'الفرع الرئيسي' }],
   expiresAt: '2026-11-27T15:00:00.000Z',
+  canAnswer: false,
+  expired: false,
 };
 
 let shown: Rendered | undefined;
@@ -312,15 +314,14 @@ describe('the clinic chooser', () => {
     ]);
   });
 
-  it('open invitations are listed and answered on their link only', async () => {
+  // Answering them here is a09-proof.test.tsx's: only a verified phone may (A-09-05, OD-91).
+  it('open invitations are listed; an unverified phone answers on their link', async () => {
     const r = await open(api([twoBranches], [INVITATION]));
     expect(text(r)).toContain('دعوات بانتظارك');
     expect(text(r)).toContain(`${CLINIC_INVITE} يدعوك`);
-    expect(text(r)).toContain('لقبولها افتح الرابط الذي أرسلته لك العيادة');
+    expect(text(r)).toContain('أو افتح الرابط الذي أرسلته لك العيادة');
     expect(text(r)).toContain('27/11/2026');
-    // Nothing on the chooser accepts or declines it (OD-91).
-    const invite = r.container.querySelector('[data-testid="invitation"]');
-    expect(invite?.querySelector('button, a')).toBeNull();
+    expect(text(r)).not.toContain('اقبل الدعوة');
   });
 
   it('404 no_clinic: the empty page with sign-out', async () => {

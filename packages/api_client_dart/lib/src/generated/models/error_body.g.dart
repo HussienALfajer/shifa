@@ -98,13 +98,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   paid: json['paid'] == null
       ? null
       : Money.fromJson(json['paid'] as Map<String, dynamic>),
+  payoutPreview: json['payoutPreview'] == null
+      ? null
+      : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
+  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
   voice: json['voice'] == null
       ? null
       : VoiceSettings.fromJson(json['voice'] as Map<String, dynamic>),
-  place: $enumDecodeNullable(_$PlaceKindEnumMap, json['place']),
-  prescription: json['prescription'] == null
-      ? null
-      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
   previous: json['previous'] as String?,
   printSettings: json['printSettings'] == null
       ? null
@@ -113,6 +113,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : RatesNow.fromJson(json['rates'] as Map<String, dynamic>),
   reason: $enumDecodeNullable(_$SessionEndReasonEnumMap, json['reason']),
+  replyHandled: json['replyHandled'] == null
+      ? null
+      : ReplyHandled.fromJson(json['replyHandled'] as Map<String, dynamic>),
   reportDraft: json['reportDraft'] == null
       ? null
       : ReportDraft.fromJson(json['reportDraft'] as Map<String, dynamic>),
@@ -140,13 +143,16 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   supportEnded: json['supportEnded'] == null
       ? null
       : SupportEnded.fromJson(json['supportEnded'] as Map<String, dynamic>),
+  taken: json['taken'] == null
+      ? null
+      : TaskTaken.fromJson(json['taken'] as Map<String, dynamic>),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
   visitIds: (json['visitIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
-  payoutPreview: json['payoutPreview'] == null
+  prescription: json['prescription'] == null
       ? null
-      : PayoutPreview.fromJson(json['payoutPreview'] as Map<String, dynamic>),
+      : Prescription.fromJson(json['prescription'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
@@ -198,6 +204,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'printSettings': ?instance.printSettings,
   'rates': ?instance.rates,
   'reason': ?instance.reason,
+  'replyHandled': ?instance.replyHandled,
   'reportDraft': ?instance.reportDraft,
   'rows': ?instance.rows,
   'savedSections': ?instance.savedSections,
@@ -211,6 +218,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'statement': ?instance.statement,
   'status': ?instance.status,
   'supportEnded': ?instance.supportEnded,
+  'taken': ?instance.taken,
   'until': ?instance.until?.toIso8601String(),
   'visitIds': ?instance.visitIds,
   'voice': ?instance.voice,
@@ -326,6 +334,12 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.undoExpired: 'undo_expired',
   ErrorCode.recallTooSoon: 'recall_too_soon',
   ErrorCode.eventLocked: 'event_locked',
+  ErrorCode.taken: 'taken',
+  ErrorCode.taskClosed: 'task_closed',
+  ErrorCode.replyHandled: 'reply_handled',
+  ErrorCode.alreadyWaiting: 'already_waiting',
+  ErrorCode.alreadySent: 'already_sent',
+  ErrorCode.notTrueNow: 'not_true_now',
   ErrorCode.riskChanged: 'risk_changed',
   ErrorCode.alreadyLinked: 'already_linked',
   ErrorCode.notLinked: 'not_linked',
@@ -424,6 +438,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notCancelled: 'not_cancelled',
   ErrorCode.bundleChanged: 'bundle_changed',
   ErrorCode.changedSince: 'changed_since',
+  ErrorCode.notSigned: 'not_signed',
+  ErrorCode.fileHidden: 'file_hidden',
   ErrorCode.notReady: 'not_ready',
   ErrorCode.addressTaken: 'address_taken',
   ErrorCode.addressFixed: 'address_fixed',

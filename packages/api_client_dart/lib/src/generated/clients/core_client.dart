@@ -69,6 +69,7 @@ import '../models/calendar_week.dart';
 import '../models/call_log.dart';
 import '../models/cancel_appointment_request.dart';
 import '../models/cancel_document_request.dart';
+import '../models/cancelled_appointment.dart';
 import '../models/cancelled_document.dart';
 import '../models/capabilities.dart';
 import '../models/change_address_request.dart';
@@ -152,7 +153,6 @@ import '../models/diagnosis_start.dart';
 import '../models/dismiss_announcement_request.dart';
 import '../models/doctor_phrase.dart';
 import '../models/doctor_public_profile.dart';
-import '../models/document_head.dart';
 import '../models/document_view.dart';
 import '../models/drug_search_request.dart';
 import '../models/drug_search_result.dart';
@@ -175,9 +175,12 @@ import '../models/favourite_diagnosis.dart';
 import '../models/favourite_drug_request.dart';
 import '../models/favourite_drugs.dart';
 import '../models/file_link.dart';
+import '../models/finish_task.dart';
 import '../models/flag_list.dart';
 import '../models/flag_view.dart';
 import '../models/float_adjustment_request.dart';
+import '../models/follow_up_list.dart';
+import '../models/follow_ups_reminded.dart';
 import '../models/free_time.dart';
 import '../models/health_status.dart';
 import '../models/hidden_clinical_list.dart';
@@ -199,6 +202,7 @@ import '../models/invoice_void_result.dart';
 import '../models/issue_invoice_request.dart';
 import '../models/issue_prescription_request.dart';
 import '../models/issue_report_request.dart';
+import '../models/issued_document.dart';
 import '../models/lab_cost_request.dart';
 import '../models/last_prescription.dart';
 import '../models/link_platform_number.dart';
@@ -214,6 +218,9 @@ import '../models/member_link_issued.dart';
 import '../models/member_list.dart';
 import '../models/member_phone_request.dart';
 import '../models/message_event.dart';
+import '../models/message_history.dart';
+import '../models/message_sent_again.dart';
+import '../models/message_text.dart';
 import '../models/message_wordings.dart';
 import '../models/messaging_events.dart';
 import '../models/mfa_enrolled.dart';
@@ -232,6 +239,8 @@ import '../models/needs_moving.dart';
 import '../models/needs_moving_cause.dart';
 import '../models/needs_moving_count.dart';
 import '../models/no_known_allergy_result.dart';
+import '../models/notice_count.dart';
+import '../models/notice_list.dart';
 import '../models/offline_changes.dart';
 import '../models/offline_commands_request.dart';
 import '../models/offline_commands_result.dart';
@@ -255,6 +264,7 @@ import '../models/password_reset_complete.dart';
 import '../models/password_reset_request.dart';
 import '../models/password_reset_status.dart';
 import '../models/patient_alerts.dart';
+import '../models/patient_app_settings.dart';
 import '../models/patient_appointments_card.dart';
 import '../models/patient_appointments_history.dart';
 import '../models/patient_balance.dart';
@@ -353,6 +363,7 @@ import '../models/queue_walk_in_options.dart';
 import '../models/rate_history.dart';
 import '../models/rate_scope.dart';
 import '../models/rates_now.dart';
+import '../models/read_notices.dart';
 import '../models/realtime_token.dart';
 import '../models/receipt.dart';
 import '../models/receipt_print.dart';
@@ -366,8 +377,12 @@ import '../models/refund_preview_request.dart';
 import '../models/refund_request.dart';
 import '../models/refund_result.dart';
 import '../models/register_device_request.dart';
+import '../models/release.dart';
+import '../models/remind_follow_ups.dart';
 import '../models/renew_recovery_codes.dart';
 import '../models/reopen_verification_request.dart';
+import '../models/reply.dart';
+import '../models/reply_list.dart';
 import '../models/report.dart';
 import '../models/report_addressees.dart';
 import '../models/report_draft.dart';
@@ -400,6 +415,7 @@ import '../models/save_message_wordings.dart';
 import '../models/save_note_request.dart';
 import '../models/save_note_result.dart';
 import '../models/save_online_rule_request.dart';
+import '../models/save_patient_app_request.dart';
 import '../models/save_prescription_request.dart';
 import '../models/save_print_profile_request.dart';
 import '../models/save_print_settings_request.dart';
@@ -420,6 +436,8 @@ import '../models/screen_state.dart';
 import '../models/screen_voice_report.dart';
 import '../models/search_clinical_list_request.dart';
 import '../models/search_verifications_request.dart';
+import '../models/send_message_again.dart';
+import '../models/send_summary_request.dart';
 import '../models/service_detail.dart';
 import '../models/service_page.dart';
 import '../models/service_saved.dart';
@@ -435,6 +453,7 @@ import '../models/set_doctor_fee_request.dart';
 import '../models/set_flag_request.dart';
 import '../models/set_override_request.dart';
 import '../models/set_password_request.dart';
+import '../models/set_release_request.dart';
 import '../models/set_schedule_request.dart';
 import '../models/setting_view.dart';
 import '../models/setup_link_issued.dart';
@@ -461,6 +480,12 @@ import '../models/support_handoff.dart';
 import '../models/support_handoff_request.dart';
 import '../models/switch_messaging_event.dart';
 import '../models/switch_request.dart';
+import '../models/take_task.dart';
+import '../models/task.dart';
+import '../models/task_command.dart';
+import '../models/task_count.dart';
+import '../models/task_filter.dart';
+import '../models/task_list.dart';
 import '../models/test_queue_screen.dart';
 import '../models/test_whats_app.dart';
 import '../models/ticket.dart';
@@ -508,8 +533,10 @@ import '../models/verification_state.dart';
 import '../models/visit.dart';
 import '../models/visit_brief.dart';
 import '../models/visit_plan.dart';
+import '../models/visit_release.dart';
 import '../models/visit_service.dart';
 import '../models/visit_service_choices.dart';
+import '../models/visit_summary_draft.dart';
 import '../models/vitals_context.dart';
 import '../models/vitals_saved.dart';
 import '../models/voice_clip_filter.dart';
@@ -526,6 +553,7 @@ import '../models/whats_app_test.dart';
 import '../models/whats_app_unlinked.dart';
 import '../models/whats_app_version.dart';
 import '../models/window_voice_report.dart';
+import '../models/withdraw_summary_request.dart';
 import '../models/z_report.dart';
 import '../models/z_report_width.dart';
 
@@ -556,7 +584,7 @@ abstract class CoreClient {
 
   /// Cancel an appointment with a reason; its time (or queue place) is free at once
   @POST('/appointments/{id}/cancel')
-  Future<AppointmentDetail> appointmentsCancel({
+  Future<CancelledAppointment> appointmentsCancel({
     @Path('id') required String id,
     @Body() required CancelAppointmentRequest body,
   });
@@ -566,6 +594,17 @@ abstract class CoreClient {
   Future<AppointmentDetail> appointmentsConfirm({
     @Path('id') required String id,
     @Body() required ConfirmAppointmentRequest body,
+  });
+
+  /// An appointment’s messages, newest first, and whether its phone turned them on
+  @GET('/appointments/{id}/messages')
+  Future<MessageHistory> appointmentsMessages({@Path('id') required String id});
+
+  /// Send an appointment’s message again; after a doubtful send only as a task
+  @POST('/appointments/{id}/messages')
+  Future<MessageSentAgain> appointmentsSendMessage({
+    @Path('id') required String id,
+    @Body() required SendMessageAgain body,
   });
 
   /// Mark a booked or confirmed appointment of today as a no-show
@@ -1155,6 +1194,13 @@ abstract class CoreClient {
   @POST('/clinical/attachments/{id}/link')
   Future<FileLink> clinicalAttachmentLink({@Path('id') required String id});
 
+  /// Show an attachment to the patient, or hide it; by a doctor treating them
+  @PUT('/clinical/attachments/{id}/release')
+  Future<Release> clinicalAttachmentRelease({
+    @Path('id') required String id,
+    @Body() required SetReleaseRequest body,
+  });
+
   /// Show a hidden attachment again
   @POST('/clinical/attachments/{id}/restore')
   Future<AttachmentSummary> clinicalAttachmentRestore({
@@ -1270,6 +1316,13 @@ abstract class CoreClient {
   Future<TodayDocument> clinicalDocumentRecovered({
     @Path('id') required String id,
     @Body() required RecoverDocumentRequest body,
+  });
+
+  /// Show one’s own document to the patient, or hide it
+  @PUT('/clinical/documents/{id}/release')
+  Future<Release> clinicalDocumentRelease({
+    @Path('id') required String id,
+    @Body() required SetReleaseRequest body,
   });
 
   /// Drugs by Arabic or Latin, generic or trade name
@@ -1407,7 +1460,7 @@ abstract class CoreClient {
 
   /// Issue one’s own draft: a number, frozen content; issued already, it answers its document
   @POST('/clinical/prescriptions/{id}/issue')
-  Future<DocumentHead> clinicalPrescriptionIssue({
+  Future<IssuedDocument> clinicalPrescriptionIssue({
     @Path('id') required String id,
     @Body() required IssuePrescriptionRequest body,
   });
@@ -1460,7 +1513,7 @@ abstract class CoreClient {
 
   /// Issue one’s own report: a number, frozen content; issued already, it answers its document
   @POST('/clinical/reports/{id}/issue')
-  Future<DocumentHead> clinicalReportIssue({
+  Future<IssuedDocument> clinicalReportIssue({
     @Path('id') required String id,
     @Body() required IssueReportRequest body,
   });
@@ -1600,6 +1653,30 @@ abstract class CoreClient {
   Future<PreviousSection> clinicalPreviousSection({
     @Path('id') required String id,
     @Path('linkId') required String linkId,
+  });
+
+  /// What the patient sees of a visit (writes one `clinical.visit_viewed` audit row)
+  @GET('/clinical/visits/{id}/release')
+  Future<VisitRelease> clinicalVisitRelease({@Path('id') required String id});
+
+  /// The summary prepared from one’s own signed visit: its diagnoses, plan and follow-up; nothing is kept
+  @POST('/clinical/visits/{id}/release/draft')
+  Future<VisitSummaryDraft> clinicalSummaryDraft({
+    @Path('id') required String id,
+  });
+
+  /// Send the visit’s summary to the patient, or replace the one sent
+  @PUT('/clinical/visits/{id}/release/summary')
+  Future<Release> clinicalSummarySend({
+    @Path('id') required String id,
+    @Body() required SendSummaryRequest body,
+  });
+
+  /// Take the sent summary back
+  @POST('/clinical/visits/{id}/release/summary/withdraw')
+  Future<Release> clinicalSummaryWithdraw({
+    @Path('id') required String id,
+    @Body() required WithdrawSummaryRequest body,
   });
 
   /// Add a service to one’s own draft visit: a line of its draft invoice, opened if none
@@ -1836,6 +1913,18 @@ abstract class CoreClient {
   @POST('/me/invitations/{id}/decline')
   Future<MyClinics> myInvitationDecline({@Path('id') required String id});
 
+  /// The member’s notices of the last 30 days, newest first
+  @GET('/me/notices')
+  Future<NoticeList> meNotices({@Query('cursor') String? cursor});
+
+  /// How many notices the member has not read
+  @GET('/me/notices/count')
+  Future<NoticeCount> meNoticesCount();
+
+  /// Mark notices read
+  @POST('/me/notices/read')
+  Future<NoticeCount> meNoticesRead({@Body() required ReadNotices body});
+
   /// Prove the signed-in person’s own phone
   @POST('/me/phone/verification')
   Future<PhoneProof> myPhoneVerify();
@@ -2039,9 +2128,92 @@ abstract class CoreClient {
     @Body() required RestoreMessageWordings body,
   });
 
+  /// The branch’s follow-ups that nobody booked, the earliest date first
+  @GET('/messaging/follow-ups')
+  Future<FollowUpList> messagingFollowUps({
+    @Query('branchId') required String branchId,
+    @Query('cursor') String? cursor,
+  });
+
+  /// Remind the patients of these follow-ups
+  @POST('/messaging/follow-ups/remind')
+  Future<FollowUpsReminded> messagingFollowUpsRemind({
+    @Body() required RemindFollowUps body,
+  });
+
+  /// A message’s text, rebuilt from the wording it was sent with
+  @GET('/messaging/messages/{id}/text')
+  Future<MessageText> messagingText({@Path('id') required String id});
+
   /// What a patient writes to turn the clinic’s messages on: poster, card and QR
   @GET('/messaging/opt-in')
   Future<OptInPoster> messagingOptIn();
+
+  /// The branch’s open replies, the soonest appointment first
+  @GET('/messaging/replies')
+  Future<ReplyList> messagingReplies({
+    @Query('branchId') required String branchId,
+  });
+
+  /// Keep the appointment whose patient asked to cancel; no message goes
+  @POST('/messaging/replies/{id}/keep')
+  Future<Reply> messagingReplyKeep({
+    @Path('id') required String id,
+    @Body() required TaskCommand body,
+  });
+
+  /// An unclear or late reply was seen; nothing changes
+  @POST('/messaging/replies/{id}/seen')
+  Future<Reply> messagingReplySeen({
+    @Path('id') required String id,
+    @Body() required TaskCommand body,
+  });
+
+  /// The branch’s messages that wait for a member, soonest first
+  @GET('/messaging/tasks')
+  Future<TaskList> messagingTasks({
+    @Query('branchId') required String branchId,
+    @Query('cursor') String? cursor,
+    @Query('filter') TaskFilter? filter,
+  });
+
+  /// How many messages of the branch wait for a member
+  @GET('/messaging/tasks/count')
+  Future<TaskCount> messagingTasksCount({
+    @Query('branchId') required String branchId,
+  });
+
+  /// The message is not sent
+  @POST('/messaging/tasks/{id}/dismiss')
+  Future<Task> messagingTaskDismiss({
+    @Path('id') required String id,
+    @Body() required TaskCommand body,
+  });
+
+  /// A member sent it from their WhatsApp, or called
+  @POST('/messaging/tasks/{id}/done')
+  Future<Task> messagingTaskDone({
+    @Path('id') required String id,
+    @Body() required FinishTask body,
+  });
+
+  /// Undo: the task waits again
+  @POST('/messaging/tasks/{id}/reopen')
+  Future<Task> messagingTaskReopen({
+    @Path('id') required String id,
+    @Body() required TaskCommand body,
+  });
+
+  /// Give a task back: it was not sent
+  @DELETE('/messaging/tasks/{id}/taken')
+  Future<Task> messagingTaskRelease({@Path('id') required String id});
+
+  /// Take a task before opening WhatsApp, or take it over
+  @PUT('/messaging/tasks/{id}/taken')
+  Future<Task> messagingTaskTake({
+    @Path('id') required String id,
+    @Body() required TakeTask body,
+  });
 
   /// Unlink the clinic’s number
   @DELETE('/messaging/whatsapp')
@@ -2236,6 +2408,13 @@ abstract class CoreClient {
     @Path('id') required String id,
     @Query('other') required String other,
     @Query('keep') String? keep,
+  });
+
+  /// A chart’s messages, newest first, and whether its phone turned them on
+  @GET('/patients/{id}/messages')
+  Future<MessageHistory> patientsMessages({
+    @Path('id') required String id,
+    @Query('cursor') String? cursor,
   });
 
   /// Who opened this chart, newest first, by page (writes no read row)
@@ -3341,6 +3520,16 @@ abstract class CoreClient {
   /// What the paired screen did with the calls, and its sound
   @POST('/screen/voice/results')
   Future<void> screenVoiceResults({@Body() required ScreenVoiceReport body});
+
+  /// What the clinic’s patients see by themselves in the app
+  @GET('/settings/patient-app')
+  Future<PatientAppSettings> patientAppSettingsGet();
+
+  /// Save the patient app’s settings over the version they were read at
+  @PUT('/settings/patient-app')
+  Future<PatientAppSettings> patientAppSettingsSave({
+    @Body() required SavePatientAppRequest body,
+  });
 
   /// The clinic’s members with roles, scope and status
   @GET('/team/members')

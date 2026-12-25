@@ -4,6 +4,7 @@ export const CLINICAL_PATHS = [
   '/clinical/attachments/{id}',
   '/clinical/attachments/{id}/hide',
   '/clinical/attachments/{id}/link',
+  '/clinical/attachments/{id}/release',
   '/clinical/attachments/{id}/restore',
   '/clinical/attachments/{id}/thumbnail',
   '/clinical/blank-sheet',
@@ -21,6 +22,7 @@ export const CLINICAL_PATHS = [
   '/clinical/documents/{id}/file',
   '/clinical/documents/{id}/prints',
   '/clinical/documents/{id}/recovered',
+  '/clinical/documents/{id}/release',
   '/clinical/drugs/search',
   '/clinical/drugs/start',
   '/clinical/history/{id}',
@@ -66,6 +68,10 @@ export const CLINICAL_PATHS = [
   '/clinical/visits/{id}/note',
   '/clinical/visits/{id}/prescriptions',
   '/clinical/visits/{id}/previous-section/{linkId}',
+  '/clinical/visits/{id}/release',
+  '/clinical/visits/{id}/release/draft',
+  '/clinical/visits/{id}/release/summary',
+  '/clinical/visits/{id}/release/summary/withdraw',
   '/clinical/visits/{id}/services',
   '/clinical/visits/{id}/services/choices',
   '/clinical/visits/{id}/services/{invoiceLineId}',
@@ -77,6 +83,9 @@ export const CLINICAL_PATHS = [
 
 /** A clinic's letterhead and layouts (A-08-02). */
 export const PRINT_SETTINGS_PATHS = ['/clinic/print-settings', '/clinic/print-settings/logo'];
+
+/** What the clinic's patients see by themselves in the app (A-11b-03). */
+export const PATIENT_APP_PATHS = ['/settings/patient-app'];
 
 /** Files and their upload (A-07-08). */
 export const FILE_PATHS = [

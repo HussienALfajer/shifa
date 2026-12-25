@@ -2,6 +2,7 @@
 // stands, and another in `OF_TABLE` where a table means something else by it. A test compares them
 // with the export plan, so a column without words fails it.
 import { LATE_COLUMN_WORDS, minor } from './words-columns-late.ts';
+import { APP_COLUMN_WORDS } from './words-patient-app.ts';
 
 export const COLUMN_WORDS: Readonly<Record<string, string>> = {
   ...LATE_COLUMN_WORDS,
@@ -356,6 +357,7 @@ export const COLUMN_WORDS: Readonly<Record<string, string>> = {
 
 /** Where a table means something else. */
 export const OF_TABLE: Readonly<Record<string, string>> = {
+  ...APP_COLUMN_WORDS,
   'chart_problem.code': 'رمز التشخيص (ICD-10)',
   'doctor_diagnosis_favourite.code': 'رمز التشخيص (ICD-10)',
   'visit_condition.code': 'رمز التشخيص (ICD-10)',

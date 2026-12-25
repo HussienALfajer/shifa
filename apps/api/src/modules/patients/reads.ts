@@ -201,7 +201,14 @@ export async function recentCharts(
   const rows = await tx
     .select({ id: auditEvent.targetId, at: auditEvent.at })
     .from(auditEvent)
-    .where(and(eq(auditEvent.event, VIEWED), eq(auditEvent.actorId, userId)))
+    .where(
+      and(
+        eq(auditEvent.event, VIEWED),
+        eq(auditEvent.actorId, userId),
+        // Reading a chart's messages from an appointment opens no chart (A-09-04).
+        sql`${auditEvent.data} ->> 'part' is null`,
+      ),
+    )
     .orderBy(sql`${auditEvent.at} desc`)
     .limit(RECENT_ROWS);
   const opened = new Map<string, Date>();

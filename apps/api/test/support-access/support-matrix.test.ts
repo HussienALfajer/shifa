@@ -93,6 +93,8 @@ const CLINICAL_READS = new Set([
   // A-08-03: a draft, and an issued document as printed
   'GET /clinical/prescriptions/:id',
   'GET /clinical/documents/:id',
+  // A-11b-03: what the patient sees of a visit
+  'GET /clinical/visits/:id/release',
 ]);
 /** A-08-02: a signature is its doctor's alone, so the row says 404 to a support session too. */
 const NEVER_THEIRS = 'GET /me/print-profile/images/:kind';
@@ -285,6 +287,10 @@ beforeAll(async () => {
     'GET /billing/patients/:patientId/movements',
     `/billing/patients/${ANY_ID}/movements`,
   );
+  // A-09-04: reception's list, follow-ups and replies of a branch: states, no name.
+  for (const list of ['tasks', 'tasks/count', 'follow-ups', 'replies']) {
+    samples.set(`GET /messaging/${list}`, `/messaging/${list}?branchId=${branchId}`);
+  }
   samples.set('GET /queue/walk-in-options', `/queue/walk-in-options?branchId=${branchId}`);
   READS_IN_BODY.set('POST /queue/search', { branchId, text: '1234' });
   // A-04-05 part 3: the calendar and the chart's appointments (reads).
@@ -341,6 +347,10 @@ function expected(route: string): { status: number; code?: string } | null {
   if (route === 'GET /me/clinics') return { status: 404, code: 'no_clinic' };
   // The spec's Permissions table keeps these owner reads from support (review 2).
   if (NOT_IN_SUPPORT.has(route)) return { status: 403, code: 'forbidden' };
+  // A-09-04: a message's text holds a name; the screen contract gives it this code.
+  if (route === 'GET /messaging/messages/:id/text') {
+    return { status: 403, code: 'support_read_only' };
+  }
   if (CLINICAL_READS.has(route)) return { status: 404, code: 'not_found' };
   const platformOnly = row.platform_admin === 200 && row.owner === 403;
   return { status: platformOnly ? 403 : row.owner };

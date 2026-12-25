@@ -225,6 +225,18 @@ enum ErrorCode {
   recallTooSoon('recall_too_soon'),
   @JsonValue('event_locked')
   eventLocked('event_locked'),
+  @JsonValue('taken')
+  taken('taken'),
+  @JsonValue('task_closed')
+  taskClosed('task_closed'),
+  @JsonValue('reply_handled')
+  replyHandled('reply_handled'),
+  @JsonValue('already_waiting')
+  alreadyWaiting('already_waiting'),
+  @JsonValue('already_sent')
+  alreadySent('already_sent'),
+  @JsonValue('not_true_now')
+  notTrueNow('not_true_now'),
   @JsonValue('risk_changed')
   riskChanged('risk_changed'),
   @JsonValue('already_linked')
@@ -421,6 +433,10 @@ enum ErrorCode {
   bundleChanged('bundle_changed'),
   @JsonValue('changed_since')
   changedSince('changed_since'),
+  @JsonValue('not_signed')
+  notSigned('not_signed'),
+  @JsonValue('file_hidden')
+  fileHidden('file_hidden'),
   @JsonValue('not_ready')
   notReady('not_ready'),
   @JsonValue('address_taken')

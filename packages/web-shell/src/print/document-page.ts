@@ -17,6 +17,7 @@ import {
   measuringSheetHtml,
   type PageOptions,
   type PrintedPage,
+  posterHtml,
   type ReportPaper,
   reportHtml,
 } from '@shifa/print-templates';
@@ -50,6 +51,12 @@ export const blankHtml = (sheet: BlankSheet, copies = 1): string =>
   blankSheetHtml(sheet, options(), copies);
 /** A report of the clinic as the server's PDF lays it out, without the logo (A-12-05). */
 export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper, null, options());
+/** The poster by which patients turn the clinic's messages on (A-09-05), its phone as it is read. */
+export const posterPaperHtml = (
+  invite: Schemas['OptInPoster'],
+  stopWord: string,
+  paper: 'a5' | 'a4',
+): string => posterHtml(invite, stopWord, paper, options());
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 

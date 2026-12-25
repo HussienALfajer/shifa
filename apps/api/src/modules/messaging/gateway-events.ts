@@ -90,6 +90,8 @@ export type GatewayEvent = EventBase &
         /** Set for a plain message only: an edit, a reaction or a deletion says no word. */
         text: string | null;
         messageId: string | null;
+        /** The key of the message it quotes; null for none, or one that names no message. */
+        quoted: string | null;
       }
     | {
         kind: 'ack';
@@ -108,7 +110,17 @@ const INBOUND = new Set(['message', 'message.edited', 'message.revoked', 'messag
 const hashOf = (...parts: string[]) =>
   createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 
-type Fields = Pick<Extract<GatewayEvent, { kind: 'inbound' }>, 'chat' | 'sentAt' | 'text'>;
+type Fields = Pick<
+  Extract<GatewayEvent, { kind: 'inbound' }>,
+  'chat' | 'sentAt' | 'text' | 'quoted'
+>;
+
+/** `replyTo.id` is a bare key, or a whole id as WAHA writes one. */
+function quotedKey(replyTo: unknown): string | null {
+  const id = record(replyTo)['id'];
+  if (typeof id !== 'string') return null;
+  return messageKeyOf(id) ?? (/^[0-9A-Za-z]{1,128}$/.test(id) ? id : null);
+}
 
 /** The sender, time and text of an inbound event; null for one that is dropped. */
 function inboundFields(
@@ -130,7 +142,8 @@ function inboundFields(
     Math.min(ownTime ? Math.floor(seconds) * 1000 : at.getTime(), at.getTime()),
   );
   const text = event === 'message' && typeof payload['body'] === 'string' ? payload['body'] : null;
-  return { chat, sentAt, text, messageId: event === 'message' && parts ? id : null };
+  const quoted = event === 'message' ? quotedKey(payload['replyTo']) : null;
+  return { chat, sentAt, text, quoted, messageId: event === 'message' && parts ? id : null };
 }
 
 /** The event of a webhook whose signature was checked; null for a body that is none. */

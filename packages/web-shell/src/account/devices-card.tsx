@@ -95,7 +95,7 @@ export function DevicesCard({ tell }: { tell: Tell }) {
   }
 
   return (
-    <Card className="gap-4 p-(--shifa-card-padding) md:col-span-3">
+    <Card className="gap-4 p-(--shifa-card-padding) lg:col-span-2 xl:col-span-3">
       <div className="flex items-center gap-2">
         <h2 className="m-0 flex-1 text-heading-sm leading-heading font-semibold">
           {text('devicesTitle')}

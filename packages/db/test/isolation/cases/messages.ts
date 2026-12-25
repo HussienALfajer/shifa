@@ -41,7 +41,9 @@ const insertMessage = (tx: Tx, tenantId: string) =>
     endsAt: END,
   });
 
-async function prepareMessage(ctx: PrepareContext): Promise<void> {
+export { MESSAGE as ISOLATION_MESSAGE };
+
+export async function prepareMessage(ctx: PrepareContext): Promise<void> {
   await prepareAppointments(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => insertMessage(tx, tenantId));

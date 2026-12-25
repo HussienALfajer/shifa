@@ -9,13 +9,14 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - The router drops every cached query but the session when the person, session, clinic or branch changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`).
 - `src/idle-timer.ts` (pure, fake-clock tests, the server's clock) and `src/use-idle.tsx`: `IdleBoundary` at the root runs it for every page and draws `src/idle-dialog.tsx` (the 12-hour limit: `SessionEndsNotice`); pages read `useIdleView()`.
 - `src/auth/` — the signed-out screens (A-01-07): `auth-layout.tsx`, `sign-in.tsx`, `sign-in-notice.tsx` (`?reason=`), `setup-link.tsx` (`/setup`, the token from the fragment, removed at once, sent in bodies only), `mfa.tsx` (challenge or enrolment, then `recovery-codes.tsx`), `lock.ts`, `me.ts` (GET /me).
-- `src/chooser/` — `/choose` on clinic web: `use-clinic-switch.ts` (POST /me/switch, the session re-read, every refusal mapped).
+- `src/chooser/` — `/choose` on clinic web: clinics, invitations, branch step; `use-clinic-switch.ts` (every refusal mapped).
 - `src/account/` — My account, clinic setting (A-01-10): `reenrol-dialog.tsx` (OD-98, OD-101), `codes-once.tsx`.
 - `src/team/` — `/team`, owner only (A-01-08).
 - `src/admin/` — admin web's clinics (A-01-10): `clinics-page.tsx` (`/`), `clinic-page.tsx`, `link-shown.tsx` (the owner's link once; asks before leaving uncopied), reads keyed `['platform', …]` in `data.ts`. A-02-08: `*-tab.tsx`, `clinic-data.ts`, `support-handoff.ts`. A-02-09: `flags/`, `announcements/`, `places/`, `a02.tsx`.
 - `src/patients/` (A-03-09): terms in hook state only; never re-read a chart (audited).
 - `src/clinical/`: `visit/note-saver.ts` alone saves a note; reads audited, a chart's once an opening (`chart/data.ts`). `files/upload-queue.ts` alone sends a file; links in memory only. `device/` (ADR-0057): what waits; its key in memory only. `prescription/draft-saver.ts`, `reports/report-saver.ts` alone save a draft. `printing/`, `papers/`.
 - `src/voice/` (A-10-05): `settings/draft.ts` holds a patch, `player.ts` plays (`onEnd` only when heard whole). `src/admin/voice-packs/send-pack.ts` alone sends a pack.
+- `src/messaging/` (A-09): the link QR, codes and phones in component state only; `proof.tsx` alone proves a phone.
 - `src/reporting/` (A-12): the server's figures only; stored filters are ids and dates.
 - `src/pages.tsx` — `shellPages`. `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.

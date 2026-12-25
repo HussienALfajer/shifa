@@ -1,6 +1,6 @@
-// One event of a clinic's session (spec A-09 criteria 14–16, 18, 19, 27; ADR-0036), acted on in one
+// One event of a clinic's session (spec A-09 criteria 14–19, 27; ADR-0036), acted on in one
 // transaction of that clinic with its receipt, so a repeated delivery does nothing. Of a message
-// only its sender, time and whether it is one of the two words are used; its text is dropped here.
+// only its sender, time, what it quotes and which known word it is are used; its text is dropped here.
 import { Inject, Injectable } from '@nestjs/common';
 import { type Tx, whatsappSeen } from '@shifa/db';
 import { lt } from 'drizzle-orm';
@@ -9,12 +9,16 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { featureOn } from '../entitlements/index.ts';
 import { Background } from './background.ts';
 import { applyWarning, pauseSending } from './breaker.ts';
+import { backToQueue } from './engine/ledger.ts';
 import { messageTick } from './engine/outcome.ts';
+import { PATIENT_ANSWERS_PORT, type PatientAnswersPort } from './engine/ports.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { chatKind, type GatewayEvent, numberOf, phoneOfChat, warningOf } from './gateway-events.ts';
-import { isOptIn, isOptOut } from './keywords.ts';
+import { answerOf, isOptIn, isOptOut } from './keywords.ts';
+import { addNotice } from './notices/notice-store.ts';
 import { recordInbound, WHATSAPP_FEATURE, type Word } from './opt-ins.ts';
 import { SessionRemoval } from './removal.ts';
+import { patientAnswered } from './replies/match.ts';
 import { optedOutText } from './reply-texts.ts';
 import { isStray, onStatus } from './session-state.ts';
 import {
@@ -55,6 +59,7 @@ export class ClinicEvents {
     @Inject(Background) private readonly background: Background,
     @Inject(Trials) private readonly trials: Trials,
     @Inject(SessionRemoval) private readonly removal: SessionRemoval,
+    @Inject(PATIENT_ANSWERS_PORT) private readonly answers: PatientAnswersPort,
   ) {}
 
   async handle(tenantId: string, event: GatewayEvent, requestId: string): Promise<Handled> {
@@ -192,7 +197,26 @@ export class ClinicEvents {
       sentAt: event.sentAt,
     });
     if (!of.ours) return;
+    if (word === null && event.text !== null) {
+      const { requestId } = of;
+      const follow = await patientAnswered(tx, {
+        tenantId,
+        phoneE164: phone,
+        answer: answerOf(event.text),
+        quoted: event.quoted,
+        sentAt: event.sentAt,
+        now,
+        requestId,
+        answers: this.answers,
+      });
+      if (follow !== null) {
+        after.push(() => {
+          this.background.run(`today-${tenantId}`, () => follow(gatewayScope({ tenantId })));
+        });
+      }
+    }
     if (result.state === 'on') {
+      if (await maySend(tx, row, now)) await backToQueue(tx, phone, now);
       const trial = await trialAnswered(tx, phone, now);
       if (trial === null) return;
       after.push(() => {
@@ -250,6 +274,9 @@ export class ClinicEvents {
     if (change.status === 'linked') await auditWhatsApp(tx, who, 'whatsapp.linked');
     if (change.status === 'unlinked_by_phone') {
       await auditWhatsApp(tx, who, 'whatsapp.unlinked', { by: 'phone' });
+      const { tenantId } = row;
+      const at = this.clock.now();
+      await addNotice(tx, { tenantId, kind: 'whatsapp_unlinked', branchId: null, at });
     }
     return saved;
   }

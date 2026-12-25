@@ -16,6 +16,7 @@ IssuePrescriptionRequest _$IssuePrescriptionRequestFromJson(
       .map((e) => e as String)
       .toList(),
   signing: $enumDecode(_$SigningChoiceEnumMap, json['signing']),
+  showInApp: json['showInApp'] as bool?,
 );
 
 Map<String, dynamic> _$IssuePrescriptionRequestToJson(
@@ -25,6 +26,7 @@ Map<String, dynamic> _$IssuePrescriptionRequestToJson(
   'diagnosis': instance.diagnosis,
   'expectVersion': instance.expectVersion,
   'medicationLineIds': instance.medicationLineIds,
+  'showInApp': ?instance.showInApp,
   'signing': instance.signing,
 };
 

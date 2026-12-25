@@ -8,7 +8,6 @@ import {
   messageName,
   messageText,
   OPT_IN_KEYWORD,
-  SAMPLE_VALUES,
   WHATSAPP_RULES,
   type WhatsAppTest as WhatsAppTrial,
 } from '@shifa/contracts';
@@ -20,7 +19,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { MemberAccounts } from '../identity/index.ts';
 import { Background } from './background.ts';
 import { pauseSending } from './breaker.ts';
-import { wordingsNow } from './engine/content.ts';
+import { sampleValues, wordingsNow } from './engine/content.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
 import { trialText } from './reply-texts.ts';
 import { auditWhatsApp, type SessionRow, sessionRow, tellOwners } from './session-store.ts';
@@ -34,10 +33,10 @@ const HOUR = 3_600_000;
 const SENDING_MS = 120_000;
 
 /** What a patient would read of a booking: the clinic's first wording, with sample values. */
-async function textOfTrial(tx: Tx, tenantId: string): Promise<string> {
+async function textOfTrial(tx: Tx, tenantId: string, now: Date): Promise<string> {
   const clinic = await clinicNameOf(tx, tenantId);
   const items = (await wordingsNow(tx, ['booked'])).get('booked')?.items ?? [];
-  const sample = messageText(items[0] ?? '', { ...SAMPLE_VALUES, clinic: messageName(clinic) });
+  const sample = messageText(items[0] ?? '', { ...sampleValues(now), clinic: messageName(clinic) });
   return trialText(clinic, sample);
 }
 
@@ -127,7 +126,7 @@ export class Trials {
       phone: session.numberE164,
       keyword: OPT_IN_KEYWORD,
       phoneMasked: maskPhone(row.phoneE164),
-      text: await textOfTrial(tx, row.tenantId),
+      text: await textOfTrial(tx, row.tenantId, now),
     };
   }
 
@@ -147,8 +146,9 @@ export class Trials {
         .from(whatsappTest)
         .where(and(eq(whatsappTest.id, id), eq(whatsappTest.state, 'sending')));
       if (!row || !trial) return null;
-      if (await maySend(tx, row, this.clock.now())) {
-        return { phoneE164: trial.phoneE164, text: await textOfTrial(tx, tenantId) };
+      const now = this.clock.now();
+      if (await maySend(tx, row, now)) {
+        return { phoneE164: trial.phoneE164, text: await textOfTrial(tx, tenantId, now) };
       }
       await this.#move(tx, id, 'failed', null);
       await tellOwners(tx, row);

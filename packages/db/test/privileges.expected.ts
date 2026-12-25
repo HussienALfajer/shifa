@@ -103,6 +103,11 @@ const CLINICAL_APP: Readonly<Record<string, readonly Priv[]>> = {
   // A-08-04: the PDF kept with a document (its file by column, once), and its prints
   document_pdf: ['SELECT', 'INSERT'],
   document_print: ['SELECT', 'INSERT'],
+  // A-11b-03: what the patient may see, its versions append-only, the owner's settings of the app;
+  // what changes in place is by column (RELEASE_COLUMN_GRANTS below)
+  patient_release: ['SELECT', 'INSERT'],
+  patient_release_version: ['SELECT', 'INSERT'],
+  patient_app_setup: ['SELECT', 'INSERT'],
 };
 
 /** What shifa_app holds on the messaging tables (A-09-02). */
@@ -121,6 +126,10 @@ const MESSAGING_APP: Readonly<Record<string, readonly Priv[]>> = {
   message: DML,
   message_attempt: DML,
   message_task: DML,
+  // A-09-04: replies are deleted with the messages, notices (and who read them) after 30 days
+  message_reply: DML,
+  notice: ['SELECT', 'INSERT', 'DELETE'],
+  notice_read: ['SELECT', 'INSERT', 'DELETE'],
 };
 
 /**
@@ -148,6 +157,30 @@ export const AREAS_APP = {
 
 const grants = (role: string, table: string, priv: Priv, columns: readonly string[]) =>
   columns.map((column) => `${role} ${table}.${column} ${priv}`);
+
+/** A-11b-03: a release's subject never changes, only what holds of it; the settings do in place. */
+export const RELEASE_COLUMN_GRANTS: readonly string[] = [
+  ...grants('shifa_app', 'patient_app_setup', 'UPDATE', [
+    'last_command_id',
+    'medical_report',
+    'near_default',
+    'prescription',
+    'referral',
+    'self_check_in',
+    'sick_leave',
+    'updated_at',
+    'updated_by',
+    'version',
+  ]),
+  ...grants('shifa_app', 'patient_release', 'UPDATE', [
+    'at',
+    'by',
+    'checked_at',
+    'how',
+    'state',
+    'version',
+  ]),
+];
 
 /** The column grants of the messaging tables (A-09-02), beside privileges-columns.test.ts's list. */
 export const MESSAGING_COLUMN_GRANTS: readonly string[] = [

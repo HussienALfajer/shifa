@@ -11,6 +11,9 @@ import {
   PLACEHOLDER_WORDS,
 } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { dayWords } from '../../src/modules/messaging/engine/content.ts';
+import { addDays } from '../../src/modules/scheduling/index.ts';
+import { damascusDay } from '../../src/modules/usage/index.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { errorCode, tenantAuditRows } from '../team/support.ts';
 import {
@@ -156,6 +159,11 @@ describe('the wordings', () => {
     const seen = await wordings('booked');
     expect(seen).toMatchObject({ version: 0, items: seen.original });
     expect(seen.sample.map((s) => s.key)).toEqual(seen.placeholders.map((p) => p.key));
+    // The sample's appointment is always tomorrow, never a date typed in the code.
+    const today = damascusDay(w.clock.now());
+    expect(seen.sample.find((s) => s.key === 'day')?.value).toBe(
+      dayWords(addDays(today, 1), today),
+    );
     const own = good.map((t) => `نص العيادة. ${t}`);
     const commandId = randomUUID();
     const saved = await save('booked', own, 0, commandId);

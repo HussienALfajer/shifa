@@ -79,6 +79,8 @@ export function entry(id: string, who: string, extra: Partial<Entry> = {}): Entr
     recallCount: 0,
     noShowBy: null,
     noShowAt: null,
+    reply: null,
+    confirmedVia: null,
     ...extra,
   };
 }

@@ -14,6 +14,7 @@ IssueReportRequest _$IssueReportRequestFromJson(Map<String, dynamic> json) =>
       seen: json['seen'] == null
           ? null
           : SeenAllergies.fromJson(json['seen'] as Map<String, dynamic>),
+      showInApp: json['showInApp'] as bool?,
     );
 
 Map<String, dynamic> _$IssueReportRequestToJson(IssueReportRequest instance) =>
@@ -21,6 +22,7 @@ Map<String, dynamic> _$IssueReportRequestToJson(IssueReportRequest instance) =>
       'commandId': instance.commandId,
       'expectVersion': instance.expectVersion,
       'seen': ?instance.seen,
+      'showInApp': ?instance.showInApp,
       'signing': instance.signing,
     };
 

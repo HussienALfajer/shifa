@@ -22,6 +22,7 @@ import {
   CLINICAL_PATHS,
   FAVOURITE_PATHS,
   FILE_PATHS,
+  PATIENT_APP_PATHS,
   PRINT_SETTINGS_PATHS,
 } from './openapi.paths.clinical.ts';
 import { MESSAGING_PATHS } from './openapi.paths.messaging.ts';
@@ -381,6 +382,7 @@ describe('OpenAPI document', () => {
         ...REPORT_PATHS,
         ...MESSAGING_PATHS,
         ...PUBLIC_PAGE_PATHS,
+        ...PATIENT_APP_PATHS,
       ].sort(),
     );
     expect(Object.keys(prod.components.schemas).some((n) => n.startsWith('Probe'))).toBe(false);

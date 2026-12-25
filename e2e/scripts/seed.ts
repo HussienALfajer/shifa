@@ -7,9 +7,10 @@ import { createAuthDb, createClinic, createPlatformDb } from '@shifa/db';
 import { createRandom, fullName, generatePersonName, generatePhone } from '@shifa/testing';
 import { newLinkToken } from '../../apps/api/src/modules/identity/links.ts';
 import { seedSuperAdmin } from '../../apps/api/src/modules/identity/super-admin-seed.ts';
-import type { Seeded } from '../support/run.ts';
+import { MESSAGING_OWNER_PHONE, type Seeded } from '../support/run.ts';
 
 const SEED = 2026_11_24;
+const MESSAGING_CLINIC = 'عيادة رحلات الرسائل';
 const HOUR = 3_600_000;
 
 export interface SeedUrls {
@@ -142,9 +143,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // next two (A-08-07): a doctor's templates, bundles and clinic drugs
     // (clinic-web-a08-bundles.spec.ts), and their reports (clinic-web-a08-reports.spec.ts). The
     // twenty-seventh's owner reads the month's money and takes it as a file, and its reception logs
-    // a call about an installment (A-12-05, clinic-web-a12-reports.spec.ts). The last two
-    // call by voice (A-10-04, clinic-web-a10-voice.spec.ts; A-10-05: its owner sets what is said,
-    // clinic-web-a10-settings.spec.ts).
+    // a call about an installment (A-12-05, clinic-web-a12-reports.spec.ts). The
+    // twenty-eighth calls by voice (A-10-04, clinic-web-a10-voice.spec.ts). The twenty-ninth links
+    // its WhatsApp, and a member's password is forgotten (A-09-05, clinic-web-a09-messages.spec.ts).
+    // The last one's owner sets what the voice says (A-10-05, clinic-web-a10-settings.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -166,6 +168,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات التقارير': 'multi_doctor',
       'عيادة رحلات أرقام العيادة': 'multi_doctor',
       'عيادة رحلات النداء الصوتي': 'multi_doctor',
+      [MESSAGING_CLINIC]: 'multi_doctor',
       'عيادة رحلات إعدادات الصوت': 'multi_doctor',
     };
     for (const name of [
@@ -197,9 +200,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات التقارير',
       'عيادة رحلات أرقام العيادة',
       'عيادة رحلات النداء الصوتي',
+      MESSAGING_CLINIC,
       'عيادة رحلات إعدادات الصوت',
     ]) {
-      const phone = generatePhone(random, 'SY');
+      const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
       const created = await platformDb.withPlatformAdmin(
         { actorId: admin.userId, event: 'clinic.created' },
@@ -220,6 +224,16 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       );
       clinics.push({ tenantId: created.tenantId, owner: { phone, token } });
     }
+    // The A-09-05 journeys' super admin, after everyone else: nobody's number changes.
+    const messagingPhone = generatePhone(random, 'SY');
+    const messaging = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: messagingPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const messagingToken = new URL(messaging.setupUrl).hash.slice(1);
     // The A-10-05 journeys' super admin: uploads, hears and publishes a voice pack. Made last, so
     // the phones of everyone before stay as they were.
     const packsPhone = generatePhone(random, 'SY');
@@ -232,6 +246,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     });
     const packsToken = new URL(packs.setupUrl).hash.slice(1);
     return {
+      messagingAdmin: { phone: messagingPhone, token: messagingToken },
       superAdmin: { phone: adminPhone, token: adminToken },
       journeyAdmin: { phone: journeyPhone, token: journeyToken },
       accountAdmin: { phone: accountPhone, token: accountToken },

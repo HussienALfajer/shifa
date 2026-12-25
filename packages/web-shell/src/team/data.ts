@@ -68,6 +68,8 @@ export const PERMISSION_WORD: Record<string, CommonKey> = {
   'billing.void': 'permBillingVoid',
   // A-08-02: printing issued prescriptions and reports (OD-261)
   'clinical.documents.print': 'permDocumentsPrint',
+  // A-11b-03: what the patient sees of one's own papers and visits (OD-276)
+  'clinical.release': 'permClinicalRelease',
   // A-12-02: the money reports (spec A-12 Permissions)
   'reports.finance': 'permReportsFinance',
   // A-12-03: report files, paying the doctors, a doctor's live figures

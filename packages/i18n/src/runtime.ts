@@ -16,6 +16,8 @@ import common from './locales/ar/common.json' with { type: 'json' };
 // A-08-06: issuing, printing and reading an issued document.
 import documents from './locales/ar/documents.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
+// A-09-05: the clinic's WhatsApp, its messages, proving a phone, and admin web's two screens.
+import messaging from './locales/ar/messaging.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
 import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
@@ -57,6 +59,7 @@ const RESOURCES = {
     common,
     documents,
     errors,
+    messaging,
     myQueue,
     patients,
     prescriptions,
@@ -123,6 +126,7 @@ export function createI18n(): i18n {
       'common',
       'documents',
       'errors',
+      'messaging',
       'myQueue',
       'patients',
       'prescriptions',

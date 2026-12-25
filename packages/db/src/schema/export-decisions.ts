@@ -195,7 +195,11 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   doctor_diagnosis_favourite: clinical(),
   doctor_drug_favourite: clinical(),
   clinical_command: COMMANDS,
+  // What the clinic let the patient see, a summary's words with it (A-11b-03)
+  patient_release: clinical(),
+  patient_release_version: clinical(),
   // What the clinic set up for it
+  patient_app_setup: SAVED,
   clinical_setup: exported(),
   vital_range: exported(),
   clinic_drug: exported({
@@ -233,9 +237,16 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   verified_phone: exported({ omit: { claim_id: 'plumbing: how the phone was proven' } }),
   message_event: REQUEST,
   message_wording_set: REQUEST,
-  message: exported({ omit: { key: 'made from the appointment, event and time beside it' } }),
+  message: exported({
+    omit: { key: 'made from the appointment, event and time beside it', command_id: COMMAND },
+  }),
   message_attempt: exported({ omit: { message_key: 'plumbing: the channel’s own number of it' } }),
-  message_task: exported(),
+  message_task: exported({
+    omit: { command_id: COMMAND, noticed_at: 'plumbing: when the bells rang of its time' },
+  }),
+  message_reply: REQUEST,
+  notice: notExported('members’ bells, kept 30 days; what they tell of is in its own tables'),
+  notice_read: notExported('members’ bells, kept 30 days; what they tell of is in its own tables'),
   messaging_daily: exported(),
   whatsapp_session: notExported('the link to the gateway, which ends with it'),
   whatsapp_test: notExported('trial messages'),

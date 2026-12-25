@@ -11,6 +11,7 @@ ConfirmAppointmentRequest _$ConfirmAppointmentRequestFromJson(
 ) => ConfirmAppointmentRequest(
   channel: $enumDecode(_$ConfirmChannelEnumMap, json['channel']),
   expectedUpdatedAt: DateTime.parse(json['expectedUpdatedAt'] as String),
+  replyId: json['replyId'] as String?,
 );
 
 Map<String, dynamic> _$ConfirmAppointmentRequestToJson(
@@ -18,6 +19,7 @@ Map<String, dynamic> _$ConfirmAppointmentRequestToJson(
 ) => <String, dynamic>{
   'channel': instance.channel,
   'expectedUpdatedAt': instance.expectedUpdatedAt.toIso8601String(),
+  'replyId': ?instance.replyId,
 };
 
 const _$ConfirmChannelEnumMap = {
