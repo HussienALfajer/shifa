@@ -149,6 +149,20 @@ export async function settleMergedLinks(
   }
 }
 
+/**
+ * Before the bookings of a chart that an online booking made join `existing`: an account goes on to
+ * that chart only where its number and birth year are the chart's (A-11b criterion 8). A merge may
+ * narrow a file to the appointments; here even those would be somebody else's.
+ */
+export async function endLinksOfOther(
+  tx: Tx,
+  actor: LinkActor,
+  { online, existing }: { online: ChartRow; existing: ChartRow },
+): Promise<void> {
+  if (sameHolder(online, existing)) return;
+  for (const link of await linksOfChart(tx, online.id, true)) await endLink(tx, actor, link);
+}
+
 /** The tries that did not agree with the chart count no more. */
 export async function linkTriesOver(tx: Tx, patientId: string): Promise<void> {
   await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.patientId, patientId));

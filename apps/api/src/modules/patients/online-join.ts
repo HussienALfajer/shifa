@@ -19,7 +19,7 @@ import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { NO_PERSON, type RequestScope } from '../../access/index.ts';
 import { audit } from './chart-input.ts';
 import { type ChartRow, findChart, nextStamp } from './charts.ts';
-import { moveLinks, settleMergedLinks } from './link-changes.ts';
+import { endLinksOfOther, moveLinks, settleMergedLinks } from './link-changes.ts';
 import { clinicalCountsOf, moveHistory } from './merge-clinical.ts';
 import { joinDoctors, moveAppointments, moveMessages, moveSharing } from './merge-steps.ts';
 import { archiveJoined } from './online-charts.ts';
@@ -115,6 +115,7 @@ export async function joinOnlineChart(
   await moveMessages(tx, merge);
   await moveHistory(tx, merge);
   const actor = { scope, requestId, now };
+  await endLinksOfOther(tx, actor, { online, existing });
   await settleMergedLinks(tx, actor, { keep: existing, other: online, merged: existing });
   await moveLinks(tx, actor, { from: online.id, to: existing.id });
   await moveSharing(tx, merge);
