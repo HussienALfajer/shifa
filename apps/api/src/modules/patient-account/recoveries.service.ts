@@ -25,10 +25,10 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, IdentityAudit, IdentityClaims } from '../identity/index.ts';
+import { sameName, sameYear } from '../patients/index.ts';
 import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
-import { sameName, sameYear } from './same-person.ts';
 import { receptionCode } from './sign-in.service.ts';
 
 @Injectable()

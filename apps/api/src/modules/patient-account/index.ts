@@ -18,7 +18,10 @@ export {
   PATIENT_DB,
   PatientAccounts,
   type PersonRow,
+  personIdOf,
   personOf,
+  personsIn,
+  phoneIn,
 } from './patient-accounts.ts';
 export { PATIENT_APP_OPTIONS, type PatientAppConfig } from './patient-app-options.ts';
 export {
@@ -28,7 +31,6 @@ export {
 } from './patient-sessions.ts';
 export { PhoneChanges } from './phone-changes.service.ts';
 export { Recoveries } from './recoveries.service.ts';
-export { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
 export { CLEAR_PATIENT_COOKIE, PATIENT_COOKIE } from './session-cookie.ts';
 export {
   PatientSignIns,
