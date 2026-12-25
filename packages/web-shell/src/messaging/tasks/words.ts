@@ -66,9 +66,10 @@ function timeLeft(text: MessagingText, at: string, zone: string, now: number): s
   const minutes = Math.floor((Date.parse(at) - now) / MINUTE);
   if (minutes < 0) return text('leftPast');
   if (minutes === 0) return text('leftNow');
-  return minutes < 60
-    ? text('leftMinutes', { count: minutes })
-    : text('leftHours', { count: Math.round(minutes / 60) });
+  if (minutes < 60) return text('leftMinutes', { count: minutes });
+  // Never more than there is: down to the half hour.
+  const count = Math.floor(minutes / 60);
+  return text(minutes % 60 >= 30 ? 'leftHoursHalf' : 'leftHours', { count });
 }
 
 export interface TaskWhen {

@@ -228,8 +228,8 @@ describe('the clinic’s messages', () => {
     expect(words()).not.toContain('حتى تربط الرقم');
   });
 
-  it('a booking made at night is told in the morning', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24, 22, 30) });
+  it('a booking made at night is told in the morning, by the clinic’s own clock', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-24T19:30:00.000Z') });
     await openPage(a09Api('owner', SETUP), '/settings/messages');
     expect(one('[data-step="booked"]').textContent).toContain('غدًا 08:00');
   });

@@ -2,11 +2,13 @@
 // criteria 18, 19, 37): «ردود تحتاجك» over the day's queue; in the appointment a request to cancel is
 // accepted or not, a reply nobody understood is read on the clinic's phone; what a colleague did first.
 import { afterEach, describe, expect, it } from 'vitest';
+import { calendarApi } from './a04-calendar-support.ts';
 import { closePage, DETAIL, detailApi, drawer, openDetail, SHOWN } from './a04-detail-support.tsx';
 import { detail, slotCard } from './a04-support.ts';
+import { calendarDay, slotDoctor } from './a04-views.ts';
 import * as board from './a05-board-bench.tsx';
 import { today } from './a05-board-support.ts';
-import { bodiesOf, buttonNamed, hasButton, one } from './a05d-support.ts';
+import { bodiesOf, buttonNamed, hasButton, one, openPage } from './a05d-support.ts';
 import { COLLEAGUE, type Reply, reply, SENDS, WHO } from './a09-reception-support.ts';
 import { ago, ahead, ID } from './a09-support.ts';
 import { click, flush } from './render.tsx';
@@ -36,6 +38,21 @@ async function press(root: ParentNode, name: string) {
   await click(buttonNamed(root, name));
   await flush(100);
 }
+
+describe('the calendar’s list', () => {
+  it('marks a reply that waits, and a confirmation the patient sent', async () => {
+    const asks = slotCard(4, '10:00', { status: 'confirmed', reply: 'cancel_requested' });
+    const came = slotCard(5, '10:15', { status: 'confirmed', confirmedVia: 'patient' });
+    const day = calendarDay({ doctors: [slotDoctor({ appointments: [asks, came] })] });
+    await openPage(calendarApi('reception', day).api, '/appointments');
+    expect(one(`[data-slot="record-row"][data-id="${asks.id}"]`).textContent).toContain(
+      'طلب إلغاء',
+    );
+    expect(one(`[data-slot="record-row"][data-id="${came.id}"]`).textContent).toContain(
+      'مؤكد · واتساب',
+    );
+  });
+});
 
 describe('«ردود تحتاجك» over the queue', () => {
   async function openQueue(items: Reply[]) {

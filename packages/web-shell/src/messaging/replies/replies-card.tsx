@@ -110,7 +110,7 @@ export function RepliesCard({
     <>
       {items.length > 0 && (
         <section data-testid="replies-card" aria-label={text('repliesTitle')}>
-          <Card className="gap-4">
+          <Card className="gap-4 p-(--shifa-card-padding)">
             <div className="flex items-start gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <h2 className="m-0 text-heading-sm leading-heading font-semibold">

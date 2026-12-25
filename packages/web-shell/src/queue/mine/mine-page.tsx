@@ -264,6 +264,8 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
       timeZone: zone,
       hasDelay: delay !== null,
       told: (delay?.told ?? null) !== null,
+      minutes: delay?.minutes ?? null,
+      reason: delay?.reason ?? null,
     });
   };
   const delayButton = (

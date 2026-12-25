@@ -118,6 +118,7 @@ describe('the visit’s follow-up is kept for reception (A09VisitFollowUp)', () 
     patient: { ...visit().patient, ...PATIENT },
     branchId: BRANCH,
     allowed: ['edit_note', 'book_follow_up'],
+    createdAt: new Date().toISOString(),
   };
   const follow = () => one('[data-testid="visit-follow-up"]');
 
@@ -152,6 +153,30 @@ describe('the visit’s follow-up is kept for reception (A09VisitFollowUp)', () 
     });
     expect(follow().textContent).toContain('محفوظة للاستقبال');
     expect(callsTo(api, `GET ${VISIT_API}`)).toBe(reads);
+  });
+
+  it('keeps the day shown when the visit is of an earlier day', async () => {
+    const api = await openVisit({ createdAt: '2026-12-01T09:00:00.000Z' });
+    api.answers[KEEP] = () => json(200, planned);
+    await pick('أسبوع');
+    expect(bodiesOf(api, `/clinical/visits/${VISIT_ID}/follow-up`)[0]).toMatchObject({
+      interval: 'other',
+      date: WEEK,
+    });
+  });
+
+  it('shows what is kept before what a bundle proposed', async () => {
+    const bundles = [
+      {
+        applicationId: VISIT_ID,
+        name: 'حزمة',
+        appliedAt: new Date().toISOString(),
+        followUp: { interval: '1m' as const, date: dayAfter(todayIn(ZONE), '1m') },
+      },
+    ];
+    await openVisit({ ...planned, bundles });
+    const chosen = follow().querySelector('[aria-checked="true"], [aria-pressed="true"]');
+    expect(must(chosen, 'a choice').textContent).toContain('أسبوع');
   });
 
   it('takes away one that was kept', async () => {

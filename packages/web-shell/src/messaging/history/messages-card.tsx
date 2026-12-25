@@ -108,6 +108,7 @@ function Shown({
                   <MessageLine
                     key={m.id}
                     m={m}
+                    optIn={optIn.state}
                     items={items}
                     tenantId={tenantId}
                     zone={zone}

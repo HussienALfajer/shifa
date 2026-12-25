@@ -13,12 +13,13 @@ import { DEFAULT_ZONE, useOnline } from '../../appointments/book/use-booking.ts'
 import { PageFailed, PageLoading } from '../../clinical/printing/page-parts.tsx';
 import { holds } from '../../patients/data.ts';
 import { useShell } from '../../providers.tsx';
-import { messagingKey, useCommand } from '../data.ts';
+import { useCommand } from '../data.ts';
 import { RefusalCallout } from '../parts.tsx';
 import {
   type FollowUp,
   type FollowUpsReminded,
   followUpsKey,
+  rereadMessaging,
   useFollowUps,
 } from '../reception-data.ts';
 import { Foot, ReceptionFrame, RowsBox, useNow, useReception } from '../reception-frame.tsx';
@@ -68,7 +69,9 @@ export function FollowUpsPage() {
   const picked = free.filter((item) => picks.has(item.visitId)).map((item) => item.visitId);
   const most = Math.min(free.length, FOLLOW_UP_RULES.remindMax);
 
-  const reread = () => queryClient.invalidateQueries({ queryKey: messagingKey(tenantId) });
+  const reread = () => {
+    rereadMessaging(queryClient, tenantId);
+  };
 
   async function remind() {
     const outcome = await send(
@@ -83,7 +86,7 @@ export function FollowUpsPage() {
     setRefused(null);
     setAnswer(outcome.data);
     setPicks(new Set());
-    await reread();
+    reread();
   }
 
   const row = (item: FollowUp) => (

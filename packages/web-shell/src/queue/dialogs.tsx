@@ -18,7 +18,7 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import type { PrintTicket } from '../offline/ticket.ts';
-import type { DelayTold, EmergencyReason, MoveTo, SetDelay } from './data.ts';
+import type { DelayReason, DelayTold, EmergencyReason, MoveTo, SetDelay } from './data.ts';
 import { DelayDialog } from './delay-dialog.tsx';
 import { EMERGENCY_WORD, useQueueText } from './text.ts';
 import { TicketView } from './ticket-view.tsx';
@@ -40,6 +40,9 @@ export type Ask =
       hasDelay: boolean;
       /** People were told of the delay that stands (A-09-06). */
       told: boolean;
+      /** The delay that stands: the dialog starts from it. */
+      minutes: number | null;
+      reason: DelayReason | null;
     }
   | { kind: 'ticket'; name: string; ticket: PrintTicket; timeZone: string };
 

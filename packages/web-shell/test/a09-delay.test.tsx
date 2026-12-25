@@ -132,6 +132,16 @@ describe('who is told of a delay (A09Delay)', () => {
     expect(dialog().textContent).toContain('أُلغي التأخير');
   });
 
+  it('asks when only an earlier delay was told of, and starts from the delay that stands', async () => {
+    const card = samerCard();
+    const delay = card.delay ? { ...card.delay, minutes: 40, reason: 'other' as const } : null;
+    const api = await open(audience({ alreadyTold: 2 }), { ...card, delay });
+    expect(bodiesOf(api, `/queue/${Q_SAMER}/delay/audience`)).toEqual([{ minutes: 40 }]);
+    await press('بدأ الطبيب: إلغاء التأخير');
+    expect(api.calls).not.toContain(`DELETE ${DELAY}`);
+    expect(hasButton(dialog(), 'ألغِ التأخير وأبلغهم')).toBe(true);
+  });
+
   it.each([
     ['nobody is left', audience({ total: 0, people: [] }), 'لا أحد يُبلَّغ'],
     ['the clinic switched it off', audience({ eventOn: false }), 'رسالة التأخير متوقفة'],

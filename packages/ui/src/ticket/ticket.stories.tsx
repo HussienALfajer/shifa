@@ -48,8 +48,8 @@ type Story = StoryObj<typeof meta>;
 export const Normal: Story = {};
 
 const OPT_IN = {
-  link: 'https://wa.me/963900000418?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83',
-  phone: '0900 000 418',
+  link: 'https://wa.me/963930000418?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83',
+  phone: '0930 000 418',
   keyword: 'اشتراك',
 };
 

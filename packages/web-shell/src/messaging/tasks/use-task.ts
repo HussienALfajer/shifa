@@ -107,7 +107,12 @@ export function useTask(desk: TaskDesk) {
     busy,
     online,
     open,
-    done: (task: Task) => deal(task, task.callOnly ? 'call' : 'whatsapp'),
+    // Said to have gone by WhatsApp only when it was opened from here: else the patient was called.
+    done: (task: Task) =>
+      deal(
+        task,
+        !task.callOnly && (isMine(task) || desk.openedHere.has(task.id)) ? 'whatsapp' : 'call',
+      ),
     dismiss: (task: Task) => deal(task, 'dismissed'),
     notSent,
     takeOver: async (task: Task) =>
