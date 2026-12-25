@@ -138,6 +138,11 @@ export const sessionOf = (world: World): PatientSession => ({
   consentVersion: 1,
   currentVersion: world.privacyVersion,
   expiresAt: inMinutes(30 * 24 * 60),
+  deletesOn: null,
+  family: 0,
+  fileViewers: 0,
+  sharedClinics: 0,
+  devices: 0,
 });
 
 export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): MyAppointment {
@@ -157,7 +162,11 @@ export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): 
     changeUntil: at(0, '21:30'),
     movesLeft: 3,
     bring: TYPES[0]?.bring ?? null,
-    allowed: ['move', 'cancel'],
+    allowed: ['move', 'cancel', 'confirm', 'directions'],
+    confirmed: null,
+    movedByClinic: null,
+    unavailable: false,
+    papers: 0,
     updatedAt: inMinutes(-60),
     ...more,
   };
@@ -256,6 +265,9 @@ const signIn = (world: World): PatientSignIn => ({
   birthYearOf: world.signIn.next === 'birth_year' ? 'holder' : null,
   attemptsLeft: world.signIn.next === 'birth_year' ? 3 : null,
   hold: world.hold,
+  identity: null,
+  deletesOn: null,
+  token: null,
   ...world.signIn,
 });
 const opened = (world: World): Answered => {
@@ -310,39 +322,22 @@ const ROUTES: Record<string, Route> = {
     world.session = null;
     return { status: 204, cookies: ['__Host-shifa.patient=; Path=/; Secure; Max-Age=0'] };
   },
+  'POST /patient/account/restore': (world) => {
+    world.session = sessionOf(world);
+    return ok(world.session);
+  },
   'POST /patient/bookings/review': (world, place, { body }) => {
-    const {
-      clinic,
-      branch,
-      doctor,
-      type,
-      startsAt,
-      queue,
-      person,
-      fee,
-      changeUntil,
-      decideBy,
-      bring,
-    } = about(world, place, body);
+    const { clinic, branch, doctor, type, ...of } = about(world, place, body);
+    const { startsAt, queue, person, fee, changeUntil, decideBy, bring } = of;
     const arriveBefore =
       queue === null ? new Date(Date.parse(startsAt) - 10 * MINUTE).toISOString() : null;
     const { needsApproval } = world;
     return ok({
-      ...{
-        clinic,
-        branch,
-        doctor,
-        type,
-        startsAt,
-        queue,
-        person,
-        fee,
-        changeUntil,
-        decideBy,
-        bring,
-      },
+      ...{ clinic, branch, doctor, type, startsAt, queue, person, fee },
+      ...{ changeUntil, decideBy, bring },
       needsApproval,
       arriveBefore,
+      askShareHealth: false,
     });
   },
   'POST /patient/bookings': (world, place, { body }) => {

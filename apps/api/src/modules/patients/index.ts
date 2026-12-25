@@ -5,12 +5,12 @@ export {
   agrees,
   type ChartIdentity,
   endLink,
+  isClosure,
   isMinor,
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
   linksOfChart,
-  linkTriesOver,
   openLink,
   opensAs,
   openWhy,
@@ -34,6 +34,7 @@ export {
   queueCharts,
 } from './booking.ts';
 export { type ChartGroup, chartGroup } from './chart-group.ts';
+export { linkPhoneKey } from './charts.ts';
 export {
   type ClinicalChart,
   clinicalChart,

@@ -116,7 +116,7 @@ From the design slice (gap answers 36–57, improvements 58–65, the clinic's s
 - Merged charts: the link follows the kept chart; when both had links with different access, the narrower stays until confirmed again.
 - A clinic is suspended or leaves: coming appointments show «العيادة غير متاحة، اتصل بها»; documents already released stay readable while the platform holds them.
 - A walk-in whose chart is linked sees the live view without booking.
-- A chart whose phone is changed by reception: its links stay, are marked, and the holder is told.
+- A chart whose phone is changed by reception: an open file stays linked, is marked, and its holder is told; a link of appointments alone ends when its own number is no longer on the chart (OD-295).
 
 ## Permissions
 | Key | Grants | Default roles |

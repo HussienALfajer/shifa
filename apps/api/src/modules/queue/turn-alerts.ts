@@ -76,7 +76,11 @@ export async function nearTold(
   await tx
     .insert(turnAlert)
     .values({ ...of, ...choice, nearTold: choice.near })
-    .onConflictDoUpdate({ target: KEY, set: { nearTold: choice.near, updatedAt: sql`now()` } });
+    .onConflictDoUpdate({
+      target: KEY,
+      // An appointment that moved said its new shift's end only about.
+      set: { nearTold: choice.near, until: of.until, updatedAt: sql`now()` },
+    });
 }
 
 /** Those who wait to hear when to leave, in the day to come. */

@@ -24,6 +24,7 @@ import { carrierOf, refusalOf } from '../engine/carrier.ts';
 import { chartFacts, chartPhones } from '../engine/content.ts';
 import { eventsOn, type MessageRow, plan, toTasks } from '../engine/ledger.ts';
 import {
+  heardBy,
   PATIENT_APP_PORT,
   type PatientAppPort,
   type UnbookedFollowUpRow,
@@ -191,7 +192,7 @@ export class FollowUpRemindersService {
             const said = session !== null && word === 'on' ? 'on' : undefined;
             const refusal = refusalOf(said, state);
             // The patient's app is tried by the worker, before any member.
-            const inApp = (accounts.get(row.patientId)?.length ?? 0) > 0;
+            const inApp = heardBy(accounts, row.patientId, 'follow_up').length > 0;
             if (refusal === null || inApp) answer.queued += 1;
             else byHand.push({ row: sent, reason: refusal });
           }

@@ -51,7 +51,8 @@ export const APPOINTMENT_EXCEPTIONS: Readonly<Record<string, string>> = {
   membership:
     'read: an appointment names its doctor; the member behind the user decides a doctor’s own calendar (A-04 criteria 10, 18)',
   queueEntry:
-    'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39)',
+    'read: an appointment’s card and detail show its ticket number, arrival and place in the queue (A-05 criteria 7, 39); a move forgets an arrival taken back on the day it had (A-11b criterion 75)',
+  turnAlert: 'a move forgets what was told of the turn it had (A-11b criterion 16)',
   queueOccurrence:
     'read: a slot appointment’s ticket names its shift occurrence on the card (A-05 criterion 7)',
   memberDevice:

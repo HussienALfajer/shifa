@@ -146,7 +146,7 @@ describe('by a code (criteria 10, 37, 38)', () => {
     const body = { commandId: randomUUID() };
     const ask = (app: App) => app.raw('POST', '/patient/consents/codes', body);
     expect(said(await ask(none))).toEqual([409, 'no_own_chart']);
-    const year = w.clock.now().getUTCFullYear() - 16;
+    const year = String(w.clock.now().getUTCFullYear() - 16);
     const minor = await withOwnChart(w, { birthDate: `${year}-01-01` });
     expect(minor.link.why).toBe('holder');
     expect(said(await ask(minor.app))).toEqual([409, 'no_own_chart']);
@@ -235,8 +235,9 @@ describe('at the reception (criteria 10, 65)', () => {
     await app.self();
     const year = w.clock.now().getUTCFullYear() - 6;
     const who = { ...LAILA, given: 'سامي' };
-    const chart = await w.chart({ phone: app.phone, who, birthDate: `${year}-01-01`, sex: 'male' });
-    const child = await app.add('child', `${year}-01-01`);
+    const birthDate = `${String(year)}-01-01`;
+    const chart = await w.chart({ phone: app.phone, who, birthDate, sex: 'male' });
+    const child = await app.add('child', birthDate);
     await app.linkNamed('سامي', child.id, year);
     const [row] = (await cardOf(w, chart.id)).items;
     const res = await deskDo(w, chart.id, `/${row?.id ?? ''}/consent`, {

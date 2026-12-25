@@ -3,7 +3,8 @@
 import type { ExportTable, LeftOutTable } from '@shifa/db';
 import { BOM, csvFile } from './csv.ts';
 import { CODE_WORDS } from './words-codes.ts';
-import { columnWords, softLink } from './words-columns.ts';
+import { columnWords } from './words-columns.ts';
+import { softLink } from './words-soft-links.ts';
 import { TABLE_WORDS } from './words-tables.ts';
 
 export interface ArchiveFacts {

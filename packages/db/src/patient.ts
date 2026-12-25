@@ -61,6 +61,15 @@ export async function chartsOnMyPhone(tx: Tx): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+/** Every clinic that holds a row with the account's id, an ended link's too (`withAuth()`): its erasing. */
+export async function clinicsOfAccount(tx: Tx, accountId: string): Promise<string[]> {
+  assertUuid('accountId', accountId);
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select tenant_id::text as id from clinics_of_account(${accountId}::uuid) order by 1`,
+  );
+  return rows.map((r) => r.id);
+}
+
 /** How many bookings to come these accounts have in all clinics; asked in a clinic's transaction. */
 export async function accountActiveBookings(
   tx: Tx,

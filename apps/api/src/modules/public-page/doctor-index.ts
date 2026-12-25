@@ -91,7 +91,7 @@ export class DoctorIndex implements OnApplicationBootstrap, BeforeApplicationShu
     const at = this.clock.now();
     const found = await this.copies.ofClinic(clinicId);
     const site: Site | null =
-      found && found.copy.state === 'published'
+      found?.copy.state === 'published'
         ? {
             address: found.address,
             copy: found.copy,

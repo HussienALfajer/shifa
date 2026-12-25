@@ -31,6 +31,7 @@ const ROUTES: readonly Route[] = [
   { path: at(`/patient/sign-in/${ID}`), methods: ['GET'] },
   { path: at(`/patient/sign-in/${ID}/birth-year`), methods: ['POST'] },
   { path: at('/patient/session'), methods: ['GET', 'DELETE'] },
+  { path: at('/patient/account/restore'), methods: ['POST'] },
   { path: at('/patient/bookings'), methods: ['POST'] },
   { path: at('/patient/bookings/review'), methods: ['POST'] },
   { path: at('/patient/appointments'), methods: ['GET'], query: ['cursor'], ownClinic: true },

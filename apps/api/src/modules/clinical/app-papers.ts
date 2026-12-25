@@ -214,9 +214,10 @@ export class AppPapers {
       const row = await documentOf(tx, release);
       if (row.state === 'cancelled') return { row, about: undefined };
       const fileId = (await pdfsOf(tx, [row.id])).get(row.id);
-      const about = fileId && (await this.files.heads(tx, [fileId])).get(fileId);
+      const about =
+        fileId === undefined ? undefined : (await this.files.heads(tx, [fileId])).get(fileId);
       if (!about) await owePdf(tx, { tenantId: scope.tenantId, documentId: row.id, at });
-      return { row, about: about || undefined };
+      return { row, about };
     });
     const { lines } = Frozen.parse(row.content).content;
     const body = { ...none, number: numberOf(row), lines: lines.map(lineOf) };
@@ -292,7 +293,10 @@ export class AppPapers {
 
 type Run = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 type Base = (release: ReleaseRow) => Omit<Head, 'kind' | 'doctorName' | 'date'>;
-type Words = { now: VisitSummaryDraft; before: VisitSummaryDraft | null };
+interface Words {
+  now: VisitSummaryDraft;
+  before: VisitSummaryDraft | null;
+}
 
 const hashOf = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 
@@ -356,21 +360,17 @@ async function doctorsOf(
   );
 }
 
-/** The words of summaries now, and those the patient was shown before them when they differ. */
+/**
+ * The words of summaries now, and those the patient was shown before them when they differ: none of
+ * those that were taken back.
+ */
 async function sentBefore(tx: Tx, releases: readonly ReleaseRow[]): Promise<Map<string, Words>> {
   const { releaseId, version, state, found, todo, followUp } = patientReleaseVersion;
+  const ids = releases.map((r) => r.id);
   const versions = await tx
-    .select({ releaseId, version, found, todo, followUp })
+    .select({ releaseId, version, state, found, todo, followUp })
     .from(patientReleaseVersion)
-    .where(
-      and(
-        inArray(
-          releaseId,
-          releases.map((r) => r.id),
-        ),
-        eq(state, 'shown'),
-      ),
-    )
+    .where(inArray(releaseId, ids))
     .orderBy(asc(version));
   const wordsOf = (v: (typeof versions)[number]): VisitSummaryDraft => ({
     found: v.found ?? '',
@@ -379,7 +379,8 @@ async function sentBefore(tx: Tx, releases: readonly ReleaseRow[]): Promise<Map<
   });
   return new Map(
     releases.flatMap((r) => {
-      const own = versions.filter((v) => v.releaseId === r.id && v.version <= r.version);
+      const all = versions.filter((v) => v.releaseId === r.id && v.version <= r.version);
+      const own = all.slice(all.findLastIndex((v) => v.state !== 'shown') + 1);
       const last = own.at(-1);
       if (!last) return [];
       const now = wordsOf(last);

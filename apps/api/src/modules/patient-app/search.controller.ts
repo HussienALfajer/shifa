@@ -1,17 +1,6 @@
 // Finding a doctor without an account, keeping some with one, and what the app asks of itself (spec
 // A-11b criteria 13, 34, 60; slice A-11b-04). What is searched for comes in the body and is kept nowhere.
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Inject,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put } from '@nestjs/common';
 import {
   type AppConfig,
   type DoctorSearchResult,
@@ -25,7 +14,6 @@ import {
   publicPlaces,
   type RequestBody,
   type RequestParams,
-  type RequestQuery,
 } from '@shifa/contracts';
 import { CurrentPatient, PatientOnly, type PatientPrincipal, Public } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
@@ -62,7 +50,7 @@ export class DoctorSearchController {
   @Public()
   @Contract(publicAppConfig)
   @Get('app-config')
-  config(@Query() _query: RequestQuery<typeof publicAppConfig>): AppConfig {
+  config(): AppConfig {
     const { oldest, latest, maintenanceUntil, supportPhone, minSdk } = this.app;
     return {
       oldest,

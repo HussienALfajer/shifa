@@ -3,28 +3,23 @@
 // file opens for the holder's own chart, for a child's until the day it turns 18, or by the adult's
 // consent; whatever closes it stays closed until somebody agrees again. Every opening, move, change
 // and end is audited by ids. Row security of the papers reads `access`, so it is `file` only while
-// the file is open.
+// the file is open. What a change of the chart does to them is in `link-changes.ts`.
 import {
   type ConsentWay,
   chartLink,
-  chartLinkAttempt,
   healthSharing,
   type LinkEndReason,
   type LinkWhy,
   type PersonRelationName,
   type Tx,
 } from '@shifa/db';
-import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
-import { addAppNews } from '../realtime/index.ts';
-import { damascusDay } from '../usage/index.ts';
 import { type AuditData, audit } from './chart-input.ts';
 import type { ChartRow } from './charts.ts';
 import { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
 
 export type LinkRow = typeof chartLink.$inferSelect;
-type Holder = Pick<ChartRow, 'contactPhone' | 'birthDate' | 'birthDateEstimated'>;
-type Whole = Holder & Pick<ChartRow, 'sex' | 'givenName' | 'fatherName' | 'familyName'>;
 /** Who a chart says somebody is. */
 export type ChartIdentity = Pick<
   ChartRow,
@@ -51,7 +46,8 @@ const isDay = (day: string) => new Date(`${day}T00:00:00Z`).toISOString().starts
 
 /** The day somebody turns 18; of an estimated date the earliest it may be, so nothing stays open. */
 export function adultOn(birth: { birthDate: string; birthDateEstimated: boolean }): string {
-  const year = yearOf(birth.birthDate) + ADULT_YEARS - (birth.birthDateEstimated ? 1 : 0);
+  const years = ADULT_YEARS - (birth.birthDateEstimated ? 1 : 0);
+  const year = String(yearOf(birth.birthDate) + years);
   const day = `${year}${birth.birthDate.slice(4)}`;
   // Born on 29 February.
   return Number.isNaN(Date.parse(day)) || !isDay(day) ? `${year}-03-01` : day;
@@ -93,30 +89,13 @@ export function opensAs(
   return person.renamedAt === null && sameName(person, named) ? 'holder' : null;
 }
 
-type Birth = Pick<ChartRow, 'birthDate' | 'birthDateEstimated'>;
-/** Birth years that agree: an estimate may be one off. */
-function sameBirthYear(a: Birth, b: Birth): boolean {
-  const apart = Math.abs(yearOf(a.birthDate) - yearOf(b.birthDate));
-  return apart <= (a.birthDateEstimated || b.birthDateEstimated ? 1 : 0);
-}
-
-/** Whether the two charts have one phone and birth years that agree. */
-export const sameHolder = (a: Holder, b: Holder): boolean =>
-  a.contactPhone === b.contactPhone && sameBirthYear(a, b);
-
-/** Whether a file that is open on `a` may stay open once it is `b`'s: the sex too, and one's own name. */
-function sameWhole(a: Whole, b: Whole, why: LinkWhy | null): boolean {
-  const name = (chart: Whole) => ({ ...chart, familyName: chart.familyName ?? '' });
-  return sameHolder(a, b) && a.sex === b.sex && (why !== 'holder' || sameName(name(a), name(b)));
-}
-
 type LinkEvent =
   | 'patient.app_link_opened'
   | 'patient.app_link_moved'
   | 'patient.app_link_access'
   | 'patient.app_link_ended';
 
-const record = (
+export const record = (
   tx: Tx,
   { scope, requestId }: LinkActor,
   event: LinkEvent,
@@ -129,10 +108,32 @@ const record = (
     ...data,
   });
 
+/** The clinic, or who agreed before, closed the chart to that account or number. */
+export const isClosure = (link: LinkRow): boolean =>
+  link.fileClosedAt !== null ||
+  link.endReason === 'phone_not_theirs' ||
+  link.endReason === 'by_mistake';
+
+/**
+ * Since when a chart with these links, the newest first, is closed to an account or to its number,
+ * whichever account has it now; null: it is not, or somebody agreed since.
+ */
+export function isClosedTo(
+  links: readonly LinkRow[],
+  of: Pick<LinkRow, 'accountId' | 'phoneHmac'>,
+): Date | null {
+  const last = links.find(
+    (l) => l.accountId === of.accountId || (of.phoneHmac !== null && l.phoneHmac === of.phoneHmac),
+  );
+  return last && isClosure(last) ? (last.fileClosedAt ?? last.endedAt) : null;
+}
+
 export interface NewLink {
   accountId: string;
   personId: string;
   patientId: string;
+  /** `linkPhoneKey` of the account's proven number; null: it has none. */
+  phoneHmac: string | null;
   relation: PersonRelationName;
   /** Why the file opens; null: the appointments alone. */
   why: LinkWhy | null;
@@ -143,32 +144,20 @@ export interface NewLink {
 
 /**
  * Links a chart; the person's link to another chart here ends. A file that was closed to this
- * account stays closed until somebody agrees again.
+ * account, or to its number, stays closed until somebody agrees again.
  */
 export async function openLink(tx: Tx, actor: LinkActor, of: NewLink): Promise<LinkRow> {
   const { scope, now } = actor;
   const { tenantId, userId } = scope;
-  const { accountId, personId, patientId, consent } = of;
+  const { accountId, personId, patientId, phoneHmac, consent } = of;
   const mine = and(eq(chartLink.accountId, accountId), eq(chartLink.personId, personId));
   const before = await tx
     .select()
     .from(chartLink)
     .where(and(mine, isNull(chartLink.endedAt)));
   for (const link of before) await endLink(tx, actor, link);
-  const [closed] = await tx
-    .select({ at: chartLink.fileClosedAt })
-    .from(chartLink)
-    .where(
-      and(
-        eq(chartLink.accountId, accountId),
-        eq(chartLink.patientId, patientId),
-        isNotNull(chartLink.fileClosedAt),
-      ),
-    )
-    .orderBy(desc(chartLink.createdAt))
-    .limit(1);
-  const stays = consent === undefined && closed !== undefined;
-  const why = stays ? null : of.why;
+  const closedAt = consent ? null : isClosedTo(await lastLinksOfChart(tx, patientId), of);
+  const why = closedAt === null ? of.why : null;
   const staff = of.how === 'reception';
   const [link] = await tx
     .insert(chartLink)
@@ -177,12 +166,13 @@ export async function openLink(tx: Tx, actor: LinkActor, of: NewLink): Promise<L
       accountId,
       personId,
       patientId,
+      phoneHmac,
       relation: of.relation,
       access: why === null ? 'appointments' : 'file',
       why,
       linkedBy: staff ? 'staff' : 'self',
       linkedByUser: staff ? userId : null,
-      fileClosedAt: stays ? closed.at : null,
+      fileClosedAt: closedAt,
       commandId: of.commandId ?? null,
       createdAt: now,
       ...(consent
@@ -232,7 +222,22 @@ export async function setFile(
     .returning();
   if (!row) return link;
   await record(tx, actor, 'patient.app_link_access', row, { file: why ?? 'none', because });
+  if (why === null) await endGiven(tx, actor, link);
   return row;
+}
+
+/** Nobody sees a file by the word of an account whose own it is no more. */
+async function endGiven(tx: Tx, actor: LinkActor, giver: LinkRow): Promise<void> {
+  if (giver.why !== 'holder') return;
+  const given = and(
+    eq(chartLink.patientId, giver.patientId),
+    eq(chartLink.why, 'consent'),
+    eq(chartLink.consentFrom, giver.accountId),
+    isNull(chartLink.endedAt),
+  );
+  for (const link of await tx.select().from(chartLink).where(given)) {
+    await setFile(tx, actor, link, { why: null, closed: true, because: 'stopped' });
+  }
 }
 
 export async function endLink(
@@ -257,6 +262,7 @@ export async function endLink(
   await record(tx, actor, 'patient.app_link_ended', link, {
     ...(by.reason === undefined ? {} : { reason: by.reason }),
   });
+  await endGiven(tx, actor, link);
   // Nobody goes on telling of a chart they are not linked to.
   const told = await tx
     .update(healthSharing)
@@ -278,61 +284,6 @@ export async function linksOfChart(tx: Tx, patientId: string, lock = false): Pro
   return lock ? query.for('update') : query;
 }
 
-/**
- * The chart has another phone: a link that shows its appointments stood on that phone, and ends. One
- * whose file is open stood on who the person is: it stays, marked, and its holder is told.
- */
-export async function phoneChanged(tx: Tx, actor: LinkActor, patientId: string): Promise<void> {
-  for (const link of await linksOfChart(tx, patientId, true)) {
-    if (link.access === 'appointments') {
-      await endLink(tx, actor, link);
-      continue;
-    }
-    await tx
-      .update(chartLink)
-      .set({ phoneChangedAt: actor.now, version: link.version + 1 })
-      .where(eq(chartLink.id, link.id));
-    await addAppNews(tx, {
-      tenantId: actor.scope.tenantId,
-      kind: 'chart_phone_changed',
-      accountId: link.accountId,
-      linkId: link.id,
-      now: actor.now,
-    });
-  }
-}
-
-/**
- * The clinic corrected who the chart is of. With another sex, birth year or given name it may be
- * somebody else's now, so every open file closes, a consent's too; the link and its appointments stay.
- */
-export async function identityChanged(
-  tx: Tx,
-  actor: LinkActor,
-  before: ChartRow,
-  after: ChartRow,
-): Promise<void> {
-  const only = ({ givenName }: ChartRow) => ({ givenName, fatherName: null, familyName: '-' });
-  const stands =
-    before.sex === after.sex && sameBirthYear(before, after) && sameName(only(before), only(after));
-  if (stands) return;
-  for (const link of await linksOfChart(tx, after.id, true)) {
-    if (link.access !== 'file') continue;
-    await fileDoubted(tx, actor, link, { chart: after, because: 'corrected' });
-  }
-}
-
-/** Closes a file until reception opens it again, a child's too: only a closed one may ask for that. */
-const fileDoubted = (
-  tx: Tx,
-  actor: LinkActor,
-  link: LinkRow,
-  { chart, because }: { chart: Birth; because: 'corrected' | 'merged' },
-) => {
-  const closed = isMinor(chart, damascusDay(actor.now));
-  return setFile(tx, actor, link, { why: null, closed, because });
-};
-
 /** The links a chart has and had, the newest first. */
 export const lastLinksOfChart = (tx: Tx, patientId: string): Promise<LinkRow[]> =>
   tx
@@ -341,56 +292,3 @@ export const lastLinksOfChart = (tx: Tx, patientId: string): Promise<LinkRow[]> 
     .where(eq(chartLink.patientId, patientId))
     .orderBy(desc(chartLink.createdAt), desc(chartLink.id))
     .limit(200);
-
-/**
- * Before a merge moves the other chart's links to `keep` (criterion 11's edge): those whose phone or
- * birth year `merged` does not carry end, or lose the file when it was open. An account linked to
- * both keeps the narrower of the two accesses, until somebody agrees again.
- */
-export async function settleMergedLinks(
-  tx: Tx,
-  actor: LinkActor,
-  of: { keep: ChartRow; other: ChartRow; merged: Whole },
-): Promise<void> {
-  const { keep, other, merged } = of;
-  const closedTo = new Set<string>();
-  const open: LinkRow[] = [];
-  for (const chart of [keep, other]) {
-    for (const link of await linksOfChart(tx, chart.id, true)) {
-      if (link.access === 'file') {
-        if (sameWhole(chart, merged, link.why)) open.push(link);
-        else await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
-      } else if (sameHolder(chart, merged)) {
-        closedTo.add(link.accountId);
-      } else {
-        await endLink(tx, actor, link);
-      }
-    }
-  }
-  for (const link of open) {
-    if (closedTo.has(link.accountId)) {
-      await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
-    }
-  }
-}
-
-/** The tries that did not agree with the chart count no more. */
-export async function linkTriesOver(tx: Tx, patientId: string): Promise<void> {
-  await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.patientId, patientId));
-}
-
-/** Moves the open links of a chart to the one it goes into; ended ones stay where they were. */
-export async function moveLinks(
-  tx: Tx,
-  actor: LinkActor,
-  of: { from: string; to: string },
-): Promise<void> {
-  for (const link of await linksOfChart(tx, of.from, true)) {
-    const [row] = await tx
-      .update(chartLink)
-      .set({ patientId: of.to, mergedFrom: of.from, version: link.version + 1 })
-      .where(eq(chartLink.id, link.id))
-      .returning();
-    if (row) await record(tx, actor, 'patient.app_link_moved', row, { from: of.from });
-  }
-}

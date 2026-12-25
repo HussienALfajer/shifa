@@ -77,7 +77,7 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'shifa_app',
     'chart_link',
     'UPDATE',
-    'access why relation linked_by linked_by_user consent_at consent_way consent_by consent_from file_closed_at phone_changed_at merged_from version command_id end_reason ended_by',
+    'phone_hmac access why relation linked_by linked_by_user consent_at consent_way consent_by consent_from file_closed_at phone_changed_at merged_from version command_id end_reason ended_by',
   ],
   [
     'shifa_app',

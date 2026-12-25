@@ -79,10 +79,12 @@ describe('the search (criteria 13, 60)', () => {
       .from(publishedDoctor)
       .where(eq(publishedDoctor.memberId, w.dentist.membershipId));
     if (!row) throw new Error('not indexed');
-    const more = Array.from({ length: 25 }, () => {
-      const { id: _id, ...rest } = row;
-      return { ...rest, memberId: randomUUID(), specialty: 'general' as const };
-    });
+    const more = Array.from({ length: 25 }, () => ({
+      ...row,
+      id: randomUUID(),
+      memberId: randomUUID(),
+      specialty: 'general' as const,
+    }));
     await db().insert(publishedDoctor).values(more);
     try {
       const first = await search({ specialty: 'general' });

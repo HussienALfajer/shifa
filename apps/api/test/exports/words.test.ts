@@ -10,12 +10,8 @@ import { asText, csvFile } from '../../src/modules/exports/csv.ts';
 import { percentOf } from '../../src/modules/exports/export-job.ts';
 import { rangeOf } from '../../src/modules/exports/ranges.ts';
 import { CODE_WORDS } from '../../src/modules/exports/words-codes.ts';
-import {
-  COLUMN_WORDS,
-  columnWords,
-  OF_TABLE,
-  SOFT,
-} from '../../src/modules/exports/words-columns.ts';
+import { COLUMN_WORDS, columnWords, OF_TABLE } from '../../src/modules/exports/words-columns.ts';
+import { SOFT } from '../../src/modules/exports/words-soft-links.ts';
 import { TABLE_WORDS } from '../../src/modules/exports/words-tables.ts';
 import { ZipWriter } from '../../src/modules/exports/zip.ts';
 import { csvOf, openZip } from './zip-reader.ts';

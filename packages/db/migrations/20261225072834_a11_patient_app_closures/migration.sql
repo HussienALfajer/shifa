@@ -1,0 +1,2 @@
+ALTER TABLE "chart_link" ADD COLUMN "phone_hmac" text;--> statement-breakpoint
+ALTER TABLE "chart_link" ADD CONSTRAINT "chart_link_phone_check" CHECK ("phone_hmac" is null or "phone_hmac" ~ '^[0-9a-f]{64}$');

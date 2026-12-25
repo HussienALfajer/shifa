@@ -123,7 +123,7 @@ export class Devices {
       };
     });
     for (const { messageId, clinicId } of lines) {
-      if (clinicId === null || phoneE164 === null) continue;
+      if (clinicId === null) continue;
       await this.links.run(clinicId, 'push-receipt', (tx) =>
         pushReceipt(tx, { messageId, phoneE164 }, now),
       );

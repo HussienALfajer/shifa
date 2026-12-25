@@ -24,6 +24,7 @@ import {
   isBlockedAlike,
   joinTreatingDoctor,
   linkedChart,
+  linkPhoneKey,
   type OnlinePerson,
   openLink,
   opensAs,
@@ -275,6 +276,7 @@ export async function chartOfPlan(
       accountId,
       personId: person.id,
       patientId,
+      phoneHmac: linkPhoneKey(of.hashKey, who.phone),
       relation: person.relation,
       // The chart says what they typed: it is their own, a child's, or another adult's.
       why: opensAs(person, person, damascusDay(of.now)),

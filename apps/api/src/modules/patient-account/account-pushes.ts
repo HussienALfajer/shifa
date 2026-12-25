@@ -78,15 +78,18 @@ export class AccountPushes {
     this.send(devices, { ...about, event });
   }
 
-  /** A sign-in to an account that was there: its other phones hear of it, after the answer. */
-  newDevice(accountId: string, sessionId: string): void {
-    this.background.run(`app-${accountId}`, () => this.#newDevice(accountId, sessionId));
+  /**
+   * A sign-in to an account that was there, or its number moved to another phone: its other phones
+   * hear of it, after the answer; once for `sourceId`.
+   */
+  newDevice(accountId: string, sessionId: string, sourceId = sessionId): void {
+    this.background.run(`app-${accountId}`, () => this.#newDevice(accountId, sessionId, sourceId));
   }
 
-  async #newDevice(accountId: string, sessionId: string): Promise<void> {
+  async #newDevice(accountId: string, sessionId: string, sourceId: string): Promise<void> {
     const event = 'new_device';
     const messageId = await this.line(accountId, {
-      sourceId: sessionId,
+      sourceId,
       event,
       personId: null,
       clinic: null,

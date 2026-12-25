@@ -280,7 +280,8 @@ export async function moveHistory(tx: Tx, merge: MergeContext): Promise<void> {
     )
     .orderBy(asc(historyItem.recordedAt), asc(historyItem.id));
   const statements = active.filter((r) => r.type === 'no_known_allergy');
-  const allergic = active.some((r) => r.type === 'allergy');
+  // What the patient alone says of an allergy does not end what the clinic stated (A-11b-04).
+  const allergic = active.some((r) => r.type === 'allergy' && r.source === 'clinic');
   if (allergic) await endStatements(tx, merge, statements);
   const said = (r: ItemRow) => (r.source === 'clinic' ? 0 : 1);
   const kept = (r: ItemRow) => (r.patientId === keepId ? 0 : 1);

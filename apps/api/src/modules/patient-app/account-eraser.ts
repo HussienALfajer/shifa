@@ -17,19 +17,19 @@ import {
   appNews,
   chartLink,
   chartLinkAttempt,
+  clinicsOfAccount,
   healthSharing,
   patientAccount,
   patientConsentCode,
   type Tx,
   turnAlert,
 } from '@shifa/db';
-import { and, asc, eq, isNull, lte } from 'drizzle-orm';
-import { patientScope, TenantDb } from '../../access/index.ts';
+import { and, asc, eq, inArray, isNull, lte } from 'drizzle-orm';
+import { NO_PERSON, patientScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { describeError } from '../../platform/errors.ts';
 import { AUTH_DB, IdentityAudit } from '../identity/index.ts';
-import { MyPlaces } from '../online-booking/index.ts';
-import { endLink, type LinkActor, setFile } from '../patients/index.ts';
+import { endLink, isClosure, type LinkActor, setFile } from '../patients/index.ts';
 
 const EVERY_MS = 10 * 60_000;
 const DAY = 86_400_000;
@@ -47,7 +47,6 @@ export class AccountEraser implements OnApplicationBootstrap, BeforeApplicationS
     @Inject(AUTH_DB) private readonly authDb: AuthDb,
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
-    @Inject(MyPlaces) private readonly places: MyPlaces,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
   ) {}
 
@@ -95,7 +94,9 @@ export class AccountEraser implements OnApplicationBootstrap, BeforeApplicationS
 
   async #erase(accountId: string, now: Date): Promise<boolean> {
     const requestId = randomUUID();
-    for (const tenantId of await this.places.clinics(accountId)) {
+    // Also those it left before: rows with its id are there too.
+    const clinics = await this.authDb.withAuth((tx) => clinicsOfAccount(tx, accountId));
+    for (const tenantId of clinics) {
       const actor = { scope: patientScope({ tenantId, actor: 'system' }), requestId, now };
       await this.tenants.run(actor.scope, (tx) => leaveClinic(tx, actor, accountId));
     }
@@ -135,5 +136,14 @@ async function leaveClinic(tx: Tx, actor: LinkActor, accountId: string): Promise
     .where(eq(healthSharing.accountId, accountId));
   await tx.delete(turnAlert).where(eq(turnAlert.accountId, accountId));
   await tx.delete(appNews).where(eq(appNews.accountId, accountId));
-  await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.accountId, accountId));
+  // The tries on a number still count, of nobody: a new account does not renew them (criterion 73).
+  await tx
+    .update(chartLinkAttempt)
+    .set({ accountId: NO_PERSON, personId: NO_PERSON, phoneTail: '000' })
+    .where(eq(chartLinkAttempt.accountId, accountId));
+  // Its number is kept with what the clinic closed to it alone, as a keyed hash.
+  const links = await tx.select().from(chartLink).where(eq(chartLink.accountId, accountId));
+  const ids = links.filter((l) => !isClosure(l)).map((l) => l.id);
+  if (ids.length === 0) return;
+  await tx.update(chartLink).set({ phoneHmac: null }).where(inArray(chartLink.id, ids));
 }

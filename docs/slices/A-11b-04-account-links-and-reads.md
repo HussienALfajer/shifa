@@ -1,7 +1,7 @@
 # A-11b-04 The patient's account, links and reads (API)
 
 Status: Built (2026-12-25) · Tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-04-account-links-and-reads` (a project thread uses its own)
-Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API · Requirements: PAT-09 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25, PAT-26, PAT-29, PLT-07, PLT-08, SCH-19, VOX-26 · Decisions: ADR-0016, ADR-0038, ADR-0063, OD-276, OD-277, OD-281, OD-293
+Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API · Requirements: PAT-09 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25, PAT-26, PAT-29, PLT-07, PLT-08, SCH-19, VOX-26 · Decisions: ADR-0016, ADR-0038, ADR-0063, OD-276, OD-277, OD-281, OD-293, OD-295, OD-296
 Needs: A-09-02 to A-09-04, A-10-03, A-11a-02, A-11a-04 and A-11b-03.
 
 ## Goal
@@ -32,17 +32,25 @@ Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned
 |---|---|---|
 | `20261225045856_a11_patient_app_account` | expand: new tables, new columns with defaults, wider checks | turn the code back; the older API reads none of it; do not drop the tables |
 | `20261225045858_a11_patient_app_account_policies` | custom: policies, grants, narrow `SECURITY DEFINER` lookups (ids only) | the same; an older API uses none of them |
+| `20261225072834_a11_patient_app_closures` | expand: `chart_link.phone_hmac`, nullable, with a check | turn the code back; the older API leaves it null |
+| `20261225072835_a11_patient_app_closures_policies` | custom: its grant, and `clinics_of_account()` for the erasing | the same |
 
 ## Decisions made while building
 - **The owner of the clinic** may hide what a doctor who left, or lost `clinical.release`, had released; never show or edit (OD-293). `PATIENT_APP_SINCE` is 2026-12-25 unless the environment says another day.
-- **The clinic changes a chart's phone:** a link of appointments ends, as before. An open file stays, is marked on the card and its holder is told (spec, edge cases).
+- **The clinic changes a chart's phone:** a link of appointments ends once its own number is no longer one of the chart's two (OD-295). An open file stays, is marked on the card and its holder is told (spec, edge cases).
 - **The clinic corrects who the chart is of:** another given name, sex or birth year closes every open file, a consent's too, until it is given again. The spec did not name this case; without it a chart reused for somebody else would show them to the old holder.
 - **Merging charts** keeps the narrower access of the two. An ended link stays on the chart where it ended.
 - **Nothing the account says opens a file:** a changed name, sex or birth year closes and never opens. One open link per person and clinic.
+- **What was closed stays closed:** a link keeps a keyed hash of its account's number, so a file that the clinic closed does not open to that account, or to whoever has the number next, by linking or booking again (OD-295). A consent ends with its giver's own link.
+- **Recovery** of an account that is still open on a phone waits a day, tells that phone, and stops when it is used (OD-296).
+- **Health answers:** what a member ended comes back only when it is said anew; an adult with an account of their own speaks for themselves; reading an adult's answers by consent is audited in the clinic (`patient.health_read`).
+- **A moved appointment** forgets the day it had: an arrival taken back there and the alerts already told.
+- **Follow-ups and installments** are told only on the phone of the chart's own number, or of who sees its file.
 - **Deletion** cancels only what the account booked, or what is on the charts of its holder and children. Asked twice, it keeps the first day. After it, the account's id is left in the audit, ended links, emptied sharing and bookings, with nothing that names a person. A file that others read by its holder's consent closes.
 - **News** is pushed at most once and stays in the inbox. «Near» is said once for each distance and only once the shift runs. A call taken back sends `turn_over`. The inbox goes to every linked account; only the one on the chart's own number replaces a WhatsApp message.
 - **Pushes hold** a general title, `event` and record ids; never a person, a clinic's specialty or a paper's kind.
 - **The search** reads the published copies alone, is refreshed by a clinic's change and at least every five minutes, and answers 500 doctors at most.
+- **The clinics' site** («مواعيدي», A-11a-05) says the new states: a number that was passed, a queue stopped, a doctor away, a clinic that is unavailable, and an account being deleted, which it asks to take back. None of these was drawn: they use the components of `A11My` and wait for the owner's look. «توثيق الرقم» answers an identity code as unknown until A-11b-06 brings its step.
 - **Changes to the contract** are in its rows and under "As built by A-11b-04".
 
 ## Tests changed that existed before

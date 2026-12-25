@@ -12,11 +12,13 @@ import {
   type HealthSaid,
   type HistoryItemFields,
   healthSharing,
+  historyItem,
+  historyItemRevision,
   type Tx,
 } from '@shifa/db';
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { NO_PERSON } from '../../access/index.ts';
-import { holdChart, type LinkActor } from '../patients/index.ts';
+import { appCharts, holdChart, isMinor, type LinkActor, linksOfChart } from '../patients/index.ts';
 import { alertsOf } from './alerts.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists, namesOf, squashed } from './diagnosis-list.ts';
 import { ALLERGEN_LISTS, type AllergenLists, namesOfAgent } from './history-input.ts';
@@ -77,15 +79,28 @@ export class ToldByPatient {
     @Inject(ALLERGEN_LISTS) private readonly allergens: AllergenLists,
   ) {}
 
-  /** Shares the answers with the clinic of `tx`, or brings what it has up to date. */
+  /**
+   * Shares the answers with the clinic of `tx`, or brings what it has up to date. `previous`: those
+   * just replaced, so that what is said anew is known from what was said all along. Nothing is
+   * written of an adult who is here on their own account: they speak for themselves.
+   */
   async tell(
     tx: Tx,
     actor: LinkActor,
-    of: { accountId: string; personId: string; patientId: string; answers: HealthAnswers },
+    of: {
+      accountId: string;
+      personId: string;
+      patientId: string;
+      answers: HealthAnswers;
+      previous?: HealthAnswers | null | undefined;
+    },
   ): Promise<void> {
-    const { accountId, personId, patientId, answers } = of;
+    const { accountId, personId, patientId, answers, previous } = of;
     const { tenantId } = actor.scope;
     await holdChart(tx, patientId);
+    if (await speaksForThemselves(tx, { accountId, patientId, today: clinicDay(actor.now) })) {
+      return;
+    }
     await lockHistory(tx, patientId);
     const [before] = await tx
       .select({ shared: healthSharing.shared, sent: healthSharing.sentVersion })
@@ -111,7 +126,10 @@ export class ToldByPatient {
     if (before?.shared !== true) {
       await record(tx, actor, 'patient.health_shared', patientId, { version: answers.version });
     }
-    await this.#items(tx, actor, of);
+    const isNext = before?.shared === true && before.sent === (previous?.version ?? 0);
+    const had = isNext && previous ? wantedOf(previous) : null;
+    const isNew = (type: Told, text: string) => isNext && !(had?.[type] ?? []).includes(text);
+    await this.#items(tx, actor, { personId, patientId, answers, isNew });
   }
 
   /** They were asked for this clinic and said no: it is not asked again. */
@@ -129,7 +147,12 @@ export class ToldByPatient {
   async #items(
     tx: Tx,
     actor: LinkActor,
-    of: { personId: string; patientId: string; answers: HealthAnswers },
+    of: {
+      personId: string;
+      patientId: string;
+      answers: HealthAnswers;
+      isNew: (type: Told, text: string) => boolean;
+    },
   ): Promise<void> {
     const { patientId, personId } = of;
     const writer: HistoryWriter = {
@@ -139,6 +162,7 @@ export class ToldByPatient {
       today: clinicDay(actor.now),
     };
     const active = await activeHistory(tx, patientId);
+    const settled = await settledItems(tx, patientId);
     const wanted = wantedOf(of.answers);
     let room = HISTORY_RULES.itemsMax - (await historyCount(tx, patientId));
     // Two parents may each say something of one child: neither takes away what the other said.
@@ -149,7 +173,7 @@ export class ToldByPatient {
     for (const type of TOLD) {
       const rows = active.filter((row) => row.type === type);
       const said = wanted[type].map((text) => ({ text, names: this.#names(type, text) }));
-      const says = (row: HistoryRow, names: ReadonlySet<string>) =>
+      const says = (row: Pick<HistoryRow, 'fields'>, names: ReadonlySet<string>) =>
         this.#namesIn(type, row).some((name) => names.has(name));
       if (others === 0) {
         for (const row of rows) {
@@ -164,6 +188,8 @@ export class ToldByPatient {
       }
       for (const { text, names } of said) {
         if (room <= 0 || rows.some((row) => says(row, names))) continue;
+        const isSettled = settled.some((row) => row.type === type && says(row, names));
+        if (isSettled && !of.isNew(type, text)) continue;
         const row = await insertItem(tx, writer, {
           patientId,
           type,
@@ -186,10 +212,41 @@ export class ToldByPatient {
     return type === 'allergy' ? namesOfAgent(this.allergens, text) : new Set([squashed(text)]);
   }
 
-  #namesIn(type: Told, { fields }: HistoryRow): readonly string[] {
+  #namesIn(type: Told, { fields }: Pick<HistoryRow, 'fields'>): readonly string[] {
     if (type === 'chronic') return namesOf(diseaseOf(this.diagnoses, fields));
     return [squashed(fields.agent ?? fields.name ?? fields.text ?? '')];
   }
+}
+
+/** An adult's chart that is linked to another account as its holder's own, and to this one as not. */
+async function speaksForThemselves(
+  tx: Tx,
+  of: { accountId: string; patientId: string; today: string },
+): Promise<boolean> {
+  const chart = (await appCharts(tx, [of.patientId])).get(of.patientId);
+  if (!chart || isMinor(chart, of.today)) return false;
+  const links = await linksOfChart(tx, of.patientId);
+  const isSelf = (l: (typeof links)[number]) => l.relation === 'self';
+  const own = links.filter((l) => l.accountId === of.accountId);
+  return !own.some(isSelf) && links.some((l) => l.accountId !== of.accountId && isSelf(l));
+}
+
+/** What an account said and a member ended or changed: said still, it is not written again. */
+async function settledItems(
+  tx: Tx,
+  patientId: string,
+): Promise<Pick<HistoryRow, 'type' | 'fields'>[]> {
+  const told = and(eq(historyItem.patientId, patientId), eq(historyItem.recordedBy, NO_PERSON));
+  const ended = await tx
+    .select({ type: historyItem.type, fields: historyItem.fields })
+    .from(historyItem)
+    .where(and(told, ne(historyItem.endedBy, NO_PERSON)));
+  const changed = await tx
+    .select({ type: historyItem.type, fields: historyItemRevision.fields })
+    .from(historyItemRevision)
+    .innerJoin(historyItem, eq(historyItem.id, historyItemRevision.itemId))
+    .where(and(told, ne(historyItemRevision.replacedBy, NO_PERSON)));
+  return [...ended, ...changed];
 }
 
 /** Stops sharing these people's answers with the clinic of `tx`; what it has stays with it. */

@@ -241,6 +241,7 @@ export async function writeArrival(
     ticketNumber,
     arrivedAt: actor.at,
     arrivedBy,
+    arrivalUndoneAt: null,
     placedAfter,
     manualAfter: null,
     manualAt: null,
