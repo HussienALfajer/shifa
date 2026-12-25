@@ -1,6 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/screens/account/allow_notices_screen.dart';
+import 'package:patient_app/src/screens/account/battery_screen.dart';
+import 'package:patient_app/src/screens/account/delete_screens.dart';
+import 'package:patient_app/src/screens/account/devices_screen.dart';
+import 'package:patient_app/src/screens/account/lock_screens.dart';
+import 'package:patient_app/src/screens/account/look_screen.dart';
+import 'package:patient_app/src/screens/account/notices_screen.dart';
+import 'package:patient_app/src/screens/account/phone_screen.dart';
+import 'package:patient_app/src/screens/account/privacy_screen.dart';
 import 'package:patient_app/src/screens/appointments/appointment_screen.dart';
 import 'package:patient_app/src/screens/appointments/move_screen.dart';
 import 'package:patient_app/src/screens/book/book_screen.dart';
@@ -12,6 +21,7 @@ import 'package:patient_app/src/screens/family/family_screen.dart';
 import 'package:patient_app/src/screens/family/person_edit_screen.dart';
 import 'package:patient_app/src/screens/family/person_screen.dart';
 import 'package:patient_app/src/screens/family/viewers_screens.dart';
+import 'package:patient_app/src/screens/inbox/inbox_screen.dart';
 import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/start/me_screens.dart';
 import 'package:patient_app/src/screens/start/privacy_screens.dart';
@@ -37,6 +47,27 @@ List<GoRoute> startRoutes(MakeRoute route) => [
   route(Routes.recover, (_) => const RecoverScreen()),
   route(Routes.found, (_) => const FoundScreen()),
   route(Routes.restore, (_) => const RestoreScreen()),
+];
+
+/// What «حسابي» opens, and the inbox (boards `A11bSettings`, `A11bInbox`).
+List<GoRoute> settingsRoutes(MakeRoute route) => [
+  route(Routes.inbox, (_) => const InboxScreen()),
+  route(Routes.look, (_) => const LookScreen()),
+  route(Routes.notices, (_) => const NoticesScreen()),
+  route(Routes.battery, (_) => const BatteryScreen()),
+  route(Routes.devices, (_) => const DevicesScreen()),
+  route(Routes.lock, (_) => const LockScreen()),
+  route(Routes.lockOffer, (_) => const LockOfferScreen()),
+  route(Routes.phone, (_) => const PhoneScreen()),
+  route(Routes.privacy, (_) => const PrivacyScreen()),
+  route(Routes.delete, (_) => const DeleteScreen()),
+  route(Routes.deleted, (_) => const DeletedScreen()),
+  route(
+    Routes.allowNoticesPath,
+    (state) => AllowNoticesScreen(
+      then: state.uri.queryParameters['to'] ?? Routes.appointments,
+    ),
+  ),
 ];
 
 /// Doctors, clinics and booking (boards `A11bSearch`, `A11bDoctor`,

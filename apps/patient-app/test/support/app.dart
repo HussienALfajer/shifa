@@ -12,12 +12,16 @@ import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/environment.dart';
 import 'package:patient_app/src/app/patient_app.dart';
 import 'package:patient_app/src/app/phone.dart';
+import 'package:patient_app/src/app/phone_lock.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/app/turn.dart';
+import 'package:patient_app/src/data/devices/devices.dart';
 import 'package:patient_app/src/data/pending/pending_queue.dart';
 import 'package:patient_app/src/screens/turn/scanner.dart';
 
 import 'device.dart';
+import 'paper_device.dart';
 import 'store.dart';
 
 /// A server that answers what the test tells it to.
@@ -95,6 +99,21 @@ class FakePhone implements Phone {
 
   @override
   final String model = 'Phone A1';
+
+  @override
+  String? brand = 'google';
+
+  /// Whether it stops the app to save battery.
+  BatteryUse batteryUse = BatteryUse.unknown;
+
+  @override
+  Future<BatteryUse> battery() async => batteryUse;
+
+  @override
+  Future<bool> openNoticeSettings() async {
+    opened.add('notice-settings');
+    return true;
+  }
 
   /// Whether it has an app store.
   bool hasStore = true;
@@ -217,6 +236,9 @@ class TestApp {
   final FakePhone phone;
   final socket = FakeSocket();
   final scanner = FakeScanner();
+  final push = FakePush();
+  final tray = FakeTray();
+  final lock = FakeLock();
 
   /// The queue's handlers in place of the app's own.
   final Map<String, PendingHandler>? handlers;
@@ -237,6 +259,9 @@ class TestApp {
       ...device.overrides,
       turnSocketProvider.overrideWithValue(socket.open),
       scannerProvider.overrideWithValue(scanner.show),
+      pushServiceProvider.overrideWithValue(push),
+      noticeTrayProvider.overrideWithValue(tray),
+      phoneLockProvider.overrideWithValue(lock),
       if (handlers case final handlers?)
         pendingHandlersProvider.overrideWithValue(handlers),
     ],

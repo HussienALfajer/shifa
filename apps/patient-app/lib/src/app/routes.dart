@@ -58,6 +58,49 @@ abstract final class Routes {
   /// «الإشعارات».
   static const inbox = '/inbox';
 
+  /// One paper of «ملفي» (A-11b-06).
+  static String paper(String id) => '$file/paper/$id';
+
+  /// «المظهر».
+  static const look = '/account/look';
+
+  /// How notifications stand on this phone.
+  static const notices = '/account/notices';
+
+  /// «دليل البطارية».
+  static const battery = '/account/notices/battery';
+
+  /// «أجهزتي».
+  static const devices = '/account/devices';
+
+  /// «قفل ملفي الطبي».
+  static const lock = '/account/lock';
+
+  /// The same, offered once the first chart is linked.
+  static const lockOffer = '/start/lock';
+
+  /// «رقم هاتفي».
+  static const phone = '/account/phone';
+
+  /// «الخصوصية».
+  static const privacy = '/account/privacy';
+
+  /// «حذف حسابي».
+  static const delete = '/account/delete';
+
+  /// «يُحذف حسابك يوم 6/1/2027», after its sessions ended.
+  static const deleted = '/deleted';
+
+  /// «ننبّهك حين يقترب الدور؟», after the first booking.
+  static const _allowNotices = '/allow-notices';
+
+  /// See above; it goes on to [to].
+  static String allowNotices(String to) =>
+      '$_allowNotices?to=${Uri.encodeQueryComponent(to)}';
+
+  /// Its path alone.
+  static const String allowNoticesPath = _allowNotices;
+
   /// The first screen without an account.
   static const welcome = '/welcome';
 
@@ -118,9 +161,6 @@ abstract final class Routes {
   /// A code for one of them.
   static const viewersGive = '/file-viewers/give';
 
-  /// One paper of «ملفي».
-  static String paper(String id) => '/file/paper/$id';
-
   /// A prescription, for the pharmacist to read.
   static String pharmacy(String paperId) => '${paper(paperId)}/pharmacy';
 
@@ -138,7 +178,7 @@ abstract final class Routes {
   static String openings(String personId) => '/file/openings/$personId';
 
   /// Open to everyone, signed in or not.
-  static const List<String> always = [privacyText, about];
+  static const List<String> always = [privacyText, about, deleted];
 
   /// Open without an account (criterion 60).
   static const List<String> ofGuests = [

@@ -58,8 +58,22 @@ class FileViewers extends AsyncNotifier<ViewersNow> {
 /// Reads the family, and erases what the phone keeps of a file that is no
 /// longer open to this account (criteria 31, 39).
 class FamilyNotifier extends CachedNotifier<Family> {
+  static const _keptAs = 'family';
+
+  /// The family as [store] keeps it, where no screen reads it.
+  static Future<Family?> keptIn(PatientStore store) async {
+    final doc = await store.doc(const AccountPart(), _keptAs, 'all');
+    if (doc == null) return null;
+    try {
+      return Family.of(api.PersonList.fromJson(doc.body));
+    } on Object {
+      // Kept by a version that wrote it otherwise.
+      return null;
+    }
+  }
+
   @override
-  String get kind => 'family';
+  String get kind => _keptAs;
 
   @override
   Future<Json> ask() => ref.read(familyRepositoryProvider).persons();

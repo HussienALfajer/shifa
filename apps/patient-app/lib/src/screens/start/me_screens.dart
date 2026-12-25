@@ -6,6 +6,7 @@ import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/messages.dart';
+import 'package:patient_app/src/app/phone_lock.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/start.dart';
@@ -15,6 +16,7 @@ import 'package:patient_app/src/core/typed.dart';
 import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
+import 'package:patient_app/src/screens/account/lock_screens.dart';
 import 'package:patient_app/src/screens/every.dart';
 import 'package:patient_app/src/screens/family/charts_screens.dart';
 import 'package:patient_app/src/screens/family/person_form.dart';
@@ -238,7 +240,11 @@ class FoundScreen extends ConsumerWidget {
     final found = ref.watch(foundChartsProvider);
     final charts = found.value?.charts;
     final open = charts?.where((c) => c.status != FoundChartStatus.linked);
-    void on() => context.go(ref.read(afterSignInProvider));
+    final canLock = ref.watch(lockAvailableProvider).value ?? false;
+    final locked = ref.watch(fileLockSettingProvider) ?? true;
+    void on() => context.go(
+      canLock && !locked ? Routes.lockOffer : ref.read(afterSignInProvider),
+    );
     return AppPage(
       title: charts == null
           ? words.patientAppChartsTitle

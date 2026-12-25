@@ -21,6 +21,10 @@ final storeProvider = Provider<PatientStore>(
   (ref) => ref.watch(appGateProvider.select((state) => state.store))!,
 );
 
+/// Whether Android woke the app without a screen, for a push or a press on a
+/// notification: it then repairs and erases nothing on its own.
+final behindProvider = Provider<bool>((_) => false);
+
 /// In the store's meta while it belongs to an account.
 const accountOpenName = 'account_open';
 
@@ -80,6 +84,7 @@ class AppGate extends Notifier<AppState> {
       store = await opener.open();
       await ref.read(sessionProvider.notifier).load();
       if (!_signedIn && await store.meta(accountOpenName) != null) {
+        if (ref.read(behindProvider)) throw StateError('left to the opening');
         // The app was stopped while a session ended: its token is gone and
         // what it kept is not. It goes now.
         await opener.destroy(store);
@@ -91,7 +96,7 @@ class AppGate extends Notifier<AppState> {
     }
     if (!ref.mounted) return await store.close();
     await _use(store, await _keptConfig(store));
-    unawaited(refreshConfig());
+    if (!ref.read(behindProvider)) unawaited(refreshConfig());
   }
 
   Future<AppConfig?> _keptConfig(PatientStore store) async {

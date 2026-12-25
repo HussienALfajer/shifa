@@ -15,7 +15,7 @@ The patients' Android app (spec A-11b, ADR-0012 as amended by ADR-0065). Arabic,
 - **The medical file** (`screens/file/`, A-11b-06): every page of it goes through `MedicalPage` (the lock, `file_lock.dart` with `phone_lock.dart`, and the cover over the list of open apps). A paper is shown only after its hash agrees (`app/opened_paper.dart`); what a clinic took back is erased at the next contact (`app/papers.dart`), and a 404 or 410 erases it at once. Shared files are written by `SharedPapers.kt` and cleared at each start.
 - The store's `savedAppointment` shape is ours: a newer app must still read what an older one kept (criterion 57), so fields are only added.
 - Time comes from `nowProvider`; days and hours are the clinic's (`core/clinic_time.dart`), never the phone's zone.
-- A tab without its slice says that it is not there yet. No fake screens.
+- No fake screens.
 - No code generation here (ADR-0065). Plain classes, sealed states.
 
 ## Tests

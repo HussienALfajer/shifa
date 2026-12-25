@@ -14,10 +14,13 @@ val debugSigned = System.getenv("SHIFA_ANDROID_DEBUG_SIGNED") == "1"
 
 android {
     namespace = "app.shifa.patient"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications is built against 37; what the app promises Android stays targetSdk.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications uses java.time, which older Androids do not have.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -76,6 +79,10 @@ gradle.taskGraph.whenReady {
                 "or SHIFA_ANDROID_DEBUG_SIGNED=1 for a build that is never handed out.",
         )
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

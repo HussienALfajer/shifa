@@ -35,6 +35,26 @@ void main() {
     expect(Directory('android/app/src/release').existsSync(), isFalse);
   });
 
+  test('the phone may ring, and a press on a notification is heard', () {
+    final manifest = read('main/AndroidManifest.xml');
+    for (final name in ['POST_NOTIFICATIONS', 'FOREGROUND_SERVICE']) {
+      expect(manifest, contains('android.permission.$name"'), reason: name);
+    }
+    for (final part in ['ActionBroadcastReceiver', 'ForegroundService']) {
+      final at = manifest.indexOf('.$part"');
+      expect(at, isNonNegative, reason: part);
+      // Nobody but Android and the app itself may call them.
+      expect(
+        manifest.substring(at, manifest.indexOf('>', at)),
+        contains('android:exported="false"'),
+        reason: part,
+      );
+    }
+    // What Google shows by itself while the app sleeps rings on «مواعيد».
+    expect(manifest, contains('default_notification_channel_id'));
+    expect(manifest, contains('android:value="appointments"'));
+  });
+
   test("the launch ground is the app's, light and dark", () {
     for (final (folder, theme) in [
       ('values', ShifaThemeData.light()),

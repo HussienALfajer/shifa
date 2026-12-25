@@ -147,6 +147,24 @@ abstract class AppWords {
   /// **'كل الأوقات'**
   String get patientAppAllTimes;
 
+  /// patientApp.allow
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل التنبيهات'**
+  String get patientAppAllow;
+
+  /// patientApp.allowText
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك تذكير قبل الموعد، وتنبيه حين يبقى أمامك {count, plural, zero {{count} مريض} one {مريض واحد} two {مريضان} few {{count} مرضى} many {{count} مريضًا} other {{count} مريض}}، ونداء إلى غرفة الطبيب. لا رسائل دعائية.'**
+  String patientAppAllowText({required num count});
+
+  /// patientApp.allowTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'ننبّهك حين يقترب الدور؟'**
+  String get patientAppAllowTitle;
+
   /// patientApp.appointmentAskConfirm
   ///
   /// In ar, this message translates to:
@@ -283,6 +301,126 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'عُد إلى العائلة'**
   String get patientAppBackToFamily;
+
+  /// patientApp.batteryActivity
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «استخدام البطارية»، ثم «السماح بالنشاط في الخلفية».'**
+  String get patientAppBatteryActivity;
+
+  /// patientApp.batteryApp
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الهاتف، ثم التطبيقات، ثم شفاء.'**
+  String get patientAppBatteryApp;
+
+  /// patientApp.batteryAutostart
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل «التشغيل التلقائي».'**
+  String get patientAppBatteryAutostart;
+
+  /// patientApp.batteryBrand
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الهاتف'**
+  String get patientAppBatteryBrand;
+
+  /// patientApp.batteryFree
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «البطارية»، ثم «غير مقيّد».'**
+  String get patientAppBatteryFree;
+
+  /// patientApp.batteryIntro
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الهواتف توقف التطبيقات لتوفر البطارية فلا يصل النداء.'**
+  String get patientAppBatteryIntro;
+
+  /// patientApp.batteryKeep
+  ///
+  /// In ar, this message translates to:
+  /// **'في قائمة التطبيقات المفتوحة اضغط مطولًا على شفاء واقفله.'**
+  String get patientAppBatteryKeep;
+
+  /// patientApp.batteryLab
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الهاتف، ثم «البطارية»، وأطفئ توفير الطاقة لتطبيق شفاء.'**
+  String get patientAppBatteryLab;
+
+  /// patientApp.batteryLaunch
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الهاتف، ثم «البطارية»، ثم «تشغيل التطبيقات».'**
+  String get patientAppBatteryLaunch;
+
+  /// patientApp.batteryLaunchManual
+  ///
+  /// In ar, this message translates to:
+  /// **'أطفئ «الإدارة التلقائية» لشفاء، وفعّل الخيارات الثلاثة.'**
+  String get patientAppBatteryLaunchManual;
+
+  /// patientApp.batteryManager
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق إدارة الهاتف، ثم «إدارة التشغيل التلقائي»، واسمح لشفاء.'**
+  String get patientAppBatteryManager;
+
+  /// patientApp.batteryMayDiffer
+  ///
+  /// In ar, this message translates to:
+  /// **'قد تختلف الكلمات قليلًا حسب نسخة الهاتف.'**
+  String get patientAppBatteryMayDiffer;
+
+  /// patientApp.batteryNeverSleep
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الهاتف، ثم «العناية بالبطارية والجهاز»، ثم «البطارية».'**
+  String get patientAppBatteryNeverSleep;
+
+  /// patientApp.batteryNeverSleepAdd
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شفاء إلى «التطبيقات التي لا تدخل وضع السكون أبدًا».'**
+  String get patientAppBatteryNeverSleepAdd;
+
+  /// patientApp.batteryNoGoogle
+  ///
+  /// In ar, this message translates to:
+  /// **'هواتف Huawei التي بلا خدمات Google لا تصلها إشعاراتنا. يصلك التذكير على واتساب.'**
+  String get patientAppBatteryNoGoogle;
+
+  /// patientApp.batteryOpen
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات التطبيق'**
+  String get patientAppBatteryOpen;
+
+  /// patientApp.batteryOther
+  ///
+  /// In ar, this message translates to:
+  /// **'غير ذلك'**
+  String get patientAppBatteryOther;
+
+  /// patientApp.batterySaverFree
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «توفير البطارية»، ثم «بلا قيود».'**
+  String get patientAppBatterySaverFree;
+
+  /// patientApp.batteryStopsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتفك يوقف التطبيق'**
+  String get patientAppBatteryStopsTitle;
+
+  /// patientApp.batteryTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل البطارية'**
+  String get patientAppBatteryTitle;
 
   /// patientApp.birthDate
   ///
@@ -982,6 +1120,12 @@ abstract class AppWords {
   /// **'{count, plural, zero {{count} عيادات} one {عيادة واحدة} two {عيادتين} few {{count} عيادات} many {{count} عيادة} other {{count} عيادة}}'**
   String patientAppClinics({required num count});
 
+  /// patientApp.clinicsCount
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {لا عيادات} one {عيادة واحدة} two {عيادتان} few {{count} عيادات} many {{count} عيادة} other {{count} عيادة}}'**
+  String patientAppClinicsCount({required num count});
+
   /// patientApp.close
   ///
   /// In ar, this message translates to:
@@ -1089,6 +1233,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'افتح واتساب وأرسل'**
   String get patientAppCodeOpenWhatsApp;
+
+  /// patientApp.codeOtherOwnText
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلها من واتساب الرقم {phone}.'**
+  String patientAppCodeOtherOwnText({required String phone});
 
   /// patientApp.codeOtherText
   ///
@@ -1363,6 +1513,12 @@ abstract class AppWords {
   /// **'{count, plural, zero {{count} وقت} one {وقت واحد} two {وقتان} few {{count} أوقات} many {{count} وقتًا} other {{count} وقت}}'**
   String patientAppDayTimes({required num count});
 
+  /// patientApp.days
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {{count} يوم} one {يومًا واحدًا} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}'**
+  String patientAppDays({required num count});
+
   /// patientApp.declineReason
   ///
   /// In ar, this message translates to:
@@ -1374,6 +1530,162 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لم تذكر العيادة سببًا. اختر وقتًا آخر أو اتصل بها.'**
   String get patientAppDeclinedText;
+
+  /// patientApp.deleteCancel
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ ما يمكن إلغاؤه'**
+  String get patientAppDeleteCancel;
+
+  /// patientApp.deleteCancelText
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فاتت مهلته يبقى، وتتصل بعيادته'**
+  String get patientAppDeleteCancelText;
+
+  /// patientApp.deleteConfirm
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد برمز واتساب واحذف'**
+  String get patientAppDeleteConfirm;
+
+  /// patientApp.deleteGoes
+  ///
+  /// In ar, this message translates to:
+  /// **'يُمحى حسابك وعائلتك ومعلوماتك الصحية وإشعاراتك'**
+  String get patientAppDeleteGoes;
+
+  /// patientApp.deleteIntro
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف بعد {days}، وتستعيده قبلها إن دخلت.'**
+  String patientAppDeleteIntro({required String days});
+
+  /// patientApp.deleteKeep
+  ///
+  /// In ar, this message translates to:
+  /// **'أبقِها'**
+  String get patientAppDeleteKeep;
+
+  /// patientApp.deleteKeepText
+  ///
+  /// In ar, this message translates to:
+  /// **'تذهبون إليها كالمعتاد، دون إشعارات'**
+  String get patientAppDeleteKeepText;
+
+  /// patientApp.deleteLast
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكدنا من رقمك'**
+  String get patientAppDeleteLast;
+
+  /// patientApp.deleteLastText
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ حذف حسابك حين تضغط الزر.'**
+  String get patientAppDeleteLastText;
+
+  /// patientApp.deleteNow
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف حسابي الآن'**
+  String get patientAppDeleteNow;
+
+  /// patientApp.deleteOpen
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف حسابي'**
+  String get patientAppDeleteOpen;
+
+  /// patientApp.deleteStays
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى ملفك عند عياداتك'**
+  String get patientAppDeleteStays;
+
+  /// patientApp.deleteStaysText
+  ///
+  /// In ar, this message translates to:
+  /// **'هو ملكها بحكم القانون، ولا نستطيع حذفه'**
+  String get patientAppDeleteStaysText;
+
+  /// patientApp.deleteTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابي'**
+  String get patientAppDeleteTitle;
+
+  /// patientApp.deleteUpcoming
+  ///
+  /// In ar, this message translates to:
+  /// **'لكم {count, plural, zero {{count} مواعيد قادمة} one {موعد قادم واحد} two {موعدان قادمان} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}}. ماذا نفعل بها؟'**
+  String patientAppDeleteUpcoming({required num count});
+
+  /// patientApp.deletedText
+  ///
+  /// In ar, this message translates to:
+  /// **'خرجت من كل هواتفك. إن غيّرت رأيك فادخل برقمك قبل ذلك اليوم.'**
+  String get patientAppDeletedText;
+
+  /// patientApp.deletedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف حسابك يوم {date}'**
+  String patientAppDeletedTitle({required String date});
+
+  /// patientApp.devicesAfter
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف الذي لا يُستعمل {days} يخرج وحده.'**
+  String patientAppDevicesAfter({required String days});
+
+  /// patientApp.devicesEnd
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرجه'**
+  String get patientAppDevicesEnd;
+
+  /// patientApp.devicesEndAsk
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخرج {name}؟'**
+  String patientAppDevicesEndAsk({required String name});
+
+  /// patientApp.devicesEndText
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يرى حسابك بعد الآن، وتُمحى أوراقك منه حين يتصل بالإنترنت.'**
+  String get patientAppDevicesEndText;
+
+  /// patientApp.devicesEnded
+  ///
+  /// In ar, this message translates to:
+  /// **'خرج {name} من حسابك'**
+  String patientAppDevicesEnded({required String name});
+
+  /// patientApp.devicesLast
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر استعمال {date}'**
+  String patientAppDevicesLast({required String date});
+
+  /// patientApp.devicesNow
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل الآن'**
+  String get patientAppDevicesNow;
+
+  /// patientApp.devicesThis
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الهاتف'**
+  String get patientAppDevicesThis;
+
+  /// patientApp.devicesUnknown
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف أو متصفح آخر'**
+  String get patientAppDevicesUnknown;
 
   /// patientApp.directions
   ///
@@ -1513,11 +1825,23 @@ abstract class AppWords {
   /// **'عدّل البيانات'**
   String get patientAppEditTitle;
 
+  /// patientApp.endedSignIn
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل مجددًا'**
+  String get patientAppEndedSignIn;
+
   /// patientApp.endedText
   ///
   /// In ar, this message translates to:
-  /// **'خرج هذا الهاتف من حسابك، ومحونا منه أوراقك.'**
+  /// **'أُنهي من هاتف آخر، ومُحيت أوراقك من هنا.'**
   String get patientAppEndedText;
+
+  /// patientApp.endedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'خرج هذا الهاتف من حسابك'**
+  String get patientAppEndedTitle;
 
   /// patientApp.errorOffline
   ///
@@ -1951,6 +2275,24 @@ abstract class AppWords {
   /// **'لا مواعيد قادمة'**
   String get patientAppHomeNothingTitle;
 
+  /// patientApp.homeOffText
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يصلك تنبيه حين يقترب دورك.'**
+  String get patientAppHomeOffText;
+
+  /// patientApp.homeOffTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات متوقفة'**
+  String get patientAppHomeOffTitle;
+
+  /// patientApp.homeOffTurnOn
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّلها'**
+  String get patientAppHomeOffTurnOn;
+
   /// patientApp.homePapers
   ///
   /// In ar, this message translates to:
@@ -2005,17 +2347,101 @@ abstract class AppWords {
   /// **'أرِ الاستقبال هويتك وهذا الرمز'**
   String get patientAppIdentityTitle;
 
+  /// patientApp.inboxAlsoWhatsApp
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل أيضًا على واتساب'**
+  String get patientAppInboxAlsoWhatsApp;
+
+  /// patientApp.inboxEmpty
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إشعارات بعد'**
+  String get patientAppInboxEmpty;
+
+  /// patientApp.inboxEmptyText
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك هنا التذكير بالمواعيد واقتراب الدور والأوراق الجديدة.'**
+  String get patientAppInboxEmptyText;
+
+  /// patientApp.inboxKept
+  ///
+  /// In ar, this message translates to:
+  /// **'نحفظ كل ما أُرسل إليك {months}، أيًا كانت الطريقة.'**
+  String patientAppInboxKept({required String months});
+
+  /// patientApp.inboxMore
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الأقدم'**
+  String get patientAppInboxMore;
+
+  /// patientApp.inboxOffText
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مغلقة في هاتفك، فلن يرن حين يقترب دورك.'**
+  String get patientAppInboxOffText;
+
+  /// patientApp.inboxOffTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تصلك هنا فقط'**
+  String get patientAppInboxOffTitle;
+
+  /// patientApp.inboxOlder
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدم'**
+  String get patientAppInboxOlder;
+
   /// patientApp.inboxOpen
   ///
   /// In ar, this message translates to:
   /// **'افتح الإشعارات'**
   String get patientAppInboxOpen;
 
+  /// patientApp.inboxReadAll
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الكل'**
+  String get patientAppInboxReadAll;
+
   /// patientApp.inboxTitle
   ///
   /// In ar, this message translates to:
   /// **'الإشعارات'**
   String get patientAppInboxTitle;
+
+  /// patientApp.inboxToday
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get patientAppInboxToday;
+
+  /// patientApp.inboxTodayAt
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {time}'**
+  String patientAppInboxTodayAt({required String time});
+
+  /// patientApp.inboxTurnOn
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل الإشعارات'**
+  String get patientAppInboxTurnOn;
+
+  /// patientApp.inboxUnread
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروءة'**
+  String get patientAppInboxUnread;
+
+  /// patientApp.inboxYesterday
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس {time}'**
+  String patientAppInboxYesterday({required String time});
 
   /// patientApp.insideText
   ///
@@ -2159,6 +2585,90 @@ abstract class AppWords {
   /// **'جارٍ التحميل'**
   String get patientAppLoading;
 
+  /// patientApp.lockNoneText
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع رمزًا أو بصمة لهاتفك أولًا، ثم فعّله هنا.'**
+  String get patientAppLockNoneText;
+
+  /// patientApp.lockNoneTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتفك بلا قفل'**
+  String get patientAppLockNoneTitle;
+
+  /// patientApp.lockOfferOn
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل القفل'**
+  String get patientAppLockOfferOn;
+
+  /// patientApp.lockOfferText
+  ///
+  /// In ar, this message translates to:
+  /// **'يُطلب قفل هاتفك قبل فتح أوراقك، وتبقى مواعيدك ظاهرة دونه. تغيّره متى شئت من حسابي.'**
+  String get patientAppLockOfferText;
+
+  /// patientApp.lockOfferTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تقفل ملفك الطبي ببصمتك؟'**
+  String get patientAppLockOfferTitle;
+
+  /// patientApp.lockProve
+  ///
+  /// In ar, this message translates to:
+  /// **'أثبت أن الهاتف لك'**
+  String get patientAppLockProve;
+
+  /// patientApp.lockSwitch
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب بصمتي أو قفل هاتفي'**
+  String get patientAppLockSwitch;
+
+  /// patientApp.lockSwitchText
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل فتح ملفك ومعلوماتك الصحية'**
+  String get patientAppLockSwitchText;
+
+  /// patientApp.lockText
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد والدور يبقيان ظاهرين دون قفل. أوراقك لا تظهر في قائمة التطبيقات المفتوحة.'**
+  String get patientAppLockText;
+
+  /// patientApp.lookDark
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get patientAppLookDark;
+
+  /// patientApp.lookLight
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get patientAppLookLight;
+
+  /// patientApp.lookPhone
+  ///
+  /// In ar, this message translates to:
+  /// **'كالهاتف'**
+  String get patientAppLookPhone;
+
+  /// patientApp.lookPhoneText
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبع إعداد هاتفك'**
+  String get patientAppLookPhoneText;
+
+  /// patientApp.lookSize
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط يتبع هاتفك.'**
+  String get patientAppLookSize;
+
   /// patientApp.maintenanceText
   ///
   /// In ar, this message translates to:
@@ -2296,6 +2806,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'{amount} {currency, select, SYP {ل.س} TRY {ل.ت} other {دولار}}'**
   String patientAppMoney({required String amount, required String currency});
+
+  /// patientApp.months
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {{count} شهر} one {شهرًا واحدًا} two {شهرين} few {{count} أشهر} many {{count} شهرًا} other {{count} شهر}}'**
+  String patientAppMonths({required num count});
 
   /// patientApp.moreTime
   ///
@@ -2600,18 +3116,6 @@ abstract class AppWords {
   /// **'الدور يُفتح يوم الموعد'**
   String get patientAppNotTodayTitle;
 
-  /// patientApp.notYetText
-  ///
-  /// In ar, this message translates to:
-  /// **'يصل في نسخة قادمة من التطبيق.'**
-  String get patientAppNotYetText;
-
-  /// patientApp.notYetTitle
-  ///
-  /// In ar, this message translates to:
-  /// **'هذا القسم لم يجهز بعد'**
-  String get patientAppNotYetTitle;
-
   /// patientApp.nothingTodayText
   ///
   /// In ar, this message translates to:
@@ -2624,11 +3128,500 @@ abstract class AppWords {
   /// **'لا موعد لكم اليوم هنا'**
   String get patientAppNothingTodayTitle;
 
-  /// patientApp.notificationsNotYetText
+  /// patientApp.noticeAccepted
   ///
   /// In ar, this message translates to:
-  /// **'تصل الإشعارات في نسخة قادمة من التطبيق.'**
-  String get patientAppNotificationsNotYetText;
+  /// **'{named, select, yes {قُبل طلب موعد {name}} other {قُبل طلب الموعد}}'**
+  String patientAppNoticeAccepted({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeAccess
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر من يرى أوراقك'**
+  String get patientAppNoticeAccess;
+
+  /// patientApp.noticeAccessText
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق لتراه.'**
+  String get patientAppNoticeAccessText;
+
+  /// patientApp.noticeBookAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز موعدًا آخر'**
+  String get patientAppNoticeBookAgain;
+
+  /// patientApp.noticeBooked
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {ثُبّت موعد {name}} other {ثُبّت موعد}}'**
+  String patientAppNoticeBooked({required String name, required String named});
+
+  /// patientApp.noticeCalled
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {{name}: تفضّل إلى {room}} other {تفضّل إلى {room}}}'**
+  String patientAppNoticeCalled({
+    required String name,
+    required String named,
+    required String room,
+  });
+
+  /// patientApp.noticeCancel
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get patientAppNoticeCancel;
+
+  /// patientApp.noticeCancelWaits
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {يُلغى موعد {name} حين يعود الاتصال} other {يُلغى الموعد حين يعود الاتصال}}'**
+  String patientAppNoticeCancelWaits({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeCancelled
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {أُلغي موعد {name}} other {أُلغي موعد}}'**
+  String patientAppNoticeCancelled({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeCancelling
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {يُلغى موعد {name} بعد {seconds}} other {يُلغى الموعد بعد {seconds}}}'**
+  String patientAppNoticeCancelling({
+    required String name,
+    required String named,
+    required String seconds,
+  });
+
+  /// patientApp.noticeChannel
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد'**
+  String get patientAppNoticeChannel;
+
+  /// patientApp.noticeChartPhone
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {تغيّر رقم ملف {name} في العيادة} other {تغيّر رقم ملف في العيادة}}'**
+  String patientAppNoticeChartPhone({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeConfirm
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get patientAppNoticeConfirm;
+
+  /// patientApp.noticeConfirmWaits
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {يُرسل تأكيد حضور {name} حين يعود الاتصال} other {يُرسل التأكيد حين يعود الاتصال}}'**
+  String patientAppNoticeConfirmWaits({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeConfirmed
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {أكّدت حضور {name}} other {أكّدت الحضور}}'**
+  String patientAppNoticeConfirmed({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeDeclined
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {لم يُقبل طلب موعد {name}} other {لم يُقبل طلب الموعد}}'**
+  String patientAppNoticeDeclined({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeDelay
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {تأخر دور {name} نحو {minutes}} other {تأخر الدور نحو {minutes}}}'**
+  String patientAppNoticeDelay({
+    required String minutes,
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeDelayOver
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {موعد {name} في وقته} other {الموعد في وقته}}'**
+  String patientAppNoticeDelayOver({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeDelayOverText
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى التأخير'**
+  String get patientAppNoticeDelayOverText;
+
+  /// patientApp.noticeDelaySome
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {تأخر دور {name}} other {تأخر الدور}}'**
+  String patientAppNoticeDelaySome({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeDevice
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل هاتف جديد إلى حسابك'**
+  String get patientAppNoticeDevice;
+
+  /// patientApp.noticeDeviceText
+  ///
+  /// In ar, this message translates to:
+  /// **'إن لم تكن أنت، أنهِ دخوله الآن.'**
+  String get patientAppNoticeDeviceText;
+
+  /// patientApp.noticeExpected
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع {time}'**
+  String patientAppNoticeExpected({required String time});
+
+  /// patientApp.noticeFollowUp
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {حان وقت مراجعة {name}} other {حان وقت المراجعة}}'**
+  String patientAppNoticeFollowUp({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeInstallment
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بقسط'**
+  String get patientAppNoticeInstallment;
+
+  /// patientApp.noticeInstallmentText
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل الاستقبال عن المبلغ والموعد'**
+  String get patientAppNoticeInstallmentText;
+
+  /// patientApp.noticeLeave
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {انطلق الآن لموعد {name}} other {انطلق الآن}}'**
+  String patientAppNoticeLeave({required String name, required String named});
+
+  /// patientApp.noticeMoved
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {نُقل موعد {name}} other {نُقل موعد}}'**
+  String patientAppNoticeMoved({required String name, required String named});
+
+  /// patientApp.noticeMovedPush
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {تغيّر وقت موعد {name}} other {تغيّر وقت الموعد}}'**
+  String patientAppNoticeMovedPush({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeMovedTo
+  ///
+  /// In ar, this message translates to:
+  /// **'صار {when}'**
+  String patientAppNoticeMovedTo({required String when});
+
+  /// patientApp.noticeNear
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {اقترب دور {name}} other {اقترب الدور}}'**
+  String patientAppNoticeNear({required String name, required String named});
+
+  /// patientApp.noticeNearText
+  ///
+  /// In ar, this message translates to:
+  /// **'{who, select, f {بقي أمامها} other {بقي أمامه}} {count, plural, zero {لا أحد} one {مريض واحد} two {مريضان} few {{count} مرضى} many {{count} مريضًا} other {{count} مريض}}'**
+  String patientAppNoticeNearText({required num count, required String who});
+
+  /// patientApp.noticeNumber
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {رقم {name} في الدور {number}} other {الرقم في الدور {number}}}'**
+  String patientAppNoticeNumber({
+    required String name,
+    required String named,
+    required String number,
+  });
+
+  /// patientApp.noticeOpenDevices
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع أجهزتي'**
+  String get patientAppNoticeOpenDevices;
+
+  /// patientApp.noticeOpenPaper
+  ///
+  /// In ar, this message translates to:
+  /// **'افتحها'**
+  String get patientAppNoticeOpenPaper;
+
+  /// patientApp.noticePaper
+  ///
+  /// In ar, this message translates to:
+  /// **'ورقة جديدة من العيادة'**
+  String get patientAppNoticePaper;
+
+  /// patientApp.noticeReminder
+  ///
+  /// In ar, this message translates to:
+  /// **'{day, select, today {{named, select, yes {موعد {name} اليوم} other {موعد اليوم}}} tomorrow {{named, select, yes {موعد {name} غدًا} other {موعد غدًا}}} other {{named, select, yes {تذكير بموعد {name}} other {تذكير بموعد}}}}'**
+  String patientAppNoticeReminder({
+    required String day,
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeSoon
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {اقترب موعد {name}} other {اقترب الموعد}}'**
+  String patientAppNoticeSoon({required String name, required String named});
+
+  /// patientApp.noticeTurnAt
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور نحو {time}'**
+  String patientAppNoticeTurnAt({required String time});
+
+  /// patientApp.noticeTurnInside
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن {number}'**
+  String patientAppNoticeTurnInside({required String number});
+
+  /// patientApp.noticeTurnNone
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يبدأ الدور بعد'**
+  String get patientAppNoticeTurnNone;
+
+  /// patientApp.noticeTurnNow
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {دور {name}} other {الدور}}'**
+  String patientAppNoticeTurnNow({required String name, required String named});
+
+  /// patientApp.noticeTurnNumber
+  ///
+  /// In ar, this message translates to:
+  /// **'{who, select, f {رقمها {number}} other {رقمه {number}}}'**
+  String patientAppNoticeTurnNumber({
+    required String number,
+    required String who,
+  });
+
+  /// patientApp.noticeTurnRead
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدّث {time}'**
+  String patientAppNoticeTurnRead({required String time});
+
+  /// patientApp.noticeTurnRunning
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {أمام {name} {ahead}} other {أمامك {ahead}}}'**
+  String patientAppNoticeTurnRunning({
+    required String ahead,
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeUnanswered
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {لم تجب العيادة على طلب {name}} other {لم تجب العيادة على الطلب}}'**
+  String patientAppNoticeUnanswered({
+    required String name,
+    required String named,
+  });
+
+  /// patientApp.noticeUnansweredText
+  ///
+  /// In ar, this message translates to:
+  /// **'ولم يبقَ الوقت محجوزًا'**
+  String get patientAppNoticeUnansweredText;
+
+  /// patientApp.noticesAlways
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير والنداء يصلانك دائمًا ما دام لك موعد.'**
+  String get patientAppNoticesAlways;
+
+  /// patientApp.noticesLeaveSwitch
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه «انطلق الآن»'**
+  String get patientAppNoticesLeaveSwitch;
+
+  /// patientApp.noticesNoneText
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس فيه خدمات Google. يصلك التذكير على واتساب، وتجد كل شيء هنا في التطبيق.'**
+  String get patientAppNoticesNoneText;
+
+  /// patientApp.noticesNoneTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تصل الإشعارات إلى هذا الهاتف'**
+  String get patientAppNoticesNoneTitle;
+
+  /// patientApp.noticesNothing
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يصلك شيء؟'**
+  String get patientAppNoticesNothing;
+
+  /// patientApp.noticesNothingText
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل البطارية حسب نوع هاتفك'**
+  String get patientAppNoticesNothingText;
+
+  /// patientApp.noticesOffHow
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتحها إعداد هاتفك: الإشعارات، ثم السماح.'**
+  String get patientAppNoticesOffHow;
+
+  /// patientApp.noticesOffText
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يرن هاتفك حين يقترب دورك.'**
+  String get patientAppNoticesOffText;
+
+  /// patientApp.noticesOffTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مغلقة'**
+  String get patientAppNoticesOffTitle;
+
+  /// patientApp.noticesOnLast
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر إشعار وصل {when}.'**
+  String patientAppNoticesOnLast({required String when});
+
+  /// patientApp.noticesOnNone
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل إشعار إلى هذا الهاتف بعد.'**
+  String get patientAppNoticesOnNone;
+
+  /// patientApp.noticesOnTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات تعمل'**
+  String get patientAppNoticesOnTitle;
+
+  /// patientApp.noticesOpenSettings
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الهاتف'**
+  String get patientAppNoticesOpenSettings;
+
+  /// patientApp.noticesQuietHow
+  ///
+  /// In ar, this message translates to:
+  /// **'يغيّرها إعداد هاتفك: الإشعارات، ثم «مواعيد»، ثم التنبيه بصوت.'**
+  String get patientAppNoticesQuietHow;
+
+  /// patientApp.noticesQuietTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات «مواعيد» صامتة'**
+  String get patientAppNoticesQuietTitle;
+
+  /// patientApp.noticesTestedFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نستطع إرسال إشعار الآن. جرّب بعد قليل.'**
+  String get patientAppNoticesTestedFailed;
+
+  /// patientApp.noticesTestedGood
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات تعمل على هاتفك'**
+  String get patientAppNoticesTestedGood;
+
+  /// patientApp.noticesTestedNo
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يظهر'**
+  String get patientAppNoticesTestedNo;
+
+  /// patientApp.noticesTestedText
+  ///
+  /// In ar, this message translates to:
+  /// **'هل ظهر على هاتفك؟'**
+  String get patientAppNoticesTestedText;
+
+  /// patientApp.noticesTestedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا إشعارًا تجريبيًا'**
+  String get patientAppNoticesTestedTitle;
+
+  /// patientApp.noticesTestedYes
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ظهر'**
+  String get patientAppNoticesTestedYes;
+
+  /// patientApp.noticesTry
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب إشعارًا الآن'**
+  String get patientAppNoticesTry;
+
+  /// patientApp.noticesTryAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب إشعارًا'**
+  String get patientAppNoticesTryAgain;
+
+  /// patientApp.noticesTurnSwitch
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور المباشر على شاشة القفل'**
+  String get patientAppNoticesTurnSwitch;
+
+  /// patientApp.noticesTurnSwitchText
+  ///
+  /// In ar, this message translates to:
+  /// **'يتقدم وحده دون صوت'**
+  String get patientAppNoticesTurnSwitchText;
 
   /// patientApp.numberAround
   ///
@@ -2742,6 +3735,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لا اتصال'**
   String get patientAppOfflineTitle;
+
+  /// patientApp.ok
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get patientAppOk;
 
   /// patientApp.openAppointment
   ///
@@ -2917,6 +3916,18 @@ abstract class AppWords {
     required String start,
   });
 
+  /// patientApp.phoneClinicsText
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبر الاستقبال ليغيّره في ملفك.'**
+  String get patientAppPhoneClinicsText;
+
+  /// patientApp.phoneClinicsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'العيادات تبقي رقمك القديم'**
+  String get patientAppPhoneClinicsTitle;
+
   /// patientApp.phoneCountry
   ///
   /// In ar, this message translates to:
@@ -2941,11 +3952,29 @@ abstract class AppWords {
   /// **'رقم الهاتف'**
   String get patientAppPhoneLabel;
 
+  /// patientApp.phoneMoved
+  ///
+  /// In ar, this message translates to:
+  /// **'صار حسابك على {phone}'**
+  String patientAppPhoneMoved({required String phone});
+
+  /// patientApp.phoneNew
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الجديد'**
+  String get patientAppPhoneNew;
+
   /// patientApp.phoneNoWhatsApp
   ///
   /// In ar, this message translates to:
   /// **'ليس عندي واتساب'**
   String get patientAppPhoneNoWhatsApp;
+
+  /// patientApp.phoneNow
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك الآن {phone}. ترسل لنا رمزًا من واتساب الرقم الجديد لنتأكد أنه لك.'**
+  String patientAppPhoneNow({required String phone});
 
   /// patientApp.phoneOldText
   ///
@@ -2993,17 +4022,65 @@ abstract class AppWords {
   /// **'هذه العيادة تحجز بالهاتف'**
   String get patientAppPhoneOnlyTitle;
 
+  /// patientApp.phoneSame
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا رقمك الآن.'**
+  String get patientAppPhoneSame;
+
   /// patientApp.phoneTitle
   ///
   /// In ar, this message translates to:
   /// **'رقم هاتفك'**
   String get patientAppPhoneTitle;
 
+  /// patientApp.phoneUsedClosed
+  ///
+  /// In ar, this message translates to:
+  /// **'يُغلق الحساب الآخر عن هذا الرقم'**
+  String get patientAppPhoneUsedClosed;
+
+  /// patientApp.phoneUsedKeep
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ على رقمي'**
+  String get patientAppPhoneUsedKeep;
+
+  /// patientApp.phoneUsedSee
+  ///
+  /// In ar, this message translates to:
+  /// **'لن ترى شيئًا من الحساب الآخر'**
+  String get patientAppPhoneUsedSee;
+
+  /// patientApp.phoneUsedTake
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم صار لي'**
+  String get patientAppPhoneUsedTake;
+
+  /// patientApp.phoneUsedText
+  ///
+  /// In ar, this message translates to:
+  /// **'ربما كان الرقم لشخص قبلك. إن صار لك فانقل حسابك إليه.'**
+  String get patientAppPhoneUsedText;
+
+  /// patientApp.phoneUsedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'على {phone} حساب آخر'**
+  String patientAppPhoneUsedTitle({required String phone});
+
   /// patientApp.privacyAgree
   ///
   /// In ar, this message translates to:
   /// **'أوافق وأتابع'**
   String get patientAppPrivacyAgree;
+
+  /// patientApp.privacyAgreed
+  ///
+  /// In ar, this message translates to:
+  /// **'وافقت على نسخة {version}'**
+  String patientAppPrivacyAgreed({required String version});
 
   /// patientApp.privacyChangedMeanwhile
   ///
@@ -3022,6 +4099,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'ترى منه ما أظهرته لك فقط'**
   String get patientAppPrivacyClinicText;
+
+  /// patientApp.privacyClinics
+  ///
+  /// In ar, this message translates to:
+  /// **'عيادات ترى معلوماتي الصحية'**
+  String get patientAppPrivacyClinics;
 
   /// patientApp.privacyDelete
   ///
@@ -3052,6 +4135,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لنربطك بمواعيدك'**
   String get patientAppPrivacyKeptText;
+
+  /// patientApp.privacyMustAgree
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر النص، ولم توافق عليه بعد'**
+  String get patientAppPrivacyMustAgree;
 
   /// patientApp.privacyNoAds
   ///
@@ -3495,6 +4584,12 @@ abstract class AppWords {
   /// **'الاختصاص'**
   String get patientAppSearchSpecialty;
 
+  /// patientApp.seconds
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {{count} ثانية} one {ثانية واحدة} two {ثانيتين} few {{count} ثوانٍ} many {{count} ثانية} other {{count} ثانية}}'**
+  String patientAppSeconds({required num count});
+
   /// patientApp.segmentComing
   ///
   /// In ar, this message translates to:
@@ -3512,6 +4607,114 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'السابقة'**
   String get patientAppSegmentPast;
+
+  /// patientApp.settingsDevices
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزتي'**
+  String get patientAppSettingsDevices;
+
+  /// patientApp.settingsDevicesCount
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازان} few {{count} أجهزة} many {{count} جهازًا} other {{count} جهاز}}'**
+  String patientAppSettingsDevicesCount({required num count});
+
+  /// patientApp.settingsHealth
+  ///
+  /// In ar, this message translates to:
+  /// **'معلوماتي الصحية'**
+  String get patientAppSettingsHealth;
+
+  /// patientApp.settingsLastMonths
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر {months}'**
+  String patientAppSettingsLastMonths({required String months});
+
+  /// patientApp.settingsLock
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل ملفي الطبي'**
+  String get patientAppSettingsLock;
+
+  /// patientApp.settingsLook
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get patientAppSettingsLook;
+
+  /// patientApp.settingsNotices
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get patientAppSettingsNotices;
+
+  /// patientApp.settingsNoticesInApp
+  ///
+  /// In ar, this message translates to:
+  /// **'في التطبيق فقط'**
+  String get patientAppSettingsNoticesInApp;
+
+  /// patientApp.settingsNoticesOff
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get patientAppSettingsNoticesOff;
+
+  /// patientApp.settingsNoticesOn
+  ///
+  /// In ar, this message translates to:
+  /// **'تعمل'**
+  String get patientAppSettingsNoticesOn;
+
+  /// patientApp.settingsOff
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مفعّل'**
+  String get patientAppSettingsOff;
+
+  /// patientApp.settingsOn
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get patientAppSettingsOn;
+
+  /// patientApp.settingsOpenings
+  ///
+  /// In ar, this message translates to:
+  /// **'من فتح ملفي في العيادة'**
+  String get patientAppSettingsOpenings;
+
+  /// patientApp.settingsPeople
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {لا أحد} one {فرد واحد} two {فردان} few {{count} أفراد} many {{count} فردًا} other {{count} فرد}}'**
+  String patientAppSettingsPeople({required num count});
+
+  /// patientApp.settingsPhone
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم هاتفي'**
+  String get patientAppSettingsPhone;
+
+  /// patientApp.settingsPrivacy
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get patientAppSettingsPrivacy;
+
+  /// patientApp.settingsSee
+  ///
+  /// In ar, this message translates to:
+  /// **'من يرى بياناتي'**
+  String get patientAppSettingsSee;
+
+  /// patientApp.settingsViewers
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{count} أشخاص} many {{count} شخصًا} other {{count} شخص}}'**
+  String patientAppSettingsViewers({required num count});
 
   /// patientApp.sex
   ///
@@ -3614,6 +4817,48 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'ادخل برقم هاتفك'**
   String get patientAppSignInWithPhone;
+
+  /// patientApp.signOut
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get patientAppSignOut;
+
+  /// patientApp.signOutAsk
+  ///
+  /// In ar, this message translates to:
+  /// **'تخرج من حسابك؟'**
+  String get patientAppSignOutAsk;
+
+  /// patientApp.signOutConfirm
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج'**
+  String get patientAppSignOutConfirm;
+
+  /// patientApp.signOutStay
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ'**
+  String get patientAppSignOutStay;
+
+  /// patientApp.signOutText
+  ///
+  /// In ar, this message translates to:
+  /// **'تُمحى المواعيد والأوراق المحفوظة على هذا الهاتف، وتعود حين تدخل. لا تصلك الإشعارات حتى ذلك الحين.'**
+  String get patientAppSignOutText;
+
+  /// patientApp.signOutUnsentText
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبته دون اتصال، ولن يُرسل إن خرجت الآن.'**
+  String get patientAppSignOutUnsentText;
+
+  /// patientApp.signOutUnsentTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك ما لم يُرسل بعد'**
+  String get patientAppSignOutUnsentTitle;
 
   /// patientApp.soonAdultHow
   ///

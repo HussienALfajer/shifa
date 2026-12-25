@@ -303,13 +303,13 @@ void main() {
       expect(find.byType(PdfPages), findsNothing);
       expect(find.text('وصفة طبية'), findsNothing);
 
-      app.device.passes = false;
+      app.lock.opens = false;
       await press(tester, 'افتح ببصمتك أو قفل هاتفك');
       expect(find.text('ملفك مقفل'), findsOneWidget);
-      app.device.passes = true;
+      app.lock.opens = true;
       await press(tester, 'افتح ببصمتك أو قفل هاتفك');
       expect(find.byType(PdfPages), findsOneWidget);
-      expect(app.device.asked, ['افتح ملفك الطبي', 'افتح ملفك الطبي']);
+      expect(app.lock.asked, 2);
     });
 
     testWidgets('comes back after five minutes away', (tester) async {
@@ -330,7 +330,7 @@ void main() {
       final app = fileApp();
       await app.pump(tester, at: Routes.file);
       await lock(tester, app);
-      app.device.hasLock = false;
+      app.lock.there = false;
       await press(tester, 'افتح ببصمتك أو قفل هاتفك');
       expect(find.byType(ShifaPaperRow), findsWidgets);
     });

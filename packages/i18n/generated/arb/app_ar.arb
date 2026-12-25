@@ -46,6 +46,23 @@
   "@patientAppAllTimes": {
     "description": "patientApp.allTimes"
   },
+  "patientAppAllow": "فعّل التنبيهات",
+  "@patientAppAllow": {
+    "description": "patientApp.allow"
+  },
+  "patientAppAllowText": "يصلك تذكير قبل الموعد، وتنبيه حين يبقى أمامك {count, plural, zero {{count} مريض} one {مريض واحد} two {مريضان} few {{count} مرضى} many {{count} مريضًا} other {{count} مريض}}، ونداء إلى غرفة الطبيب. لا رسائل دعائية.",
+  "@patientAppAllowText": {
+    "description": "patientApp.allowText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppAllowTitle": "ننبّهك حين يقترب الدور؟",
+  "@patientAppAllowTitle": {
+    "description": "patientApp.allowTitle"
+  },
   "patientAppAppointmentAskConfirm": "أكّد حضورك",
   "@patientAppAppointmentAskConfirm": {
     "description": "patientApp.appointmentAskConfirm"
@@ -183,6 +200,86 @@
   "patientAppBackToFamily": "عُد إلى العائلة",
   "@patientAppBackToFamily": {
     "description": "patientApp.backToFamily"
+  },
+  "patientAppBatteryActivity": "اختر «استخدام البطارية»، ثم «السماح بالنشاط في الخلفية».",
+  "@patientAppBatteryActivity": {
+    "description": "patientApp.batteryActivity"
+  },
+  "patientAppBatteryApp": "افتح إعدادات الهاتف، ثم التطبيقات، ثم شفاء.",
+  "@patientAppBatteryApp": {
+    "description": "patientApp.batteryApp"
+  },
+  "patientAppBatteryAutostart": "فعّل «التشغيل التلقائي».",
+  "@patientAppBatteryAutostart": {
+    "description": "patientApp.batteryAutostart"
+  },
+  "patientAppBatteryBrand": "نوع الهاتف",
+  "@patientAppBatteryBrand": {
+    "description": "patientApp.batteryBrand"
+  },
+  "patientAppBatteryFree": "اختر «البطارية»، ثم «غير مقيّد».",
+  "@patientAppBatteryFree": {
+    "description": "patientApp.batteryFree"
+  },
+  "patientAppBatteryIntro": "بعض الهواتف توقف التطبيقات لتوفر البطارية فلا يصل النداء.",
+  "@patientAppBatteryIntro": {
+    "description": "patientApp.batteryIntro"
+  },
+  "patientAppBatteryKeep": "في قائمة التطبيقات المفتوحة اضغط مطولًا على شفاء واقفله.",
+  "@patientAppBatteryKeep": {
+    "description": "patientApp.batteryKeep"
+  },
+  "patientAppBatteryLab": "افتح إعدادات الهاتف، ثم «البطارية»، وأطفئ توفير الطاقة لتطبيق شفاء.",
+  "@patientAppBatteryLab": {
+    "description": "patientApp.batteryLab"
+  },
+  "patientAppBatteryLaunch": "افتح إعدادات الهاتف، ثم «البطارية»، ثم «تشغيل التطبيقات».",
+  "@patientAppBatteryLaunch": {
+    "description": "patientApp.batteryLaunch"
+  },
+  "patientAppBatteryLaunchManual": "أطفئ «الإدارة التلقائية» لشفاء، وفعّل الخيارات الثلاثة.",
+  "@patientAppBatteryLaunchManual": {
+    "description": "patientApp.batteryLaunchManual"
+  },
+  "patientAppBatteryManager": "افتح تطبيق إدارة الهاتف، ثم «إدارة التشغيل التلقائي»، واسمح لشفاء.",
+  "@patientAppBatteryManager": {
+    "description": "patientApp.batteryManager"
+  },
+  "patientAppBatteryMayDiffer": "قد تختلف الكلمات قليلًا حسب نسخة الهاتف.",
+  "@patientAppBatteryMayDiffer": {
+    "description": "patientApp.batteryMayDiffer"
+  },
+  "patientAppBatteryNeverSleep": "افتح إعدادات الهاتف، ثم «العناية بالبطارية والجهاز»، ثم «البطارية».",
+  "@patientAppBatteryNeverSleep": {
+    "description": "patientApp.batteryNeverSleep"
+  },
+  "patientAppBatteryNeverSleepAdd": "أضف شفاء إلى «التطبيقات التي لا تدخل وضع السكون أبدًا».",
+  "@patientAppBatteryNeverSleepAdd": {
+    "description": "patientApp.batteryNeverSleepAdd"
+  },
+  "patientAppBatteryNoGoogle": "هواتف Huawei التي بلا خدمات Google لا تصلها إشعاراتنا. يصلك التذكير على واتساب.",
+  "@patientAppBatteryNoGoogle": {
+    "description": "patientApp.batteryNoGoogle"
+  },
+  "patientAppBatteryOpen": "افتح إعدادات التطبيق",
+  "@patientAppBatteryOpen": {
+    "description": "patientApp.batteryOpen"
+  },
+  "patientAppBatteryOther": "غير ذلك",
+  "@patientAppBatteryOther": {
+    "description": "patientApp.batteryOther"
+  },
+  "patientAppBatterySaverFree": "اختر «توفير البطارية»، ثم «بلا قيود».",
+  "@patientAppBatterySaverFree": {
+    "description": "patientApp.batterySaverFree"
+  },
+  "patientAppBatteryStopsTitle": "هاتفك يوقف التطبيق",
+  "@patientAppBatteryStopsTitle": {
+    "description": "patientApp.batteryStopsTitle"
+  },
+  "patientAppBatteryTitle": "دليل البطارية",
+  "@patientAppBatteryTitle": {
+    "description": "patientApp.batteryTitle"
   },
   "patientAppBirthDate": "تاريخ الميلاد",
   "@patientAppBirthDate": {
@@ -808,6 +905,15 @@
       }
     }
   },
+  "patientAppClinicsCount": "{count, plural, zero {لا عيادات} one {عيادة واحدة} two {عيادتان} few {{count} عيادات} many {{count} عيادة} other {{count} عيادة}}",
+  "@patientAppClinicsCount": {
+    "description": "patientApp.clinicsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientAppClose": "إغلاق",
   "@patientAppClose": {
     "description": "patientApp.close"
@@ -889,6 +995,15 @@
   "patientAppCodeOpenWhatsApp": "افتح واتساب وأرسل",
   "@patientAppCodeOpenWhatsApp": {
     "description": "patientApp.codeOpenWhatsApp"
+  },
+  "patientAppCodeOtherOwnText": "أرسلها من واتساب الرقم {phone}.",
+  "@patientAppCodeOtherOwnText": {
+    "description": "patientApp.codeOtherOwnText",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
   },
   "patientAppCodeOtherText": "أرسلها من واتساب الرقم {phone}، أو غيّر الرقم هنا.",
   "@patientAppCodeOtherText": {
@@ -1181,6 +1296,15 @@
       }
     }
   },
+  "patientAppDays": "{count, plural, zero {{count} يوم} one {يومًا واحدًا} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}}",
+  "@patientAppDays": {
+    "description": "patientApp.days",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientAppDeclineReason": "{reason, select, doctorAway {الطبيب غير موجود.} otherDoctor {طبيب آخر أنسب لهذه الحالة.} callUs {تطلب العيادة أن تتصل بها.} other {اكتمل هذا اليوم.}}",
   "@patientAppDeclineReason": {
     "description": "patientApp.declineReason",
@@ -1193,6 +1317,145 @@
   "patientAppDeclinedText": "لم تذكر العيادة سببًا. اختر وقتًا آخر أو اتصل بها.",
   "@patientAppDeclinedText": {
     "description": "patientApp.declinedText"
+  },
+  "patientAppDeleteCancel": "ألغِ ما يمكن إلغاؤه",
+  "@patientAppDeleteCancel": {
+    "description": "patientApp.deleteCancel"
+  },
+  "patientAppDeleteCancelText": "ما فاتت مهلته يبقى، وتتصل بعيادته",
+  "@patientAppDeleteCancelText": {
+    "description": "patientApp.deleteCancelText"
+  },
+  "patientAppDeleteConfirm": "أكّد برمز واتساب واحذف",
+  "@patientAppDeleteConfirm": {
+    "description": "patientApp.deleteConfirm"
+  },
+  "patientAppDeleteGoes": "يُمحى حسابك وعائلتك ومعلوماتك الصحية وإشعاراتك",
+  "@patientAppDeleteGoes": {
+    "description": "patientApp.deleteGoes"
+  },
+  "patientAppDeleteIntro": "يُحذف بعد {days}، وتستعيده قبلها إن دخلت.",
+  "@patientAppDeleteIntro": {
+    "description": "patientApp.deleteIntro",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDeleteKeep": "أبقِها",
+  "@patientAppDeleteKeep": {
+    "description": "patientApp.deleteKeep"
+  },
+  "patientAppDeleteKeepText": "تذهبون إليها كالمعتاد، دون إشعارات",
+  "@patientAppDeleteKeepText": {
+    "description": "patientApp.deleteKeepText"
+  },
+  "patientAppDeleteLast": "تأكدنا من رقمك",
+  "@patientAppDeleteLast": {
+    "description": "patientApp.deleteLast"
+  },
+  "patientAppDeleteLastText": "يبدأ حذف حسابك حين تضغط الزر.",
+  "@patientAppDeleteLastText": {
+    "description": "patientApp.deleteLastText"
+  },
+  "patientAppDeleteNow": "احذف حسابي الآن",
+  "@patientAppDeleteNow": {
+    "description": "patientApp.deleteNow"
+  },
+  "patientAppDeleteOpen": "احذف حسابي",
+  "@patientAppDeleteOpen": {
+    "description": "patientApp.deleteOpen"
+  },
+  "patientAppDeleteStays": "يبقى ملفك عند عياداتك",
+  "@patientAppDeleteStays": {
+    "description": "patientApp.deleteStays"
+  },
+  "patientAppDeleteStaysText": "هو ملكها بحكم القانون، ولا نستطيع حذفه",
+  "@patientAppDeleteStaysText": {
+    "description": "patientApp.deleteStaysText"
+  },
+  "patientAppDeleteTitle": "حذف حسابي",
+  "@patientAppDeleteTitle": {
+    "description": "patientApp.deleteTitle"
+  },
+  "patientAppDeleteUpcoming": "لكم {count, plural, zero {{count} مواعيد قادمة} one {موعد قادم واحد} two {موعدان قادمان} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}}. ماذا نفعل بها؟",
+  "@patientAppDeleteUpcoming": {
+    "description": "patientApp.deleteUpcoming",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppDeletedText": "خرجت من كل هواتفك. إن غيّرت رأيك فادخل برقمك قبل ذلك اليوم.",
+  "@patientAppDeletedText": {
+    "description": "patientApp.deletedText"
+  },
+  "patientAppDeletedTitle": "يُحذف حسابك يوم {date}",
+  "@patientAppDeletedTitle": {
+    "description": "patientApp.deletedTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDevicesAfter": "الهاتف الذي لا يُستعمل {days} يخرج وحده.",
+  "@patientAppDevicesAfter": {
+    "description": "patientApp.devicesAfter",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDevicesEnd": "أخرجه",
+  "@patientAppDevicesEnd": {
+    "description": "patientApp.devicesEnd"
+  },
+  "patientAppDevicesEndAsk": "تُخرج {name}؟",
+  "@patientAppDevicesEndAsk": {
+    "description": "patientApp.devicesEndAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDevicesEndText": "لا يرى حسابك بعد الآن، وتُمحى أوراقك منه حين يتصل بالإنترنت.",
+  "@patientAppDevicesEndText": {
+    "description": "patientApp.devicesEndText"
+  },
+  "patientAppDevicesEnded": "خرج {name} من حسابك",
+  "@patientAppDevicesEnded": {
+    "description": "patientApp.devicesEnded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDevicesLast": "آخر استعمال {date}",
+  "@patientAppDevicesLast": {
+    "description": "patientApp.devicesLast",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDevicesNow": "يعمل الآن",
+  "@patientAppDevicesNow": {
+    "description": "patientApp.devicesNow"
+  },
+  "patientAppDevicesThis": "هذا الهاتف",
+  "@patientAppDevicesThis": {
+    "description": "patientApp.devicesThis"
+  },
+  "patientAppDevicesUnknown": "هاتف أو متصفح آخر",
+  "@patientAppDevicesUnknown": {
+    "description": "patientApp.devicesUnknown"
   },
   "patientAppDirections": "الاتجاهات",
   "@patientAppDirections": {
@@ -1296,9 +1559,17 @@
   "@patientAppEditTitle": {
     "description": "patientApp.editTitle"
   },
-  "patientAppEndedText": "خرج هذا الهاتف من حسابك، ومحونا منه أوراقك.",
+  "patientAppEndedSignIn": "ادخل مجددًا",
+  "@patientAppEndedSignIn": {
+    "description": "patientApp.endedSignIn"
+  },
+  "patientAppEndedText": "أُنهي من هاتف آخر، ومُحيت أوراقك من هنا.",
   "@patientAppEndedText": {
     "description": "patientApp.endedText"
+  },
+  "patientAppEndedTitle": "خرج هذا الهاتف من حسابك",
+  "@patientAppEndedTitle": {
+    "description": "patientApp.endedTitle"
   },
   "patientAppErrorOffline": "لا اتصال بالإنترنت. جرّب حين يعود.",
   "@patientAppErrorOffline": {
@@ -1692,6 +1963,18 @@
   "@patientAppHomeNothingTitle": {
     "description": "patientApp.homeNothingTitle"
   },
+  "patientAppHomeOffText": "لن يصلك تنبيه حين يقترب دورك.",
+  "@patientAppHomeOffText": {
+    "description": "patientApp.homeOffText"
+  },
+  "patientAppHomeOffTitle": "الإشعارات متوقفة",
+  "@patientAppHomeOffTitle": {
+    "description": "patientApp.homeOffTitle"
+  },
+  "patientAppHomeOffTurnOn": "شغّلها",
+  "@patientAppHomeOffTurnOn": {
+    "description": "patientApp.homeOffTurnOn"
+  },
   "patientAppHomePapers": "{count, plural, zero {{count} ورقة جديدة من العيادة} one {ورقة جديدة من العيادة} two {ورقتان جديدتان من العيادة} few {{count} أوراق جديدة من العيادة} many {{count} ورقة جديدة من العيادة} other {{count} ورقة جديدة من العيادة}}",
   "@patientAppHomePapers": {
     "description": "patientApp.homePapers",
@@ -1738,13 +2021,84 @@
   "@patientAppIdentityTitle": {
     "description": "patientApp.identityTitle"
   },
+  "patientAppInboxAlsoWhatsApp": "وصل أيضًا على واتساب",
+  "@patientAppInboxAlsoWhatsApp": {
+    "description": "patientApp.inboxAlsoWhatsApp"
+  },
+  "patientAppInboxEmpty": "لا إشعارات بعد",
+  "@patientAppInboxEmpty": {
+    "description": "patientApp.inboxEmpty"
+  },
+  "patientAppInboxEmptyText": "يصلك هنا التذكير بالمواعيد واقتراب الدور والأوراق الجديدة.",
+  "@patientAppInboxEmptyText": {
+    "description": "patientApp.inboxEmptyText"
+  },
+  "patientAppInboxKept": "نحفظ كل ما أُرسل إليك {months}، أيًا كانت الطريقة.",
+  "@patientAppInboxKept": {
+    "description": "patientApp.inboxKept",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppInboxMore": "اعرض الأقدم",
+  "@patientAppInboxMore": {
+    "description": "patientApp.inboxMore"
+  },
+  "patientAppInboxOffText": "الإشعارات مغلقة في هاتفك، فلن يرن حين يقترب دورك.",
+  "@patientAppInboxOffText": {
+    "description": "patientApp.inboxOffText"
+  },
+  "patientAppInboxOffTitle": "تصلك هنا فقط",
+  "@patientAppInboxOffTitle": {
+    "description": "patientApp.inboxOffTitle"
+  },
+  "patientAppInboxOlder": "أقدم",
+  "@patientAppInboxOlder": {
+    "description": "patientApp.inboxOlder"
+  },
   "patientAppInboxOpen": "افتح الإشعارات",
   "@patientAppInboxOpen": {
     "description": "patientApp.inboxOpen"
   },
+  "patientAppInboxReadAll": "اقرأ الكل",
+  "@patientAppInboxReadAll": {
+    "description": "patientApp.inboxReadAll"
+  },
   "patientAppInboxTitle": "الإشعارات",
   "@patientAppInboxTitle": {
     "description": "patientApp.inboxTitle"
+  },
+  "patientAppInboxToday": "اليوم",
+  "@patientAppInboxToday": {
+    "description": "patientApp.inboxToday"
+  },
+  "patientAppInboxTodayAt": "اليوم {time}",
+  "@patientAppInboxTodayAt": {
+    "description": "patientApp.inboxTodayAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppInboxTurnOn": "شغّل الإشعارات",
+  "@patientAppInboxTurnOn": {
+    "description": "patientApp.inboxTurnOn"
+  },
+  "patientAppInboxUnread": "غير مقروءة",
+  "@patientAppInboxUnread": {
+    "description": "patientApp.inboxUnread"
+  },
+  "patientAppInboxYesterday": "أمس {time}",
+  "@patientAppInboxYesterday": {
+    "description": "patientApp.inboxYesterday",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "patientAppInsideText": "تصلك أوراق الزيارة هنا حين تصدرها العيادة.",
   "@patientAppInsideText": {
@@ -1894,6 +2248,62 @@
   "patientAppLoading": "جارٍ التحميل",
   "@patientAppLoading": {
     "description": "patientApp.loading"
+  },
+  "patientAppLockNoneText": "ضع رمزًا أو بصمة لهاتفك أولًا، ثم فعّله هنا.",
+  "@patientAppLockNoneText": {
+    "description": "patientApp.lockNoneText"
+  },
+  "patientAppLockNoneTitle": "هاتفك بلا قفل",
+  "@patientAppLockNoneTitle": {
+    "description": "patientApp.lockNoneTitle"
+  },
+  "patientAppLockOfferOn": "فعّل القفل",
+  "@patientAppLockOfferOn": {
+    "description": "patientApp.lockOfferOn"
+  },
+  "patientAppLockOfferText": "يُطلب قفل هاتفك قبل فتح أوراقك، وتبقى مواعيدك ظاهرة دونه. تغيّره متى شئت من حسابي.",
+  "@patientAppLockOfferText": {
+    "description": "patientApp.lockOfferText"
+  },
+  "patientAppLockOfferTitle": "تقفل ملفك الطبي ببصمتك؟",
+  "@patientAppLockOfferTitle": {
+    "description": "patientApp.lockOfferTitle"
+  },
+  "patientAppLockProve": "أثبت أن الهاتف لك",
+  "@patientAppLockProve": {
+    "description": "patientApp.lockProve"
+  },
+  "patientAppLockSwitch": "اطلب بصمتي أو قفل هاتفي",
+  "@patientAppLockSwitch": {
+    "description": "patientApp.lockSwitch"
+  },
+  "patientAppLockSwitchText": "قبل فتح ملفك ومعلوماتك الصحية",
+  "@patientAppLockSwitchText": {
+    "description": "patientApp.lockSwitchText"
+  },
+  "patientAppLockText": "المواعيد والدور يبقيان ظاهرين دون قفل. أوراقك لا تظهر في قائمة التطبيقات المفتوحة.",
+  "@patientAppLockText": {
+    "description": "patientApp.lockText"
+  },
+  "patientAppLookDark": "داكن",
+  "@patientAppLookDark": {
+    "description": "patientApp.lookDark"
+  },
+  "patientAppLookLight": "فاتح",
+  "@patientAppLookLight": {
+    "description": "patientApp.lookLight"
+  },
+  "patientAppLookPhone": "كالهاتف",
+  "@patientAppLookPhone": {
+    "description": "patientApp.lookPhone"
+  },
+  "patientAppLookPhoneText": "يتبع إعداد هاتفك",
+  "@patientAppLookPhoneText": {
+    "description": "patientApp.lookPhoneText"
+  },
+  "patientAppLookSize": "حجم الخط يتبع هاتفك.",
+  "@patientAppLookSize": {
+    "description": "patientApp.lookSize"
   },
   "patientAppMaintenanceText": "نعمل على صيانة حتى {time}. مواعيدك في العيادة كما هي.",
   "@patientAppMaintenanceText": {
@@ -2048,6 +2458,15 @@
       },
       "currency": {
         "type": "String"
+      }
+    }
+  },
+  "patientAppMonths": "{count, plural, zero {{count} شهر} one {شهرًا واحدًا} two {شهرين} few {{count} أشهر} many {{count} شهرًا} other {{count} شهر}}",
+  "@patientAppMonths": {
+    "description": "patientApp.months",
+    "placeholders": {
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -2328,14 +2747,6 @@
   "@patientAppNotTodayTitle": {
     "description": "patientApp.notTodayTitle"
   },
-  "patientAppNotYetText": "يصل في نسخة قادمة من التطبيق.",
-  "@patientAppNotYetText": {
-    "description": "patientApp.notYetText"
-  },
-  "patientAppNotYetTitle": "هذا القسم لم يجهز بعد",
-  "@patientAppNotYetTitle": {
-    "description": "patientApp.notYetTitle"
-  },
   "patientAppNothingTodayText": "ربما موعدكم في فرع آخر أو يوم آخر. راجع مواعيدك أو اسأل الاستقبال.",
   "@patientAppNothingTodayText": {
     "description": "patientApp.nothingTodayText"
@@ -2344,9 +2755,549 @@
   "@patientAppNothingTodayTitle": {
     "description": "patientApp.nothingTodayTitle"
   },
-  "patientAppNotificationsNotYetText": "تصل الإشعارات في نسخة قادمة من التطبيق.",
-  "@patientAppNotificationsNotYetText": {
-    "description": "patientApp.notificationsNotYetText"
+  "patientAppNoticeAccepted": "{named, select, yes {قُبل طلب موعد {name}} other {قُبل طلب الموعد}}",
+  "@patientAppNoticeAccepted": {
+    "description": "patientApp.noticeAccepted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeAccess": "تغيّر من يرى أوراقك",
+  "@patientAppNoticeAccess": {
+    "description": "patientApp.noticeAccess"
+  },
+  "patientAppNoticeAccessText": "افتح التطبيق لتراه.",
+  "@patientAppNoticeAccessText": {
+    "description": "patientApp.noticeAccessText"
+  },
+  "patientAppNoticeBookAgain": "احجز موعدًا آخر",
+  "@patientAppNoticeBookAgain": {
+    "description": "patientApp.noticeBookAgain"
+  },
+  "patientAppNoticeBooked": "{named, select, yes {ثُبّت موعد {name}} other {ثُبّت موعد}}",
+  "@patientAppNoticeBooked": {
+    "description": "patientApp.noticeBooked",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeCalled": "{named, select, yes {{name}: تفضّل إلى {room}} other {تفضّل إلى {room}}}",
+  "@patientAppNoticeCalled": {
+    "description": "patientApp.noticeCalled",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeCancel": "إلغاء",
+  "@patientAppNoticeCancel": {
+    "description": "patientApp.noticeCancel"
+  },
+  "patientAppNoticeCancelWaits": "{named, select, yes {يُلغى موعد {name} حين يعود الاتصال} other {يُلغى الموعد حين يعود الاتصال}}",
+  "@patientAppNoticeCancelWaits": {
+    "description": "patientApp.noticeCancelWaits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeCancelled": "{named, select, yes {أُلغي موعد {name}} other {أُلغي موعد}}",
+  "@patientAppNoticeCancelled": {
+    "description": "patientApp.noticeCancelled",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeCancelling": "{named, select, yes {يُلغى موعد {name} بعد {seconds}} other {يُلغى الموعد بعد {seconds}}}",
+  "@patientAppNoticeCancelling": {
+    "description": "patientApp.noticeCancelling",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeChannel": "مواعيد",
+  "@patientAppNoticeChannel": {
+    "description": "patientApp.noticeChannel"
+  },
+  "patientAppNoticeChartPhone": "{named, select, yes {تغيّر رقم ملف {name} في العيادة} other {تغيّر رقم ملف في العيادة}}",
+  "@patientAppNoticeChartPhone": {
+    "description": "patientApp.noticeChartPhone",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeConfirm": "تأكيد",
+  "@patientAppNoticeConfirm": {
+    "description": "patientApp.noticeConfirm"
+  },
+  "patientAppNoticeConfirmWaits": "{named, select, yes {يُرسل تأكيد حضور {name} حين يعود الاتصال} other {يُرسل التأكيد حين يعود الاتصال}}",
+  "@patientAppNoticeConfirmWaits": {
+    "description": "patientApp.noticeConfirmWaits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeConfirmed": "{named, select, yes {أكّدت حضور {name}} other {أكّدت الحضور}}",
+  "@patientAppNoticeConfirmed": {
+    "description": "patientApp.noticeConfirmed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeDeclined": "{named, select, yes {لم يُقبل طلب موعد {name}} other {لم يُقبل طلب الموعد}}",
+  "@patientAppNoticeDeclined": {
+    "description": "patientApp.noticeDeclined",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeDelay": "{named, select, yes {تأخر دور {name} نحو {minutes}} other {تأخر الدور نحو {minutes}}}",
+  "@patientAppNoticeDelay": {
+    "description": "patientApp.noticeDelay",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeDelayOver": "{named, select, yes {موعد {name} في وقته} other {الموعد في وقته}}",
+  "@patientAppNoticeDelayOver": {
+    "description": "patientApp.noticeDelayOver",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeDelayOverText": "انتهى التأخير",
+  "@patientAppNoticeDelayOverText": {
+    "description": "patientApp.noticeDelayOverText"
+  },
+  "patientAppNoticeDelaySome": "{named, select, yes {تأخر دور {name}} other {تأخر الدور}}",
+  "@patientAppNoticeDelaySome": {
+    "description": "patientApp.noticeDelaySome",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeDevice": "دخل هاتف جديد إلى حسابك",
+  "@patientAppNoticeDevice": {
+    "description": "patientApp.noticeDevice"
+  },
+  "patientAppNoticeDeviceText": "إن لم تكن أنت، أنهِ دخوله الآن.",
+  "@patientAppNoticeDeviceText": {
+    "description": "patientApp.noticeDeviceText"
+  },
+  "patientAppNoticeExpected": "المتوقع {time}",
+  "@patientAppNoticeExpected": {
+    "description": "patientApp.noticeExpected",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeFollowUp": "{named, select, yes {حان وقت مراجعة {name}} other {حان وقت المراجعة}}",
+  "@patientAppNoticeFollowUp": {
+    "description": "patientApp.noticeFollowUp",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeInstallment": "تذكير بقسط",
+  "@patientAppNoticeInstallment": {
+    "description": "patientApp.noticeInstallment"
+  },
+  "patientAppNoticeInstallmentText": "اسأل الاستقبال عن المبلغ والموعد",
+  "@patientAppNoticeInstallmentText": {
+    "description": "patientApp.noticeInstallmentText"
+  },
+  "patientAppNoticeLeave": "{named, select, yes {انطلق الآن لموعد {name}} other {انطلق الآن}}",
+  "@patientAppNoticeLeave": {
+    "description": "patientApp.noticeLeave",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeMoved": "{named, select, yes {نُقل موعد {name}} other {نُقل موعد}}",
+  "@patientAppNoticeMoved": {
+    "description": "patientApp.noticeMoved",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeMovedPush": "{named, select, yes {تغيّر وقت موعد {name}} other {تغيّر وقت الموعد}}",
+  "@patientAppNoticeMovedPush": {
+    "description": "patientApp.noticeMovedPush",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeMovedTo": "صار {when}",
+  "@patientAppNoticeMovedTo": {
+    "description": "patientApp.noticeMovedTo",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeNear": "{named, select, yes {اقترب دور {name}} other {اقترب الدور}}",
+  "@patientAppNoticeNear": {
+    "description": "patientApp.noticeNear",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeNearText": "{who, select, f {بقي أمامها} other {بقي أمامه}} {count, plural, zero {لا أحد} one {مريض واحد} two {مريضان} few {{count} مرضى} many {{count} مريضًا} other {{count} مريض}}",
+  "@patientAppNoticeNearText": {
+    "description": "patientApp.noticeNearText",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeNumber": "{named, select, yes {رقم {name} في الدور {number}} other {الرقم في الدور {number}}}",
+  "@patientAppNoticeNumber": {
+    "description": "patientApp.noticeNumber",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeOpenDevices": "راجع أجهزتي",
+  "@patientAppNoticeOpenDevices": {
+    "description": "patientApp.noticeOpenDevices"
+  },
+  "patientAppNoticeOpenPaper": "افتحها",
+  "@patientAppNoticeOpenPaper": {
+    "description": "patientApp.noticeOpenPaper"
+  },
+  "patientAppNoticePaper": "ورقة جديدة من العيادة",
+  "@patientAppNoticePaper": {
+    "description": "patientApp.noticePaper"
+  },
+  "patientAppNoticeReminder": "{day, select, today {{named, select, yes {موعد {name} اليوم} other {موعد اليوم}}} tomorrow {{named, select, yes {موعد {name} غدًا} other {موعد غدًا}}} other {{named, select, yes {تذكير بموعد {name}} other {تذكير بموعد}}}}",
+  "@patientAppNoticeReminder": {
+    "description": "patientApp.noticeReminder",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeSoon": "{named, select, yes {اقترب موعد {name}} other {اقترب الموعد}}",
+  "@patientAppNoticeSoon": {
+    "description": "patientApp.noticeSoon",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnAt": "الدور نحو {time}",
+  "@patientAppNoticeTurnAt": {
+    "description": "patientApp.noticeTurnAt",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnInside": "الآن {number}",
+  "@patientAppNoticeTurnInside": {
+    "description": "patientApp.noticeTurnInside",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnNone": "لم يبدأ الدور بعد",
+  "@patientAppNoticeTurnNone": {
+    "description": "patientApp.noticeTurnNone"
+  },
+  "patientAppNoticeTurnNow": "{named, select, yes {دور {name}} other {الدور}}",
+  "@patientAppNoticeTurnNow": {
+    "description": "patientApp.noticeTurnNow",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnNumber": "{who, select, f {رقمها {number}} other {رقمه {number}}}",
+  "@patientAppNoticeTurnNumber": {
+    "description": "patientApp.noticeTurnNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnRead": "حُدّث {time}",
+  "@patientAppNoticeTurnRead": {
+    "description": "patientApp.noticeTurnRead",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeTurnRunning": "{named, select, yes {أمام {name} {ahead}} other {أمامك {ahead}}}",
+  "@patientAppNoticeTurnRunning": {
+    "description": "patientApp.noticeTurnRunning",
+    "placeholders": {
+      "ahead": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeUnanswered": "{named, select, yes {لم تجب العيادة على طلب {name}} other {لم تجب العيادة على الطلب}}",
+  "@patientAppNoticeUnanswered": {
+    "description": "patientApp.noticeUnanswered",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticeUnansweredText": "ولم يبقَ الوقت محجوزًا",
+  "@patientAppNoticeUnansweredText": {
+    "description": "patientApp.noticeUnansweredText"
+  },
+  "patientAppNoticesAlways": "التذكير والنداء يصلانك دائمًا ما دام لك موعد.",
+  "@patientAppNoticesAlways": {
+    "description": "patientApp.noticesAlways"
+  },
+  "patientAppNoticesLeaveSwitch": "تنبيه «انطلق الآن»",
+  "@patientAppNoticesLeaveSwitch": {
+    "description": "patientApp.noticesLeaveSwitch"
+  },
+  "patientAppNoticesNoneText": "ليس فيه خدمات Google. يصلك التذكير على واتساب، وتجد كل شيء هنا في التطبيق.",
+  "@patientAppNoticesNoneText": {
+    "description": "patientApp.noticesNoneText"
+  },
+  "patientAppNoticesNoneTitle": "لا تصل الإشعارات إلى هذا الهاتف",
+  "@patientAppNoticesNoneTitle": {
+    "description": "patientApp.noticesNoneTitle"
+  },
+  "patientAppNoticesNothing": "لا يصلك شيء؟",
+  "@patientAppNoticesNothing": {
+    "description": "patientApp.noticesNothing"
+  },
+  "patientAppNoticesNothingText": "دليل البطارية حسب نوع هاتفك",
+  "@patientAppNoticesNothingText": {
+    "description": "patientApp.noticesNothingText"
+  },
+  "patientAppNoticesOffHow": "يفتحها إعداد هاتفك: الإشعارات، ثم السماح.",
+  "@patientAppNoticesOffHow": {
+    "description": "patientApp.noticesOffHow"
+  },
+  "patientAppNoticesOffText": "لن يرن هاتفك حين يقترب دورك.",
+  "@patientAppNoticesOffText": {
+    "description": "patientApp.noticesOffText"
+  },
+  "patientAppNoticesOffTitle": "الإشعارات مغلقة",
+  "@patientAppNoticesOffTitle": {
+    "description": "patientApp.noticesOffTitle"
+  },
+  "patientAppNoticesOnLast": "آخر إشعار وصل {when}.",
+  "@patientAppNoticesOnLast": {
+    "description": "patientApp.noticesOnLast",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNoticesOnNone": "لم يصل إشعار إلى هذا الهاتف بعد.",
+  "@patientAppNoticesOnNone": {
+    "description": "patientApp.noticesOnNone"
+  },
+  "patientAppNoticesOnTitle": "الإشعارات تعمل",
+  "@patientAppNoticesOnTitle": {
+    "description": "patientApp.noticesOnTitle"
+  },
+  "patientAppNoticesOpenSettings": "افتح إعدادات الهاتف",
+  "@patientAppNoticesOpenSettings": {
+    "description": "patientApp.noticesOpenSettings"
+  },
+  "patientAppNoticesQuietHow": "يغيّرها إعداد هاتفك: الإشعارات، ثم «مواعيد»، ثم التنبيه بصوت.",
+  "@patientAppNoticesQuietHow": {
+    "description": "patientApp.noticesQuietHow"
+  },
+  "patientAppNoticesQuietTitle": "إشعارات «مواعيد» صامتة",
+  "@patientAppNoticesQuietTitle": {
+    "description": "patientApp.noticesQuietTitle"
+  },
+  "patientAppNoticesTestedFailed": "لم نستطع إرسال إشعار الآن. جرّب بعد قليل.",
+  "@patientAppNoticesTestedFailed": {
+    "description": "patientApp.noticesTestedFailed"
+  },
+  "patientAppNoticesTestedGood": "الإشعارات تعمل على هاتفك",
+  "@patientAppNoticesTestedGood": {
+    "description": "patientApp.noticesTestedGood"
+  },
+  "patientAppNoticesTestedNo": "لم يظهر",
+  "@patientAppNoticesTestedNo": {
+    "description": "patientApp.noticesTestedNo"
+  },
+  "patientAppNoticesTestedText": "هل ظهر على هاتفك؟",
+  "@patientAppNoticesTestedText": {
+    "description": "patientApp.noticesTestedText"
+  },
+  "patientAppNoticesTestedTitle": "أرسلنا إشعارًا تجريبيًا",
+  "@patientAppNoticesTestedTitle": {
+    "description": "patientApp.noticesTestedTitle"
+  },
+  "patientAppNoticesTestedYes": "نعم، ظهر",
+  "@patientAppNoticesTestedYes": {
+    "description": "patientApp.noticesTestedYes"
+  },
+  "patientAppNoticesTry": "جرّب إشعارًا الآن",
+  "@patientAppNoticesTry": {
+    "description": "patientApp.noticesTry"
+  },
+  "patientAppNoticesTryAgain": "جرّب إشعارًا",
+  "@patientAppNoticesTryAgain": {
+    "description": "patientApp.noticesTryAgain"
+  },
+  "patientAppNoticesTurnSwitch": "الدور المباشر على شاشة القفل",
+  "@patientAppNoticesTurnSwitch": {
+    "description": "patientApp.noticesTurnSwitch"
+  },
+  "patientAppNoticesTurnSwitchText": "يتقدم وحده دون صوت",
+  "@patientAppNoticesTurnSwitchText": {
+    "description": "patientApp.noticesTurnSwitchText"
   },
   "patientAppNumberAround": "{day, select, today {اليوم} tomorrow {غدًا} other {{weekday} {date}}} · نحو {time}",
   "@patientAppNumberAround": {
@@ -2473,6 +3424,10 @@
   "patientAppOfflineTitle": "لا اتصال",
   "@patientAppOfflineTitle": {
     "description": "patientApp.offlineTitle"
+  },
+  "patientAppOk": "حسنًا",
+  "@patientAppOk": {
+    "description": "patientApp.ok"
   },
   "patientAppOpenAppointment": "افتح الموعد",
   "@patientAppOpenAppointment": {
@@ -2647,6 +3602,14 @@
       }
     }
   },
+  "patientAppPhoneClinicsText": "أخبر الاستقبال ليغيّره في ملفك.",
+  "@patientAppPhoneClinicsText": {
+    "description": "patientApp.phoneClinicsText"
+  },
+  "patientAppPhoneClinicsTitle": "العيادات تبقي رقمك القديم",
+  "@patientAppPhoneClinicsTitle": {
+    "description": "patientApp.phoneClinicsTitle"
+  },
   "patientAppPhoneCountry": "البلد",
   "@patientAppPhoneCountry": {
     "description": "patientApp.phoneCountry"
@@ -2663,9 +3626,31 @@
   "@patientAppPhoneLabel": {
     "description": "patientApp.phoneLabel"
   },
+  "patientAppPhoneMoved": "صار حسابك على {phone}",
+  "@patientAppPhoneMoved": {
+    "description": "patientApp.phoneMoved",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppPhoneNew": "الرقم الجديد",
+  "@patientAppPhoneNew": {
+    "description": "patientApp.phoneNew"
+  },
   "patientAppPhoneNoWhatsApp": "ليس عندي واتساب",
   "@patientAppPhoneNoWhatsApp": {
     "description": "patientApp.phoneNoWhatsApp"
+  },
+  "patientAppPhoneNow": "رقمك الآن {phone}. ترسل لنا رمزًا من واتساب الرقم الجديد لنتأكد أنه لك.",
+  "@patientAppPhoneNow": {
+    "description": "patientApp.phoneNow",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
   },
   "patientAppPhoneOldText": "تستطيع الحجز ومتابعة موعدك من موقع العيادة.",
   "@patientAppPhoneOldText": {
@@ -2714,13 +3699,55 @@
   "@patientAppPhoneOnlyTitle": {
     "description": "patientApp.phoneOnlyTitle"
   },
+  "patientAppPhoneSame": "هذا رقمك الآن.",
+  "@patientAppPhoneSame": {
+    "description": "patientApp.phoneSame"
+  },
   "patientAppPhoneTitle": "رقم هاتفك",
   "@patientAppPhoneTitle": {
     "description": "patientApp.phoneTitle"
   },
+  "patientAppPhoneUsedClosed": "يُغلق الحساب الآخر عن هذا الرقم",
+  "@patientAppPhoneUsedClosed": {
+    "description": "patientApp.phoneUsedClosed"
+  },
+  "patientAppPhoneUsedKeep": "ابقَ على رقمي",
+  "@patientAppPhoneUsedKeep": {
+    "description": "patientApp.phoneUsedKeep"
+  },
+  "patientAppPhoneUsedSee": "لن ترى شيئًا من الحساب الآخر",
+  "@patientAppPhoneUsedSee": {
+    "description": "patientApp.phoneUsedSee"
+  },
+  "patientAppPhoneUsedTake": "الرقم صار لي",
+  "@patientAppPhoneUsedTake": {
+    "description": "patientApp.phoneUsedTake"
+  },
+  "patientAppPhoneUsedText": "ربما كان الرقم لشخص قبلك. إن صار لك فانقل حسابك إليه.",
+  "@patientAppPhoneUsedText": {
+    "description": "patientApp.phoneUsedText"
+  },
+  "patientAppPhoneUsedTitle": "على {phone} حساب آخر",
+  "@patientAppPhoneUsedTitle": {
+    "description": "patientApp.phoneUsedTitle",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppPrivacyAgree": "أوافق وأتابع",
   "@patientAppPrivacyAgree": {
     "description": "patientApp.privacyAgree"
+  },
+  "patientAppPrivacyAgreed": "وافقت على نسخة {version}",
+  "@patientAppPrivacyAgreed": {
+    "description": "patientApp.privacyAgreed",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   },
   "patientAppPrivacyChangedMeanwhile": "تغيّر نص الخصوصية قبل قليل. اقرأه ووافق عليه من جديد.",
   "@patientAppPrivacyChangedMeanwhile": {
@@ -2733,6 +3760,10 @@
   "patientAppPrivacyClinicText": "ترى منه ما أظهرته لك فقط",
   "@patientAppPrivacyClinicText": {
     "description": "patientApp.privacyClinicText"
+  },
+  "patientAppPrivacyClinics": "عيادات ترى معلوماتي الصحية",
+  "@patientAppPrivacyClinics": {
+    "description": "patientApp.privacyClinics"
   },
   "patientAppPrivacyDelete": "تستطيع حذف حسابك في أي وقت",
   "@patientAppPrivacyDelete": {
@@ -2753,6 +3784,10 @@
   "patientAppPrivacyKeptText": "لنربطك بمواعيدك",
   "@patientAppPrivacyKeptText": {
     "description": "patientApp.privacyKeptText"
+  },
+  "patientAppPrivacyMustAgree": "تغيّر النص، ولم توافق عليه بعد",
+  "@patientAppPrivacyMustAgree": {
+    "description": "patientApp.privacyMustAgree"
   },
   "patientAppPrivacyNoAds": "لا إعلانات ولا بيع بيانات",
   "@patientAppPrivacyNoAds": {
@@ -3154,6 +4189,15 @@
   "@patientAppSearchSpecialty": {
     "description": "patientApp.searchSpecialty"
   },
+  "patientAppSeconds": "{count, plural, zero {{count} ثانية} one {ثانية واحدة} two {ثانيتين} few {{count} ثوانٍ} many {{count} ثانية} other {{count} ثانية}}",
+  "@patientAppSeconds": {
+    "description": "patientApp.seconds",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientAppSegmentComing": "القادمة",
   "@patientAppSegmentComing": {
     "description": "patientApp.segmentComing"
@@ -3165,6 +4209,98 @@
   "patientAppSegmentPast": "السابقة",
   "@patientAppSegmentPast": {
     "description": "patientApp.segmentPast"
+  },
+  "patientAppSettingsDevices": "أجهزتي",
+  "@patientAppSettingsDevices": {
+    "description": "patientApp.settingsDevices"
+  },
+  "patientAppSettingsDevicesCount": "{count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازان} few {{count} أجهزة} many {{count} جهازًا} other {{count} جهاز}}",
+  "@patientAppSettingsDevicesCount": {
+    "description": "patientApp.settingsDevicesCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppSettingsHealth": "معلوماتي الصحية",
+  "@patientAppSettingsHealth": {
+    "description": "patientApp.settingsHealth"
+  },
+  "patientAppSettingsLastMonths": "آخر {months}",
+  "@patientAppSettingsLastMonths": {
+    "description": "patientApp.settingsLastMonths",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppSettingsLock": "قفل ملفي الطبي",
+  "@patientAppSettingsLock": {
+    "description": "patientApp.settingsLock"
+  },
+  "patientAppSettingsLook": "المظهر",
+  "@patientAppSettingsLook": {
+    "description": "patientApp.settingsLook"
+  },
+  "patientAppSettingsNotices": "الإشعارات",
+  "@patientAppSettingsNotices": {
+    "description": "patientApp.settingsNotices"
+  },
+  "patientAppSettingsNoticesInApp": "في التطبيق فقط",
+  "@patientAppSettingsNoticesInApp": {
+    "description": "patientApp.settingsNoticesInApp"
+  },
+  "patientAppSettingsNoticesOff": "مغلقة",
+  "@patientAppSettingsNoticesOff": {
+    "description": "patientApp.settingsNoticesOff"
+  },
+  "patientAppSettingsNoticesOn": "تعمل",
+  "@patientAppSettingsNoticesOn": {
+    "description": "patientApp.settingsNoticesOn"
+  },
+  "patientAppSettingsOff": "غير مفعّل",
+  "@patientAppSettingsOff": {
+    "description": "patientApp.settingsOff"
+  },
+  "patientAppSettingsOn": "مفعّل",
+  "@patientAppSettingsOn": {
+    "description": "patientApp.settingsOn"
+  },
+  "patientAppSettingsOpenings": "من فتح ملفي في العيادة",
+  "@patientAppSettingsOpenings": {
+    "description": "patientApp.settingsOpenings"
+  },
+  "patientAppSettingsPeople": "{count, plural, zero {لا أحد} one {فرد واحد} two {فردان} few {{count} أفراد} many {{count} فردًا} other {{count} فرد}}",
+  "@patientAppSettingsPeople": {
+    "description": "patientApp.settingsPeople",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppSettingsPhone": "رقم هاتفي",
+  "@patientAppSettingsPhone": {
+    "description": "patientApp.settingsPhone"
+  },
+  "patientAppSettingsPrivacy": "الخصوصية",
+  "@patientAppSettingsPrivacy": {
+    "description": "patientApp.settingsPrivacy"
+  },
+  "patientAppSettingsSee": "من يرى بياناتي",
+  "@patientAppSettingsSee": {
+    "description": "patientApp.settingsSee"
+  },
+  "patientAppSettingsViewers": "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {{count} أشخاص} many {{count} شخصًا} other {{count} شخص}}",
+  "@patientAppSettingsViewers": {
+    "description": "patientApp.settingsViewers",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "patientAppSex": "الجنس",
   "@patientAppSex": {
@@ -3274,6 +4410,34 @@
   "patientAppSignInWithPhone": "ادخل برقم هاتفك",
   "@patientAppSignInWithPhone": {
     "description": "patientApp.signInWithPhone"
+  },
+  "patientAppSignOut": "تسجيل الخروج",
+  "@patientAppSignOut": {
+    "description": "patientApp.signOut"
+  },
+  "patientAppSignOutAsk": "تخرج من حسابك؟",
+  "@patientAppSignOutAsk": {
+    "description": "patientApp.signOutAsk"
+  },
+  "patientAppSignOutConfirm": "اخرج",
+  "@patientAppSignOutConfirm": {
+    "description": "patientApp.signOutConfirm"
+  },
+  "patientAppSignOutStay": "ابقَ",
+  "@patientAppSignOutStay": {
+    "description": "patientApp.signOutStay"
+  },
+  "patientAppSignOutText": "تُمحى المواعيد والأوراق المحفوظة على هذا الهاتف، وتعود حين تدخل. لا تصلك الإشعارات حتى ذلك الحين.",
+  "@patientAppSignOutText": {
+    "description": "patientApp.signOutText"
+  },
+  "patientAppSignOutUnsentText": "طلبته دون اتصال، ولن يُرسل إن خرجت الآن.",
+  "@patientAppSignOutUnsentText": {
+    "description": "patientApp.signOutUnsentText"
+  },
+  "patientAppSignOutUnsentTitle": "عندك ما لم يُرسل بعد",
+  "@patientAppSignOutUnsentTitle": {
+    "description": "patientApp.signOutUnsentTitle"
   },
   "patientAppSoonAdultHow": "{sex, select, f {كيف توافق {name}؟} other {كيف يوافق {name}؟}}",
   "@patientAppSoonAdultHow": {

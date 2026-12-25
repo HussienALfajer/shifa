@@ -126,24 +126,33 @@ class AppointmentChanges {
       body: {'id': id, 'updatedAt': updatedAt.toUtc().toIso8601String()},
     );
     if (undoFor > Duration.zero) return const ChangeWaits();
+    return await finish(command) ?? const ChangeDone();
+  }
+
+  /// Sends what is due and says what came of [command]; null when it was taken
+  /// back.
+  Future<Changed?> finish(String command) async {
+    final AppState(:queue, :store) = _ref.read(appGateProvider);
+    // The session ended meanwhile, and what waited with it.
+    if (queue == null || store == null) return null;
     await queue.flush();
     final left = (await store.pending())
         .where((write) => write.commandId == command)
         .firstOrNull;
     return switch (left) {
-      null => const ChangeDone(),
+      null => queue.sent(command) ? const ChangeDone() : null,
       PendingWrite(:final refused?) => ChangeRefused(refused),
       _ => const ChangeWaits(),
     };
   }
 
   /// «تراجع عن الإلغاء»; false when the clinic may have it already.
-  Future<bool> takeBack(WaitingChange change) async =>
-      await _ref
-          .read(appGateProvider)
-          .queue
-          ?.takeBack(change.write.commandId) ??
-      false;
+  Future<bool> takeBack(WaitingChange change) =>
+      takeBackCommand(change.write.commandId);
+
+  /// See [takeBack].
+  Future<bool> takeBackCommand(String command) async =>
+      await _ref.read(appGateProvider).queue?.takeBack(command) ?? false;
 
   /// The patient has read why it was refused.
   Future<void> acknowledge(WaitingChange change) async => await _ref

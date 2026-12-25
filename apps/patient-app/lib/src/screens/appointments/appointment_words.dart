@@ -109,21 +109,26 @@ extension AppointmentWords on AppWords {
   }
 
   /// What a refused [change] of an appointment means, in a title and a line.
-  (String, String) refusalOf(WaitingChange change) => switch (change) {
-    WaitingChange(change: Change.confirm) => (
-      patientAppConfirmRefusedTitle,
-      patientAppConfirmRefusedStale,
-    ),
-    WaitingChange(refused: 'too_late') => (
-      patientAppCancelRefusedTitle,
-      patientAppCancelRefusedLate,
-    ),
-    WaitingChange(refused: 'already_called') => (
-      patientAppCancelNumberRefused,
-      patientAppCancelNumberRefusedCalled,
-    ),
-    _ => (patientAppCancelRefusedTitle, patientAppCancelRefusedStale),
-  };
+  (String, String) refusalOf(WaitingChange change) =>
+      refusalWords(change.change, change.refused);
+
+  /// See [refusalOf]; [code] is the server's.
+  (String, String) refusalWords(Change change, String? code) =>
+      switch ((change, code)) {
+        (Change.confirm, _) => (
+          patientAppConfirmRefusedTitle,
+          patientAppConfirmRefusedStale,
+        ),
+        (_, 'too_late') => (
+          patientAppCancelRefusedTitle,
+          patientAppCancelRefusedLate,
+        ),
+        (_, 'already_called') => (
+          patientAppCancelNumberRefused,
+          patientAppCancelNumberRefusedCalled,
+        ),
+        _ => (patientAppCancelRefusedTitle, patientAppCancelRefusedStale),
+      };
 }
 
 ShifaBadge _badge(String label, ShifaStatusTone tone, ShifaGlyphData glyph) =>

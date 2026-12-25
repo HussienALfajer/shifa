@@ -85,7 +85,7 @@ void main() => takeShots([
   ),
   const Shot('file-locked', Routes.file, fileApp, lock),
   Shot('file-lock-failed', Routes.file, fileApp, (tester, app) async {
-    app.device.passes = false;
+    app.lock.opens = false;
     await lock(tester, app);
     await press(tester, 'افتح ببصمتك أو قفل هاتفك');
   }),

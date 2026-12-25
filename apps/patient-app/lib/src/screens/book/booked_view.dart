@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/appointments/appointment.dart';
 import 'package:patient_app/src/screens/appointments/visit_parts.dart';
@@ -23,7 +24,9 @@ class BookedView extends ConsumerWidget {
 
   Future<void> _go(BuildContext context, WidgetRef ref, String to) async {
     unawaited(ref.read(bookingProvider.notifier).leave());
-    context.go(to);
+    // Asked once, when there is something to be told of.
+    final ask = ref.read(thisPhoneProvider).mayAsk;
+    context.go(ask ? Routes.allowNotices(to) : to);
   }
 
   @override

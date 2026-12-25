@@ -1,89 +1,151 @@
-import 'dart:ui' as ui;
+import 'dart:async';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/misc.dart';
+import 'package:patient_app/src/api/notice_tray.dart';
+import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/phone_lock.dart';
-import 'package:patient_app/src/app/phone_screen.dart';
+import 'package:patient_app/src/data/devices/devices.dart';
 
-/// The parts of a phone that a test sets and looks at.
-class FakeDevice implements PhoneLock, PhoneScreen, PaperTools {
-  /// Whether the phone has a lock.
-  bool hasLock = true;
+/// The push service of a test: reaches the phone unless [token] is null.
+class FakePush implements PushService {
+  /// Where it reaches the phone; plainly no real one.
+  String? token = 'push-${'T' * 20}';
 
-  /// Whether the patient passes it.
-  bool passes = true;
+  /// How often it was told to forget the phone.
+  int forgotten = 0;
 
-  /// The titles the lock was asked under.
-  final asked = <String>[];
+  /// What started the app.
+  Push? start;
 
-  /// Whether the app is hidden in the list of open apps.
-  bool covered = false;
+  final _arrived = StreamController<Push>.broadcast();
+  final _opened = StreamController<Push>.broadcast();
+  final _moved = StreamController<void>.broadcast();
 
-  /// Whether the screen is kept lit.
-  bool lit = false;
+  /// A push arrives while the app is open.
+  void arrive(Map<String, String> data) => _arrived.add(Push(data));
 
-  /// The pages of every PDF; 0 for one that cannot be drawn.
-  int pages = 1;
+  /// The patient presses one the system drew.
+  void open(Map<String, String> data) => _opened.add(Push(data));
 
-  /// What was given to the share sheet.
-  final shared = <({String name, String mediaType, Uint8List bytes})>[];
-
-  /// In place of the real ones.
-  List<Override> get overrides => [
-    phoneLockProvider.overrideWithValue(this),
-    phoneScreenProvider.overrideWithValue(this),
-    paperToolsProvider.overrideWithValue(this),
-  ];
+  /// The phone gets another address.
+  void move(String to) {
+    token = to;
+    _moved.add(null);
+  }
 
   @override
-  Future<bool> available() async => hasLock;
+  Future<String?> address() async => token;
+
+  @override
+  Stream<void> get moved => _moved.stream;
+
+  @override
+  Stream<Push> get arrived => _arrived.stream;
+
+  @override
+  Stream<Push> get opened => _opened.stream;
+
+  @override
+  Future<Push?> startedBy() async => start;
+
+  @override
+  Future<void> forget() async {
+    forgotten += 1;
+    token = null;
+  }
+}
+
+/// The notifications of a test's phone.
+class FakeTray implements NoticeTray {
+  /// What is shown, by tag.
+  final notices = <String, Notice>{};
+
+  /// Everything that was drawn, in order.
+  final drawn = <Notice>[];
+
+  /// The one that counts down.
+  Notice? counting;
+
+  /// What the phone allows.
+  TrayState allows = (allowed: true, channel: ChannelLevel.high);
+
+  /// What the patient answers when they are asked.
+  bool answer = true;
+
+  /// How often they were asked.
+  int asked = 0;
+
+  late OnNotice _onPress;
+
+  /// What started the app.
+  Push? start;
+
+  /// Presses the button of [tag] that does [act], or the notice itself.
+  void press(String tag, [String act = 'open']) =>
+      _onPress(act, notices[tag]!.about);
+
+  /// Presses «تراجع» on the one that counts down.
+  void undo() => _onPress('undo', counting!.about);
+
+  @override
+  void listen(OnNotice onPress) => _onPress = onPress;
+
+  @override
+  Future<Push?> startedBy() async => start;
+
+  @override
+  Future<TrayState> state() async => allows;
+
+  @override
+  Future<bool> ask() async {
+    asked += 1;
+    allows = (allowed: answer, channel: allows.channel);
+    return answer;
+  }
+
+  @override
+  Future<void> show(Notice notice) async {
+    notices[notice.tag] = notice;
+    drawn.add(notice);
+  }
+
+  @override
+  Future<void> count(Notice notice) async => counting = notice;
+
+  @override
+  Future<void> uncount() async => counting = null;
+
+  @override
+  Future<void> remove(String tag) async => notices.remove(tag);
+
+  @override
+  Future<Map<String, Push>> shown() async => {
+    for (final MapEntry(:key, :value) in notices.entries) key: value.about,
+  };
+
+  @override
+  Future<void> clear() async {
+    notices.clear();
+    counting = null;
+  }
+}
+
+/// The lock of a test's phone.
+class FakeLock implements PhoneLock {
+  /// Whether the phone has one.
+  bool there = true;
+
+  /// Whether the patient opens it.
+  bool opens = true;
+
+  /// How often it was asked for.
+  int asked = 0;
+
+  @override
+  Future<bool> available() async => there;
 
   @override
   Future<bool> unlock(String reason) async {
-    asked.add(reason);
-    return hasLock && passes;
+    asked += 1;
+    return opens;
   }
-
-  @override
-  Future<void> cover({required bool on}) async => covered = on;
-
-  @override
-  Future<void> stayLit({required bool on}) async => lit = on;
-
-  @override
-  Future<PdfPage> page(
-    Uint8List pdf, {
-    required int index,
-    required int width,
-  }) async {
-    if (index >= pages) throw PlatformException(code: 'unreadable');
-    // An A5 sheet with a few lines on it, small: a test draws many.
-    const size = ui.Size(148, 210);
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder)
-      ..drawRect(
-        ui.Offset.zero & size,
-        ui.Paint()..color = const ui.Color(0xFFFFFFFF),
-      );
-    for (var line = 1; line < 8; line++) {
-      canvas.drawRect(
-        ui.Rect.fromLTWH(20, line * 20, 108, 3),
-        ui.Paint()..color = const ui.Color(0xFF333333),
-      );
-    }
-    final picture = recorder.endRecording();
-    final image = picture.toImageSync(148, 210);
-    picture.dispose();
-    return PdfPage(pages: pages, picture: image);
-  }
-
-  @override
-  Future<void> share(
-    Uint8List bytes, {
-    required String name,
-    required String mediaType,
-  }) async => shared.add((name: name, mediaType: mediaType, bytes: bytes));
-
-  @override
-  Future<void> forgetShared() async => shared.clear();
 }

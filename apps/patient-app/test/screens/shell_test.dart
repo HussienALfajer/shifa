@@ -13,6 +13,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
+import '../support/shots.dart';
 import '../support/store.dart';
 
 const tabs = ['الرئيسية', 'مواعيدي', 'بحث', 'ملفي', 'حسابي'];
@@ -59,15 +60,14 @@ void main() {
       }
     });
 
-    testWidgets('each opens and says honestly that it is not there yet', (
+    testWidgets('each opens under its name, the home with a greeting', (
       tester,
     ) async {
       await signedInApp().pump(tester);
-      for (final name in ['حسابي']) {
+      for (final name in tabs) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
-        expect(title(name), findsOneWidget);
-        expect(find.text('هذا القسم لم يجهز بعد'), findsOneWidget);
+        expect(title(name == 'الرئيسية' ? 'مرحبًا ريم' : name), findsOneWidget);
       }
     });
 
@@ -77,8 +77,7 @@ void main() {
       await signedInApp().pump(tester);
       await tester.tap(tab('حسابي'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('عن التطبيق'));
-      await tester.pumpAndSettle();
+      await press(tester, 'عن التطبيق');
       await tester.tap(tab('بحث'));
       await tester.pumpAndSettle();
       await tester.tap(tab('حسابي'));

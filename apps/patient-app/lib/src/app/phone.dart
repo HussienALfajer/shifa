@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:patient_app/src/data/devices/devices.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// This installation, the phone it is on, and what opens outside the app.
@@ -12,6 +13,16 @@ abstract interface class Phone {
 
   /// «Samsung SM-A155F»: how the phone is told apart in «أجهزتي».
   String get model;
+
+  /// «samsung»: whose guide to the battery settings fits; null when it is not
+  /// known.
+  String? get brand;
+
+  /// Whether the phone lets the app work behind others.
+  Future<BatteryUse> battery();
+
+  /// Opens this app's notifications in Android's settings.
+  Future<bool> openNoticeSettings();
 
   /// Opens this app's page in the phone's app store; false when there is none.
   Future<bool> openAppStore();
@@ -45,6 +56,7 @@ class ThisPhone implements Phone {
     required this.appVersion,
     required this.sdk,
     required this.model,
+    required this.brand,
     required this._package,
   });
 
@@ -52,15 +64,17 @@ class ThisPhone implements Phone {
 
   /// Asks Android about this installation.
   static Future<ThisPhone> read() async {
-    final (info, sdk, model) = await (
+    final (info, sdk, model, brand) = await (
       PackageInfo.fromPlatform(),
       _ask<int>('sdk'),
       _ask<String>('model'),
+      _ask<String>('brand'),
     ).wait;
     return ThisPhone._(
       appVersion: info.version,
       sdk: sdk,
       model: model ?? 'Android',
+      brand: brand,
       package: info.packageName,
     );
   }
@@ -74,6 +88,17 @@ class ThisPhone implements Phone {
         'end': event.end.millisecondsSinceEpoch,
       }) ??
       false;
+
+  @override
+  Future<BatteryUse> battery() async => switch (await _ask<String>('battery')) {
+    'free' => BatteryUse.free,
+    'restricted' => BatteryUse.restricted,
+    _ => BatteryUse.unknown,
+  };
+
+  @override
+  Future<bool> openNoticeSettings() async =>
+      await _ask<bool>('noticeSettings') ?? false;
 
   @override
   Future<bool> openSettings() async => await _ask<bool>('settings') ?? false;
@@ -100,6 +125,9 @@ class ThisPhone implements Phone {
 
   @override
   final String model;
+
+  @override
+  final String? brand;
 
   final String _package;
 
