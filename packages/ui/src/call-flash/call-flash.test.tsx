@@ -21,7 +21,7 @@ const CALL: TvCall = { id: 'c1', number: 13, to: 'العيادة 3' };
 
 /** The screen around the flash: the call it holds can be changed from the test. */
 let setCall: (call: TvCall | null) => void = () => undefined;
-function Screen({ duration, onDone }: { duration: number; onDone: (id: string) => void }) {
+function Screen({ duration, onDone }: { duration: number | null; onDone: (id: string) => void }) {
   const [call, set] = useState<TvCall | null>(CALL);
   setCall = set;
   return <CallFlash call={call} duration={duration} onDone={onDone} />;
@@ -101,6 +101,57 @@ describe.each(DIRS)('CallFlash in %s', (dir) => {
     );
     expect(getComputedStyle(one('[data-slot="call-flash"]')).animationName).toBe('none');
     await still.unmount();
+  });
+
+  it('without a duration it stays while the call is given, and shows a later call', async () => {
+    const onDone = vi.fn();
+    const screen = await renderDir(<Screen duration={null} onDone={onDone} />, { dir });
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(flash()?.textContent).toContain('13');
+    setCall(null);
+    await vi.waitFor(() => {
+      expect(flash()).toBeNull();
+    });
+    setCall({ id: 'c2', number: 14, to: 'العيادة 3' });
+    await vi.waitFor(() => {
+      expect(flash()?.textContent).toContain('14');
+    });
+    await screen.unmount();
+  });
+
+  it('moves its bars while it is heard, still under reduced motion, and marks a recall', async () => {
+    const quiet = await renderDir(<CallFlash call={CALL} />, { dir });
+    expect(document.querySelector('[data-slot="call-wave"]')).toBeNull();
+    expect(flash()?.textContent).not.toContain(rtl ? 'إعادة نداء' : 'Called again');
+    await quiet.unmount();
+    const heard = await renderDir(<CallFlash call={{ ...CALL, recall: true }} sounds />, { dir });
+    const bar = one('[data-slot="call-wave"] > :nth-child(2)');
+    expect(getComputedStyle(bar).animationName).toBe('shifa-sound-wave');
+    expect(bar.getBoundingClientRect().width).toBeGreaterThan(5);
+    expect(flash()?.textContent).toContain(rtl ? 'إعادة نداء' : 'Called again');
+    await heard.unmount();
+    const still = await renderDir(
+      <div data-motion="reduce">
+        <CallFlash call={CALL} sounds />
+      </div>,
+      { dir },
+    );
+    expect(getComputedStyle(one('[data-slot="call-wave"] > *')).animationName).toBe('none');
+    await still.unmount();
+  });
+
+  it('a sound test looks calmer and says it calls nobody', async () => {
+    const screen = await renderDir(
+      <CallFlash call={{ id: 't', number: 1, to: '' }} sounds test />,
+      {
+        dir,
+      },
+    );
+    const el = one('[data-slot="call-flash"]');
+    expect(el.textContent).toBe(rtl ? 'اختبار1هذا ليس نداءً لأحد' : 'Test1This calls nobody');
+    expect(getComputedStyle(el).backgroundColor).toBe(tokenColor('--shifa-color-bg-surface', el));
+    await expectAxeClean(document.body);
+    await screen.unmount();
   });
 
   it('is axe-clean', async () => {

@@ -4,15 +4,15 @@
 import { appointment, type DropReason, patient, queueDelay, type Tx } from '@shifa/db';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { eventsOn, type MessageRow } from './ledger.ts';
-import type { InstallmentsPort } from './ports.ts';
+import type { InstallmentsPort, TruthPorts, UnbookedFollowUpsPort } from './ports.ts';
 
 type Stale = Extract<DropReason, 'changed' | 'settled' | 'replaced' | 'event_off'>;
 
-/** Without `installments` the reminder of one is taken as still true. */
+/** Without `ports` the reminders of installments and follow-ups are taken as still true. */
 export async function sortTruth(
   tx: Tx,
   rows: readonly MessageRow[],
-  installments: InstallmentsPort | null,
+  ports: TruthPorts | null,
 ): Promise<{ live: MessageRow[]; stale: ReadonlyMap<Stale, MessageRow[]> }> {
   const ids = rows.flatMap((r) => (r.appointmentId === null ? [] : [r.appointmentId]));
   const appointments =
@@ -25,7 +25,8 @@ export async function sortTruth(
   const facts: Facts = {
     appointments: new Map(appointments.map((a) => [a.id, a])),
     ended: await endedDelays(tx, rows),
-    owed: installments === null ? null : await owedOn(tx, rows, installments),
+    owed: ports === null ? null : await owedOn(tx, rows, ports.installments),
+    unbooked: ports === null ? null : await stillUnbooked(tx, rows, ports.followUps),
     on: await eventsOn(tx),
     archived: await archivedCharts(
       tx,
@@ -46,17 +47,25 @@ interface Facts {
   appointments: ReadonlyMap<string, typeof appointment.$inferSelect>;
   ended: ReadonlySet<string>;
   owed: ReadonlySet<string> | null;
+  /** `visit:day` of the follow-ups nobody booked. */
+  unbooked: ReadonlySet<string> | null;
   on: Awaited<ReturnType<typeof eventsOn>>;
   archived: ReadonlySet<string>;
 }
 
-const owing = (patientId: string, day: string | null): string => `${patientId}:${day ?? ''}`;
+const owing = (id: string, day: string | null): string => `${id}:${day ?? ''}`;
 
 function staleness(row: MessageRow, of: Facts): Stale | null {
   if (!of.on.has(row.event)) return 'event_off';
   if (of.archived.has(row.patientId)) return 'changed';
   if (row.event === 'installment') {
     return of.owed === null || of.owed.has(owing(row.patientId, row.dueDay)) ? null : 'settled';
+  }
+  if (row.event === 'follow_up') {
+    const { unbooked } = of;
+    return unbooked === null || unbooked.has(owing(row.visitId ?? '', row.dueDay))
+      ? null
+      : 'settled';
   }
   if (row.appointmentId === null) return null;
   const now = of.appointments.get(row.appointmentId);
@@ -86,6 +95,19 @@ async function owedOn(
     for (const o of await installments.due(tx, day, charts)) owed.add(owing(o.patientId, day));
   }
   return owed;
+}
+
+async function stillUnbooked(
+  tx: Tx,
+  rows: readonly MessageRow[],
+  followUps: UnbookedFollowUpsPort,
+): Promise<ReadonlySet<string>> {
+  const visitIds = rows.flatMap((r) =>
+    r.event === 'follow_up' && r.visitId !== null ? [r.visitId] : [],
+  );
+  if (visitIds.length === 0) return new Set();
+  const found = await followUps.unbooked(tx, { visitIds: [...new Set(visitIds)] });
+  return new Set(found.map((f) => owing(f.visitId, f.dueOn)));
 }
 
 /** The delays of `rows` after which another of the same shift was recorded, or none was. */

@@ -123,5 +123,6 @@ export const TABLE_WORDS: Readonly<Record<string, string>> = {
   message: 'الرسائل: كل رسالة إلى مريض وحالها',
   message_attempt: 'محاولات الإرسال: كل قناة جُرّبت لكل رسالة',
   message_task: 'رسائل تُرسل باليد: ما لم يصل تلقائياً فتولّاه الفريق',
+  message_reply: 'ردود المرضى على التذكير: نوع كل رد وما قُرّر فيه، دون نصه',
   messaging_daily: 'عدد الرسائل اليومي: ما أُرسل وما فشل كل يوم',
 };

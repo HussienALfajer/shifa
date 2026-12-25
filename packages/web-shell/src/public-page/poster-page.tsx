@@ -140,7 +140,7 @@ function Whole({ data }: { data: Data }) {
   );
 }
 
-export function PosterPage() {
+export function PagePosterPage() {
   const text = usePublicPageText();
   const session = useSignedIn();
   const tenantId = session?.tenantId ?? '';

@@ -4,8 +4,10 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'appointment_reply.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
+import 'confirmed_via.dart';
 import 'emergency_reason.dart';
 import 'no_show_by.dart';
 import 'queue_entry_invoice.dart';
@@ -23,6 +25,7 @@ class QueueEntry {
     required this.appointmentId,
     required this.arrivedAt,
     required this.calledAt,
+    required this.confirmedVia,
     required this.emergencyReason,
     required this.expectedAt,
     required this.inRoomSince,
@@ -31,6 +34,7 @@ class QueueEntry {
     required this.noShowBy,
     required this.patient,
     required this.recallCount,
+    required this.reply,
     required this.slotStart,
     required this.source,
     required this.status,
@@ -51,6 +55,8 @@ class QueueEntry {
   @JsonKey(includeIfNull: true)
   final DateTime? calledAt;
   @JsonKey(includeIfNull: true)
+  final ConfirmedVia? confirmedVia;
+  @JsonKey(includeIfNull: true)
   final EmergencyReason? emergencyReason;
   @JsonKey(includeIfNull: true)
   final DateTime? expectedAt;
@@ -65,6 +71,8 @@ class QueueEntry {
   final NoShowBy? noShowBy;
   final QueueEntryPatient patient;
   final int recallCount;
+  @JsonKey(includeIfNull: true)
+  final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final DateTime? slotStart;
   final AppointmentSource source;

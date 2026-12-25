@@ -28,6 +28,7 @@ import { useClinicFacts } from '../clinic-facts.ts';
 import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
 import { useTemplateText } from '../clinical/templates/text.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { useShell } from '../providers.tsx';
 import { usePublicPageText } from '../public-page/text.ts';
 import { sessionQueryKey } from '../session.ts';
@@ -202,6 +203,7 @@ export function SettingsPage() {
   const templates = useTemplateText();
   const printing = usePrintingText();
   const publicPage = usePublicPageText();
+  const messaging = useMessagingText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -222,6 +224,9 @@ export function SettingsPage() {
               {publicPage('pageTitle')}
             </Link>
           )}
+          <Link to="/settings/whatsapp" className={buttonLinkClass('secondary')}>
+            {messaging('waTitle')}
+          </Link>
           {session.permissions.includes('clinic.settings.manage') && (
             <Link to="/settings/print" className={buttonLinkClass('secondary')}>
               {printing('brandingTitle')}

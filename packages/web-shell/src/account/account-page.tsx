@@ -6,6 +6,7 @@
 import type { CommonKey } from '@shifa/i18n';
 import {
   Avatar,
+  Badge,
   Button,
   Callout,
   type CalloutTone,
@@ -15,17 +16,22 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from '@shifa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { clockTime, dayDate } from '../auth/dates.ts';
 import { listOf, ROLE_TEXT, type Role } from '../chooser/chooser-text.ts';
 import { PhrasesCard } from '../clinical/phrases/phrases-card.tsx';
 import { MyPrintCard } from '../clinical/printing/my-print-page.tsx';
 import { TemplatesCard } from '../clinical/templates/templates-card.tsx';
 import { isSupport } from '../guard.ts';
+import { useMessagingText } from '../messaging/text.ts';
+import { VerifyDialog } from '../messaging/verify-dialog.tsx';
+import { nationalPhone } from '../patients/format.ts';
 import { useText } from '../text.ts';
 import { AccountChips } from '../verification/frame.tsx';
 import { AppFrame } from './app-frame.tsx';
-import { isOwner, useActiveClinic, useProfile, useSignedIn } from './data.ts';
+import { isOwner, profileKey, useActiveClinic, useProfile, useSignedIn } from './data.ts';
 import { DevicesCard } from './devices-card.tsx';
 import { MfaCard } from './mfa-card.tsx';
 import { PasswordDialog } from './password-dialog.tsx';
@@ -41,10 +47,15 @@ export type Tell = (note: Note | null) => void;
 
 const OWNER_ROLE: Record<Role, CommonKey> = { ...ROLE_TEXT, owner: 'setupRoleOwner' };
 
-function MeCard() {
+function MeCard({ tell }: { tell: Tell }) {
   const text = useText();
+  const messaging = useMessagingText();
+  const queryClient = useQueryClient();
   const session = useSignedIn();
+  // «توثيق رقمي» (A-09-05; drawing `A09Account`; spec A-09 criterion 28).
+  const [verifying, setVerifying] = useState(false);
   const { data: profile, isPending } = useProfile(session?.userId ?? '');
+  const verifiedAt = profile?.phoneVerifiedAt ?? null;
   const clinic = useActiveClinic(session);
   const roles = listOf(
     [...new Set(session?.roles.map((r) => r.role) ?? [])].map((r) => text(OWNER_ROLE[r])),
@@ -71,10 +82,66 @@ function MeCard() {
             <p className="m-0 text-caption font-medium text-text-muted">
               {text('accountPhoneLabel')}
             </p>
-            <bdi data-testid="my-phone" dir="ltr" className="text-body tabular-nums">
-              {profile.phoneE164}
-            </bdi>
+            <div className="flex flex-wrap items-center gap-2">
+              <bdi
+                data-testid="my-phone"
+                dir="ltr"
+                className="text-body whitespace-nowrap tabular-nums"
+              >
+                {nationalPhone(profile.phoneE164)}
+              </bdi>
+              <Badge
+                tone={verifiedAt === null ? 'neutral' : 'success'}
+                icon={verifiedAt === null ? 'minus' : 'check-circle'}
+              >
+                {messaging(verifiedAt === null ? 'unverifiedBadge' : 'verifiedBadge')}
+              </Badge>
+            </div>
           </div>
+          {verifiedAt === null ? (
+            <>
+              <p className="m-0 text-data leading-body">{messaging('verifyWhy')}</p>
+              <div>
+                <Button
+                  variant="primary"
+                  startIcon="phone"
+                  onClick={() => {
+                    tell(null);
+                    setVerifying(true);
+                  }}
+                >
+                  {messaging('verifyOpen')}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <p className="m-0 text-caption leading-body text-text-muted">
+              {messaging('verifiedOn', {
+                date: dayDate(Date.parse(verifiedAt)),
+                time: clockTime(Date.parse(verifiedAt)),
+              })}
+            </p>
+          )}
+          {verifying && (
+            <VerifyDialog
+              phoneE164={profile.phoneE164}
+              onClose={() => {
+                setVerifying(false);
+              }}
+              onVerified={() => {
+                setVerifying(false);
+                void queryClient.invalidateQueries({
+                  queryKey: profileKey(profile.userId),
+                  exact: true,
+                });
+                tell({
+                  tone: 'success',
+                  title: messaging('verifyDoneTitle'),
+                  text: messaging('verifyDoneText'),
+                });
+              }}
+            />
+          )}
           <p className="m-0 text-caption leading-body text-text-muted">
             {text(isOwner(session) ? 'accountChangeHintOwner' : 'accountChangeHintMember')}
           </p>
@@ -136,8 +203,8 @@ export function AccountPage() {
           />
         </div>
       )}
-      <div className="grid items-start gap-5 md:grid-cols-3">
-        <MeCard />
+      <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
+        <MeCard tell={setNote} />
         <PasswordCard tell={setNote} />
         <MfaCard tell={setNote} />
         <PhrasesCard />

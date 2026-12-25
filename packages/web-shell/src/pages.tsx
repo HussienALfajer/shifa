@@ -16,12 +16,14 @@ import { ClinicsPage } from './admin/clinics-page.tsx';
 import { CreateClinicPage } from './admin/create-clinic-page.tsx';
 import { FlagsPage } from './admin/flags/flags-page.tsx';
 import { PlacesPage } from './admin/places/places-page.tsx';
+import { PlatformMessagingPage } from './admin/platform-messaging-page.tsx';
 import { PlaceReviewPage } from './admin/verification/place-review-page.tsx';
 import { VerificationQueuePage } from './admin/verification/queue-page.tsx';
 import { VerificationReviewPage } from './admin/verification/review-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
 import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
+import { ForgotPasswordPage } from './auth/forgot-password.tsx';
 import { MfaPage } from './auth/mfa.tsx';
 import { SetupLinkPage } from './auth/setup-link.tsx';
 import { SignInPage } from './auth/sign-in.tsx';
@@ -50,6 +52,9 @@ import { TemplatesPage } from './clinical/templates/templates-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
+import { EventsPage } from './messaging/events-page.tsx';
+import { PosterPage } from './messaging/poster-page.tsx';
+import { WhatsAppPage } from './messaging/whatsapp-page.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
 import { FieldsPage } from './patients/fields/fields-page.tsx';
 import { MergePage } from './patients/merge/merge-page.tsx';
@@ -58,7 +63,7 @@ import { PatientsPage } from './patients/search-page.tsx';
 import { useShell } from './providers.tsx';
 import { OnlineBookingPage } from './public-page/online-page.tsx';
 import { BranchPlacePage } from './public-page/place-page.tsx';
-import { PosterPage } from './public-page/poster-page.tsx';
+import { PagePosterPage } from './public-page/poster-page.tsx';
 import { PublicPagePage } from './public-page/public-page.tsx';
 import { QueueBoardPage } from './queue/board-page.tsx';
 import { MyQueuePage } from './queue/mine/mine-page.tsx';
@@ -252,6 +257,7 @@ export const shellPages: ShellPages = {
   home: HomePage,
   about: AboutPage,
   setup: SetupLinkPage,
+  forgotPassword: ForgotPasswordPage,
   choose: ClinicChooserPage,
   adminWeb: AdminWebPage,
   account: AccountPage,
@@ -292,7 +298,7 @@ export const shellPages: ShellPages = {
   myPrint: MyPrintPage,
   papers: PapersPage,
   publicPage: PublicPagePage,
-  poster: PosterPage,
+  poster: PagePosterPage,
   onlineBooking: OnlineBookingPage,
   branchPlace: BranchPlacePage,
   verification: VerifyPage,
@@ -300,6 +306,9 @@ export const shellPages: ShellPages = {
   reportsHome: ReportsHomePage,
   reportFiles: ReportFilesPage,
   reportsOne: ReportsOnePage,
+  whatsapp: WhatsAppPage,
+  messagingEvents: EventsPage,
+  messagingPoster: PosterPage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,
@@ -314,6 +323,7 @@ export const shellPages: ShellPages = {
   flags: FlagsPage,
   announcements: AnnouncementsPage,
   places: PlacesPage,
+  platformMessaging: PlatformMessagingPage,
   clinicalLists: ClinicalListsPage,
   verificationQueue: VerificationQueuePage,
   verificationReview: VerificationReviewPage,

@@ -1,5 +1,5 @@
 // Admin web's own pages (moved out of `router.tsx`, slice A-11a-03), each behind the signed-in guard;
-// a page an app does not pass has no route.
+// a page an app does not pass has no route. The clinic's page reads `?tab=`: `router.tsx` makes it.
 import type { ReactNode } from 'react';
 
 type ComponentType = () => ReactNode;
@@ -14,6 +14,8 @@ export interface AdminPages {
   flags?: ComponentType;
   announcements?: ComponentType;
   places?: ComponentType;
+  /** «واتساب المنصة» (A-09-05). */
+  platformMessaging?: ComponentType;
   /** «القوائم السريرية» (A-07-15). */
   clinicalLists?: ComponentType;
   /** «توثيق الأطباء»: the queue, one request, one branch's place (A-11a-03). */
@@ -28,10 +30,10 @@ export function adminRoutes<R>(
 ): R[] {
   const all: readonly (readonly [string, ComponentType | undefined])[] = [
     ['/clinics/new', pages.createClinic],
-    ['/clinics/$id', pages.clinic],
     ['/flags', pages.flags],
     ['/announcements', pages.announcements],
     ['/places', pages.places],
+    ['/whatsapp', pages.platformMessaging],
     ['/clinical-lists', pages.clinicalLists],
     ['/verification', pages.verificationQueue],
     ['/verification/$id', pages.verificationReview],

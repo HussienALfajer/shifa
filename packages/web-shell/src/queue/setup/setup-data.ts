@@ -148,8 +148,14 @@ export const setupWrites = (api: Api) => ({
     ),
   revoke: (id: string) =>
     outcome(() => api.POST('/queue/screens/{id}/revoke', { params: { path: { id } } })),
-  test: (id: string) =>
-    outcome(() => api.POST('/queue/screens/{id}/test', { params: { path: { id } }, body: {} })),
+  /** «اختبار» on the TV; with `sound` the chime and «الرقم واحد» too (A-10-04). */
+  test: (id: string, sound = false) =>
+    outcome(() =>
+      api.POST('/queue/screens/{id}/test', {
+        params: { path: { id } },
+        body: sound ? { sound: true } : {},
+      }),
+    ),
 });
 
 export type SetupWrites = ReturnType<typeof setupWrites>;

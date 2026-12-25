@@ -21,7 +21,11 @@ export interface Seeded {
   consoleAdmin: SeededPerson;
   /** A seventh super admin, for the A-02-10 journeys seen in clinic web. */
   clinicWebAdmin: SeededPerson;
-  /** An eighth super admin, for the A-11a-03 journey: verifies a doctor, moves a clinic's address. */
+  /** An eighth super admin, for the A-10-04 journeys: publishes a voice pack. */
+  voiceAdmin: SeededPerson;
+  /** A ninth super admin, for the A-09-05 journeys: links the platform's number. */
+  messagingAdmin: SeededPerson;
+  /** A tenth super admin, for the A-11a-03 journey: verifies a doctor, moves a clinic's address. */
   verifyAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
@@ -34,7 +38,15 @@ export interface RunUrls {
   site: string;
   /** Superuser URL of the harness database the API runs on (throwaway container). */
   database: string;
+  /** Where support/phone.ts acts on a phone with WhatsApp (A-09-05). */
+  whatsapp: string;
 }
+
+/**
+ * The messages' clinic's owner (A-09-05): fixed, not seeded, because the API is started with the
+ * phones that may receive a message. Synthetic, as every number here.
+ */
+export const MESSAGING_OWNER_PHONE = '+963930004418';
 
 /** The backend's one stdout line once everything answers: this prefix, then JSON. */
 export const READY_PREFIX = 'SHIFA_E2E_READY ';

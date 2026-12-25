@@ -20,6 +20,10 @@ AppointmentDetail _$AppointmentDetailFromJson(
       : DateTime.parse(json['cancelledAt'] as String),
   cancelledByName: json['cancelledByName'] as String?,
   clinicPhone: json['clinicPhone'] as String?,
+  confirmedVia: $enumDecodeNullable(
+    _$ConfirmedViaEnumMap,
+    json['confirmedVia'],
+  ),
   dayRefusal: $enumDecodeNullable(_$QueueDayRefusalEnumMap, json['dayRefusal']),
   doctor: AppointmentDoctor.fromJson(json['doctor'] as Map<String, dynamic>),
   end: DateTime.parse(json['end'] as String),
@@ -38,6 +42,7 @@ AppointmentDetail _$AppointmentDetailFromJson(
   queue: json['queue'] == null
       ? null
       : AppointmentQueue.fromJson(json['queue'] as Map<String, dynamic>),
+  reply: $enumDecodeNullable(_$AppointmentReplyEnumMap, json['reply']),
   room: json['room'] == null
       ? null
       : AppointmentRoom.fromJson(json['room'] as Map<String, dynamic>),
@@ -56,6 +61,7 @@ Map<String, dynamic> _$AppointmentDetailToJson(AppointmentDetail instance) =>
       'cancelledAt': instance.cancelledAt?.toIso8601String(),
       'cancelledByName': instance.cancelledByName,
       'clinicPhone': instance.clinicPhone,
+      'confirmedVia': instance.confirmedVia,
       'dayRefusal': instance.dayRefusal,
       'doctor': instance.doctor,
       'end': instance.end.toIso8601String(),
@@ -66,6 +72,7 @@ Map<String, dynamic> _$AppointmentDetailToJson(AppointmentDetail instance) =>
       'overbooked': instance.overbooked,
       'patient': instance.patient,
       'queue': instance.queue,
+      'reply': instance.reply,
       'room': instance.room,
       'source': instance.source,
       'start': instance.start.toIso8601String(),
@@ -81,9 +88,21 @@ const _$CancelReasonEnumMap = {
   CancelReason.other: 'other',
 };
 
+const _$ConfirmedViaEnumMap = {
+  ConfirmedVia.phone: 'phone',
+  ConfirmedVia.whatsapp: 'whatsapp',
+  ConfirmedVia.inPerson: 'in_person',
+  ConfirmedVia.patient: 'patient',
+};
+
 const _$QueueDayRefusalEnumMap = {
   QueueDayRefusal.notToday: 'not_today',
   QueueDayRefusal.outsideArrivalWindow: 'outside_arrival_window',
+};
+
+const _$AppointmentReplyEnumMap = {
+  AppointmentReply.cancelRequested: 'cancel_requested',
+  AppointmentReply.unclear: 'unclear',
 };
 
 const _$AppointmentSourceEnumMap = {

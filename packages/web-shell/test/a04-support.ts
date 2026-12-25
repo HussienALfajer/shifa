@@ -118,6 +118,8 @@ export function slotCard(n: number, time: string, extra: Partial<Card> = {}): Ca
     overbooked: false,
     source: 'phone',
     updatedAt: STAMP,
+    reply: null,
+    confirmedVia: null,
     ...extra,
   };
 }

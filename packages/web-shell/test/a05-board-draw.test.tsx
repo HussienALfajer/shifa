@@ -79,14 +79,14 @@ describe('newestCards', () => {
 });
 
 describe('this PC’s screen window', () => {
-  it('is «مغلقة» until it says hello, and «فتح الشاشة» opens it', async () => {
+  it('is «مغلقة» until it says hello, and «فتح النافذة» opens it', async () => {
     const opened = vi.spyOn(window, 'open').mockReturnValue(null);
     const root = await openBoard(boardApi());
     const strip = root.querySelector<HTMLElement>('[data-testid="queue-screens"]');
-    expect(strip?.textContent).toContain('شاشة هذا الجهاز');
+    expect(strip?.textContent).toContain('نافذة الاستقبال');
     expect(strip?.textContent).toContain('مغلقة');
     if (!strip) throw new Error('no strip');
-    await click(buttonNamed(strip, 'فتح الشاشة'));
+    await click(buttonNamed(strip, 'فتح النافذة'));
     expect(opened.mock.calls[0]?.[0]).toMatch(/^\/tv\?local=[0-9a-f-]{36}$/);
   });
 
@@ -95,6 +95,6 @@ describe('this PC’s screen window', () => {
     const strip = root.querySelector<HTMLElement>('[data-testid="queue-screens"]');
     if (!strip) throw new Error('no strip');
     expect(strip.textContent).toContain('مغلقة');
-    expect(hasButton(strip, 'فتح الشاشة')).toBe(false);
+    expect(hasButton(strip, 'فتح النافذة')).toBe(false);
   });
 });

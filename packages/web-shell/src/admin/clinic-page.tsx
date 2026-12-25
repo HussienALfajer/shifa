@@ -21,10 +21,11 @@ import {
   Tabs,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams } from '@tanstack/react-router';
+import { useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { LoadFailed } from '../account/load-failed.tsx';
 import { dayDate } from '../auth/dates.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { useShell } from '../providers.tsx';
 import { useText } from '../text.ts';
 import { PublicAddressCard } from './address-card.tsx';
@@ -41,10 +42,18 @@ import {
   useClinic,
 } from './data.ts';
 import { LimitsTab } from './limits-tab.tsx';
+import { MessagingTab } from './messaging-tab.tsx';
 import { OwnerCard } from './owner-card.tsx';
 import { SettingsTab } from './settings-tab.tsx';
 import { SupportTab } from './support-tab.tsx';
 import { UsageTab } from './usage-tab.tsx';
+
+/** The list opens on its selected tab: on a narrow screen the last ones lie out of sight. */
+function showSelected(list: HTMLElement | null): void {
+  list
+    ?.querySelector('[role="tab"][aria-selected="true"]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 
 interface Note {
   tone: 'success' | 'danger';
@@ -176,7 +185,10 @@ export function ClinicPage() {
   const text = useText();
   const params: Record<string, string | undefined> = useParams({ strict: false });
   const { data: clinic, isError, refetch } = useClinic(params['id'] ?? '');
-  const [tab, setTab] = useState('info');
+  const messaging = useMessagingText();
+  // «واتساب المنصة» opens a clinic at its messages (A-09-05).
+  const search: { tab?: string } = useSearch({ strict: false });
+  const [tab, setTab] = useState(search.tab ?? 'info');
   if (clinic === null) return <NotFound />;
   if (!clinic) {
     return (
@@ -202,13 +214,16 @@ export function ClinicPage() {
     >
       {/* A-02-08: the tabs of board `A02Clinic`; «العيادة» keeps the A-01-10 cards. */}
       <Tabs value={tab} onValueChange={setTab}>
-        <TabList aria-label={text('clinicTabs')}>
-          <Tab value="info">{text('clinicTabInfo')}</Tab>
-          <Tab value="limits">{text('clinicTabLimits')}</Tab>
-          <Tab value="settings">{text('clinicTabSettings')}</Tab>
-          <Tab value="support">{text('clinicTabSupport')}</Tab>
-          <Tab value="usage">{text('clinicTabUsage')}</Tab>
-        </TabList>
+        <div ref={showSelected} className="min-w-0">
+          <TabList aria-label={text('clinicTabs')}>
+            <Tab value="info">{text('clinicTabInfo')}</Tab>
+            <Tab value="limits">{text('clinicTabLimits')}</Tab>
+            <Tab value="settings">{text('clinicTabSettings')}</Tab>
+            <Tab value="support">{text('clinicTabSupport')}</Tab>
+            <Tab value="usage">{text('clinicTabUsage')}</Tab>
+            <Tab value="messages">{messaging('adminTab')}</Tab>
+          </TabList>
+        </div>
         <TabPanel value="info">
           <div className="grid max-w-(--shifa-width-140) gap-5">
             <SubscriptionCard clinic={clinic} />
@@ -227,6 +242,9 @@ export function ClinicPage() {
         </TabPanel>
         <TabPanel value="usage">
           <UsageTab clinicId={clinic.id} />
+        </TabPanel>
+        <TabPanel value="messages">
+          <MessagingTab clinicId={clinic.id} name={clinic.name} />
         </TabPanel>
       </Tabs>
     </AdminFrame>

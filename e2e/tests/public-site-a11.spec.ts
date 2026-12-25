@@ -1,6 +1,6 @@
 // Slice A-11a-03: a clinic's public page from the doctor's papers to a stranger's phone, on the real
-// backend (spec A-11a criteria 1–12, 42, 44, 45, 55 as seen on screen). The twenty-seventh seeded clinic
-// holds the A-05 world, whose doctor gives numbers all day; the eighth super admin decides. In
+// backend (spec A-11a criteria 1–12, 42, 44, 45, 55 as seen on screen). The thirtieth seeded clinic
+// holds the A-05 world, whose doctor gives numbers all day; the tenth super admin decides. In
 // order: (1) the doctor sends three papers and one comes back with a note; (2) sent again and
 // approved, they agree to appear; (3) the owner writes the branch's address and phone, publishes,
 // opens online booking and prints the poster; (4) a stranger reads the page and the doctor's page, with scripts
@@ -80,8 +80,8 @@ test.beforeAll(async ({ browser }) => {
     return context.newPage();
   };
   [owner, doctor, admin] = [await open(), await open(), await open()];
-  const clinic = seeded().clinics[27]?.owner;
-  if (!clinic) throw new Error('the twenty-seventh seeded clinic is missing');
+  const clinic = seeded().clinics[29]?.owner;
+  if (!clinic) throw new Error('the thirtieth seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);
@@ -285,7 +285,7 @@ test('(4) a stranger reads the page, scripts or none, on a slow phone', async ({
 });
 
 test('(5) the address moves, the old one leads on, and the owner stops the page', async () => {
-  const tenant = seeded().clinics[27]?.tenantId ?? '';
+  const tenant = seeded().clinics[29]?.tenantId ?? '';
   await admin.goto(`${urls().admin}/clinics/${tenant}`);
   await admin.getByRole('button', { name: 'غيّر العنوان' }).click();
   await admin.getByLabel('الاسم الجديد بالإنكليزية').fill(MOVED);
