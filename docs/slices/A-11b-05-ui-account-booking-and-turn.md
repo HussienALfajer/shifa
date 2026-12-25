@@ -32,6 +32,7 @@ Boards `A11bStart`, `A11bHome`, `A11bFamily`, `A11bSearch`, `A11bDoctor`, `A11bB
 - **`CachedNotifier.again()`** after a change, `refresh()` otherwise: an answer that was asked for before a change is never the last word.
 - **The health answers in the booking** stand behind the lock of «ملفي» when it is on; sharing them or not does not need them open.
 - **Uncaught errors** name their kind only in a release: the store's own errors quote what was being written.
+- **The APK's native code is compressed** and unpacked at install: the code reader (ML Kit) took the file for one ABI from 23 to 32.5 MB, over criterion 32. It costs room on the phone. Google's reader from Play services would be smaller, but it downloads its model at the first use, which is at the clinic's door.
 
 ## Differences from the drawings
 - The visit's length and the doctors' photos are not shown on the doctor's page: the public answers do not carry them there. Without favourites the search opens on the nearest doctors. Guests see no hearts.

@@ -53,6 +53,12 @@ android {
         localeFilters += listOf("ar", "en")
     }
 
+    packaging {
+        // Native code compressed in the APK and unpacked at install: with the code reader the file
+        // is otherwise over its 30 MB (criterion 32), and it is the download that people pay for.
+        jniLibs.useLegacyPackaging = true
+    }
+
     signingConfigs {
         if (signingPath != null) {
             create("release") {
