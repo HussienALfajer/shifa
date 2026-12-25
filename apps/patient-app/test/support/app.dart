@@ -63,6 +63,7 @@ class FakeApi implements HttpClientAdapter {
             'error': {'code': 'not_found', 'message': 'x'},
           },
         );
+    if (body is Uint8List) return ResponseBody.fromBytes(body, status);
     return ResponseBody.fromString(
       jsonEncode(body),
       status,

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/answers.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
-import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/data/papers/paper_repository.dart';
@@ -72,7 +71,10 @@ class PapersNotifier extends CachedNotifier<PaperList> {
         for (final paper in page.items)
           {
             'paper': plainJson(paper),
-            'part': _partOf(paper.personId, paper.clinicName).path,
+            'part': LinkPart(
+              personId: paper.personId,
+              linkId: paper.linkId,
+            ).path,
           },
       // A clinic that did not answer has not taken anything back.
       for (final doc in before)
@@ -90,19 +92,6 @@ class PapersNotifier extends CachedNotifier<PaperList> {
   static Future<List<String>> _opened(PatientStore store) async => [
     for (final doc in await store.docs(openedPaperKind)) doc.id,
   ];
-
-  /// The link a paper came by: its clinic's, among the person's.
-  StorePart _partOf(String personId, String clinicName) {
-    final person = ref.read(familyProvider).value?.person(personId);
-    final links = [
-      if (person != null)
-        for (final link in person.links)
-          if (link.clinicName == clinicName) link.id,
-    ];
-    return links.length == 1
-        ? LinkPart(personId: personId, linkId: links.single)
-        : PersonPart(personId);
-  }
 
   static Paper _paperOf(Json row) =>
       Paper.of(api.Paper.fromJson(row['paper']! as Json));
@@ -237,5 +226,6 @@ class PapersNotifier extends CachedNotifier<PaperList> {
   }
 
   /// Where an opened paper is kept.
-  StorePart partOf(Paper paper) => _partOf(paper.personId, paper.clinicName);
+  StorePart partOf(Paper paper) =>
+      LinkPart(personId: paper.personId, linkId: paper.linkId);
 }

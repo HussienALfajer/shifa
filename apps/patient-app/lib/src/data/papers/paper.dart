@@ -30,6 +30,7 @@ class Paper {
     required this.id,
     required this.kind,
     required this.personId,
+    required this.linkId,
     required this.clinicName,
     required this.day,
     this.title,
@@ -46,6 +47,7 @@ class Paper {
     kind: _kindOf(paper.kind),
     title: paper.title,
     personId: paper.personId,
+    linkId: paper.linkId,
     clinicName: paper.clinicName,
     doctorName: paper.doctorName,
     day: _dayOf(paper.date),
@@ -66,6 +68,10 @@ class Paper {
 
   /// Whose it is.
   final String personId;
+
+  /// The link to that person's chart: what the phone keeps of the paper goes
+  /// with it.
+  final String linkId;
 
   /// Where it was issued.
   final String clinicName;
@@ -196,6 +202,7 @@ class OpenedPaper {
       kind: _kindOf(detail.kind),
       title: detail.title,
       personId: detail.personId,
+      linkId: detail.linkId,
       clinicName: detail.clinicName,
       doctorName: detail.doctorName,
       day: _dayOf(detail.date),

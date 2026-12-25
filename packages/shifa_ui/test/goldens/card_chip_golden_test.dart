@@ -67,6 +67,21 @@ void main() {
             ),
           ],
         ),
+        'removable · disabled': Wrap(
+          spacing: 8,
+          children: [
+            ShifaChip.removable(
+              label: 'بنسلين',
+              removeLabel: 'أزل بنسلين',
+              onRemoved: () {},
+            ),
+            const ShifaChip.removable(
+              label: 'ربو',
+              removeLabel: 'أزل ربو',
+              onRemoved: null,
+            ),
+          ],
+        ),
       },
     );
   });

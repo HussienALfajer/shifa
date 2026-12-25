@@ -211,7 +211,9 @@ class _PapersState extends ConsumerState<_Papers> {
                 for (final paper in ofDay)
                   _PaperRow(
                     paper: paper,
-                    needsConnection: !online && !kept.contains(paper.id),
+                    // A void one says that it is void, before anything else.
+                    needsConnection:
+                        !online && !paper.cancelled && !kept.contains(paper.id),
                     whose: whose?.person(paper.personId)?.name.given,
                   ),
               ],

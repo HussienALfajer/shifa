@@ -114,9 +114,13 @@ class ShifaChip extends StatelessWidget {
                     SizedBox(width: spacing.space1),
                   ],
                   Flexible(
-                    child: Text(
-                      label,
-                      style: shifa.typography.labelSm.copyWith(color: fg),
+                    child: ExcludeSemantics(
+                      // Its name says the word with what a press does to it.
+                      excluding: removable,
+                      child: Text(
+                        label,
+                        style: shifa.typography.labelSm.copyWith(color: fg),
+                      ),
                     ),
                   ),
                   if (removable) ...[

@@ -129,16 +129,21 @@ class _Medicine extends StatelessWidget {
       child: Stacked(
         gap: shifa.spacing.space1,
         children: [
-          Text(
-            [line.name, ?line.strength].join('\n'),
-            // A medicine's name reads left to right; it stands where the
-            // Arabic line begins.
-            textDirection: _latin(line.name)
-                ? TextDirection.ltr
-                : TextDirection.rtl,
-            textAlign: TextAlign.right,
-            style: shifa.typography.titleMd.copyWith(
-              color: shifa.colors.textDefault,
+          // Large already: at twice the size a name would break inside a word,
+          // which a pharmacist may misread.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Text(
+              [line.name, ?line.strength].join('\n'),
+              // A medicine's name reads left to right; it stands where the
+              // Arabic line begins.
+              textDirection: _latin(line.name)
+                  ? TextDirection.ltr
+                  : TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: shifa.typography.titleMd.copyWith(
+                color: shifa.colors.textDefault,
+              ),
             ),
           ),
           Say([?line.form, line.directions].join(' · ')),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/opened_paper.dart';
 import 'package:patient_app/src/app/papers.dart';
@@ -53,6 +54,9 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
   /// The phone could not draw what arrived whole.
   bool _unreadable = false;
 
+  /// What the list said of it, also once it has left the list: whom to ask.
+  Paper? _listed;
+
   void _cannotDraw() => setState(() => _unreadable = true);
 
   @override
@@ -67,8 +71,9 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
             .firstOrNull,
       ),
     );
+    _listed = listed ?? _listed;
     final opened = view.paper;
-    final paper = opened?.paper ?? listed;
+    final paper = opened?.paper ?? _listed;
     final title = paper == null
         ? words.patientFileTitle
         : words.paperTitle(paper);
@@ -77,7 +82,14 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       return AppPage(
         title: title,
         fallback: Routes.file,
-        children: [_Trouble(trouble, view, onRetry: _again)],
+        children: [
+          _Trouble(
+            trouble,
+            error: view.error,
+            phone: opened?.clinicPhone ?? _clinicPhone(paper),
+            onRetry: _again,
+          ),
+        ],
       );
     }
     if (opened == null || (opened.file != null && view.bytes == null)) {
@@ -124,6 +136,18 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       body: NearView(child: _document(opened, view)),
     );
   }
+
+  /// By the link the paper came through.
+  String? _clinicPhone(Paper? paper) => paper == null
+      ? null
+      : ref
+            .read(familyProvider)
+            .value
+            ?.person(paper.personId)
+            ?.links
+            .where((link) => link.id == paper.linkId)
+            .firstOrNull
+            ?.clinicPhone;
 
   Widget _document(OpenedPaper opened, PaperView view) {
     final words = context.words;
@@ -322,10 +346,18 @@ class _Fetching extends StatelessWidget {
 
 /// Why a paper is not shown, and what can be done about it.
 class _Trouble extends ConsumerWidget {
-  const new(this.trouble, this.view, {required this.onRetry});
+  const new(
+    this.trouble, {
+    required this.error,
+    required this.phone,
+    required this.onRetry,
+  });
 
   final PaperTrouble trouble;
-  final PaperView view;
+  final AppError? error;
+
+  /// The clinic's, when it is known.
+  final String? phone;
   final Future<void> Function() onRetry;
 
   @override
@@ -337,7 +369,7 @@ class _Trouble extends ConsumerWidget {
     );
     switch (trouble) {
       case PaperTrouble.withdrawn || PaperTrouble.gone:
-        final phone = view.paper?.clinicPhone;
+        final phone = this.phone;
         return ShifaEmptyState(
           glyph: ShifaGlyphs.eyeOff,
           title: words.patientFileGoneTitle,
@@ -369,7 +401,10 @@ class _Trouble extends ConsumerWidget {
           action: again,
         );
       case PaperTrouble.failed:
-        return FailedNotice(error: view.error!, onRetry: onRetry);
+        return FailedNotice(
+          error: error ?? const ServerError(),
+          onRetry: onRetry,
+        );
     }
   }
 
