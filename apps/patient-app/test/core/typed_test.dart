@@ -56,8 +56,8 @@ void main() {
       );
     }
     expect(
-      mobileNumber('0500 000 01 23', PhoneCountry.turkiye),
-      '+905000000123',
+      mobileNumber('0532 000 01 23', PhoneCountry.turkiye),
+      '+905320000123',
     );
     for (final typed in ['0930012', '0212123456', '', '09300001234']) {
       expect(mobileNumber(typed, PhoneCountry.syria), isNull, reason: typed);

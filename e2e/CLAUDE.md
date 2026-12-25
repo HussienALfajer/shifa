@@ -12,7 +12,7 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 - `support/app.ts`: the patient app's requests; the PDF service is a stand-in.
 - `support/look.ts`: axe in light and dark; `E2E_SHOTS` adds pictures. `tests/account-clinics.spec.ts` (A-01-10), `admin-clinic-tabs.spec.ts` (A-02-08), `admin-console.spec.ts` (A-02-09): super admins 3, 5, 6.
 - `tests/team-branches.spec.ts`: super admin 4.
-- `entry-path.spec.ts`: five, shared contexts, in turn: (5) the second super admin enrols, (1)–(4) build on it. `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, then in this order: `a05-board`, `a05-doctor`, `a05-offline`, `a05-after-sync`, `a06-setup`, `a06-pay`, `a06-account`, `a06-drawer`, `a06-offline`, `a07-visit`, `a07-care`, `a07-chart`, `a07-files`, `a07-offline`, `a08-prescription`, `a08-printing`, `a08-bundles`, `a08-reports`, `a12-reports`, `a10-voice`, `a09-messages` (29th; super admin 9), `public-site-a11` (admin 10), `a10-settings` (admin 11), `a12-statements`, `a12-export` (33rd; admin 12), `a09-reception`, `public-booking-a11` (admin 13), `patient-app-a11` (admin 14), `patient-app-a11b05`.
+- `entry-path.spec.ts`: five, shared contexts, in turn: (5) the second super admin enrols, (1)–(4) build on it. `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, then in this order: `a05-board`, `a05-doctor`, `a05-offline`, `a05-after-sync`, `a06-setup`, `a06-pay`, `a06-account`, `a06-drawer`, `a06-offline`, `a07-visit`, `a07-care`, `a07-chart`, `a07-files`, `a07-offline`, `a08-prescription`, `a08-printing`, `a08-bundles`, `a08-reports`, `a12-reports`, `a10-voice`, `a09-messages` (29th; super admin 9), `public-site-a11` (admin 10), `a10-settings` (admin 11), `a12-statements`, `a12-export` (33rd; admin 12), `a09-reception`, `public-booking-a11` (admin 13), `patient-app-a11b05`, `patient-app-a11` (admin 15).
 - Clinic web: `localhost`, admin: `127.0.0.1`.
 
 ## Rules
@@ -22,7 +22,7 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 - A journey checks what a person sees (headings, `data-testid` hooks); keep them or update it. Sign-in has `sign-in-reason` with `data-reason` and `sign-in-error` with `data-code`; enrolment opens on «ثبّت تطبيق المصادقة»; locks carry `data-testid="lock"` with `data-code`.
 
 ## Commands
-- `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium: `playwright install chromium`).
+- `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium).
 - `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s screens for the drawings.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `test-results/`.
 - The apps by hand on the real backend: `tail -f /dev/null | node e2e/scripts/backend.ts`.

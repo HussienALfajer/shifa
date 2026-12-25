@@ -33,10 +33,10 @@ export interface Seeded {
   exportAdmin: SeededPerson;
   /** A thirteenth super admin, for the A-11a-05 journeys: verifies doctors, links the number. */
   bookingAdmin: SeededPerson;
-  /** A fourteenth super admin, for the A-11b-06 journeys: links the platform's number. */
-  patientsAdmin: SeededPerson;
   /** The A-11b-05 journeys': verifies the doctor, links the platform's number. */
   turnsAdmin: SeededPerson;
+  /** The A-11b-06 journeys': links the platform's number. */
+  patientsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

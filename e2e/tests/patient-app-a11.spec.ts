@@ -163,7 +163,7 @@ test.beforeAll(async ({ browser }) => {
   };
   [owner, doctor, desk] = [await open(), await open(), await open()];
   const admin = await open();
-  const clinic = seeded().clinics[35]?.owner;
+  const clinic = seeded().clinics[36]?.owner;
   if (!clinic) throw new Error('the clinic of the patient app is missing');
   const activate = async (page: Page, link: string) => {
     await page.goto(`${urls().clinic}/sign-in`);

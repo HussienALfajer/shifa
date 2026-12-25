@@ -692,6 +692,14 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A doctor without the right to book cannot plan a follow-up in the visit:** the card follows the visit's `book_follow_up`; the server would accept it with `clinical.notes.write`.
 - **A phone in a message's text:** the plus sign may stand on the other side in an Arabic sentence; isolate it when the wordings are next versioned.
 
+## From slice A-11b-05 (the patient app's screens)
+- **Links that open the app without a question** (criterion 14): the site serves `/.well-known/assetlinks.json` with the `applicationId` and the fingerprint of the signing key, once the owner has settled both (OD-285). Until then Android opens them in the browser unless the patient chooses the app.
+- **«توقف الدور»** is final for the day in the API, drawn as a pause that goes on: the owner chooses which it is.
+- **Data drawn and not in the API:** the floor of the room in the live turn, the condition of a free review, the visit's length, the number and time of arrival on a day off, the phone's name as people know it (Android gives the maker's code). «لم يحضر» stands among the past ones without its own look.
+- **ML Kit** (the code reader) may report its own use to Google: it reads the screen's code only, on the phone. Name it in the privacy text, or read with another library.
+- **Proving a new number or a deletion starts over** when Android stops the app in between; signing in goes on.
+- **The system's own copy of a push** stands without buttons when the phone does not let the app wake; a newer one does not remove it.
+
 ## From slice A-11b-06 (the medical file and the clinic's side)
 - **The lock's five minutes follow the phone's clock** (security review): whoever holds the unlocked phone can set it back. Android's `elapsedRealtime` would not follow.
 - **Two clinics of one name:** while one of them does not answer, a paper the other took back stays in the list until it is opened; `unavailable` names clinics without an id.

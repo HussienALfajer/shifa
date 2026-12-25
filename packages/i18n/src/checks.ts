@@ -25,6 +25,7 @@ export const LATIN_ALLOWED: readonly string[] = [
   'publicBooking.personLine',
   'publicBooking.place',
   'publicBooking.typeMinutes',
+  'patientApp.bookedAt',
   'publicPage.checkOfBranch',
   'publicPage.feeItem',
   'publicPage.listComma',
