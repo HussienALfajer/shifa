@@ -10,6 +10,9 @@ abstract interface class Phone {
   /// The Android API level; null when it is not known.
   int? get sdk;
 
+  /// «Samsung SM-A155F»: how the phone is told apart in «أجهزتي».
+  String get model;
+
   /// Opens this app's page in the phone's app store; false when there is none.
   Future<bool> openAppStore();
 
@@ -22,6 +25,7 @@ class ThisPhone implements Phone {
   const new _({
     required this.appVersion,
     required this.sdk,
+    required this.model,
     required this._package,
   });
 
@@ -29,17 +33,22 @@ class ThisPhone implements Phone {
 
   /// Asks Android about this installation.
   static Future<ThisPhone> read() async {
-    final (info, sdk) = await (PackageInfo.fromPlatform(), _readSdk()).wait;
+    final (info, sdk, model) = await (
+      PackageInfo.fromPlatform(),
+      _ask<int>('sdk'),
+      _ask<String>('model'),
+    ).wait;
     return ThisPhone._(
       appVersion: info.version,
       sdk: sdk,
+      model: model ?? 'Android',
       package: info.packageName,
     );
   }
 
-  static Future<int?> _readSdk() async {
+  static Future<T?> _ask<T>(String what) async {
     try {
-      return await _channel.invokeMethod<int>('sdk');
+      return await _channel.invokeMethod<T>(what);
     } on PlatformException {
       return null;
     } on MissingPluginException {
@@ -52,6 +61,9 @@ class ThisPhone implements Phone {
 
   @override
   final int? sdk;
+
+  @override
+  final String model;
 
   final String _package;
 
