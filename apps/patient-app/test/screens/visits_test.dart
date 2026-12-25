@@ -317,6 +317,23 @@ void main() {
       expect(app.socket.tokens, hasLength(2));
     });
 
+    testWidgets('stands still for now, and goes on by itself', (tester) async {
+      final app = visitsApp(
+        turn: turnNow({
+          'state': 'stopped',
+          'expectedAt': null,
+          'allowed': ['cancel'],
+        }),
+      );
+      await app.pump(tester, at: Routes.turn(reemToday));
+      expect(find.text('متوقف مؤقتًا'), findsOneWidget);
+      expect(find.text('توقف الدور مؤقتًا'), findsOneWidget);
+      expect(find.text('ألغِ الرقم'), findsOneWidget);
+      answerTurn(app, turnNow());
+      await pass(tester, const Duration(seconds: 20));
+      expect(find.text('توقف الدور مؤقتًا'), findsNothing);
+    });
+
     testWidgets('is told when to tell', (tester) async {
       final app = visitsApp(turn: turnNow());
       app.api.answers['PUT $appointmentsPath/$reemToday/alerts'] = (

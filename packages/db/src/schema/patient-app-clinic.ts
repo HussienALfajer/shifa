@@ -188,6 +188,8 @@ export const APP_NEWS_KINDS = [
   'turn_called',
   // Silent: takes «تفضّل» away once the turn passed
   'turn_over',
+  // The clinic had stopped the queue, and it goes on (OD-297)
+  'turn_back',
   'leave_now',
   'paper_ready',
   'access_changed',
@@ -239,7 +241,7 @@ export const appNews = pgTable(
       sql`${t.kind} in (${words(APP_NEWS_KINDS)})
         and num_nonnulls(${t.appointmentId}, ${t.releaseId}, ${t.linkId}, ${t.queueId}) = 1
         and (${t.queueId} is not null) = (${t.kind} = 'turn')
-        and (${t.appointmentId} is not null) = (${t.kind} in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))
+        and (${t.appointmentId} is not null) = (${t.kind} in ('turn_near', 'turn_called', 'turn_over', 'turn_back', 'leave_now'))
         and (${t.releaseId} is not null) = (${t.kind} = 'paper_ready')
         and (${t.ahead} is not null) <= (${t.kind} = 'turn_near')
         and ${t.expiresAt} > ${t.createdAt}`,

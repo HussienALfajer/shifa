@@ -3165,6 +3165,12 @@ abstract class AppWords {
   /// **'افتح التطبيق لتراه.'**
   String get patientAppNoticeAccessText;
 
+  /// patientApp.noticeBack
+  ///
+  /// In ar, this message translates to:
+  /// **'{named, select, yes {{name}: عاد الدور بعد توقفه} other {عاد الدور بعد توقفه}}'**
+  String patientAppNoticeBack({required String name, required String named});
+
   /// patientApp.noticeBookAgain
   ///
   /// In ar, this message translates to:
@@ -5031,14 +5037,14 @@ abstract class AppWords {
   /// patientApp.stoppedText
   ///
   /// In ar, this message translates to:
-  /// **'اعتذرت العيادة عن بقية الدور. احجز يومًا آخر أو اتصل بها.'**
+  /// **'أوقفت العيادة الدور الآن. ننبّهك حين يعود.'**
   String get patientAppStoppedText;
 
   /// patientApp.stoppedTitle
   ///
   /// In ar, this message translates to:
-  /// **'توقف دور {doctor} اليوم'**
-  String patientAppStoppedTitle({required String doctor});
+  /// **'توقف الدور مؤقتًا'**
+  String get patientAppStoppedTitle;
 
   /// patientApp.suitsMe
   ///
@@ -5367,7 +5373,7 @@ abstract class AppWords {
   /// patientApp.turnStopped
   ///
   /// In ar, this message translates to:
-  /// **'توقف الدور'**
+  /// **'متوقف مؤقتًا'**
   String get patientAppTurnStopped;
 
   /// patientApp.turnThen

@@ -18,7 +18,7 @@ import {
   isWaiting,
   occurrencesById,
 } from '../appointments/index.ts';
-import { roomRefs, todayIn } from '../scheduling/index.ts';
+import { roomRefs, shiftsOf, todayIn } from '../scheduling/index.ts';
 import type { Reach } from './access.ts';
 import { type Board, buildBoard } from './board.ts';
 import { branchRooms, pickRoom } from './call-facts.ts';
@@ -30,6 +30,7 @@ import {
   occurrenceOfRow,
   occurrencesOn,
 } from './day.ts';
+import { turnHours } from './turn-hours.ts';
 
 const ALL: Reach = { reach: 'all', me: null, visible: null };
 const MINUTE = 60_000;
@@ -158,13 +159,16 @@ export async function myTurn(
   const calls = status === 'in_room' ? await callsOf(tx, row.id) : [];
   const state = await stateNow(tx, { tenantId, row, status, calls, now }, of);
   const before = state === 'before_arrival';
+  // A queue that stands still keeps its order.
+  const comes = before || state === 'waiting' || state === 'stopped';
+  const ahead = comes ? aheadOf(of, row) : null;
   const delay = card?.delay ?? null;
   return {
     state,
     now: card?.inRoom?.ticketNumber ?? null,
     yours: entry?.ticketNumber ?? row.queueNumber,
-    ahead: before || state === 'waiting' ? aheadOf(of, row) : null,
-    aheadEstimated: before && aheadOf(of, row) !== null,
+    ahead,
+    aheadEstimated: ahead !== null && status !== 'waiting',
     startsAt: (row.queueExpectedAt ?? row.startsAt).toISOString(),
     expectedAt:
       state === 'waiting'
@@ -204,12 +208,11 @@ async function stateNow(
     return now.getTime() < until ? 'called' : 'in_room';
   }
   if (status !== 'booked' && status !== 'confirmed' && status !== 'waiting') return STATES[status];
-  // Of a time the clinic gave outside the hours, nothing was taken away.
-  if (row.overbooked) return STATES[status];
-  const shifts = await occurrencesOn(tx, tenantId, row.memberId, row.branchId, zone, o.date);
-  if (shifts.some((s) => s.queueId === o.queueId)) return STATES[status];
-  // The shift was taken away after the booking: the day, or what was left of it.
-  return shifts.length > 0 || now >= o.start ? 'stopped' : 'day_off';
+  const { memberId, branchId } = row;
+  const shifts = await occurrencesOn(tx, tenantId, memberId, branchId, zone, o.date);
+  const planned = await shiftsOf(tx, memberId, branchId, zone, [o.date], true);
+  const isListed = shifts.some((s) => s.queueId === o.queueId);
+  return turnHours(row, { shifts, planned, isListed }, now).off ?? STATES[status];
 }
 
 /** The call and its recalls, oldest first. */

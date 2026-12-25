@@ -15,7 +15,7 @@ import type {
   UpdateScheduleExceptionRequest,
 } from '@shifa/contracts';
 import { EXCEPTION_RULES, exceptionIssues } from '@shifa/contracts';
-import { branch, roleAssignment, scheduleException, type Tx } from '@shifa/db';
+import { type branch, scheduleException, type Tx } from '@shifa/db';
 import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
@@ -39,8 +39,9 @@ import {
   rowFields,
 } from './exception-store.ts';
 import { previewOf, resolvedView } from './exception-views.ts';
+import { assertLeaveReach } from './leave-reach.ts';
 import { datesBetween } from './resolve.ts';
-import { managesAny, ownsAnywhere, reachIn, type ScheduleAccess } from './schedule-access.ts';
+import { ownsAnywhere, reachIn, type ScheduleAccess } from './schedule-access.ts';
 import {
   doctorsOf,
   findBranchRow,
@@ -49,6 +50,7 @@ import {
   memberOfUser,
 } from './schedule-store.ts';
 import { assertFresh, nextStamp } from './setup-store.ts';
+import { TURNS_PORT, type TurnsPort } from './turns-port.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from './zone.ts';
 
 type BranchRow = typeof branch.$inferSelect;
@@ -65,6 +67,7 @@ export class ExceptionsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
+    @Inject(TURNS_PORT) private readonly turns: TurnsPort,
   ) {}
 
   list(
@@ -127,7 +130,9 @@ export class ExceptionsService {
     return this.tenants.run(scope, async (tx) => {
       const moving = exceptionScope(input.kind, memberOf(input), input.branchId);
       const before = await this.bookings.needsMoving(tx, moving);
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const row = await this.#insert(tx, scope, access, input, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return {
         ...(await exceptionView(tx, row, affectedBy(after))),
@@ -179,7 +184,7 @@ export class ExceptionsService {
           throw new NotFoundException();
         }
         if (!(await isDoctorOf(tx, memberId, home.id))) throw new NotFoundException();
-        if (input.kind === 'leave') await this.#assertLeaveReach(tx, scope, access, memberId);
+        if (input.kind === 'leave') await assertLeaveReach(tx, scope, access, memberId);
         await lockDoctor(tx, scope.tenantId, memberId);
       }
       // Nothing starts in the past (review, non-blocking 4); «غياب طارئ اليوم» starts today.
@@ -301,6 +306,7 @@ export class ExceptionsService {
         start: fields.startMinute,
         end: fields.endMinute,
       });
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const [row] = await tx
         .update(scheduleException)
         .set({
@@ -312,6 +318,7 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_edited', row, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return { row, before, after };
     }
@@ -332,6 +339,7 @@ export class ExceptionsService {
         current.row.branchId ?? '',
       );
       const before = await this.bookings.needsMoving(tx, moving);
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const at = nextStamp(this.clock.now(), current.row.updatedAt);
       const [row] = await tx
         .update(scheduleException)
@@ -340,6 +348,7 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_removed', row, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return {
         ...(await exceptionView(tx, row)),
@@ -395,7 +404,7 @@ export class ExceptionsService {
     if (!row) throw new NotFoundException();
     if (row.kind === 'leave') {
       if (row.memberId === null) throw new NotFoundException();
-      await this.#assertLeaveReach(tx, scope, access, row.memberId);
+      await assertLeaveReach(tx, scope, access, row.memberId);
     } else {
       const reach = reachIn(access, row.branchId ?? '');
       if (row.kind === 'closure' && reach !== 'all') throw new ApiError(403, 'forbidden');
@@ -410,39 +419,5 @@ export class ExceptionsService {
     if (row.dateTo < today) throw new ApiError(409, 'exception_past');
     await assertFresh(tx, row, expected);
     return { row, today };
-  }
-
-  /**
-   * A leave holds in every branch, so it is the doctor's own, or set by a manager of every active
-   * branch where the doctor works: a clinic-wide doctor's by a clinic-wide manager (security
-   * review M1). A manager of only some of them: 403 `branch_not_held`; anyone else: 404.
-   */
-  async #assertLeaveReach(
-    tx: Tx,
-    scope: RequestScope,
-    access: ScheduleAccess,
-    memberId: string,
-  ): Promise<void> {
-    if (ownsAnywhere(access) && (await memberOfUser(tx, scope.userId)) === memberId) return;
-    if (access.all === null) return;
-    const roles = await tx
-      .select({ branchId: roleAssignment.branchId })
-      .from(roleAssignment)
-      .leftJoin(branch, eq(branch.id, roleAssignment.branchId))
-      .where(
-        and(
-          eq(roleAssignment.membershipId, memberId),
-          eq(roleAssignment.role, 'doctor'),
-          isNull(branch.archivedAt),
-        ),
-      );
-    const clinicWide = roles.some((r) => r.branchId === null);
-    const branches = roles.flatMap((r) => (r.branchId ? [r.branchId] : []));
-    const every = !clinicWide && branches.length > 0 && branches.every((b) => access.all?.has(b));
-    if (every) return;
-    if (clinicWide ? access.all.size > 0 : managesAny(access, branches)) {
-      throw new ApiError(403, 'branch_not_held');
-    }
-    throw new NotFoundException();
   }
 }

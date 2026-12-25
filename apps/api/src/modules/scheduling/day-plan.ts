@@ -64,13 +64,17 @@ export async function exceptionsFor(
     );
 }
 
-/** The doctor's resolved shifts in the branch on `dates` (ascending, ≤ 31). */
+/**
+ * The doctor's resolved shifts in the branch on `dates` (ascending, ≤ 31). `planned`: as they were
+ * meant, before any leave or closure.
+ */
 export async function shiftsOf(
   tx: Tx,
   memberId: string,
   branchId: string,
   zone: string,
   dates: readonly string[],
+  planned = false,
 ): Promise<ResolvedShift[]> {
   const first = dates[0];
   const last = dates.at(-1);
@@ -79,7 +83,7 @@ export async function shiftsOf(
   const weeks = row ? ((await weeksOf(tx, [row.id])).get(row.id) ?? []) : [];
   const exceptions = (await exceptionsFor(tx, memberId, branchId, first, last))
     .map(resolverException)
-    .filter((e): e is ResolverException => e !== null);
+    .filter((e): e is ResolverException => e !== null && (!planned || e.kind === 'extra'));
   return resolveShifts({
     weeks: weeks.map((w) => ({
       from: w.row.effectiveFrom,

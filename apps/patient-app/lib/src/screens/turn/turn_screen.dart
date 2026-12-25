@@ -88,7 +88,9 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
       onMoved: _moved,
       child: switch (turn.state) {
         TurnState.called => TurnCalled(item, turn, title: _title(item)),
-        TurnState.coming || TurnState.waiting => _moving(item, turn, loaded),
+        TurnState.coming ||
+        TurnState.waiting ||
+        TurnState.stopped => _moving(item, turn, loaded),
         _ => TurnEnded(item, turn, title: _title(item)),
       },
     );
@@ -180,6 +182,16 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
     final arrived = turn.state == TurnState.waiting;
     final ahead = turn.ahead;
     final delay = turn.delay;
+    if (turn.state == TurnState.stopped) {
+      return [
+        ShifaNotice(
+          tone: ShifaStatusTone.warning,
+          glyph: ShifaGlyphs.clock,
+          title: words.patientAppStoppedTitle,
+          text: words.patientAppStoppedText,
+        ),
+      ];
+    }
     return [
       if (turn.arrival == Arrival.undone && !arrived)
         ShifaNotice(

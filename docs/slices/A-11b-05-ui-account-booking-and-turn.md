@@ -35,11 +35,17 @@ Boards `A11bStart`, `A11bHome`, `A11bFamily`, `A11bSearch`, `A11bDoctor`, `A11bB
 - **An older account that is still open on another phone** opens here a day after reception agreed (OD-296). The app keeps what it asked for in the store, goes on with it at each start, and says the hour, or that the other phone used it.
 - **The APK's native code is compressed** and unpacked at install: the code reader (ML Kit) took the file for one ABI from 23 to 32.5 MB, over criterion 32. It costs room on the phone. Google's reader from Play services would be smaller, but it downloads its model at the first use, which is at the clinic's door.
 
+## After the merge: a stopped queue may go on (OD-297)
+- A leave or closure of the day stops the turns whose time it covers, for as long as it lasts (`queue/turn-hours.ts`). They keep their number and place, and go on when it ends or is taken back. When the shift is over without the doctor, the day is off.
+- The phones with the turn open look again at once, and «عاد الدور بعد توقفه» (`turn_back`) is told once: when the leave is taken back, or at its known end.
+- The screen is the drawn one. Its words leave out the reason, which a leave holds for the clinic alone. The clinics' site says the same and keeps the patient's right to cancel.
+- Migration `20261225101421_a11_turn_back` (expand): one more kind in the check of `app_news`. Rollback: the former check, once no such row waits (an hour at most after its time).
+
 ## Differences from the drawings
 - The visit's length and the doctors' photos are not shown on the doctor's page: the public answers do not carry them there. Without favourites the search opens on the nearest doctors. Guests see no hearts.
 - Papers on the home are a count until A-11b-06. The file tab says that it is not there yet.
 - The turn's notice has Android's own progress bar in place of the ten cells. The privacy row names the text's version. The battery guide also has «Oppo». Deleting asks once more before it is sent, and signing out warns of changes that still wait.
-- The day an older account waits (OD-296) was not drawn: it uses the components of «تعذّر» and waits for the owner's look.
+- The day an older account waits (OD-296) was not drawn: it uses the components of «تعذّر», and the owner approved it on 2026-12-25.
 - A drawn state without data in the API is in the backlog («From slice A-11b-05»).
 
 ## Evidence

@@ -48,6 +48,9 @@ enum InboxEvent {
   /// «تفضّل».
   called('turn_called'),
 
+  /// The queue had stopped and goes on.
+  turnBack('turn_back'),
+
   /// Time to leave the house.
   leaveNow('leave_now'),
 
