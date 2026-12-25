@@ -3,6 +3,7 @@
 export type {
   AppointmentsKey,
   BillingKey,
+  ClinicAppKey,
   ClinicalKey,
   ClinicalSetupKey,
   ClinicExportKey,

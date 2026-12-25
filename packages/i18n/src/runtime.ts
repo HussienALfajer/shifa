@@ -8,6 +8,8 @@ import type { CommonKey, Namespace } from '../generated/keys.ts';
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 // A-06-10: the billing screens' words.
 import billing from './locales/ar/billing.json' with { type: 'json' };
+// A-11b-06: the clinic's side of the patient app: «حساب المريض», what a patient sees, its settings.
+import clinicApp from './locales/ar/clinicApp.json' with { type: 'json' };
 // A-07-11: the visit, its addenda and «عباراتي».
 import clinical from './locales/ar/clinical.json' with { type: 'json' };
 // A-07-15: «الإعدادات السريرية» and admin web's «القوائم السريرية».
@@ -64,6 +66,7 @@ const RESOURCES = {
   ar: {
     appointments,
     billing,
+    clinicApp,
     clinicExport,
     clinical,
     clinicalSetup,

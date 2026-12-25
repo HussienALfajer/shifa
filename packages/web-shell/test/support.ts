@@ -95,6 +95,10 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
       }
       // The member's own key of what the device keeps (A-07-16); a page asks once per session.
       if (path === '/api/me/device-key') return Promise.resolve(deviceKeyOf(api.session));
+      // Every chart asks who follows it from the app (A-11b-06): nobody, for a member without the key.
+      if (path.endsWith('/app-links')) {
+        return Promise.resolve(json(200, { linked: false, count: null, card: null }));
+      }
       return Promise.resolve(json(200, { clinics: [] }));
     },
   };
