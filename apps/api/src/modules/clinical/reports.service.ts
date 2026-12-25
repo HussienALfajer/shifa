@@ -26,7 +26,6 @@ import { type ClinicalChart, MemberLimit } from '../patients/index.ts';
 import { signal } from '../realtime/index.ts';
 import { memberOfUser, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
-import { alertsOf } from './alerts.ts';
 import { auditedRead, writableRecord } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { writeDocument } from './document-issue.ts';
@@ -64,6 +63,7 @@ import {
   replacementReport,
   touchReport,
 } from './reports-store.ts';
+import { alertsWith } from './told-by-patient.ts';
 import { type ClinicalWho, mayWrite, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
 import { writeView } from './visit-view.ts';
@@ -198,7 +198,13 @@ export class ReportsService {
       const answer = {
         report,
         patient: headOf(chart, today),
-        alerts: alertsOf(this.lists, await activeHistory(tx, chart.id), today),
+        alerts: await alertsWith(
+          tx,
+          this.lists,
+          chart.id,
+          await activeHistory(tx, chart.id),
+          today,
+        ),
         page: {
           ...frozen,
           number: null,

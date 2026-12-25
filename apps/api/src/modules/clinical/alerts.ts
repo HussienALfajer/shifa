@@ -54,11 +54,15 @@ const ORDER: Readonly<Record<AlertChip['kind'], number>> = {
 };
 const rank = ({ kind, severity }: AlertChip) => (severity === 'critical' ? 0 : ORDER[kind]);
 
-/** The chips of a chart whose active history is `rows`, on `today`. */
+/**
+ * The chips of a chart whose active history is `rows`, on `today`. `saidNone`: the patient said «لا
+ * يوجد» of allergies, which records nothing: the chip says who said it.
+ */
 export function alertsOf(
   lists: DiagnosisLists,
   rows: readonly HistoryRow[],
   today: string,
+  saidNone: boolean,
 ): AlertChip[] {
   const chips = rows.flatMap((row) => chipOf(lists, row, today) ?? []);
   if (!rows.some((r) => r.type === 'allergy')) {
@@ -71,7 +75,7 @@ export function alertsOf(
             severity: 'none',
             label: null,
             detail: null,
-            source: null,
+            source: saidNone ? 'self_reported' : null,
             historyItemId: null,
           },
     );
@@ -106,7 +110,8 @@ export function fileOf(
         severity: r.fields.severity ?? null,
         source: r.source,
       })),
-    noKnownAllergy: rows.some((r) => r.type === 'no_known_allergy'),
+    noKnownAllergy:
+      rows.some((r) => r.type === 'no_known_allergy') && !rows.some((r) => r.type === 'allergy'),
     chronic: rows
       .filter((r) => r.type === 'chronic')
       .map((r) => ({

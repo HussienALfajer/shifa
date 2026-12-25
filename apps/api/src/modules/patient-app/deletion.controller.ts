@@ -51,9 +51,11 @@ export class AccountDeletionController {
   @Post('proof')
   async prove(
     @CurrentPatient() patient: PatientPrincipal,
+    @Body() body: RequestBody<typeof patientDeletionProof>,
     @ClientRequest() request: RequestMeta,
   ): Promise<PhoneProof> {
-    const { proof, cookie } = await this.deletions.prove(patient, proofRequest(request));
+    const asked = proofRequest(request);
+    const { proof, cookie } = await this.deletions.prove(patient, body.way, asked);
     setProofCookie(request, cookie);
     return proof;
   }
@@ -104,7 +106,7 @@ export class WebDeletionController {
     @Body() body: RequestBody<typeof webDeletionStart>,
     @ClientRequest() request: RequestMeta,
   ): Promise<PhoneProof> {
-    const { proof, cookie } = await this.deletions.start(body.phone, proofRequest(request));
+    const { proof, cookie } = await this.deletions.start(body, proofRequest(request));
     setProofCookie(request, cookie);
     return proof;
   }

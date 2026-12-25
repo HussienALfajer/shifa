@@ -26,6 +26,7 @@ import { Homes } from './home.service.ts';
 import { IdentityChecks } from './identity-checks.service.ts';
 import { DevicesController, InboxController } from './inbox.controller.ts';
 import { Inboxes } from './inbox.service.ts';
+import { LinkBooks } from './link-books.ts';
 import { LiveChannels } from './live-channels.service.ts';
 import { Papers } from './papers.service.ts';
 import { DoctorSearchController, FavouritesController } from './search.controller.ts';
@@ -82,6 +83,7 @@ export class PatientAppModule {
         Homes,
         IdentityChecks,
         Inboxes,
+        LinkBooks,
         LiveChannels,
         Papers,
         WebDeletions,

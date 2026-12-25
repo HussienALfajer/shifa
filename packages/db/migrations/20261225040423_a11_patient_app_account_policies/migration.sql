@@ -70,7 +70,7 @@ GRANT UPDATE (claim_id) ON "patient_sign_in" TO shifa_auth;
 GRANT UPDATE (expires_at, last_used_at, ended_at) ON "patient_session" TO shifa_auth;
 --> statement-breakpoint
 GRANT UPDATE (relation, given_name, father_name, family_name, sex, birth_date,
-  birth_date_estimated, version, saved_at) ON "patient_person" TO shifa_patient;
+  birth_date_estimated, version, saved_at, renamed_at) ON "patient_person" TO shifa_patient;
 --> statement-breakpoint
 GRANT DELETE ON "patient_person" TO shifa_patient;
 --> statement-breakpoint
