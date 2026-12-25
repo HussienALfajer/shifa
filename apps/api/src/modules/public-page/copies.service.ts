@@ -38,6 +38,7 @@ export interface FoundClinic {
 export class PublishedCopies {
   readonly #log = new Logger('PublicPage');
   readonly #building = new Map<string, Promise<Built>>();
+  #after: ((tenantId: string) => Promise<void>) | undefined;
 
   constructor(
     @Inject(SHIFA_DB) private readonly db: ShifaDb,
@@ -45,6 +46,11 @@ export class PublishedCopies {
     @Inject(ENTITLEMENTS) private readonly entitlements: EntitlementsPort,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  /** What else follows a change of a clinic: the search over all clinics (doctor-index.ts). */
+  afterRefresh(run: (tenantId: string) => Promise<void>): void {
+    this.#after = run;
+  }
 
   /** What the clinic holds now: the entitlement is read afresh, whichever process changed it. */
   async entitled(scope: RequestScope): Promise<boolean> {
@@ -103,6 +109,7 @@ export class PublishedCopies {
       // One already running may have read before the change.
       await this.#building.get(tenantId)?.catch(() => undefined);
       await this.#build(scope);
+      await this.#after?.(tenantId);
     } catch (err) {
       this.#log.warn({ err: describeError(err), tenantId }, 'copy not built');
     }

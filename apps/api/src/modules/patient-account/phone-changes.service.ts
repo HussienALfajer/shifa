@@ -41,8 +41,7 @@ export class PhoneChanges {
     request: ProofRequest,
   ): Promise<{ proof: PhoneProof; cookie: string }> {
     const phone = normalisePhone(typed);
-    const bad = () =>
-      new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
+    const bad = () => new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
     if (!phone.ok) throw bad();
     const [own] = await this.authDb.withAuth((tx) =>
       tx
@@ -126,13 +125,9 @@ export class PhoneChanges {
     of: { commandId: string; take: boolean; requestId: string },
   ): Promise<void> {
     const now = this.clock.now();
-    const said = (event: 'auth.patient_phone_lost' | 'auth.patient_phone_moved', id: string) =>
-      (tx: Tx) =>
-        this.audit.record(
-          { event },
-          { actorId: null, targetId: id, requestId: of.requestId },
-          tx,
-        );
+    const said =
+      (event: 'auth.patient_phone_lost' | 'auth.patient_phone_moved', id: string) => (tx: Tx) =>
+        this.audit.record({ event }, { actorId: null, targetId: id, requestId: of.requestId }, tx);
     return this.authDb.withAuth(async (tx) => {
       const other = await accountOfNumber(tx, ask.phoneE164);
       if (other?.id === accountId) return;

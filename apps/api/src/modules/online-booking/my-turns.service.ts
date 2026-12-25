@@ -16,6 +16,7 @@ import { PublishedCopies } from '../public-page/index.ts';
 import {
   type AlertChoice,
   alertsOf,
+  keepAlerts,
   leaveAtOf,
   myTurn,
   saveAlerts,
@@ -50,10 +51,19 @@ export class MyTurns {
   async read({ accountId }: PatientPrincipal, id: string): Promise<MyTurn> {
     const { clinicId, last } = await this.#open(accountId, id);
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
-    return this.tenants.read(scope, async (tx) => {
-      const { turn } = await this.#turn(tx, { accountId, clinicId, id, last });
-      return turn;
-    });
+    const { turn, row, isStored } = await this.tenants.read(scope, (tx) =>
+      this.#turn(tx, { accountId, clinicId, id, last }),
+    );
+    // «متى أنطلق؟» goes on from the travel time chosen last, once its turn is looked at.
+    if (!isStored && last.travel && turn.state === 'before_arrival') {
+      await this.tenants.run(scope, async (tx) => {
+        const until = (await turnDay(tx, clinicId, row, this.clock.now()))?.occurrence.end;
+        if (!until) return;
+        const of = { tenantId: clinicId, appointmentId: id, accountId, until };
+        await keepAlerts(tx, of, turn.alerts);
+      });
+    }
+    return turn;
   }
 
   async save({ accountId }: PatientPrincipal, id: string, choice: SaveTurnAlerts): Promise<MyTurn> {
@@ -94,7 +104,7 @@ export class MyTurns {
   async #turn(
     tx: Tx,
     of: { accountId: string; clinicId: string; id: string; last: Remembered },
-  ): Promise<{ turn: MyTurn; row: AppointmentRow }> {
+  ): Promise<{ turn: MyTurn; row: AppointmentRow; isStored: boolean }> {
     const { accountId, clinicId, id, last } = of;
     const now = this.clock.now();
     const [mine] = await minesOf(tx, accountId, [id], now);
@@ -102,9 +112,11 @@ export class MyTurns {
     const { row } = mine;
     const turn = isWaiting(row) ? null : await myTurn(tx, clinicId, row, now);
     if (!turn) throw new ApiError(409, 'not_today');
-    const alerts = (await alertsOf(tx, id, accountId)) ?? (await this.#before(tx, last));
+    const stored = await alertsOf(tx, id, accountId);
+    const alerts = stored ?? (await this.#before(tx, last));
     return {
       row,
+      isStored: stored !== undefined,
       turn: {
         ...turn,
         alerts,

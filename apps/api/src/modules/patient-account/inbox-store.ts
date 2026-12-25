@@ -78,6 +78,9 @@ export interface AccountDevice {
 }
 export interface AccountReach {
   phoneE164: string | null;
+  /** The last choices of «دورك الآن»: `near` 0 is «لا تنبهني», null never asked. */
+  near: number | null;
+  travel: number | null;
   devices: AccountDevice[];
 }
 
@@ -91,7 +94,12 @@ export async function reachOf(
   if (ids.length === 0) return new Map();
   const [accounts, devices] = await db.withAuth(async (tx) => [
     await tx
-      .select({ id: patientAccount.id, phoneE164: patientAccount.phoneE164 })
+      .select({
+        id: patientAccount.id,
+        phoneE164: patientAccount.phoneE164,
+        near: patientAccount.lastNear,
+        travel: patientAccount.lastTravel,
+      })
       .from(patientAccount)
       .where(and(inArray(patientAccount.id, ids), isNull(patientAccount.deletesOn))),
     await tx
@@ -108,7 +116,7 @@ export async function reachOf(
   ]);
   const since = now.getTime() - SEEN_DAYS * DAY;
   const reach = new Map<string, AccountReach>(
-    accounts.map(({ id, phoneE164 }) => [id, { phoneE164, devices: [] }]),
+    accounts.map(({ id, ...account }) => [id, { ...account, devices: [] }]),
   );
   for (const { device, lastUsedAt } of devices) {
     const { id, accountId, pushToken: token, liveTurn, leaveNow } = device;

@@ -138,6 +138,7 @@ export class AppModule {
       entitlements,
       mapTilesPath,
       bookingWebUrl,
+      keepIndex: whatsapp?.engine,
     });
     const onlineBooking = OnlineBookingModule.register({ identity, patientAccount, publicPage });
     return {
@@ -184,7 +185,13 @@ export class AppModule {
         publicPage,
         patientAccount,
         onlineBooking,
-        PatientAppModule.register({ identity, patientAccount, onlineBooking, publicPage }),
+        PatientAppModule.register({
+          identity,
+          patientAccount,
+          onlineBooking,
+          publicPage,
+          sendNews: whatsapp?.engine,
+        }),
         reports,
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),

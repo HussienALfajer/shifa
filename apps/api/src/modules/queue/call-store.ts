@@ -16,6 +16,7 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { QueueActor } from '../appointments/index.ts';
+import { turnNews } from '../realtime/index.ts';
 import type { DayOccurrence } from './day.ts';
 import { commandMadeAt } from './queue-store.ts';
 import { signalBranchCall } from './screens-store.ts';
@@ -64,6 +65,8 @@ export async function writeOutOfRoom(
     .update(queueEntry)
     .set({ ...set, ...touched(actor) })
     .where(eq(queueEntry.appointmentId, appointmentId));
+  // The patient's app takes «تفضّل» away (A-11b-04).
+  await turnNews(tx, { tenantId: actor.tenantId, kind: 'turn_over', appointmentId, now: actor.at });
 }
 
 /** One more recall of the patient in the room; the count now. */
@@ -131,6 +134,12 @@ export async function insertCall(
   if (!row) throw new Error('call not written');
   // A-05-06: every paired screen of the branch flashes the call once.
   await signalBranchCall(tx, actor.tenantId, origin.occurrence.branchId, row.id);
+  // A-11b-04: the patient's phones say it too, unless a device without internet made it long ago.
+  if (row.voice !== 'late') {
+    const { tenantId, at: now } = actor;
+    const { appointmentId } = call;
+    await turnNews(tx, { tenantId, kind: 'turn_called', appointmentId, now });
+  }
   return row;
 }
 

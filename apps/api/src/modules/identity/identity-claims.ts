@@ -144,10 +144,7 @@ export class IdentityClaims {
         .for('update');
       if (!row) throw unknown();
       const left = async () =>
-        Math.max(
-          0,
-          PATIENT_APP_RULES.identityTries - (await missesToday(tx, row.subjectKey, now)),
-        );
+        Math.max(0, PATIENT_APP_RULES.identityTries - (await missesToday(tx, row.subjectKey, now)));
       if (row.commandId === commandId) return row.subjectId === null ? left() : null;
       if (row.state === 'stopped') throw new ApiError(409, 'claim_stopped');
       if (row.state !== 'waiting') throw unknown();

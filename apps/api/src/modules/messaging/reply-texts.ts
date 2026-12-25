@@ -15,8 +15,7 @@ export const trialText = (clinicName: string, sample: string): string =>
 const PROVEN: Record<ProofPurpose, string> = {
   patient_sign_in:
     'تم توثيق رقمك لتسجيل الدخول إلى تطبيق شفاء. إن لم تطلب ذلك فلا تُكمل، وأخبر عيادتك.',
-  patient_phone:
-    'تم توثيق رقمك لنقل حساب مريض في شفاء إليه. إن لم تطلب ذلك فأخبر عيادتك فورًا.',
+  patient_phone: 'تم توثيق رقمك لنقل حساب مريض في شفاء إليه. إن لم تطلب ذلك فأخبر عيادتك فورًا.',
   patient_deletion:
     'تم توثيق رقمك لحذف حسابك في شفاء. إن لم تطلب ذلك فأخبر عيادتك فورًا، ويمكنك استعادة حسابك خلال مهلة الحذف.',
   web_deletion:

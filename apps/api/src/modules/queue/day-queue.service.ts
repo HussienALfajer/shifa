@@ -133,7 +133,7 @@ export class QueueDayService {
         const rooms = await activeRooms(tx, o.branchId);
         if (!rooms.some((r) => r.id === body.roomId)) throw new NotFoundException();
       }
-      await bumpOccurrence(tx, opened.actor.tenantId, o);
+      await bumpOccurrence(tx, opened.actor, o);
       await setDayRoom(
         tx,
         opened.actor,
@@ -245,7 +245,7 @@ export class QueueDayService {
     let told: DelayTold | null = null;
     if (opened.claim === 'new') {
       if (o.date !== opened.today) throw new ApiError(409, 'occurrence_not_live');
-      await bumpOccurrence(tx, tenantId, o);
+      await bumpOccurrence(tx, opened.actor, o);
       const { reach } = opened;
       const minutes = delay.minutes ?? 0;
       const shift = await delayOfShift(tx, { tenantId, reach, occurrence: o, minutes, now });

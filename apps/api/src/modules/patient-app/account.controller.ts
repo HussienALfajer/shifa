@@ -2,17 +2,7 @@
 // A-11b-04): the session, the privacy text agreed to, a new number, and an older account that comes back
 // by identity. The app holds its session as a token and its device's secret itself; a browser holds
 // both as cookies.
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Inject,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put } from '@nestjs/common';
 import {
   type AccountRecovery,
   type AccountRecoveryRead,

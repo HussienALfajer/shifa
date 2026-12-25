@@ -27,6 +27,7 @@ import { RelayService } from './relay.service.ts';
 import { ScreenChannels } from './screen-channels.ts';
 import { takeWritten } from './signal.ts';
 import { RealtimeTokenService } from './token.ts';
+import { TurnChannels } from './turn-channels.ts';
 
 export interface RealtimeOptions {
   /** Unset: the relay drops signals and the token route answers 503 `realtime_unavailable`. */
@@ -89,6 +90,7 @@ export class RealtimeModule {
       RelayLifecycle,
       RealtimeTokenService,
       ScreenChannels,
+      TurnChannels,
       { provide: APP_INTERCEPTOR, useClass: RelayNudge },
     ];
     return {
@@ -98,7 +100,7 @@ export class RealtimeModule {
       imports: [flags],
       controllers: [RealtimeController],
       providers,
-      exports: [REALTIME_CONFIG, RELAY, ScreenChannels],
+      exports: [REALTIME_CONFIG, RELAY, ScreenChannels, TurnChannels],
     };
   }
 }

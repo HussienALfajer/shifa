@@ -94,6 +94,12 @@ export class AppPapers {
     ];
   }
 
+  /** It can be opened: a document has its copy, or the copy is asked for now. */
+  async isStored(tx: Tx, { release }: AppPaper): Promise<boolean> {
+    const { documentId } = release;
+    return documentId === null || (await pdfsOf(tx, [documentId])).has(documentId);
+  }
+
   async #documents(tx: Tx, releases: ReleaseRow[], base: Base): Promise<AppPaper[]> {
     const of = bySubject(releases, 'documentId');
     if (of.size === 0) return [];

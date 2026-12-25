@@ -1,13 +1,14 @@
 // The public-page bounded context (spec A-11a; ADR-0063; slice A-11a-02): what a clinic publishes to
 // strangers, the owner's and the doctor's say in it, what each schedule offers online, and the
 // public site's reads. It owns `public_page`, `public_address`, `published_clinic`,
-// `public_visit_daily`, `doctor_listing`, `doctor_photo` and `online_rule`, and writes the doctor's
+// `published_doctor`, `public_visit_daily`, `doctor_listing`, `doctor_photo` and `online_rule`, and writes the doctor's
 // text and photo on `doctor_profile`.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import type { PlatformDb } from '@shifa/db';
 import { ClinicAddressController } from './clinic-address.controller.ts';
 import { ClinicAddressService, PUBLIC_PAGE_PLATFORM_DB } from './clinic-address.service.ts';
 import { PublishedCopies } from './copies.service.ts';
+import { DoctorIndex, KEEP_DOCTOR_INDEX } from './doctor-index.ts';
 import { MAP_TILES_PATH, MapTiles } from './map-tiles.ts';
 import { MyProfileController } from './my-profile.controller.ts';
 import { MyProfileService } from './my-profile.service.ts';
@@ -34,12 +35,15 @@ export class PublicPageModule {
     entitlements,
     mapTilesPath,
     bookingWebUrl = DEFAULT_BOOKING_WEB_URL,
+    keepIndex = false,
   }: {
     platformDb: PlatformDb;
     identity: Import;
     entitlements: Import;
     mapTilesPath?: string | undefined;
     bookingWebUrl?: string | undefined;
+    /** Keeps the search's nearest free times by itself (production); see doctor-index.ts. */
+    keepIndex?: boolean | undefined;
   }): DynamicModule {
     return {
       module: PublicPageModule,
@@ -57,6 +61,8 @@ export class PublicPageModule {
         { provide: BOOKING_WEB_URL, useValue: bookingWebUrl },
         PublishedCopies,
         PublicTimes,
+        { provide: KEEP_DOCTOR_INDEX, useValue: keepIndex },
+        DoctorIndex,
         PublicSiteService,
         MapTiles,
         OwnerPageService,
@@ -65,7 +71,7 @@ export class PublicPageModule {
         ClinicAddressService,
       ],
       // What the booking engine books from (A-11a-04).
-      exports: [PublishedCopies, PublicTimes],
+      exports: [PublishedCopies, PublicTimes, DoctorIndex],
     };
   }
 }

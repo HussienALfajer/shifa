@@ -72,7 +72,7 @@ export class QueueOrderService {
     );
     if (opened.claim === 'new') {
       this.#assertWaiting(opened);
-      await bumpOccurrence(tx, opened.actor.tenantId, opened.occurrence);
+      await bumpOccurrence(tx, opened.actor, opened.occurrence);
       await writeEmergency(tx, opened.actor, opened.row.id, opened.occurrence.queueId, body.reason);
       await writeQueueNote(tx, opened.actor, opened.row.id, {
         kind: 'emergency',
@@ -132,7 +132,7 @@ export class QueueOrderService {
       if (gone) throw ApiError.staleCard((await this.#answer(tx, who, opened)).card);
       const anchor = anchorOf(order, opened.row.id, body);
       if (anchor === null) return this.#answer(tx, who, opened);
-      await bumpOccurrence(tx, opened.actor.tenantId, o);
+      await bumpOccurrence(tx, opened.actor, o);
       await writeManualPlace(tx, opened.actor, opened.row.id, o.queueId, anchor);
       await writeQueueNote(tx, opened.actor, opened.row.id, {
         kind: 'moved_in_queue',

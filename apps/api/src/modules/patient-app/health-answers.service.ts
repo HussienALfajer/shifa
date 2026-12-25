@@ -10,7 +10,7 @@ import type {
   SaveHealth,
   SaveHealthSharing,
 } from '@shifa/contracts';
-import type { HealthAnswer as StoredAnswer, PatientDb } from '@shifa/db';
+import type { PatientDb, HealthAnswer as StoredAnswer } from '@shifa/db';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -37,7 +37,11 @@ interface TellsIn {
 }
 
 const stored = (said: HealthAnswerInput | null): StoredAnswer | null =>
-  said === null ? null : said.says === 'items' ? { says: 'items', items: said.items } : { says: said.says };
+  said === null
+    ? null
+    : said.says === 'items'
+      ? { says: 'items', items: said.items }
+      : { says: said.says };
 const shown = (said: StoredAnswer | null): HealthAnswer | null =>
   said === null ? null : { says: said.says, items: said.says === 'items' ? said.items : [] };
 

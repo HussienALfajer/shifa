@@ -1,13 +1,23 @@
 // What a patient asked to be told of a turn (spec A-11b criteria 16, 20, 46; slice A-11b-04): how many
 // turns ahead, and how far away they are for «متى أنطلق؟». One row per appointment and account, kept
 // until the shift ends; what was told already is kept with it, so no distance is told twice.
-import { turnAlert, type Tx } from '@shifa/db';
-import { and, eq, sql } from 'drizzle-orm';
+import { type Tx, turnAlert } from '@shifa/db';
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 
 export interface AlertChoice {
   near: number | null;
   travelMinutes: number | null;
 }
+export interface AlertOf {
+  tenantId: string;
+  appointmentId: string;
+  accountId: string;
+  until: Date;
+}
+export type AlertRow = typeof turnAlert.$inferSelect;
+
+const DAY = 86_400_000;
+const KEY = [turnAlert.tenantId, turnAlert.appointmentId, turnAlert.accountId];
 
 const isOf = (appointmentId: string, accountId: string) =>
   and(eq(turnAlert.appointmentId, appointmentId), eq(turnAlert.accountId, accountId));
@@ -26,16 +36,12 @@ export async function alertsOf(
 }
 
 /** Another distance is told again; another travel time moves the time to leave, so it too. */
-export async function saveAlerts(
-  tx: Tx,
-  of: { tenantId: string; appointmentId: string; accountId: string; until: Date },
-  choice: AlertChoice,
-): Promise<void> {
+export async function saveAlerts(tx: Tx, of: AlertOf, choice: AlertChoice): Promise<void> {
   await tx
     .insert(turnAlert)
     .values({ ...of, ...choice })
     .onConflictDoUpdate({
-      target: [turnAlert.tenantId, turnAlert.appointmentId, turnAlert.accountId],
+      target: KEY,
       set: {
         ...choice,
         until: of.until,
@@ -43,4 +49,57 @@ export async function saveAlerts(
         updatedAt: sql`now()`,
       },
     });
+}
+
+/** The last choice holds for this appointment too; one made for it already stays. */
+export async function keepAlerts(tx: Tx, of: AlertOf, choice: AlertChoice): Promise<void> {
+  await tx
+    .insert(turnAlert)
+    .values({ ...of, ...choice })
+    .onConflictDoNothing();
+}
+
+export async function alertRows(tx: Tx, appointmentIds: readonly string[]): Promise<AlertRow[]> {
+  if (appointmentIds.length === 0) return [];
+  return tx
+    .select()
+    .from(turnAlert)
+    .where(inArray(turnAlert.appointmentId, [...appointmentIds]));
+}
+
+/** This distance was told. */
+export async function nearTold(
+  tx: Tx,
+  of: AlertOf,
+  choice: AlertChoice & { near: number },
+): Promise<void> {
+  await tx
+    .insert(turnAlert)
+    .values({ ...of, ...choice, nearTold: choice.near })
+    .onConflictDoUpdate({ target: KEY, set: { nearTold: choice.near, updatedAt: sql`now()` } });
+}
+
+/** Those who wait to hear when to leave, in the day to come. */
+export const leaveWatchers = (tx: Tx, now: Date, limit: number): Promise<AlertRow[]> =>
+  tx
+    .select()
+    .from(turnAlert)
+    .where(
+      and(
+        isNotNull(turnAlert.travelMinutes),
+        isNull(turnAlert.leaveToldAt),
+        gt(turnAlert.until, now),
+        lte(turnAlert.until, new Date(now.getTime() + DAY)),
+      ),
+    )
+    .orderBy(asc(turnAlert.until), asc(turnAlert.appointmentId))
+    .limit(limit)
+    .for('update', { skipLocked: true });
+
+/** Told, or nothing to tell any more. */
+export async function leaveTold(tx: Tx, of: AlertRow, now: Date): Promise<void> {
+  await tx
+    .update(turnAlert)
+    .set({ leaveToldAt: now, updatedAt: now })
+    .where(isOf(of.appointmentId, of.accountId));
 }
