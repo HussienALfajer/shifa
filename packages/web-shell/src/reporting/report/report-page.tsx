@@ -54,7 +54,14 @@ export function ReportsOnePage() {
   if (!isReportKey(key)) return <Navigate to="/reports" replace />;
   return (
     <ReportsPlaceGate>
-      {(place) => <OneReport key={key} place={place} reportKey={key} />}
+      {(place) =>
+        // The home sends a member of the statements alone to their page.
+        place.access.reports ? (
+          <OneReport key={key} place={place} reportKey={key} />
+        ) : (
+          <Navigate to="/reports" replace />
+        )
+      }
     </ReportsPlaceGate>
   );
 }

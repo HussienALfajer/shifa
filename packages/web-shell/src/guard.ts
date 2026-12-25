@@ -12,9 +12,17 @@ export type ShellApp = 'clinic' | 'admin';
  * - `mfa`: a session that owes MFA; any other goes home.
  * - `admin-web`: clinic web's page for a super admin.
  * - `choose`: clinic web's chooser, for a finished session (with or without a clinic).
+ * - `export`: «تصدير بيانات العيادة»: as `signed-in`, and the one page of a suspended clinic's owner.
  * - `signed-in`: everything else; on clinic web it needs a clinic, else the chooser.
  */
-export type RouteKind = 'signed-out' | 'open' | 'mfa' | 'admin-web' | 'choose' | 'signed-in';
+export type RouteKind =
+  | 'signed-out'
+  | 'open'
+  | 'mfa'
+  | 'admin-web'
+  | 'choose'
+  | 'export'
+  | 'signed-in';
 
 /**
  * Why sign-in was shown; `?reason=` on /sign-in. `idle`, `absolute` and `ended` are the server's
@@ -35,7 +43,14 @@ export type GuardOutcome =
   | { action: 'stay' }
   | {
       action: 'redirect';
-      to: '/' | '/sign-in' | '/mfa' | '/admin-web' | '/choose' | '/support/ended';
+      to:
+        | '/'
+        | '/sign-in'
+        | '/mfa'
+        | '/admin-web'
+        | '/choose'
+        | '/settings/export'
+        | '/support/ended';
       reason?: SignInReason;
     }
   | { action: 'sign-out'; reason: 'not_admin' };
@@ -46,6 +61,13 @@ const STAY: GuardOutcome = { action: 'stay' };
 export function isSupport(session: SessionView | undefined): boolean {
   return session?.support !== null && session?.support !== undefined;
 }
+
+/**
+ * In a suspended clinic whose owner may still take its data away: that page alone is open
+ * (A-12-06; the server closes every other route of the clinic).
+ */
+export const isExportOnly = (session: SessionView | undefined): boolean =>
+  session?.suspended === true && session.exportAllowed === true;
 
 /** The MFA step owed: enrolment where required, or the challenge of an enrolled factor. */
 export function owesMfa(session: SessionView): boolean {
@@ -79,6 +101,9 @@ export function decideRoute(app: ShellApp, kind: RouteKind, state: SessionState)
   if (owesMfa(session)) return kind === 'mfa' ? STAY : { action: 'redirect', to: '/mfa' };
   // Admin web has no chooser: a super admin works in no clinic.
   if (kind === 'choose') return app === 'clinic' ? STAY : { action: 'redirect', to: '/' };
+  if (app === 'clinic' && isExportOnly(session)) {
+    return kind === 'export' ? STAY : { action: 'redirect', to: '/settings/export' };
+  }
   // Several clinics, or roles in several branches of one: the server chose none (A-01-05).
   if (app === 'clinic' && session.tenantId === null) return { action: 'redirect', to: '/choose' };
   if (kind === 'signed-out' || kind === 'mfa') return { action: 'redirect', to: '/' };

@@ -37,6 +37,7 @@ import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
+import { ClinicExportPage } from './clinic-export/export-page.tsx';
 import {
   ClinicDrugsSettingsPage,
   MyClinicDrugsPage,
@@ -77,6 +78,9 @@ import { QueueSettingsPage } from './queue/setup/settings-page.tsx';
 import { ReportFilesPage } from './reporting/files/files-page.tsx';
 import { ReportsHomePage } from './reporting/home/home-page.tsx';
 import { ReportsOnePage } from './reporting/report/report-page.tsx';
+import { StatementsPage } from './reporting/statements/list-page.tsx';
+import { MyStatementsPage } from './reporting/statements/mine-page.tsx';
+import { MyStatementPage, StatementPage } from './reporting/statements/statement-page.tsx';
 import type { ShellPages } from './router.tsx';
 import { ExceptionsPage, MyLeavePage } from './scheduling/exceptions/exceptions-page.tsx';
 import { HoursPage, MyHoursPage } from './scheduling/hours/hours-page.tsx';
@@ -314,6 +318,11 @@ export const shellPages: ShellPages = {
   reportsHome: ReportsHomePage,
   reportFiles: ReportFilesPage,
   reportsOne: ReportsOnePage,
+  statements: StatementsPage,
+  statement: StatementPage,
+  myStatements: MyStatementsPage,
+  myStatement: MyStatementPage,
+  clinicExport: ClinicExportPage,
   whatsapp: WhatsAppPage,
   messagingEvents: EventsPage,
   messagingPoster: PosterPage,

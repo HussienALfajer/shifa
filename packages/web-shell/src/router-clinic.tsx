@@ -84,6 +84,13 @@ export interface ClinicPages {
   reportsHome?: ComponentType;
   reportFiles?: ComponentType;
   reportsOne?: ComponentType;
+  /** «كشوف الأطباء» (A-12-06, `commissions.view`) and a doctor's own «كشفي» (`commissions.own`). */
+  statements?: ComponentType;
+  statement?: ComponentType;
+  myStatements?: ComponentType;
+  myStatement?: ComponentType;
+  /** «تصدير بيانات العيادة» (A-12-06): its route stands apart, open to a suspended clinic's owner. */
+  clinicExport?: ComponentType;
   /** «واتساب العيادة» (A-09-05, the owner), «الرسائل والتذكيرات» (`messages.setup.manage`) and
    * «الملصق والبطاقة» (the owner or `messages.view`). */
   whatsapp?: ComponentType;
@@ -151,6 +158,10 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/account/public-profile', 'myPublicProfile'],
   ['/reports', 'reportsHome'],
   ['/reports/files', 'reportFiles'],
+  ['/reports/statements', 'statements'],
+  ['/reports/statements/$memberId/$month', 'statement'],
+  ['/reports/mine', 'myStatements'],
+  ['/reports/mine/$month', 'myStatement'],
   ['/reports/$key', 'reportsOne'],
   ['/settings/whatsapp', 'whatsapp'],
   ['/settings/whatsapp/poster', 'messagingPoster'],

@@ -52,7 +52,7 @@ let patient: PatientChart;
 let booking: AppointmentCard;
 
 const clinic = () => {
-  const found = seeded().clinics[31];
+  const found = seeded().clinics[33];
   if (!found) throw new Error('the clinic of reception’s messages is missing');
   return found;
 };
@@ -230,7 +230,8 @@ test('(3) «إلغاء» reaches the bell, and reception accepts it', async () =
 test('(4) a delay is told: who never wrote is sent to by hand', async () => {
   await desk.goto(`${urls().clinic}/queue`);
   const card = desk.getByRole('region', { name: `دور ${world.doctor.name}` });
-  await pressOn(card, /تأخير/);
+  await pressOn(card, `إجراءات دور ${world.doctor.name}`);
+  await desk.getByRole('menuitem', { name: 'تأخير الطبيب' }).click();
   const dialog = desk.getByRole('dialog');
   await expect(dialog.getByTestId('delay-audience')).toContainText('من يُبلَّغ: 4');
   await lookAtAll(desk, 'delay-audience');

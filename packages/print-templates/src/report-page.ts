@@ -7,7 +7,8 @@ import type { PaperTable, ReportPaper } from './report-tables.ts';
 import { amountText, CURRENCY_SHORT, codeText } from './report-words.ts';
 import { bdi, dayText, esc, ltr, momentText } from './text.ts';
 
-const STYLE = `
+/** The look of a paper of rows: a report, a doctor's statement (statement-page.ts). */
+export const ROWS_STYLE = `
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fff}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#1d2a26;font-family:'Vazirmatn';font-size:9pt;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-rendering:geometricPrecision}
@@ -38,9 +39,9 @@ tfoot td{border-top:.4mm solid #1d2a26;border-bottom:0;font-weight:700}
 `;
 
 /** A cell with nothing in it. */
-const EMPTY = '<span class="none">—</span>';
+export const EMPTY = '<span class="none">—</span>';
 
-function cellHtml(cell: ReportCell): string {
+export function cellHtml(cell: ReportCell): string {
   if (cell.money !== undefined) {
     return `<span class="nb">${ltr(amountText(cell.money))} ${CURRENCY_SHORT[cell.money.currency]}</span>`;
   }
@@ -87,16 +88,18 @@ function periodText({ from, to }: ReportPaper): string {
   return ` · ${from === to ? day(from) : `${day(from)} – ${day(to)}`}`;
 }
 
-/** The margins hold the report's name and «صفحة 1 من 9», which only the browser can count. */
-const pageCss = (paper: ReportPaper): string => {
+/** The margins hold what the paper is and «صفحة 1 من 9», which only the browser can count. */
+export const marginsCss = (name: string): string => {
   const box = "font-family:'Vazirmatn';font-size:8pt;direction:rtl;color:#1d2a26";
   const line = 'border-top:.25mm solid #76857e;padding-top:1.5mm;vertical-align:top';
-  return `@page{size:210mm 297mm;margin:12mm 14mm 16mm;@bottom-right{content:${cssText(
-    `${paper.title}${periodText(paper)}`,
-  )};${box};${line};text-align:right;width:70%}@bottom-left{content:"صفحة " counter(page) " من " counter(pages);${box};${line};text-align:left;width:30%}}`;
+  return `@page{size:210mm 297mm;margin:12mm 14mm 16mm;@bottom-right{content:${cssText(name)};${box};${line};text-align:right;width:70%}@bottom-left{content:"صفحة " counter(page) " من " counter(pages);${box};${line};text-align:left;width:30%}}`;
 };
 
-function headHtml(paper: ReportPaper, logo: string | null): string {
+/** The letterhead, with when it was made and by whom. */
+export function letterheadHtml(
+  paper: Pick<ReportPaper, 'clinic' | 'madeAt' | 'timeZone' | 'maker'>,
+  logo: string | null,
+): string {
   const { clinic } = paper;
   const url = picture(logo);
   const said = [
@@ -128,8 +131,8 @@ export function reportHtml(
   ].map((m) => `<span>${m}</span>`);
   return documentShell(
     paper.title,
-    `${fontCss}\n${pageCss(paper)}${STYLE}`,
-    `${headHtml(paper, logo)}<h1>${esc(paper.title)}</h1><div class="meta">${meta.join('')}</div>${
+    `${fontCss}\n${marginsCss(`${paper.title}${periodText(paper)}`)}${ROWS_STYLE}`,
+    `${letterheadHtml(paper, logo)}<h1>${esc(paper.title)}</h1><div class="meta">${meta.join('')}</div>${
       count === 0
         ? ''
         : `<div class="figs" style="grid-template-columns:repeat(${String(across)},1fr)">${figures}</div>`
