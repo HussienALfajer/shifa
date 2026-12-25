@@ -1471,7 +1471,6 @@ export type ClinicAppKey =
   | 'accountSupportText'
   | 'accountText'
   | 'accountTitle'
-  | 'actionsOf'
   | 'addedBy'
   | 'adultNote'
   | 'arrivalNotSelf'

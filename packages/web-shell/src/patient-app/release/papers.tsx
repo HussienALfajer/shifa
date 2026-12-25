@@ -142,7 +142,7 @@ function PaperRow({
             size="sm"
             loading={busy}
             disabled={locked}
-            aria-label={text('actionsOf', { action: label, name: title })}
+            aria-label={`${label}: ${title}`}
             onClick={shown ? onHide : onShow}
           >
             {label}

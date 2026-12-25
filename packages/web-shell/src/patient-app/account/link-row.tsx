@@ -54,7 +54,7 @@ export function LinkRow({
   const press = (what: Asked, label: string) => ({
     disabled,
     // Two accounts in one card: each button says whose it is.
-    'aria-label': text('actionsOf', { action: label, name: holder }),
+    'aria-label': `${label}: ${holder}`,
     onClick: () => {
       onAsk(what);
     },

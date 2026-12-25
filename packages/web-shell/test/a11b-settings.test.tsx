@@ -116,7 +116,7 @@ describe('the settings', () => {
   it('where no branch has a screen the arrival cannot begin, and the way there is shown', async () => {
     const branches = [{ id: AID(1), name: 'فرع الشهباء' }];
     await openSettings(settings({ branches }), (api) => {
-      const limits = [{ key: 'branches', limit: 2, used: 1 }];
+      const limits = [{ key: 'limits.branches', limit: 2, used: 1 }];
       api.answers['/api/clinic/capabilities'] = () => json(200, { features: [], limits });
     });
     expect(page().textContent).toContain('لا شاشة انتظار في: فرع الشهباء.');

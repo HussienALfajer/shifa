@@ -28,7 +28,6 @@
   "recordConsent": "سجّل موافقة {patient}",
   "stopFile": "أوقف رؤية الملف",
   "endLink": "أنهِ الربط",
-  "actionsOf": "{action}: {name}",
   "childNote": "{sex, select, female {لكل من الوالدين حسابه، وكلاهما يرى مواعيد {patient} وأوراقها حتى تبلغ سن الرشد.} other {لكل من الوالدين حسابه، وكلاهما يرى مواعيد {patient} وأوراقه حتى يبلغ سن الرشد.}}",
   "adultNote": "{sex, select, female {{patient} بالغة، فلا تُفتح أوراقها لغيرها إلا بموافقتها.} other {{patient} بالغ، فلا تُفتح أوراقه لغيره إلا بموافقته.}}",
   "qrTitle": "ليس عند المريض تطبيق؟",
