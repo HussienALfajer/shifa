@@ -10,8 +10,12 @@ export interface HistoryLine {
   when: string;
 }
 
+const ONLINE = { web: 'actorWeb', app: 'actorApp' } as const;
+
 export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string): HistoryLine {
-  const actor = h.actorName ?? text('actorUnknown');
+  // A-11a-04: what the patient did online: «المريض · ويب».
+  const patient = h.source === null ? null : joined(text('actorPatient'), text(ONLINE[h.source]));
+  const actor = patient ?? h.actorName ?? text('actorUnknown');
   const when = `${fullDate(dayIn(h.at, zone))} ${wallClock(h.at, zone)}`;
   switch (h.action) {
     case 'created':
@@ -59,6 +63,10 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
         }),
         when,
       };
+    case 'request_accepted':
+      return { what: text('hRequestAccepted', { actor }), when };
+    case 'move_requested':
+      return { what: text('hMoveRequested', { actor }), when };
     case 'moved_chart':
       return { what: text('hMovedChart', { actor }), when };
     // A-05-02: arrival and the no-show (by hand, or the system's an hour after the shift);

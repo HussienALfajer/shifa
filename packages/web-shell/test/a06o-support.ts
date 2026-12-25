@@ -106,6 +106,7 @@ const appointment = (id: string, patientId: string, status: 'waiting' | 'in_room
   endsAt: at('10:15'),
   status,
   source: 'phone' as const,
+  approval: null,
   ticketNumber: null,
   updatedAt: NOW,
 });

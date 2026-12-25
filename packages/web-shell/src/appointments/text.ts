@@ -4,7 +4,12 @@
 // by the key the API sends.
 import type { AppointmentsKey } from '@shifa/i18n';
 import { useTranslation } from 'react-i18next';
-import type { CancelReason, ConfirmChannel, NeedsMovingCause } from './data.ts';
+import type {
+  AppointmentEndReason,
+  AppointmentSource,
+  ConfirmChannel,
+  NeedsMovingCause,
+} from './data.ts';
 import { addDays, dayMonth, weekdayOf } from './time.ts';
 
 export type AppointmentText = (key: AppointmentsKey, values?: Record<string, unknown>) => string;
@@ -74,7 +79,10 @@ export const SOURCE_WORD = {
   in_person: 'sourceInPerson',
   // A-05-02: a walk-in comes through the queue, never through booking.
   walk_in: 'sourceWalkIn',
-} as const satisfies Record<string, AppointmentsKey>;
+  // A-11a-04: the patient's own, on the site or in the app.
+  web: 'sourceWeb',
+  app: 'sourceApp',
+} as const satisfies Record<AppointmentSource, AppointmentsKey>;
 
 export const CHANNEL_WORD = {
   phone: 'channelPhone',
@@ -87,7 +95,11 @@ export const REASON_WORD = {
   clinic: 'reasonClinic',
   doctor_leave: 'reasonDoctorLeave',
   other: 'reasonOther',
-} as const satisfies Record<CancelReason, AppointmentsKey>;
+  // A-11a-04: how a request ends; nobody chooses these.
+  declined: 'reasonDeclined',
+  unanswered: 'reasonUnanswered',
+  move_ended: 'reasonMoveEnded',
+} as const satisfies Record<AppointmentEndReason, AppointmentsKey>;
 
 export const CAUSE_WORD = {
   doctor_left_branch: 'causeDoctorLeftBranch',

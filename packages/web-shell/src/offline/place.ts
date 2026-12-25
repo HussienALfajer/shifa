@@ -58,6 +58,8 @@ export function entryOf(state: DayState, id: string): Entry | null {
     ticketNumber: a.ticketNumber,
     status: a.status,
     source: a.source,
+    // A copy kept before the update has none.
+    approval: a.approval ?? null,
     patient: patientOf(patient),
     type: { id: a.typeId, name: state.types.get(a.typeId)?.name ?? '' },
     slotStart: card?.occurrence.mode === 'queue' ? null : a.startsAt,

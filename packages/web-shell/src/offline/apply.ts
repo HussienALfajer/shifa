@@ -116,6 +116,7 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
     ticketNumber: p.provisionalTicketNumber ?? null,
     status: 'waiting',
     source: 'walk_in',
+    approval: null,
     patient,
     type: { id: p.typeId, name: state.types.get(p.typeId)?.name ?? '' },
     slotStart: null,

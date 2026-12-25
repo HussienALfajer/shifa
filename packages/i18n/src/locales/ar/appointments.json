@@ -381,5 +381,15 @@
   "hEmergency": "طارئ: إلى أول الدور · {actor}",
   "hMovedInQueue": "تغيّر ترتيبه في الدور · {actor}",
   "actorSystem": "النظام",
+  "actorPatient": "المريض",
+  "actorWeb": "ويب",
+  "actorApp": "التطبيق",
+  "hRequestAccepted": "قُبل طلب المريض · {actor}",
+  "hMoveRequested": "طُلب نقل الموعد · {actor}",
+  "sourceWeb": "ويب",
+  "sourceApp": "التطبيق",
+  "reasonDeclined": "لم تقبل العيادة الطلب",
+  "reasonUnanswered": "لم يُجب أحد على الطلب",
+  "reasonMoveEnded": "انتهى طلب النقل",
   "deviceTime": "وقت الجهاز {time}"
 }

@@ -84,6 +84,7 @@ describe('the arrival’s answers parse with the contracts', () => {
       today: true,
       scope: 'all',
       doctors: [doctor],
+      holds: [],
       rooms: [],
       closure: null,
       needsMovingCount: 0,

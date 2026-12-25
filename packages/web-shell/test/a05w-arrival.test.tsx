@@ -112,6 +112,7 @@ function arrivalDay(): Schemas['CalendarDay'] {
                 expectedAt: Q_WAITING.queue?.expectedAt ?? Q_WAITING.start,
                 status: 'waiting',
                 source: 'phone',
+                approval: null,
                 arrivedAt: at('10:20'),
               },
             ],

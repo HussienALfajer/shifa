@@ -57,6 +57,7 @@ export const E_GONE = AID(165);
 export function entry(id: string, who: string, extra: Partial<Entry> = {}): Entry {
   return {
     appointmentId: id,
+    approval: null,
     ticketNumber: null,
     status: 'booked',
     source: 'phone',

@@ -81,12 +81,11 @@ export function ok(res: LightMyRequestResponse): unknown {
 export interface OnlineError {
   status: number;
   code: string | undefined;
-  nearest?: z<NextFree>[] | undefined;
+  nearest?: NextFree[] | undefined;
   bookingLimit?: { kind: string; own: { appointmentId: string } | null } | undefined;
   clinicPhone?: string | null | undefined;
   requestHandled?: { outcome: string; byName: string | null; at: string } | undefined;
 }
-type z<T> = T;
 
 export function refused(res: LightMyRequestResponse): OnlineError {
   if (res.statusCode < 400) throw new Error(`not refused: ${String(res.statusCode)} ${res.body}`);
@@ -99,7 +98,8 @@ export const said = (res: LightMyRequestResponse) => [res.statusCode, errorOf(re
 
 export interface OnlineWorld extends PageWorld {
   address: string;
-  doctor: Member;
+  /** Who is booked online. */
+  dentist: Member;
   slug: string;
   browser: (client?: 'app') => Browser;
   /** A patient signed in on a browser of theirs. */
@@ -119,14 +119,14 @@ export async function onlineWorld(
 ): Promise<OnlineWorld> {
   const w = await pageWorld(seed, options);
   const address = `online-${String(seed)}`;
-  const doctor = await publishedClinic(w, address);
-  await online(w, doctor, { noticeHours: 0, deadlineHours: 2, approval: false, ...rule });
+  const dentist = await publishedClinic(w, address);
+  await online(w, dentist, { noticeHours: 0, deadlineHours: 2, approval: false, ...rule });
   const slug = (await clinicPage(w, address)).doctors?.[0]?.slug ?? '';
   const browser = (client?: 'app') => new Browser(w.app, client);
   return {
     ...w,
     address,
-    doctor,
+    dentist,
     slug,
     browser,
     patient: async (client) => signedIn(w, browser(client)),
@@ -178,6 +178,10 @@ export const somebody = (n = 0, extra: Record<string, unknown> = {}) => ({
 });
 
 export type Whom = { person: Record<string, unknown> } | { personId: string };
+/** The person of an earlier booking. */
+export const sameAs = ({ person }: Pick<MyAppointment, 'person'>) => ({
+  personId: person.id ?? '',
+});
 export const confirmBody = (
   holdId: string,
   whom: Whom = { person: somebody() },

@@ -52,6 +52,7 @@ export function appointmentOf(card: Card, e: Entry): OfflineAppointment {
     endsAt: e.slotStart ?? card.occurrence.start,
     status: e.status,
     source: e.source,
+    approval: e.approval,
     ticketNumber: e.ticketNumber,
     updatedAt: NOW,
   };

@@ -17,7 +17,8 @@ export type WhatsAppState = Schemas['WhatsAppState'];
 export type WhatsAppTest = Schemas['WhatsAppTest'];
 export type OptInPoster = Schemas['OptInPoster'];
 export type MessagingEvents = Schemas['MessagingEvents'];
-export type MessageEvent = Schemas['MessageEvent'];
+/** What the clinic switches and words; answers to online requests are always told (A-11a-04). */
+export type MessageEvent = Schemas['ClinicEvent'];
 export type MessageWordings = Schemas['MessageWordings'];
 
 const QUIET = {
