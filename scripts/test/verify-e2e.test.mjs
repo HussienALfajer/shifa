@@ -103,10 +103,13 @@ describe('the e2e runner', () => {
 
   it('full mode runs the journeys on the build verify made, all of them or one shard', () => {
     assert.deepEqual(e2ePlan({ fast: false }), [
-      { cmd: 'pnpm', args: ['--filter', '@shifa/e2e', 'run', 'e2e'] },
+      { cmd: 'pnpm', args: ['--fail-if-no-match', '--filter', '@shifa/e2e', 'run', 'e2e'] },
     ]);
     assert.deepEqual(e2ePlan({ fast: false, shard: '--shard=2/8' }), [
-      { cmd: 'pnpm', args: ['--filter', '@shifa/e2e', 'run', 'e2e', '--shard=2/8'] },
+      {
+        cmd: 'pnpm',
+        args: ['--fail-if-no-match', '--filter', '@shifa/e2e', 'run', 'e2e', '--shard=2/8'],
+      },
     ]);
   });
 
@@ -141,7 +144,7 @@ describe('the e2e runner', () => {
           '--output-logs=errors-only',
         ],
       },
-      { cmd: 'pnpm', args: ['--filter', '@shifa/e2e', 'run', 'e2e'] },
+      { cmd: 'pnpm', args: ['--fail-if-no-match', '--filter', '@shifa/e2e', 'run', 'e2e'] },
     ]);
   });
 

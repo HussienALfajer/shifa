@@ -215,11 +215,29 @@ describe('ci.yml caches (OD-30)', () => {
         'Set up Flutter',
         'Fetch pub packages',
         'Save pub cache',
+        'Look for the saved pub cache (1)',
+        "Wait for another run's save (1)",
+        'Look for the saved pub cache (2)',
+        "Wait for another run's save (2)",
         'Check pub cache was saved',
       ],
     );
-    // Only a lookup: nothing is extracted into this job before the save.
-    assert.equal(stepNamed('caches', 'Look up pub cache').with['lookup-only'], true);
+    // Only lookups, all of the key that is saved: nothing is extracted into this job.
+    const { key } = stepNamed('caches', 'Save pub cache').with;
+    for (const s of caches.steps.filter((x) => /actions\/cache\/restore@/.test(x.uses ?? ''))) {
+      assert.equal(s.with['lookup-only'], true, s.name);
+      assert.equal(s.with.key, key, s.name);
+    }
+    // The waits only wait, a minute in all, and only after a miss.
+    for (const [n, seconds] of [
+      [1, 20],
+      [2, 40],
+    ]) {
+      const wait = stepNamed('caches', `Wait for another run's save (${n})`);
+      assert.equal(wait.run, `sleep ${seconds}`);
+      assert.ok(wait.if.includes(`steps.saved-${n}.outputs.cache-hit != 'true'`), wait.name);
+      assert.equal(stepNamed('caches', `Look for the saved pub cache (${n})`).id, `saved-${n}`);
+    }
     for (const s of caches.steps.filter(isSave)) assert.match(s.if, /github\.event_name == 'push'/);
   });
 

@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { e2ePlan } from '../lib/e2e.mjs';
 import { API_SHARDS, PARTS, verifySteps, WEB_SHELL_SHARDS } from '../lib/verify-steps.mjs';
 import { dartWorkspacePackages } from '../lib/workspace.mjs';
 
@@ -170,6 +171,30 @@ describe('verify parts', () => {
       verifySteps('docs').filter((s) => s.name.startsWith('ui-')),
       [],
     );
+  });
+
+  // `pnpm --filter <name>` with no such package exits 0 and runs nothing: a renamed package would
+  // pass every step below without a test.
+  it('filters by names that packages of the workspace have', () => {
+    const list = spawnSync('git', ['ls-files', '-z', 'package.json', '*/package.json'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    const names = new Set(
+      list.stdout
+        .split('\0')
+        .filter(Boolean)
+        .map((file) => JSON.parse(readFileSync(join(root, file), 'utf8')).name),
+    );
+    const filtered = [...verifySteps('full'), ...PARTS.flatMap(part), ...e2ePlan({ fast: false })]
+      .flatMap(({ args }) =>
+        args.map((a, i) => (args[i - 1] === '--filter' ? a : /^--filter=!?(.+)$/.exec(a)?.[1])),
+      )
+      .filter((name) => name !== undefined);
+    for (const name of ['@shifa/api', '@shifa/e2e', '@shifa/ui', '@shifa/web-shell']) {
+      assert.ok(filtered.includes(name), name);
+    }
+    for (const name of filtered) assert.ok(names.has(name), `no package is named ${name}`);
   });
 
   it('refuses a part outside full mode, an unknown part or no Dart packages', () => {

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { parse } from 'yaml';
+import { DOC_INPUTS } from '../lib/doc-inputs.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const ci = parse(readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'));
@@ -51,7 +52,13 @@ function repository() {
     const r = spawnSync('bash', ['-e', '-c', step.run], {
       cwd: dir,
       encoding: 'utf8',
-      env: { ...process.env, PUSH_BEFORE: '', ...env, GITHUB_OUTPUT: output.replaceAll('\\', '/') },
+      env: {
+        ...process.env,
+        BASE_REF: env.EVENT === 'pull_request' ? 'main' : '',
+        PUSH_BEFORE: '',
+        ...env,
+        GITHUB_OUTPUT: output.replaceAll('\\', '/'),
+      },
     });
     assert.equal(r.status, 0, r.stderr);
     return Object.fromEntries(
@@ -69,6 +76,7 @@ describe('ci.yml verify scope', () => {
   it('reads the event only, from two commits', () => {
     assert.deepEqual(step.env, {
       EVENT: '${{ github.event_name }}',
+      BASE_REF: '${{ github.base_ref }}',
       PUSH_BEFORE: '${{ github.event.before }}',
     });
     assert.equal(ci.jobs.scope.steps[0].with['fetch-depth'], 2);
@@ -97,6 +105,10 @@ describe('ci.yml verify scope', () => {
       [['README.md'], 'full'],
       [['apps/docs/a.md'], 'full'],
       [[], 'full'], // an empty commit
+      // Documents that code reads, alone or beside others; the names around them are no input.
+      ...DOC_INPUTS.map((input) => [[input.endsWith('/') ? `${input}logo/a.svg` : input], 'full']),
+      ...DOC_INPUTS.map((input) => [['docs/a.md', input.replace(/\/$/, '/a')], 'full']),
+      [['docs/brand.md', 'docs/slices/0.4-05-x.md', 'docs/specs/design-system/x.md'], 'docs'],
     ]) {
       const repo = repository();
       const before = repo.commit('docs/old.md', 'code.ts');
@@ -106,6 +118,24 @@ describe('ci.yml verify scope', () => {
       // The app's build is left out by pull requests only.
       assert.deepEqual(push, { mode, android: 'true' }, `push: ${files}`);
     }
+  });
+
+  it('names every document that code reads, and no other', () => {
+    const [, inputs] = /grep -qE '\^docs\/\(([^']*)\)'/.exec(step.run) ?? [];
+    const pattern = (path) =>
+      path.slice('docs/'.length).replaceAll('.', '\\.') + (path.endsWith('/') ? '' : '$');
+    assert.equal(inputs, DOC_INPUTS.map(pattern).join('|'));
+  });
+
+  // Retargeting starts no run (`edited` is not listed: each title edit would cancel the running
+  // checks, and skipped jobs count as passed), so the run before it must not have been narrowed.
+  it('runs everything on a pull request into another branch', { skip }, () => {
+    assert.ok(!ci.on.pull_request.types.includes('edited'));
+    const repo = repository();
+    repo.commit('code.ts');
+    repo.commit('docs/a.md');
+    assert.deepEqual(repo.scope({ EVENT: 'pull_request', BASE_REF: 'feat/x' }), FULL);
+    assert.equal(repo.scope({ EVENT: 'pull_request', BASE_REF: 'main' }).mode, 'docs');
   });
 
   it('counts a move out of docs/ as code', { skip }, () => {

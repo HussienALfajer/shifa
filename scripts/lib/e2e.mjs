@@ -18,7 +18,11 @@ export function e2eAffected(json) {
   return items.some((item) => item?.name === E2E_PACKAGE);
 }
 
-const RUN = { cmd: 'pnpm', args: ['--filter', E2E_PACKAGE, 'run', 'e2e'] };
+// Without --fail-if-no-match, pnpm exits 0 when no package has the name: no journey would run.
+const RUN = {
+  cmd: 'pnpm',
+  args: ['--fail-if-no-match', '--filter', E2E_PACKAGE, 'run', 'e2e'],
+};
 
 /**
  * The arguments of scripts/run-e2e.mjs: none, `--fast`, or `--shard=i/n` with 1 <= i <= n.

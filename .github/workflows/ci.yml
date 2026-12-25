@@ -3,6 +3,8 @@
 name: CI
 
 on:
+  # Not `edited`: a run for each edit of a title would cancel the running checks, and jobs skipped by a
+  # condition count as passed for the required checks (ADR-0066).
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
@@ -28,7 +30,7 @@ jobs:
   # the sharded `api`, `web-shell` and `e2e` run `verify full --part <name>`. Together they run
   # every step of `verify full` (scripts/test/verify-parts.test.mjs and ci-verify-jobs.test.mjs
   # check the split). On pushes to main, `caches` saves the pub cache first. Pull requests and
-  # pushes that change only docs/ run `checks` alone (ADR-0066). `verify docs` still executes
+  # pushes that change only documents run `checks` alone (ADR-0066). `verify docs` still executes
   # repository code (script tests, ESLint configs), so a docs-only pull request is not "no code
   # ran" and gets the same review. No job restores a Turborepo cache: a cached task result is an
   # unverifiable "passed" that code on main could plant for a future tree (OD-34).
@@ -51,15 +53,18 @@ jobs:
         id: scope
         env:
           EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
           mode=full
           android=true
-          # HEAD^1..HEAD is the whole change of a pull request (its merge commit and the base), and
-          # of a push only when the first parent is where main was before it: one squash merge.
-          # Any other push (several commits, a rewritten or new branch) runs everything.
+          # HEAD^1..HEAD is the whole change of a pull request into main (its merge commit and the
+          # base), and of a push only when the first parent is where main was before it: one squash
+          # merge. Any other push (several commits, a rewritten or new branch) runs everything, and
+          # so does a pull request into another branch: that branch's code comes with it when it is
+          # pointed at main later, which starts no new run.
           known=false
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] && [ "$BASE_REF" = main ]; then
             known=true
           elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] &&
             [ "$(git rev-parse --verify --quiet 'HEAD^1')" = "$PUSH_BEFORE" ]; then
@@ -70,7 +75,10 @@ jobs:
             # quotePath=false keeps non-ASCII (Arabic) names unquoted; control characters stay
             # quoted, start with `"` and so force full.
             changed="$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)"
-            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/'; then
+            # Code reads some documents (logos, two files that tests parse): those are code. The
+            # list repeats DOC_INPUTS of lib/doc-inputs.mjs: this job runs no repository file.
+            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/' &&
+              ! printf '%s\n' "$changed" | grep -qE '^docs/(brand/|slices/0\.4-04-rtl-gate-components\.md$|specs/design-system/0\.4-design-system-foundations\.md$)'; then
               mode=docs
             fi
             # The Android build of the patient app takes minutes and needs what goes into it; a
@@ -171,6 +179,43 @@ jobs:
         with:
           path: ~/.pub-cache
           key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      # Runs of two commits can overlap: the save above then only warns that the other run holds the
+      # key, and the entry appears when that run's upload ends. So look twice with a wait after each
+      # miss, then once more; that last look fails on a miss. All look up the same exact key.
+      - name: Look for the saved pub cache (1)
+        id: saved-1
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          lookup-only: true
+      - name: Wait for another run's save (1)
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true'
+        run: sleep 20
+      - name: Look for the saved pub cache (2)
+        id: saved-2
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          lookup-only: true
+      - name: Wait for another run's save (2)
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true' &&
+          steps.saved-2.outputs.cache-hit != 'true'
+        run: sleep 40
       - name: Check pub cache was saved
         if: >-
           github.event_name == 'push' &&
