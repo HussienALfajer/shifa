@@ -50,7 +50,7 @@ function turnBadge(turn: MyTurn | null): Standing | null {
     case 'passed':
       return badge('warning', 'stPassed');
     case 'stopped':
-      return badge('neutral', 'stStopped', 'x-circle');
+      return badge('warning', 'stStopped');
     case 'day_off':
       return badge('neutral', 'stDayOff', 'x-circle');
     case 'cancelled':

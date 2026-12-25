@@ -318,7 +318,6 @@ describe('the day itself (criterion 28)', () => {
 
   it.each([
     ['passed', ['فات رقمك', 'راجع الاستقبال.']],
-    ['stopped', ['توقف الدور', 'أوقفت العيادة الدور اليوم.']],
     ['day_off', ['الطبيب غائب', 'اتصل بالعيادة لموعد جديد.']],
     ['cancelled', ['ملغى', 'ألغته العيادة.']],
   ] satisfies [MyTurn['state'], string[]][])(
@@ -335,6 +334,20 @@ describe('the day itself (criterion 28)', () => {
       await look(page, `mine-turn-${state}`);
     },
   );
+
+  it('says that the queue stands still for now, and goes on with it', async () => {
+    const { page, world } = await site.visit(ONE, {
+      world: (w) => {
+        mine(of(today(31)))(w);
+        w.turn = turnOf({ state: 'stopped', expectedAt: null });
+      },
+    });
+    await reads(page, 'متوقف مؤقتًا', 'أوقفت العيادة الدور مؤقتًا.', 'اتصل بالعيادة', 'ألغِ دوري');
+    await look(page, 'mine-turn-stopped');
+    if (world.turn) world.turn = { ...world.turn, state: 'before_arrival' };
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await reads(page, 'أمامك نحو');
+  });
 
   it('keeps the last numbers when the line is lost', async () => {
     const { page, world } = await site.visit(ONE, {

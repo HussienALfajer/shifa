@@ -34,6 +34,8 @@ enum InboxEvent {
   turnNear('turn_near'),
   @JsonValue('turn_called')
   turnCalled('turn_called'),
+  @JsonValue('turn_back')
+  turnBack('turn_back'),
   @JsonValue('leave_now')
   leaveNow('leave_now'),
   @JsonValue('paper_ready')

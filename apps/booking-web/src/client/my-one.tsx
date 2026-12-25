@@ -71,9 +71,12 @@ function useTurn(of: MyAppointment | undefined): { turn: MyTurn | null; failed: 
   return read !== null && read.id === id ? read : { turn: null, failed: false };
 }
 
+/** The patient may still come or not: a queue that stands still changes nothing in that (OD-297). */
+const isToCome = ({ state }: MyTurn): boolean => state === 'before_arrival' || state === 'stopped';
+
 /** From its check-in on a number or a time is the clinic's to change (OD-291). */
 const asOfNow = (of: MyAppointment, turn: MyTurn | null): MyAppointment =>
-  turn === null || turn.state === 'before_arrival' ? of : { ...of, allowed: ['call'] };
+  turn === null || isToCome(turn) ? of : { ...of, allowed: ['call'] };
 
 export interface MyOneProps {
   id: string;
@@ -168,7 +171,7 @@ export function MyOne(props: MyOneProps) {
           of={of}
           home={home}
           online={online}
-          inside={turn !== null && turn.state !== 'before_arrival'}
+          inside={turn !== null && !isToCome(turn)}
           onCancel={() => {
             setCancels(true);
           }}

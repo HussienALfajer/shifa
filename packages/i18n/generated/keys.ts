@@ -6347,6 +6347,7 @@ export type PatientAppKey =
   | 'noticeAccepted'
   | 'noticeAccess'
   | 'noticeAccessText'
+  | 'noticeBack'
   | 'noticeBookAgain'
   | 'noticeBooked'
   | 'noticeCalled'

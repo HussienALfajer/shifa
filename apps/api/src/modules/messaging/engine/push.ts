@@ -68,6 +68,7 @@ const TITLES: Record<VisiblePush, string> = {
   request_unanswered: 'لم يصل جواب العيادة',
   turn_near: 'اقترب الدور',
   turn_called: 'حان الدور، تفضّل',
+  turn_back: 'عاد الدور إلى السير',
   leave_now: 'حان وقت الانطلاق',
   paper_ready: 'ورقة جديدة من العيادة',
   access_changed: 'تغيّر الاطلاع على ملف',

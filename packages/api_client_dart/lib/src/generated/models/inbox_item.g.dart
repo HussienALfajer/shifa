@@ -55,6 +55,7 @@ const _$InboxEventEnumMap = {
   InboxEvent.requestUnanswered: 'request_unanswered',
   InboxEvent.turnNear: 'turn_near',
   InboxEvent.turnCalled: 'turn_called',
+  InboxEvent.turnBack: 'turn_back',
   InboxEvent.leaveNow: 'leave_now',
   InboxEvent.paperReady: 'paper_ready',
   InboxEvent.accessChanged: 'access_changed',

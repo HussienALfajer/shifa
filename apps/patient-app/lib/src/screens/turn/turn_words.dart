@@ -33,9 +33,8 @@ extension TurnWords on AppWords {
       patientAppTurnPassed(who: who),
       ShifaGlyphs.warning,
     ),
-    TurnState.stopped ||
-    TurnState.dayOff => _warning(patientAppTurnStopped, ShifaGlyphs.clock),
-    TurnState.cancelled => ShifaBadge(
+    TurnState.stopped => _warning(patientAppTurnStopped, ShifaGlyphs.clock),
+    TurnState.dayOff || TurnState.cancelled => ShifaBadge(
       label: patientAppAppointmentCancelled,
       tone: ShifaStatusTone.neutral,
       glyph: ShifaGlyphs.close,

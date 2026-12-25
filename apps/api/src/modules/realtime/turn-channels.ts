@@ -7,7 +7,7 @@ import { type PatientRealtimeToken, REALTIME_RULES, TurnSignal } from '@shifa/co
 import { chartLink, realtimeOutbox, type Tx } from '@shifa/db';
 import { isNull } from 'drizzle-orm';
 import { ApiError } from '../../platform/errors.ts';
-import { addAppNews } from './app-news.ts';
+import { addAppNews, dropAppNews } from './app-news.ts';
 import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
 import { noteWritten } from './signal.ts';
 import { signJwt } from './token.ts';
@@ -21,7 +21,7 @@ export async function turnMoved(
   of: { tenantId: string; queueId: string; now: Date },
 ): Promise<void> {
   const { tenantId, queueId, now } = of;
-  if (!(await isFollowed(tx))) return;
+  if (!(await hasFollowers(tx))) return;
   await tx.insert(realtimeOutbox).values({
     tenantId,
     channel: turnChannel(tenantId, queueId),
@@ -31,16 +31,25 @@ export async function turnMoved(
   await addAppNews(tx, { tenantId, kind: 'turn', accountId: null, queueId, now });
 }
 
-/** «تفضّل», or that it is over, for the phones that follow the appointment. */
+/** «تفضّل», that it is over, or that it goes on again, for the phones that follow the appointment. */
 export async function turnNews(
   tx: Tx,
-  of: { tenantId: string; kind: 'turn_called' | 'turn_over'; appointmentId: string; now: Date },
+  of: {
+    tenantId: string;
+    kind: 'turn_called' | 'turn_over' | 'turn_back';
+    appointmentId: string;
+    now: Date;
+  },
 ): Promise<void> {
-  if (await isFollowed(tx)) await addAppNews(tx, { ...of, accountId: null });
+  if (await hasFollowers(tx)) await addAppNews(tx, { ...of, accountId: null });
 }
 
+/** The leave changed: what was to be said at its end is not. */
+export const dropTurnBack = (tx: Tx, appointmentId: string): Promise<void> =>
+  dropAppNews(tx, 'turn_back', appointmentId);
+
 /** Some account is linked in this clinic: a clinic without the app writes nothing for it. */
-async function isFollowed(tx: Tx): Promise<boolean> {
+export async function hasFollowers(tx: Tx): Promise<boolean> {
   const rows = await tx
     .select({ id: chartLink.id })
     .from(chartLink)
