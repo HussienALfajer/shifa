@@ -24,6 +24,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | Setting up a waiting-room screen that speaks: the TV's volume, Fully Kiosk after a power cut, Chrome's autoplay | [process/voice-screens.md](process/voice-screens.md) |
 | PDFs of issued documents: Gotenberg locally (`pnpm pdf:*`), copies that stay pending, changing the image | [process/pdf-service.md](process/pdf-service.md) |
 | The clinics' public site: running it, its settings, image and speed gate, what to do before the first clinic publishes | [process/public-site.md](process/public-site.md) |
+| The patient app's release: the owner's key, the build, the store listing, what Play asks | [process/patient-app-release.md](process/patient-app-release.md) |
 | The map of the public page: its file, how it is made and renewed | [process/map-tiles.md](process/map-tiles.md) |
 | Load and failure rehearsal, kill switches | [process/failure-rehearsal.md](process/failure-rehearsal.md) |
 | UI browser checks: component tests, Storybook with axe, screenshots (`pnpm ui:screenshots`); the design-system sync (`pnpm design-system:build`) | [process/ui-screenshots.md](process/ui-screenshots.md) |

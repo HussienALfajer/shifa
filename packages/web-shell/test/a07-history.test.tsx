@@ -29,6 +29,7 @@ import {
   type Item,
   itemPath,
   NONE_KNOWN,
+  NOT_RECORDED,
   NOTHING,
   OLD_PILL,
   openHistory,
@@ -80,6 +81,22 @@ describe('the history as read', () => {
     expect(words('medication')).toContain('لا أدوية مسجّلة.');
     expect(words('pregnancy')).toContain('غير مسجّل.');
     expect(reviewed()).toBe('لم يُراجَع بعد');
+  });
+
+  it('what the patient said in the app is told as theirs, and records nothing (A-11b criterion 27)', async () => {
+    const at = '2026-12-20T09:00:00.000Z';
+    const patientSays = { allergies: 'none', chronic: 'unknown', medicines: null, at } as const;
+    const api = recordApi('doctor');
+    api.answers[HISTORY_API] = () => json(200, { ...NOTHING, patientSays });
+    api.answers[ALERTS_API] = () =>
+      json(200, alerts([{ ...NOT_RECORDED, source: 'self_reported' }]));
+    await openPage(api, `${CHART_PAGE}?tab=history`);
+    expect(words('allergy')).toContain('ذكر المريض: لا يوجد. من تطبيقه في 20/12/2026');
+    expect(words('allergy')).toContain('لم يُسأل بعد');
+    expect(hasButton(card('allergy'), 'لا حساسية معروفة')).toBe(true);
+    expect(words('chronic')).toContain('ذكر المريض: لا يعرف');
+    expect(words('medication')).not.toContain('ذكر المريض');
+    expect(document.body.textContent).toContain('لم تُسجَّل الحساسية · ذكر المريض: لا يوجد');
   });
 
   it('a man’s chart has no pregnancy card', async () => {

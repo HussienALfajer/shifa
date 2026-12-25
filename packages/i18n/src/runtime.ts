@@ -9,6 +9,8 @@ import { FORMAT_LOCALE } from './format-locale.ts';
 import appointments from './locales/ar/appointments.json' with { type: 'json' };
 // A-06-10: the billing screens' words.
 import billing from './locales/ar/billing.json' with { type: 'json' };
+// A-11b-06: the clinic's side of the patient app: «حساب المريض», what a patient sees, its settings.
+import clinicApp from './locales/ar/clinicApp.json' with { type: 'json' };
 // A-07-11: the visit, its addenda and «عباراتي».
 import clinical from './locales/ar/clinical.json' with { type: 'json' };
 // A-07-15: «الإعدادات السريرية» and admin web's «القوائم السريرية».
@@ -66,6 +68,7 @@ const RESOURCES = {
   ar: {
     appointments,
     billing,
+    clinicApp,
     clinicExport,
     clinical,
     clinicalSetup,
@@ -92,9 +95,12 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // Left out: `patientApp`, which only the Flutter app reads, from the generated ARB (A-11b-02), and
-  // `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
-} satisfies Record<string, Record<Exclude<Namespace, 'patientApp' | 'publicBooking'>, object>>;
+  // Left out: `patientApp` and `patientFile`, which only the Flutter app reads, from the generated ARB
+  // (A-11b-02), and `publicBooking`, which a patient's browser reads alone (browser.ts, A-11a-05).
+} satisfies Record<
+  string,
+  Record<Exclude<Namespace, 'patientApp' | 'patientFile' | 'publicBooking'>, object>
+>;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */
 export const SHELL_KEYS = [

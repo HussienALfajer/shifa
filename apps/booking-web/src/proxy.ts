@@ -39,13 +39,13 @@ const picked = (from: Headers, names: readonly string[]): Headers => {
   return out;
 };
 
-/** A patient's own request, from the clinic's address only. */
+/** A patient's own request: from the clinic's address, or a deletion from the platform's own. */
 async function asPatient(request: NextRequest, path: string): Promise<NextResponse> {
   const place = placeOf(request.headers.get('host'), env().site);
-  if (place.kind !== 'clinic') return new NextResponse(null, { status: 404 });
+  if (place.kind === 'unknown') return new NextResponse(null, { status: 404 });
   const headers = picked(request.headers, ASKED);
   try {
-    const { address } = place;
+    const address = place.kind === 'clinic' ? place.address : null;
     const answer = await askAsPatient(request, { path, address, headers });
     return new NextResponse(answer.body, answer);
   } catch {
@@ -106,6 +106,9 @@ const DOCTOR = /^\/([a-z0-9-]{1,40})(?:\/book)?$/;
 /** The clinic's other pages: «الخصوصية» and «مواعيدي». */
 const CLINICS = ['/', '/privacy', '/my'];
 
+/** The platform's own: «الخصوصية» and «احذف حسابك في شفاء». */
+const PLATFORMS = ['/privacy', '/delete-account'];
+
 /** The read a page of this clinic begins with; undefined for an address no page has. */
 function firstRead(address: string, pathname: string): string | undefined {
   if (CLINICS.includes(pathname)) return clinicPath(address);
@@ -143,7 +146,7 @@ async function stoppedClinic(address: string, asked: Headers): Promise<Drawn | n
 async function drawnAt(request: NextRequest): Promise<Drawn> {
   const { pathname } = request.nextUrl;
   const place = placeOf(request.headers.get('host'), env().site);
-  if (place.kind === 'platform' && pathname === '/privacy') return { to: pathname };
+  if (place.kind === 'platform' && PLATFORMS.includes(pathname)) return { to: pathname };
   const path = place.kind === 'clinic' ? firstRead(place.address, pathname) : undefined;
   if (place.kind !== 'clinic' || path === undefined) return { to: NONE };
   const answer = ask(path, request.headers);

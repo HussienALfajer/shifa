@@ -35,7 +35,7 @@ const KEY = 'shifa.booking';
 const KEEP = 60 * 60_000;
 
 /** Private windows and full devices refuse to keep anything: the booking goes on without. */
-function storage<T>(use: (at: Storage) => T): T | undefined {
+export function storage<T>(use: (at: Storage) => T): T | undefined {
   try {
     return use(window.localStorage);
   } catch {

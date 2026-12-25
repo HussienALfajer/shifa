@@ -40,8 +40,10 @@ Future<T?> showShifaBottomSheet<T>(
 
 /// The sheet itself (0.4-08 sheet): a surface with rounded top corners, a
 /// named grabber, a title with a close button, content that scrolls inside,
-/// and actions at the foot. At most 5/6 of the screen. [showShifaBottomSheet]
-/// shows it as a route; on its own it is drawn in place (goldens).
+/// and actions at the foot. At most 5/6 of the screen. With large text
+/// the actions scroll too: they would push the content out of sight.
+/// [showShifaBottomSheet] shows it as a route; on its own it is drawn in
+/// place (goldens).
 class ShifaBottomSheet extends StatelessWidget {
   /// A sheet titled [title] holding [child].
   const new({
@@ -87,6 +89,14 @@ class ShifaBottomSheet extends StatelessWidget {
       width: shifa.shapes.borderDefault,
     );
     final subtitle = this.subtitle;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final buttons = [
+      for (final (i, action) in actions.indexed) ...[
+        if (i > 0) SizedBox(height: spacing.space2),
+        action,
+      ],
+    ];
+    final atFoot = buttons.isNotEmpty && !large;
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -148,30 +158,45 @@ class ShifaBottomSheet extends StatelessWidget {
                   decoration: BoxDecoration(border: Border(top: line)),
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(vertical: spacing.space1),
-                    child: child,
+                    child: buttons.isEmpty || atFoot
+                        ? child
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              child,
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  spacing.space4,
+                                  spacing.space3,
+                                  spacing.space4,
+                                  0,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: buttons,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
                 ),
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  border: actions.isEmpty ? null : Border(top: line),
+                  border: atFoot ? Border(top: line) : null,
                 ),
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: spacing.space4,
                     end: spacing.space4,
-                    top: actions.isEmpty ? 0 : spacing.space3,
+                    top: atFoot ? spacing.space3 : 0,
                     bottom:
                         MediaQuery.paddingOf(context).bottom + spacing.space4,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, action) in actions.indexed) ...[
-                        if (i > 0) SizedBox(height: spacing.space2),
-                        action,
-                      ],
-                    ],
+                    children: atFoot ? buttons : const [],
                   ),
                 ),
               ),

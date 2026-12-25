@@ -161,8 +161,18 @@ abstract final class Routes {
   /// A code for one of them.
   static const viewersGive = '/file-viewers/give';
 
+  /// A prescription, for the pharmacist to read.
+  static String pharmacy(String paperId) => '${paper(paperId)}/pharmacy';
+
   /// What was said of a person's health (A-11b-06).
   static String health(String personId) => '/file/health/$personId';
+
+  /// One question of it: [topic] is the question's name, never an answer.
+  static String healthTopic(String personId, String topic) =>
+      '${health(personId)}/about/$topic';
+
+  /// Which clinics see it.
+  static String healthSharing(String personId) => '${health(personId)}/sharing';
 
   /// Who opened a person's file in the clinics (A-11b-06).
   static String openings(String personId) => '/file/openings/$personId';

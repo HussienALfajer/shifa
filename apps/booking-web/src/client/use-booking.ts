@@ -66,7 +66,8 @@ export function useBooking(shop: Shop) {
 
   const readSession = async (): Promise<Answer<PatientSession>> => {
     const answer = await call<PatientSession>('GET', '/patient/session');
-    if (answer.kind === 'ok') signedIn(answer.data);
+    // An account being deleted books nothing: proving the number offers to keep it.
+    if (answer.kind === 'ok') signedIn(answer.data.deletesOn === null ? answer.data : null);
     else if (answer.kind === 'refused') {
       // A server that is busy says nothing of who is signed in.
       if (answer.status !== 401) return { kind: 'lost' };

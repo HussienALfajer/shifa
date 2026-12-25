@@ -385,3 +385,8 @@ void paintDrop(Canvas c, Paint miter, Paint round) {
   c..drawPath(Path()..moveTo(6.1813, 19.6349)..cubicTo(7.7115, 21.103, 9.75482, 21.9995, 11.9992, 21.9995)..cubicTo(16.7433, 21.9995, 20.5892, 17.9934, 20.5892, 13.0516)..cubicTo(20.5892, 9.95962, 17.2263, 5.83273, 14.7088, 3.17644)..cubicTo(13.2185, 1.60395, 10.7799, 1.60395, 9.28953, 3.17644)..cubicTo(6.77201, 5.83273, 3.40918, 9.95962, 3.40918, 13.0516)..cubicTo(3.40918, 14.0655, 3.57105, 15.0399, 3.86933, 15.9485), miter)
     ..drawPath(Path()..moveTo(7.64209, 10.7591)..cubicTo(8.68441, 9.27182, 9.91704, 7.84888, 11.0088, 6.6875), miter);
 }
+
+/// Solar arrow-right-broken.
+void paintArrowForward(Canvas c, Paint miter, Paint round) {
+  c..drawPath(Path()..moveTo(14, 18)..lineTo(20, 12)..lineTo(14, 6)..moveTo(20, 12)..lineTo(9.5, 12)..moveTo(4, 12)..lineTo(6.5, 12), round);
+}

@@ -68,6 +68,7 @@ export function QueueCard({
   onEditDelay,
   onArrive,
   onUndoNoShow,
+  onNotHere,
   onRowAction,
   onCardAction,
   onVitals,
@@ -256,6 +257,7 @@ export function QueueCard({
                 words={words}
                 actions={act}
                 onRowAction={onRowAction}
+                onNotHere={onNotHere}
                 onVitals={onVitals}
               />
             ))}

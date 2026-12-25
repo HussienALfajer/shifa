@@ -700,3 +700,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **ML Kit** (the code reader) may report its own use to Google: it reads the screen's code only, on the phone. Name it in the privacy text, or read with another library.
 - **Proving a new number or a deletion starts over** when Android stops the app in between; signing in goes on.
 - **The system's own copy of a push** stands without buttons when the phone does not let the app wake; a newer one does not remove it.
+
+## From slice A-11b-06 (the medical file and the clinic's side)
+- **The lock's five minutes follow the phone's clock** (security review): whoever holds the unlocked phone can set it back. Android's `elapsedRealtime` would not follow.
+- **Two clinics of one name:** while one of them does not answer, a paper the other took back stays in the list until it is opened; `unavailable` names clinics without an id.
+- **«احجز المراجعة» opens the search:** a paper would need its doctor's address and slug to lead to the booking itself, as drawn.
+- **The list says neither when a paper was cancelled nor since when a clinic sees the health answers:** both are drawn, and need new response fields.
+- **`PhoneLock.kt`, `PaperPages.kt` and `SharedPapers.kt` have no test of their own:** Dart's tests use a stand-in.

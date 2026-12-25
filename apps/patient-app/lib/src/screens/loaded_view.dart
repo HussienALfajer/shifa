@@ -140,7 +140,7 @@ String asOfWords(AppWords words, DateTime savedAt, DateTime now) {
         );
 }
 
-/// «لم تجب: مركز النور»: clinics whose part is missing on a screen.
+/// «تعذّر الوصول إلى مركز النور الآن»: whose part is missing on a screen.
 class MissingClinics extends StatelessWidget {
   /// Names [clinics].
   const new(this.clinics, {super.key});

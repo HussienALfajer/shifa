@@ -53,9 +53,21 @@ export type CardView = Pick<
   | 'roomValue'
 >;
 
-function marksOf(entry: QueueEntry, text: QueueText, offline: OfflineMarks): QueueMark[] {
+/** Arrived by the code on the waiting-room screen, and still waiting (A-11b-06). */
+const selfArrived = (entry: QueueEntry): entry is QueueEntry & { arrivedAt: string } =>
+  entry.arrivedBy === 'patient' && entry.status === 'waiting' && entry.arrivedAt !== null;
+
+function marksOf(
+  entry: QueueEntry,
+  clock: ViewClock,
+  text: QueueText,
+  offline: OfflineMarks,
+): QueueMark[] {
   const marks: QueueMark[] = [];
   if (offline.pending.has(entry.appointmentId)) marks.push({ kind: 'pending-sync' });
+  if (selfArrived(entry)) {
+    marks.push({ kind: 'self-arrived', at: wallClock(entry.arrivedAt, clock.timeZone) });
+  }
   for (const mark of entry.marks) {
     if (mark === 'emergency') {
       const reason = entry.emergencyReason;
@@ -91,7 +103,7 @@ function arrivalOf(
 ): string {
   const bits: string[] = [];
   if (offline.tickets.has(entry.appointmentId)) bits.push(text('provisionalNumber'));
-  if (entry.arrivedAt)
+  if (entry.arrivedAt && !selfArrived(entry))
     bits.push(text('arrivedAt', { time: wallClock(entry.arrivedAt, clock.timeZone) }));
   if (entry.slotStart)
     bits.push(text('slotAt', { time: wallClock(entry.slotStart, clock.timeZone) }));
@@ -129,7 +141,7 @@ function waitingOf(
     arrival: arrivalOf(entry, clock, text, offline),
     eta: entry.expectedAt ? wallClock(entry.expectedAt, clock.timeZone) : undefined,
     waitedMinutes: entry.arrivedAt ? minutesSince(entry.arrivedAt, clock.now) : undefined,
-    marks: marksOf(entry, text, offline),
+    marks: marksOf(entry, clock, text, offline),
   };
 }
 
@@ -165,7 +177,7 @@ function bookedOf(
               : undefined,
         }
       : undefined,
-    marks: marksOf(entry, text, offline).filter(
+    marks: marksOf(entry, clock, text, offline).filter(
       (m) => m.kind === 'pending-sync' || (!noShow && BOOKED_MARKS.has(m.kind)),
     ),
   };

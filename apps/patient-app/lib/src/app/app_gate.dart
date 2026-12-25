@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/api_signals.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/gate_state.dart';
+import 'package:patient_app/src/app/phone_screen.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/data/config/app_config.dart';
@@ -241,6 +242,7 @@ class AppGate extends Notifier<AppState> {
       // Not waited for: a write on its way may take most of a minute, and the
       // papers must not outlive the session that long.
       if (queue != null) unawaited(queue.close());
+      ref.read(paperToolsProvider).forgetShared().ignore();
       try {
         await ref.read(sessionProvider.notifier).forget();
       } finally {

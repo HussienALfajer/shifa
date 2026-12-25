@@ -138,7 +138,7 @@ export function reportRead(shown: Draft, extra: Partial<ReportRead> = {}): Repor
   };
 }
 
-export const REPORT_HEAD = (kind: Kind, extra: Partial<Schemas['DocumentHead']> = {}) =>
+export const REPORT_HEAD = (kind: Kind, extra: Partial<Schemas['IssuedDocument']> = {}) =>
   issued({
     id: AID(910),
     kind,

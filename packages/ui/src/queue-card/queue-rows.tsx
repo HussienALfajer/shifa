@@ -28,6 +28,7 @@ const MARK_TONE: Record<QueueMark['kind'], BadgeTone> = {
   'cancel-requested': 'warning',
   'unclear-reply': 'info',
   'confirmed-whatsapp': 'success',
+  'self-arrived': 'info',
   online: 'outline',
   similar: 'warning',
   'awaiting-approval': 'info',
@@ -84,7 +85,11 @@ function Sub({
         <span key={t}>{t}</span>
       ))}
       {marks.map((m) => (
-        <Badge key={`${m.kind}-${words.mark(m)}`} tone={MARK_TONE[m.kind]}>
+        <Badge
+          key={`${m.kind}-${words.mark(m)}`}
+          tone={MARK_TONE[m.kind]}
+          {...(m.kind === 'self-arrived' ? { icon: 'check' as const } : {})}
+        >
           {words.mark(m)}
         </Badge>
       ))}
@@ -130,8 +135,10 @@ export function WaitingRow({
   words,
   actions,
   onRowAction,
+  onNotHere,
   onVitals,
 }: {
+  onNotHere?: ((id: string) => void) | undefined;
   onVitals?: ((id: string) => void) | undefined;
   entry: QueueWaitingEntry;
   first: boolean;
@@ -165,6 +172,19 @@ export function WaitingRow({
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <strong className="truncate text-data font-semibold">{entry.name}</strong>
         <Sub bits={[entry.file, entry.type, entry.arrival]} marks={marks} words={words} />
+        {actions && onNotHere !== undefined && marks.some((m) => m.kind === 'self-arrived') && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="self-start"
+            aria-label={words.notHereFor(entry.name)}
+            onClick={() => {
+              onNotHere(entry.id);
+            }}
+          >
+            {words.notHere}
+          </Button>
+        )}
       </span>
       <span className="flex shrink-0 items-center gap-1">
         {entry.eta !== undefined && (

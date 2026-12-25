@@ -60,15 +60,19 @@ void main() {
       }
     });
 
-    testWidgets('each opens and says honestly that it is not there yet', (
+    testWidgets('each opens under its name, the home with a greeting', (
       tester,
     ) async {
       await signedInApp().pump(tester);
-      for (final name in ['ملفي']) {
+      for (final name in tabs) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
-        expect(title(name), findsOneWidget);
-        expect(find.text('هذا القسم لم يجهز بعد'), findsOneWidget);
+        final called = switch (name) {
+          'الرئيسية' => 'مرحبًا ريم',
+          'ملفي' => 'ملفي الطبي',
+          _ => name,
+        };
+        expect(title(called), findsOneWidget);
       }
     });
 

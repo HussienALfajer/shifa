@@ -12,6 +12,7 @@ import { sendOrQueue, type TwinSource } from '../offline/outbox.ts';
 import type { CommandView } from '../offline/store.ts';
 import { makeTwins } from '../offline/twins.ts';
 import { useOffline } from '../offline/use-offline.tsx';
+import { useClinicAppText } from '../patient-app/text.ts';
 import { useShell } from '../providers.tsx';
 import {
   command,
@@ -53,6 +54,7 @@ export function useBoard(
   const queryClient = useQueryClient();
   const toast = useToast();
   const text = useQueueText();
+  const appText = useClinicAppText();
   const writes = useMemo(() => queueWrites(shell.api), [shell.api]);
   const key = todayKey(tenantId, branchId);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
@@ -123,6 +125,10 @@ export function useBoard(
           title: text('changed', { status: result.entryStatus ?? 'other' }),
           type: 'warning',
         });
+        break;
+      case 'not_self_recorded':
+        void refetch();
+        toast.show({ title: appText('arrivalNotSelf'), type: 'warning' });
         break;
       case 'not_today':
         notice(queueId, text('notToday'));

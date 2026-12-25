@@ -12,6 +12,7 @@ import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/links.dart';
 import 'package:patient_app/src/app/look.dart';
+import 'package:patient_app/src/app/papers.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/router.dart';
 import 'package:patient_app/src/app/start.dart';
@@ -58,6 +59,9 @@ class _PatientAppState extends ConsumerState<PatientApp> {
       // Alive as long as the app is, whichever screen is open.
       ..listenManual(onlineProvider, (_, _) {})
       ..listenManual(fileLockProvider, (_, _) {})
+      // What a clinic took back goes from the phone at the next contact, not
+      // when the file is opened next (criterion 23).
+      ..listenManual(papersProvider, (_, _) {})
       ..listenManual(thisPhoneProvider, (_, _) {});
     _hearing = Hearing(ref.read, _open, _ready);
     final links = ref.read(siteLinksProvider)..listen(_openLink);

@@ -165,4 +165,6 @@ export const FLUTTER_GLYPHS = {
   list: 'list',
   stethoscope: 'stethoscope',
   drop: 'waterdrop',
+  // A-11b-06: a referral.
+  arrowForward: 'arrow-right',
 } as const satisfies Record<string, string>;

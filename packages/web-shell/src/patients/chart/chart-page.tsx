@@ -34,6 +34,7 @@ import {
   onlineBadges,
 } from '../../online-requests/chart-online.tsx';
 import { useRequestText } from '../../online-requests/text.ts';
+import { AccountCard } from '../../patient-app/account/account.tsx';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
 import { type FormTarget, PatientFormHost } from '../form/host.tsx';
@@ -288,6 +289,17 @@ function Chart({ id }: { id: string }) {
                         : null
                     }
                     onOpen={open}
+                  />
+                  <AccountCard
+                    chart={data}
+                    muted={archived || merged}
+                    onEdit={
+                      canManage && allowed.edit
+                        ? () => {
+                            setForm({ kind: 'edit', chart: data });
+                          }
+                        : null
+                    }
                   />
                   <FieldsCard chart={data} muted={archived || merged} />
                 </div>

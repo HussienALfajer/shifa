@@ -14,7 +14,18 @@ class ShifaChip extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     super.key,
-  });
+  }) : removeLabel = null,
+       onRemoved = null;
+
+  /// Something written down that a press takes away, a cross at its end
+  /// (A-11b «معلوماتي الصحية»); [removeLabel] says «أزل بنسلين».
+  const new removable({
+    required this.label,
+    required String this.removeLabel,
+    required this.onRemoved,
+    super.key,
+  }) : selected = true,
+       onSelected = null;
 
   /// The key of the drawn face (tests measure it).
   static const Key faceKey = ValueKey('ShifaChip.face');
@@ -28,13 +39,25 @@ class ShifaChip extends StatelessWidget {
   /// Called with the new state; null disables the chip.
   final ValueChanged<bool>? onSelected;
 
+  /// What a screen reader calls a removable one; null for a filter.
+  final String? removeLabel;
+
+  /// Takes it away; null disables it.
+  final VoidCallback? onRemoved;
+
   @override
   Widget build(BuildContext context) {
     final onSelected = this.onSelected;
     final shifa = context.shifa;
+    final removable = removeLabel != null;
     return ShifaPressable(
-      onPressed: onSelected == null ? null : () => onSelected(!selected),
-      selected: selected,
+      onPressed: removable
+          ? onRemoved
+          : onSelected == null
+          ? null
+          : () => onSelected(!selected),
+      selected: removable ? null : selected,
+      semanticLabel: removeLabel,
       builder: (context, state) {
         final c = shifa.colors;
         final shapes = shifa.shapes;
@@ -82,7 +105,7 @@ class ShifaChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (selected) ...[
+                  if (selected && !removable) ...[
                     ShifaGlyph(
                       ShifaGlyphs.check,
                       size: spacing.space4,
@@ -91,11 +114,23 @@ class ShifaChip extends StatelessWidget {
                     SizedBox(width: spacing.space1),
                   ],
                   Flexible(
-                    child: Text(
-                      label,
-                      style: shifa.typography.labelSm.copyWith(color: fg),
+                    child: ExcludeSemantics(
+                      // Its name says the word with what a press does to it.
+                      excluding: removable,
+                      child: Text(
+                        label,
+                        style: shifa.typography.labelSm.copyWith(color: fg),
+                      ),
                     ),
                   ),
+                  if (removable) ...[
+                    SizedBox(width: spacing.space1),
+                    ShifaGlyph(
+                      ShifaGlyphs.close,
+                      size: spacing.space4,
+                      color: fg,
+                    ),
+                  ],
                 ],
               ),
             ),

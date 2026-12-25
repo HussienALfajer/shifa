@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/account_routes.dart';
+import 'package:patient_app/src/app/file_routes.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/start.dart';
@@ -8,10 +9,10 @@ import 'package:patient_app/src/screens/account/about_screen.dart';
 import 'package:patient_app/src/screens/account/account_screen.dart';
 import 'package:patient_app/src/screens/account/licences_screen.dart';
 import 'package:patient_app/src/screens/appointments/appointments_screen.dart';
+import 'package:patient_app/src/screens/file/file_screen.dart';
 import 'package:patient_app/src/screens/home/home_screen.dart';
 import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
-import 'package:patient_app/src/screens/shell/tabs.dart';
 import 'package:patient_app/src/screens/system/gate_screens.dart';
 import 'package:patient_app/src/screens/system/saved_screen.dart';
 import 'package:patient_app/src/screens/system/state_screen.dart';
@@ -90,6 +91,7 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
       ...settingsRoutes(_route),
       ...startRoutes(_route),
       ...familyRoutes(_route),
+      ...fileRoutes(_route),
       ...doctorRoutes(_route),
       ...visitRoutes(_route),
       _route(Routes.opening, (_) => const OpeningScreen()),

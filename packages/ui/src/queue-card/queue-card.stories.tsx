@@ -187,6 +187,20 @@ export const Replies: Story = {
   },
 };
 
+/** Arrived by the code on the waiting-room screen (A-11b-06, drawn on A11bArrival). */
+export const SelfArrived: Story = {
+  args: {
+    ...LIVE,
+    waitingCount: 2,
+    waiting: LIVE.waiting
+      .slice(0, 2)
+      .map((entry, i) =>
+        i === 0 ? entry : { ...entry, marks: [{ kind: 'self-arrived' as const, at: '11:28' }] },
+      ),
+    onNotHere: () => undefined,
+  },
+};
+
 /** «التالي» waits for the server. */
 export const Busy: Story = { args: { ...DELAYED, busy: true } };
 

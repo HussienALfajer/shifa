@@ -15,7 +15,7 @@ export type CancelRequest = Schemas['CancelDocumentRequest'];
 /** 403 or 404: not there, or not this member's to read. */
 export class DocumentMissing extends Error {}
 
-const documentKey = (tenantId: string, id: string) =>
+export const documentKey = (tenantId: string, id: string) =>
   [...clinicalKey(tenantId), 'document', id] as const;
 
 export function useDocument(tenantId: string, id: string) {
@@ -61,6 +61,8 @@ export function useDocumentChanges(tenantId: string, id: string) {
     },
     /** The paper carries «ملغاة» from now on. */
     cancelled: (document: DocumentHead) => {
+      // The cancelling may have taken it from the patient: what they see is read again.
+      void queryClient.invalidateQueries({ queryKey: [...clinicalKey(tenantId), 'release'] });
       change((view) => ({
         ...view,
         document,

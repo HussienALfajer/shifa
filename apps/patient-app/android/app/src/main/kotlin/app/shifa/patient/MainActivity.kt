@@ -8,21 +8,38 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.CalendarContract
 import android.provider.Settings
+import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-// What the app asks Android itself (lib/src/app/phone.dart): the API level, so that a phone the
+// What the app asks Android itself (lib/src/app/phone*.dart): the API level, so that a phone the
 // newest version does not run on is told so instead of being asked to update, the phone's name, its
-// lock, whether it stops the app to save battery, its settings pages, and two hand-overs to other
-// apps, which need no permission: the patient saves or sends it there.
+// lock, whether it stops the app to save battery, its settings pages, a page of a paper, and the
+// hand-overs to other apps, which need no permission: the patient saves or sends it there.
 class MainActivity : FlutterActivity() {
     private val lock = PhoneLock(this)
+    private var pages: PaperPages? = null
     private var links: MethodChannel? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        SharedPapers.clear(this)
+        pages = PaperPages(applicationContext)
+        links = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/links").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "startedBy") result.success(linkOf(intent)) else result.notImplemented()
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/phone")
+            .setMethodCallHandler(::answer)
+    }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         lock.leave()
+        pages?.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -35,30 +52,56 @@ class MainActivity : FlutterActivity() {
         if (!lock.closed(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
 
-    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        super.configureFlutterEngine(flutterEngine)
-        links = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/links").apply {
-            setMethodCallHandler { call, result ->
-                if (call.method == "startedBy") result.success(linkOf(intent)) else result.notImplemented()
+    private fun answer(
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        when (call.method) {
+            "sdk" -> result.success(Build.VERSION.SDK_INT)
+            "model" -> result.success(model())
+            "brand" -> result.success(brand())
+            "battery" -> result.success(battery())
+            "lockAvailable" -> result.success(lock.available())
+            "unlock" -> lock.unlock(call.argument<String>("reason")!!, result)
+            // Not in the list of open apps, nor in a screenshot.
+            "cover" -> flag(FLAG_SECURE, call, result)
+            "stayLit" -> flag(FLAG_KEEP_SCREEN_ON, call, result)
+            "page" ->
+                pages!!.page(
+                    call.argument<ByteArray>("pdf")!!,
+                    call.argument<Int>("index")!!,
+                    call.argument<Int>("width")!!,
+                    result,
+                )
+            "noticeSettings" -> result.success(opens(noticeSettings()) || opens(settings()))
+            "calendar" -> result.success(opens(calendarEvent(call)))
+            "settings" -> result.success(opens(settings()))
+            "forgetPushes" -> result.success(forgetPushes())
+            "share" -> result.success(opens(shared(call)))
+            "sharePaper" -> {
+                SharedPapers.send(
+                    this,
+                    call.argument<ByteArray>("bytes")!!,
+                    call.argument<String>("name")!!,
+                    call.argument<String>("mime")!!,
+                )
+                result.success(null)
             }
+            "forgetShared" -> {
+                SharedPapers.clear(this)
+                result.success(null)
+            }
+            else -> result.notImplemented()
         }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/phone")
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "sdk" -> result.success(Build.VERSION.SDK_INT)
-                    "model" -> result.success(model())
-                    "brand" -> result.success(brand())
-                    "battery" -> result.success(battery())
-                    "lockAvailable" -> result.success(lock.available())
-                    "unlock" -> lock.unlock(call.argument<String>("reason")!!, result)
-                    "noticeSettings" -> result.success(opens(noticeSettings()) || opens(settings()))
-                    "calendar" -> result.success(opens(calendarEvent(call)))
-                    "settings" -> result.success(opens(settings()))
-                    "forgetPushes" -> result.success(forgetPushes())
-                    "share" -> result.success(opens(shared(call)))
-                    else -> result.notImplemented()
-                }
-            }
+    }
+
+    private fun flag(
+        flag: Int,
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        if (call.argument<Boolean>("on")!!) window.addFlags(flag) else window.clearFlags(flag)
+        result.success(null)
     }
 
     override fun onNewIntent(intent: Intent) {

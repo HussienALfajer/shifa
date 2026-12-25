@@ -25,6 +25,7 @@ import { Column, RefusalCallout } from '../parts.tsx';
 import { historyKey } from '../reception-data.ts';
 import { isolated, useMessagingText } from '../text.ts';
 import { CodeCamera } from './code-camera.tsx';
+import { IdentityStep } from './identity-step.tsx';
 
 type Claim = Schemas['PhoneClaim'];
 
@@ -105,11 +106,6 @@ function Desk({ tenantId }: { tenantId: string }) {
       failed(outcome.code);
       return;
     }
-    // A code that asks for an identity paper has its step with A-11b-06.
-    if (outcome.data.phone === null) {
-      failed('code_unknown');
-      return;
-    }
     setRefused(null);
     setStep({ kind: 'found', claim: outcome.data, code });
   };
@@ -154,6 +150,15 @@ function Desk({ tenantId }: { tenantId: string }) {
             setRefused(null);
           }}
           onFind={(code) => void find(code)}
+        />
+      )}
+      {step.kind === 'found' && step.claim.phone === null && (
+        // The app asks whose account it is: the answer is on the identity paper (A-11b-06).
+        <IdentityStep
+          key={step.claim.claimId}
+          claimId={step.claim.claimId}
+          online={online}
+          onAgain={start}
         />
       )}
       {step.kind === 'found' && step.claim.phone !== null && (

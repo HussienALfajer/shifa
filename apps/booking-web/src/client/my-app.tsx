@@ -13,6 +13,7 @@ import { MyList } from './my-list.tsx';
 import { MyMove } from './my-move.tsx';
 import { MyOne } from './my-one.tsx';
 import { MySignIn } from './my-sign-in.tsx';
+import { Restore } from './restore.tsx';
 import { text, timeOf } from './when.ts';
 
 export interface Home {
@@ -80,6 +81,8 @@ export function MyApp({ home }: { home: Home }) {
     keepSignIn(null);
     if (session?.phoneMasked !== answer.data.phoneMasked) setListed(null);
     setSession(answer.data);
+    // Nothing else of an account being deleted answers.
+    if (answer.data.deletesOn !== null) return true;
     await readList();
     return true;
   };
@@ -130,6 +133,18 @@ export function MyApp({ home }: { home: Home }) {
     return (
       <DirectionProvider dir="rtl">
         <MySignIn home={home} onOpen={open} />
+      </DirectionProvider>
+    );
+  }
+  if (session !== undefined && session.deletesOn !== null) {
+    return (
+      <DirectionProvider dir="rtl">
+        <Restore
+          deletesOn={session.deletesOn}
+          zone={home.zone}
+          onRestored={open}
+          onLeave={signOut}
+        />
       </DirectionProvider>
     );
   }

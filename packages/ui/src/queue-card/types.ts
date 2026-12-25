@@ -25,6 +25,8 @@ export type QueueMark =
   | { kind: 'unclear-reply' }
   /** «مؤكد · واتساب»: confirmed by the patient's own answer. */
   | { kind: 'confirmed-whatsapp' }
+  /** «سجّل وصوله بنفسه 11:28»: by the code on the waiting-room screen (A-11b-06). */
+  | { kind: 'self-arrived'; at: string }
   /** «ويب», «تطبيق»: booked by the patient online (A-11a-05). */
   | { kind: 'online'; source: 'web' | 'app' }
   /** «ملف مشابه»: the chart the booking made looks like another one. */
@@ -142,6 +144,8 @@ export interface QueueCardProps {
   onEditDelay?: (() => void) | undefined;
   onArrive?: ((id: string) => void) | undefined;
   onUndoNoShow?: ((id: string) => void) | undefined;
+  /** Shows «لم يصل» on a waiting patient who recorded their own arrival (`self-arrived`). */
+  onNotHere?: ((id: string) => void) | undefined;
   onRowAction?: ((action: QueueRowAction, id: string) => void) | undefined;
   onCardAction?: ((action: QueueCardAction) => void) | undefined;
   onVitals?: ((id: string) => void) | undefined;

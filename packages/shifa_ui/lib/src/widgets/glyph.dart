@@ -197,6 +197,13 @@ abstract final class ShifaGlyphs {
 
   /// A drop: the blood group.
   static const drop = ShifaGlyphData('drop', paintDrop);
+
+  /// Points toward the logical end: sent on, to another doctor.
+  static const arrowForward = ShifaGlyphData(
+    'arrowForward',
+    paintArrowForward,
+    directional: true,
+  );
 }
 
 /// One glyph, sized and coloured by the ambient [IconTheme] unless [size] or

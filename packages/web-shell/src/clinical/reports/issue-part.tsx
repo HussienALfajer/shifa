@@ -12,11 +12,12 @@ import {
   SegmentedControl,
 } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
+import { IssuedInApp, ShowInAppPart } from '../../patient-app/release/issue-part.tsx';
 import { useShell } from '../../providers.tsx';
 import { clinicalResult } from '../data.ts';
 import { numberWords, useDocumentText } from '../documents/text.ts';
+import { Part } from '../part.tsx';
 import { Outcome } from '../prescription/issue-dialog.tsx';
-import { Part } from '../prescription/issue-options.tsx';
 import { missingOf, type ReportPageData } from './model.ts';
 import type { ReportSaver, ReportView } from './report-saver.ts';
 import { missingWords, useReportText } from './text.ts';
@@ -173,6 +174,11 @@ export function IssuePart({
               : documentText('signHandText')}
         </span>
       </Part>
+      <ShowInAppPart
+        app={issuing.app}
+        sex={read.patient.sex}
+        disabled={busy !== null || issuing.phase === 'lost'}
+      />
       {preview}
       <Problems issuing={issuing} />
       <div className="flex flex-col gap-2">
@@ -225,8 +231,10 @@ export function IssuedPart({
   view,
   issuing,
   online,
+  sex,
   onFinish,
 }: {
+  sex: ReportPageData['patient']['sex'];
   view: ReportView;
   issuing: Issuing;
   online: boolean;
@@ -280,6 +288,7 @@ export function IssuedPart({
           {documentText(printing.problem)}
         </Callout>
       )}
+      <IssuedInApp release={document.release} sex={sex} />
       {/* What is asked for now comes first: the paper, then going back to the visit. */}
       <div className="flex flex-wrap items-center gap-3">
         {printed ? [finish, print] : [print, finish]}

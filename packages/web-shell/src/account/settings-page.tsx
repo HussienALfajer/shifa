@@ -31,6 +31,7 @@ import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
 import { useTemplateText } from '../clinical/templates/text.ts';
 import { useMessagingText } from '../messaging/text.ts';
+import { useClinicAppText } from '../patient-app/text.ts';
 import { useShell } from '../providers.tsx';
 import { usePublicPageText } from '../public-page/text.ts';
 import { sessionQueryKey } from '../session.ts';
@@ -207,6 +208,7 @@ export function SettingsPage() {
   const exporting = useExportText();
   const publicPage = usePublicPageText();
   const messaging = useMessagingText();
+  const clinicApp = useClinicAppText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -236,9 +238,14 @@ export function SettingsPage() {
             </Link>
           )}
           {session.permissions.includes('clinic.settings.manage') && (
-            <Link to="/settings/print" className={buttonLinkClass('secondary')}>
-              {printing('brandingTitle')}
-            </Link>
+            <>
+              <Link to="/settings/patient-app" className={buttonLinkClass('secondary')}>
+                {clinicApp('settingsTitle')}
+              </Link>
+              <Link to="/settings/print" className={buttonLinkClass('secondary')}>
+                {printing('brandingTitle')}
+              </Link>
+            </>
           )}
           {session.permissions.includes('clinical.setup.manage') && (
             <>
