@@ -19,6 +19,9 @@ const ABOUT = {
   delay_cleared: 'messagesDelayClearedOf',
   follow_up: 'messagesFollowUpOf',
   installment: 'messagesInstallmentOf',
+  request_accepted: 'messagesAcceptedOf',
+  request_declined: 'messagesDeclinedOf',
+  request_unanswered: 'messagesUnansweredOf',
 } as const satisfies Record<MessageHead['event'], MessagingKey>;
 
 const WHY: Record<NonNullable<MessageHead['reason']>, MessagingKey> = {

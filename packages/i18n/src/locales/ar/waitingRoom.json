@@ -34,7 +34,7 @@
   "tvCheckInType": "أو اكتب",
   "tvCheckInOffline": "أخبر الاستقبال أنك وصلت.",
   "tvCheckInBack": "يعود الرمز حين تتصل الشاشة.",
-  "tvDelay":"{count, plural, zero {بدأ} one {متأخر {count} د} two {متأخر {count} د} few {متأخر {count} د} many {متأخر {count} د} other {متأخر {count} د}}",
+  "tvDelay": "{count, plural, zero {بدأ} one {متأخر {count} د} two {متأخر {count} د} few {متأخر {count} د} many {متأخر {count} د} other {متأخر {count} د}}",
   "tvLastCalls": "آخر النداءات",
   "tvLocalWaiting": "بانتظار نافذة الاستقبال… افتح «الدور اليوم» على هذا الجهاز.",
   "tvNextShift": "الفترة التالية اليوم {time} · {label}",

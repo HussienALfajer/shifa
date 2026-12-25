@@ -74,6 +74,15 @@ export const SAMER: CalendarColumn = {
   work: H9_13,
   blocks: [
     { id: 'c1', from: '09:00', to: '09:30', title: name(6), sub: 'تخطيط قلب', hue: 'plum' },
+    {
+      id: 'c4',
+      from: '10:00',
+      to: '11:00',
+      title: name(9),
+      sub: 'فحص',
+      hue: 'olive',
+      awaiting: true,
+    },
     { id: 'c2', from: '11:30', to: '12:00', title: name(7), sub: 'فحص', hue: 'olive' },
     { id: 'c3', from: '12:00', to: '13:00', title: name(8), sub: 'جلسة', hue: 'rose', extra: true },
   ],

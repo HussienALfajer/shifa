@@ -273,6 +273,8 @@ async function openFollow(shown: Visit, answer = free(IN_2W)): Promise<FakeApi> 
     return json(200, { plannedFollowUp: interval === null ? null : { interval, date } });
   };
   api.answers['/api/appointments'] = () => json(201, slotCard(1, '10:15'));
+  // Choosing another day of a kept follow-up keeps it again.
+  api.answers[`${VISIT_API}/follow-up`] = () => json(200, { plannedFollowUp: null });
   await openPage(api, VISIT_PAGE);
   await flush(100);
   return api;

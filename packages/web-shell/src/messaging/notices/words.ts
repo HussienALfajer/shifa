@@ -14,15 +14,33 @@ const LOOK: Record<Notice['kind'], [NoticeTone, IconName]> = {
   whatsapp_paused: ['danger', 'warning'],
   whatsapp_unlinked: ['danger', 'warning'],
   whatsapp_unseen: ['warning', 'phone'],
+  online_booking: ['info', 'calendar'],
+  booking_request: ['warning', 'clock'],
+  online_move: ['info', 'calendar'],
+  online_cancel: ['warning', 'x-circle'],
+  verification_decided: ['info', 'info'],
+  licence_ending: ['warning', 'warning'],
 };
 
-const REPLY = {
+/** Of one appointment, or of several on one row. */
+const ABOUT = {
   cancel_request: ['bellCancel', 'bellCancelMany'],
   unclear_reply: ['bellUnclear', 'bellUnclearMany'],
   late_reply: ['bellLate', 'bellLateMany'],
+  online_booking: ['bellOnline', 'bellOnlineMany'],
+  booking_request: ['bellRequest', 'bellRequestMany'],
+  online_move: ['bellMoved', 'bellMovedMany'],
+  online_cancel: ['bellCancelled', 'bellCancelledMany'],
 } as const;
 
-export type NoticePlace = 'appointment' | 'queue' | 'tasks' | 'whatsapp';
+export type NoticePlace =
+  | 'appointment'
+  | 'calendar'
+  | 'queue'
+  | 'requests'
+  | 'tasks'
+  | 'whatsapp'
+  | 'verification';
 
 export interface NoticeWords {
   tone: NoticeTone;
@@ -65,7 +83,20 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       link: text('bellOpenWhatsapp'),
     };
   }
-  const [one, many] = REPLY[kind];
+  if (kind === 'verification_decided' || kind === 'licence_ending') {
+    return {
+      tone,
+      icon,
+      title: text(kind === 'licence_ending' ? 'bellLicence' : 'bellVerified'),
+      detail: undefined,
+      place: 'verification',
+      link: text('bellOpenVerification'),
+    };
+  }
+  const [one, many] = ABOUT[kind];
+  const reply = kind === 'cancel_request' || kind === 'unclear_reply' || kind === 'late_reply';
+  // A request is answered on its page, alone or not (A-11a-05).
+  const asks = kind === 'booking_request';
   const alone = subject !== null && subject.appointmentId !== null;
   const doctor = subject?.doctorName ?? null;
   const startsAt = subject?.startsAt ?? null;
@@ -82,8 +113,16 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       ? text(one, { name: subject.patientName ?? text('nameHidden') })
       : text(many, { count }),
     detail: handledBy === null ? about : text('bellHandled', { name: handledBy }),
-    place: alone ? 'appointment' : 'queue',
-    link: alone ? text('bellOpenAppointment') : text('bellOpenQueue'),
+    place: asks ? 'requests' : alone ? 'appointment' : reply ? 'queue' : 'calendar',
+    link: text(
+      asks
+        ? 'bellOpenRequests'
+        : alone
+          ? 'bellOpenAppointment'
+          : reply
+            ? 'bellOpenQueue'
+            : 'bellOpenCalendar',
+    ),
   };
 }
 

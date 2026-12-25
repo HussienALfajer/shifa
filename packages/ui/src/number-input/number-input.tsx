@@ -128,7 +128,11 @@ export function NumberInput({
               steppers ? 'px-2 text-center' : 'text-start',
             )}
           />
-          {unit !== undefined && <span className="shrink-0 text-200 text-text-muted">{unit}</span>}
+          {unit !== undefined && (
+            <span className={cn('shrink-0 text-200 text-text-muted', steppers && 'pe-2')}>
+              {unit}
+            </span>
+          )}
           {steppers && (
             <NumberInputIncrement
               aria-label={incrementLabel}

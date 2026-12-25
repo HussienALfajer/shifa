@@ -1,8 +1,8 @@
 # The clinics' public site
 
-Status: current · Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md) · Decisions: [ADR-0010](../adr/0010-web-apps-stack.md) · Slice: [A-11a-03](../slices/A-11a-03-ui-public-site-and-verification.md)
+Status: current · Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md) · Decisions: [ADR-0010](../adr/0010-web-apps-stack.md) · Slices: [A-11a-03](../slices/A-11a-03-ui-public-site-and-verification.md), [A-11a-05](../slices/A-11a-05-ui-booking-and-requests.md)
 
-`apps/booking-web` (Next.js) draws each clinic's page at its own address, `https://<clinic>.<site>`, on the server. A visitor gets words and pictures first and almost no script: the map, the share button and the page's own refresh are the only parts that run in the browser.
+`apps/booking-web` (Next.js) draws each clinic's page at its own address, `https://<clinic>.<site>`, on the server. A visitor gets words and pictures first and almost no script: the map, the share button and the page's own refresh are the only parts that run in the browser there. The booking (`/<doctor>/book`) and «مواعيدي» (`/my`) do run in it (A-11a-05): without scripts they show the clinic's phone.
 
 ## How a request is answered
 | Asked | Answer |
@@ -12,7 +12,8 @@ Status: current · Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-
 | A stopped page, or a doctor's link under it | 200 with the clinic's phone, `noindex`. The printed link works again when the page does. |
 | Unknown, or never published | 404. |
 | The API does not answer | 500 with a page that says so. |
-| `/api/public/*` | Only a photo, a map tile and the count of a visit. Our own `fetch` with picked headers and no body, never a rewrite: Next's rewrite forwards a `GET`'s body without its length, which the API would read as the next visitor's request. |
+| `/api/public/holds*`, `/api/patient/*` | The patient's own routes, one line each in `src/lib/patient-api.ts`, from a clinic's address only. The two `__Host-shifa.*` cookies of the patient pass both ways, no other; a change must come from the same address with at most 8 KB of JSON; the list of appointments is always this clinic's. |
+| Other `/api/public/*` | Only a photo, a map tile and the count of a visit. Our own `fetch` with picked headers and no body, never a rewrite: Next's rewrite forwards a `GET`'s body without its length, which the API would read as the next visitor's request. |
 
 ## Settings
 Read when the server starts, so one image serves every environment.

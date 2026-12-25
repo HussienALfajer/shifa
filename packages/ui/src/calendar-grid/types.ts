@@ -16,6 +16,8 @@ export interface CalendarBlock {
   /** «حجز إضافي»: dashed, marked «إضافي». */
   extra?: boolean | undefined;
   confirmed?: boolean | undefined;
+  /** «ينتظر موافقتك»: a booking the clinic has not accepted yet; marked with a clock (A-11a-05). */
+  awaiting?: boolean | undefined;
   /** Two at once: 0 takes the start half, 1 the end half. */
   lane?: 0 | 1 | undefined;
   /** The appointment's page: the block is a link. */

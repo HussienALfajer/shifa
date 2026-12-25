@@ -191,6 +191,7 @@ export function memberAccessOf(
       archive: permissions.holds(principal, 'patients.archive'),
       merge: permissions.holds(principal, 'patients.merge'),
       readLog: permissions.holds(principal, 'patients.read_log.view'),
+      requests: permissions.holds(principal, 'booking.requests.decide'),
     },
     grantId: principal.support?.grantId ?? null,
   };

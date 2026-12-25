@@ -22,6 +22,7 @@ class CalendarQueueNumber {
     required this.patientName,
     required this.source,
     required this.status,
+    this.similar,
   });
 
   factory CalendarQueueNumber.fromJson(Map<String, Object?> json) =>
@@ -36,6 +37,8 @@ class CalendarQueueNumber {
   final int number;
   final bool overbooked;
   final String patientName;
+  @JsonKey(includeIfNull: false)
+  final bool? similar;
   final AppointmentSource source;
   final AppointmentStatus status;
 

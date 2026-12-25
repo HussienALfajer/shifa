@@ -29,6 +29,9 @@ const MARK_TONE: Record<QueueMark['kind'], BadgeTone> = {
   'unclear-reply': 'info',
   'confirmed-whatsapp': 'success',
   'self-arrived': 'info',
+  online: 'outline',
+  similar: 'warning',
+  'awaiting-approval': 'info',
 };
 
 const ROW_ACTIONS: readonly QueueRowAction[] = ['call', 'urgent', 'move', 'skip', 'ticket'];
@@ -252,6 +255,8 @@ export function BookedRow({
   if (noShow && !marks.some((m) => m.kind === 'no-show')) {
     marks.push({ kind: 'no-show', auto: entry.noShow?.auto });
   }
+  // The server refuses to receive someone whose booking the clinic did not accept yet.
+  const asked = marks.some((m) => m.kind === 'awaiting-approval');
   return (
     <li className={ROW}>
       <span
@@ -279,7 +284,7 @@ export function BookedRow({
         <Sub bits={[entry.file, entry.type]} marks={marks} words={words} />
       </span>
       <span className="flex shrink-0 items-center gap-1">
-        {readOnly ? (
+        {readOnly || asked ? (
           <b className="text-data font-semibold tabular-nums">{entry.time}</b>
         ) : noShow ? (
           <Button

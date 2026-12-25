@@ -6,6 +6,7 @@ import { REALTIME_RULES, type StaffSignal } from '@shifa/contracts';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calendarKey } from '../appointments/data.ts';
+import { requestLists } from '../online-requests/data.ts';
 import { queueKey } from '../queue/data.ts';
 import {
   listenToBus,
@@ -37,6 +38,10 @@ function reads(queryClient: QueryClient, tenantId: string) {
   const notices = () => {
     old(under('notices'));
   };
+  const requests = () => {
+    // The day list and the board wear «ينتظر موافقتك» too.
+    old(...requestLists(tenantId), calendarKey(tenantId), queueKey(tenantId));
+  };
   const replies = () => {
     // The board's rows and the calendar's cards wear the reply's mark.
     old(repliesKey(tenantId), queueKey(tenantId), calendarKey(tenantId));
@@ -47,10 +52,11 @@ function reads(queryClient: QueryClient, tenantId: string) {
       if (kind === 'messaging.tasks') tasks();
       else if (kind === 'messaging.replies') replies();
       else if (kind === 'notices') notices();
+      else if (kind === 'booking.requests') requests();
     },
     all: () => {
       tasks();
-      old(repliesKey(tenantId));
+      old(repliesKey(tenantId), ...requestLists(tenantId));
       notices();
     },
   };

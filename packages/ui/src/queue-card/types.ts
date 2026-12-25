@@ -26,7 +26,13 @@ export type QueueMark =
   /** «مؤكد · واتساب»: confirmed by the patient's own answer. */
   | { kind: 'confirmed-whatsapp' }
   /** «سجّل وصوله بنفسه 11:28»: by the code on the waiting-room screen (A-11b-06). */
-  | { kind: 'self-arrived'; at: string };
+  | { kind: 'self-arrived'; at: string }
+  /** «ويب», «تطبيق»: booked by the patient online (A-11a-05). */
+  | { kind: 'online'; source: 'web' | 'app' }
+  /** «ملف مشابه»: the chart the booking made looks like another one. */
+  | { kind: 'similar' }
+  /** «ينتظر موافقتك»: a request nobody answered; the row then has no «حضر». */
+  | { kind: 'awaiting-approval' };
 
 /** A row menu's actions, as `onRowAction` receives them. */
 export type QueueRowAction = 'call' | 'urgent' | 'move' | 'skip' | 'ticket' | 'no-show';

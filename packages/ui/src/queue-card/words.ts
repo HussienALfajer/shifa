@@ -124,6 +124,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'مؤكد · واتساب';
         case 'self-arrived':
           return `سجّل وصوله بنفسه ${m.at}`;
+        case 'online':
+          return m.source === 'web' ? 'ويب' : 'تطبيق';
+        case 'similar':
+          return 'ملف مشابه';
+        case 'awaiting-approval':
+          return 'ينتظر موافقتك';
       }
     },
   },
@@ -204,6 +210,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'Confirmed · WhatsApp';
         case 'self-arrived':
           return `Checked in alone ${m.at}`;
+        case 'online':
+          return m.source === 'web' ? 'Web' : 'App';
+        case 'similar':
+          return 'Similar file';
+        case 'awaiting-approval':
+          return 'Awaits your approval';
       }
     },
   },

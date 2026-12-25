@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { people } from '../../test/fixtures.ts';
-import { renderDir } from '../../test/support/index.ts';
+import { expectAxeClean, renderDir } from '../../test/support/index.ts';
 import { CallConfirm } from '../call-confirm/call-confirm.tsx';
 import { QueueCard } from './queue-card.tsx';
 
@@ -114,5 +114,46 @@ describe.each(['rtl', 'ltr'] as const)('QueueCard notice (%s)', (dir) => {
     expect(notice.bottom).toBeLessThan(one('[data-queue-next]').getBoundingClientRect().top);
     await userEvent.click(one('[data-slot="call-confirm"] button'));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe.each([
+  ['rtl', ['ويب', 'ملف مشابه'], 'ينتظر موافقتك', 'حضر'],
+  ['ltr', ['Web', 'Similar file'], 'Awaits your approval', 'Arrived'],
+] as const)('QueueCard bookings from the internet (%s)', (dir, marks, awaits, arrive) => {
+  it('marks them, and offers no arrival while the clinic has not answered (A-11a-05)', async () => {
+    const screen = await renderDir(
+      <QueueCard
+        doctor={`د. ${doctor}`}
+        shift="09:00–13:00 · بالوقت"
+        room="العيادة 3"
+        waitingCount={0}
+        waiting={[]}
+        booked={[
+          {
+            id: 'a',
+            time: '11:15',
+            name: patient,
+            marks: [{ kind: 'online', source: 'web' }, { kind: 'similar' }],
+          },
+          {
+            id: 'b',
+            time: '11:30',
+            name: patient,
+            marks: [{ kind: 'online', source: 'app' }, { kind: 'awaiting-approval' }],
+          },
+        ]}
+        done={0}
+        noShow={0}
+      />,
+      { dir },
+    );
+    const rows = [...document.querySelectorAll('li')];
+    for (const mark of marks) expect(rows[0]?.textContent).toContain(mark);
+    expect(rows[0]?.querySelector('button')?.textContent).toBe(arrive);
+    expect(rows[1]?.textContent).toContain(awaits);
+    expect(rows[1]?.querySelector('button')).toBeNull();
+    await expectAxeClean(document.body);
+    await screen.unmount();
   });
 });

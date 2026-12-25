@@ -84,3 +84,9 @@ export const DuplicateCandidate = z
   })
   .meta({ id: 'DuplicateCandidate' });
 export type DuplicateCandidate = z.infer<typeof DuplicateCandidate>;
+
+/** The chart that a chart made online looks like: compare, then join or keep (criterion 20). */
+export const SimilarChart = z
+  .object({ patientId: z.uuid(), fileNumber: z.int().min(1), noShows: z.int().min(0) })
+  .meta({ id: 'SimilarChart' });
+export type SimilarChart = z.infer<typeof SimilarChart>;

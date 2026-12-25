@@ -118,6 +118,8 @@ export const BUNDLE_COMPONENTS = [
   'NoticeItem',
   'DoctorCard',
   'BookingDays',
+  'BookingSteps',
+  'BookingSummary',
   'TimeButton',
   'PaperRow',
   'MapBox',

@@ -336,6 +336,7 @@ export class PatientsController {
         archive: this.permissions.holds(principal, 'patients.archive'),
         merge: this.permissions.holds(principal, 'patients.merge'),
         readLog: this.permissions.holds(principal, 'patients.read_log.view'),
+        requests: this.permissions.holds(principal, 'booking.requests.decide'),
       },
       grantId: principal.support?.grantId ?? null,
     };

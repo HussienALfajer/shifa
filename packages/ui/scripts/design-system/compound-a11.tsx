@@ -2,7 +2,10 @@
 // them: a canvas gives words only, so the buttons and the drawn map are made here.
 import {
   BookingDays,
+  BookingSteps,
+  type BookingSummaryProps,
   Button,
+  BookingSummary as CodeBookingSummary,
   DoctorCard as CodeDoctorCard,
   MapBox as CodeMapBox,
   PaperRow as CodePaperRow,
@@ -12,9 +15,27 @@ import {
   TimeButton,
 } from '../../src/index.ts';
 
-export { BookingDays, TimeButton };
+export { BookingDays, BookingSteps, TimeButton };
 
 const nothing = () => undefined;
+const atZero = () => 0;
+
+export function BookingSummary({
+  secondsLeft,
+  fixed = false,
+  ...rest
+}: Pick<BookingSummaryProps, 'title' | 'detail' | 'endsAtTime'> & {
+  secondsLeft?: number;
+  fixed?: boolean;
+}) {
+  return (
+    <CodeBookingSummary
+      {...rest}
+      {...(secondsLeft === undefined ? {} : { endsAt: secondsLeft * 1000, now: atZero })}
+      {...(fixed ? {} : { onChange: nothing })}
+    />
+  );
+}
 
 export function DoctorCard({
   nextLabel,

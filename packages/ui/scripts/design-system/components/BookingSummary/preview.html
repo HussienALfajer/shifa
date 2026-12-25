@@ -1,0 +1,31 @@
+<!-- @dsCard group="Scheduling" height=300 subtitle="Kept, almost over · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: flex; flex-direction: column; gap: 16px; width: 358px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    [
+      { title: 'الخميس 24/12/2026، 10:15', detail: 'استشارة جديدة', secondsLeft: 275 },
+      { title: 'الخميس 24/12/2026، 10:15', detail: 'استشارة جديدة', secondsLeft: 48 }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'BookingSummary', props);
+    });
+  });
+</script>
+</body>
+</html>

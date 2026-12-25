@@ -57,7 +57,7 @@ export {
   type Writer,
 } from './lifecycle-store.ts';
 export { onlineCounts, onlineFigures, onlineUpcoming } from './online-counts.ts';
-export { feeView, similarByChart } from './online-detail.ts';
+export { feeView, similarByChart, similarSeen } from './online-detail.ts';
 export {
   type Apart,
   type HoldRow,
