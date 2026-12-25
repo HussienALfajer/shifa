@@ -149,6 +149,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // The thirtieth has the public page: its doctor is verified, its owner publishes, a stranger
     // reads (A-11a-03, public-site-a11.spec.ts).
     // The thirty-first's owner sets what the voice says (A-10-05, clinic-web-a10-settings.spec.ts).
+    // The last one's reception tells of a delay, sends by hand and answers its patients' replies
+    // (A-09-06, clinic-web-a09-reception.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -173,6 +175,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       [MESSAGING_CLINIC]: 'multi_doctor',
       'عيادة رحلات الصفحة العامة': 'multi_doctor',
       'عيادة رحلات إعدادات الصوت': 'multi_doctor',
+      'عيادة رحلات رسائل الاستقبال': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -206,6 +209,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       MESSAGING_CLINIC,
       'عيادة رحلات الصفحة العامة',
       'عيادة رحلات إعدادات الصوت',
+      'عيادة رحلات رسائل الاستقبال',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
