@@ -141,11 +141,15 @@ export class OnlineRequests {
     const { visible } = await chartVisibility(tx, scope, rolesIn(principal, branchId));
     const similar = await similarByChart(tx, patientIds, visible);
     const noShows = await noShowCounts(tx, patientIds);
-    const made = await tx
-      .select({ id: onlineChart.patientId })
+    // The first appointment of a chart that a booking made is that booking: the clinic knows
+    // nothing of its patient yet.
+    const firsts = await tx
+      .selectDistinctOn([appointment.patientId], { id: appointment.id })
       .from(onlineChart)
-      .where(inArray(onlineChart.patientId, patientIds));
-    const online = new Set(made.map((m) => m.id));
+      .innerJoin(appointment, eq(appointment.patientId, onlineChart.patientId))
+      .where(inArray(onlineChart.patientId, patientIds))
+      .orderBy(appointment.patientId, asc(appointment.createdAt), asc(appointment.id));
+    const made = new Set(firsts.map((f) => f.id));
     const doctors = await namesByMember(
       tx,
       rows.map((r) => r.memberId),
@@ -189,7 +193,7 @@ export class OnlineRequests {
         source: r.source,
         at: r.createdAt.toISOString(),
         decideBy: r.decideBy.toISOString(),
-        noShows: online.has(r.patientId) ? null : (noShows.get(r.patientId) ?? 0),
+        noShows: made.has(r.id) ? null : (noShows.get(r.patientId) ?? 0),
         similar: similar.get(r.patientId) ?? null,
         updatedAt: r.updatedAt.toISOString(),
       };

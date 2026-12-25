@@ -110,8 +110,8 @@ export interface LinkedChart {
   blocked: boolean;
 }
 
-export async function linkedChart(tx: Tx, id: string): Promise<LinkedChart | null> {
-  const row = await findChart(tx, id, SEES_ALL);
+export async function linkedChart(tx: Tx, id: string, lock = false): Promise<LinkedChart | null> {
+  const row = await findChart(tx, id, SEES_ALL, { lock });
   return row
     ? {
         id,

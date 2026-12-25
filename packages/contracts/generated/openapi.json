@@ -68015,7 +68015,7 @@
             "description": "Too many requests"
           }
         },
-        "summary": "Cancel until the deadline; a number until it is called; a request while it waits",
+        "summary": "Cancel until the deadline; a number until its check-in; a request while it waits",
         "x-patient": true
       }
     },

@@ -4557,7 +4557,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel until the deadline; a number until it is called; a request while it waits */
+        /** Cancel until the deadline; a number until its check-in; a request while it waits */
         post: operations["patientAppointmentCancel"];
         delete?: never;
         options?: never;

@@ -166,7 +166,7 @@ describe('a booking that waits (criteria 22, 39, 61)', () => {
         { event, commandId: randomUUID() },
         w.desk.cookie,
       );
-    expect(said(await tell('booked'))).toEqual([409, 'not_true_now']);
+    expect(said(await tell('reminder'))).toEqual([409, 'not_true_now']);
     ok(await cancelOf(p, mine));
     expect(said(await tell('cancelled'))).toEqual([409, 'not_true_now']);
     const late = refused(await answerOf(w, request, 'accept'));

@@ -53,11 +53,16 @@ export async function patientClinics(tx: Tx): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
-/** How many bookings to come this account has in all clinics; asked in a clinic's transaction. */
-export async function accountActiveBookings(tx: Tx, accountId: string, now: Date): Promise<number> {
-  assertUuid('accountId', accountId);
+/** How many bookings to come these accounts have in all clinics; asked in a clinic's transaction. */
+export async function accountActiveBookings(
+  tx: Tx,
+  accountIds: readonly string[],
+  now: Date,
+): Promise<number> {
+  for (const id of accountIds) assertUuid('accountId', id);
   const { rows } = await tx.execute<{ n: number }>(
-    sql`select account_active_bookings(${accountId}::uuid, ${now.toISOString()}::timestamptz) as n`,
+    sql`select coalesce(sum(account_active_bookings(a.id, ${now.toISOString()}::timestamptz)), 0)::int as n
+          from unnest(${`{${accountIds.join(',')}}`}::uuid[]) as a(id)`,
   );
   return rows[0]?.n ?? 0;
 }

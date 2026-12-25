@@ -4,7 +4,7 @@
 // alone, read by a support session without changing anything.
 import { randomUUID } from 'node:crypto';
 import {
-  MESSAGE_EVENTS,
+  CLINIC_EVENTS,
   MessageWordings,
   MessagingEvents,
   ORIGINAL_WORDINGS,
@@ -75,7 +75,8 @@ describe('the events', () => {
     const p = await person(w);
     await slotFor(w, p.id, 4, '09:00');
     const seen = MessagingEvents.parse(await eventsOf(w));
-    expect(seen.items.map((i) => i.event)).toEqual([...MESSAGE_EVENTS]);
+    // The answers to online requests are not switched here (A-11a-04).
+    expect(seen.items.map((i) => i.event)).toEqual([...CLINIC_EVENTS]);
     expect(seen.items.filter((i) => !i.on).map((i) => i.event)).toEqual(['reminder_soon']);
     expect(seen.items.filter((i) => i.lockedOn).map((i) => i.event)).toEqual([
       'moved',

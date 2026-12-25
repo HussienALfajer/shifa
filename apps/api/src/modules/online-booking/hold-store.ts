@@ -13,6 +13,10 @@ const DAY = 86_400_000;
  * cannot empty a calendar.
  */
 export const UNPROVEN_PER_DAY = 8;
+/** Of these, one network's at most: nobody alone keeps a day closed to first-time patients. */
+export const UNPROVEN_PER_NETWORK = 4;
+/** Times one account holds in a clinic, on however many devices it says it is. */
+export const HELD_PER_ACCOUNT = 3;
 
 export const isLive = (hold: HoldRow, now: Date): boolean =>
   hold.releasedAt === null && hold.until > now;
@@ -28,23 +32,41 @@ export async function lockHolds(tx: Tx, clinicId: string, memberId: string): Pro
   );
 }
 
-/** Whether the devices without a proven phone hold as much of the doctor's day as they may. */
+/**
+ * Whether who asks holds as much as they may beside this device's own: an account in the clinic; a
+ * network, and all devices without a proven phone together, of the doctor's day.
+ */
 export async function isCrowded(
   tx: Tx,
-  of: { memberId: string; day: string; deviceHmac: string; now: Date },
+  of: {
+    memberId: string;
+    day: string;
+    deviceHmac: string;
+    askerHmac: string;
+    proven: boolean;
+    now: Date;
+  },
 ): Promise<boolean> {
-  const held = await tx.$count(
-    bookingHold,
-    and(
-      eq(bookingHold.memberId, of.memberId),
-      eq(bookingHold.day, of.day),
-      eq(bookingHold.proven, false),
-      ne(bookingHold.deviceHmac, of.deviceHmac),
-      isNull(bookingHold.releasedAt),
-      gt(bookingHold.until, of.now),
-    ),
-  );
-  return held >= UNPROVEN_PER_DAY;
+  const held = await tx
+    .select({ asker: bookingHold.askerHmac })
+    .from(bookingHold)
+    .where(
+      and(
+        of.proven
+          ? eq(bookingHold.askerHmac, of.askerHmac)
+          : and(
+              eq(bookingHold.memberId, of.memberId),
+              eq(bookingHold.day, of.day),
+              eq(bookingHold.proven, false),
+            ),
+        ne(bookingHold.deviceHmac, of.deviceHmac),
+        isNull(bookingHold.releasedAt),
+        gt(bookingHold.until, of.now),
+      ),
+    );
+  if (of.proven) return held.length >= HELD_PER_ACCOUNT;
+  const own = held.filter((h) => h.asker === of.askerHmac).length;
+  return held.length >= UNPROVEN_PER_DAY || own >= UNPROVEN_PER_NETWORK;
 }
 
 /** Writes the hold for its first minutes; the clinic's holds of days ago go. */

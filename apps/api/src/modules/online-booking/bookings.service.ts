@@ -56,7 +56,7 @@ import {
   planChart,
 } from './booked-chart.ts';
 import { isLive, lockHold, lockHolds, useHold } from './hold-store.ts';
-import { Holds, wantedOf } from './holds.service.ts';
+import { Holds, ownHold, wantedOf } from './holds.service.ts';
 import { MyPlaces } from './my-places.ts';
 import { minesOf, myViews } from './my-view.ts';
 import { type OnlineChoice, type OnlinePlace, onlineChoice, onlinePlace } from './online-choice.ts';
@@ -119,7 +119,7 @@ export class OnlineBookings {
     const held = await this.#held(caller, input.holdId);
     // The hold's own id stands for the booking to come: nothing is written.
     const person = await this.accounts.whom(accountId, input, input.holdId);
-    const who = { accountId, phone: await this.accounts.phone(accountId), person };
+    const who = { ...(await this.#account(accountId)), person };
     try {
       return await this.tenants.read(held.scope, async (tx) => {
         const now = this.clock.now();
@@ -164,14 +164,22 @@ export class OnlineBookings {
     const hash = this.#hashOf(input);
     const clinicId = await this.places.clinicOf(accountId, input.id);
     if (clinicId !== null) return this.#replay(accountId, clinicId, input.id, hash);
-    const held = await this.#held(caller, input.holdId);
+    let held: Held;
+    try {
+      held = await this.#held(caller, input.holdId);
+    } catch (err) {
+      // The hold may have become this very booking since: its first answer is still on the way.
+      const booked = await this.places.clinicOf(accountId, input.id);
+      if (booked === null) throw err;
+      return this.#replay(accountId, booked, input.id, hash);
+    }
     const person = await this.accounts.whom(accountId, input, input.id);
     const forSelf = person.relation === 'self';
     if (!forSelf && input.booker === null) {
       throw new RequestValidationError([{ path: 'body.booker', code: 'custom' }]);
     }
     await this.accounts.consent(accountId, input.privacyVersion);
-    const who = { accountId, phone: await this.accounts.phone(accountId), person };
+    const account = await this.#account(accountId);
     /** The row this request wrote, for the board after commit; none for a replay. */
     let written: AppointmentRow[] = [];
     const attempt = () =>
@@ -180,13 +188,20 @@ export class OnlineBookings {
         await lockAccount(tx, accountId);
         const stored = await findAppointment(tx, input.id);
         if (stored) return this.#answered(tx, accountId, held.found, stored, hash);
-        const row = await this.#book(tx, held, who, {
-          id: input.id,
-          hash,
-          bookerName: forSelf ? null : input.booker,
-          privacyVersion: input.privacyVersion,
-          caller,
-        });
+        // Again under the lock: another device of the account may have named this person meanwhile.
+        const person = await this.accounts.whom(accountId, input, input.id);
+        const row = await this.#book(
+          tx,
+          held,
+          { ...account, person },
+          {
+            id: input.id,
+            hash,
+            bookerName: forSelf ? null : input.booker,
+            privacyVersion: input.privacyVersion,
+            caller,
+          },
+        );
         written = [row];
         // Last, in a transaction of the account: a booking that failed leaves nobody there.
         await this.accounts.keep(person);
@@ -233,7 +248,7 @@ export class OnlineBookings {
     await lockHolds(tx, tenantId, memberId);
     const choice = await this.#choice(tx, held);
     const { free, rule, type } = choice;
-    const plan = await planChart(tx, who, branchId);
+    const plan = await planChart(tx, who, branchId, { lock: true });
     await this.#withinLimits(tx, who, plan.patientId, { held, choice, now });
     const fee = await choice.feeOf(type);
     const patientId = await chartOfPlan(tx, scope, plan, who, {
@@ -290,6 +305,11 @@ export class OnlineBookings {
     return row;
   }
 
+  async #account(accountId: string): Promise<Omit<Booker, 'person'>> {
+    const phone = await this.accounts.phone(accountId);
+    return { accountId, phone, earlier: await this.accounts.earlier(accountId) };
+  }
+
   /** What is held while it is this device's, the page is up and the doctor takes bookings. */
   async #held(caller: Caller, holdId: string): Promise<Held> {
     const hold = await this.holds.own(holdId, caller.proofCookie);
@@ -308,11 +328,14 @@ export class OnlineBookings {
       at,
       typeId: hold.typeId,
       wanted: wantedOf(hold),
-      apart: { deviceHmac: hold.deviceHmac },
+      apart: ownHold(hold),
     });
     if (!choice) throw new ApiError(409, 'online_off');
-    const { free } = choice;
+    const { free, rule } = choice;
     if (!free) throw new TimeGone(hold.queueNumber !== null);
+    // The doctor asks first since it was held, and nobody could answer in time.
+    const now = this.clock.now();
+    if (rule.approval && decideByOf(free, now) <= now) throw new TimeGone(free.queue !== null);
     return { ...choice, free };
   }
 
@@ -322,10 +345,9 @@ export class OnlineBookings {
     patientId: string | null,
     { held, choice, now }: { held: Held; choice: Taken; now: Date },
   ): Promise<void> {
-    const { accountId, person } = who;
     const { hold } = held;
     const at = { memberId: hold.memberId, startsAt: choice.free.startsAt, zone: choice.zone };
-    return assertWithinLimits(tx, { accountId, personId: person.id, patientId }, at, now);
+    return assertWithinLimits(tx, who, patientId, at, now);
   }
 
   #answer(err: unknown, held: Held): Promise<unknown> {

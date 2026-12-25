@@ -49,6 +49,7 @@ export class SimilarPatients {
       const row = await onlineChartOf(tx, patientId);
       const pair = row ? await chartPair(tx, scope, { row, roles: access.roles }) : null;
       if (!row || !pair) throw new NotFoundException();
+      await assertAnswersFor(tx, member, patientId);
       const views = [pair.online, pair.existing].map(({ id }) =>
         chartViewRow({ id, fields: [] }, scope, access, requestId),
       );
@@ -85,6 +86,7 @@ export class SimilarPatients {
       }
       const pair = await chartPair(tx, scope, { row, roles, lock: true });
       if (pair?.existing.id !== intoPatientId) throw new NotFoundException();
+      await assertAnswersFor(tx, member, patientId);
       assertVersion(row.version, input.expectVersion);
       const { online, existing } = pair;
       const seen = await tx.$count(
@@ -126,6 +128,7 @@ export class SimilarPatients {
       const { commandId } = input;
       if (row.commandId === commandId && row.answer === 'kept') return;
       if (!(await chartPair(tx, scope, { row, roles }))) throw new NotFoundException();
+      await assertAnswersFor(tx, member, patientId);
       assertVersion(row.version, input.expectVersion);
       const now = this.clock.now();
       await keepOnlineChart(tx, scope, { id: patientId, commandId, now, requestId });
@@ -148,6 +151,19 @@ export class SimilarPatients {
       .orderBy(asc(appointment.startsAt), asc(appointment.id));
     return { patientId, appointments: await cardsOf(tx, rows) };
   }
+}
+
+/** 403 unless the member answers the bookings of a branch that the chart is booked in. */
+async function assertAnswersFor(tx: Tx, member: Member, patientId: string): Promise<void> {
+  const branches = await tx
+    .selectDistinct({ id: appointment.branchId })
+    .from(appointment)
+    .where(eq(appointment.patientId, patientId));
+  const { permissions, principal } = member;
+  const answers = branches.some(
+    ({ id }) => permissions.rolesGranting(principal, 'booking.requests.decide', id).here.length > 0,
+  );
+  if (!answers) throw new ApiError(403, 'branch_not_held');
 }
 
 function assertVersion(version: number, expected: number): void {

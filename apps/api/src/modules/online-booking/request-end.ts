@@ -63,9 +63,9 @@ export async function assertOpen(tx: Tx, of: OpenRequest, now: Date): Promise<vo
     return;
   }
   if (row.cancelReason === 'unanswered') throw new ApiError(409, 'request_expired');
-  const [last] = (await eventsOf(tx, row.id)).filter(
-    (e) => e.kind === 'request_accepted' || e.kind === 'cancelled',
-  );
+  // Accepted, and perhaps cancelled later: who accepted it is what is asked.
+  const how = row.approval === 'accepted' ? 'request_accepted' : 'cancelled';
+  const last = (await eventsOf(tx, row.id)).find((e) => e.kind === how);
   const by = last?.by ?? null;
   // Its appointment was cancelled, moved or began meanwhile: nobody answered the request itself.
   if (row.cancelReason === 'move_ended' && by === null) throw new ApiError(409, 'original_closed');
