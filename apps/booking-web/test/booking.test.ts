@@ -183,6 +183,9 @@ describe('the four steps', () => {
     await press(page, 'أرسل الطلب');
     await reads(page, 'وصل طلبك إلى العيادة', 'الوقت محفوظ لك حتى ترد');
     await look(page, 'book-pending');
+    // Back at the page after a while: what the clinic said is read, not what stood before.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await reads(page, 'تنتظر موافقة العيادة.');
   });
 
   it('names the people of the account, the holder first asked for nothing again', async () => {

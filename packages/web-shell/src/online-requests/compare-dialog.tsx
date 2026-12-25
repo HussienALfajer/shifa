@@ -45,8 +45,8 @@ function ChartColumn({ title, rows }: { title: string; rows: readonly Row[] }) {
       <h3 className="m-0 text-data leading-body font-semibold">{title}</h3>
       <dl className="m-0 flex flex-col gap-2 text-data leading-body">
         {rows.map((row) => (
-          <div key={row.key} className="flex gap-4">
-            <dt className="w-24 shrink-0 text-text-muted">{row.label}</dt>
+          <div key={row.key} className="flex gap-3">
+            <dt className="min-w-(--shifa-width-14) shrink-0 text-text-muted">{row.label}</dt>
             <dd className={row.same ? 'm-0 min-w-0 font-medium' : 'm-0 min-w-0'}>
               <span className="wrap-anywhere">{row.value}</span>
               {row.same && (

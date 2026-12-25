@@ -46,19 +46,17 @@ function arrivalCell(
 /** Booked online, waiting for the clinic, its chart like another one (A-11a-05). */
 function onlineMarks(
   text: AppointmentText,
-  c: Pick<CalendarCard, 'source' | 'similar'>,
+  c: Pick<CalendarCard, 'source' | 'similar' | 'approval'>,
 ): RecordListDetail[] {
   return [
     ...(isOnline(c.source)
       ? [{ badge: text(SOURCE_WORD[c.source]), tone: 'outline' as const }]
       : []),
+    // A mark, not a word after the type, where the narrow column cut it.
+    ...(c.approval === null ? [] : [{ badge: text('awaitsMark'), tone: 'info' as const }]),
     ...(c.similar === true ? [{ badge: text('similarMark'), tone: 'warning' as const }] : []),
   ];
 }
-
-/** «استشارة جديدة · ينتظر موافقتك». */
-const typeCell = (text: AppointmentText, type: string, approval: CalendarCard['approval']) =>
-  joined(type, approval === null ? '' : text('awaitsMark'));
 
 /** The status badge, with the ticket number once arrived («في الانتظار · 14»). */
 function statusWord(text: AppointmentText, status: Status, number: number | null): string {
@@ -154,7 +152,7 @@ export function ListView({
       cells: [
         { text: wallClock(c.start, zone), kind: 'number' },
         { text: c.doctor.name },
-        { text: typeCell(text, c.type.name, c.approval) },
+        { text: c.type.name },
         {
           text: arrivalCell(
             text,
@@ -268,7 +266,7 @@ export function ListView({
                   }),
                 },
                 { text: doctor.name },
-                { text: typeCell(text, text('queueLabel'), n.approval) },
+                { text: text('queueLabel') },
                 { text: arrivalCell(text, n.status, n.arrivedAt, n.expectedAt, zone) },
               ],
             }))}

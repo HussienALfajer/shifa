@@ -27,7 +27,7 @@ import {
 import { type Home, Loading } from './my-app.tsx';
 import { CancelDialog } from './my-cancel.tsx';
 import { badgeOf, noticeOf } from './standing.ts';
-import { dayOf, minutesWords, text, timeOf, untilWhen, whenOf } from './when.ts';
+import { dayOf, minutesWords, text, timeAhead, untilWhen, whenOf } from './when.ts';
 import { nameOf } from './who.ts';
 
 const POLL = 20_000;
@@ -249,7 +249,7 @@ function Turn({ turn, zone, failed }: { turn: MyTurn; zone: string; failed: bool
           ]}
         />
       )}
-      <BigWhen title={text('expectedAt', { time: timeOf(zone, expectedAt ?? turn.startsAt) })}>
+      <BigWhen title={text('expectedAt', { time: timeAhead(zone, expectedAt ?? turn.startsAt) })}>
         {failed
           ? text('turnFailed')
           : delayMinutes !== null && delayMinutes > 0

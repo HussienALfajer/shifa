@@ -107,6 +107,18 @@ describe('the way in and out', () => {
     expect(world.appointments).toHaveLength(4);
   });
 
+  it('names a number without an hour that has passed', async () => {
+    const late = today(31);
+    const { page } = await site.visit('/my', {
+      world: mine(
+        of({ ...late, queue: late.queue ? { ...late.queue, expectedAt: inMinutes(-90) } : null }),
+      ),
+    });
+    await reads(page, 'اليوم');
+    expect(await words(page)).toMatch(/دور .?31.? اليوم/);
+    expect(await words(page)).not.toContain('نحو');
+  });
+
   it('says there are none, and leaves the device on the way out', async () => {
     const { page, world } = await site.visit('/my', { world: mine() });
     await reads(page, 'لا مواعيد قادمة', 'هاتفك');

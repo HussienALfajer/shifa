@@ -129,10 +129,10 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 ### Marks on approved screens (`A11Marks`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| Calendar, queue (`day`, `queue`) | A-04's calendar reads, A-05's `GET /queue/today` | | the appointment's `source` gains `web`, `app`; `approval` (null, `waiting` with `decideBy`) | | as today | A-11a-04 |
+| Calendar, queue (`day`, `queue`) | A-04's calendar reads, A-05's `GET /queue/today` | | the appointment's `source` gains `web`, `app`; `approval` (null, `waiting` with `decideBy`); a card also says `similar` (A-11a-05: its new chart is like one of the clinic's, for a reader who decides requests; no name, no number) | | as today | A-11a-04 |
 | «يُحجز الآن من الإنترنت» (improvement 6) | the calendar day and `GET /scheduling/free-time` | | `holds[]` (`doctorId`, `startsAt`, `until`), no person; reception books over it | | `appointments.view` | A-11a-04 |
 | Appointment (`appt`, `join`, `joined`) | `GET /appointments/:id` (A-04) | | gains `online` (null, or `bookedFor` `self`/`family`, `bookerName`, `phoneVerified`, `shownFee`), `similar`; history: `rescheduled` and `cancelled` with `actorKind: patient` and `source` `web`/`app` | | as today | A-11a-04 |
-| Chart (`chart`, `chartOld`) | `GET /patients/:id` (A-03) | | gains `origin` (`online` or null), `onlineBlocked` (null, or `at`, `byName`), `noShowCount` | | as today | A-11a-04 |
+| Chart (`chart`, `chartOld`) | `GET /patients/:id` (A-03) | | gains `origin` (`online` or null), `onlineBlocked` (null, or `at`, `byName`), `noShowCount`; `similar` (A-11a-05: left out, or the like chart's `patientId`, `fileNumber`, `noShows`) | | as today | A-11a-04 |
 | Stop online booking for a chart (`blockAsk`, `blocked`) | `PUT /patients/:id/online-booking` (new) | `commandId`, `blocked`, `expectedUpdatedAt` | the chart; audited; appointments stay | 409 `stale` | `booking.requests.decide` | A-11a-04 |
 | Bell (`bell`) | `GET /me/notices` (A-09) | | kinds `online_booking` (grouped), `booking_request`, `online_move`, `online_cancel` | | `booking.requests.decide` for requests, `appointments.view` for the others | A-11a-04 |
 

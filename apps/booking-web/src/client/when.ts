@@ -29,13 +29,17 @@ export interface Turn {
   expectedAt: string;
 }
 
-/** «دور 31 اليوم، نحو 11:50». */
-export const numberWhen = (zone: string, { number, date, expectedAt }: Turn): string =>
-  text('numberWhen', {
-    number: ltr(String(number)),
-    day: dayOf(zone, date),
-    time: timeOf(zone, expectedAt),
-  });
+/** «دور 31 اليوم، نحو 11:50»; without the hour once it has passed: the turn itself is followed live. */
+export function numberWhen(zone: string, { number, date, expectedAt }: Turn): string {
+  const said = { number: ltr(String(number)), day: dayOf(zone, date) };
+  return Date.parse(expectedAt) < now().getTime()
+    ? text('numberDay', said)
+    : text('numberWhen', { ...said, time: timeOf(zone, expectedAt) });
+}
+
+/** An estimate is never an hour that has passed. */
+export const timeAhead = (zone: string, at: string): string =>
+  timeOf(zone, new Date(Math.max(Date.parse(at), now().getTime())).toISOString());
 
 export const whenOf = (zone: string, of: { startsAt: string; queue: Turn | null }): string =>
   of.queue === null ? fullWhen(zone, of.startsAt) : numberWhen(zone, of.queue);

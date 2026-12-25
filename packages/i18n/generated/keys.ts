@@ -6820,6 +6820,7 @@ export type PublicBookingKey =
   | 'notFoundOne'
   | 'notSent'
   | 'nowNumber'
+  | 'numberDay'
   | 'numberNote'
   | 'numberShift'
   | 'numberWhen'

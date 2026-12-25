@@ -17,6 +17,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/clinical/`: `visit/note-saver.ts` alone saves a note; reads audited, a chart's once an opening (`chart/data.ts`). `files/upload-queue.ts` alone sends a file; links in memory only. `device/` (ADR-0057): what waits; its key in memory only. `prescription/draft-saver.ts`, `reports/report-saver.ts` alone save a draft.
 - `src/voice/` (A-10-05): `player.ts` says `onEnd` only when heard whole. `src/admin/voice-packs/send-pack.ts` alone sends a pack.
 - `src/messaging/` (A-09): the link QR, codes and phones in component state only; `proof.tsx` alone proves a phone.
+- `src/online-requests/` (A-11a-05): «طلبات الحجز», the comparison of two charts (read only once it is open: audited) and the marks other screens wear. A card with `approval` never offers «حضر».
 - `src/reporting/` (A-12): the server's figures only. `src/clinic-export/`: password and parts in memory only.
 - `src/public-page/`, `src/verification/`, `src/admin/verification/` (A-11a): a paper is viewed, never kept; no name in a URL.
 - `src/pages.tsx`; `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».

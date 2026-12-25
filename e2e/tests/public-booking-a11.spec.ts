@@ -15,7 +15,7 @@ import type {
   TotpEnrolStart,
 } from '@shifa/contracts';
 import { createRandom, generatePersonName, generatePhone } from '@shifa/testing';
-import type { A04Member } from '../scripts/seed-a04.ts';
+import { type A04Member, damascusDate } from '../scripts/seed-a04.ts';
 import { type A05World, seedA05World } from '../scripts/seed-a05.ts';
 import {
   addSlotDoctor,
@@ -38,6 +38,8 @@ const BOOKED_WITHIN_MS = 120_000;
 /** A person's pace: a letter, and what is read before each press. */
 const LETTER_MS = 200;
 const READ_MS = 1500;
+/** Damascus, all year. */
+const ZONE_MS = 3 * 3_600_000;
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -79,6 +81,9 @@ const press = (page: Page, name: string | RegExp) =>
 const local = (phone: string) => phone.replace('+963', '0');
 const mine = (page: Page) =>
   expectCall<MyAppointmentList>(page, 200, 'GET', `/patient/appointments?address=${ADDRESS}`);
+
+const cardOf = (id: string | undefined) =>
+  expectCall<AppointmentCard>(desk, 200, 'GET', `/appointments/${id ?? ''}`);
 
 async function enrol(page: Page) {
   const start = await expectCall<TotpEnrolStart>(page, 200, 'POST', '/auth/mfa/enrol/start');
@@ -140,6 +145,7 @@ test.beforeAll(async ({ browser }) => {
   const open = async (as: typeof DESKTOP | typeof PHONE = DESKTOP) => {
     const context = await browser.newContext(as);
     contexts.push(context);
+    context.setDefaultTimeout(30_000);
     // WhatsApp itself is never reached.
     await context.route('https://wa.me/**', (route) => route.abort());
     return context.newPage();
@@ -266,7 +272,7 @@ test('(2) the same account takes a number for a child', async () => {
   await press(page, 'متابعة');
   await expect(page.getByText('راجع ثم أكّد').first()).toBeVisible();
   await press(page, 'أكّد الحجز');
-  await expect(page.getByText(/^دورك \d+/).first()).toBeVisible();
+  await expect(page.getByText(/^دورك .?\d+/).first()).toBeVisible();
   await look(page, 'a11-book-number-done');
   await page.goto(at('/my'));
   await expect(page.getByText(CHILD.given).first()).toBeVisible();
@@ -289,21 +295,19 @@ test('(3) the time moves, then is given up, and reception reads who did', async 
   const moved = (await mine(page)).upcoming.find((a) => a.queue === null);
   expect(moved?.startsAt).not.toBe(time.startsAt);
 
-  await desk.goto(`${urls().clinic}/appointments/${moved?.id ?? ''}`);
-  await expect(desk.getByText('حجز المريض لنفسه').first()).toBeVisible();
+  const online = await cardOf(moved?.id);
+  await desk.goto(`${urls().clinic}/patients/${online.patient.id}?tab=appointments`);
+  const upcoming = desk.locator('[aria-labelledby="appointments-card"]');
+  await upcoming.getByRole('listitem').getByRole('link').first().click();
+  await expect(desk.getByText(/^حجز المريض لنفسه/).first()).toBeVisible();
+  await expect(desk.getByText(/المريض · ويب/).first()).toBeVisible();
   await lookAtDesk('desk-detail');
 
   await page.goto(at(`/my#${moved?.id ?? ''}`));
   await press(page, 'ألغِ الموعد');
   await page.getByRole('dialog').getByRole('button', { name: 'ألغِ الموعد' }).click();
   await expect(page.getByText('أُلغي الموعد.').first()).toBeVisible();
-  const card = await expectCall<AppointmentCard>(
-    desk,
-    200,
-    'GET',
-    `/appointments/${moved?.id ?? ''}`,
-  );
-  expect(card.status).toBe('cancelled');
+  expect((await cardOf(moved?.id)).status).toBe('cancelled');
 });
 
 test('(4) a known patient asks; reception joins the chart like theirs and accepts', async () => {
@@ -320,6 +324,17 @@ test('(4) a known patient asks; reception joins the chart like theirs and accept
   // Never that a chart exists or is like theirs.
   await expect(page.getByText(/ملف/)).toHaveCount(0);
   await look(page, 'a11-book-pending');
+
+  // The calendar's day wears both marks before anyone answers.
+  const asked = (await mine(page)).upcoming[0];
+  await desk.goto(`${urls().clinic}/appointments`);
+  if (
+    damascusDate() !==
+    new Date(Date.parse(asked?.startsAt ?? '') + ZONE_MS).toISOString().slice(0, 10)
+  )
+    await press(desk, 'اليوم التالي');
+  await expect(desk.getByText('ملف مشابه').first()).toBeVisible();
+  await lookAtDesk('calendar');
 
   await desk.goto(`${urls().clinic}/appointments/requests`);
   const row = desk.getByTestId('online-request');
@@ -341,14 +356,8 @@ test('(4) a known patient asks; reception joins the chart like theirs and accept
 
   const booked = (await mine(page)).upcoming[0];
   expect(booked?.state).toBe('confirmed');
-  const card = await expectCall<AppointmentCard>(
-    desk,
-    200,
-    'GET',
-    `/appointments/${booked?.id ?? ''}`,
-  );
-  expect(card.patient.id).toBe(chart.id);
-  await page.goto(at(`/my#${booked?.id ?? ''}`));
+  expect((await cardOf(booked?.id)).patient.id).toBe(chart.id);
+  await page.reload();
   await expect(page.getByText('مؤكد').first()).toBeVisible();
   await desk.goto(`${urls().clinic}/patients/${chart.id}`);
   await expect(desk.getByText('الحجز عبر الإنترنت').first()).toBeVisible();

@@ -3,6 +3,7 @@
 // `pending`, `pendingQueue`): what was booked or asked for, what to bring, and the clinic's messages.
 import type { BookedAppointment } from '@shifa/contracts';
 import { cn, Icon } from '@shifa/ui/booking';
+import { useEffect } from 'react';
 import { ltr } from '../lib/ltr.ts';
 import { specialtyWord } from '../lib/say.ts';
 import { Card, Fact, Facts, H2, LinkButton } from '../ui/bits.tsx';
@@ -39,6 +40,17 @@ export function Done({ booked }: { booked: BookedAppointment }) {
   const { branch, doctor, type, person, queue, bring, optIn, appLink } = booked;
   const waits = booked.state === 'waiting_approval';
   const { title, body } = words(booked);
+  // Back at a page that waits: the address is the appointment's own, which says what became of it.
+  useEffect(() => {
+    if (!waits) return;
+    const back = () => {
+      if (document.visibilityState === 'visible') location.reload();
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, [waits]);
   const what =
     queue === null || doctor.specialty === null ? type.name : specialtyWord(text, doctor.specialty);
   return (

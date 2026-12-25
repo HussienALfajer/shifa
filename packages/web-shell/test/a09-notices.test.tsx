@@ -118,13 +118,20 @@ describe('the bell (A09Bell)', () => {
     expect(noDialog()).toBe(true);
   });
 
-  it.each([
-    ['a doctor who sends nothing', 'doctor' as const, []],
-    ['a support session', 'support' as const, ['messages.send', 'clinic.settings.manage']],
-  ])('is not drawn for %s', async (_, role, keys) => {
-    const api = receptionApi(role, keys);
+  it('is drawn for a doctor who sends nothing: their verification is told there (A-11a)', async () => {
+    const api = receptionApi('doctor', []);
     await openPage(api, '/account');
-    expect(document.querySelector('[data-slot="notice-bell"]')).toBeNull();
-    expect(api.calls).not.toContain(`GET ${COUNT}`);
+    expect(document.querySelector('[data-slot="notice-bell"]')).not.toBeNull();
+    expect(api.calls).toContain(`GET ${COUNT}`);
   });
+
+  it.each([['a support session', 'support' as const, ['messages.send', 'clinic.settings.manage']]])(
+    'is not drawn for %s',
+    async (_, role, keys) => {
+      const api = receptionApi(role, keys);
+      await openPage(api, '/account');
+      expect(document.querySelector('[data-slot="notice-bell"]')).toBeNull();
+      expect(api.calls).not.toContain(`GET ${COUNT}`);
+    },
+  );
 });

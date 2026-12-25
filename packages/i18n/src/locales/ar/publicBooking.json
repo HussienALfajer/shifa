@@ -16,6 +16,7 @@
   "changePerson": "غيّر المريض",
   "fullWhen": "{day} {date}، {time}",
   "numberWhen": "دور {number} {day}، نحو {time}",
+  "numberDay": "دور {number} {day}",
   "detailLine": "{doctor} · {type}",
   "soonTitle": "بقي أقل من دقيقة على وقتك.",
   "soonBody": "نحجزه لك 5 دقائق أخرى إن احتجت.",
