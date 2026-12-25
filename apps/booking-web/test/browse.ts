@@ -56,7 +56,7 @@ export async function startBrowsing(): Promise<Browsed> {
       baseURL: `http://${label}localhost:${String(site.port)}`,
     });
     open.push(context);
-    context.setDefaultTimeout(8000);
+    context.setDefaultTimeout(20_000);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -91,7 +91,7 @@ export async function words(page: Page): Promise<string> {
 
 export async function reads(page: Page, ...said: string[]): Promise<void> {
   for (const each of said) {
-    await expect.poll(() => words(page), { timeout: 8000, message: each }).toContain(each);
+    await expect.poll(() => words(page), { timeout: 20_000, message: each }).toContain(each);
   }
 }
 

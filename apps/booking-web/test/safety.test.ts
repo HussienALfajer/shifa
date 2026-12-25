@@ -73,6 +73,22 @@ describe('a booking whose answer was lost', () => {
   });
 });
 
+it('leaves the result as it is when the time it was held for has passed', async () => {
+  const { page } = await site.visit(CHOSEN, {
+    world: (w) => {
+      known(w);
+      w.optIn = true;
+      w.holdFor = 0.2;
+    },
+  });
+  await toReview(page);
+  await press(page, 'أكّد الحجز');
+  await reads(page, 'تم الحجز', 'ليصلك التذكير');
+  await page.waitForTimeout(12_500);
+  await reads(page, 'تم الحجز', 'ليصلك التذكير');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+});
+
 it('asks for the phone again when the time changes while the code is waited for', async () => {
   const { page, world } = await site.visit(CHOSEN);
   await toCode(page);
