@@ -6,6 +6,7 @@
 // 1. the device's row locked (two uploads of one device run one after the other);
 // 2. a result stored for its id answers again (`applied` → `replayed`; a conflict stays one);
 // 3. a device time older than 36 h is `rejected` `too_old`; a later one counts as the server's;
+//    a payload its type's schema refuses is `rejected` `validation_failed` (audit PAT-02);
 // 4. a savepoint, its online twin's core with the command's id and device time; the result row in
 //    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
 //    the conflict with who made the change that won (ids, named when answered); 400/403/404
@@ -20,11 +21,13 @@ import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   OFFLINE_COMMAND_RULES,
   type OfflineCommand,
-  type OfflineCommandsRequest,
+  type OfflineCommandEnvelope,
   type OfflineCommandsResult,
   OfflineConflictCode,
   type OfflineOutcome,
   type OfflineRejectedCode,
+  type OfflineUpload,
+  readOfflinePayload,
 } from '@shifa/contracts';
 import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -138,11 +141,7 @@ export class OfflineCommandsService {
     @Inject(OfflineApply) private readonly apply: OfflineApply,
   ) {}
 
-  async upload(
-    who: Who,
-    body: OfflineCommandsRequest,
-    requestId: string,
-  ): Promise<OfflineCommandsResult> {
+  async upload(who: Who, body: OfflineUpload, requestId: string): Promise<OfflineCommandsResult> {
     if (body.commands.length > OFFLINE_COMMAND_RULES.maxBatch) {
       throw new ApiError(413, 'batch_too_large');
     }
@@ -215,12 +214,12 @@ export class OfflineCommandsService {
     tx: Tx,
     who: Who,
     deviceId: string,
-    command: OfflineCommand,
+    envelope: OfflineCommandEnvelope,
     requestId: string,
   ): Promise<{ row: StoredRow; again: boolean }> {
     if (!(await lockDevice(tx, deviceId))) throw new ApiError(403, 'device_mismatch');
     const userId = who.scope.userId;
-    const stored = await storedResult(tx, command.commandId);
+    const stored = await storedResult(tx, envelope.commandId);
     if (stored) {
       // Another member's or device's id is never answered with its result.
       if (stored.userId !== userId || stored.deviceId !== deviceId) {
@@ -234,15 +233,20 @@ export class OfflineCommandsService {
         tenantId: who.scope.tenantId,
         deviceId,
         userId,
-        command,
+        command: envelope,
         outcome,
         result,
       }).then((row) => ({ row, again: false }));
     const now = this.clock.now();
-    const dayAt = boundedDeviceTime(command.deviceTime, now);
+    const dayAt = boundedDeviceTime(envelope.deviceTime, now);
     if (dayAt === 'too_old') {
       return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'too_old' } });
     }
+    const payload = readOfflinePayload(envelope.type, envelope.payload);
+    if (payload === null) {
+      return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'validation_failed' } });
+    }
+    const command = { ...envelope, payload } as OfflineCommand;
     const online = await keptOnline(tx, command.commandId);
     if (BILLING_TYPES.has(command.type)) {
       const kept = await keptBilling(tx, command, userId, online);

@@ -6,7 +6,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, Query } from '@nestjs/common';
 import {
   type OfflineChanges,
-  type OfflineCommandsRequest,
   type OfflineCommandsResult,
   type OfflineSnapshot,
   offlineChanges,
@@ -77,8 +76,6 @@ export class OfflineController {
     @ClientRequest() request: RequestMeta,
   ): Promise<OfflineCommandsResult> {
     const who = { scope, permissions: this.permissions, principal };
-    // The contract checked each payload against its type's schema (`OfflineCommand`'s refine).
-    const typed = body as OfflineCommandsRequest;
-    return this.commands.upload(who, typed, request.requestId);
+    return this.commands.upload(who, body, request.requestId);
   }
 }

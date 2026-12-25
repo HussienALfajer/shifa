@@ -64,7 +64,7 @@ export async function storeResult(
     tenantId: string;
     deviceId: string;
     userId: string;
-    command: OfflineCommand;
+    command: Pick<OfflineCommand, 'commandId' | 'type' | 'deviceTime'>;
     outcome: OfflineOutcome;
     result: OfflineStoredResult;
   },
