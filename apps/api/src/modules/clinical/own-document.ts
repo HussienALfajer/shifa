@@ -7,7 +7,14 @@ import { ApiError } from '../../platform/errors.ts';
 import { type ClinicalChart, clinicalChart, holdChart } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import { type DocumentRow, findDocument, lockDocument } from './documents-store.ts';
-import { type ClinicalWho, mayRead, mayWrite, readable, rolesIn } from './visit-access.ts';
+import {
+  type ClinicalWho,
+  type InStead,
+  mayRead,
+  mayWrite,
+  readable,
+  rolesIn,
+} from './visit-access.ts';
 import { lockVisit } from './visit-store.ts';
 
 export async function ownDocument(
@@ -22,17 +29,18 @@ export async function ownDocument(
   return { row, me, chart };
 }
 
-/** The same held for a member who reads it, whoever wrote it. */
+/** The same held for a member who reads it, whoever wrote it, or who stands in for its doctor. */
 export async function heldDocument(
   tx: Tx,
   who: ClinicalWho,
   id: string,
+  inStead?: InStead,
 ): Promise<{ row: DocumentRow; me: string | null; chart: ClinicalChart }> {
   const found = await findDocument(tx, id);
   if (!found) throw new NotFoundException();
   if (found.kind === 'prescription') {
     if (found.visitId === null) throw new Error('a prescription without its visit');
-    await readable(tx, who, await lockVisit(tx, found.visitId));
+    await readable(tx, who, await lockVisit(tx, found.visitId), inStead);
   } else {
     await holdChart(tx, found.patientId);
     await lockDocument(tx, id);
@@ -46,6 +54,7 @@ export async function heldDocument(
     rolesIn(who.principal, row.branchId),
     row.patientId,
   );
-  if (chart === null || !mayRead(who, row.branchId)) throw new NotFoundException();
+  const reads = mayRead(who, row.branchId) || (await inStead?.(row.doctorMemberId)) === true;
+  if (chart === null || !reads) throw new NotFoundException();
   return { row, me: await memberOfUser(tx, who.scope.userId), chart };
 }
