@@ -55,5 +55,25 @@ String phoneText(String phone) {
   return ltr(phone);
 }
 
+/// «+963930000100» in groups, «+963 930 000 100»: a number that anybody may
+/// dial, whatever the country of their own.
+String phoneAbroad(String phone) {
+  for (final country in PhoneCountry.values) {
+    final prefix = '+${country.code}';
+    if (!phone.startsWith(prefix)) continue;
+    final rest = phone.substring(prefix.length);
+    if (rest.length != country.digits) break;
+    return ltr(
+      [
+        prefix,
+        rest.substring(0, 3),
+        rest.substring(3, 6),
+        rest.substring(6),
+      ].join('\u00a0'),
+    );
+  }
+  return ltr(phone);
+}
+
 /// [text] kept left to right inside an Arabic line: a number, a code.
 String ltr(String text) => '\u2066$text\u2069';

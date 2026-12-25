@@ -7,6 +7,7 @@ import 'package:patient_app/src/api/notice_tray.dart';
 import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
+import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/data/devices/devices.dart';
@@ -74,6 +75,9 @@ class PhoneNotices {
   /// Whether nobody asked for the permission yet, and it is needed.
   bool get mayAsk => known && !allowed && !asked;
 
+  /// Nothing will ring, whatever happens: the patient has to look.
+  bool get silent => known && ((off && !mayAsk) || !reached);
+
   /// The same with these changed.
   PhoneNotices copy({
     bool? asked,
@@ -124,6 +128,12 @@ class ThisPhoneNotices extends Notifier<PhoneNotices> {
       final left = _wasOpen;
       unawaited(Future.microtask(() => _leave(forget: left)));
     }
+    if (session != SessionState.unknown) {
+      ref.listen(onlineProvider, (_, online) {
+        if (online) unawaited(_endLeft());
+      });
+      unawaited(Future.microtask(_endLeft));
+    }
     _wasOpen = open;
     if (_store == null || !open) return const PhoneNotices();
     final moved = ref.watch(pushServiceProvider).moved.listen((_) => report());
@@ -140,7 +150,23 @@ class ThisPhoneNotices extends Notifier<PhoneNotices> {
     if (!ref.mounted) return;
     final push = ref.read(pushServiceProvider);
     await ref.read(noticeTrayProvider).clear();
-    if (forget) await push.forget();
+    if (!forget) return;
+    await ref.read(phoneProvider).forgetPushes();
+    await push.forget();
+  }
+
+  /// Who left without a connection is told to the server now. The address of
+  /// push could not be given back then either.
+  Future<void> _endLeft() async {
+    if (!ref.mounted) return;
+    final push = ref.read(pushServiceProvider);
+    try {
+      final ended = await ref.read(sessionProvider.notifier).endLeft();
+      if (!ended || !ref.mounted) return;
+      if (ref.read(sessionProvider) == SessionState.guest) await push.forget();
+    } on Object {
+      // The keystore did not answer: at the next opening.
+    }
   }
 
   /// Looks at the phone and tells the server. Calls that meet one under way
@@ -232,9 +258,8 @@ class ThisPhoneNotices extends Notifier<PhoneNotices> {
     await _store?.setMeta(liveTurnName, on ? 'on' : 'off');
     if (!on) {
       final tray = ref.read(noticeTrayProvider);
-      for (final MapEntry(key: tag, value: about)
-          in (await tray.shown()).entries) {
-        if (about.event == 'turn') await tray.remove(tag);
+      for (final tag in await tray.shown()) {
+        if (tag.event == 'turn') await tray.remove(tag);
       }
     }
     await report();

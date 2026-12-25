@@ -44,6 +44,15 @@ class MemorySessionKeys implements SessionKeys {
   @override
   Future<void> deleteToken() async => kept = null;
 
+  /// The sessions still to be ended at the server.
+  Set<String> left = {};
+
+  @override
+  Future<Set<String>> ending() async => left;
+
+  @override
+  Future<void> writeEnding(Set<String> tokens) async => left = tokens;
+
   @override
   Future<String> device() async => secret;
 }

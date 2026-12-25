@@ -133,6 +133,7 @@ class PersonFields extends StatelessWidget {
             children: [
               ShifaSegmented(
                 label: words.patientAppSex,
+                showLabel: true,
                 items: [words.patientAppFemale, words.patientAppMale],
                 selected: switch (form.female) {
                   null => null,
@@ -158,7 +159,11 @@ class PersonFields extends StatelessWidget {
             keyboardType: TextInputType.datetime,
             textInputAction: TextInputAction.done,
             helper: dateHelper,
-            error: form.wrongDate ? words.patientAppBirthDateWrong : null,
+            error: !form.wrongDate
+                ? null
+                : form.birthDate.text.trim().isEmpty
+                ? words.patientAppBirthDateMissing
+                : words.patientAppBirthDateWrong,
           ),
           if (withRelation)
             ShifaSelect(

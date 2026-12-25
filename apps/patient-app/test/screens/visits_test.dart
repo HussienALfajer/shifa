@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/data/appointments/saved_appointment.dart';
+import 'package:patient_app/src/notices/notices.dart';
+import 'package:patient_app/src/screens/when.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
@@ -14,6 +16,11 @@ import '../support/shots.dart';
 import '../support/store.dart';
 import '../support/visit_answers.dart';
 import '../support/visit_steps.dart';
+
+/// «انقله إلى الخميس 24/12 · 10:45».
+final String moveToLater = Notices.words.patientAppMoveTo(
+  when: Notices.words.exact(DateTime.utc(2026, 12, 24, 7, 45)),
+);
 
 void main() {
   setUpAll(loadShifaFonts);
@@ -179,7 +186,7 @@ void main() {
       await press(tester, '10:45');
       final moved = salmaVisit({'startsAt': '2026-12-24T07:45:00.000Z'});
       app.api.answers['POST $salmaPath/move'] = (200, moved);
-      await press(tester, 'انقله إلى غدًا \u206610:45\u2069');
+      await press(tester, moveToLater);
       final sent = app.api.sent('POST', '$salmaPath/move');
       expect(sent['startsAt'], '2026-12-24T07:45:00.000Z');
       expect(sent['expectedUpdatedAt'], '2026-12-23T08:00:00.000Z');
@@ -193,7 +200,7 @@ void main() {
       await app.pump(tester, at: Routes.moveAppointment(salmaNext));
       await press(tester, '24');
       await press(tester, '10:45');
-      await press(tester, 'انقله إلى غدًا \u206610:45\u2069');
+      await press(tester, moveToLater);
       expect(find.textContaining('حُجز هذا الوقت قبلك'), findsOneWidget);
       expect(find.text('اختر الوقت الجديد'), findsOneWidget);
     });
@@ -268,7 +275,8 @@ void main() {
       expect(find.text('تفضّل إلى العيادة 2'), findsOneWidget);
       answerTurn(app, calledTurn(times: 2));
       await pass(tester, const Duration(seconds: 20));
-      expect(find.text('نداء ثانٍ: تفضّل إلى العيادة 2'), findsOneWidget);
+      expect(find.text('نداء ثانٍ'), findsOneWidget);
+      expect(find.text('تفضّل إلى العيادة 2'), findsOneWidget);
       answerTurn(app, turnNow({'state': 'in_room'}));
       await pass(tester, const Duration(seconds: 20));
       expect(find.text('أنت الآن عند الطبيب'), findsOneWidget);
@@ -337,8 +345,9 @@ void main() {
       answerTurn(app, calledTurn());
       await press(tester, 'ألغِ الرقم');
       await press(tester, 'ألغِ الرقم');
-      expect(find.text('لم يُلغَ الرقم'), findsOneWidget);
+      expect(find.textContaining('لم يُلغَ الرقم'), findsOneWidget);
       await press(tester, 'فهمت');
+      expect(find.textContaining('لم يُلغَ الرقم'), findsNothing);
       expect(find.text('تفضّل إلى العيادة 2'), findsOneWidget);
     });
   });

@@ -1,4 +1,7 @@
+import 'package:dio/dio.dart' show DioException, Options;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/api/api_client.dart';
+import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/providers.dart';
 
 /// Whether an account is open on this phone.
@@ -14,6 +17,21 @@ enum SessionState {
 
   /// An account is open and being deleted: only restoring it answers.
   leaving,
+}
+
+/// Counts the sessions that ended on this phone. What was typed or begun in
+/// one watches it and starts anew: it is not the next person's.
+final sessionsEndedProvider = NotifierProvider<SessionsEnded, int>(
+  SessionsEnded.new,
+);
+
+/// See [sessionsEndedProvider].
+class SessionsEnded extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// One more.
+  void ended() => state += 1;
 }
 
 /// The account open on this phone.
@@ -57,11 +75,46 @@ class Session extends Notifier<SessionState> {
     if (state == SessionState.leaving) state = SessionState.open;
   }
 
+  /// The server did not hear that the patient left: their token is kept apart,
+  /// for nothing but [endLeft].
+  Future<void> endLater() async {
+    final token = ref.read(apiCredentialsProvider).token;
+    if (token == null) return;
+    final keys = ref.read(sessionKeysProvider);
+    await keys.writeEnding({...await keys.ending(), token});
+  }
+
+  /// Ends at the server the sessions that were left without a connection, so
+  /// that it sends this phone nothing more of them; true when one was ended.
+  Future<bool> endLeft() async {
+    final keys = ref.read(sessionKeysProvider);
+    final dio = ref.read(dioProvider);
+    final left = await keys.ending();
+    if (left.isEmpty) return false;
+    final still = {...left};
+    for (final token in left) {
+      try {
+        await dio.delete<void>(
+          '/patient/session',
+          options: Options(headers: {authorizationHeader: 'Patient $token'}),
+        );
+        still.remove(token);
+      } on DioException catch (error) {
+        // Over already.
+        if (AppError.from(error) is SessionError) still.remove(token);
+      }
+    }
+    if (still.length == left.length) return false;
+    await keys.writeEnding(still);
+    return true;
+  }
+
   /// Forgets the token. In memory first, so that nothing more is asked in the
   /// account's name even when the keystore is slow.
   Future<void> forget() async {
     ref.read(apiCredentialsProvider).token = null;
     state = SessionState.guest;
+    ref.read(sessionsEndedProvider.notifier).ended();
     await ref.read(sessionKeysProvider).deleteToken();
   }
 }

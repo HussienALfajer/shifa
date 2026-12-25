@@ -65,9 +65,16 @@ class HomeScreen extends ConsumerWidget {
         ],
       ],
     );
-    final live = home?.turns.any((today) => !(today.turn?.over ?? true));
-    if (!(live ?? false)) return page;
-    return Live(onMoved: () => unawaited(notifier.refresh()), child: page);
+    final live = {
+      for (final today in home?.turns ?? const <TurnToday>[])
+        if (!(today.turn?.over ?? true)) today.appointment.id,
+    };
+    if (live.isEmpty) return page;
+    return Live(
+      turns: live,
+      onMoved: () => unawaited(notifier.again()),
+      child: page,
+    );
   }
 
   /// The phone would not ring, and something is coming, or the patient said no

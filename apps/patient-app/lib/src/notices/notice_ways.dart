@@ -18,7 +18,17 @@ String? wayOf(InboxLine line) => switch ((line.target, line.targetId)) {
 /// nothing to open.
 String wayOfPush(Push push) {
   final event = InboxEvent.of(push.event);
-  if (push.data['to'] case final to?) return to;
+  // Over «أُلغي الموعد»: the doctor it was with, or the search.
+  if (push.data['again'] != null) {
+    return switch ((push.data['clinic'], push.data['doctor'])) {
+      (final clinic?, final doctor?) => Routes.doctor(
+        clinic,
+        doctor,
+        branch: push.data['branch'],
+      ),
+      _ => Routes.search,
+    };
+  }
   if (push.appointmentId case final id?) {
     final live = push.event == 'turn' || (event != null && _ofTurn(event));
     return live ? Routes.turn(id) : Routes.appointment(id);

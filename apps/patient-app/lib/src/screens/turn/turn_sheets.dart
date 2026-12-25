@@ -150,18 +150,20 @@ class _TurnAlertsState extends ConsumerState<TurnAlerts> with Pressing {
             leading: const ShifaIconBox(ShifaGlyphs.route),
             onPressed: () => unawaited(_travel()),
           ),
-        ShifaRow(
-          title: words.patientAppTellMe,
-          subtitle: switch (turn.near) {
-            null => words.patientAppTellMeCall,
-            final near => words.patientAppTellMeAt(
-              who: whoOf(ref.watch(familyProvider).value, widget.item),
-              count: near,
-            ),
-          },
-          leading: const ShifaIconBox(ShifaGlyphs.bellRing),
-          onPressed: () => unawaited(_near()),
-        ),
+        // Before the arrival of a time nobody is counted before it.
+        if (turn.ahead != null || turn.yours != null)
+          ShifaRow(
+            title: words.patientAppTellMe,
+            subtitle: switch (turn.near) {
+              null => words.patientAppTellMeCall,
+              final near => words.patientAppTellMeAt(
+                who: whoOf(ref.watch(familyProvider).value, widget.item),
+                count: near,
+              ),
+            },
+            leading: const ShifaIconBox(ShifaGlyphs.bellRing),
+            onPressed: () => unawaited(_near()),
+          ),
       ],
     );
   }

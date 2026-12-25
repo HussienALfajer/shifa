@@ -127,6 +127,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> with Pressing {
         ],
       );
     }
+    // Nothing below reaches a phone without a way for push.
+    if (!notices.reached) return page(_state(notices));
     return page([..._state(notices), ..._switches(notices), _help()]);
   }
 
@@ -212,7 +214,9 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> with Pressing {
             ),
         ],
       ),
-      Say.small(words.patientAppNoticesAlways),
+      if (notices.channel != ChannelLevel.low &&
+          notices.battery != BatteryUse.restricted)
+        Say.small(words.patientAppNoticesAlways),
     ];
   }
 

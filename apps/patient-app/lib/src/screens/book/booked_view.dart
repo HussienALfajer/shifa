@@ -122,7 +122,11 @@ class BookedView extends ConsumerWidget {
             else ...[
               Say.quiet(at),
               if (number != null)
-                Say.quiet(words.patientAppBookedNumberText)
+                Say.quiet(
+                  ref.watch(thisPhoneProvider).silent
+                      ? words.patientAppBookedNumberLook
+                      : words.patientAppBookedNumberText,
+                )
               else if (arrive != null)
                 Say.quiet(
                   '${words.patientAppReviewArrive(count: arrive.inMinutes)}.',

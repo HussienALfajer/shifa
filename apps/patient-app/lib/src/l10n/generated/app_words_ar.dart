@@ -52,7 +52,7 @@ class AppWordsAr extends AppWords {
   String get patientAppAllTimes => 'كل الأوقات';
 
   @override
-  String get patientAppAllow => 'فعّل التنبيهات';
+  String get patientAppAllow => 'شغّل الإشعارات';
 
   @override
   String patientAppAllowText({required num count}) {
@@ -264,6 +264,9 @@ class AppWordsAr extends AppWords {
   String get patientAppBirthDateExample => 'يوم/شهر/سنة';
 
   @override
+  String get patientAppBirthDateMissing => 'اكتب تاريخ الميلاد';
+
+  @override
   String get patientAppBirthDateWrong =>
       'هذا التاريخ غير موجود. اكتبه يوم/شهر/سنة';
 
@@ -430,6 +433,10 @@ class AppWordsAr extends AppWords {
     });
     return '$_temp0';
   }
+
+  @override
+  String get patientAppBookedNumberLook =>
+      'افتح التطبيق لتتابع دورك من بيتك، فالإشعارات لا تصل إلى هذا الهاتف.';
 
   @override
   String get patientAppBookedNumberText =>
@@ -1474,14 +1481,15 @@ class AppWordsAr extends AppWords {
 
   @override
   String patientAppFileClosedGrown({
+    required String age,
     required String name,
     required String sex,
   }) {
     String _temp0 = intl.Intl.selectLogic(sex, {
       'f':
-          'صارت $name بالغة، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.',
+          'بلغت $name $age، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.',
       'other':
-          'صار $name بالغًا، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.',
+          'بلغ $name $age، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.',
     });
     return '$_temp0';
   }
@@ -1657,7 +1665,7 @@ class AppWordsAr extends AppWords {
   String get patientAppHomeOffTitle => 'الإشعارات متوقفة';
 
   @override
-  String get patientAppHomeOffTurnOn => 'شغّلها';
+  String get patientAppHomeOffTurnOn => 'شغّل الإشعارات';
 
   @override
   String patientAppHomePapers({required num count}) {
@@ -2692,7 +2700,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppNoticesNoneText =>
-      'ليس فيه خدمات Google. يصلك التذكير على واتساب، وتجد كل شيء هنا في التطبيق.';
+      'ليس فيه خدمات Google. يصلك التذكير على واتساب. تابع دورك من شاشة الدور في التطبيق، فلن يرن الهاتف.';
 
   @override
   String get patientAppNoticesNoneTitle => 'لا تصل الإشعارات إلى هذا الهاتف';
@@ -3268,6 +3276,18 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String patientAppRemoveAppointment({
+    required String name,
+    required String when,
+  }) {
+    return 'لـ$name موعد $when';
+  }
+
+  @override
+  String get patientAppRemoveAppointmentText =>
+      'يبقى محجوزًا في العيادة، ولا تراه هنا. ألغه أولًا إن لم تكن تريده.';
+
+  @override
   String patientAppRemoveAppointments({
     required num count,
     required String name,
@@ -3662,6 +3682,9 @@ class AppWordsAr extends AppWords {
   String get patientAppShareIt => 'شارك';
 
   @override
+  String get patientAppShareLocked => 'ما كتبته عن الصحة مقفل بقفل هاتفك.';
+
+  @override
   String patientAppShareMedicines({required String items}) {
     return 'أدوية: $items';
   }
@@ -3681,6 +3704,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppShareNothing => 'لا شيء';
+
+  @override
+  String get patientAppShareShow => 'أظهره';
 
   @override
   String patientAppShareTitle({required String name, required String who}) {
@@ -3749,13 +3775,14 @@ class AppWordsAr extends AppWords {
 
   @override
   String patientAppSoonAdultTitle({
+    required String age,
     required String date,
     required String name,
     required String sex,
   }) {
     String _temp0 = intl.Intl.selectLogic(sex, {
-      'f': 'تصير $name بالغة يوم $date',
-      'other': 'يصير $name بالغًا يوم $date',
+      'f': 'تبلغ $name $age يوم $date',
+      'other': 'يبلغ $name $age يوم $date',
     });
     return '$_temp0';
   }
@@ -3917,6 +3944,9 @@ class AppWordsAr extends AppWords {
   String get patientAppToCalendar => 'أضف إلى التقويم';
 
   @override
+  String get patientAppTurnAgain => 'نداء ثانٍ';
+
+  @override
   String patientAppTurnAhead({required String who}) {
     String _temp0 = intl.Intl.selectLogic(who, {
       'self': 'أمامك',
@@ -3925,6 +3955,9 @@ class AppWordsAr extends AppWords {
     });
     return '$_temp0';
   }
+
+  @override
+  String get patientAppTurnAheadLater => 'يظهر عدد من ينتظر قبلك بعد وصولك.';
 
   @override
   String patientAppTurnBegins({required String doctor, required String time}) {
@@ -3948,11 +3981,6 @@ class AppWordsAr extends AppWords {
   @override
   String patientAppTurnGo({required String room}) {
     return 'تفضّل إلى $room';
-  }
-
-  @override
-  String patientAppTurnGoAgain({required String room}) {
-    return 'نداء ثانٍ: تفضّل إلى $room';
   }
 
   @override
@@ -4079,6 +4107,13 @@ class AppWordsAr extends AppWords {
   String patientAppTurnReadAt({required String time}) {
     return 'آخر تحديث $time · الوقت تقدير وقد يتغير';
   }
+
+  @override
+  String get patientAppTurnSilentText =>
+      'أبقِ هذه الشاشة أمامك، أو عد إليها كل قليل.';
+
+  @override
+  String get patientAppTurnSilentTitle => 'هذا الهاتف لا يرن حين يقترب الدور';
 
   @override
   String get patientAppTurnStaleBand =>

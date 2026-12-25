@@ -11,6 +11,7 @@ import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/app/turn.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/appointments/appointment.dart';
@@ -54,7 +55,7 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
   void _moved() {
     final turn = ref.read(turnProvider(widget.id)).value;
     if (turn?.over ?? false) return;
-    unawaited(ref.read(turnProvider(widget.id).notifier).refresh());
+    unawaited(ref.read(turnProvider(widget.id).notifier).again());
   }
 
   @override
@@ -83,6 +84,7 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
       );
     }
     return Live(
+      turns: {widget.id},
       onMoved: _moved,
       child: switch (turn.state) {
         TurnState.called => TurnCalled(item, turn, title: _title(item)),
@@ -126,9 +128,13 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
           time: words.clock(item.startsAt),
           now: turn.now,
           ahead: turn.ahead,
-          expected: turn.expectedAt == null
-              ? null
-              : words.clock(turn.expectedAt!),
+          // Of a time it is known already: it stands above.
+          expected: switch (turn.expectedAt) {
+            final at? when number != null || at != item.startsAt => words.clock(
+              at,
+            ),
+            _ => null,
+          },
           status: old
               ? words.turnAsOf(turn.readAt)
               : words.turnBadge(turn, who),
@@ -148,14 +154,23 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
           ],
         ),
         ..._notes(item, turn, who),
-        if (!old && turn.canSetAlerts) TurnAlerts(item, turn),
+        if (!old && turn.canSetAlerts) ...[
+          if (ref.watch(thisPhoneProvider).silent)
+            ShifaNotice(
+              tone: ShifaStatusTone.warning,
+              glyph: ShifaGlyphs.bell,
+              title: words.patientAppTurnSilentTitle,
+              text: words.patientAppTurnSilentText,
+            ),
+          TurnAlerts(item, turn),
+        ],
         if (!old && turn.canCheckIn)
           MainButton.second(
             words.patientAppArrived,
             () => unawaited(context.push(Routes.checkIn(item.id))),
             glyph: ShifaGlyphs.check,
           ),
-        if (!leaving) _acts(item, turn),
+        if (!leaving) _acts(item, turn, callable: !old),
       ],
     );
   }
@@ -191,6 +206,8 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
             words.patientAppTurnLateText,
           ].where((line) => line.isNotEmpty).join(' '),
         ),
+      if (!arrived && ahead == null && turn.yours == null)
+        Say(words.patientAppTurnAheadLater, centred: true),
       if (arrived)
         Say(words.patientAppArrivedText, centred: true)
       else if (turn.isNear && ahead != null)
@@ -214,12 +231,13 @@ class _TurnScreenState extends ConsumerState<TurnScreen> with Pressing {
     ];
   }
 
-  Widget _acts(Appointment item, Turn turn) {
+  /// [callable]: the clinic's phone is not at the foot already.
+  Widget _acts(Appointment item, Turn turn, {required bool callable}) {
     final words = context.words;
     return ButtonRow(
       children: [
         if (item.place.pin case final pin?) DirectionsButton(pin),
-        if (item.place.phone case final phone?) CallButton(phone),
+        if (item.place.phone case final phone? when callable) CallButton(phone),
         if (turn.canCancel)
           ShifaButton(
             label: item.number == null

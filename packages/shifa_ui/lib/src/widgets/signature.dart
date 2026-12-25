@@ -52,10 +52,13 @@ mixin _PlaysOnce<T extends StatefulWidget> on State<T>, TickerProvider {
 /// number keeps its size at any text size.
 class ShifaCallRing extends StatefulWidget {
   /// The ring around [number].
-  const new({required this.number, super.key});
+  const new({required this.number, this.size = diameter, super.key});
 
   /// The ring's diameter, as drawn.
   static const double diameter = 220;
+
+  /// The diameter here: smaller where large words need the room.
+  final double size;
 
   /// My number.
   final int number;
@@ -79,7 +82,7 @@ class _ShifaCallRingState extends State<ShifaCallRing>
           halos: [_part(0.4, 0.8), _part(0.6, 1)],
         ),
         child: SizedBox.square(
-          dimension: ShifaCallRing.diameter,
+          dimension: widget.size,
           child: Opacity(
             opacity: _part(0.1, 0.4),
             child: Transform.scale(

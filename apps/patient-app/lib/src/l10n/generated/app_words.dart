@@ -150,7 +150,7 @@ abstract class AppWords {
   /// patientApp.allow
   ///
   /// In ar, this message translates to:
-  /// **'فعّل التنبيهات'**
+  /// **'شغّل الإشعارات'**
   String get patientAppAllow;
 
   /// patientApp.allowText
@@ -434,6 +434,12 @@ abstract class AppWords {
   /// **'يوم/شهر/سنة'**
   String get patientAppBirthDateExample;
 
+  /// patientApp.birthDateMissing
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب تاريخ الميلاد'**
+  String get patientAppBirthDateMissing;
+
   /// patientApp.birthDateWrong
   ///
   /// In ar, this message translates to:
@@ -669,6 +675,12 @@ abstract class AppWords {
     required String number,
     required String who,
   });
+
+  /// patientApp.bookedNumberLook
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق لتتابع دورك من بيتك، فالإشعارات لا تصل إلى هذا الهاتف.'**
+  String get patientAppBookedNumberLook;
 
   /// patientApp.bookedNumberText
   ///
@@ -2038,8 +2050,12 @@ abstract class AppWords {
   /// patientApp.fileClosedGrown
   ///
   /// In ar, this message translates to:
-  /// **'{sex, select, f {صارت {name} بالغة، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.} other {صار {name} بالغًا، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.}}'**
-  String patientAppFileClosedGrown({required String name, required String sex});
+  /// **'{sex, select, f {بلغت {name} {age}، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.} other {بلغ {name} {age}، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.}}'**
+  String patientAppFileClosedGrown({
+    required String age,
+    required String name,
+    required String sex,
+  });
 
   /// patientApp.fileClosedText
   ///
@@ -2290,7 +2306,7 @@ abstract class AppWords {
   /// patientApp.homeOffTurnOn
   ///
   /// In ar, this message translates to:
-  /// **'شغّلها'**
+  /// **'شغّل الإشعارات'**
   String get patientAppHomeOffTurnOn;
 
   /// patientApp.homePapers
@@ -3488,7 +3504,7 @@ abstract class AppWords {
   /// patientApp.noticesNoneText
   ///
   /// In ar, this message translates to:
-  /// **'ليس فيه خدمات Google. يصلك التذكير على واتساب، وتجد كل شيء هنا في التطبيق.'**
+  /// **'ليس فيه خدمات Google. يصلك التذكير على واتساب. تابع دورك من شاشة الدور في التطبيق، فلن يرن الهاتف.'**
   String get patientAppNoticesNoneText;
 
   /// patientApp.noticesNoneTitle
@@ -4265,6 +4281,21 @@ abstract class AppWords {
   /// **'{who, select, self {أنت} childF {ابنتك} childM {ابنك} parentF {أمك} parentM {أبوك} spouseF {زوجتك} spouseM {زوجك} siblingF {أختك} siblingM {أخوك} otherF {قريبتك} other {قريبك}}'**
   String patientAppRelationYours({required String who});
 
+  /// patientApp.removeAppointment
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name} موعد {when}'**
+  String patientAppRemoveAppointment({
+    required String name,
+    required String when,
+  });
+
+  /// patientApp.removeAppointmentText
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى محجوزًا في العيادة، ولا تراه هنا. ألغه أولًا إن لم تكن تريده.'**
+  String get patientAppRemoveAppointmentText;
+
   /// patientApp.removeAppointments
   ///
   /// In ar, this message translates to:
@@ -4758,6 +4789,12 @@ abstract class AppWords {
   /// **'شارك'**
   String get patientAppShareIt;
 
+  /// patientApp.shareLocked
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كتبته عن الصحة مقفل بقفل هاتفك.'**
+  String get patientAppShareLocked;
+
   /// patientApp.shareMedicines
   ///
   /// In ar, this message translates to:
@@ -4781,6 +4818,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'لا شيء'**
   String get patientAppShareNothing;
+
+  /// patientApp.shareShow
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهره'**
+  String get patientAppShareShow;
 
   /// patientApp.shareTitle
   ///
@@ -4875,8 +4918,9 @@ abstract class AppWords {
   /// patientApp.soonAdultTitle
   ///
   /// In ar, this message translates to:
-  /// **'{sex, select, f {تصير {name} بالغة يوم {date}} other {يصير {name} بالغًا يوم {date}}}'**
+  /// **'{sex, select, f {تبلغ {name} {age} يوم {date}} other {يبلغ {name} {age} يوم {date}}}'**
   String patientAppSoonAdultTitle({
+    required String age,
     required String date,
     required String name,
     required String sex,
@@ -5092,11 +5136,23 @@ abstract class AppWords {
   /// **'أضف إلى التقويم'**
   String get patientAppToCalendar;
 
+  /// patientApp.turnAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'نداء ثانٍ'**
+  String get patientAppTurnAgain;
+
   /// patientApp.turnAhead
   ///
   /// In ar, this message translates to:
   /// **'{who, select, self {أمامك} f {أمامها} other {أمامه}}'**
   String patientAppTurnAhead({required String who});
+
+  /// patientApp.turnAheadLater
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر عدد من ينتظر قبلك بعد وصولك.'**
+  String get patientAppTurnAheadLater;
 
   /// patientApp.turnBegins
   ///
@@ -5133,12 +5189,6 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'تفضّل إلى {room}'**
   String patientAppTurnGo({required String room});
-
-  /// patientApp.turnGoAgain
-  ///
-  /// In ar, this message translates to:
-  /// **'نداء ثانٍ: تفضّل إلى {room}'**
-  String patientAppTurnGoAgain({required String room});
 
   /// patientApp.turnInside
   ///
@@ -5253,6 +5303,18 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'آخر تحديث {time} · الوقت تقدير وقد يتغير'**
   String patientAppTurnReadAt({required String time});
+
+  /// patientApp.turnSilentText
+  ///
+  /// In ar, this message translates to:
+  /// **'أبقِ هذه الشاشة أمامك، أو عد إليها كل قليل.'**
+  String get patientAppTurnSilentText;
+
+  /// patientApp.turnSilentTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الهاتف لا يرن حين يقترب الدور'**
+  String get patientAppTurnSilentTitle;
 
   /// patientApp.turnStaleBand
   ///

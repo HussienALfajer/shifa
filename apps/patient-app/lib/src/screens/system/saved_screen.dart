@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/when.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -62,7 +65,7 @@ class SavedScreen extends ConsumerWidget {
                       : spacing.space3,
                 ),
                 itemBuilder: (context, i) => i < items.length
-                    ? _card(words, items[i], now)
+                    ? _card(words, items[i], now, ref)
                     : _AsOf(savedAt: savedAt, tooOld: tooOld),
               ),
             AsyncValue(isLoading: true) => const SizedBox.shrink(),
@@ -80,18 +83,23 @@ class SavedScreen extends ConsumerWidget {
     );
   }
 
-  static Widget _card(AppWords words, SavedAppointment item, DateTime now) =>
+  static Widget _card(
+    AppWords words,
+    SavedAppointment item,
+    DateTime now,
+    WidgetRef ref,
+  ) => Stacked(
+    gap: ShifaTokens.space2,
+    children: [
       ShifaAppointmentCard(
         when: appointmentWhen(words, item.startsAt, now),
         person: item.person,
         doctor: item.doctor,
         place: item.place,
         status: switch (item.status) {
-          SavedAppointmentStatus.booked => null,
-          SavedAppointmentStatus.toConfirm => ShifaBadge(
-            label: words.patientAppAppointmentAskConfirm,
-            tone: ShifaStatusTone.info,
-          ),
+          // Confirming is not possible here: it is not asked for.
+          SavedAppointmentStatus.booked ||
+          SavedAppointmentStatus.toConfirm => null,
           SavedAppointmentStatus.confirmed => ShifaBadge(
             label: words.patientAppAppointmentConfirmed,
             tone: ShifaStatusTone.success,
@@ -105,7 +113,22 @@ class SavedScreen extends ConsumerWidget {
             tone: ShifaStatusTone.neutral,
           ),
         },
-      );
+      ),
+      if (item.phone case final phone?)
+        ButtonRow(
+          children: [
+            ShifaButton(
+              label: words.patientAppCallClinic,
+              variant: ShifaButtonVariant.ghost,
+              icon: const ShifaGlyph(ShifaGlyphs.phone),
+              onPressed: () => unawaited(
+                ref.read(phoneProvider).open(Uri(scheme: 'tel', path: phone)),
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
 }
 
 class _AsOf extends StatelessWidget {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:patient_app/src/api/notice_tag.dart';
 import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/data/devices/devices.dart';
 
@@ -28,9 +29,8 @@ class NoticeButton {
 /// A notification as the app draws it.
 @immutable
 class Notice {
-  /// Titled [title], in place of any other with [tag].
+  /// Titled [title], in place of any other with its [tag].
   const new({
-    required this.tag,
     required this.title,
     required this.text,
     required this.about,
@@ -42,8 +42,8 @@ class Notice {
     this.lasts,
   });
 
-  /// Which one it is: the message's id, as the server's own copy has it.
-  final String tag;
+  /// Which one it is.
+  NoticeTag get tag => NoticeTag.of(about);
 
   /// Its first line.
   final String title;
@@ -76,13 +76,14 @@ class Notice {
 /// What the phone lets the app show.
 typedef TrayState = ({bool allowed, ChannelLevel channel});
 
-/// Hears a press: [act] is `open` or a button's, [about] is the notice's.
-typedef OnNotice = void Function(String act, Push about);
+/// Hears that the app is opened by a notice about [about]. The other buttons
+/// never reach the app this way: they are pressed on a locked phone.
+typedef OnNotice = void Function(Push about);
 
 /// The phone's notifications.
 abstract interface class NoticeTray {
-  /// Hears the presses from now on.
-  void listen(OnNotice onPress);
+  /// Hears what opens the app from now on.
+  void listen(OnNotice onOpen);
 
   /// The one that started the app.
   Future<Push?> startedBy();
@@ -103,11 +104,14 @@ abstract interface class NoticeTray {
   /// The seconds are over.
   Future<void> uncount();
 
-  /// Takes one away.
-  Future<void> remove(String tag);
+  /// Takes one away, with the system's own copy of the same news.
+  Future<void> remove(NoticeTag tag);
 
-  /// What is shown now, by tag; one the system drew has nothing in it.
-  Future<Map<String, Push>> shown();
+  /// Takes away what the system drew itself of the message [messageId].
+  Future<void> removeSystems(String messageId);
+
+  /// What is shown now of what the app drew.
+  Future<List<NoticeTag>> shown();
 
   /// Takes everything away.
   Future<void> clear();
@@ -124,25 +128,27 @@ class AndroidTray implements NoticeTray {
   /// The channel the server names too.
   static const channelId = 'appointments';
 
-  /// Every notice has this id, as the push service gives it, and its own tag.
-  static const _id = 0;
+  /// What the push service gives the ones the system draws; their tag is the
+  /// message's id.
+  static const _systemsId = 0;
 
   /// The one that counts cannot be 0, nor have a tag.
   static const _countId = 1;
 
   late String _channel;
-  OnNotice? _onPress;
+  OnNotice? _onOpen;
 
   @override
-  void listen(OnNotice onPress) => _onPress = onPress;
+  void listen(OnNotice onOpen) => _onOpen = onOpen;
 
   /// Makes the channel, called [channel] in the phone's settings.
   Future<void> prepare({required String channel}) async {
     _channel = channel;
     await _plugin.initialize(
       settings: const AndroidInitializationSettings('ic_notice'),
-      onDidReceiveNotificationResponse: (press) =>
-          _onPress?.call(actOf(press), aboutOf(press.payload)),
+      onDidReceiveNotificationResponse: (press) {
+        if (actOf(press) == 'open') _onOpen?.call(aboutOf(press.payload));
+      },
       onDidReceiveBackgroundNotificationResponse: _onBehind,
     );
     await _plugin.createNotificationChannel(
@@ -183,13 +189,17 @@ class AndroidTray implements NoticeTray {
       await _plugin.requestNotificationsPermission() ?? false;
 
   @override
-  Future<void> show(Notice notice) => _plugin.show(
-    id: _id,
-    title: notice.title,
-    body: notice.text,
-    payload: jsonEncode(notice.about.data),
-    notificationDetails: _details(notice, tag: notice.tag),
-  );
+  Future<void> show(Notice notice) async {
+    final tag = notice.tag;
+    await _plugin.show(
+      id: tag.id,
+      title: notice.title,
+      body: notice.text,
+      payload: jsonEncode(notice.about.data),
+      notificationDetails: _details(notice, tag: '$tag'),
+    );
+    if (tag.messageId case final id?) await removeSystems(id);
+  }
 
   @override
   Future<void> count(Notice notice) async {
@@ -222,13 +232,20 @@ class AndroidTray implements NoticeTray {
   }
 
   @override
-  Future<void> remove(String tag) => _plugin.cancel(id: _id, tag: tag);
+  Future<void> remove(NoticeTag tag) async {
+    await _plugin.cancel(id: tag.id, tag: '$tag');
+    if (tag.messageId case final id?) await removeSystems(id);
+  }
 
   @override
-  Future<Map<String, Push>> shown() async => {
+  Future<void> removeSystems(String messageId) =>
+      _plugin.cancel(id: _systemsId, tag: messageId);
+
+  @override
+  Future<List<NoticeTag>> shown() async => [
     for (final notice in await _plugin.getActiveNotifications())
-      ?notice.tag: aboutOf(notice.payload),
-  };
+      ?NoticeTag.tryParse(notice.tag),
+  ];
 
   @override
   Future<void> clear() => _plugin.cancelAll();

@@ -7,6 +7,7 @@ import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
+import 'package:patient_app/src/notices/behind.dart';
 import 'package:patient_app/src/notices/notice_presses.dart';
 
 import '../support/answers.dart';
@@ -37,6 +38,13 @@ Future<(TestApp, Notice)> reminded(WidgetTester tester) async {
 List<String> labels(Notice notice) => [
   for (final button in notice.buttons) button.label,
 ];
+
+final Json reemReminder = inboxLine(
+  8,
+  'reminder',
+  subject: {'startsAt': '2026-12-24T09:30:00.000Z'},
+  target: ('appointment', reemToday),
+);
 
 void main() {
   testWidgets('a reminder is drawn with a name, a time and two buttons', (
@@ -106,6 +114,7 @@ void main() {
       final (app, _) = await reminded(tester);
       app.tray.press(messageOf(7), 'cancel');
       await tester.runAsync(pumpEventQueue);
+      app.disk.clock.advanceBy(const Duration(seconds: 4));
       await tester.pump(const Duration(seconds: 4));
       await tester.runAsync(pumpEventQueue);
       app.tray.undo();
@@ -118,6 +127,50 @@ void main() {
       final back = app.tray.notices[messageOf(7)]!;
       expect(back.title, 'موعد سلمى غدًا');
       expect(labels(back), ['تأكيد', 'إلغاء']);
+      // Until the appointment, as before, and not from now on.
+      const left = Duration(hours: 23, minutes: 14, seconds: 56);
+      expect(back.lasts, left);
+    });
+
+    testWidgets('pressed twice asks once, and «تراجع» takes it all back', (
+      tester,
+    ) async {
+      final (app, _) = await reminded(tester);
+      app.tray
+        ..press(messageOf(7), 'cancel')
+        ..press(messageOf(7), 'cancel');
+      await tester.runAsync(pumpEventQueue);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.runAsync(pumpEventQueue);
+      final waits = await tester.runAsync(
+        app.container.read(storeProvider).pending,
+      );
+      expect(waits, hasLength(1));
+      app.tray.undo();
+      await tester.runAsync(pumpEventQueue);
+      app.disk.clock.advanceBy(const Duration(seconds: 30));
+      await tester.pump(const Duration(seconds: 30));
+      await TestApp.settleScreen(tester);
+      expect(asked(app, 'POST', cancelPath), 0);
+    });
+
+    testWidgets('acts on the notice it stands under', (tester) async {
+      final app = settingsApp(inbox: [salmaReminder, reemReminder]);
+      app.api.answers['POST $confirmPath'] = (200, salmaVisit());
+      await app.pump(tester);
+      app.push
+        ..arrive(reminderPush)
+        ..arrive({
+          ...reminderPush,
+          'messageId': messageOf(8),
+          'appointmentId': reemToday,
+        });
+      await TestApp.settleScreen(tester);
+      expect(app.tray.notices, hasLength(2));
+      app.tray.press(messageOf(7), 'confirm');
+      await TestApp.settleScreen(tester);
+      expect(asked(app, 'POST', confirmPath), 1);
+      expect(asked(app, 'POST', '$appointmentsPath/$reemToday/confirm'), 0);
     });
 
     testWidgets('without a connection it waits and says so', (tester) async {
@@ -156,7 +209,7 @@ void main() {
 
   group('the live turn', () {
     final live = {'event': 'turn', 'appointmentId': reemToday};
-    const tag = 'turn_$reemToday';
+    const tag = 'turn';
 
     Future<TestApp> followed(WidgetTester tester, Json turn) async {
       final app = settingsApp();
@@ -284,6 +337,45 @@ void main() {
     expect(app.tray.notices[messageOf(7)]!.title, 'تذكير بموعد');
   });
 
+  testWidgets('over what the system drew it is silent and alone', (
+    tester,
+  ) async {
+    final app = settingsApp(inbox: [salmaReminder]);
+    await app.pump(tester);
+    app.tray.systems.add(messageOf(7));
+    await tester.runAsync(
+      () => doBehind(app.container.read, {
+        ...reminderPush,
+        'work': 'push',
+        'drawn': 'yes',
+      }),
+    );
+    await TestApp.settleScreen(tester);
+    expect(app.tray.systems, isEmpty);
+    expect(app.tray.notices[messageOf(7)]!.quiet, isTrue);
+  });
+
+  testWidgets('«تفضّل» stands for five minutes', (tester) async {
+    final app = settingsApp(
+      inbox: [
+        inboxLine(
+          3,
+          'turn_called',
+          subject: {'room': 'العيادة 2'},
+          target: ('appointment', reemToday),
+        ),
+      ],
+    );
+    await app.pump(tester);
+    app.push.arrive({
+      'event': 'turn_called',
+      'messageId': messageOf(3),
+      'appointmentId': reemToday,
+    });
+    await TestApp.settleScreen(tester);
+    expect(app.tray.notices[messageOf(3)]!.lasts, const Duration(minutes: 5));
+  });
+
   testWidgets('a press opens what it is about', (tester) async {
     final (app, _) = await reminded(tester);
     app.tray.press(messageOf(7));
@@ -306,8 +398,11 @@ void main() {
     await TestApp.settleScreen(tester);
     expect(app.tray.notices, isEmpty);
     expect(app.push.forgotten, 1);
+    expect(app.phone.pushesForgotten, 1);
+    app.tray.systems.add(messageOf(7));
     app.push.arrive(reminderPush);
     await TestApp.settleScreen(tester);
     expect(app.tray.notices, isEmpty);
+    expect(app.tray.systems, isEmpty);
   });
 }

@@ -159,6 +159,30 @@ void main() {
       }
     });
 
+    test('without a screen nothing is counted, made or cleared', () async {
+      final phone = PhoneStore();
+      await expectLater(
+        phone.opener.open(repair: false),
+        throwsA(isA<StoreKeyUnreadable>()),
+      );
+      expect(phone.keys.key, isNull);
+      final store = await phone.open();
+      await store.putDoc(account, 'home', 'home', const {});
+      await phone.close(store);
+      phone.keys.unreadable = true;
+      for (var i = 0; i < 4; i++) {
+        phone.restart();
+        await expectLater(
+          phone.opener.open(repair: false),
+          throwsA(isA<StoreKeyUnreadable>()),
+        );
+      }
+      phone
+        ..restart()
+        ..keys.unreadable = false;
+      expect(await (await phone.open()).docs('home'), hasLength(1));
+    });
+
     test('that never answers is given up at the third start', () async {
       final phone = PhoneStore();
       final before = await phone.open();

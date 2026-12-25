@@ -40,6 +40,17 @@ class _InboxScreenState extends ConsumerState<InboxScreen> with Pressing {
   final _read = <String>{};
   bool _allRead = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // It was read when the app opened, maybe hours ago.
+    unawaited(
+      Future.microtask(() async {
+        if (mounted) await ref.read(inboxProvider.notifier).refresh();
+      }),
+    );
+  }
+
   Future<void> _more(String cursor) => press(name: 'more', () async {
     final page = InboxPage.fromJson(
       await ref.read(inboxRepositoryProvider).page(cursor: cursor),

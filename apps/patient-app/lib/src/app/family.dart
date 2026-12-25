@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/health.dart';
+import 'package:patient_app/src/app/inbox.dart';
 import 'package:patient_app/src/app/papers.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/turn.dart';
+import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
@@ -102,6 +106,37 @@ class FamilyNotifier extends CachedNotifier<Family> {
     };
   }
 
+  /// What the phone keeps of the whole family at once: with one person or one
+  /// chart less, it goes and is asked for again.
+  static const List<String> _ofAll = [
+    'home',
+    AppointmentsNotifier.keptAs,
+    SavedAppointment.kind,
+    TurnNotifier.keptAs,
+    InboxNotifier.keptAs,
+  ];
+
+  @override
+  Future<void> keep(PatientStore store, Json json) async {
+    final before = await keptIn(store);
+    final now = read(json);
+    final less = before?.people.any(
+      (person) =>
+          _gone(PersonPart(person.id), now) ||
+          person.links.any(
+            (link) =>
+                link.file == FileAccess.open &&
+                _gone(LinkPart(personId: person.id, linkId: link.id), now),
+          ),
+    );
+    if (less ?? false) {
+      for (final kind in _ofAll) {
+        await store.replaceDocs(const AccountPart(), kind, const {});
+      }
+    }
+    await super.keep(store, json);
+  }
+
   @override
   Future<void> answered(Family value, PatientStore store) async {
     final moved = _moved(value);
@@ -111,7 +146,7 @@ class FamilyNotifier extends CachedNotifier<Family> {
     if (ref.mounted && moved.isNotEmpty) {
       // Their papers and answers are others now: asked for at once, not when
       // the app comes back next.
-      unawaited(ref.read(papersProvider.notifier).refresh());
+      unawaited(ref.read(papersProvider.notifier).again());
       for (final id in moved) {
         ref.invalidate(healthProvider(id));
       }

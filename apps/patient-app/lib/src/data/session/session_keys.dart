@@ -18,6 +18,12 @@ abstract interface class SessionKeys {
   /// Forgets the token.
   Future<void> deleteToken();
 
+  /// The tokens of sessions the patient left while the server did not answer.
+  Future<Set<String>> ending();
+
+  /// Keeps [tokens] as the ones still to be ended.
+  Future<void> writeEnding(Set<String> tokens);
+
   /// This installation's own secret, made at the first call: what proves a
   /// number or holds a time for this phone and no other. It names nobody and
   /// outlives an account.
@@ -44,6 +50,7 @@ class SecureSessionKeys implements SessionKeys {
   );
   static const _tokenName = 'session_token';
   static const _deviceName = 'device_secret';
+  static const _endingName = 'sessions_ending';
 
   final FlutterSecureStorage _storage;
 
@@ -56,6 +63,16 @@ class SecureSessionKeys implements SessionKeys {
 
   @override
   Future<void> deleteToken() => _storage.delete(key: _tokenName);
+
+  @override
+  Future<Set<String>> ending() async => {
+    ...?(await _read(_endingName))?.split(' ').where((t) => t.isNotEmpty),
+  };
+
+  @override
+  Future<void> writeEnding(Set<String> tokens) => tokens.isEmpty
+      ? _storage.delete(key: _endingName)
+      : _storage.write(key: _endingName, value: tokens.join(' '));
 
   @override
   Future<String> device() async {

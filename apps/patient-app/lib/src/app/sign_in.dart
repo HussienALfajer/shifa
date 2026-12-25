@@ -8,6 +8,7 @@ import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
@@ -157,7 +158,12 @@ class SignIn extends Notifier<SignInState> {
   PatientStore? get _store => ref.read(appGateProvider).store;
 
   @override
-  SignInState build() => const SignInState();
+  SignInState build() {
+    ref.watch(sessionsEndedProvider);
+    _agreed = null;
+    _holdId = null;
+    return const SignInState();
+  }
 
   /// The privacy text agreed to, before the number is asked.
   int? get agreed => _agreed;
@@ -383,8 +389,12 @@ class SignIn extends Notifier<SignInState> {
         .read(appGateProvider.notifier)
         .openSession(token, leaving: leaving);
     final store = _store;
-    await store?.setMeta(ownPhoneName, phone);
-    await store?.setMeta(_keptName, '');
+    try {
+      await store?.setMeta(ownPhoneName, phone);
+      await store?.setMeta(_keptName, '');
+    } on Object {
+      // The account is open all the same; the number is only shown masked.
+    }
     if (!ref.mounted) return;
     ref.invalidate(ownPhoneProvider);
     state = leaving ? const SignInState(step: SignInStep.done) : state.at(then);

@@ -1,3 +1,5 @@
+import java.net.URI
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -11,6 +13,17 @@ plugins {
 val signingPath: String? = System.getenv("SHIFA_ANDROID_SIGNING")
 // CI and a developer's phone: a release build signed with the debug key. Never handed out.
 val debugSigned = System.getenv("SHIFA_ANDROID_DEBUG_SIGNED") == "1"
+
+// The public site this build was given (--dart-define=SHIFA_SITE_URL=…), whose clinics' links the
+// app opens. Hosts are never in the repository (ADR-0026).
+val siteHost: String =
+    (project.findProperty("dart-defines") as String?)
+        .orEmpty()
+        .split(",")
+        .map { String(Base64.getDecoder().decode(it)) }
+        .firstOrNull { it.startsWith("SHIFA_SITE_URL=") }
+        ?.let { URI(it.substringAfter("=")).host }
+        ?: "localhost"
 
 android {
     namespace = "app.shifa.patient"
@@ -32,6 +45,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["siteHost"] = siteHost
     }
 
     androidResources {

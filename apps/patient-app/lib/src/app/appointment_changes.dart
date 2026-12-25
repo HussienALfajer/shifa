@@ -140,7 +140,8 @@ class AppointmentChanges {
         .where((write) => write.commandId == command)
         .firstOrNull;
     return switch (left) {
-      null => queue.sent(command) ? const ChangeDone() : null,
+      // Gone from the queue: sent, maybe by the app that was opened meanwhile.
+      null => await queue.wasTakenBack(command) ? null : const ChangeDone(),
       PendingWrite(:final refused?) => ChangeRefused(refused),
       _ => const ChangeWaits(),
     };
@@ -153,6 +154,25 @@ class AppointmentChanges {
   /// See [takeBack].
   Future<bool> takeBackCommand(String command) async =>
       await _ref.read(appGateProvider).queue?.takeBack(command) ?? false;
+
+  /// Whether a [change] of the appointment [id] is still to be sent.
+  Future<bool> waits(Change change, String id) async =>
+      (await _waiting(change, id)).isNotEmpty;
+
+  /// Takes back every [change] of the appointment [id] that has not left.
+  Future<void> takeBackAll(Change change, String id) async {
+    for (final write in await _waiting(change, id)) {
+      await takeBackCommand(write.commandId);
+    }
+  }
+
+  Future<List<PendingWrite>> _waiting(Change change, String id) async => [
+    for (final write
+        in await _ref.read(appGateProvider).store?.pending() ??
+            const <PendingWrite>[])
+      if (write.waiting && write.kind == change.kind && write.body['id'] == id)
+        write,
+  ];
 
   /// The patient has read why it was refused.
   Future<void> acknowledge(WaitingChange change) async => await _ref
@@ -173,7 +193,7 @@ class AppointmentChanges {
 
   void _readTurn(String id) {
     if (_ref.read(turnProvider(id).exists)) {
-      unawaited(_ref.read(turnProvider(id).notifier).refresh());
+      unawaited(_ref.read(turnProvider(id).notifier).again());
     }
   }
 
@@ -181,15 +201,15 @@ class AppointmentChanges {
   void readAgain([String? id]) {
     if (id != null) {
       if (_ref.read(appointmentProvider(id).exists)) {
-        unawaited(_ref.read(appointmentProvider(id).notifier).refresh());
+        unawaited(_ref.read(appointmentProvider(id).notifier).again());
       }
       _readTurn(id);
     }
     if (_ref.read(appointmentsProvider.exists)) {
-      unawaited(_ref.read(appointmentsProvider.notifier).refresh());
+      unawaited(_ref.read(appointmentsProvider.notifier).again());
     }
     if (_ref.read(homeProvider.exists)) {
-      unawaited(_ref.read(homeProvider.notifier).refresh());
+      unawaited(_ref.read(homeProvider.notifier).again());
     }
   }
 }

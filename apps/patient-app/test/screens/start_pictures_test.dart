@@ -245,7 +245,7 @@ final family = <Shot>[
   Shot(
     'family-noMatch',
     Routes.chart(chartId),
-    () => linking((409, refusal('no_match', {'triesLeft': 2}))),
+    () => linking((409, refusal('no_match', {'attemptsLeft': 2}))),
     tryYear,
   ),
   Shot(

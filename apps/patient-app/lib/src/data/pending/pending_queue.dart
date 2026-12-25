@@ -110,13 +110,25 @@ class PendingQueue {
     if (mine == null || !mine.waiting || mine.mayHaveArrived) return false;
     _takenBack.add(commandId);
     await _store.removePending(commandId);
+    final before = (await _store.meta(_takenBackName) ?? '').split(' ');
+    await _store.setMeta(
+      _takenBackName,
+      [commandId, ...before.take(_rememberedTakenBack)].join(' ').trim(),
+    );
     return true;
   }
 
-  /// Whether the server took the write [commandId] from this queue.
-  bool sent(String commandId) => _sent.contains(commandId);
+  /// In the store's meta: the commands taken back last. The one who waits for
+  /// what comes of a write may be another part of the app than the one where
+  /// it is taken back.
+  static const _takenBackName = 'taken_back';
+  static const _rememberedTakenBack = 9;
 
-  final _sent = <String>{};
+  /// Whether [commandId] left the queue because it was taken back, and not
+  /// because it was sent.
+  Future<bool> wasTakenBack(String commandId) async =>
+      _takenBack.contains(commandId) ||
+      (await _store.meta(_takenBackName) ?? '').contains(commandId);
 
   /// Never sent again, even by a round that read them a moment before.
   final _takenBack = <String>{};
@@ -192,7 +204,6 @@ class PendingQueue {
         await _store.setMayHaveArrived(write.commandId, value: true);
         switch (await _handlers[write.kind]!(write)) {
           case PendingDone():
-            _sent.add(write.commandId);
             await _store.removePending(write.commandId);
           case PendingRefused(:final code):
             await _store.refusePending(write.commandId, code);

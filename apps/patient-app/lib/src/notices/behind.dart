@@ -12,6 +12,7 @@ import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/launch.dart';
 import 'package:patient_app/src/core/ids.dart';
+import 'package:patient_app/src/core/quiet_errors.dart';
 import 'package:patient_app/src/notices/notice_presses.dart';
 import 'package:patient_app/src/notices/notices.dart';
 import 'package:patient_app/src/notices/open_app.dart';
@@ -23,23 +24,24 @@ import 'package:patient_app/src/notices/open_app.dart';
 Future<void> pushBehind(RemoteMessage message) async {
   final push = pushOf(message);
   await _behind({
+    ...push.data,
     'work': 'push',
     'drawn': push.title == null ? 'no' : 'yes',
-    ...push.data,
   });
 }
 
 /// A button of a notification was pressed.
 @pragma('vm:entry-point')
 Future<void> pressBehind(NotificationResponse press) => _behind({
+  ...aboutOf(press.payload).data,
   'work': actOf(press),
   'commandNow': newId(),
-  ...aboutOf(press.payload).data,
 });
 
 Future<void> _behind(Behind work) async {
   if (await OpenApp.hand(work)) return;
   WidgetsFlutterBinding.ensureInitialized();
+  quietErrors();
   DartPluginRegistrant.ensureInitialized();
   final app = ProviderContainer(overrides: await launch(behind: true));
   try {

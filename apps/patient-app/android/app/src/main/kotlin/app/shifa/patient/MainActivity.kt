@@ -22,11 +22,17 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val lock = PhoneLock(this)
     private var pages: PaperPages? = null
+    private var links: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         SharedPapers.clear(this)
         pages = PaperPages(applicationContext)
+        links = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/links").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "startedBy") result.success(linkOf(intent)) else result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shifa/phone")
             .setMethodCallHandler(::answer)
     }
@@ -70,6 +76,7 @@ class MainActivity : FlutterActivity() {
             "noticeSettings" -> result.success(opens(noticeSettings()) || opens(settings()))
             "calendar" -> result.success(opens(calendarEvent(call)))
             "settings" -> result.success(opens(settings()))
+            "forgetPushes" -> result.success(forgetPushes())
             "share" -> result.success(opens(shared(call)))
             "sharePaper" -> {
                 SharedPapers.send(
@@ -95,6 +102,19 @@ class MainActivity : FlutterActivity() {
     ) {
         if (call.argument<Boolean>("on")!!) window.addFlags(flag) else window.clearFlags(flag)
         result.success(null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        linkOf(intent)?.let { links?.invokeMethod("opened", it) }
+    }
+
+    // The address of the public site that opened the app (lib/src/app/links.dart), once: Android
+    // gives the same intent again when the app is opened from the list of recent ones.
+    private fun linkOf(intent: Intent): String? {
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent.action != Intent.ACTION_VIEW || again) return null
+        return intent.dataString.also { intent.action = Intent.ACTION_MAIN }
     }
 
     private fun calendarEvent(call: MethodCall) =
@@ -144,6 +164,13 @@ class MainActivity : FlutterActivity() {
             .trim()
             .take(40)
             .ifEmpty { null }
+
+    // firebase_messaging keeps the last hundred messages, to know which one was pressed: with their
+    // ids and plain words, in a file of its own (FlutterFirebaseMessagingStore).
+    private fun forgetPushes(): Boolean = getSharedPreferences(
+        "io.flutter.plugins.firebase.messaging",
+        MODE_PRIVATE,
+    ).edit().clear().commit()
 
     private fun opens(intent: Intent): Boolean = try {
         startActivity(intent)

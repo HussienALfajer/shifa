@@ -145,7 +145,8 @@ void main() {
       expect(title('مواعيدي المحفوظة'), findsOneWidget);
       expect(find.byType(ShifaAppointmentCard), findsOneWidget);
       expect(find.text('صاحب الموعد'), findsOneWidget);
-      expect(find.text('أكّد حضورك'), findsOneWidget);
+      // Nothing can be confirmed from here.
+      expect(find.text('أكّد حضورك'), findsNothing);
       expect(find.textContaining('كما كانت يوم'), findsOneWidget);
       expect(find.textContaining('20/12/2026'), findsOneWidget);
 

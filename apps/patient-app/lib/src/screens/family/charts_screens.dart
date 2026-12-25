@@ -146,7 +146,7 @@ class _MatchScreenState extends ConsumerState<MatchScreen> with Pressing {
         if (error is! RefusedError) return false;
         switch (error.code) {
           case 'no_match':
-            _triesLeft = error.body['triesLeft'] as int?;
+            _triesLeft = error.body['attemptsLeft'] as int?;
           case 'reception_needed':
             _reception = (error.body['clinicPhone'] as String?,);
           default:

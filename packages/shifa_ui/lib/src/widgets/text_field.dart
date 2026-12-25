@@ -172,6 +172,29 @@ class _ShifaTextFieldState extends State<ShifaTextField>
       _ownController = null;
     }
     if (!widget.enabled && _focus.hasFocus) _focus.unfocus();
+    if (widget.error != null && widget.error != oldWidget.error) {
+      WidgetsBinding.instance.addPostFrameCallback(_showError);
+    }
+  }
+
+  static Duration? _errorShownAt;
+
+  /// Brings the field and what is wrong with it into view: with large text
+  /// it may stand under the buttons. Of several, the first.
+  void _showError(Duration frame) {
+    if (!mounted || _errorShownAt == frame) return;
+    _errorShownAt = frame;
+    final box = context.findRenderObject();
+    final scrollable = Scrollable.maybeOf(context);
+    if (box == null || scrollable == null) return;
+    final motion = context.shifa.motion;
+    scrollable.position.ensureVisible(
+      box,
+      duration: ShifaMotion.duration(context, motion.base),
+      curve: motion.standard,
+      alignment: 1,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
   }
 
   /// A screen reader's double tap: focus, the caret at the end.

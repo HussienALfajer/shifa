@@ -38,6 +38,10 @@ abstract interface class Phone {
   /// for good is given again.
   Future<bool> openSettings();
 
+  /// Erases what the push service's library keeps on the phone of the pushes
+  /// that came: it is not in the store, so signing out does not reach it.
+  Future<void> forgetPushes();
+
   /// Hands [text] to an app the patient chooses; false when nothing takes it.
   Future<bool> share(String text);
 }
@@ -102,6 +106,9 @@ class ThisPhone implements Phone {
 
   @override
   Future<bool> openSettings() async => await _ask<bool>('settings') ?? false;
+
+  @override
+  Future<void> forgetPushes() => _ask<bool>('forgetPushes');
 
   @override
   Future<bool> share(String text) async =>

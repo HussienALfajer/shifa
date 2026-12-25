@@ -90,7 +90,12 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
   /// dropped.
   Object _run = Object();
   Future<void>? _asking;
+  Future<void>? _next;
   PatientStore? _store;
+
+  /// Counts the answers of [take]: a question asked before one of them knows
+  /// less than it, and its answer is dropped.
+  int _taken = 0;
 
   @override
   Loaded<T> build() {
@@ -98,6 +103,7 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     final signedIn = _answers(ref.watch(sessionProvider));
     _run = Object();
     _asking = null;
+    _next = null;
     // None without an account: an answer that comes after the patient left
     // must not enter the store that was opened for the next one.
     _store = personal && !signedIn ? null : store;
@@ -149,6 +155,16 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     ).whenComplete(() => _asking = null);
   }
 
+  /// Asks because something changed: an answer already on its way may be from
+  /// before it, so the server is asked once more after that one.
+  Future<void> again() => switch (_asking) {
+    null => refresh(),
+    final asking => _next ??= asking.then((_) {
+      _next = null;
+      return ref.mounted ? refresh() : null;
+    }),
+  };
+
   bool get _signedIn => _answers(ref.read(sessionProvider));
 
   bool _answers(SessionState session) =>
@@ -159,11 +175,12 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     if (!state.loading) {
       state = Loaded(value: state.value, savedAt: state.savedAt, loading: true);
     }
+    final taken = _taken;
     try {
       final json = await ask();
-      if (_current(run)) await take(json);
+      if (_current(run) && taken == _taken) await take(json);
     } on Object catch (error) {
-      if (!_current(run)) return;
+      if (!_current(run) || taken != _taken) return;
       state = Loaded(
         value: state.value,
         savedAt: state.savedAt,
@@ -172,8 +189,8 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     }
   }
 
-  /// Takes the answer of the change [send], unless the session it was made in
-  /// ended meanwhile.
+  /// Sends a change whose answer is what [ask] would give, and shows it; an
+  /// answer that comes after the session ended is dropped.
   Future<void> change(Future<Json> Function() send) async {
     final run = _run;
     final json = await send();
@@ -187,6 +204,7 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     final run = _run;
     if (store == null) return;
     final value = read(json);
+    _taken += 1;
     state = Loaded(value: value, savedAt: ref.read(nowProvider)());
     try {
       await keep(store, json);

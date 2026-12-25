@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/app_error.dart';
+import 'package:patient_app/src/api/notice_tag.dart';
 import 'package:patient_app/src/api/notice_tray.dart';
 import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/app_gate.dart';
@@ -48,11 +49,21 @@ class Notices {
 
   NoticeTray get _tray => _ref.read(noticeTrayProvider);
   PatientStore? get _store => _ref.read(appGateProvider).store;
+  bool get _signedIn => _ref.read(sessionProvider) == SessionState.open;
+
+  /// Draws [notice], unless the account left while its words were read.
+  Future<void> _show(Notice notice) async {
+    if (_signedIn) await _tray.show(notice);
+  }
 
   /// A push arrived. [drawn] when the system shows the server's words of it
   /// already: it does so while the app is closed.
   Future<void> received(Push push, {required bool drawn}) async {
-    if (_ref.read(sessionProvider) != SessionState.open) return;
+    if (!_signedIn) {
+      // Of an account that left while the phone had no connection.
+      if (push.messageId case final id?) await _tray.removeSystems(id);
+      return;
+    }
     switch ((push.event, push.appointmentId, push.messageId)) {
       case ('turn', final id?, _):
         await _follow(id);
@@ -79,12 +90,18 @@ class Notices {
     final appointment = push.appointmentId;
     if (appointment != null) await _over(appointment, null, but: id);
     if (line != null) {
-      await _tray.show(await _notice(line, push));
-    } else if (!drawn) {
-      final title = push.title;
-      if (title == null) return;
-      await _tray.show(
-        Notice(tag: id, title: title, text: push.text ?? '', about: push),
+      await _show(await _notice(line, push, drawn: drawn));
+    } else if (push.title case final title?) {
+      // Over the system's own too: only what the app draws is found again,
+      // when newer news makes it old.
+      await _show(
+        Notice(
+          title: title,
+          text: push.text ?? '',
+          about: push,
+          quiet: drawn,
+          buttons: _buttons(InboxEvent.of(push.event), push),
+        ),
       );
     }
     if (appointment != null) {
@@ -115,7 +132,11 @@ class Notices {
         .firstOrNull;
   }
 
-  Future<Notice> _notice(InboxLine line, Push push) async {
+  Future<Notice> _notice(
+    InboxLine line,
+    Push push, {
+    required bool drawn,
+  }) async {
     final person = NoticePerson((await _family())?.person(line.personId));
     final said = words.notice(
       line,
@@ -123,46 +144,59 @@ class Notices {
       now: _ref.read(nowProvider)(),
       push: true,
     );
+    final until = _until(line);
     final about = Push({
       ...push.data,
+      'messageId': line.id,
       'title': said.title,
       'text': said.text,
       'name': person.name,
       'personId': ?line.personId,
+      'until': ?until?.toUtc().toIso8601String(),
     });
     return Notice(
-      tag: line.id,
       title: said.title,
       text: said.text,
       about: about,
-      lasts: _lasts(line),
-      buttons: switch (line.event) {
-        InboxEvent.reminder || InboxEvent.reminderSoon
-            when push.appointmentId != null && push.updatedAt != null =>
-          reminderButtons,
-        InboxEvent.moved => [
-          NoticeButton.open(words.patientAppOpenAppointment),
-        ],
-        InboxEvent.near ||
-        InboxEvent.called => [NoticeButton.open(words.patientAppOpenTurn)],
-        InboxEvent.paper => [
-          NoticeButton.open(words.patientAppNoticeOpenPaper),
-        ],
-        InboxEvent.newDevice => [
-          NoticeButton.open(words.patientAppNoticeOpenDevices),
-        ],
-        _ => const [],
-      },
+      // The system rang for its own copy.
+      quiet: drawn,
+      lasts: lastsUntil(until, _ref.read(nowProvider)()),
+      buttons: _buttons(line.event, push),
     );
   }
 
+  static List<NoticeButton> _buttons(
+    InboxEvent? event,
+    Push push,
+  ) => switch (event) {
+    InboxEvent.reminder || InboxEvent.reminderSoon
+        when push.appointmentId != null && push.updatedAt != null =>
+      reminderButtons,
+    InboxEvent.moved => [NoticeButton.open(words.patientAppOpenAppointment)],
+    InboxEvent.near ||
+    InboxEvent.called => [NoticeButton.open(words.patientAppOpenTurn)],
+    InboxEvent.paper => [NoticeButton.open(words.patientAppNoticeOpenPaper)],
+    InboxEvent.newDevice => [
+      NoticeButton.open(words.patientAppNoticeOpenDevices),
+    ],
+    _ => const [],
+  };
+
+  /// «تفضّل…» is of the moment.
+  static const _calledFor = Duration(minutes: 5);
+
   /// Until the appointment itself, for what only leads up to it.
-  Duration? _lasts(InboxLine line) {
-    final left = switch (line.event) {
-      InboxEvent.reminder || InboxEvent.reminderSoon || InboxEvent.leaveNow =>
-        line.startsAt?.difference(_ref.read(nowProvider)()),
-      _ => null,
-    };
+  DateTime? _until(InboxLine line) => switch (line.event) {
+    InboxEvent.reminder ||
+    InboxEvent.reminderSoon ||
+    InboxEvent.leaveNow => line.startsAt,
+    InboxEvent.called => _ref.read(nowProvider)().add(_calledFor),
+    _ => null,
+  };
+
+  /// How long from [now] a notice stands that is over at [until].
+  static Duration? lastsUntil(DateTime? until, DateTime now) {
+    final left = until?.difference(now);
     return left == null || left <= Duration.zero ? null : left;
   }
 
@@ -181,16 +215,15 @@ class Notices {
   /// every one that a newer message makes old, [but] that one and the live
   /// turn.
   Future<void> _over(String id, Set<String>? events, {String? but}) async {
-    for (final MapEntry(key: tag, value: about)
-        in (await _tray.shown()).entries) {
-      if (about.appointmentId != id || tag == but) continue;
-      if (events?.contains(about.event) ?? about.event != 'turn') {
+    for (final tag in await _tray.shown()) {
+      if (tag.appointmentId != id || (but != null && tag.messageId == but)) {
+        continue;
+      }
+      if (events?.contains(tag.event) ?? tag.event != 'turn') {
         await _tray.remove(tag);
       }
     }
   }
-
-  static String _liveTag(String id) => 'turn_$id';
 
   /// The turn of the appointment [id] moved: one notification follows it in
   /// place, without a sound (improvement 1).
@@ -211,10 +244,10 @@ class Notices {
       return;
     }
     // Called, or over: other notices say it.
-    if (!turn.moving) return await _tray.remove(_liveTag(id));
+    if (!turn.moving) return await _tray.remove(NoticeTag.of(_aboutLive(id)));
     final item = await _appointment(store, id);
     if (item == null) return;
-    await _tray.show(_live(id, turn, item, await _family()));
+    await _show(_live(id, turn, item, await _family()));
   }
 
   /// The appointment [id]: as the phone keeps it, or asked for.
@@ -230,11 +263,13 @@ class Notices {
     }
   }
 
+  static Push _aboutLive(String id) =>
+      Push({'event': 'turn', 'appointmentId': id});
+
   static Notice _live(String id, Turn turn, Appointment item, Family? family) {
     final name = item.givenName;
     final who = NoticePerson(family?.person(item.personId)).who;
     return Notice(
-      tag: _liveTag(id),
       title: switch (turn.ahead) {
         null => words.patientAppNoticeTurnNow(named: 'yes', name: name),
         final ahead => words.patientAppNoticeTurnRunning(
@@ -253,7 +288,7 @@ class Notices {
         if (turn.expectedAt case final at?)
           words.patientAppAround(time: words.clock(at)),
       ].join(' · '),
-      about: Push({'event': 'turn', 'appointmentId': id}),
+      about: _aboutLive(id),
       quiet: true,
       stays: true,
       footing: [

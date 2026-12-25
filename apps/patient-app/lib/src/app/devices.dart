@@ -31,7 +31,7 @@ class DevicesNotifier extends CachedNotifier<List<MyDevice>> {
 
   /// Ends the device [id]: it erases what it keeps at its next contact.
   Future<void> end(String id) async {
-    await take(await ref.read(devicesRepositoryProvider).end(id));
+    await change(() => ref.read(devicesRepositoryProvider).end(id));
     if (ref.mounted) ref.read(accountProvider.notifier).refresh().ignore();
   }
 }

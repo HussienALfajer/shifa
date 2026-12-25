@@ -38,11 +38,12 @@ class AccountNotifier extends CachedNotifier<Account> {
 
   /// Agrees to the privacy text [version].
   Future<void> agree(int version) async =>
-      await take(await ref.read(accountRepositoryProvider).agree(version));
+      await change(() => ref.read(accountRepositoryProvider).agree(version));
 
   /// Keeps the account that was being deleted.
   Future<void> restore() async {
-    await take(await ref.read(accountRepositoryProvider).restore());
+    await change(ref.read(accountRepositoryProvider).restore);
+    if (!ref.mounted) return;
     ref.read(sessionProvider.notifier).restored();
   }
 
@@ -53,8 +54,11 @@ class AccountNotifier extends CachedNotifier<Account> {
     final gate = ref.read(appGateProvider.notifier);
     try {
       await repository.endSession();
-    } on AppError {
-      // The token is forgotten here; it ends by itself where it is unused.
+    } on AppError catch (error) {
+      if (error is! SessionError) {
+        // It is told once it answers.
+        await ref.read(sessionProvider.notifier).endLater();
+      }
     }
     await gate.signOut();
   }

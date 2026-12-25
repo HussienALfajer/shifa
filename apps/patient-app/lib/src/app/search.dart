@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/doctors.dart';
+import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/data/doctors/doctors.dart';
 
 /// What the search screen is at.
@@ -98,6 +99,7 @@ class Search extends Notifier<SearchState> {
 
   @override
   SearchState build() {
+    ref.watch(sessionsEndedProvider);
     ref.onDispose(() => _soon?.cancel());
     return const SearchState();
   }

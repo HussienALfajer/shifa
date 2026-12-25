@@ -218,6 +218,12 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen>
           () => unawaited(_withdrawMove()),
           busy: pressed == 'withdraw',
         ),
+        if (item.can(AppointmentAct.cancel))
+          MainButton.light(
+            words.patientAppCancel,
+            cancel,
+            busy: pressed == 'cancel',
+          ),
       ];
     }
     final move = item.can(AppointmentAct.move);

@@ -154,9 +154,11 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // suspended (clinic-web-a12-export.spec.ts).
     // The thirty-fourth's reception tells of a delay, sends by hand and answers its patients'
     // replies (A-09-06, clinic-web-a09-reception.spec.ts). The thirty-fifth is booked from a phone,
-    // and its reception answers the requests (A-11a-05, public-booking-a11.spec.ts). The last one's
+    // and its reception answers the requests (A-11a-05, public-booking-a11.spec.ts). The thirty-sixth's
     // patient reads their papers in the app, and deletes the account on the web (A-11b-06,
     // patient-app-a11.spec.ts).
+    // The patients of «عيادة رحلات مواعيد التطبيق» book and follow their turn in the app (A-11b-05,
+    // patient-app-a11b05.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -186,6 +188,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات رسائل الاستقبال': 'multi_doctor',
       'عيادة رحلات الحجز من الهاتف': 'multi_doctor',
       'عيادة رحلات تطبيق المريض': 'multi_doctor',
+      'عيادة رحلات مواعيد التطبيق': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -224,6 +227,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات رسائل الاستقبال',
       'عيادة رحلات الحجز من الهاتف',
       'عيادة رحلات تطبيق المريض',
+      'عيادة رحلات مواعيد التطبيق',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -307,7 +311,18 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const patientsToken = new URL(patients.setupUrl).hash.slice(1);
+    // The A-11b-05 journeys' super admin: verifies the doctor, links the platform's number.
+    const turnsPhone = generatePhone(random, 'SY');
+    const turns = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: turnsPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const turnsToken = new URL(turns.setupUrl).hash.slice(1);
     return {
+      turnsAdmin: { phone: turnsPhone, token: turnsToken },
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
       exportAdmin: { phone: exportPhone, token: exportToken },
       bookingAdmin: { phone: bookingPhone, token: bookingToken },
