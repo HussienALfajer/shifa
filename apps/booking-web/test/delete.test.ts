@@ -322,7 +322,12 @@ describe('changing one’s mind on the web', () => {
     const { page, world } = await site.visit('/my', { world: deleting });
     await page.getByLabel('رقم الهاتف الذي حجزت به').fill('0930 000 123');
     await press(page, 'متابعة');
-    await reads(page, 'حسابك في شفاء قيد الحذف', 'يُحذف نهائيًا يوم 6/1/2027.', 'ما عدا المواعيد التي أُلغيت');
+    await reads(
+      page,
+      'حسابك في شفاء قيد الحذف',
+      'يُحذف نهائيًا يوم 6/1/2027.',
+      'ما عدا المواعيد التي أُلغيت',
+    );
     await look(page, 'restore');
     world.refuse.set('POST /patient/account/restore', { status: 500, code: 'internal' });
     await press(page, 'استعد حسابي');
