@@ -20,7 +20,6 @@ import { ApiError } from '../../platform/errors.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { appointmentBranch, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
-import { alertsOf } from './alerts.ts';
 import { auditedRead, keptRecord, recordViewRow } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { DRUG_LISTS, type DrugLists } from './drug-list.ts';
@@ -50,6 +49,7 @@ import {
 } from './prescription-writes.ts';
 import { assertLines, contentOf, drugBook, saidOf } from './rx-lines.ts';
 import { AllergyChecks, sawAll } from './rx-safety.ts';
+import { alertsWith } from './told-by-patient.ts';
 import { assertOwn, type ClinicalWho, mayRead, readable, readableVisit } from './visit-access.ts';
 import { heldCommand, keepCommand, lockVisit } from './visit-store.ts';
 import { visitViewRow, writeView } from './visit-view.ts';
@@ -118,7 +118,7 @@ export class PrescriptionsService {
       const history = await activeHistory(tx, visit.chart.id);
       const answer: PrescriptionPage = {
         prescription: await prescriptionView(tx, this, who, visit, row),
-        alerts: alertsOf(this.lists, history, today),
+        alerts: await alertsWith(tx, this.lists, visit.chart.id, history, today),
         patient: headOf(visit.chart, today),
         lastWeight: await lastWeightOf(tx, visit.chart.id),
       };

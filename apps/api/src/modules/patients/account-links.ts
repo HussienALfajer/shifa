@@ -8,6 +8,7 @@ import {
   type ConsentWay,
   chartLink,
   chartLinkAttempt,
+  healthSharing,
   type LinkEndReason,
   type LinkWhy,
   type PersonRelationName,
@@ -248,6 +249,15 @@ export async function endLink(
   await record(tx, actor, 'patient.app_link_ended', link, {
     ...(by.reason === undefined ? {} : { reason: by.reason }),
   });
+  // Nobody goes on telling of a chart they are not linked to.
+  const told = await tx
+    .update(healthSharing)
+    .set({ shared: false, updatedAt: now })
+    .where(and(eq(healthSharing.personId, link.personId), eq(healthSharing.shared, true)))
+    .returning({ patientId: healthSharing.patientId });
+  for (const { patientId } of told) {
+    await audit(tx, scope, 'patient.health_stopped', patientId, actor.requestId);
+  }
 }
 
 /** The open links of a chart, the oldest first; held for a change with `lock`. */
@@ -283,6 +293,15 @@ export async function phoneChanged(tx: Tx, actor: LinkActor, patientId: string):
     });
   }
 }
+
+/** The links a chart has and had, the newest first. */
+export const lastLinksOfChart = (tx: Tx, patientId: string): Promise<LinkRow[]> =>
+  tx
+    .select()
+    .from(chartLink)
+    .where(eq(chartLink.patientId, patientId))
+    .orderBy(desc(chartLink.createdAt), desc(chartLink.id))
+    .limit(200);
 
 /**
  * Before a merge moves the other chart's links to `keep` (criterion 11's edge): those whose phone or

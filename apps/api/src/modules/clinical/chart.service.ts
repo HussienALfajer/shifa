@@ -20,7 +20,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import type { ClinicalChart } from '../patients/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { headOf } from './age.ts';
-import { alertsOf, medicationsOf } from './alerts.ts';
+import { medicationsOf } from './alerts.ts';
 import { AttachmentViews, mayAttach } from './attachment-views.ts';
 import { type AttachmentRow, chartAttachments } from './attachments-store.ts';
 import {
@@ -52,6 +52,7 @@ import {
   KINDS_SHOWN,
   withDocumentDoctors,
 } from './timeline-documents.ts';
+import { alertsWith } from './told-by-patient.ts';
 import { type ClinicalWho, readableVisit } from './visit-access.ts';
 import { CHIEF_COMPLAINT, sectionsOf, type VisitRow } from './visit-store.ts';
 import { visitViewRow } from './visit-view.ts';
@@ -85,8 +86,9 @@ export class ChartService {
       const chart = await keptRecord(tx, who, patientId);
       const rows = await activeHistory(tx, chart.id);
       const today = this.#today();
+      const alerts = await alertsWith(tx, this.lists, chart.id, rows, today);
       return {
-        answer: { patient: headOf(chart, today), alerts: alertsOf(this.lists, rows, today) },
+        answer: { patient: headOf(chart, today), alerts },
         row: recordViewRow(who, chart.id, 'alerts', requestId),
       };
     });

@@ -109,7 +109,7 @@ export class PatientSignIns {
     }
     if (input.privacyVersion !== PRIVACY_TEXT.version) throw new ApiError(409, 'privacy_changed');
     const started = await this.proofs.start(
-      { purpose: PURPOSE, phoneE164: phone.e164, userId: null },
+      { purpose: PURPOSE, phoneE164: phone.e164, userId: null, way: input.way },
       request,
     );
     await this.authDb.withAuth((tx) =>

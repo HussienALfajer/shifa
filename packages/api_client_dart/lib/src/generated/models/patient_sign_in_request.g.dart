@@ -16,6 +16,7 @@ PatientSignInRequest _$PatientSignInRequestFromJson(
       ? null
       : SignInDevice.fromJson(json['device'] as Map<String, dynamic>),
   holdId: json['holdId'] as String?,
+  way: $enumDecodeNullable(_$ProofWayEnumMap, json['way']),
 );
 
 Map<String, dynamic> _$PatientSignInRequestToJson(
@@ -26,4 +27,7 @@ Map<String, dynamic> _$PatientSignInRequestToJson(
   'holdId': ?instance.holdId,
   'phone': instance.phone,
   'privacyVersion': instance.privacyVersion,
+  'way': ?instance.way,
 };
+
+const _$ProofWayEnumMap = {ProofWay.reception: 'reception'};

@@ -8,6 +8,7 @@ export {
   isMinor,
   type LinkActor,
   type LinkRow,
+  lastLinksOfChart,
   linksOfChart,
   linkTriesOver,
   openLink,
@@ -15,7 +16,7 @@ export {
   openWhy,
   setFile,
 } from './account-links.ts';
-export { type AppChart, appCharts, chartsOfPhone } from './app-charts.ts';
+export { type AppChart, appCharts, chartForLinks, chartsOfPhone } from './app-charts.ts';
 export { type Birth, birthOf, damascusToday } from './birth.ts';
 export {
   type BookedChart,
@@ -66,3 +67,4 @@ export { PatientsModule } from './patients.module.ts';
 export { chartViewRow, writeChartView } from './reads.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';
 export { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
+export { asciiDigits } from './search.ts';

@@ -120,7 +120,14 @@ export class Families {
         if (body.expectVersion !== 0) throw new ApiError(409, 'stale');
         const [made] = await tx
           .insert(patientPerson)
-          .values({ accountId, ...typed, relation: 'self', savedAt: now, createdAt: now })
+          .values({
+            id: personIdOf(accountId, 'self'),
+            accountId,
+            ...typed,
+            relation: 'self',
+            savedAt: now,
+            createdAt: now,
+          })
           .returning();
         if (!made) throw new Error('person not written');
         return { row: made, renamed: false };
@@ -229,7 +236,16 @@ export class Families {
     because: 'renamed' | 'corrected',
   ): Promise<void> {
     const today = damascusToday(this.clock);
-    const stands = ({ why, chart }: BookLink) =>
+    // What the reception settled with them there stands until they say somebody else again.
+    const settledAt = ({ row: link }: BookLink) =>
+      link.consentWay === 'in_person'
+        ? link.consentAt
+        : link.linkedBy === 'staff'
+          ? link.createdAt
+          : null;
+    const stands = (link: BookLink) =>
+      (settledAt(link) ?? 0) > (row.savedAt ?? 0) || agreesStill(link);
+    const agreesStill = ({ why, chart }: BookLink) =>
       why === null || (why === 'consent' ? agrees(row, chart) : opensAs(row, chart, today) === why);
     for (const clinicId of await this.places.clinics(accountId)) {
       const { links } = await this.links.one(accountId, clinicId, requestId);

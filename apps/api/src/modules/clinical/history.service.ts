@@ -66,6 +66,7 @@ import {
   updateItem,
   wholeHistory,
 } from './history-store.ts';
+import { patientSays } from './told-by-patient.ts';
 import type { ClinicalWho } from './visit-access.ts';
 import { writeView } from './visit-view.ts';
 
@@ -90,14 +91,18 @@ export class HistoryService {
     return auditedRead(this.tenants, who, async (tx) => {
       const chart = await keptRecord(tx, who, patientId);
       const rows = await wholeHistory(tx, chart.id);
-      const stated = rows.find((r) => r.type === 'no_known_allergy' && r.endedOn === null);
+      const active = rows.filter((r) => r.endedOn === null);
+      // An allergy the patient told of since then leaves the clinic's own row alone, and hides it.
+      const stated = active.some((r) => r.type === 'allergy')
+        ? undefined
+        : active.find((r) => r.type === 'no_known_allergy');
       const edit = mayEditHistory(who, chart);
       const answer: PatientHistory = {
         patientId: chart.id,
         noKnownAllergy: stated ? await this.#stated(tx, stated) : null,
         items: await historyViews(tx, this.lists, rows, { edit, confirm: mayConfirm(who, chart) }),
         reviewed: await lastReview(tx, chart.id),
-        patientSays: null,
+        patientSays: await patientSays(tx, chart.id),
         allowed: edit ? ['edit_history', 'mark_reviewed'] : [],
       };
       return { answer, row: recordViewRow(who, chart.id, 'history', requestId) };
@@ -248,13 +253,14 @@ export class HistoryService {
     const assertSaid = (row: HistoryRow) => {
       if (row.source !== 'self_reported') throw new ApiError(409, 'not_self_reported');
     };
-    const change = async ({ tx, row, writer }: Held) => {
+    const change = async ({ tx, row, chart, writer }: Held) => {
       const confirmed = await updateItem(tx, row, {
         source: 'clinic',
         confirmedBy: writer.userId,
         confirmedAt: writer.at,
       });
       await this.#audit(tx, writer, 'clinical.history_confirmed', confirmed, requestId, {});
+      if (row.type === 'allergy') await this.#endStatement(tx, writer, chart.id, requestId);
       return confirmed;
     };
     return this.#change(who, id, expectVersion, change, assertSaid);

@@ -81,7 +81,8 @@ export async function historyCount(tx: Tx, patientId: string): Promise<number> {
 export async function insertItem(
   tx: Tx,
   { tenantId, userId, at }: HistoryWriter,
-  values: Pick<HistoryRow, 'patientId' | 'type' | 'fields' | 'flagged'>,
+  values: Pick<HistoryRow, 'patientId' | 'type' | 'fields' | 'flagged'> &
+    Partial<Pick<HistoryRow, 'source'>>,
 ): Promise<HistoryRow> {
   const [row] = await tx
     .insert(historyItem)

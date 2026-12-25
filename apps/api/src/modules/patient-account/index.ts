@@ -10,6 +10,7 @@ export {
   loseNumber,
   missedYear,
 } from './account-door.ts';
+export { type HealthRow, healthIn, writeHealth } from './health-rows.ts';
 export { PatientAccountModule } from './patient-account.module.ts';
 export {
   type AccountHead,

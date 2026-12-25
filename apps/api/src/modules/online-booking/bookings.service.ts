@@ -37,6 +37,7 @@ import {
   type TodayChangesPort,
   withDeadlockRetry,
 } from '../appointments/index.ts';
+import { ToldByPatient } from '../clinical/index.ts';
 import { ChartHashKey } from '../identity/index.ts';
 import { addNotice, appointmentTold, optInInvites } from '../messaging/index.ts';
 import {
@@ -60,6 +61,7 @@ import {
   lockAccount,
   planChart,
 } from './booked-chart.ts';
+import { asksHealth, tellHealth } from './booked-health.ts';
 import { isLive, lockHold, lockHolds, useHold } from './hold-store.ts';
 import { Holds, ownHold, wantedOf } from './holds.service.ts';
 import { minesOf } from './mines.ts';
@@ -99,7 +101,8 @@ export class OnlineBookings {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(Holds) private readonly holds: Holds,
-    @Inject(PatientAccounts) private readonly accounts: PatientAccounts,
+    @Inject(PatientAccounts) readonly accounts: PatientAccounts,
+    @Inject(ToldByPatient) readonly told: ToldByPatient,
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(PublicTimes) private readonly times: PublicTimes,
     @Inject(MyPlaces) private readonly places: MyPlaces,
@@ -145,7 +148,7 @@ export class OnlineBookings {
           decideBy: rule.approval ? decideByOf(free, now).toISOString() : null,
           arriveBefore: time ? arriveBefore(free.startsAt).toISOString() : null,
           bring: type.bring,
-          askShareHealth: false,
+          askShareHealth: await asksHealth(tx, this.accounts, who),
         };
       });
     } catch (err) {
@@ -195,6 +198,7 @@ export class OnlineBookings {
             hash,
             bookerName: forSelf ? null : input.booker,
             privacyVersion: input.privacyVersion,
+            share: input.shareHealth,
             caller,
           },
         );
@@ -230,6 +234,7 @@ export class OnlineBookings {
       hash: string;
       bookerName: string | null;
       privacyVersion: number;
+      share: boolean | undefined;
       caller: Caller;
     },
   ): Promise<AppointmentRow> {
@@ -288,6 +293,8 @@ export class OnlineBookings {
       deadlineHours: rule.deadlineHours,
     });
     await useHold(tx, hold.id, row.id, now);
+    const { share } = of;
+    await tellHealth(tx, this, { scope, requestId, now }, { who, patientId, share });
     // A request is not a booking yet: its patient hears once the clinic has answered.
     if (!rule.approval) await appointmentTold(tx, 'booked', { row, now });
     await addNotice(tx, {

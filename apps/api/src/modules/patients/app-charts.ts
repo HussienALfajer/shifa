@@ -5,6 +5,8 @@
 import { patient, type Tx } from '@shifa/db';
 import { and, asc, eq, inArray, or } from 'drizzle-orm';
 import type { ChartIdentity } from './account-links.ts';
+import { findChart } from './charts.ts';
+import { viewerOf } from './visibility.ts';
 
 export interface AppChart extends ChartIdentity {
   id: string;
@@ -38,6 +40,17 @@ export async function appCharts(
     .from(patient)
     .where(inArray(patient.id, [...new Set(ids)]));
   return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** A chart the member sees, for «حساب المريض». */
+export async function chartForLinks(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+  id: string,
+): Promise<AppChart | null> {
+  const viewer = await viewerOf(tx, scope.tenantId, scope.userId, roles);
+  return (await findChart(tx, id, viewer)) ?? null;
 }
 
 /** The active charts whose first or second phone it is, the oldest first. */

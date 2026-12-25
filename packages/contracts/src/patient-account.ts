@@ -8,7 +8,7 @@ import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { Sex } from './patient-card.ts';
 import { BirthDateInput, CalendarDate, NamePart } from './patient-input.ts';
-import { PhoneProof, PhoneProofParams, PhoneProofState } from './phone-verification.ts';
+import { PhoneProof, PhoneProofParams, PhoneProofState, ProofWay } from './phone-verification.ts';
 import { Hold } from './public-holds.ts';
 
 const Stamp = z.iso.datetime();
@@ -85,6 +85,8 @@ export const PatientSignInRequest = z
     /** The app: it gets a token instead of a cookie, and is a device of «أجهزتي». */
     client: z.literal('app').optional(),
     device: SignInDevice.optional(),
+    /** «الدخول من الاستقبال»: no message; the proof waits for reception's code. */
+    way: ProofWay.optional(),
   })
   .meta({ id: 'PatientSignInRequest' });
 export type PatientSignInRequest = z.infer<typeof PatientSignInRequest>;

@@ -19,6 +19,7 @@ import { derivedId } from '../../platform/derived-id.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { birthOf, damascusToday } from '../patients/index.ts';
 import { PRIVACY_TEXT } from '../public-page/index.ts';
+import { type HealthRow, healthIn } from './health-rows.ts';
 
 /** The process's one PatientDb (createPatientDb() as shifa_patient, ADR-0063). */
 export const PATIENT_DB = Symbol('PATIENT_DB');
@@ -77,6 +78,11 @@ export class PatientAccounts {
   /** The people of the account as they are kept, the first named first. */
   persons(accountId: string): Promise<PersonRow[]> {
     return this.db.withAccount(accountId, personsIn);
+  }
+
+  /** What the account says of a person's health; null while nobody answered. */
+  health(accountId: string, personId: string): Promise<HealthRow | null> {
+    return this.db.withAccount(accountId, (tx) => healthIn(tx, personId));
   }
 
   /** The account's own proven number: for the clinic's chart, never for an answer or a log. */

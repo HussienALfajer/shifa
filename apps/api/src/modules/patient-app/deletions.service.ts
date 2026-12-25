@@ -5,6 +5,7 @@ import type {
   DeletionPlan,
   DeletionProof,
   PhoneProof,
+  ProofWay,
   ReceptionCode,
 } from '@shifa/contracts';
 import type { PatientPrincipal } from '../../access/index.ts';
@@ -17,6 +18,7 @@ export class Deletions {
   readonly plan: (accountId: string) => Promise<DeletionPlan> = later;
   readonly prove: (
     patient: PatientPrincipal,
+    way: ProofWay | undefined,
     request: ProofRequest,
   ) => Promise<{ proof: PhoneProof; cookie: string }> = later;
   readonly proof: (

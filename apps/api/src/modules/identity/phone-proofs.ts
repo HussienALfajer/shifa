@@ -17,6 +17,7 @@ import {
   type PhoneProofState,
   PROOF_PHRASE,
   PROOF_RULES,
+  type ProofWay,
 } from '@shifa/contracts';
 import {
   type AuthDb,
@@ -65,6 +66,8 @@ const OF_PATIENTS: ReadonlySet<ProofPurpose> = new Set([
  */
 export const PROOF_LIMITS = {
   perDevice: 5,
+  /** Those and the ones for reception: whoever used up the codes still has the way through a clinic. */
+  withReception: 10,
   perPerson: 10,
   perNetwork: 30,
   /** A phone company's gateway is one network to many patients. */
@@ -118,10 +121,17 @@ export class PhoneProofs {
 
   /** A new code for this device; the cookie to set ties the proof to it. */
   async start(
-    of: { purpose: ProofPurpose; phoneE164: string; userId: string | null },
+    of: {
+      purpose: ProofPurpose;
+      phoneE164: string;
+      userId: string | null;
+      /** At reception: no message is read, so the platform's number is not asked for. */
+      way?: ProofWay | undefined;
+    },
     request: ProofRequest,
   ): Promise<{ proof: PhoneProof; cookie: string }> {
-    const platformPhone = await this.#platformPhone();
+    const atReception = of.way === 'reception';
+    const platformPhone = atReception ? '' : await this.#platformPhone();
     const secret = deviceSecretOf(request.cookie) ?? newDeviceSecret();
     const now = this.clock.now();
     const deviceHmac = this.#keys.of('device', secret);
@@ -132,7 +142,8 @@ export class PhoneProofs {
       const asker = of.userId ?? ipHmac;
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${asker}, 7309))`);
       await tx.delete(phoneProof).where(lt(phoneProof.expiresAt, new Date(now.getTime() - DAY)));
-      await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), PROOF_LIMITS.perDevice, now);
+      const perDevice = atReception ? PROOF_LIMITS.withReception : PROOF_LIMITS.perDevice;
+      await limit(tx, eq(phoneProof.deviceHmac, deviceHmac), perDevice, now);
       if (of.userId === null) {
         // Each purpose apart: patients on a clinic's Wi-Fi hold up no member who lost a password.
         const anonymous = and(eq(phoneProof.ipHmac, ipHmac), eq(phoneProof.purpose, of.purpose));
@@ -171,7 +182,8 @@ export class PhoneProofs {
     });
     return {
       proof: {
-        ...made,
+        id: made.id,
+        code: atReception ? null : made.code,
         phrase: PHRASES[of.purpose],
         platformPhone,
         expiresAt: expiresAt.toISOString(),

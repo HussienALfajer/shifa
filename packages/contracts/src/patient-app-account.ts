@@ -12,7 +12,7 @@ import { BirthYearOf, NewPersonName, PatientSession } from './patient-account.ts
 import { AccountPerson } from './patient-family.ts';
 import { Sex } from './patient-card.ts';
 import { BirthDateInput } from './patient-input.ts';
-import { PhoneProof, PhoneProofParams, PhoneProofState } from './phone-verification.ts';
+import { PhoneProof, PhoneProofParams, PhoneProofState, ProofWay } from './phone-verification.ts';
 
 const Stamp = z.iso.datetime();
 const Phone = z.string().min(1).max(32);
@@ -230,11 +230,18 @@ export const patientDeletionPlan = defineContract({
   responses: { 200: DeletionPlan },
 });
 
+/** `{}`: by the message. */
+export const DeletionProofRequest = z
+  .strictObject({ way: ProofWay.optional() })
+  .meta({ id: 'DeletionProofRequest' });
+export type DeletionProofRequest = z.infer<typeof DeletionProofRequest>;
+
 export const patientDeletionProof = defineContract({
   operationId: 'patientDeletionProof',
   method: 'POST',
   path: '/patient/account/deletion/proof',
   summary: 'Prove the account’s own number again, for the deletion alone',
+  request: { body: DeletionProofRequest },
   responses: { 201: PhoneProof, 429: ErrorEnvelope, 503: ErrorEnvelope },
 });
 
@@ -268,7 +275,7 @@ export const patientAccountDelete = defineContract({
 
 // Deletion on the web, without the app.
 export const WebDeletionRequest = z
-  .strictObject({ phone: Phone })
+  .strictObject({ phone: Phone, way: ProofWay.optional() })
   .meta({ id: 'WebDeletionRequest' });
 export type WebDeletionRequest = z.infer<typeof WebDeletionRequest>;
 /** `no_account`: said only after the proof. `reception`: three wrong years; its code goes on. */
