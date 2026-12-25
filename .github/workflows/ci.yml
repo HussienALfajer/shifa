@@ -392,7 +392,8 @@ jobs:
       needs.scope.outputs.mode == 'full' &&
       (needs.caches.result == 'success' || (github.event_name != 'push' && needs.caches.result == 'skipped')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # The serial journeys take 16 to 23 minutes; 25 cut a run off with nothing to read.
+    timeout-minutes: 35
     permissions:
       contents: read
     # Traces of failed journeys hold the synthetic setup tokens and cookies of a backend that dies
@@ -435,7 +436,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Show verify logs
-        if: failure()
+        # `cancelled()` too: a job past its limit ends as cancelled, and its log says where it stood.
+        if: failure() || cancelled()
         run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
 
   dart:

@@ -41,4 +41,4 @@ All by Claude (delegated); the differences from the drawings are in the contract
 - `security-reviewer`: no way across clinics or persons and none to pay twice. Fixed: the suggested password (over 62 bits, it was 50), an answer that arrives after sign-out, a deletion of an export that is not there. The rest is in the backlog.
 
 ## Notes for the next session
-A-12 has no slice left. Still to be seen by a person: an archive opened on Windows with WinRAR or 7-Zip, and its books in Excel.
+A-12 has no slice left. Seen on Windows (2026-12-25, synthetic archive in two parts): 7-Zip and WinRAR open it with its password, list the Arabic names and find no errors; the patients' book opens in Excel right to left with its Arabic headings.

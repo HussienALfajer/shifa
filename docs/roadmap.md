@@ -379,7 +379,7 @@ A-12 is planned as six slices (approved by the owner 2026-12-24 with the drawing
 | A-12-03 | Doctor statements, approval, payouts, own statements; Excel and PDF files; criteria 16–22, 27–30, 45–50, 53, 54, 58 in the API ([slice](slices/A-12-03-statements-and-files.md)); ~8,000 lines | T0 | Done (2026-12-24) |
 | A-12-04 | The full export: the decision on every table, the archive, its running, the suspended clinic; criteria 31–42, 59, 60 in the API ([slice](slices/A-12-04-full-export.md)); ~6,500 lines | T0 | Done (2026-12-24) |
 | A-12-05 | UI code 1: three components, «التقارير», the report page, «ملفاتي»; criteria 1–15, 23–30, 43, 44, 51, 52, 55–57, 62 on screen ([slice](slices/A-12-05-ui-reports-and-files.md)); ~7,500 lines | T0 | Done (2026-12-24) |
-| A-12-06 | UI code 2: «كشوف الأطباء», «كشفي», the printed statement, «تصدير بيانات العيادة»; criteria 16–22, 31–41, 45–50, 53, 54, 58–61 on screen ([slice](slices/A-12-06-ui-statements-and-export.md)); ~7,000 lines | T0 | Done (2026-12-24); opening an archive on Windows with WinRAR or 7-Zip is still to be seen |
+| A-12-06 | UI code 2: «كشوف الأطباء», «كشفي», the printed statement, «تصدير بيانات العيادة»; criteria 16–22, 31–41, 45–50, 53, 54, 58–61 on screen ([slice](slices/A-12-06-ui-statements-and-export.md)); ~7,000 lines | T0 | Done (2026-12-24); a two-part archive tested without errors in 7-Zip and WinRAR on Windows and a book opened in Excel (2026-12-25) |
 
 ## After Release 1 (candidates)
 

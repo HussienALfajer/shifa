@@ -12,7 +12,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
   - Only the first link to each part writes an audit row (as approved): a second download within the 72 hours leaves none.
   - The archive's password is checked for length and signs, not for being easy («111111111111» passes): the suggested password of A-12-06 is the first answer; refuse the common ones if owners type their own.
   - When clinic buckets get backups, leave `exports/` out, or parts outlive their 72 hours there.
-  - Open an archive with WinRAR and 7-Zip on Windows, and its books in Microsoft Excel, before the pilot (with A-12-06's acceptance).
+  - ~~Open an archive with WinRAR and 7-Zip on Windows, and its books in Microsoft Excel, before the pilot~~ (done 2026-12-25, synthetic archive in two parts).
 - **Statements and report files: small follow-ups** (A-12-03 reviews):
   - An Excel file of 50,000 rows holds the API's thread for about 2 s (files are written one at a time). Move the writer to a worker thread if clinics export that much, and add a daily limit per member.
   - **Done in A-12-04:** ~~A file of a clinic nobody opens is kept after a restart~~: a sweep at start-up and every 10 minutes deletes report files and exports that are due, in every clinic.
@@ -436,6 +436,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From 0.2-10 (faster slice loop, OD-195)
 - **After-sync journey (3) still flaky**: `clinic-web-a05-after-sync.spec.ts` (3) failed once in A-06-02 and once in A-06-03 (the banner read synced before «تغيير واحد بانتظار المزامنة»), green on reruns; not reproduced, so not changed. A third time in A-06-05's CI (a `read ECONNRESET`, then the banner never read `offline` at line 124; 69 other journeys green; the same journey passed on the PR's previous run). Next time it fails, keep the trace (`E2E_TRACE=1`) and check whether the arrival went out before `cut()` took effect.
 - **`@shifa/api` uses little of the machine**: a local run measured 622 s of test files in 536 s of wall time on four cores (user 13.5 min); check Vitest's worker count for the DB projects (`maxWorkers`) and the per-file setup (`ensureWorkerDatabase`, `resetTestDb`) before adding shards.
+- **The e2e journeys take 16 to 23 minutes in CI** (2026-12-25): they run one after another in one job, and a run reached the old limit of 25 minutes (now 35). Split them over two or three jobs by file, each with its own backend, as the API tests are.
 - **Typecheck and lint cost**: `web-shell`, `ui` and `api` lint take 80–90 s each (type-aware ESLint) and their typecheck 40–66 s; fast `verify` runs them on every affected change. Consider ESLint's cache for rules that do not read types, or `tsc --build` with incremental info.
 - **Contracts' wall-time cost test** (from A-04-03, above) and the other "passed alone" tests now run with less load (no journeys beside the DB tests); remove each entry once CI shows it no longer fails.
 
