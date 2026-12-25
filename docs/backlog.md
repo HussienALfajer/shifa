@@ -581,7 +581,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Who hid a list, when and why** is audited but not shown: `ClinicalList` has no fields for it.
 - **Enabling answers whatever is live now** (security review): two admins can enable two versions one after the other. An `expectLive` with 409 would stop the second.
 - **Enabling a newer version after hiding vital ranges** brings back the hidden version too for the clinics that follow it (OD-247's rule); decide whether a version withdrawn for an error should stay off for them.
-- **Writes of the other settings pages do not name their clinic**: check `billing/settings` and the queue settings for a save that lands in another clinic after a switch in another tab, as fixed here with `clinicId`.
+- **Writes of the other settings pages do not name their clinic**: check `billing/settings`, the queue settings and every messaging write (`/messaging/whatsapp/link`, its resume, and the events and wordings, whose small `expectVersion` two clinics may share; A-09-05 security review) for a save that lands in another clinic after a switch in another tab, as fixed here with `clinicId`.
 
 ## From A-07-16 (what waits on the device)
 - An epoch per member in the device key, with an audit event when it changes, so one member's key can be replaced alone (security review L1; ADR-0057).
@@ -642,6 +642,11 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Who runs the whole board** is guessed from the roles in the browser: a doctor who is also receptionist in a clinic with «my patients only» sees mute and sound-test buttons that the API refuses. Let `GET /queue/today` say it.
 - **A TV paired today** reports the calls made before it was paired as «late»: the call log would show them so.
 - **«الدور اليوم» on a wide desktop:** the header and the search leave the cards low on the page, and the strip's third column stays empty with two screens (critic, both older than this slice).
+
+## From slice A-09-05 (the messages' screens)
+- **The WhatsApp state and QR answers do not name their clinic** (security review): the page asks whose session it is after each answer, so another window's switch shows nothing wrong. Add `clinicId` to `WhatsAppState` and `WhatsAppQr` in the next messaging API slice and drop the second request.
+- **A clinic switch is not announced to the other tabs:** each hears of it at its next focus. A word on `TAB_CHANNEL`, as at sign-out, would help every page.
+- **A phone number may break over two lines in a patient's WhatsApp:** the text holds ordinary spaces; check on a real phone that a number with no-break spaces can still be pressed before changing it.
 
 ## From slice A-12-05 (report pages)
 - **Data drawn and not in the API:** equivalents of the money received in each currency, the previous period as a column, expenses by currency and without a photo, paid installments as a filter, deleting one's own file before its 24 hours, the phone beside an unbooked follow-up, whether a drawer's difference waits for approval, and how many closings had one. Add those the clinics ask for.

@@ -10,6 +10,7 @@ import logoColour from '../../../../docs/brand/logo/shifa-logo-horizontal-color.
 import logoReverse from '../../../../docs/brand/logo/shifa-logo-horizontal-reverse.svg';
 import { useProfile, useSignedIn } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { useText } from '../text.ts';
 import { useSignOut } from '../use-sign-out.ts';
 
@@ -39,6 +40,7 @@ export function AdminFrame({
   children: ReactNode;
 }) {
   const text = useText();
+  const messaging = useMessagingText();
   const session = useSignedIn();
   const { data: profile } = useProfile(session?.userId ?? '');
   const signOut = useSignOut();
@@ -93,6 +95,16 @@ export function AdminFrame({
             >
               <Icon name="house" />
               {text('navClinics')}
+            </Link>
+            {/* A-09-05: «واتساب المنصة», beside the clinics as `A09Platform` draws it. */}
+            <Link
+              to="/whatsapp"
+              className={NAV_ITEM}
+              activeProps={{ 'aria-current': 'page' }}
+              onClick={closeMenu}
+            >
+              <Icon name="phone" />
+              {messaging('adminNav')}
             </Link>
             {/* A-02-09: the drawn navigation of `A02Flags`, `A02Announcements`, `A02Cities`. */}
             {ADMIN_NAV.map((item) => (

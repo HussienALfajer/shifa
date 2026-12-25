@@ -9,9 +9,11 @@
 // Caps Lock and Arabic letters (g). `?reason=` shows why the person is here.
 import { Button, Callout, Icon, Input, PasswordInput } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { type KeyboardEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react';
+import { buttonLinkClass } from '../admin/button-link.tsx';
 import { errorFacts } from '../client.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { forgetOwed } from '../owed-sign-out.ts';
 import { useShell } from '../providers.tsx';
 import { owedSettled, sessionQueryKey } from '../session.ts';
@@ -52,6 +54,7 @@ const ARABIC_LETTER = /[ء-يٱ-ۓ]/;
 export function SignInPage() {
   const text = useText();
   const errorText = useErrorText();
+  const messaging = useMessagingText();
   const { app, shell } = useShell();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -278,7 +281,16 @@ export function SignInPage() {
           {text('signInSubmit')}
         </Button>
       </form>
-      <p className="m-0 text-data leading-body text-text-muted">{text('signInHelp')}</p>
+      {app === 'clinic' ? (
+        <div>
+          <Link to="/forgot-password" className={buttonLinkClass('ghost')}>
+            {messaging('forgotLink')}
+          </Link>
+        </div>
+      ) : (
+        // A super admin's password is never set by WhatsApp (spec A-09 criterion 45).
+        <p className="m-0 text-data leading-body text-text-muted">{text('signInHelp')}</p>
+      )}
     </AuthLayout>
   );
 }

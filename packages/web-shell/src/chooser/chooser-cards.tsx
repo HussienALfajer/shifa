@@ -1,19 +1,17 @@
 // The cards of the clinic chooser (slice A-01-07 checkpoint 4; prototype `Main`, improvement e):
 // a clinic card (initials, name, role chips, trial, suspended or last-used badge, last activity
-// and branches in words, or why a suspended clinic cannot be chosen), a branch card, and an open
-// invitation (answered on its own link, OD-91). A selectable card is Card with its one CardLink
+// and branches in words, or why a suspended clinic cannot be chosen) and a branch card; the
+// invitations are in invitation-card.tsx. A selectable card is Card with its one CardLink
 // around the content, as the analysis named it for code: the whole card is the hit area and the
 // focus ring; the link goes home, where the guard lets in only once the switch succeeded, and a
 // press runs the switch instead. A suspended card has no link: not focusable, not pressable.
 import type { Schemas } from '@shifa/api-client-ts';
 import { Avatar, Badge, Card, CardLink, Icon } from '@shifa/ui';
 import type { ReactNode } from 'react';
-import { clockTime, dayDate } from '../auth/dates.ts';
 import { useText } from '../text.ts';
 import { lastActive, listOf, ROLE_TEXT } from './chooser-text.ts';
 
 export type MyClinic = Schemas['MyClinic'];
-export type MyInvitation = Schemas['MyInvitation'];
 export type MyBranch = Schemas['MyBranch'];
 
 const ROW = 'flex min-w-0 items-center gap-4 p-(--shifa-card-padding)';
@@ -138,31 +136,5 @@ export function BranchCard({
       </span>
       <Icon name="caret-forward" size="md" />
     </Pick>
-  );
-}
-
-export function InvitationCard({ invitation }: { invitation: MyInvitation }) {
-  const text = useText();
-  const expires = Date.parse(invitation.expiresAt);
-  const roles = invitation.roles.map((r) => {
-    const role = text(ROLE_TEXT[r.role]);
-    return r.branchName === null ? role : `${role} · ${r.branchName}`;
-  });
-  return (
-    <div
-      data-testid="invitation"
-      className="flex flex-col gap-1 rounded-(--shifa-card-radius) border border-dashed border-border-strong p-(--shifa-card-padding)"
-    >
-      <span className="text-body leading-body font-medium">
-        {text('chooserInviteFrom', { clinic: invitation.clinicName })}
-      </span>
-      <span className="text-data leading-body text-text-muted">
-        {[
-          ...roles,
-          text('chooserInviteExpires', { date: dayDate(expires), time: clockTime(expires) }),
-        ].join(' · ')}
-      </span>
-      <span className="text-data leading-body">{text('chooserInviteHow')}</span>
-    </div>
   );
 }
