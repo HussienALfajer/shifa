@@ -16,6 +16,7 @@ class IssueReportRequest {
     required this.expectVersion,
     required this.signing,
     this.seen,
+    this.showInApp,
   });
 
   factory IssueReportRequest.fromJson(Map<String, Object?> json) =>
@@ -25,6 +26,8 @@ class IssueReportRequest {
   final int expectVersion;
   @JsonKey(includeIfNull: false)
   final SeenAllergies? seen;
+  @JsonKey(includeIfNull: false)
+  final bool? showInApp;
   final SigningChoice signing;
 
   Map<String, Object?> toJson() => _$IssueReportRequestToJson(this);

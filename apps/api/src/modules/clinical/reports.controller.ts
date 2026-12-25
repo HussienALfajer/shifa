@@ -19,7 +19,7 @@ import {
   clinicalReportGet,
   clinicalReportIssue,
   clinicalReportSave,
-  type DocumentHead,
+  type IssuedDocument,
   meReportAddressees,
   type ReportAddressees,
   type ReportDraft,
@@ -112,7 +112,7 @@ export class ReportsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<DocumentHead> {
+  ): Promise<IssuedDocument> {
     return this.reports.issue(this.#who(scope, principal), params.id, body, request.requestId);
   }
 

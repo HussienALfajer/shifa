@@ -195,7 +195,11 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
   doctor_diagnosis_favourite: clinical(),
   doctor_drug_favourite: clinical(),
   clinical_command: COMMANDS,
+  // What the clinic let the patient see, a summary's words with it (A-11b-03)
+  patient_release: clinical(),
+  patient_release_version: clinical(),
   // What the clinic set up for it
+  patient_app_setup: SAVED,
   clinical_setup: exported(),
   vital_range: exported(),
   clinic_drug: exported({

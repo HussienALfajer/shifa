@@ -84,6 +84,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'billing.view',
     'billing.charge',
     'clinical.documents.print',
+    'clinical.release',
     'files.use',
     'booking.online.manage',
     'messages.view',

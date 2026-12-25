@@ -85,7 +85,7 @@ export async function keptAttachmentChart(
 }
 
 /** 409 for a write on a merged or an archived chart. */
-export function assertActive(chart: ClinicalChart): void {
+export function assertActive(chart: Pick<ClinicalChart, 'state'>): void {
   if (chart.state === 'merged') throw new ApiError(409, 'patient_merged');
   if (chart.state === 'archived') throw new ApiError(409, 'patient_archived');
 }

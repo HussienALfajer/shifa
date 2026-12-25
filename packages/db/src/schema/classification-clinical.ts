@@ -66,6 +66,12 @@ export const CLINICAL_TABLES = {
   report_draft: { kind: 'tenant' },
   plan_bundle: { kind: 'tenant' },
   plan_bundle_application: { kind: 'tenant' },
+  // A-11b-03: what the clinic lets the patient see of its papers, files and visit summaries, each
+  // version of it (a summary's words are here only), and the owner's settings of the patient app.
+  // All three are the clinic's own and leave with it in A-12's full export (ADR-0062).
+  patient_release: { kind: 'tenant' },
+  patient_release_version: { kind: 'tenant', access: 'append-only' },
+  patient_app_setup: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

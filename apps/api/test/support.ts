@@ -169,6 +169,7 @@ export async function buildTestApp({
   pdf,
   mapTilesPath,
   whatsapp,
+  patientAppSince,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -211,6 +212,8 @@ export async function buildTestApp({
   mapTilesPath?: string;
   /** The WhatsApp gateway (A-09-02; test/messaging/support.ts); unset: none. */
   whatsapp?: WhatsAppOptions;
+  /** The day the patient app goes live (A-11b-03); unset: nothing appears by itself. */
+  patientAppSince?: string;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -237,6 +240,7 @@ export async function buildTestApp({
         pdf,
         mapTilesPath,
         whatsapp,
+        patientAppSince,
         testRoutes,
       }),
     ],

@@ -623,6 +623,9 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
 
+## From slice A-11b-03 (what the clinic shows the patient)
+- **A paper or a summary of a doctor who left the clinic, or whose `clinical.release` is switched off,** can be taken back from the patient by nobody, since only its own doctor changes it. Owner, before `patientAppSince` is set (A-11b-04): should the clinic's owner be able to take it back?
+
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
 - **The map file** of Syria is made by hand ([how](process/map-tiles.md)); until then the page shows the address in words.

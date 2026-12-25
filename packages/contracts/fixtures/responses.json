@@ -6391,6 +6391,130 @@
       }
     },
     {
+      "name": "error not_signed",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "not_signed",
+          "message": "The summary is prepared from a signed visit"
+        }
+      }
+    },
+    {
+      "name": "error file_hidden",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "file_hidden", "message": "The file is hidden in the chart" }
+      }
+    },
+    {
+      "name": "what a visit shows its patient: a summary sent, a paper shown, a file not shown",
+      "schema": "VisitRelease",
+      "body": {
+        "summary": {
+          "found": "التهاب بلعوم",
+          "todo": "راحة وسوائل",
+          "followUp": "",
+          "release": {
+            "state": "waiting_account",
+            "how": "by_doctor",
+            "at": "2026-12-24T09:00:00.000Z",
+            "byName": "د. سامر",
+            "openedAt": null,
+            "earlierOpenedAt": null,
+            "version": 2,
+            "allowed": ["edit", "hide"]
+          }
+        },
+        "documents": [
+          {
+            "id": "01960000-0000-7000-8000-00000000d0c1",
+            "kind": "prescription",
+            "number": "2026-000017",
+            "state": "issued",
+            "issuedAt": "2026-12-24T08:50:00.000Z",
+            "doctor": {
+              "memberId": "01960000-0000-7000-8000-000000000d01",
+              "name": "د. سامر",
+              "active": true
+            },
+            "cancelled": null,
+            "replaces": null,
+            "replacedBy": null,
+            "storedCopy": "pending",
+            "printed": null,
+            "allowed": ["cancel_document", "copy_lines", "print_document"],
+            "release": {
+              "state": "shown",
+              "how": "by_itself",
+              "at": "2026-12-24T08:50:00.000Z",
+              "byName": "د. سامر",
+              "openedAt": "2026-12-24T08:55:00.000Z",
+              "earlierOpenedAt": null,
+              "version": 1,
+              "allowed": ["hide"]
+            }
+          }
+        ],
+        "attachments": [
+          {
+            "id": "01960000-0000-7000-8000-0000000000a4",
+            "type": "lab_result",
+            "paperDate": "2026-12-22",
+            "visitId": null,
+            "fileName": "ورقة.png",
+            "mime": "image/png",
+            "size": 20480,
+            "pages": null,
+            "width": 600,
+            "height": 800,
+            "uploadedBy": { "memberId": "01960000-0000-7000-8000-000000000d04", "name": "هبة" },
+            "uploadedAt": "2026-12-23T07:00:00.000Z",
+            "afterSigning": false,
+            "fromFileNumber": null,
+            "hidden": null,
+            "allowed": [],
+            "version": 1,
+            "release": {
+              "state": "hidden",
+              "how": null,
+              "at": null,
+              "byName": null,
+              "openedAt": null,
+              "earlierOpenedAt": null,
+              "version": 0,
+              "allowed": ["show"]
+            }
+          }
+        ],
+        "older": [],
+        "account": "linked",
+        "addendumAfter": "2026-12-24T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "the summary prepared from a signed visit without a follow-up",
+      "schema": "VisitSummaryDraft",
+      "body": { "found": "التهاب بلعوم، فقر دم", "todo": "راحة ثلاثة أيام", "followUp": "" }
+    },
+    {
+      "name": "the patient app's settings before the first save",
+      "schema": "PatientAppSettings",
+      "body": {
+        "kinds": {
+          "prescription": true,
+          "sickLeave": true,
+          "medicalReport": true,
+          "referral": true
+        },
+        "nearDefault": 3,
+        "selfCheckIn": false,
+        "appSince": null,
+        "branches": [{ "id": "01960000-0000-4000-8000-0000000000f1", "name": "الفرع الرئيسي" }],
+        "version": 0
+      }
+    },
+    {
       "name": "error not_empty with the drafts kept",
       "schema": "ErrorEnvelope",
       "body": {
@@ -7971,7 +8095,9 @@
           "allergyState": "recorded",
           "namesOnly": false
         },
-        "incomplete": []
+        "incomplete": [],
+        "appDefault": true,
+        "account": "none"
       }
     },
     {
@@ -8002,6 +8128,16 @@
           "storedCopy": "pending",
           "printed": null,
           "allowed": ["copy_lines"]
+        },
+        "release": {
+          "state": "withdrawn",
+          "how": "by_doctor",
+          "at": "2026-12-22T09:20:00.000Z",
+          "byName": "د. سامر",
+          "openedAt": null,
+          "earlierOpenedAt": null,
+          "version": 2,
+          "allowed": ["show"]
         },
         "page": {
           "kind": "prescription",
@@ -8967,7 +9103,9 @@
           "timeZone": "Asia/Damascus"
         },
         "images": null,
-        "signing": { "default": "hand", "imageAvailable": false }
+        "signing": { "default": "hand", "imageAvailable": false },
+        "appDefault": false,
+        "account": "none"
       }
     },
     {
