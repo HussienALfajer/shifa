@@ -345,6 +345,7 @@ Json freeTime({List<Json>? days, String until = '2026-12-27', Json? nearest}) =>
       'days': days ?? nearDays,
       'nearest': nearest ?? slotAt('2026-12-23T13:00:00.000Z'),
       'searchedUntil': until,
+      'needsApproval': false,
     };
 
 /// A time held for [minutes], less some seconds.
