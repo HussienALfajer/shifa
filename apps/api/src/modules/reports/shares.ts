@@ -32,8 +32,8 @@ export interface ShareInput {
   order: SQL;
   weight: SQL;
   /**
-   * Null shares null (an amount without a rate). It may use the sum of the pool's weights, the
-   * column `"<as>_all"`.
+   * A whole amount; null shares null (an amount without a rate). It may use the sum of the pool's
+   * weights, the column `"<as>_all"`.
    */
   total: SQL;
   /** The new column. */
@@ -57,7 +57,9 @@ export function sharedRows({ from, pool, order, weight, total, as }: ShareInput)
       when ${w} = ${all} then ${amount}
       -- The same answer as below without its divisions: each takes its own whole weight.
       when abs(${amount}) = ${all} and scale(${sum}) = 0 and scale(${w}) = 0 then sign(${amount}) * ${w}
-      else sign(${amount}) * (${upTo(sum)} - ${upTo(sql`(${sum} - ${w})`)}) end as ${sql.raw(`"${as}"`)}
+      -- The first takes from nothing and the last up to the whole: no division for those ends.
+      else sign(${amount}) * (case when ${sum} = ${all} then abs(${amount}) else ${upTo(sum)} end
+        - case when ${sum} = ${w} then 0 else ${upTo(sql`(${sum} - ${w})`)} end) end as ${sql.raw(`"${as}"`)}
     from (
       select s1.*, (${total})::numeric as ${amount}
       from (

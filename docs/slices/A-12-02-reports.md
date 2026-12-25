@@ -41,7 +41,7 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by
 | 42, 44, 51, 52 | `access.test.ts`; route matrix and table access in `test/architecture/` |
 | Backlog items | `packages/db/test/receipt-guards.test.ts`, `credit-plan-guards.test.ts`, `test/billing/payments-rates.test.ts` |
 
-**Criterion 7 is met by every report but one.** A year of 45,000 visits, invoices of two lines and receipts in two currencies, on the build container (4 cores) beside other tests, better of two: revenue 4.2 s (about 3 s when idle, 8 s before the work on its speed), its rows 2.4 s, the home 1.7 s, appointments 0.65 s, rounding 0.49 s, receivables 0.37 s, new patients 0.34 s, installments 0.26 s, follow-ups 0.23 s, expenses 0.11 s, sessions 0.07 s. Revenue is above the 2 s target; it is measured again on the clinic's server before the pilot (`docs/backlog.md`).
+**Criterion 7 is met by every report but one.** A year of 45,000 visits, invoices of two lines and receipts in two currencies, on the build container (4 cores) beside other tests, better of two: revenue 4.2 s (about 3 s when idle, 8 s before the work on its speed), its rows 2.4 s, the home 1.7 s, appointments 0.65 s, rounding 0.49 s, receivables 0.37 s, new patients 0.34 s, installments 0.26 s, follow-ups 0.23 s, expenses 0.11 s, sessions 0.07 s. Revenue is above the 2 s target; it is measured again on the clinic's server before the pilot (`docs/backlog.md`). It was made about 30 % faster on 2026-12-25, with the same figures (times in the backlog).
 
 ## Review
 `reviewer` and `security-reviewer` ran on the first version; every finding below is fixed with a test, except those named in the [backlog](../backlog.md) («Reports: small follow-ups»).
