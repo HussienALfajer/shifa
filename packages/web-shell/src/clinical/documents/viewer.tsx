@@ -14,6 +14,7 @@ import {
 import { type ReactNode, useMemo, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { ViewerRelease } from '../../patient-app/release/issue-part.tsx';
 import { CancelDialog } from './cancel-dialog.tsx';
 import { DocumentMissing, type DocumentView, useDocument, useDocumentChanges } from './data.ts';
 import { PaperPreview } from './paper.tsx';
@@ -79,6 +80,7 @@ function Opened({
           onOpen={onOpen}
         />
         <Facts view={view} />
+        <ViewerRelease tenantId={tenantId} view={view} online={online} />
         <Actions
           view={view}
           online={online}
@@ -111,6 +113,8 @@ function Opened({
             setAsking(false);
             changes.cancelled(now);
             setCancelledHere({ draftId });
+            // Another patient's paper is taken from the phone by the cancelling itself (A-11b).
+            if (now.cancelled?.reasonKey === 'wrong_patient') onStale();
             onChanged();
           }}
         />

@@ -16,7 +16,7 @@ type Page = Schemas['PageData'];
 type View = Schemas['DocumentView'];
 
 const PATIENT = visit().patient;
-export const HEAD: Head = issued({
+export const HEAD: Schemas['IssuedDocument'] = issued({
   storedCopy: 'ready',
   allowed: ['cancel_document', 'replace_document', 'copy_lines', 'print_document'],
 });

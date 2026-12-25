@@ -220,7 +220,20 @@ export const template = (
 });
 export const SORE_THROAT = template(1, 'التهاب بلعوم', [content(IBUPROFEN), content(AMOXICILLIN)]);
 
-export const issued = (extra: Partial<Schemas['DocumentHead']> = {}): Schemas['DocumentHead'] => ({
+/** As the issue answers it, with what the patient sees of it (A-11b). */
+export const issued = (
+  extra: Partial<Schemas['IssuedDocument']> = {},
+): Schemas['IssuedDocument'] => ({
+  release: {
+    state: 'waiting_account',
+    how: 'by_itself',
+    at: at('10:20'),
+    byName: SAMER.name,
+    openedAt: null,
+    earlierOpenedAt: null,
+    version: 1,
+    allowed: ['hide'],
+  },
   id: AID(850),
   kind: 'prescription',
   number: '2026-000123',

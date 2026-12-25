@@ -15,7 +15,7 @@ export type CancelRequest = Schemas['CancelDocumentRequest'];
 /** 403 or 404: not there, or not this member's to read. */
 export class DocumentMissing extends Error {}
 
-const documentKey = (tenantId: string, id: string) =>
+export const documentKey = (tenantId: string, id: string) =>
   [...clinicalKey(tenantId), 'document', id] as const;
 
 export function useDocument(tenantId: string, id: string) {

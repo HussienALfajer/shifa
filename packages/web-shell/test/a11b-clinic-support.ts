@@ -2,6 +2,8 @@
 // `A11bIssue`, `A11bAppSettings`), typed from the contracts. Synthetic names and phones only.
 import type { Schemas } from '@shifa/api-client-ts';
 import { ID } from './a03-support.ts';
+import { attachment as file } from './a07-files-support.ts';
+import { HEAD } from './a08-documents-support.ts';
 
 export type AppLinks = Schemas['AppLinks'];
 export type AppLink = Schemas['AppLink'];
@@ -74,4 +76,41 @@ export const release = (extra: Partial<Release> = {}): Release => ({
   version: 0,
   allowed: ['show'],
   ...extra,
+});
+
+export type IssuedDocument = Schemas['IssuedDocument'];
+export const issued = (extra: Partial<IssuedDocument> = {}): IssuedDocument => ({
+  ...HEAD,
+  release: release(),
+  ...extra,
+});
+export const attachment = (
+  extra: Partial<Schemas['ReleasedAttachment']> = {},
+): Schemas['ReleasedAttachment'] => ({ ...file(1), release: release(), ...extra });
+
+export const visitRelease = (extra: Partial<VisitRelease> = {}): VisitRelease => ({
+  summary: null,
+  documents: [],
+  attachments: [],
+  older: [],
+  account: 'linked',
+  addendumAfter: null,
+  ...extra,
+});
+/** A summary the patient sees, not opened yet. */
+export const sentSummary = (
+  extra: Partial<Release> = {},
+): NonNullable<VisitRelease['summary']> => ({
+  found: 'التهاب حلق خفيف.',
+  todo: 'راحة وسوائل دافئة، والدواء كما في الوصفة.',
+  followUp: 'بعد 10 أيام',
+  release: release({
+    state: 'shown',
+    how: 'by_doctor',
+    at: '2026-12-16T09:20:00.000Z',
+    byName: 'د. سامر حداد',
+    version: 1,
+    allowed: ['edit', 'hide'],
+    ...extra,
+  }),
 });

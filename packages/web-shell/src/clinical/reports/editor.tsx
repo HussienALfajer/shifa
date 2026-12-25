@@ -197,7 +197,13 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
             >
               {issued ? (
                 <>
-                  <IssuedPart view={view} issuing={issuing} online={online} onFinish={leave} />
+                  <IssuedPart
+                    view={view}
+                    issuing={issuing}
+                    online={online}
+                    sex={read.patient.sex}
+                    onFinish={leave}
+                  />
                   {folded && preview}
                 </>
               ) : (

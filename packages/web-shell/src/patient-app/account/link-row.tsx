@@ -61,7 +61,10 @@ export function LinkRow({
   });
   const consent = text('recordConsent', { patient: chart.givenName });
   return (
-    <li data-testid="app-link" className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0">
+    <li
+      data-testid="app-link"
+      className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
+    >
       <Avatar name={holder} size="md" />
       <div className="flex min-w-0 flex-1 basis-(--shifa-width-60) flex-col gap-1">
         <span className="text-body leading-heading font-semibold">{holder}</span>

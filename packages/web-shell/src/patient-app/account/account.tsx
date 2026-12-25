@@ -68,7 +68,13 @@ function Attempt({
       </Callout>
       <strong className="text-data leading-body font-semibold">{text('attemptAsk')}</strong>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" startIcon="check" disabled={disabled} onClick={onLink}>
+        <Button
+          variant="secondary"
+          size="sm"
+          startIcon="check"
+          disabled={disabled}
+          onClick={onLink}
+        >
           {text('attemptLink')}
         </Button>
         {onEdit !== null && (
@@ -131,7 +137,11 @@ function Changes({
         </Callout>
       )}
       {last !== undefined && (
-        <Callout tone="info" icon="phone" title={text('phoneChangedTitle', { date: shortDate(last) })}>
+        <Callout
+          tone="info"
+          icon="phone"
+          title={text('phoneChangedTitle', { date: shortDate(last) })}
+        >
           {text('phoneChangedText')}
         </Callout>
       )}
