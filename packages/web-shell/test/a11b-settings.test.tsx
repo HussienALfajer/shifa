@@ -38,7 +38,7 @@ async function openSettings(read = settings(), prepare: (api: FakeApi) => void =
   api.answers[API] = (body) => {
     if (body === undefined) return json(200, held.read);
     const { commandId, expectVersion, ...values } = SavePatientAppRequest.parse(body);
-    void commandId;
+    expect(commandId).toMatch(/^[0-9a-f-]{36}$/);
     if (expectVersion !== held.read.version) return errorAnswer(409, 'stale');
     held.read = { ...held.read, ...values, version: expectVersion + 1 };
     return json(200, held.read);

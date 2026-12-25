@@ -691,3 +691,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **The calendar's grid wears no reply mark:** its list, the board and the appointment do. `A04Calendar` has no place drawn for one.
 - **A doctor without the right to book cannot plan a follow-up in the visit:** the card follows the visit's `book_follow_up`; the server would accept it with `clinical.notes.write`.
 - **A phone in a message's text:** the plus sign may stand on the other side in an Arabic sentence; isolate it when the wordings are next versioned.
+
+## From slice A-11b-06 (the medical file and the clinic's side)
+- **The lock's five minutes follow the phone's clock** (security review): whoever holds the unlocked phone can set it back. Android's `elapsedRealtime` would not follow.
+- **Two clinics of one name:** while one of them does not answer, a paper the other took back stays in the list until it is opened; `unavailable` names clinics without an id.
+- **«احجز المراجعة» opens the search:** a paper would need its doctor's address and slug to lead to the booking itself, as drawn.
+- **The list says neither when a paper was cancelled nor since when a clinic sees the health answers:** both are drawn, and need new response fields.
+- **`PhoneLock.kt`, `PaperPages.kt` and `SharedPapers.kt` have no test of their own:** Dart's tests use a stand-in.
