@@ -18,8 +18,8 @@ import java.util.UUID
 private const val FOLDER = "shared"
 
 // The one paper the patient chose to send out of the app, after a warning (criterion 25). It lies
-// readable in the app's own cache only until the next one is sent or the app starts again, under a
-// random address that only the app they chose is allowed to read.
+// readable in the app's own cache only until the next one is sent, a paper is taken back, the account leaves
+// or the app starts again, under a random address that only the app they chose is allowed to read.
 class SharedPapers : ContentProvider() {
     override fun onCreate(): Boolean = true
 

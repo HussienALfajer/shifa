@@ -27,6 +27,9 @@ typedef HealthNow = ({
 
   /// The answers the server refused.
   List<PendingWrite> refused,
+
+  /// When the server said the answers; null before it did.
+  DateTime? savedAt,
 });
 
 /// A screen of «معلوماتي الصحية»: behind the file's lock, once the person
@@ -96,6 +99,14 @@ class HealthPage extends StatelessWidget {
       loaded: loaded,
       onRetry: ref.read(healthProvider(personId).notifier).refresh,
       builder: (context, health) {
+        // Theirs to show only while their consent holds.
+        if (health.readOnly && !person.hasOpenFile && family.failed.isEmpty) {
+          return AppPage(
+            title: title,
+            fallback: fallback,
+            children: [ClosedFile(person: person)],
+          );
+        }
         var shown = health;
         for (final write in writes.where((write) => write.waiting)) {
           shown = shown.changed(HealthChange.of(write.body['change']! as Json));
@@ -109,6 +120,7 @@ class HealthPage extends StatelessWidget {
             for (final write in writes)
               if (!write.waiting) write,
           ],
+          savedAt: loaded.savedAt,
         ));
       },
     );

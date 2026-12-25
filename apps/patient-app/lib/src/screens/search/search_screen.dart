@@ -57,6 +57,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with Pressing {
   Widget build(BuildContext context) {
     final words = context.words;
     final state = ref.watch(searchProvider);
+    // Asked for from another screen, while this tab was made already.
+    ref.listen(searchProvider.select((state) => state.wanted.text), (_, text) {
+      if (_text.text.trim() != text) _text.text = text;
+    });
     final session = ref.watch(sessionProvider);
     final guest = session != SessionState.open;
     final offline = !ref.watch(onlineProvider);

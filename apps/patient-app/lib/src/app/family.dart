@@ -1,6 +1,7 @@
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/app/cached.dart';
+import 'package:patient_app/src/app/health.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
@@ -70,6 +71,15 @@ class FamilyNotifier extends CachedNotifier<Family> {
   Future<void> answered(Family value, PatientStore store) async {
     for (final part in await store.parts()) {
       if (_gone(part, value)) await store.erase(part);
+    }
+    // Their consent ended, and with it what they say of themselves; a clinic
+    // that did not answer has not ended anything.
+    if (value.failed.isNotEmpty) return;
+    for (final person in value.people) {
+      if (person.id == value.holder?.id || person.hasOpenFile) continue;
+      if (await forgetClosedHealth(store, person.id) && ref.mounted) {
+        ref.invalidate(healthProvider(person.id));
+      }
     }
   }
 

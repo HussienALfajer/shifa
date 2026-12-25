@@ -6550,6 +6550,7 @@ export type PatientFileKey =
   | 'addMedicine'
   | 'all'
   | 'askAllergies'
+  | 'askBlood'
   | 'askChronic'
   | 'askMedicines'
   | 'bookFollowUp'

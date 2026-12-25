@@ -46,7 +46,7 @@ extension HealthWords on AppWords {
         name: name,
         sex: sexOf(person),
       ),
-      HealthTopic.blood => '',
+      HealthTopic.blood => patientFileAskBlood(name: name),
     };
   }
 

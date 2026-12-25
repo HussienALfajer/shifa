@@ -149,11 +149,6 @@ class _LockedState extends ConsumerState<_Locked> {
       fallback: widget.fallback,
       centred: true,
       foot: [
-        if (_failed)
-          Semantics(
-            liveRegion: true,
-            child: Say(words.patientFileUnlockFailed),
-          ),
         MainButton(
           words.patientFileUnlock,
           () => unawaited(_unlock()),
@@ -164,8 +159,14 @@ class _LockedState extends ConsumerState<_Locked> {
         OneThing(
           glyph: ShifaGlyphs.fingerprint,
           title: words.patientFileLockedTitle,
-          lines: [words.patientFileLockedText],
+          lines: [if (!_failed) words.patientFileLockedText],
         ),
+        // In place of the line about the lock: both do not fit a small phone.
+        if (_failed)
+          Semantics(
+            liveRegion: true,
+            child: Say(words.patientFileUnlockFailed),
+          ),
       ],
     );
   }

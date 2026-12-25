@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'app.dart';
 import 'pictures.dart';
@@ -71,4 +72,16 @@ Future<void> type(WidgetTester tester, String label, String text) async {
   await tester.pump();
   tester.testTextInput.enterText(text);
   await tester.pump();
+}
+
+/// Leads to [route] as a button of the app would.
+void goTo(WidgetTester tester, String route) {
+  final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
+  (app.routerConfig! as GoRouter).go(route);
+}
+
+/// The phone's own back.
+Future<void> androidBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await TestApp.settleScreen(tester);
 }

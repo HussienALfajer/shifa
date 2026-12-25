@@ -1,7 +1,13 @@
 // «معلوماتي الصحية», who sees it, and who opened the file (spec A-11b,
 // criteria 26, 27, 48 to 50).
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/data/store/patient_store.dart';
+import 'package:patient_app/src/data/store/store_part.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
@@ -16,6 +22,16 @@ Future<void> comeBack(WidgetTester tester, TestApp app) async {
   app.network.joined(true);
   await tester.pump(const Duration(seconds: 31));
   await TestApp.settleScreen(tester);
+}
+
+extension on TestApp {
+  /// What the phone keeps of [personId]'s answers.
+  Future<StoredDoc?> answersOf(WidgetTester tester, String personId) =>
+      tester.runAsync<StoredDoc?>(
+        () async => await container
+            .read(storeProvider)
+            .doc(PersonPart(personId), 'health', CachedNotifier.onlyDoc),
+      );
 }
 
 void main() {
@@ -140,6 +156,58 @@ void main() {
     await press(tester, 'الحساسية');
     expect(find.text('احفظ'), findsNothing);
     expect(find.text('من يراها'), findsNothing);
+  });
+
+  testWidgets('an adult’s own answers leave the phone with their consent', (
+    tester,
+  ) async {
+    final open = {
+      ...ahmadPerson,
+      'links': [
+        chartLink(id: '04000000-0000-4000-8000-000000000006', why: 'consent'),
+      ],
+    };
+    const ahmadHealth = '$personsPath/$ahmad/health';
+    final app = signedInApp(family: familyList([reemPerson, open]))
+      ..api.answers[ahmadHealth] = (
+        200,
+        {...reemHealth, 'personId': ahmad, 'readOnly': true},
+      );
+    await app.pump(tester, at: Routes.health(ahmad));
+    expect(find.text('بنسلين، فول سوداني'), findsOneWidget);
+
+    // Nobody opens the answers again while there is a connection.
+    goTo(tester, Routes.home);
+    await TestApp.settleScreen(tester);
+    app.api.answers[personsPath] = (200, familyList([reemPerson, ahmadPerson]));
+    app.api.answers.remove(ahmadHealth);
+    app.container.read(resumedProvider.notifier).returned();
+    await TestApp.settleScreen(tester);
+    expect(await app.answersOf(tester, ahmad), isNull);
+
+    await goOffline(tester, app);
+    goTo(tester, Routes.health(ahmad));
+    await TestApp.settleScreen(tester);
+    expect(find.text('بنسلين، فول سوداني'), findsNothing);
+  });
+
+  testWidgets('an answer that comes after signing out is kept nowhere', (
+    tester,
+  ) async {
+    final app = healthApp(health());
+    await app.pump(tester, at: Routes.healthTopic(reem, 'chronic'));
+    app.api.answers[putHealth] = (200, reemHealth);
+    await press(tester, 'نعم');
+    await type(tester, 'أضف مرضًا', 'ربو');
+    final hold = app.api.hold = Completer<void>();
+    await tester.tap(find.text('احفظ'));
+    await tester.pump();
+    await tester.runAsync<void>(
+      app.container.read(appGateProvider.notifier).signOut,
+    );
+    hold.complete();
+    await TestApp.settleScreen(tester);
+    expect(await app.answersOf(tester, reem), isNull);
   });
 
   testWidgets('a clinic is shown them at once, and stopped after a yes', (

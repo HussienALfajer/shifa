@@ -2282,7 +2282,7 @@ abstract class AppWords {
   /// patientApp.missingClinics
   ///
   /// In ar, this message translates to:
-  /// **'لم تجب: {clinics}'**
+  /// **'تعذّر الوصول إلى {clinics} الآن'**
   String patientAppMissingClinics({required String clinics});
 
   /// patientApp.missingClinicsText
@@ -4418,6 +4418,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'هل عند {name} حساسية من دواء أو طعام؟'**
   String patientFileAskAllergies({required String name});
+
+  /// patientFile.askBlood
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زمرة دم {name}؟'**
+  String patientFileAskBlood({required String name});
 
   /// patientFile.askChronic
   ///

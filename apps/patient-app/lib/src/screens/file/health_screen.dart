@@ -4,10 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/data/health/person_health.dart';
 import 'package:patient_app/src/data/pending/pending_write.dart';
 import 'package:patient_app/src/screens/file/file_people.dart';
+import 'package:patient_app/src/screens/file/file_words.dart';
 import 'package:patient_app/src/screens/file/health_page.dart';
 import 'package:patient_app/src/screens/file/health_words.dart';
 import 'package:patient_app/src/screens/page.dart';
@@ -31,12 +33,18 @@ class HealthScreen extends StatelessWidget {
     builder: _page,
   );
 
-  Widget _page(BuildContext context, HealthNow now) {
+  Widget _page(BuildContext context, HealthNow now) => Consumer(
+    builder: (context, ref, _) =>
+        _answers(context, now, ref.watch(nowProvider)()),
+  );
+
+  Widget _answers(BuildContext context, HealthNow now, DateTime at) {
     final words = context.words;
-    final (:family, :person, :health, :waiting, :refused) = now;
+    final (:family, :person, :health, :waiting, :refused, :savedAt) = now;
     return AppPage(
       title: words.patientFileHealthTitle,
       fallback: Routes.account,
+      band: words.savedBand(savedAt, at),
       children: [
         PeopleBar(
           family: family,
@@ -84,7 +92,7 @@ class _WhoSees extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final (:family, :person, :health, :waiting, :refused) = now;
+    final (:family, :person, :health, :waiting, :refused, :savedAt) = now;
     return Stacked(
       children: [
         Say.heading(words.patientFileHealthWhoSees),

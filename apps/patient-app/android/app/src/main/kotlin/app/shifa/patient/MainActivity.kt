@@ -75,6 +75,10 @@ class MainActivity : FlutterActivity() {
                 )
                 result.success(null)
             }
+            "forgetShared" -> {
+                SharedPapers.clear(this)
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }

@@ -59,7 +59,10 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
   String get kind;
 
   /// Its id among those of [kind].
-  String get docId => 'all';
+  String get docId => onlyDoc;
+
+  /// The [docId] of a kind that has one.
+  static const onlyDoc = 'all';
 
   /// Whether it belongs to an account: nothing is asked without one.
   bool get personal => true;
@@ -95,14 +98,16 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
     final signedIn = _answers(ref.watch(sessionProvider));
     _run = Object();
     _asking = null;
-    _store = store;
-    if (store == null || (personal && !signedIn)) return Loaded<T>();
+    // None without an account: an answer that comes after the patient left
+    // must not enter the store that was opened for the next one.
+    _store = personal && !signedIn ? null : store;
+    if (_store == null) return Loaded<T>();
     ref
       ..listen(onlineProvider, (was, online) {
         if (online && was == false) unawaited(refresh());
       })
       ..listen(resumedProvider, (_, _) => unawaited(refresh()));
-    unawaited(Future.microtask(() => _start(store, _run)));
+    unawaited(Future.microtask(() => _start(store!, _run)));
     return Loaded<T>(loading: true);
   }
 
@@ -165,6 +170,14 @@ abstract class CachedNotifier<T extends Object> extends Notifier<Loaded<T>> {
         error: AppError.from(error),
       );
     }
+  }
+
+  /// Takes the answer of the change [send], unless the session it was made in
+  /// ended meanwhile.
+  Future<void> change(Future<Json> Function() send) async {
+    final run = _run;
+    final json = await send();
+    if (_current(run)) await take(json);
   }
 
   /// Shows and keeps [json]: the answer of [ask], or of a change that answers

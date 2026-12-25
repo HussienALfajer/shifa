@@ -57,6 +57,9 @@ abstract interface class PaperTools {
     required String name,
     required String mediaType,
   });
+
+  /// Erases what the last [share] left readable for the app that was chosen.
+  Future<void> forgetShared();
 }
 
 /// The real [PaperTools].
@@ -99,6 +102,10 @@ class AndroidPaperTools implements PaperTools {
     'name': name,
     'mime': mediaType,
   });
+
+  @override
+  Future<void> forgetShared() =>
+      phoneChannel.invokeMethod<void>('forgetShared');
 }
 
 /// What the phone does with a paper.

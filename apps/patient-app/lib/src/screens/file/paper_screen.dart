@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/api/app_error.dart';
+import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/opened_paper.dart';
 import 'package:patient_app/src/app/papers.dart';
@@ -11,6 +12,7 @@ import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/phone_screen.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/search.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
@@ -117,7 +119,7 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
         foot: [
           MainButton.second(
             words.patientFileBookFollowUp,
-            () => context.go(Routes.search),
+            () => _bookFollowUp(opened.paper),
             glyph: ShifaGlyphs.calendarAdd,
           ),
         ],
@@ -135,6 +137,17 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
       foot: _foot(opened),
       body: NearView(child: _document(opened, view)),
     );
+  }
+
+  /// The paper knows its doctor by name only: the search opens on them, for
+  /// the person the paper is of.
+  void _bookFollowUp(Paper paper) {
+    ref.read(bookForProvider.notifier).person(paper.personId);
+    ref
+        .read(searchProvider.notifier)
+        .look(SearchFor(text: paper.doctorName ?? paper.clinicName))
+        .ignore();
+    context.go(Routes.search);
   }
 
   /// By the link the paper came through.

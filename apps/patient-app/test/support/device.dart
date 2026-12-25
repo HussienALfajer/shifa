@@ -83,4 +83,7 @@ class FakeDevice implements PhoneLock, PhoneScreen, PaperTools {
     required String name,
     required String mediaType,
   }) async => shared.add((name: name, mediaType: mediaType, bytes: bytes));
+
+  @override
+  Future<void> forgetShared() async => shared.clear();
 }

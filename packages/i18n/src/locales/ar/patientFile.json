@@ -91,6 +91,7 @@
   "healthNotSeen": "لا تراها",
   "healthNoClinics": "تظهر هنا عيادات {name} بعد أول زيارة.",
   "healthReadOnly": "كتبها صاحب الملف من حسابه، فتُقرأ هنا ولا تُعدّل.",
+  "askBlood": "ما زمرة دم {name}؟",
   "askAllergies": "هل عند {name} حساسية من دواء أو طعام؟",
   "askChronic": "هل عند {name} مرض دائم يتابعه طبيب؟",
   "askMedicines": "{sex, select, f {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}",

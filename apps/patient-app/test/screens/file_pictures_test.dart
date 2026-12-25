@@ -72,7 +72,12 @@ void main() => takeShots([
     fileApp,
     (tester, app) => press(tester, 'كريم'),
   ),
-  const Shot('file-offline', Routes.file, fileApp, goOffline),
+  Shot('file-offline', Routes.file, fileApp, (tester, app) async {
+    // One was opened before, and still opens.
+    await first(tester, 'وصفة طبية');
+    await androidBack(tester);
+    await goOffline(tester, app);
+  }),
   Shot(
     'file-missing',
     Routes.file,

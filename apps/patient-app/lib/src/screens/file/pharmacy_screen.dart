@@ -7,6 +7,7 @@ import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
+import 'package:patient_app/src/screens/file/file_words.dart';
 import 'package:patient_app/src/screens/file/medical_page.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
 import 'package:patient_app/src/screens/page.dart';
@@ -80,11 +81,12 @@ class _PharmacyState extends ConsumerState<_Pharmacy> {
     final paper = opened.paper;
     final person = ref.watch(familyProvider).value?.person(paper.personId);
     return AppPage(
-      title: words.patientFilePharmacyTitle(
-        name: person?.name.full ?? paper.clinicName,
-      ),
+      title: words.paperTitle(paper),
       fallback: fallback,
       children: [
+        // Whose it is, whole: the bar cuts a long name.
+        if (person != null)
+          Say.heading(words.patientFilePharmacyTitle(name: person.name.full)),
         Say.strong(
           [
             if (opened.number case final number?)

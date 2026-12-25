@@ -148,6 +148,7 @@ class _TopicState extends ConsumerState<_Topic> with Pressing {
   }
 
   List<Widget> _groups(BuildContext context) => [
+    Say(context.words.healthQuestion(widget.topic, widget.now.person)),
     Wrap(
       spacing: context.shifa.spacing.space2,
       children: [

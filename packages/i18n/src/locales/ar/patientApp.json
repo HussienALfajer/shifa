@@ -58,7 +58,7 @@
   "offlineText": "نعرض هذا حين يعود الإنترنت.",
   "asOfTime": "كما كان الساعة {time}",
   "asOfDay": "كما كان يوم {day} الساعة {time}",
-  "missingClinics": "لم تجب: {clinics}",
+  "missingClinics": "تعذّر الوصول إلى {clinics} الآن",
   "missingClinicsText": "نعرض الباقي، ونعيد المحاولة وحدنا.",
   "continue": "متابعة",
   "close": "إغلاق",

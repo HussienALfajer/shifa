@@ -2026,7 +2026,7 @@
       }
     }
   },
-  "patientAppMissingClinics": "لم تجب: {clinics}",
+  "patientAppMissingClinics": "تعذّر الوصول إلى {clinics} الآن",
   "@patientAppMissingClinics": {
     "description": "patientApp.missingClinics",
     "placeholders": {
@@ -4060,6 +4060,15 @@
   "patientFileAskAllergies": "هل عند {name} حساسية من دواء أو طعام؟",
   "@patientFileAskAllergies": {
     "description": "patientFile.askAllergies",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileAskBlood": "ما زمرة دم {name}؟",
+  "@patientFileAskBlood": {
+    "description": "patientFile.askBlood",
     "placeholders": {
       "name": {
         "type": "String"

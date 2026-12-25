@@ -16,6 +16,8 @@ import 'package:patient_app/src/data/store/store_part.dart';
 /// The kind of an answer that waits for the connection.
 const healthSaveKind = 'health.save';
 
+const _healthKind = 'health';
+
 /// The requests of «معلوماتي الصحية» and «من فتح ملفي».
 final healthRepositoryProvider = Provider<HealthRepository>(
   (ref) => HealthRepository(ref.watch(shifaApiProvider).core),
@@ -40,6 +42,16 @@ final StreamProviderFamily<List<PendingWrite>, String> healthWaitingProvider =
       );
     });
 
+/// Erases the answers a consenting adult gave themselves, kept here only while
+/// their file is open. False when what is kept is this account's own.
+Future<bool> forgetClosedHealth(PatientStore store, String personId) async {
+  final part = PersonPart(personId);
+  final kept = await store.doc(part, _healthKind, CachedNotifier.onlyDoc);
+  if (kept?.body['readOnly'] != true) return false;
+  await store.removeDoc(part, _healthKind, CachedNotifier.onlyDoc);
+  return true;
+}
+
 /// See [healthProvider].
 class HealthNotifier extends CachedNotifier<PersonHealth> {
   /// Of the person [personId].
@@ -52,7 +64,7 @@ class HealthNotifier extends CachedNotifier<PersonHealth> {
   StorePart get part => PersonPart(personId);
 
   @override
-  String get kind => 'health';
+  String get kind => _healthKind;
 
   @override
   Future<Json> ask() => ref.read(healthRepositoryProvider).health(personId);
@@ -70,15 +82,16 @@ class HealthNotifier extends CachedNotifier<PersonHealth> {
     // arrive after this one.
     if (queue == null || !earlier.any((write) => write.waiting)) {
       try {
-        final json = await ref
-            .read(healthRepositoryProvider)
-            .save(
-              personId,
-              change,
-              known: state.value ?? const PersonHealth(),
-              commandId: commandId,
-            );
-        if (ref.mounted) await take(json);
+        await this.change(
+          () => ref
+              .read(healthRepositoryProvider)
+              .save(
+                personId,
+                change,
+                known: state.value ?? const PersonHealth(),
+                commandId: commandId,
+              ),
+        );
         return true;
       } on OfflineError {
         if (queue == null) rethrow;
@@ -94,12 +107,9 @@ class HealthNotifier extends CachedNotifier<PersonHealth> {
   }
 
   /// Shows the answers to the clinic [clinicId], or stops.
-  Future<void> share(String clinicId, {required bool on}) async {
-    final json = await ref
-        .read(healthRepositoryProvider)
-        .share(personId, clinicId, on: on);
-    if (ref.mounted) await take(json);
-  }
+  Future<void> share(String clinicId, {required bool on}) => change(
+    () => ref.read(healthRepositoryProvider).share(personId, clinicId, on: on),
+  );
 }
 
 /// Sends an answer that waited: into what the server has now, so that nothing
@@ -108,6 +118,7 @@ PendingHandler healthSaveHandler(Ref ref) => (write) async {
   final personId = write.body['personId']! as String;
   final change = HealthChange.of(write.body['change']! as Json);
   final repository = ref.read(healthRepositoryProvider);
+  final store = ref.read(appGateProvider).store;
   var sending = false;
   try {
     var json = await repository.health(personId);
@@ -122,7 +133,9 @@ PendingHandler healthSaveHandler(Ref ref) => (write) async {
       );
     }
     // Before the write is forgotten, so that no screen falls back in between.
-    await ref.read(healthProvider(personId).notifier).take(json);
+    if (identical(ref.read(appGateProvider).store, store)) {
+      await ref.read(healthProvider(personId).notifier).take(json);
+    }
     return const PendingDone();
   } on AppError catch (error) {
     return switch (error) {

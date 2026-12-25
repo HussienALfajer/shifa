@@ -39,11 +39,12 @@ void main() {
     expect(app.container.read(fileLockSettingProvider), isFalse);
   });
 
-  test('a phone that does not answer is a no', () async {
+  test('a phone that does not answer leaves the file shut', () async {
     const lock = AndroidPhoneLock();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(phoneChannel, (call) async => null);
-    expect(await lock.available(), isFalse);
+    // Not «it has no lock», which would open the file without asking.
+    expect(await lock.available(), isTrue);
     expect(await lock.unlock('x'), isFalse);
   });
 }

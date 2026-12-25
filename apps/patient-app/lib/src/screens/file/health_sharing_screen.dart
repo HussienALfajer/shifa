@@ -64,7 +64,7 @@ class _SharingState extends ConsumerState<_Sharing> with Pressing {
   Widget build(BuildContext context) {
     final words = context.words;
     final spacing = context.shifa.spacing;
-    final (:family, :person, :health, :waiting, :refused) = widget.now;
+    final HealthNow(:family, :person, :health) = widget.now;
     final name = person.name.given;
     final online = ref.watch(onlineProvider);
     final can = online && !busy && !health.readOnly;

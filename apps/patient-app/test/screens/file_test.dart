@@ -14,6 +14,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
+import '../support/doctor_answers.dart';
 import '../support/file_answers.dart';
 import '../support/shots.dart';
 import '../support/store.dart';
@@ -33,11 +34,6 @@ extension on TestApp {
     container.read(resumedProvider.notifier).returned();
     await TestApp.settleScreen(tester);
   }
-}
-
-Future<void> androidBack(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await TestApp.settleScreen(tester);
 }
 
 void main() {
@@ -232,6 +228,44 @@ void main() {
         expect(find.text('أظهرها للصيدلي'), findsOneWidget);
       },
     );
+
+    testWidgets('leads to its doctor for the follow-up', (tester) async {
+      final app = fileApp()
+        ..api.answers[searchPath] = (200, found([samer]))
+        ..api.answers[placesPath] = (200, places);
+      await app.pump(tester, at: Routes.search);
+      goTo(tester, Routes.paper(visit));
+      await TestApp.settleScreen(tester);
+      await press(tester, 'احجز المراجعة');
+      expect(
+        app.api.sent('POST', searchPath),
+        containsPair('text', 'د. سامر حداد'),
+      );
+      expect(find.text('د. سامر حداد'), findsWidgets);
+    });
+
+    testWidgets('another clinic of the same name does not bring back', (
+      tester,
+    ) async {
+      final app = fileApp();
+      await app.pump(tester, at: Routes.file);
+      app.api.answers[papersPath] = (
+        200,
+        paperList(
+          [paperRow(rx, state: 'cancelled')],
+          unavailable: ['مجمع النجار الطبي'],
+        ),
+      );
+      await app.back(tester);
+      final kept = await tester.runAsync(
+        () => app.container.read(storeProvider).docs(paperKind),
+      );
+      final rows = [
+        for (final doc in kept!)
+          if (doc.id == rx) doc.body['paper']! as Map,
+      ];
+      expect(rows.single['state'], 'cancelled');
+    });
 
     testWidgets('of words is shared as words', (tester) async {
       final app = fileApp();

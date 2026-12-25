@@ -21,7 +21,15 @@ class AndroidPhoneLock implements PhoneLock {
   const new();
 
   @override
-  Future<bool> available() => _ask('lockAvailable');
+  Future<bool> available() async {
+    try {
+      final has = await phoneChannel.invokeMethod<bool>('lockAvailable');
+      // Only a clear no opens the file without asking.
+      return has ?? true;
+    } on PlatformException {
+      return true;
+    }
+  }
 
   @override
   Future<bool> unlock(String reason) => _ask('unlock', {'reason': reason});

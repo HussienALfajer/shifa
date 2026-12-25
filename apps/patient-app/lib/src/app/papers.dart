@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/answers.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
+import 'package:patient_app/src/app/phone_screen.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/papers/paper.dart';
 import 'package:patient_app/src/data/papers/paper_repository.dart';
@@ -66,6 +67,10 @@ class PapersNotifier extends CachedNotifier<PaperList> {
     final before = store == null
         ? const <StoredDoc>[]
         : await store.docs(paperKind);
+    final fresh = {
+      for (final page in pages)
+        for (final paper in page.items) paper.id,
+    };
     final rows = [
       for (final page in pages)
         for (final paper in page.items)
@@ -78,7 +83,10 @@ class PapersNotifier extends CachedNotifier<PaperList> {
           },
       // A clinic that did not answer has not taken anything back.
       for (final doc in before)
-        if (failed.contains(_paperOf(doc.body).clinicName))
+        // Clinics are named here, and two may share a name: what one of them
+        // just said of a paper stands.
+        if (!fresh.contains(doc.id) &&
+            failed.contains(_paperOf(doc.body).clinicName))
           {'paper': doc.body['paper'], 'part': doc.body['part']},
     ];
     return {
@@ -169,11 +177,12 @@ class PapersNotifier extends CachedNotifier<PaperList> {
     }
   }
 
-  static Future<void> _erase(PatientStore store, StoredDoc opened) async {
+  Future<void> _erase(PatientStore store, StoredDoc opened) async {
     final part = StorePart.tryParse(opened.body['part']! as String);
     if (part == null) return;
     await store.removeFile(part, opened.id);
     await store.removeDoc(part, openedPaperKind, opened.id);
+    if (ref.mounted) ref.read(paperToolsProvider).forgetShared().ignore();
   }
 
   /// The paper [id] was read here: it is no longer new, and opens without a

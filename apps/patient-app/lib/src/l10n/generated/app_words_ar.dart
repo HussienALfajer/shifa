@@ -1702,7 +1702,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String patientAppMissingClinics({required String clinics}) {
-    return 'لم تجب: $clinics';
+    return 'تعذّر الوصول إلى $clinics الآن';
   }
 
   @override
@@ -3365,6 +3365,11 @@ class AppWordsAr extends AppWords {
   @override
   String patientFileAskAllergies({required String name}) {
     return 'هل عند $name حساسية من دواء أو طعام؟';
+  }
+
+  @override
+  String patientFileAskBlood({required String name}) {
+    return 'ما زمرة دم $name؟';
   }
 
   @override

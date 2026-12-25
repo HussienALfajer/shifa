@@ -77,6 +77,8 @@ export function DeleteWait({ deletion, said }: StepProps) {
   const { proof, phone, busy, again, showClaim, read } = deletion;
   const late = useLate(proof?.id);
   if (proof === null) return null;
+  // Another message would hide the number again: only a reception settles it.
+  const hidden = read?.state === 'hidden_number';
   const stuck = late || (read !== null && read.state !== 'waiting' && read.state !== 'verified');
   return (
     <>
@@ -92,14 +94,19 @@ export function DeleteWait({ deletion, said }: StepProps) {
         <Standing deletion={deletion} late={late} />
         {said}
         <StepActs>
-          <LinkButton href={whatsAppLink(proof)} size="lg">
-            {text('delOpenAgain')}
-          </LinkButton>
           {stuck && (
-            <Button size="lg" loading={busy} onClick={() => void showClaim()}>
+            <Button
+              variant={hidden ? 'primary' : 'secondary'}
+              size="lg"
+              loading={busy}
+              onClick={() => void showClaim()}
+            >
               {text('delShowClaim')}
             </Button>
           )}
+          <LinkButton href={whatsAppLink(proof)} size="lg">
+            {text('delOpenAgain')}
+          </LinkButton>
           <Button variant="ghost" size="lg" onClick={again}>
             {text('changeNumber')}
           </Button>
@@ -171,14 +178,20 @@ export function DeleteClaim({ deletion: { claim, hideClaim } }: StepProps) {
   );
 }
 
-export function DeleteExpired({ deletion: { busy, newCode, again }, rules, said }: StepProps) {
+export function DeleteExpired({
+  deletion: { busy, trouble, newCode, again },
+  rules,
+  said,
+}: StepProps) {
   return (
     <>
       <Title>{text('delProveTitle')}</Title>
       <Card>
-        <Callout tone="warning" icon="clock" title={text('delExpiredTitle')}>
-          {text('delExpiredBody', { count: rules.minutes })}
-        </Callout>
+        {trouble?.kind !== 'many' && (
+          <Callout tone="warning" icon="clock" title={text('delExpiredTitle')}>
+            {text('delExpiredBody', { count: rules.minutes })}
+          </Callout>
+        )}
         {said}
         <StepActs>
           <Button variant="primary" size="lg" loading={busy} onClick={() => void newCode()}>
