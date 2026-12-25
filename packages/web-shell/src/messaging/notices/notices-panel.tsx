@@ -23,11 +23,11 @@ import { type NoticePlace, noticeAt, noticeWords } from './words.ts';
 
 const HREF = {
   appointment: '/appointments',
+  calendar: '/appointments',
   queue: '/queue',
   tasks: '/messages',
   whatsapp: '/settings/whatsapp',
   requests: '/appointments/requests',
-  calendar: '/appointments',
   verification: '/account/verification',
 } as const satisfies Record<NoticePlace, string>;
 

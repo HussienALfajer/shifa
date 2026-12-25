@@ -89,6 +89,34 @@ describe('the bell (A09Bell)', () => {
     expect(document.querySelector('[data-testid="notices"]')).toBeNull();
   });
 
+  it('says what patients did online and a doctor’s verification (A-11a-04)', async () => {
+    const own = { branchId: null, subject: null };
+    await openBell([
+      notice(80, { kind: 'online_booking' }),
+      notice(81, { kind: 'booking_request', count: 3, subject: null }),
+      notice(82, { kind: 'online_move' }),
+      notice(83, { kind: 'online_cancel', count: 2, subject: null }),
+      notice(84, { kind: 'verification_decided', ...own }),
+      notice(85, { kind: 'licence_ending', ...own }),
+    ]);
+    const said = panel().textContent;
+    expect(said).toContain(`حجز جديد من الإنترنت: ${WHO.display}`);
+    expect(said).toContain('3 طلبات حجز تنتظر الموافقة');
+    expect(said).toContain(`المريض نقل موعده: ${WHO.display}`);
+    expect(said).toContain('موعدان ألغاهما المرضى');
+    expect(said).toContain('صدر القرار في طلب توثيقك');
+    expect(said).toContain('اقترب انتهاء ترخيصك');
+    const hrefs = [...panel().querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([
+      '/appointments',
+      '/appointments/requests',
+      '/appointments',
+      '/appointments',
+      '/account/verification',
+      '/account/verification',
+    ]);
+  });
+
   it('opens the appointment of one reply where the member stands', async () => {
     const api = await openBell([notice(80)]);
     await click(linkNamed('افتح الموعد'));

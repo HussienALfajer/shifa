@@ -14,19 +14,20 @@ const LOOK: Record<Notice['kind'], [NoticeTone, IconName]> = {
   whatsapp_paused: ['danger', 'warning'],
   whatsapp_unlinked: ['danger', 'warning'],
   whatsapp_unseen: ['warning', 'phone'],
-  online_booking: ['info', 'calendar-plus'],
+  online_booking: ['info', 'calendar'],
   booking_request: ['warning', 'clock'],
   online_move: ['info', 'calendar'],
-  online_cancel: ['info', 'x-circle'],
-  verification_decided: ['info', 'check-circle'],
-  licence_ending: ['warning', 'clock'],
+  online_cancel: ['warning', 'x-circle'],
+  verification_decided: ['info', 'info'],
+  licence_ending: ['warning', 'warning'],
 };
 
+/** Of one appointment, or of several on one row. */
 const ABOUT = {
   cancel_request: ['bellCancel', 'bellCancelMany'],
   unclear_reply: ['bellUnclear', 'bellUnclearMany'],
   late_reply: ['bellLate', 'bellLateMany'],
-  online_booking: ['bellBooked', 'bellBookedMany'],
+  online_booking: ['bellOnline', 'bellOnlineMany'],
   booking_request: ['bellRequest', 'bellRequestMany'],
   online_move: ['bellMoved', 'bellMovedMany'],
   online_cancel: ['bellCancelled', 'bellCancelledMany'],
@@ -34,23 +35,12 @@ const ABOUT = {
 
 export type NoticePlace =
   | 'appointment'
+  | 'calendar'
   | 'queue'
+  | 'requests'
   | 'tasks'
   | 'whatsapp'
-  | 'requests'
-  | 'calendar'
   | 'verification';
-
-/** Where several of a kind are seen together. */
-const TOGETHER = {
-  cancel_request: ['queue', 'bellOpenQueue'],
-  unclear_reply: ['queue', 'bellOpenQueue'],
-  late_reply: ['queue', 'bellOpenQueue'],
-  online_booking: ['calendar', 'bellOpenCalendar'],
-  booking_request: ['requests', 'bellOpenRequests'],
-  online_move: ['calendar', 'bellOpenCalendar'],
-  online_cancel: ['calendar', 'bellOpenCalendar'],
-} as const;
 
 export interface NoticeWords {
   tone: NoticeTone;
@@ -94,18 +84,19 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
     };
   }
   if (kind === 'verification_decided' || kind === 'licence_ending') {
-    const ending = kind === 'licence_ending';
     return {
       tone,
       icon,
-      title: text(ending ? 'bellLicence' : 'bellVerified'),
-      detail: text(ending ? 'bellLicenceText' : 'bellVerifiedText'),
+      title: text(kind === 'licence_ending' ? 'bellLicence' : 'bellVerified'),
+      detail: undefined,
       place: 'verification',
       link: text('bellOpenVerification'),
     };
   }
   const [one, many] = ABOUT[kind];
-  const [together, togetherLink] = TOGETHER[kind];
+  const reply = kind === 'cancel_request' || kind === 'unclear_reply' || kind === 'late_reply';
+  // A request is answered on its page, alone or not (A-11a-05).
+  const asks = kind === 'booking_request';
   const alone = subject !== null && subject.appointmentId !== null;
   const doctor = subject?.doctorName ?? null;
   const startsAt = subject?.startsAt ?? null;
@@ -115,8 +106,6 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       : doctor === null
         ? momentOf(text, startsAt, now)
         : text('bellWith', { when: momentOf(text, startsAt, now), doctor });
-  // A request is answered on its page, alone or not.
-  const opens = alone && kind !== 'booking_request';
   return {
     tone: handledBy === null ? tone : 'info',
     icon: handledBy === null ? icon : 'check',
@@ -124,8 +113,16 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       ? text(one, { name: subject.patientName ?? text('nameHidden') })
       : text(many, { count }),
     detail: handledBy === null ? about : text('bellHandled', { name: handledBy }),
-    place: opens ? 'appointment' : together,
-    link: text(opens ? 'bellOpenAppointment' : togetherLink),
+    place: asks ? 'requests' : alone ? 'appointment' : reply ? 'queue' : 'calendar',
+    link: text(
+      asks
+        ? 'bellOpenRequests'
+        : alone
+          ? 'bellOpenAppointment'
+          : reply
+            ? 'bellOpenQueue'
+            : 'bellOpenCalendar',
+    ),
   };
 }
 

@@ -19,10 +19,9 @@ const ABOUT = {
   delay_cleared: 'messagesDelayClearedOf',
   follow_up: 'messagesFollowUpOf',
   installment: 'messagesInstallmentOf',
-  // A-11a: the clinic's answer to an online request, or none in time.
-  request_accepted: 'messagesRequestAcceptedOf',
-  request_declined: 'messagesRequestDeclinedOf',
-  request_unanswered: 'messagesRequestUnansweredOf',
+  request_accepted: 'messagesAcceptedOf',
+  request_declined: 'messagesDeclinedOf',
+  request_unanswered: 'messagesUnansweredOf',
 } as const satisfies Record<MessageHead['event'], MessagingKey>;
 
 const WHY: Record<NonNullable<MessageHead['reason']>, MessagingKey> = {
