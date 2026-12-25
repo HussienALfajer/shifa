@@ -267,7 +267,7 @@ function viewOf(
     confirmed: of.confirmed,
     movedByClinic: of.movedByClinic,
     unavailable: of.face.unavailable,
-    papers: 0,
+    papers: mine.papers,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

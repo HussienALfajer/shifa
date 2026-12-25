@@ -1,11 +1,94 @@
-import { Injectable } from '@nestjs/common';
-import type { InboxList, InboxUnread, ReadInbox } from '@shifa/contracts';
+// «الإشعارات» (spec A-11b criteria 28, 63; slice A-11b-04): the lines of twelve months, newest first, read as
+// the account's own database role.
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  InboxEvent,
+  type InboxItem,
+  type InboxList,
+  InboxTargetKind,
+  type InboxUnread,
+  type ReadInbox,
+} from '@shifa/contracts';
+import { type PatientDb, patientInbox } from '@shifa/db';
+import { and, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
-import { later } from './later.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { cursorOf, pageEndOf } from '../online-booking/index.ts';
+import { inboxSince, PATIENT_DB, unreadLines } from '../patient-account/index.ts';
+
+const PAGE = 30;
+
+type LineRow = typeof patientInbox.$inferSelect;
+
+function targetOf({ event, target }: LineRow): InboxItem['target'] {
+  if (event === 'new_device') return { kind: 'devices', id: null };
+  return target && { kind: InboxTargetKind.parse(target.kind), id: target.id };
+}
+
+const itemOf = (row: LineRow): InboxItem => ({
+  id: row.id,
+  event: InboxEvent.parse(row.event),
+  personId: row.personId,
+  clinicName: row.clinicName,
+  at: row.at.toISOString(),
+  subject: row.subject && {
+    startsAt: row.subject.startsAt ?? null,
+    number: row.subject.number ?? null,
+    ahead: row.subject.ahead ?? null,
+    expectedAt: row.subject.expectedAt ?? null,
+    delayMinutes: row.subject.delayMinutes ?? null,
+    destination: row.subject.destination ?? null,
+  },
+  also: row.whatsapp ? ['whatsapp'] : [],
+  target: targetOf(row),
+  readAt: row.readAt?.toISOString() ?? null,
+});
 
 @Injectable()
 export class Inboxes {
-  readonly list: (patient: PatientPrincipal, cursor: string | undefined) => Promise<InboxList> =
-    later;
-  readonly read: (patient: PatientPrincipal, body: ReadInbox) => Promise<InboxUnread> = later;
+  constructor(
+    @Inject(PATIENT_DB) private readonly db: PatientDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  async list({ accountId }: PatientPrincipal, cursor: string | undefined): Promise<InboxList> {
+    const after = pageEndOf(cursor);
+    if (after === undefined) {
+      throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
+    }
+    const now = this.clock.now();
+    const { at, id } = patientInbox;
+    const rows = await this.db.withAccount(accountId, (tx) =>
+      tx
+        .select()
+        .from(patientInbox)
+        .where(
+          and(
+            gt(at, inboxSince(now)),
+            after ? or(lt(at, after.at), and(eq(at, after.at), lt(id, after.id))) : undefined,
+          ),
+        )
+        .orderBy(desc(at), desc(id))
+        .limit(PAGE + 1),
+    );
+    const page = rows.slice(0, PAGE);
+    const last = page.at(-1);
+    return {
+      items: page.map(itemOf),
+      nextCursor: last && rows.length > PAGE ? cursorOf(last) : null,
+      unread: await unreadLines(this.db, accountId, now),
+    };
+  }
+
+  async read({ accountId }: PatientPrincipal, { ids }: ReadInbox): Promise<InboxUnread> {
+    const now = this.clock.now();
+    await this.db.withAccount(accountId, (tx) =>
+      tx
+        .update(patientInbox)
+        .set({ readAt: now })
+        .where(and(isNull(patientInbox.readAt), ids ? inArray(patientInbox.id, ids) : undefined)),
+    );
+    return { unread: await unreadLines(this.db, accountId, now) };
+  }
 }

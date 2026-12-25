@@ -27,6 +27,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, IdentityAudit, IdentityClaims } from '../identity/index.ts';
 import { sameName, sameYear } from '../patients/index.ts';
 import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
+import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
 import { receptionCode } from './sign-in.service.ts';
@@ -40,6 +41,7 @@ export class Recoveries {
     @Inject(IdentityClaims) private readonly claims: IdentityClaims,
     @Inject(PatientSessions) private readonly sessions: PatientSessions,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+    @Inject(AccountPushes) private readonly pushes: AccountPushes,
   ) {}
 
   async start({ accountId }: PatientPrincipal, oldPhone: string): Promise<AccountRecovery> {
@@ -69,7 +71,11 @@ export class Recoveries {
     const expiresAt = claim.expiresAt.toISOString();
     if (state !== 'agreed' || claim.subjectId === null) {
       return {
-        read: { state: state === 'agreed' || state === 'used' ? 'expired' : state, expiresAt, token: null },
+        read: {
+          state: state === 'agreed' || state === 'used' ? 'expired' : state,
+          expiresAt,
+          token: null,
+        },
         cookie: null,
       };
     }
@@ -81,6 +87,7 @@ export class Recoveries {
       client,
       requestId,
     });
+    if (opened) this.pushes.newDevice(claim.subjectId, opened.id);
     return {
       read: { state: opened ? 'done' : 'expired', expiresAt, token: opened?.token ?? null },
       cookie: opened?.cookie ?? null,
@@ -120,7 +127,9 @@ export class Recoveries {
           retiredAt: null,
           yearMisses: 0,
           earlierIds: [
-            ...new Set([...subject.earlierIds, ...holder.earlierIds].filter((i) => i !== subjectId)),
+            ...new Set(
+              [...subject.earlierIds, ...holder.earlierIds].filter((i) => i !== subjectId),
+            ),
           ],
         })
         .where(eq(patientAccount.id, subjectId));

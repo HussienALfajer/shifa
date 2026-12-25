@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "4f0d0aa4-2992-4aa2-8fb6-0138a1b92edf",
+  "id": "e1730e10-abe7-4dbc-8453-b36ff67a0fc6",
   "prevIds": [
     "69c856d6-f68d-4c9e-9a57-4b4b3392d272"
   ],
@@ -704,6 +704,24 @@
         "s|col|public.patient_person.saved_at",
         "n|col|public.patient_person.saved_at",
         "e|col|public.patient_person.saved_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_person",
+        "renamed_at"
+      ],
+      "writes": [
+        "s|col|public.patient_person.renamed_at",
+        "n|col|public.patient_person.renamed_at",
+        "e|col|public.patient_person.renamed_at"
       ],
       "reads": [
         "n|tbl|public.patient_person",
@@ -2835,6 +2853,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "patient_person",
+        "name": "renamed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "patient_session",
         "name": "client",
         "type": "text",
@@ -4341,6 +4375,22 @@
         "schema": "public",
         "table": "app_news",
         "name": "link_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "queue_id",
         "type": "uuid",
         "typeSchema": null,
         "notNull": false,
@@ -6785,7 +6835,7 @@
         "schema": "public",
         "table": "app_news",
         "name": "app_news_check",
-        "value": "\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')\n        and num_nonnulls(\"appointment_id\", \"release_id\", \"link_id\") = 1\n        and (\"appointment_id\" is not null) = (\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))\n        and (\"release_id\" is not null) = (\"kind\" = 'paper_ready')\n        and (\"ahead\" is not null) <= (\"kind\" = 'turn_near')\n        and \"expires_at\" > \"created_at\"",
+        "value": "\"kind\" in ('turn', 'turn_near', 'turn_called', 'turn_over', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')\n        and num_nonnulls(\"appointment_id\", \"release_id\", \"link_id\", \"queue_id\") = 1\n        and (\"queue_id\" is not null) = (\"kind\" = 'turn')\n        and (\"appointment_id\" is not null) = (\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))\n        and (\"release_id\" is not null) = (\"kind\" = 'paper_ready')\n        and (\"ahead\" is not null) <= (\"kind\" = 'turn_near')\n        and \"expires_at\" > \"created_at\"",
         "entityType": "checks"
       }
     },

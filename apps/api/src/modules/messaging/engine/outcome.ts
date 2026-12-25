@@ -177,14 +177,22 @@ async function afterPush(
     .where(and(eq(message.id, row.id), eq(message.state, 'sending')));
 }
 
-/** The app says it has the message: the next channel is not needed (called by A-11's route). */
-export async function pushReceipt(tx: Tx, messageId: string, now: Date): Promise<boolean> {
+/**
+ * The app says it has the message: the next channel is not needed. `phoneE164`: the proven number of
+ * the account that says so; one a relative follows the chart with stops nothing.
+ */
+export async function pushReceipt(
+  tx: Tx,
+  { messageId, phoneE164 }: { messageId: string; phoneE164: string },
+  now: Date,
+): Promise<boolean> {
   const [attempt] = await tx
     .update(messageAttempt)
     .set({ state: 'delivered', deliveredAt: now })
     .where(
       and(
         eq(messageAttempt.messageId, messageId),
+        eq(messageAttempt.phoneE164, phoneE164),
         eq(messageAttempt.channel, 'push'),
         inArray(messageAttempt.state, ['waiting', 'sent', 'failed']),
       ),

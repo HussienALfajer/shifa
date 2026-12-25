@@ -13839,6 +13839,8 @@ export interface components {
             isNew: boolean;
             kind: components["schemas"]["MyPaperKind"];
             /** Format: uuid */
+            linkId: string;
+            /** Format: uuid */
             personId: string;
             replacedBy: string | null;
             state: components["schemas"]["MyPaperState"];
@@ -13856,6 +13858,8 @@ export interface components {
             isNew: boolean;
             kind: components["schemas"]["MyPaperKind"];
             lines: components["schemas"]["PaperLine"][];
+            /** Format: uuid */
+            linkId: string;
             number: string | null;
             /** Format: uuid */
             personId: string;

@@ -138,7 +138,7 @@ export class IssuingService {
         diagnoses: page.diagnoses,
         safety,
         incomplete: incompleteIn(lines),
-        ...(await this.release.offer(tx, 'prescription', this.clock.now())),
+        ...(await this.release.offer(tx, visit.chart.id, 'prescription', this.clock.now())),
       };
       const answer = { preview, wanted: picturesNow(page.frozen, page.signer) };
       return { answer, row: visitViewRow(who, visit.row, requestId) };

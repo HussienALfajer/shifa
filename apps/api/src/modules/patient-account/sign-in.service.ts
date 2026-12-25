@@ -51,6 +51,7 @@ import {
   loseNumber,
   missedYear,
 } from './account-door.ts';
+import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions, type SessionCredential } from './patient-sessions.ts';
 
 const PURPOSE = 'patient_sign_in';
@@ -62,6 +63,8 @@ export interface SignInStep extends Omit<PatientSignIn, 'hold'> {
   cookie: string | null;
   /** The account it opened, with the cookie; never in an answer. */
   accountId: string | null;
+  /** Its session, when the account was there before: its other phones hear of it. */
+  joined: string | null;
 }
 
 /** What a request to go on with a sign-in carries. */
@@ -97,6 +100,7 @@ export class PatientSignIns {
     @Inject(IdentityClaims) private readonly identityClaims: IdentityClaims,
     @Inject(PatientSessions) private readonly sessions: PatientSessions,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+    @Inject(AccountPushes) private readonly pushes: AccountPushes,
   ) {}
 
   async start(
@@ -154,7 +158,13 @@ export class PatientSignIns {
       return this.#open(tx, { ...own, account, requestId: device.requestId });
     });
     // Another read of this device used it a moment ago.
-    return opened ?? this.#over(proof, signIn);
+    return opened ? this.#told(opened) : this.#over(proof, signIn);
+  }
+
+  /** After the commit. */
+  #told(step: SignInStep): SignInStep {
+    if (step.accountId && step.joined) this.pushes.newDevice(step.accountId, step.joined);
+    return step;
   }
 
   async birthYear(id: string, input: SignInBirthYear, device: SignInDevice): Promise<SignInStep> {
@@ -185,7 +195,7 @@ export class PatientSignIns {
     if (answer === null) throw expired();
     // Thrown after the commit: the miss is counted.
     if (typeof answer === 'number') throw ApiError.yearWrong(answer);
-    return answer;
+    return this.#told(answer);
   }
 
   /** «أكّد عند الاستقبال»: a code reception proves the phone with. */
@@ -257,11 +267,7 @@ export class PatientSignIns {
   }
 
   /** An identity paper agreed with this very account: the claim is used up here. */
-  async #identified(
-    tx: Tx,
-    account: AccountRow,
-    claim: IdentityClaimRow | null,
-  ): Promise<boolean> {
+  async #identified(tx: Tx, account: AccountRow, claim: IdentityClaimRow | null): Promise<boolean> {
     if (claim?.state !== 'agreed' || claim.subjectId !== account.id) return false;
     return this.identityClaims.use(tx, claim.id);
   }
@@ -305,7 +311,7 @@ export class PatientSignIns {
       .insert(patientConsent)
       .values({ accountId, version: signIn.privacyVersion, at: now })
       .onConflictDoNothing();
-    const opened = await this.sessions.open(tx, accountId, {
+    const { id, cookie, token } = await this.sessions.open(tx, accountId, {
       client: signIn.client,
       model: signIn.deviceModel,
       appVersion: signIn.appVersion,
@@ -319,8 +325,10 @@ export class PatientSignIns {
       state: 'verified',
       expiresAt: usableUntil(proof),
       ...nextOf(account?.deletesOn ?? null),
-      ...opened,
+      cookie,
+      token,
       accountId,
+      joined: account ? id : null,
     });
   }
 
@@ -366,6 +374,7 @@ export class PatientSignIns {
       token: null,
       cookie: null,
       accountId: null,
+      joined: null,
       ...of,
       expiresAt: of.expiresAt.toISOString(),
       holdId: signIn.holdId,

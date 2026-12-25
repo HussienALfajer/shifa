@@ -24112,6 +24112,11 @@
           "kind": {
             "$ref": "#/components/schemas/MyPaperKind"
           },
+          "linkId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "personId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -24144,6 +24149,7 @@
           "kind",
           "title",
           "personId",
+          "linkId",
           "clinicName",
           "doctorName",
           "date",
@@ -24214,6 +24220,11 @@
             },
             "type": "array"
           },
+          "linkId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "number": {
             "type": [
               "string",
@@ -24262,6 +24273,7 @@
           "kind",
           "title",
           "personId",
+          "linkId",
           "clinicName",
           "doctorName",
           "date",
@@ -59317,7 +59329,7 @@
           }
         },
         "summary": "Show one’s own document to the patient, or hide it",
-        "x-permission": "clinical.release"
+        "x-permission": "clinical.release | clinic.settings.manage"
       }
     },
     "/clinical/drugs/search": {
@@ -63928,7 +63940,7 @@
           }
         },
         "summary": "Take the sent summary back",
-        "x-permission": "clinical.release"
+        "x-permission": "clinical.release | clinic.settings.manage"
       }
     },
     "/clinical/visits/{id}/services": {

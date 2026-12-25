@@ -23,6 +23,7 @@ PaperDetail _$PaperDetailFromJson(Map<String, dynamic> json) => PaperDetail(
   lines: (json['lines'] as List<dynamic>)
       .map((e) => PaperLine.fromJson(e as Map<String, dynamic>))
       .toList(),
+  linkId: json['linkId'] as String,
   number: json['number'] as String?,
   personId: json['personId'] as String,
   replacedBy: json['replacedBy'] as String?,
@@ -45,6 +46,7 @@ Map<String, dynamic> _$PaperDetailToJson(PaperDetail instance) =>
       'isNew': instance.isNew,
       'kind': instance.kind,
       'lines': instance.lines,
+      'linkId': instance.linkId,
       'number': instance.number,
       'personId': instance.personId,
       'replacedBy': instance.replacedBy,

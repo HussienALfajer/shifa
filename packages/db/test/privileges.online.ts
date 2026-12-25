@@ -127,7 +127,7 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'shifa_patient',
     'patient_person',
     'UPDATE',
-    'relation given_name father_name family_name sex birth_date birth_date_estimated version saved_at',
+    'relation given_name father_name family_name sex birth_date birth_date_estimated version saved_at renamed_at',
   ],
   [
     'shifa_patient',

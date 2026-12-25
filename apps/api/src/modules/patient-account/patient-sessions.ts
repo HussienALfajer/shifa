@@ -18,7 +18,7 @@ import {
   patientSession,
   type Tx,
 } from '@shifa/db';
-import { and, eq, isNull, lte, ne } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lte, ne } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import type { PatientPort, PatientPrincipal } from '../../access/index.ts';
 import { isOlder } from '../../config/patient-app.ts';
@@ -59,6 +59,7 @@ export interface SessionClient {
 
 /** Of a new session, one of the two: the browser's Set-Cookie line, or the app's token. */
 export interface OpenedSession {
+  id: string;
   cookie: string | null;
   token: string | null;
 }
@@ -160,26 +161,55 @@ export class PatientSessions implements PatientPort {
       })
       .returning({ id: patientSession.id });
     if (!made) throw new Error('patient session not written');
-    if (of.client === 'web') return { cookie: patientCookieFor(token), token: null };
+    const { id } = made;
+    if (of.client === 'web') return { id, cookie: patientCookieFor(token), token: null };
     await tx.insert(patientDevice).values({
-      id: made.id,
+      id,
       accountId,
       model: of.model ?? null,
       appVersion: of.appVersion ?? null,
       createdAt: now,
       updatedAt: now,
     });
-    return { cookie: null, token };
+    return { id, cookie: null, token };
   }
 
-  async end(patient: PatientPrincipal, requestId: string): Promise<void> {
-    await this.authDb.withAuth(async (tx) => {
-      if (!(await this.endOne(tx, patient.accountId, patient.sessionId))) return;
+  /** The sessions that are open, for «أجهزتي»: the last used first. */
+  list(accountId: string): Promise<{ id: string; model: string | null; lastUsedAt: Date }[]> {
+    return this.authDb.withAuth((tx) =>
+      tx
+        .select({
+          id: patientSession.id,
+          model: patientDevice.model,
+          lastUsedAt: patientSession.lastUsedAt,
+        })
+        .from(patientSession)
+        .leftJoin(patientDevice, eq(patientDevice.id, patientSession.id))
+        .where(
+          and(
+            eq(patientSession.accountId, accountId),
+            isNull(patientSession.endedAt),
+            gt(patientSession.expiresAt, this.clock.now()),
+          ),
+        )
+        .orderBy(desc(patientSession.lastUsedAt), desc(patientSession.id)),
+    );
+  }
+
+  /** The session of the request, or another of its account; false when there is no such one. */
+  end(
+    { accountId, sessionId }: PatientPrincipal,
+    requestId: string,
+    other: string = sessionId,
+  ): Promise<boolean> {
+    return this.authDb.withAuth(async (tx) => {
+      if (!(await this.endOne(tx, accountId, other))) return false;
       await this.audit.record(
         { event: 'auth.patient_signed_out' },
-        { actorId: null, targetId: patient.accountId, requestId },
+        { actorId: null, targetId: accountId, requestId },
         tx,
       );
+      return true;
     });
   }
 
