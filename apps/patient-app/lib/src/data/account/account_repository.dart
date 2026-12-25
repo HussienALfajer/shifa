@@ -84,7 +84,7 @@ class SignInAnswer {
 
 /// How the move of an older account to this number stands.
 enum RecoveryState {
-  /// Reception was not shown the code yet.
+  /// For reception's word, or for the day after it.
   waiting,
 
   /// The code ended.
@@ -202,17 +202,21 @@ class AccountRepository {
     );
   }
 
-  /// How that stands; the older account's token comes once.
-  Future<(RecoveryState, String?)> recovery(String id) async {
+  /// How that stands; the older account's token comes once. While that account
+  /// is open on another phone, `opensAt` says when it opens here.
+  Future<({RecoveryState state, DateTime? opensAt, String? token})> recovery(
+    String id,
+  ) async {
     final read = await answerOf(_api.patientRecoveryRead(id: id));
     return (
-      switch (read.state) {
+      state: switch (read.state) {
         api.AccountRecoveryState.waiting => RecoveryState.waiting,
         api.AccountRecoveryState.expired => RecoveryState.expired,
         api.AccountRecoveryState.stopped => RecoveryState.stopped,
         api.AccountRecoveryState.done => RecoveryState.done,
       },
-      read.token,
+      opensAt: read.opensAt?.toUtc(),
+      token: read.token,
     );
   }
 

@@ -25,6 +25,7 @@ import 'package:patient_app/src/screens/inbox/inbox_screen.dart';
 import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/start/me_screens.dart';
 import 'package:patient_app/src/screens/start/privacy_screens.dart';
+import 'package:patient_app/src/screens/start/recover_screen.dart';
 import 'package:patient_app/src/screens/start/sign_in_screen.dart';
 import 'package:patient_app/src/screens/start/welcome_screen.dart';
 import 'package:patient_app/src/screens/turn/check_in_screen.dart';

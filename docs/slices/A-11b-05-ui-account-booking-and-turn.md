@@ -32,17 +32,19 @@ Boards `A11bStart`, `A11bHome`, `A11bFamily`, `A11bSearch`, `A11bDoctor`, `A11bB
 - **`CachedNotifier.again()`** after a change, `refresh()` otherwise: an answer that was asked for before a change is never the last word.
 - **The health answers in the booking** stand behind the lock of «ملفي» when it is on; sharing them or not does not need them open.
 - **Uncaught errors** name their kind only in a release: the store's own errors quote what was being written.
+- **An older account that is still open on another phone** opens here a day after reception agreed (OD-296). The app keeps what it asked for in the store, goes on with it at each start, and says the hour, or that the other phone used it.
 - **The APK's native code is compressed** and unpacked at install: the code reader (ML Kit) took the file for one ABI from 23 to 32.5 MB, over criterion 32. It costs room on the phone. Google's reader from Play services would be smaller, but it downloads its model at the first use, which is at the clinic's door.
 
 ## Differences from the drawings
 - The visit's length and the doctors' photos are not shown on the doctor's page: the public answers do not carry them there. Without favourites the search opens on the nearest doctors. Guests see no hearts.
 - Papers on the home are a count until A-11b-06. The file tab says that it is not there yet.
 - The turn's notice has Android's own progress bar in place of the ten cells. The privacy row names the text's version. The battery guide also has «Oppo». Deleting asks once more before it is sent, and signing out warns of changes that still wait.
+- The day an older account waits (OD-296) was not drawn: it uses the components of «تعذّر» and waits for the owner's look.
 - A drawn state without data in the API is in the backlog («From slice A-11b-05»).
 
 ## Evidence
 - **Journeys on the real backend** (`e2e/tests/patient-app-a11b05.spec.ts`): sign in, link and a number until it is called; a booking for a child; a consent by code. They drive the API as the app does; there is no phone in them.
-- **The app's own tests:** 832, every screen in light and dark and at 200 % text on a small phone, with 48 dp targets and labels; airplane mode at a cold start, a cancellation inside and past its deadline, the store erased after sign-out, an ended link and an ended device.
+- **The app's own tests:** 842, every screen in light and dark and at 200 % text on a small phone, with 48 dp targets and labels; airplane mode at a cold start, a cancellation inside and past its deadline, the store erased after sign-out, an ended link and an ended device.
 - **Reviews:** `critic`, `reviewer` and `security-reviewer` ran once each; every blocking finding is fixed with a test.
 - **Not tested here:** push from Google (needs the owner's Firebase project), the Android lock's prompt and the notices on a real phone. They are checks before the first version is handed out.
 

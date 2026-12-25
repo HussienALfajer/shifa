@@ -3865,15 +3865,40 @@
   "@patientAppRecoverIntro": {
     "description": "patientApp.recoverIntro"
   },
+  "patientAppRecoverLateText": "مضى الموعد ولم يُفتح الحساب هنا. مرّ بالاستقبال مرة أخرى.",
+  "@patientAppRecoverLateText": {
+    "description": "patientApp.recoverLateText"
+  },
+  "patientAppRecoverLateTitle": "انتهت مدة النقل",
+  "@patientAppRecoverLateTitle": {
+    "description": "patientApp.recoverLateTitle"
+  },
   "patientAppRecoverNotEmpty": "في هذا الحساب مواعيد أو عائلة، فلا ينتقل إليه حساب آخر.",
   "@patientAppRecoverNotEmpty": {
     "description": "patientApp.recoverNotEmpty"
+  },
+  "patientAppRecoverOpens": "يُفتح حسابك هنا {when}",
+  "@patientAppRecoverOpens": {
+    "description": "patientApp.recoverOpens",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppRecoverOpensStay": "افتح التطبيق على هذا الهاتف خلال يوم من ذلك الموعد.",
+  "@patientAppRecoverOpensStay": {
+    "description": "patientApp.recoverOpensStay"
+  },
+  "patientAppRecoverOpensText": "تأكد الاستقبال من هويتك، لكن حسابك ما زال مفتوحًا على هاتف آخر. ننتظر يومًا حمايةً له، وإن استُعمل هناك توقف النقل.",
+  "@patientAppRecoverOpensText": {
+    "description": "patientApp.recoverOpensText"
   },
   "patientAppRecoverPhone": "رقمك القديم",
   "@patientAppRecoverPhone": {
     "description": "patientApp.recoverPhone"
   },
-  "patientAppRecoverScan": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا.",
+  "patientAppRecoverScan": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا، أو بعد يوم إن كان مفتوحًا على هاتف آخر.",
   "@patientAppRecoverScan": {
     "description": "patientApp.recoverScan"
   },
@@ -3884,6 +3909,14 @@
   "patientAppRecoverTitle": "استعد حسابك القديم",
   "@patientAppRecoverTitle": {
     "description": "patientApp.recoverTitle"
+  },
+  "patientAppRecoverUsedText": "استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.",
+  "@patientAppRecoverUsedText": {
+    "description": "patientApp.recoverUsedText"
+  },
+  "patientAppRecoverUsedTitle": "توقف النقل",
+  "@patientAppRecoverUsedTitle": {
+    "description": "patientApp.recoverUsedTitle"
   },
   "patientAppRelation": "{who, select, self {أنت} childF {ابنة} childM {ابن} parentF {أم} parentM {أب} spouseF {زوجة} spouseM {زوج} siblingF {أخت} siblingM {أخ} otherF {قريبة} other {قريب}}",
   "@patientAppRelation": {
