@@ -17,6 +17,7 @@ import {
 import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { addAppNews } from '../realtime/index.ts';
+import { damascusDay } from '../usage/index.ts';
 import { type AuditData, audit } from './chart-input.ts';
 import type { ChartRow } from './charts.ts';
 import { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
@@ -92,12 +93,16 @@ export function opensAs(
   return person.renamedAt === null && sameName(person, named) ? 'holder' : null;
 }
 
-/** Whether the two charts have one phone and birth years that agree (an estimate may be one off). */
-export function sameHolder(a: Holder, b: Holder): boolean {
+type Birth = Pick<ChartRow, 'birthDate' | 'birthDateEstimated'>;
+/** Birth years that agree: an estimate may be one off. */
+function sameBirthYear(a: Birth, b: Birth): boolean {
   const apart = Math.abs(yearOf(a.birthDate) - yearOf(b.birthDate));
-  const allowed = a.birthDateEstimated || b.birthDateEstimated ? 1 : 0;
-  return a.contactPhone === b.contactPhone && apart <= allowed;
+  return apart <= (a.birthDateEstimated || b.birthDateEstimated ? 1 : 0);
 }
+
+/** Whether the two charts have one phone and birth years that agree. */
+export const sameHolder = (a: Holder, b: Holder): boolean =>
+  a.contactPhone === b.contactPhone && sameBirthYear(a, b);
 
 /** Whether a file that is open on `a` may stay open once it is `b`'s: the sex too, and one's own name. */
 function sameWhole(a: Whole, b: Whole, why: LinkWhy | null): boolean {
@@ -297,6 +302,37 @@ export async function phoneChanged(tx: Tx, actor: LinkActor, patientId: string):
   }
 }
 
+/**
+ * The clinic corrected who the chart is of. With another sex, birth year or given name it may be
+ * somebody else's now, so every open file closes, a consent's too; the link and its appointments stay.
+ */
+export async function identityChanged(
+  tx: Tx,
+  actor: LinkActor,
+  before: ChartRow,
+  after: ChartRow,
+): Promise<void> {
+  const only = ({ givenName }: ChartRow) => ({ givenName, fatherName: null, familyName: '-' });
+  const stands =
+    before.sex === after.sex && sameBirthYear(before, after) && sameName(only(before), only(after));
+  if (stands) return;
+  for (const link of await linksOfChart(tx, after.id, true)) {
+    if (link.access !== 'file') continue;
+    await fileDoubted(tx, actor, link, { chart: after, because: 'corrected' });
+  }
+}
+
+/** Closes a file until reception opens it again, a child's too: only a closed one may ask for that. */
+const fileDoubted = (
+  tx: Tx,
+  actor: LinkActor,
+  link: LinkRow,
+  { chart, because }: { chart: Birth; because: 'corrected' | 'merged' },
+) => {
+  const closed = isMinor(chart, damascusDay(actor.now));
+  return setFile(tx, actor, link, { why: null, closed, because });
+};
+
 /** The links a chart has and had, the newest first. */
 export const lastLinksOfChart = (tx: Tx, patientId: string): Promise<LinkRow[]> =>
   tx
@@ -323,7 +359,7 @@ export async function settleMergedLinks(
     for (const link of await linksOfChart(tx, chart.id, true)) {
       if (link.access === 'file') {
         if (sameWhole(chart, merged, link.why)) open.push(link);
-        else await setFile(tx, actor, link, { why: null, because: 'merged' });
+        else await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
       } else if (sameHolder(chart, merged)) {
         closedTo.add(link.accountId);
       } else {
@@ -333,7 +369,7 @@ export async function settleMergedLinks(
   }
   for (const link of open) {
     if (closedTo.has(link.accountId)) {
-      await setFile(tx, actor, link, { why: null, because: 'merged' });
+      await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
     }
   }
 }

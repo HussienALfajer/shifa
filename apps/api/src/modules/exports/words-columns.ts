@@ -388,6 +388,8 @@ export const columnWords = (table: string, column: string): string | undefined =
 
 /** Columns that name a row without a foreign key: the user who did something, and a few more. */
 export const SOFT: Readonly<Record<string, string>> = {
+  'chart_link.linked_by_user': 'membership.user_id',
+  'chart_link.merged_from': 'patient.id',
   'plan_bundle_application.bundle_id': 'plan_bundle.id',
   'plan_bundle_application.prescription_id': 'prescription.id',
   'visit_service.invoice_id': 'invoice.id',
@@ -402,7 +404,11 @@ export const SOFT: Readonly<Record<string, string>> = {
 /** User ids whose names do not say so. */
 const USERS = new Set(['by', 'actor_id']);
 /** Codes that end as a user's id does. */
-const NO_USER = new Set(['queue_entry.no_show_by']);
+const NO_USER = new Set([
+  'queue_entry.no_show_by',
+  'queue_entry.arrived_by',
+  'chart_link.linked_by',
+]);
 
 /** `table.column` it names a row of, where the schema has no key to say so. */
 export function softLink(table: string, column: string): string | null {

@@ -1,7 +1,7 @@
 # A-11b-04 The patient's account, links and reads (API)
 
-Status: Planned · Tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-04-account-links-and-reads` (a project thread uses its own)
-Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API · Requirements: PAT-09 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25, PAT-26, PAT-29, PLT-07, PLT-08, SCH-19, VOX-26 · Decisions: ADR-0016, ADR-0038, ADR-0063, OD-276, OD-277, OD-281
+Status: Built (2026-12-25) · Tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-04-account-links-and-reads` (a project thread uses its own)
+Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API · Requirements: PAT-09 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25, PAT-26, PAT-29, PLT-07, PLT-08, SCH-19, VOX-26 · Decisions: ADR-0016, ADR-0038, ADR-0063, OD-276, OD-277, OD-281, OD-293
 Needs: A-09-02 to A-09-04, A-10-03, A-11a-02, A-11a-04 and A-11b-03.
 
 ## Goal
@@ -21,12 +21,36 @@ Estimated hand-written lines: ~9,500 (above ADR-0032 by the owner's choice, OD-2
 ## From A-11b-01
 Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned by A-11b-04, and its table of the existing API.
 
-## Stopped at
-Not started.
+## Built
+- **Database.** Global tables on the person: `patient_account_proof`, `patient_consent_code`, `patient_device`, `patient_favourite`, `patient_health`, `patient_identity_claim`, `patient_inbox`, `patient_try`. Clinic tables with FORCE RLS: `app_news`, `chart_link_attempt`, `health_sharing`, `release_opening`, `turn_alert`. `published_doctor` holds only what a clinic's public page shows. A link's consent lives on `chart_link` itself (`why`, `consent_*`, `file_closed_at`), so one row says what an account may read.
+- **`patient-app`** (new module): session, devices, recovery, a new number, deletion on the app and the web, family, found charts, consents, health answers and their sharing, papers and files, openings, home, the live turn and its alerts, check-in, inbox, favourites, search, the news sender.
+- **In the clinic's modules:** the card of links and identity at reception (`patients.app_links.manage`, `patients.phone.verify`); an arrival taken back; the screen's daily code; `account` and `openedAt` of a release; what a patient says of their health beside the history.
+- **Every read of a clinic** goes first through the account's own login (`shifa_patient`) and one open link, then one clinic at a time; a file also needs `access = file`, asked at every request.
+
+## Migrations
+| Name | Kind | Rollback |
+|---|---|---|
+| `20261225045856_a11_patient_app_account` | expand: new tables, new columns with defaults, wider checks | turn the code back; the older API reads none of it; do not drop the tables |
+| `20261225045858_a11_patient_app_account_policies` | custom: policies, grants, narrow `SECURITY DEFINER` lookups (ids only) | the same; an older API uses none of them |
+
+## Decisions made while building
+- **The owner of the clinic** may hide what a doctor who left, or lost `clinical.release`, had released; never show or edit (OD-293). `PATIENT_APP_SINCE` is 2026-12-25 unless the environment says another day.
+- **The clinic changes a chart's phone:** a link of appointments ends, as before. An open file stays, is marked on the card and its holder is told (spec, edge cases).
+- **The clinic corrects who the chart is of:** another given name, sex or birth year closes every open file, a consent's too, until it is given again. The spec did not name this case; without it a chart reused for somebody else would show them to the old holder.
+- **Merging charts** keeps the narrower access of the two. An ended link stays on the chart where it ended.
+- **Nothing the account says opens a file:** a changed name, sex or birth year closes and never opens. One open link per person and clinic.
+- **Deletion** cancels only what the account booked, or what is on the charts of its holder and children. Asked twice, it keeps the first day. After it, the account's id is left in the audit, ended links, emptied sharing and bookings, with nothing that names a person. A file that others read by its holder's consent closes.
+- **News** is pushed at most once and stays in the inbox. «Near» is said once for each distance and only once the shift runs. A call taken back sends `turn_over`. The inbox goes to every linked account; only the one on the chart's own number replaces a WhatsApp message.
+- **Pushes hold** a general title, `event` and record ids; never a person, a clinic's specialty or a paper's kind.
+- **The search** reads the published copies alone, is refreshed by a clinic's change and at least every five minutes, and answers 500 doctors at most.
+- **Changes to the contract** are in its rows and under "As built by A-11b-04".
+
+## Tests changed that existed before
+Each for a rule of this spec, none loosened: `allowed` of an appointment gains `confirm` and `follow` (online booking); a holder's file stays when the phone changes, so those cases use another adult or another given name; an ended link stays on its chart after a merge; the owner is told 404 where the paper is not theirs to take back; the tables of architecture tests, the member's permissions and the merge steps gain the new rows.
+
+## Evidence
+EVIDENCE
 
 ## Notes for the next session
-The app of A-11b-02 already asks and understands this, so keep the names or change both sides:
-- `GET /public/app-config?platform=android&version=…` with `oldest`, `latest`, `maintenanceUntil`, `supportPhone` as in the contract, and one more optional field, `minSdk`: the lowest Android the newest app runs on, so that an old phone is told so instead of being sent to an update it cannot install.
-- Every request carries `x-shifa-app: android/<version>`; 426 `app_too_old` closes the app to its update screen; 401 `session_expired` or `session_ended` erases the store on the phone. A session idle for 90 days ends.
-
-The security review reads the consent and matching parts first. A test clinic without A-10's destinations uses the doctor's name in «تفضّل».
+- **A-11b-05, A-11b-06:** the contracts and the generated Dart client are the source; the push payload is in `apps/api/src/modules/patient-app/` and its test `news.test.ts`.
+- **First deployment:** Firebase keys (`FCM_*`), `PATIENT_APP_*`, the `turn` namespace in Centrifugo, and the role `shifa_patient`.

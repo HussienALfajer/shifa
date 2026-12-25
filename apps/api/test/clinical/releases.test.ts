@@ -334,8 +334,12 @@ describe('who reads and who changes', () => {
     }
     for (const cookie of [w.desk.cookie, w.owner]) {
       expect(code(await releaseRaw(w, cookie, visitId))).toEqual([403, 'forbidden']);
-      expect(code(await setRaw(w, cookie, 'documents', id, false, 1))).toEqual([403, 'forbidden']);
     }
+    const byDesk = await setRaw(w, w.desk.cookie, 'documents', id, false, 1);
+    expect(code(byDesk)).toEqual([403, 'forbidden']);
+    // The owner takes back only what its doctor cannot any more (OD-293): of this one they learn nothing.
+    const byOwner = await setRaw(w, w.owner, 'documents', id, false, 1);
+    expect(code(byOwner)).toEqual([404, 'not_found']);
     expect(code(await set(randomUUID(), false, 1))).toEqual([404, 'not_found']);
     expect(await versionsOf(id)).toHaveLength(1);
   });

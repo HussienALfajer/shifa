@@ -74,6 +74,11 @@ describe('contracts of bytes', () => {
         'get /files/content/{token} answers 200 image/png',
         'get /files/content/{token} answers 200 image/webp',
         'get /me/print-profile/images/{kind} answers 200 image/png',
+        // A-11b-04: a released paper on the patient's phone
+        'get /patient/papers/{id}/file answers 200 application/pdf',
+        'get /patient/papers/{id}/file answers 200 image/jpeg',
+        'get /patient/papers/{id}/file answers 200 image/png',
+        'get /patient/papers/{id}/file answers 200 image/webp',
         // A-11a-02: a page of a paper drawn for the super admin; a listed doctor's photo, the map
         'get /platform/verifications/{id}/papers/{paperId} answers 200 image/jpeg',
         'get /platform/voice-packs/{id}/clips/{key}/audio answers 200 audio/ogg',

@@ -459,6 +459,30 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
     // The chart is on the number no more: nobody else finds it.
     expect(await app.found()).toEqual([]);
   });
+
+  it('a chart corrected to somebody else shows its papers no more; a family name changes nothing', async () => {
+    for (const other of [{ givenName: 'هناء' }, { birthDate: '1990-05-05' }, { sex: 'male' }]) {
+      const { app, chart } = await withOwnChart(w);
+      const same = await corrected(w, chart, { familyName: 'المجرّبة' });
+      expect((await app.persons())[0]?.links).toMatchObject([{ file: 'open' }]);
+      await corrected(w, same, other);
+      expect((await app.persons())[0]?.links).toMatchObject([{ file: 'needs_consent' }]);
+    }
+  });
+
+  it('a child’s chart corrected to another child opens again only at reception', async () => {
+    const app = await w.phoneApp();
+    await app.self();
+    const birth = `${w.clock.now().getUTCFullYear() - 8}-01-01`;
+    const chart = await w.chart({ phone: app.phone, who: SAMI, birthDate: birth, sex: 'male' });
+    const child = await app.add('child', birth);
+    await app.linkNamed('سامي', child.id, Number(birth.slice(0, 4)));
+    expect((await app.person(child.id)).links).toMatchObject([{ file: 'open' }]);
+    await corrected(w, chart, { givenName: 'كريم' });
+    expect((await app.person(child.id)).links).toMatchObject([{ file: 'closed', why: null }]);
+    const [row] = (await cardOf(w, chart.id)).items;
+    expect(row?.allowed).toContain('record_consent');
+  });
 });
 
 describe('a clinic among others (criterion 71)', () => {

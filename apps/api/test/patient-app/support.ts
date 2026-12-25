@@ -145,7 +145,7 @@ export async function appWorld(
   return withApps(await pageWorld(seed, options));
 }
 
-export function withApps(w: PageWorld): AppWorld {
+export function withApps<W extends PageWorld>(w: W): W & AppWorld {
   return {
     ...w,
     phoneApp: async (phone) => new App(await signedIn(w, new Browser(w.app, 'app'), phone)),

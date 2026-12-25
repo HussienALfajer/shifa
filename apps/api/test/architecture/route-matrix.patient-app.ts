@@ -36,11 +36,11 @@ const PLAIN = [
   'GET /patient/devices',
   'GET /patient/favourites',
   'POST /patient/devices/current/test',
-  'POST /patient/account/deletion/proof',
-  'POST /patient/account/recovery',
 ];
 /** With one of them, or both: called with a new id and an empty body. */
 const SAMPLED = [
+  'POST /patient/account/deletion/proof',
+  'POST /patient/account/recovery',
   'POST /patient/account/restore',
   'GET /patient/account/recovery/:id',
   'POST /patient/phone-change',
@@ -93,7 +93,8 @@ export const APP_ROWS: Matrix = {
   'POST /public/account-deletion/:id/confirm': everyone(404),
   // «حساب المريض»: who sees a chart may ask whether somebody is linked (`patients.view`)
   'GET /patients/:id/app-links': { ...everyone(200), anonymous: 401, platform_admin: 403 },
-  'POST /patients/:id/app-links': reception(404),
+  // The tries it names are not there (`attempt_gone`)
+  'POST /patients/:id/app-links': reception(409),
   'POST /patients/:id/app-links/:linkId/consent': reception(404),
   'POST /patients/:id/app-links/:linkId/stop-file': reception(404),
   'POST /patients/:id/app-links/:linkId/end': reception(404),
@@ -125,6 +126,7 @@ export const APP_SAMPLES: Readonly<Record<string, Sample>> = {
       () => ({ url: pathOf(route), ...(route.startsWith('GET ') ? {} : { body: {} }) }),
     ]),
   ),
+  'GET /public/app-config': () => ({ url: '/public/app-config?platform=android&version=1.0.0' }),
   'POST /public/doctors/search': () => ({ remoteAddress: remoteAddress(), body: {} }),
   'POST /patient/sign-in/:id/claim': () => ({ url: `/patient/sign-in/${ID}/claim` }),
   'POST /patient/sign-in/:id/identity-claim': () => ({
@@ -147,7 +149,7 @@ export const APP_SAMPLES: Readonly<Record<string, Sample>> = {
   }),
   'POST /public/account-deletion/:id/confirm': () => ({
     url: `/public/account-deletion/${ID}/confirm`,
-    body: command(),
+    body: { ...command(), appointments: 'keep' },
   }),
   'GET /patients/:id/app-links': async (ctx) => ({
     url: `/patients/${(await ctx.chart()).id}/app-links`,

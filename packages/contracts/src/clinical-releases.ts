@@ -6,8 +6,7 @@
 // * The summary holds what the doctor sent, nothing of the note itself. The draft is prepared from
 //   the signed visit's diagnoses, plan and follow-up, and is kept only once it is sent.
 // * No path or query says whose it is or what it says.
-// Whether the patient has an account, and when they opened something, come with A-11b-04: until then
-// `account` is `none` and `openedAt` null, and nothing is sent to anybody.
+// The clinic's owner may also take back what a doctor who left, or lost the right, had released.
 import { z } from 'zod';
 import { AttachmentParams } from './clinical-attachments.ts';
 import { DocumentParams } from './clinical-documents.ts';

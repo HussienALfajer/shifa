@@ -624,8 +624,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
 
-## From slice A-11b-03 (what the clinic shows the patient)
-- **A paper or a summary of a doctor who left the clinic, or whose `clinical.release` is switched off,** can be taken back from the patient by nobody, since only its own doctor changes it. Owner, before `patientAppSince` is set (A-11b-04): should the clinic's owner be able to take it back?
+## From slice A-11b-04 (the patient's account)
+- **An owner who is not a doctor has no list** of what a doctor who left had released (OD-293): they reach a paper from the chart, and a summary only by its visit. Draw a list when a clinic asks.
+- **News is pushed at most once:** a push that Google refuses is not sent again; the inbox keeps its line. Try again if receipts show that many are lost.
+- **The marked copy of a cancelled paper** is made again after 15 minutes in memory: store it if many are opened.
 
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
@@ -673,7 +675,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Words that fit a man only** in `billing.json` (`drawerSubApproved`): word them as «الموافقة: …».
 
 ## From slice A-11a-04 (the booking engine)
-- **Links of accounts in the audit** (security review): the opening, the move and the end of a `chart_link` are not audited; only the join is. A-11b-04 writes them (A-11b criterion 8).
 - **A patient's own cancellation becomes a task** for reception when WhatsApp carries nothing to them (security review): they cancelled it themselves, so no task is needed.
 - **A second account on one browser:** signing in replaces the cookie, and the first account's session lives on until its thirty days end. End it at the sign-in.
 - **The limits per network** (holds, sign-in) count the front server's address until it passes on the visitor's: the same gate as the public page's.
