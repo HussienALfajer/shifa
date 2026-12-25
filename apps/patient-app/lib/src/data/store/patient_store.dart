@@ -68,6 +68,16 @@ class PatientStore {
     await _db.close();
   }
 
+  /// The parts that hold something now.
+  Future<List<StorePart>> parts() async {
+    final rows = await _db
+        .customSelect('SELECT part FROM doc UNION SELECT part FROM file')
+        .get();
+    return [
+      for (final row in rows) ?StorePart.tryParse(row.read<String>('part')),
+    ];
+  }
+
   // Answers.
 
   /// Keeps [body] as [id] of [kind] in [part].

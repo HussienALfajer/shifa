@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/gate_state.dart';
@@ -59,6 +60,7 @@ class _PatientAppState extends ConsumerState<PatientApp> {
     ref.read(fileLockProvider.notifier).returned();
     ref.read(onlineProvider.notifier).resume();
     ref.read(appGateProvider.notifier).cameBack();
+    ref.read(resumedProvider.notifier).returned();
   }
 
   @override

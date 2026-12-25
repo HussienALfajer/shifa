@@ -4,6 +4,17 @@
 sealed class StorePart {
   const new();
 
+  /// The part written as [path]; null when it is none.
+  static StorePart? tryParse(String path) => switch (path.split('/')) {
+    ['account'] => const AccountPart(),
+    ['person', final person] => PersonPart(person),
+    ['person', final person, 'link', final link] => LinkPart(
+      personId: person,
+      linkId: link,
+    ),
+    _ => null,
+  };
+
   /// How the part is written in the store: `account`, `person/<id>` or
   /// `person/<id>/link/<linkId>`. Erasing a part erases what lies under it.
   String get path;

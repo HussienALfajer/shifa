@@ -34,6 +34,12 @@ final class SessionOver extends ApiSignal {
   final SessionEnd reason;
 }
 
+/// The account is being deleted (`being_deleted`): only restoring it answers.
+final class AccountLeaving extends ApiSignal {
+  /// Being deleted.
+  const new();
+}
+
 /// Carries [ApiSignal]s from the one HTTP client to whoever acts on them, so
 /// that the client knows none of them.
 class ApiSignals {

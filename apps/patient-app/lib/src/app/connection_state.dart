@@ -29,7 +29,7 @@ class Online extends Notifier<bool> {
           (signal) => switch (signal) {
             ServerReached() => monitor.reached(),
             ServerUnreached() => monitor.unreached(),
-            AppTooOld() || SessionOver() => null,
+            AppTooOld() || SessionOver() || AccountLeaving() => null,
           },
         );
     final network = ref
