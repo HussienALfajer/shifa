@@ -24,7 +24,9 @@ const name = (sex: 'male' | 'female') => {
   return `${n.given} ${n.family}`;
 };
 
-export const ID = (n: number) => `6c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e${String(n).padStart(2, '0')}`;
+/** Up to 99 as they always were; four digits from 100 (A-12-06). */
+export const ID = (n: number) =>
+  `6c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d${n < 100 ? '3e' : ''}${String(n).padStart(n < 100 ? 2 : 4, '0')}`;
 export const TENANT = ID(1);
 export const SHAHBA = ID(2);
 export const AZAZ = ID(3);

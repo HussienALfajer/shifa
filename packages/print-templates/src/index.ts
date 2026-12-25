@@ -16,4 +16,5 @@ export {
 export { codeText, SECTIONS } from './report-words.ts';
 export { samplePage, sampleReportPage } from './sample.ts';
 export { blankSheetHtml, measuringSheetHtml } from './sheets.ts';
+export { type StatementPaper, statementHtml } from './statement-page.ts';
 export { PAPERS, type PaperSize } from './style.ts';

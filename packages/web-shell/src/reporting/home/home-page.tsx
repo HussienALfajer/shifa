@@ -3,6 +3,7 @@
 // one, and what needs attention. The period and the currency chosen here open the reports too.
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { Button, EmptyState, Select } from '@shifa/ui';
+import { Navigate } from '@tanstack/react-router';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { addDays, todayIn } from '../../scheduling/format.ts';
 import { type ReportsHome, useReportsHome } from '../data.ts';
@@ -16,6 +17,7 @@ import {
 import { dayText, isNothing, timeIn } from '../format.ts';
 import {
   Failed,
+  firstPage,
   Late,
   Loading,
   Offline,
@@ -26,10 +28,21 @@ import {
 } from '../frame.tsx';
 import { CurrencySelect } from '../report/currency-select.tsx';
 import { useReportingText } from '../text.ts';
-import { AttentionStrip, CardSections } from './cards.tsx';
+import { AttentionStrip, CardSections, StatementCards } from './cards.tsx';
 
 export function ReportsHomePage() {
-  return <ReportsPlaceGate>{(place) => <Home place={place} />}</ReportsPlaceGate>;
+  return (
+    <ReportsPlaceGate>
+      {(place) =>
+        place.access.reports ? (
+          <Home place={place} />
+        ) : (
+          // The statements alone: their page is this member's first one.
+          <Navigate to={firstPage(place.access)} replace />
+        )
+      }
+    </ReportsPlaceGate>
+  );
 }
 
 /** Whose figures these are, in words. */
@@ -103,14 +116,17 @@ function Home({ place }: { place: ReportsPlace }) {
             home.isError && <Late time={timeIn(data.generatedAt, data.timeZone)} retry={again} />
           )}
           {data.cards.length === 0 ? (
-            <Room>
-              <EmptyState
-                icon="eye-slash"
-                headingLevel={2}
-                title={text('homeNoneTitle')}
-                description={text('homeNoneText')}
-              />
-            </Room>
+            <>
+              <Room>
+                <EmptyState
+                  icon="eye-slash"
+                  headingLevel={2}
+                  title={text('homeNoneTitle')}
+                  description={text('homeNoneText')}
+                />
+              </Room>
+              <StatementCards waiting={data.statements?.waiting ?? null} mine={place.access.mine} />
+            </>
           ) : (
             <Figures
               place={place}
@@ -223,6 +239,7 @@ function Figures({
           <CardSections cards={home.cards} />
         </>
       )}
+      <StatementCards waiting={home.statements?.waiting ?? null} mine={place.access.mine} />
     </>
   );
 }

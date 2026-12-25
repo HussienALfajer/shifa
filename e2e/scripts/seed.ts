@@ -149,6 +149,9 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // The thirtieth has the public page: its doctor is verified, its owner publishes, a stranger
     // reads (A-11a-03, public-site-a11.spec.ts).
     // The thirty-first's owner sets what the voice says (A-10-05, clinic-web-a10-settings.spec.ts).
+    // In the last two (A-12-06) the owner approves a doctor's month and pays it
+    // (clinic-web-a12-statements.spec.ts), and takes the clinic's data, then again once it is
+    // suspended (clinic-web-a12-export.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -173,6 +176,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       [MESSAGING_CLINIC]: 'multi_doctor',
       'عيادة رحلات الصفحة العامة': 'multi_doctor',
       'عيادة رحلات إعدادات الصوت': 'multi_doctor',
+      'عيادة رحلات الكشوف': 'multi_doctor',
+      'عيادة رحلات التصدير': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -206,6 +211,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       MESSAGING_CLINIC,
       'عيادة رحلات الصفحة العامة',
       'عيادة رحلات إعدادات الصوت',
+      'عيادة رحلات الكشوف',
+      'عيادة رحلات التصدير',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -259,8 +266,19 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const packsToken = new URL(packs.setupUrl).hash.slice(1);
+    // The A-12-06 export journey's super admin: suspends that journey's clinic.
+    const exportPhone = generatePhone(random, 'SY');
+    const exportAdmin = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: exportPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const exportToken = new URL(exportAdmin.setupUrl).hash.slice(1);
     return {
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
+      exportAdmin: { phone: exportPhone, token: exportToken },
       superAdmin: { phone: adminPhone, token: adminToken },
       journeyAdmin: { phone: journeyPhone, token: journeyToken },
       accountAdmin: { phone: accountPhone, token: accountToken },
