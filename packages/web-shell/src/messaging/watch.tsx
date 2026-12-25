@@ -28,7 +28,15 @@ const UNHEARD_POLL_MS = 60_000;
 /** What each signal makes old. */
 function reads(queryClient: QueryClient, tenantId: string) {
   const old = (...keys: readonly (readonly unknown[])[]) => {
-    for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+    for (const queryKey of keys) {
+      // A first read on its way is not begun again, and may answer what was true before: once more.
+      const first = queryClient
+        .getQueryCache()
+        .findAll({ queryKey, fetchStatus: 'fetching' })
+        .some((query) => query.state.data === undefined);
+      const read = queryClient.invalidateQueries({ queryKey });
+      if (first) void read.then(() => queryClient.invalidateQueries({ queryKey }));
+    }
   };
   const under = (name: string) => [...messagingKey(tenantId), name];
   const tasks = () => {
@@ -164,6 +172,10 @@ export function MessagingWatch({ session }: { session: SessionView }) {
   }, [page, mayConnect]);
 
   const live = page === 'live' || ownLive;
+  // What came between the page's first reads and its connection was told to nobody here.
+  useEffect(() => {
+    if (live) again.all();
+  }, [live, again]);
   // An owner on all branches hears their own channel, not the branch's.
   const every = live ? (session.branchId === null ? UNHEARD_POLL_MS : null) : REALTIME_RULES.pollMs;
   useEffect(() => {
