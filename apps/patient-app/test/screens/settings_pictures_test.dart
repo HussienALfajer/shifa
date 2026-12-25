@@ -33,7 +33,7 @@ Shot _set(String name, String at, {TestApp Function()? app, Act? act}) =>
     Shot('set-$name', at, app ?? settingsApp, act);
 
 Future<void> _phone(WidgetTester tester, TestApp app) async {
-  await type(tester, 'الرقم الجديد', '0991000012');
+  await type(tester, 'الرقم الجديد', '0930000456');
   await press(tester, 'أعطني الرمز');
 }
 
