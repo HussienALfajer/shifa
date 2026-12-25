@@ -41,6 +41,7 @@ import { notAnAskedMove } from './approval.ts';
 import { manageReachOrNull, rolesIn } from './booking-access.ts';
 import { bandTime, type Column, columnOf, type DayRows } from './calendar-columns.ts';
 import { MovingService } from './moving.service.ts';
+import { similarSeen } from './online-detail.ts';
 import { holdMarks } from './online-holds.ts';
 
 export interface Who {
@@ -128,7 +129,18 @@ export class CalendarService {
       )
       .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
     const visible = await frame.visible(rows.map((r) => r.patientId));
-    return { rows, cards: await this.#cards(frame.tx, rows, includePhone, visible) };
+    const cards = await this.#cards(frame.tx, rows, includePhone, visible);
+    const online = rows.filter((r) => r.source === 'web' || r.source === 'app');
+    const similar = await similarSeen(
+      frame.tx,
+      frame.who,
+      frame.branchId,
+      online.map((r) => r.patientId),
+    );
+    for (const [id, card] of cards) {
+      if (similar.has(card.patient.id)) cards.set(id, { ...card, similar: true });
+    }
+    return { rows, cards };
   }
 
   /** The cards; a chart the member may not see is named by its file number only. */

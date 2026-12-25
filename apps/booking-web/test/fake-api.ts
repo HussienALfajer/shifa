@@ -11,6 +11,17 @@ import type {
   PublicDoctorPage,
 } from '@shifa/contracts';
 import { createRandom, generatePersonName, generatePhone } from '@shifa/testing';
+import {
+  answerPatient,
+  at,
+  dateOf,
+  freeTime,
+  newWorld,
+  type PlaceOf,
+  TYPES,
+  type World,
+  ZONE,
+} from './fake-patient.ts';
 
 const random = createRandom(1103);
 const person = (sex: 'male' | 'female') => {
@@ -20,15 +31,9 @@ const person = (sex: 'male' | 'female') => {
 export const NAMES = [person('male'), person('male'), person('female')] as const;
 export const PHONE = generatePhone(random, 'SY');
 export const CLINIC = 'مجمع الياسمين الطبي';
-const ZONE = 'Asia/Damascus';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const dateOf = (at: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(at);
-/** `clock` in Damascus (UTC+3 all year) `days` from now. */
-const at = (days: number, clock: string) =>
-  new Date(`${dateOf(new Date(Date.now() + days * DAY))}T${clock}:00+03:00`).toISOString();
-
 const week = (...open: [number, string, string][]): PublicBranch['hours'] =>
   [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
     weekday,
@@ -227,14 +232,28 @@ const PRIVACY = {
 export interface FakeApi {
   url: string;
   /** Method, path and the headers the API would count by. */
+  /** The one patient's device; a test begins with a new one. */
+  world: World;
   seen: { line: string; agent: string | undefined; cookie: string | undefined }[];
   close: () => Promise<unknown>;
 }
 
-function answer(request: IncomingMessage): { status: number; body?: unknown; location?: string } {
+/** Where the patient routes book: the second doctor's branch. */
+const { name: branchName, slug, address, landmark, phone, pin, timeZone } = shahba;
+export const PLACE: PlaceOf = {
+  clinic: { name: CLINIC, address: 'yasmin', phone: PHONE },
+  branch: { slug, name: branchName, address, landmark, phone, pin, timeZone },
+  doctor: { slug: 'dr-2', name: NAMES[1], specialty: 'general' },
+};
+
+function answer(
+  request: IncomingMessage,
+  world: World,
+): { status: number; body?: unknown; location?: string } {
   const url = new URL(request.url ?? '/', 'http://api.invalid');
   const [, , kind = '', address = '', part, slug = ''] = url.pathname.split('/');
-  if (kind === 'privacy') return { status: 200, body: PRIVACY };
+  if (kind === 'privacy')
+    return { status: 200, body: { ...PRIVACY, version: world.privacyVersion } };
   if (kind === 'map') return { status: 503 };
   if (address === 'broken') return { status: 500 };
   const to = MOVED[address];
@@ -249,27 +268,52 @@ function answer(request: IncomingMessage): { status: number; body?: unknown; loc
       body: { doctors: [{ slug: 'dr-2', branchSlug: 'b-1', next: SLOT }] },
     };
   }
+  if (url.pathname.endsWith('/free-time')) return { status: 200, body: freeTime(world) };
+  if (url.pathname.endsWith('/types')) return { status: 200, body: { items: TYPES } };
   const page = doctorPage(home.address, slug, url.searchParams.get('branch'));
   return page ? { status: 200, body: page } : { status: 404 };
 }
 
+async function bodyOf(request: IncomingMessage): Promise<Record<string, unknown> | undefined> {
+  let text = '';
+  for await (const part of request) text += String(part);
+  return text === '' ? undefined : (JSON.parse(text) as Record<string, unknown>);
+}
+
 export async function startFakeApi(port = 0): Promise<FakeApi> {
   const seen: FakeApi['seen'] = [];
+  const api = { world: newWorld() };
   const server: Server = createServer((request, response) => {
     const { method = '', url = '', headers } = request;
-    seen.push({ line: `${method} ${url}`, agent: headers['user-agent'], cookie: headers.cookie });
-    const { status, body, location } = answer(request);
-    response.writeHead(status, {
-      'content-type': 'application/json',
-      'set-cookie': 'api=own',
-      ...(location === undefined ? {} : { location }),
+    const { cookie } = headers;
+    const line = `${method} ${url}`;
+    seen.push({ line, agent: headers['user-agent'], cookie });
+    void bodyOf(request).then((body) => {
+      const patient = answerPatient(api.world, PLACE, { line, body, cookie });
+      if (patient === 'lost') {
+        request.socket.destroy();
+        return;
+      }
+      const { status, body: said, ...more } = patient ?? answer(request, api.world);
+      const location = 'location' in more ? more.location : undefined;
+      response.writeHead(status, {
+        'content-type': 'application/json',
+        'set-cookie': patient?.cookies ?? 'api=own',
+        ...(location === undefined ? {} : { location }),
+      });
+      response.end(said === undefined ? undefined : JSON.stringify(said));
     });
-    response.end(body === undefined ? undefined : JSON.stringify(body));
   });
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
   return {
     url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
     seen,
+    get world() {
+      return api.world;
+    },
+    set world(next) {
+      api.world = next;
+    },
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }

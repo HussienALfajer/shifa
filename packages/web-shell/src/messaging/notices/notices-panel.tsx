@@ -27,6 +27,7 @@ const HREF = {
   queue: '/queue',
   tasks: '/messages',
   whatsapp: '/settings/whatsapp',
+  requests: '/appointments/requests',
   verification: '/account/verification',
 } as const satisfies Record<NoticePlace, string>;
 

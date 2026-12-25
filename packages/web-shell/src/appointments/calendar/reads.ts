@@ -1,7 +1,10 @@
 // The calendar's reads (slice A-04-07 part 4; screen contract `A04Calendar`): one read per view,
 // keyed by the clinic first, quiet; ids, dates and flags only in the query (`includePhone` a flag,
 // never a phone). `date` null asks the branch's today.
+import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useNow } from '../../messaging/reception-frame.tsx';
 import { useShell } from '../../providers.tsx';
 import { type Api, calendarKey, QUIET } from '../data.ts';
 
@@ -91,4 +94,32 @@ export function useCalendarMonth(
     staleTime: 0,
     ...QUIET,
   });
+}
+
+type Day = Schemas['CalendarDay'];
+
+/** Reception booked over it: its hold is over, and its place the appointment's. */
+const isBookedOver = (day: Day, { doctorId, startsAt, endsAt }: Day['holds'][number]): boolean =>
+  endsAt !== null &&
+  day.doctors.some(
+    (d) =>
+      d.memberId === doctorId &&
+      d.appointments.some(
+        (a) => Date.parse(a.start) < Date.parse(endsAt) && Date.parse(a.end) > Date.parse(startsAt),
+      ),
+  );
+
+/** The day without the held times that ended: by the clock alone, or booked over (A-11a-05). */
+export function useLiveHolds(
+  day: Schemas['CalendarDay'] | undefined,
+): Schemas['CalendarDay'] | undefined {
+  const now = useNow();
+  return useMemo(
+    () =>
+      day && {
+        ...day,
+        holds: day.holds.filter((h) => Date.parse(h.until) > now && !isBookedOver(day, h)),
+      },
+    [day, now],
+  );
 }

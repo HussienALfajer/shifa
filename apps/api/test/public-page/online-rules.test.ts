@@ -194,6 +194,9 @@ describe('what a stranger is offered (criteria 14, 15)', () => {
     expect(answer.searchedUntil).toBe(answer.days.at(-1)?.date);
     // Numbers are not held back by it.
     expect(answer.days[0]?.queues).toHaveLength(1);
+    expect(answer.needsApproval).toBe(false);
+    await online(w, doctor, { approval: true });
+    expect((await free(w.typeId)).needsApproval).toBe(true);
     await online(w, doctor, { noticeHours: 0, daysAhead: 30 });
     // Dates gone and dates past the rule give nothing, without an error.
     expect((await free(w.typeId, '2020-01-01', 1)).days.map((d) => d.date)).toEqual([DAY]);

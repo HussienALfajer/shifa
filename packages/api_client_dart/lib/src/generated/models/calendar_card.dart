@@ -36,6 +36,7 @@ class CalendarCard {
     required this.status,
     required this.type,
     required this.updatedAt,
+    this.similar,
   });
 
   factory CalendarCard.fromJson(Map<String, Object?> json) =>
@@ -57,6 +58,8 @@ class CalendarCard {
   final AppointmentReply? reply;
   @JsonKey(includeIfNull: true)
   final AppointmentRoom? room;
+  @JsonKey(includeIfNull: false)
+  final bool? similar;
   final AppointmentSource source;
   final DateTime start;
   final AppointmentStatus status;

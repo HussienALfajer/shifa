@@ -1,11 +1,13 @@
 // Every request first (slice A-11a-03, ADR-0010): the host names the clinic, so
 // `najjar.<site>/dr-2` is drawn by `app/s/[address]/[doctor]`; `/api/public/*` goes to the API, and
-// only what the site's own pages ask for; the headers keep other sites' scripts and frames out.
+// only what the site's own pages ask for (a patient's own requests: `lib/patient-api.ts`, A-11a-05);
+// the headers keep other sites' scripts and frames out.
 import type { PublicClinic } from '@shifa/contracts';
 import { type NextRequest, NextResponse } from 'next/server';
 import { ask, clinicPath, doctorPath } from './lib/ask.ts';
 import { env } from './lib/env.ts';
 import { HANDOVER, handOver } from './lib/handover.ts';
+import { askAsPatient, isPatientRoute } from './lib/patient-api.ts';
 import { placeOf } from './lib/site.ts';
 
 export const config = {
@@ -37,6 +39,20 @@ const picked = (from: Headers, names: readonly string[]): Headers => {
   return out;
 };
 
+/** A patient's own request, from the clinic's address only. */
+async function asPatient(request: NextRequest, path: string): Promise<NextResponse> {
+  const place = placeOf(request.headers.get('host'), env().site);
+  if (place.kind !== 'clinic') return new NextResponse(null, { status: 404 });
+  const headers = picked(request.headers, ASKED);
+  try {
+    const { address } = place;
+    const answer = await askAsPatient(request, { path, address, headers });
+    return new NextResponse(answer.body, answer);
+  } catch {
+    return new NextResponse(null, { status: 502 });
+  }
+}
+
 /**
  * A request of our own with a few of the visitor's headers and never their body. Not
  * `NextResponse.rewrite()`: that sends a GET's body on without its length, and the API reads it as
@@ -44,6 +60,7 @@ const picked = (from: Headers, names: readonly string[]): Headers => {
  */
 async function toApi(request: NextRequest, path: string): Promise<NextResponse> {
   const { method } = request;
+  if (isPatientRoute(method, path)) return asPatient(request, path);
   const allowed = (method === 'GET' && READS.test(path)) || (method === 'POST' && VISIT.test(path));
   if (!allowed) return new NextResponse(null, { status: 404 });
   try {
@@ -84,11 +101,14 @@ function policy(nonce: string): string {
 /** No page has this address: Next answers 404 with app/not-found.tsx, its words in the document. */
 const NONE = '/none';
 
-const DOCTOR = /^\/([a-z0-9-]{1,40})$/;
+/** A doctor's page, and the booking under it. */
+const DOCTOR = /^\/([a-z0-9-]{1,40})(?:\/book)?$/;
+/** The clinic's other pages: «الخصوصية» and «مواعيدي». */
+const CLINICS = ['/', '/privacy', '/my'];
 
 /** The read a page of this clinic begins with; undefined for an address no page has. */
 function firstRead(address: string, pathname: string): string | undefined {
-  if (pathname === '/' || pathname === '/privacy') return clinicPath(address);
+  if (CLINICS.includes(pathname)) return clinicPath(address);
   const slug = DOCTOR.exec(pathname)?.[1];
   return slug === undefined ? undefined : doctorPath(address, slug);
 }

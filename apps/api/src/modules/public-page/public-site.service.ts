@@ -1,5 +1,5 @@
 // The public site's reads (spec A-11a criteria 7 to 11, 14, 15, 30, 31, 43, 44, 54, 56, 61; ADR-0063;
-// slice A-11a-02): no session, no cookie. An address leads to the clinic's published copy; only
+// slice A-11a-02): no session, and no cookie but the device's own for what it holds (A-11a-05). An address leads to the clinic's published copy; only
 // free times, types and a photo's bytes open the clinic's own scope, which then reads no person.
 // An address nobody has, a clinic never published and a doctor not listed are the same 404.
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -18,6 +18,7 @@ import { publicScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError, describeError, MovedPermanently } from '../../platform/errors.ts';
+import { PhoneProofs } from '../identity/index.ts';
 import { addDays, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { type FoundClinic, PublishedCopies } from './copies.service.ts';
 import type { CopyBranch, CopyDoctor } from './copy.ts';
@@ -54,6 +55,7 @@ export class PublicSiteService {
   constructor(
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(PublicTimes) private readonly times: PublicTimes,
+    @Inject(PhoneProofs) private readonly proofs: PhoneProofs,
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -116,7 +118,10 @@ export class PublicSiteService {
     });
   }
 
-  /** A type's times and numbers under the rule as it stands now (criteria 14, 15, 64). */
+  /**
+   * A type's times and numbers under the rule as it stands now (criteria 14, 15, 64). What the asking
+   * device itself holds is free to it: a patient who goes back finds the time they chose (A-11a-05).
+   */
   async freeTime(
     at: At,
     query: {
@@ -126,13 +131,17 @@ export class PublicSiteService {
       days?: number | undefined;
     },
     ip: string,
+    deviceCookie: string | undefined,
   ): Promise<PublicFreeTime> {
     this.limit('times', ip);
     const { found, doctor, place } = await this.#online(at, query.branch, ip);
     return this.tenants.read(found.scope, async (tx) => {
       const { rule } = await onlineOfferOf(tx, doctor, place.id);
       if (!takesOnline(rule)) throw new ApiError(409, 'online_off');
-      const times = await this.times.ofType(tx, found.scope, doctor, place, query.typeId, rule);
+      const deviceHmac = this.proofs.deviceHmac(deviceCookie);
+      const times = await this.times.ofType(tx, found.scope, doctor, place, query.typeId, rule, {
+        ...(deviceHmac === null ? {} : { apart: { deviceHmac } }),
+      });
       if (!times) {
         throw new RequestValidationError([
           { path: 'query.typeId', code: 'custom', reason: 'not_offered' },
@@ -150,6 +159,7 @@ export class PublicSiteService {
         days,
         nearest: nearestOf(times),
         searchedUntil: until,
+        needsApproval: rule.approval,
       };
     });
   }

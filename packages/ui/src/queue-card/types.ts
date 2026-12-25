@@ -24,7 +24,13 @@ export type QueueMark =
   /** «رد غير محدد»: an answer that was neither word. */
   | { kind: 'unclear-reply' }
   /** «مؤكد · واتساب»: confirmed by the patient's own answer. */
-  | { kind: 'confirmed-whatsapp' };
+  | { kind: 'confirmed-whatsapp' }
+  /** «ويب», «تطبيق»: booked by the patient online (A-11a-05). */
+  | { kind: 'online'; source: 'web' | 'app' }
+  /** «ملف مشابه»: the chart the booking made looks like another one. */
+  | { kind: 'similar' }
+  /** «ينتظر موافقتك»: a request nobody answered; the row then has no «حضر». */
+  | { kind: 'awaiting-approval' };
 
 /** A row menu's actions, as `onRowAction` receives them. */
 export type QueueRowAction = 'call' | 'urgent' | 'move' | 'skip' | 'ticket' | 'no-show';

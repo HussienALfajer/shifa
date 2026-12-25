@@ -34,6 +34,7 @@ import {
 import { Public } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
+import { PROOF_COOKIE } from '../identity/index.ts';
 import { MapTiles } from './map-tiles.ts';
 import { PRIVACY_TEXT } from './privacy-text.ts';
 import { PublicSiteService } from './public-site.service.ts';
@@ -107,7 +108,7 @@ export class PublicSiteController {
     @Query() query: RequestQuery<typeof publicDoctorFreeTime>,
     @ClientRequest() request: RequestMeta,
   ): Promise<PublicFreeTime> {
-    return this.site.freeTime(params, query, request.ip);
+    return this.site.freeTime(params, query, request.ip, request.cookie(PROOF_COOKIE));
   }
 
   @Public()

@@ -48,6 +48,7 @@ class QueueSearchItem {
     required this.ticketNumber,
     required this.type,
     this.invoice,
+    this.similar,
     this.visit,
   });
 
@@ -86,6 +87,8 @@ class QueueSearchItem {
   final int recallCount;
   @JsonKey(includeIfNull: true)
   final AppointmentReply? reply;
+  @JsonKey(includeIfNull: false)
+  final bool? similar;
   @JsonKey(includeIfNull: true)
   final DateTime? slotStart;
   final AppointmentSource source;

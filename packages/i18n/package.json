@@ -6,6 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
+    "./format-locale": "./src/format-locale.ts",
     "./locales/*": "./src/locales/*",
     "./arb/*": "./generated/arb/*",
     "./runtime": "./src/runtime.ts"

@@ -89,6 +89,11 @@ export const QueueEntry = z
      * member with neither `clinical.notes.view` nor `clinical.intake.write` in the branch.
      */
     visit: QueueEntryVisit.nullable().optional(),
+    /**
+     * A-11a-05: the chart an online booking made looks like another one and nobody has said yet;
+     * only `true`, and only for who answers requests (`booking.requests.decide`) in the branch.
+     */
+    similar: z.literal(true).optional(),
   })
   .meta({ id: 'QueueEntry' });
 export type QueueEntry = z.infer<typeof QueueEntry>;

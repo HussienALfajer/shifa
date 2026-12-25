@@ -1,0 +1,17 @@
+/* The classes of '@shifa/ui/booking' (slice A-11a-05), beside `server.css`, which the app imports
+ * first: a patient's booking and «مواعيدي» in apps/booking-web. */
+@source "../booking-days/booking-days.tsx";
+@source "../booking-steps/booking-steps.tsx";
+@source "../booking-summary/booking-summary.tsx";
+@source "../button/button.tsx";
+@source "../checkbox/checkbox.tsx";
+@source "../dialog/dialog.tsx";
+@source "../field/field-group.tsx";
+@source "../field/field-shell.tsx";
+@source "../input/input.tsx";
+@source "../number-input/number-input.tsx";
+@source "../popover/popover.tsx";
+@source "../qr-code/qr-code.tsx";
+@source "../radio/radio.tsx";
+@source "../select/select.tsx";
+@source "../spinner/spinner.tsx";

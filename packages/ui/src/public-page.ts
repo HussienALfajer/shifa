@@ -6,6 +6,12 @@ export {
   BookingDays,
   type BookingDaysProps,
 } from './booking-days/booking-days.tsx';
+export { BookingSteps, type BookingStepsProps } from './booking-steps/booking-steps.tsx';
+export {
+  type BookingHoldPhase,
+  BookingSummary,
+  type BookingSummaryProps,
+} from './booking-summary/booking-summary.tsx';
 export { DoctorCard, type DoctorCardProps } from './doctor-card/doctor-card.tsx';
 export { MapBox, type MapBoxProps } from './map-box/map-box.tsx';
 export { PaperRow, type PaperRowProps, type PaperState } from './paper-row/paper-row.tsx';

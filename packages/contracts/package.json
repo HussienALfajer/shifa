@@ -7,6 +7,8 @@
     ".": "./src/index.ts",
     "./fold-arabic": "./src/fold-arabic.ts",
     "./name-key": "./src/name-key.ts",
+    "./patient-name": "./src/patient-name.ts",
+    "./phone": "./src/phone.ts",
     "./voice": "./src/voice.ts",
     "./name-search-vectors.json": "./vectors/name-search-vectors.json",
     "./openapi.json": "./generated/openapi.json"

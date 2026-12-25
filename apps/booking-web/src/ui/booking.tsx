@@ -1,10 +1,10 @@
-// What can be booked with the doctor in the branch (slice A-11a-03, drawing `A11Doctor`): times, today's
-// number, or why there is none and whom to call.
+// What can be booked with the doctor in the branch (slices A-11a-03, A-11a-05, drawing `A11Doctor`): times
+// and today's number, each a link into the booking, or why there is none and whom to call.
 import type { NextFree, PublicDoctorPage } from '@shifa/contracts';
 import { Badge, Callout, cn, TimeButton } from '@shifa/ui/server';
 import type { ReactNode } from 'react';
+import { bookHref } from '../lib/links.ts';
 import { clockOf } from '../lib/load.ts';
-import { phoneIn } from '../lib/say.ts';
 import { ltr, text } from '../lib/text.ts';
 import {
   type Clock,
@@ -17,7 +17,7 @@ import {
   shortDate,
   whenLine,
 } from '../lib/time.ts';
-import { CallButton, Card, callHref, H2, LinkButton } from './parts.tsx';
+import { CallButton, Card, H2, LinkButton } from './parts.tsx';
 
 /** As drawn: the two nearest days, three times each. */
 const DAYS = 2;
@@ -44,6 +44,7 @@ export function Booking({ page, phone, name, others }: BookingProps) {
   }
   const clock = clockOf(branch.timeZone);
   const today = dateIn(clock.zone, clock.now);
+  const book = { doctor: doctor.slug, branch: branch.slug };
   if (next === null) {
     return (
       <Card>
@@ -70,12 +71,16 @@ export function Booking({ page, phone, name, others }: BookingProps) {
                 </span>
                 <div className="site-times grid gap-2">
                   {day.times.slice(0, TIMES).map((at) => (
-                    <TimeButton key={at} time={clockIn(clock.zone, new Date(at))} />
+                    <TimeButton
+                      key={at}
+                      time={clockIn(clock.zone, new Date(at))}
+                      href={bookHref({ ...book, at })}
+                    />
                   ))}
                 </div>
               </div>
             ))}
-          <Book phone={phone} icon="calendar-plus">
+          <Book href={bookHref(book)} icon="calendar-plus">
             {text('bookAppointment')}
           </Book>
         </Card>
@@ -89,7 +94,7 @@ export function Booking({ page, phone, name, others }: BookingProps) {
           </div>
           <Numbers clock={clock} next={next} />
           <p className="m-0 text-caption leading-body text-text-muted">{text('queueNote')}</p>
-          <Book phone={phone} icon="users">
+          <Book href={bookHref({ ...book, queue: queueOf(next) })} icon="users">
             {text('takeNumber')}
           </Book>
         </Card>
@@ -148,25 +153,24 @@ function Row({ phone, others = false }: { phone: string | null; others?: boolean
   );
 }
 
-/** Until A-11a-05 the clinic takes the booking by phone. */
+const queueOf = ({ date, shiftId }: NextFree) =>
+  date === undefined || shiftId === undefined ? undefined : { date, shiftId };
+
 function Book({
-  phone,
+  href,
   icon,
   children,
 }: {
-  phone: string | null;
+  href: string;
   icon: 'calendar-plus' | 'users';
   children: ReactNode;
 }) {
-  if (phone === null) return null;
   return (
     <>
-      <LinkButton href={callHref(phone)} icon={icon} variant="primary" size="lg" wide>
+      <LinkButton href={href} icon={icon} variant="primary" size="lg" wide>
         {children}
       </LinkButton>
-      <span className="text-caption leading-body text-text-muted">
-        {text('bookByPhone', { phone: phoneIn(phone) })}
-      </span>
+      <span className="text-caption leading-body text-text-muted">{text('bookFree')}</span>
     </>
   );
 }

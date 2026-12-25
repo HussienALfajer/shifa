@@ -14,8 +14,8 @@ import { familyOf } from './family.ts';
 import { loadFields } from './fields/field-store.ts';
 import { chartFieldsOf } from './fields/field-values.ts';
 import { chartNoShows } from './no-shows.ts';
-import { madeOnline } from './online-charts.ts';
-import { type Viewer, viewerOf, visibleChart } from './visibility.ts';
+import { madeOnline, similarCharts } from './online-charts.ts';
+import { type Viewer, viewerOf, visibleChart, visibleIds } from './visibility.ts';
 
 export type ChartRow = typeof patient.$inferSelect;
 
@@ -126,7 +126,7 @@ export async function staleError(tx: Tx, row: ChartRow): Promise<ApiError> {
  */
 export interface MemberAccess {
   roles: readonly string[];
-  holds: { manage: boolean; archive: boolean; merge: boolean; readLog: boolean };
+  holds: { manage: boolean; archive: boolean; merge: boolean; readLog: boolean; requests: boolean };
   grantId: string | null;
 }
 
@@ -191,6 +191,19 @@ async function leadsTo(
   return null;
 }
 
+/** The chart an online one looks like, for who answers requests and may see it. */
+async function similarOf(
+  tx: Tx,
+  id: string,
+  { access, viewer }: ChartReader,
+): Promise<Pick<PatientChart, 'similar'>> {
+  if (!access.holds.requests) return {};
+  const found = (await similarCharts(tx, [id])).get(id);
+  if (!found || !(await visibleIds(tx, viewer, [found.patientId])).has(found.patientId)) return {};
+  const noShows = (await chartNoShows(tx, [found.patientId])).get(found.patientId) ?? 0;
+  return { similar: { ...found, noShows } };
+}
+
 /** The chart's summary, read in `tx`: the custom fields `reader`'s roles may view (A-03-06). */
 export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Promise<PatientChart> {
   const names = await namesOf(
@@ -249,6 +262,7 @@ export async function chartView(tx: Tx, row: ChartRow, reader: ChartReader): Pro
             byName: names.get(row.onlineBlockedBy ?? '') ?? null,
           },
     noShowCount: (await chartNoShows(tx, [row.id])).get(row.id) ?? 0,
+    ...(await similarOf(tx, row.id, reader)),
   };
 }
 

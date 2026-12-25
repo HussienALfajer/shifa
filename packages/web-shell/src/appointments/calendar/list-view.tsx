@@ -5,17 +5,24 @@
 // status with the ticket number, «حضر» on today's rows for `queue.manage`, the ticket's reprint;
 // a row with controls opens its detail from «تفاصيل موعد …» (a row with controls is no link).
 import type { Schemas } from '@shifa/api-client-ts';
-import type { BookingHue, RecordListItem, RecordListTool } from '@shifa/ui';
+import type { BookingHue, RecordListDetail, RecordListItem, RecordListTool } from '@shifa/ui';
 import { cn, RecordList } from '@shifa/ui';
 import { REPLY_MARK } from '../../messaging/replies/reply-box.tsx';
 import { useMessagingText } from '../../messaging/text.ts';
 import type { Arrival } from '../../queue/use-arrival.tsx';
 import type { CalendarCard } from '../data.ts';
 import { hueOf, statusLook } from '../status.ts';
-import { type AppointmentText, joined, SOURCE_WORD, useAppointmentText } from '../text.ts';
+import {
+  type AppointmentText,
+  isOnline,
+  joined,
+  SOURCE_WORD,
+  useAppointmentText,
+} from '../text.ts';
 import { wallClock } from '../time.ts';
 
 type Status = CalendarCard['status'];
+type OnlineHold = Schemas['OnlineHold'];
 const ARRIVED: ReadonlySet<Status> = new Set(['waiting', 'in_room', 'done']);
 const NOT_ARRIVED: ReadonlySet<Status> = new Set(['booked', 'confirmed']);
 
@@ -36,6 +43,21 @@ function arrivalCell(
     : text('listArrivedNoEta', { time });
 }
 
+/** Booked online, waiting for the clinic, its chart like another one (A-11a-05). */
+function onlineMarks(
+  text: AppointmentText,
+  c: Pick<CalendarCard, 'source' | 'similar' | 'approval'>,
+): RecordListDetail[] {
+  return [
+    ...(isOnline(c.source)
+      ? [{ badge: text(SOURCE_WORD[c.source]), tone: 'outline' as const }]
+      : []),
+    // A mark, not a word after the type, where the narrow column cut it.
+    ...(c.approval === null ? [] : [{ badge: text('awaitsMark'), tone: 'info' as const }]),
+    ...(c.similar === true ? [{ badge: text('similarMark'), tone: 'warning' as const }] : []),
+  ];
+}
+
 /** The status badge, with the ticket number once arrived («في الانتظار · 14»). */
 function statusWord(text: AppointmentText, status: Status, number: number | null): string {
   const word = text(statusLook(status).word);
@@ -46,11 +68,14 @@ export function ListView({
   day,
   onOpen,
   arrival,
+  onBookHeld,
 }: {
   day: Schemas['CalendarDay'];
   onOpen: (id: string) => void;
   /** `queue.manage`: «حضر» and the reprint; null without it. */
   arrival: Arrival | null;
+  /** Books a time held online for a patient of the clinic; null without the right to. */
+  onBookHeld: ((held: OnlineHold) => void) | null;
 }) {
   const text = useAppointmentText();
   const messaging = useMessagingText();
@@ -60,9 +85,15 @@ export function ListView({
     .sort((a, b) => a.start.localeCompare(b.start));
 
   /** «حضر», the reprint and the way to the detail of a row, by its status today. */
-  const controls = (id: string, name: string, status: Status) => {
+  const controls = (
+    id: string,
+    name: string,
+    status: Status,
+    approval: CalendarCard['approval'],
+  ) => {
     const action =
-      arrival && day.today && NOT_ARRIVED.has(status)
+      // Nobody answered the request yet: its patient cannot be received.
+      arrival && day.today && NOT_ARRIVED.has(status) && approval === null
         ? {
             label: text('arrive'),
             variant: 'secondary' as const,
@@ -101,7 +132,7 @@ export function ListView({
       id: c.id,
       title: name,
       avatarName: name,
-      ...controls(c.id, name, c.status),
+      ...controls(c.id, name, c.status, c.approval),
       details: [
         {
           badge:
@@ -115,7 +146,8 @@ export function ListView({
           : [{ badge: messaging(REPLY_MARK[c.reply].word), tone: REPLY_MARK[c.reply].tone }]),
         ...(c.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : []),
         { text: text('fileNumber', { number: c.patient.fileNumber }) },
-        { text: text(SOURCE_WORD[c.source]) },
+        ...(isOnline(c.source) ? [] : [{ text: text(SOURCE_WORD[c.source]) }]),
+        ...onlineMarks(text, c),
       ],
       cells: [
         { text: wallClock(c.start, zone), kind: 'number' },
@@ -133,6 +165,38 @@ export function ListView({
       ],
     };
   };
+  const doctorName = new Map(day.doctors.map((d) => [d.memberId, d.name]));
+  const held = (h: OnlineHold): RecordListItem => {
+    const doctor = doctorName.get(h.doctorId) ?? '';
+    const time = wallClock(h.startsAt, zone);
+    return {
+      id: `held-${h.doctorId}-${h.startsAt}`,
+      title: text('heldTitle'),
+      icon: 'clock',
+      dim: true,
+      ...(onBookHeld === null
+        ? {}
+        : {
+            action: {
+              label: text('heldBook'),
+              variant: 'ghost' as const,
+              onClick: () => {
+                onBookHeld(h);
+              },
+            },
+          }),
+      cells: [
+        { text: time, kind: 'number' },
+        { text: doctor },
+        { text: h.endsAt === null ? text('queueLabel') : '—' },
+        { text: text('heldUntil', { time: wallClock(h.until, zone) }) },
+      ],
+    };
+  };
+  const rows = [
+    ...cards.map((c) => ({ at: c.start, row: item(c) })),
+    ...day.holds.map((h) => ({ at: h.startsAt, row: held(h) })),
+  ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   const columns = [
     { header: text('colTime'), weight: 0.9 },
     { header: text('colDoctor'), weight: 1 },
@@ -160,15 +224,18 @@ export function ListView({
         <span>{text('listConfirmed', { count: confirmed })}</span>
         <span>{text('listExtra', { count: extra })}</span>
       </p>
-      {cards.length > 0 && (
+      {rows.length > 0 && (
         <RecordList
           aria-label={text('slotGroup')}
           layout="table"
           titleHeader={text('colPatient')}
           columns={columns}
-          items={cards.map(item)}
+          items={rows.map((r) => r.row)}
           onOpen={open}
         />
+      )}
+      {day.holds.length > 0 && onBookHeld !== null && (
+        <p className="m-0 text-caption leading-body text-text-muted">{text('heldNote')}</p>
       )}
       {queues.map(({ q, doctor }) => {
         const label = text('queueGroup', { start: q.start, end: q.end, doctor: doctor.name });
@@ -184,11 +251,12 @@ export function ListView({
               id: n.appointmentId,
               title: n.patientName,
               avatarName: n.patientName,
-              ...controls(n.appointmentId, n.patientName, n.status),
+              ...controls(n.appointmentId, n.patientName, n.status, n.approval),
               details: [
                 { badge: statusWord(text, n.status, n.number), tone: statusLook(n.status).tone },
                 ...(n.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : []),
                 ...(n.source === 'walk_in' ? [{ text: text(SOURCE_WORD[n.source]) }] : []),
+                ...onlineMarks(text, n),
               ],
               cells: [
                 {

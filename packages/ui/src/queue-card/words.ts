@@ -118,6 +118,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'رد غير محدد';
         case 'confirmed-whatsapp':
           return 'مؤكد · واتساب';
+        case 'online':
+          return m.source === 'web' ? 'ويب' : 'تطبيق';
+        case 'similar':
+          return 'ملف مشابه';
+        case 'awaiting-approval':
+          return 'ينتظر موافقتك';
       }
     },
   },
@@ -194,6 +200,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'Unclear reply';
         case 'confirmed-whatsapp':
           return 'Confirmed · WhatsApp';
+        case 'online':
+          return m.source === 'web' ? 'Web' : 'App';
+        case 'similar':
+          return 'Similar file';
+        case 'awaiting-approval':
+          return 'Awaits your approval';
       }
     },
   },

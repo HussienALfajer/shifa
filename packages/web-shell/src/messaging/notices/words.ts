@@ -37,6 +37,7 @@ export type NoticePlace =
   | 'appointment'
   | 'calendar'
   | 'queue'
+  | 'requests'
   | 'tasks'
   | 'whatsapp'
   | 'verification';
@@ -94,6 +95,8 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
   }
   const [one, many] = ABOUT[kind];
   const reply = kind === 'cancel_request' || kind === 'unclear_reply' || kind === 'late_reply';
+  // A request is answered on its page, alone or not (A-11a-05).
+  const asks = kind === 'booking_request';
   const alone = subject !== null && subject.appointmentId !== null;
   const doctor = subject?.doctorName ?? null;
   const startsAt = subject?.startsAt ?? null;
@@ -110,8 +113,16 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       ? text(one, { name: subject.patientName ?? text('nameHidden') })
       : text(many, { count }),
     detail: handledBy === null ? about : text('bellHandled', { name: handledBy }),
-    place: alone ? 'appointment' : reply ? 'queue' : 'calendar',
-    link: text(alone ? 'bellOpenAppointment' : reply ? 'bellOpenQueue' : 'bellOpenCalendar'),
+    place: asks ? 'requests' : alone ? 'appointment' : reply ? 'queue' : 'calendar',
+    link: text(
+      asks
+        ? 'bellOpenRequests'
+        : alone
+          ? 'bellOpenAppointment'
+          : reply
+            ? 'bellOpenQueue'
+            : 'bellOpenCalendar',
+    ),
   };
 }
 

@@ -32,6 +32,7 @@ CalendarCard _$CalendarCardFromJson(Map<String, dynamic> json) => CalendarCard(
   status: $enumDecode(_$AppointmentStatusEnumMap, json['status']),
   type: AppointmentTypeRef.fromJson(json['type'] as Map<String, dynamic>),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
+  similar: json['similar'] as bool?,
 );
 
 Map<String, dynamic> _$CalendarCardToJson(CalendarCard instance) =>
@@ -47,6 +48,7 @@ Map<String, dynamic> _$CalendarCardToJson(CalendarCard instance) =>
       'queue': instance.queue,
       'reply': instance.reply,
       'room': instance.room,
+      'similar': ?instance.similar,
       'source': instance.source,
       'start': instance.start.toIso8601String(),
       'status': instance.status,
