@@ -948,6 +948,7 @@
   "permBillingRefund": "استرداد مبلغ",
   "permBillingVoid": "إلغاء فاتورة صادرة",
   "permDocumentsPrint": "طباعة الوصفات والتقارير",
+  "permClinicalRelease": "اختيار ما يراه المريض في التطبيق",
   "permReportsFinance": "التقارير المالية للعيادة",
   "permReportsExport": "تصدير التقارير إلى ملفات",
   "permCommissionsPay": "دفع حصص الأطباء",

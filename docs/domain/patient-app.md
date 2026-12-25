@@ -78,7 +78,7 @@ Related: [messaging and verification](messaging-and-verification.md) · [schedul
 - `person` and `dependent_link`: the global account and family profiles (see platform doc).
 - `device`: FCM token and notification permission.
 - `favourite`: patient → practitioner.
-- `released_item`: a pointer to a clinic document released to the patient, with its release time.
+- `patient_release`, `patient_release_version`: what the clinic lets the patient see of a document, an attachment or a visit's summary, and each version of it (A-11b-03).
 - `self_reported_health`: patient-entered basics, with consent flags.
 - `queue_status_token`: an unguessable token behind the ticket QR, valid for that day only.
 

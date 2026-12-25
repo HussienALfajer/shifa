@@ -16,6 +16,7 @@ class IssuePrescriptionRequest {
     required this.expectVersion,
     required this.medicationLineIds,
     required this.signing,
+    this.showInApp,
   });
 
   factory IssuePrescriptionRequest.fromJson(Map<String, Object?> json) =>
@@ -25,6 +26,8 @@ class IssuePrescriptionRequest {
   final bool diagnosis;
   final int expectVersion;
   final List<String> medicationLineIds;
+  @JsonKey(includeIfNull: false)
+  final bool? showInApp;
   final SigningChoice signing;
 
   Map<String, Object?> toJson() => _$IssuePrescriptionRequestToJson(this);

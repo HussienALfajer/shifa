@@ -80,7 +80,8 @@ export const readableVisit = async (tx: Tx, who: ClinicalWho, id: string) =>
 export const readableByAppointment = async (tx: Tx, who: ClinicalWho, appointmentId: string) =>
   readable(tx, who, await visitOfAppointment(tx, appointmentId));
 
-const ownWritable = (who: ClinicalWho, { row, me }: ReadableVisit): boolean =>
+/** Whether the visit is the member's own to write. */
+export const ownWritable = (who: ClinicalWho, { row, me }: ReadableVisit): boolean =>
   mayWrite(who, row.branchId) && me !== null && me === row.doctorMemberId;
 
 /** 403 unless the visit is the member's own to write. */

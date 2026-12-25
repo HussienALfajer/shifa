@@ -118,6 +118,7 @@ import {
   receiptLineCase,
   receiptPrintCase,
 } from './receipt.ts';
+import { patientAppSetupCase, patientReleaseCase, patientReleaseVersionCase } from './releases.ts';
 import { planBundleApplicationCase, planBundleCase, reportDraftCase } from './reports.ts';
 import { roleAssignmentCase } from './role-assignment.ts';
 import {
@@ -287,6 +288,9 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   storedFileCase,
   attachmentCase,
   cashMovementPhotoCase,
+  patientReleaseCase,
+  patientReleaseVersionCase,
+  patientAppSetupCase,
   publicPageCase,
   doctorListingCase,
   onlineRuleCase,

@@ -39,6 +39,8 @@ import { HistoryService } from './history.service.ts';
 import { ALLERGEN_LISTS } from './history-input.ts';
 import { IssuingService } from './issuing.service.ts';
 import { NoteService } from './note.service.ts';
+import { PATIENT_APP_SINCE, PatientApp } from './patient-app.ts';
+import { PatientAppSettingsService } from './patient-app-settings.service.ts';
 import { PhrasesController } from './phrases.controller.ts';
 import { PHRASE_LISTS, PhrasesService } from './phrases.service.ts';
 import { PrescriptionsController, RxTemplatesController } from './prescriptions.controller.ts';
@@ -46,6 +48,9 @@ import { PrescriptionsService } from './prescriptions.service.ts';
 import { PrintingService } from './printing.service.ts';
 import { PrintsController } from './prints.controller.ts';
 import { ProblemsService } from './problems.service.ts';
+import { IssueRelease } from './release-views.ts';
+import { PatientAppSettingsController, ReleasesController } from './releases.controller.ts';
+import { ReleasesService } from './releases.service.ts';
 import { ReportAddresseesController, ReportsController } from './reports.controller.ts';
 import { ReportsService } from './reports.service.ts';
 import { AllergyChecks } from './rx-safety.ts';
@@ -72,14 +77,17 @@ type Import = NonNullable<ModuleMetadata['imports']>[number];
 export class ClinicalModule {
   /**
    * `identity`: the registered IdentityModule (CLOCK, ClinicalHashKey). `content`: the versions of
-   * the platform's clinical lists, production's by default (tests add their own).
+   * the platform's clinical lists, production's by default (tests add their own). `patientAppSince`:
+   * the day the patient app goes live; unset until A-11b-04, so nothing appears by itself.
    */
   static register({
     identity,
     content = PUBLISHED_CONTENT,
+    patientAppSince,
   }: {
     identity: Import;
     content?: ClinicalContent | undefined;
+    patientAppSince?: string | undefined;
   }): DynamicModule {
     return {
       module: ClinicalModule,
@@ -107,6 +115,8 @@ export class ClinicalModule {
         ReportAddresseesController,
         BundlesController,
         VisitBundlesController,
+        ReleasesController,
+        PatientAppSettingsController,
       ],
       providers: [
         VisitsService,
@@ -139,6 +149,11 @@ export class ClinicalModule {
         ReportsService,
         BundlesService,
         VisitBundlesService,
+        PatientApp,
+        PatientAppSettingsService,
+        IssueRelease,
+        ReleasesService,
+        { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
         { provide: DIAGNOSIS_LISTS, useValue: content.diagnoses },

@@ -6,7 +6,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AddReportRequest,
   DOCUMENT_PRINT_RULES,
-  type DocumentHead,
+  type IssuedDocument,
   type IssueReportRequest,
   PRESCRIPTION_RULES,
   type ReportAddressees,
@@ -32,10 +32,11 @@ import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { writeDocument } from './document-issue.ts';
 import { branchZone, DocumentPictures, picturesNow } from './document-paper.ts';
 import { DocumentPdfs } from './document-pdfs.ts';
-import { documentHead, findDocument } from './documents-store.ts';
+import { findDocument } from './documents-store.ts';
 import { activeHistory, lockHistory } from './history-store.ts';
 import { documentIssued } from './prescription-writes.ts';
 import { readsInChart } from './print-access.ts';
+import { assertMayTick, IssueRelease, releasedDocument, tickedOtherwise } from './release-views.ts';
 import { answersFor, saysTheSame } from './report-answers.ts';
 import { prefillOf, sawAllergies, startingAnswers } from './report-facts.ts';
 import {
@@ -80,6 +81,7 @@ export class ReportsService {
     @Inject(StoredFiles) readonly files: StoredFiles,
     @Inject(DocumentPictures) private readonly pictures: DocumentPictures,
     @Inject(DocumentPdfs) private readonly pdfs: DocumentPdfs,
+    @Inject(IssueRelease) private readonly release: IssueRelease,
   ) {
     const windowMs = 60_000;
     this.#issues = new MemberLimit({ max: PRESCRIPTION_RULES.issuesPerMinute, windowMs }, clock);
@@ -205,6 +207,7 @@ export class ReportsService {
           timeZone,
         },
         signing: { default: signer.signing, imageAvailable: signer.signature !== null },
+        ...(await this.release.offer(tx, row.kind, this.clock.now())),
       };
       return {
         answer: { answer, wanted: picturesNow(frozen, signer) },
@@ -268,11 +271,13 @@ export class ReportsService {
     id: string,
     body: IssueReportRequest,
     requestId: string,
-  ): Promise<DocumentHead> {
+  ): Promise<IssuedDocument> {
     if (!this.#issues.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const { tenantId, userId } = who.scope;
-    const { commandId, expectVersion, signing, seen } = body;
-    const hash = this.hashes.of([expectVersion, signing, seen ?? null]);
+    const { commandId, expectVersion, signing, seen, showInApp } = body;
+    const sent = [expectVersion, signing, seen ?? null];
+    // Without the tick a command keeps the hash it had before there was one.
+    const hash = this.hashes.of(showInApp === undefined ? sent : [...sent, showInApp]);
     const head = await settledReport(this.tenants, who, requestId, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
       const held = await heldReport(tx, who, id);
@@ -291,9 +296,13 @@ export class ReportsService {
         if (!command && row.version !== expectVersion + 1) throw documentIssued(row.documentId);
         const issued = await findDocument(tx, row.documentId);
         if (!issued) throw new Error('an issued report without its document');
-        return { answer: await documentHead(tx, who, row.memberId, issued), held };
+        const answer = await releasedDocument(tx, who, row.memberId, issued, chart.state);
+        // Nor is one shown otherwise than it is now ticked: its doctor sees it as it is.
+        if (!command && tickedOtherwise(answer, showInApp)) throw documentIssued(row.documentId);
+        return { answer, held };
       }
       assertActive(chart);
+      assertMayTick(who, row.branchId, showInApp);
       // An allergy being recorded now is either seen here or waits for this issue.
       await lockHistory(tx, chart.id);
       const report = await reportView(tx, this, who, held);
@@ -320,7 +329,8 @@ export class ReportsService {
       });
       const document = await findDocument(tx, documentId);
       if (!document) throw new Error('a report issued and not found');
-      return { answer: await documentHead(tx, who, row.memberId, document), held };
+      const answer = await releasedDocument(tx, who, row.memberId, document, chart.state);
+      return { answer, held };
     });
     this.pdfs.nudge(who.scope);
     return head;
@@ -332,7 +342,7 @@ export class ReportsService {
     who: ClinicalWho,
     held: HeldReport,
     report: ReportDraft,
-    { signing }: IssueReportRequest,
+    { signing, showInApp }: IssueReportRequest,
     requestId: string,
   ): Promise<string> {
     const { row, chart } = held;
@@ -346,6 +356,8 @@ export class ReportsService {
       doctorMemberId: row.memberId,
       replacesDocumentId,
     });
+    const released = { ...actor, patientId: row.patientId };
+    await this.release.issued(tx, released, { documentId: id, kind }, showInApp);
     await touchReport(tx, actor, row.id, { state: 'issued', documentId: id });
     await auditReport(tx, actor, 'clinical.document_issued', id, {
       patientId: chart.id,

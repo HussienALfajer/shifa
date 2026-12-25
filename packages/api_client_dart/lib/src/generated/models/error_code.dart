@@ -433,6 +433,10 @@ enum ErrorCode {
   bundleChanged('bundle_changed'),
   @JsonValue('changed_since')
   changedSince('changed_since'),
+  @JsonValue('not_signed')
+  notSigned('not_signed'),
+  @JsonValue('file_hidden')
+  fileHidden('file_hidden'),
   @JsonValue('not_ready')
   notReady('not_ready'),
   @JsonValue('address_taken')

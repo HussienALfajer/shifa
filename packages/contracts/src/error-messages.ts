@@ -181,6 +181,8 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   bundle_changed: 'The bundle was changed since it was read',
   changed_since: 'Something the bundle added was changed since',
   event_locked: 'Patients are always told of a moved or cancelled appointment',
+  not_signed: 'The summary is prepared from a signed visit',
+  file_hidden: 'The file is hidden in the chart',
   taken: 'Another member is sending this',
   task_closed: 'The task is closed',
   reply_handled: 'Someone dealt with this reply already',

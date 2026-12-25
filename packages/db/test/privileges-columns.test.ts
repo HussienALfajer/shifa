@@ -7,7 +7,11 @@ import { describe, expect, it } from 'vitest';
 import { TABLE_CLASSIFICATION } from '../src/schema/classification.ts';
 import { ensureWorkerDatabase, ownerDb } from '../test-harness/index.ts';
 import { type Catalog, checkRlsPresence } from './architecture/rls-presence.ts';
-import { EXPORT_COLUMN_GRANTS, MESSAGING_COLUMN_GRANTS } from './privileges.expected.ts';
+import {
+  EXPORT_COLUMN_GRANTS,
+  MESSAGING_COLUMN_GRANTS,
+  RELEASE_COLUMN_GRANTS,
+} from './privileges.expected.ts';
 import { PUBLIC_COLUMN_GRANTS } from './privileges.public.ts';
 
 /** `role table.column PRIV`, sorted: every column-level grant to an application role. */
@@ -334,6 +338,7 @@ describe('column-level grants', () => {
         ...EXPECTED_COLUMN_GRANTS,
         ...MESSAGING_COLUMN_GRANTS,
         ...PUBLIC_COLUMN_GRANTS,
+        ...RELEASE_COLUMN_GRANTS,
         ...EXPORT_COLUMN_GRANTS,
       ].sort(),
     );
