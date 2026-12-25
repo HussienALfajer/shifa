@@ -160,9 +160,10 @@ describe('verifySteps', () => {
     // the step (scripts/lib/e2e.mjs); full mode always runs them.
     assert.ok(!names('fast').includes('e2e'));
     assert.ok(verifySteps('fast', { e2e: true }).some((s) => s.name === 'e2e'));
-    assert.deepEqual(names('full').slice(-7), [
+    assert.deepEqual(names('full').slice(-8), [
       'build',
       'boot',
+      'site-image',
       'ui-browser',
       'ui-storybook',
       'ui-storybook-build',
@@ -180,6 +181,7 @@ describe('verifySteps', () => {
     assert.equal(full['typecheck+lint+test'].requires, 'pub-get');
     assert.deepEqual(full.build.after, ['typecheck+lint+test']);
     assert.equal(full.boot.requires, 'build');
+    assert.equal(full['site-image'].requires, 'build');
   });
 
   it('names only known steps, each declared before the steps that wait for it', () => {

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Status" height=560 subtitle="Empty, uploading, ready, refused, returned, accepted · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  .panel { display: grid; gap: 8px; padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 520px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    [
+      { title: 'ترخيص المزاولة', state: 'missing' },
+      { title: 'شهادة الطب', state: 'uploading', detail: 'يُرفع: 60٪ من 4.2 م.ب' },
+      { title: 'الهوية', state: 'ready', detail: 'صورة · 1.8 م.ب' },
+      { title: 'شهادة الطب', state: 'rejected', detail: 'حجمها 14 م.ب، والحد 10.' },
+      { title: 'ترخيص المزاولة', state: 'returned', detail: 'رقم الترخيص غير مقروء.' },
+      { title: 'الهوية', state: 'accepted', detail: 'صورة · 1.8 م.ب' }
+    ].forEach(function (props) {
+      var at = document.createElement('div');
+      panel.appendChild(at);
+      window.Shifa.mount(at, 'PaperRow', props);
+    });
+  });
+</script>
+</body>
+</html>

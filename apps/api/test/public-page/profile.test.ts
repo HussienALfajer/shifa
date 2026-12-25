@@ -153,6 +153,13 @@ describe('two clinics (criterion 47)', () => {
         [second.clinicId, false],
       ]),
     );
+    // The link to the doctor's own page stands only where they are listed.
+    expect(new Map(clinics.map((c) => [c.clinicId, c.page]))).toEqual(
+      new Map([
+        [w.clinic.clinicId, `http://${HERE}.localhost:5175/dr-1`],
+        [second.clinicId, null],
+      ]),
+    );
     expect(refusal(await publishOf(w, second.owner.cookie, THERE))).toEqual([409, 'not_ready']);
     await agree(w, doctor, second);
     expect((await publishOf(w, second.owner.cookie, THERE)).statusCode).toBe(200);

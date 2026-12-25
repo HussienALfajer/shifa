@@ -35,11 +35,15 @@ export function ageOf(birthDate: string, today: string = damascusDay()): Age {
     : { value: Math.floor(months / 12), unit: 'years' };
 }
 
-/** `+963930012345` → `0930 012 345`; `+905320012345` → `+90 532 001 23 45`; others as given. */
+/**
+ * `+963930012345` → `0930 012 345`, a landline by its city (`021 000 1234`); `+905320012345` →
+ * `+90 532 001 23 45`; others as given.
+ */
 export function nationalPhone(e164: string): string {
   if (e164.startsWith('+963')) {
     const d = `0${e164.slice(4)}`;
-    return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+    const head = d.startsWith('09') ? 4 : 3;
+    return `${d.slice(0, head)} ${d.slice(head, head + 3)} ${d.slice(head + 3)}`;
   }
   if (e164.startsWith('+90') && e164.length === 13) {
     const d = e164.slice(3);

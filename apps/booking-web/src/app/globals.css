@@ -1,0 +1,31 @@
+/* The public site's styles (slice A-11a-03): only the parts the pages draw, so the CSS that travels
+ * inside each page stays small. */
+@import "@shifa/ui/server.css";
+
+@source "../";
+
+/* The page's own measures, as drawn (`pubMain`, `pubCols`, `hours` of the approved boards). */
+@utility site-wide {
+  max-width: calc(var(--shifa-width-140) * 2);
+}
+@utility site-slim {
+  max-width: calc(var(--shifa-width-140) + var(--shifa-space-12));
+}
+@utility site-cols {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  @variant md {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+@utility site-hours {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+@utility site-times {
+  grid-template-columns: repeat(auto-fill, minmax(var(--shifa-width-20), 1fr));
+}
+
+body {
+  margin: 0;
+}

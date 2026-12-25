@@ -26,6 +26,10 @@ import patients from './locales/ar/patients.json' with { type: 'json' };
 import prescriptions from './locales/ar/prescriptions.json' with { type: 'json' };
 // A-08-08: «هوية العيادة والطباعة», «طباعتي» and «أوراق اليوم».
 import printing from './locales/ar/printing.json' with { type: 'json' };
+// A-11a-03: «الصفحة العامة», the poster, «الحجز عبر الإنترنت» and the branch's place.
+import publicPage from './locales/ar/publicPage.json' with { type: 'json' };
+// A-11a-03: the public site's words (apps/booking-web), also in the owner's preview.
+import publicSite from './locales/ar/publicSite.json' with { type: 'json' };
 // A-05-11: the queue screens' words.
 import queue from './locales/ar/queue.json' with { type: 'json' };
 // A-05-15: «إعدادات الدور» and «الشاشات».
@@ -38,6 +42,8 @@ import reports from './locales/ar/reports.json' with { type: 'json' };
 import scheduling from './locales/ar/scheduling.json' with { type: 'json' };
 // A-08-07: «قوالبي وباقاتي», a bundle on a visit, and «أدوية العيادة».
 import templates from './locales/ar/templates.json' with { type: 'json' };
+// A-11a-03: «توثيق حسابي», «ظهوري للمرضى» and admin web's «توثيق الأطباء».
+import verification from './locales/ar/verification.json' with { type: 'json' };
 // A-10-05: «الصوت» and «سجل النداءات».
 import voice from './locales/ar/voice.json' with { type: 'json' };
 // A-10-05: admin web's «حزم الصوت».
@@ -64,12 +70,15 @@ const RESOURCES = {
     patients,
     prescriptions,
     printing,
+    publicPage,
+    publicSite,
     queue,
     queueSetup,
     reporting,
     reports,
     scheduling,
     templates,
+    verification,
     voice,
     voicePacks,
     waitingRoom,
@@ -131,12 +140,15 @@ export function createI18n(): i18n {
       'patients',
       'prescriptions',
       'printing',
+      'publicPage',
+      'publicSite',
       'queue',
       'queueSetup',
       'reporting',
       'reports',
       'scheduling',
       'templates',
+      'verification',
       'voice',
       'voicePacks',
       'waitingRoom',

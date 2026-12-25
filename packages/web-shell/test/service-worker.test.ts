@@ -52,6 +52,11 @@ describe('service worker', () => {
     );
   });
 
+  it('leaves out the map, asked for by one page (A-11a-03)', () => {
+    const map = ['assets/maplibre-draw-abc.js', 'assets/maplibre-gl-worker-abc.mjs'];
+    expect(precacheList([...files, ...map])).toEqual(precacheList(files));
+  });
+
   it('answers navigations and precached files', () => {
     const handles = load(files);
     expect(handles('https://clinic.test/', 'navigate')).toBe(true);

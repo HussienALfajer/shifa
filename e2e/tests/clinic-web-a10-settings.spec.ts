@@ -1,5 +1,5 @@
 // Slice A-10-05: the voice of the waiting room against the built API and a real database (spec A-10
-// criteria 8–11, 24–30, 35–39, 43 as seen on screen), with a pack of tones. The twenty-ninth
+// criteria 8–11, 24–30, 35–39, 43 as seen on screen), with a pack of tones. The thirty-first
 // seeded clinic holds the A-05 world. (1) the owner prepares the rooms before any pack is
 // published; (2) the eighth super admin uploads a pack the machine refuses, then a good one, and
 // hears it by keyboard; (3) publishes it once all it needs is approved; (4) the owner switches the
@@ -67,8 +67,8 @@ test.beforeAll(async ({ browser }) => {
     return context.newPage();
   };
   [owner, doctor, admin] = [await open(), await open(), await open()];
-  const clinic = seeded().clinics[28]?.owner;
-  if (!clinic) throw new Error('the twenty-ninth seeded clinic is missing');
+  const clinic = seeded().clinics[30]?.owner;
+  if (!clinic) throw new Error('the thirty-first seeded clinic is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);
   await enrol(owner);

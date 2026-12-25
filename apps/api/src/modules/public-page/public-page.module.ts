@@ -17,6 +17,7 @@ import { OwnerPageController } from './owner-page.controller.ts';
 import { OwnerPageService } from './owner-page.service.ts';
 import { PublicSiteController } from './public-site.controller.ts';
 import { PublicSiteService } from './public-site.service.ts';
+import { BOOKING_WEB_URL, DEFAULT_BOOKING_WEB_URL } from './site-origin.ts';
 import { PublicTimes } from './times.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -32,11 +33,13 @@ export class PublicPageModule {
     identity,
     entitlements,
     mapTilesPath,
+    bookingWebUrl = DEFAULT_BOOKING_WEB_URL,
   }: {
     platformDb: PlatformDb;
     identity: Import;
     entitlements: Import;
     mapTilesPath?: string | undefined;
+    bookingWebUrl?: string | undefined;
   }): DynamicModule {
     return {
       module: PublicPageModule,
@@ -51,6 +54,7 @@ export class PublicPageModule {
       providers: [
         { provide: PUBLIC_PAGE_PLATFORM_DB, useValue: platformDb },
         { provide: MAP_TILES_PATH, useValue: mapTilesPath ?? null },
+        { provide: BOOKING_WEB_URL, useValue: bookingWebUrl },
         PublishedCopies,
         PublicTimes,
         PublicSiteService,

@@ -25,6 +25,8 @@ export interface Seeded {
   voiceAdmin: SeededPerson;
   /** A ninth super admin, for the A-09-05 journeys: links the platform's number. */
   messagingAdmin: SeededPerson;
+  /** A tenth super admin, for the A-11a-03 journey: verifies a doctor, moves a clinic's address. */
+  verifyAdmin: SeededPerson;
   /** A later super admin, for the A-10-05 voice packs. */
   packsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
@@ -34,6 +36,8 @@ export interface RunUrls {
   clinic: string;
   admin: string;
   api: string;
+  /** The public site's own name; a clinic's page is `<address>.` in front of its host. */
+  site: string;
   /** Superuser URL of the harness database the API runs on (throwaway container). */
   database: string;
   /** Where support/phone.ts acts on a phone with WhatsApp (A-09-05). */

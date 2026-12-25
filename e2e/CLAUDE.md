@@ -1,6 +1,6 @@
 # @shifa/e2e
 
-Playwright journeys against the real backend: the built API on a `@shifa/db` harness database, and `vite preview` of the built `apps/clinic-web` and `apps/admin-web` with `/api` proxied to it.
+Playwright journeys against the real backend: the built API on a `@shifa/db` harness database, and `vite preview` of the built web apps with `/api` proxied to it.
 
 ## Layout
 - `support/global-setup.ts` starts `scripts/backend.ts` with plain Node (Playwright's loader cannot) and hands the URLs and seed to the workers by their environment; closing its stdin stops it.
@@ -11,8 +11,8 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 - `support/phone.ts`: phones that scan and write, on the fake gateways of `scripts/whatsapp.ts`.
 - `support/look.ts`: axe in light and dark; `E2E_SHOTS` adds screenshots, secrets masked. `tests/account-clinics.spec.ts` (A-01-10), `admin-clinic-tabs.spec.ts` (A-02-08), `admin-console.spec.ts` (A-02-09): super admins 3, 5, 6.
 - `tests/team-branches.spec.ts`: super admin 4; 1280, 768, 390 px.
-- `entry-path.spec.ts`: five, shared contexts, in turn: (5) the second super admin enrols, (1)–(4) build on it. `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, then in this order: `a05-board`, `a05-doctor`, `a05-offline`, `a05-after-sync`, `a06-setup`, `a06-pay`, `a06-account`, `a06-drawer`, `a06-offline`, `a07-visit`, `a07-care`, `a07-chart`, `a07-files`, `a07-offline`, `a08-prescription`, `a08-printing`, `a08-bundles`, `a08-reports`, `a12-reports`, `a10-voice`, `a09-messages` (29th; super admin 9), `a10-settings`.
-- Clinic web: `localhost`, admin: `127.0.0.1` (cookies ignore ports).
+- `entry-path.spec.ts`: five, shared contexts, in turn: (5) the second super admin enrols, (1)–(4) build on it. `keyboard-axe.spec.ts`: third seeded owner, keyboard only, axe on each. `smoke.spec.ts`: first super admin, first two clinics. Clinic per `clinic-web-*.spec.ts`: `a03` 5th, `a03-owner` 6th, `a04-settings` 8th, then in this order: `a05-board`, `a05-doctor`, `a05-offline`, `a05-after-sync`, `a06-setup`, `a06-pay`, `a06-account`, `a06-drawer`, `a06-offline`, `a07-visit`, `a07-care`, `a07-chart`, `a07-files`, `a07-offline`, `a08-prescription`, `a08-printing`, `a08-bundles`, `a08-reports`, `a12-reports`, `a10-voice`, `a09-messages` (29th; super admin 9), `public-site-a11` (30th; super admin 10), `a10-settings`.
+- Clinic web: `localhost`, admin: `127.0.0.1`.
 
 ## Rules
 - Synthetic data only. Never log a setup token, a password or a seed value; never write them to a file. Accepted exceptions, throwaway backend and synthetic data only: with `E2E_TRACE=1` (CI) a failed journey's trace keeps `page.evaluate` arguments and cookies, uploaded for 7 days; and Playwright writes `test-results/<test>/error-context.md` for every failure with the page's text (a TOTP key, recovery or proof codes, a setup or member link when it fails on those screens; no setting turns this off), uploaded with the traces. Assert on secrets as booleans, and open token links with `openSecretLink()`, never `page.goto`, so no failure message names them.

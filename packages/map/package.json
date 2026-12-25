@@ -1,0 +1,28 @@
+{
+  "name": "@shifa/map",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The map of a branch: MapLibre on our own tiles, for the public site and the clinic web (ADR-0010, spec A-11a criterion 11).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./points": "./src/points.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.23.1"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "27.6.0",
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}
