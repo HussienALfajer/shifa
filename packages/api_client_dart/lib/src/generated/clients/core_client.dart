@@ -172,6 +172,7 @@ import '../models/delete_empty_visits_request.dart';
 import '../models/deleted_visits.dart';
 import '../models/deletion_plan.dart';
 import '../models/deletion_proof.dart';
+import '../models/deletion_proof_request.dart';
 import '../models/device_key.dart';
 import '../models/device_ref.dart';
 import '../models/diagnosis.dart';
@@ -2427,7 +2428,9 @@ abstract class CoreClient {
 
   /// Prove the account’s own number again, for the deletion alone
   @POST('/patient/account/deletion/proof')
-  Future<PhoneProof> patientDeletionProof();
+  Future<PhoneProof> patientDeletionProof({
+    @Body() required DeletionProofRequest body,
+  });
 
   /// How that proof stands
   @GET('/patient/account/deletion/proof/{id}')

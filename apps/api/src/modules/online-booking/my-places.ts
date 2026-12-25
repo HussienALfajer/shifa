@@ -101,6 +101,37 @@ export class MyPlaces {
     return null;
   }
 
+  /** How many each person of the account has to come in a clinic. */
+  countAhead(accountId: string, clinicId: string, now: Date): Promise<Map<string, number>> {
+    return this.db.withAccountIn(accountId, clinicId, async (tx) => {
+      const rows = await tx
+        .select({
+          id: appointment.id,
+          bookedFor: onlineBooking.personId,
+          onChartOf: chartLink.personId,
+        })
+        .from(appointment)
+        .leftJoin(onlineBooking, eq(onlineBooking.appointmentId, appointment.id))
+        .leftJoin(
+          chartLink,
+          and(eq(chartLink.patientId, appointment.patientId), isNull(chartLink.endedAt)),
+        )
+        .where(
+          and(isNull(appointment.moveOfId), ne(appointment.status, 'cancelled'), toCome(now)),
+        )
+        .orderBy(asc(chartLink.createdAt), asc(chartLink.id));
+      const counts = new Map<string, number>();
+      const seen = new Set<string>();
+      for (const { id, bookedFor, onChartOf } of rows) {
+        const personId = bookedFor ?? onChartOf;
+        if (personId === null || seen.has(id)) continue;
+        seen.add(id);
+        counts.set(personId, (counts.get(personId) ?? 0) + 1);
+      }
+      return counts;
+    });
+  }
+
   /** What is still to come in a clinic, and what was cancelled of it. */
   ahead(
     accountId: string,

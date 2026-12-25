@@ -22,7 +22,7 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { endStrayLinks } from './account-links.ts';
+import { settleMergedLinks } from './account-links.ts';
 import { audit } from './chart-input.ts';
 import {
   type ChartReader,
@@ -139,7 +139,7 @@ export class PatientMergeService {
         .filter((id) => !keptDoctors.has(id))
         .sort();
       const merged = { ...keep, ...identity };
-      await endStrayLinks(tx, { keep, other, merged, now: at });
+      await settleMergedLinks(tx, { scope, requestId, now: at }, { keep, other, merged });
       await runMergeSteps(tx, {
         tenantId: scope.tenantId,
         keepId: keep.id,

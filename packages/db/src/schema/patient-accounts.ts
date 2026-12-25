@@ -159,6 +159,8 @@ export const patientPerson = pgTable(
     version: integer('version').notNull().default(1),
     /** A-11b-04: the holder said themselves who they are (criterion 71): a later change is one. */
     savedAt: at('saved_at'),
+    /** They then said to be somebody else: a chart opens as their own at a reception only. */
+    renamedAt: at('renamed_at'),
     createdAt: createdAt(),
   },
   (t) => [

@@ -7,7 +7,12 @@ part of 'web_deletion_request.dart';
 // **************************************************************************
 
 WebDeletionRequest _$WebDeletionRequestFromJson(Map<String, dynamic> json) =>
-    WebDeletionRequest(phone: json['phone'] as String);
+    WebDeletionRequest(
+      phone: json['phone'] as String,
+      way: $enumDecodeNullable(_$ProofWayEnumMap, json['way']),
+    );
 
 Map<String, dynamic> _$WebDeletionRequestToJson(WebDeletionRequest instance) =>
-    <String, dynamic>{'phone': instance.phone};
+    <String, dynamic>{'phone': instance.phone, 'way': ?instance.way};
+
+const _$ProofWayEnumMap = {ProofWay.reception: 'reception'};

@@ -6,7 +6,6 @@
 // somebody by joining.
 import type { OnlineChartAnswer } from '@shifa/db';
 import {
-  chartLink,
   invoice,
   onlineChart,
   patientCreditEntry,
@@ -15,13 +14,13 @@ import {
   type Tx,
   uploadSession,
 } from '@shifa/db';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
-import { sameHolder } from './account-links.ts';
+import { moveLinks, settleMergedLinks } from './account-links.ts';
 import { audit } from './chart-input.ts';
 import { type ChartRow, findChart, nextStamp } from './charts.ts';
 import { clinicalCountsOf } from './merge-clinical.ts';
-import { joinDoctors, moveAppointments, moveMessages } from './merge-steps.ts';
+import { joinDoctors, moveAppointments, moveMessages, moveSharing } from './merge-steps.ts';
 import { archiveJoined } from './online-charts.ts';
 import { viewerOf } from './visibility.ts';
 
@@ -99,10 +98,10 @@ export async function joinOnlineChart(
   await joinDoctors(tx, merge);
   await moveAppointments(tx, merge);
   await moveMessages(tx, merge);
-  await tx
-    .update(chartLink)
-    .set(sameHolder(online, existing) ? { patientId: existing.id } : { endedAt: now })
-    .where(and(eq(chartLink.patientId, online.id), isNull(chartLink.endedAt)));
+  const actor = { scope, requestId, now };
+  await settleMergedLinks(tx, actor, { keep: existing, other: online, merged: existing });
+  await moveLinks(tx, actor, { from: online.id, to: existing.id });
+  await moveSharing(tx, merge);
   await answer(tx, scope, { id: online.id, answer: 'joined', commandId: of.commandId, now });
   await audit(tx, scope, 'patient.online_joined', online.id, requestId, { into: existing.id });
   await archiveJoined(tx, scope, online, now, requestId);

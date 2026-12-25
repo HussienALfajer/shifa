@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'proof_way.dart';
 import 'sign_in_device.dart';
 
 part 'patient_sign_in_request.g.dart';
@@ -16,6 +17,7 @@ class PatientSignInRequest {
     this.client,
     this.device,
     this.holdId,
+    this.way,
   });
 
   factory PatientSignInRequest.fromJson(Map<String, Object?> json) =>
@@ -29,6 +31,8 @@ class PatientSignInRequest {
   final String? holdId;
   final String phone;
   final int privacyVersion;
+  @JsonKey(includeIfNull: false)
+  final ProofWay? way;
 
   Map<String, Object?> toJson() => _$PatientSignInRequestToJson(this);
 }

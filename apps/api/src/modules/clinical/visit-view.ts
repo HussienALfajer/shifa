@@ -12,7 +12,7 @@ import { entriesByAppointment, findAppointment, namesByUser } from '../appointme
 import { appointmentBranch, todayIn, typeRefs } from '../scheduling/index.ts';
 import { addendaOf } from './addenda-store.ts';
 import { headOf } from './age.ts';
-import { alertsOf, fileOf } from './alerts.ts';
+import { fileOf } from './alerts.ts';
 import type { AttachmentViews } from './attachment-views.ts';
 import { chartAttachments } from './attachments-store.ts';
 import { appliedView, standingApplications } from './bundles-store.ts';
@@ -26,6 +26,7 @@ import { visitPrescriptions } from './prescription-view.ts';
 import { hasReport } from './reports-store.ts';
 import { servicesOf, servicesVersion } from './signing-store.ts';
 import { chartVisits } from './timeline.ts';
+import { alertsWith } from './told-by-patient.ts';
 import { allowedOn, type ClinicalWho, type ReadableVisit, rolesIn } from './visit-access.ts';
 import { isUnwritten, sectionsOf, type VisitRow } from './visit-store.ts';
 import { setsOfVisit, vitalsViews } from './vitals-store.ts';
@@ -140,7 +141,7 @@ export async function visitView(
       byName: signer.get(row.signedBy ?? '') ?? doctor.name,
     },
     addenda,
-    alerts: alertsOf(lists, history, today),
+    alerts: await alertsWith(tx, lists, chart.id, history, today),
     summary: { ...fileOf(lists, history), lastVisit: lastVisit ?? null },
     version: row.version,
     createdAt: row.createdAt.toISOString(),

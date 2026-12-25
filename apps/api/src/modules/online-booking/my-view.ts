@@ -182,7 +182,9 @@ export async function myViews(
     now: Date;
   },
 ): Promise<MyAppointment[]> {
-  const { mines, persons, now } = of;
+  const { persons, now } = of;
+  // Of a person who was removed from the account the clinic alone keeps the appointments.
+  const mines = of.mines.filter((m) => persons.has(m.booking.personId));
   if (mines.length === 0) return [];
   const face = await clinicFace(tx, of.found);
   const types = await typeRefs(

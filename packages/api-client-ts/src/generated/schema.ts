@@ -11255,6 +11255,9 @@ export interface components {
             expiresAt: string;
             state: components["schemas"]["PhoneProofState"];
         };
+        DeletionProofRequest: {
+            way?: components["schemas"]["ProofWay"];
+        };
         /** @enum {string} */
         DeviceBattery: "free" | "restricted" | "unknown";
         /** @enum {string} */
@@ -14373,6 +14376,7 @@ export interface components {
             holdId?: string;
             phone: string;
             privacyVersion: number;
+            way?: components["schemas"]["ProofWay"];
         };
         /** @enum {string} */
         PatientState: "active" | "archived" | "merged";
@@ -14944,6 +14948,8 @@ export interface components {
             onlineBookings: number;
             page: string | null;
         };
+        /** @enum {string} */
+        ProofWay: "reception";
         PublicArea: {
             /** Format: uuid */
             id: string;
@@ -18616,6 +18622,7 @@ export interface components {
         WebDeletionNext: "birth_year" | "reception" | "appointments" | "confirm" | "no_account" | "done";
         WebDeletionRequest: {
             phone: string;
+            way?: components["schemas"]["ProofWay"];
         };
         WeeklyShift: {
             capacity: number | null;
@@ -37489,7 +37496,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletionProofRequest"];
+            };
+        };
         responses: {
             /** @description Created */
             201: {
@@ -37498,6 +37509,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PhoneProof"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Unauthorized */

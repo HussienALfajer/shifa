@@ -11335,6 +11335,15 @@
         ],
         "type": "object"
       },
+      "DeletionProofRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/ProofWay"
+          }
+        },
+        "type": "object"
+      },
       "DeviceBattery": {
         "enum": [
           "free",
@@ -27067,6 +27076,9 @@
             "maximum": 100000,
             "minimum": 1,
             "type": "integer"
+          },
+          "way": {
+            "$ref": "#/components/schemas/ProofWay"
           }
         },
         "required": [
@@ -29750,6 +29762,12 @@
           "onlineBookings"
         ],
         "type": "object"
+      },
+      "ProofWay": {
+        "enum": [
+          "reception"
+        ],
+        "type": "string"
       },
       "PublicArea": {
         "properties": {
@@ -48311,6 +48329,9 @@
             "maxLength": 32,
             "minLength": 1,
             "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/ProofWay"
           }
         },
         "required": [
@@ -71760,6 +71781,16 @@
     "/patient/account/deletion/proof": {
       "post": {
         "operationId": "patientDeletionProof",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionProofRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
@@ -71770,6 +71801,16 @@
               }
             },
             "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
           },
           "401": {
             "content": {

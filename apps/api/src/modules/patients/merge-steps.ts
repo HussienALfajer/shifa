@@ -10,7 +10,8 @@ import type { ChartForeignKey } from '@shifa/db';
 import {
   appointment,
   appointmentEvent,
-  chartLink,
+  chartLinkAttempt,
+  healthSharing,
   invoice,
   message,
   onlineChart,
@@ -21,6 +22,7 @@ import {
   uploadSession,
 } from '@shifa/db';
 import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import { moveLinks } from './account-links.ts';
 import { mergeFieldValues } from './fields/field-merge.ts';
 import {
   moveAttachments,
@@ -247,14 +249,47 @@ const keepOrigin = (): Promise<void> => Promise.resolve();
 const keepReviews = (): Promise<void> => Promise.resolve();
 
 /**
- * Links of patients' accounts (A-11a-04): they go on with the kept chart. Those whose phone or birth
- * year is not the kept chart's were ended before the steps (`endStrayLinks`).
+ * Links of patients' accounts (A-11a-04): they go on with the kept chart. Those that its phone or
+ * birth year does not carry were ended or closed before the steps (`settleMergedLinks`).
  */
-async function moveLinks(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
+const moveAccountLinks = (tx: Tx, merge: MergeContext): Promise<void> =>
+  moveLinks(
+    tx,
+    {
+      scope: { tenantId: merge.tenantId, branchId: null, userId: merge.actorId },
+      requestId: merge.requestId,
+      now: merge.at,
+    },
+    { from: merge.otherId, to: merge.keepId },
+  );
+
+/** Tries to link the other chart (A-11b-04) go on against the kept one, the more of the two. */
+async function moveLinkTries(tx: Tx, { keepId, otherId }: MergeContext): Promise<void> {
+  const rows = await tx
+    .select()
+    .from(chartLinkAttempt)
+    .where(inArray(chartLinkAttempt.patientId, [keepId, otherId]));
+  for (const row of rows.filter((r) => r.patientId === otherId)) {
+    const kept = rows.find((r) => r.patientId === keepId && r.phoneHmac === row.phoneHmac);
+    const drop = kept && (kept.misses < row.misses ? kept : row);
+    if (drop) await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.id, drop.id));
+    if (drop?.id === row.id) continue;
+    await tx
+      .update(chartLinkAttempt)
+      .set({ patientId: keepId })
+      .where(eq(chartLinkAttempt.id, row.id));
+  }
+}
+
+/** Where a person's own health answers go (A-11b-04): to the kept chart, as the history did. */
+export async function moveSharing(
+  tx: Tx,
+  { keepId, otherId }: Pick<MergeContext, 'keepId' | 'otherId'>,
+): Promise<void> {
   await tx
-    .update(chartLink)
+    .update(healthSharing)
     .set({ patientId: keepId })
-    .where(and(eq(chartLink.tenantId, tenantId), eq(chartLink.patientId, otherId)));
+    .where(eq(healthSharing.patientId, otherId));
 }
 
 /**
@@ -295,7 +330,9 @@ export const MERGE_STEPS: readonly MergeStep[] = [
   { constraint: 'clinical_document_from_patient_fk', run: keepOrigin },
   { constraint: 'report_draft_patient_fk', run: moveReports },
   { constraint: 'message_patient_fk', run: moveMessages },
-  { constraint: 'chart_link_patient_fk', run: moveLinks },
+  { constraint: 'chart_link_patient_fk', run: moveAccountLinks },
+  { constraint: 'chart_link_attempt_patient_fk', run: moveLinkTries },
+  { constraint: 'health_sharing_patient_fk', run: moveSharing },
   { constraint: 'online_chart_patient_fk', run: keepOnlineOrigin },
   { constraint: 'online_chart_similar_fk', run: moveSimilar },
 ];

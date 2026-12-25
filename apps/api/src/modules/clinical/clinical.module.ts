@@ -58,6 +58,7 @@ import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
+import { ToldByPatient } from './told-by-patient.ts';
 import { UnbookedFollowUps } from './unbooked-follow-ups-port.ts';
 import { UnsignedService } from './unsigned.service.ts';
 import { VisitBundlesService } from './visit-bundles.service.ts';
@@ -153,6 +154,7 @@ export class ClinicalModule {
         PatientAppSettingsService,
         IssueRelease,
         ReleasesService,
+        ToldByPatient,
         { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
@@ -166,7 +168,13 @@ export class ClinicalModule {
         { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },
         { provide: UNBOOKED_FOLLOW_UPS_PORT, useClass: UnbookedFollowUps },
       ],
-      exports: [VISIT_CHANNELS_PORT, FOLLOW_UP_PORT, VISIT_INVOICES_PORT, UNBOOKED_FOLLOW_UPS_PORT],
+      exports: [
+        VISIT_CHANNELS_PORT,
+        FOLLOW_UP_PORT,
+        VISIT_INVOICES_PORT,
+        UNBOOKED_FOLLOW_UPS_PORT,
+        ToldByPatient,
+      ],
     };
   }
 }

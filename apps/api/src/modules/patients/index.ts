@@ -1,4 +1,22 @@
 // Public surface of the patients module: other code imports from here, never from its files.
+export {
+  type AccountIdentity,
+  adultOn,
+  agrees,
+  type ChartIdentity,
+  endLink,
+  isMinor,
+  type LinkActor,
+  type LinkRow,
+  lastLinksOfChart,
+  linksOfChart,
+  linkTriesOver,
+  openLink,
+  opensAs,
+  openWhy,
+  setFile,
+} from './account-links.ts';
+export { type AppChart, appCharts, chartForLinks, chartsOfPhone } from './app-charts.ts';
 export { type Birth, birthOf, damascusToday } from './birth.ts';
 export {
   type BookedChart,
@@ -48,3 +66,5 @@ export {
 export { PatientsModule } from './patients.module.ts';
 export { chartViewRow, writeChartView } from './reads.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';
+export { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
+export { asciiDigits } from './search.ts';
