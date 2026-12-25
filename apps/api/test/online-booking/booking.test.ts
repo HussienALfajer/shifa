@@ -241,7 +241,7 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
       ),
     );
     const next = await booked(w, p, slot('09:10', day(2)), sameAs(first), by);
-    const chart =(await rowOf(next.id)).patientId;
+    const chart = (await rowOf(next.id)).patientId;
     expect(chart).not.toBe(patientId);
     expect(next.state).toBe('confirmed');
     const links = await db().select().from(chartLink).where(eq(chartLink.accountId, p.accountId));
