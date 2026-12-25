@@ -18,7 +18,7 @@ import {
 import { and, eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clearPassword, userIdByPhone } from './accounts.ts';
+import { clearPassword, forgetPhoneProof, userIdByPhone } from './accounts.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { type ActionBy, OwnerAccounts } from './owner-accounts.service.ts';
 import { AUTH_DB } from './tokens.ts';
@@ -157,6 +157,7 @@ export class MemberAccounts {
     return this.authDb.withUser(userId, async (tx) => {
       if (await sharedIn(tx, userId, tenantId)) throw new ApiError(409, 'account_shared');
       await clearPassword(tx, userId, now);
+      await forgetPhoneProof(tx, userId, now);
       await tx.delete(session).where(eq(session.userId, userId));
       await this.audit.record(
         { event: 'auth.password_reset' },
