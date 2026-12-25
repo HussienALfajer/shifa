@@ -74,7 +74,20 @@ export interface AppDevice {
    * channel off, not seen for 7 days, or the phone of another account than the chart's own.
    */
   silent: boolean;
+  /** It may hear of a follow-up or an installment: the chart's own number, or with its file open. */
+  hearsPrivate: boolean;
 }
+
+/** What only the patient, or who sees their file, hears of. */
+export const PRIVATE_EVENTS: ReadonlySet<MessageEventKey> = new Set(['follow_up', 'installment']);
+
+/** The phones a message of `event` goes to, of those of its chart. */
+export const heardBy = (
+  accounts: ReadonlyMap<string, readonly AppDevice[]>,
+  patientId: string,
+  event: MessageEventKey,
+): AppDevice[] =>
+  (accounts.get(patientId) ?? []).filter((d) => d.hearsPrivate || !PRIVATE_EVENTS.has(event));
 
 /** A chart and the phone its messages go to. */
 export interface AppChartPhone {

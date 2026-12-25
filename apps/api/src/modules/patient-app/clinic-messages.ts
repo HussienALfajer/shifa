@@ -6,7 +6,6 @@
 import {
   type AuthDb,
   chartLink,
-  type MessageEventKey,
   type PatientDb,
   patientDevice,
   patientInbox,
@@ -14,10 +13,14 @@ import {
   tenant,
 } from '@shifa/db';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
-import type { AppChartPhone, AppDevice, InboxMessage, PatientAppPort } from '../messaging/index.ts';
+import {
+  type AppChartPhone,
+  type AppDevice,
+  type InboxMessage,
+  type PatientAppPort,
+  PRIVATE_EVENTS,
+} from '../messaging/index.ts';
 import { reachOf, writeLine } from '../patient-account/index.ts';
-
-const PRIVATE: ReadonlySet<MessageEventKey> = new Set(['follow_up', 'installment']);
 
 type LinkRow = typeof chartLink.$inferSelect;
 
@@ -59,7 +62,7 @@ export class ClinicMessages implements PatientAppPort {
     );
     const phones = new Map(charts.map((c) => [c.patientId, c.phoneE164]));
     const found = new Map<string, AppDevice[]>();
-    for (const { patientId, accountId } of links) {
+    for (const { patientId, accountId, access } of links) {
       const account = reach.get(accountId);
       if (!account) continue;
       const own = account.phoneE164 === phones.get(patientId);
@@ -68,6 +71,7 @@ export class ClinicMessages implements PatientAppPort {
         accountId,
         token,
         silent: silent || !own,
+        hearsPrivate: own || access === 'file',
       }));
       found.set(patientId, [...(found.get(patientId) ?? []), ...devices]);
     }
@@ -86,7 +90,7 @@ export class ClinicMessages implements PatientAppPort {
       const account = reach.get(accountId);
       if (!account) continue;
       const own = account.phoneE164 === of.phoneE164;
-      if (PRIVATE.has(event) && !own && access !== 'file') continue;
+      if (PRIVATE_EVENTS.has(event) && !own && access !== 'file') continue;
       const subject = {
         ...(subjectAt ? { startsAt: (expectedAt ?? subjectAt).toISOString() } : {}),
         ...(queueNumber === null ? {} : { number: queueNumber }),

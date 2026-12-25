@@ -811,7 +811,7 @@
   "verifyUsedText": "يصلح الرمز لمرة واحدة. يطلب المريض رمزًا جديدًا من التطبيق.",
   "verifyAgain": "جرّب رمزًا آخر",
   "verifyPhoneDone": "وُثّق الرقم {phone}.",
-  "verifyPhoneDoneText": "يكمل المريض الآن من هاتفه. سُجّل باسمك في {time}.",
+  "verifyPhoneDoneText": "يكمل المريض من هاتفه. سُجّل باسمك في {time}.",
   "verifyNext": "وثّق رقمًا آخر",
   "verifyDeniedTitle": "توثيق الأرقام للاستقبال",
   "verifyDeniedText": "اطلب من مالك العيادة صلاحية «توثيق رقم المريض».",

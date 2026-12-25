@@ -164,7 +164,9 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
     const followers = told.followers.filter((f) => accountId === null || f.accountId === accountId);
     const reach = await this.pushes.reach(followers.map((f) => f.accountId));
     const about = {
-      subject: appointmentId ? `turn_${appointmentId}` : `${event}_${releaseId ?? row.linkId}`,
+      subject: appointmentId
+        ? `turn_${appointmentId}`
+        : `${event}_${releaseId ?? row.linkId ?? row.id}`,
       endsAt: row.expiresAt,
       ...(appointmentId ? { appointmentId } : {}),
       ...(releaseId ? { paperId: releaseId } : {}),
@@ -175,14 +177,18 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
       // An account that is being deleted hears nothing.
       if (!devices) continue;
       if (event === 'turn_over') {
-        later.push(() => this.pushes.hint(devices, event, about));
+        later.push(() => {
+          this.pushes.hint(devices, event, about);
+        });
         continue;
       }
       const { personId } = follower;
       const line = { ...told.line, sourceId: row.id, event, personId, clinic };
       const id = await this.pushes.line(follower.accountId, line);
       const to = event === 'leave_now' ? devices.filter((d) => d.leaveNow) : devices;
-      later.push(() => this.pushes.tell(to, id, event, about));
+      later.push(() => {
+        this.pushes.tell(to, id, event, about);
+      });
     }
     return later;
   }

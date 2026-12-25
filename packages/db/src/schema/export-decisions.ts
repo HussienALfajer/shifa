@@ -112,6 +112,7 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
       account_id: ACCOUNT_ID,
       person_id: ACCOUNT_ID,
       consent_from: ACCOUNT_ID,
+      phone_hmac: 'a keyed hash of the number the account had, of use to this system alone',
       command_id: COMMAND,
     },
   }),

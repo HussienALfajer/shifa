@@ -21,7 +21,11 @@ import type { Clinic } from '../team/support.ts';
 
 export { db, ok, said };
 
-export type Who = { given: string; father: string | null; family: string };
+export interface Who {
+  given: string;
+  father: string | null;
+  family: string;
+}
 export const LAILA: Who = { given: 'ليلى', father: 'سعيد', family: 'التجريبي' };
 
 /** The desk corrects a chart; a chart like it is acknowledged. */

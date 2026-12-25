@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2ad4b525-dcb8-4b6d-bb8e-660431bae45f",
+  "prevIds": [
+    "bf88cd7a-9290-4997-b13e-790ddf2938c1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "phone_hmac"
+      ],
+      "writes": [
+        "s|col|public.chart_link.phone_hmac",
+        "n|col|public.chart_link.phone_hmac",
+        "e|col|public.chart_link.phone_hmac"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|ck|public.chart_link.chart_link_phone_check",
+        "n|ck|public.chart_link.chart_link_phone_check",
+        "e|ck|public.chart_link.chart_link_phone_check",
+        "n|con|public.chart_link.chart_link_phone_check"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.phone_hmac"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "phone_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_phone_check",
+        "value": "\"phone_hmac\" is null or \"phone_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

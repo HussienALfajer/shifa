@@ -17,6 +17,7 @@ import {
 import { auditEvent, patientAccount } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sessionCookie, signIn as staffSignIn } from '../identity/support.ts';
 import {
   call,
   linkPlatform,
@@ -34,18 +35,21 @@ let push: FakePush;
 let w: MessagingWorld;
 let clinic: Clinic;
 let desk: string;
+let deskPhone: string;
 beforeAll(async () => {
   push = await startFakePush();
   w = await messagingWorld(2028_01_09, push.options);
   await linkPlatform(w);
   clinic = await w.clinic();
-  desk = (await activeMember(w, clinic, [{ role: 'receptionist', branchId: null }])).cookie;
+  const member = await activeMember(w, clinic, [{ role: 'receptionist', branchId: null }]);
+  [desk, deskPhone] = [member.cookie, member.phone];
 }, 180_000);
 afterAll(async () => {
   await w.close();
   await push.close();
 });
 
+const HOUR = 3_600_000;
 const phoneOf = () => new Browser(w.app, 'app');
 /** Asks with `method url body`, and the phone's own message proves it. */
 async function proven(b: Browser, phone: string, url: string, body: Record<string, unknown>) {
@@ -176,22 +180,69 @@ describe('an account on a lost number (criteria 3, 74)', () => {
     app.raw('POST', '/patient/account/recovery', { oldPhone });
   const recovery = async (app: App, id: string) =>
     AccountRecoveryRead.parse(await app.call('GET', `/patient/account/recovery/${id}`));
+  const agreed = async (code: string) =>
+    ok(await paper((await findCode(code)).claimId, LAILA.given, 1984));
+  /** Hours pass here, and nobody of the reception stays signed in so long. */
+  const freshDesk = async () => {
+    desk = sessionCookie(await staffSignIn(w.app, deskPhone));
+  };
 
   it('comes back to the new number by an identity paper', async () => {
     const old = await signIn();
     const me = await old.self();
+    await old.call('DELETE', '/patient/session');
     const app = await signIn();
     const { id, code } = AccountRecovery.parse(ok(await askFor(app, old.phone)));
     expect(await recovery(app, id)).toMatchObject({ state: 'waiting', token: null });
-    ok(await paper((await findCode(code)).claimId, LAILA.given, 1984));
+    await agreed(code);
     const done = await recovery(app, id);
-    expect(done.state).toBe('done');
+    expect(done).toMatchObject({ state: 'done', opensAt: null });
     // The session that asked went with its empty account.
     expect((await app.raw('GET', '/patient/session')).statusCode).toBe(401);
     app.browser.token = done.token ?? undefined;
     expect((await app.persons()).map((p) => p.id)).toEqual([me.id]);
     expect((await accountOf(app.phone)).id).toBe(old.accountId);
+  });
+
+  it('one still open on a phone is told there, waits a day, and opens if nobody used it', async () => {
+    const old = await signIn();
+    await old.self();
+    const token = await reachable(old);
+    w.clock.advanceBy(2 * HOUR);
+    await freshDesk();
+    const app = await signIn();
+    const { id, code } = AccountRecovery.parse(ok(await askFor(app, old.phone)));
+    await agreed(code);
+    const opensAt = new Date(w.clock.now().getTime() + 24 * HOUR).toISOString();
+    expect(await recovery(app, id)).toMatchObject({ state: 'waiting', opensAt, token: null });
+    await w.settled();
+    expect(push.to(token).map((m) => m.data.event)).toEqual(['new_device']);
+    w.clock.advanceBy(24 * HOUR);
+    expect((await recovery(app, id)).state).toBe('done');
     expect((await old.raw('GET', '/patient/session')).statusCode).toBe(401);
+    expect((await accountOf(app.phone)).id).toBe(old.accountId);
+    await freshDesk();
+  });
+
+  it('and stays with its holder when they use it that day, or when nobody comes for it', async () => {
+    const [old, left] = [await signIn(), await signIn()];
+    await old.self();
+    await left.self();
+    w.clock.advanceBy(2 * HOUR);
+    await freshDesk();
+    const [app, late] = [await signIn(), await signIn()];
+    const one = AccountRecovery.parse(ok(await askFor(app, old.phone)));
+    const two = AccountRecovery.parse(ok(await askFor(late, left.phone)));
+    await agreed(one.code);
+    await agreed(two.code);
+    w.clock.advanceBy(3 * HOUR);
+    ok(await old.raw('GET', '/patient/session'));
+    expect(await recovery(app, one.id)).toMatchObject({ state: 'stopped', token: null });
+    w.clock.advanceBy(46 * HOUR);
+    expect((await recovery(late, two.id)).state).toBe('expired');
+    expect((await accountOf(left.phone)).id).toBe(left.accountId);
+    ok(await old.raw('GET', '/patient/session'));
+    await freshDesk();
   });
 
   it('says nothing of a number nobody has, and never drops who is named', async () => {
@@ -216,6 +267,8 @@ describe('a new number (criterion 4)', () => {
 
   it('moves the account once the new phone wrote the words of a change', async () => {
     const app = await signIn();
+    const tablet = await signIn(app.phone);
+    const token = await reachable(tablet);
     const next = w.phone();
     const same = await app.raw('POST', '/patient/phone-change', { phone: app.phone });
     expect(same.statusCode).toBe(400);
@@ -233,6 +286,9 @@ describe('a new number (criterion 4)', () => {
     expect(await changeOf(app, proof.id)).toMatchObject({ moved: true });
     expect((await accountOf(next)).id).toBe(app.accountId);
     ok(await app.raw('GET', '/patient/session'));
+    // Its other phones hear of it.
+    await w.settled();
+    expect(push.to(token).map((m) => m.data.event)).toEqual(['new_device']);
   });
 
   it('says that another account has it only after the proof, and takes it when told to', async () => {

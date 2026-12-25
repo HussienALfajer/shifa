@@ -1,5 +1,4 @@
 // The way through a booking the tests of its states share (slice A-11a-05).
-import type { MyTurn } from '@shifa/contracts';
 import type { Page } from 'playwright';
 import { reads } from './browse.ts';
 import { NAMES } from './fake-api.ts';
@@ -15,28 +14,6 @@ export const known = (world: World) => {
   world.persons = [HOLDER, CHILD];
   world.session = sessionOf(world);
 };
-
-/** The day of an appointment as nobody has arrived yet. */
-export const turnOf = (more: Partial<MyTurn> = {}): MyTurn => ({
-  state: 'before_arrival',
-  now: null,
-  yours: 31,
-  ahead: null,
-  aheadEstimated: false,
-  startsAt: at(0, '23:50'),
-  expectedAt: at(0, '23:55'),
-  delayMinutes: null,
-  room: 'العيادة 2',
-  shiftStartsAt: at(0, '09:00'),
-  delayReason: null,
-  arrival: null,
-  calls: [],
-  leaveAt: null,
-  alerts: { near: null, travelMinutes: null },
-  allowed: [],
-  updatedAt: new Date().toISOString(),
-  ...more,
-});
 
 export async function fillMe(page: Page) {
   await press(page, 'لي');

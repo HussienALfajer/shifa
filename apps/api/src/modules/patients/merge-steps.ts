@@ -22,8 +22,8 @@ import {
   uploadSession,
 } from '@shifa/db';
 import { and, eq, inArray, ne, sql } from 'drizzle-orm';
-import { moveLinks } from './account-links.ts';
 import { mergeFieldValues } from './fields/field-merge.ts';
+import { moveLinks } from './link-changes.ts';
 import {
   moveAttachments,
   moveDocuments,

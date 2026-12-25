@@ -34,9 +34,13 @@ export class IdentityChecks {
         data: {},
       }),
     );
-    await this.claims.decide(id, paper.commandId, { tenantId, userId, requestId }, (accountId) =>
-      this.recoveries.paperAgrees(accountId, paper),
+    const agreed = await this.claims.decide(
+      id,
+      paper.commandId,
+      { tenantId, userId, requestId },
+      (accountId) => this.recoveries.paperAgrees(accountId, paper),
     );
+    if (agreed) await this.recoveries.agreed(agreed);
     return { match: true };
   }
 }

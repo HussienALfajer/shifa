@@ -267,7 +267,7 @@
   "identityNote": "لا نعرض لك الحساب ولا سبب الطلب. نقول فقط إن كان الاسم والسنة يطابقانه.",
   "identityNoMatch": "لا يطابق الاسم والسنة معًا. {count, plural, zero {لا محاولة باقية} one {بقيت محاولة واحدة} two {بقيت محاولتان} few {بقيت {count} محاولات} many {بقيت {count} محاولة} other {بقيت {count} محاولة}}",
   "identityMatchTitle": "تطابقت الهوية.",
-  "identityMatchText": "يكمل المريض الآن من هاتفه.",
+  "identityMatchText": "يكمل المريض من هاتفه.",
   "identityStopTitle": "لم تتطابق الهوية عدة مرات.",
   "identityStopText": "لا يُفتح الحساب بهذا الرمز. تأكد من الهوية، ثم يطلب المريض رمزًا جديدًا غدًا.",
   "identityExpiredTitle": "انتهت مدة الرمز.",

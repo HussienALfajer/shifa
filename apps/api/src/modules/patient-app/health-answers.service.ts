@@ -10,7 +10,7 @@ import type {
   SaveHealth,
   SaveHealthSharing,
 } from '@shifa/contracts';
-import type { PatientDb, HealthAnswer as StoredAnswer } from '@shifa/db';
+import { auditEvent, type PatientDb, type HealthAnswer as StoredAnswer } from '@shifa/db';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -31,6 +31,7 @@ interface TellsIn {
   clinicId: string;
   name: string;
   patientId: string | null;
+  linkId: string;
   on: boolean;
   /** The adult's own account, when their file is open to this one. */
   owner: string | null;
@@ -54,15 +55,25 @@ export class HealthAnswers {
     @Inject(ToldByPatient) private readonly told: ToldByPatient,
   ) {}
 
+  /** An adult's own answers are read by their consent, and the clinic it was given in keeps that. */
   async read({ accountId }: PatientPrincipal, personId: string): Promise<PersonHealth> {
     const own = await this.db.withAccount(accountId, async (tx) => {
       if (!(await personsIn(tx)).some((p) => p.id === personId)) throw new NotFoundException();
       return healthIn(tx, personId);
     });
     const { clinics, unavailable } = await this.#clinicsOf(accountId, personId);
-    const owner = clinics.find((c) => c.owner !== null)?.owner ?? null;
-    if (owner === null) return view(personId, own, { clinics, unavailable, readOnly: false });
-    const theirs = await this.#ofHolder(owner);
+    const by = clinics.find((c) => c.owner !== null);
+    if (!by?.owner) return view(personId, own, { clinics, unavailable, readOnly: false });
+    await this.links.run(by.clinicId, 'patient-health', (tx) =>
+      tx.insert(auditEvent).values({
+        tenantId: by.clinicId,
+        actorId: null,
+        targetId: by.patientId,
+        event: 'patient.health_read',
+        data: { linkId: by.linkId },
+      }),
+    );
+    const theirs = await this.#ofHolder(by.owner);
     return view(personId, theirs, { clinics: [], unavailable, readOnly: true });
   }
 
@@ -75,10 +86,10 @@ export class HealthAnswers {
   ): Promise<PersonHealth> {
     const { accountId } = patient;
     const { clinics } = await this.#writable(accountId, personId);
-    const row = await this.db.withAccount(accountId, async (tx) => {
+    const { row, previous } = await this.db.withAccount(accountId, async (tx) => {
       await lockPeople(tx, accountId);
       const before = await healthIn(tx, personId);
-      if (before?.commandId === body.commandId) return before;
+      if (before?.commandId === body.commandId) return { row: before, previous: undefined };
       if ((before?.version ?? 0) !== body.expectVersion) throw new ApiError(409, 'stale');
       await writeHealth(
         tx,
@@ -92,12 +103,12 @@ export class HealthAnswers {
       );
       const saved = await healthIn(tx, personId);
       if (!saved) throw new Error('health answers not written');
-      return saved;
+      return { row: saved, previous: before };
     });
     for (const { clinicId, on, patientId } of clinics) {
       if (!on || patientId === null) continue;
       await this.links.run(clinicId, requestId, (tx, actor) =>
-        this.told.tell(tx, actor, { accountId, personId, patientId, answers: row }),
+        this.told.tell(tx, actor, { accountId, personId, patientId, answers: row, previous }),
       );
     }
     return this.read(patient, personId);
@@ -172,7 +183,7 @@ export class HealthAnswers {
               )?.accountId ?? null)
             : null,
       }));
-      clinics.push({ clinicId, name, patientId, ...found });
+      clinics.push({ clinicId, name, patientId, linkId: link.row.id, ...found });
     }
     return { clinics, unavailable };
   }

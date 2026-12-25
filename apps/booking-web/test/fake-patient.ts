@@ -165,7 +165,7 @@ export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): 
     changeUntil: at(0, '21:30'),
     movesLeft: 3,
     bring: TYPES[0]?.bring ?? null,
-    allowed: ['move', 'cancel'],
+    allowed: ['move', 'cancel', 'confirm', 'directions'],
     confirmed: null,
     movedByClinic: null,
     unavailable: false,
@@ -290,38 +290,17 @@ const ROUTES: Record<string, Route> = {
     return { status: 204, cookies: ['__Host-shifa.patient=; Path=/; Secure; Max-Age=0'] };
   },
   'POST /patient/bookings/review': (world, place, { body }) => {
-    const {
-      clinic,
-      branch,
-      doctor,
-      type,
-      startsAt,
-      queue,
-      person,
-      fee,
-      changeUntil,
-      decideBy,
-      bring,
-    } = about(world, place, body);
+    const { clinic, branch, doctor, type, ...of } = about(world, place, body);
+    const { startsAt, queue, person, fee, changeUntil, decideBy, bring } = of;
     const arriveBefore =
       queue === null ? new Date(Date.parse(startsAt) - 10 * MINUTE).toISOString() : null;
     const { needsApproval } = world;
     return ok({
-      ...{
-        clinic,
-        branch,
-        doctor,
-        type,
-        startsAt,
-        queue,
-        person,
-        fee,
-        changeUntil,
-        decideBy,
-        bring,
-      },
+      ...{ clinic, branch, doctor, type, startsAt, queue, person, fee },
+      ...{ changeUntil, decideBy, bring },
       needsApproval,
       arriveBefore,
+      askShareHealth: false,
     });
   },
   'POST /patient/bookings': (world, place, { body }) => {

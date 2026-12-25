@@ -41,8 +41,8 @@ function useSignIn(id: string, onRead: (read: PatientSignIn) => Promise<boolean>
   const [read, setRead] = useState<PatientSignIn | null>(null);
   const [gone, setGone] = useState(false);
   const settled = useEffectEvent((next: PatientSignIn) => onRead(next));
-  const over =
-    gone || read?.state === 'expired' || read?.next === 'birth_year' || read?.next === 'restore';
+  const asks = read?.next === 'birth_year' || read?.next === 'restore';
+  const over = gone || read?.state === 'expired' || asks;
   useEffect(() => {
     if (over) return;
     let left = false;
@@ -252,8 +252,10 @@ function BirthYear({
       `/patient/sign-in/${id}/birth-year`,
       body,
     );
-    if (answer.kind === 'ok') setLost(!(await onOpen()));
-    else if (answer.kind === 'lost') setLost(true);
+    if (answer.kind === 'ok') {
+      if (answer.data.next === 'restore') onRead(answer.data);
+      else setLost(!(await onOpen()));
+    } else if (answer.kind === 'lost') setLost(true);
     else if (answer.error.code === 'year_wrong') {
       const attemptsLeft = answer.error.attemptsLeft ?? 0;
       setError(text('birthWrong', { count: attemptsLeft }));

@@ -56,7 +56,7 @@ describe('proving a patient’s phone at reception (A09VerifyPhone)', () => {
     expect(bodiesOf(api, `/patients/phone-claims/${ID(95)}/confirm`)[0]).toMatchObject({
       personPresent: true,
     });
-    expect(main().textContent).toContain('يكمل المريض الآن من هاتفه');
+    expect(main().textContent).toContain('يكمل المريض من هاتفه');
     // The code and the phone stay in the page.
     const kept = `${traces()}\n${api.requested.join('\n')}\n${routerOf().state.location.href}`;
     expect(kept).not.toContain(APP_CODE);

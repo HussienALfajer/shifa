@@ -24,12 +24,18 @@ import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { AUTH_DB, IdentityAudit, IdentityClaims } from '../identity/index.ts';
+import {
+  AUTH_DB,
+  IdentityAudit,
+  type IdentityClaimRow,
+  IdentityClaims,
+} from '../identity/index.ts';
 import { sameName, sameYear } from '../patients/index.ts';
 import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
+import { type RecoveryWait, recoveryWait } from './recovery-wait.ts';
 import { receptionCode } from './sign-in.service.ts';
 
 @Injectable()
@@ -67,35 +73,52 @@ export class Recoveries {
       this.claims.latest(tx, { id, requesterId: accountId }),
     );
     if (!claim) throw new NotFoundException();
+    const answer = (
+      state: AccountRecoveryRead['state'],
+      expiresAt: Date,
+      of: { opensAt?: Date | null; opened?: OpenedSession } = {},
+    ) => ({
+      read: {
+        state,
+        expiresAt: expiresAt.toISOString(),
+        opensAt: of.opensAt?.toISOString() ?? null,
+        token: of.opened?.token ?? null,
+      },
+      cookie: of.opened?.cookie ?? null,
+    });
     const state = this.claims.stateOf(claim);
-    const expiresAt = claim.expiresAt.toISOString();
     if (state !== 'agreed' || claim.subjectId === null) {
-      return {
-        read: {
-          state: state === 'agreed' || state === 'used' ? 'expired' : state,
-          expiresAt,
-          token: null,
-        },
-        cookie: null,
-      };
+      const isOver = state === 'agreed' || state === 'used';
+      return answer(isOver ? 'expired' : state, claim.expiresAt);
     }
     // Somebody was named here since the code was asked for: nothing of theirs is dropped.
     if (!(await this.#isEmpty(accountId))) throw new ApiError(409, 'account_in_use');
-    const opened = await this.#moveIn(claim.id, claim.subjectId, {
-      accountId,
-      sessionId,
-      client,
-      requestId,
-    });
-    if (opened) this.pushes.newDevice(claim.subjectId, opened.id);
-    return {
-      read: { state: opened ? 'done' : 'expired', expiresAt, token: opened?.token ?? null },
-      cookie: opened?.cookie ?? null,
-    };
+    const wait = await this.#waitOf(claim);
+    if (wait.state !== 'open') {
+      const opensAt = wait.state === 'waiting' ? wait.opensAt : null;
+      return answer(wait.state, wait.until, { opensAt });
+    }
+    const by = { accountId, sessionId, client, requestId };
+    const opened = await this.#moveIn(claim, claim.subjectId, by);
+    if (!opened) return answer('expired', wait.until);
+    this.pushes.newDevice(claim.subjectId, opened.id);
+    return answer('done', wait.until, { opened });
+  }
+
+  #waitOf(claim: IdentityClaimRow): Promise<RecoveryWait> {
+    return this.authDb.withAuth((tx) => recoveryWait(tx, claim, this.clock.now()));
+  }
+
+  /** Reception agreed: the phones that have the account open hear of it before it opens elsewhere. */
+  async agreed(claim: IdentityClaimRow): Promise<void> {
+    if (claim.purpose !== 'recovery' || claim.subjectId === null) return;
+    if ((await this.#waitOf(claim)).opensAt !== null) {
+      this.pushes.newDevice(claim.subjectId, claim.id);
+    }
   }
 
   #moveIn(
-    claimId: string,
+    claim: IdentityClaimRow,
     subjectId: string,
     by: { accountId: string; sessionId: string; client: 'web' | 'app'; requestId: string },
   ): Promise<OpenedSession | null> {
@@ -113,7 +136,9 @@ export class Recoveries {
         .where(eq(patientAccount.id, subjectId))
         .for('update');
       if (holder?.id !== by.accountId || !subject || isErased(subject, now)) return null;
-      if (!(await this.claims.use(tx, claimId))) return null;
+      // Used by its holder a moment ago: read again under the hold.
+      if ((await recoveryWait(tx, claim, now)).state !== 'open') return null;
+      if (!(await this.claims.use(tx, claim.id))) return null;
       const [device] = await tx
         .select({ model: patientDevice.model, appVersion: patientDevice.appVersion })
         .from(patientDevice)

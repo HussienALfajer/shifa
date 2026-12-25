@@ -338,7 +338,7 @@ test('(4) the account is deleted on the web without WhatsApp, and the clinic kee
   await expect(desk.getByText(/حذف/)).toHaveCount(0);
   await desk.getByRole('checkbox', { name: 'الشخص أمامي والهاتف بيده' }).click();
   await desk.getByRole('button', { name: 'وثّق الرقم' }).click();
-  await expect(desk.getByText('يكمل المريض الآن من هاتفه.').first()).toBeVisible();
+  await expect(desk.getByText('يكمل المريض من هاتفه.').first()).toBeVisible();
 
   await expect(page.getByText('سؤال أخير قبل الحذف').first()).toBeVisible({ timeout: 20_000 });
   await page.getByLabel('سنة ميلادك').fill('1988');

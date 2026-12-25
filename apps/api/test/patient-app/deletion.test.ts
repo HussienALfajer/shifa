@@ -16,6 +16,8 @@ import {
 } from '@shifa/contracts';
 import {
   appointment,
+  chartLink,
+  chartLinkAttempt,
   healthSharing,
   onlineBooking,
   patient,
@@ -167,12 +169,13 @@ describe('in the app (criteria 6, 51)', () => {
     for (const url of ['/patient/home', '/patient/persons', '/patient/appointments', OWN]) {
       expect(said(await browser.call('GET', url))).toEqual([409, 'being_deleted']);
     }
-    const booking = await tryBook(w, { ...app, browser }, slot('10:00', NEXT_DAY));
+    const back = { accountId: app.accountId, phone: app.phone, browser };
+    const booking = await tryBook(w, back, slot('10:00', NEXT_DAY));
     expect(said(booking)).toEqual([409, 'being_deleted']);
     const kept = PatientSession.parse(ok(await restoreRaw(browser)));
     expect(kept.deletesOn).toBeNull();
     ok(await restoreRaw(browser));
-    expect(await mineOf({ ...app, browser }, later.id)).toMatchObject({ state: 'cancelled' });
+    expect(await mineOf(back, later.id)).toMatchObject({ state: 'cancelled' });
     expect((await auditOf(app.accountId, 'auth.patient_restored')).length).toBe(1);
   });
 
@@ -319,6 +322,18 @@ describe('after fourteen days (criteria 6, 71)', () => {
       ...{ commandId: randomUUID(), clinicId: w.clinic.clinicId },
       on: true,
     });
+    // A clinic it left before, and a try there that did not agree.
+    const left = await w.world.clinic();
+    await w.chart({ phone: app.phone, clinic: left });
+    const strange = { phone: app.phone, clinic: left, who: { ...LAILA, given: 'هناء' } };
+    const tried = await w.chart({ ...strange, birthDate: '1950-01-01' });
+    const there = await app.found();
+    const byName = (given: string) => ({
+      id: there.find((c) => c.state === 'free' && c.givenName === given)?.id ?? '',
+    });
+    const gone = await app.link(byName(LAILA.given), me.id, 1984);
+    await app.linkRaw(byName('هناء'), me.id, 1984);
+    await app.call('DELETE', `/patient/links/${gone.id}`);
     await app.call('PUT', `/patient/favourites/${w.address}/${w.slug}`);
     const relative = await w.phoneApp();
     await relative.self({ ...LAILA, given: 'خالد' }, { sex: 'male', birthDate: '1980-01-01' });
@@ -359,6 +374,14 @@ describe('after fourteen days (criteria 6, 71)', () => {
         [false, true, 'appointments'],
       ],
     );
+    // Its number is on no link of its own; the try still counts, of nobody.
+    const own = await db().select().from(chartLink).where(eq(chartLink.accountId, app.accountId));
+    expect(own.map((l) => l.phoneHmac)).toEqual([null, null]);
+    const [attempt] = await db()
+      .select()
+      .from(chartLinkAttempt)
+      .where(eq(chartLinkAttempt.patientId, tried.id));
+    expect(attempt).toMatchObject({ misses: 1, phoneTail: '000' });
     const [told] = await db()
       .select()
       .from(healthSharing)

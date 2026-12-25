@@ -33,12 +33,14 @@ import {
   damascusToday,
   holdChart,
   type LinkActor,
+  linkPhoneKey,
   linksOfChart,
   openLink,
   opensAs,
   sameYear,
 } from '../patients/index.ts';
 import { clinicFace, PublicSiteLimiter, PublishedCopies } from '../public-page/index.ts';
+import { Families } from './families.service.ts';
 import { LinkBooks, linkView } from './link-books.ts';
 
 interface FoundIn {
@@ -53,10 +55,6 @@ type Outcome =
   | 'taken'
   | 'gone';
 
-/** The keyed hash a chart's tries are counted by. */
-export const triedPhone = (key: Buffer, phoneE164: string): string =>
-  createHmac('sha256', key).update(`link-phone:${phoneE164}`).digest('hex');
-
 @Injectable()
 export class FoundCharts {
   readonly #limits = new PublicSiteLimiter();
@@ -67,6 +65,7 @@ export class FoundCharts {
     @Inject(LinkBooks) private readonly links: LinkBooks,
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
+    @Inject(Families) private readonly families: Families,
   ) {}
 
   async list({ accountId }: PatientPrincipal): Promise<FoundChartList> {
@@ -103,7 +102,10 @@ export class FoundCharts {
       if (outcome === null) continue;
       if (outcome === 'gone') break;
       if (outcome === 'taken') throw new ApiError(409, 'conflict');
-      if ('linkId' in outcome) return this.#linked(accountId, clinicId, outcome.linkId, requestId);
+      if ('linkId' in outcome) {
+        await this.families.settle(accountId, person, requestId);
+        return this.#linked(accountId, clinicId, outcome.linkId, requestId);
+      }
       // Thrown here: the try is kept.
       const { triesLeft, clinicPhone } = outcome;
       throw triesLeft > 0
@@ -168,7 +170,15 @@ export class FoundCharts {
     if (mine) return mine.personId === person.id ? { linkId: mine.id } : 'taken';
     const refused = { clinicPhone: clinic.phone };
     const misses = attempt?.misses ?? 0;
-    if (misses >= FAMILY_RULES.matchTries) return { ...refused, triesLeft: 0 };
+    const who = { accountId, personId: person.id, phoneTail: phone.slice(-3), at: actor.now };
+    if (attempt && misses >= FAMILY_RULES.matchTries) {
+      // The number is this account's now: the reception links whoever has it.
+      if (attempt.accountId !== accountId) {
+        await tx.update(chartLinkAttempt).set(who).where(eq(chartLinkAttempt.id, attempt.id));
+      }
+      return { ...refused, triesLeft: 0 };
+    }
+    const phoneHmac = linkPhoneKey(this.hashKey.key, phone);
     const differs = differenceOf(person, chart, body.birthYear);
     if (differs === null) {
       if (attempt) await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.id, attempt.id));
@@ -176,6 +186,7 @@ export class FoundCharts {
         accountId,
         personId: person.id,
         patientId,
+        phoneHmac,
         relation: person.relation,
         why: opensAs(person, chart, damascusToday(this.clock)),
         how: 'match',
@@ -183,23 +194,11 @@ export class FoundCharts {
       });
       return { linkId: link.id };
     }
-    const next = {
-      accountId,
-      personId: person.id,
-      misses: misses + 1,
-      mismatch: differs,
-      at: actor.now,
-    };
+    const next = { ...who, misses: misses + 1, mismatch: differs };
     const { tenantId } = actor.scope;
     await tx
       .insert(chartLinkAttempt)
-      .values({
-        tenantId,
-        patientId,
-        phoneHmac: triedPhone(this.hashKey.key, phone),
-        phoneTail: phone.slice(-3),
-        ...next,
-      })
+      .values({ tenantId, patientId, phoneHmac, ...next })
       .onConflictDoUpdate({
         target: [chartLinkAttempt.tenantId, chartLinkAttempt.patientId, chartLinkAttempt.phoneHmac],
         set: next,
@@ -247,7 +246,7 @@ export class FoundCharts {
   #triesOf(patientId: string, phone: string) {
     return and(
       eq(chartLinkAttempt.patientId, patientId),
-      eq(chartLinkAttempt.phoneHmac, triedPhone(this.hashKey.key, phone)),
+      eq(chartLinkAttempt.phoneHmac, linkPhoneKey(this.hashKey.key, phone)),
     );
   }
 

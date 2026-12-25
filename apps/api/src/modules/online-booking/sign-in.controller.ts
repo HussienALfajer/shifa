@@ -99,11 +99,21 @@ export class SignInController {
   }
 
   async #answer(step: SignInStep, request: RequestMeta): Promise<PatientSignIn> {
-    const { holdId, cookie, accountId, joined: _joined, ...answer } = step;
+    const { holdId, cookie, accountId } = step;
     const device = proofSecretOf(request);
     if (cookie !== null) request.setCookie(cookie);
     // Opened by this very call: the times this device holds are the account's now.
     if (accountId !== null) await this.holds.proven(device, accountId);
-    return { ...answer, hold: await this.holds.ofSignIn(holdId, device) };
+    return {
+      state: step.state,
+      expiresAt: step.expiresAt,
+      next: step.next,
+      birthYearOf: step.birthYearOf,
+      attemptsLeft: step.attemptsLeft,
+      identity: step.identity,
+      deletesOn: step.deletesOn,
+      token: step.token,
+      hold: await this.holds.ofSignIn(holdId, device),
+    };
   }
 }

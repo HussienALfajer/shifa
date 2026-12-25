@@ -24,9 +24,7 @@ export const AppLinkConsent = z
     byName: z.string().nullable(),
   })
   .meta({ id: 'AppLinkConsent' });
-export const AppLinkAct = z
-  .enum(['record_consent', 'stop_file', 'end'])
-  .meta({ id: 'AppLinkAct' });
+export const AppLinkAct = z.enum(['record_consent', 'stop_file', 'end']).meta({ id: 'AppLinkAct' });
 export type AppLinkAct = z.infer<typeof AppLinkAct>;
 export const AppLink = z
   .object({

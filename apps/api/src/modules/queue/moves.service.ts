@@ -34,6 +34,7 @@ import {
 import { TicketLinks } from '../identity/index.ts';
 import type { Who } from './access.ts';
 import { undoArrival, writeArrived } from './arrivals.ts';
+import { lastCallOf } from './call-store.ts';
 import { answerOf, openCommand } from './command.ts';
 import { branchZone, type DayOccurrence } from './day.ts';
 import { bumpOccurrence, lockOccurrence, versionsOf, writeNoShow } from './queue-store.ts';
@@ -83,6 +84,8 @@ export class QueueMovesService {
       if (row.status !== 'waiting' || entry?.arrivedBy !== 'patient') {
         throw new ApiError(409, 'not_self_recorded');
       }
+      // Called, then put back among those who wait: they are here.
+      if (await lastCallOf(tx, row.id)) throw new ApiError(409, 'already_called');
       const { queueId } = occurrence;
       const version = (await versionsOf(tx, [queueId])).get(queueId) ?? 0;
       if (version !== body.expectVersion) throw ApiError.staleCard((await answer()).card);

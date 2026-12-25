@@ -184,13 +184,17 @@ Where a row above says less, this holds:
 - **Conditions on time:** an appointment's confirm, cancel and move send `expectedUpdatedAt`, as A-11a's do; persons, health answers and the clinic's link actions send `expectVersion`.
 - **`GET /patient/session`** also answers `deletesOn`. While an account is being deleted only this read, signing out and restoring answer; everything else is 409 `being_deleted`.
 - **Two phrases more** beside A-09's: proving a new number and deleting an account each send WhatsApp words that say what they do (as OD-280).
-- **Recovery** answers its own `id` with the read that opens the older account; the app gets a new `token` there once.
+- **Recovery** answers its own `id` with the read that opens the older account; the app gets a new `token` there once. When the older account is still open on a phone, that phone gets `new_device` and the read answers `waiting` with `opensAt`, 24 hours on: the app keeps the recovery's `id` and says the day. It then has 24 hours to open it (`expired` after). Any use of the older account in that day answers `stopped` (OD-296).
 - **Deleting an account** on the web keeps one proof through all its steps: `next` (`birth_year`, `reception`, `appointments`, `confirm`, `no_account`, `done`), `plan` (what is ahead and what can be cancelled) and, once asked, `deletion` with its day.
 - **`GET /patients/:id/app-links`** puts the whole card under `card`, null for who may not manage it; `linked` or `count` stands beside it.
 - **«لا يوجد» of the patient** stands beside the clinic's history as said by the patient. It is no check (criterion 27).
 - **Search** answers at most 500 doctors for one question, and names clinics on the first page only, when words were typed.
 - **The check-in code** is 4 characters of `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`; its QR reads `SHIFA-<code>`.
 - **The owner of the clinic** gets `allowed: hide` on what a doctor who left, or lost `clinical.release`, had released (OD-293).
+- **A closed file stays closed** (`file: closed`) when the chart is linked again, booked again or found by the number's next account; a new consent, at reception or by a code, opens it. When somebody ends their own link, or says they are somebody else, the files they had opened to others close (OD-295).
+- **A code for a chart that is linked to another of the account's people** answers `code_invalid` and is not used up.
+- **Taking back an arrival** answers 409 `already_called` also when the patient was called and then put back among
+  those who wait.
 
 ## Existing API met by these screens
 | Found | Why it matters | Decision |

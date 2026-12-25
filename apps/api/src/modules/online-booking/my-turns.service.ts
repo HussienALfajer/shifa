@@ -131,9 +131,11 @@ export class MyTurns {
 
   /** Before a choice for this appointment: the last one made, else the clinic's distance. */
   async #before(tx: Tx, last: Remembered): Promise<AlertChoice> {
+    // Zero is «off».
+    const chosen = (n: number | null) => (n === 0 ? null : n);
     return {
-      near: last.near === null ? (await appDay(tx)).nearDefault : last.near || null,
-      travelMinutes: last.travel || null,
+      near: last.near === null ? (await appDay(tx)).nearDefault : chosen(last.near),
+      travelMinutes: chosen(last.travel),
     };
   }
 

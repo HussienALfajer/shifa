@@ -513,8 +513,8 @@ export const TENANT_EVENTS = [
   // did not agree, a link moved to another chart, its file opened, closed or its consent recorded, a
   // link ended (by whom, a reason's key); the card of its links read; an identity paper compared
   // (the claim is the target; whether it agreed); a paper read or opened by the account; the
-  // answers about a person's health shown to the clinic or no longer; an arrival the patient
-  // recorded, and taken back (the appointment is)
+  // answers about a person's health shown to the clinic or no longer, and read by another account
+  // the adult agreed to; an arrival the patient recorded, and taken back (the appointment is)
   'patient.app_link_opened',
   'patient.app_link_failed',
   'patient.app_link_moved',
@@ -526,6 +526,7 @@ export const TENANT_EVENTS = [
   'patient.paper_opened',
   'patient.health_shared',
   'patient.health_stopped',
+  'patient.health_read',
   'appointment.self_arrived',
   'appointment.arrival_undone',
 ] as const;

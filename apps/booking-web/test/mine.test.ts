@@ -1,6 +1,6 @@
 // Slice A-11a-05, part 2: «مواعيدي» on a phone (spec A-11a criteria 24, 27, 28, 36 to 39, 53, 59, 64;
 // drawing `A11My`), on the built site against the stand-in API.
-import type { MyAppointment } from '@shifa/contracts';
+import type { MyAppointment, MyTurn } from '@shifa/contracts';
 import type { Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Browsed, look, reads, startBrowsing, words } from './browse.ts';
@@ -17,7 +17,7 @@ import {
   uuid,
   type World,
 } from './fake-patient.ts';
-import { turnOf } from './steps.ts';
+import { turnOf } from './fake-turn.ts';
 
 let site: Browsed;
 beforeAll(async () => {
@@ -68,6 +68,25 @@ describe('the way in and out', () => {
     await back.goto('/my');
     await reads(back, 'القادمة', HOLDER.name.given);
     expect(await back.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  });
+
+  it('asks to take back an account that is being deleted (A-11b criterion 6)', async () => {
+    const { page, world } = await site.visit('/my');
+    await page.getByLabel('رقم الهاتف الذي حجزت به').fill('0930 000 123');
+    await press(page, 'متابعة');
+    await reads(page, '482 915');
+    world.persons = [HOLDER];
+    world.appointments = [of()];
+    world.signIn = { state: 'verified', next: 'restore', deletesOn: at(9, '10:00') };
+    await reads(page, 'حسابك في شفاء قيد الحذف');
+    await look(page, 'mine-restore');
+    world.lose.add('POST /patient/account/restore');
+    await press(page, 'استعد حسابي');
+    await reads(page, 'لم يصل');
+    await press(page, 'استعد حسابي');
+    await reads(page, 'القادمة', HOLDER.name.given);
+    const sent = asked(world, 'POST /patient/account/restore').map((a) => a.body?.['commandId']);
+    expect([sent.length, new Set(sent).size]).toEqual([2, 1]);
   });
 
   it('lists what is to come and what is over, of this clinic alone', async () => {
@@ -144,7 +163,12 @@ describe('the way in and out', () => {
 describe('one appointment', () => {
   it.each([
     ['confirmed', {}, ['مؤكد', 'تغيّره أو تلغيه بنفسك حتى', 'انقل الموعد', 'ألغِ الموعد']],
-    ['late', { allowed: ['call'] }, ['التغيير الآن بالهاتف.', 'اتصل بالعيادة']],
+    [
+      'late',
+      { allowed: ['call', 'confirm', 'directions'] },
+      ['التغيير الآن بالهاتف.', 'اتصل بالعيادة'],
+    ],
+    ['away', { unavailable: true, allowed: ['call'] }, ['العيادة غير متاحة', 'اتصل بالعيادة']],
     [
       'pending',
       { state: 'waiting_approval', decideBy: at(1, '07:30'), allowed: ['cancel'] },
@@ -276,7 +300,7 @@ describe('the day itself (criterion 28)', () => {
     const { page, world } = await site.visit(ONE, {
       world: (w) => {
         mine(of(today(31)))(w);
-        w.turn = turnOf({ now: 24, ahead: 6, aheadEstimated: true, delayMinutes: 15 });
+        w.turn = turnOf({ delayMinutes: 15 });
       },
     });
     await reads(page, 'اليوم، دورك 31', 'الآن', '24', 'أمامك نحو', 'العيادة متأخرة نحو 15 دقيقة');
@@ -292,17 +316,32 @@ describe('the day itself (criterion 28)', () => {
     await look(page, 'mine-called');
   });
 
+  it.each([
+    ['passed', ['فات رقمك', 'راجع الاستقبال.']],
+    ['stopped', ['توقف الدور', 'أوقفت العيادة الدور اليوم.']],
+    ['day_off', ['الطبيب غائب', 'اتصل بالعيادة لموعد جديد.']],
+    ['cancelled', ['ملغى', 'ألغته العيادة.']],
+  ] satisfies [MyTurn['state'], string[]][])(
+    'says what became of the turn, and leaves the clinic’s number (state `%s`)',
+    async (state, said) => {
+      const { page } = await site.visit(ONE, {
+        world: (w) => {
+          mine(of(today(31)))(w);
+          w.turn = turnOf({ state });
+        },
+      });
+      await reads(page, ...said, 'اتصل بالعيادة');
+      expect(await page.getByRole('button', { name: 'ألغِ دوري' }).count()).toBe(0);
+      await look(page, `mine-turn-${state}`);
+    },
+  );
+
   it('keeps the last numbers when the line is lost', async () => {
     const { page, world } = await site.visit(ONE, {
       world: (w) => {
         mine(of(today(31)))(w);
-        w.turn = turnOf({
-          state: 'waiting',
-          now: 29,
-          ahead: 1,
-          expectedAt: inMinutes(10),
-          delayMinutes: 0,
-        });
+        const near = { now: 29, ahead: 1, aheadEstimated: false, expectedAt: inMinutes(10) };
+        w.turn = turnOf({ ...near, state: 'waiting' });
       },
     });
     await reads(page, 'اقترب دورك', '29');

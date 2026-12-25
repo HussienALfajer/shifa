@@ -49,7 +49,7 @@ export async function queuesMoved(
     const reach = await pushes.reach(accounts);
     for (const [appointmentId, of] of followers) {
       const devices = of.flatMap((f) => reach.get(f.accountId)?.devices ?? []);
-      later.push(() =>
+      later.push(() => {
         pushes.hint(
           devices.filter((d) => d.liveTurn),
           'turn',
@@ -58,8 +58,8 @@ export async function queuesMoved(
             endsAt: new Date(now.getTime() + 2 * MINUTE),
             appointmentId,
           },
-        ),
-      );
+        );
+      });
     }
     if (queue.isRunning) await tellNear({ tx, tenantId, now }, queue, followers, reach);
   }
@@ -81,9 +81,11 @@ async function tellNear(
       const account = reach.get(accountId);
       if (!account) continue;
       const own = rows.find((r) => r.appointmentId === row.id && r.accountId === accountId);
-      const near = own ? own.near : (account.near ?? nearDefault) || null;
+      // An account's zero is «off».
+      const chosen = (n: number | null) => (n === 0 ? null : n);
+      const near = own ? own.near : chosen(account.near ?? nearDefault);
       if (near === null || ahead > near || own?.nearTold === near) continue;
-      const travelMinutes = own ? own.travelMinutes : account.travel || null;
+      const travelMinutes = own ? own.travelMinutes : chosen(account.travel);
       const of = { tenantId, appointmentId: row.id, accountId, until };
       await nearTold(tx, of, { near, travelMinutes });
       await addAppNews(tx, {

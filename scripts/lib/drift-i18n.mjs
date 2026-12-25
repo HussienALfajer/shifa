@@ -36,7 +36,12 @@ export function i18nCheck({ pkgDir = 'packages/i18n', generator } = {}) {
   const output = `${pkgDir}/generated`;
   return {
     name: 'i18n',
-    inputs: [`${pkgDir}/src`, `${pkgDir}/scripts`, 'packages/contracts/src/errors.ts'],
+    inputs: [
+      `${pkgDir}/src`,
+      `${pkgDir}/scripts`,
+      'packages/contracts/src/errors.ts',
+      'packages/contracts/src/patient-app-errors.ts',
+    ],
     outputs: [output],
     hint: 'translations changed: run `node scripts/check-drift.mjs --fix` and commit packages/i18n/generated',
     async generate(outDir, { root }) {

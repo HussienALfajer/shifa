@@ -29,6 +29,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { DetailChart } from '../patients/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { forgetDay } from './moved-day.ts';
 import { isByPatient, replyLines } from './patient-answers.ts';
 import { deviceLabels } from './queue-facts.ts';
 
@@ -105,6 +106,7 @@ export async function applyChange(
   change: Change,
   requestId: string,
 ): Promise<AppointmentRow> {
+  await forgetDay(tx, id, change.set.startsAt);
   const [row] = await tx
     .update(appointment)
     .set({ ...change.set, updatedAt: NEXT_STAMP, updatedBy: scope.userId })

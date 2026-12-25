@@ -19,6 +19,7 @@ import {
   usableUntil,
 } from '../identity/index.ts';
 import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
+import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions } from './patient-sessions.ts';
 
 const PURPOSE = 'patient_phone';
@@ -33,6 +34,7 @@ export class PhoneChanges {
     @Inject(PhoneProofs) private readonly proofs: PhoneProofs,
     @Inject(PatientSessions) private readonly sessions: PatientSessions,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+    @Inject(AccountPushes) private readonly pushes: AccountPushes,
   ) {}
 
   async start(
@@ -118,26 +120,38 @@ export class PhoneChanges {
     return { proof, ask };
   }
 
-  #move(
-    { accountId }: PatientPrincipal,
+  /** Moves it, and tells the account's other phones as of a new one. */
+  async #move(
+    patient: PatientPrincipal,
     proof: ProofRow,
     ask: AskRow,
     of: { commandId: string; take: boolean; requestId: string },
   ): Promise<void> {
+    if (!(await this.#moved(patient, proof, ask, of))) return;
+    const others = (await this.sessions.list(patient.accountId)).length > 1;
+    if (others) this.pushes.newDevice(patient.accountId, patient.sessionId, proof.id);
+  }
+
+  #moved(
+    { accountId }: PatientPrincipal,
+    proof: ProofRow,
+    ask: AskRow,
+    of: { commandId: string; take: boolean; requestId: string },
+  ): Promise<boolean> {
     const now = this.clock.now();
     const said =
       (event: 'auth.patient_phone_lost' | 'auth.patient_phone_moved', id: string) => (tx: Tx) =>
         this.audit.record({ event }, { actorId: null, targetId: id, requestId: of.requestId }, tx);
     return this.authDb.withAuth(async (tx) => {
       const other = await accountOfNumber(tx, ask.phoneE164);
-      if (other?.id === accountId) return;
+      if (other?.id === accountId) return false;
       if (other && !of.take && !isErased(other, now)) throw new ApiError(409, 'phone_in_use');
       const used = await tx
         .update(phoneProof)
         .set({ usedAt: now })
         .where(and(eq(phoneProof.id, proof.id), isNull(phoneProof.usedAt)))
         .returning({ id: phoneProof.id });
-      if (used.length === 0) return;
+      if (used.length === 0) return false;
       const [own] = await tx
         .select({ earlierIds: patientAccount.earlierIds })
         .from(patientAccount)
@@ -161,6 +175,7 @@ export class PhoneChanges {
         .set({ doneAt: now, commandId: of.commandId })
         .where(eq(patientAccountProof.proofId, proof.id));
       await said('auth.patient_phone_moved', accountId)(tx);
+      return true;
     });
   }
 }
