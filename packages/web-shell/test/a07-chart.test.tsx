@@ -163,19 +163,21 @@ describe('the timeline', () => {
 
   it('filters by type and doctor, and says when nothing matches', async () => {
     const api = recordApi();
+    // Of the timeline: the live channel asks for its token in its own time.
+    const lastRead = () => api.requested.filter((url) => url.includes('/timeline?')).at(-1);
     await open(api);
     api.answers[TIMELINE_API] = () => json(200, timeline({ items: [] }));
     await click(radioNamed(card('chart-timeline'), 'الملفات'));
     await flush(60);
-    expect(api.requested.at(-1)).toContain('/timeline?type=files');
+    expect(lastRead()).toContain('/timeline?type=files');
     expect(words('chart-timeline')).toContain('لا شيء بهذا المرشّح');
     await chooseOption(card('chart-timeline'), 'الطبيب', must(DOCTORS_HERE[1], 'doctor').name);
-    expect(api.requested.at(-1)).toContain(`doctorId=${ID(52)}`);
+    expect(lastRead()).toContain(`doctorId=${ID(52)}`);
     api.answers[TIMELINE_API] = () => json(200, timeline());
     await click(buttonNamed(card('chart-timeline'), 'أزل المرشّح'));
     await flush(60);
     expect(rows()).toHaveLength(4);
-    expect(api.requested.at(-1)).toMatch(/\/timeline\?type=all$/);
+    expect(lastRead()).toMatch(/\/timeline\?type=all$/);
     // One read a choice, and the cards not again.
     expect(callsTo(api, `GET ${TIMELINE_API}`)).toBe(4);
     expect(callsTo(api, `GET ${SUMMARY_API}`)).toBe(1);
