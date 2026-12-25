@@ -106,6 +106,7 @@ export async function startHarnessContainer(
       appPassword: secret(),
       authPassword: secret(),
       platformPassword: secret(),
+      patientPassword: secret(),
       poolerStatsPassword: secret(),
     };
     await applyRoles(info);

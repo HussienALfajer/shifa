@@ -6,10 +6,12 @@
 // 409 `stale` naming who and when. A cancelled appointment answers 409 `appointment_cancelled`; a
 // booked or confirmed one whose time has passed may only be cancelled (409 `appointment_past`).
 import { z } from 'zod';
+import { DeclineReason, OnlineSource } from './appointment-status.ts';
 import { AppointmentCard, AppointmentPatient, QueueChoice } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { Sex } from './patient-card.ts';
+import { Fee } from './public-shapes.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -24,6 +26,24 @@ export const CancelReason = z
   .enum(['patient_request', 'clinic', 'doctor_leave', 'other'])
   .meta({ id: 'CancelReason' });
 export type CancelReason = z.infer<typeof CancelReason>;
+
+/**
+ * Why a cancelled appointment ended, in an answer: a member's or the patient's reason, or (A-11a-04) a
+ * request declined, one nobody answered, and an asked move that ended with its answer or with the
+ * appointment it would have moved.
+ */
+export const AppointmentEndReason = z
+  .enum([
+    'patient_request',
+    'clinic',
+    'doctor_leave',
+    'other',
+    'declined',
+    'unanswered',
+    'move_ended',
+  ])
+  .meta({ id: 'AppointmentEndReason' });
+export type AppointmentEndReason = z.infer<typeof AppointmentEndReason>;
 
 /**
  * A line of «سجل الموعد». `moved_chart`: the chart was merged into another (A-03-08). The queue's
@@ -53,6 +73,9 @@ export const AppointmentAction = z
     'cancel_requested',
     'request_kept',
     'unclear_reply',
+    // Online (A-11a-04): the clinic accepted the request; the patient asked for another time.
+    'request_accepted',
+    'move_requested',
   ])
   .meta({ id: 'AppointmentAction' });
 export type AppointmentAction = z.infer<typeof AppointmentAction>;
@@ -83,9 +106,11 @@ export const AppointmentHistoryEntry = z
     from: Stamp.nullable(),
     fromQueueNumber: z.int().min(1).nullable(),
     queueNumber: z.int().min(1).nullable(),
-    reason: CancelReason.nullable(),
+    reason: AppointmentEndReason.nullable(),
     channel: ConfirmChannel.nullable(),
     actorKind: HistoryActorKind,
+    /** Where the patient did it online: «المريض · ويب» (A-11a-04). */
+    source: OnlineSource.nullable(),
     deviceLabel: z.string().nullable(),
     deviceTime: Stamp.nullable(),
     ticketNumber: z.int().min(1).nullable(),
@@ -120,6 +145,26 @@ export type QueueDayRefusal = z.infer<typeof QueueDayRefusal>;
 /** An arrival more than 10 minutes after the slot (A-05 criteria 5, 39): placed by arrival. */
 export const LateArrival = z.object({ minutes: z.int().min(11) }).meta({ id: 'LateArrival' });
 
+export const BookedFor = z.enum(['self', 'family']).meta({ id: 'BookedFor' });
+/** What booking online said of an appointment (A-11a criteria 34, 36). */
+export const AppointmentOnline = z
+  .object({
+    bookedFor: BookedFor,
+    /** Who booked for someone else, as they wrote it; null for themselves or in a support session. */
+    bookerName: z.string().nullable(),
+    phoneVerified: z.boolean(),
+    /** As the patient saw it; the final fee is the clinic's. */
+    shownFee: Fee,
+  })
+  .meta({ id: 'AppointmentOnline' });
+export type AppointmentOnline = z.infer<typeof AppointmentOnline>;
+
+/** The chart that a chart made online looks like: compare, then join or keep (criterion 20). */
+export const SimilarChart = z
+  .object({ patientId: z.uuid(), fileNumber: z.int().min(1), noShows: z.int().min(0) })
+  .meta({ id: 'SimilarChart' });
+export type SimilarChart = z.infer<typeof SimilarChart>;
+
 /** The chart as the detail names it: the line under the name, and the phone for a call. */
 export const AppointmentDetailPatient = AppointmentPatient.extend({
   sex: Sex,
@@ -136,9 +181,15 @@ export const AppointmentDetailPatient = AppointmentPatient.extend({
 export const AppointmentDetail = AppointmentCard.extend({
   patient: AppointmentDetailPatient,
   note: z.string().nullable(),
-  cancelReason: CancelReason.nullable(),
+  cancelReason: AppointmentEndReason.nullable(),
   cancelledByName: z.string().nullable(),
   cancelledAt: Stamp.nullable(),
+  /** Only with `declined` (A-11a-04). */
+  declineReason: DeclineReason.nullable(),
+  /** Null unless booked online (A-11a-04). */
+  online: AppointmentOnline.nullable(),
+  /** Only for a member who answers requests, while nobody said which it is (A-11a-04). */
+  similar: SimilarChart.nullable(),
   history: z.array(AppointmentHistoryEntry),
   allowed: AppointmentAllowed,
   clinicPhone: z.string().nullable(),

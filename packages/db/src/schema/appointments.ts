@@ -42,7 +42,14 @@ export const APPOINTMENT_STATUSES = [
   'cancelled',
 ] as const;
 /** A-05-02: `walk_in` (spec A-05 criterion 1), added by A-05-03's walk-ins. */
-export const APPOINTMENT_SOURCES = ['phone', 'in_person', 'walk_in'] as const;
+export const APPOINTMENT_SOURCES = [
+  'phone',
+  'in_person',
+  'walk_in',
+  // A-11a-04 (spec A-11a criterion 23): booked by the patient, on the clinic's site or in the app
+  'web',
+  'app',
+] as const;
 export const APPOINTMENT_EVENT_KINDS = [
   'created',
   // A-04-05: the lifecycle and an A-03 merge moving the appointment to the kept chart
@@ -61,9 +68,35 @@ export const APPOINTMENT_EVENT_KINDS = [
   'no_show_undone',
   'emergency',
   'moved_in_queue',
+  // A-11a-04: reception accepted what was booked online; the patient asked for another time
+  'request_accepted',
+  'move_requested',
 ] as const;
 /** A-04-05 (criteria 15, 34): «طلب المريض», «العيادة», «إجازة الطبيب», «أخرى». */
-export const CANCEL_REASONS = ['patient_request', 'clinic', 'doctor_leave', 'other'] as const;
+export const CANCEL_REASONS = [
+  'patient_request',
+  'clinic',
+  'doctor_leave',
+  'other',
+  // A-11a-04 (spec A-11a criteria 22, 37), never a member's choice: a request declined, one nobody
+  // answered, and an asked move that ended (accepted into the first appointment, or closed with it)
+  'declined',
+  'unanswered',
+  'move_ended',
+] as const;
+export type CancelReasonKey = (typeof CANCEL_REASONS)[number];
+/** A-11a-04: `waiting` holds its time and is neither reminded nor checked in; null: never asked. */
+export const APPOINTMENT_APPROVALS = ['waiting', 'accepted'] as const;
+/** A-11a-04 (criterion 39): why reception declined, as the patient reads it. */
+export const DECLINE_REASONS = [
+  'doctor_unavailable',
+  'other_doctor',
+  'call_us',
+  'day_full',
+] as const;
+export type DeclineReasonKey = (typeof DECLINE_REASONS)[number];
+export const CANCELLED_BY_KINDS = ['member', 'patient', 'system'] as const;
+export type CancelledByKind = (typeof CANCELLED_BY_KINDS)[number];
 /** A-04-05 (criterion 35): how a confirmation was given. */
 export const CONFIRM_CHANNELS = ['phone', 'whatsapp', 'in_person'] as const;
 
@@ -109,6 +142,15 @@ export const appointment = pgTable(
     /** A user id (audit actor; no foreign key). */
     cancelledBy: uuid('cancelled_by'),
     cancelledAt: at('cancelled_at'),
+    /** A-11a-04: whose act it was; `cancelled_by` is the nil UUID for a patient or the system. */
+    cancelledByKind: text('cancelled_by_kind').$type<CancelledByKind>(),
+    /** A-11a-04: set only where the clinic approves what is booked online. */
+    approval: text('approval').$type<(typeof APPOINTMENT_APPROVALS)[number]>(),
+    /** Until when a waiting request may be answered; then the system ends it. */
+    decideBy: at('decide_by'),
+    /** An asked move waiting for approval: the appointment that keeps its time until then. */
+    moveOfId: uuid('move_of_id'),
+    declineReason: text('decline_reason').$type<DeclineReasonKey>(),
     /** A-04-05: the channel of the confirmation, set when confirmed. */
     confirmedChannel: text('confirmed_channel').$type<(typeof CONFIRM_CHANNELS)[number]>(),
     /** sha256 of the create request (a replay with another body is refused). */
@@ -181,6 +223,40 @@ export const appointment = pgTable(
         and (${t.confirmedChannel} is null
           or ${t.confirmedChannel} in (${sql.raw(keys(CONFIRM_CHANNELS))}))`,
     ),
+    // A-11a-04: requests, asked moves and who cancelled. Neither the patient nor the system is a
+    // member, so their user is the nil UUID.
+    foreignKey({
+      name: 'appointment_move_of_fk',
+      columns: [t.tenantId, t.moveOfId],
+      foreignColumns: [t.tenantId, t.id],
+    }),
+    check(
+      'appointment_approval_check',
+      sql`(${t.approval} is null or ${t.approval} in (${sql.raw(keys(APPOINTMENT_APPROVALS))}))
+        and (${t.approval} is not distinct from 'waiting') <= (${t.decideBy} is not null
+          and ${t.source} in ('web', 'app') and ${t.status} in ('booked', 'cancelled'))
+        and (${t.moveOfId} is null
+          or (${t.approval} is not distinct from 'waiting' and ${t.moveOfId} <> ${t.id}))`,
+    ),
+    check(
+      'appointment_decline_check',
+      sql`(${t.cancelReason} is not distinct from 'declined') = (${t.declineReason} is not null)
+        and (${t.declineReason} is null
+          or ${t.declineReason} in (${sql.raw(keys(DECLINE_REASONS))}))`,
+    ),
+    check(
+      'appointment_cancelled_by_kind_check',
+      sql`(${t.cancelledByKind} is null or (${t.status} = 'cancelled'
+          and ${t.cancelledByKind} in (${sql.raw(keys(CANCELLED_BY_KINDS))})))
+        and (${t.cancelledByKind} is null or ${t.cancelledByKind} = 'member'
+          or ${t.cancelledBy} = '00000000-0000-0000-0000-000000000000')`,
+    ),
+    uniqueIndex('appointment_move_waiting_key')
+      .on(t.tenantId, t.moveOfId)
+      .where(sql`${t.status} = 'booked'`),
+    index('appointment_tenant_id_decide_by_waiting_idx')
+      .on(t.tenantId, t.decideBy)
+      .where(sql`${t.approval} = 'waiting' and ${t.status} = 'booked'`),
     // «مواعيد تحتاج نقلاً» and the calendar read active appointments by branch and by type.
     index('appointment_tenant_id_branch_id_starts_at_active_idx')
       .on(t.tenantId, t.branchId, t.startsAt)
@@ -265,11 +341,13 @@ export const appointmentEvent = pgTable(
     check('appointment_event_data_check', sql`octet_length(${t.data}::text) <= 1024`),
     // A-05-02 (security review L4): only the automatic no-show is the system's; every other
     // change names its member.
-    // A-09-04: and the confirmation by the patient, who answered a reminder.
+    // A-09-04: and the confirmation by the patient, who answered a reminder. A-11a-04: and what the
+    // patient does online, and the end the system gives a request nobody answered.
     check(
       'appointment_event_by_check',
       sql`${t.by} is not null or ${t.kind} = 'no_show'
-        or (${t.kind} = 'confirmed' and coalesce(${t.data} ->> 'actor', '') = 'patient')`,
+        or (${t.kind} in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested')
+          and coalesce(${t.data} ->> 'actor', '') in ('patient', 'system'))`,
     ),
   ],
 );

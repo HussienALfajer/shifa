@@ -19,6 +19,10 @@ export interface AppSettings {
   adminReason?: string | undefined;
   /** Read by current_link_token_hash(): the shifa_auth setup-link policy. */
   linkTokenHash?: string | undefined;
+  /** Read by current_account_id(): the signed-in patient's policies (A-11a-04). */
+  accountId?: string | undefined;
+  /** Read by current_device_hmac(): the holds of the asking device (A-11a-04). */
+  deviceHmac?: string | undefined;
 }
 
 /** Raised before any SQL is sent when a context value is malformed. */
@@ -39,6 +43,12 @@ export function assertUuid(field: string, value: unknown): asserts value is stri
 export function assertTokenHash(value: unknown): asserts value is string {
   if (typeof value !== 'string' || !SHA256_HEX.test(value)) {
     throw new TenantContextError('the setup-link token hash must be 64 lower-case hex digits');
+  }
+}
+
+export function assertDeviceHmac(value: unknown): asserts value is string {
+  if (typeof value !== 'string' || !SHA256_HEX.test(value)) {
+    throw new TenantContextError('the device hash must be 64 lower-case hex digits');
   }
 }
 
@@ -68,6 +78,8 @@ export function contextSetup(s: AppSettings): SQL {
                     set_config('app.user_id', ${s.userId ?? ''}, true),
                     set_config('app.admin_reason', ${s.adminReason ?? ''}, true),
                     set_config('app.link_token_hash', ${s.linkTokenHash ?? ''}, true),
+                    set_config('app.account_id', ${s.accountId ?? ''}, true),
+                    set_config('app.device_hmac', ${s.deviceHmac ?? ''}, true),
                     set_config('app.late_movement', '', true),
                     set_config('app.refund_receipt', '', true),
                     set_config('lock_timeout', ${String(LOCK_TIMEOUT_MS)}, true),

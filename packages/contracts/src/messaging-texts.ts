@@ -5,8 +5,18 @@
 // number, so no text can hold one. Texts are Arabic, as every product text a patient reads.
 import { z } from 'zod';
 
+/**
+ * What became of a request to book or move online (A-11a criterion 22): always told, in Shifa's own
+ * words, so the clinic's page of messages neither lists nor edits them.
+ */
+export const REQUEST_EVENTS = [
+  'request_accepted',
+  'request_declined',
+  'request_unanswered',
+] as const;
+
 /** `reminder` is a day before, `reminder_soon` two hours; `follow_up` is sent by hand (A-09-04). */
-export const MESSAGE_EVENTS = [
+export const CLINIC_EVENTS = [
   'booked',
   'moved',
   'cancelled',
@@ -17,6 +27,10 @@ export const MESSAGE_EVENTS = [
   'follow_up',
   'installment',
 ] as const;
+export const ClinicEvent = z.enum(CLINIC_EVENTS).meta({ id: 'ClinicEvent' });
+export type ClinicEvent = z.infer<typeof ClinicEvent>;
+
+export const MESSAGE_EVENTS = [...CLINIC_EVENTS, ...REQUEST_EVENTS] as const;
 export const MessageEvent = z.enum(MESSAGE_EVENTS).meta({ id: 'MessageEvent' });
 export type MessageEvent = z.infer<typeof MessageEvent>;
 
@@ -36,7 +50,11 @@ export const MessageState = z.enum(MESSAGE_STATES).meta({ id: 'MessageState' });
 export type MessageState = z.infer<typeof MessageState>;
 
 /** Never switched off (criterion 6). */
-export const LOCKED_EVENTS: ReadonlySet<MessageEvent> = new Set(['moved', 'cancelled']);
+export const LOCKED_EVENTS: ReadonlySet<MessageEvent> = new Set([
+  'moved',
+  'cancelled',
+  ...REQUEST_EVENTS,
+]);
 
 /** What a clinic that never touched the page has: the reminder two hours before is off (2). */
 export const eventOnAtFirst = (event: MessageEvent): boolean => event !== 'reminder_soon';
@@ -95,6 +113,9 @@ export const EVENT_PLACEHOLDERS: Readonly<
     branch: 'optional',
   },
   installment: { ...required(['name', 'day', 'clinic', 'branch_phone']), branch: 'optional' },
+  request_accepted: required(APPOINTMENT),
+  request_declined: required(APPOINTMENT),
+  request_unanswered: required(APPOINTMENT),
 };
 
 function required(keys: readonly MessagePlaceholderKey[]) {
@@ -150,6 +171,21 @@ export const ORIGINAL_WORDINGS: Readonly<Record<MessageEvent, readonly string[]>
     '{العيادة}: نذكّركم بقسط موعده {اليوم} باسم {الاسم}. للاستفسار {هاتف الفرع}.',
     'تذكير من {العيادة}، {الفرع}: يستحق {اليوم} قسط باسم {الاسم}. الهاتف {هاتف الفرع}.',
     'مرحبًا، موعد القسط القادم باسم {الاسم} هو {اليوم}. {العيادة}، {الفرع}، {هاتف الفرع}.',
+  ],
+  request_accepted: [
+    'قبلت العيادة طلبكم: موعد {الاسم} {اليوم} {الوقت} مع {الطبيب} في {العيادة}، {الفرع}. للاستفسار {هاتف الفرع}.',
+    '{العيادة}، {الفرع}: ثبت موعد {الاسم} مع {الطبيب} {اليوم} {الوقت}. إن تغيّر شيء فاتصلوا بنا: {هاتف الفرع}.',
+    'تم تأكيد طلب الحجز باسم {الاسم}: {اليوم} {الوقت} مع {الطبيب}. المكان: {العيادة}، {الفرع}. الهاتف {هاتف الفرع}.',
+  ],
+  request_declined: [
+    'نعتذر، لم تستطع العيادة قبول طلب {الاسم} {اليوم} {الوقت} مع {الطبيب}. لاختيار وقت آخر: {العيادة}، {الفرع}، {هاتف الفرع}.',
+    '{العيادة}، {الفرع}: الوقت المطلوب لـ{الاسم} مع {الطبيب} {اليوم} {الوقت} غير متاح. للحجز في وقت آخر {هاتف الفرع}.',
+    'لم يُقبل طلب الحجز باسم {الاسم} {اليوم} {الوقت} مع {الطبيب}. يمكنكم طلب وقت آخر أو الاتصال بنا: {العيادة}، {الفرع}، {هاتف الفرع}.',
+  ],
+  request_unanswered: [
+    'نعتذر، لم تؤكد العيادة طلب {الاسم} {اليوم} {الوقت} مع {الطبيب} في الوقت المحدد، فلم يُحجز. {العيادة}، {الفرع}، {هاتف الفرع}.',
+    '{العيادة}، {الفرع}: انتهى طلب {الاسم} مع {الطبيب} {اليوم} {الوقت} دون رد. لحجز موعد اتصلوا بنا: {هاتف الفرع}.',
+    'طلب الحجز باسم {الاسم} {اليوم} {الوقت} مع {الطبيب} لم يؤكَّد. لاختيار وقت آخر: {العيادة}، {الفرع}، {هاتف الفرع}.',
   ],
 };
 

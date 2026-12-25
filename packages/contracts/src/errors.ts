@@ -16,11 +16,13 @@ import { VitalOutsideLimits } from './clinical-vital-shapes.ts';
 import {
   AccessReason,
   AlreadyDecided,
+  BookingLimit,
   ExistingDrug,
   LimitReached,
   PlaceKind,
   PublicPageCheck,
   ReplyHandled,
+  RequestHandled,
   SessionEndReason,
   ShiftOverlap,
   StaleChange,
@@ -30,6 +32,7 @@ import {
 import { BillingCurrency, Money } from './money-shapes.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { PrintSettings } from './print-settings-shapes.ts';
+import { NextFree } from './public-shapes.ts';
 import { QueueCall, QueueCard } from './queue-card.ts';
 import { PayoutPreview, Statement, StatementMonth } from './statement-shapes.ts';
 import { ValidationIssue } from './validation-issue.ts';
@@ -410,27 +413,31 @@ export const ErrorCode = z
     'not_stopped',
     'not_starter',
     'deleted',
+    // booking online (A-11a-04). A hold: no number left (with `nearest`), too many holds nobody
+    // stands behind, over. The account: a new privacy text, a wrong birth year (with
+    // `attemptsLeft`). A change: past the deadline, three moves made, one waits, over a booking of
+    // one's own, a number. The clinic asks for a call (with `clinicPhone`). A request: handled
+    // (with `requestHandled`), past its time, its first appointment closed; a chart with a visit
+    'queue_full',
+    'busy',
+    'hold_ended',
+    'privacy_changed',
+    'year_wrong',
+    'too_late',
+    'moves_used',
+    'move_waiting',
+    'overlaps_own',
+    'not_movable',
+    'call_clinic',
+    'request_handled',
+    'request_expired',
+    'original_closed',
+    'has_visit',
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
-export {
-  AccessReason,
-  AlreadyDecided,
-  ExistingDrug,
-  LimitReached,
-  PlaceKind,
-  PublicPageCheck,
-  PublicPageCheckKey,
-  ReplyHandled,
-  ReplyOutcome,
-  SessionEndReason,
-  ShiftOverlap,
-  StaleChange,
-  SupportEnded,
-  SupportEndedBy,
-  TaskTaken,
-} from './error-shapes.ts';
+export * from './error-shapes.ts';
 export {
   ValidationIssue,
   ValidationIssueCode,
@@ -482,7 +489,7 @@ export const ErrorBody = z
     card: QueueCard.optional(),
     /** The call another device made first: only with `already_called` (A-05-04, G5). */
     call: QueueCall.optional(),
-    /** Wrong codes the screen may still take: only with `code_invalid` (A-05-06, G19). */
+    /** Tries left: with `code_invalid` (A-05-06, G19) and `year_wrong` (A-11a-04). */
     attemptsLeft: z.int().min(0).optional(),
     /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
     firstPostingAt: z.iso.datetime().optional(),
@@ -580,6 +587,14 @@ export const ErrorBody = z
     replyHandled: ReplyHandled.optional(),
     /** When another export may start: only with `export_today` (A-12-04). */
     nextAllowedAt: z.iso.datetime().optional(),
+    /** The nearest free times: with `slot_taken` and `queue_full` online (A-11a-04). */
+    nearest: z.array(NextFree).optional(),
+    /** Which limit of online booking: only with `limit_reached` there (A-11a-04). */
+    bookingLimit: BookingLimit.optional(),
+    /** Whom to call: only with `call_clinic` (A-11a-04). */
+    clinicPhone: z.string().nullable().optional(),
+    /** Who answered the request first: only with `request_handled` (A-11a-04). */
+    requestHandled: RequestHandled.optional(),
   })
   .meta({ id: 'ErrorBody' });
 export type ErrorBody = z.infer<typeof ErrorBody>;

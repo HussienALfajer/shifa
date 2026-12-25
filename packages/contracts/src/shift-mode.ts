@@ -6,3 +6,10 @@ import { z } from 'zod';
 export const SHIFT_MODES = ['slot', 'queue'] as const;
 export const ShiftMode = z.enum(SHIFT_MODES).meta({ id: 'ShiftMode' });
 export type ShiftMode = z.infer<typeof ShiftMode>;
+
+/** `HH:mm` with hours 00–29: past `24:00` is the reason `after_midnight`, not a format error. */
+const CLOCK = /^([01]\d|2\d):[0-5]\d$/;
+export const WallTime = z
+  .string()
+  .regex(CLOCK)
+  .meta({ id: 'WallTime', description: 'A wall-clock time `HH:mm` of the branch’s zone.' });

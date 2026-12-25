@@ -21,6 +21,7 @@ import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
+import { APPOINTMENT_ACCESS, ONLINE_TABLES } from './classification-online.ts';
 import { PUBLIC_TABLES } from './classification-public.ts';
 import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 import type { ExportDecision } from './export-decision.ts';
@@ -243,7 +244,7 @@ const TABLES = {
   schedule_exception: { kind: 'tenant' },
   // A-04-04: appointments (criteria 10–15; never deleted, a cancellation is a status), their
   // history (append-only, codes only) and the queue counters (a number is never given back).
-  appointment: { kind: 'tenant' },
+  appointment: { kind: 'tenant', roleAccess: APPOINTMENT_ACCESS },
   appointment_event: { kind: 'tenant', access: 'append-only' },
   appointment_queue_counter: { kind: 'tenant' },
   // A-05-02: reception devices (revoked, never deleted), the day's occurrences with their version,
@@ -299,6 +300,7 @@ const TABLES = {
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
   ...PUBLIC_TABLES,
+  ...ONLINE_TABLES,
   ...MESSAGING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {

@@ -143,6 +143,13 @@ export const AUTH_EVENTS = [
   'auth.phone_proof_started',
   'auth.phone_verified',
   'auth.phone_proof_failed',
+  // A-11a-04 (spec A-11a criterion 65): a patient's device opened an account (the account is the
+  // target; whether it is new), gave a wrong birth year (how many times), said that the number is
+  // theirs now (the account that lost it is the target), or signed out; never a number or a year
+  'auth.patient_signed_in',
+  'auth.patient_year_wrong',
+  'auth.patient_new_holder',
+  'auth.patient_signed_out',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */
@@ -480,6 +487,16 @@ export const TENANT_EVENTS = [
   // the target) or a follow-up reminded (the visit is); the event's key and the message's id
   'messaging.sent_again',
   'messaging.follow_up_reminded',
+  // A-11a-04 (spec A-11a criteria 20, 22, 26, 37, 40): a request accepted or declined (its reason
+  // key) and a move asked for (the appointment is the target); a chart made online compared, joined
+  // to another or kept, and online booking stopped or allowed for a chart (the chart is)
+  'appointment.request_accepted',
+  'appointment.request_declined',
+  'appointment.move_requested',
+  'patient.online_joined',
+  'patient.online_kept',
+  'patient.online_stopped',
+  'patient.online_allowed',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

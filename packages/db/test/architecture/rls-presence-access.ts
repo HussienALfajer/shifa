@@ -6,7 +6,12 @@ import { sql } from 'drizzle-orm';
 import type { TableClass } from '../../src/schema/classification.ts';
 import type { Catalog } from './rls-presence.ts';
 
-export const APPLICATION_ROLES = ['shifa_app', 'shifa_auth', 'shifa_platform'] as const;
+export const APPLICATION_ROLES = [
+  'shifa_app',
+  'shifa_auth',
+  'shifa_platform',
+  'shifa_patient',
+] as const;
 // shifa_realtime (A-05-05), shifa_ticket (A-05-07), shifa_gateway (A-09-02) and shifa_voice
 // (A-10-02): NOLOGIN, owners of SECURITY DEFINER functions only (the relay's; the public ticket
 // lookup; the health check's list; the screens' signal).
@@ -19,6 +24,9 @@ const SIDE_ROLES: ReadonlySet<string> = new Set([
   'shifa_voice',
   // A-12-04: made_files_due() and clinic_exports_ahead()
   'shifa_export',
+  // A-11a-04: the signed-in patient, and patient_clinics() with the two beside it
+  'shifa_patient',
+  'shifa_link',
 ]);
 const CLASSIFICATION_FILE = 'packages/db/src/schema/classification.ts';
 
@@ -75,7 +83,7 @@ export async function applicationPrivileges(
       cross join pg_roles r
       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) as p(priv)
      where n.nspname = 'public' and c.relkind in ('r', 'p')
-       and r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')
+       and r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform', 'shifa_patient')
        -- A column grant (UPDATE (event)) counts too: DELETE has no column form.
        and case when p.priv = 'DELETE' then has_table_privilege(r.oid, c.oid, p.priv)
                 else has_any_column_privilege(r.oid, c.oid, p.priv) end`);

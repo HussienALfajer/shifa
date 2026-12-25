@@ -86,12 +86,13 @@ class ScopedConnection {
   }
 }
 
-/** The three login roles application code may use (ADR-0043), and the factory for each. */
-export type ApplicationRole = 'shifa_app' | 'shifa_auth' | 'shifa_platform';
+/** The login roles application code may use (ADR-0043, ADR-0063), and the factory for each. */
+export type ApplicationRole = 'shifa_app' | 'shifa_auth' | 'shifa_platform' | 'shifa_patient';
 const FACTORY: Record<ApplicationRole, string> = {
   shifa_app: 'createDb()',
   shifa_auth: 'createAuthDb()',
   shifa_platform: 'createPlatformDb()',
+  shifa_patient: 'createPatientDb()',
 };
 
 const verified = new WeakMap<PoolClient, ApplicationRole>();

@@ -9,12 +9,17 @@ export {
   announcementTarget,
 } from './announcements.ts';
 export {
+  APPOINTMENT_APPROVALS,
   APPOINTMENT_EVENT_KINDS,
   APPOINTMENT_SOURCES,
   APPOINTMENT_STATUSES,
   appointment,
   appointmentEvent,
   appointmentQueueCounter,
+  type CancelledByKind,
+  type CancelReasonKey,
+  DECLINE_REASONS,
+  type DeclineReasonKey,
   memberDevice,
 } from './appointments.ts';
 export { auditEvent } from './audit.ts';
@@ -250,6 +255,8 @@ export {
   offlineCounter,
   patientDuplicateFlag,
 } from './offline.ts';
+export * from './online-booking.ts';
+export * from './patient-accounts.ts';
 export {
   PATIENT_FIELD_ROLES,
   PATIENT_FIELD_STATES,

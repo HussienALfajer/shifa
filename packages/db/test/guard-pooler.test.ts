@@ -59,6 +59,7 @@ describe('assertTestTarget through the pooler', () => {
       appPassword: 'c',
       authPassword: 'f',
       platformPassword: 'g',
+      patientPassword: 'h',
       poolerStatsPassword: 'd',
     };
     const login = { user: 'shifa_bench_bypass', password: 'e' };

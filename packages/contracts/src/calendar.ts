@@ -3,9 +3,9 @@
 // and blocked bands are wall-clock `HH:mm` of the branch's zone, whose IANA name every answer
 // carries; appointments carry instants. A doctor reads only their own calendar (`scope: "own"`).
 import { z } from 'zod';
-import { CancelReason } from './appointment-lifecycle.ts';
-import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
-import { AppointmentCard, AppointmentPatient } from './appointments.ts';
+import { AppointmentEndReason } from './appointment-lifecycle.ts';
+import { AppointmentSource, AppointmentStatus, WaitingApproval } from './appointment-status.ts';
+import { AppointmentCard, AppointmentPatient, OnlineHold } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { ShiftMode, WallTime } from './schedules.ts';
@@ -99,6 +99,8 @@ export const CalendarQueueNumber = z
     status: AppointmentStatus,
     source: AppointmentSource,
     arrivedAt: Stamp.nullable(),
+    /** A-11a-04: waits for the clinic. */
+    approval: WaitingApproval.nullable(),
   })
   .meta({ id: 'CalendarQueueNumber' });
 
@@ -162,6 +164,8 @@ export const CalendarDay = z
     closure: CalendarClosure.nullable(),
     needsMovingCount: Count.nullable(),
     hasAnySchedule: z.boolean(),
+    /** Held online now with these doctors that day (A-11a-04). */
+    holds: z.array(OnlineHold),
   })
   .meta({ id: 'CalendarDay' });
 export type CalendarDay = z.infer<typeof CalendarDay>;
@@ -225,7 +229,7 @@ export const PatientAppointmentRow = z
     restricted: z.boolean(),
     readOnly: z.boolean(),
     branchName: z.string().nullable(),
-    cancelReason: CancelReason.nullable(),
+    cancelReason: AppointmentEndReason.nullable(),
     past: z.boolean(),
     appointment: AppointmentCard.nullable(),
   })

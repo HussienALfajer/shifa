@@ -127,6 +127,11 @@ export const MessagingRepliesSignal = z
   .object({ kind: z.literal('messaging.replies') })
   .strict()
   .meta({ id: 'MessagingRepliesSignal' });
+/** The branch's «طلبات الحجز» changed (A-11a-04), on its queue channel. */
+export const BookingRequestsSignal = z
+  .object({ kind: z.literal('booking.requests') })
+  .strict()
+  .meta({ id: 'BookingRequestsSignal' });
 /** `sound`: the chime and «الرقم واحد» as well (A-10-03). */
 export const TestSignal = z
   .object({ kind: z.literal('test'), sound: z.literal(true).optional() })
@@ -167,6 +172,7 @@ export const RealtimeSignal = z
     NoticesSignal,
     MessagingTasksSignal,
     MessagingRepliesSignal,
+    BookingRequestsSignal,
     CallResultSignal,
     ScreenSignal,
     CallSignal,
@@ -193,6 +199,7 @@ export const StaffSignal = z
     NoticesSignal,
     MessagingTasksSignal,
     MessagingRepliesSignal,
+    BookingRequestsSignal,
     CallResultSignal,
   ])
   .meta({ id: 'StaffSignal' });

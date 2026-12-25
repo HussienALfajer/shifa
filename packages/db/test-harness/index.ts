@@ -12,6 +12,7 @@ import {
   type ShifaDb,
   sharePool,
 } from '../src/client.ts';
+import { createPatientDb, type PatientDb } from '../src/patient.ts';
 import { createPlatformDb, type PlatformDb } from '../src/platform.ts';
 import { TABLE_CLASSIFICATION } from '../src/schema/classification.ts';
 import { type SingleStatementExecute, type Tx, withoutQueryParams } from '../src/transaction.ts';
@@ -212,6 +213,7 @@ export function withoutTenant<T>(db: ShifaDb, fn: (tx: Tx) => Promise<T>): Promi
 
 let authHandle: AuthDb | undefined;
 let platformHandle: PlatformDb | undefined;
+let patientHandle: PatientDb | undefined;
 
 /**
  * `createAuthDb()` as shifa_auth on this worker's database, shared within a file until someone
@@ -257,6 +259,23 @@ export function testPlatformDb(): PlatformDb {
     platformHandle = handle;
   }
   return platformHandle;
+}
+
+/** `createPatientDb()` as shifa_patient on this worker's database, shared as testAuthDb() is. */
+export function testPatientDb(): PatientDb {
+  if (!patientHandle) {
+    const db = createPatientDb(urlFor(info(), 'patient', workerDatabaseName()));
+    closers.push(() => db.close());
+    const handle: PatientDb = {
+      ...db,
+      close: () => {
+        if (patientHandle === handle) patientHandle = undefined;
+        return db.close();
+      },
+    };
+    patientHandle = handle;
+  }
+  return patientHandle;
 }
 
 /**
@@ -380,5 +399,6 @@ export async function closeTestConnections(): Promise<void> {
   shared.clear();
   authHandle = undefined;
   platformHandle = undefined;
+  patientHandle = undefined;
   await Promise.all(pending.map((close) => close()));
 }

@@ -11,6 +11,7 @@ export interface HarnessInfo extends HarnessAddress {
   appPassword: string;
   authPassword: string;
   platformPassword: string;
+  patientPassword: string;
   /** PgBouncer-only read-only console login (`stats_users`: SHOW only); not a PostgreSQL role. */
   poolerStatsPassword: string;
 }
@@ -30,7 +31,7 @@ declare module 'vitest' {
   }
 }
 
-export type HarnessRole = 'superuser' | 'owner' | 'app' | 'auth' | 'platform';
+export type HarnessRole = 'superuser' | 'owner' | 'app' | 'auth' | 'platform' | 'patient';
 
 const USERS: Record<HarnessRole, string> = {
   superuser: 'postgres',
@@ -38,6 +39,7 @@ const USERS: Record<HarnessRole, string> = {
   app: 'shifa_app',
   auth: 'shifa_auth',
   platform: 'shifa_platform',
+  patient: 'shifa_patient',
 };
 
 const passwordOf = (info: HarnessInfo, role: HarnessRole): string =>
@@ -47,6 +49,7 @@ const passwordOf = (info: HarnessInfo, role: HarnessRole): string =>
     app: info.appPassword,
     auth: info.authPassword,
     platform: info.platformPassword,
+    patient: info.patientPassword,
   })[role];
 
 function guardedUrl(
@@ -126,7 +129,7 @@ export async function cloneTemplate(pool: Pool, name: string): Promise<void> {
 
 /** sql/roles.sql, then test-only logins (passwords are random hex, generated per run). */
 export async function applyRoles(info: HarnessInfo): Promise<void> {
-  const logins = ['owner', 'app', 'auth', 'platform'] as const;
+  const logins = ['owner', 'app', 'auth', 'platform', 'patient'] as const;
   for (const role of logins) {
     if (!/^[0-9a-f]{32}$/.test(passwordOf(info, role))) {
       throw new Error('harness passwords must be 32 hex chars');
@@ -135,7 +138,7 @@ export async function applyRoles(info: HarnessInfo): Promise<void> {
   await withPool(urlFor(info, 'superuser', 'postgres'), async (pool) => {
     await pool.query(readFileSync(ROLES_SQL, 'utf8'));
     await pool.query(`ALTER ROLE shifa_owner LOGIN PASSWORD '${info.ownerPassword}'`);
-    for (const role of ['app', 'auth', 'platform'] as const) {
+    for (const role of ['app', 'auth', 'platform', 'patient'] as const) {
       await pool.query(`ALTER ROLE ${USERS[role]} PASSWORD '${passwordOf(info, role)}'`);
     }
   });

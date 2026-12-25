@@ -63,6 +63,7 @@ import {
 } from './messaging.ts';
 import { offlineChangeCase, offlineCounterCase } from './offline.ts';
 import { offlineCommandCase, patientDuplicateFlagCase } from './offline-commands.ts';
+import { chartLinkCase, onlineBookingCase, onlineChartCase } from './online-booking.ts';
 import { organizationCase } from './organization.ts';
 import { patientFieldValueCase } from './patient-field-values.ts';
 import { patientFieldCase, patientFieldOptionCase } from './patient-fields.ts';
@@ -313,4 +314,7 @@ export const ISOLATION_CASES: readonly IsolationCase[] = [
   noticeCase,
   noticeReadCase,
   visitFollowUpPlanCase,
+  onlineBookingCase,
+  chartLinkCase,
+  onlineChartCase,
 ];

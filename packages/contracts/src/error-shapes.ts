@@ -75,6 +75,38 @@ export const AlreadyDecided = z
   .meta({ id: 'AlreadyDecided' });
 export type AlreadyDecided = z.infer<typeof AlreadyDecided>;
 
+/** Which limit of online booking is reached (A-11a criterion 25). */
+export const BookingLimitKind = z
+  .enum(['same_day', 'clinic', 'account'])
+  .meta({ id: 'BookingLimitKind' });
+/** The person's own booking with the doctor that day: only of `same_day`, and only to its patient. */
+export const BookingLimitOwn = z
+  .object({
+    appointmentId: z.uuid(),
+    startsAt: z.iso.datetime(),
+    number: z.int().min(1).nullable(),
+    doctorName: z.string(),
+  })
+  .meta({ id: 'BookingLimitOwn' });
+export const BookingLimit = z
+  .object({ kind: BookingLimitKind, own: BookingLimitOwn.nullable() })
+  .meta({ id: 'BookingLimit' });
+export type BookingLimit = z.infer<typeof BookingLimit>;
+
+/** How a request to book ended: with 409 `request_handled` (A-11a criterion 22). */
+export const RequestOutcome = z
+  .enum(['accepted', 'declined', 'cancelled'])
+  .meta({ id: 'RequestOutcome' });
+export const RequestHandled = z
+  .object({
+    outcome: RequestOutcome,
+    /** Null when the patient cancelled it. */
+    byName: z.string().nullable(),
+    at: z.iso.datetime(),
+  })
+  .meta({ id: 'RequestHandled' });
+export type RequestHandled = z.infer<typeof RequestHandled>;
+
 /** Who holds a message task, and since when: with 409 `taken` (A-09 criterion 36). */
 export const TaskTaken = z
   .object({ memberId: z.uuid(), name: z.string().nullable(), at: z.iso.datetime() })

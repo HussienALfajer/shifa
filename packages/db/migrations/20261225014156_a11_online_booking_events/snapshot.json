@@ -1,0 +1,67 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d5732448-8b4a-405d-b477-9da4cc752d87",
+  "prevIds": [
+    "9974c369-e2e2-469e-b973-b85680863182"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.kind",
+        "e|col|public.appointment_event.kind"
+      ],
+      "sqlHash": "b5d806a8fc960f0c"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.by",
+        "n|col|public.appointment_event.kind",
+        "n|col|public.appointment_event.data",
+        "e|col|public.appointment_event.by",
+        "e|col|public.appointment_event.kind",
+        "e|col|public.appointment_event.data"
+      ],
+      "sqlHash": "b6c806b76291074c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment_event\",\"appointment_event_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('created', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart', 'arrived', 'called', 'recalled', 'done', 'done_undone', 'back_to_waiting', 'no_show', 'no_show_undone', 'emergency', 'moved_in_queue', 'request_accepted', 'move_requested')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment_event\",\"appointment_event_by_check\"]",
+      "set": {
+        "value": "\"by\" is not null or \"kind\" = 'no_show'\n        or (\"kind\" in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested')\n          and coalesce(\"data\" ->> 'actor', '') in ('patient', 'system'))"
+      }
+    }
+  ]
+}

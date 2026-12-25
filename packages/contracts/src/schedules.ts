@@ -10,10 +10,9 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
+import { ShiftMode, WallTime } from './shift-mode.ts';
 
-import { ShiftMode } from './shift-mode.ts';
-
-export { SHIFT_MODES, ShiftMode } from './shift-mode.ts';
+export { SHIFT_MODES, ShiftMode, WallTime } from './shift-mode.ts';
 
 /** «لم تُضبط», «مضبوط», «مجدول» (a scheduled change waits; criteria 27, 28). */
 export const ScheduleStatus = z.enum(['unset', 'set', 'scheduled']).meta({ id: 'ScheduleStatus' });
@@ -32,13 +31,6 @@ export const SCHEDULE_RULES = {
   /** The day's end: a shift ends no later than 24:00 (spec edge case "Midnight"). */
   dayMinutes: 1440,
 } as const;
-
-/** `HH:mm` with hours 00–29: past `24:00` is the reason `after_midnight`, not a format error. */
-const CLOCK = /^([01]\d|2\d):[0-5]\d$/;
-export const WallTime = z
-  .string()
-  .regex(CLOCK)
-  .meta({ id: 'WallTime', description: 'A wall-clock time `HH:mm` of the branch’s zone.' });
 
 /** Minutes after midnight of a `HH:mm` (no check). */
 export const minutesOf = (time: string): number =>

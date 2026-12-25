@@ -62,6 +62,13 @@ export {
 } from './messaging.ts';
 export { MIGRATIONS_DIR, migrate, ROLES_SQL } from './migrate.ts';
 export type { DbObserver, PoolState, QueryFacts } from './observer.ts';
+export {
+  accountActiveBookings,
+  clinicsWithRequestsDue,
+  createPatientDb,
+  type PatientDb,
+  patientClinics,
+} from './patient.ts';
 export { NO_PLACE_COUNTS, type PlaceCounts, placeCounts } from './places.ts';
 export {
   type AuditTarget,
@@ -80,6 +87,7 @@ export {
 } from './realtime.ts';
 export { COUNT_FUNCTIONS, RELAY_FUNCTIONS, TICKET_FUNCTIONS } from './schema/classification.ts';
 export { GATEWAY_FUNCTIONS } from './schema/classification-messaging.ts';
+export { PATIENT_FUNCTIONS } from './schema/classification-online.ts';
 export * from './schema/index.ts';
 export { type TenantContext, TenantContextError } from './tenant.ts';
 export { type FoundTicket, lookupTicket } from './tickets.ts';

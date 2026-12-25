@@ -3,7 +3,7 @@
 // chart or a person, no reason why a time is missing or a doctor is not listed.
 import { z } from 'zod';
 import { BillingCurrency, MinorUnits } from './money-shapes.ts';
-import { WallTime } from './schedules.ts';
+import { WallTime } from './shift-mode.ts';
 
 const Stamp = z.iso.datetime();
 const realDate = (day: string): boolean => {

@@ -21,6 +21,14 @@ export const NoticeKind = z
     'whatsapp_paused',
     'whatsapp_unlinked',
     'whatsapp_unseen',
+    // Online (A-11a-04): booked, a request to answer, moved or cancelled by the patient; and the
+    // member's own as a doctor: their verification decided, their licence near its end.
+    'online_booking',
+    'booking_request',
+    'online_move',
+    'online_cancel',
+    'verification_decided',
+    'licence_ending',
   ])
   .meta({ id: 'NoticeKind' });
 export type NoticeKind = z.infer<typeof NoticeKind>;

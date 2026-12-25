@@ -1,6 +1,7 @@
 // Table privileges of shifa_auth and shifa_platform (A-01-01, ADR-0043), kept beside
 // privileges.test.ts, which spreads them into its matrix with shifa_app's. Every table not listed:
 // none.
+import { ONLINE_APP, ONLINE_AUTH, PATIENT } from './privileges.online.ts';
 import { PUBLIC_APP } from './privileges.public.ts';
 
 export type Priv =
@@ -152,6 +153,7 @@ export const AREAS_APP = {
   ...CLINICAL_APP,
   ...MESSAGING_APP,
   ...PUBLIC_APP,
+  ...ONLINE_APP,
   ...REPORTS_APP,
 };
 
@@ -256,7 +258,10 @@ export const EXPORT_COLUMN_GRANTS: readonly string[] = [
 export const AUTH_AND_PLATFORM: Readonly<
   Record<string, Readonly<Record<string, readonly Priv[]>>>
 > = {
+  // A-11a-04 (privileges.online.ts)
+  shifa_patient: PATIENT,
   shifa_auth: {
+    ...ONLINE_AUTH,
     user: DML,
     session: DML,
     account: DML,
