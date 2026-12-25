@@ -24,6 +24,7 @@ import 'package:patient_app/src/notices/behind.dart';
 import 'package:patient_app/src/screens/turn/scanner.dart';
 
 import 'device.dart';
+import 'paper_device.dart';
 import 'store.dart';
 
 /// A server that answers what the test tells it to.
@@ -73,6 +74,7 @@ class FakeApi implements HttpClientAdapter {
             'error': {'code': 'not_found', 'message': 'x'},
           },
         );
+    if (body is Uint8List) return ResponseBody.fromBytes(body, status);
     return ResponseBody.fromString(
       jsonEncode(body),
       status,
@@ -239,6 +241,7 @@ class TestApp {
   final PhoneStore disk;
   final api = FakeApi();
   final network = FakeNetwork();
+  final device = FakeDevice();
   final FakePhone phone;
   final socket = FakeSocket();
   final scanner = FakeScanner();
@@ -263,6 +266,7 @@ class TestApp {
       networkChangesProvider.overrideWithValue(network),
       nowProvider.overrideWithValue(disk.clock.now),
       sessionKeysProvider.overrideWithValue(disk.session),
+      ...device.overrides,
       turnSocketProvider.overrideWithValue(socket.open),
       scannerProvider.overrideWithValue(scanner.show),
       pushServiceProvider.overrideWithValue(push),

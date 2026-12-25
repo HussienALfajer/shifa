@@ -13,6 +13,7 @@ Status: current · Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-
 | Unknown, or never published | 404. |
 | The API does not answer | 500 with a page that says so. |
 | `/api/public/holds*`, `/api/patient/*` | The patient's own routes, one line each in `src/lib/patient-api.ts`, from a clinic's address only. The two `__Host-shifa.*` cookies of the patient pass both ways, no other; a change must come from the same address with at most 8 KB of JSON; the list of appointments is always this clinic's. |
+| `/delete-account`, `/privacy` | The platform's own pages, at the site's own name only (404 under a clinic's address): the Play listing names the first (A-11b-06). Its `/api/public/account-deletion*` answers there alone. |
 | Other `/api/public/*` | Only a photo, a map tile and the count of a visit. Our own `fetch` with picked headers and no body, never a rewrite: Next's rewrite forwards a `GET`'s body without its length, which the API would read as the next visitor's request. |
 
 ## Settings

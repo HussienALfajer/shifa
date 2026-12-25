@@ -4,27 +4,17 @@
 import type { DocumentsKey } from '@shifa/i18n';
 import { Button, Callout, Checkbox, Icon, SegmentedControl } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
-import { type ReactNode, useId } from 'react';
+import type { ReactNode } from 'react';
+import { ShowInAppPart } from '../../patient-app/release/issue-part.tsx';
 import { AlertChips } from '../alerts.tsx';
 import { useDocumentText } from '../documents/text.ts';
+import { Part } from '../part.tsx';
 import { checkOf, knownAgents, type LineCheck, safetyOf } from './checks.ts';
 import type { PrescriptionPage } from './data.ts';
 import type { DraftView } from './draft-saver.ts';
 import { type DraftLine, drugWords, instructionWords } from './model.ts';
 import { useRxText } from './text.ts';
 import type { Issuing } from './use-issue.ts';
-
-export function Part({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="m-0 text-data leading-heading font-semibold">
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
 
 const Caption = ({ children }: { children: ReactNode }) => (
   <span className="text-caption leading-body text-text-muted">{children}</span>
@@ -178,6 +168,7 @@ export function IssueOptions({
           ))}
         </div>
       </Part>
+      <ShowInAppPart app={issuing.app} sex={sex} disabled={locked} />
       {layout !== undefined && (
         <Part title={text('paper')}>
           {diagnoses.length > 0 && (

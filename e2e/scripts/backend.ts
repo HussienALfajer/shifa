@@ -18,6 +18,7 @@ import {
   startApi,
   waitReady,
 } from '../../apps/api/scripts/api-process.ts';
+import { startFakePdfService } from '../../apps/api/test/clinical/pdf-service.ts';
 import { startCentrifugo } from '../../apps/api/test/realtime/centrifugo.ts';
 import {
   MESSAGING_OWNER_PHONE,
@@ -85,7 +86,14 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   // The WhatsApp gateway's stand-ins (A-09-05): a journey scans and writes through them.
   const whatsapp = await startWhatsApp(apiPort, [MESSAGING_OWNER_PHONE, REMINDED_PATIENT_PHONE]);
   stops.push(() => whatsapp.stop());
+  // The PDF service's stand-in (A-11b-06): the patient app reads the stored copy of a paper. The real
+  // one is tested with the templates.
+  const pdf = await startFakePdfService();
+  stops.push(() => pdf.stop());
   const app = startApi(harness.url('app'), apiPort, {
+    PDF_URL: pdf.config.url,
+    PDF_USERNAME: pdf.config.username,
+    PDF_PASSWORD: pdf.config.password,
     ...whatsapp.env,
     STORAGE_S3_URL: garage.config.s3Url,
     STORAGE_ADMIN_URL: garage.config.adminUrl,

@@ -24,7 +24,7 @@ export interface Printing {
 }
 
 /** The document after one more print, without reading it again (each read is audited). */
-export const printedOnce = (document: DocumentHead, at: string): DocumentHead => ({
+export const printedOnce = <T extends DocumentHead>(document: T, at: string): T => ({
   ...document,
   printed: {
     firstAt: document.printed?.firstAt ?? at,

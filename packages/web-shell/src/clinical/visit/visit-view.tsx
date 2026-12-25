@@ -7,6 +7,7 @@ import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { ReleaseCards } from '../../patient-app/release/cards.tsx';
 import { holds } from '../../patients/data.ts';
 import { Crumbs } from '../crumbs.tsx';
 import { type Visit, writesNotes } from '../data.ts';
@@ -192,6 +193,9 @@ export function VisitView({
           )}
           {visit.state === 'signed' && (
             <AddendaCard visit={visit} online={online} onAdded={around} />
+          )}
+          {visit.state === 'signed' && (
+            <ReleaseCards tenantId={tenantId} visit={visit} online={online} />
           )}
           <DiagnosesCard
             tenantId={tenantId}

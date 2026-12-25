@@ -15,13 +15,13 @@ import {
   answerPatient,
   at,
   dateOf,
-  freeTime,
   newWorld,
   type PlaceOf,
   TYPES,
   type World,
   ZONE,
 } from './fake-patient.ts';
+import { freeTime } from './fake-times.ts';
 
 const random = createRandom(1103);
 const person = (sex: 'male' | 'female') => {

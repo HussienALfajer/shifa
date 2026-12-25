@@ -78,12 +78,12 @@ describe('the way in and out', () => {
     world.persons = [HOLDER];
     world.appointments = [of()];
     world.signIn = { state: 'verified', next: 'restore', deletesOn: at(9, '10:00') };
-    await reads(page, 'حسابك قيد الحذف');
+    await reads(page, 'حسابك في شفاء قيد الحذف');
     await look(page, 'mine-restore');
     world.lose.add('POST /patient/account/restore');
-    await press(page, 'استرجع حسابي');
+    await press(page, 'استعد حسابي');
     await reads(page, 'لم يصل');
-    await press(page, 'استرجع حسابي');
+    await press(page, 'استعد حسابي');
     await reads(page, 'القادمة', HOLDER.name.given);
     const sent = asked(world, 'POST /patient/account/restore').map((a) => a.body?.['commandId']);
     expect([sent.length, new Set(sent).size]).toEqual([2, 1]);

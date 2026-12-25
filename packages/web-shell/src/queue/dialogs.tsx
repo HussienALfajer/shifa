@@ -18,6 +18,7 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import type { PrintTicket } from '../offline/ticket.ts';
+import { latin, useClinicAppText } from '../patient-app/text.ts';
 import type { DelayReason, DelayTold, EmergencyReason, MoveTo, SetDelay } from './data.ts';
 import { DelayDialog } from './delay-dialog.tsx';
 import { EMERGENCY_WORD, useQueueText } from './text.ts';
@@ -30,6 +31,15 @@ export type Ask =
   | { kind: 'move'; queueId: string; id: string; name: string }
   | { kind: 'noShow'; queueId: string; id: string; name: string }
   | { kind: 'back'; queueId: string; id: string; name: string }
+  /** The patient recorded the arrival and is not in the hall (A-11b-06). */
+  | {
+      kind: 'notHere';
+      queueId: string;
+      id: string;
+      name: string;
+      time: string;
+      number: string | null;
+    }
   | {
       kind: 'delay';
       queueId: string;
@@ -57,6 +67,7 @@ export interface AskAnswers {
   move: (to: MoveTo) => Promise<void>;
   noShow: () => Promise<void>;
   back: () => Promise<void>;
+  notHere: () => Promise<void>;
   /** Null: said and closed; otherwise the dialog shows who is told. */
   delay: (delay: SetDelay) => Promise<DelayDone | null>;
   clearDelay: (notify: boolean) => Promise<DelayDone | null>;
@@ -247,6 +258,7 @@ export function BoardDialog({
   onClose: () => void;
 }) {
   const text = useQueueText();
+  const appText = useClinicAppText();
   if (ask === null) return null;
   switch (ask.kind) {
     case 'emergency':
@@ -272,6 +284,20 @@ export function BoardDialog({
           body={text('backBody')}
           confirm={text('backConfirm')}
           onConfirm={answers.back}
+          onClose={onClose}
+        />
+      );
+    case 'notHere':
+      return (
+        <AskOnce
+          title={appText('arrivalTitle', { name: ask.name })}
+          body={
+            ask.number === null
+              ? appText('arrivalTextNoNumber', { time: latin(ask.time) })
+              : appText('arrivalText', { time: latin(ask.time), number: latin(ask.number) })
+          }
+          confirm={appText('arrivalSend')}
+          onConfirm={answers.notHere}
           onClose={onClose}
         />
       );

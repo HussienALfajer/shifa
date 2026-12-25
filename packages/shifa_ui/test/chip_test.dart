@@ -21,6 +21,28 @@ void main() {
     expect(data.flagsCollection.isSelected, Tristate.isTrue);
   });
 
+  testWidgets('a removable one says what a press takes away', (tester) async {
+    var removed = 0;
+    await pumpPhone(
+      tester,
+      ShifaChip.removable(
+        label: 'بنسلين',
+        removeLabel: 'أزل بنسلين',
+        onRemoved: () => removed++,
+      ),
+    );
+    await tester.tap(find.byType(ShifaChip));
+    expect(removed, 1);
+    final data = tester.getSemantics(find.byType(ShifaChip)).getSemanticsData();
+    expect(data.label, 'أزل بنسلين');
+    expect(data.flagsCollection.isButton, isTrue);
+    expect(data.flagsCollection.isSelected, Tristate.none);
+    expect(
+      tester.getSize(find.byType(ShifaChip)).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
   testWidgets('the touch target is 48 tall though the chip draws 36', (
     tester,
   ) async {

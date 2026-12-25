@@ -61,6 +61,7 @@ import { TasksPage } from './messaging/tasks/tasks-page.tsx';
 import { VerifyPhonePage } from './messaging/verify-phone/verify-phone-page.tsx';
 import { WhatsAppPage } from './messaging/whatsapp-page.tsx';
 import { OnlineRequestsPage } from './online-requests/requests-page.tsx';
+import { PatientAppSettingsPage } from './patient-app/settings/settings-page.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
 import { FieldsPage } from './patients/fields/fields-page.tsx';
 import { MergePage } from './patients/merge/merge-page.tsx';
@@ -307,6 +308,7 @@ export const shellPages: ShellPages = {
   templates: TemplatesPage,
   myClinicDrugs: MyClinicDrugsPage,
   clinicDrugs: ClinicDrugsSettingsPage,
+  patientAppSettings: PatientAppSettingsPage,
   branding: BrandingPage,
   myPrint: MyPrintPage,
   papers: PapersPage,

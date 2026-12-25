@@ -7,6 +7,7 @@ import { Button, Callout, Dialog, DialogContent, Icon } from '@shifa/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useIsPhone } from '../../auth/media.ts';
+import { IssuedInApp } from '../../patient-app/release/issue-part.tsx';
 import { PaperPreview } from '../documents/paper.tsx';
 import { type DocumentText, numberWords, useDocumentText } from '../documents/text.ts';
 import type { PrescriptionPage } from './data.ts';
@@ -298,6 +299,9 @@ export function IssueDialog({
                 </Outcome>
               )}
               <IssuedNotice issuing={issuing} />
+              {phase.kind === 'issued' && (
+                <IssuedInApp release={phase.document.release} sex={page.patient.sex} />
+              )}
             </div>
             {(!phone || sheet || issued) && (
               <div className="flex w-full flex-col items-center gap-2 md:w-(--shifa-width-90) md:shrink-0 lg:w-(--shifa-width-120)">

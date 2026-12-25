@@ -211,6 +211,14 @@ export const queueWrites = (api: Api) => ({
     queueResult(() =>
       api.POST('/appointments/{id}/arrive', { ...appointmentPath(appointmentId), body: env }),
     ),
+  /** «لم يصل»: takes back an arrival the patient recorded (A-11b-06); online only. */
+  undoArrival: (appointmentId: string, expectVersion: number, env: Envelope = command()) =>
+    queueResult(() =>
+      api.POST('/appointments/{id}/undo-arrival', {
+        ...appointmentPath(appointmentId),
+        body: { ...env, expectVersion },
+      }),
+    ),
   noShow: (appointmentId: string, env: Envelope = command()) =>
     queueResult(() =>
       api.POST('/appointments/{id}/no-show', {

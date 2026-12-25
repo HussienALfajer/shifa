@@ -2447,7 +2447,7 @@
       }
     }
   },
-  "patientAppMissingClinics": "لم تجب: {clinics}",
+  "patientAppMissingClinics": "تعذّر الوصول إلى {clinics} الآن",
   "@patientAppMissingClinics": {
     "description": "patientApp.missingClinics",
     "placeholders": {
@@ -2757,14 +2757,6 @@
   "patientAppNotTodayTitle": "الدور يُفتح يوم الموعد",
   "@patientAppNotTodayTitle": {
     "description": "patientApp.notTodayTitle"
-  },
-  "patientAppNotYetText": "يصل في نسخة قادمة من التطبيق.",
-  "@patientAppNotYetText": {
-    "description": "patientApp.notYetText"
-  },
-  "patientAppNotYetTitle": "هذا القسم لم يجهز بعد",
-  "@patientAppNotYetTitle": {
-    "description": "patientApp.notYetTitle"
   },
   "patientAppNothingTodayText": "ربما موعدكم في فرع آخر أو يوم آخر. راجع مواعيدك أو اسأل الاستقبال.",
   "@patientAppNothingTodayText": {
@@ -5286,5 +5278,703 @@
   "patientAppYearNone": "اكتب السنة من أربع خانات",
   "@patientAppYearNone": {
     "description": "patientApp.yearNone"
+  },
+  "patientFileAdd": "أضف",
+  "@patientFileAdd": {
+    "description": "patientFile.add"
+  },
+  "patientFileAddAllergy": "أضف حساسية",
+  "@patientFileAddAllergy": {
+    "description": "patientFile.addAllergy"
+  },
+  "patientFileAddChronic": "أضف مرضًا",
+  "@patientFileAddChronic": {
+    "description": "patientFile.addChronic"
+  },
+  "patientFileAddMedicine": "أضف دواء",
+  "@patientFileAddMedicine": {
+    "description": "patientFile.addMedicine"
+  },
+  "patientFileAll": "الكل",
+  "@patientFileAll": {
+    "description": "patientFile.all"
+  },
+  "patientFileAskAllergies": "هل عند {name} حساسية من دواء أو طعام؟",
+  "@patientFileAskAllergies": {
+    "description": "patientFile.askAllergies",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileAskBlood": "ما زمرة دم {name}؟",
+  "@patientFileAskBlood": {
+    "description": "patientFile.askBlood",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileAskChronic": "هل عند {name} مرض دائم يتابعه طبيب؟",
+  "@patientFileAskChronic": {
+    "description": "patientFile.askChronic",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileAskMedicines": "{sex, select, f {هل تأخذ {name} دواء بانتظام الآن؟} other {هل يأخذ {name} دواء بانتظام الآن؟}}",
+  "@patientFileAskMedicines": {
+    "description": "patientFile.askMedicines",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileBookFollowUp": "احجز المراجعة",
+  "@patientFileBookFollowUp": {
+    "description": "patientFile.bookFollowUp"
+  },
+  "patientFileBrokenText": "وصلت ناقصة فلم نعرضها. جرّب مرة أخرى.",
+  "@patientFileBrokenText": {
+    "description": "patientFile.brokenText"
+  },
+  "patientFileBrokenTitle": "لم تُفتح الورقة",
+  "@patientFileBrokenTitle": {
+    "description": "patientFile.brokenTitle"
+  },
+  "patientFileCallClinic": "اتصل بالعيادة",
+  "@patientFileCallClinic": {
+    "description": "patientFile.callClinic"
+  },
+  "patientFileCancelledReplacedText": "لا تستعملها. حلّت محلها ورقة أحدث.",
+  "@patientFileCancelledReplacedText": {
+    "description": "patientFile.cancelledReplacedText"
+  },
+  "patientFileCancelledText": "لا تستعملها.",
+  "@patientFileCancelledText": {
+    "description": "patientFile.cancelledText"
+  },
+  "patientFileCancelledTitle": "ألغت العيادة هذه الورقة",
+  "@patientFileCancelledTitle": {
+    "description": "patientFile.cancelledTitle"
+  },
+  "patientFileClosedAsk": "{sex, select, f {اطلب موافقتها} other {اطلب موافقته}}",
+  "@patientFileClosedAsk": {
+    "description": "patientFile.closedAsk",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileClosedOwnText": "اسأل الاستقبال في عيادتك ليفتحه لك.",
+  "@patientFileClosedOwnText": {
+    "description": "patientFile.closedOwnText"
+  },
+  "patientFileClosedOwnTitle": "ملفك الطبي مغلق",
+  "@patientFileClosedOwnTitle": {
+    "description": "patientFile.closedOwnTitle"
+  },
+  "patientFileClosedText": "{sex, select, f {ترى مواعيدها. أوراقها تُفتح حين توافق هي.} other {ترى مواعيده. أوراقه تُفتح حين يوافق هو.}}",
+  "@patientFileClosedText": {
+    "description": "patientFile.closedText",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileClosedTitle": "ملف {name} الطبي مغلق",
+  "@patientFileClosedTitle": {
+    "description": "patientFile.closedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileDay": "{weekday, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {date}",
+  "@patientFileDay": {
+    "description": "patientFile.day",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileDownloadAgain": "أعد التنزيل",
+  "@patientFileDownloadAgain": {
+    "description": "patientFile.downloadAgain"
+  },
+  "patientFileEditedBefore": "{field, select, found {تغيّر ما وجده الطبيب.} todo {تغيّر ما عليك فعله.} other {تغيّرت المراجعة.}} كان المكتوب: {before}",
+  "@patientFileEditedBefore": {
+    "description": "patientFile.editedBefore",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileEditedChanged": "{field, select, found {تغيّر ما وجده الطبيب.} todo {تغيّر ما عليك فعله.} other {تغيّرت المراجعة.}}",
+  "@patientFileEditedChanged": {
+    "description": "patientFile.editedChanged",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileEditedTitle": "عُدّل يوم {date}",
+  "@patientFileEditedTitle": {
+    "description": "patientFile.editedTitle",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileEmptyKindText": "اختر «الكل» لترى بقية الأوراق.",
+  "@patientFileEmptyKindText": {
+    "description": "patientFile.emptyKindText"
+  },
+  "patientFileEmptyKindTitle": "لا أوراق من هذا النوع",
+  "@patientFileEmptyKindTitle": {
+    "description": "patientFile.emptyKindTitle"
+  },
+  "patientFileEmptyText": "تظهر هنا الوصفات والتقارير حين تصدرها العيادة. ما سبق استعمال العيادة للتطبيق يظهر إن أظهره الطبيب.",
+  "@patientFileEmptyText": {
+    "description": "patientFile.emptyText"
+  },
+  "patientFileEmptyTitle": "لا أوراق بعد",
+  "@patientFileEmptyTitle": {
+    "description": "patientFile.emptyTitle"
+  },
+  "patientFileExampleAllergy": "مثال: أسبرين",
+  "@patientFileExampleAllergy": {
+    "description": "patientFile.exampleAllergy"
+  },
+  "patientFileExampleChronic": "مثال: سكري",
+  "@patientFileExampleChronic": {
+    "description": "patientFile.exampleChronic"
+  },
+  "patientFileExampleMedicine": "مثال: دواء الضغط",
+  "@patientFileExampleMedicine": {
+    "description": "patientFile.exampleMedicine"
+  },
+  "patientFileFetching": "ننزّل الورقة ونتأكد أنها كما أصدرتها العيادة.",
+  "@patientFileFetching": {
+    "description": "patientFile.fetching"
+  },
+  "patientFileFindChart": "اعثر على ملف",
+  "@patientFileFindChart": {
+    "description": "patientFile.findChart"
+  },
+  "patientFileGoBack": "تراجع",
+  "@patientFileGoBack": {
+    "description": "patientFile.goBack"
+  },
+  "patientFileGoneText": "لم تعد متاحة على هذا الحساب. اسأل العيادة إن كنت تحتاجها.",
+  "@patientFileGoneText": {
+    "description": "patientFile.goneText"
+  },
+  "patientFileGoneTitle": "لم تعد هذه الورقة ظاهرة",
+  "@patientFileGoneTitle": {
+    "description": "patientFile.goneTitle"
+  },
+  "patientFileHealthAllergies": "الحساسية",
+  "@patientFileHealthAllergies": {
+    "description": "patientFile.healthAllergies"
+  },
+  "patientFileHealthBlankIntro": "معلومات قليلة تحميك: يراها الطبيب قبل أن يكتب دواء.",
+  "@patientFileHealthBlankIntro": {
+    "description": "patientFile.healthBlankIntro"
+  },
+  "patientFileHealthBlood": "زمرة الدم",
+  "@patientFileHealthBlood": {
+    "description": "patientFile.healthBlood"
+  },
+  "patientFileHealthChronic": "أمراض مزمنة",
+  "@patientFileHealthChronic": {
+    "description": "patientFile.healthChronic"
+  },
+  "patientFileHealthDifference": "«لا يوجد» غير «لا أعرف»، والطبيب يرى الفرق.",
+  "@patientFileHealthDifference": {
+    "description": "patientFile.healthDifference"
+  },
+  "patientFileHealthFull": "لا تتسع القائمة لأكثر من هذا. الباقي يُقال للطبيب.",
+  "@patientFileHealthFull": {
+    "description": "patientFile.healthFull"
+  },
+  "patientFileHealthIntro": "تكتبها مرة واحدة، وتختار أي عيادة تراها.",
+  "@patientFileHealthIntro": {
+    "description": "patientFile.healthIntro"
+  },
+  "patientFileHealthMedicines": "أدوية حالية",
+  "@patientFileHealthMedicines": {
+    "description": "patientFile.healthMedicines"
+  },
+  "patientFileHealthNeedItem": "اكتب ما هو، أو اختر جوابًا آخر.",
+  "@patientFileHealthNeedItem": {
+    "description": "patientFile.healthNeedItem"
+  },
+  "patientFileHealthNoClinics": "تظهر هنا عيادات {name} بعد أول زيارة.",
+  "@patientFileHealthNoClinics": {
+    "description": "patientFile.healthNoClinics",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileHealthNone": "لا يوجد",
+  "@patientFileHealthNone": {
+    "description": "patientFile.healthNone"
+  },
+  "patientFileHealthNotSeen": "لا تراها",
+  "@patientFileHealthNotSeen": {
+    "description": "patientFile.healthNotSeen"
+  },
+  "patientFileHealthPending": "التعديل محفوظ على هاتفك ويُرسل حين يعود الاتصال.",
+  "@patientFileHealthPending": {
+    "description": "patientFile.healthPending"
+  },
+  "patientFileHealthReadOnly": "كتبها صاحب الملف من حسابه، فتُقرأ هنا ولا تُعدّل.",
+  "@patientFileHealthReadOnly": {
+    "description": "patientFile.healthReadOnly"
+  },
+  "patientFileHealthRefusedText": "لم تقبله العيادات. راجع المعلومات واكتبه من جديد.",
+  "@patientFileHealthRefusedText": {
+    "description": "patientFile.healthRefusedText"
+  },
+  "patientFileHealthRefusedTitle": "لم يُحفظ آخر تعديل",
+  "@patientFileHealthRefusedTitle": {
+    "description": "patientFile.healthRefusedTitle"
+  },
+  "patientFileHealthSeen": "تراها",
+  "@patientFileHealthSeen": {
+    "description": "patientFile.healthSeen"
+  },
+  "patientFileHealthTitle": "معلوماتي الصحية",
+  "@patientFileHealthTitle": {
+    "description": "patientFile.healthTitle"
+  },
+  "patientFileHealthUnanswered": "لم تُجب بعد",
+  "@patientFileHealthUnanswered": {
+    "description": "patientFile.healthUnanswered"
+  },
+  "patientFileHealthUnknown": "لا أعرف",
+  "@patientFileHealthUnknown": {
+    "description": "patientFile.healthUnknown"
+  },
+  "patientFileHealthWhoSees": "من يراها",
+  "@patientFileHealthWhoSees": {
+    "description": "patientFile.healthWhoSees"
+  },
+  "patientFileHealthYes": "نعم",
+  "@patientFileHealthYes": {
+    "description": "patientFile.healthYes"
+  },
+  "patientFileKindAttachments": "صور",
+  "@patientFileKindAttachments": {
+    "description": "patientFile.kindAttachments"
+  },
+  "patientFileKindLeaves": "إجازات",
+  "@patientFileKindLeaves": {
+    "description": "patientFile.kindLeaves"
+  },
+  "patientFileKindPrescriptions": "وصفات",
+  "@patientFileKindPrescriptions": {
+    "description": "patientFile.kindPrescriptions"
+  },
+  "patientFileKindReferrals": "إحالات",
+  "@patientFileKindReferrals": {
+    "description": "patientFile.kindReferrals"
+  },
+  "patientFileKindReports": "تقارير",
+  "@patientFileKindReports": {
+    "description": "patientFile.kindReports"
+  },
+  "patientFileKindSummaries": "ملخصات",
+  "@patientFileKindSummaries": {
+    "description": "patientFile.kindSummaries"
+  },
+  "patientFileKindsLabel": "نوع الورقة",
+  "@patientFileKindsLabel": {
+    "description": "patientFile.kindsLabel"
+  },
+  "patientFileListNote": "أوراق كل العيادات في قائمة واحدة، الأحدث أولًا.",
+  "@patientFileListNote": {
+    "description": "patientFile.listNote"
+  },
+  "patientFileLockedText": "يُقفل بعد خمس دقائق من الخروج.",
+  "@patientFileLockedText": {
+    "description": "patientFile.lockedText"
+  },
+  "patientFileLockedTitle": "ملفك مقفل",
+  "@patientFileLockedTitle": {
+    "description": "patientFile.lockedTitle"
+  },
+  "patientFileNeedsConnection": "تحتاج اتصالًا",
+  "@patientFileNeedsConnection": {
+    "description": "patientFile.needsConnection"
+  },
+  "patientFileNoLinkText": "يُنشأ عند أول زيارة، أو اعثر على ملف سابق.",
+  "@patientFileNoLinkText": {
+    "description": "patientFile.noLinkText"
+  },
+  "patientFileNoLinkTitle": "لا ملف ل{name} في أي عيادة",
+  "@patientFileNoLinkTitle": {
+    "description": "patientFile.noLinkTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileOfflineNote": "الأوراق التي فتحتها من قبل تُقرأ دون اتصال.",
+  "@patientFileOfflineNote": {
+    "description": "patientFile.offlineNote"
+  },
+  "patientFileOfflinePaperText": "لم تفتحها على هذا الهاتف من قبل. اتصل بالإنترنت لتنزيلها.",
+  "@patientFileOfflinePaperText": {
+    "description": "patientFile.offlinePaperText"
+  },
+  "patientFileOfflinePaperTitle": "تحتاج الورقة اتصالًا",
+  "@patientFileOfflinePaperTitle": {
+    "description": "patientFile.offlinePaperTitle"
+  },
+  "patientFileOfflineSaved": "لا اتصال. ترى ما حُفظ على هاتفك {day, select, today {اليوم} other {يوم}} {when}.",
+  "@patientFileOfflineSaved": {
+    "description": "patientFile.offlineSaved",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileOpenReplacement": "{kind, select, prescription {افتح الوصفة الصالحة} other {افتح الورقة الصالحة}}",
+  "@patientFileOpenReplacement": {
+    "description": "patientFile.openReplacement",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileOpeningsEmptyText": "يظهر هنا كل من فتحه في عياداتك.",
+  "@patientFileOpeningsEmptyText": {
+    "description": "patientFile.openingsEmptyText"
+  },
+  "patientFileOpeningsEmptyTitle": "لم يفتح أحد هذا الملف بعد",
+  "@patientFileOpeningsEmptyTitle": {
+    "description": "patientFile.openingsEmptyTitle"
+  },
+  "patientFileOpeningsMissing": "لم نصل إلى {clinics}، فسجلها ناقص هنا.",
+  "@patientFileOpeningsMissing": {
+    "description": "patientFile.openingsMissing",
+    "placeholders": {
+      "clinics": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileOpeningsMonth": "{month, select, m1 {كانون الثاني} m2 {شباط} m3 {آذار} m4 {نيسان} m5 {أيار} m6 {حزيران} m7 {تموز} m8 {آب} m9 {أيلول} m10 {تشرين الأول} m11 {تشرين الثاني} other {كانون الأول}} {year}",
+  "@patientFileOpeningsMonth": {
+    "description": "patientFile.openingsMonth",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileOpeningsNote": "آخر اثني عشر شهرًا. نذكر الدور لا الاسم. اسأل العيادة إن استغربت فتحًا.",
+  "@patientFileOpeningsNote": {
+    "description": "patientFile.openingsNote"
+  },
+  "patientFileOpeningsOlder": "اعرض الأقدم",
+  "@patientFileOpeningsOlder": {
+    "description": "patientFile.openingsOlder"
+  },
+  "patientFileOpeningsTitle": "من فتح ملفي في العيادة",
+  "@patientFileOpeningsTitle": {
+    "description": "patientFile.openingsTitle"
+  },
+  "patientFilePageLabel": "صورة الورقة، الصفحة {page} من {pages}",
+  "@patientFilePageLabel": {
+    "description": "patientFile.pageLabel",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePaperAttachment": "مرفق من العيادة",
+  "@patientFilePaperAttachment": {
+    "description": "patientFile.paperAttachment"
+  },
+  "patientFilePaperLeave": "إجازة مرضية",
+  "@patientFilePaperLeave": {
+    "description": "patientFile.paperLeave"
+  },
+  "patientFilePaperPrescription": "وصفة طبية",
+  "@patientFilePaperPrescription": {
+    "description": "patientFile.paperPrescription"
+  },
+  "patientFilePaperReferral": "إحالة إلى طبيب",
+  "@patientFilePaperReferral": {
+    "description": "patientFile.paperReferral"
+  },
+  "patientFilePaperReport": "تقرير طبي",
+  "@patientFilePaperReport": {
+    "description": "patientFile.paperReport"
+  },
+  "patientFilePaperSummary": "ملخص الزيارة",
+  "@patientFilePaperSummary": {
+    "description": "patientFile.paperSummary"
+  },
+  "patientFilePartClosed": "أوراق {clinics} تُفتح بعد موافقة صاحب الملف.",
+  "@patientFilePartClosed": {
+    "description": "patientFile.partClosed",
+    "placeholders": {
+      "clinics": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePeopleLabel": "الأشخاص",
+  "@patientFilePeopleLabel": {
+    "description": "patientFile.peopleLabel"
+  },
+  "patientFilePharmacyNumber": "رقم {number}",
+  "@patientFilePharmacyNumber": {
+    "description": "patientFile.pharmacyNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePharmacyQuantity": "الكمية {quantity}",
+  "@patientFilePharmacyQuantity": {
+    "description": "patientFile.pharmacyQuantity",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePharmacyTitle": "وصفة {name}",
+  "@patientFilePharmacyTitle": {
+    "description": "patientFile.pharmacyTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFilePictureLabel": "صورة أضافتها العيادة",
+  "@patientFilePictureLabel": {
+    "description": "patientFile.pictureLabel"
+  },
+  "patientFileRemoveItem": "أزل {item}",
+  "@patientFileRemoveItem": {
+    "description": "patientFile.removeItem",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileRoleAccountant": "محاسب",
+  "@patientFileRoleAccountant": {
+    "description": "patientFile.roleAccountant"
+  },
+  "patientFileRoleAssistant": "مساعد طبيب",
+  "@patientFileRoleAssistant": {
+    "description": "patientFile.roleAssistant"
+  },
+  "patientFileRoleDoctor": "طبيب",
+  "@patientFileRoleDoctor": {
+    "description": "patientFile.roleDoctor"
+  },
+  "patientFileRoleOwner": "صاحب العيادة",
+  "@patientFileRoleOwner": {
+    "description": "patientFile.roleOwner"
+  },
+  "patientFileRoleReception": "استقبال",
+  "@patientFileRoleReception": {
+    "description": "patientFile.roleReception"
+  },
+  "patientFileRoleSupport": "دعم شفاء الفني",
+  "@patientFileRoleSupport": {
+    "description": "patientFile.roleSupport"
+  },
+  "patientFileSave": "احفظ",
+  "@patientFileSave": {
+    "description": "patientFile.save"
+  },
+  "patientFileSaved": "حُفظت",
+  "@patientFileSaved": {
+    "description": "patientFile.saved"
+  },
+  "patientFileSavedSent": "حُفظت، وأُرسلت إلى {clinics}",
+  "@patientFileSavedSent": {
+    "description": "patientFile.savedSent",
+    "placeholders": {
+      "clinics": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileShare": "مشاركة",
+  "@patientFileShare": {
+    "description": "patientFile.share"
+  },
+  "patientFileShareGo": "اختر أين ترسلها",
+  "@patientFileShareGo": {
+    "description": "patientFile.shareGo"
+  },
+  "patientFileShareText": "بعد الإرسال لا نستطيع السحب، ويقرأ الورقة كل من تصله.",
+  "@patientFileShareText": {
+    "description": "patientFile.shareText"
+  },
+  "patientFileShareTitle": "مشاركة {kind, select, prescription {الوصفة} leave {الإجازة} report {التقرير} referral {الإحالة} summary {الملخص} other {المرفق}} خارج التطبيق؟",
+  "@patientFileShareTitle": {
+    "description": "patientFile.shareTitle",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileSharingIntro": "المعلومات الصحية التي كتبتها عن {name}.",
+  "@patientFileSharingIntro": {
+    "description": "patientFile.sharingIntro",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileSharingNeedsConnection": "تغيير المشاركة يحتاج اتصالًا.",
+  "@patientFileSharingNeedsConnection": {
+    "description": "patientFile.sharingNeedsConnection"
+  },
+  "patientFileSharingNote": "عند العيادة تظهر «ذكره المريض» حتى يؤكدها طبيب.",
+  "@patientFileSharingNote": {
+    "description": "patientFile.sharingNote"
+  },
+  "patientFileSharingTitle": "من يراها",
+  "@patientFileSharingTitle": {
+    "description": "patientFile.sharingTitle"
+  },
+  "patientFileShowPharmacy": "أظهرها للصيدلي",
+  "@patientFileShowPharmacy": {
+    "description": "patientFile.showPharmacy"
+  },
+  "patientFileSlowText": "ما زالت العيادة تجهّزها. جرّب بعد قليل.",
+  "@patientFileSlowText": {
+    "description": "patientFile.slowText"
+  },
+  "patientFileStayLitNote": "تبقى الشاشة مضاءة هنا",
+  "@patientFileStayLitNote": {
+    "description": "patientFile.stayLitNote"
+  },
+  "patientFileStopGo": "أوقف المشاركة",
+  "@patientFileStopGo": {
+    "description": "patientFile.stopGo"
+  },
+  "patientFileStopText": "لا تصلها تعديلاتك بعد الآن. ما وصلها من قبل يبقى في ملف {name} عندها.",
+  "@patientFileStopText": {
+    "description": "patientFile.stopText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileStopTitle": "توقف المشاركة مع {clinic}؟",
+  "@patientFileStopTitle": {
+    "description": "patientFile.stopTitle",
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "patientFileSummaryFollowUp": "المراجعة",
+  "@patientFileSummaryFollowUp": {
+    "description": "patientFile.summaryFollowUp"
+  },
+  "patientFileSummaryFound": "ما وجده الطبيب",
+  "@patientFileSummaryFound": {
+    "description": "patientFile.summaryFound"
+  },
+  "patientFileSummaryTodo": "ما عليك فعله",
+  "@patientFileSummaryTodo": {
+    "description": "patientFile.summaryTodo"
+  },
+  "patientFileSupportNote": "قراءة فقط بطلب من العيادة",
+  "@patientFileSupportNote": {
+    "description": "patientFile.supportNote"
+  },
+  "patientFileTitle": "ملفي الطبي",
+  "@patientFileTitle": {
+    "description": "patientFile.title"
+  },
+  "patientFileUnavailableText": "ترى من أوراقها ما حُفظ على هاتفك فقط.",
+  "@patientFileUnavailableText": {
+    "description": "patientFile.unavailableText"
+  },
+  "patientFileUnderstood": "فهمت",
+  "@patientFileUnderstood": {
+    "description": "patientFile.understood"
+  },
+  "patientFileUnlock": "افتح ببصمتك أو قفل هاتفك",
+  "@patientFileUnlock": {
+    "description": "patientFile.unlock"
+  },
+  "patientFileUnlockFailed": "لم يُفتح القفل. جرّب مرة أخرى.",
+  "@patientFileUnlockFailed": {
+    "description": "patientFile.unlockFailed"
+  },
+  "patientFileUnlockReason": "افتح ملفك الطبي",
+  "@patientFileUnlockReason": {
+    "description": "patientFile.unlockReason"
+  },
+  "patientFileWhoOpened": "من فتحه؟",
+  "@patientFileWhoOpened": {
+    "description": "patientFile.whoOpened"
+  },
+  "patientFileWithdrawnText": "سحبتها العيادة. اسألها إن كنت تحتاجها.",
+  "@patientFileWithdrawnText": {
+    "description": "patientFile.withdrawnText"
+  },
+  "patientFileZoomHint": "قرّب بإصبعين.",
+  "@patientFileZoomHint": {
+    "description": "patientFile.zoomHint"
   }
 }

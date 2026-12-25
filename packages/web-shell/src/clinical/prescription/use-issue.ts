@@ -7,6 +7,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import type { DocumentsKey } from '@shifa/i18n';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
+import { type ShowInApp, useShowInApp } from '../../patient-app/release/issue-part.tsx';
 import { useShell } from '../../providers.tsx';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
 import type { Printable } from '../documents/paper.tsx';
@@ -18,7 +19,7 @@ import type { Prescription } from './model.ts';
 export type Preview = Schemas['PrescriptionPreview'];
 export type Signing = Preview['signing']['default'];
 export type UnacknowledgedLine = Schemas['UnacknowledgedLine'];
-type Head = Schemas['DocumentHead'];
+type Head = Schemas['IssuedDocument'];
 
 /** What the dialog is about: the draft as it was saved when it was opened. */
 export interface Asked {
@@ -54,6 +55,8 @@ export interface Issuing {
   setDiagnosis: (on: boolean) => void;
   medications: ReadonlySet<string>;
   toggleMedication: (lineId: string, on: boolean) => void;
+  /** «تظهر في تطبيق المريض» (A-11b-06). */
+  app: ShowInApp;
   issue: (andPrint: boolean) => Promise<void>;
   /** Prints the issued one, again too. */
   print: () => Promise<void>;
@@ -119,6 +122,7 @@ export function useIssue(
   const signing = picked ?? usual;
   const read = usePreview(tenantId, asked.id, asked.version, { signing, diagnosis });
   if (offer === null && read.data !== undefined) setOffer(read.data.signing);
+  const app = useShowInApp(read.data);
 
   const print = (document: Head) =>
     printing.print(document.id, ({ page, images, printedAt }) => {
@@ -158,6 +162,7 @@ export function useIssue(
       signing,
       diagnosis,
       medicationLineIds: [...medications],
+      ...app.said,
     };
     const key = JSON.stringify(said);
     if (command.current.said !== key) command.current = { id: crypto.randomUUID(), said: key };
@@ -208,6 +213,7 @@ export function useIssue(
         return next;
       });
     },
+    app,
     issue,
     print: async () => {
       if (issued !== null) await print(issued);

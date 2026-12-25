@@ -25,7 +25,8 @@ void goBack(BuildContext context, {String fallback = Routes.home}) {
 class AppPage extends ConsumerWidget {
   /// A screen titled [title].
   const new({
-    required this.children,
+    this.children = const [],
+    this.body,
     this.title = '',
     this.root = false,
     this.fallback = Routes.home,
@@ -55,6 +56,10 @@ class AppPage extends ConsumerWidget {
 
   /// What scrolls, 20 apart.
   final List<Widget> children;
+
+  /// In place of [children]: what moves by itself, such as a paper that is
+  /// brought nearer with two fingers.
+  final Widget? body;
 
   /// Buttons and lines that stay below, the main one first.
   final List<Widget> foot;
@@ -96,7 +101,9 @@ class AppPage extends ConsumerWidget {
                     removeBottom: foot.isNotEmpty || keyboard > 0,
                   ),
               child: _Messages(
-                child: _Body(centred: centred, lazy: lazy, children: children),
+                child:
+                    body ??
+                    _Body(centred: centred, lazy: lazy, children: children),
               ),
             ),
           ),

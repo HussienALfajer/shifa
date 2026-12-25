@@ -208,8 +208,9 @@ describe('proving the phone', () => {
     await reads(page, said, 'غيّر الرقم');
     await look(page, name);
     if (state === 'hidden_number') return;
-    world.signIn.state = 'waiting';
+    // Pressed first: a poll that reads `waiting` takes the button away.
     await press(page, 'رمز جديد');
+    world.signIn.state = 'waiting';
     await reads(page, 'ننتظر رسالتك');
   });
 

@@ -28,6 +28,8 @@ export interface QueueCardWords {
   undo: string;
   undoFor: (name: string) => string;
   noShowNumber: string;
+  notHere: string;
+  notHereFor: (name: string) => string;
   rowMenu: (name: string) => string;
   done: string;
   noShow: string;
@@ -72,6 +74,8 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
     undo: 'تراجع',
     undoFor: (n) => `تراجع عن «لم يحضر»: ${n}`,
     noShowNumber: 'لم يحضر',
+    notHere: 'لم يصل',
+    notHereFor: (n) => `لم يصل: ${n}`,
     rowMenu: (n) => `إجراءات ${n}`,
     done: 'انتهى',
     noShow: 'لم يحضر',
@@ -118,6 +122,8 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'رد غير محدد';
         case 'confirmed-whatsapp':
           return 'مؤكد · واتساب';
+        case 'self-arrived':
+          return `سجّل وصوله بنفسه ${m.at}`;
         case 'online':
           return m.source === 'web' ? 'ويب' : 'تطبيق';
         case 'similar':
@@ -158,6 +164,8 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
     undo: 'Undo no-show',
     undoFor: (n) => `Undo no-show: ${n}`,
     noShowNumber: 'No-show',
+    notHere: 'Not here',
+    notHereFor: (n) => `Not here: ${n}`,
     rowMenu: (n) => `Actions for ${n}`,
     done: 'Done',
     noShow: 'No-show',
@@ -200,6 +208,8 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return 'Unclear reply';
         case 'confirmed-whatsapp':
           return 'Confirmed · WhatsApp';
+        case 'self-arrived':
+          return `Checked in alone ${m.at}`;
         case 'online':
           return m.source === 'web' ? 'Web' : 'App';
         case 'similar':

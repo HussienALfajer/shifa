@@ -45,6 +45,44 @@ describe.each([
   });
 });
 
+describe.each([
+  ['rtl', 'سجّل وصوله بنفسه 11:28', `لم يصل: ${patient}`],
+  ['ltr', 'Checked in alone 11:28', `Not here: ${patient}`],
+] as const)('QueueCard self-recorded arrival (%s)', (dir, mark, button) => {
+  it('says so, and offers «لم يصل» only to who may act (A-11b-06, `A11bArrival`)', async () => {
+    const onNotHere = vi.fn();
+    const card = (readOnly: boolean) => (
+      <QueueCard
+        doctor={`د. ${doctor}`}
+        shift="09:00–13:00 · بالوقت"
+        room="العيادة 3"
+        waitingCount={2}
+        waiting={[
+          { id: 'w31', number: 31, name: patient, marks: [{ kind: 'self-arrived', at: '11:28' }] },
+          { id: 'w32', number: 32, name: doctor },
+        ]}
+        done={0}
+        noShow={0}
+        readOnly={readOnly}
+        onNext={vi.fn()}
+        onNotHere={onNotHere}
+      />
+    );
+    const shown = await renderDir(card(false), { dir });
+    expect(one('[data-slot="queue-card"]').textContent).toContain(mark);
+    const press = [...document.querySelectorAll('button')].filter((b) =>
+      b.getAttribute('aria-label')?.startsWith(button.split(':')[0] ?? ''),
+    );
+    expect(press.map((b) => b.getAttribute('aria-label'))).toEqual([button]);
+    await userEvent.click(one(`[aria-label="${button}"]`));
+    expect(onNotHere).toHaveBeenCalledExactlyOnceWith('w31');
+    await shown.unmount();
+    await renderDir(card(true), { dir });
+    expect(one('[data-slot="queue-card"]').textContent).toContain(mark);
+    expect(document.querySelector(`[aria-label="${button}"]`)).toBeNull();
+  });
+});
+
 describe.each(['rtl', 'ltr'] as const)('QueueCard notice (%s)', (dir) => {
   it('stands under the room and above «التالي»', async () => {
     const onClick = vi.fn();

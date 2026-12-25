@@ -6,6 +6,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import type { DocumentsKey, ReportsKey } from '@shifa/i18n';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { type ShowInApp, useShowInApp } from '../../patient-app/release/issue-part.tsx';
 import { useShell } from '../../providers.tsx';
 import { useAlerts } from '../chart/data.ts';
 import { type ClinicalResult, clinicalResult } from '../data.ts';
@@ -22,7 +23,7 @@ import {
 } from './model.ts';
 import { ReportSaver, type ReportView } from './report-saver.ts';
 
-type Head = Schemas['DocumentHead'];
+type Head = Schemas['IssuedDocument'];
 
 export function useReportSaver(draft: ReportPageData['report']) {
   const { shell } = useShell();
@@ -81,6 +82,8 @@ export interface Issuing {
   problem: Problem | null;
   signing: Signing;
   setSigning: (signing: Signing) => void;
+  /** «تظهر في تطبيق المريض» (A-11b-06). */
+  app: ShowInApp;
   /** The chart's allergies are others than those the doctor last read here: they read them first. */
   allergiesChanged: boolean;
   readAllergies: () => void;
@@ -118,6 +121,7 @@ export function useIssueReport(
   const [problem, setProblem] = useState<Problem | null>(null);
   const [known, setKnown] = useState<Prefill>(read.report.prefill);
   const [printed, setPrinted] = useState<Printable | null>(null);
+  const app = useShowInApp(read);
   const command = useRef({ id: '', said: '' });
   const letter = view.draft.kind === 'referral';
   const changedOn = (draft: ReportView['draft']) =>
@@ -164,6 +168,7 @@ export function useIssueReport(
         expectVersion: saver.version,
         signing,
         ...(letter ? { seen: seenOf(known) } : {}),
+        ...app.said,
       };
       const key = JSON.stringify(said);
       if (command.current.said !== key) command.current = { id: crypto.randomUUID(), said: key };
@@ -199,6 +204,7 @@ export function useIssueReport(
     problem,
     signing,
     setSigning,
+    app,
     allergiesChanged: changedOn(view.draft),
     readAllergies: () => {
       setKnown(view.draft.prefill);
