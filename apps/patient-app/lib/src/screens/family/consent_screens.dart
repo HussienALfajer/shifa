@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/family/family_person.dart';
+import 'package:patient_app/src/screens/appointments/visit_card.dart';
 import 'package:patient_app/src/screens/family/family_words.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
@@ -69,6 +71,12 @@ class ConsentAtClinicScreen extends ConsumerWidget {
     final person = family?.person(personId);
     if (person == null) return const _NoPerson();
     final sex = words.sexOf(person);
+    final next = ref
+        .watch(appointmentsProvider)
+        .value
+        ?.coming
+        .where((item) => item.personId == personId)
+        .firstOrNull;
     return AppPage(
       title: person.name.full,
       fallback: Routes.person(personId),
@@ -82,6 +90,8 @@ class ConsentAtClinicScreen extends ConsumerWidget {
             holder: family?.holder?.name.given ?? '',
           ),
         ),
+        // The visit where they can say it.
+        if (next != null) VisitCard(next),
         MainButton.light(
           words.patientAppConsentOtherWay,
           () => goBack(context, fallback: Routes.consent(personId)),

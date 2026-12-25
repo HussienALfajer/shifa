@@ -15,8 +15,8 @@ class ShifaCallView extends StatelessWidget {
     super.key,
   });
 
-  /// My number.
-  final int number;
+  /// My number; null of a call without one.
+  final int? number;
 
   /// What to do: «تفضّل إلى العيادة 2».
   final String title;
@@ -57,7 +57,8 @@ class ShifaCallView extends StatelessWidget {
                     spacing: spacing.space5,
                     children: [
                       Text(who, textAlign: TextAlign.center, style: body),
-                      ShifaCallRing(number: number),
+                      if (number case final number?)
+                        ShifaCallRing(number: number),
                       Text(
                         title,
                         textAlign: TextAlign.center,

@@ -150,7 +150,8 @@ export class WebDeletions {
     }
     // Asked for before, here or in the app: it goes on the day that was said then.
     const deletion = await this.endings.standing(account.id);
-    if (deletion) return { ...view, next: 'done', deletion };
+    // Null after this very proof: restored since.
+    if (deletion || isDone) return { ...view, next: 'done', deletion };
     const plan = await this.endings.plan(account.id);
     return { ...view, next: plan.upcoming > 0 ? 'appointments' : 'confirm', plan };
   }

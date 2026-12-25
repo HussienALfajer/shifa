@@ -25,6 +25,7 @@ export 'src/widgets/booking.dart';
 export 'src/widgets/bottom_sheet.dart';
 export 'src/widgets/button.dart';
 export 'src/widgets/call_view.dart';
+export 'src/widgets/called_card.dart';
 export 'src/widgets/card.dart';
 export 'src/widgets/chip.dart';
 export 'src/widgets/choice_bar.dart';

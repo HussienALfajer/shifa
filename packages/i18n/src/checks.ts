@@ -15,9 +15,10 @@ import { BASE_LOCALE, eachMessage, fileOf, type Problem, type Sources } from './
 
 /** `namespace.key` entries whose Arabic value may be Latin-only (brand names and the like). */
 export const LATIN_ALLOWED: readonly string[] = [
-  // Only join values that are Arabic themselves (A-11a-03, A-11a-05).
+  // Only join values that are Arabic themselves (A-11a-03, A-11a-05, A-11b-05).
   'onlineRequests.declineAbout',
   'onlineRequests.slotTime',
+  'patientApp.bookedAt',
   'publicBooking.detailLine',
   'publicBooking.dots',
   'publicBooking.fullWhen',

@@ -5,6 +5,7 @@ import 'package:patient_app/src/api/api_client.dart';
 import 'package:patient_app/src/api/api_credentials.dart';
 import 'package:patient_app/src/api/api_signals.dart';
 import 'package:patient_app/src/api/connection.dart';
+import 'package:patient_app/src/app/appointment_changes.dart';
 import 'package:patient_app/src/app/environment.dart';
 import 'package:patient_app/src/app/health.dart';
 import 'package:patient_app/src/app/phone.dart';
@@ -77,5 +78,8 @@ final appConfigServiceProvider = Provider<AppConfigService>(
 /// Who sends each kind of waiting write. The slice that brings a kind adds
 /// its handler here.
 final pendingHandlersProvider = Provider<Map<String, PendingHandler>>(
-  (ref) => {healthSaveKind: healthSaveHandler(ref)},
+  (ref) => {
+    ...appointmentHandlers(ref),
+    healthSaveKind: healthSaveHandler(ref),
+  },
 );

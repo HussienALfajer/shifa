@@ -180,4 +180,8 @@ class FreeDay {
 
   /// Whether anything can be booked.
   bool get open => times.isNotEmpty || numbers.any((queue) => !queue.full);
+
+  /// The day without its numbers.
+  FreeDay get onlyTimes =>
+      FreeDay(start: start, times: times, numbers: const [], closed: closed);
 }

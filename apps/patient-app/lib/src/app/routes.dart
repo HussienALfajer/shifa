@@ -30,6 +30,12 @@ abstract final class Routes {
   /// Its live turn, on its day.
   static String turn(String id) => '${appointment(id)}/turn';
 
+  /// Another time for it.
+  static String moveAppointment(String id) => '${appointment(id)}/move';
+
+  /// «سجّل وصولك», by the code on the waiting room's screen.
+  static String checkIn(String id) => '${turn(id)}/arrive';
+
   /// Booking, whichever step.
   static const book = '/book';
 

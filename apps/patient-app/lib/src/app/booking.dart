@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/appointment_changes.dart';
 import 'package:patient_app/src/app/booking_state.dart';
 import 'package:patient_app/src/app/doctors.dart';
 import 'package:patient_app/src/app/family.dart';
@@ -322,6 +323,8 @@ class Booking extends Notifier<BookingState> {
       if (!ref.mounted) return;
       state = state.but(step: BookStep.done, booked: booked, free: true);
       ref.read(bookForProvider.notifier).person(null);
+      // «مواعيدي» and «الرئيسية» show it.
+      ref.read(appointmentChangesProvider).readAgain();
       await _forget();
     } on Object catch (thrown) {
       // The screen that asked is gone by now, so all is told through the

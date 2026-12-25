@@ -50,7 +50,7 @@ void main() {
       tester,
     ) async {
       await signedInApp().pump(tester);
-      expect(title('شفاء'), findsOneWidget);
+      expect(title('مرحبًا ريم'), findsOneWidget);
       var before = double.infinity;
       for (final name in tabs) {
         final x = tester.getCenter(tab(name)).dx;
@@ -63,7 +63,7 @@ void main() {
       tester,
     ) async {
       await signedInApp().pump(tester);
-      for (final name in ['مواعيدي']) {
+      for (final name in ['حسابي']) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
         expect(title(name), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
-      expect(title('شفاء'), findsOneWidget);
+      expect(title('مرحبًا ريم'), findsOneWidget);
     });
 
     testWidgets('the inbox is under the bell', (tester) async {
@@ -105,7 +105,7 @@ void main() {
       expect(title('الإشعارات'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('رجوع'));
       await tester.pumpAndSettle();
-      expect(title('شفاء'), findsOneWidget);
+      expect(title('مرحبًا ريم'), findsOneWidget);
     });
 
     testWidgets('the band of no connection comes and goes', (tester) async {
@@ -224,7 +224,7 @@ void main() {
     app.disk.keys.unreadable = false;
     await tester.tap(find.text('أعد المحاولة'));
     await TestApp.settleScreen(tester);
-    expect(title('شفاء'), findsOneWidget);
+    expect(title('مرحبًا ريم'), findsOneWidget);
   });
 
   testWidgets('an address nobody knows leads home', (tester) async {
@@ -232,7 +232,7 @@ void main() {
     expect(find.text('لم نجد هذه الصفحة'), findsOneWidget);
     await tester.tap(find.text('إلى الرئيسية'));
     await tester.pumpAndSettle();
-    expect(title('شفاء'), findsOneWidget);
+    expect(title('مرحبًا ريم'), findsOneWidget);
   });
 
   testWidgets('five minutes behind another app lock the file', (tester) async {

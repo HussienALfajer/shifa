@@ -227,9 +227,10 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      const visit = await readable(tx, who, await lockVisit(tx, visitId));
+      const inStead = (doctor: string) => standsInFor(tx, who, doctor);
+      const visit = await readable(tx, who, await lockVisit(tx, visitId), inStead);
       const { chart } = visit;
-      const stead = await standsInFor(tx, who, visit.row.doctorMemberId);
+      const stead = await inStead(visit.row.doctorMemberId);
       if (!stead) this.#assertSummary(who, visit);
       const of = { visitId };
       const row = await this.#changed(tx, who, change, command, of, async (before) => {
@@ -260,9 +261,10 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      const { row: document, chart, me } = await heldDocument(tx, who, id);
+      const inStead = async (doctor: string) => !shown && (await standsInFor(tx, who, doctor));
+      const { row: document, chart, me } = await heldDocument(tx, who, id, inStead);
       const mine = releasesDocument(who, me, document);
-      if (!mine && (shown || !(await standsInFor(tx, who, document.doctorMemberId)))) {
+      if (!mine && !(await inStead(document.doctorMemberId))) {
         throw new ApiError(403, 'forbidden');
       }
       const of = { documentId: id };

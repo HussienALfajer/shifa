@@ -54,6 +54,18 @@ enum AppointmentAct {
   follow,
 }
 
+/// Who called an appointment off.
+enum Canceller {
+  /// The patient.
+  patient,
+
+  /// The clinic.
+  clinic,
+
+  /// Nobody by hand.
+  system,
+}
+
 /// Why a clinic did not take a request.
 enum DeclineReason {
   /// The doctor is away.
@@ -287,7 +299,12 @@ class Appointment {
       },
       allowed: {for (final act in item.allowed) ?_acts[act]},
       updatedAt: item.updatedAt,
-      cancelledBy: item.endedBy,
+      cancelledBy: switch (item.endedBy) {
+        api.EndedBy.patient => Canceller.patient,
+        api.EndedBy.clinic => Canceller.clinic,
+        null => null,
+        _ => Canceller.system,
+      },
       move: switch (item.move) {
         null => null,
         final move => AskedMove.of(move),
@@ -364,7 +381,7 @@ class Appointment {
   final DateTime updatedAt;
 
   /// Who called it off.
-  final api.EndedBy? cancelledBy;
+  final Canceller? cancelledBy;
 
   /// A move asked for.
   final AskedMove? move;

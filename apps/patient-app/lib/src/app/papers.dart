@@ -135,7 +135,7 @@ class PapersNotifier extends CachedNotifier<PaperList> {
   }
 
   @override
-  Future<void> write(PatientStore store, Json json) async {
+  Future<void> keep(PatientStore store, Json json) async {
     final byPart = <String, Map<String, Json>>{
       // A part that lists nothing any more is emptied.
       for (final doc in await store.docs(paperKind))

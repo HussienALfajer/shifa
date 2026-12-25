@@ -4,12 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/booking.dart';
-import 'package:patient_app/src/app/messages.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/appointments/appointment.dart';
-import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:patient_app/src/screens/appointments/visit_parts.dart';
 import 'package:patient_app/src/screens/book/book_parts.dart';
 import 'package:patient_app/src/screens/doctor/doctor_words.dart';
 import 'package:patient_app/src/screens/page.dart';
@@ -25,21 +24,6 @@ class BookedView extends ConsumerWidget {
   Future<void> _go(BuildContext context, WidgetRef ref, String to) async {
     unawaited(ref.read(bookingProvider.notifier).leave());
     context.go(to);
-  }
-
-  Future<void> _toCalendar(
-    AppWords words,
-    WidgetRef ref,
-    Appointment booked,
-  ) async {
-    final messages = ref.read(messageProvider.notifier);
-    final added = await ref.read(phoneProvider).addToCalendar((
-      title: words.patientAppCalendarEvent(doctor: booked.doctor.name),
-      place: words.clinicAt(booked.place.clinic, booked.place.branch),
-      start: booked.startsAt,
-      end: booked.startsAt.add(Duration(minutes: booked.minutes)),
-    ));
-    if (!added) messages.say(Message(words.patientAppNoCalendarHere));
   }
 
   @override
@@ -87,7 +71,7 @@ class BookedView extends ConsumerWidget {
               ),
               MainButton.light(
                 words.patientAppAddToCalendar,
-                () => _toCalendar(words, ref, booked),
+                () => addToCalendar(words, ref, booked),
                 glyph: ShifaGlyphs.calendarAdd,
               ),
             ]

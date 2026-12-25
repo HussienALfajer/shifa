@@ -61,6 +61,7 @@ class ShifaTextField extends StatefulWidget {
     this.glyph,
     this.leftToRight = false,
     this.autofillHints,
+    this.inputFormatters = const [],
     super.key,
   });
 
@@ -73,6 +74,9 @@ class ShifaTextField extends StatefulWidget {
 
   /// What the phone may offer to fill in.
   final Iterable<String>? autofillHints;
+
+  /// What may be typed, after the digits became Western ones.
+  final List<TextInputFormatter> inputFormatters;
 
   /// Lines the box shows before it scrolls; 1 makes the keyboard's action
   /// submit, null lets a note grow and the return key break lines.
@@ -227,7 +231,10 @@ class _ShifaTextFieldState extends State<ShifaTextField>
       selectionColor: c.selectionStrong,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
-      inputFormatters: const [ShifaWesternDigitsFormatter()],
+      inputFormatters: [
+        const ShifaWesternDigitsFormatter(),
+        ...widget.inputFormatters,
+      ],
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       maxLines: widget.maxLines,

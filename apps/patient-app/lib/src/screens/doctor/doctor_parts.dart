@@ -46,7 +46,7 @@ class KeepDoctor {
     required bool on,
   }) async {
     try {
-      await _favourites.keep(address, slug, on: on);
+      await _favourites.choose(address, slug, on: on);
       _messages.say(
         Message(
           on

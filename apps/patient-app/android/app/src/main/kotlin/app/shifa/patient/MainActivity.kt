@@ -2,8 +2,10 @@ package app.shifa.patient
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.CalendarContract
+import android.provider.Settings
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import io.flutter.embedding.android.FlutterActivity
@@ -62,6 +64,7 @@ class MainActivity : FlutterActivity() {
                     result,
                 )
             "calendar" -> result.success(opens(calendarEvent(call)))
+            "settings" -> result.success(opens(settings()))
             "share" -> result.success(opens(shared(call)))
             "sharePaper" -> {
                 SharedPapers.send(
@@ -97,6 +100,12 @@ class MainActivity : FlutterActivity() {
             .setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text")),
         null,
+    )
+
+    // The app's own page in Android's settings, where a permission that was refused for good is given.
+    private fun settings() = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", packageName, null),
     )
 
     private fun opens(intent: Intent): Boolean = try {

@@ -23,6 +23,10 @@ abstract interface class Phone {
   /// not; false when there is none.
   Future<bool> addToCalendar(CalendarEvent event);
 
+  /// Opens this app's page in Android's settings, where a permission refused
+  /// for good is given again.
+  Future<bool> openSettings();
+
   /// Hands [text] to an app the patient chooses; false when nothing takes it.
   Future<bool> share(String text);
 }
@@ -70,6 +74,9 @@ class ThisPhone implements Phone {
         'end': event.end.millisecondsSinceEpoch,
       }) ??
       false;
+
+  @override
+  Future<bool> openSettings() async => await _ask<bool>('settings') ?? false;
 
   @override
   Future<bool> share(String text) async =>

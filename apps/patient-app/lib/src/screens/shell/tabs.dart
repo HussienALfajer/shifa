@@ -1,35 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/screens/shell/bell.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
-
-/// «الرئيسية», with the inbox under the bell. Its content is A-11b-05's.
-class HomeTab extends StatelessWidget {
-  /// The first tab.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => TabFrame(
-    title: context.words.patientAppName,
-    actions: const [_Bell()],
-    child: const NotYet(glyph: ShifaGlyphs.home),
-  );
-}
-
-/// «مواعيدي». Its content is A-11b-05's.
-class AppointmentsTab extends StatelessWidget {
-  /// The second tab.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => TabFrame(
-    title: context.words.patientAppTabAppointments,
-    actions: const [_Bell()],
-    child: const NotYet(glyph: ShifaGlyphs.calendar),
-  );
-}
 
 /// «حسابي»: for now what the app is made of; the rest is A-11b-05's.
 class AccountTab extends StatelessWidget {
@@ -39,7 +14,7 @@ class AccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TabFrame(
     title: context.words.patientAppTabAccount,
-    actions: const [_Bell()],
+    actions: const [InboxBell()],
     child: Column(
       spacing: context.shifa.spacing.space6,
       children: [
@@ -55,18 +30,6 @@ class AccountTab extends StatelessWidget {
         ),
       ],
     ),
-  );
-}
-
-/// The way to the inbox, on the tabs drawn with it (all but «ملفي»).
-class _Bell extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) => ShifaIconButton(
-    glyph: ShifaGlyphs.bell,
-    label: context.words.patientAppInboxOpen,
-    onPressed: () => context.push(Routes.inbox),
   );
 }
 

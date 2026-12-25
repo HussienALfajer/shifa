@@ -14,11 +14,7 @@ enum ShifaPanelTone {
 /// the home screen. Text and glyphs inside take the colour that reads on it.
 class ShifaPanel extends StatelessWidget {
   /// A block holding [child].
-  const new({
-    required this.child,
-    this.tone = ShifaPanelTone.tint,
-    super.key,
-  });
+  const new({required this.child, this.tone = ShifaPanelTone.tint, super.key});
 
   /// The content.
   final Widget child;

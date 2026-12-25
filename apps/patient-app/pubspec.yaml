@@ -25,6 +25,7 @@ dependencies:
   flutter_secure_storage: 11.2.0
   go_router: 18.2.1
   intl: any
+  mobile_scanner: 7.5.1
   package_info_plus: 10.2.2
   path_provider: 2.1.7
   shifa_ui: any

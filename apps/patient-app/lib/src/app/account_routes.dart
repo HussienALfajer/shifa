@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/screens/appointments/appointment_screen.dart';
+import 'package:patient_app/src/screens/appointments/move_screen.dart';
 import 'package:patient_app/src/screens/book/book_screen.dart';
 import 'package:patient_app/src/screens/doctor/clinic_screen.dart';
 import 'package:patient_app/src/screens/doctor/doctor_screen.dart';
@@ -15,6 +17,8 @@ import 'package:patient_app/src/screens/start/me_screens.dart';
 import 'package:patient_app/src/screens/start/privacy_screens.dart';
 import 'package:patient_app/src/screens/start/sign_in_screen.dart';
 import 'package:patient_app/src/screens/start/welcome_screen.dart';
+import 'package:patient_app/src/screens/turn/check_in_screen.dart';
+import 'package:patient_app/src/screens/turn/turn_screen.dart';
 
 /// Makes the router's route of a path and its screen.
 typedef MakeRoute = GoRoute Function(
@@ -52,6 +56,26 @@ List<GoRoute> doctorRoutes(MakeRoute route) => [
     (state) => ClinicScreen(state.pathParameters['address']!),
   ),
   route(Routes.book, (_) => const BookScreen()),
+];
+
+String _visit(GoRouterState state) => state.pathParameters['appointmentId']!;
+
+/// An appointment, its live turn, and arriving (boards `A11bAppointments`,
+/// `A11bLive`).
+List<GoRoute> visitRoutes(MakeRoute route) => [
+  route(
+    Routes.appointment(':appointmentId'),
+    (state) => AppointmentScreen(_visit(state)),
+  ),
+  route(
+    Routes.moveAppointment(':appointmentId'),
+    (state) => MoveScreen(_visit(state)),
+  ),
+  route(Routes.turn(':appointmentId'), (state) => TurnScreen(_visit(state))),
+  route(
+    Routes.checkIn(':appointmentId'),
+    (state) => CheckInScreen(_visit(state)),
+  ),
 ];
 
 String _person(GoRouterState state) => state.pathParameters['personId']!;
