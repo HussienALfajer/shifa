@@ -68,6 +68,16 @@ class PatientStore {
     await _db.close();
   }
 
+  /// The parts that hold something now.
+  Future<List<StorePart>> parts() async {
+    final rows = await _db
+        .customSelect('SELECT part FROM doc UNION SELECT part FROM file')
+        .get();
+    return [
+      for (final row in rows) ?StorePart.tryParse(row.read<String>('part')),
+    ];
+  }
+
   // Answers.
 
   /// Keeps [body] as [id] of [kind] in [part].
@@ -101,6 +111,16 @@ class PatientStore {
         'VALUES (?, ?, ?, ?, ?)',
         [part.path, kind, id, jsonEncode(body), _millis(_now())],
       );
+
+  /// Erases one answer: what a clinic took back.
+  Future<void> removeDoc(StorePart part, String kind, String id) async {
+    await _db.customStatement(
+      'DELETE FROM doc WHERE part = ? AND kind = ? AND id = ?',
+      [part.path, kind, id],
+    );
+    await _forgetJournal();
+    _changed({kind});
+  }
 
   /// The kept [id] of [kind] in [part], or null.
   Future<StoredDoc?> doc(StorePart part, String kind, String id) async {

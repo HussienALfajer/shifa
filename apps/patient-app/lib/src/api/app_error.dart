@@ -79,11 +79,14 @@ final class RefusedError extends AppError {
 
 /// Too many tries (429).
 final class TooManyError extends AppError {
-  /// Wait [retryAfter], when the server said how long.
-  const new([this.retryAfter]);
+  /// Wait [retryAfter] or [until], when the server said how long.
+  const new([this.retryAfter, this.until]);
 
   /// How long to wait.
   final Duration? retryAfter;
+
+  /// Until when, in UTC.
+  final DateTime? until;
 }
 
 /// The server failed, or answered what this app does not understand.
@@ -122,9 +125,15 @@ AppError _fromDio(DioException error) {
   }
   if (status == 429) {
     final seconds = int.tryParse(response.headers.value('retry-after') ?? '');
-    return TooManyError(seconds == null ? null : Duration(seconds: seconds));
+    final until = body['until'];
+    return TooManyError(
+      seconds == null ? null : Duration(seconds: seconds),
+      until is String ? DateTime.tryParse(until)?.toUtc() : null,
+    );
   }
-  if (status >= 400 && status < 500 && code is String) {
+  // WhatsApp at our side is off: the screen has another way to offer.
+  final known = status < 500 || code == 'verification_down';
+  if (status >= 400 && known && code is String) {
     return RefusedError(code: code, status: status, body: body);
   }
   return ServerError(supportCodeOf(response.headers.value(requestIdHeader)));

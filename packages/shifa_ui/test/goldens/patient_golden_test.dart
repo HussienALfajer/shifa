@@ -3,12 +3,16 @@
 // animations show their still pictures (criterion 33).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/account_samples.dart';
 import '../support/patient_samples.dart';
 import 'support.dart';
 
 void main() {
   group('patient app', () {
-    for (final MapEntry(key: file, value: states) in samples.entries) {
+    for (final MapEntry(key: file, value: states) in {
+      ...samples,
+      ...accountSamples,
+    }.entries) {
       shifaGoldenTest(
         '$file at three text sizes, RTL, light and dark',
         fileName: 'patient_$file',

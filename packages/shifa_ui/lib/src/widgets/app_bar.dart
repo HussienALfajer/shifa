@@ -5,7 +5,8 @@ import 'package:shifa_ui/src/widgets/icon_button.dart';
 
 /// The bar at the top of a screen (0.4-08 sheet): a back button and the
 /// title at the logical start (the right in Arabic), actions at the end.
-/// It clears the status bar; the title is one line and a heading.
+/// It clears the status bar; the title is a heading, on one line, or on two
+/// when the text is large: a title is often the instruction itself.
 class ShifaAppBar extends StatelessWidget {
   /// A bar titled [title].
   const new({
@@ -69,7 +70,9 @@ class ShifaAppBar extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    maxLines: 1,
+                    maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                        ? 2
+                        : 1,
                     overflow: TextOverflow.ellipsis,
                     style: shifa.typography.titleSm.copyWith(
                       color: c.textDefault,

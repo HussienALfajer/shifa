@@ -12,6 +12,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  # The matrix of a QR code (pure Dart, BSD 3-Clause); ShifaQrCode draws it.
+  qr: 4.0.1
 
 dev_dependencies:
   # Golden tests (exact pin). A dev dependency only: it brings material_ui and cupertino_ui

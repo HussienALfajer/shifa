@@ -605,10 +605,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      # JDK 21 of the image, not its default 17: the lint of Android's Gradle plugin calls
+      # List.removeLast(), which came with 21, once it reads a plugin's KDoc (firebase_core).
       - name: Build the APKs
         working-directory: apps/patient-app
         run: >-
-          node ../../scripts/dart.mjs flutter build apk --release --split-per-abi
+          JAVA_HOME="${JAVA_HOME_21_X64:?}" node ../../scripts/dart.mjs flutter build apk --release --split-per-abi
           --dart-define=SHIFA_API_URL=https://api.example.invalid
           --dart-define=SHIFA_SITE_URL=https://site.example.invalid
       - name: Size of each APK

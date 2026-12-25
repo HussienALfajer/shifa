@@ -24,7 +24,9 @@ final linkB1 = LinkPart(personId: personB, linkId: linkOne);
 
 /// A phone's store folder for one test: opened, closed and opened again.
 class PhoneStore {
-  new() : _directory = Directory.systemTemp.createTempSync('shifa-store-') {
+  new({String now = '2026-12-20T08:00:00Z'})
+    : clock = FixedClock.parse(now),
+      _directory = Directory.systemTemp.createTempSync('shifa-store-') {
     // Each test opens its own file, some of them twice: a cold start.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     addTearDown(() async {
@@ -40,7 +42,8 @@ class PhoneStore {
   /// The store's file.
   File get file => opener.file;
   final keys = MemoryKeys();
-  final clock = FixedClock.parse('2026-12-20T08:00:00Z');
+  final session = MemorySessionKeys();
+  final FixedClock clock;
   final _open = <PatientStore>{};
 
   late StoreOpener opener = _newOpener();

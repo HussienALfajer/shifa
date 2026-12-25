@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:patient_app/src/api/api_credentials.dart';
 import 'package:patient_app/src/api/api_signals.dart';
 import 'package:patient_app/src/api/app_error.dart';
 
@@ -6,12 +7,19 @@ import 'package:patient_app/src/api/app_error.dart';
 /// is too old (426).
 const appVersionHeader = 'x-shifa-app';
 
+/// This installation's own secret: a proof or a held time belongs to it.
+const deviceHeader = 'x-shifa-device';
+
+/// The account's session: `Patient <token>`.
+const authorizationHeader = 'authorization';
+
 /// The one HTTP client: the generated `ShifaApi` is built on it, so every
 /// request names the version and every answer is looked at once.
 Dio buildDio({
   required Uri apiUrl,
   required String version,
   required ApiSignals signals,
+  required ApiCredentials credentials,
 }) =>
     Dio(
         BaseOptions(
@@ -25,6 +33,19 @@ Dio buildDio({
       )
       ..interceptors.add(
         InterceptorsWrapper(
+          onRequest: (options, handler) {
+            // What anyone may read is asked for without saying who asks.
+            if (_isPersonal(options.path)) {
+              if (credentials.device case final device?) {
+                options.headers[deviceHeader] = device;
+              }
+              if (credentials.authorization case final authorization?) {
+                // Unless it is asked for a session that was left.
+                options.headers[authorizationHeader] ??= authorization;
+              }
+            }
+            handler.next(options);
+          },
           onResponse: (response, handler) {
             signals.add(const ServerReached());
             handler.next(response);
@@ -35,7 +56,7 @@ Dio buildDio({
               // page and breaks the secure line. That is no connection.
               (error.response == null
                       ? const [ServerUnreached()]
-                      : _signalsOf(AppError.from(error)))
+                      : _signalsOf(error, credentials))
                   .forEach(signals.add);
             }
             handler.next(error);
@@ -43,9 +64,31 @@ Dio buildDio({
         ),
       );
 
-List<ApiSignal> _signalsOf(AppError error) => switch (error) {
-  OfflineError() => const [ServerUnreached()],
-  TooOldError() => const [ServerReached(), AppTooOld()],
-  SessionError(:final reason?) => [const ServerReached(), SessionOver(reason)],
-  _ => const [ServerReached()],
-};
+/// The account's own routes, and holding a time, which is the phone's.
+bool _isPersonal(String path) =>
+    path.startsWith('/patient/') || path.startsWith('/public/holds');
+
+List<ApiSignal> _signalsOf(DioException error, ApiCredentials credentials) {
+  final asked = error.requestOptions.headers[authorizationHeader];
+  return switch (AppError.from(error)) {
+    OfflineError() => const [ServerUnreached()],
+    TooOldError() => const [ServerReached(), AppTooOld()],
+    // A late answer to an account that has left says nothing about the one
+    // that is open now.
+    SessionError(:final reason?) when asked == credentials.authorization => [
+      const ServerReached(),
+      SessionOver(reason),
+    ],
+    // Its last day is over. Asked about another account, by its old number,
+    // it says nothing about this one.
+    RefusedError(code: 'account_erased')
+        when asked == credentials.authorization &&
+            !error.requestOptions.path.contains('recover') =>
+      const [ServerReached(), SessionOver(SessionEnd.ended)],
+    RefusedError(code: 'being_deleted') => const [
+      ServerReached(),
+      AccountLeaving(),
+    ],
+    _ => const [ServerReached()],
+  };
+}

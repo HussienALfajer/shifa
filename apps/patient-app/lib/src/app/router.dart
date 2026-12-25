@@ -1,9 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/account_routes.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/screens/account/about_screen.dart';
+import 'package:patient_app/src/screens/account/account_screen.dart';
 import 'package:patient_app/src/screens/account/licences_screen.dart';
+import 'package:patient_app/src/screens/appointments/appointments_screen.dart';
+import 'package:patient_app/src/screens/home/home_screen.dart';
+import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
 import 'package:patient_app/src/screens/shell/tabs.dart';
 import 'package:patient_app/src/screens/system/gate_screens.dart';
@@ -31,27 +37,30 @@ const Set<String> _gateRoutes = {
   Routes.saved,
 };
 
-/// The app's router: five tabs, the inbox above them, and the screens of the
-/// [gate], which no address can go around.
-GoRouter buildRouter(ValueNotifier<Gate> gate, {String? initialLocation}) {
+/// The app's router: five tabs, the screens above them, and those of the
+/// gate and of an [entry] without an account, which no address can go around.
+GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
   // Where the patient was going when the gate closed (a notification opened
   // the app): they arrive there once it opens.
   // Every way out of the open app writes it anew, so it is never an old one.
   String? wanted;
   return GoRouter(
     initialLocation: initialLocation ?? Routes.home,
-    refreshListenable: gate,
+    // Never where another app says: only our own notices and links open one.
+    overridePlatformDefaultLocation: true,
+    refreshListenable: entry,
     redirect: (context, state) {
       final at = state.matchedLocation;
-      final must = gateRoute(gate.value);
+      final Entry(:gate, :redirect) = entry.value;
+      final must = gateRoute(gate);
       if (must == null) {
-        return _gateRoutes.contains(at) ? wanted ?? Routes.home : null;
+        // Redirected again from there, when the entry does not open it.
+        return _gateRoutes.contains(at) ? wanted ?? Routes.home : redirect(at);
       }
       if (!_gateRoutes.contains(at)) wanted = state.uri.toString();
       // Another account, or none, may come next: it starts at the home.
-      if (gate.value is GateSignedOut) wanted = null;
-      final savedToo =
-          gate.value is GateUpdate || gate.value is GateMaintenance;
+      if (gate is GateSignedOut) wanted = null;
+      final savedToo = gate is GateUpdate || gate is GateMaintenance;
       if (at == must || (savedToo && at == Routes.saved)) return null;
       return must;
     },
@@ -61,11 +70,11 @@ GoRouter buildRouter(ValueNotifier<Gate> gate, {String? initialLocation}) {
         pageBuilder: (context, state, tabs) =>
             _page(state, ShellScreen(tabs: tabs)),
         branches: [
-          _tab(Routes.home, const HomeTab()),
-          _tab(Routes.appointments, const AppointmentsTab()),
-          _tab(Routes.search, const SearchTab()),
+          _tab(Routes.home, const HomeScreen()),
+          _tab(Routes.appointments, const AppointmentsScreen()),
+          _tab(Routes.search, const SearchScreen()),
           _tab(Routes.file, const FileTab()),
-          _tab(Routes.account, const AccountTab(), [
+          _tab(Routes.account, const AccountScreen(), [
             _route('about', (_) => const AboutScreen(), [
               _route('licences', (_) => const LicencesScreen(), [
                 _route(
@@ -78,7 +87,11 @@ GoRouter buildRouter(ValueNotifier<Gate> gate, {String? initialLocation}) {
           ]),
         ],
       ),
-      _route(Routes.inbox, (_) => const InboxScreen()),
+      ...settingsRoutes(_route),
+      ...startRoutes(_route),
+      ...familyRoutes(_route),
+      ...doctorRoutes(_route),
+      ...visitRoutes(_route),
       _route(Routes.opening, (_) => const OpeningScreen()),
       _route(Routes.failed, (_) => const FailedScreen()),
       _route(Routes.update, (_) => const UpdateScreen()),

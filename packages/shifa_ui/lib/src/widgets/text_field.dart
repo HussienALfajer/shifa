@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shifa_ui/src/theme/metrics.dart';
 import 'package:shifa_ui/src/theme/theme.dart';
 import 'package:shifa_ui/src/widgets/glyph.dart';
+import 'package:shifa_ui/src/widgets/text_roles.dart';
 
 /// Turns Arabic-Indic (٠–٩) and Persian (۰–۹) digits into Western ones as
 /// they are typed (OD-20: Western digits are shown and stored everywhere).
@@ -57,8 +58,25 @@ class ShifaTextField extends StatefulWidget {
     this.autofocus = false,
     this.focusNode,
     this.maxLines = 1,
+    this.glyph,
+    this.leftToRight = false,
+    this.autofillHints,
+    this.inputFormatters = const [],
     super.key,
   });
+
+  /// A picture at the logical start of the box: a magnifier, a telephone.
+  final ShifaGlyphData? glyph;
+
+  /// For numbers typed in groups, a phone or a date, which read left to
+  /// right in Arabic too.
+  final bool leftToRight;
+
+  /// What the phone may offer to fill in.
+  final Iterable<String>? autofillHints;
+
+  /// What may be typed, after the digits became Western ones.
+  final List<TextInputFormatter> inputFormatters;
 
   /// Lines the box shows before it scrolls; 1 makes the keyboard's action
   /// submit, null lets a note grow and the return key break lines.
@@ -154,6 +172,29 @@ class _ShifaTextFieldState extends State<ShifaTextField>
       _ownController = null;
     }
     if (!widget.enabled && _focus.hasFocus) _focus.unfocus();
+    if (widget.error != null && widget.error != oldWidget.error) {
+      WidgetsBinding.instance.addPostFrameCallback(_showError);
+    }
+  }
+
+  static Duration? _errorShownAt;
+
+  /// Brings the field and what is wrong with it into view: with large text
+  /// it may stand under the buttons. Of several, the first.
+  void _showError(Duration frame) {
+    if (!mounted || _errorShownAt == frame) return;
+    _errorShownAt = frame;
+    final box = context.findRenderObject();
+    final scrollable = Scrollable.maybeOf(context);
+    if (box == null || scrollable == null) return;
+    final motion = context.shifa.motion;
+    scrollable.position.ensureVisible(
+      box,
+      duration: ShifaMotion.duration(context, motion.base),
+      curve: motion.standard,
+      alignment: 1,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
   }
 
   /// A screen reader's double tap: focus, the caret at the end.
@@ -213,11 +254,40 @@ class _ShifaTextFieldState extends State<ShifaTextField>
       selectionColor: c.selectionStrong,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
-      inputFormatters: const [ShifaWesternDigitsFormatter()],
+      inputFormatters: [
+        const ShifaWesternDigitsFormatter(),
+        ...widget.inputFormatters,
+      ],
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       maxLines: widget.maxLines,
       rendererIgnoresPointer: true,
+      textDirection: widget.leftToRight ? TextDirection.ltr : null,
+      autofillHints: widget.autofillHints,
+    );
+
+    final typed = Stack(
+      alignment: widget.leftToRight
+          ? Alignment.centerLeft
+          : AlignmentDirectional.centerStart,
+      children: [
+        if (widget.placeholder case final placeholder?)
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) => _controller.text.isEmpty
+                ? ExcludeSemantics(
+                    child: Text(
+                      placeholder,
+                      style: textStyle.copyWith(color: c.textMuted),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        _gestures.buildGestureDetector(
+          behavior: HitTestBehavior.translucent,
+          child: editable,
+        ),
+      ],
     );
 
     final box = AnimatedContainer(
@@ -236,27 +306,20 @@ class _ShifaTextFieldState extends State<ShifaTextField>
         border: Border.all(color: line, width: width),
         boxShadow: focused && error == null ? shapes.shadowFocus : null,
       ),
-      child: Stack(
-        alignment: AlignmentDirectional.centerStart,
-        children: [
-          if (widget.placeholder case final placeholder?)
-            ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) => _controller.text.isEmpty
-                  ? ExcludeSemantics(
-                      child: Text(
-                        placeholder,
-                        style: textStyle.copyWith(color: c.textMuted),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+      child: switch (widget.glyph) {
+        null => typed,
+        final glyph => Row(
+          spacing: spacing.space2,
+          children: [
+            ShifaGlyph(
+              glyph,
+              size: glyphBeside(context, spacing.space5),
+              color: c.iconMuted,
             ),
-          _gestures.buildGestureDetector(
-            behavior: HitTestBehavior.translucent,
-            child: editable,
-          ),
-        ],
-      ),
+            Expanded(child: typed),
+          ],
+        ),
+      },
     );
 
     final below = error ?? widget.helper;

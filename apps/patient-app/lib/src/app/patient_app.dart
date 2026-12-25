@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/app_gate.dart';
+import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/connection_state.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/gate_state.dart';
+import 'package:patient_app/src/app/links.dart';
+import 'package:patient_app/src/app/look.dart';
+import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/router.dart';
+import 'package:patient_app/src/app/start.dart';
+import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:patient_app/src/notices/hearing.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
 /// The app: Arabic, right to left, light or dark as the phone is, its text as
@@ -28,12 +37,13 @@ class PatientApp extends ConsumerStatefulWidget {
 }
 
 class _PatientAppState extends ConsumerState<PatientApp> {
-  final _gate = ValueNotifier<Gate>(const GateOpening());
+  final _entry = ValueNotifier<Entry>(const Entry(gate: GateOpening()));
   late final GoRouter _router = buildRouter(
-    _gate,
+    _entry,
     initialLocation: widget.initialLocation,
   );
   late final AppLifecycleListener _life;
+  late final Hearing _hearing;
 
   @override
   void initState() {
@@ -41,13 +51,55 @@ class _PatientAppState extends ConsumerState<PatientApp> {
     _life = AppLifecycleListener(onHide: _left, onShow: _returned);
     ref
       ..listenManual(
-        appGateProvider.select((state) => state.gate),
-        (_, gate) => _gate.value = gate,
+        entryProvider,
+        (_, entry) => _entry.value = entry,
         fireImmediately: true,
       )
       // Alive as long as the app is, whichever screen is open.
       ..listenManual(onlineProvider, (_, _) {})
-      ..listenManual(fileLockProvider, (_, _) {});
+      ..listenManual(fileLockProvider, (_, _) {})
+      ..listenManual(thisPhoneProvider, (_, _) {});
+    _hearing = Hearing(ref.read, _open, _ready);
+    final links = ref.read(siteLinksProvider)..listen(_openLink);
+    unawaited(
+      links.startedBy().then((link) {
+        if (link != null) _openLink(link);
+      }),
+    );
+  }
+
+  void _openLink(Uri link) {
+    if (!mounted) return;
+    final way = wayOfLink(link, ref.read(environmentProvider).siteUrl);
+    if (way != null) _open(way);
+  }
+
+  /// Waits for the gate; true when it is open.
+  Future<bool> _ready() async {
+    final decided = Completer<Gate>();
+    void look() {
+      final gate = _entry.value.gate;
+      if (gate is! GateOpening && !decided.isCompleted) decided.complete(gate);
+    }
+
+    _entry.addListener(look);
+    look();
+    final gate = await decided.future;
+    if (!mounted) return false;
+    _entry.removeListener(look);
+    return gate is GateOpen;
+  }
+
+  /// Opens [way] from a notification, over the screen that is there.
+  void _open(String way) {
+    if (!mounted) return;
+    final at = _router.state.uri.toString();
+    if (at == way) return;
+    if (ref.read(appGateProvider).gate is GateOpen) {
+      unawaited(_router.push(way));
+    } else {
+      _router.go(way);
+    }
   }
 
   void _left() {
@@ -59,19 +111,23 @@ class _PatientAppState extends ConsumerState<PatientApp> {
     ref.read(fileLockProvider.notifier).returned();
     ref.read(onlineProvider.notifier).resume();
     ref.read(appGateProvider.notifier).cameBack();
+    ref.read(resumedProvider.notifier).returned();
   }
 
   @override
   void dispose() {
+    _hearing.stop();
     _life.dispose();
     _router.dispose();
-    _gate.dispose();
+    _entry.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final look =
+        ref.watch(lookProvider) ?? MediaQuery.platformBrightnessOf(context);
+    final dark = look == Brightness.dark;
     final theme = dark ? ShifaThemeData.dark() : ShifaThemeData.light();
     return ShifaTheme(
       data: theme,

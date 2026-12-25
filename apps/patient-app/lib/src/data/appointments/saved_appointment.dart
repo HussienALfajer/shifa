@@ -32,6 +32,7 @@ class SavedAppointment {
     required this.doctor,
     required this.place,
     this.status = SavedAppointmentStatus.booked,
+    this.phone,
   });
 
   /// Reads what [toJson] wrote; null when it cannot.
@@ -52,6 +53,10 @@ class SavedAppointment {
           status:
               SavedAppointmentStatus.values.asNameMap()[json['status']] ??
               SavedAppointmentStatus.booked,
+          phone: switch (json['phone']) {
+            final String phone => phone,
+            _ => null,
+          },
         ),
         null => null,
       },
@@ -78,6 +83,9 @@ class SavedAppointment {
 
   /// How it stood.
   final SavedAppointmentStatus status;
+
+  /// The clinic's phone; null when none was known.
+  final String? phone;
 
   /// What the store keeps.
   Json toJson() => {

@@ -172,6 +172,31 @@ abstract final class ShifaGlyphs {
 
   /// A banknote: a price.
   static const banknote = ShifaGlyphData('banknote', paintBanknote);
+
+  /// An eye: who sees something.
+  static const eye = ShifaGlyphData('eye', paintEye);
+
+  /// A closed eye: hidden.
+  static const eyeOff = ShifaGlyphData('eyeOff', paintEyeOff);
+
+  /// A pencil: change it.
+  static const pencil = ShifaGlyphData('pencil', paintPencil);
+
+  /// The sun: light and dark.
+  static const sun = ShifaGlyphData('sun', paintSun);
+
+  /// An arrow out of a door: sign out. Solar draws it leaving to the left,
+  /// which is forward in Arabic, so it is not turned.
+  static const signOut = ShifaGlyphData('signOut', paintSignOut);
+
+  /// Lines under each other: a record of what happened.
+  static const list = ShifaGlyphData('list', paintList);
+
+  /// A stethoscope: with the doctor.
+  static const stethoscope = ShifaGlyphData('stethoscope', paintStethoscope);
+
+  /// A drop: the blood group.
+  static const drop = ShifaGlyphData('drop', paintDrop);
 }
 
 /// One glyph, sized and coloured by the ambient [IconTheme] unless [size] or

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/routes.dart';
 
+import '../support/answers.dart';
 import '../support/app.dart';
 import '../support/pictures.dart';
 import 'shell_test.dart' show keepAppointment;
@@ -16,16 +17,16 @@ TestApp _with(Map<String, Object?> config, {FakePhone? phone}) =>
     TestApp(phone: phone)..api.answers[configPath] = (200, config);
 
 final shots = <Shot>[
-  (name: 'home', at: Routes.home, app: TestApp.new, tap: null),
-  (name: 'account', at: Routes.account, app: TestApp.new, tap: null),
-  (name: 'inbox', at: Routes.inbox, app: TestApp.new, tap: null),
+  (name: 'home', at: Routes.home, app: signedInApp, tap: null),
+  (name: 'account', at: Routes.account, app: signedInApp, tap: null),
+  (name: 'inbox', at: Routes.inbox, app: signedInApp, tap: null),
   (
     name: 'about',
     at: Routes.about,
     app: () => _with({'supportPhone': '000'}),
     tap: null,
   ),
-  (name: 'licences', at: Routes.licences, app: TestApp.new, tap: null),
+  (name: 'licences', at: Routes.licences, app: signedInApp, tap: null),
   (
     name: 'update',
     at: Routes.home,
@@ -57,7 +58,7 @@ final shots = <Shot>[
     app: () => TestApp()..disk.keys.unreadable = true,
     tap: null,
   ),
-  (name: 'not-found', at: '/nowhere', app: TestApp.new, tap: null),
+  (name: 'not-found', at: '/nowhere', app: signedInApp, tap: null),
 ];
 
 void main() {
