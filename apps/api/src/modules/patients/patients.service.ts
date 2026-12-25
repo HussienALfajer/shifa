@@ -16,6 +16,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CreatePatientRequest,
   type PatientChart,
+  type SetOnlineBooking,
   type UpdatePatientRequest,
 } from '@shifa/contracts';
 import { patient, type Tx } from '@shifa/db';
@@ -24,6 +25,7 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ChartHashKey } from '../identity/index.ts';
+import { endLinks } from './account-links.ts';
 import { birthOf, damascusToday } from './birth.ts';
 import { audit, EDITABLE, type Editable, editOf } from './chart-input.ts';
 import {
@@ -190,6 +192,7 @@ export class PatientsService {
           .returning();
         if (!row) throw new NotFoundException();
         if (namesChanged(current, next)) await writeNameKey(tx, row);
+        if (row.contactPhone !== current.contactPhone) await endLinks(tx, id, at);
         if (changed.length > 0 || written.length > 0) {
           await audit(tx, scope, 'patient.edited', id, requestId, {
             ...Object.fromEntries(changed.map((key) => [key, true])),
@@ -280,6 +283,42 @@ export class PatientsService {
         requestId,
         relation === current.relation ? {} : { relation: true },
       );
+      return this.#read(tx, scope, row, reader, requestId);
+    });
+  }
+
+  /**
+   * «لا يحجز عبر الإنترنت» (A-11a criterion 26): online the patient is asked to call from now on;
+   * what they booked stays. The same choice again changes nothing.
+   */
+  onlineBooking(
+    scope: RequestScope,
+    access: MemberAccess,
+    id: string,
+    input: SetOnlineBooking,
+    requestId: string,
+  ): Promise<PatientChart> {
+    return this.tenants.run(scope, async (tx) => {
+      const reader = await readerIn(tx, scope, access, this.clock.now());
+      const now = await findChart(tx, id, reader.viewer, { lock: true });
+      if (now?.state === 'active' && (now.onlineBlockedAt !== null) === input.blocked) {
+        return this.#read(tx, scope, now, reader, requestId);
+      }
+      const current = await this.#writable(tx, reader, id, input.expectedUpdatedAt);
+      const at = nextStamp(reader.now, current.updatedAt);
+      const [row] = await tx
+        .update(patient)
+        .set({
+          onlineBlockedAt: input.blocked ? at : null,
+          onlineBlockedBy: input.blocked ? scope.userId : null,
+          updatedBy: scope.userId,
+          updatedAt: at,
+        })
+        .where(eq(patient.id, id))
+        .returning();
+      if (!row) throw new NotFoundException();
+      const event = input.blocked ? 'patient.online_stopped' : 'patient.online_allowed';
+      await audit(tx, scope, event, id, requestId);
       return this.#read(tx, scope, row, reader, requestId);
     });
   }

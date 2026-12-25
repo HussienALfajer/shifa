@@ -69,6 +69,7 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   setIdentityEnv({
     DATABASE_URL_AUTH: harness.url('auth'),
     DATABASE_URL_PLATFORM: harness.url('platform'),
+    DATABASE_URL_PATIENT: harness.url('patient'),
     BETTER_AUTH_SECRET: randomBytes(36).toString('base64'),
     AUTH_HMAC_KEY: randomBytes(36).toString('base64'),
   });

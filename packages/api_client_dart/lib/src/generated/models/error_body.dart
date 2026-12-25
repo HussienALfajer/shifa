@@ -8,6 +8,7 @@ import 'access_reason.dart';
 import 'already_decided.dart';
 import 'appointment_status.dart';
 import 'billing_currency.dart';
+import 'booking_limit.dart';
 import 'currency_lock_reason.dart';
 import 'duplicate_candidate.dart';
 import 'error_code.dart';
@@ -16,6 +17,7 @@ import 'invoice.dart';
 import 'invoice_state.dart';
 import 'limit_reached.dart';
 import 'money.dart';
+import 'next_free.dart';
 import 'payout_preview.dart';
 import 'place_kind.dart';
 import 'prescription.dart';
@@ -28,6 +30,7 @@ import 'rates_now.dart';
 import 'refund_cap.dart';
 import 'reply_handled.dart';
 import 'report_draft.dart';
+import 'request_handled.dart';
 import 'session_end_reason.dart';
 import 'shift_overlap.dart';
 import 'stale_change.dart';
@@ -50,11 +53,13 @@ class ErrorBody {
     required this.message,
     required this.code,
     this.fields,
+    this.call,
     this.candidates,
     this.cap,
     this.card,
     this.changePct,
     this.changedFields,
+    this.clinicPhone,
     this.attemptsLeft,
     this.confirmPct,
     this.conflicts,
@@ -81,22 +86,24 @@ class ErrorBody {
     this.lockReason,
     this.maxBytes,
     this.maxPct,
-    this.call,
+    this.bookingLimit,
     this.missing,
     this.month,
+    this.nearest,
     this.nextAllowedAt,
     this.offset,
     this.pageChecks,
     this.paid,
     this.payoutPreview,
-    this.place,
     this.voice,
+    this.prescription,
     this.previous,
     this.printSettings,
     this.rates,
     this.reason,
     this.replyHandled,
     this.reportDraft,
+    this.requestHandled,
     this.rows,
     this.savedSections,
     this.serviceCode,
@@ -112,7 +119,7 @@ class ErrorBody {
     this.taken,
     this.until,
     this.visitIds,
-    this.prescription,
+    this.place,
   });
 
   factory ErrorBody.fromJson(Map<String, Object?> json) =>
@@ -122,6 +129,8 @@ class ErrorBody {
   final AccessReason? accessReason;
   @JsonKey(includeIfNull: false)
   final int? attemptsLeft;
+  @JsonKey(includeIfNull: false)
+  final BookingLimit? bookingLimit;
   @JsonKey(includeIfNull: false)
   final QueueCall? call;
   @JsonKey(includeIfNull: false)
@@ -134,6 +143,8 @@ class ErrorBody {
   final String? changePct;
   @JsonKey(includeIfNull: false)
   final List<String>? changedFields;
+  @JsonKey(includeIfNull: false)
+  final String? clinicPhone;
   final ErrorCode code;
   @JsonKey(includeIfNull: false)
   final String? confirmPct;
@@ -191,6 +202,8 @@ class ErrorBody {
   @JsonKey(includeIfNull: false)
   final StatementMonth? month;
   @JsonKey(includeIfNull: false)
+  final List<NextFree>? nearest;
+  @JsonKey(includeIfNull: false)
   final DateTime? nextAllowedAt;
   @JsonKey(includeIfNull: false)
   final int? offset;
@@ -216,6 +229,8 @@ class ErrorBody {
   final ReplyHandled? replyHandled;
   @JsonKey(includeIfNull: false)
   final ReportDraft? reportDraft;
+  @JsonKey(includeIfNull: false)
+  final RequestHandled? requestHandled;
   @JsonKey(includeIfNull: false)
   final int? rows;
   @JsonKey(includeIfNull: false)

@@ -22,6 +22,8 @@ describe('the start-up check of chart foreign keys', () => {
       // A-07-09: attachments move; the chart one was attached to stays named
       'attachment_from_patient_fk',
       'attachment_patient_fk',
+      // A-11a-04: links of patients' accounts move, those of another phone ended
+      'chart_link_patient_fk',
       // A-07-04: the problem list moves to the kept chart
       'chart_problem_patient_fk',
       // A-08-03: issued documents move; the chart one was issued on stays named
@@ -35,6 +37,9 @@ describe('the start-up check of chart foreign keys', () => {
       'invoice_patient_fk',
       // A-09-03: messages move to the kept chart
       'message_patient_fk',
+      // A-11a-04: a chart made online stays named; what looked like the other looks like the kept one
+      'online_chart_patient_fk',
+      'online_chart_similar_fk',
       // A-06-07: the other chart's credit moves to the kept chart (merged_out / merged_in rows)
       'patient_credit_entry_patient_fk',
       // A-05-09: duplicate flags of charts registered offline stay as history

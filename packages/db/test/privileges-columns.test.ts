@@ -12,6 +12,7 @@ import {
   MESSAGING_COLUMN_GRANTS,
   RELEASE_COLUMN_GRANTS,
 } from './privileges.expected.ts';
+import { ONLINE_COLUMN_GRANTS } from './privileges.online.ts';
 import { PUBLIC_COLUMN_GRANTS } from './privileges.public.ts';
 
 /** `role table.column PRIV`, sorted: every column-level grant to an application role. */
@@ -326,7 +327,7 @@ const columnGrants = sql`
     cross join lateral aclexplode(a.attacl) x
     join pg_roles r on r.oid = x.grantee
    where n.nspname = 'public' and a.attacl is not null and not a.attisdropped
-     and r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')
+     and r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform', 'shifa_patient')
    order by 1`;
 
 describe('column-level grants', () => {
@@ -340,6 +341,7 @@ describe('column-level grants', () => {
         ...PUBLIC_COLUMN_GRANTS,
         ...RELEASE_COLUMN_GRANTS,
         ...EXPORT_COLUMN_GRANTS,
+        ...ONLINE_COLUMN_GRANTS,
       ].sort(),
     );
   });

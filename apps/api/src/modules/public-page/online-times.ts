@@ -120,23 +120,43 @@ export function nearestOf(times: Times): NextFree {
     return { kind: 'full', date: offer.today, opensAt: opensAfter(times, fullToday) };
   }
   if (open && (!slot || Math.max(open.start.getTime(), offer.now.getTime()) <= slot.getTime())) {
-    const view = queueView(times, open);
-    return {
-      kind: 'queue',
-      startsAt: open.start.toISOString(),
-      date: view.date,
-      shiftId: view.shiftId,
-      now: view.now,
-      ...(view.nextNumber === null ? {} : { nextNumber: view.nextNumber }),
-      ...(view.expectedAt === null ? {} : { expectedAt: view.expectedAt }),
-      openUntil: view.openUntil,
-    };
+    return nextQueue(times, open);
   }
-  if (slot) {
-    const date = facts.slots.find((s) => s.start === slot)?.date;
-    return { kind: 'slot', startsAt: slot.toISOString(), ...(date ? { date } : {}) };
-  }
+  if (slot) return nextSlot(times, slot);
   return { kind: 'none', searchedUntil: offer.until };
+}
+
+function nextQueue(times: Times, shift: ResolvedShift): NextFree {
+  const view = queueView(times, shift);
+  return {
+    kind: 'queue',
+    startsAt: shift.start.toISOString(),
+    date: view.date,
+    shiftId: view.shiftId,
+    now: view.now,
+    ...(view.nextNumber === null ? {} : { nextNumber: view.nextNumber }),
+    ...(view.expectedAt === null ? {} : { expectedAt: view.expectedAt }),
+    openUntil: view.openUntil,
+  };
+}
+
+function nextSlot({ facts }: Times, slot: Date): NextFree {
+  const date = facts.slots.find((s) => s.start === slot)?.date;
+  return { kind: 'slot', startsAt: slot.toISOString(), ...(date ? { date } : {}) };
+}
+
+/** The nearest free times and open numbers, `max` at most: what is offered beside a taken one. */
+export function nearestSome(times: Times, max: number): NextFree[] {
+  const { facts, offer } = times;
+  const slots = freeStarts(times).slice(0, max);
+  const queues = queueShifts(times).filter((s) => openQueue(s, facts.places, offer.now));
+  return [
+    ...slots.map((s) => ({ at: s.getTime(), next: nextSlot(times, s) })),
+    ...queues.map((s) => ({ at: s.start.getTime(), next: nextQueue(times, s) })),
+  ]
+    .sort((a, b) => a.at - b.at)
+    .slice(0, max)
+    .map((n) => n.next);
 }
 
 const RANK = { slot: 0, queue: 0, full: 1, none: 2 } as const;

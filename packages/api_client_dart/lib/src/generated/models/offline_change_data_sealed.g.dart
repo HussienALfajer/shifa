@@ -29,6 +29,9 @@ OfflineChangeDataSealedOfflineAppointment
 _$OfflineChangeDataSealedOfflineAppointmentFromJson(
   Map<String, dynamic> json,
 ) => OfflineChangeDataSealedOfflineAppointment(
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   endsAt: DateTime.parse(json['endsAt'] as String),
   id: json['id'] as String,
   memberId: json['memberId'] as String,
@@ -46,6 +49,7 @@ _$OfflineChangeDataSealedOfflineAppointmentFromJson(
 Map<String, dynamic> _$OfflineChangeDataSealedOfflineAppointmentToJson(
   OfflineChangeDataSealedOfflineAppointment instance,
 ) => <String, dynamic>{
+  'approval': ?instance.approval,
   'endsAt': instance.endsAt.toIso8601String(),
   'id': instance.id,
   'memberId': instance.memberId,
@@ -64,6 +68,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

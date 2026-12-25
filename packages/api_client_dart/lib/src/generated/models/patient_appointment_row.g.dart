@@ -14,7 +14,7 @@ PatientAppointmentRow _$PatientAppointmentRowFromJson(
       : AppointmentCard.fromJson(json['appointment'] as Map<String, dynamic>),
   branchName: json['branchName'] as String?,
   cancelReason: $enumDecodeNullable(
-    _$CancelReasonEnumMap,
+    _$AppointmentEndReasonEnumMap,
     json['cancelReason'],
   ),
   doctorName: json['doctorName'] as String,
@@ -37,9 +37,12 @@ Map<String, dynamic> _$PatientAppointmentRowToJson(
   'start': instance.start.toIso8601String(),
 };
 
-const _$CancelReasonEnumMap = {
-  CancelReason.patientRequest: 'patient_request',
-  CancelReason.clinic: 'clinic',
-  CancelReason.doctorLeave: 'doctor_leave',
-  CancelReason.other: 'other',
+const _$AppointmentEndReasonEnumMap = {
+  AppointmentEndReason.patientRequest: 'patient_request',
+  AppointmentEndReason.clinic: 'clinic',
+  AppointmentEndReason.doctorLeave: 'doctor_leave',
+  AppointmentEndReason.other: 'other',
+  AppointmentEndReason.declined: 'declined',
+  AppointmentEndReason.unanswered: 'unanswered',
+  AppointmentEndReason.moveEnded: 'move_ended',
 };

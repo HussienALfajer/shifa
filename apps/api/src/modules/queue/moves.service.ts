@@ -20,6 +20,7 @@ import {
   type AppointmentRow,
   arrivalPlace,
   dayRefusal,
+  isWaiting,
   lateMinutes,
   occurrenceItems,
   type QueueActor,
@@ -174,7 +175,9 @@ export class QueueMovesService {
     );
     const { row, actor, occurrence } = opened;
     if (opened.claim === 'new') {
-      if (queueRefusal(row.status, move) !== null) throw ApiError.invalidTransition(row.status);
+      // A-11a-04: a request is accepted first.
+      if (isWaiting(row) || queueRefusal(row.status, move) !== null)
+        throw ApiError.invalidTransition(row.status);
       const refusal = dayRefusal({
         status: row.status,
         action: move,

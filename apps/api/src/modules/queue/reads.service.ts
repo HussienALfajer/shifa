@@ -23,7 +23,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
-import { dayRefusal, queueRefusal } from '../appointments/index.ts';
+import { dayRefusal, isWaiting, queueRefusal } from '../appointments/index.ts';
 import { queueCharts } from '../patients/index.ts';
 import { type NamedPlayList, playList } from '../voice/index.ts';
 import { managesIn, viewReach, type Who } from './access.ts';
@@ -151,6 +151,7 @@ export class QueueReadsService {
           .get(row.memberId)
           ?.find((o) => o.queueId === day.queueOf.get(row.id));
         const arriveOpen =
+          !isWaiting(row) &&
           queueRefusal(row.status, 'arrive') === null &&
           (occurrence === undefined ||
             dayRefusal({

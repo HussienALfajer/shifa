@@ -25,6 +25,8 @@ export function appointmentEvents(s: ReportScope): SQL {
     from spans s
     join ${appointment} a on a.branch_id = s.branch and a.starts_at >= s.lo and a.starts_at < s.hi
       and (s.own is null or a.member_id = s.own) and ${memberSql(s, sql`a.member_id`)}
+      -- A request the clinic never accepted, or a move asked for, is no appointment (A-11a-04)
+      and a.approval is distinct from 'waiting'
     cross join lateral (
       select 'booked' as kind where a.source <> 'walk_in'
       union all select 'seen' where a.source <> 'walk_in' and a.status in ${SEEN}

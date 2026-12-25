@@ -9,6 +9,7 @@ import {
   type AppointmentRow,
   noShowDueAt,
   occurrenceOfAppointment,
+  standing,
 } from '../appointments/index.ts';
 import { wallClockOf } from '../scheduling/index.ts';
 import { type DayOccurrence, occurrencesOn, withQueueId } from './day.ts';
@@ -39,6 +40,8 @@ export async function dueNoShows(
       and(
         eq(appointment.branchId, branchId),
         inArray(appointment.status, ['booked', 'confirmed']),
+        // A-11a-04: a request nobody answered ends as one, never as a no-show.
+        standing,
         gte(appointment.startsAt, new Date(now.getTime() - LOOK_BACK_MS)),
         lt(appointment.startsAt, now),
       ),

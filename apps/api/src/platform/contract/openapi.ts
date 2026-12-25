@@ -28,6 +28,7 @@ export interface OpenApiOperation {
   'x-public'?: true;
   'x-signed-in'?: true;
   'x-platform-admin'?: true;
+  'x-patient'?: true;
   'x-before-mfa'?: true;
   'x-permission'?: string;
 }
@@ -59,7 +60,7 @@ const ref = (schema: z.ZodType): Json => {
   return { $ref: `${REF_PREFIX}${id}` };
 };
 
-/** x-public, x-signed-in, x-platform-admin or x-permission: the route's one access annotation. */
+/** x-public, x-signed-in, x-platform-admin, x-patient or x-permission: the route's one access annotation. */
 function accessNote(route: RouteHandler): Partial<OpenApiOperation> {
   if (route.public) return { 'x-public': true };
   if (route.signedIn) {
@@ -68,6 +69,7 @@ function accessNote(route: RouteHandler): Partial<OpenApiOperation> {
       : { 'x-signed-in': true };
   }
   if (route.platformAdmin) return { 'x-platform-admin': true };
+  if (route.patientOnly) return { 'x-patient': true };
   return { 'x-permission': route.permission ?? '' };
 }
 

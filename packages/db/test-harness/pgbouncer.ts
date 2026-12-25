@@ -102,6 +102,7 @@ export async function startPooler(
     'shifa_app',
     'shifa_auth',
     'shifa_platform',
+    'shifa_patient',
     'shifa_owner',
     POOLER_STATS_USER,
   ]);
@@ -112,6 +113,7 @@ export async function startPooler(
     ['shifa_app', info.appPassword],
     ['shifa_auth', info.authPassword],
     ['shifa_platform', info.platformPassword],
+    ['shifa_patient', info.patientPassword],
     ['shifa_owner', info.ownerPassword],
     [POOLER_STATS_USER, info.poolerStatsPassword],
     ...(options.extraUsers ?? []),

@@ -96,7 +96,7 @@ States named `loading`, `error`, `offline`, `noPerm` and `support` follow the sh
 |---|---|---|---|---|---|---|
 | Live (`far`, `near`, `delay`, `before`, `called`, `recalled`, `inside`, `passed`, `done`, `stale`, `stopped`, `dayOff`; gap 11) | `GET /patient/appointments/:id/turn` (A-11a), `GET /patient/realtime-token` (new) | | gains the added fields of `Turn`; at most 2 s after the queue changed; also for a walk-in on a linked chart; kept with its time | 409 `not_today` | patient | A-11b-04 |
 | Alerts (`nearPick`, `travel`; gap 5, improvement 2) | `PUT /patient/appointments/:id/alerts` (new) | `near` (2, 3, 5, 10 or null), `travelMinutes` (or null) | `Turn`; both remembered for the next time; no location is asked | | patient | A-11b-04 |
-| Cancel the number (`cancelQ`, `cancelledQ`, `cancelLate`) | A-11a's cancel | as there | | 409 `already_called` with `calledAt` | patient | A-11a-04 |
+| Cancel the number (`cancelQ`, `cancelledQ`, `cancelLate`) | A-11a's cancel | as there | | 409 `too_late` once checked in (OD-291), `already_called` once called | patient | A-11a-04 |
 | Arrive (`arrive`, `camera`, `typeArrive`, `arriveWho`, `arrived`; gap 12) | `POST /patient/check-in` (new) | `commandId`, `code`, `appointmentIds[]` (after `arriveWho`) | `arrived[]` (`appointmentId`, `at`), or `choose[]` when several persons have an appointment today in that branch | 409 `code_invalid` (another clinic or another day; `arriveFail`), `too_early` with `opensAt` (2 hours; `early`), `nothing_today` (`arriveNone`), `approval_waiting` (`arriveWait`), `off` (`arriveOff`), `reception_only` after reception took the arrival back (`arrivalUndone`; gap 28); ten tries in an hour | patient | A-11b-04 |
 
 ### Notifications (`A11bNotify`) and «الإشعارات» (`A11bInbox`)

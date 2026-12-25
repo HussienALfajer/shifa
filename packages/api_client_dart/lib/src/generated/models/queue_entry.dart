@@ -15,6 +15,7 @@ import 'queue_entry_patient.dart';
 import 'queue_entry_type.dart';
 import 'queue_entry_visit.dart';
 import 'queue_mark.dart';
+import 'waiting_approval.dart';
 
 part 'queue_entry.g.dart';
 
@@ -23,6 +24,7 @@ class QueueEntry {
   const QueueEntry({
     required this.ahead,
     required this.appointmentId,
+    required this.approval,
     required this.arrivedAt,
     required this.calledAt,
     required this.confirmedVia,
@@ -50,6 +52,8 @@ class QueueEntry {
   @JsonKey(includeIfNull: true)
   final int? ahead;
   final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   @JsonKey(includeIfNull: true)
   final DateTime? arrivedAt;
   @JsonKey(includeIfNull: true)

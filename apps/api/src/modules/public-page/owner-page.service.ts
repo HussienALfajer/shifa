@@ -31,6 +31,7 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { onlineFigures, onlineUpcoming } from '../appointments/index.ts';
 import { sendPlaces } from '../branches/index.ts';
 import { PublishedCopies } from './copies.service.ts';
 import { copyOf, doctorSlug } from './copy.ts';
@@ -133,7 +134,7 @@ export class OwnerPageService {
           amount: String(p.priceMinor),
           currency: p.currency,
         })),
-      onlineBookings: 0,
+      onlineBookings: await onlineUpcoming(tx, now),
       version: facts.page?.version ?? 0,
     };
   }
@@ -256,7 +257,7 @@ export class OwnerPageService {
     }));
   }
 
-  /** Counts since the first publishing (criterion 61); bookings come with A-11a-04. */
+  /** Counts since the first publishing (criterion 61), and nobody's name. */
   figures(scope: RequestScope): Promise<PublicPageFigures> {
     return this.tenants.run(scope, async (tx) => {
       const [page] = await tx.select({ since: publicPage.firstPublishedAt }).from(publicPage);
@@ -266,8 +267,7 @@ export class OwnerPageService {
       return {
         since: page?.since?.toISOString() ?? null,
         visits: Number(row?.visits ?? 0),
-        booked: 0,
-        cancelledByPatient: 0,
+        ...(await onlineFigures(tx)),
       };
     });
   }

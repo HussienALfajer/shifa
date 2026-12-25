@@ -84,6 +84,7 @@ export function queueDoctor(extra: Partial<Doctor> = {}): Doctor {
             // A-05-14: the arrival column's facts.
             status: card.status,
             source: card.source,
+            approval: null,
             arrivedAt: card.queue?.arrivedAt ?? null,
           },
         ],
@@ -95,6 +96,7 @@ export function queueDoctor(extra: Partial<Doctor> = {}): Doctor {
 
 export function calendarDay(extra: Partial<Day> = {}): Day {
   return {
+    holds: [],
     timeZone: ZONE,
     date: DATE,
     today: true,

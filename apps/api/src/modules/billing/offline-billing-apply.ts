@@ -17,7 +17,7 @@ import type { Currency } from '@shifa/money';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
-import { findAppointment } from '../appointments/index.ts';
+import { findAppointment, isWaiting } from '../appointments/index.ts';
 import { bookedCharts, inactiveCharts, isActiveDoctor } from '../patients/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { assertChart, openReach, type Who } from './invoice-access.ts';
@@ -197,7 +197,8 @@ async function assertParties(tx: Tx, who: Who, p: IssuePayload): Promise<void> {
       a?.patientId !== p.patientId ||
       a.branchId !== p.branchId ||
       a.memberId !== p.doctorMemberId ||
-      a.status === 'cancelled'
+      a.status === 'cancelled' ||
+      isWaiting(a)
     ) {
       throw new NotFoundException();
     }

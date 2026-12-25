@@ -15,6 +15,9 @@ CalendarDay _$CalendarDayFromJson(Map<String, dynamic> json) => CalendarDay(
       .map((e) => CalendarDoctor.fromJson(e as Map<String, dynamic>))
       .toList(),
   hasAnySchedule: json['hasAnySchedule'] as bool,
+  holds: (json['holds'] as List<dynamic>)
+      .map((e) => OnlineHold.fromJson(e as Map<String, dynamic>))
+      .toList(),
   needsMovingCount: (json['needsMovingCount'] as num?)?.toInt(),
   rooms: (json['rooms'] as List<dynamic>)
       .map((e) => CalendarRoom.fromJson(e as Map<String, dynamic>))
@@ -30,6 +33,7 @@ Map<String, dynamic> _$CalendarDayToJson(CalendarDay instance) =>
       'date': instance.date,
       'doctors': instance.doctors,
       'hasAnySchedule': instance.hasAnySchedule,
+      'holds': instance.holds,
       'needsMovingCount': instance.needsMovingCount,
       'rooms': instance.rooms,
       'scope': instance.scope,

@@ -319,7 +319,7 @@ async function appRoleViolations(db: Catalog): Promise<string[]> {
              or exists (select 1 from pg_namespace where nspowner = r.oid)
              or exists (select 1 from pg_proc where proowner = r.oid) as owns,
            r.rolbypassrls or r.rolsuper as bypass
-      from pg_roles r where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')`);
+      from pg_roles r where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform', 'shifa_patient')`);
   const out: string[] = [];
   for (const role of APPLICATION_ROLES) {
     const row = rows.find((r) => r.role === role);

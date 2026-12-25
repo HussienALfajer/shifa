@@ -4,12 +4,12 @@
 // place: each save is a version, so a message's text can be built again from the one it left with.
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  CLINIC_EVENTS,
+  type ClinicEvent,
   EVENT_PLACEHOLDERS,
   eventOnAtFirst,
   LOCKED_EVENTS,
-  MESSAGE_EVENTS,
   MESSAGE_RULES,
-  type MessageEvent,
   type MessagePlaceholderKey,
   type MessageWordings,
   type MessagingEvents,
@@ -66,9 +66,10 @@ export class MessagingEventsService {
       .where(eq(message.state, 'waiting'))
       .groupBy(message.event);
     const waits = new Map(waiting.map((w) => [w.event, w.n]));
-    const wordings = await wordingsNow(tx, MESSAGE_EVENTS);
+    // The answers to online requests (A-11a-04) are always told, in Shifa's own words: no row here.
+    const wordings = await wordingsNow(tx, CLINIC_EVENTS);
     return {
-      items: MESSAGE_EVENTS.map((event) => ({
+      items: CLINIC_EVENTS.map((event) => ({
         event,
         on: LOCKED_EVENTS.has(event) || (own.get(event)?.isOn ?? eventOnAtFirst(event)),
         lockedOn: LOCKED_EVENTS.has(event),
@@ -83,7 +84,7 @@ export class MessagingEventsService {
 
   switch(
     scope: RequestScope,
-    of: { event: MessageEvent; input: SwitchMessagingEvent; billing: boolean; requestId: string },
+    of: { event: ClinicEvent; input: SwitchMessagingEvent; billing: boolean; requestId: string },
   ): Promise<MessagingEvents> {
     const { event, input, billing, requestId } = of;
     if (!input.on && LOCKED_EVENTS.has(event)) throw new ApiError(409, 'event_locked');
@@ -95,7 +96,7 @@ export class MessagingEventsService {
       await tx
         .insert(messageEvent)
         .values(
-          MESSAGE_EVENTS.map((e) => ({
+          CLINIC_EVENTS.map((e) => ({
             tenantId: scope.tenantId,
             event: e,
             isOn: eventOnAtFirst(e),
@@ -147,11 +148,11 @@ export class MessagingEventsService {
     await drop(tx, waiting, 'event_off', now);
   }
 
-  wordings(scope: RequestScope, event: MessageEvent): Promise<MessageWordings> {
+  wordings(scope: RequestScope, event: ClinicEvent): Promise<MessageWordings> {
     return this.tenants.run(scope, (tx) => this.#wordings(tx, event));
   }
 
-  async #wordings(tx: Tx, event: MessageEvent): Promise<MessageWordings> {
+  async #wordings(tx: Tx, event: ClinicEvent): Promise<MessageWordings> {
     const now = (await wordingsNow(tx, [event])).get(event);
     const sample = sampleValues(this.clock.now());
     const keys = Object.entries(EVENT_PLACEHOLDERS[event]) as [
@@ -171,7 +172,7 @@ export class MessagingEventsService {
 
   async save(
     scope: RequestScope,
-    event: MessageEvent,
+    event: ClinicEvent,
     input: SaveMessageWordings,
     requestId: string,
   ): Promise<MessageWordings> {
@@ -187,7 +188,7 @@ export class MessagingEventsService {
 
   restore(
     scope: RequestScope,
-    event: MessageEvent,
+    event: ClinicEvent,
     input: RestoreMessageWordings,
     requestId: string,
   ): Promise<MessageWordings> {
@@ -197,7 +198,7 @@ export class MessagingEventsService {
 
   #write(
     scope: RequestScope,
-    event: MessageEvent,
+    event: ClinicEvent,
     of: { commandId: string; items: string[]; expectVersion: number; requestId: string },
     name: AuditEventName,
   ): Promise<MessageWordings> {

@@ -60,6 +60,7 @@ describe('the words', () => {
       ...AppointmentSource.options,
       ...AppointmentStatus.options,
       ...CancelReason.options,
+      ...['declined', 'unanswered'],
       ...InstallmentCallOutcome.options,
       'photo',
       ...['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'],

@@ -9,6 +9,9 @@ part of 'needs_moving_item.dart';
 NeedsMovingItem _$NeedsMovingItemFromJson(
   Map<String, dynamic> json,
 ) => NeedsMovingItem(
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   cause: $enumDecode(_$NeedsMovingCauseEnumMap, json['cause']),
   causeAt: DateTime.parse(json['causeAt'] as String),
@@ -41,6 +44,7 @@ NeedsMovingItem _$NeedsMovingItemFromJson(
 
 Map<String, dynamic> _$NeedsMovingItemToJson(NeedsMovingItem instance) =>
     <String, dynamic>{
+      'approval': instance.approval,
       'branchId': instance.branchId,
       'cause': instance.cause,
       'causeAt': instance.causeAt.toIso8601String(),
@@ -87,6 +91,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

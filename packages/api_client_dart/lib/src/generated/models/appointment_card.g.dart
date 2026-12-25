@@ -9,6 +9,9 @@ part of 'appointment_card.dart';
 AppointmentCard _$AppointmentCardFromJson(
   Map<String, dynamic> json,
 ) => AppointmentCard(
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   branchId: json['branchId'] as String,
   confirmedVia: $enumDecodeNullable(
     _$ConfirmedViaEnumMap,
@@ -35,6 +38,7 @@ AppointmentCard _$AppointmentCardFromJson(
 
 Map<String, dynamic> _$AppointmentCardToJson(AppointmentCard instance) =>
     <String, dynamic>{
+      'approval': instance.approval,
       'branchId': instance.branchId,
       'confirmedVia': instance.confirmedVia,
       'doctor': instance.doctor,
@@ -68,6 +72,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

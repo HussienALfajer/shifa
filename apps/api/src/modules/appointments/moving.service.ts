@@ -22,6 +22,7 @@ import {
   typeRefs,
 } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
+import { isWaiting } from './approval.ts';
 import { type Cause, causeOf, wallSpan } from './needs-moving.ts';
 
 /** A booking that needs moving with its row and cause. */
@@ -57,7 +58,8 @@ export class MovingService implements BookingsPort {
 
   /** Every booking of the scope that needs moving, nearest first, with its cause. */
   async entries(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
-    const rows = await this.#future(tx, scope);
+    // A-11a-04: a request is answered, not moved: declining it tells the patient to choose again.
+    const rows = (await this.#future(tx, scope)).filter((r) => !isWaiting(r));
     if (rows.length === 0) return [];
     const zones = new Map<string, string>();
     for (const branchId of new Set(rows.map((r) => r.branchId))) {

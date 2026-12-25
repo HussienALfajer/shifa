@@ -8,6 +8,7 @@ import {
   AppointmentSource,
   AppointmentStatus,
   ConfirmedVia,
+  WaitingApproval,
 } from './appointment-status.ts';
 import { QueueEntryInvoice } from './billing-invoices.ts';
 import { QueueEntryVisit } from './clinical-shapes.ts';
@@ -76,6 +77,8 @@ export const QueueEntry = z
     /** A-09-04: the patient's answer that waits for a person, and how the time was confirmed. */
     reply: AppointmentReply.nullable(),
     confirmedVia: ConfirmedVia.nullable(),
+    /** A-11a-04: waits for the clinic, so it cannot be checked in; null: it stands. */
+    approval: WaitingApproval.nullable(),
     /**
      * The appointment's latest invoice that is not voided (A-06-04b), or null; absent for a
      * member without `billing.view` in the branch.

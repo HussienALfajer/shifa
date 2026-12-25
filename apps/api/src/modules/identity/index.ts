@@ -4,6 +4,7 @@ export { ChartHashKey, chartHashKey } from './chart-hash-key.ts';
 export { ClinicalHashKey } from './clinical-hash-key.ts';
 export { type DoctorClinic, DoctorClinics } from './doctor-clinics.ts';
 export { IdentityModule, type IdentityModuleOptions } from './identity.module.ts';
+export { IdentityAudit } from './identity-audit.ts';
 export { IdentityProof } from './identity-proof.ts';
 export { DEFAULT_CLINIC_WEB_URL } from './links.ts';
 export { MemberAccounts, type NewMemberLink } from './member-accounts.service.ts';
@@ -14,13 +15,20 @@ export {
   type PasswordProblem,
 } from './password-rules.ts';
 export { type FoundClaim, PhoneClaims } from './phone-claims.ts';
-export { PhoneProofs, type ProofMessage } from './phone-proofs.ts';
+export {
+  PhoneProofs,
+  type ProofMessage,
+  type ProofRequest,
+  type ProofRow,
+  usableUntil,
+} from './phone-proofs.ts';
 export {
   PlatformNumber,
   type PlatformSessionChange,
   type PlatformSessionRow,
 } from './platform-number.ts';
 export { foldText } from './proof-code.ts';
+export { CLEAR_PROOF_COOKIE, PROOF_COOKIE, proofRequest } from './proof-keys.ts';
 export { networkOf, ScreenDevices } from './screen-devices.ts';
 export { CLEAR_SUPPORT_COOKIE, SESSION_COOKIE, SUPPORT_COOKIE } from './session-cookie.ts';
 export {
@@ -33,4 +41,4 @@ export {
 } from './super-admin-seed.ts';
 export { SupportDirectory } from './support-directory.ts';
 export { TicketLinks } from './ticket-links.ts';
-export type { IdentitySecrets } from './tokens.ts';
+export { AUTH_DB, type IdentitySecrets } from './tokens.ts';

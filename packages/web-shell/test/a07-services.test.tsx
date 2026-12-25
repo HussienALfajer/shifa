@@ -240,6 +240,7 @@ const IN_2W = dayAfter(TODAY, '2w');
 const free = (date: string, extra: Partial<Schemas['FreeTime']> = {}): Schemas['FreeTime'] => {
   const start = instantOf(date, '10:15', ZONE);
   return {
+    holds: [],
     timeZone: ZONE,
     days: [
       {

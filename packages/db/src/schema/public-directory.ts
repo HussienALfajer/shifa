@@ -85,6 +85,8 @@ export const doctorVerification = pgTable(
     /** As `licence_key`, of the approved one: a change on its way does not free the number. */
     approvedLicenceKey: text('approved_licence_key'),
     approvedLicenceEndsOn: date('approved_licence_ends_on', { mode: 'string' }),
+    /** A-11a-04: the end the doctor's bell has told of, so that each one is told once. */
+    licenceToldFor: date('licence_told_for', { mode: 'string' }),
     decision: text('decision').$type<VerificationDecisionName>(),
     decidedAt: at('decided_at'),
     decidedBy: uuid('decided_by'),

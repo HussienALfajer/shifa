@@ -11,6 +11,7 @@ import {
 } from '../src/schema/classification.ts';
 import { EXPORT_FUNCTIONS } from '../src/schema/classification-files.ts';
 import { GATEWAY_FUNCTIONS } from '../src/schema/classification-messaging.ts';
+import { PATIENT_FUNCTIONS } from '../src/schema/classification-online.ts';
 import { VOICE_FUNCTIONS } from '../src/schema/classification-voice.ts';
 import { ownerDb } from '../test-harness/index.ts';
 import { AREAS_APP, AUTH_AND_PLATFORM, DML, type Priv } from './privileges.expected.ts';
@@ -330,6 +331,9 @@ const SECRETS: readonly [table: string, column: string][] = [
   ['two_factor', 'backup_codes'],
   // A-01-11: a self re-enrolment's new secret (OD-98)
   ['two_factor', 'pending_secret'],
+  // A-11a-04: a patient's device, and the number a proof opens
+  ['patient_session', 'token_hash'],
+  ['patient_sign_in', 'phone_e164'],
 ];
 
 async function publicTables(): Promise<string[]> {
@@ -404,7 +408,7 @@ describe('application role privileges', () => {
 
   it('only shifa_auth can read secret columns', async () => {
     for (const [table, column] of SECRETS) {
-      for (const role of ['shifa_app', 'shifa_platform']) {
+      for (const role of ['shifa_app', 'shifa_platform', 'shifa_patient']) {
         expect(
           await columnPrivilege(role, table, column, 'SELECT'),
           `${role} ${table}.${column}`,
@@ -430,10 +434,8 @@ describe('application role privileges', () => {
                'EXECUTE') as ok
           from pg_roles r where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')
          order by 1`);
-      expect(
-        rows.every((r) => r.ok),
-        fn,
-      ).toBe(true);
+      const allMay = rows.every((r) => r.ok);
+      expect(allMay, fn).toBe(true);
       expect(await publicMayRun(fn), `${fn} granted to PUBLIC`).toBe(false);
     }
   });
@@ -468,6 +470,7 @@ describe('application role privileges', () => {
         ...Object.keys(GATEWAY_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
         ...Object.keys(EXPORT_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
         ...Object.keys(VOICE_FUNCTIONS),
+        ...Object.keys(PATIENT_FUNCTIONS).map((fn) => fn.replaceAll(' ', '')),
       ].sort(),
     );
     for (const row of rows.filter((r) => Object.hasOwn(COUNT_FUNCTIONS, r.fn))) {

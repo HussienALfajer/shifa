@@ -8,6 +8,7 @@ import 'calendar_closure.dart';
 import 'calendar_doctor.dart';
 import 'calendar_room.dart';
 import 'calendar_scope.dart';
+import 'online_hold.dart';
 
 part 'calendar_day.g.dart';
 
@@ -18,6 +19,7 @@ class CalendarDay {
     required this.date,
     required this.doctors,
     required this.hasAnySchedule,
+    required this.holds,
     required this.needsMovingCount,
     required this.rooms,
     required this.scope,
@@ -33,6 +35,7 @@ class CalendarDay {
   final String date;
   final List<CalendarDoctor> doctors;
   final bool hasAnySchedule;
+  final List<OnlineHold> holds;
   @JsonKey(includeIfNull: true)
   final int? needsMovingCount;
   final List<CalendarRoom> rooms;

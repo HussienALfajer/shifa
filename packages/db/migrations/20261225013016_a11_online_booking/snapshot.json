@@ -1,0 +1,3810 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ce368e96-697d-4e3f-8ac2-e7fd1e71e32d",
+  "prevIds": [
+    "49a0a2ab-01a3-493b-a037-c81c1cffb1df"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|tbl|public.chart_link",
+        "n|tbl|public.chart_link",
+        "e|tbl|public.chart_link",
+        "n|rel|public.chart_link",
+        "n|type|public.chart_link",
+        "n|rel|public.chart_link_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_booking"
+      ],
+      "writes": [
+        "s|tbl|public.online_booking",
+        "n|tbl|public.online_booking",
+        "e|tbl|public.online_booking",
+        "n|rel|public.online_booking",
+        "n|type|public.online_booking",
+        "n|rel|public.online_booking_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_chart"
+      ],
+      "writes": [
+        "s|tbl|public.online_chart",
+        "n|tbl|public.online_chart",
+        "e|tbl|public.online_chart",
+        "n|rel|public.online_chart",
+        "n|type|public.online_chart",
+        "n|rel|public.online_chart_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "booking_hold"
+      ],
+      "writes": [
+        "s|tbl|public.booking_hold",
+        "n|tbl|public.booking_hold",
+        "e|tbl|public.booking_hold",
+        "n|rel|public.booking_hold",
+        "n|type|public.booking_hold",
+        "n|rel|public.booking_hold_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account"
+      ],
+      "writes": [
+        "s|tbl|public.patient_account",
+        "n|tbl|public.patient_account",
+        "e|tbl|public.patient_account",
+        "n|rel|public.patient_account",
+        "n|type|public.patient_account",
+        "n|rel|public.patient_account_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_consent"
+      ],
+      "writes": [
+        "s|tbl|public.patient_consent",
+        "n|tbl|public.patient_consent",
+        "e|tbl|public.patient_consent",
+        "n|rel|public.patient_consent",
+        "n|type|public.patient_consent",
+        "n|rel|public.patient_consent_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_person"
+      ],
+      "writes": [
+        "s|tbl|public.patient_person",
+        "n|tbl|public.patient_person",
+        "e|tbl|public.patient_person",
+        "n|rel|public.patient_person",
+        "n|type|public.patient_person",
+        "n|rel|public.patient_person_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_session"
+      ],
+      "writes": [
+        "s|tbl|public.patient_session",
+        "n|tbl|public.patient_session",
+        "e|tbl|public.patient_session",
+        "n|rel|public.patient_session",
+        "n|type|public.patient_session",
+        "n|rel|public.patient_session_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_sign_in"
+      ],
+      "writes": [
+        "s|tbl|public.patient_sign_in",
+        "n|tbl|public.patient_sign_in",
+        "e|tbl|public.patient_sign_in",
+        "n|rel|public.patient_sign_in",
+        "n|type|public.patient_sign_in",
+        "n|rel|public.patient_sign_in_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "cancelled_by_kind"
+      ],
+      "writes": [
+        "s|col|public.appointment.cancelled_by_kind",
+        "n|col|public.appointment.cancelled_by_kind",
+        "e|col|public.appointment.cancelled_by_kind"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "approval"
+      ],
+      "writes": [
+        "s|col|public.appointment.approval",
+        "n|col|public.appointment.approval",
+        "e|col|public.appointment.approval"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "decide_by"
+      ],
+      "writes": [
+        "s|col|public.appointment.decide_by",
+        "n|col|public.appointment.decide_by",
+        "e|col|public.appointment.decide_by"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "move_of_id"
+      ],
+      "writes": [
+        "s|col|public.appointment.move_of_id",
+        "n|col|public.appointment.move_of_id",
+        "e|col|public.appointment.move_of_id"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "appointment",
+        "decline_reason"
+      ],
+      "writes": [
+        "s|col|public.appointment.decline_reason",
+        "n|col|public.appointment.decline_reason",
+        "e|col|public.appointment.decline_reason"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient",
+        "online_blocked_at"
+      ],
+      "writes": [
+        "s|col|public.patient.online_blocked_at",
+        "n|col|public.patient.online_blocked_at",
+        "e|col|public.patient.online_blocked_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient",
+        "online_blocked_by"
+      ],
+      "writes": [
+        "s|col|public.patient.online_blocked_by",
+        "n|col|public.patient.online_blocked_by",
+        "e|col|public.patient.online_blocked_by"
+      ],
+      "reads": [
+        "n|tbl|public.patient",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice",
+        "appointment_id"
+      ],
+      "writes": [
+        "s|col|public.notice.appointment_id",
+        "n|col|public.notice.appointment_id",
+        "e|col|public.notice.appointment_id"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice",
+        "member_id"
+      ],
+      "writes": [
+        "s|col|public.notice.member_id",
+        "n|col|public.notice.member_id",
+        "e|col|public.notice.member_id"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_move_waiting_key"
+      ],
+      "writes": [
+        "s|idx|public.appointment_move_waiting_key",
+        "n|idx|public.appointment_move_waiting_key",
+        "e|idx|public.appointment_move_waiting_key",
+        "n|rel|public.appointment_move_waiting_key"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.move_of_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_tenant_id_decide_by_waiting_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_tenant_id_decide_by_waiting_idx",
+        "n|idx|public.appointment_tenant_id_decide_by_waiting_idx",
+        "e|idx|public.appointment_tenant_id_decide_by_waiting_idx",
+        "n|rel|public.appointment_tenant_id_decide_by_waiting_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.decide_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chart_link",
+        "chart_link_person_key"
+      ],
+      "writes": [
+        "s|idx|public.chart_link_person_key",
+        "n|idx|public.chart_link_person_key",
+        "e|idx|public.chart_link_person_key",
+        "n|rel|public.chart_link_person_key"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.chart_link.account_id",
+        "n|col|public.chart_link.person_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chart_link",
+        "chart_link_tenant_id_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.chart_link_tenant_id_patient_id_idx",
+        "n|idx|public.chart_link_tenant_id_patient_id_idx",
+        "e|idx|public.chart_link_tenant_id_patient_id_idx",
+        "n|rel|public.chart_link_tenant_id_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.chart_link.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "online_booking",
+        "online_booking_tenant_id_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.online_booking_tenant_id_account_id_idx",
+        "n|idx|public.online_booking_tenant_id_account_id_idx",
+        "e|idx|public.online_booking_tenant_id_account_id_idx",
+        "n|rel|public.online_booking_tenant_id_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public",
+        "n|col|public.online_booking.tenant_id",
+        "n|col|public.online_booking.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "online_chart",
+        "online_chart_tenant_id_similar_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.online_chart_tenant_id_similar_id_idx",
+        "n|idx|public.online_chart_tenant_id_similar_id_idx",
+        "e|idx|public.online_chart_tenant_id_similar_id_idx",
+        "n|rel|public.online_chart_tenant_id_similar_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.online_chart",
+        "n|sch|public",
+        "n|col|public.online_chart.tenant_id",
+        "n|col|public.online_chart.similar_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "booking_hold",
+        "booking_hold_device_hmac_idx"
+      ],
+      "writes": [
+        "s|idx|public.booking_hold_device_hmac_idx",
+        "n|idx|public.booking_hold_device_hmac_idx",
+        "e|idx|public.booking_hold_device_hmac_idx",
+        "n|rel|public.booking_hold_device_hmac_idx"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public",
+        "n|col|public.booking_hold.device_hmac"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "booking_hold",
+        "booking_hold_clinic_id_member_id_until_idx"
+      ],
+      "writes": [
+        "s|idx|public.booking_hold_clinic_id_member_id_until_idx",
+        "n|idx|public.booking_hold_clinic_id_member_id_until_idx",
+        "e|idx|public.booking_hold_clinic_id_member_id_until_idx",
+        "n|rel|public.booking_hold_clinic_id_member_id_until_idx"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public",
+        "n|col|public.booking_hold.clinic_id",
+        "n|col|public.booking_hold.member_id",
+        "n|col|public.booking_hold.until"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "booking_hold",
+        "booking_hold_until_idx"
+      ],
+      "writes": [
+        "s|idx|public.booking_hold_until_idx",
+        "n|idx|public.booking_hold_until_idx",
+        "e|idx|public.booking_hold_until_idx",
+        "n|rel|public.booking_hold_until_idx"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public",
+        "n|col|public.booking_hold.until"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_account",
+        "patient_account_phone_e164_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_account_phone_e164_key",
+        "n|idx|public.patient_account_phone_e164_key",
+        "e|idx|public.patient_account_phone_e164_key",
+        "n|rel|public.patient_account_phone_e164_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_account.phone_e164"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_consent",
+        "patient_consent_account_id_version_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_consent_account_id_version_key",
+        "n|idx|public.patient_consent_account_id_version_key",
+        "e|idx|public.patient_consent_account_id_version_key",
+        "n|rel|public.patient_consent_account_id_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent",
+        "n|sch|public",
+        "n|col|public.patient_consent.account_id",
+        "n|col|public.patient_consent.version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_person",
+        "patient_person_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_person_account_id_idx",
+        "n|idx|public.patient_person_account_id_idx",
+        "e|idx|public.patient_person_account_id_idx",
+        "n|rel|public.patient_person_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public",
+        "n|col|public.patient_person.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_person",
+        "patient_person_self_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_person_self_key",
+        "n|idx|public.patient_person_self_key",
+        "e|idx|public.patient_person_self_key",
+        "n|rel|public.patient_person_self_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public",
+        "n|col|public.patient_person.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_session",
+        "patient_session_token_hash_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_session_token_hash_key",
+        "n|idx|public.patient_session_token_hash_key",
+        "e|idx|public.patient_session_token_hash_key",
+        "n|rel|public.patient_session_token_hash_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|col|public.patient_session.token_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_session",
+        "patient_session_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_session_account_id_idx",
+        "n|idx|public.patient_session_account_id_idx",
+        "e|idx|public.patient_session_account_id_idx",
+        "n|rel|public.patient_session_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|col|public.patient_session.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_session",
+        "patient_session_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_session_expires_at_idx",
+        "n|idx|public.patient_session_expires_at_idx",
+        "e|idx|public.patient_session_expires_at_idx",
+        "n|rel|public.patient_session_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|col|public.patient_session.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|fk|public.appointment.appointment_move_of_fk",
+        "n|fk|public.appointment.appointment_move_of_fk",
+        "e|fk|public.appointment.appointment_move_of_fk",
+        "n|con|public.appointment.appointment_move_of_fk"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.move_of_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notice"
+      ],
+      "writes": [
+        "s|fk|public.notice.notice_appointment_fk",
+        "n|fk|public.notice.notice_appointment_fk",
+        "e|fk|public.notice.notice_appointment_fk",
+        "n|con|public.notice.notice_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.notice.tenant_id",
+        "n|col|public.notice.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notice"
+      ],
+      "writes": [
+        "s|fk|public.notice.notice_member_fk",
+        "n|fk|public.notice.notice_member_fk",
+        "e|fk|public.notice.notice_member_fk",
+        "n|con|public.notice.notice_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.notice.tenant_id",
+        "n|col|public.notice.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|fk|public.chart_link.chart_link_tenant_id_tenant_id_fkey",
+        "n|fk|public.chart_link.chart_link_tenant_id_tenant_id_fkey",
+        "e|fk|public.chart_link.chart_link_tenant_id_tenant_id_fkey",
+        "n|con|public.chart_link.chart_link_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|fk|public.chart_link.chart_link_patient_fk",
+        "n|fk|public.chart_link.chart_link_patient_fk",
+        "e|fk|public.chart_link.chart_link_patient_fk",
+        "n|con|public.chart_link.chart_link_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.chart_link.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_booking"
+      ],
+      "writes": [
+        "s|fk|public.online_booking.online_booking_tenant_id_tenant_id_fkey",
+        "n|fk|public.online_booking.online_booking_tenant_id_tenant_id_fkey",
+        "e|fk|public.online_booking.online_booking_tenant_id_tenant_id_fkey",
+        "n|con|public.online_booking.online_booking_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.online_booking.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_booking"
+      ],
+      "writes": [
+        "s|fk|public.online_booking.online_booking_appointment_fk",
+        "n|fk|public.online_booking.online_booking_appointment_fk",
+        "e|fk|public.online_booking.online_booking_appointment_fk",
+        "n|con|public.online_booking.online_booking_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.online_booking.tenant_id",
+        "n|col|public.online_booking.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_chart"
+      ],
+      "writes": [
+        "s|fk|public.online_chart.online_chart_tenant_id_tenant_id_fkey",
+        "n|fk|public.online_chart.online_chart_tenant_id_tenant_id_fkey",
+        "e|fk|public.online_chart.online_chart_tenant_id_tenant_id_fkey",
+        "n|con|public.online_chart.online_chart_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.online_chart",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.online_chart.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_chart"
+      ],
+      "writes": [
+        "s|fk|public.online_chart.online_chart_patient_fk",
+        "n|fk|public.online_chart.online_chart_patient_fk",
+        "e|fk|public.online_chart.online_chart_patient_fk",
+        "n|con|public.online_chart.online_chart_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.online_chart",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.online_chart.tenant_id",
+        "n|col|public.online_chart.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "online_chart"
+      ],
+      "writes": [
+        "s|fk|public.online_chart.online_chart_similar_fk",
+        "n|fk|public.online_chart.online_chart_similar_fk",
+        "e|fk|public.online_chart.online_chart_similar_fk",
+        "n|con|public.online_chart.online_chart_similar_fk"
+      ],
+      "reads": [
+        "n|tbl|public.online_chart",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.online_chart.tenant_id",
+        "n|col|public.online_chart.similar_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "booking_hold"
+      ],
+      "writes": [
+        "s|fk|public.booking_hold.booking_hold_clinic_id_tenant_id_fkey",
+        "n|fk|public.booking_hold.booking_hold_clinic_id_tenant_id_fkey",
+        "e|fk|public.booking_hold.booking_hold_clinic_id_tenant_id_fkey",
+        "n|con|public.booking_hold.booking_hold_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.booking_hold.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_consent"
+      ],
+      "writes": [
+        "s|fk|public.patient_consent.patient_consent_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_consent.patient_consent_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_consent.patient_consent_account_id_patient_account_id_fkey",
+        "n|con|public.patient_consent.patient_consent_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_consent.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_person"
+      ],
+      "writes": [
+        "s|fk|public.patient_person.patient_person_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_person.patient_person_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_person.patient_person_account_id_patient_account_id_fkey",
+        "n|con|public.patient_person.patient_person_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_person.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_session"
+      ],
+      "writes": [
+        "s|fk|public.patient_session.patient_session_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_session.patient_session_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_session.patient_session_account_id_patient_account_id_fkey",
+        "n|con|public.patient_session.patient_session_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_session.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_sign_in"
+      ],
+      "writes": [
+        "s|fk|public.patient_sign_in.patient_sign_in_proof_id_phone_proof_id_fkey",
+        "n|fk|public.patient_sign_in.patient_sign_in_proof_id_phone_proof_id_fkey",
+        "e|fk|public.patient_sign_in.patient_sign_in_proof_id_phone_proof_id_fkey",
+        "n|con|public.patient_sign_in.patient_sign_in_proof_id_phone_proof_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public",
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.patient_sign_in.proof_id",
+        "n|col|public.phone_proof.id",
+        "e|uniqueness|public.phone_proof.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_approval_check",
+        "n|ck|public.appointment.appointment_approval_check",
+        "e|ck|public.appointment.appointment_approval_check",
+        "n|con|public.appointment.appointment_approval_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.approval",
+        "n|col|public.appointment.decide_by",
+        "n|col|public.appointment.source",
+        "n|col|public.appointment.status",
+        "n|col|public.appointment.move_of_id",
+        "n|col|public.appointment.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_decline_check",
+        "n|ck|public.appointment.appointment_decline_check",
+        "e|ck|public.appointment.appointment_decline_check",
+        "n|con|public.appointment.appointment_decline_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.cancel_reason",
+        "n|col|public.appointment.decline_reason"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_cancelled_by_kind_check",
+        "n|ck|public.appointment.appointment_cancelled_by_kind_check",
+        "e|ck|public.appointment.appointment_cancelled_by_kind_check",
+        "n|con|public.appointment.appointment_cancelled_by_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.cancelled_by_kind",
+        "n|col|public.appointment.status",
+        "n|col|public.appointment.cancelled_by"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient"
+      ],
+      "writes": [
+        "s|ck|public.patient.patient_online_blocked_check",
+        "n|ck|public.patient.patient_online_blocked_check",
+        "e|ck|public.patient.patient_online_blocked_check",
+        "n|con|public.patient.patient_online_blocked_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.patient.online_blocked_at",
+        "n|col|public.patient.online_blocked_by"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "notice"
+      ],
+      "writes": [
+        "s|ck|public.notice.notice_online_check",
+        "n|ck|public.notice.notice_online_check",
+        "e|ck|public.notice.notice_online_check",
+        "n|con|public.notice.notice_online_check"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public",
+        "n|col|public.notice.appointment_id",
+        "n|col|public.notice.kind",
+        "n|col|public.notice.member_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_source_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.source",
+        "e|col|public.appointment.source"
+      ],
+      "sqlHash": "be62102c9cccf353"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_cancel_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.status",
+        "n|col|public.appointment.cancel_reason",
+        "n|col|public.appointment.cancelled_by",
+        "n|col|public.appointment.cancelled_at",
+        "e|col|public.appointment.status",
+        "e|col|public.appointment.cancel_reason",
+        "e|col|public.appointment.cancelled_by",
+        "e|col|public.appointment.cancelled_at"
+      ],
+      "sqlHash": "9a3598c019c7e890"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.by",
+        "n|col|public.appointment_event.kind",
+        "n|col|public.appointment_event.data",
+        "e|col|public.appointment_event.by",
+        "e|col|public.appointment_event.kind",
+        "e|col|public.appointment_event.data"
+      ],
+      "sqlHash": "1bcc433894b40ea3"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "message"
+      ],
+      "writes": [
+        "s|ck|public.message.message_event_check"
+      ],
+      "reads": [
+        "n|tbl|public.message",
+        "n|sch|public",
+        "n|col|public.message.event",
+        "e|col|public.message.event"
+      ],
+      "sqlHash": "d82ead54dcc9defd"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "message_event"
+      ],
+      "writes": [
+        "s|ck|public.message_event.message_event_event_check"
+      ],
+      "reads": [
+        "n|tbl|public.message_event",
+        "n|sch|public",
+        "n|col|public.message_event.event",
+        "e|col|public.message_event.event"
+      ],
+      "sqlHash": "02dba299c92d7f07"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "message_wording_set"
+      ],
+      "writes": [
+        "s|ck|public.message_wording_set.message_wording_set_event_check"
+      ],
+      "reads": [
+        "n|tbl|public.message_wording_set",
+        "n|sch|public",
+        "n|col|public.message_wording_set.event",
+        "e|col|public.message_wording_set.event"
+      ],
+      "sqlHash": "1be58d630942909a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "notice"
+      ],
+      "writes": [
+        "s|ck|public.notice.notice_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public",
+        "n|col|public.notice.kind",
+        "e|col|public.notice.kind"
+      ],
+      "sqlHash": "417d2a5dc14f1464"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "notice"
+      ],
+      "writes": [
+        "s|ck|public.notice.notice_subject_check"
+      ],
+      "reads": [
+        "n|tbl|public.notice",
+        "n|sch|public",
+        "n|col|public.notice.kind",
+        "n|col|public.notice.branch_id",
+        "n|col|public.notice.reply_id",
+        "e|col|public.notice.kind",
+        "e|col|public.notice.branch_id",
+        "e|col|public.notice.reply_id"
+      ],
+      "sqlHash": "20aa2cf5bbe85d32"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chart_link",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "online_booking",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "online_chart",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "booking_hold",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_account",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_consent",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_person",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_session",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_sign_in",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "cancelled_by_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "approval",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "decide_by",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "move_of_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "decline_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient",
+        "name": "online_blocked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient",
+        "name": "online_blocked_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "access",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'appointments'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "for_self",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "booker_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "shown_fee",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "privacy_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "moves",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "similar_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "answer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "answered_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "answered_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "device_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "clinic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "type_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "starts_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "busy_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "queue_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "queue_shift_start",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "queue_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "held_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "proven",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "released_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "used_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "year_misses",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "relation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "given_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "father_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "family_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "sex",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "birth_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "birth_date_estimated",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "proof_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "hold_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "privacy_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_move_waiting_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "move_of_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'booked'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_tenant_id_decide_by_waiting_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "decide_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"approval\" = 'waiting' and \"status\" = 'booked'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_person_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_tenant_id_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_tenant_id_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_tenant_id_similar_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "similar_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_device_hmac_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "device_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_clinic_id_member_id_until_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "clinic_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "until",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_until_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "until",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_phone_e164_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "phone_e164",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "patient_consent_account_id_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "patient_person_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "patient_person_self_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"relation\" = 'self'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_token_hash_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "token_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_move_of_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "move_of_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice",
+        "name": "notice_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice",
+        "name": "notice_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_similar_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "similar_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "patient_consent_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "patient_person_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "patient_sign_in_proof_id_phone_proof_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "proof_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "phone_proof",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_pkey",
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_pkey",
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "patient_consent_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "patient_person_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "patient_sign_in_pkey",
+        "columns": [
+          "proof_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_approval_check",
+        "value": "(\"approval\" is null or \"approval\" in ('waiting', 'accepted'))\n        and (\"approval\" is not distinct from 'waiting') <= (\"decide_by\" is not null\n          and \"source\" in ('web', 'app') and \"status\" in ('booked', 'cancelled'))\n        and (\"move_of_id\" is null\n          or (\"approval\" is not distinct from 'waiting' and \"move_of_id\" <> \"id\"))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_decline_check",
+        "value": "(\"cancel_reason\" is not distinct from 'declined') = (\"decline_reason\" is not null)\n        and (\"decline_reason\" is null\n          or \"decline_reason\" in ('doctor_unavailable', 'other_doctor', 'call_us', 'day_full'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_cancelled_by_kind_check",
+        "value": "(\"cancelled_by_kind\" is null or (\"status\" = 'cancelled'\n          and \"cancelled_by_kind\" in ('member', 'patient', 'system')))\n        and (\"cancelled_by_kind\" is null or \"cancelled_by_kind\" = 'member'\n          or \"cancelled_by\" = '00000000-0000-0000-0000-000000000000')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient",
+        "name": "patient_online_blocked_check",
+        "value": "(\"online_blocked_at\" is null) = (\"online_blocked_by\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice",
+        "name": "notice_online_check",
+        "value": "(\"appointment_id\" is not null)\n          = (\"kind\" in ('online_booking', 'booking_request', 'online_move', 'online_cancel'))\n        and (\"member_id\" is not null) = (\"kind\" in ('verification_decided', 'licence_ending'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_access_check",
+        "value": "\"access\" in ('appointments', 'file')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "online_booking_check",
+        "value": "\"moves\" between 0 and 3 and \"privacy_version\" >= 1\n        and (\"booker_name\" is null or char_length(\"booker_name\") between 1 and 120)\n        and (not \"for_self\" or \"booker_name\" is null)\n        and octet_length(\"shown_fee\"::text) <= 1024",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_chart",
+        "name": "online_chart_check",
+        "value": "(\"answer\" is null or \"answer\" in ('joined', 'kept'))\n        and num_nulls(\"answer\", \"answered_at\", \"answered_by\", \"command_id\") in (0, 4)\n        and (\"similar_id\" is null or \"similar_id\" <> \"patient_id\") and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_device_check",
+        "value": "\"device_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_times_check",
+        "value": "\"busy_until\" > \"starts_at\" and \"until\" > \"held_at\"\n        and \"until\" <= \"held_at\" + interval '15 minutes'\n        and (\"used_by\" is null or \"released_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_queue_check",
+        "value": "num_nulls(\"queue_date\", \"queue_shift_start\", \"queue_number\") in (0, 3)\n        and (\"queue_shift_start\" is null or \"queue_shift_start\" between 0 and 1439)\n        and (\"queue_number\" is null or \"queue_number\" >= 1)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_phone_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_retired_check",
+        "value": "(\"phone_e164\" is null) = (\"retired_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_year_misses_check",
+        "value": "\"year_misses\" between 0 and 3",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent",
+        "name": "patient_consent_version_check",
+        "value": "\"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "patient_person_check",
+        "value": "\"relation\" in ('self', 'child', 'parent', 'spouse', 'sibling', 'other') and \"sex\" in ('male', 'female')\n        and (\"given_name\" is null or (char_length(\"given_name\") between 1 and 40 and \"given_name\" = btrim(\"given_name\"))) and (\"father_name\" is null or (char_length(\"father_name\") between 1 and 40 and \"father_name\" = btrim(\"father_name\"))) and (\"family_name\" is null or (char_length(\"family_name\") between 1 and 40 and \"family_name\" = btrim(\"family_name\")))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_token_check",
+        "value": "\"token_hash\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_expires_check",
+        "value": "\"expires_at\" > \"created_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "patient_sign_in_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$' and \"privacy_version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment\",\"appointment_source_check\"]",
+      "set": {
+        "value": "\"source\" in ('phone', 'in_person', 'walk_in', 'web', 'app')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment\",\"appointment_cancel_check\"]",
+      "set": {
+        "value": "(\"status\" = 'cancelled') = (\"cancel_reason\" is not null\n          and \"cancelled_by\" is not null and \"cancelled_at\" is not null)\n        and (\"cancel_reason\" is null or \"cancel_reason\" in ('patient_request', 'clinic', 'doctor_leave', 'other', 'declined', 'unanswered', 'move_ended'))"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment_event\",\"appointment_event_by_check\"]",
+      "set": {
+        "value": "\"by\" is not null or \"kind\" = 'no_show'\n        or (\"kind\" in ('created', 'confirmed', 'rescheduled', 'cancelled')\n          and coalesce(\"data\" ->> 'actor', '') in ('patient', 'system'))"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"message\",\"message_event_check\"]",
+      "set": {
+        "value": "\"event\" in ('booked', 'moved', 'cancelled', 'reminder', 'reminder_soon', 'delay', 'delay_cleared', 'follow_up', 'installment', 'request_accepted', 'request_declined', 'request_unanswered')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"message_event\",\"message_event_event_check\"]",
+      "set": {
+        "value": "\"event\" in ('booked', 'moved', 'cancelled', 'reminder', 'reminder_soon', 'delay', 'delay_cleared', 'follow_up', 'installment', 'request_accepted', 'request_declined', 'request_unanswered')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"message_wording_set\",\"message_wording_set_event_check\"]",
+      "set": {
+        "value": "\"event\" in ('booked', 'moved', 'cancelled', 'reminder', 'reminder_soon', 'delay', 'delay_cleared', 'follow_up', 'installment', 'request_accepted', 'request_declined', 'request_unanswered')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"notice\",\"notice_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('cancel_request', 'unclear_reply', 'late_reply', 'tasks_due', 'whatsapp_paused', 'whatsapp_unlinked', 'whatsapp_unseen', 'online_booking', 'booking_request', 'online_move', 'online_cancel', 'verification_decided', 'licence_ending')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"notice\",\"notice_subject_check\"]",
+      "set": {
+        "value": "case when \"kind\" like 'whatsapp%' then \"branch_id\" is null and \"reply_id\" is null\n        when \"kind\" in ('verification_decided', 'licence_ending')\n          then \"branch_id\" is null and \"reply_id\" is null\n        when \"kind\" in ('tasks_due', 'online_booking', 'booking_request', 'online_move',\n          'online_cancel') then \"branch_id\" is not null and \"reply_id\" is null\n        else \"branch_id\" is not null and \"reply_id\" is not null end"
+      }
+    }
+  ]
+}

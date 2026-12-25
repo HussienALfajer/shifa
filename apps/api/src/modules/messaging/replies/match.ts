@@ -209,10 +209,13 @@ async function upcoming(tx: Tx, of: PatientAnswer): Promise<Appointment[]> {
       ),
     )
     .orderBy(asc(appointment.startsAt));
-  return rows
-    .map((r) => r.row)
-    .filter((r) => isAhead(r, of.now))
-    .slice(0, MOST);
+  return (
+    rows
+      .map((r) => r.row)
+      // A-11a-04: nothing was asked of a request that waits for the clinic.
+      .filter((r) => r.approval !== 'waiting' && isAhead(r, of.now))
+      .slice(0, MOST)
+  );
 }
 
 /** Whether the phone is the chart's now: one that was removed speaks for nobody. */

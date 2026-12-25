@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { MESSAGE_RULES, MessageEvent, MessagePlaceholderKey } from './messaging-texts.ts';
+import { ClinicEvent, MESSAGE_RULES, MessagePlaceholderKey } from './messaging-texts.ts';
 import { WhatsAppStateName } from './messaging-whatsapp.ts';
 
 const Stamp = z.iso.datetime();
@@ -13,7 +13,7 @@ const version = z.int().min(0);
 
 export const MessagingEventItem = z
   .object({
-    event: MessageEvent,
+    event: ClinicEvent,
     on: z.boolean(),
     /** Moved and cancelled: always on. */
     lockedOn: z.boolean(),
@@ -40,7 +40,7 @@ export const MessagingEvents = z
 export type MessagingEvents = z.infer<typeof MessagingEvents>;
 
 export const MessageEventParams = z
-  .object({ event: MessageEvent })
+  .object({ event: ClinicEvent })
   .meta({ id: 'MessageEventParams' });
 
 export const SwitchMessagingEvent = z
@@ -63,7 +63,7 @@ export const MessageSampleValue = z
 
 export const MessageWordings = z
   .object({
-    event: MessageEvent,
+    event: ClinicEvent,
     items: z.array(z.string()),
     /** In the order the page offers them; `messageText` puts their values in. */
     placeholders: z.array(MessagePlaceholder),

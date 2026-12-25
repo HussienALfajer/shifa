@@ -15,6 +15,8 @@ export const PUBLIC_SITE_LIMITS = {
   tiles: 1200,
   misses: 60,
   visits: 60,
+  /** Times held (A-11a-04): a device keeps one, and a family's Wi-Fi is one network. */
+  holds: 30,
   addressChecks: 60,
 } as const;
 type Kind = keyof typeof PUBLIC_SITE_LIMITS;

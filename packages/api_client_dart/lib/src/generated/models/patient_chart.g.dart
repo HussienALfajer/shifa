@@ -33,6 +33,11 @@ PatientChart _$PatientChartFromJson(Map<String, dynamic> json) => PatientChart(
       ? null
       : PatientMergedInto.fromJson(json['mergedInto'] as Map<String, dynamic>),
   motherName: json['motherName'] as String?,
+  noShowCount: (json['noShowCount'] as num).toInt(),
+  onlineBlocked: json['onlineBlocked'] == null
+      ? null
+      : OnlineBlocked.fromJson(json['onlineBlocked'] as Map<String, dynamic>),
+  origin: $enumDecodeNullable(_$ChartOriginEnumMap, json['origin']),
   previousFileNumber: json['previousFileNumber'] as String?,
   registeredBranch: json['registeredBranch'] == null
       ? null
@@ -70,6 +75,9 @@ Map<String, dynamic> _$PatientChartToJson(PatientChart instance) =>
       'id': instance.id,
       'mergedInto': instance.mergedInto,
       'motherName': instance.motherName,
+      'noShowCount': instance.noShowCount,
+      'onlineBlocked': instance.onlineBlocked,
+      'origin': instance.origin,
       'previousFileNumber': instance.previousFileNumber,
       'registeredBranch': instance.registeredBranch,
       'relation': instance.relation,
@@ -80,6 +88,8 @@ Map<String, dynamic> _$PatientChartToJson(PatientChart instance) =>
       'updatedAt': instance.updatedAt.toIso8601String(),
       'updatedByName': instance.updatedByName,
     };
+
+const _$ChartOriginEnumMap = {ChartOrigin.online: 'online'};
 
 const _$PatientRelationEnumMap = {
   PatientRelation.holder: 'holder',

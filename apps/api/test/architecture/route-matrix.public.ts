@@ -8,6 +8,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { type BookingDoctor, readDoctor } from './route-matrix.appointments.ts';
 import type { Expected, Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
+import { DEVICE_ROUTES } from './route-matrix.online.ts';
 
 const everyone = (status: Expected): MatrixRow => ({
   anonymous: status,
@@ -86,9 +87,12 @@ export const PUBLIC_ROWS: Matrix = {
 };
 
 /** Public routes under an address of the request (CREDENTIAL_ROUTES): the matrix asks for none's. */
-export const PUBLIC_ADDRESS_ROUTES = Object.keys(PUBLIC_ROWS).filter(
-  (route) => route.includes('/public/clinics/') || route.includes('/public/map/'),
-);
+export const PUBLIC_ADDRESS_ROUTES = [
+  ...Object.keys(PUBLIC_ROWS).filter(
+    (route) => route.includes('/public/clinics/') || route.includes('/public/map/'),
+  ),
+  ...DEVICE_ROUTES,
+];
 
 async function scheduleOf({ memberId }: BookingDoctor): Promise<string> {
   const [row] = await superuserDb(workerDatabaseName())

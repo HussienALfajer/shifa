@@ -8,9 +8,10 @@ import type {
   AppointmentAction,
   AppointmentAllowed,
   AppointmentDetail,
+  AppointmentEndReason,
   AppointmentHistoryEntry,
-  CancelReason,
   ConfirmChannel,
+  OnlineSource,
   QueueDayRefusal,
   StaleChange,
 } from '@shifa/contracts';
@@ -93,10 +94,13 @@ export interface Change {
 /** The change's stamp: the database's time, after the row's previous one. */
 const NEXT_STAMP = sql`greatest(now(), ${appointment.updatedAt} + interval '1 millisecond')`;
 
+/** Who writes: a member, or (A-11a-04) the patient or the system, whom no history row names. */
+export type Writer = Pick<RequestScope, 'tenantId' | 'userId' | 'actor'>;
+
 /** Applies one change to the row with its history and audit rows; the row as written. */
 export async function applyChange(
   tx: Tx,
-  scope: RequestScope,
+  scope: Writer,
   id: string,
   change: Change,
   requestId: string,
@@ -107,30 +111,36 @@ export async function applyChange(
     .where(eq(appointment.id, id))
     .returning();
   if (!row) throw new Error('appointment not changed');
+  const by = scope.actor === undefined ? scope.userId : null;
+  const data = scope.actor === undefined ? change.data : { ...change.data, actor: scope.actor };
   await tx.insert(appointmentEvent).values({
     tenantId: scope.tenantId,
     appointmentId: row.id,
     kind: change.kind,
     at: row.updatedAt,
-    by: scope.userId,
-    data: change.data,
+    by,
+    data,
   });
   await tx.insert(auditEvent).values({
     tenantId: scope.tenantId,
-    actorId: scope.userId,
+    actorId: by,
     targetId: row.id,
     event: change.event,
     requestId,
-    data: change.data,
+    data,
   });
   return row;
 }
 
-/** The cancellation's columns: the reason key, who and when (the change's stamp). */
-export const cancelColumns = (reason: CancelReason, userId: string) => ({
+/** The cancellation's columns: the reason key, who (of which kind) and when (the change's stamp). */
+export const cancelColumns = (
+  reason: AppointmentEndReason,
+  scope: Pick<Writer, 'userId' | 'actor'>,
+) => ({
   status: 'cancelled' as const,
   cancelReason: reason,
-  cancelledBy: userId,
+  cancelledBy: scope.userId,
+  cancelledByKind: scope.actor ?? ('member' as const),
   cancelledAt: NEXT_STAMP,
 });
 
@@ -147,6 +157,9 @@ const num = (data: EventData, key: string): number | null => {
   const v = data[key];
   return typeof v === 'number' ? v : null;
 };
+
+const onlineSource = (source: string | null): OnlineSource | null =>
+  source === 'web' || source === 'app' ? source : null;
 
 function actionOf(kind: EventKind, data: EventData): AppointmentAction {
   if (kind === 'created') return data['overbooked'] === true ? 'overbooked' : 'created';
@@ -202,9 +215,10 @@ async function historyOf(tx: Tx, id: string): Promise<AppointmentHistoryEntry[]>
       from: text(r.data, 'from'),
       fromQueueNumber: num(r.data, 'fromQueueNumber'),
       queueNumber: num(r.data, 'queueNumber'),
-      reason: text(r.data, 'reason') as CancelReason | null,
+      reason: text(r.data, 'reason') as AppointmentEndReason | null,
       channel: text(r.data, 'channel') as ConfirmChannel | null,
       actorKind: isByPatient(r) ? 'patient' : r.by === null ? 'system' : 'member',
+      source: isByPatient(r) ? onlineSource(text(r.data, 'source')) : null,
       deviceLabel: r.deviceId === null ? null : (labels.get(r.deviceId) ?? null),
       deviceTime: skewed ? (r.deviceTime?.toISOString() ?? null) : null,
       ticketNumber: num(r.data, 'ticketNumber'),
@@ -223,6 +237,7 @@ const NO_DETAIL = {
   queueNumber: null,
   reason: null,
   channel: null,
+  source: null,
   deviceLabel: null,
   deviceTime: null,
   ticketNumber: null,
@@ -232,6 +247,9 @@ const NO_DETAIL = {
 export interface DetailDay {
   dayRefusal: QueueDayRefusal | null;
   lateArrival: { minutes: number } | null;
+  /** A-11a-04: what booking online said of it, and the chart its new one looks like. */
+  online: AppointmentDetail['online'];
+  similar: AppointmentDetail['similar'];
   /** A-05-04: the reader's time, for a waiting patient's expected time. */
   now?: Date;
 }
@@ -253,6 +271,9 @@ export async function detailOf(
     patient: { ...chart, noShowCount: card.patient.noShowCount },
     note: row.note,
     cancelReason: row.cancelReason,
+    declineReason: row.declineReason,
+    online: day.online,
+    similar: day.similar,
     cancelledByName: row.cancelledBy ? (names.get(row.cancelledBy) ?? null) : null,
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
     history: await historyOf(tx, row.id),

@@ -27,6 +27,8 @@ export interface FreeTimeContext {
   type: BookingType;
   needsRoom: boolean;
   now: Date;
+  /** The appointment that moves: its own time is free to it (A-11a-04). */
+  moving?: string;
 }
 
 export interface FreeTimeFacts {
@@ -53,7 +55,7 @@ export const openQueue = (s: ResolvedShift, places: Map<string, number>, now: Da
 
 /** Shifts, starts (free or taken) and queue counters of `dates`. */
 export async function freeTimeFacts(
-  { tx, doctorId, branchId, zone, type, needsRoom, now }: FreeTimeContext,
+  { tx, doctorId, branchId, zone, type, needsRoom, now, moving }: FreeTimeContext,
   dates: readonly string[],
 ): Promise<FreeTimeFacts> {
   const shifts = await shiftsOf(tx, doctorId, branchId, zone, dates);
@@ -66,8 +68,8 @@ export async function freeTimeFacts(
     durationMinutes: type.durationMinutes,
     bufferMinutes: type.bufferMinutes,
     roomIds: type.roomIds,
-    doctorBusy: await doctorBusy(tx, doctorId, from, to),
-    roomBusy: await roomBusy(tx, type.roomIds, from, to),
+    doctorBusy: await doctorBusy(tx, doctorId, from, to, moving),
+    roomBusy: await roomBusy(tx, type.roomIds, from, to, moving),
     now,
   });
   // A type whose rooms are all elsewhere or archived has no free room here.

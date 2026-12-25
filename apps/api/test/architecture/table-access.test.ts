@@ -19,6 +19,7 @@ import {
   PRINT_EXCEPTIONS,
 } from './table-access.clinical.ts';
 import { MESSAGING_EXCEPTIONS, MESSAGING_OWNED } from './table-access.messaging.ts';
+import { MERGED_LATER, MERGED_LATER_WRITES } from './table-access.online.ts';
 import { PUBLIC_EXCEPTIONS, PUBLIC_OWNED, PUBLIC_WRITES } from './table-access.public.ts';
 import {
   APPOINTMENT_EXCEPTIONS,
@@ -198,8 +199,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     patientCreditEntry:
       'a merge moves the other chart’s credit to the kept chart by a `merged_out` and `merged_in` pair (A-06-07)',
     ...MERGED_CLINICAL,
-    uploadSession: 'a merge moves the other chart’s uploads to the kept chart (A-07-08)',
-    message: 'a merge moves the other chart’s messages to the kept chart (A-09-03)',
+    ...MERGED_LATER,
   },
   appointments: APPOINTMENT_EXCEPTIONS,
   queue: QUEUE_EXCEPTIONS,
@@ -248,7 +248,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     clinicalDocument: 'the merge step of `clinical_document_patient_fk` moves them (A-08-03)',
     reportDraft: 'the merge step of `report_draft_patient_fk` moves them (A-08-05)',
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
-    message: 'the merge step of `message_patient_fk` moves them (A-09-03)',
+    ...MERGED_LATER_WRITES,
   },
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',

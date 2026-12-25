@@ -12,12 +12,13 @@ import {
   type PatientAppointmentsHistory,
 } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { chartForDetail } from '../patients/index.ts';
 import { appointmentBranch, memberOfUser } from '../scheduling/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { notAnAskedMove } from './approval.ts';
 import { rolesIn, viewReach } from './booking-access.ts';
 import type { Who } from './calendar.service.ts';
 import { hasPassed } from './lifecycle.ts';
@@ -45,7 +46,8 @@ export class PatientAppointmentsService {
     const rows = await tx
       .select()
       .from(appointment)
-      .where(eq(appointment.patientId, patientId))
+      // A-11a-04: a move asked for shows on the appointment it would move.
+      .where(and(eq(appointment.patientId, patientId), notAnAskedMove))
       .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
     const me = reach === 'own' ? await memberOfUser(tx, who.scope.userId) : null;
     const cards = new Map((await cardsOf(tx, rows)).map((c) => [c.id, c]));

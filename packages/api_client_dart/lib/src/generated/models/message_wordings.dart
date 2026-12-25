@@ -4,7 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'message_event.dart';
+import 'clinic_event.dart';
 import 'message_placeholder.dart';
 import 'message_sample_value.dart';
 
@@ -25,7 +25,7 @@ class MessageWordings {
   factory MessageWordings.fromJson(Map<String, Object?> json) =>
       _$MessageWordingsFromJson(json);
 
-  final MessageEvent event;
+  final ClinicEvent event;
   final List<String> items;
   final int maxLength;
   final List<String> original;

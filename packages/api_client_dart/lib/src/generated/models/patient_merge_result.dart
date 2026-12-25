@@ -4,7 +4,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'chart_origin.dart';
 import 'family_member.dart';
+import 'online_blocked.dart';
 import 'patient_allowed.dart';
 import 'patient_branch.dart';
 import 'patient_chart_field.dart';
@@ -38,6 +40,9 @@ class PatientMergeResult {
     required this.mergedFileNumbers,
     required this.mergedInto,
     required this.motherName,
+    required this.noShowCount,
+    required this.onlineBlocked,
+    required this.origin,
     required this.previousFileNumber,
     required this.registeredBranch,
     required this.relation,
@@ -78,6 +83,11 @@ class PatientMergeResult {
   final PatientMergedInto? mergedInto;
   @JsonKey(includeIfNull: true)
   final String? motherName;
+  final int noShowCount;
+  @JsonKey(includeIfNull: true)
+  final OnlineBlocked? onlineBlocked;
+  @JsonKey(includeIfNull: true)
+  final ChartOrigin? origin;
   @JsonKey(includeIfNull: true)
   final String? previousFileNumber;
   @JsonKey(includeIfNull: true)

@@ -56,6 +56,9 @@ export const APPOINTMENT_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: the appointment’s history names the device of each queue move (A-05 criteria 27, 39)',
   queueDelay:
     'read: a waiting patient’s expected time on the card, list and detail adds the doctor’s delay (A-05 criteria 11, 12)',
+  bookingHold: 'read: the calendar shows a time held online (A-11a criterion 60)',
+  onlineBooking: 'read: the detail shows who booked online and what they wrote (A-11a 34, 36)',
+  chartLink: 'read: the detail says whether the chart books by an account (A-11a criterion 40)',
 };
 
 /** Tables without a clinic, the super admin's (audited by withPlatformAdmin()). */

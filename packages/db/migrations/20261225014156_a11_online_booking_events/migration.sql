@@ -1,0 +1,4 @@
+ALTER TABLE "appointment_event" DROP CONSTRAINT "appointment_event_kind_check", ADD CONSTRAINT "appointment_event_kind_check" CHECK ("kind" in ('created', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart', 'arrived', 'called', 'recalled', 'done', 'done_undone', 'back_to_waiting', 'no_show', 'no_show_undone', 'emergency', 'moved_in_queue', 'request_accepted', 'move_requested'));--> statement-breakpoint
+ALTER TABLE "appointment_event" DROP CONSTRAINT "appointment_event_by_check", ADD CONSTRAINT "appointment_event_by_check" CHECK ("by" is not null or "kind" = 'no_show'
+        or ("kind" in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested')
+          and coalesce("data" ->> 'actor', '') in ('patient', 'system')));

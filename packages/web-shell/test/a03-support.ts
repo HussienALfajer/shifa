@@ -221,6 +221,9 @@ export function chart(extra: Partial<Chart> = {}): Chart {
       },
     ],
     allowed: { ...ALLOWED_ALL },
+    origin: null,
+    onlineBlocked: null,
+    noShowCount: 0,
     ...extra,
   };
 }

@@ -14,6 +14,10 @@ export interface NewNotice {
   /** Null for the clinic's WhatsApp, which its owners hear of. */
   branchId: string | null;
   replyId?: string;
+  /** What the patient booked, moved or cancelled online (A-11a-04). */
+  appointmentId?: string;
+  /** The one member it is for: a doctor's own verification (A-11a-04). */
+  memberId?: string;
   at: Date;
   count?: number;
   soonestAt?: Date;
@@ -21,7 +25,7 @@ export interface NewNotice {
 
 export async function addNotice(tx: Tx, of: NewNotice): Promise<void> {
   await tx.insert(notice).values(of);
-  await tellNotices(tx, of.tenantId, of.branchId);
+  await tellNotices(tx, of);
 }
 
 /** The notice of a reply opened again takes the old one's place, unread by everyone. */

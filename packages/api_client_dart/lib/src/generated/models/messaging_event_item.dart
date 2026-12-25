@@ -4,7 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'message_event.dart';
+import 'clinic_event.dart';
 
 part 'messaging_event_item.g.dart';
 
@@ -21,7 +21,7 @@ class MessagingEventItem {
   factory MessagingEventItem.fromJson(Map<String, Object?> json) =>
       _$MessagingEventItemFromJson(json);
 
-  final MessageEvent event;
+  final ClinicEvent event;
   final bool lockedOn;
 
   /// The name has been replaced because it contains a keyword. Original name: `on`.

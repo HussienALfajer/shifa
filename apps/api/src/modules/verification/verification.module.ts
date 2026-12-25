@@ -7,6 +7,7 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import type { PlatformDb } from '@shifa/db';
 import { FileStorage, type StorageConfig } from '@shifa/storage';
 import { DecisionsService } from './decisions.service.ts';
+import { DoctorBell } from './doctor-bell.ts';
 import { MyVerificationController } from './my-verification.controller.ts';
 import { MyVerificationService } from './my-verification.service.ts';
 import { PaperCleaner } from './paper-cleaner.ts';
@@ -50,6 +51,7 @@ export class VerificationModule {
         DecisionsService,
         PlacesService,
         PaperCleaner,
+        DoctorBell,
       ],
     };
   }

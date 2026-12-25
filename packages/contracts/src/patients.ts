@@ -60,6 +60,11 @@ export const PatientMergedInto = z
   .object({ id: z.uuid(), fileNumber: z.int() })
   .meta({ id: 'PatientMergedInto' });
 
+export const ChartOrigin = z.enum(['online']).meta({ id: 'ChartOrigin' });
+export const OnlineBlocked = z
+  .object({ at: z.iso.datetime(), byName: z.string().nullable() })
+  .meta({ id: 'OnlineBlocked' });
+
 /**
  * A chart's summary, identity part (criteria 12, 32; contract `GET /patients/:id`). The age is
  * worked out on the client from `birthDate` and the Damascus day; «~» when estimated.
@@ -107,6 +112,11 @@ export const PatientChart = z
     fields: z.array(PatientChartField),
     /** A-03-07 (criterion 23): the buttons and menu items to show. */
     allowed: PatientAllowed,
+    /** «من الإنترنت»: a booking online made the chart (A-11a-04). */
+    origin: ChartOrigin.nullable(),
+    /** «لا يحجز عبر الإنترنت»: since when, and who said so (A-11a-04). */
+    onlineBlocked: OnlineBlocked.nullable(),
+    noShowCount: z.int().min(0),
   })
   .meta({ id: 'PatientChart' });
 export type PatientChart = z.infer<typeof PatientChart>;

@@ -12,6 +12,9 @@ QueueSearchItem _$QueueSearchItemFromJson(
   actions: QueueSearchActions.fromJson(json['actions'] as Map<String, dynamic>),
   ahead: (json['ahead'] as num?)?.toInt(),
   appointmentId: json['appointmentId'] as String,
+  approval: json['approval'] == null
+      ? null
+      : WaitingApproval.fromJson(json['approval'] as Map<String, dynamic>),
   arrivedAt: json['arrivedAt'] == null
       ? null
       : DateTime.parse(json['arrivedAt'] as String),
@@ -64,6 +67,7 @@ Map<String, dynamic> _$QueueSearchItemToJson(QueueSearchItem instance) =>
       'actions': instance.actions,
       'ahead': instance.ahead,
       'appointmentId': instance.appointmentId,
+      'approval': instance.approval,
       'arrivedAt': instance.arrivedAt?.toIso8601String(),
       'calledAt': instance.calledAt?.toIso8601String(),
       'confirmedVia': instance.confirmedVia,
@@ -124,6 +128,8 @@ const _$AppointmentSourceEnumMap = {
   AppointmentSource.phone: 'phone',
   AppointmentSource.inPerson: 'in_person',
   AppointmentSource.walkIn: 'walk_in',
+  AppointmentSource.web: 'web',
+  AppointmentSource.app: 'app',
 };
 
 const _$AppointmentStatusEnumMap = {

@@ -62,6 +62,9 @@ const _$MessageEventEnumMap = {
   MessageEvent.delayCleared: 'delay_cleared',
   MessageEvent.followUp: 'follow_up',
   MessageEvent.installment: 'installment',
+  MessageEvent.requestAccepted: 'request_accepted',
+  MessageEvent.requestDeclined: 'request_declined',
+  MessageEvent.requestUnanswered: 'request_unanswered',
 };
 
 const _$TaskReasonKeyEnumMap = {

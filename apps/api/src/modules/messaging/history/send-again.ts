@@ -27,7 +27,7 @@ import { taskView, writerOf } from '../tasks/tasks.service.ts';
 import { headsOf } from './heads.ts';
 
 /** What the appointment is now, beside the row its messages are of. */
-type Subject = AppointmentRow & { status: string };
+type Subject = AppointmentRow & { status: string; approval: string | null };
 
 const notTrue = () => new ApiError(409, 'not_true_now');
 
@@ -125,6 +125,8 @@ function sentBefore(tx: Tx, row: Subject, event: ResendableEvent): Promise<Writt
 /** 409 `not_true_now`: the appointment is not what the message would say, or nobody hears of it. */
 async function assertTrue(tx: Tx, row: Subject, event: ResendableEvent, now: Date): Promise<void> {
   if (row.source === 'walk_in' || expectedAt(row) <= now) throw notTrue();
+  // A request the clinic never accepted was no booking, and ended as none (A-11a-04).
+  if (row.approval === 'waiting') throw notTrue();
   const wanted =
     event === 'cancelled'
       ? row.status === 'cancelled'

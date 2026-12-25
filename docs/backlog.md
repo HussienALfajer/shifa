@@ -188,7 +188,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Origin allowlist and CORS** (A-01-02 security review M1): the request guard admits unsafe requests only with a JSON body and `Sec-Fetch-Site` `same-origin` or absent. Before a web app is served from another origin (admin or clinic subdomain, booking pages), add an env-configured origin allowlist checked against `Origin` for unsafe methods, and CORS for exactly those origins.
 - **Sign-in rate limit at the proxy** (A-01-02 security review M2): refused attempts are cheap (no hash) and still cost a database transaction each; add a per-IP request rate limit for `POST /auth/sign-in` at the reverse proxy (`/release`).
 - **Platform admin actions span two pools** (A-01-03 review 4): owner support runs its auth-path step (sessions, MFA, password, each with its own `auth.*` row since the review) inside the platform transaction; if the platform commit fails afterwards, the auth change stands without the `owner.*` row and without the new link. Accepted for now; revisit if the platform path gets retries.
-- **Production database roles** (A-01-01, with the first deployment slice): create `shifa_auth` and `shifa_platform` with their own secrets, list them in the PgBouncer userlist, and give the API `DATABASE_URL_AUTH` and `DATABASE_URL_PLATFORM` (A-01-02 adds the keys).
+- **Production database roles** (A-01-01, with the first deployment slice): create `shifa_auth`, `shifa_platform` and `shifa_patient` (A-11a-04) with their own secrets, list them in the PgBouncer userlist, and give the API `DATABASE_URL_AUTH`, `DATABASE_URL_PLATFORM` and `DATABASE_URL_PATIENT`.
 - **Pin `current_tenant_id()`** (0.2-06b security review B8): assert its body, volatility, `SECURITY INVOKER` and settings match the baseline, since every policy depends on it.
 - **Runtime-created objects and large objects** (0.2-06b security review B9, B10): partitions created by jobs never reach the CI catalog; check `pg_largeobject_metadata` ownership, or revoke large-object use from `shifa_app`.
 - **Newest main for the migration order rule** (0.2-07a review 4): `check-drift` reads `main` before `origin/main`; a stale local `main` can hide a rebase that slipped an older migration under a merged one. Compare against the newer of the two refs. In CI (shallow checkout, no `main`) the rule is skipped; fetching `main` in the `verify` job would enable it there.
@@ -630,7 +630,6 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
 - **The map file** of Syria is made by hand ([how](process/map-tiles.md)); until then the page shows the address in words.
-- **`maxPerShift` is stored and not applied yet:** nobody books online before A-11a-04, which counts online bookings and applies it.
 
 ## From slice A-10-03 (voice settings, results and the log)
 - **Suggest a phrase without the article:** «غرفة 1» and «عيادة 3» match no phrase, because the phrases say «الغرفة» and «العيادة». Ignore «ال» in the comparison, as «رقم» is, if clinics name their rooms so (amends criterion 2).
@@ -673,6 +672,14 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A doctor is not told of a month that waits for the owner,** nor of the last payment's date in the list: add both to `/commissions/mine`.
 - **A dialog of billing answered after sign-out** may show its toast and fill the cleared cache (security review; fixed here for statements with `useSameMember`): check the older billing dialogs.
 - **Words that fit a man only** in `billing.json` (`drawerSubApproved`): word them as «الموافقة: …».
+
+## From slice A-11a-04 (the booking engine)
+- **Links of accounts in the audit** (security review): the opening, the move and the end of a `chart_link` are not audited; only the join is. A-11b-04 writes them (A-11b criterion 8).
+- **A patient's own cancellation becomes a task** for reception when WhatsApp carries nothing to them (security review): they cancelled it themselves, so no task is needed.
+- **A second account on one browser:** signing in replaces the cookie, and the first account's session lives on until its thirty days end. End it at the sign-in.
+- **The limits per network** (holds, sign-in) count the front server's address until it passes on the visitor's: the same gate as the public page's.
+- **A page's first moment:** what changes between a page's first reads and its live connection is told to nobody. The bell and the messages read again once connected (found by a journey of A-09-06 on this slice's CI); the queue's board and calls wait for the next signal: read them again too.
+- **A merge that meets a patient's change at the same moment** may lose to a deadlock and answer 500 (security review): retry it, as the join does.
 
 ## From slice A-09-06 (reception's messages)
 - **WhatsApp's state is signalled to owners only:** reception's «واتساب متوقف» banner changes at the next read of the list, not at once. A signal to `messages.send` would close it.

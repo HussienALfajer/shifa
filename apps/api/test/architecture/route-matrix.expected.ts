@@ -160,7 +160,8 @@ export const CREDENTIAL_ROUTES: ReadonlySet<string> = new Set([
   ...VOICE_CREDENTIAL_ROUTES,
   // A-05-07: the ticket's token in the path.
   'GET /public/queue/:token',
-  // A-11a-02: a published clinic's address in the path; the map needs its file.
+  // A-11a-02: a published clinic's address in the path; the map needs its file. A-11a-04: a hold and a
+  // sign-in answer the device that started them (its cookie).
   ...PUBLIC_ADDRESS_ROUTES,
   // A-09-02: a proof answers the browser that started it (its cookie); the gateway signs its events.
   ...MESSAGING_CREDENTIAL_ROUTES,

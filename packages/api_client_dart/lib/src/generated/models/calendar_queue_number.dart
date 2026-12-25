@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_source.dart';
 import 'appointment_status.dart';
+import 'waiting_approval.dart';
 
 part 'calendar_queue_number.g.dart';
 
@@ -13,6 +14,7 @@ part 'calendar_queue_number.g.dart';
 class CalendarQueueNumber {
   const CalendarQueueNumber({
     required this.appointmentId,
+    required this.approval,
     required this.arrivedAt,
     required this.expectedAt,
     required this.number,
@@ -26,6 +28,8 @@ class CalendarQueueNumber {
       _$CalendarQueueNumberFromJson(json);
 
   final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   @JsonKey(includeIfNull: true)
   final DateTime? arrivedAt;
   final DateTime expectedAt;

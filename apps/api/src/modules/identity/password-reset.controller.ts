@@ -14,15 +14,7 @@ import { Public } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
 import { PasswordResets } from './password-reset.service.ts';
-import type { ProofRequest } from './phone-proofs.ts';
-import { PROOF_COOKIE } from './proof-keys.ts';
-
-/** What a proof reads of the request: its device's cookie and the address its limits count. */
-export const proofRequest = (request: RequestMeta): ProofRequest => ({
-  requestId: request.requestId,
-  ip: request.ip,
-  cookie: request.cookie(PROOF_COOKIE),
-});
+import { PROOF_COOKIE, proofRequest } from './proof-keys.ts';
 
 @Controller('auth/password-reset')
 export class PasswordResetController {

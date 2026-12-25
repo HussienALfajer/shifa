@@ -512,7 +512,37 @@ enum ErrorCode {
   @JsonValue('not_starter')
   notStarter('not_starter'),
   @JsonValue('deleted')
-  deleted('deleted');
+  deleted('deleted'),
+  @JsonValue('queue_full')
+  queueFull('queue_full'),
+  @JsonValue('busy')
+  busy('busy'),
+  @JsonValue('hold_ended')
+  holdEnded('hold_ended'),
+  @JsonValue('privacy_changed')
+  privacyChanged('privacy_changed'),
+  @JsonValue('year_wrong')
+  yearWrong('year_wrong'),
+  @JsonValue('too_late')
+  tooLate('too_late'),
+  @JsonValue('moves_used')
+  movesUsed('moves_used'),
+  @JsonValue('move_waiting')
+  moveWaiting('move_waiting'),
+  @JsonValue('overlaps_own')
+  overlapsOwn('overlaps_own'),
+  @JsonValue('not_movable')
+  notMovable('not_movable'),
+  @JsonValue('call_clinic')
+  callClinic('call_clinic'),
+  @JsonValue('request_handled')
+  requestHandled('request_handled'),
+  @JsonValue('request_expired')
+  requestExpired('request_expired'),
+  @JsonValue('original_closed')
+  originalClosed('original_closed'),
+  @JsonValue('has_visit')
+  hasVisit('has_visit');
 
   const ErrorCode(this.json);
 

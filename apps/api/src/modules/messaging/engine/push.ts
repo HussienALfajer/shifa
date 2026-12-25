@@ -39,6 +39,9 @@ const TITLES: Record<MessageEventKey, string> = {
   delay_cleared: 'موعد اليوم في وقته',
   follow_up: 'حان وقت المتابعة',
   installment: 'تذكير بقسط',
+  request_accepted: 'قُبل طلب الموعد',
+  request_declined: 'لم يُقبل طلب الموعد',
+  request_unanswered: 'لم يصل جواب العيادة',
 };
 const BODY = 'افتح التطبيق لقراءة رسالة العيادة.';
 

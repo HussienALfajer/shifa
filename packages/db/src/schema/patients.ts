@@ -81,6 +81,9 @@ export const patient = pgTable(
     relation: text('relation').$type<(typeof PATIENT_RELATIONS)[number]>(),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     archivedBy: uuid('archived_by'),
+    /** A-11a-04 (spec A-11a criterion 26): «لا يحجز عبر الإنترنت», when and by whom (a user id). */
+    onlineBlockedAt: timestamp('online_blocked_at', { withTimezone: true }),
+    onlineBlockedBy: uuid('online_blocked_by'),
     /**
      * The display name's search key (ADR-0034, ADR-0052), written by the chart repository with
      * its name tokens; ranks the token matches by trigram similarity. Null until written.
@@ -137,6 +140,10 @@ export const patient = pgTable(
     check(
       'patient_archived_check',
       sql`(${t.state} = 'archived') = (${t.archivedAt} is not null) and (${t.archivedAt} is null) = (${t.archivedBy} is null)`,
+    ),
+    check(
+      'patient_online_blocked_check',
+      sql`(${t.onlineBlockedAt} is null) = (${t.onlineBlockedBy} is null)`,
     ),
     check('patient_relation_check', sql`${t.relation} ~ '^[a-z][a-z_]{0,31}$'`),
     // A-03-04 (criterion 9): one of the ten relations to the phone's holder.

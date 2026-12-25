@@ -5,6 +5,7 @@ import type { DelayTold } from '@shifa/contracts';
 import { queueDelay, type Tx } from '@shifa/db';
 import { desc, eq } from 'drizzle-orm';
 import { ApiError } from '../../platform/errors.ts';
+import { isWaiting } from '../appointments/index.ts';
 import { type DelayOf, delayBegan, endDelays, tellCleared, tellDelay } from '../messaging/index.ts';
 import type { Reach, Who } from './access.ts';
 import { type DayOccurrence, loadDay } from './day.ts';
@@ -44,6 +45,7 @@ export async function delayOfShift(
       (r) =>
         day.queueOf.get(r.id) === o.queueId &&
         r.source !== 'walk_in' &&
+        !isWaiting(r) &&
         (r.status === 'booked' || r.status === 'confirmed'),
     ),
     minutes,

@@ -1,4 +1,5 @@
-// Global guard, fail-closed: not exactly one access annotation → 500; @Public → pass; otherwise
+// Global guard, fail-closed: not exactly one access annotation → 500; @Public → pass; @PatientOnly
+// → a patient's own session (401) and nothing below, which is for members (A-11a-04); otherwise
 // authenticate (401), then the MFA gate (A-01a criterion 11: 403 `mfa_enrolment_required` or
 // `mfa_challenge_required` on every route not marked @BeforeMfa), then @SignedIn → pass,
 // @PlatformAdmin → a super admin (403), @RequirePermission → the key in the principal's active
@@ -30,6 +31,7 @@ import {
 import { AUTH_PORT, type AuthPort } from './auth.port.ts';
 import { rememberPrincipal } from './decorators.ts';
 import { findGates, type GatePort, NO_GATES } from './gates.ts';
+import { findPatients, type PatientPort, rememberPatient } from './patient.port.ts';
 import {
   PERMISSION_CATALOGUE,
   type PermissionCatalogue,
@@ -72,6 +74,7 @@ export class AccessGuard implements CanActivate {
   ) {}
 
   #gates: GatePort | undefined;
+  #patients: PatientPort | null | undefined;
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const handlerFn = context.getHandler();
@@ -86,6 +89,7 @@ export class AccessGuard implements CanActivate {
       throw new InternalServerErrorException();
     }
     if (access.isPublic) return true;
+    if (access.patientOnly) return this.#patientRoute(request, { handler, route });
 
     let principal = await this.auth.authenticate(request as FastifyRequest);
     if (principal === null) {
@@ -153,6 +157,24 @@ export class AccessGuard implements CanActivate {
       ...(principal.support ? { readOnly: true as const } : {}),
     });
     await this.#checkGates(request, access, bound, { handler, route, userId: principal.userId });
+    return true;
+  }
+
+  /**
+   * A patient's route (A-11a-04, ADR-0063): the patient's own session or 401. The staff AuthPort is
+   * not asked, so a member's cookie opens nothing here; no principal and no scope is bound.
+   */
+  async #patientRoute(
+    request: GuardRequest,
+    fields: { handler: string; route: string | undefined },
+  ): Promise<true> {
+    this.#patients ??= this.moduleRef ? findPatients(this.moduleRef) : null;
+    const patient = (await this.#patients?.authenticate(request as FastifyRequest)) ?? null;
+    if (patient === null) {
+      request.log.info({ status: 401, ...fields }, 'access denied');
+      throw new UnauthorizedException();
+    }
+    rememberPatient(request, patient);
     return true;
   }
 

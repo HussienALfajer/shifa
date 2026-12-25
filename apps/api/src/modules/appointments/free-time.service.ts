@@ -19,6 +19,7 @@ import {
   bookingBranch,
   bookingType,
   datesBetween,
+  dayBounds,
   overbookLimitOf,
   RESOLVE_MAX_DAYS,
   todayIn,
@@ -33,6 +34,7 @@ import {
   freeTimeFacts,
   openQueue,
 } from './free-time-facts.ts';
+import { holdMarks } from './online-holds.ts';
 
 export interface FreeTimeRequest {
   branchId: string;
@@ -98,6 +100,14 @@ export class FreeTimeService {
         days,
         nextFreeDate,
         earliest: await this.#earliest(ctx),
+        // A-11a criterion 60: held online now; reception books over it.
+        holds: await holdMarks(tx, {
+          memberIds: [query.doctorId],
+          branchId: query.branchId,
+          from: dayBounds(query.from, branch.timeZone).start,
+          to: dayBounds(query.to, branch.timeZone).end,
+          now: ctx.now,
+        }),
       };
     });
   }

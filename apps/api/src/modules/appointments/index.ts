@@ -2,8 +2,7 @@
 
 export {
   type AppointmentRow,
-  appointmentInRoom,
-  appointmentsInRoom,
+  activeByOccurrence,
   cardsOf,
   findAppointment,
   insertAppointment,
@@ -13,8 +12,22 @@ export {
   takeNumber,
 } from './appointment-store.ts';
 export { AppointmentsModule } from './appointments.module.ts';
-export { assertCalendar, type BookingReach, bookingReach, clinicRoles } from './booking-access.ts';
-export { isIdTaken, isMergedChart, withDeadlockRetry } from './db-errors.ts';
+export { isWaiting, notAnAskedMove, standing, waitingApproval } from './approval.ts';
+export { endAskedMove, lockAskedMove } from './asked-move.ts';
+export {
+  assertCalendar,
+  type BookingReach,
+  bookingReach,
+  clinicRoles,
+  rolesIn,
+} from './booking-access.ts';
+export {
+  isDeadlock,
+  isDoubleBooking,
+  isIdTaken,
+  isMergedChart,
+  withDeadlockRetry,
+} from './db-errors.ts';
 export { FOLLOW_UP_PORT, type FollowUpPort } from './follow-up-port.ts';
 export { expectedAt } from './free-time.ts';
 export {
@@ -24,9 +37,36 @@ export {
   freeTimeFacts,
   openQueue,
 } from './free-time-facts.ts';
-export { QUEUE_ACTIONS, type QueueAction, queueRefusal, queueTarget } from './lifecycle.ts';
-export { lastEventOf, lockAppointment, namesByMember, namesByUser } from './lifecycle-store.ts';
+export { appointmentInRoom, appointmentsInRoom } from './in-room.ts';
+export {
+  hasPassed,
+  QUEUE_ACTIONS,
+  type QueueAction,
+  queueRefusal,
+  queueTarget,
+} from './lifecycle.ts';
+export {
+  applyChange,
+  assertFresh,
+  cancelColumns,
+  lastEventOf,
+  lockAppointment,
+  namesByMember,
+  namesByUser,
+  type Writer,
+} from './lifecycle-store.ts';
+export { onlineCounts, onlineFigures, onlineUpcoming } from './online-counts.ts';
+export { feeView, similarByChart } from './online-detail.ts';
+export {
+  type Apart,
+  type HoldRow,
+  liveHolds,
+  type OnlineTaken,
+  onlineTaken,
+  withoutTaken,
+} from './online-holds.ts';
 export { patientMarks } from './patient-answers.ts';
+export { type Place, type Placed, placeQueue, placeSlot } from './placement.ts';
 export {
   type DoneVisit,
   delaysByQueue,

@@ -10,8 +10,8 @@ const METER = 'shifa-api';
 const DURATION_BUCKETS = [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 const ROW_BUCKETS = [0, 1, 10, 50, 100, 500, 1_000, 5_000, 10_000];
 
-/** The observer of one pool; `pool` is the short name of its role (`app`, `auth`, `platform`). */
-export function dbObserver(pool: 'app' | 'auth' | 'platform'): DbObserver {
+/** The observer of one pool; `pool` is the short name of its role. */
+export function dbObserver(pool: 'app' | 'auth' | 'platform' | 'patient'): DbObserver {
   const meter = metrics.getMeter(METER);
   const own = { 'shifa.db.pool': pool };
   const wait = meter.createHistogram('db.client.connection.wait_time', {

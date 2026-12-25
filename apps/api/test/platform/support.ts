@@ -8,6 +8,7 @@ import {
   superuserDb,
   testAuthDb,
   testDb,
+  testPatientDb,
   testPlatformDb,
   workerDatabaseName,
 } from '@shifa/db/testing';
@@ -45,6 +46,7 @@ export async function platformApp(
     db: testDb(),
     authDb: testAuthDb(),
     platformDb: testPlatformDb(),
+    patientDb: testPatientDb(),
     clock,
     clinicWebUrl: CLINIC_WEB_URL,
     ...options,

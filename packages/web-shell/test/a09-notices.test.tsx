@@ -1,7 +1,9 @@
 // Slice A-09-06: the bell and «الإشعارات», as the owner approved `A09Bell` on 2026-12-24 (spec A-09
 // criterion 43): what each notice says and where it leads, reading one and all, a reply somebody dealt
 // with, and who has no bell.
+import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { joinBus } from '../src/realtime/bus.ts';
 import {
   bodiesOf,
   buttonNamed,
@@ -89,6 +91,31 @@ describe('the bell (A09Bell)', () => {
     expect(document.querySelector('[data-testid="notices"]')).toBeNull();
   });
 
+  it('says what patients did online and a doctor’s verification (A-11a-04)', async () => {
+    const own = { branchId: null, subject: null };
+    await openBell([
+      notice(80, { kind: 'online_booking' }),
+      notice(81, { kind: 'booking_request', count: 3, subject: null }),
+      notice(82, { kind: 'online_move' }),
+      notice(83, { kind: 'online_cancel', count: 2, subject: null }),
+      notice(84, { kind: 'verification_decided', ...own }),
+      notice(85, { kind: 'licence_ending', ...own }),
+    ]);
+    const said = panel().textContent;
+    expect(said).toContain(`حجز جديد من الإنترنت: ${WHO.display}`);
+    expect(said).toContain('3 طلبات حجز تنتظر الموافقة');
+    expect(said).toContain(`المريض نقل موعده: ${WHO.display}`);
+    expect(said).toContain('موعدان ألغاهما المرضى');
+    expect(said).toContain('صدر القرار في طلب توثيقك');
+    expect(said).toContain('اقترب انتهاء ترخيصك');
+    const hrefs = [...panel().querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([
+      ...Array.from({ length: 4 }, () => '/appointments'),
+      '/account/verification',
+      '/account/verification',
+    ]);
+  });
+
   it('opens the appointment of one reply where the member stands', async () => {
     const api = await openBell([notice(80)]);
     await click(linkNamed('افتح الموعد'));
@@ -103,6 +130,29 @@ describe('the bell (A09Bell)', () => {
     await flush(80);
     expect(bodiesOf(api, '/me/notices/read')).toEqual([{ upTo: ID(80) }]);
     expect(panel().textContent).not.toContain('علّمها كلها مقروءة');
+  });
+
+  it('reads again once the page hears: what came before its connection was told to nobody', async () => {
+    const api = receptionApi();
+    let unread = 0;
+    api.answers[COUNT] = () => json(200, { unread });
+    await openPage(api, '/messages');
+    const page = joinBus();
+    try {
+      await flush(40);
+      const bell = one('[data-slot="notice-bell"] button');
+      expect(bell.getAttribute('aria-label')).not.toContain('1');
+      unread = 1;
+      act(() => {
+        page.setLive(true);
+      });
+      await flush(80);
+      expect(bell.getAttribute('aria-label')).toContain('1');
+    } finally {
+      act(() => {
+        page.leave();
+      });
+    }
   });
 
   it('says who dealt with a reply', async () => {

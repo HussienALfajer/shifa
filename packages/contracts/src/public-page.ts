@@ -78,7 +78,7 @@ export const PublicPage = z
     checks: z.array(PublicPageCheck),
     doctors: z.array(PublicPageDoctor),
     services: z.array(FeeService),
-    /** Active online bookings, for the question before stopping; 0 until A-11a-04. */
+    /** Active online bookings, for the question before stopping. */
     onlineBookings: z.int().min(0),
     version: z.int().min(0),
   })
@@ -114,7 +114,7 @@ export const PublicPageFigures = z
   .object({
     since: Stamp.nullable(),
     visits: z.int().min(0),
-    /** 0 until A-11a-04, like `cancelledByPatient`. */
+    /** Booked online, whatever became of it; a request the clinic never accepted is not one. */
     booked: z.int().min(0),
     cancelledByPatient: z.int().min(0),
   })
@@ -229,7 +229,7 @@ export const ProfileClinic = z
     hiddenByClinic: HiddenParts,
     /** The doctor's page there, while listed. */
     page: z.string().nullable(),
-    /** 0 until A-11a-04. */
+    /** Active ones with this doctor, for the question before hiding. */
     onlineBookings: z.int().min(0),
   })
   .meta({ id: 'ProfileClinic' });

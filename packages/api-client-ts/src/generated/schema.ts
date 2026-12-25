@@ -1169,6 +1169,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/booking/online-patients/{patientId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the online bookings on the existing chart and archive the new one */
+        post: operations["onlinePatientJoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/online-patients/{patientId}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** They are two people: the new chart stays */
+        post: operations["onlinePatientKeep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/online-patients/{patientId}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The chart a booking made beside the one it looks like; logged as both opened */
+        get: operations["onlinePatientSimilar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/booking/online-rules": {
         parameters: {
             query?: never;
@@ -1214,6 +1265,74 @@ export interface paths {
         get: operations["onlineRuleCount"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online bookings and moves of a branch that wait for an answer */
+        get: operations["onlineRequestsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/requests/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many wait, and whether the menu shows them */
+        get: operations["onlineRequestsCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/requests/{appointmentId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a booking, or a move, whose old time is free at once */
+        post: operations["onlineRequestAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/booking/requests/{appointmentId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline with a reason the patient reads; the time is free again */
+        post: operations["onlineRequestDecline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4395,6 +4514,228 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patient/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What this account booked, in one clinic or in all */
+        get: operations["patientAppointments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/appointments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One appointment of this account */
+        get: operations["patientAppointment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/appointments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel until the deadline; a number until its check-in; a request while it waits */
+        post: operations["patientAppointmentCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/appointments/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move to another free time, at once or as a request while the old time stays */
+        post: operations["patientAppointmentMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/appointments/{id}/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The turn on the day */
+        get: operations["patientAppointmentTurn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book what is held; the same id again answers the same booking */
+        post: operations["patientBookingCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/bookings/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What is about to be booked; nothing is written */
+        post: operations["patientBookingReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Agree to the privacy text in force */
+        put: operations["patientConsentSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/persons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The people this account books for */
+        get: operations["patientPersons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The account open on this device */
+        get: operations["patientSessionRead"];
+        put?: never;
+        post?: never;
+        /** Sign out: the device forgets the account and any proof still open */
+        delete: operations["patientSessionEnd"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A code to send from the phone; one answer for every number */
+        post: operations["patientSignInStart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/sign-in/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the proof stands; the first read after it opens the account on this device */
+        get: operations["patientSignInRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/sign-in/{id}/birth-year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an account that exists by its holder’s birth year, or start an empty one */
+        post: operations["patientSignInBirthYear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients": {
         parameters: {
             query?: never;
@@ -4781,6 +5122,23 @@ export interface paths {
         /** A chart’s messages, newest first, and whether its phone turned them on */
         get: operations["patientsMessages"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{id}/online-booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Stop or allow online booking for a chart */
+        put: operations["patientsOnlineBooking"];
         post?: never;
         delete?: never;
         options?: never;
@@ -6151,6 +6509,58 @@ export interface paths {
         put?: never;
         /** Count one visit of today: no cookie, no address and nothing of the visitor is kept */
         post: operations["publicClinicVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold a time or a number for five minutes while booking */
+        post: operations["publicHoldCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/holds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the hold still stands, for the device that made it */
+        get: operations["publicHoldRead"];
+        put?: never;
+        post?: never;
+        /** Leave the time to others */
+        delete: operations["publicHoldRelease"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/holds/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Five more minutes, fifteen in all */
+        post: operations["publicHoldExtend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7635,6 +8045,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptOnlineRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+        };
         AcceptPlatformRangesRequest: {
             /** Format: uuid */
             clinicId: string;
@@ -7939,7 +8355,7 @@ export interface components {
             parts: (string | "advice" | "follow_up")[];
         };
         /** @enum {string} */
-        AppointmentAction: "created" | "overbooked" | "rescheduled" | "confirmed" | "cancelled" | "moved_chart" | "arrived" | "called" | "recalled" | "done" | "done_undone" | "back_to_waiting" | "no_show" | "no_show_undone" | "emergency" | "moved_in_queue" | "cancel_requested" | "request_kept" | "unclear_reply";
+        AppointmentAction: "created" | "overbooked" | "rescheduled" | "confirmed" | "cancelled" | "moved_chart" | "arrived" | "called" | "recalled" | "done" | "done_undone" | "back_to_waiting" | "no_show" | "no_show_undone" | "emergency" | "moved_in_queue" | "cancel_requested" | "request_kept" | "unclear_reply" | "request_accepted" | "move_requested";
         AppointmentAllowed: {
             arrive: boolean;
             cancel: boolean;
@@ -7948,6 +8364,7 @@ export interface components {
             reschedule: boolean;
         };
         AppointmentCard: {
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: uuid */
             branchId: string;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
@@ -7971,14 +8388,16 @@ export interface components {
         };
         AppointmentDetail: {
             allowed: components["schemas"]["AppointmentAllowed"];
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: uuid */
             branchId: string;
-            cancelReason: components["schemas"]["CancelReason"] | null;
+            cancelReason: components["schemas"]["AppointmentEndReason"] | null;
             cancelledAt: string | null;
             cancelledByName: string | null;
             clinicPhone: string | null;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
             dayRefusal: components["schemas"]["QueueDayRefusal"] | null;
+            declineReason: components["schemas"]["DeclineReason"] | null;
             doctor: components["schemas"]["AppointmentDoctor"];
             /** Format: date-time */
             end: string;
@@ -7987,11 +8406,13 @@ export interface components {
             id: string;
             lateArrival: components["schemas"]["LateArrival"] | null;
             note: string | null;
+            online: components["schemas"]["AppointmentOnline"] | null;
             overbooked: boolean;
             patient: components["schemas"]["AppointmentDetailPatient"];
             queue: components["schemas"]["AppointmentQueue"] | null;
             reply: components["schemas"]["AppointmentReply"] | null;
             room: components["schemas"]["AppointmentRoom"] | null;
+            similar: components["schemas"]["SimilarChart"] | null;
             source: components["schemas"]["AppointmentSource"];
             /** Format: date-time */
             start: string;
@@ -8015,6 +8436,8 @@ export interface components {
             memberId: string;
             name: string;
         };
+        /** @enum {string} */
+        AppointmentEndReason: "patient_request" | "clinic" | "doctor_leave" | "other" | "declined" | "unanswered" | "move_ended";
         AppointmentHistoryEntry: {
             action: components["schemas"]["AppointmentAction"];
             actorKind: components["schemas"]["HistoryActorKind"];
@@ -8027,8 +8450,15 @@ export interface components {
             from: string | null;
             fromQueueNumber: number | null;
             queueNumber: number | null;
-            reason: components["schemas"]["CancelReason"] | null;
+            reason: components["schemas"]["AppointmentEndReason"] | null;
+            source: components["schemas"]["OnlineSource"] | null;
             ticketNumber: number | null;
+        };
+        AppointmentOnline: {
+            bookedFor: components["schemas"]["BookedFor"];
+            bookerName: string | null;
+            phoneVerified: boolean;
+            shownFee: components["schemas"]["Fee"];
         };
         AppointmentPatient: {
             displayName: string;
@@ -8056,7 +8486,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        AppointmentSource: "phone" | "in_person" | "walk_in";
+        AppointmentSource: "phone" | "in_person" | "walk_in" | "web" | "app";
         /** @enum {string} */
         AppointmentStatus: "booked" | "confirmed" | "waiting" | "in_room" | "done" | "no_show" | "cancelled";
         AppointmentType: {
@@ -8303,6 +8733,8 @@ export interface components {
             updatedByName: string | null;
             version: number;
         };
+        /** @enum {string} */
+        BirthYearOf: "holder" | "family";
         BlankSheet: {
             clinic: components["schemas"]["FrozenClinic"];
             doctor: components["schemas"]["FrozenDoctor"];
@@ -8311,6 +8743,48 @@ export interface components {
         };
         /** @enum {string} */
         BmiCategory: "underweight" | "normal" | "overweight" | "obese";
+        BookedAppointment: {
+            allowed: components["schemas"]["MyAppointmentAct"][];
+            appLink: string | null;
+            branch: components["schemas"]["BookingBranch"];
+            bring: string | null;
+            changeUntil: string | null;
+            clinic: components["schemas"]["BookingClinic"];
+            decideBy: string | null;
+            doctor: components["schemas"]["MyDoctor"];
+            endedBy: components["schemas"]["EndedBy"] | null;
+            fee: components["schemas"]["Fee"];
+            /** Format: uuid */
+            id: string;
+            move: components["schemas"]["MyMove"] | null;
+            movesLeft: number;
+            optIn: components["schemas"]["OptInInvite"] | null;
+            person: components["schemas"]["MyPerson"];
+            queue: components["schemas"]["BookingQueue"] | null;
+            reason: components["schemas"]["DeclineReason"] | null;
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["MyAppointmentState"];
+            type: components["schemas"]["BookingType"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        BookedFor: "self" | "family";
+        BookingBranch: {
+            address: string | null;
+            landmark: string | null;
+            name: string;
+            phone: string | null;
+            pin: components["schemas"]["GeoPin"] | null;
+            slug: string | null;
+            timeZone: string;
+        };
+        BookingClinic: {
+            address: string | null;
+            name: string;
+            phone: string | null;
+        };
         /** @enum {string} */
         BookingColour: "teal" | "blue" | "indigo" | "plum" | "rose" | "amber" | "olive" | "slate";
         BookingDoctor: {
@@ -8322,8 +8796,51 @@ export interface components {
         BookingDoctorList: {
             doctors: components["schemas"]["BookingDoctor"][];
         };
+        BookingLimit: {
+            kind: components["schemas"]["BookingLimitKind"];
+            own: components["schemas"]["BookingLimitOwn"] | null;
+        };
+        /** @enum {string} */
+        BookingLimitKind: "same_day" | "clinic" | "account";
+        BookingLimitOwn: {
+            /** Format: uuid */
+            appointmentId: string;
+            doctorName: string;
+            number: number | null;
+            /** Format: date-time */
+            startsAt: string;
+        };
+        BookingQueue: {
+            date: components["schemas"]["PublicDay"];
+            /** Format: date-time */
+            expectedAt: string;
+            number: number;
+            shiftId: components["schemas"]["WallTime"];
+        };
+        BookingReview: {
+            arriveBefore: string | null;
+            branch: components["schemas"]["BookingBranch"];
+            bring: string | null;
+            changeUntil: string | null;
+            clinic: components["schemas"]["BookingClinic"];
+            decideBy: string | null;
+            doctor: components["schemas"]["MyDoctor"];
+            fee: components["schemas"]["Fee"];
+            needsApproval: boolean;
+            person: components["schemas"]["MyPerson"];
+            queue: components["schemas"]["BookingQueue"] | null;
+            /** Format: date-time */
+            startsAt: string;
+            type: components["schemas"]["BookingType"];
+        };
         /** @enum {string} */
         BookingSource: "phone" | "in_person";
+        BookingType: {
+            /** Format: uuid */
+            id: string;
+            minutes: number;
+            name: string;
+        };
         Branch: {
             address: string | null;
             archivedAt: string | null;
@@ -8484,6 +9001,7 @@ export interface components {
         /** @enum {string} */
         CalendarBlockedKind: "leave" | "closure";
         CalendarCard: {
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: uuid */
             branchId: string;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
@@ -8513,6 +9031,7 @@ export interface components {
             date: string;
             doctors: components["schemas"]["CalendarDoctor"][];
             hasAnySchedule: boolean;
+            holds: components["schemas"]["OnlineHold"][];
             needsMovingCount: number | null;
             rooms: components["schemas"]["CalendarRoom"][];
             scope: components["schemas"]["CalendarScope"];
@@ -8572,6 +9091,7 @@ export interface components {
         CalendarQueueNumber: {
             /** Format: uuid */
             appointmentId: string;
+            approval: components["schemas"]["WaitingApproval"] | null;
             arrivedAt: string | null;
             /** Format: date-time */
             expectedAt: string;
@@ -8695,18 +9215,26 @@ export interface components {
             reasonKey: components["schemas"]["DocumentCancelReason"];
             replace: boolean;
         };
+        CancelMyAppointmentRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+        };
         /** @enum {string} */
         CancelReason: "patient_request" | "clinic" | "doctor_leave" | "other";
         CancelledAppointment: {
             allowed: components["schemas"]["AppointmentAllowed"];
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: uuid */
             branchId: string;
-            cancelReason: components["schemas"]["CancelReason"] | null;
+            cancelReason: components["schemas"]["AppointmentEndReason"] | null;
             cancelledAt: string | null;
             cancelledByName: string | null;
             clinicPhone: string | null;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
             dayRefusal: components["schemas"]["QueueDayRefusal"] | null;
+            declineReason: components["schemas"]["DeclineReason"] | null;
             doctor: components["schemas"]["AppointmentDoctor"];
             /** Format: date-time */
             end: string;
@@ -8716,11 +9244,13 @@ export interface components {
             id: string;
             lateArrival: components["schemas"]["LateArrival"] | null;
             note: string | null;
+            online: components["schemas"]["AppointmentOnline"] | null;
             overbooked: boolean;
             patient: components["schemas"]["AppointmentDetailPatient"];
             queue: components["schemas"]["AppointmentQueue"] | null;
             reply: components["schemas"]["AppointmentReply"] | null;
             room: components["schemas"]["AppointmentRoom"] | null;
+            similar: components["schemas"]["SimilarChart"] | null;
             source: components["schemas"]["AppointmentSource"];
             /** Format: date-time */
             start: string;
@@ -8812,6 +9342,8 @@ export interface components {
             lines: components["schemas"]["RxTemplateLineInput"][];
             name: string;
         };
+        /** @enum {string} */
+        ChartOrigin: "online";
         ChartReadEntry: {
             actorName: string | null;
             /** Format: date-time */
@@ -8941,6 +9473,8 @@ export interface components {
             items: components["schemas"]["EntitlementItem"][];
             plan: components["schemas"]["ClinicType"];
         };
+        /** @enum {string} */
+        ClinicEvent: "booked" | "moved" | "cancelled" | "reminder" | "reminder_soon" | "delay" | "delay_cleared" | "follow_up" | "installment";
         /** @enum {string} */
         ClinicExportAction: "download" | "delete" | "cancel" | "restart";
         ClinicExportContents: {
@@ -9274,12 +9808,35 @@ export interface components {
         CommissionRules: {
             doctors: components["schemas"]["CommissionDoctor"][];
         };
+        ComparedChart: {
+            birthDate: string;
+            birthDateEstimated: boolean;
+            fileNumber: number;
+            lastVisitAt: string | null;
+            name: string | null;
+            noShows: number;
+            /** Format: uuid */
+            patientId: string;
+            phone: string | null;
+            sex: components["schemas"]["Sex"];
+        };
         ConfirmAppointmentRequest: {
             channel: components["schemas"]["ConfirmChannel"];
             /** Format: date-time */
             expectedUpdatedAt: string;
             /** Format: uuid */
             replyId?: string;
+        };
+        ConfirmBookingRequest: {
+            booker: string | null;
+            /** Format: uuid */
+            holdId: string;
+            /** Format: uuid */
+            id: string;
+            person?: components["schemas"]["NewPerson"];
+            /** Format: uuid */
+            personId?: string;
+            privacyVersion: number;
         };
         /** @enum {string} */
         ConfirmChannel: "phone" | "whatsapp" | "in_person";
@@ -9367,6 +9924,16 @@ export interface components {
             subscriptionEnd?: string | null;
             type: components["schemas"]["ClinicType"];
         };
+        CreateHoldRequest: {
+            address: string;
+            branch?: string;
+            doctorSlug: string;
+            queue?: components["schemas"]["HoldQueue"];
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: uuid */
+            typeId: string;
+        };
         CreatePatientFieldRequest: {
             default?: (string | number | boolean | string[]) | null;
             editRoles?: components["schemas"]["SessionRole"][];
@@ -9450,6 +10017,15 @@ export interface components {
             name: string;
             source: components["schemas"]["HistorySource"];
         };
+        DeclineOnlineRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+            reason: components["schemas"]["DeclineReason"];
+        };
+        /** @enum {string} */
+        DeclineReason: "doctor_unavailable" | "other_doctor" | "call_us" | "day_full";
         DelayAudience: {
             alreadyTold: number;
             automatic: number;
@@ -9766,6 +10342,8 @@ export interface components {
             on: string;
             reason: string;
         };
+        /** @enum {string} */
+        EndedBy: "patient" | "clinic" | "system";
         EndedSessions: {
             ended: number;
         };
@@ -9813,12 +10391,14 @@ export interface components {
         ErrorBody: {
             accessReason?: components["schemas"]["AccessReason"];
             attemptsLeft?: number;
+            bookingLimit?: components["schemas"]["BookingLimit"];
             call?: components["schemas"]["QueueCall"];
             candidates?: components["schemas"]["DuplicateCandidate"][];
             cap?: components["schemas"]["RefundCap"];
             card?: components["schemas"]["QueueCard"];
             changePct?: string;
             changedFields?: string[];
+            clinicPhone?: string | null;
             code: components["schemas"]["ErrorCode"];
             confirmPct?: string;
             conflicts?: components["schemas"]["VisitConflict"][];
@@ -9851,6 +10431,7 @@ export interface components {
             message: string;
             missing?: number;
             month?: components["schemas"]["StatementMonth"];
+            nearest?: components["schemas"]["NextFree"][];
             /** Format: date-time */
             nextAllowedAt?: string;
             offset?: number;
@@ -9865,6 +10446,7 @@ export interface components {
             reason?: components["schemas"]["SessionEndReason"];
             replyHandled?: components["schemas"]["ReplyHandled"];
             reportDraft?: components["schemas"]["ReportDraft"];
+            requestHandled?: components["schemas"]["RequestHandled"];
             rows?: number;
             savedSections?: components["schemas"]["VisitSection"][];
             serviceCode?: string | null;
@@ -9889,7 +10471,7 @@ export interface components {
          * @description Stable machine-readable error code.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted";
+        ErrorCode: "bad_request" | "validation_failed" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "request_timeout" | "conflict" | "payload_too_large" | "uri_too_long" | "unsupported_media_type" | "unprocessable_entity" | "too_many_requests" | "internal_error" | "service_unavailable" | "invalid_credentials" | "phone_locked" | "ip_blocked" | "session_expired" | "link_invalid" | "password_too_short" | "password_common" | "password_contains_phone" | "mfa_enrolment_required" | "mfa_challenge_required" | "mfa_locked" | "invalid_code" | "clock_skew" | "owner_setup_pending" | "last_owner" | "phone_in_team" | "account_shared" | "permission_not_sensitive" | "last_branch" | "branch_archived" | "clinic_suspended" | "no_clinic" | "branch_not_held" | "password_unchanged" | "branch_required" | "owner_mfa_platform" | "mfa_already_enrolled" | "mfa_not_started" | "mfa_not_owed" | "mfa_not_enrolled" | "owner_role_protected" | "owner_account_exists" | "member_deactivated" | "member_not_deactivated" | "member_account_exists" | "self_action" | "invitation_other_phone" | "branch_not_archived" | "limit_reached" | "feature_unavailable" | "setting_locked" | "setting_not_lockable" | "support_active" | "support_ended" | "support_read_only" | "place_name_taken" | "place_archived" | "place_not_archived" | "announcement_link" | "announcement_ended" | "previous_file_number_taken" | "patient_id_taken" | "patient_archived" | "patient_not_archived" | "patient_merged" | "stale" | "rate_limited" | "possible_duplicate" | "doctor_not_member" | "searchable_limit" | "type_fixed" | "field_not_editable" | "patient_not_active" | "name_taken" | "types_exist" | "already_archived" | "not_archived" | "order_changed" | "shift_overlap" | "exception_overlap" | "exception_past" | "slot_taken" | "outside_hours" | "shift_full" | "overbook_limit" | "appointment_id_taken" | "appointment_cancelled" | "appointment_past" | "invalid_transition" | "not_today" | "outside_arrival_window" | "device_mismatch" | "device_required" | "label_taken" | "command_id_taken" | "no_shift_now" | "already_called" | "nobody_waiting" | "nobody_in_room" | "occurrence_not_live" | "undo_expired" | "recall_too_soon" | "event_locked" | "taken" | "task_closed" | "reply_handled" | "already_waiting" | "already_sent" | "not_true_now" | "risk_changed" | "already_linked" | "not_linked" | "stopped_by_platform" | "gateway_down" | "scan_expired" | "still_paused" | "verification_down" | "proof_expired" | "code_unknown" | "claim_used" | "phone_unverified" | "invitation_expired" | "realtime_unavailable" | "code_invalid" | "code_expired" | "code_locked" | "screen_revoked" | "screen_offline" | "not_waiting" | "expired" | "not_synced" | "cursor_too_old" | "batch_too_large" | "base_locked" | "large_change" | "no_branch_override" | "code_taken" | "not_draft" | "currency_locked" | "no_rate_today" | "discount_above_limit" | "empty_invoice" | "has_payments" | "own_line" | "voided" | "session_already_open" | "previous_not_closed" | "session_not_open" | "exceeds_drawer" | "already_counted" | "own_session" | "not_awaiting" | "not_closed" | "not_not_closed" | "currency_in_open_session" | "no_open_session" | "session_awaiting_approval" | "session_past_day" | "invoice_not_payable" | "overpaid_choose" | "rates_changed" | "refund_exceeds_paid" | "not_issued" | "paid_installment_locked" | "no_credit" | "stale_visit" | "visit_signed" | "vital_implausible" | "duplicate_diagnosis" | "diagnosis_limit" | "list_hidden" | "favourite_limit" | "already_reviewed" | "not_reviewed" | "duplicate_agent" | "allergies_recorded" | "not_self_reported" | "no_previous" | "invoice_not_draft" | "invoice_full" | "discount_exceeds" | "duplicate_phrase" | "phrase_limit" | "gone" | "visit_not_signed" | "not_empty" | "file_too_large" | "unsupported_type" | "checksum_mismatch" | "offset_mismatch" | "upload_expired" | "attachments_daily_limit" | "upload_rate_limited" | "file_not_found" | "not_expense" | "session_closed" | "duplicate_drug" | "needs_drug_list" | "file_unreadable" | "document_issued" | "allergy_unacknowledged" | "draft_prescription" | "already_cancelled" | "copy_pending" | "not_cancelled" | "bundle_changed" | "changed_since" | "not_signed" | "file_hidden" | "not_ready" | "address_taken" | "address_fixed" | "not_published" | "online_off" | "stopped" | "in_review" | "already_decided" | "not_a_pack" | "version_taken" | "not_played" | "not_restorable" | "no_pack" | "installment_paid" | "report_timeout" | "too_many_rows" | "pdf_unavailable" | "storage_unavailable" | "total_changed" | "month_open" | "earlier_month_open" | "no_rule" | "already_approved" | "not_approved" | "drawer_short" | "above_remaining" | "rate_changed" | "own_statement" | "already_reversed" | "voice_off" | "muted" | "mfa_required" | "export_running" | "export_today" | "export_not_ready" | "not_stopped" | "not_starter" | "deleted" | "queue_full" | "busy" | "hold_ended" | "privacy_changed" | "year_wrong" | "too_late" | "moves_used" | "move_waiting" | "overlaps_own" | "not_movable" | "call_clinic" | "request_handled" | "request_expired" | "original_closed" | "has_visit";
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
@@ -9943,6 +10525,9 @@ export interface components {
             step: components["schemas"]["ClinicExportStepName"] | null;
             total: number;
             withFiles: boolean;
+        };
+        FailedClinic: {
+            name: string;
         };
         FamilyMember: {
             birthDate: string;
@@ -10099,6 +10684,7 @@ export interface components {
         FreeTime: {
             days: components["schemas"]["FreeTimeDay"][];
             earliest: string | null;
+            holds: components["schemas"]["OnlineHold"][];
             nextFreeDate: string | null;
             timeZone: string;
         };
@@ -10259,6 +10845,27 @@ export interface components {
         HistorySource: "clinic" | "self_reported";
         /** @enum {string} */
         HistoryType: "allergy" | "chronic" | "medication" | "surgery" | "family" | "social" | "pregnancy";
+        Hold: {
+            expectedAt: string | null;
+            extendable: boolean;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["HoldKind"];
+            nearest: components["schemas"]["NextFree"][];
+            number: number | null;
+            startsAt: string | null;
+            state: components["schemas"]["HoldState"];
+            /** Format: date-time */
+            until: string;
+        };
+        /** @enum {string} */
+        HoldKind: "slot" | "queue";
+        HoldQueue: {
+            date: components["schemas"]["PublicDay"];
+            shiftId: components["schemas"]["WallTime"];
+        };
+        /** @enum {string} */
+        HoldState: "held" | "taken_by_clinic" | "ended";
         /** @description An IANA time zone name, e.g. `Asia/Damascus`. */
         IanaTimeZone: string;
         /** @enum {number} */
@@ -10508,6 +11115,23 @@ export interface components {
             state: components["schemas"]["DocumentState"];
             storedCopy: components["schemas"]["StoredCopyState"];
         };
+        JoinOnlinePatient: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+            /** Format: uuid */
+            intoPatientId: string;
+        };
+        JoinedPatient: {
+            appointments: components["schemas"]["AppointmentCard"][];
+            /** Format: uuid */
+            patientId: string;
+        };
+        KeepOnlinePatient: {
+            /** Format: uuid */
+            commandId: string;
+            expectVersion: number;
+        };
         LabCostRequest: {
             amount: components["schemas"]["AmountMinor"] | null;
             expectVersion: number;
@@ -10730,7 +11354,7 @@ export interface components {
         /** @enum {string} */
         MessageChannelName: "inbox" | "push" | "whatsapp" | "manual" | "call";
         /** @enum {string} */
-        MessageEvent: "booked" | "moved" | "cancelled" | "reminder" | "reminder_soon" | "delay" | "delay_cleared" | "follow_up" | "installment";
+        MessageEvent: "booked" | "moved" | "cancelled" | "reminder" | "reminder_soon" | "delay" | "delay_cleared" | "follow_up" | "installment" | "request_accepted" | "request_declined" | "request_unanswered";
         MessageHead: {
             appointmentId: string | null;
             /** Format: date-time */
@@ -10773,7 +11397,7 @@ export interface components {
             text: string;
         };
         MessageWordings: {
-            event: components["schemas"]["MessageEvent"];
+            event: components["schemas"]["ClinicEvent"];
             items: string[];
             maxLength: number;
             original: string[];
@@ -10803,7 +11427,7 @@ export interface components {
             sent: number;
         };
         MessagingEventItem: {
-            event: components["schemas"]["MessageEvent"];
+            event: components["schemas"]["ClinicEvent"];
             lockedOn: boolean;
             on: boolean;
             waiting: number;
@@ -10844,6 +11468,14 @@ export interface components {
             currency: components["schemas"]["BillingCurrency"];
             minor: components["schemas"]["MinorUnits"];
         };
+        MoveMyAppointmentRequest: {
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         MovedFrom: {
             address: string;
             /** Format: date-time */
@@ -10877,6 +11509,65 @@ export interface components {
         MyAnnouncements: {
             announcements: components["schemas"]["MyAnnouncement"][];
         };
+        MyAppointment: {
+            allowed: components["schemas"]["MyAppointmentAct"][];
+            branch: components["schemas"]["BookingBranch"];
+            bring: string | null;
+            changeUntil: string | null;
+            clinic: components["schemas"]["BookingClinic"];
+            decideBy: string | null;
+            doctor: components["schemas"]["MyDoctor"];
+            endedBy: components["schemas"]["EndedBy"] | null;
+            fee: components["schemas"]["Fee"];
+            /** Format: uuid */
+            id: string;
+            move: components["schemas"]["MyMove"] | null;
+            movesLeft: number;
+            person: components["schemas"]["MyPerson"];
+            queue: components["schemas"]["BookingQueue"] | null;
+            reason: components["schemas"]["DeclineReason"] | null;
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["MyAppointmentState"];
+            type: components["schemas"]["BookingType"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        MyAppointmentAct: "move" | "cancel" | "rebook" | "call";
+        MyAppointmentDetail: {
+            allowed: components["schemas"]["MyAppointmentAct"][];
+            branch: components["schemas"]["BookingBranch"];
+            bring: string | null;
+            changeUntil: string | null;
+            clinic: components["schemas"]["BookingClinic"];
+            decideBy: string | null;
+            doctor: components["schemas"]["MyDoctor"];
+            endedBy: components["schemas"]["EndedBy"] | null;
+            fee: components["schemas"]["Fee"];
+            /** Format: uuid */
+            id: string;
+            move: components["schemas"]["MyMove"] | null;
+            movesLeft: number;
+            nearest: components["schemas"]["NextFree"][];
+            person: components["schemas"]["MyPerson"];
+            queue: components["schemas"]["BookingQueue"] | null;
+            reason: components["schemas"]["DeclineReason"] | null;
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["MyAppointmentState"];
+            type: components["schemas"]["BookingType"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MyAppointmentList: {
+            failed: components["schemas"]["FailedClinic"][];
+            nextCursor: string | null;
+            past: components["schemas"]["MyAppointment"][];
+            upcoming: components["schemas"]["MyAppointment"][];
+        };
+        /** @enum {string} */
+        MyAppointmentState: "confirmed" | "waiting_approval" | "declined" | "unanswered" | "cancelled" | "moved_by_clinic" | "past";
         MyBranch: {
             /** Format: uuid */
             id: string;
@@ -10899,6 +11590,11 @@ export interface components {
             clinics: components["schemas"]["MyClinic"][];
             invitations: components["schemas"]["MyInvitation"][];
         };
+        MyDoctor: {
+            name: string;
+            slug: string | null;
+            specialty: components["schemas"]["MedicalSpecialty"] | null;
+        };
         MyInvitation: {
             canAnswer: boolean;
             clinicName: string;
@@ -10913,6 +11609,16 @@ export interface components {
             month: components["schemas"]["StatementMonth"];
             share: components["schemas"]["Money"];
         };
+        MyMove: {
+            /** Format: date-time */
+            decideBy: string;
+            reason: components["schemas"]["DeclineReason"] | null;
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["MyMoveState"];
+        };
+        /** @enum {string} */
+        MyMoveState: "waiting" | "declined" | "unanswered";
         MyPatientsImpact: {
             chartsWithoutDoctor: number;
             doctorsCovered: number;
@@ -10923,6 +11629,11 @@ export interface components {
             locked: boolean;
             source: components["schemas"]["SettingSource"];
             value: boolean;
+        };
+        MyPerson: {
+            id: string | null;
+            name: components["schemas"]["PersonName"];
+            relation: components["schemas"]["PersonRelation"];
         };
         MyProfile: {
             name: string;
@@ -10960,6 +11671,19 @@ export interface components {
             items: components["schemas"]["MyStatementHead"][];
             live: components["schemas"]["MyLiveStatement"] | null;
         };
+        MyTurn: {
+            ahead: number | null;
+            aheadEstimated: boolean;
+            delayMinutes: number | null;
+            expectedAt: string | null;
+            now: number | null;
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["MyTurnState"];
+            yours: number | null;
+        };
+        /** @enum {string} */
+        MyTurnState: "before_arrival" | "waiting" | "called" | "in_room" | "done";
         NamedDiagnosis: {
             kind: components["schemas"]["DiagnosisKind"];
             list: components["schemas"]["DiagnosisListItem"] | null;
@@ -10997,6 +11721,7 @@ export interface components {
             name: string;
         };
         NeedsMovingItem: {
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: uuid */
             branchId: string;
             cause: components["schemas"]["NeedsMovingCause"];
@@ -11030,6 +11755,18 @@ export interface components {
             /** Format: uuid */
             id: string;
             noShowCount: number;
+        };
+        NewPerson: {
+            ageYears?: number;
+            birthDate?: string;
+            name: components["schemas"]["NewPersonName"];
+            relation: components["schemas"]["PersonRelation"];
+            sex: components["schemas"]["Sex"];
+        };
+        NewPersonName: {
+            family: string;
+            father: string | null;
+            given: string;
         };
         NextFree: {
             date?: components["schemas"]["PublicDay"];
@@ -11087,7 +11824,7 @@ export interface components {
             unread: number;
         };
         /** @enum {string} */
-        NoticeKind: "cancel_request" | "unclear_reply" | "late_reply" | "tasks_due" | "whatsapp_paused" | "whatsapp_unlinked" | "whatsapp_unseen";
+        NoticeKind: "cancel_request" | "unclear_reply" | "late_reply" | "tasks_due" | "whatsapp_paused" | "whatsapp_unlinked" | "whatsapp_unseen" | "online_booking" | "booking_request" | "online_move" | "online_cancel" | "verification_decided" | "licence_ending";
         NoticeList: {
             items: components["schemas"]["Notice"][];
             nextCursor: string | null;
@@ -11099,6 +11836,7 @@ export interface components {
             startsAt: string | null;
         };
         OfflineAppointment: {
+            approval: components["schemas"]["WaitingApproval"] | null;
             /** Format: date-time */
             endsAt: string;
             /** Format: uuid */
@@ -11396,6 +12134,11 @@ export interface components {
             id: string;
             name: string;
         };
+        OnlineBlocked: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+        };
         OnlineBranch: {
             /** Format: uuid */
             id: string;
@@ -11410,8 +12153,60 @@ export interface components {
             memberId: string;
             name: string;
         };
+        OnlineHold: {
+            /** Format: uuid */
+            doctorId: string;
+            endsAt: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            until: string;
+        };
         /** @enum {string} */
         OnlineMode: "slots" | "queue";
+        OnlineRequest: {
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: date-time */
+            decideBy: string;
+            doctor: components["schemas"]["AppointmentDoctor"];
+            from: string | null;
+            kind: components["schemas"]["OnlineRequestKind"];
+            noShows: number | null;
+            number: number | null;
+            person: components["schemas"]["OnlineRequestPerson"];
+            similar: components["schemas"]["SimilarChart"] | null;
+            source: components["schemas"]["OnlineSource"];
+            /** Format: date-time */
+            startsAt: string;
+            type: components["schemas"]["OnlineRequestType"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        OnlineRequestKind: "new" | "move";
+        OnlineRequestList: {
+            items: components["schemas"]["OnlineRequest"][];
+            nextCursor: string | null;
+        };
+        OnlineRequestPerson: {
+            ageYears: number;
+            name: string | null;
+            /** Format: uuid */
+            patientId: string;
+            sex: components["schemas"]["Sex"];
+        };
+        OnlineRequestType: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        OnlineRequestsCount: {
+            count: number;
+            show: boolean;
+        };
         OnlineRule: {
             approval: boolean;
             branch: components["schemas"]["OnlineBranch"];
@@ -11432,6 +12227,8 @@ export interface components {
         OnlineRuleList: {
             items: components["schemas"]["OnlineRule"][];
         };
+        /** @enum {string} */
+        OnlineSource: "web" | "app";
         /** @enum {string} */
         OnlineState: "on" | "off" | "halted";
         OnlineType: {
@@ -11663,7 +12460,7 @@ export interface components {
         PatientAppointmentRow: {
             appointment: components["schemas"]["AppointmentCard"] | null;
             branchName: string | null;
-            cancelReason: components["schemas"]["CancelReason"] | null;
+            cancelReason: components["schemas"]["AppointmentEndReason"] | null;
             doctorName: string;
             past: boolean;
             readOnly: boolean;
@@ -11735,6 +12532,9 @@ export interface components {
             id: string;
             mergedInto: components["schemas"]["PatientMergedInto"] | null;
             motherName: string | null;
+            noShowCount: number;
+            onlineBlocked: components["schemas"]["OnlineBlocked"] | null;
+            origin: components["schemas"]["ChartOrigin"] | null;
             previousFileNumber: string | null;
             registeredBranch: components["schemas"]["PatientBranch"] | null;
             relation: components["schemas"]["PatientRelation"] | null;
@@ -11761,6 +12561,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             label: string;
+        };
+        PatientConsent: {
+            privacyVersion: number;
         };
         PatientCount: {
             active: number;
@@ -11954,6 +12757,9 @@ export interface components {
             mergedFileNumbers: number[];
             mergedInto: components["schemas"]["PatientMergedInto"] | null;
             motherName: string | null;
+            noShowCount: number;
+            onlineBlocked: components["schemas"]["OnlineBlocked"] | null;
+            origin: components["schemas"]["ChartOrigin"] | null;
             previousFileNumber: string | null;
             registeredBranch: components["schemas"]["PatientBranch"] | null;
             relation: components["schemas"]["PatientRelation"] | null;
@@ -12020,6 +12826,29 @@ export interface components {
             limitedToMyPatients: boolean;
             results: components["schemas"]["PatientSearchResult"][];
             truncated: boolean;
+        };
+        PatientSession: {
+            consentVersion: number | null;
+            currentVersion: number;
+            /** Format: date-time */
+            expiresAt: string;
+            persons: components["schemas"]["Person"][];
+            phoneMasked: string;
+        };
+        PatientSignIn: {
+            attemptsLeft: number | null;
+            birthYearOf: components["schemas"]["BirthYearOf"] | null;
+            /** Format: date-time */
+            expiresAt: string;
+            hold: components["schemas"]["Hold"] | null;
+            next: components["schemas"]["SignInNext"] | null;
+            state: components["schemas"]["PhoneProofState"];
+        };
+        PatientSignInRequest: {
+            /** Format: uuid */
+            holdId?: string;
+            phone: string;
+            privacyVersion: number;
         };
         /** @enum {string} */
         PatientState: "active" | "archived" | "merged";
@@ -12150,6 +12979,25 @@ export interface components {
             granted: boolean | null;
             key: components["schemas"]["PermissionKeyName"];
         };
+        Person: {
+            birthDate: string;
+            birthDateEstimated: boolean;
+            /** Format: uuid */
+            id: string;
+            name: components["schemas"]["PersonName"];
+            relation: components["schemas"]["PersonRelation"];
+            sex: components["schemas"]["Sex"];
+        };
+        PersonList: {
+            items: components["schemas"]["Person"][];
+        };
+        PersonName: {
+            family: string;
+            father: string | null;
+            given: string;
+        };
+        /** @enum {string} */
+        PersonRelation: "self" | "child" | "parent" | "spouse" | "sibling" | "other";
         PhoneClaim: {
             charts: components["schemas"]["PhoneClaimChart"][];
             /** Format: uuid */
@@ -12892,6 +13740,7 @@ export interface components {
             ahead: number | null;
             /** Format: uuid */
             appointmentId: string;
+            approval: components["schemas"]["WaitingApproval"] | null;
             arrivedAt: string | null;
             calledAt: string | null;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
@@ -13103,6 +13952,7 @@ export interface components {
             ahead: number | null;
             /** Format: uuid */
             appointmentId: string;
+            approval: components["schemas"]["WaitingApproval"] | null;
             arrivedAt: string | null;
             calledAt: string | null;
             confirmedVia: components["schemas"]["ConfirmedVia"] | null;
@@ -13866,6 +14716,14 @@ export interface components {
         ReportsHomeStatements: {
             waiting: number;
         };
+        RequestHandled: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            outcome: components["schemas"]["RequestOutcome"];
+        };
+        /** @enum {string} */
+        RequestOutcome: "accepted" | "declined" | "cancelled";
         RescheduleAppointmentRequest: {
             /** Format: uuid */
             doctorId: string;
@@ -13930,6 +14788,13 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             reason: string;
+        };
+        ReviewBookingRequest: {
+            /** Format: uuid */
+            holdId: string;
+            person?: components["schemas"]["NewPerson"];
+            /** Format: uuid */
+            personId?: string;
         };
         ReviewClinic: {
             /** Format: uuid */
@@ -14644,6 +15509,13 @@ export interface components {
             mode: components["schemas"]["FlagMode"];
             reason: string;
         };
+        SetOnlineBooking: {
+            blocked: boolean;
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+        };
         SetOverrideRequest: {
             expiresAt?: string | null;
             reason: string;
@@ -14718,6 +15590,13 @@ export interface components {
             start: string;
             weekday: number;
         };
+        SignInBirthYear: {
+            /** @constant */
+            newHolder?: true;
+            year?: number;
+        };
+        /** @enum {string} */
+        SignInNext: "open" | "birth_year";
         SignInRequest: {
             password: string;
             phone: string;
@@ -14744,6 +15623,17 @@ export interface components {
             cleaned: string;
             contrast: components["schemas"]["ImageContrast"];
             original: string;
+        };
+        SimilarChart: {
+            fileNumber: number;
+            noShows: number;
+            /** Format: uuid */
+            patientId: string;
+        };
+        SimilarCharts: {
+            existing: components["schemas"]["ComparedChart"];
+            online: components["schemas"]["ComparedChart"];
+            version: number;
         };
         SoundReport: {
             packVersion: string | null;
@@ -15996,6 +16886,11 @@ export interface components {
         };
         /** @enum {string} */
         VoidReasonCode: "wrong_service" | "wrong_patient" | "wrong_doctor" | "duplicate" | "other";
+        WaitingApproval: {
+            /** Format: date-time */
+            decideBy: string;
+            moveOf: string | null;
+        };
         WalkInPatientRef: {
             fileNumber: number;
             /** Format: uuid */
@@ -20779,6 +21674,204 @@ export interface operations {
             };
         };
     };
+    onlinePatientJoin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinOnlinePatient"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinedPatient"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlinePatientKeep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepOnlinePatient"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlinePatientSimilar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarCharts"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     onlineRulesList: {
         parameters: {
             query: {
@@ -20957,6 +22050,247 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlineRequestsList: {
+        parameters: {
+            query: {
+                branchId: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRequestList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlineRequestsCount: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRequestsCount"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlineRequestAccept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptOnlineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCard"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    onlineRequestDecline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineOnlineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCard"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -32488,7 +33822,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                event: components["schemas"]["MessageEvent"];
+                event: components["schemas"]["ClinicEvent"];
             };
             cookie?: never;
         };
@@ -32550,7 +33884,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                event: components["schemas"]["MessageEvent"];
+                event: components["schemas"]["ClinicEvent"];
             };
             cookie?: never;
         };
@@ -32599,7 +33933,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                event: components["schemas"]["MessageEvent"];
+                event: components["schemas"]["ClinicEvent"];
             };
             cookie?: never;
         };
@@ -32661,7 +33995,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                event: components["schemas"]["MessageEvent"];
+                event: components["schemas"]["ClinicEvent"];
             };
             cookie?: never;
         };
@@ -34260,6 +35594,831 @@ export interface operations {
             };
         };
     };
+    patientAppointments: {
+        parameters: {
+            query?: {
+                address?: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAppointmentList"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAppointmentDetail"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppointmentCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelMyAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAppointment"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppointmentMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveMyAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAppointment"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientAppointmentTurn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTurn"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientBookingCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookedAppointment"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientBookingReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingReview"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientConsentSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientConsent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientSession"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientPersons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientSessionRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientSession"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientSessionEnd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientSignInStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientSignInRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneProof"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientSignInRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientSignIn"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientSignInBirthYear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInBirthYear"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientSignIn"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     patientsCreate: {
         parameters: {
             query?: never;
@@ -35712,6 +37871,77 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patientsOnlineBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOnlineBooking"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientChart"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41078,6 +43308,220 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    publicHoldCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHoldRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hold"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    publicHoldRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hold"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    publicHoldRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    publicHoldExtend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hold"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

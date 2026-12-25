@@ -86,7 +86,7 @@ export const SaveOnlineRuleRequest = z
   .meta({ id: 'SaveOnlineRuleRequest' });
 export type SaveOnlineRuleRequest = z.infer<typeof SaveOnlineRuleRequest>;
 
-/** Both 0 until A-11a-04: switching off cancels neither (gap 16). */
+/** For the question before switching off, which cancels neither (gap 16). */
 export const OnlineCount = z
   .object({ booked: z.int().min(0), requests: z.int().min(0) })
   .meta({ id: 'OnlineCount' });

@@ -23,4 +23,4 @@ Boards `A11Book`, `A11My`, `A11Requests`, `A11Marks`, `A11SheetComponents`.
 Not started.
 
 ## Notes for the next session
-None.
+- The bell already words the online and verification notices (A-11a-04, merged with A-09-06), without a drawing of their own: check them against `A11Marks`. A group of requests leads to the calendar until «طلبات الحجز» exists. `hasNotices()` in `web-shell/src/messaging/reception-data.ts` still hides the bell from a doctor who sends no messages, though the server now has notices for them.

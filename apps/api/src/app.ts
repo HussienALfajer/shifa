@@ -3,7 +3,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { AuthDb, PlatformDb, ShifaDb } from '@shifa/db';
+import type { AuthDb, PatientDb, PlatformDb, ShifaDb } from '@shifa/db';
 import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
@@ -72,6 +72,7 @@ export async function createApp({
   db,
   authDb,
   platformDb,
+  patientDb,
   secrets,
   clinicWebUrl,
   logger,
@@ -86,6 +87,8 @@ export async function createApp({
   db: ShifaDb;
   authDb: AuthDb;
   platformDb: PlatformDb;
+  /** What a signed-in patient reads (A-11a-04, ADR-0063). */
+  patientDb: PatientDb;
   secrets: IdentitySecrets;
   clinicWebUrl?: string | undefined;
   logger: Logger;
@@ -109,6 +112,7 @@ export async function createApp({
       db,
       authDb,
       platformDb,
+      patientDb,
       secrets,
       clinicWebUrl,
       realtime,

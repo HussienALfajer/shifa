@@ -1,9 +1,9 @@
 // Slice A-09-05's contract check: every answer the page tests use parses with the contract's own
 // schema, and every event, state and refusal of a wording has its words on the screen.
 import {
+  ClinicEvent,
   ClinicMessaging,
   MESSAGE_RULES,
-  MessageEvent,
   MessageWordings,
   MessagingEvents,
   OptInPoster,
@@ -57,7 +57,7 @@ describe('the messages’ fixtures are what the contract sends', () => {
   });
 
   it('every event has its name and its moment', () => {
-    expect(Object.keys(EVENT_TEXT).sort()).toEqual([...MessageEvent.options].sort());
+    expect(Object.keys(EVENT_TEXT).sort()).toEqual([...ClinicEvent.options].sort());
   });
 });
 

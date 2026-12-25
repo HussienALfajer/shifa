@@ -13,8 +13,9 @@ import {
 } from '@shifa/db';
 import { ObjectMissingError } from '@shifa/storage';
 import { and, asc, eq, isNull, ne, or } from 'drizzle-orm';
-import type { Principal } from '../../access/index.ts';
+import { type Principal, publicScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { onlineUpcoming } from '../appointments/index.ts';
 import { Turns } from '../files/index.ts';
 import { type DoctorClinic, DoctorClinics, SupportDirectory } from '../identity/index.ts';
 import { paperPage } from './paper-image.ts';
@@ -40,6 +41,12 @@ export interface Reviewed extends Held {
   profile: ProfileRow;
 }
 
+/** Where the doctor works, and how many patients booked with them online there: a count alone. */
+export interface Practice {
+  clinics: DoctorClinic[];
+  onlineBookings: number;
+}
+
 /** The doctor's rows in a verification action; 404 when nothing was ever sent. */
 export async function reviewedOf(tx: PlatformTx, userId: string): Promise<Reviewed> {
   // The same reads as the doctor's own: the platform's policies decide what they show.
@@ -60,11 +67,19 @@ export class ReviewService {
     @Inject(DoctorClinics) private readonly doctorClinics: DoctorClinics,
     @Inject(SupportDirectory) private readonly directory: SupportDirectory,
     @Inject(PaperStorage) private readonly storage: PaperStorage,
+    @Inject(TenantDb) private readonly tenants: TenantDb,
   ) {}
 
   /** The clinics a view names, read before the platform's transaction (another pool). */
-  clinicsOf(userId: string): Promise<DoctorClinic[]> {
-    return this.doctorClinics.of(userId);
+  async clinicsOf(userId: string): Promise<Practice> {
+    const clinics = await this.doctorClinics.of(userId);
+    let onlineBookings = 0;
+    for (const { clinicId: tenantId, memberId } of clinics) {
+      onlineBookings += await this.tenants.read(publicScope({ tenantId, readOnly: true }), (tx) =>
+        onlineUpcoming(tx, this.clock.now(), { memberId }),
+      );
+    }
+    return { clinics, onlineBookings };
   }
 
   async nameOf({ userId }: Principal): Promise<string | null> {
@@ -101,7 +116,7 @@ export class ReviewService {
   async view(
     tx: PlatformTx,
     { verification, profile, papers }: Reviewed,
-    clinics: readonly DoctorClinic[],
+    { clinics, onlineBookings }: Practice,
   ): Promise<VerificationReview> {
     const state = stateOf(profile);
     const same = await tx
@@ -142,7 +157,7 @@ export class ReviewService {
       clinics: clinics.map((c) => ({ id: c.clinicId, name: c.name })),
       openedBy: null,
       sameLicence: same.map(({ since, ...row }) => ({ ...row, since: since.toISOString() })),
-      onlineBookings: 0,
+      onlineBookings,
       version: verification.version,
     };
   }

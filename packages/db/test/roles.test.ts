@@ -18,7 +18,7 @@ interface RoleRow extends Record<string, unknown> {
   rolreplication: boolean;
 }
 
-const APPLICATION_ROLES = ['shifa_app', 'shifa_auth', 'shifa_platform'] as const;
+const APPLICATION_ROLES = ['shifa_app', 'shifa_auth', 'shifa_platform', 'shifa_patient'] as const;
 
 describe('roles', () => {
   it('shifa_app is a plain login role without superuser or BYPASSRLS', async () => {
@@ -32,11 +32,12 @@ describe('roles', () => {
     ]);
   });
 
-  it('shifa_auth and shifa_platform are plain login roles like shifa_app (ADR-0043)', async () => {
+  it('the other application roles are plain login roles like shifa_app (ADR-0043, ADR-0063)', async () => {
     const { rows } = await ownerDb().execute<RoleRow>(
       sql`select rolname, rolsuper, rolbypassrls, rolcanlogin, rolinherit, rolcreatedb,
                  rolcreaterole, rolreplication
-            from pg_roles where rolname in ('shifa_auth', 'shifa_platform') order by rolname`,
+            from pg_roles where rolname in ('shifa_auth', 'shifa_platform', 'shifa_patient')
+           order by rolname`,
     );
     const plain = {
       rolsuper: false,
@@ -49,6 +50,7 @@ describe('roles', () => {
     };
     expect(rows).toEqual([
       { rolname: 'shifa_auth', ...plain },
+      { rolname: 'shifa_patient', ...plain },
       { rolname: 'shifa_platform', ...plain },
     ]);
   });
@@ -56,7 +58,7 @@ describe('roles', () => {
   it('no application role is a member of another role', async () => {
     const { rows } = await ownerDb().execute<{ n: number }>(sql`
       select count(*)::int as n from pg_auth_members m join pg_roles r on r.oid = m.member
-       where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform')`);
+       where r.rolname in ('shifa_app', 'shifa_auth', 'shifa_platform', 'shifa_patient')`);
     expect(rows[0]?.n).toBe(0);
   });
 

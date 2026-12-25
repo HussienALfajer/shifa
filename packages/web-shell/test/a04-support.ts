@@ -111,6 +111,7 @@ export function slotCard(n: number, time: string, extra: Partial<Card> = {}): Ca
     patient: PATIENT,
     type: CONSULT,
     room: ROOM_2,
+    approval: null,
     start: start.toISOString(),
     end: new Date(start.getTime() + 30 * 60_000).toISOString(),
     queue: null,
@@ -151,6 +152,7 @@ export const ALLOW_NONE = { confirm: false, reschedule: false, cancel: false, ..
 /** A-05-02: the history line's actor and device fields, for a member's change without a device. */
 export const BY_MEMBER = {
   actorKind: 'member' as const,
+  source: null,
   deviceLabel: null,
   deviceTime: null,
   ticketNumber: null,
@@ -164,6 +166,9 @@ export function detail(card: Card = slotCard(1, '10:15'), extra: Partial<Detail>
     cancelReason: null,
     cancelledByName: null,
     cancelledAt: null,
+    declineReason: null,
+    online: null,
+    similar: null,
     history: [
       {
         at: STAMP,
@@ -249,6 +254,7 @@ const at = (time: string, date = DATE) => {
 export function freeTime(extra: Partial<Schemas['FreeTime']> = {}): Schemas['FreeTime'] {
   const starts = ['09:00', '09:15', '09:30', '10:30', '11:00', '14:15', '18:00'];
   return {
+    holds: [],
     timeZone: ZONE,
     days: [
       {
@@ -280,6 +286,7 @@ export function freeTime(extra: Partial<Schemas['FreeTime']> = {}): Schemas['Fre
 /** Free time of the queue doctor: the 17:00–21:00 shift, 12 of 30 taken. */
 export function queueTime(taken = 12, capacity = 30): Schemas['FreeTime'] {
   return {
+    holds: [],
     timeZone: ZONE,
     days: [
       {

@@ -8,6 +8,7 @@ import { type AuditEventName, appointment, appointmentEvent, auditEvent, type Tx
 import { eq, sql } from 'drizzle-orm';
 import { settleReplies } from '../messaging/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
+import { endAskedMove } from './asked-move.ts';
 
 type EventKind = (typeof appointmentEvent.$inferInsert)['kind'];
 
@@ -69,6 +70,8 @@ export async function writeQueueStatus(
       userId: actor.userId,
       now: actor.at,
     });
+    // A-11a-04: nor on another time they had asked for.
+    await endAskedMove(tx, actor.tenantId, id, actor.requestId);
   }
   return row;
 }

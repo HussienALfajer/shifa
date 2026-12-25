@@ -71,7 +71,12 @@ export type IdentityEvent =
   | {
       event: 'auth.phone_proof_failed';
       data: { purpose: ProofPurpose; reason: ProofFailure };
-    };
+    }
+  // A-11a-04 (target: the patient's account; no actor: a patient is no user of the staff side).
+  | { event: 'auth.patient_signed_in'; data: { newAccount: boolean } }
+  | { event: 'auth.patient_year_wrong' }
+  | { event: 'auth.patient_new_holder' }
+  | { event: 'auth.patient_signed_out' };
 
 export interface AuditIds {
   actorId: string | null;

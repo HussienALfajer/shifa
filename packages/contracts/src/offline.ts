@@ -13,7 +13,7 @@
 // fresh snapshot only (the device takes one at each start and on 410). Keys only, no Arabic text.
 // A-06-08 adds the snapshot's `billing` block and the billing entities (offline-billing.ts).
 import { z } from 'zod';
-import { AppointmentSource, AppointmentStatus } from './appointment-status.ts';
+import { AppointmentSource, AppointmentStatus, WaitingApproval } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { OptInInvite } from './messaging-shapes.ts';
@@ -65,6 +65,8 @@ export const OfflineAppointment = z
     /** The queue number of a queue booking, or the ticket number taken at arrival. */
     ticketNumber: z.int().min(1).nullable(),
     updatedAt: Stamp,
+    /** A-11a-04: waits for the clinic, so it cannot be checked in; null: it stands. */
+    approval: WaitingApproval.nullable(),
   })
   .meta({ id: 'OfflineAppointment' });
 export type OfflineAppointment = z.infer<typeof OfflineAppointment>;

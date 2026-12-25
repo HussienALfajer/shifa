@@ -250,6 +250,7 @@ async function main(): Promise<void> {
       setIdentityEnv({
         DATABASE_URL_AUTH: harness.url('auth'),
         DATABASE_URL_PLATFORM: harness.url('platform'),
+        DATABASE_URL_PATIENT: harness.url('patient'),
         BETTER_AUTH_SECRET: secrets[0] ?? '',
         AUTH_HMAC_KEY: secrets[1] ?? '',
       });
@@ -260,14 +261,13 @@ async function main(): Promise<void> {
         await checkErrorReporting(harness.url('app')),
         await checkOwnerRefused(harness.url('owner')),
       ].join('\n');
-      const { appPassword, ownerPassword, superuserPassword, authPassword, platformPassword } =
-        harness.info;
       const passwords = [
-        appPassword,
-        ownerPassword,
-        superuserPassword,
-        authPassword,
-        platformPassword,
+        harness.info.appPassword,
+        harness.info.ownerPassword,
+        harness.info.superuserPassword,
+        harness.info.authPassword,
+        harness.info.platformPassword,
+        harness.info.patientPassword,
       ];
       if (passwords.some((pw) => output.includes(pw))) {
         throw new BootCheckError('a database password appeared in the API output');

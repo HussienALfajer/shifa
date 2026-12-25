@@ -11,12 +11,23 @@ import {
   AppointmentSource,
   AppointmentStatus,
   ConfirmedVia,
+  DeclineReason,
+  OnlineSource,
+  WaitingApproval,
 } from './appointment-status.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { ShiftMode, WallTime } from './schedules.ts';
 
-export { AppointmentReply, AppointmentSource, AppointmentStatus, ConfirmedVia };
+export {
+  AppointmentReply,
+  AppointmentSource,
+  AppointmentStatus,
+  ConfirmedVia,
+  DeclineReason,
+  OnlineSource,
+  WaitingApproval,
+};
 
 /** The sources a booking takes (criterion 33): a walk-in comes through the queue (A-05). */
 export const BookingSource = z.enum(['phone', 'in_person']).meta({ id: 'BookingSource' });
@@ -106,6 +117,8 @@ export const AppointmentCard = z
     reply: AppointmentReply.nullable(),
     /** A-09-04: null while nobody confirmed this time, and once cancelled. */
     confirmedVia: ConfirmedVia.nullable(),
+    /** A-11a-04: an online booking or move that waits for the clinic; null: it stands. */
+    approval: WaitingApproval.nullable(),
   })
   .meta({ id: 'AppointmentCard' });
 export type AppointmentCard = z.infer<typeof AppointmentCard>;
@@ -206,6 +219,18 @@ export const FreeTimeDay = z
   .meta({ id: 'FreeTimeDay' });
 export type FreeTimeDay = z.infer<typeof FreeTimeDay>;
 
+/** «يُحجز الآن من الإنترنت» (A-11a criterion 60): without a person; reception books over it. */
+export const OnlineHold = z
+  .object({
+    doctorId: z.uuid(),
+    startsAt: Stamp,
+    /** The end of the time with its type's length; of a number, null. */
+    endsAt: Stamp.nullable(),
+    until: Stamp,
+  })
+  .meta({ id: 'OnlineHold' });
+export type OnlineHold = z.infer<typeof OnlineHold>;
+
 /**
  * `nextFreeDate`: when no date asked holds a free start, the first later date (within 31 days
  * after `to`) that does, else null. `earliest`: the first free slot start from now within 31 days.
@@ -216,6 +241,8 @@ export const FreeTime = z
     days: z.array(FreeTimeDay),
     nextFreeDate: Day.nullable(),
     earliest: Stamp.nullable(),
+    /** Held online now, on the days asked (A-11a-04). */
+    holds: z.array(OnlineHold),
   })
   .meta({ id: 'FreeTime' });
 export type FreeTime = z.infer<typeof FreeTime>;

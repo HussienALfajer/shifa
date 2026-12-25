@@ -25,6 +25,7 @@ const CATALOGUE = 'a word of a fixed list, not a secret';
 const REQUEST = exported({ omit: { command_id: COMMAND } });
 const NAMED = exported({ omit: { name_key: FOLDED } });
 const SAVED = exported({ omit: { last_command_id: COMMAND } });
+const ACCOUNT_ID = 'the patient’s own account, outside this clinic';
 const ON_DEVICE = exported({ omit: { device_id: DEVICE } });
 const placeOf = (table: 'city' | 'area') =>
   exported({
@@ -104,6 +105,16 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
       decided_by: 'a person of the platform, outside this clinic; the name is beside it',
     },
   }),
+  // What patients booked online: the ids of their account name no row of this archive
+  online_booking: exported({ omit: { account_id: ACCOUNT_ID, person_id: ACCOUNT_ID } }),
+  chart_link: exported({ omit: { account_id: ACCOUNT_ID, person_id: ACCOUNT_ID } }),
+  online_chart: REQUEST,
+  booking_hold: notExported('times held for minutes, by nobody named'),
+  patient_account: PERSON,
+  patient_sign_in: SECRETS,
+  patient_session: SECRETS,
+  patient_person: PERSON,
+  patient_consent: PERSON,
   public_address: notExported('the platform’s list of web addresses, which end with the page'),
   published_clinic: notExported('made from the other tables, for the public page'),
   // The day's queues

@@ -11,6 +11,7 @@ export {
   CurrentPrincipal,
   NotInSupportSession,
   OpenWhenSuspended,
+  PatientOnly,
   PlatformAdmin,
   Public,
   ReadInBody,
@@ -22,6 +23,12 @@ export {
   SupportSessionWrite,
 } from './decorators.ts';
 export { GATE_PORT, type GatePort } from './gates.ts';
+export {
+  CurrentPatient,
+  PATIENT_PORT,
+  type PatientPort,
+  type PatientPrincipal,
+} from './patient.port.ts';
 export { PermissionCheck } from './permission-check.ts';
 export type { PermissionKey } from './permissions.ts';
 export {
@@ -51,6 +58,7 @@ export {
   jobScope,
   linkScope,
   NO_PERSON,
+  patientScope,
   publicScope,
   type RequestScope,
   ticketScope,

@@ -47,6 +47,14 @@ export const PlatformAdmin = (): MethodDecorator => SetMetadata(PLATFORM_ADMIN_M
  */
 export const BeforeMfa = (): MethodDecorator => SetMetadata(BEFORE_MFA_METADATA, true);
 
+export const PATIENT_METADATA = 'shifa:access:patient';
+
+/**
+ * Needs a patient's own session (A-11a-04, ADR-0063), never a member's: the account's appointments,
+ * persons and consent. The handler reads @CurrentPatient(), and no clinic scope is bound.
+ */
+export const PatientOnly = (): MethodDecorator => SetMetadata(PATIENT_METADATA, true);
+
 export const SUPPORT_WRITE_METADATA = 'shifa:access:support-write';
 
 /**

@@ -58,6 +58,7 @@ const KNOWN_KEYS = new Set([
   'AUTH_HMAC_KEY',
   'DATABASE_URL_AUTH',
   'DATABASE_URL_PLATFORM',
+  'DATABASE_URL_PATIENT',
   'CLINIC_WEB_URL',
   'REALTIME_API_URL',
   'REALTIME_API_KEY',
@@ -156,6 +157,8 @@ const identitySchema = z
     AUTH_HMAC_KEY: serverSecret(),
     DATABASE_URL_AUTH: postgresUrl(),
     DATABASE_URL_PLATFORM: postgresUrl(),
+    // A-11a-04: the role a signed-in patient reads with (ADR-0063).
+    DATABASE_URL_PATIENT: postgresUrl(),
     // Origin of the clinic web app (setup links point to <origin>/setup#<token>).
     CLINIC_WEB_URL: z
       .url({ protocol: /^https?$/ })
@@ -174,6 +177,8 @@ export interface IdentityConfig {
   databaseUrlAuth: string;
   /** PostgreSQL URL of shifa_platform (createPlatformDb(): the super-admin API). */
   databaseUrlPlatform: string;
+  /** PostgreSQL URL of shifa_patient (createPatientDb(): a signed-in patient, A-11a-04). */
+  databaseUrlPatient: string;
   /** Origin of the clinic web app for setup links; unset: the local development origin. */
   clinicWebUrl: string | undefined;
 }
@@ -292,6 +297,7 @@ export function loadIdentityConfig(
     AUTH_HMAC_KEY: env['AUTH_HMAC_KEY'],
     DATABASE_URL_AUTH: env['DATABASE_URL_AUTH'],
     DATABASE_URL_PLATFORM: env['DATABASE_URL_PLATFORM'],
+    DATABASE_URL_PATIENT: env['DATABASE_URL_PATIENT'],
     CLINIC_WEB_URL: env['CLINIC_WEB_URL'],
   });
   if (!parsed.success) {
@@ -310,6 +316,7 @@ export function loadIdentityConfig(
     hmacKey: parsed.data.AUTH_HMAC_KEY,
     databaseUrlAuth: parsed.data.DATABASE_URL_AUTH,
     databaseUrlPlatform: parsed.data.DATABASE_URL_PLATFORM,
+    databaseUrlPatient: parsed.data.DATABASE_URL_PATIENT,
     clinicWebUrl,
   };
 }

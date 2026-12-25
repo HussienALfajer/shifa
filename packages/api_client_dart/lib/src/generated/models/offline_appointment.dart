@@ -6,12 +6,14 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'appointment_source.dart';
 import 'appointment_status.dart';
+import 'waiting_approval.dart';
 
 part 'offline_appointment.g.dart';
 
 @JsonSerializable()
 class OfflineAppointment {
   const OfflineAppointment({
+    required this.approval,
     required this.endsAt,
     required this.id,
     required this.memberId,
@@ -29,6 +31,8 @@ class OfflineAppointment {
   factory OfflineAppointment.fromJson(Map<String, Object?> json) =>
       _$OfflineAppointmentFromJson(json);
 
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   final DateTime endsAt;
   final String id;
   final String memberId;

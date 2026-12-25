@@ -19,6 +19,9 @@ export const EVENT_WORD = {
   delay_cleared: 'tasksEventDelayCleared',
   follow_up: 'tasksEventFollowUp',
   installment: 'tasksEventInstallment',
+  request_accepted: 'tasksEventAccepted',
+  request_declined: 'tasksEventDeclined',
+  request_unanswered: 'tasksEventUnanswered',
 } as const satisfies Record<Task['event'], MessagingKey>;
 
 const WHY: Record<Task['reason'], [MessagingKey, BadgeTone, IconName]> = {

@@ -49,6 +49,10 @@ export const MESSAGE_EVENT_KEYS = [
   'delay_cleared',
   'follow_up',
   'installment',
+  // A-11a-04: what became of a booking or a move the patient asked for online; no switch
+  'request_accepted',
+  'request_declined',
+  'request_unanswered',
 ] as const;
 export type MessageEventKey = (typeof MESSAGE_EVENT_KEYS)[number];
 

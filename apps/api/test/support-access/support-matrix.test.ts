@@ -17,6 +17,7 @@ import {
 } from '../../src/access/index.ts';
 import { Contract } from '../../src/platform/contract/index.ts';
 import { CREDENTIAL_ROUTES, EXPECTED_MATRIX } from '../architecture/route-matrix.expected.ts';
+import { isPatientRoute } from '../architecture/route-matrix.online.ts';
 import { errorCode } from '../platform/support.ts';
 import { testContract } from '../support.ts';
 import {
@@ -170,6 +171,13 @@ beforeAll(async () => {
   samples.set(
     'GET /scheduling/schedules/:id',
     `/scheduling/schedules/${doctorId}?branchId=${branchId}`,
+  );
+  // A-11a-04: the branch's online requests, and a chart no booking made (404, as for the owner)
+  samples.set('GET /booking/requests', `/booking/requests?branchId=${branchId}`);
+  samples.set('GET /booking/requests/count', `/booking/requests/count?branchId=${branchId}`);
+  samples.set(
+    'GET /booking/online-patients/:patientId/similar',
+    `/booking/online-patients/${ANY_ID}/similar`,
   );
   samples.set('GET /scheduling/doctors', `/scheduling/doctors?branchId=${branchId}`);
   samples.set('GET /scheduling/exceptions', `/scheduling/exceptions?branchId=${branchId}`);
@@ -338,6 +346,8 @@ function expected(route: string): { status: number; code?: string } | null {
   if (row.anonymous !== 401 || CREDENTIAL_ROUTES.has(route)) return null;
   const [method = ''] = route.split(' ');
   if (route === ALLOWED_WRITE) return null; // ends the grant: its own test
+  // A-11a-04: a patient's own route reads the patient's cookie alone; a support session is nobody.
+  if (isPatientRoute(route)) return { status: 401 };
   // A-03-03: reads by POST (@ReadInBody) answer as an owner's GET would.
   if (!READS.has(method) && !READS_IN_BODY.has(route)) {
     return { status: 403, code: 'support_read_only' };
@@ -374,7 +384,8 @@ describe('every route in a support session (criterion 12)', () => {
       const [method = 'GET'] = route.split(' ');
       const body = READS_IN_BODY.get(route);
       const res = await request(world, method as 'GET', urlOf(route), tab, body);
-      called += 1;
+      // A patient's route never asks whose support session it is, so nothing of it is recorded.
+      if (!isPatientRoute(route)) called += 1;
       const status = res.statusCode >= 200 && res.statusCode < 300 ? 200 : res.statusCode;
       if (status !== want.status || (want.code && errorCode(res) !== want.code)) {
         problems.push(`${route}: expected ${String(want.status)}, got ${String(res.statusCode)}`);

@@ -26,6 +26,7 @@ import type { Principal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { DoctorBell } from './doctor-bell.ts';
 import { lockVerification, ofKind, type PaperRow } from './paper-store.ts';
 import { type Reviewed, ReviewService, reviewedOf } from './review.service.ts';
 import { isKept } from './state.ts';
@@ -66,6 +67,7 @@ export class DecisionsService {
     @Inject(VERIFICATION_PLATFORM_DB) private readonly platformDb: PlatformDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ReviewService) private readonly reviews: ReviewService,
+    @Inject(DoctorBell) private readonly bell: DoctorBell,
   ) {}
 
   /** Papers back, each with its note; the others wait with it (criterion 3). */
@@ -248,7 +250,7 @@ export class DecisionsService {
       this.reviews.clinicsOf(id),
       this.reviews.nameOf(principal),
     ]);
-    return this.platformDb.withPlatformAdmin(
+    const { view, again } = await this.platformDb.withPlatformAdmin(
       {
         actorId: principal.userId,
         event: `verification.${decision}`,
@@ -260,7 +262,9 @@ export class DecisionsService {
         await lockVerification(tx, id);
         const held = await reviewedOf(tx, id);
         const { verification } = held;
-        if (verification.lastCommandId === commandId) return this.reviews.view(tx, held, clinics);
+        if (verification.lastCommandId === commandId) {
+          return { view: await this.reviews.view(tx, held, clinics), again: true };
+        }
         if (!allowed(held)) throw alreadyDecided(verification);
         if (verification.version !== expectVersion) throw new ApiError(409, 'stale');
         const now = this.clock.now();
@@ -285,9 +289,12 @@ export class DecisionsService {
             updatedAt: now,
           })
           .where(eq(doctorVerification.userId, id));
-        return this.reviews.view(tx, await reviewedOf(tx, id), clinics);
+        const done = await this.reviews.view(tx, await reviewedOf(tx, id), clinics);
+        return { view: done, again: false };
       },
     );
+    if (!again) await this.bell.decided(id);
+    return view;
   }
 }
 

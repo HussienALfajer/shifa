@@ -17,6 +17,7 @@ import 'queue_entry_type.dart';
 import 'queue_entry_visit.dart';
 import 'queue_mark.dart';
 import 'queue_search_actions.dart';
+import 'waiting_approval.dart';
 
 part 'queue_search_item.g.dart';
 
@@ -26,6 +27,7 @@ class QueueSearchItem {
     required this.actions,
     required this.ahead,
     required this.appointmentId,
+    required this.approval,
     required this.arrivedAt,
     required this.calledAt,
     required this.confirmedVia,
@@ -56,6 +58,8 @@ class QueueSearchItem {
   @JsonKey(includeIfNull: true)
   final int? ahead;
   final String appointmentId;
+  @JsonKey(includeIfNull: true)
+  final WaitingApproval? approval;
   @JsonKey(includeIfNull: true)
   final DateTime? arrivedAt;
   @JsonKey(includeIfNull: true)

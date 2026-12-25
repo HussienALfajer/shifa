@@ -256,7 +256,7 @@ async function start(): Promise<Bench> {
   stops.push(() => proxy.kill());
   const answer = () => new Promise<unknown>((resolve) => proxy.once('message', resolve));
   const { port: proxyPort } = (await answer()) as { port: number };
-  const via = (role: 'app' | 'auth' | 'platform') => {
+  const via = (role: 'app' | 'auth' | 'platform' | 'patient') => {
     const url = new URL(harness.url(role));
     url.hostname = '127.0.0.1';
     url.port = String(proxyPort);
@@ -266,6 +266,7 @@ async function start(): Promise<Bench> {
   setIdentityEnv({
     DATABASE_URL_AUTH: via('auth'),
     DATABASE_URL_PLATFORM: via('platform'),
+    DATABASE_URL_PATIENT: via('patient'),
     BETTER_AUTH_SECRET: authSecret,
     AUTH_HMAC_KEY: randomBytes(36).toString('base64'),
   });

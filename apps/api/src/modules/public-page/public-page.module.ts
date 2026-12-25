@@ -64,6 +64,8 @@ export class PublicPageModule {
         OnlineRulesService,
         ClinicAddressService,
       ],
+      // What the booking engine books from (A-11a-04).
+      exports: [PublishedCopies, PublicTimes],
     };
   }
 }

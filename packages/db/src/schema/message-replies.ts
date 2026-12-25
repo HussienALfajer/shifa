@@ -115,6 +115,13 @@ export const NOTICE_KINDS = [
   'whatsapp_paused',
   'whatsapp_unlinked',
   'whatsapp_unseen',
+  // A-11a-04: what patients do online, and what the platform decided of a doctor (theirs alone)
+  'online_booking',
+  'booking_request',
+  'online_move',
+  'online_cancel',
+  'verification_decided',
+  'licence_ending',
 ] as const;
 export type NoticeKindKey = (typeof NOTICE_KINDS)[number];
 
@@ -127,6 +134,10 @@ export const notice = pgTable(
     /** Null for the clinic's own WhatsApp, which its owners hear of. */
     branchId: uuid('branch_id'),
     replyId: uuid('reply_id'),
+    /** A-11a-04: the appointment a patient booked, moved or cancelled online. */
+    appointmentId: uuid('appointment_id'),
+    /** A-11a-04: the one member it is for. */
+    memberId: uuid('member_id'),
     at: at('at').notNull(),
     /** How many tasks are near their time. */
     count: integer('count').notNull().default(1),
@@ -147,12 +158,31 @@ export const notice = pgTable(
       columns: [t.tenantId, t.replyId],
       foreignColumns: [messageReply.tenantId, messageReply.id],
     }),
+    foreignKey({
+      name: 'notice_appointment_fk',
+      columns: [t.tenantId, t.appointmentId],
+      foreignColumns: [appointment.tenantId, appointment.id],
+    }),
+    foreignKey({
+      name: 'notice_member_fk',
+      columns: [t.tenantId, t.memberId],
+      foreignColumns: [membership.tenantId, membership.id],
+    }),
+    check(
+      'notice_online_check',
+      sql`(${t.appointmentId} is not null)
+          = (${t.kind} in ('online_booking', 'booking_request', 'online_move', 'online_cancel'))
+        and (${t.memberId} is not null) = (${t.kind} in ('verification_decided', 'licence_ending'))`,
+    ),
     check('notice_kind_check', sql`${t.kind} in (${oneOf(NOTICE_KINDS)})`),
     check('notice_count_check', sql`${t.count} > 0`),
     check(
       'notice_subject_check',
       sql`case when ${t.kind} like 'whatsapp%' then ${t.branchId} is null and ${t.replyId} is null
-        when ${t.kind} = 'tasks_due' then ${t.branchId} is not null and ${t.replyId} is null
+        when ${t.kind} in ('verification_decided', 'licence_ending')
+          then ${t.branchId} is null and ${t.replyId} is null
+        when ${t.kind} in ('tasks_due', 'online_booking', 'booking_request', 'online_move',
+          'online_cancel') then ${t.branchId} is not null and ${t.replyId} is null
         else ${t.branchId} is not null and ${t.replyId} is not null end`,
     ),
   ],

@@ -5,8 +5,8 @@
 // linkScope(), a route bound to a verified link (invitation acceptance) takes the link's tenant,
 // because the person is not yet a member there; deviceScope() (A-05-06), a waiting-room TV takes
 // the clinic of a device token whose signature was checked; ticketScope() (A-05-07),
-// gatewayScope() (A-09-02) and jobScope() (A-12-04) below. test/architecture/tenant-access lists the only files that may
-// call them.
+// gatewayScope() (A-09-02), jobScope() (A-12-04) and patientScope() (A-11a-04) below.
+// test/architecture/tenant-access lists the only files that may call them.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 
 export interface RequestScope {
@@ -19,6 +19,11 @@ export interface RequestScope {
    * the guard did not refuse still fails in the database. Absent for every other scope.
    */
   readonly readOnly?: true;
+  /**
+   * Who acts when it is no member (A-11a-04): the patient of an online booking, or the system that
+   * ends a request nobody answered. History rows then name no person. Absent for a member.
+   */
+  readonly actor?: 'patient' | 'system';
 }
 
 const issued = new WeakSet<object>();
@@ -103,8 +108,26 @@ export function jobScope(scope: { tenantId: string; userId?: string }): RequestS
 }
 
 /**
+ * The seventh exception (A-11a-04, ADR-0063): what a patient books, moves or cancels online is
+ * written in the clinic by the API, and a request nobody answered is ended by the system. Call only
+ * with the clinic of a hold or an appointment that was found for that patient's account under the
+ * patient's own database role, or with a clinic of the list of requests due.
+ */
+export function patientScope(scope: {
+  tenantId: string;
+  actor: 'patient' | 'system';
+}): RequestScope {
+  return issue({
+    tenantId: scope.tenantId,
+    branchId: null,
+    userId: NO_PERSON,
+    actor: scope.actor,
+  });
+}
+
+/**
  * True only for a scope the guard, linkScope(), deviceScope(), ticketScope(), publicScope(),
- * gatewayScope() or jobScope() issued (and nobody changed: it is frozen).
+ * gatewayScope(), jobScope() or patientScope() issued (and nobody changed: it is frozen).
  */
 export function isIssuedScope(candidate: unknown): candidate is RequestScope {
   return typeof candidate === 'object' && candidate !== null && issued.has(candidate);

@@ -137,6 +137,9 @@ export class IdentityModule implements OnApplicationShutdown {
         PasswordResets,
       ],
       exports: [
+        // A-11a-04: the patient's account opens with a proof, on the auth path
+        AUTH_DB,
+        IdentityAudit,
         IdentityProof,
         PlatformNumber,
         PhoneProofs,

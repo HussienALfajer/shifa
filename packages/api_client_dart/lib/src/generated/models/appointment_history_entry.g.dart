@@ -21,7 +21,8 @@ AppointmentHistoryEntry _$AppointmentHistoryEntryFromJson(
   from: json['from'] == null ? null : DateTime.parse(json['from'] as String),
   fromQueueNumber: (json['fromQueueNumber'] as num?)?.toInt(),
   queueNumber: (json['queueNumber'] as num?)?.toInt(),
-  reason: $enumDecodeNullable(_$CancelReasonEnumMap, json['reason']),
+  reason: $enumDecodeNullable(_$AppointmentEndReasonEnumMap, json['reason']),
+  source: $enumDecodeNullable(_$OnlineSourceEnumMap, json['source']),
   ticketNumber: (json['ticketNumber'] as num?)?.toInt(),
 );
 
@@ -39,6 +40,7 @@ Map<String, dynamic> _$AppointmentHistoryEntryToJson(
   'fromQueueNumber': instance.fromQueueNumber,
   'queueNumber': instance.queueNumber,
   'reason': instance.reason,
+  'source': instance.source,
   'ticketNumber': instance.ticketNumber,
 };
 
@@ -62,6 +64,8 @@ const _$AppointmentActionEnumMap = {
   AppointmentAction.cancelRequested: 'cancel_requested',
   AppointmentAction.requestKept: 'request_kept',
   AppointmentAction.unclearReply: 'unclear_reply',
+  AppointmentAction.requestAccepted: 'request_accepted',
+  AppointmentAction.moveRequested: 'move_requested',
 };
 
 const _$HistoryActorKindEnumMap = {
@@ -76,9 +80,17 @@ const _$ConfirmChannelEnumMap = {
   ConfirmChannel.inPerson: 'in_person',
 };
 
-const _$CancelReasonEnumMap = {
-  CancelReason.patientRequest: 'patient_request',
-  CancelReason.clinic: 'clinic',
-  CancelReason.doctorLeave: 'doctor_leave',
-  CancelReason.other: 'other',
+const _$AppointmentEndReasonEnumMap = {
+  AppointmentEndReason.patientRequest: 'patient_request',
+  AppointmentEndReason.clinic: 'clinic',
+  AppointmentEndReason.doctorLeave: 'doctor_leave',
+  AppointmentEndReason.other: 'other',
+  AppointmentEndReason.declined: 'declined',
+  AppointmentEndReason.unanswered: 'unanswered',
+  AppointmentEndReason.moveEnded: 'move_ended',
+};
+
+const _$OnlineSourceEnumMap = {
+  OnlineSource.web: 'web',
+  OnlineSource.app: 'app',
 };
