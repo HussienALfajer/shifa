@@ -1,0 +1,110 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "69c856d6-f68d-4c9e-9a57-4b4b3392d272",
+  "prevIds": [
+    "1d224e27-506a-48f7-b061-65b45f32bf81"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "booking_hold",
+        "asker_hmac"
+      ],
+      "writes": [
+        "s|col|public.booking_hold.asker_hmac",
+        "n|col|public.booking_hold.asker_hmac",
+        "e|col|public.booking_hold.asker_hmac"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "earlier_ids"
+      ],
+      "writes": [
+        "s|col|public.patient_account.earlier_ids",
+        "n|col|public.patient_account.earlier_ids",
+        "e|col|public.patient_account.earlier_ids"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "booking_hold"
+      ],
+      "writes": [
+        "s|ck|public.booking_hold.booking_hold_asker_check",
+        "n|ck|public.booking_hold.booking_hold_asker_check",
+        "e|ck|public.booking_hold.booking_hold_asker_check",
+        "n|con|public.booking_hold.booking_hold_asker_check"
+      ],
+      "reads": [
+        "n|tbl|public.booking_hold",
+        "n|sch|public",
+        "n|col|public.booking_hold.asker_hmac"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "asker_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "earlier_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "booking_hold",
+        "name": "booking_hold_asker_check",
+        "value": "\"asker_hmac\" ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

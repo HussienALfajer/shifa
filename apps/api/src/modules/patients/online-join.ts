@@ -17,6 +17,7 @@ import {
 } from '@shifa/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
+import { sameHolder } from './account-links.ts';
 import { audit } from './chart-input.ts';
 import { type ChartRow, findChart, nextStamp } from './charts.ts';
 import { clinicalCountsOf } from './merge-clinical.ts';
@@ -71,15 +72,6 @@ export async function onlyBooked(tx: Tx, id: string): Promise<boolean> {
     await tx.$count(uploadSession, eq(uploadSession.patientId, id)),
   ];
   return counts.every((n) => n === 0);
-}
-
-const yearOf = (row: ChartRow) => Number(row.birthDate.slice(0, 4));
-
-/** Whether the two charts have one phone and birth years that agree (an estimate may be one off). */
-export function sameHolder(online: ChartRow, existing: ChartRow): boolean {
-  const apart = Math.abs(yearOf(online) - yearOf(existing));
-  const allowed = online.birthDateEstimated || existing.birthDateEstimated ? 1 : 0;
-  return online.contactPhone === existing.contactPhone && apart <= allowed;
 }
 
 /** The caller holds both charts and saw them active and `online` holding bookings alone. */

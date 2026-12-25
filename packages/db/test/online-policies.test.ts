@@ -283,13 +283,15 @@ describe('the lookups across clinics', () => {
     const clinics = (account: string) => testPatientDb().withAccount(account, patientClinics);
     expect(await clinics(MINE)).toEqual([A, B].sort());
     expect(await clinics(OTHER)).toEqual([]);
-    expect(await inClinic(A, (tx) => accountActiveBookings(tx, MINE, NOW))).toBe(2);
-    expect(await inClinic(A, (tx) => accountActiveBookings(tx, OTHER, NOW))).toBe(0);
+    expect(await inClinic(A, (tx) => accountActiveBookings(tx, [MINE], NOW))).toBe(2);
+    expect(await inClinic(A, (tx) => accountActiveBookings(tx, [OTHER], NOW))).toBe(0);
+    // A number's earlier accounts count with the one it opens now.
+    expect(await inClinic(A, (tx) => accountActiveBookings(tx, [OTHER, MINE], NOW))).toBe(2);
     expect(await clinicsWithRequestsDue(testDb(), at(1), 10)).toEqual([]);
     expect(await clinicsWithRequestsDue(testDb(), at(2), 10)).toEqual([B]);
     await expect(inClinic(A, patientClinics)).rejects.toMatchObject({ code: '42501' });
     await expect(
-      testPatientDb().withAccount(MINE, (tx) => accountActiveBookings(tx, OTHER, NOW)),
+      testPatientDb().withAccount(MINE, (tx) => accountActiveBookings(tx, [OTHER], NOW)),
     ).rejects.toMatchObject({ code: '42501' });
   });
 

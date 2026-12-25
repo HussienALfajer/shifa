@@ -14,6 +14,8 @@ export type HoldRow = typeof bookingHold.$inferSelect;
 /** Left out of the count: a device's own hold, or the appointment that moves. */
 export interface Apart {
   deviceHmac?: string | undefined;
+  /** The number it holds already: those who took theirs later come after it. */
+  before?: Pick<HoldRow, 'id' | 'heldAt'> | undefined;
   moving?: string | undefined;
   /** It keeps its time while the clinic decides: that time is not free to it. */
   keeps?: boolean;
@@ -98,10 +100,19 @@ export async function onlineTaken(
       ),
     );
   return {
-    holds: holds.filter((h) => apart.deviceHmac === undefined || h.deviceHmac !== apart.deviceHmac),
+    holds: holds.filter(
+      (h) =>
+        (apart.deviceHmac === undefined || h.deviceHmac !== apart.deviceHmac) &&
+        !(h.queueNumber !== null && apart.before && isLater(h, apart.before)),
+    ),
     booked,
   };
 }
+
+const isLater = (a: Pick<HoldRow, 'id' | 'heldAt'>, b: Pick<HoldRow, 'id' | 'heldAt'>): boolean => {
+  const apart = a.heldAt.getTime() - b.heldAt.getTime();
+  return apart > 0 || (apart === 0 && a.id > b.id);
+};
 
 const inShift = (
   s: ResolvedShift,

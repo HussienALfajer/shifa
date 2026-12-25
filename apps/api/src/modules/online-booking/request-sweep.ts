@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { appointment, clinicsWithRequestsDue, type ShifaDb } from '@shifa/db';
 import { and, asc, eq, lte } from 'drizzle-orm';
-import { patientScope, TenantDb } from '../../access/index.ts';
+import { patientScope, type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { describeError } from '../../platform/errors.ts';
@@ -93,20 +93,27 @@ export class RequestSweep implements OnApplicationBootstrap, BeforeApplicationSh
     );
     let ended = 0;
     for (const { id } of due) {
-      const changed = await this.tenants.run(scope, async (tx): Promise<AppointmentRow[]> => {
-        const request = await lockRequest(tx, id);
-        if (!request || !isWaiting(request.row)) return [];
-        const written = await endRequest(
-          { tx, scope, now, requestId: randomUUID() },
-          request,
-          null,
+      try {
+        if (await this.#end(scope, id, now)) ended += 1;
+      } catch (err) {
+        // One that fails never keeps those after it waiting.
+        this.#log.warn(
+          { err: describeError(err), tenantId, appointmentId: id },
+          'request not ended',
         );
-        return [request.row, written];
-      });
-      if (changed.length === 0) continue;
-      ended += 1;
-      await this.today.changed(scope, changed);
+      }
     }
     return ended;
+  }
+
+  async #end(scope: RequestScope, id: string, now: Date): Promise<boolean> {
+    const changed = await this.tenants.run(scope, async (tx): Promise<AppointmentRow[]> => {
+      const request = await lockRequest(tx, id);
+      if (!request || !isWaiting(request.row)) return [];
+      const written = await endRequest({ tx, scope, now, requestId: randomUUID() }, request, null);
+      return [request.row, written];
+    });
+    if (changed.length > 0) await this.today.changed(scope, changed);
+    return changed.length > 0;
   }
 }

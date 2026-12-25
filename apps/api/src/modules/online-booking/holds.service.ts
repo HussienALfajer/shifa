@@ -9,7 +9,7 @@ import { publicScope, type RequestScope, TenantDb } from '../../access/index.ts'
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError, describeError } from '../../platform/errors.ts';
-import type { HoldRow } from '../appointments/index.ts';
+import type { Apart, HoldRow } from '../appointments/index.ts';
 import { PhoneProofs } from '../identity/index.ts';
 import { PATIENT_DB, PatientSessions } from '../patient-account/index.ts';
 import {
@@ -48,6 +48,9 @@ export const wantedOf = (hold: HoldRow): Wanted =>
     ? { startsAt: hold.startsAt }
     : { date: hold.queueDate, shiftId: timeOf(hold.queueShiftStart) };
 
+/** Its own hold leaves its place free to it, whoever held one after it. */
+export const ownHold = (hold: HoldRow): Apart => ({ deviceHmac: hold.deviceHmac, before: hold });
+
 @Injectable()
 export class Holds {
   readonly #limits = new PublicSiteLimiter();
@@ -75,9 +78,14 @@ export class Holds {
     if (doctor.halted) throw new ApiError(409, 'online_off');
     const place = branchOf(found, doctor, input.branch);
     if (!place) throw new ApiError(400, 'branch_required');
-    const proven = (await this.sessions.find(device.sessionCookie)) !== null;
+    const patient = await this.sessions.find(device.sessionCookie);
+    if (patient) this.#limits.take('holds', patient.accountId, this.clock.now());
     const { hmac: deviceHmac, cookie } = this.proofs.device(device.proofCookie);
-    const row = await this.#hold(found, { doctor, place }, input, { deviceHmac, proven });
+    const row = await this.#hold(found, { doctor, place }, input, {
+      deviceHmac,
+      askerHmac: this.proofs.askerHmac(patient ?? { ip: device.ip }),
+      proven: patient !== null,
+    });
     // The device had one of another time: it is free for others again.
     await releaseHolds(this.patientDb, deviceHmac, { except: row.id }, this.clock.now());
     return { hold: await this.view(row), cookie };
@@ -87,7 +95,7 @@ export class Holds {
     found: FoundClinic,
     at: OnlinePlace,
     input: CreateHoldRequest,
-    { deviceHmac, proven }: { deviceHmac: string; proven: boolean },
+    asker: { deviceHmac: string; askerHmac: string; proven: boolean },
   ): Promise<HoldRow> {
     const { tenantId } = found.scope;
     const memberId = at.doctor.memberId;
@@ -99,7 +107,7 @@ export class Holds {
         at,
         typeId: input.typeId,
         wanted: input.queue ?? { startsAt: new Date(input.startsAt ?? '') },
-        apart: { deviceHmac },
+        apart: { deviceHmac: asker.deviceHmac },
       });
       if (!choice) {
         const { rule } = await onlineOfferOf(tx, at.doctor, at.place.id);
@@ -114,10 +122,10 @@ export class Holds {
         throw ApiError.online(code, { nearest: await choice.nearest() });
       }
       const now = this.clock.now();
-      const crowd = { memberId, day: free.day, deviceHmac, now };
-      if (!proven && (await isCrowded(tx, crowd))) throw new ApiError(409, 'busy');
+      const crowd = { memberId, day: free.day, ...asker, now };
+      if (await isCrowded(tx, crowd)) throw new ApiError(409, 'busy');
       return addHold(tx, now, {
-        deviceHmac,
+        ...asker,
         clinicId: tenantId,
         memberId,
         branchId: at.place.id,
@@ -128,7 +136,6 @@ export class Holds {
         queueShiftStart: free.queue?.shift.startMinute ?? null,
         queueNumber: free.queue?.number ?? null,
         day: free.day,
-        proven,
       });
     });
   }
@@ -215,7 +222,7 @@ export class Holds {
           at,
           typeId: hold.typeId,
           wanted: wantedOf(hold),
-          apart: { deviceHmac: hold.deviceHmac },
+          apart: ownHold(hold),
         });
         if (!choice) return over;
         if (live && choice.free) return { state: 'held' as const, nearest: [] };

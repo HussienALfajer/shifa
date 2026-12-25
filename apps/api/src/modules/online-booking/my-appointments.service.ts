@@ -186,7 +186,8 @@ export class MyAppointments {
       at,
       typeId: row.typeId,
       wanted: wantedOfRow(row),
-      apart: { moving: row.id },
+      // After a refused move it has its own time already.
+      apart: { moving: row.id, keeps: true },
     });
     return choice ? choice.nearest() : [];
   }

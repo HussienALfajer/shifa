@@ -247,8 +247,8 @@ const keepOrigin = (): Promise<void> => Promise.resolve();
 const keepReviews = (): Promise<void> => Promise.resolve();
 
 /**
- * Links of patients' accounts (A-11a-04): they go on with the kept chart, open to its appointments
- * as before. A link counts at a booking only while the chart's phone is the account's own.
+ * Links of patients' accounts (A-11a-04): they go on with the kept chart. Those whose phone or birth
+ * year is not the kept chart's were ended before the steps (`endStrayLinks`).
  */
 async function moveLinks(tx: Tx, { tenantId, keepId, otherId }: MergeContext): Promise<void> {
   await tx

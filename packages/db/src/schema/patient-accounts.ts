@@ -45,6 +45,8 @@ export const patientAccount = pgTable(
     retiredAt: at('retired_at'),
     /** Wrong birth years since the last right one, whichever proof they came with. */
     yearMisses: integer('year_misses').notNull().default(0),
+    /** The accounts its number opened before it: their bookings to come count in its limit. */
+    earlierIds: uuid('earlier_ids').array().notNull().default(sql`'{}'::uuid[]`),
     createdAt: createdAt(),
   },
   (t) => [
@@ -168,6 +170,8 @@ export const bookingHold = pgTable(
     until: at('until').notNull(),
     /** Its device has proven a phone: it no longer counts in the cap of holds nobody stands behind. */
     proven: boolean('proven').notNull().default(false),
+    /** Who asked, whatever device it says it is: a keyed hash of the account, else of the network. */
+    askerHmac: text('asker_hmac'),
     /** Left, replaced by another or used by a booking. */
     releasedAt: at('released_at'),
     /** The booking it became. */
@@ -178,6 +182,7 @@ export const bookingHold = pgTable(
     index('booking_hold_clinic_id_member_id_until_idx').on(t.clinicId, t.memberId, t.until),
     index('booking_hold_until_idx').on(t.until),
     check('booking_hold_device_check', sql`${t.deviceHmac} ~ ${sql.raw(SHA256_HEX_CHECK)}`),
+    check('booking_hold_asker_check', sql`${t.askerHmac} ~ ${sql.raw(SHA256_HEX_CHECK)}`),
     check(
       'booking_hold_times_check',
       sql`${t.busyUntil} > ${t.startsAt} and ${t.until} > ${t.heldAt}

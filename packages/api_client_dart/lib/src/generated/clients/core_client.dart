@@ -2361,7 +2361,7 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
-  /// Cancel until the deadline; a number until it is called; a request while it waits
+  /// Cancel until the deadline; a number until its check-in; a request while it waits
   @POST('/patient/appointments/{id}/cancel')
   Future<MyAppointment> patientAppointmentCancel({
     @Path('id') required String id,

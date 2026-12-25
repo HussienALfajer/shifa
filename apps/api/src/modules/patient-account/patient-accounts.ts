@@ -80,6 +80,14 @@ export class PatientAccounts {
     return this.db.withAccount(accountId, (tx) => phoneIn(tx, accountId));
   }
 
+  /** The accounts its number opened before it, for the limits alone. */
+  async earlier(accountId: string): Promise<string[]> {
+    const [row] = await this.db.withAccount(accountId, (tx) =>
+      tx.select({ ids: patientAccount.earlierIds }).from(patientAccount),
+    );
+    return row?.ids ?? [];
+  }
+
   /** 409 `privacy_changed` unless it is the text in force. */
   async consent(accountId: string, version: number): Promise<void> {
     if (version !== PRIVACY_TEXT.version) throw new ApiError(409, 'privacy_changed');
@@ -145,12 +153,15 @@ export class PatientAccounts {
   async keep(person: BookedPerson): Promise<void> {
     if (person.known) return;
     const { known: _known, ...row } = person;
-    await this.db.withAccount(person.accountId, (tx) =>
-      tx
+    await this.db.withAccount(person.accountId, async (tx) => {
+      await tx
         .insert(patientPerson)
         .values({ ...row, createdAt: this.clock.now() })
-        .onConflictDoNothing(),
-    );
+        .onConflictDoNothing();
+      const kept = await tx.$count(patientPerson, eq(patientPerson.id, person.id));
+      // No booking may stand for nobody.
+      if (kept === 0) throw new ApiError(409, 'conflict');
+    });
   }
 
   /** The persons by id, for the appointments of this account. */

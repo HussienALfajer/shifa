@@ -143,7 +143,8 @@ export class PatientSignIns {
       if (!(await this.#use(tx, proof))) return null;
       if (account && input.newHolder === true) {
         await this.#leave(tx, account, requestId);
-        return this.#open(tx, { proof, signIn, account: null, requestId });
+        const earlierIds = [account.id, ...account.earlierIds];
+        return this.#open(tx, { proof, signIn, account: null, earlierIds, requestId });
       }
       if (account && account.yearMisses > 0) {
         await tx
@@ -194,7 +195,14 @@ export class PatientSignIns {
 
   async #open(
     tx: Tx,
-    of: { proof: ProofRow; signIn: SignInRow; account: AccountRow | null; requestId: string },
+    of: {
+      proof: ProofRow;
+      signIn: SignInRow;
+      account: AccountRow | null;
+      /** Of a number new to its holder: the accounts it opened before. */
+      earlierIds?: string[];
+      requestId: string;
+    },
   ): Promise<SignInStep> {
     const { proof, signIn, account, requestId } = of;
     const now = this.clock.now();
@@ -202,7 +210,11 @@ export class PatientSignIns {
     if (accountId === undefined) {
       const [made] = await tx
         .insert(patientAccount)
-        .values({ phoneE164: signIn.phoneE164, createdAt: now })
+        .values({
+          phoneE164: signIn.phoneE164,
+          earlierIds: of.earlierIds ?? [],
+          createdAt: now,
+        })
         .returning({ id: patientAccount.id });
       if (!made) throw new Error('patient account not written');
       accountId = made.id;

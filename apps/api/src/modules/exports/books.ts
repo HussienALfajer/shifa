@@ -97,6 +97,7 @@ export const BOOKS: readonly Book[] = [
       words('branch', 'الفرع'),
       words('room', 'الغرفة'),
       code('status', 'الحالة', 'appointment.status'),
+      code('approval', 'موافقة العيادة على الطلب', 'appointment.approval'),
       code('source', 'المصدر', 'appointment.source'),
       count('queue_number', 'الرقم في الدور'),
       code('cancel_reason', 'سبب الإلغاء', 'appointment.cancel_reason'),
@@ -105,7 +106,7 @@ export const BOOKS: readonly Book[] = [
     rows: sql`
       select ${FROM_PATIENT}, ${iso('a.starts_at', 'starts_at')}, b.time_zone as zone,
              m.display_name as doctor, t.name as type, b.name as branch, r.name as room, a.status,
-             a.source, a.queue_number::text as queue_number, a.cancel_reason, a.note
+             a.approval, a.source, a.queue_number::text as queue_number, a.cancel_reason, a.note
         from appointment a
         join patient p on p.tenant_id = a.tenant_id and p.id = a.patient_id
         join membership m on m.tenant_id = a.tenant_id and m.id = a.member_id

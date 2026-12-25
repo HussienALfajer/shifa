@@ -53,13 +53,11 @@ const isOver = (row: AppointmentRow, now: Date): boolean =>
   row.status === 'no_show' ||
   (row.endsAt.getTime() <= now.getTime() && !inClinic(row));
 
-/**
- * The appointments the clinic itself moved to another time or number since its patient last chose
- * one. Another room alone is no move.
- */
-async function movedByClinic(tx: Tx, rows: readonly AppointmentRow[]): Promise<Set<string>> {
-  if (rows.length === 0) return new Set();
-  const events = await tx
+type Moves = (typeof appointmentEvent.$inferSelect)[];
+
+/** The moves of these appointments, latest first. */
+function movesOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<Moves> {
+  return tx
     .select()
     .from(appointmentEvent)
     .where(
@@ -72,6 +70,13 @@ async function movedByClinic(tx: Tx, rows: readonly AppointmentRow[]): Promise<S
       ),
     )
     .orderBy(desc(appointmentEvent.at), desc(appointmentEvent.id));
+}
+
+/**
+ * The appointments the clinic itself moved to another time or number since its patient last chose
+ * one. Another room alone is no move.
+ */
+function movedByClinic(events: Moves, rows: readonly AppointmentRow[]): Set<string> {
   const moved = new Set<string>();
   for (const row of rows) {
     const own = events.filter((e) => e.appointmentId === row.id);
@@ -113,8 +118,10 @@ export function allowedNow(mine: Mine, state: MyAppointmentState, now: Date): My
   return moves ? ['move', 'cancel'] : ['cancel'];
 }
 
-function moveOf({ ask }: Mine): MyAppointment['move'] {
+/** `movedAt`: when the appointment last moved, which answers what was refused before it. */
+function moveOf({ ask }: Mine, movedAt: Date | undefined): MyAppointment['move'] {
   if (ask?.decideBy == null) return null;
+  if (ask.cancelledAt && movedAt && movedAt > ask.cancelledAt) return null;
   const state = isWaiting(ask)
     ? 'waiting'
     : ask.cancelReason === 'declined' || ask.cancelReason === 'unanswered'
@@ -148,10 +155,9 @@ export async function myViews(
     mines.map((m) => m.row.typeId),
   );
   const offered = await offeredTypes(tx);
-  const moved = await movedByClinic(
-    tx,
-    mines.map((m) => m.row),
-  );
+  const rows = mines.map((m) => m.row);
+  const moves = await movesOf(tx, rows);
+  const moved = movedByClinic(moves, rows);
   return mines.map((mine) => {
     const type = types.get(mine.row.typeId);
     const person = persons.get(mine.booking.personId);
@@ -163,6 +169,7 @@ export async function myViews(
       type: { id: type.id, name: type.name, minutes: type.durationMinutes },
       bring,
       state: stateOf(mine, now, moved.has(mine.row.id)),
+      movedAt: moves.find((e) => e.appointmentId === mine.row.id)?.at,
       now,
     });
   });
@@ -176,6 +183,7 @@ function viewOf(
     type: MyAppointment['type'];
     bring: string | null;
     state: MyAppointmentState;
+    movedAt: Date | undefined;
     now: Date;
   },
 ): MyAppointment {
@@ -195,7 +203,7 @@ function viewOf(
     fee: feeView(booking.shownFee),
     state,
     endedBy: !cancelled || kind === null ? null : kind === 'member' ? 'clinic' : kind,
-    move: moveOf(mine),
+    move: moveOf(mine, of.movedAt),
     decideBy: state === 'waiting_approval' ? (row.decideBy?.toISOString() ?? null) : null,
     reason: row.declineReason,
     changeUntil:
