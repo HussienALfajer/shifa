@@ -163,8 +163,8 @@ describe('the timeline', () => {
 
   it('filters by type and doctor, and says when nothing matches', async () => {
     const api = recordApi();
-    // The page also asks for its realtime token again, whenever that is.
-    const lastRead = () => api.requested.filter((url) => url.includes('/timeline')).at(-1);
+    // Of the timeline: the live channel asks for its token in its own time.
+    const lastRead = () => api.requested.filter((url) => url.includes('/timeline?')).at(-1);
     await open(api);
     api.answers[TIMELINE_API] = () => json(200, timeline({ items: [] }));
     await click(radioNamed(card('chart-timeline'), 'الملفات'));
