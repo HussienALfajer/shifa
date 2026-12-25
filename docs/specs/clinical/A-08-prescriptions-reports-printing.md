@@ -36,7 +36,7 @@ Prescription (CLN-16 to CLN-19)
 Safety (CLN-18)
 13. The prescription screen keeps A-07's alert chips in view with all allergies and pregnancy, and shows age and last weight with its date. «لم تُسجَّل الحساسية» is shown as its own state, never as "no allergy".
 14. A drug whose name or group matches a recorded active allergy warns, naming both. It includes related groups our reviewed table lists (for example penicillins and cephalosporins, shown as «قد يتشارك»). Continuing needs an acknowledgement with a reason (≤ 200 characters), kept with the line and audited. The server repeats the check at issue against the chart as it is then and answers 409 `allergy_unacknowledged` with the lines.
-15. What could not be checked is said: a free-text drug, a drug without a group, or an allergy that matches no known agent shows «لم تُفحص تلقائياً». While the drug list or allergen list is hidden the screen says the check compares names only.
+15. What could not be checked is said: a free-text drug, a drug without a group, or an allergy that matches no known agent shows «لم تُفحص تلقائياً». The agent is free text and may name several («بنسلين وسلفا»): each is compared, and the check says nothing was found only when every word of it was understood; otherwise the text is shown as not fully compared. While the drug list or allergen list is hidden the screen says the check compares names only.
 16. The same drug twice on one prescription warns and does not block. Drug interactions, dose limits and dose calculation are not offered, and the screen never implies they were checked.
 
 Bundles (CLN-23)

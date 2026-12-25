@@ -4,6 +4,14 @@
 // safe: `clear` is «compared, nothing found», and what was not compared says why. Interactions and
 // dose limits are not looked at anywhere here.
 import type { AllergenItem } from './allergens.ts';
+import {
+  aroundWords,
+  holds,
+  type Phrase,
+  phraseOf,
+  placesOf,
+  typedPhrase,
+} from './allergy-words.ts';
 import type { DrugGroup } from './drugs/groups.ts';
 
 /** What of a drug is compared. */
@@ -49,34 +57,6 @@ export interface AllergyFinding<A> {
   readonly met: readonly A[];
 }
 
-type Phrase = readonly string[];
-
-const WORD = /[\p{L}\p{M}]+|\p{N}+/gu;
-/** «ال», and «و», «ب» or «ل» before it: «والسلفا» is «سلفا». */
-const PREFIX = /^(?:وال|بال|لل|ال)(?=.{3})/u;
-const ARABIC = /^\p{Script=Arabic}+$/u;
-const LONG_VOWELS = /[اوي]/gu;
-
-/**
- * A word as it is compared: folded, without its article and, for a long Arabic word, without its
- * long vowels, which is how the same foreign name is spelled in several ways («بنسلين», «بنسيلين»).
- */
-function keyOf(word: string): string {
-  const bare = ARABIC.test(word) ? word.replace(PREFIX, '') : word;
-  if (!ARABIC.test(bare) || bare.length < 5) return bare;
-  const bones = bare.replace(LONG_VOWELS, '');
-  return bones.length >= 4 ? bones : bare;
-}
-
-const phraseOf = (fold: AllergyTables['fold'], text: string): Phrase =>
-  (fold(text).toLowerCase().match(WORD) ?? []).map(keyOf);
-
-/** Whether `part` stands in `whole`, word for word; a phrase of a letter or two says nothing. */
-function holds(whole: Phrase, part: Phrase): boolean {
-  if (part.join('').length < 3 || part.length > whole.length) return false;
-  return whole.some((_, at) => part.every((word, i) => whole[at + i] === word));
-}
-
 const split = (name: string, at: RegExp): string[] =>
   name
     .split(at)
@@ -108,11 +88,12 @@ interface Understood {
   readonly groups: ReadonlySet<string>;
   /** Those it names themselves: «الأمينوغليكوزيدات». */
   readonly named: ReadonlySet<string>;
+  /** Every word of it was: one name recognised says nothing of the others typed beside it. */
   readonly known: boolean;
 }
 
 export interface AllergyChecker {
-  /** False: an agent no list knows; only its own words were compared. */
+  /** False: some of it is in no list; of that, only its own words were compared. */
   readonly knows: (agent: string) => boolean;
   /** `recorded`: the chart says something about allergies, an allergy or «لا حساسية معروفة». */
   readonly check: <A extends { readonly agent: string }>(
@@ -145,6 +126,8 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     phrases: phrases([g.nameAr, g.nameEn]),
   }));
 
+  const isAround = aroundWords(fold);
+
   /** The listed drugs a text names in full, and all it is then called. */
   function drugsNamed(own: Phrase) {
     const found = listed.filter((d) => [...d.names, ...d.trades].some((n) => holds(own, n)));
@@ -152,29 +135,45 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
       groups: new Set(found.map((d) => d.group)),
       // A trade name stands for what it holds.
       parts: found.filter((d) => d.trades.some((n) => holds(own, n))).flatMap((d) => d.parts),
+      names: found.flatMap((d) => [...d.names, ...d.trades]),
     };
   }
 
+  /** The runs of words that stand in none of `names` and are not only words around a name. */
+  function leftOver(own: Phrase, names: readonly Phrase[]): Phrase[] {
+    const taken = new Set(
+      names.flatMap((name) => placesOf(own, name).flatMap((at) => name.map((_, i) => at + i))),
+    );
+    const runs: Phrase[] = [];
+    let run: Phrase = [];
+    own.forEach((word, at) => {
+      if (!taken.has(at) && !isAround(word)) run = [...run, word];
+      else if (run.length > 0) {
+        runs.push(run);
+        run = [];
+      }
+    });
+    return run.length > 0 ? [...runs, run] : runs;
+  }
+
   function understand(text: string): Understood {
-    const own = phraseOf(fold, text);
+    const own = typedPhrase(fold, text);
     const found = agents.filter((a) => a.phrases.some((p) => holds(own, p)));
-    const named = namesOnly ? { groups: new Set<string>(), parts: [] } : drugsNamed(own);
-    const typed = namesOnly
-      ? []
-      : groupNames.filter((g) => g.phrases.some((p) => holds(own, p))).map((g) => g.key);
+    const named = namesOnly ? { groups: new Set<string>(), parts: [], names: [] } : drugsNamed(own);
+    const typed = namesOnly ? [] : groupNames.filter((g) => g.phrases.some((p) => holds(own, p)));
     const agentIds = new Set(found.map((a) => a.id));
-    const inGroups = new Set([...named.groups, ...typed]);
+    const agentNames = found.flatMap((a) => a.phrases);
+    const typedKeys = typed.map((g) => g.key);
+    const inGroups = new Set([...named.groups, ...typedKeys]);
+    // Also a piece of a drug's name, such as one substance of two: its group is not known.
+    const left = leftOver(own, [...agentNames, ...named.names, ...typed.flatMap((g) => g.phrases)]);
     return {
       own,
-      names: [own, ...found.flatMap((a) => a.phrases), ...named.parts],
+      names: [own, ...agentNames, ...named.parts, ...left],
       agentIds,
       groups: inGroups,
-      named: new Set(typed),
-      known:
-        agentIds.size > 0 ||
-        inGroups.size > 0 ||
-        // Part of a listed drug's name, such as one substance of two.
-        (!namesOnly && listed.some((d) => [...d.names, ...d.trades].some((n) => holds(n, own)))),
+      named: new Set(typedKeys),
+      known: (agentIds.size > 0 || inGroups.size > 0) && left.length === 0,
     };
   }
 

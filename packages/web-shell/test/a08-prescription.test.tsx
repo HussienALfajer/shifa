@@ -373,7 +373,7 @@ describe('what was not compared is said', () => {
     const shown = prescription([line(1, PARACETAMOL, { safety: unchecked('unknown_agent') })]);
     const safety = { ...shown.safety, agentsUnknown: ['بنسلين'] };
     await open(rxServer({ ...shown, safety }));
-    expect(part('checks').textContent).toContain('حساسية «بنسلين»: لا مقابل دوائيًا لها');
+    expect(part('checks').textContent).toContain('حساسية «بنسلين»: فيها ما لا تعرفه القائمة');
     expect(part('checks').textContent).not.toContain('لا تطابق');
   });
 
