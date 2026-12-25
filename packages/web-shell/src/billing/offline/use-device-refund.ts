@@ -122,6 +122,7 @@ export function useDeviceRefund() {
       width: local.context.receiptWidth,
       sypDisplay: local.context.sypDisplay,
       rates: local.rates,
+      optIn: device.offline.local?.patients.get(inv.patient.id)?.optIn ?? null,
     });
     await queueBilling(
       device.offline,

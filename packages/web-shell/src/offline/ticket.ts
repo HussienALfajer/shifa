@@ -74,8 +74,8 @@ export function provisionalTicket(
     url: `${place.origin}/q/${token}`,
     provisional: true,
     copy: false,
-    // Until the papers draw the invitation (A-09-06): the stored patient carries it.
-    optIn: null,
+    // Who is not on the device's day (a walk-in it has not read) gets a ticket without it.
+    optIn: local.patients.get(found.entry.patient.id)?.optIn ?? null,
   };
 }
 

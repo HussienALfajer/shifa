@@ -15225,11 +15225,15 @@ export interface components {
         };
         UnbookedFollowUp: {
             date: string;
+            /** Format: uuid */
+            doctorId: string;
             doctorName: string | null;
+            fileNumber: number | null;
             lastReminder: components["schemas"]["FollowUpReminder"] | null;
             optIn: components["schemas"]["OptInState"];
             overdueDays: number;
             patient: components["schemas"]["TaskPatient"];
+            phone: string | null;
             remindable: boolean;
             /** Format: uuid */
             visitId: string;

@@ -112,6 +112,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return `تنتظر منذ ${String(m.minutes)} د`;
         case 'no-show':
           return m.auto ? `لم يحضر · تلقائيًا ${m.auto}` : 'لم يحضر';
+        case 'cancel-requested':
+          return 'طلب إلغاء';
+        case 'unclear-reply':
+          return 'رد غير محدد';
+        case 'confirmed-whatsapp':
+          return 'مؤكد · واتساب';
       }
     },
   },
@@ -182,6 +188,12 @@ export const QUEUE_WORDS: Record<'rtl' | 'ltr', QueueCardWords> = {
           return `Waiting ${String(m.minutes)} min`;
         case 'no-show':
           return m.auto ? `No-show · automatic ${m.auto}` : 'No-show';
+        case 'cancel-requested':
+          return 'Asks to cancel';
+        case 'unclear-reply':
+          return 'Unclear reply';
+        case 'confirmed-whatsapp':
+          return 'Confirmed · WhatsApp';
       }
     },
   },

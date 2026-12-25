@@ -89,6 +89,11 @@ export interface ClinicPages {
   whatsapp?: ComponentType;
   messagingEvents?: ComponentType;
   messagingPoster?: ComponentType;
+  /** «رسائل بانتظار الإرسال» and «متابعات لم تُحجز» (A-09-06, `messages.send`), and «توثيق رقم
+   * المريض» (`patients.phone.verify`). */
+  messagingTasks?: ComponentType;
+  messagingFollowUps?: ComponentType;
+  verifyPhone?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -97,6 +102,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings', 'settings'],
   ['/branches', 'branches'],
   ['/patients', 'patients'],
+  ['/patients/verify-phone', 'verifyPhone'],
   ['/patients/$id', 'patient'],
   ['/patients/$id/merge', 'patientMerge'],
   ['/patients/$id/reads', 'patientReads'],
@@ -149,6 +155,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/whatsapp', 'whatsapp'],
   ['/settings/whatsapp/poster', 'messagingPoster'],
   ['/settings/messages', 'messagingEvents'],
+  ['/messages', 'messagingTasks'],
+  ['/messages/follow-ups', 'messagingFollowUps'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

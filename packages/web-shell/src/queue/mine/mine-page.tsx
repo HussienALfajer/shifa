@@ -34,6 +34,7 @@ import { confirmMoments, useMoments } from '../heard.ts';
 import { useQueueText } from '../text.ts';
 import { useBoardAnswers } from '../use-answers.ts';
 import { useBoard } from '../use-board.ts';
+import { hoursOf, toldOf } from '../view.ts';
 import { useCallNext } from './call-next.tsx';
 import { type MineRead, mineKey, mineStore, useQueueMine } from './mine-data.ts';
 import { CallHeard } from './mine-heard.tsx';
@@ -259,7 +260,10 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
       kind: 'delay',
       queueId: card.queueId,
       doctor: card.doctor.name,
+      hours: hoursOf(card, zone),
+      timeZone: zone,
       hasDelay: delay !== null,
+      told: (delay?.told ?? null) !== null,
     });
   };
   const delayButton = (
@@ -301,7 +305,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
               : words('delayAt', { time: wallClock(delay.recordedAt, zone) })
           }`}
         >
-          {text('delayBody')}
+          {[text('delayBody'), toldOf(card, words).join(' · ')].join(' ').trim()}
         </Callout>
       )}
       <div className="grid items-start gap-4 md:grid-cols-2">

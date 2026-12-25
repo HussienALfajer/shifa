@@ -33,8 +33,13 @@ import { BRANCHES, useLimit } from '../capabilities.ts';
 import { KeptTray } from '../clinical/device/tray.tsx';
 import { UploadTray } from '../clinical/files/tray.tsx';
 import { isSupport } from '../guard.ts';
+import { Bell } from '../messaging/notices/bell.tsx';
+import { hasNotices, sendsMessages, useTaskCount } from '../messaging/reception-data.ts';
+import { useMessagingText } from '../messaging/text.ts';
+import { MessagingWatch } from '../messaging/watch.tsx';
 import { reportsAccess } from '../reporting/data.ts';
 import { schedulingAccess } from '../scheduling/data.ts';
+import type { SessionView } from '../session.ts';
 import { OwnerSupportBanners } from '../support/owner-support.tsx';
 import { ReadOnlyRefused, SupportSessionBanner } from '../support/support-banner.tsx';
 import { ClinicSwitcher } from '../switcher/clinic-switcher.tsx';
@@ -47,6 +52,7 @@ export const LOW_CODES = 2;
 type Place =
   | 'home'
   | 'patients'
+  | 'messages'
   | 'appointments'
   | 'needsMoving'
   | 'queue'
@@ -69,6 +75,7 @@ const ITEMS: {
   to:
     | '/'
     | '/patients'
+    | '/messages'
     | '/appointments'
     | '/appointments/needs-moving'
     | '/queue'
@@ -87,6 +94,8 @@ const ITEMS: {
 }[] = [
   { place: 'home', to: '/', icon: 'house', key: 'navHome' },
   { place: 'patients', to: '/patients', icon: 'users', key: 'navPatients' },
+  // A-09-06: «الرسائل» with `messages.send`, and how many wait to be sent by hand.
+  { place: 'messages', to: '/messages', icon: 'share', key: 'navMessages' },
   // A-04-07: the calendar, and the appointments to move with their count (hidden at 0).
   { place: 'appointments', to: '/appointments', icon: 'calendar', key: 'navAppointments' },
   {
@@ -132,6 +141,14 @@ function MovingCount({ count }: { count: number }) {
   const text = useAppointmentText();
   if (count === 0) return null;
   return <CountBadge tone="danger" count={count} label={text('navNeedsMovingCount', { count })} />;
+}
+
+function WaitingCount({ session }: { session: SessionView }) {
+  const text = useMessagingText();
+  const { data } = useTaskCount(session.tenantId ?? '', useWorkingBranch(), sendsMessages(session));
+  const count = data?.count ?? 0;
+  if (count === 0) return null;
+  return <CountBadge tone="danger" count={count} label={text('tasksCount', { count })} />;
 }
 
 function CodesBadge({ userId }: { userId: string }) {
@@ -185,6 +202,7 @@ export function AppFrame({
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
     (place !== 'patients' || session?.permissions.includes('patients.view') === true) &&
+    (place !== 'messages' || sendsMessages(session)) &&
     // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
     (place !== 'needsMoving' || manages) &&
     (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
@@ -209,7 +227,7 @@ export function AppFrame({
         />
       )}
       <AnnouncementBanner />
-      <header className="flex h-(--shifa-size-row) shrink-0 items-center gap-3 border-b border-border-default bg-bg-surface px-4">
+      <header className="relative flex h-(--shifa-size-row) shrink-0 items-center gap-3 border-b border-border-default bg-bg-surface px-4">
         {phone && (
           <IconButton
             icon="list"
@@ -247,6 +265,10 @@ export function AppFrame({
         <KeptTray />
         <UploadTray />
         {session && <CodesBadge userId={userId} />}
+        {session && !support && <Bell key={session.tenantId} session={session} />}
+        {session && !support && (sendsMessages(session) || hasNotices(session)) && (
+          <MessagingWatch key={`${session.tenantId ?? ''} ${userId}`} session={session} />
+        )}
         {/* Once the name is known: an image named "" fails axe (role-img-alt) while GET /me runs. */}
         {profile && <Avatar name={profile.name} size="sm" />}
       </header>
@@ -276,6 +298,7 @@ export function AppFrame({
                 <Icon name={item.icon} />
                 <span className="flex-1">{text(item.key)}</span>
                 {item.place === 'needsMoving' && <MovingCount count={moving.data ?? 0} />}
+                {item.place === 'messages' && session && <WaitingCount session={session} />}
               </Link>
             ))}
             <span className="flex-1" />

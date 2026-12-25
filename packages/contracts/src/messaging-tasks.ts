@@ -137,6 +137,10 @@ export const UnbookedFollowUp = z
   .object({
     visitId: z.uuid(),
     patient: TaskPatient,
+    /** «ملف 1042» and the phone, for booking and calling from the row; null in a support session. */
+    fileNumber: z.int().positive().nullable(),
+    phone: z.string().nullable(),
+    doctorId: z.uuid(),
     doctorName: z.string().nullable(),
     date: CalendarDate,
     /** Days past the date; below zero while it is still ahead. */

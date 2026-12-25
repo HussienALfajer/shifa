@@ -176,6 +176,18 @@ export const NarrowWithLogo: Story = {
   },
 };
 
+/** With the invitation to WhatsApp, for who never wrote to the clinic (A-09-06, `A09Papers`). */
+export const Invite: Story = {
+  args: {
+    ...BASE,
+    optIn: {
+      link: 'https://wa.me/963900000418?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83',
+      phone: '0900 000 418',
+      keyword: 'اشتراك',
+    },
+  },
+};
+
 /** A reprint. */
 export const Copy: Story = { args: { ...BASE, copyAt: '11:20' } };
 

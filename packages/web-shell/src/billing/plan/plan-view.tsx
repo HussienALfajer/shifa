@@ -4,9 +4,12 @@
 // installment called out (no fine, paid at today's rate), and the actions: «تعديل الخطة» for
 // `billing.charge`, «دفع القسط المتأخر» or «دفع القسط» with an open drawer.
 import { Badge, type BadgeTone, Button, Callout, DialogActions } from '@shifa/ui';
+import { joined } from '../../appointments/text.ts';
+import { useMessagingText } from '../../messaging/text.ts';
 import { amountText, equivalentsText } from '../invoice/view.ts';
 import type { Invoice } from '../invoice-data.ts';
 import { useBillingText } from '../text.ts';
+import { PlanRemindersBox, reminderNote } from './plan-reminders.tsx';
 
 const STATE = {
   paid: ['planStatePaid', 'success'],
@@ -19,6 +22,7 @@ const STATE = {
 const dayText = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 
 export function PlanView({
+  tenantId,
   inv,
   timeZone,
   canPay,
@@ -27,6 +31,7 @@ export function PlanView({
   onPay,
   onClose,
 }: {
+  tenantId: string;
   inv: Invoice;
   timeZone: string;
   canPay: boolean;
@@ -36,6 +41,7 @@ export function PlanView({
   onClose: () => void;
 }) {
   const text = useBillingText();
+  const messaging = useMessagingText();
   const plan = inv.plan;
   if (plan === null) return null;
   const late = plan.installments.findIndex((i) => i.state === 'overdue');
@@ -82,12 +88,16 @@ export function PlanView({
             key={i.id}
             name={text('planInstallmentN', { n: n + 1 })}
             date={dayText(i.dueDate)}
-            note={i.state === 'overdue' ? text('planLateDays', { count: i.overdueDays }) : ''}
+            note={joined(
+              i.state === 'overdue' ? text('planLateDays', { count: i.overdueDays }) : '',
+              reminderNote(messaging, i, timeZone),
+            )}
             state={i.state}
             amount={amountText(text, i.amount)}
           />
         ))}
       </ul>
+      <PlanRemindersBox tenantId={tenantId} inv={inv} plan={plan} mayChange={charge} />
       <DialogActions>
         {charge && (
           <Button variant="ghost" onClick={onEdit}>

@@ -54,7 +54,10 @@ import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
 import { SessionEndsNotice } from './idle-dialog.tsx';
 import { EventsPage } from './messaging/events-page.tsx';
+import { FollowUpsPage } from './messaging/follow-ups/follow-ups-page.tsx';
 import { PosterPage } from './messaging/poster-page.tsx';
+import { TasksPage } from './messaging/tasks/tasks-page.tsx';
+import { VerifyPhonePage } from './messaging/verify-phone/verify-phone-page.tsx';
 import { WhatsAppPage } from './messaging/whatsapp-page.tsx';
 import { ChartPage } from './patients/chart/chart-page.tsx';
 import { FieldsPage } from './patients/fields/fields-page.tsx';
@@ -314,6 +317,9 @@ export const shellPages: ShellPages = {
   whatsapp: WhatsAppPage,
   messagingEvents: EventsPage,
   messagingPoster: PosterPage,
+  messagingTasks: TasksPage,
+  messagingFollowUps: FollowUpsPage,
+  verifyPhone: VerifyPhonePage,
   schedulingHours: HoursPage,
   schedulingExceptions: ExceptionsPage,
   schedulingTypes: TypesPage,

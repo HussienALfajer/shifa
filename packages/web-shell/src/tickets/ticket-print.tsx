@@ -11,6 +11,7 @@
 
 import type { Ticket as ApiTicket } from '@shifa/contracts';
 import { Ticket, type TicketProps, ticketPrintCss } from '@shifa/ui';
+import { paperInvite } from '../messaging/paper-invite.ts';
 import { type PrintOptions, printPage } from '../print/print-page.tsx';
 
 export type { PrintOptions };
@@ -56,6 +57,7 @@ export function ticketView(ticket: ApiTicket, timeZone: string): TicketView {
     url: ticket.url,
     printedAt: `${printed.date} · ${printed.time}`,
     copyAt: ticket.copy ? printed.time : undefined,
+    optIn: paperInvite(ticket.optIn),
   };
 }
 
