@@ -52,14 +52,18 @@ class StoreOpener {
   /// «أعد المحاولة». At the third start in a row it will not open this file
   /// again, and an app that never opens is worse than one that asks the server
   /// again for what it kept.
-  Future<PatientStore> open() async {
+  ///
+  /// Without [repair] nothing is cleared, made or counted: whoever has no
+  /// screen leaves that to the next opening, and fails.
+  Future<PatientStore> open({bool repair = true}) async {
     Uint8List? key;
     try {
       key = await keys.read();
     } on StoreKeyUnreadable {
-      if (_countFailedStart() < startsBeforeClearing) rethrow;
+      if (!repair || _countFailedStart() < startsBeforeClearing) rethrow;
     }
-    if (_failedStarts.existsSync()) _failedStarts.deleteSync();
+    if (!repair && key == null) throw const StoreKeyUnreadable();
+    if (repair && _failedStarts.existsSync()) _failedStarts.deleteSync();
     if (key == null) return await _fresh();
     final store = _store(key);
     try {
@@ -67,7 +71,7 @@ class StoreOpener {
       return store;
     } on Object catch (error) {
       await store.close();
-      if (!_isUnreadable(error)) rethrow;
+      if (!repair || !_isUnreadable(error)) rethrow;
       return await _fresh();
     }
   }

@@ -46,7 +46,7 @@
   "@patientAppAllTimes": {
     "description": "patientApp.allTimes"
   },
-  "patientAppAllow": "فعّل التنبيهات",
+  "patientAppAllow": "شغّل الإشعارات",
   "@patientAppAllow": {
     "description": "patientApp.allow"
   },
@@ -289,6 +289,10 @@
   "@patientAppBirthDateExample": {
     "description": "patientApp.birthDateExample"
   },
+  "patientAppBirthDateMissing": "اكتب تاريخ الميلاد",
+  "@patientAppBirthDateMissing": {
+    "description": "patientApp.birthDateMissing"
+  },
   "patientAppBirthDateWrong": "هذا التاريخ غير موجود. اكتبه يوم/شهر/سنة",
   "@patientAppBirthDateWrong": {
     "description": "patientApp.birthDateWrong"
@@ -493,6 +497,10 @@
         "type": "String"
       }
     }
+  },
+  "patientAppBookedNumberLook": "افتح التطبيق لتتابع دورك من بيتك، فالإشعارات لا تصل إلى هذا الهاتف.",
+  "@patientAppBookedNumberLook": {
+    "description": "patientApp.bookedNumberLook"
   },
   "patientAppBookedNumberText": "ابقَ في بيتك، وننبّهك حين يقترب دورك.",
   "@patientAppBookedNumberText": {
@@ -1745,10 +1753,13 @@
   "@patientAppFemale": {
     "description": "patientApp.female"
   },
-  "patientAppFileClosedGrown": "{sex, select, f {صارت {name} بالغة، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.} other {صار {name} بالغًا، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.}}",
+  "patientAppFileClosedGrown": "{sex, select, f {بلغت {name} {age}، والموافقة صارت لها. ما زلت ترى مواعيدها وتحجز لها.} other {بلغ {name} {age}، والموافقة صارت له. ما زلت ترى مواعيده وتحجز له.}}",
   "@patientAppFileClosedGrown": {
     "description": "patientApp.fileClosedGrown",
     "placeholders": {
+      "age": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       },
@@ -1971,7 +1982,7 @@
   "@patientAppHomeOffTitle": {
     "description": "patientApp.homeOffTitle"
   },
-  "patientAppHomeOffTurnOn": "شغّلها",
+  "patientAppHomeOffTurnOn": "شغّل الإشعارات",
   "@patientAppHomeOffTurnOn": {
     "description": "patientApp.homeOffTurnOn"
   },
@@ -3210,7 +3221,7 @@
   "@patientAppNoticesLeaveSwitch": {
     "description": "patientApp.noticesLeaveSwitch"
   },
-  "patientAppNoticesNoneText": "ليس فيه خدمات Google. يصلك التذكير على واتساب، وتجد كل شيء هنا في التطبيق.",
+  "patientAppNoticesNoneText": "ليس فيه خدمات Google. يصلك التذكير على واتساب. تابع دورك من شاشة الدور في التطبيق، فلن يرن الهاتف.",
   "@patientAppNoticesNoneText": {
     "description": "patientApp.noticesNoneText"
   },
@@ -3905,6 +3916,22 @@
       }
     }
   },
+  "patientAppRemoveAppointment": "لـ{name} موعد {when}",
+  "@patientAppRemoveAppointment": {
+    "description": "patientApp.removeAppointment",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppRemoveAppointmentText": "يبقى محجوزًا في العيادة، ولا تراه هنا. ألغه أولًا إن لم تكن تريده.",
+  "@patientAppRemoveAppointmentText": {
+    "description": "patientApp.removeAppointmentText"
+  },
   "patientAppRemoveAppointments": "لـ{name} {count, plural, zero {مواعيد قادمة} one {موعد قادم} two {موعدان قادمان} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}}",
   "@patientAppRemoveAppointments": {
     "description": "patientApp.removeAppointments",
@@ -4361,6 +4388,10 @@
   "@patientAppShareIt": {
     "description": "patientApp.shareIt"
   },
+  "patientAppShareLocked": "ما كتبته عن الصحة مقفل بقفل هاتفك.",
+  "@patientAppShareLocked": {
+    "description": "patientApp.shareLocked"
+  },
   "patientAppShareMedicines": "أدوية: {items}",
   "@patientAppShareMedicines": {
     "description": "patientApp.shareMedicines",
@@ -4386,6 +4417,10 @@
   "patientAppShareNothing": "لا شيء",
   "@patientAppShareNothing": {
     "description": "patientApp.shareNothing"
+  },
+  "patientAppShareShow": "أظهره",
+  "@patientAppShareShow": {
+    "description": "patientApp.shareShow"
   },
   "patientAppShareTitle": "{who, select, self {أول حجز لك من التطبيق هنا} other {أول حجز لـ{name} من التطبيق هنا}}",
   "@patientAppShareTitle": {
@@ -4468,10 +4503,13 @@
       }
     }
   },
-  "patientAppSoonAdultTitle": "{sex, select, f {تصير {name} بالغة يوم {date}} other {يصير {name} بالغًا يوم {date}}}",
+  "patientAppSoonAdultTitle": "{sex, select, f {تبلغ {name} {age} يوم {date}} other {يبلغ {name} {age} يوم {date}}}",
   "@patientAppSoonAdultTitle": {
     "description": "patientApp.soonAdultTitle",
     "placeholders": {
+      "age": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       },
@@ -4661,6 +4699,10 @@
   "@patientAppToCalendar": {
     "description": "patientApp.toCalendar"
   },
+  "patientAppTurnAgain": "نداء ثانٍ",
+  "@patientAppTurnAgain": {
+    "description": "patientApp.turnAgain"
+  },
   "patientAppTurnAhead": "{who, select, self {أمامك} f {أمامها} other {أمامه}}",
   "@patientAppTurnAhead": {
     "description": "patientApp.turnAhead",
@@ -4669,6 +4711,10 @@
         "type": "String"
       }
     }
+  },
+  "patientAppTurnAheadLater": "يظهر عدد من ينتظر قبلك بعد وصولك.",
+  "@patientAppTurnAheadLater": {
+    "description": "patientApp.turnAheadLater"
   },
   "patientAppTurnBegins": "يبدأ {doctor} {time}. يتحرك الدور بعدها.",
   "@patientAppTurnBegins": {
@@ -4706,15 +4752,6 @@
   "patientAppTurnGo": "تفضّل إلى {room}",
   "@patientAppTurnGo": {
     "description": "patientApp.turnGo",
-    "placeholders": {
-      "room": {
-        "type": "String"
-      }
-    }
-  },
-  "patientAppTurnGoAgain": "نداء ثانٍ: تفضّل إلى {room}",
-  "@patientAppTurnGoAgain": {
-    "description": "patientApp.turnGoAgain",
     "placeholders": {
       "room": {
         "type": "String"
@@ -4865,6 +4902,14 @@
         "type": "String"
       }
     }
+  },
+  "patientAppTurnSilentText": "أبقِ هذه الشاشة أمامك، أو عد إليها كل قليل.",
+  "@patientAppTurnSilentText": {
+    "description": "patientApp.turnSilentText"
+  },
+  "patientAppTurnSilentTitle": "هذا الهاتف لا يرن حين يقترب الدور",
+  "@patientAppTurnSilentTitle": {
+    "description": "patientApp.turnSilentTitle"
   },
   "patientAppTurnStaleBand": "لا اتصال. قد يكون الدور تقدّم. اتصل بالعيادة إن كنت قريبًا من موعدك.",
   "@patientAppTurnStaleBand": {

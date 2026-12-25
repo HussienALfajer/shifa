@@ -135,7 +135,7 @@ class CodeHowTo extends StatelessWidget {
             children: [
               Say.quiet(
                 words.patientAppCodeByHand(
-                  phone: phoneText(code.platformPhone),
+                  phone: phoneAbroad(code.platformPhone),
                 ),
               ),
               Say.strong('«${code.phrase} ${ltr(code.code)}»'),

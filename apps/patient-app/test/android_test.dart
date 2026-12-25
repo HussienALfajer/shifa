@@ -37,7 +37,11 @@ void main() {
 
   test('the phone may ring, and a press on a notification is heard', () {
     final manifest = read('main/AndroidManifest.xml');
-    for (final name in ['POST_NOTIFICATIONS', 'FOREGROUND_SERVICE']) {
+    for (final name in [
+      'POST_NOTIFICATIONS',
+      'FOREGROUND_SERVICE',
+      'USE_BIOMETRIC',
+    ]) {
       expect(manifest, contains('android.permission.$name"'), reason: name);
     }
     for (final part in ['ActionBroadcastReceiver', 'ForegroundService']) {
@@ -53,6 +57,23 @@ void main() {
     // What Google shows by itself while the app sleeps rings on «مواعيد».
     expect(manifest, contains('default_notification_channel_id'));
     expect(manifest, contains('android:value="appointments"'));
+  });
+
+  test('nothing outside decides which screen opens', () {
+    final manifest = read('main/AndroidManifest.xml');
+    for (final (name, value) in [
+      ('flutter_deeplinking_enabled', 'false'),
+      ('firebase_messaging_auto_init_enabled', 'false'),
+    ]) {
+      expect(
+        manifest,
+        matches('android:name="$name"\\s+android:value="$value"'),
+        reason: name,
+      );
+    }
+    // Only the clinics of the site this build was given.
+    expect(manifest, contains(r'android:host="*.${siteHost}"'));
+    expect(manifest, contains('android:autoVerify="true"'));
   });
 
   test("the launch ground is the app's, light and dark", () {

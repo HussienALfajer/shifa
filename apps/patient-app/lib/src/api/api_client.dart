@@ -40,7 +40,8 @@ Dio buildDio({
                 options.headers[deviceHeader] = device;
               }
               if (credentials.authorization case final authorization?) {
-                options.headers[authorizationHeader] = authorization;
+                // Unless it is asked for a session that was left.
+                options.headers[authorizationHeader] ??= authorization;
               }
             }
             handler.next(options);
@@ -78,6 +79,12 @@ List<ApiSignal> _signalsOf(DioException error, ApiCredentials credentials) {
       const ServerReached(),
       SessionOver(reason),
     ],
+    // Its last day is over. Asked about another account, by its old number,
+    // it says nothing about this one.
+    RefusedError(code: 'account_erased')
+        when asked == credentials.authorization &&
+            !error.requestOptions.path.contains('recover') =>
+      const [ServerReached(), SessionOver(SessionEnd.ended)],
     RefusedError(code: 'being_deleted') => const [
       ServerReached(),
       AccountLeaving(),

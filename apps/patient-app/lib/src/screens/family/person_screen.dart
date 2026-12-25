@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
@@ -13,6 +14,7 @@ import 'package:patient_app/src/screens/loaded_view.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/sheets.dart';
+import 'package:patient_app/src/screens/when.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
@@ -57,6 +59,16 @@ class _PersonScreenState extends ConsumerState<PersonScreen> with Pressing {
     final sex = words.sexOf(person);
     final navigator = Navigator.of(context);
     final router = GoRouter.of(context);
+    // Which one, when it is one: the patient decides about that.
+    final one = person.appointments == 1
+        ? ref
+              .read(appointmentsProvider)
+              .value
+              ?.coming
+              .where((item) => item.personId == person.id)
+              .firstOrNull
+        : null;
+    final now = ref.read(nowProvider)();
     final yes = await confirmSheet(
       context,
       title: words.patientAppRemoveTitle(name: person.name.given),
@@ -65,21 +77,35 @@ class _PersonScreenState extends ConsumerState<PersonScreen> with Pressing {
           ShifaNotice(
             tone: ShifaStatusTone.warning,
             glyph: ShifaGlyphs.calendar,
-            title: words.patientAppRemoveAppointments(
-              name: person.name.given,
-              count: person.appointments,
-            ),
-            text: words.patientAppRemoveAppointmentsText,
+            title: one == null
+                ? words.patientAppRemoveAppointments(
+                    name: person.name.given,
+                    count: person.appointments,
+                  )
+                : words.patientAppRemoveAppointment(
+                    name: person.name.given,
+                    when: words.at(one.startsAt, now),
+                  ),
+            text: person.appointments == 1
+                ? words.patientAppRemoveAppointmentText
+                : words.patientAppRemoveAppointmentsText,
           ),
         Say.quiet(words.patientAppRemoveText(sex: sex)),
       ],
       confirm: words.patientAppRemoveConfirm(sex: sex),
       others: [
         if (person.appointments > 0)
-          MainButton.second(words.patientAppRemoveOpenAppointments, () {
-            navigator.pop(false);
-            router.go(Routes.appointments);
-          }),
+          MainButton.second(
+            one == null
+                ? words.patientAppRemoveOpenAppointments
+                : words.patientAppOpenAppointment,
+            () {
+              navigator.pop(false);
+              router.go(
+                one == null ? Routes.appointments : Routes.appointment(one.id),
+              );
+            },
+          ),
       ],
     );
     if (!yes || !mounted) return;
@@ -186,6 +212,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> with Pressing {
           title: words.patientAppSoonAdultTitle(
             sex: sex,
             name: name,
+            age: words.patientAppAge(count: 18),
             date: ltr(dateText(day)),
           ),
           text: words.patientAppSoonAdultText(sex: sex),
@@ -204,7 +231,11 @@ class _PersonScreenState extends ConsumerState<PersonScreen> with Pressing {
           glyph: ShifaGlyphs.lock,
           title: words.patientAppFileClosedTitle(sex: sex),
           text: grown
-              ? words.patientAppFileClosedGrown(sex: sex, name: name)
+              ? words.patientAppFileClosedGrown(
+                  sex: sex,
+                  name: name,
+                  age: words.patientAppAge(count: 18),
+                )
               : words.patientAppFileClosedText(sex: sex),
         ),
         MainButton(words.patientAppAskConsent(sex: sex), ask),

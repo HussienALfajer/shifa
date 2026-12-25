@@ -80,10 +80,11 @@ class AppGate extends Notifier<AppState> {
     PatientStore store;
     try {
       final opener = ref.read(storeOpenerProvider);
-      store = await opener.open();
+      final behind = ref.read(behindProvider);
+      store = await opener.open(repair: !behind);
       await ref.read(sessionProvider.notifier).load();
       if (!_signedIn && await store.meta(accountOpenName) != null) {
-        if (ref.read(behindProvider)) throw StateError('left to the opening');
+        if (behind) throw StateError('left to the opening');
         // The app was stopped while a session ended: its token is gone and
         // what it kept is not. It goes now.
         await opener.destroy(store);
@@ -240,8 +241,12 @@ class AppGate extends Notifier<AppState> {
       // Not waited for: a write on its way may take most of a minute, and the
       // papers must not outlive the session that long.
       if (queue != null) unawaited(queue.close());
-      await ref.read(sessionProvider.notifier).forget();
-      await opener.destroy(store);
+      try {
+        await ref.read(sessionProvider.notifier).forget();
+      } finally {
+        // Also when the keystore did not let the token go.
+        await opener.destroy(store);
+      }
       final fresh = await opener.open();
       await _use(
         fresh,

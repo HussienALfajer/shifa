@@ -46,6 +46,8 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
   String? wanted;
   return GoRouter(
     initialLocation: initialLocation ?? Routes.home,
+    // Never where another app says: only our own notices and links open one.
+    overridePlatformDefaultLocation: true,
     refreshListenable: entry,
     redirect: (context, state) {
       final at = state.matchedLocation;

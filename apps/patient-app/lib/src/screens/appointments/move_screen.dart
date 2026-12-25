@@ -58,7 +58,6 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Pressing {
     final messages = ref.read(messageProvider.notifier);
     final changes = ref.read(appointmentChangesProvider);
     final who = whoOf(ref.read(familyProvider).value, item);
-    final now = ref.read(nowProvider)();
     final done = await press(
       () async {
         final json = await ref
@@ -77,7 +76,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Pressing {
               words.patientAppMovedSay(
                 who: who,
                 name: item.givenName,
-                when: words.at(to, now),
+                when: words.exact(to),
               ),
             ),
           );
@@ -150,7 +149,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Pressing {
           MainButton(
             to == null
                 ? words.patientAppMovePick
-                : words.patientAppMoveTo(when: words.at(to, now)),
+                : words.patientAppMoveTo(when: words.exact(to)),
             to == null ? null : () => unawaited(_move(item, of, to)),
             busy: busy,
           ),

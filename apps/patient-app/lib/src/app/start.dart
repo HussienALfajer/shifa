@@ -15,7 +15,10 @@ final afterSignInProvider = NotifierProvider<AfterSignIn, String>(
 /// See [afterSignInProvider].
 class AfterSignIn extends Notifier<String> {
   @override
-  String build() => Routes.home;
+  String build() {
+    ref.watch(sessionsEndedProvider);
+    return Routes.home;
+  }
 
   /// Goes on at [location]; at the home without one.
   void goOnAt(String? location) => state = location ?? Routes.home;

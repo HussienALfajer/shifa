@@ -152,6 +152,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // In the last two (A-12-06) the owner approves a doctor's month and pays it
     // (clinic-web-a12-statements.spec.ts), and takes the clinic's data, then again once it is
     // suspended (clinic-web-a12-export.spec.ts).
+    // The patients of «عيادة رحلات مواعيد التطبيق» book and follow their turn in the app (A-11b-05,
+    // patient-app-a11b05.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -178,6 +180,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات إعدادات الصوت': 'multi_doctor',
       'عيادة رحلات الكشوف': 'multi_doctor',
       'عيادة رحلات التصدير': 'multi_doctor',
+      'عيادة رحلات مواعيد التطبيق': 'multi_doctor',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -213,6 +216,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات إعدادات الصوت',
       'عيادة رحلات الكشوف',
       'عيادة رحلات التصدير',
+      'عيادة رحلات مواعيد التطبيق',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();
@@ -276,7 +280,18 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const exportToken = new URL(exportAdmin.setupUrl).hash.slice(1);
+    // The A-11b-05 journeys' super admin: verifies the doctor, links the platform's number.
+    const turnsPhone = generatePhone(random, 'SY');
+    const turns = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: turnsPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const turnsToken = new URL(turns.setupUrl).hash.slice(1);
     return {
+      turnsAdmin: { phone: turnsPhone, token: turnsToken },
       messagingAdmin: { phone: messagingPhone, token: messagingToken },
       exportAdmin: { phone: exportPhone, token: exportToken },
       superAdmin: { phone: adminPhone, token: adminToken },

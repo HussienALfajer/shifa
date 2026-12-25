@@ -153,7 +153,7 @@ List<Widget> appointmentNotices(
     if (item.move case final move?)
       if (move.state == AppointmentState.waiting)
         note(
-          words.patientAppMoveAsked(when: words.at(move.startsAt, now)),
+          words.patientAppMoveAsked(when: words.exact(move.startsAt)),
           words.patientAppMoveAskedText(until: words.until(move.decideBy, now)),
           glyph: ShifaGlyphs.clock,
         )

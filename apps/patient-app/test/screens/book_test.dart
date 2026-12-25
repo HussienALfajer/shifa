@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/doctors.dart';
+import 'package:patient_app/src/app/phone_lock.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/search.dart';
 import 'package:patient_app/src/app/session.dart';
@@ -166,6 +167,25 @@ void main() {
       expect(app.count('POST', bookPath), 0);
       await press(tester, 'ثبّت دون مشاركة');
       expect(app.api.sent('POST', bookPath)['shareHealth'], false);
+    });
+
+    testWidgets('the answers stand behind the lock of the file', (
+      tester,
+    ) async {
+      final app = withAnswers({reviewPath: (200, review(share: true))});
+      await app.pump(tester, at: samerPage);
+      await tester.runAsync(
+        () =>
+            app.container.read(fileLockSettingProvider.notifier).turn(on: true),
+      );
+      await tap(toBooked)(tester, app);
+      expect(find.textContaining('مقفل'), findsOneWidget);
+      app.lock.opens = false;
+      await press(tester, 'أظهره');
+      expect(find.textContaining('مقفل'), findsOneWidget);
+      app.lock.opens = true;
+      await press(tester, 'أظهره');
+      expect(find.textContaining('مقفل'), findsNothing);
     });
 
     testWidgets('a taken time leads back to the times, with the nearest', (

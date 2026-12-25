@@ -57,6 +57,7 @@ class ShifaSegmented extends StatelessWidget {
                 child: _Segment(
                   label: item,
                   selected: i == selected,
+                  undecided: selected == null,
                   onPressed: () => onSelected(i),
                 ),
               ),
@@ -94,11 +95,15 @@ class _Segment extends StatelessWidget {
   const new({
     required this.label,
     required this.selected,
+    required this.undecided,
     required this.onPressed,
   });
 
   final String label;
   final bool selected;
+
+  /// Nothing is chosen yet: both are offered, neither looks switched off.
+  final bool undecided;
   final VoidCallback onPressed;
 
   @override
@@ -120,7 +125,7 @@ class _Segment extends StatelessWidget {
         ),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected
+          color: selected || undecided && !state.pressed
               ? c.bgSurface
               : state.pressed
               ? c.selectionSubtle
@@ -129,7 +134,7 @@ class _Segment extends StatelessWidget {
           border: Border.all(
             color: state.focused
                 ? c.borderFocus
-                : selected
+                : selected || undecided
                 ? c.borderStrong
                 : c.bgSurface.withValues(alpha: 0),
             width: state.focused
@@ -141,7 +146,7 @@ class _Segment extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: shifa.typography.paragraphData.copyWith(
-            color: selected ? c.textDefault : c.textMuted,
+            color: selected || undecided ? c.textDefault : c.textMuted,
             fontWeight: selected ? shifa.typography.titleSm.fontWeight : null,
           ),
         ),

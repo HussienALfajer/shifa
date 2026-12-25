@@ -13,7 +13,6 @@ import 'package:patient_app/src/data/appointments/appointment.dart';
 import 'package:patient_app/src/data/appointments/turn.dart';
 import 'package:patient_app/src/screens/appointments/appointment_words.dart';
 import 'package:patient_app/src/screens/appointments/book_again.dart';
-import 'package:patient_app/src/screens/appointments/visit_parts.dart';
 import 'package:patient_app/src/screens/doctor/doctor_parts.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/turn/turn_words.dart';
@@ -43,14 +42,12 @@ class TurnCalled extends ConsumerWidget {
     final change = ref.watch(
       waitingChangesProvider.select((all) => all.value?[item.id]),
     );
-    // A number given up while it was being called: that comes first.
-    if (change?.refused != null) {
-      return AppPage(
-        title: title,
-        foot: [if (phone != null) _call(words.patientAppCallClinic, ref)],
-        children: [ChangeNotice(change!)],
-      );
-    }
+    // A number given up while it was being called: where to go still comes
+    // first, with what became of the cancellation under it.
+    final refused = change?.refused == null ? null : change;
+    final called = calls.isEmpty
+        ? null
+        : words.patientAppTurnCalledAt(times: words.times(calls));
     return Column(
       children: [
         ShifaAppBar(
@@ -63,20 +60,31 @@ class TurnCalled extends ConsumerWidget {
         Expanded(
           child: ShifaCallView(
             number: turn.yours ?? item.number?.number,
-            title: calls.length > 1
-                ? words.patientAppTurnGoAgain(room: turn.room)
-                : words.patientAppTurnGo(room: turn.room),
+            again: calls.length > 1 ? words.patientAppTurnAgain : null,
+            title: words.patientAppTurnGo(room: turn.room),
             who: [
               item.givenName,
               if (words.roomOf(item, turn) != null) item.doctor.name,
             ].join(' · '),
-            detail: calls.isEmpty
-                ? null
-                : words.patientAppTurnCalledAt(times: words.times(calls)),
+            detail: [
+              if (refused != null) words.refusalOf(refused).$1,
+              ?called,
+            ].join(' · '),
           ),
         ),
-        if (phone != null)
-          PageFoot(children: [_call(words.patientAppCallClinic, ref)]),
+        if (phone != null || refused != null)
+          PageFoot(
+            children: [
+              if (refused != null)
+                MainButton(
+                  words.patientAppUnderstood,
+                  () => unawaited(
+                    ref.read(appointmentChangesProvider).acknowledge(refused),
+                  ),
+                ),
+              if (phone != null) _call(words.patientAppCallClinic, ref),
+            ],
+          ),
       ],
     );
   }

@@ -6,6 +6,7 @@ import 'package:patient_app/src/api/turn_socket.dart';
 import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/data/appointments/turn.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
 
@@ -35,6 +36,17 @@ class TurnNotifier extends CachedNotifier<Turn> {
 
   @override
   Future<Json> ask() => ref.read(appointmentsRepositoryProvider).turn(id);
+
+  /// Only of today: a turn kept yesterday says nothing any more.
+  @override
+  Future<StoredDoc?> kept(PatientStore store) async {
+    final doc = await super.kept(store);
+    return doc != null && isToday(doc, ref.read(nowProvider)()) ? doc : null;
+  }
+
+  /// Whether [doc] was kept on the clinic's day of [now].
+  static bool isToday(StoredDoc doc, DateTime now) =>
+      clinicDayKey(clinicTime(doc.savedAt)) == clinicDayKey(clinicTime(now));
 
   @override
   Turn read(Json json) => Turn.fromJson(json);
@@ -70,11 +82,30 @@ class LiveTurns extends Notifier<bool> {
   StreamSubscription<void>? _signals;
   bool _opening = false;
 
+  /// The turns some screen shows; the channel carries those of the moment it
+  /// was opened, so a new one asks for another.
+  final _shown = <String>{};
+
   @override
   bool build() {
     ref.onDispose(_close);
     unawaited(Future.microtask(open));
     return false;
+  }
+
+  /// Some screen shows the turns of [appointments].
+  void follow(Iterable<String> appointments) {
+    final fresh = appointments.where((id) => !_shown.contains(id)).toList();
+    if (fresh.isEmpty) return;
+    _shown.addAll(fresh);
+    // One that is being opened is asked for after they were.
+    if (_socket != null) unawaited(_openAnew());
+  }
+
+  Future<void> _openAnew() async {
+    _close();
+    _down();
+    await open();
   }
 
   /// Opens it unless it is open. Without the service, without a turn today or

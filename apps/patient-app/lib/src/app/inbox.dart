@@ -34,7 +34,7 @@ class InboxNotifier extends CachedNotifier<InboxPage> {
   Future<void> readLine([String? id]) async {
     await ref.read(inboxRepositoryProvider).read(id == null ? null : [id]);
     if (!ref.mounted) return;
-    ref.read(homeProvider.notifier).refresh().ignore();
-    await refresh();
+    ref.read(homeProvider.notifier).again().ignore();
+    await again();
   }
 }

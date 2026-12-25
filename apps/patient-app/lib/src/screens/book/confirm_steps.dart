@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/family.dart';
+import 'package:patient_app/src/app/file_lock.dart';
+import 'package:patient_app/src/app/phone_lock.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/data/booking/booking_repository.dart';
@@ -178,8 +180,6 @@ class _ReviewStepState extends ConsumerState<ReviewStep> with Pressing {
           ),
       ],
       children: [
-        const BookSummary(),
-        if (failed) _Failed(stop),
         if (soon && !failed)
           ShifaNotice(
             tone: ShifaStatusTone.warning,
@@ -187,6 +187,8 @@ class _ReviewStepState extends ConsumerState<ReviewStep> with Pressing {
             title: words.patientAppSoonTitle(count: left.inSeconds),
             text: words.patientAppSoonText,
           ),
+        const BookSummary(),
+        if (failed) _Failed(stop),
         if (!failed) _Facts(review, byNumber: byNumber),
       ],
     );
@@ -278,6 +280,12 @@ class ShareStep extends ConsumerStatefulWidget {
 }
 
 class _ShareStepState extends ConsumerState<ShareStep> with Pressing {
+  Future<void> _unlock() async {
+    final lock = ref.read(phoneLockProvider);
+    if (!await lock.unlock(context.words.patientAppLockProve)) return;
+    if (mounted) ref.read(fileLockProvider.notifier).unlock();
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -287,6 +295,11 @@ class _ShareStepState extends ConsumerState<ShareStep> with Pressing {
     final said = state.said!;
     String items(List<String> said) =>
         said.isEmpty ? words.patientAppShareNothing : said.join('، ');
+    // Health answers stand behind the lock of «ملفي» here too (criterion 42);
+    // the question itself does not need them.
+    final closed =
+        (ref.watch(fileLockSettingProvider) ?? true) &&
+        ref.watch(fileLockProvider);
     void go(String name, {required bool share}) => unawaited(
       press(name: name, () => booking.confirmSharing(share: share)),
     );
@@ -308,32 +321,36 @@ class _ShareStepState extends ConsumerState<ShareStep> with Pressing {
         if (state.stop case final FailedStop stop) _Failed(stop),
         Say.heading(words.patientAppShareTitle(who: whom.key, name: whom.name)),
         Say(words.patientAppShareAsk(who: whom.key, name: whom.name)),
-        ShifaCard(
-          child: ShifaFacts(
-            facts: [
-              if (said.allergies case final said?)
-                ShifaFact(
-                  ShifaGlyphs.warning,
-                  words.patientAppShareAllergies(items: items(said)),
-                ),
-              if (said.chronic case final said?)
-                ShifaFact(
-                  ShifaGlyphs.stethoscope,
-                  words.patientAppShareChronic(items: items(said)),
-                ),
-              if (said.medicines case final said?)
-                ShifaFact(
-                  ShifaGlyphs.medicines,
-                  words.patientAppShareMedicines(items: items(said)),
-                ),
-              if (said.blood case final group?)
-                ShifaFact(
-                  ShifaGlyphs.drop,
-                  words.patientAppShareBlood(group: '\u2066$group\u2069'),
-                ),
-            ],
+        if (closed) ...[
+          Say.quiet(words.patientAppShareLocked),
+          MainButton.light(words.patientAppShareShow, _unlock),
+        ] else
+          ShifaCard(
+            child: ShifaFacts(
+              facts: [
+                if (said.allergies case final said?)
+                  ShifaFact(
+                    ShifaGlyphs.warning,
+                    words.patientAppShareAllergies(items: items(said)),
+                  ),
+                if (said.chronic case final said?)
+                  ShifaFact(
+                    ShifaGlyphs.stethoscope,
+                    words.patientAppShareChronic(items: items(said)),
+                  ),
+                if (said.medicines case final said?)
+                  ShifaFact(
+                    ShifaGlyphs.medicines,
+                    words.patientAppShareMedicines(items: items(said)),
+                  ),
+                if (said.blood case final group?)
+                  ShifaFact(
+                    ShifaGlyphs.drop,
+                    words.patientAppShareBlood(group: '\u2066$group\u2069'),
+                  ),
+              ],
+            ),
           ),
-        ),
         Say.small(words.patientAppShareNote(who: whom.key)),
       ],
     );

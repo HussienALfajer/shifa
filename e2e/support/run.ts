@@ -31,6 +31,8 @@ export interface Seeded {
   packsAdmin: SeededPerson;
   /** A twelfth super admin, for the A-12-06 export journey: suspends its clinic. */
   exportAdmin: SeededPerson;
+  /** The A-11b-05 journeys': verifies the doctor, links the platform's number. */
+  turnsAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 

@@ -1,7 +1,11 @@
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/cached.dart';
+import 'package:patient_app/src/app/inbox.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/turn.dart';
+import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
@@ -79,6 +83,37 @@ class FamilyNotifier extends CachedNotifier<Family> {
 
   @override
   Family read(Json json) => Family.of(api.PersonList.fromJson(json));
+
+  /// What the phone keeps of the whole family at once: with one person or one
+  /// chart less, it goes and is asked for again.
+  static const List<String> _ofAll = [
+    'home',
+    AppointmentsNotifier.keptAs,
+    SavedAppointment.kind,
+    TurnNotifier.keptAs,
+    InboxNotifier.keptAs,
+  ];
+
+  @override
+  Future<void> keep(PatientStore store, Json json) async {
+    final before = await keptIn(store);
+    final now = read(json);
+    final less = before?.people.any(
+      (person) =>
+          _gone(PersonPart(person.id), now) ||
+          person.links.any(
+            (link) =>
+                link.file == FileAccess.open &&
+                _gone(LinkPart(personId: person.id, linkId: link.id), now),
+          ),
+    );
+    if (less ?? false) {
+      for (final kind in _ofAll) {
+        await store.replaceDocs(const AccountPart(), kind, const {});
+      }
+    }
+    await super.keep(store, json);
+  }
 
   @override
   Future<void> answered(Family value, PatientStore store) async {

@@ -68,7 +68,7 @@ class ShifaTurnCard extends StatelessWidget {
   /// The number inside; null before the first call.
   final int? now;
 
-  /// How many are before me; null when it is not known.
+  /// How many are before me; null leaves it out.
   final int? ahead;
 
   /// How the turn stands: «الدور يتحرك», or «كما كان 09:12» offline.
@@ -125,7 +125,8 @@ class ShifaTurnCard extends StatelessWidget {
                 value: '${now ?? labels.notStarted}',
                 mine: false,
               ),
-              (label: labels.ahead, value: '${ahead ?? unknown}', mine: false),
+              if (ahead case final ahead?)
+                (label: labels.ahead, value: '$ahead', mine: false),
             ],
           ),
           Wrap(
@@ -171,7 +172,7 @@ class ShifaTurnView extends StatelessWidget {
   /// The number inside; null before the first call.
   final int? now;
 
-  /// How many are before me; null hides the track.
+  /// How many are before me; null leaves it out, and the track.
   final int? ahead;
 
   /// How the turn stands.
@@ -227,16 +228,10 @@ class ShifaTurnView extends StatelessWidget {
                   value: '${now ?? labels.notStarted}',
                   mine: false,
                 ),
-                (
-                  label: labels.ahead,
-                  value: '${ahead ?? ShifaTurnCard.unknown}',
-                  mine: false,
-                ),
-                (
-                  label: labels.expected,
-                  value: expected ?? ShifaTurnCard.unknown,
-                  mine: false,
-                ),
+                if (ahead != null)
+                  (label: labels.ahead, value: '$ahead', mine: false),
+                if (expected case final expected?)
+                  (label: labels.expected, value: expected, mine: false),
               ],
             ),
             if (note != null)

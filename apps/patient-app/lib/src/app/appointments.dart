@@ -55,6 +55,20 @@ class HomeNotifier extends CachedNotifier<HomeNow> {
   @override
   Future<Json> ask() => ref.read(appointmentsRepositoryProvider).home();
 
+  /// The turns of an earlier day are over.
+  @override
+  Future<StoredDoc?> kept(PatientStore store) async {
+    final doc = await super.kept(store);
+    if (doc == null || TurnNotifier.isToday(doc, ref.read(nowProvider)())) {
+      return doc;
+    }
+    return StoredDoc(
+      id: doc.id,
+      body: {...doc.body, 'turns': const <Object?>[]},
+      savedAt: doc.savedAt,
+    );
+  }
+
   @override
   HomeNow read(Json json) => HomeNow.fromJson(json);
 }
@@ -103,6 +117,7 @@ class AppointmentsNotifier extends CachedNotifier<AppointmentList> {
             ].join(' · '),
             place: '${item.place.clinic} · ${item.place.branch}',
             status: status,
+            phone: item.place.phone,
           ).toJson(),
     });
     final coming = {for (final item in value.coming) item.id};

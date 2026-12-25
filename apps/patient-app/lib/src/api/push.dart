@@ -12,13 +12,44 @@ class Push {
   /// Of [data].
   const new(this.data);
 
-  /// As the push service delivers it: anything that is not text is dropped.
-  factory of(Map<String, Object?> data, {String? title, String? text}) => Push({
-    for (final MapEntry(:key, :value) in data.entries)
-      if (value is String) key: value,
-    'title': ?title,
-    'text': ?text,
+  /// Of what came from outside the app: Android hands it over from the push
+  /// service or from a press, and another app could write such a press. Only
+  /// what is known passes, and only in its own form.
+  factory of(Map<String, Object?> data) => Push({
+    for (final MapEntry(:key, value: form) in _forms.entries)
+      if (data[key] case final String value
+          when form == null || form.hasMatch(value))
+        key: value,
   });
+
+  static final _id = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+  static final _word = RegExp(r'^[a-z0-9][a-z0-9_-]{0,62}$');
+  static final _time = RegExp(r'^\d{4}-\d\d-\d\dT[\d:.]{5,16}Z$');
+
+  /// What a push carries.
+  static final _sent = <String, RegExp>{
+    'event': _word,
+    'messageId': _id,
+    'appointmentId': _id,
+    'paperId': _id,
+    'updatedAt': _time,
+  };
+
+  /// What a notice of ours carries: also the words of it, and what its
+  /// buttons need.
+  static final _forms = <String, RegExp?>{
+    ..._sent,
+    'title': null,
+    'text': null,
+    'name': null,
+    'personId': _id,
+    'command': _id,
+    'until': _time,
+    'again': _word,
+    'clinic': _word,
+    'doctor': _word,
+    'branch': _word,
+  };
 
   /// Everything in it.
   final Map<String, String> data;
@@ -164,8 +195,8 @@ class FirebasePush implements PushService {
 }
 
 /// What [message] says.
-Push pushOf(RemoteMessage message) => Push.of(
-  message.data,
-  title: message.notification?.title,
-  text: message.notification?.body,
-);
+Push pushOf(RemoteMessage message) => Push.of({
+  for (final key in Push._sent.keys) key: message.data[key],
+  'title': message.notification?.title,
+  'text': message.notification?.body,
+});

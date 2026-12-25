@@ -11,12 +11,16 @@ class ShifaCallView extends StatelessWidget {
     required this.number,
     required this.title,
     required this.who,
+    this.again,
     this.detail,
     super.key,
   });
 
   /// My number; null of a call without one.
   final int? number;
+
+  /// Above [title], when it is not the first call: «نداء ثانٍ».
+  final String? again;
 
   /// What to do: «تفضّل إلى العيادة 2».
   final String title;
@@ -34,6 +38,21 @@ class ShifaCallView extends StatelessWidget {
     final on = shifa.colors.brandOnPrimary;
     final body = shifa.typography.paragraphMd.copyWith(color: on);
     final detail = this.detail;
+    // Where to go is what the call is for: with large text it stands first
+    // and the ring gives it the room.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final where = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (again case final again?)
+          Text(again, textAlign: TextAlign.center, style: body),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: shifa.typography.callTitle.copyWith(color: on),
+        ),
+      ],
+    );
     return ColoredBox(
       color: shifa.colors.brandPrimary,
       child: LayoutBuilder(
@@ -45,7 +64,7 @@ class ShifaCallView extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsetsDirectional.symmetric(
-                vertical: spacing.space6,
+                vertical: large ? spacing.space4 : spacing.space6,
                 horizontal: spacing.space5,
               ),
               child: MergeSemantics(
@@ -54,16 +73,16 @@ class ShifaCallView extends StatelessWidget {
                   liveRegion: true,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: spacing.space5,
+                    spacing: large ? spacing.space3 : spacing.space5,
                     children: [
+                      if (large) where,
                       Text(who, textAlign: TextAlign.center, style: body),
                       if (number case final number?)
-                        ShifaCallRing(number: number),
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: shifa.typography.callTitle.copyWith(color: on),
-                      ),
+                        ShifaCallRing(
+                          number: number,
+                          size: ShifaCallRing.diameter / (large ? 2 : 1),
+                        ),
+                      if (!large) where,
                       if (detail != null)
                         Text(detail, textAlign: TextAlign.center, style: body),
                     ],

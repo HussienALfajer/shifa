@@ -71,6 +71,7 @@ class Booking extends Notifier<BookingState> {
 
   @override
   BookingState build() {
+    ref.watch(sessionsEndedProvider);
     ref.listen(sessionProvider, (_, session) {
       if (session == SessionState.open && state.step == BookStep.signIn) {
         state = state.but(step: BookStep.who, personId: _whom);

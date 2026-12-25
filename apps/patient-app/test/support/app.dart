@@ -10,14 +10,17 @@ import 'package:patient_app/src/api/connection.dart';
 import 'package:patient_app/src/api/turn_socket.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/environment.dart';
+import 'package:patient_app/src/app/links.dart';
 import 'package:patient_app/src/app/patient_app.dart';
 import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/phone_lock.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/app/turn.dart';
+import 'package:patient_app/src/core/ids.dart';
 import 'package:patient_app/src/data/devices/devices.dart';
 import 'package:patient_app/src/data/pending/pending_queue.dart';
+import 'package:patient_app/src/notices/behind.dart';
 import 'package:patient_app/src/screens/turn/scanner.dart';
 
 import 'device.dart';
@@ -140,6 +143,12 @@ class FakePhone implements Phone {
     return true;
   }
 
+  /// How often it was told to erase the pushes that came.
+  int pushesForgotten = 0;
+
+  @override
+  Future<void> forgetPushes() async => pushesForgotten += 1;
+
   @override
   Future<bool> openSettings() async {
     opened.add('settings');
@@ -236,6 +245,7 @@ class TestApp {
   final push = FakePush();
   final tray = FakeTray();
   final lock = FakeLock();
+  final links = FakeLinks();
 
   /// The queue's handlers in place of the app's own.
   final Map<String, PendingHandler>? handlers;
@@ -258,6 +268,7 @@ class TestApp {
       pushServiceProvider.overrideWithValue(push),
       noticeTrayProvider.overrideWithValue(tray),
       phoneLockProvider.overrideWithValue(lock),
+      siteLinksProvider.overrideWithValue(links),
       if (handlers case final handlers?)
         pendingHandlersProvider.overrideWithValue(handlers),
     ],
@@ -266,6 +277,11 @@ class TestApp {
   void _start() {
     container.read(dioProvider).httpClientAdapter = api;
     addTearDown(container.dispose);
+    tray.behind = (act, about) => doBehind(container.read, {
+      ...about.data,
+      'work': act,
+      'commandNow': newId(),
+    });
   }
 
   /// Starts without a screen, until the gate has decided.

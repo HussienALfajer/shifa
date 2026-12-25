@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/api/notice_tag.dart';
 import 'package:patient_app/src/api/notice_tray.dart';
 import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/appointment_changes.dart';
 import 'package:patient_app/src/app/appointments.dart';
-import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/app/this_phone.dart';
 import 'package:patient_app/src/notices/notices.dart';
@@ -28,6 +29,11 @@ class NoticePresses {
 
   /// The cancellation that counts down now, of all that do in this process.
   static String? _counting;
+
+  /// The appointments whose cancellation counts down, each by its command: a
+  /// second press asks for nothing more. Of the process, as every press comes
+  /// in a container of its own.
+  static final _cancelling = <String, String>{};
 
   NoticeTray get _tray => _ref.read(noticeTrayProvider);
   AppointmentChanges get _changes => _ref.read(appointmentChangesProvider);
@@ -62,11 +68,27 @@ class NoticePresses {
     Push about,
     String command,
   ) async {
+    if (_cancelling.containsKey(id)) return;
+    _cancelling[id] = command;
+    try {
+      // Also one that waits for a connection, or that the app asked for.
+      if (await _changes.waits(Change.cancel, id)) return;
+      await _countDown(id, updatedAt, about, command);
+    } finally {
+      if (_cancelling[id] == command) _cancelling.remove(id);
+    }
+  }
+
+  Future<void> _countDown(
+    String id,
+    DateTime updatedAt,
+    Push about,
+    String command,
+  ) async {
     final words = Notices.words;
     _counting = command;
     await _tray.count(
       Notice(
-        tag: command,
         title: words.patientAppNoticeCancelling(
           named: _named(about),
           name: _name(about),
@@ -79,7 +101,7 @@ class NoticePresses {
         stays: true,
       ),
     );
-    if (about.messageId case final tag?) await _tray.remove(tag);
+    await _tray.remove(NoticeTag.of(about));
     await _changes.add(
       Change.cancel,
       id: id,
@@ -100,18 +122,20 @@ class NoticePresses {
 
   Future<void> _undo(Push about) async {
     final command = about.data['command'];
+    final id = about.appointmentId!;
     if (command == null || !await _changes.takeBackCommand(command)) return;
+    // «تراجع» means that it stays, however often it was asked for.
+    await _changes.takeBackAll(Change.cancel, id);
+    if (_cancelling[id] == command) _cancelling.remove(id);
     if (_counting == command) _counting = null;
     await _tray.uncount();
-    final tag = about.messageId;
-    if (tag == null) return;
     await _tray.show(
       Notice(
-        tag: tag,
         title: about.title ?? '',
         text: about.text ?? '',
         about: Push({...about.data}..remove('command')),
         buttons: Notices.reminderButtons,
+        lasts: _left(about),
         quiet: true,
       ),
     );
@@ -143,15 +167,16 @@ class NoticePresses {
       ChangeRefused(:final code) => words.refusalWords(change, code),
     };
     final again = came is ChangeDone && !confirm;
+    if (_ref.read(sessionProvider) != SessionState.open) return;
     await _tray.show(
       Notice(
-        tag: about.messageId ?? about.appointmentId!,
         title: title,
         text: text ?? '',
         about: Push({
           ...about.data,
-          if (again) 'to': await _doctorOf(about.appointmentId!),
+          if (again) ...await _doctorOf(about.appointmentId!),
         }),
+        lasts: _left(about),
         buttons: [
           if (again)
             NoticeButton.open(words.patientAppNoticeBookAgain)
@@ -163,17 +188,24 @@ class NoticePresses {
     );
   }
 
-  /// The doctor's page, to book again; the search without one.
-  Future<String> _doctorOf(String id) async {
+  /// What is left of the time the notice was to stand.
+  Duration? _left(Push about) => Notices.lastsUntil(
+    DateTime.tryParse(about.data['until'] ?? ''),
+    _ref.read(nowProvider)(),
+  );
+
+  /// The doctor it was with, to book again; the search without one.
+  Future<Map<String, String>> _doctorOf(String id) async {
     final store = _ref.read(appGateProvider).store;
     final item = store == null ? null : await keptAppointment(store, id);
     return switch ((item?.place.clinicAddress, item?.doctor.slug)) {
-      (final address?, final slug?) => Routes.doctor(
-        address,
-        slug,
-        branch: item!.place.branchSlug,
-      ),
-      _ => Routes.search,
+      (final address?, final slug?) => {
+        'again': 'yes',
+        'clinic': address,
+        'doctor': slug,
+        'branch': ?item!.place.branchSlug,
+      },
+      _ => const {'again': 'yes'},
     };
   }
 

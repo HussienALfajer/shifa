@@ -34,7 +34,12 @@ class PhoneLock(private val activity: Activity) {
         waiting = result
         // The prompt that takes the code too is whole from Android 11; before it, the system's own
         // screen asks.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ask(reason) else askOnItsScreen(reason)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ask(reason) else askOnItsScreen(reason)
+        } catch (_: RuntimeException) {
+            // Whatever the phone refuses, the file stays closed and the app goes on.
+            answer(false)
+        }
     }
 
     private fun ask(reason: String) {
