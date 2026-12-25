@@ -25,7 +25,7 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ChartHashKey } from '../identity/index.ts';
-import { linkTriesOver, phoneChanged } from './account-links.ts';
+import { identityChanged, linkTriesOver, phoneChanged } from './account-links.ts';
 import { birthOf, damascusToday } from './birth.ts';
 import { audit, EDITABLE, type Editable, editOf } from './chart-input.ts';
 import {
@@ -192,9 +192,9 @@ export class PatientsService {
           .returning();
         if (!row) throw new NotFoundException();
         if (namesChanged(current, next)) await writeNameKey(tx, row);
-        if (row.contactPhone !== current.contactPhone) {
-          await phoneChanged(tx, { scope, requestId, now: at }, id);
-        }
+        const actor = { scope, requestId, now: at };
+        await identityChanged(tx, actor, current, row);
+        if (row.contactPhone !== current.contactPhone) await phoneChanged(tx, actor, id);
         // What somebody typed is compared with the chart as it is now.
         if (changed.some((key) => key === 'birthDate' || key === 'sex' || key === 'contactPhone')) {
           await linkTriesOver(tx, id);

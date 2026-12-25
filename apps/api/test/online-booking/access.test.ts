@@ -154,7 +154,8 @@ describe('the chart a booking made (criterion 40)', () => {
     };
     const change = {
       expectedUpdatedAt: updatedAt,
-      familyName: 'المختلف',
+      // Of somebody else: a phone alone would leave the holder's open file linked (A-11b-04).
+      givenName: 'المختلفة',
       contactPhone: w.world.phone(),
     };
     ok(await patch(w.app, `/patients/${old.id}`, change, w.owner));

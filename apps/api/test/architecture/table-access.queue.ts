@@ -29,6 +29,8 @@ export const QUEUE_OWNED: readonly string[] = [
   'queueVoiceRoom',
   'queueVoiceScreen',
   'queueCallResult',
+  // A-11b-04: how near each account is told of its turn
+  'turnAlert',
   'auditEvent',
 ];
 

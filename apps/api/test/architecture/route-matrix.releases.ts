@@ -10,8 +10,9 @@ export const RELEASE_ROWS: Matrix = {
   // `clinical.release`: the doctor by role
   'POST /clinical/visits/:id/release/draft': noteWriters,
   'PUT /clinical/visits/:id/release/summary': noteWriters,
-  'POST /clinical/visits/:id/release/summary/withdraw': noteWriters,
-  'PUT /clinical/documents/:id/release': noteWriters,
+  // and the owner, only to take back what a doctor cannot any more (OD-293)
+  'POST /clinical/visits/:id/release/summary/withdraw': { ...noteWriters, owner: 404 },
+  'PUT /clinical/documents/:id/release': { ...noteWriters, owner: 404 },
   'PUT /clinical/attachments/:id/release': noteWriters,
   'GET /settings/patient-app': { ...ownerOnly, owner: 200 },
   'PUT /settings/patient-app': { ...ownerOnly, owner: 409 },

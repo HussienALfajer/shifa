@@ -96,7 +96,7 @@ describe('the summary, then the booking (criteria 16, 20, 21)', () => {
       doctor: review.doctor,
       startsAt: review.startsAt,
       changeUntil: review.changeUntil,
-      allowed: ['move', 'cancel'],
+      allowed: ['move', 'cancel', 'confirm', 'follow'],
       movesLeft: 3,
       endedBy: null,
       move: null,
@@ -225,7 +225,10 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
   it('a chart that got another phone is not theirs any more: a new one, and never a word', async () => {
     const p = await w.patient();
     const name = { given: 'غصون', father: 'وليد', family: 'المختبر' };
-    const first = await booked(w, p, slot('09:10', day(1)), { person: somebody(0, { name }) });
+    // Another adult's: the holder's own open file would stay linked (A-11b-04, links.test.ts).
+    const whom = { person: somebody(1, { name }) };
+    const by = { booker: 'سعاد التجريبي' };
+    const first = await booked(w, p, slot('09:10', day(1)), whom, by);
     const { patientId } = await rowOf(first.id);
     const { updatedAt } = await chartOf(patientId);
     const contactPhone = w.world.phone();
@@ -237,8 +240,8 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
         w.owner,
       ),
     );
-    const next = await booked(w, p, slot('09:10', day(2)), sameAs(first));
-    const chart = (await rowOf(next.id)).patientId;
+    const next = await booked(w, p, slot('09:10', day(2)), sameAs(first), by);
+    const chart =(await rowOf(next.id)).patientId;
     expect(chart).not.toBe(patientId);
     expect(next.state).toBe('confirmed');
     const links = await db().select().from(chartLink).where(eq(chartLink.accountId, p.accountId));

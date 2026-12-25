@@ -47,6 +47,14 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the public site finds a clinic by its published address only through lookupPublicClinic (public columns alone), before any clinic is known (A-11a-02)',
     'online-booking/request-sweep.ts':
       'the sweep of requests nobody answered (A-11a-04) learns which clinics are due only through the online_requests_due SECURITY DEFINER function (ids, never tenant rows)',
+    'public-page/doctor-index.ts':
+      'the index of listed doctors (A-11b-04) learns which published clinics are old in it: ids from the published copies alone',
+    'patient-app/doctor-search.service.ts':
+      'the search over all clinics (A-11b criterion 13) reads published_doctor alone, what each clinic’s page shows a stranger',
+    'patient-app/favourites.service.ts':
+      'a kept doctor’s clinic is found by its published address only through lookupPublicClinic, and shown from published_doctor (A-11b criterion 60)',
+    'patient-app/news-sender.ts':
+      'the sender of the app’s news (A-11b-04) learns which clinics have some only through the app_clinics_due SECURITY DEFINER function (ids, never tenant rows)',
   },
   publicScope: {
     'online-booking/holds.service.ts':
@@ -61,6 +69,10 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'the count of a visit, the one write a stranger causes; every read runs in the read-only scope copies.service.ts found (A-11a-02)',
     'public-page/my-profile.service.ts':
       'a doctor’s agreement in another of their clinics, found among their own active doctor memberships first (A-11a criterion 47)',
+    'public-page/doctor-index.ts':
+      'writes the rows of the clinic whose published copy it read, and reads its branches’ places (A-11b-04)',
+    'patient-app/favourites.service.ts':
+      'READ ONLY: which listed doctor a published address means (A-11b criterion 60)',
   },
   withTenant: {
     'identity/support-sessions.ts':
@@ -113,6 +125,15 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
       'reading an appointment that the database, under the patient’s own login, says is the account’s',
     'online-booking/my-changes.service.ts': 'cancelling and moving it, after the same check',
     'online-booking/request-sweep.ts': 'the clinics online_requests_due names, as the system',
+    'online-booking/my-turns.service.ts':
+      'the turn of an appointment the database, under the patient’s own login, says is the account’s (A-11b 16)',
+    'patient-app/link-books.ts':
+      'the account’s links in the clinics that its own login names; what a file holds is read only through an open one (A-11b 7 to 11)',
+    'patient-app/news-sender.ts': 'the clinics app_clinics_due names, as the system (A-11b 28)',
+    'patient-app/account-endings.ts':
+      'counting what is ahead in the clinics its own login names, before a deletion (A-11b 51)',
+    'patient-app/account-eraser.ts':
+      'the clinics of an account whose fourteen days are over, as the system (A-11b criterion 6)',
   },
   withScope: {
     'identity/setup-links.service.ts': 'with linkScope()',

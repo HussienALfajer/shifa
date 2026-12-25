@@ -98,7 +98,7 @@ export const patientRecoveryStart = defineContract({
   path: '/patient/account/recovery',
   summary: 'Ask for the account another number of mine opened; the answer never says if there is one',
   request: { body: AccountRecoveryRequest },
-  // 400 a phone that is none; 409 `not_empty`: this account names somebody or booked already;
+  // 400 a phone that is none; 409 `account_in_use`: this account names somebody or booked already;
   // 409 `claim_stopped`.
   responses: { 201: AccountRecovery, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
@@ -123,7 +123,7 @@ export const patientAccountRestore = defineContract({
   path: '/patient/account/restore',
   summary: 'Keep an account that is being deleted; what was cancelled stays cancelled',
   request: { body: PatientCommand },
-  // 410 `gone`: erased. Until this, every other route of the account answers 409 `being_deleted`.
+  // 410 `account_erased`. Until this, every other route of the account answers 409 `being_deleted`.
   responses: { 200: PatientSession, 410: ErrorEnvelope },
 });
 

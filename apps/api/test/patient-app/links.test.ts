@@ -459,6 +459,16 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
     // The chart is on the number no more: nobody else finds it.
     expect(await app.found()).toEqual([]);
   });
+
+  it('a chart corrected to somebody else shows its papers no more; a family name changes nothing', async () => {
+    for (const other of [{ givenName: 'هناء' }, { birthDate: '1990-05-05' }, { sex: 'male' }]) {
+      const { app, chart } = await withOwnChart(w);
+      const same = await corrected(w, chart, { familyName: 'المجرّبة' });
+      expect((await app.persons())[0]?.links).toMatchObject([{ file: 'open' }]);
+      await corrected(w, same, other);
+      expect((await app.persons())[0]?.links).toMatchObject([{ file: 'closed', why: null }]);
+    }
+  });
 });
 
 describe('a clinic among others (criterion 71)', () => {

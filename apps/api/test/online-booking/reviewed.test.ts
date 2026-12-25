@@ -266,7 +266,8 @@ describe('whose chart a booking made is (criteria 20, 40)', () => {
     expect(await linksOf(p)).toEqual([[same.old, true]]);
     const strange = await twins(q, w.world.phone(), 2, '10:10');
     await merged(w.world, w.owner, strange.old, strange.chart);
-    expect(await linksOf(q)).toEqual([[strange.old, false]]);
+    // Ended where it was: the kept chart never had it.
+    expect(await linksOf(q)).toEqual([[strange.chart, false]]);
   });
 
   it('is compared and joined by who answers for its branch', async () => {

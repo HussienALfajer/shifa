@@ -22,6 +22,8 @@ describe('the start-up check of chart foreign keys', () => {
       // A-07-09: attachments move; the chart one was attached to stays named
       'attachment_from_patient_fk',
       'attachment_patient_fk',
+      // A-11b-04: tries to link a chart count on against the kept one
+      'chart_link_attempt_patient_fk',
       // A-11a-04: links of patients' accounts move, those of another phone ended
       'chart_link_patient_fk',
       // A-07-04: the problem list moves to the kept chart
@@ -29,6 +31,8 @@ describe('the start-up check of chart foreign keys', () => {
       // A-08-03: issued documents move; the chart one was issued on stays named
       'clinical_document_from_patient_fk',
       'clinical_document_patient_fk',
+      // A-11b-04: what a patient said of their health goes with the history
+      'health_sharing_patient_fk',
       // A-07-05: the history moves; the chart an item came from, and reviews, stay as written
       'history_item_from_patient_fk',
       'history_item_patient_fk',
