@@ -10,7 +10,14 @@ import { BookAppointment, type BookDefaults } from '../../appointments/book/book
 import { dayIsEmpty, presetType, typesOf } from '../../appointments/book/model.ts';
 import { useFreeTime, useTypes } from '../../appointments/data.ts';
 import { joined, useAppointmentText, weekdayWord } from '../../appointments/text.ts';
-import { addDays, addMonths, fullDate, todayIn, wallClock } from '../../appointments/time.ts';
+import {
+  addDays,
+  addMonths,
+  dayIn,
+  fullDate,
+  todayIn,
+  wallClock,
+} from '../../appointments/time.ts';
 import type { Visit } from '../data.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
@@ -125,13 +132,21 @@ function PickFollowUp({
   const today = todayIn(visit.timeZone);
   const planned = visit.plannedFollowUp;
   const plan = useFollowUpPlan(tenantId, visit.id);
-  const [interval, setInterval] = useState<FollowUpInterval>(
-    plannedOf(visit) ?? planned?.interval ?? '2w',
-  );
-  const [other, setOther] = useState<string | null>(
-    planned?.interval === 'other' ? planned.date : null,
-  );
+  // What is kept comes first: it is the newer of the bundle's proposal and the doctor's own pick.
+  // Opened on a later day it keeps its date, not the same interval from today.
+  const kept = planned?.interval ?? plannedOf(visit) ?? '2w';
+  const dated =
+    planned !== null &&
+    (kept === 'other' || (planned.date > today && planned.date !== dayAfter(today, kept)));
+  const [interval, setInterval] = useState<FollowUpInterval>(dated ? 'other' : kept);
+  const [other, setOther] = useState<string | null>(dated ? planned.date : null);
   const date = interval === 'other' ? other : dayAfter(today, interval);
+  /** The server counts an interval from the visit's day: of an older visit the date itself is kept. */
+  const isToday = dayIn(visit.createdAt, visit.timeZone) === today;
+  const asShown = (picked: FollowUpInterval, day: string) => ({
+    interval: isToday ? picked : ('other' as const),
+    date: day,
+  });
   const pickDay = (day: string | null) => {
     setOther(day);
     if (day !== null) plan.keep({ interval: 'other', date: day });
@@ -179,7 +194,7 @@ function PickFollowUp({
           setInterval(picked);
           // What a doctor picks is kept for reception, booked or not (A-09-06).
           if (picked !== 'other') {
-            plan.keep({ interval: picked, date: dayAfter(today, picked) });
+            plan.keep(asShown(picked, dayAfter(today, picked)));
           }
         }}
         disabled={!online}
@@ -232,7 +247,7 @@ function PickFollowUp({
         planned={planned}
         plan={plan}
         online={online}
-        shown={date === null ? null : { interval, date }}
+        shown={date === null ? null : asShown(interval, date)}
         named={named}
       />
     </div>

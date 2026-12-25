@@ -147,10 +147,12 @@ export function useTrialState(tenantId: string, first: WhatsAppTest | null): Wha
 /** What a patient writes to: the poster and the card; null while no number is linked. */
 export function useOptIn(tenantId: string, enabled: boolean) {
   const { shell } = useShell();
+  const stillThisClinic = useStillThisClinic(tenantId);
   return useQuery({
     queryKey: [...messagingKey(tenantId), 'opt-in'],
     queryFn: async (): Promise<OptInPoster | null> => {
       const { data, error } = await shell.api.GET('/messaging/opt-in');
+      if (!(await stillThisClinic())) throw new Error('the answer may be of another clinic');
       if (data) return data;
       if (errorFacts(error).code === 'not_linked') return null;
       throw new Error('GET /messaging/opt-in failed');

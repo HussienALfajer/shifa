@@ -1,7 +1,7 @@
 // Slice A-09-06: the bell and «الإشعارات», as the owner approved `A09Bell` on 2026-12-24 (spec A-09
 // criterion 43): what each notice says and where it leads, reading one and all, a reply somebody dealt
 // with, and who has no bell.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   bodiesOf,
   buttonNamed,
@@ -18,7 +18,11 @@ import { type FakeApi, json } from './support.ts';
 
 const COUNT = '/api/me/notices/count';
 
-afterEach(closePage);
+afterEach(async () => {
+  await closePage();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 async function openBell(items: Notice[], api: FakeApi = receptionApi()) {
   let unread = items.filter((n) => n.readAt === null).length;

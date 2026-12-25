@@ -6,10 +6,12 @@
 // queued offline opens its ticket «مؤقت», a number minted here reprints from the store, and the
 // doctor's list prints from the offline day; a ticket printed online needs the network to reprint.
 import type { Dispatch, SetStateAction } from 'react';
+import { useSignedIn } from '../account/data.ts';
 import { localList, offlineMarkOf, storedTicket, type TicketPlace } from '../offline/ticket.ts';
 import type { QueueCard } from './data.ts';
 import type { Ask, AskAnswers } from './dialogs.tsx';
 import type { Printing } from './print-sheet.tsx';
+import { untoldDelays } from './untold-delays.ts';
 import type { Board } from './use-board.ts';
 
 export interface BoardAnswers extends AskAnswers {
@@ -39,8 +41,10 @@ export function useBoardAnswers(
   const needsNetwork = () => {
     toast.show({ title: text('needsNetwork'), type: 'warning' });
   };
-  const untold = () => {
-    toast.show({ title: text('delayUntold'), type: 'warning' });
+  const tenantId = useSignedIn()?.tenantId ?? '';
+  /** Told or not, as far as this device knows: a write that got no answer may have told them. */
+  const untold = (_: unknown, attempted: boolean) => {
+    toast.show({ title: text(attempted ? 'delayUnsure' : 'delayUntold'), type: 'warning' });
   };
   const { db, local } = board.offline;
   const sendReprint = (appointmentId: string) => {
@@ -150,20 +154,26 @@ export function useBoardAnswers(
     },
     delay: async (delay) => {
       if (ask?.kind !== 'delay') return null;
-      const card = cardOf(ask.queueId);
+      const { queueId } = ask;
+      const card = cardOf(queueId);
       const notify = 'notify' in delay && delay.notify;
       const answer = await write(
-        ask.queueId,
-        (env) => writes.setDelay(ask.queueId, delay, env),
+        queueId,
+        (env) => writes.setDelay(queueId, delay, env),
         card && twins
           ? twins.delay(
               card,
               'minutes' in delay ? { minutes: delay.minutes, reason: delay.reason } : delay,
             )
           : null,
-        // The network went meanwhile: recorded here, and nobody is told.
-        notify ? untold : undefined,
+        // Kept on this device: the board offers to tell them once it is sent (criterion "Offline").
+        (view, attempted) => {
+          if ('minutes' in delay) untoldDelays.add(tenantId, queueId, delay.minutes);
+          if (notify) untold(view, attempted);
+          else toast.show({ title: text('queuedOffline') });
+        },
       );
+      if (answer) untoldDelays.remove(tenantId, queueId);
       if (answer?.told) return { affectedCount: answer.affectedCount, told: answer.told };
       if (answer) toast.show({ title: text('delayAffected', { count: answer.affectedCount }) });
       done();

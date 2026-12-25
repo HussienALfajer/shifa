@@ -43,6 +43,8 @@ export function useDelayAudience(tenantId: string, queueId: string, minutes: num
     data: query.data,
     isPlaceholderData: query.isPlaceholderData || asked !== minutes,
     isError: query.isError,
+    /** Nothing answered yet, for any number of minutes. */
+    isFirst: query.data === undefined && !query.isError,
   };
 }
 

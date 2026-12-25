@@ -29,7 +29,11 @@ export function RunDialog({
   const act = useTask(desk);
   const [passed, setPassed] = useState<ReadonlySet<string>>(new Set());
   const left = tasks.filter((t) => isSendable(t) && !passed.has(t.id));
-  const task = left[0];
+  // One is stayed with until it is answered or gone: a sooner one that arrives meanwhile, while the
+  // member is in WhatsApp, never takes the place of the one the question is about.
+  const [heldId, hold] = useState<string | null>(null);
+  const task = left.find((t) => t.id === heldId) ?? left[0];
+  if (task !== undefined && task.id !== heldId) hold(task.id);
   const pass = (id: string) => {
     setPassed((ids) => new Set([...ids, id]));
   };
@@ -109,6 +113,7 @@ export function RunDialog({
                 variant="primary"
                 startIcon="share"
                 loading={act.busy}
+                disabled={!act.online}
                 onClick={() => void act.open(task)}
               >
                 {text('runOpen')}

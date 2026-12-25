@@ -17,8 +17,8 @@ import {
 } from './a05d-support.ts';
 import {
   COLLEAGUE,
-  DOCTOR_NAME,
   type Desk,
+  DOCTOR_NAME,
   day,
   mine,
   OTHER,
@@ -152,6 +152,19 @@ describe('a call, putting aside and undo', () => {
     expect(bodiesOf(desk.api, `/messaging/tasks/${A.id}/done`)[0]).toMatchObject({ way: 'call' });
   });
 
+  it('says a call for a row nobody opened, and WhatsApp for one that was', async () => {
+    opened();
+    const desk = tasksDesk([A, B]);
+    await show(desk);
+    await press(row(), 'تم');
+    expect(bodiesOf(desk.api, `/messaging/tasks/${A.id}/done`)[0]).toMatchObject({ way: 'call' });
+    await press(row(OTHER.display), 'افتح واتساب');
+    await press(row(OTHER.display), 'نعم، تم');
+    expect(bodiesOf(desk.api, `/messaging/tasks/${B.id}/done`)[0]).toMatchObject({
+      way: 'whatsapp',
+    });
+  });
+
   it('puts a reminder aside at once and brings it back', async () => {
     const desk = tasksDesk([A]);
     await show(desk);
@@ -191,6 +204,19 @@ describe('a call, putting aside and undo', () => {
 });
 
 describe('one after another', () => {
+  it('stays with the message that was opened when a sooner one arrives', async () => {
+    opened();
+    const desk = tasksDesk([A, task(32)]);
+    await show(desk);
+    await press(document, 'أرسلها بالتتالي');
+    await press(dialog(), 'افتح واتساب');
+    desk.rows = [B, ...desk.rows];
+    window.dispatchEvent(new Event('focus'));
+    await press(dialog(), 'نعم، والتالي');
+    expect(desk.api.calls).toContain(`POST ${TASKS}/${A.id}/done`);
+    expect(dialog().textContent).toContain(OTHER.display);
+  });
+
   it('opens each by a press, asks, and leaves what was skipped', async () => {
     const urls = opened();
     const desk = tasksDesk([A, B, task(32)]);

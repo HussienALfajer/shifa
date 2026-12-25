@@ -124,7 +124,7 @@ export function DelayAudienceBox({
           {text(names ? 'delayHideNames' : 'delayShowNames')}
         </Button>
       </div>
-      <dl className="m-0 grid grid-cols-3 divide-x divide-border-default rounded-control border border-border-default rtl:divide-x-reverse">
+      <dl className="m-0 grid grid-cols-3 divide-x divide-border-default rounded-control border border-border-default">
         {figures.map(([count, words]) => (
           <div key={words} className="flex min-w-0 flex-col-reverse justify-end gap-1 px-4 py-3">
             <dt className="text-caption leading-body text-text-muted">{words}</dt>

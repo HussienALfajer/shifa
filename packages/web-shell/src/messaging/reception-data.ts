@@ -2,10 +2,10 @@
 // بانتظار الإرسال», «متابعات لم تُحجز», «ردود المرضى» and «الإشعارات»). Keys and URLs carry ids and a
 // filter only; names, phones and texts live in the answers and in component state.
 import type { Schemas } from '@shifa/api-client-ts';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { type QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
-import { messagingKey, QUIET } from './data.ts';
+import { messagingKey, QUIET, useStillThisClinic } from './data.ts';
 
 export type Task = Schemas['Task'];
 export type TaskList = Schemas['TaskList'];
@@ -27,6 +27,18 @@ export const repliesKey = (tenantId: string) => [...messagingKey(tenantId), 'rep
 export const noticesKey = (tenantId: string, userId: string) =>
   [...messagingKey(tenantId), 'notices', userId] as const;
 export const historyKey = (tenantId: string) => [...messagingKey(tenantId), 'history'] as const;
+
+/**
+ * After a command: what it may have changed is read again. «الرسائل» of an open chart only when a
+ * message was sent or answered from it, and never an opened text: each such read is audited.
+ */
+export function rereadMessaging(queryClient: QueryClient, tenantId: string, history = false): void {
+  const keys = [tasksKey, followUpsKey, repliesKey, ...(history ? [historyKey] : [])];
+  for (const key of keys) void queryClient.invalidateQueries({ queryKey: key(tenantId) });
+  for (const name of ['task-count', 'notices', 'delay-audience']) {
+    void queryClient.invalidateQueries({ queryKey: [...messagingKey(tenantId), name] });
+  }
+}
 
 /** Who sends messages: the list, the follow-ups and the replies are theirs. */
 export const sendsMessages = (session: SessionView | undefined) =>
@@ -109,11 +121,13 @@ export function useReplies(tenantId: string, branchId: string | null, enabled: b
 
 export function useNoticeCount(tenantId: string, userId: string, enabled: boolean) {
   const { shell } = useShell();
+  const stillThisClinic = useStillThisClinic(tenantId);
   return useQuery({
     queryKey: [...noticesKey(tenantId, userId), 'count'],
     queryFn: async () => {
       const { data } = await shell.api.GET('/me/notices/count');
       if (!data) throw new Error('GET /me/notices/count failed');
+      if (!(await stillThisClinic())) throw new Error('the answer may be of another clinic');
       return data;
     },
     enabled: enabled && tenantId !== '',
@@ -124,6 +138,7 @@ export function useNoticeCount(tenantId: string, userId: string, enabled: boolea
 
 export function useNotices(tenantId: string, userId: string) {
   const { shell } = useShell();
+  const stillThisClinic = useStillThisClinic(tenantId);
   return useInfiniteQuery({
     queryKey: [...noticesKey(tenantId, userId), 'list'],
     queryFn: async ({ pageParam }) => {
@@ -131,6 +146,7 @@ export function useNotices(tenantId: string, userId: string) {
         params: { query: from(pageParam) },
       });
       if (!data) throw new Error('GET /me/notices failed');
+      if (!(await stillThisClinic())) throw new Error('the answer may be of another clinic');
       return data;
     },
     initialPageParam: EVERY,

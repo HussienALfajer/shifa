@@ -4,7 +4,7 @@
 // page has two. Without a connection they are read from time to time.
 import { REALTIME_RULES, type StaffSignal } from '@shifa/contracts';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calendarKey } from '../appointments/data.ts';
 import { queueKey } from '../queue/data.ts';
 import {
@@ -58,6 +58,47 @@ function reads(queryClient: QueryClient, tenantId: string) {
 
 type Reads = ReturnType<typeof reads>;
 
+/** After this long without a touch nobody is taken to be looking. */
+const AWAY_AFTER_MS = 5 * 60_000;
+const TOUCHES = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
+
+/**
+ * The server counts every read as the member's own activity: a screen left alone asks nothing, so that
+ * its session ends when it should, and asks for everything at the first touch.
+ */
+function useWhileHere(again: Reads): Reads {
+  const touched = useRef(Date.now());
+  const missed = useRef(false);
+  useEffect(() => {
+    const touch = () => {
+      touched.current = Date.now();
+      if (!missed.current) return;
+      missed.current = false;
+      again.all();
+    };
+    const listen = { passive: true, capture: true } as const;
+    for (const type of TOUCHES) globalThis.addEventListener(type, touch, listen);
+    return () => {
+      for (const type of TOUCHES) globalThis.removeEventListener(type, touch, listen);
+    };
+  }, [again]);
+  return useMemo(() => {
+    const here = () => {
+      if (Date.now() - touched.current < AWAY_AFTER_MS) return true;
+      missed.current = true;
+      return false;
+    };
+    return {
+      on: (signal) => {
+        if (here()) again.on(signal);
+      },
+      all: () => {
+        if (here()) again.all();
+      },
+    };
+  }, [again]);
+}
+
 function Own({ again, onLive }: { again: Reads; onLive: (live: boolean) => void }) {
   const live = useRealtimeLive();
   useQueueSignals(again.on, again.all);
@@ -73,7 +114,7 @@ function Own({ again, onLive }: { again: Reads; onLive: (live: boolean) => void 
 export function MessagingWatch({ session }: { session: SessionView }) {
   const queryClient = useQueryClient();
   const tenantId = session.tenantId ?? '';
-  const again = useMemo(() => reads(queryClient, tenantId), [queryClient, tenantId]);
+  const again = useWhileHere(useMemo(() => reads(queryClient, tenantId), [queryClient, tenantId]));
   const page = usePageRealtime();
   const [own, setOwn] = useState(false);
   const [ownLive, setOwnLive] = useState(false);

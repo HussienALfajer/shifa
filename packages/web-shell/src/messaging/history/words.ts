@@ -7,6 +7,7 @@ import { joined } from '../../appointments/text.ts';
 import { dayIn, dayMonth, wallClock } from '../../appointments/time.ts';
 import type { MessageHead } from '../reception-data.ts';
 import { type MessagingText, momentOf } from '../text.ts';
+import type { MessageHistory } from './data.ts';
 
 const ABOUT = {
   booked: 'messagesBookedOf',
@@ -73,8 +74,13 @@ function wayOf(text: MessagingText, m: MessageHead): string {
   return m.channel === 'inbox' ? text('messagesInbox') : '';
 }
 
+/** Whether the phone turned the messages on. */
+export type OptInState = MessageHistory['optIn']['state'];
+
 /** «واتساب · اليوم 10:15», «تخرج اليوم 10:20». */
-export function lineOf(text: MessagingText, m: MessageHead, now: number): string {
+export function lineOf(text: MessagingText, m: MessageHead, now: number, on: OptInState): string {
+  // No hour is promised for what WhatsApp will not carry.
+  if (m.state === 'waiting' && on !== 'on') return '';
   const when =
     m.state === 'waiting' && m.dueAt !== null
       ? text('messagesDue', { when: momentOf(text, m.dueAt, now) })
@@ -82,9 +88,11 @@ export function lineOf(text: MessagingText, m: MessageHead, now: number): string
   return joined(wayOf(text, m), when);
 }
 
-export function whyOf(text: MessagingText, m: MessageHead): string | null {
+export function whyOf(text: MessagingText, m: MessageHead, on: OptInState): string | null {
   if (m.reason !== null) return text(WHY[m.reason]);
-  return m.state === 'waiting' ? text('historyWaiting') : null;
+  if (m.state !== 'waiting') return null;
+  if (on === 'on') return text('historyWaiting');
+  return text(on === 'never' ? 'historyNeverWaits' : 'historyStoppedWaits');
 }
 
 /** Shown while there is one that says something: not of what never left, nor of a call. */

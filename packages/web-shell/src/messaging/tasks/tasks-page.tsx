@@ -5,7 +5,7 @@ import { Button, Callout, EmptyState, ToggleChip } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
-import { DEFAULT_ZONE } from '../../appointments/book/use-booking.ts';
+import { DEFAULT_ZONE, useOnline } from '../../appointments/book/use-booking.ts';
 import { useAppointmentText } from '../../appointments/text.ts';
 import { dayIn } from '../../appointments/time.ts';
 import { PageFailed, PageLoading } from '../../clinical/printing/page-parts.tsx';
@@ -92,6 +92,7 @@ export function TasksPage() {
   const [openedHere, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [running, setRunning] = useState(false);
   const now = useNow();
+  const online = useOnline();
   const zone = DEFAULT_ZONE;
   const setOpenedHere = useCallback((id: string, opened: boolean) => {
     setOpened((ids) =>
@@ -157,6 +158,8 @@ export function TasksPage() {
           <Button
             startIcon="arrow-forward"
             className="max-md:w-full"
+            // Without a network its question could not be answered.
+            disabled={!online}
             onClick={() => {
               say(null);
               setRunning(true);
@@ -200,8 +203,11 @@ export function TasksPage() {
       )}
       <Foot>{text('tasksFoot')}</Foot>
       {mayOpen(session, 'poster') && (
-        <Link to="/settings/whatsapp/poster" className="self-start text-data text-brand-primary">
-          {text('posterTitle')}
+        <Link
+          to="/settings/whatsapp/poster"
+          className="self-start text-data text-brand-primary underline"
+        >
+          {text('tasksPoster')}
         </Link>
       )}
       {running && (

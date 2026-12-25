@@ -5,8 +5,8 @@ import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  bodiesOf,
   boardApi,
+  bodiesOf,
   buttonNamed,
   cardOf,
   closeBoard,
@@ -130,6 +130,16 @@ describe('who is told of a delay (A09Delay)', () => {
     expect(api.calls).toContain(`DELETE ${DELAY}`);
     expect(bodiesOf(api, `/queue/${Q_SAMER}/delay`)[0]).toMatchObject({ notify: true });
     expect(dialog().textContent).toContain('أُلغي التأخير');
+  });
+
+  it('asks when only an earlier delay was told of, and starts from the delay that stands', async () => {
+    const card = samerCard();
+    const delay = card.delay ? { ...card.delay, minutes: 40, reason: 'other' as const } : null;
+    const api = await open(audience({ alreadyTold: 2 }), { ...card, delay });
+    expect(bodiesOf(api, `/queue/${Q_SAMER}/delay/audience`)).toEqual([{ minutes: 40 }]);
+    await press('بدأ الطبيب: إلغاء التأخير');
+    expect(api.calls).not.toContain(`DELETE ${DELAY}`);
+    expect(hasButton(dialog(), 'ألغِ التأخير وأبلغهم')).toBe(true);
   });
 
   it.each([

@@ -225,7 +225,7 @@ function CodeStep({
       )}
       <Box>
         <Title>{text('verifyCodeTitle')}</Title>
-        <div className="grid items-start gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
           <CodeCamera
             onCode={(read) => {
               setCode(read);

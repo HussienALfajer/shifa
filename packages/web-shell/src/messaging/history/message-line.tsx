@@ -7,12 +7,21 @@ import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useShell } from '../../providers.tsx';
-import { messagingKey, useCommand } from '../data.ts';
+import { useCommand } from '../data.ts';
 import { refusalText } from '../parts.tsx';
-import { type MessageHead, sendsMessages } from '../reception-data.ts';
+import { type MessageHead, rereadMessaging, sendsMessages } from '../reception-data.ts';
 import { type MessagingText, useMessagingText } from '../text.ts';
 import { useMessageText } from './data.ts';
-import { aboutOf, hasText, lineOf, resendOf, stateOf, waitsForMember, whyOf } from './words.ts';
+import {
+  aboutOf,
+  hasText,
+  lineOf,
+  type OptInState,
+  resendOf,
+  stateOf,
+  waitsForMember,
+  whyOf,
+} from './words.ts';
 
 export interface Resend {
   appointmentId: string;
@@ -36,8 +45,10 @@ export function MessageLine({
   zone,
   resend,
   mayRead,
+  optIn,
 }: {
   m: MessageHead;
+  optIn: OptInState;
   items: readonly MessageHead[];
   tenantId: string;
   zone: string;
@@ -47,14 +58,15 @@ export function MessageLine({
   const text = useMessagingText();
   const [open, setOpen] = useState(false);
   const now = Date.now();
-  const why = whyOf(text, m);
+  const why = whyOf(text, m, optIn);
+  const line = lineOf(text, m, now, optIn);
   const about = aboutOf(text, m, zone);
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-1 basis-(--shifa-width-40) flex-col gap-1">
           <span className="text-data leading-body">{about}</span>
-          <span className="text-caption leading-body text-text-muted">{lineOf(text, m, now)}</span>
+          {line !== '' && <span className="text-caption leading-body text-text-muted">{line}</span>}
         </div>
         <MessageState state={stateOf(m)} />
       </div>
@@ -136,7 +148,7 @@ function SendAgain({
       setSaid(text(outcome.data.task === null ? 'messagesSentAgain' : 'messagesSentTask'));
     }
     // The card, the list, its count: all may have changed.
-    void queryClient.invalidateQueries({ queryKey: messagingKey(tenantId) });
+    rereadMessaging(queryClient, tenantId, outcome.kind === 'ok');
   };
   const offered = event !== null && sendsMessages(session);
   return (

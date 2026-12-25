@@ -14,9 +14,9 @@ import { dayIn, wallClock } from '../../appointments/time.ts';
 import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
 import { useShell } from '../../providers.tsx';
-import { messagingKey, type Outcome, useCommand } from '../data.ts';
+import { type Outcome, useCommand } from '../data.ts';
 import { RefusalCallout } from '../parts.tsx';
-import { type Reply, sendsMessages, useReplies } from '../reception-data.ts';
+import { type Reply, rereadMessaging, sendsMessages, useReplies } from '../reception-data.ts';
 import { momentOf, useMessagingText } from '../text.ts';
 
 export type Answered = 'accepted' | 'kept' | 'confirmed' | 'seen';
@@ -72,7 +72,7 @@ export function ReplyBox({
       setRefused({ code: outcome.code, who: outcome.who });
       if (outcome.code !== 'network') onReload();
     }
-    void queryClient.invalidateQueries({ queryKey: messagingKey(tenantId) });
+    rereadMessaging(queryClient, tenantId, outcome.kind === 'ok');
   }
 
   const at = (id: string) => ({ params: { path: { id } } });

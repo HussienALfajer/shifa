@@ -13,6 +13,7 @@ import { useBelowDesktop } from '../../auth/media.ts';
 import { InvoiceButton } from '../../billing/invoice/entry.tsx';
 import { isSupport } from '../../guard.ts';
 import { MessagesCard } from '../../messaging/history/messages-card.tsx';
+import { sendsMessages } from '../../messaging/reception-data.ts';
 import { type Answered, REPLY_MARK, ReplyBox } from '../../messaging/replies/reply-box.tsx';
 import { useMessagingText } from '../../messaging/text.ts';
 import { holds } from '../../patients/data.ts';
@@ -151,7 +152,7 @@ export function DetailBody({
               })}
         </Callout>
       )}
-      <DetailNotices d={d} zone={zone} />
+      {d.reply === null && <DetailNotices d={d} zone={zone} />}
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
           {text('pastDetailText')}
@@ -164,7 +165,7 @@ export function DetailBody({
             <strong className="text-body font-semibold">{d.patient.displayName}</strong>
             <span className="text-caption text-text-muted">{line}</span>
           </div>
-          {phone !== null && belowDesktop && (
+          {phone !== null && belowDesktop && !(d.reply !== null && sendsMessages(session)) && (
             <a
               href={telUrl(phone)}
               className={buttonLinkClass('secondary')}
@@ -238,6 +239,8 @@ export function DetailBody({
             : undefined
         }
       />
+      {/* What the patient asked comes first. */}
+      {d.reply !== null && <DetailNotices d={d} zone={zone} />}
       <DescriptionList
         aria-label={text('sectionAppointment')}
         sections={[

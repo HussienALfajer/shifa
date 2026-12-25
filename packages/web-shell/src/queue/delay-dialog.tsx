@@ -19,12 +19,12 @@ import { useState } from 'react';
 import { useSignedIn } from '../account/data.ts';
 import { useOnline } from '../appointments/book/use-booking.ts';
 import { telUrl } from '../appointments/links.ts';
+import { joined } from '../appointments/text.ts';
 import { wallClock } from '../appointments/time.ts';
 import { isSupport } from '../guard.ts';
-import { messagingKey } from '../messaging/data.ts';
 import { DelayAudienceBox } from '../messaging/delay-audience.tsx';
 import { useDelayAudience } from '../messaging/delay-data.ts';
-import { sendsMessages } from '../messaging/reception-data.ts';
+import { rereadMessaging, sendsMessages } from '../messaging/reception-data.ts';
 import { isolated, useMessagingText } from '../messaging/text.ts';
 import { nationalPhone } from '../patients/format.ts';
 import { type DelayReason, QUEUE_LIMITS } from './data.ts';
@@ -36,6 +36,8 @@ const PRESETS = [5, 10, 15, 20, 30, 45, 60, 90];
 const REASONS: readonly DelayReason[] = ['late_start', 'emergency_case', 'long_procedure', 'other'];
 
 type DelayAsk = Extract<Ask, { kind: 'delay' }>;
+/** What the server began; `minutes` of a delay that was recorded. */
+type Shown = DelayDone & { cleared: boolean; minutes: number | null };
 
 export function DelayDialog({
   ask,
@@ -51,11 +53,11 @@ export function DelayDialog({
   const session = useSignedIn();
   const queryClient = useQueryClient();
   const online = useOnline();
-  const [minutes, setMinutes] = useState<number | null>(15);
-  const [reason, setReason] = useState<DelayReason>('late_start');
+  const [minutes, setMinutes] = useState<number | null>(ask.minutes ?? 15);
+  const [reason, setReason] = useState<DelayReason>(ask.reason ?? 'late_start');
   const [undoing, setUndoing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [result, setResult] = useState<(DelayDone & { cleared: boolean }) | null>(null);
+  const [result, setResult] = useState<Shown | null>(null);
   const valid =
     minutes !== null && minutes >= QUEUE_LIMITS.delayMin && minutes <= QUEUE_LIMITS.delayMax;
   const tells = online && sendsMessages(session) && !isSupport(session);
@@ -69,13 +71,17 @@ export function DelayDialog({
   const known = audience.data !== undefined && !audience.isPlaceholderData ? audience.data : null;
   const people = tells && known?.eventOn === true ? known.total : 0;
 
+  // The card says it of the newest delay only; an earlier one may have been told of too.
+  const toldAny = ask.told || (tells && (audience.data?.alreadyTold ?? 0) > 0);
+  const asking = tells && valid && !ask.told && audience.isFirst;
+
   async function run(which: string, cleared: boolean, send: () => Promise<DelayDone | null>) {
     setBusy(which);
     try {
       const done = await send();
       if (done) {
-        setResult({ ...done, cleared });
-        void queryClient.invalidateQueries({ queryKey: messagingKey(tenantId) });
+        setResult({ ...done, cleared, minutes: which === 'started' || cleared ? null : minutes });
+        rereadMessaging(queryClient, tenantId);
       }
     } finally {
       setBusy(null);
@@ -161,6 +167,19 @@ export function DelayDialog({
             </ToggleChip>
           ))}
         </div>
+        {!ask.hasDelay && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            disabled={busy !== null}
+            onClick={() => {
+              void run('started', false, () => answers.delay({ started: true, reason }));
+            }}
+          >
+            {queue('delayStartedNow')}
+          </Button>
+        )}
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <NumberInput
             label={text('delayOther')}
@@ -197,25 +216,15 @@ export function DelayDialog({
           {ask.hasDelay ? (
             <Button
               variant="ghost"
-              disabled={busy !== null}
+              disabled={busy !== null || asking}
               onClick={() => {
-                if (ask.told) setUndoing(true);
+                if (toldAny) setUndoing(true);
                 else clear(false);
               }}
             >
               {text('delayUndo')}
             </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              disabled={busy !== null}
-              onClick={() => {
-                void run('started', false, () => answers.delay({ started: true, reason }));
-              }}
-            >
-              {queue('delayStartedNow')}
-            </Button>
-          )}
+          ) : null}
           <DialogClose variant="ghost">{text('back')}</DialogClose>
           <Button
             variant={people > 0 ? 'secondary' : 'primary'}
@@ -251,7 +260,7 @@ function DelayResult({
   ask,
   onClose,
 }: {
-  result: DelayDone & { cleared: boolean };
+  result: Shown;
   ask: DelayAsk;
   onClose: () => void;
 }) {
@@ -268,7 +277,11 @@ function DelayResult({
     >
       <DialogContent
         title={text(result.cleared ? 'delayResultClearedTitle' : 'delayResultTitle')}
-        description={`${ask.doctor} · ${text('delayResultText', { count: result.affectedCount })}`}
+        description={joined(
+          ask.doctor,
+          result.minutes === null ? '' : text('delayPreset', { count: result.minutes }),
+          text('delayResultText', { count: result.affectedCount }),
+        )}
       >
         {automatic + manual + callList.length === 0 ? (
           <p className="m-0 text-data leading-body">{text('delayResultNone')}</p>
