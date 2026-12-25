@@ -61,6 +61,8 @@ export function useDocumentChanges(tenantId: string, id: string) {
     },
     /** The paper carries «ملغاة» from now on. */
     cancelled: (document: DocumentHead) => {
+      // The cancelling may have taken it from the patient: what they see is read again.
+      void queryClient.invalidateQueries({ queryKey: [...clinicalKey(tenantId), 'release'] });
       change((view) => ({
         ...view,
         document,

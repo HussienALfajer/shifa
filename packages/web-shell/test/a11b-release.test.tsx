@@ -251,6 +251,33 @@ describe('the papers and files', () => {
     expect(callsTo(api, `GET ${RELEASE_API}`)).toBe(1);
   });
 
+  it('says of a paper shown again that it was opened before', async () => {
+    const shown = release({
+      state: 'shown',
+      how: 'by_doctor',
+      at: '2026-12-16T09:20:00.000Z',
+      earlierOpenedAt: '2026-12-16T10:05:00.000Z',
+      version: 3,
+      allowed: ['hide'],
+    });
+    const api = await openRelease(visitRelease({ documents: [issued({ release: shown })] }));
+    // Opened meanwhile, which only the answer knows.
+    api.answers[`/api/clinical/documents/${issued().id}/release`] = () =>
+      json(200, {
+        ...shown,
+        state: 'withdrawn',
+        earlierOpenedAt: '2026-12-16T11:40:00.000Z',
+        version: 4,
+        allowed: ['show'],
+      });
+    await click(labelled(documents(), 'إخفاء'));
+    expect(dialog().textContent).toContain('13:05');
+    expect(dialog().textContent).not.toContain('لم تُفتح بعد');
+    await click(buttonNamed(dialog(), 'أخفها'));
+    await flush(40);
+    expect(documents().textContent).toContain('14:40');
+  });
+
   it('shows a file by one press', async () => {
     const file = attachment();
     const api = await openRelease(visitRelease({ attachments: [file] }));

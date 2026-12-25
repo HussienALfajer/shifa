@@ -21,14 +21,16 @@ import {
   useSetRelease,
 } from './data.ts';
 
+/** When the patient last opened it, in this version or one before it was hidden and shown again. */
+const lastOpened = ({ openedAt, earlierOpenedAt }: Release) => openedAt ?? earlierOpenedAt;
+
 /** How it came to be shown or hidden, and when it was opened. */
 export function whyWords(text: ClinicAppText, release: Release, zone: string): string {
-  const { state, how, at, byName, openedAt } = release;
+  const { state, how, at, byName } = release;
+  const openedAt = lastOpened(release);
   const values = { name: byName ?? '', at: at === null ? '' : momentWords(text, at, zone) };
   const opened =
-    openedAt !== null && isShown(release)
-      ? [text('openedAt', { at: momentWords(text, openedAt, zone) })]
-      : [];
+    openedAt !== null ? [text('openedAt', { at: momentWords(text, openedAt, zone) })] : [];
   if (at === null) return '';
   if (isShown(release)) {
     const said =
@@ -39,7 +41,8 @@ export function whyWords(text: ClinicAppText, release: Release, zone: string): s
   }
   // `hidden` is only ever how a paper left its issue; `withdrawn` came later.
   if (state === 'hidden') return text(how === 'by_doctor' ? 'hiddenAtIssue' : 'hiddenByItself');
-  return text(byName === null ? 'hiddenAt' : 'hiddenBy', values);
+  // Opened between the read and the press, or before: whoever hid it has to know.
+  return [text(byName === null ? 'hiddenAt' : 'hiddenBy', values), ...opened].join(' · ');
 }
 
 /** The question before something is taken from the patient's phone. */
@@ -66,7 +69,7 @@ export function HideDialog({
   onClose: () => void;
 }) {
   const text = useClinicAppText();
-  const { openedAt } = release;
+  const openedAt = lastOpened(release);
   return (
     <AskDialog
       title={text('hideTitle', { sex, paper })}

@@ -67,7 +67,12 @@ void main() {
       for (final name in tabs) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
-        expect(title(name == 'الرئيسية' ? 'مرحبًا ريم' : name), findsOneWidget);
+        final called = switch (name) {
+          'الرئيسية' => 'مرحبًا ريم',
+          'ملفي' => 'ملفي الطبي',
+          _ => name,
+        };
+        expect(title(called), findsOneWidget);
       }
     });
 

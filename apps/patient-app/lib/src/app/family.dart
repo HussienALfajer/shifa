@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patient_app/src/app/cached.dart';
 import 'package:patient_app/src/app/health.dart';
+import 'package:patient_app/src/app/papers.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/family/family_person.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
@@ -81,10 +84,37 @@ class FamilyNotifier extends CachedNotifier<Family> {
   @override
   Family read(Json json) => Family.of(api.PersonList.fromJson(json));
 
+  /// The charts by person, as they were last answered.
+  Map<String, String> _charts = const {};
+
+  /// Whoever has another chart than before, or one that opened or closed.
+  Set<String> _moved(Family family) {
+    final before = _charts;
+    _charts = {
+      for (final person in family.people)
+        person.id: [
+          for (final link in person.links) '${link.id} ${link.file.name}',
+        ].join(','),
+    };
+    return {
+      for (final id in {...before.keys, ..._charts.keys})
+        if (before.isNotEmpty && before[id] != _charts[id]) id,
+    };
+  }
+
   @override
   Future<void> answered(Family value, PatientStore store) async {
+    final moved = _moved(value);
     for (final part in await store.parts()) {
       if (_gone(part, value)) await store.erase(part);
+    }
+    if (ref.mounted && moved.isNotEmpty) {
+      // Their papers and answers are others now: asked for at once, not when
+      // the app comes back next.
+      unawaited(ref.read(papersProvider.notifier).refresh());
+      for (final id in moved) {
+        ref.invalidate(healthProvider(id));
+      }
     }
     // Their consent ended, and with it what they say of themselves; a clinic
     // that did not answer has not ended anything.

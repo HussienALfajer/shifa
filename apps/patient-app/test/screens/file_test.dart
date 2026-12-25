@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
+import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/file_lock.dart';
 import 'package:patient_app/src/app/papers.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/data/store/patient_store.dart' show Json;
 import 'package:patient_app/src/data/store/store_part.dart';
 import 'package:patient_app/src/screens/file/paper_pages.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -164,6 +166,27 @@ void main() {
       await app.back(tester);
       expect(await app.onPhone(tester), isEmpty);
       expect(find.text('وصفة طبية'), findsNothing);
+    });
+
+    testWidgets('of a chart linked now is asked for at once', (tester) async {
+      final app = fileApp(papers: paperList(const []));
+      app.api.answers[personsPath] = (
+        200,
+        familyList([
+          {...reemPerson, 'links': <Json>[]},
+        ]),
+      );
+      await app.pump(tester, at: Routes.home);
+      app.api.answers[papersPath] = (200, paperList([rxRow]));
+      app.api.answers[personsPath] = (200, familyList([reemPerson]));
+      // As the screens of the family do after they linked one.
+      await tester.runAsync<void>(
+        app.container.read(familyProvider.notifier).refresh,
+      );
+      await TestApp.settleScreen(tester);
+      goTo(tester, Routes.file);
+      await TestApp.settleScreen(tester);
+      expect(find.text('وصفة طبية'), findsWidgets);
     });
 
     testWidgets('of a file that closed goes with its link', (tester) async {

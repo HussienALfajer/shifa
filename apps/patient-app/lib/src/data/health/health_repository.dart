@@ -32,7 +32,7 @@ class HealthRepository {
     }
     final json = await health(personId);
     final now = PersonHealth.of(api.PersonHealth.fromJson(json));
-    if (now.has(change)) return json;
+    // Also when another phone said the same: the clinics are told by this one.
     return await _put(personId, now.changed(change), commandId);
   }
 

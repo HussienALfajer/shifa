@@ -2,6 +2,7 @@
 // criteria 26, 27, 48 to 50).
 import 'dart:async';
 
+import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/cached.dart';
@@ -25,6 +26,11 @@ Future<void> comeBack(WidgetTester tester, TestApp app) async {
 }
 
 extension on TestApp {
+  /// The answers sent; the phone tells the server of itself too.
+  Iterable<RequestOptions> get puts => api.requests.where(
+    (request) => request.method == 'PUT' && request.uri.path == healthPath,
+  );
+
   /// What the phone keeps of [personId]'s answers.
   Future<StoredDoc?> answersOf(WidgetTester tester, String personId) =>
       tester.runAsync<StoredDoc?>(
@@ -68,7 +74,7 @@ void main() {
     await press(tester, 'نعم');
     await press(tester, 'احفظ');
     expect(find.text('اكتب ما هو، أو اختر جوابًا آخر.'), findsOneWidget);
-    expect(app.api.requests.where((r) => r.method == 'PUT'), isEmpty);
+    expect(app.puts, isEmpty);
   });
 
   testWidgets('what is typed and not added is saved too', (tester) async {
@@ -98,11 +104,32 @@ void main() {
     expect(body['chronic'], nothing);
     expect(body['blood'], 'O-');
     final commands = {
-      for (final request in app.api.requests)
-        if (request.method == 'PUT')
-          (request.data as Map<String, Object?>)['commandId'],
+      for (final request in app.puts)
+        (request.data as Map<String, Object?>)['commandId'],
     };
     expect(commands, hasLength(1), reason: 'one change, one command');
+  });
+
+  testWidgets('a press after the server failed is the first press again', (
+    tester,
+  ) async {
+    // It may have written the answer and not reached a clinic: only the same
+    // command goes on telling it.
+    final app = healthApp()..api.answers[putHealth] = (500, null);
+    await app.pump(tester, at: Routes.healthTopic(reem, 'blood'));
+    await press(tester, '\u2066O-\u2069');
+    await press(tester, 'احفظ');
+    app.api.answers
+      ..[healthPath] = (200, {...reemHealth, 'blood': 'O-', 'version': 4})
+      ..[putHealth] = (200, {...reemHealth, 'blood': 'O-', 'version': 4});
+    await press(tester, 'احفظ');
+    final commands = [
+      for (final request in app.puts)
+        (request.data as Map<String, Object?>)['commandId'],
+    ];
+    expect(commands, hasLength(2));
+    expect(commands.toSet(), hasLength(1));
+    expect(find.text('احفظ'), findsNothing);
   });
 
   testWidgets('without a connection it waits, shows, and is sent once', (
@@ -125,15 +152,9 @@ void main() {
     expect(app.api.sent('PUT', healthPath)['medicines'], unknown);
     expect(find.text('لا أعرف'), findsOneWidget);
     expect(find.text('ربو'), findsOneWidget);
-    final sent = app.api.requests
-        .where((r) => r.method == 'PUT' && r.uri.path == healthPath)
-        .length;
+    final sent = app.puts.length;
     await comeBack(tester, app);
-    expect(
-      app.api.requests.where((r) => r.method == 'PUT').length,
-      sent,
-      reason: 'nothing waits any more',
-    );
+    expect(app.puts.length, sent, reason: 'nothing waits any more');
   });
 
   testWidgets('one that was refused is said until it was read', (tester) async {
@@ -243,7 +264,7 @@ void main() {
     await goOffline(tester, app);
     app.api.requests.clear();
     await press(tester, 'مركز النور');
-    expect(app.api.requests.where((r) => r.method == 'PUT'), isEmpty);
+    expect(app.puts, isEmpty);
     expect(find.text('تغيير المشاركة يحتاج اتصالًا.'), findsOneWidget);
   });
 

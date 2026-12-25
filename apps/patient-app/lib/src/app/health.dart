@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:api_client_dart/api_client_dart.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -73,9 +75,16 @@ class HealthNotifier extends CachedNotifier<PersonHealth> {
   PersonHealth read(Json json) =>
       PersonHealth.of(api.PersonHealth.fromJson(json));
 
+  /// What was sent and not answered, with its command.
+  (String, String)? _unanswered;
+
   /// Makes [change]; false when it waits on the phone for the connection.
   Future<bool> save(HealthChange change) async {
-    final commandId = newId();
+    // Until the server answers, a press after a failure is the first press
+    // again: only that command goes on telling the clinics it had not reached.
+    final said = jsonEncode(change.toJson());
+    if (_unanswered?.$1 != said) _unanswered = (said, newId());
+    final commandId = _unanswered!.$2;
     final queue = ref.read(appGateProvider).queue;
     final earlier = await ref.read(healthWaitingProvider(personId).future);
     // One after the other: an earlier answer to the same question must not
@@ -92,11 +101,16 @@ class HealthNotifier extends CachedNotifier<PersonHealth> {
                 commandId: commandId,
               ),
         );
+        _unanswered = null;
         return true;
       } on OfflineError {
         if (queue == null) rethrow;
+      } on RefusedError {
+        _unanswered = null;
+        rethrow;
       }
     }
+    _unanswered = null;
     await queue.add(
       commandId: commandId,
       part: part,
@@ -123,15 +137,15 @@ PendingHandler healthSaveHandler(Ref ref) => (write) async {
   try {
     var json = await repository.health(personId);
     final now = PersonHealth.of(api.PersonHealth.fromJson(json));
-    if (!now.has(change)) {
-      sending = true;
-      json = await repository.save(
-        personId,
-        change,
-        known: now,
-        commandId: write.commandId,
-      );
-    }
+    // Also when it is so already: the server may have written it and not have
+    // reached every clinic, and the same command goes on from there.
+    sending = true;
+    json = await repository.save(
+      personId,
+      change,
+      known: now,
+      commandId: write.commandId,
+    );
     // Before the write is forgotten, so that no screen falls back in between.
     if (identical(ref.read(appGateProvider).store, store)) {
       await ref.read(healthProvider(personId).notifier).take(json);

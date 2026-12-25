@@ -67,7 +67,12 @@ class _TopicState extends ConsumerState<_Topic> with Pressing {
 
   /// Puts what is typed among the items.
   void _add() {
-    var item = _typed.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    // Marks that cannot be seen come along when a text is pasted; the server
+    // takes none.
+    var item = _typed.text
+        .replaceAll(RegExp(r'\p{Cf}', unicode: true), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     if (item.isEmpty) return;
     // Counted as the server does, and never cut inside a letter.
     while (item.length > healthItemMax) {
