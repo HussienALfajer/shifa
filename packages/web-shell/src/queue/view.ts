@@ -64,6 +64,12 @@ function marksOf(entry: QueueEntry, text: QueueText, offline: OfflineMarks): Que
     else if (mark === 'over_capacity') marks.push({ kind: 'over-capacity' });
     else if (mark === 'late_arrival') marks.push({ kind: 'late' });
   }
+  // A-09-06: the patient's answer to the reminder, while it waits for a person.
+  if (entry.reply === 'cancel_requested') marks.push({ kind: 'cancel-requested' });
+  else if (entry.reply === 'unclear') marks.push({ kind: 'unclear-reply' });
+  else if (entry.status === 'confirmed' && entry.confirmedVia === 'patient') {
+    marks.push({ kind: 'confirmed-whatsapp' });
+  }
   if (entry.patient.noShowCount > 0) {
     marks.push({ kind: 'no-shows', count: entry.patient.noShowCount });
   }
@@ -121,6 +127,13 @@ function waitingOf(
   };
 }
 
+const BOOKED_MARKS: ReadonlySet<QueueMark['kind']> = new Set([
+  'no-shows',
+  'cancel-requested',
+  'unclear-reply',
+  'confirmed-whatsapp',
+]);
+
 function bookedOf(
   entry: QueueEntry,
   clock: ViewClock,
@@ -144,10 +157,25 @@ function bookedOf(
         }
       : undefined,
     marks: marksOf(entry, text, offline).filter(
-      (m) => m.kind === 'pending-sync' || (!noShow && m.kind === 'no-shows'),
+      (m) => m.kind === 'pending-sync' || (!noShow && BOOKED_MARKS.has(m.kind)),
     ),
   };
 }
+
+/** «أُرسلت 2 من 10», «1 بيدك», «1 للاتصال»: how the delay's messages stand (A-09-06). */
+export function toldOf(card: QueueCard, text: QueueText): string[] {
+  const told = card.delay?.told;
+  if (!told) return [];
+  return [
+    ...(told.total > 0 ? [text('delayToldSent', { sent: told.sent, total: told.total })] : []),
+    ...(told.manual > 0 ? [text('delayToldManual', { count: told.manual })] : []),
+    ...(told.call > 0 ? [text('delayToldCall', { count: told.call })] : []),
+  ];
+}
+
+/** «09:00–13:00» of a card's shift. */
+export const hoursOf = (card: QueueCard, zone: string) =>
+  `${wallClock(card.occurrence.start, zone)}–${endClock(card.occurrence.end, zone)}`;
 
 function delayOf(card: QueueCard, clock: ViewClock, text: QueueText): string | undefined {
   const delay = card.delay;
@@ -164,6 +192,7 @@ function delayOf(card: QueueCard, clock: ViewClock, text: QueueText): string | u
       ? text('delayBy', { name: delay.recordedByName, time })
       : text('delayAt', { time }),
   );
+  parts.push(...toldOf(card, text));
   return parts.join(' · ');
 }
 
@@ -192,7 +221,7 @@ export function cardView(
   const inRoom = card.inRoom;
   return {
     doctor: card.doctor.name,
-    shift: `${wallClock(occurrence.start, zone)}–${endClock(occurrence.end, zone)} · ${text(
+    shift: `${hoursOf(card, zone)} · ${text(
       occurrence.mode === 'slot' ? 'modeSlot' : 'modeQueue',
     )}`,
     room: card.room?.name ?? text('noRoom'),

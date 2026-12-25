@@ -15,6 +15,7 @@ import { useRooms } from '../appointments/data.ts';
 import { RatesStrip } from '../billing/rates-strip.tsx';
 import { useCardVitals } from '../clinical/vitals/queue-vitals.tsx';
 import { isSupport } from '../guard.ts';
+import { RepliesCard } from '../messaging/replies/replies-card.tsx';
 import { OfflineBanner } from '../offline/banner.tsx';
 import type { DeviceState } from '../offline/device.ts';
 import { searchLocal } from '../offline/search.ts';
@@ -301,6 +302,7 @@ function BoardBody({
           unmuting={mute.busy}
         />
       )}
+      <RepliesCard tenantId={tenantId} branchId={branchId} timeZone={day.timeZone} />
       {day.cards.length === 0 ? (
         <EmptyState
           art="jasmine"

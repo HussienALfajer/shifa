@@ -15,6 +15,36 @@ function one(selector: string): HTMLElement {
   return el;
 }
 
+describe.each([
+  ['rtl', ['مؤكد · واتساب', 'رد غير محدد', 'طلب إلغاء']],
+  ['ltr', ['Confirmed · WhatsApp', 'Unclear reply', 'Asks to cancel']],
+] as const)('QueueCard replies (%s)', (dir, words) => {
+  it('says on a booked row what the patient answered (A-09-06, `A09Replies`)', async () => {
+    const kinds = ['confirmed-whatsapp', 'unclear-reply', 'cancel-requested'] as const;
+    await renderDir(
+      <QueueCard
+        doctor={`د. ${doctor}`}
+        shift="09:00–13:00 · بالوقت"
+        room="العيادة 3"
+        waitingCount={0}
+        waiting={[]}
+        booked={kinds.map((kind, i) => ({
+          id: kind,
+          time: `11:${String(i)}5`,
+          name: patient,
+          marks: [{ kind }],
+        }))}
+        done={0}
+        noShow={0}
+        onNext={vi.fn()}
+      />,
+      { dir },
+    );
+    const text = one('[data-slot="queue-card"]').textContent;
+    for (const word of words) expect(text).toContain(word);
+  });
+});
+
 describe.each(['rtl', 'ltr'] as const)('QueueCard notice (%s)', (dir) => {
   it('stands under the room and above «التالي»', async () => {
     const onClick = vi.fn();

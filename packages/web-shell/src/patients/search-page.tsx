@@ -18,13 +18,15 @@ import {
   RecordList,
   Switch,
 } from '@shifa/ui';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { AppFrame } from '../account/app-frame.tsx';
 import { useSignedIn } from '../account/data.ts';
+import { buttonLinkClass } from '../admin/button-link.tsx';
 import { useBelowDesktop, useIsPhone } from '../auth/media.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
 import { isSupport } from '../guard.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { ReadOnlyNote } from '../support/support-banner.tsx';
 import { holds, usePatientCount, useRecent } from './data.ts';
 import { type FormTarget, PatientFormHost, splitName } from './form/host.tsx';
@@ -47,6 +49,9 @@ export function PatientsPage() {
   const device = phone ? 'phone' : tablet ? 'tablet' : 'desktop';
   const support = isSupport(session);
   const canRegister = holds(session, 'patients.manage') && !support;
+  // The way to «توثيق رقم المريض» (A-09-06) for whom no chart was opened yet.
+  const verifies = holds(session, 'patients.phone.verify') && !support;
+  const messaging = useMessagingText();
   const canArchived = holds(session, 'patients.archive');
   const facts = useClinicFacts(session);
   const count = usePatientCount(tenantId);
@@ -122,7 +127,18 @@ export function PatientsPage() {
       current="patients"
       title={text('pageTitle')}
       description={headLine}
-      actions={newButton}
+      actions={
+        verifies ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/patients/verify-phone" className={buttonLinkClass('secondary')}>
+              {messaging('verifyPageTitle')}
+            </Link>
+            {newButton}
+          </div>
+        ) : (
+          newButton
+        )
+      }
     >
       {none ? (
         <Card>

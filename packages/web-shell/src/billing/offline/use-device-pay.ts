@@ -95,6 +95,7 @@ export function useDevicePay(ctx: BillingContext) {
       width: ctx.receiptWidth,
       sypDisplay: ctx.sypDisplay,
       rates: local.rates,
+      optIn: device.offline.local?.patients.get(patient.id)?.optIn ?? null,
     });
     const tenders = r.tenders.map((t) => ({ currency: t.currency, amount: t.amount }));
     const refs = invoices.map((i) => i.id);

@@ -18,7 +18,13 @@ export type QueueMark =
   /** «تنتظر منذ 48 د»; added by the card from `waitedMinutes` too. */
   | { kind: 'long-wait'; minutes: number }
   /** «لم يحضر · تلقائيًا 14:00» on a booked row that left as a no-show. */
-  | { kind: 'no-show'; auto?: string | undefined };
+  | { kind: 'no-show'; auto?: string | undefined }
+  /** «طلب إلغاء»: the patient answered a reminder so, and a person decides (A-09-06). */
+  | { kind: 'cancel-requested' }
+  /** «رد غير محدد»: an answer that was neither word. */
+  | { kind: 'unclear-reply' }
+  /** «مؤكد · واتساب»: confirmed by the patient's own answer. */
+  | { kind: 'confirmed-whatsapp' };
 
 /** A row menu's actions, as `onRowAction` receives them. */
 export type QueueRowAction = 'call' | 'urgent' | 'move' | 'skip' | 'ticket' | 'no-show';
