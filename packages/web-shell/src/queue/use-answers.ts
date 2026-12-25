@@ -8,6 +8,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useSignedIn } from '../account/data.ts';
 import { localList, offlineMarkOf, storedTicket, type TicketPlace } from '../offline/ticket.ts';
+import { useClinicAppText } from '../patient-app/text.ts';
 import type { QueueCard } from './data.ts';
 import type { Ask, AskAnswers } from './dialogs.tsx';
 import type { Printing } from './print-sheet.tsx';
@@ -32,6 +33,7 @@ export function useBoardAnswers(
   place?: TicketPlace,
 ): BoardAnswers {
   const { writes, write, twins, text, toast } = board;
+  const appText = useClinicAppText();
   const offline = !board.offline.online;
   const done = () => {
     setAsk(null);
@@ -150,6 +152,28 @@ export function useBoardAnswers(
         (env) => writes.backToWaiting(target.id, env),
         card && twins ? twins.back(card, target.id) : null,
       );
+      done();
+    },
+    notHere: async () => {
+      if (!target) return;
+      // Which arrivals the patient recorded, only the server knows: never queued on the device.
+      if (offline) {
+        needsNetwork();
+        return;
+      }
+      const { name, queueId, id } = target;
+      const answer = await write(
+        queueId,
+        (env) => writes.undoArrival(id, board.versionOf(queueId), env),
+        null,
+      );
+      if (answer) {
+        toast.show({
+          title: appText('arrivalUndone', { name }),
+          description: appText('arrivalUndoneText'),
+          type: 'success',
+        });
+      }
       done();
     },
     delay: async (delay) => {

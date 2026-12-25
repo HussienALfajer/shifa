@@ -10,12 +10,16 @@ import { cn, TvColumn } from '@shifa/ui';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useWakeLock } from '../../wake-lock.ts';
 import { clockOf, useWaitingText } from '../public-frame.tsx';
+import { TvCheckIn } from './tv-check-in.tsx';
 import { burnIn, isQuiet, pageCount, pageOf, scaleFor, stripCalls, TV_RULES } from './tv-model.ts';
 import { TvCallFlash, TvSound, TvTapBar } from './tv-sound.tsx';
 import type { VoiceView } from './voice/engine.ts';
 
 /** The corner badge's inline start: 12 TV units, as the drawing. */
 const CORNER: CSSProperties = { insetInlineStart: 'calc(var(--tv-unit) * 12)' };
+
+/** The columns' end beside «وصلت؟»: 6 units, as `A11bTv`. */
+const BESIDE: CSSProperties = { paddingInlineEnd: 'calc(var(--tv-unit) * 6)' };
 
 function useWindowScale(): number {
   const read = () => scaleFor(window.innerWidth, window.innerHeight);
@@ -134,6 +138,8 @@ export function TvScreen({ state, polling, failed, test, voice }: TvScreenProps)
   const shown = pageOf(state.columns, page);
   const zone = state.timeZone;
 
+  const checkIn =
+    state.checkIn === null ? null : <TvCheckIn checkIn={state.checkIn} failed={failed} />;
   const quiet = isQuiet(state);
   return (
     <TvFrame label={t('tvRegion')}>
@@ -158,43 +164,53 @@ export function TvScreen({ state, polling, failed, test, voice }: TvScreenProps)
       </div>
 
       {quiet ? (
-        <TvMiddle
-          title={t('tvNoShiftTitle')}
-          text={
-            state.nextShift
-              ? t('tvNextShift', {
-                  time: clockOf(state.nextShift.startsAt, zone),
-                  label: state.nextShift.label,
-                })
-              : t('tvNoShiftToday')
-          }
-        />
+        // Who comes before the first shift arrives by the same code (A-11b-06).
+        <div className="flex min-h-0 flex-1">
+          <TvMiddle
+            title={t('tvNoShiftTitle')}
+            text={
+              state.nextShift
+                ? t('tvNextShift', {
+                    time: clockOf(state.nextShift.startsAt, zone),
+                    label: state.nextShift.label,
+                  })
+                : t('tvNoShiftToday')
+            }
+          />
+          {checkIn}
+        </div>
       ) : (
         <>
-          <div className="grid min-h-0 flex-1 auto-cols-fr grid-flow-col tv-gap-6 tv-px-12 tv-py-5">
-            {shown.map((c, i) => (
-              <TvColumn
-                // A column's place on the page is its identity; labels may repeat.
-                key={`${String(i)}-${c.label}`}
-                room={c.label}
-                // A screen that shows doctors is labelled with their name already.
-                doctor={c.doctorName === c.label ? undefined : (c.doctorName ?? undefined)}
-                now={c.nowNumber}
-                nowLabel={
-                  c.state === 'before' && c.startsAt !== null
-                    ? t('tvStarts', { time: clockOf(c.startsAt, zone) })
-                    : undefined
-                }
-                next={c.next}
-                delay={
-                  c.delayMinutes !== null && c.delayMinutes > 0
-                    ? t('tvDelay', { count: c.delayMinutes })
-                    : undefined
-                }
-                waiting={c.waitingCount}
-                quiet={c.state !== 'live' && c.nowNumber === null}
-              />
-            ))}
+          <div className="flex min-h-0 flex-1">
+            <div
+              style={checkIn === null ? undefined : BESIDE}
+              className="grid min-h-0 min-w-0 flex-1 auto-cols-fr grid-flow-col tv-gap-6 tv-px-12 tv-py-5"
+            >
+              {shown.map((c, i) => (
+                <TvColumn
+                  // A column's place on the page is its identity; labels may repeat.
+                  key={`${String(i)}-${c.label}`}
+                  room={c.label}
+                  // A screen that shows doctors is labelled with their name already.
+                  doctor={c.doctorName === c.label ? undefined : (c.doctorName ?? undefined)}
+                  now={c.nowNumber}
+                  nowLabel={
+                    c.state === 'before' && c.startsAt !== null
+                      ? t('tvStarts', { time: clockOf(c.startsAt, zone) })
+                      : undefined
+                  }
+                  next={c.next}
+                  delay={
+                    c.delayMinutes !== null && c.delayMinutes > 0
+                      ? t('tvDelay', { count: c.delayMinutes })
+                      : undefined
+                  }
+                  waiting={c.waitingCount}
+                  quiet={c.state !== 'live' && c.nowNumber === null}
+                />
+              ))}
+            </div>
+            {checkIn}
           </div>
           {!voice.tap && (
             <div

@@ -24,7 +24,9 @@ export type QueueMark =
   /** «رد غير محدد»: an answer that was neither word. */
   | { kind: 'unclear-reply' }
   /** «مؤكد · واتساب»: confirmed by the patient's own answer. */
-  | { kind: 'confirmed-whatsapp' };
+  | { kind: 'confirmed-whatsapp' }
+  /** «سجّل وصوله بنفسه 11:28»: by the code on the waiting-room screen (A-11b-06). */
+  | { kind: 'self-arrived'; at: string };
 
 /** A row menu's actions, as `onRowAction` receives them. */
 export type QueueRowAction = 'call' | 'urgent' | 'move' | 'skip' | 'ticket' | 'no-show';
@@ -136,6 +138,8 @@ export interface QueueCardProps {
   onEditDelay?: (() => void) | undefined;
   onArrive?: ((id: string) => void) | undefined;
   onUndoNoShow?: ((id: string) => void) | undefined;
+  /** Shows «لم يصل» on a waiting patient who recorded their own arrival (`self-arrived`). */
+  onNotHere?: ((id: string) => void) | undefined;
   onRowAction?: ((action: QueueRowAction, id: string) => void) | undefined;
   onCardAction?: ((action: QueueCardAction) => void) | undefined;
   onVitals?: ((id: string) => void) | undefined;

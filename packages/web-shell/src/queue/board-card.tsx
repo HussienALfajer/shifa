@@ -8,6 +8,7 @@ import {
   type QueueCardAction,
   type QueueRowAction,
 } from '@shifa/ui';
+import { wallClock } from '../appointments/time.ts';
 import { useKeptAppointments, withVitals } from '../clinical/vitals/queue-vitals.tsx';
 import type { QueueCard as Card, QueueEntry, QueueToday } from './data.ts';
 import type { Ask } from './dialogs.tsx';
@@ -207,6 +208,18 @@ export function BoardCard({
         }}
         onUndoNoShow={(id) => {
           actions.arrive(card, id);
+        }}
+        onNotHere={(id) => {
+          const entry = card.waiting.find((e) => e.appointmentId === id);
+          if (!entry?.arrivedAt) return;
+          actions.ask({
+            kind: 'notHere',
+            queueId: card.queueId,
+            id,
+            name: entry.patient.displayName,
+            time: wallClock(entry.arrivedAt, clock.timeZone),
+            number: entry.ticketNumber === null ? null : String(entry.ticketNumber),
+          });
         }}
         onRowAction={onRowAction}
         onCardAction={onCardAction}
