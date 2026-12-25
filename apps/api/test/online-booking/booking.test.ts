@@ -197,20 +197,14 @@ describe('the summary, then the booking (criteria 16, 20, 21)', () => {
   });
 });
 
+const deskBooks = (patientId: string, start: string) => {
+  const { membershipId: doctorId } = w.dentist;
+  const where = { doctorId, branchId: w.clinic.branchId, typeId: w.typeId };
+  return book(w.app, w.desk.cookie, bookingBody({ patientId, ...where, start }));
+};
 /** Reception books `time` of DAY for a new chart. */
 const reception = async (time: string, date = DAY) => {
-  const res = await book(
-    w.app,
-    w.desk.cookie,
-    bookingBody({
-      patientId: await chartId(w.world, w.clinic),
-      doctorId: w.dentist.membershipId,
-      branchId: w.clinic.branchId,
-      typeId: w.typeId,
-      start: at(date, time),
-    }),
-  );
-  ok(res);
+  ok(await deskBooks(await chartId(w.world, w.clinic), at(date, time)));
 };
 
 describe('whose chart it is (criteria 20, 26, 65)', () => {
@@ -282,10 +276,8 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
 
   it('an age alone is an estimate', async () => {
     const p = await w.patient();
-    const { birthDate: _, ...typed } = somebody();
-    const { id } = await booked(w, p, slot('09:30', day(1)), {
-      person: { ...typed, ageYears: 30 },
-    });
+    const person = somebody(0, { birthDate: undefined, ageYears: 30 });
+    const { id } = await booked(w, p, slot('09:30', day(1)), { person });
     const chart = await chartOf((await rowOf(id)).patientId);
     expect(chart).toMatchObject({ birthDateEstimated: true });
     expect(chart.birthDate.slice(0, 4)).toBe(String(Number(DAY.slice(0, 4)) - 30));
@@ -293,7 +285,8 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
 
   it('«لا يحجز عبر الإنترنت»: asked to call, with the clinic’s number, and what is booked stays', async () => {
     const p = await w.patient();
-    const first = await booked(w, p, slot('09:40', day(1)));
+    const name = { given: 'بتول', father: 'مروان', family: 'النموذجي' };
+    const first = await booked(w, p, slot('09:40', day(1)), { person: somebody(0, { name }) });
     const { patientId } = await rowOf(first.id);
     const block = async (blocked: boolean, cookie = w.desk.cookie) =>
       put(
@@ -312,6 +305,14 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
     expect(refused(await tryBook(w, p, slot('09:40', day(2)), whom))).toMatchObject(call);
     // Typing the same person again from a new account of that phone is the same person.
     expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([first.id]);
+    // A phone corrected on the chart ends the link, and lifts nothing.
+    const phoneOf = async (contactPhone: string) => {
+      const expectedUpdatedAt = (await chartOf(patientId)).updatedAt;
+      const body = { expectedUpdatedAt, contactPhone };
+      ok(await patch(w.app, `/patients/${patientId}`, body, w.owner));
+    };
+    await phoneOf(w.world.phone());
+    expect(refused(await tryBook(w, p, slot('09:40', day(2)), whom))).toMatchObject(call);
     ok(await block(false));
     await booked(w, p, slot('09:40', day(2)), whom);
   });
@@ -337,14 +338,7 @@ describe('the limits (criterion 25)', () => {
     );
     // The clinic's own booking counts, and is not said to be theirs.
     const { patientId } = await rowOf(first.id);
-    const body = {
-      patientId,
-      doctorId: w.dentist.membershipId,
-      branchId: w.clinic.branchId,
-      typeId: w.typeId,
-      start: at(day(2), '10:10'),
-    };
-    ok(await book(w.app, w.desk.cookie, bookingBody(body)));
+    ok(await deskBooks(patientId, at(day(2), '10:10')));
     expect(refused(await tryBook(w, p, slot('10:20', day(2)), whom))).toMatchObject(
       reached('same_day', null),
     );
@@ -403,19 +397,7 @@ describe('many at once', () => {
         ? confirmOf(p, confirmBody(hold.json<{ id: string }>().id))
         : hold;
     });
-    const desk = charts.map((patientId) =>
-      book(
-        w.app,
-        w.desk.cookie,
-        bookingBody({
-          patientId,
-          doctorId: w.dentist.membershipId,
-          branchId: w.clinic.branchId,
-          typeId: w.typeId,
-          start: at(NEXT_DAY, '12:50'),
-        }),
-      ),
-    );
+    const desk = charts.map((id) => deskBooks(id, at(NEXT_DAY, '12:50')));
     const all = await Promise.all([...online, ...desk]);
     expect(all.filter((r) => r.statusCode === 201)).toHaveLength(1);
     for (const r of all) if (r.statusCode !== 201) expect(said(r)).toEqual([409, 'slot_taken']);

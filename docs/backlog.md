@@ -678,3 +678,4 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A patient's own cancellation becomes a task** for reception when WhatsApp carries nothing to them (security review): they cancelled it themselves, so no task is needed.
 - **A second account on one browser:** signing in replaces the cookie, and the first account's session lives on until its thirty days end. End it at the sign-in.
 - **The limits per network** (holds, sign-in) count the front server's address until it passes on the visitor's: the same gate as the public page's.
+- **A merge that meets a patient's change at the same moment** may lose to a deadlock and answer 500 (security review): retry it, as the join does.

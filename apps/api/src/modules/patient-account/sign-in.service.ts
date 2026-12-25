@@ -45,6 +45,8 @@ export interface SignInStep extends Omit<PatientSignIn, 'hold'> {
   holdId: string | null;
   /** Set when this call opened the account: the session's cookie. */
   cookie: string | null;
+  /** The account it opened, with the cookie; never in an answer. */
+  accountId: string | null;
 }
 
 /** What a request to go on with a sign-in carries. */
@@ -234,6 +236,7 @@ export class PatientSignIns {
       expiresAt: usableUntil(proof),
       next: 'open',
       cookie,
+      accountId,
     });
   }
 
@@ -293,7 +296,9 @@ export class PatientSignIns {
   #step(
     signIn: SignInRow,
     of: Pick<SignInStep, 'state'> &
-      Partial<Pick<SignInStep, 'next' | 'birthYearOf' | 'attemptsLeft' | 'cookie'>> & {
+      Partial<
+        Pick<SignInStep, 'next' | 'birthYearOf' | 'attemptsLeft' | 'cookie' | 'accountId'>
+      > & {
         expiresAt: Date;
       },
   ): SignInStep {
@@ -302,6 +307,7 @@ export class PatientSignIns {
       birthYearOf: null,
       attemptsLeft: null,
       cookie: null,
+      accountId: null,
       ...of,
       expiresAt: of.expiresAt.toISOString(),
       holdId: signIn.holdId,

@@ -152,11 +152,10 @@ export class PatientAccounts {
   /** Keeps a person once their booking is written; the same booking again keeps nobody twice. */
   async keep(person: BookedPerson): Promise<void> {
     if (person.known) return;
-    const { known: _known, ...row } = person;
     await this.db.withAccount(person.accountId, async (tx) => {
       await tx
         .insert(patientPerson)
-        .values({ ...row, createdAt: this.clock.now() })
+        .values({ ...person, createdAt: this.clock.now() })
         .onConflictDoNothing();
       const kept = await tx.$count(patientPerson, eq(patientPerson.id, person.id));
       // No booking may stand for nobody.
