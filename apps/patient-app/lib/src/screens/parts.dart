@@ -36,7 +36,8 @@ class ButtonRow extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(
     spacing: context.shifa.spacing.space2,
     runSpacing: context.shifa.spacing.space2,
-    children: children,
+    // A button takes all the width it is offered; here only its words'.
+    children: [for (final child in children) IntrinsicWidth(child: child)],
   );
 }
 

@@ -239,7 +239,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('مشاركة'));
       await TestApp.settleScreen(tester);
       await press(tester, 'اختر أين ترسلها');
-      expect(app.device.said.single, contains('التهاب حلق خفيف.'));
+      expect(app.phone.shared.single, contains('التهاب حلق خفيف.'));
       expect(app.device.shared, isEmpty);
     });
   });

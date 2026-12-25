@@ -1,12 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/screens/book/book_screen.dart';
+import 'package:patient_app/src/screens/doctor/clinic_screen.dart';
+import 'package:patient_app/src/screens/doctor/doctor_screen.dart';
 import 'package:patient_app/src/screens/family/charts_screens.dart';
 import 'package:patient_app/src/screens/family/consent_screens.dart';
 import 'package:patient_app/src/screens/family/family_screen.dart';
 import 'package:patient_app/src/screens/family/person_edit_screen.dart';
 import 'package:patient_app/src/screens/family/person_screen.dart';
 import 'package:patient_app/src/screens/family/viewers_screens.dart';
+import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/start/me_screens.dart';
 import 'package:patient_app/src/screens/start/privacy_screens.dart';
 import 'package:patient_app/src/screens/start/sign_in_screen.dart';
@@ -29,6 +33,25 @@ List<GoRoute> startRoutes(MakeRoute route) => [
   route(Routes.recover, (_) => const RecoverScreen()),
   route(Routes.found, (_) => const FoundScreen()),
   route(Routes.restore, (_) => const RestoreScreen()),
+];
+
+/// Doctors, clinics and booking (boards `A11bSearch`, `A11bDoctor`,
+/// `A11bBook`); all but the favourites are open without an account.
+List<GoRoute> doctorRoutes(MakeRoute route) => [
+  route(Routes.favourites, (_) => const FavouritesScreen()),
+  route(
+    Routes.doctor(':address', ':slug'),
+    (state) => DoctorScreen((
+      address: state.pathParameters['address']!,
+      slug: state.pathParameters['slug']!,
+      branch: state.uri.queryParameters['branch'],
+    )),
+  ),
+  route(
+    Routes.clinic(':address'),
+    (state) => ClinicScreen(state.pathParameters['address']!),
+  ),
+  route(Routes.book, (_) => const BookScreen()),
 ];
 
 String _person(GoRouterState state) => state.pathParameters['personId']!;

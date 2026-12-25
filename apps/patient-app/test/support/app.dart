@@ -20,7 +20,7 @@ import 'store.dart';
 /// A server that answers what the test tells it to.
 class FakeApi implements HttpClientAdapter {
   /// By path; a path without an answer is a 404 as from an older server.
-  /// «POST /path» comes before «/path».
+  /// «/path?a=b» comes before «POST /path», and that before «/path».
   final answers = <String, (int, Object?)>{};
 
   /// No connection at all.
@@ -55,6 +55,7 @@ class FakeApi implements HttpClientAdapter {
       );
     }
     final (status, body) =
+        answers['${options.uri.path}?${options.uri.query}'] ??
         answers['${options.method} ${options.uri.path}'] ??
         answers[options.uri.path] ??
         (
@@ -107,6 +108,24 @@ class FakePhone implements Phone {
   @override
   Future<bool> open(Uri url) async {
     opened.add('$url');
+    return true;
+  }
+
+  /// What was offered to the calendar.
+  final events = <CalendarEvent>[];
+
+  @override
+  Future<bool> addToCalendar(CalendarEvent event) async {
+    events.add(event);
+    return true;
+  }
+
+  /// What was handed to other apps.
+  final shared = <String>[];
+
+  @override
+  Future<bool> share(String text) async {
+    shared.add(text);
     return true;
   }
 }
@@ -197,6 +216,8 @@ class TestApp {
     _start();
     await tester.pumpWidget(
       UncontrolledProviderScope(
+        // Another app of the same test starts anew.
+        key: ObjectKey(this),
         container: container,
         child: PatientApp(initialLocation: at),
       ),

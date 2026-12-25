@@ -31,19 +31,6 @@ class AppointmentsTab extends StatelessWidget {
   );
 }
 
-/// «بحث». Its content is A-11b-05's.
-class SearchTab extends StatelessWidget {
-  /// The third tab.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => TabFrame(
-    title: context.words.patientAppTabSearch,
-    actions: const [_Bell()],
-    child: const NotYet(glyph: ShifaGlyphs.search),
-  );
-}
-
 /// «حسابي»: for now what the app is made of; the rest is A-11b-05's.
 class AccountTab extends StatelessWidget {
   /// The fifth tab.

@@ -219,7 +219,9 @@ class _PaperState extends ConsumerState<_Paper> with Pressing {
     if (!yes || !mounted) return;
     await press(() async {
       if (opened.summary case final summary?) {
-        await tools.shareWords(_summaryText(opened.paper, summary));
+        await ref
+            .read(phoneProvider)
+            .share(_summaryText(opened.paper, summary));
       } else {
         final type = opened.file!.mediaType;
         await tools.share(

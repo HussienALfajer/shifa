@@ -6,7 +6,7 @@ import 'package:patient_app/src/data/config/app_config.dart';
 import 'package:patient_app/src/data/config/app_version.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
 import 'package:patient_app/src/l10n/generated/app_words_ar.dart';
-import 'package:patient_app/src/screens/system/saved_screen.dart';
+import 'package:patient_app/src/screens/when.dart';
 
 AppVersion v(String text) => AppVersion.tryParse(text)!;
 

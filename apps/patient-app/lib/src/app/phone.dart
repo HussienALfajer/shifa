@@ -18,7 +18,22 @@ abstract interface class Phone {
 
   /// Opens [url] in the browser, the dialer; false when nothing can.
   Future<bool> open(Uri url);
+
+  /// Offers [event] to the phone's calendar, where the patient saves it or
+  /// not; false when there is none.
+  Future<bool> addToCalendar(CalendarEvent event);
+
+  /// Hands [text] to an app the patient chooses; false when nothing takes it.
+  Future<bool> share(String text);
 }
+
+/// A time to be written in the phone's calendar.
+typedef CalendarEvent = ({
+  String title,
+  String place,
+  DateTime start,
+  DateTime end,
+});
 
 /// The real [Phone].
 class ThisPhone implements Phone {
@@ -46,9 +61,23 @@ class ThisPhone implements Phone {
     );
   }
 
-  static Future<T?> _ask<T>(String what) async {
+  @override
+  Future<bool> addToCalendar(CalendarEvent event) async =>
+      await _ask<bool>('calendar', {
+        'title': event.title,
+        'place': event.place,
+        'start': event.start.millisecondsSinceEpoch,
+        'end': event.end.millisecondsSinceEpoch,
+      }) ??
+      false;
+
+  @override
+  Future<bool> share(String text) async =>
+      await _ask<bool>('share', {'text': text}) ?? false;
+
+  static Future<T?> _ask<T>(String what, [Map<String, Object>? about]) async {
     try {
-      return await _channel.invokeMethod<T>(what);
+      return await _channel.invokeMethod<T>(what, about);
     } on PlatformException {
       return null;
     } on MissingPluginException {

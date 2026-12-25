@@ -1,7 +1,9 @@
 package app.shifa.patient
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
+import android.provider.CalendarContract
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import io.flutter.embedding.android.FlutterActivity
@@ -9,9 +11,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-// What only Android itself knows or does (lib/src/app/phone*.dart): the API level, so that a phone
-// the newest version does not run on is told so instead of being asked to update, the phone's name,
-// its lock, a page of a paper, and the share sheet.
+// What the app asks Android itself (lib/src/app/phone*.dart): the API level, so that a phone the
+// newest version does not run on is told so instead of being asked to update, the phone's name, its
+// lock, a page of a paper, and the hand-overs to other apps, which need no permission: the patient
+// saves or sends it there.
 class MainActivity : FlutterActivity() {
     private val lock = PhoneLock(this)
     private var pages: PaperPages? = null
@@ -58,21 +61,15 @@ class MainActivity : FlutterActivity() {
                     call.argument<Int>("width")!!,
                     result,
                 )
-            "share" -> {
+            "calendar" -> result.success(opens(calendarEvent(call)))
+            "share" -> result.success(opens(shared(call)))
+            "sharePaper" -> {
                 SharedPapers.send(
                     this,
                     call.argument<ByteArray>("bytes")!!,
                     call.argument<String>("name")!!,
                     call.argument<String>("mime")!!,
                 )
-                result.success(null)
-            }
-            "shareWords" -> {
-                val send =
-                    Intent(Intent.ACTION_SEND)
-                        .setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, call.argument<String>("words")!!)
-                startActivity(Intent.createChooser(send, null))
                 result.success(null)
             }
             else -> result.notImplemented()
@@ -86,6 +83,27 @@ class MainActivity : FlutterActivity() {
     ) {
         if (call.argument<Boolean>("on")!!) window.addFlags(flag) else window.clearFlags(flag)
         result.success(null)
+    }
+
+    private fun calendarEvent(call: MethodCall) =
+        Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+            .putExtra(CalendarContract.Events.TITLE, call.argument<String>("title"))
+            .putExtra(CalendarContract.Events.EVENT_LOCATION, call.argument<String>("place"))
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, call.argument<Long>("start"))
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, call.argument<Long>("end"))
+
+    private fun shared(call: MethodCall) = Intent.createChooser(
+        Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text")),
+        null,
+    )
+
+    private fun opens(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
     }
 
     // What «أجهزتي» calls this phone: «Samsung SM-A155F». Some makers begin the model with their
