@@ -192,6 +192,7 @@ export const screenState = (over: Partial<ScreenState> = {}): ScreenState => ({
   ],
   nextShift: null,
   voice: null,
+  checkIn: null,
   ...over,
 });
 

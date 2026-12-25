@@ -126,4 +126,5 @@ const _$HistoryTypeEnumMap = {
   HistoryType.family: 'family',
   HistoryType.social: 'social',
   HistoryType.pregnancy: 'pregnancy',
+  HistoryType.bloodGroup: 'blood_group',
 };

@@ -43,10 +43,10 @@ import {
 } from '../patients/index.ts';
 import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
 import { assertDevice, assertManage, type Reach, viewReach, type Who } from './access.ts';
+import { placeOnArrival } from './arrivals.ts';
 import { walkInTiming } from './call-facts.ts';
 import { answerOf } from './command.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
-import { placeOnArrival } from './moves.service.ts';
 import { bumpOccurrence, claimCommand, sessionDevice, writeArrival } from './queue-store.ts';
 import { buildTicket, mintTicket } from './tickets.ts';
 import { walkInPlace } from './walk-in-place.ts';

@@ -18,7 +18,7 @@ import {
 } from '../appointments/index.ts';
 import { appointmentTold, settleReplies } from '../messaging/index.ts';
 import { signal } from '../realtime/index.ts';
-import { countMove } from './my-changes.service.ts';
+import { countMove } from './my-change-rows.ts';
 
 export interface OpenRequest {
   row: AppointmentRow;

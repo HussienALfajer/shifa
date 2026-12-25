@@ -59,6 +59,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'messages.send',
     'messages.setup.manage',
     'patients.phone.verify',
+    'patients.app_links.manage',
     'reports.finance',
     'reports.activity',
     'reports.export',
@@ -113,6 +114,7 @@ export const PRODUCTION_GRANTS: RoleGrants = Object.freeze({
     'messages.view',
     'messages.send',
     'patients.phone.verify',
+    'patients.app_links.manage',
   ],
   assistant: [
     'clinical.notes.view',

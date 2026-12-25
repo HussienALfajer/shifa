@@ -17,6 +17,7 @@ ConfirmBookingRequest _$ConfirmBookingRequestFromJson(
       ? null
       : NewPerson.fromJson(json['person'] as Map<String, dynamic>),
   personId: json['personId'] as String?,
+  shareHealth: json['shareHealth'] as bool?,
 );
 
 Map<String, dynamic> _$ConfirmBookingRequestToJson(
@@ -28,4 +29,5 @@ Map<String, dynamic> _$ConfirmBookingRequestToJson(
   'person': ?instance.person,
   'personId': ?instance.personId,
   'privacyVersion': instance.privacyVersion,
+  'shareHealth': ?instance.shareHealth,
 };

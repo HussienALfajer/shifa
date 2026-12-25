@@ -1,7 +1,8 @@
-// The patient-account bounded context (spec A-11a; ADR-0063; slice A-11a-04): a person's one account
-// outside every clinic. It owns `patient_account`, `patient_sign_in`, `patient_session`,
+// The patient-account bounded context (spec A-11a, A-11b; ADR-0063; slices A-11a-04, A-11b-04): a person's
+// one account outside every clinic. It owns `patient_account`, `patient_sign_in`, `patient_session`,
 // `patient_person` and `patient_consent`, opens an account with A-09's proof of a phone on the auth
-// path, and answers the guard which patient is calling (PATIENT_PORT).
+// path, moves it to another number, and answers the guard which patient is calling (PATIENT_PORT).
+// The account's routes are the patient-app module's, which knows the clinics too.
 import {
   type DynamicModule,
   Inject,
@@ -11,9 +12,11 @@ import {
 } from '@nestjs/common';
 import type { PatientDb } from '@shifa/db';
 import { PATIENT_PORT } from '../../access/index.ts';
-import { PatientAccountController } from './patient-account.controller.ts';
 import { PATIENT_DB, PatientAccounts } from './patient-accounts.ts';
+import { PATIENT_APP_OPTIONS, type PatientAppConfig } from './patient-app-options.ts';
 import { PatientSessions } from './patient-sessions.ts';
+import { PhoneChanges } from './phone-changes.service.ts';
+import { Recoveries } from './recoveries.service.ts';
 import { PatientSignIns } from './sign-in.service.ts';
 
 type Import = NonNullable<ModuleMetadata['imports']>[number];
@@ -26,22 +29,23 @@ export class PatientAccountModule implements OnApplicationShutdown {
   static register({
     patientDb,
     identity,
+    app,
   }: {
     patientDb: PatientDb;
     identity: Import;
+    app: PatientAppConfig;
   }): DynamicModule {
+    const services = [PatientSessions, PatientSignIns, PatientAccounts, PhoneChanges, Recoveries];
     return {
       module: PatientAccountModule,
       imports: [identity],
-      controllers: [PatientAccountController],
       providers: [
         { provide: PATIENT_DB, useValue: patientDb },
-        PatientSessions,
-        PatientSignIns,
-        PatientAccounts,
+        { provide: PATIENT_APP_OPTIONS, useValue: app },
+        ...services,
         { provide: PATIENT_PORT, useExisting: PatientSessions },
       ],
-      exports: [PATIENT_DB, PatientSessions, PatientSignIns, PatientAccounts],
+      exports: [PATIENT_DB, PATIENT_APP_OPTIONS, ...services],
     };
   }
 

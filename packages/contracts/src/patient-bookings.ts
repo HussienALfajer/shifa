@@ -184,9 +184,8 @@ export const MyTurn = z
     startsAt: Stamp,
     expectedAt: Stamp.nullable(),
     delayMinutes: z.int().min(0).nullable(),
-    /** A-11b-04. Where to go: the room, or the doctor's name; and what the clinic says of it. */
-    room: z.string().nullable(),
-    floor: z.string().nullable(),
+    /** A-11b-04. Where to go: the room, or the doctor's name. */
+    room: z.string(),
     shiftStartsAt: Stamp,
     /** Why it is late, once the clinic said so. */
     delayReason: QueueDelayReason.nullable(),
@@ -271,6 +270,6 @@ export const patientAppointmentTurn = defineContract({
   path: '/patient/appointments/:id/turn',
   summary: 'The turn on the day',
   request: { params: MyAppointmentParams },
-  // 409 `not_today`: another day, a request that waits, or one that was cancelled.
+  // 409 `not_today`: another day, or a request that waits; one cancelled today answers `cancelled`.
   responses: { 200: MyTurn, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

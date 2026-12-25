@@ -18,6 +18,9 @@ BookedAppointment _$BookedAppointmentFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['changeUntil'] as String),
       clinic: BookingClinic.fromJson(json['clinic'] as Map<String, dynamic>),
+      confirmed: json['confirmed'] == null
+          ? null
+          : MyConfirmation.fromJson(json['confirmed'] as Map<String, dynamic>),
       decideBy: json['decideBy'] == null
           ? null
           : DateTime.parse(json['decideBy'] as String),
@@ -28,10 +31,16 @@ BookedAppointment _$BookedAppointmentFromJson(Map<String, dynamic> json) =>
       move: json['move'] == null
           ? null
           : MyMove.fromJson(json['move'] as Map<String, dynamic>),
+      movedByClinic: json['movedByClinic'] == null
+          ? null
+          : MovedByClinic.fromJson(
+              json['movedByClinic'] as Map<String, dynamic>,
+            ),
       movesLeft: (json['movesLeft'] as num).toInt(),
       optIn: json['optIn'] == null
           ? null
           : OptInInvite.fromJson(json['optIn'] as Map<String, dynamic>),
+      papers: (json['papers'] as num).toInt(),
       person: MyPerson.fromJson(json['person'] as Map<String, dynamic>),
       queue: json['queue'] == null
           ? null
@@ -40,6 +49,7 @@ BookedAppointment _$BookedAppointmentFromJson(Map<String, dynamic> json) =>
       startsAt: DateTime.parse(json['startsAt'] as String),
       state: $enumDecode(_$MyAppointmentStateEnumMap, json['state']),
       type: BookingType.fromJson(json['type'] as Map<String, dynamic>),
+      unavailable: json['unavailable'] as bool,
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
 
@@ -51,20 +61,24 @@ Map<String, dynamic> _$BookedAppointmentToJson(BookedAppointment instance) =>
       'bring': instance.bring,
       'changeUntil': instance.changeUntil?.toIso8601String(),
       'clinic': instance.clinic,
+      'confirmed': instance.confirmed,
       'decideBy': instance.decideBy?.toIso8601String(),
       'doctor': instance.doctor,
       'endedBy': instance.endedBy,
       'fee': instance.fee,
       'id': instance.id,
       'move': instance.move,
+      'movedByClinic': instance.movedByClinic,
       'movesLeft': instance.movesLeft,
       'optIn': instance.optIn,
+      'papers': instance.papers,
       'person': instance.person,
       'queue': instance.queue,
       'reason': instance.reason,
       'startsAt': instance.startsAt.toIso8601String(),
       'state': instance.state,
       'type': instance.type,
+      'unavailable': instance.unavailable,
       'updatedAt': instance.updatedAt.toIso8601String(),
     };
 
@@ -73,6 +87,10 @@ const _$MyAppointmentActEnumMap = {
   MyAppointmentAct.cancel: 'cancel',
   MyAppointmentAct.rebook: 'rebook',
   MyAppointmentAct.call: 'call',
+  MyAppointmentAct.confirm: 'confirm',
+  MyAppointmentAct.checkIn: 'check_in',
+  MyAppointmentAct.directions: 'directions',
+  MyAppointmentAct.follow: 'follow',
 };
 
 const _$EndedByEnumMap = {

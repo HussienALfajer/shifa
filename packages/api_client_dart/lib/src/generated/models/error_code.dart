@@ -542,7 +542,55 @@ enum ErrorCode {
   @JsonValue('original_closed')
   originalClosed('original_closed'),
   @JsonValue('has_visit')
-  hasVisit('has_visit');
+  hasVisit('has_visit'),
+  @JsonValue('session_ended')
+  sessionEnded('session_ended'),
+  @JsonValue('app_too_old')
+  appTooOld('app_too_old'),
+  @JsonValue('being_deleted')
+  beingDeleted('being_deleted'),
+  @JsonValue('account_erased')
+  accountErased('account_erased'),
+  @JsonValue('account_in_use')
+  accountInUse('account_in_use'),
+  @JsonValue('claim_stopped')
+  claimStopped('claim_stopped'),
+  @JsonValue('phone_in_use')
+  phoneInUse('phone_in_use'),
+  @JsonValue('proof_needed')
+  proofNeeded('proof_needed'),
+  @JsonValue('family_full')
+  familyFull('family_full'),
+  @JsonValue('is_holder')
+  isHolder('is_holder'),
+  @JsonValue('no_match')
+  noMatch('no_match'),
+  @JsonValue('reception_needed')
+  receptionNeeded('reception_needed'),
+  @JsonValue('no_own_chart')
+  noOwnChart('no_own_chart'),
+  @JsonValue('attempt_gone')
+  attemptGone('attempt_gone'),
+  @JsonValue('is_minor')
+  isMinor('is_minor'),
+  @JsonValue('not_active')
+  notActive('not_active'),
+  @JsonValue('too_early')
+  tooEarly('too_early'),
+  @JsonValue('nothing_today')
+  nothingToday('nothing_today'),
+  @JsonValue('approval_waiting')
+  approvalWaiting('approval_waiting'),
+  @JsonValue('check_in_off')
+  checkInOff('check_in_off'),
+  @JsonValue('reception_only')
+  receptionOnly('reception_only'),
+  @JsonValue('not_self_recorded')
+  notSelfRecorded('not_self_recorded'),
+  @JsonValue('push_off')
+  pushOff('push_off'),
+  @JsonValue('withdrawn')
+  withdrawn('withdrawn');
 
   const ErrorCode(this.json);
 

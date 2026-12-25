@@ -55,6 +55,16 @@ export const PATIENT_METADATA = 'shifa:access:patient';
  */
 export const PatientOnly = (): MethodDecorator => SetMetadata(PATIENT_METADATA, true);
 
+export const OPEN_WHILE_DELETING_METADATA = 'shifa:access:open-while-deleting';
+
+/**
+ * With @PatientOnly only (A-11b-04, spec A-11b criteria 6, 52): answered while the account is being
+ * deleted: the session itself, signing out and restoring. Every other patient route answers 409
+ * `being_deleted` then.
+ */
+export const OpenWhileDeleting = (): MethodDecorator =>
+  SetMetadata(OPEN_WHILE_DELETING_METADATA, true);
+
 export const SUPPORT_WRITE_METADATA = 'shifa:access:support-write';
 
 /**

@@ -121,6 +121,7 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
     type: { id: p.typeId, name: state.types.get(p.typeId)?.name ?? '' },
     slotStart: null,
     arrivedAt: c.deviceTime,
+    arrivedBy: 'staff',
     calledAt: null,
     inRoomSince: null,
     expectedAt: null,

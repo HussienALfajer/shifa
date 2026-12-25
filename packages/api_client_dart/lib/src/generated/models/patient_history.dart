@@ -8,6 +8,7 @@ import 'clinical_action.dart';
 import 'history_item.dart';
 import 'history_reviewed.dart';
 import 'no_known_allergy.dart';
+import 'patient_says.dart';
 
 part 'patient_history.g.dart';
 
@@ -18,6 +19,7 @@ class PatientHistory {
     required this.items,
     required this.noKnownAllergy,
     required this.patientId,
+    required this.patientSays,
     required this.reviewed,
   });
 
@@ -29,6 +31,8 @@ class PatientHistory {
   @JsonKey(includeIfNull: true)
   final NoKnownAllergy? noKnownAllergy;
   final String patientId;
+  @JsonKey(includeIfNull: true)
+  final PatientSays? patientSays;
   @JsonKey(includeIfNull: true)
   final HistoryReviewed? reviewed;
 

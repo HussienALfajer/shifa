@@ -160,6 +160,10 @@ export const A04_BOOKING_SAMPLES: Readonly<Record<string, Sample>> = {
     url: `/appointments/${(await appointmentFor(ctx)).id}/no-show`,
     body: queueCommand(),
   }),
+  'POST /appointments/:id/undo-arrival': async (ctx) => ({
+    url: `/appointments/${(await appointmentFor(ctx)).id}/undo-arrival`,
+    body: { ...queueCommand(), expectVersion: 0 },
+  }),
   'POST /devices': () => ({
     url: '/devices',
     body: { label: `جهاز-${randomUUID().slice(0, 8)}` },

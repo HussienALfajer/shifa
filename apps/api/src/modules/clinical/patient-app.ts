@@ -37,6 +37,12 @@ export function kindsOf(row: AppSetupRow | undefined): PatientAppKinds {
   return { prescription, sickLeave, medicalReport, referral };
 }
 
+/** What the owner chose for the day itself (criteria 17, 20). */
+export async function appDay(tx: Tx): Promise<{ nearDefault: number; selfCheckIn: boolean }> {
+  const { nearDefault, selfCheckIn } = (await appSetup(tx)) ?? PATIENT_APP_DEFAULTS;
+  return { nearDefault, selfCheckIn };
+}
+
 @Injectable()
 export class PatientApp {
   constructor(@Inject(PATIENT_APP_SINCE) private readonly since: string | null) {}

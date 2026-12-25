@@ -9,7 +9,9 @@ enum SignInNext {
   @JsonValue('open')
   open('open'),
   @JsonValue('birth_year')
-  birthYear('birth_year');
+  birthYear('birth_year'),
+  @JsonValue('restore')
+  restore('restore');
 
   const SignInNext(this.json);
 

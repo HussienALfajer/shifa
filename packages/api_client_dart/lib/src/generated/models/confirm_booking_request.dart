@@ -17,6 +17,7 @@ class ConfirmBookingRequest {
     required this.privacyVersion,
     this.person,
     this.personId,
+    this.shareHealth,
   });
 
   factory ConfirmBookingRequest.fromJson(Map<String, Object?> json) =>
@@ -31,6 +32,8 @@ class ConfirmBookingRequest {
   @JsonKey(includeIfNull: false)
   final String? personId;
   final int privacyVersion;
+  @JsonKey(includeIfNull: false)
+  final bool? shareHealth;
 
   Map<String, Object?> toJson() => _$ConfirmBookingRequestToJson(this);
 }

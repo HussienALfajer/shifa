@@ -4,18 +4,8 @@
 import { randomUUID } from 'node:crypto';
 import { readDoctor } from './route-matrix.appointments.ts';
 import type { Expected, Matrix, MatrixRow, Sample } from './route-matrix.expected.ts';
+import { APP_ROWS, APP_SAMPLES, everyone, patient } from './route-matrix.patient-app.ts';
 
-const everyone = (status: Expected): MatrixRow => ({
-  anonymous: status,
-  owner: status,
-  doctor: status,
-  receptionist: status,
-  assistant: status,
-  accountant: status,
-  platform_admin: status,
-});
-/** @PatientOnly(): a patient's session alone. */
-const patient: MatrixRow = everyone(401);
 /** `booking.requests.decide`: the owner and the receptionist. */
 const decides = (status: Expected): MatrixRow => ({
   ...everyone(403),
@@ -54,13 +44,15 @@ export const ONLINE_ROWS: Matrix = {
   'POST /booking/online-patients/:patientId/join': decides(404),
   'POST /booking/online-patients/:patientId/keep': decides(404),
   'PUT /patients/:id/online-booking': decides(200),
+  ...APP_ROWS,
 };
 
 export const isPatientRoute = (route: string): boolean => ONLINE_ROWS[route] === patient;
 
-/** Public routes whose credential is the device's cookie (CREDENTIAL_ROUTES). */
-export const DEVICE_ROUTES = Object.keys(ONLINE_ROWS).filter(
-  (route) => route.includes('/public/holds') || route.includes('/patient/sign-in'),
+/** Public routes whose credential is the device's secret (CREDENTIAL_ROUTES). */
+const OF_DEVICE = ['/public/holds', '/patient/sign-in', '/public/account-deletion'];
+export const DEVICE_ROUTES = Object.keys(ONLINE_ROWS).filter((route) =>
+  OF_DEVICE.some((path) => route.includes(path)),
 );
 
 const stamp = () => new Date().toISOString();
@@ -75,6 +67,7 @@ const remoteAddress = () =>
   `10.${[0, 0, 0].map(() => String(1 + Math.floor(Math.random() * 250))).join('.')}`;
 
 export const ONLINE_SAMPLES: Readonly<Record<string, Sample>> = {
+  ...APP_SAMPLES,
   'POST /public/holds': () => ({
     remoteAddress: remoteAddress(),
     body: {

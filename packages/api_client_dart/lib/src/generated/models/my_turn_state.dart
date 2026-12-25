@@ -15,7 +15,15 @@ enum MyTurnState {
   @JsonValue('in_room')
   inRoom('in_room'),
   @JsonValue('done')
-  done('done');
+  done('done'),
+  @JsonValue('passed')
+  passed('passed'),
+  @JsonValue('stopped')
+  stopped('stopped'),
+  @JsonValue('day_off')
+  dayOff('day_off'),
+  @JsonValue('cancelled')
+  cancelled('cancelled');
 
   const MyTurnState(this.json);
 

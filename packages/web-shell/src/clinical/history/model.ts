@@ -60,7 +60,8 @@ export const CARDS: readonly HistoryCard[] = [
   },
   {
     id: 'notes',
-    types: ['family', 'social'],
+    // A blood group is what the patient said in the app: read, confirmed and ended, not typed here.
+    types: ['family', 'social', 'blood_group'],
     title: 'historyNotes',
     caption: 'historyNotesText',
     none: 'historyNotesNone',
@@ -137,6 +138,8 @@ export function readItem(
           item.expectedDate && text('expectedDate', { date: fullDate(item.expectedDate) }),
         ),
       };
+    case 'blood_group':
+      return { name: text('historyBloodGroup', { group: item.text ?? '' }), detail: [] };
     case 'family':
     case 'social':
       return { name: item.text ?? '', detail: [] };
@@ -200,6 +203,7 @@ const MISSING: Readonly<Record<HistoryType, ClinicalKey>> = {
   surgery: 'historyOperationMissing',
   family: 'historyNoteMissing',
   social: 'historyNoteMissing',
+  blood_group: 'historyNoteMissing',
   pregnancy: 'historyExpectedMissing',
 };
 
@@ -264,6 +268,7 @@ function fieldsOf(form: HistoryForm): Fields {
       return form.expectedDate === null ? {} : { expectedDate: form.expectedDate };
     case 'family':
     case 'social':
+    case 'blood_group':
       return { text: main };
   }
 }

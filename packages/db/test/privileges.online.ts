@@ -104,7 +104,12 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'UPDATE',
     'name_key clinic_key specialty city_ids area_ids nearest_at content refreshed_at',
   ],
-  ['shifa_auth', 'patient_account', 'UPDATE', 'deletion_asked_at deletes_on deletion_command_id'],
+  [
+    'shifa_auth',
+    'patient_account',
+    'UPDATE',
+    'deletion_asked_at deletes_on deletion_command_id earlier_ids',
+  ],
   ['shifa_auth', 'patient_sign_in', 'UPDATE', 'claim_id'],
   ['shifa_auth', 'patient_session', 'UPDATE', 'expires_at last_used_at ended_at'],
   ['shifa_auth', 'patient_device', 'UPDATE', 'push_token'],

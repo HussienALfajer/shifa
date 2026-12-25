@@ -8,6 +8,9 @@ part of 'screen_state.dart';
 
 ScreenState _$ScreenStateFromJson(Map<String, dynamic> json) => ScreenState(
   branchName: json['branchName'] as String,
+  checkIn: json['checkIn'] == null
+      ? null
+      : ScreenCheckIn.fromJson(json['checkIn'] as Map<String, dynamic>),
   clinicName: json['clinicName'] as String,
   columns: (json['columns'] as List<dynamic>)
       .map((e) => ScreenColumn.fromJson(e as Map<String, dynamic>))
@@ -28,6 +31,7 @@ ScreenState _$ScreenStateFromJson(Map<String, dynamic> json) => ScreenState(
 Map<String, dynamic> _$ScreenStateToJson(ScreenState instance) =>
     <String, dynamic>{
       'branchName': instance.branchName,
+      'checkIn': instance.checkIn,
       'clinicName': instance.clinicName,
       'columns': instance.columns,
       'lastCalls': instance.lastCalls,

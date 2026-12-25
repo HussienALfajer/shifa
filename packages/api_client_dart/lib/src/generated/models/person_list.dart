@@ -4,18 +4,24 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'person.dart';
+import 'account_person.dart';
 
 part 'person_list.g.dart';
 
 @JsonSerializable()
 class PersonList {
-  const PersonList({required this.items});
+  const PersonList({
+    required this.items,
+    required this.limit,
+    required this.unavailable,
+  });
 
   factory PersonList.fromJson(Map<String, Object?> json) =>
       _$PersonListFromJson(json);
 
-  final List<Person> items;
+  final List<AccountPerson> items;
+  final int limit;
+  final List<String> unavailable;
 
   Map<String, Object?> toJson() => _$PersonListToJson(this);
 }

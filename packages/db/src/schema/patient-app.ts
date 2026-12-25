@@ -134,6 +134,8 @@ export const patientIdentityClaim = pgTable(
     requesterId: uuid('requester_id').references(() => patientAccount.id, { onDelete: 'cascade' }),
     /** The keyed hash of the number the wanted account has or had: misses are counted by it. */
     subjectKey: text('subject_key').notNull(),
+    /** The accounts that number opens or opened, when it was asked: only these are compared. */
+    candidates: uuid('candidates').array().notNull().default(sql`'{}'::uuid[]`),
     /** The account that agreed with the paper. */
     subjectId: uuid('subject_id').references(() => patientAccount.id, { onDelete: 'cascade' }),
     state: text('state').$type<IdentityClaimState>().notNull().default('waiting'),
@@ -265,7 +267,9 @@ export interface InboxSubject {
   number?: number;
   ahead?: number;
   expectedAt?: string;
-  change?: string;
+  delayMinutes?: number;
+  /** Where to go, of a call: a room, or the doctor's name. */
+  destination?: string;
 }
 
 export const patientInbox = pgTable(

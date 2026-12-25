@@ -23,11 +23,21 @@ import { PRIVACY_TEXT } from '../public-page/index.ts';
 /** The process's one PatientDb (createPatientDb() as shifa_patient, ADR-0063). */
 export const PATIENT_DB = Symbol('PATIENT_DB');
 
-type PersonRow = typeof patientPerson.$inferSelect;
+export type PersonRow = typeof patientPerson.$inferSelect;
 /** Whom a booking is for: `known` when the account has booked for them before. */
-export type BookedPerson = Omit<PersonRow, 'createdAt'> & { known: boolean };
+export type BookedPerson = Omit<PersonRow, 'createdAt' | 'version' | 'savedAt'> & {
+  known: boolean;
+};
+export type AccountHead = Omit<
+  PatientSession,
+  'family' | 'fileViewers' | 'sharedClinics' | 'devices'
+>;
 
-const personOf = (p: BookedPerson | PersonRow): Person => ({
+/** Ten people besides the holder. */
+export const isFamilyFull = (rows: readonly PersonRow[]): boolean =>
+  rows.filter((r) => r.relation !== 'self').length >= PATIENT_RULES.familyMax;
+
+export const personOf = (p: BookedPerson | PersonRow): Person => ({
   id: p.id,
   name: { given: p.givenName, father: p.fatherName, family: p.familyName },
   sex: p.sex,
@@ -60,19 +70,22 @@ export class PatientAccounts {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  session(patient: PatientPrincipal): Promise<PatientSession> {
+  /** The account itself; what its clinics and devices add is the patient-app module's. */
+  session(patient: PatientPrincipal): Promise<AccountHead> {
     return this.db.withAccount(patient.accountId, async (tx) => ({
       phoneMasked: maskPhone(await phoneIn(tx, patient.accountId)),
-      persons: (await personsIn(tx)).map(personOf),
+      // Until it is restored it answers nothing else.
+      persons: patient.deletesOn === null ? (await personsIn(tx)).map(personOf) : [],
       consentVersion: await consentIn(tx),
       currentVersion: PRIVACY_TEXT.version,
       expiresAt: patient.expiresAt.toISOString(),
+      deletesOn: patient.deletesOn?.toISOString() ?? null,
     }));
   }
 
-  async persons(patient: PatientPrincipal): Promise<Person[]> {
-    const rows = await this.db.withAccount(patient.accountId, personsIn);
-    return rows.map(personOf);
+  /** The people of the account as they are kept, the first named first. */
+  persons(accountId: string): Promise<PersonRow[]> {
+    return this.db.withAccount(accountId, personsIn);
   }
 
   /** The account's own proven number: for the clinic's chart, never for an answer or a log. */
@@ -142,7 +155,7 @@ export class PatientAccounts {
         samePerson(r, typed),
     );
     if (there) return { ...there, known: true };
-    if (rows.length >= PATIENT_RULES.personsMax) {
+    if (typed.relation !== 'self' && isFamilyFull(rows)) {
       // Never a silent refusal of a booking: the reception takes it from here.
       throw ApiError.online('limit_reached', { bookingLimit: { kind: 'account', own: null } });
     }

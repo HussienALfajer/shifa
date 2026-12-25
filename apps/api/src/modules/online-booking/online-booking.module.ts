@@ -6,10 +6,12 @@ import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common'
 import { OnlineBookings } from './bookings.service.ts';
 import { HoldsController } from './holds.controller.ts';
 import { Holds } from './holds.service.ts';
+import { MyAnswers } from './my-answers.service.ts';
 import { MyAppointments } from './my-appointments.service.ts';
 import { MyAppointmentsController, MyBookingsController } from './my-bookings.controller.ts';
 import { MyChanges } from './my-changes.service.ts';
 import { MyPlaces } from './my-places.ts';
+import { MyTurns } from './my-turns.service.ts';
 import { RequestSweep } from './request-sweep.ts';
 import { OnlinePatientsController, OnlineRequestsController } from './requests.controller.ts';
 import { OnlineRequests } from './requests.service.ts';
@@ -47,10 +49,14 @@ export class OnlineBookingModule {
         OnlineBookings,
         MyAppointments,
         MyChanges,
+        MyAnswers,
+        MyTurns,
         OnlineRequests,
         SimilarPatients,
         RequestSweep,
       ],
+      // The patient app reads the same appointments (A-11b-04).
+      exports: [MyAppointments, MyChanges, MyPlaces, MyTurns],
     };
   }
 }

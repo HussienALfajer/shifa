@@ -155,6 +155,7 @@ export async function readScreen(
     lastCalls,
     nextShift: soonest ? { startsAt: soonest.startsAt, label: soonest.label } : null,
     voice: screenVoiceOf(board.voice, row.id),
+    checkIn: null,
   };
 }
 

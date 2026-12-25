@@ -71,6 +71,7 @@ export function entry(id: string, who: string, extra: Partial<Entry> = {}): Entr
     type: FOLLOW,
     slotStart: at('10:00'),
     arrivedAt: null,
+    arrivedBy: null,
     calledAt: null,
     inRoomSince: null,
     expectedAt: null,

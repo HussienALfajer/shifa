@@ -86,10 +86,12 @@ export async function patientMarks(
           )
           .orderBy(appointmentEvent.appointmentId, desc(appointmentEvent.at));
   const byPatient = new Set(last.filter(isByPatient).map((e) => e.id));
+  const via = ({ id, confirmedChannel }: AppointmentRow): ConfirmedVia | null =>
+    // In the app only the patient confirms.
+    byPatient.has(id) || confirmedChannel === 'app' ? 'patient' : confirmedChannel;
   return (row) => ({
     reply: replies.get(row.id) ?? null,
-    confirmedVia:
-      row.status === 'cancelled' ? null : byPatient.has(row.id) ? 'patient' : row.confirmedChannel,
+    confirmedVia: row.status === 'cancelled' ? null : via(row),
   });
 }
 

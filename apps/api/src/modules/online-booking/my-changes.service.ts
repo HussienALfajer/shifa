@@ -12,8 +12,7 @@ import {
   type NextFree,
   PATIENT_BOOKING_RULES,
 } from '@shifa/contracts';
-import { appointmentEvent, onlineBooking, type Tx } from '@shifa/db';
-import { and, eq, sql } from 'drizzle-orm';
+import type { Tx } from '@shifa/db';
 import {
   type PatientPrincipal,
   patientScope,
@@ -44,6 +43,7 @@ import { addNotice, appointmentTold, settleReplies } from '../messaging/index.ts
 import { PatientAccounts } from '../patient-account/index.ts';
 import {
   type FoundClinic,
+  phoneToCall,
   PublicSiteLimiter,
   PublicTimes,
   PublishedCopies,
@@ -51,8 +51,10 @@ import {
 import { signal } from '../realtime/index.ts';
 import { assertChartBooks, assertDayFree, lockAccount } from './booked-chart.ts';
 import { lockHolds } from './hold-store.ts';
+import { type MyTerms, minesOf } from './mines.ts';
+import { countMove, isDone, overlapsOwn } from './my-change-rows.ts';
 import { MyPlaces } from './my-places.ts';
-import { minesOf, myViews, type OnlineBookingRow } from './my-view.ts';
+import { myViews } from './my-view.ts';
 import { type Free, type OnlineChoice, onlineChoice, onlinePlace } from './online-choice.ts';
 import { answerTo, placeFree, TimeGone } from './placing.ts';
 import { changeUntil, decideBy } from './terms.ts';
@@ -65,17 +67,17 @@ export interface MyChange {
   requestId: string;
 }
 
-interface Target {
+export interface Target {
   tx: Tx;
   scope: RequestScope;
   found: FoundClinic | null;
   row: AppointmentRow;
-  booking: OnlineBookingRow;
+  booking: MyTerms;
   change: MyChange;
   now: Date;
 }
 /** The states an appointment went through, for the clinic's board after commit. */
-type Changed = AppointmentRow[];
+export type Changed = AppointmentRow[];
 
 @Injectable()
 export class MyChanges {
@@ -92,14 +94,14 @@ export class MyChanges {
   ) {}
 
   cancel(change: MyChange, input: CancelMyAppointmentRequest): Promise<MyAppointment> {
-    return this.#change(change, input.commandId, input.expectedUpdatedAt, (of) =>
+    return this.change(change, input.commandId, input.expectedUpdatedAt, (of) =>
       this.#cancel(of, input.commandId),
     );
   }
 
   async move(change: MyChange, input: MoveMyAppointmentRequest): Promise<MyAppointment> {
     try {
-      return await this.#change(change, input.id, input.expectedUpdatedAt, (of) =>
+      return await this.change(change, input.id, input.expectedUpdatedAt, (of) =>
         this.#move(of, input),
       );
     } catch (err) {
@@ -109,10 +111,11 @@ export class MyChanges {
     }
   }
 
-  async #change(
+  /** One change of one appointment, held; `commandId` null where doing it again is told apart by it. */
+  async change(
     change: MyChange,
-    commandId: string,
-    expectedUpdatedAt: string,
+    commandId: string | null,
+    expectedUpdatedAt: string | null,
     work: (of: Target) => Promise<Changed>,
   ): Promise<MyAppointment> {
     const { patient, id } = change;
@@ -130,14 +133,14 @@ export class MyChanges {
         changed = [];
         await lockAccount(tx, accountId);
         const row = await lockAppointment(tx, id);
-        const [mine] = await minesOf(tx, accountId, [id]);
-        if (!row || !mine) throw new NotFoundException();
         const now = this.clock.now();
-        if (!(await isDone(tx, id, commandId))) {
-          await assertFresh(tx, row, expectedUpdatedAt);
+        const [mine] = await minesOf(tx, accountId, [id], now);
+        if (!row || !mine) throw new NotFoundException();
+        if (commandId === null || !(await isDone(tx, id, commandId))) {
+          if (expectedUpdatedAt !== null) await assertFresh(tx, row, expectedUpdatedAt);
           changed = await work({ tx, scope, found, row, booking: mine.booking, change, now });
         }
-        const mines = await minesOf(tx, accountId, [id]);
+        const mines = await minesOf(tx, accountId, [id], now);
         const [view] = await myViews(tx, { found, mines, persons, now });
         if (!view) throw new Error('an appointment changed and not read');
         return view;
@@ -186,6 +189,11 @@ export class MyChanges {
     const { tx, scope, row, booking, change, now } = of;
     const startsAt = new Date(input.startsAt);
     if (await findAppointment(tx, input.id)) throw new ApiError(409, 'appointment_id_taken');
+    if (!booking.online) {
+      // What the clinic booked, the clinic moves (A-11b-04).
+      const clinicPhone = await phoneToCall(tx, row.branchId);
+      throw ApiError.online('call_clinic', { clinicPhone });
+    }
     if (row.queueNumber !== null) throw new ApiError(409, 'not_movable');
     if (row.status !== 'booked' && row.status !== 'confirmed') throw new ApiError(409, 'too_late');
     if (isWaiting(row) || (await lockAskedMove(tx, row.id))) {
@@ -349,36 +357,4 @@ export class MyChanges {
       return choice ? choice.nearest() : [];
     });
   }
-}
-
-/** Whether this very command was done before, its answer lost on the way. */
-async function isDone(tx: Tx, appointmentId: string, commandId: string): Promise<boolean> {
-  const [row] = await tx
-    .select({ id: appointmentEvent.id })
-    .from(appointmentEvent)
-    .where(
-      and(
-        eq(appointmentEvent.appointmentId, appointmentId),
-        sql`${appointmentEvent.data} ->> 'commandId' = ${commandId}`,
-      ),
-    )
-    .limit(1);
-  return row !== undefined;
-}
-
-export async function countMove(tx: Tx, booking: OnlineBookingRow): Promise<void> {
-  await tx
-    .update(onlineBooking)
-    .set({ moves: booking.moves + 1 })
-    .where(eq(onlineBooking.appointmentId, booking.appointmentId));
-}
-
-/**
- * The time it already has is no move; and where the clinic must answer first, both times are held
- * at once, so the new one may not touch the old.
- */
-function overlapsOwn(row: AppointmentRow, startsAt: Date, { type, rule }: OnlineChoice): boolean {
-  if (startsAt.getTime() === row.startsAt.getTime()) return true;
-  const until = startsAt.getTime() + (type.durationMinutes + type.bufferMinutes) * 60_000;
-  return rule.approval && startsAt < row.bufferUntil && row.startsAt.getTime() < until;
 }

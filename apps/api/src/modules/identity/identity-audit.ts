@@ -3,7 +3,13 @@
 // known). Only ids, the event, the request id and one allowlisted detail: never a phone, a token,
 // an address or a password.
 import { Inject, Injectable } from '@nestjs/common';
-import { type AuthDb, auditEvent, type ProofPurpose, type Tx } from '@shifa/db';
+import {
+  type AuthDb,
+  auditEvent,
+  type IdentityClaimPurpose,
+  type ProofPurpose,
+  type Tx,
+} from '@shifa/db';
 import { AUTH_DB } from './tokens.ts';
 
 export type FailureReason = 'invalid_credentials' | 'phone_locked' | 'ip_blocked';
@@ -76,7 +82,16 @@ export type IdentityEvent =
   | { event: 'auth.patient_signed_in'; data: { newAccount: boolean } }
   | { event: 'auth.patient_year_wrong' }
   | { event: 'auth.patient_new_holder' }
-  | { event: 'auth.patient_signed_out' };
+  | { event: 'auth.patient_signed_out' }
+  // A-11b-04 (target: the patient's account): a phone of it ended from another; its number moved, or
+  // was taken by another account that proved it; opened again by an identity paper; its deletion.
+  | { event: 'auth.patient_device_ended' }
+  | { event: 'auth.patient_phone_moved' }
+  | { event: 'auth.patient_phone_lost' }
+  | { event: 'auth.patient_identified'; data: { for: IdentityClaimPurpose } }
+  | { event: 'auth.patient_deletion_asked' }
+  | { event: 'auth.patient_restored' }
+  | { event: 'auth.patient_erased' };
 
 export interface AuditIds {
   actorId: string | null;

@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'screen_call.dart';
+import 'screen_check_in.dart';
 import 'screen_column.dart';
 import 'screen_next_shift.dart';
 import 'screen_voice.dart';
@@ -15,6 +16,7 @@ part 'screen_state.g.dart';
 class ScreenState {
   const ScreenState({
     required this.branchName,
+    required this.checkIn,
     required this.clinicName,
     required this.columns,
     required this.lastCalls,
@@ -28,6 +30,8 @@ class ScreenState {
       _$ScreenStateFromJson(json);
 
   final String branchName;
+  @JsonKey(includeIfNull: true)
+  final ScreenCheckIn? checkIn;
   final String clinicName;
   final List<ScreenColumn> columns;
   final List<ScreenCall> lastCalls;

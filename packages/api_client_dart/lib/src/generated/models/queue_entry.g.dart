@@ -15,6 +15,7 @@ QueueEntry _$QueueEntryFromJson(Map<String, dynamic> json) => QueueEntry(
   arrivedAt: json['arrivedAt'] == null
       ? null
       : DateTime.parse(json['arrivedAt'] as String),
+  arrivedBy: $enumDecodeNullable(_$ArrivedByEnumMap, json['arrivedBy']),
   calledAt: json['calledAt'] == null
       ? null
       : DateTime.parse(json['calledAt'] as String),
@@ -63,6 +64,7 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'appointmentId': instance.appointmentId,
       'approval': instance.approval,
       'arrivedAt': instance.arrivedAt?.toIso8601String(),
+      'arrivedBy': instance.arrivedBy,
       'calledAt': instance.calledAt?.toIso8601String(),
       'confirmedVia': instance.confirmedVia,
       'emergencyReason': instance.emergencyReason,
@@ -82,6 +84,11 @@ Map<String, dynamic> _$QueueEntryToJson(QueueEntry instance) =>
       'type': instance.type,
       'visit': ?instance.visit,
     };
+
+const _$ArrivedByEnumMap = {
+  ArrivedBy.staff: 'staff',
+  ArrivedBy.patient: 'patient',
+};
 
 const _$ConfirmedViaEnumMap = {
   ConfirmedVia.phone: 'phone',

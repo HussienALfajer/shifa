@@ -12,7 +12,8 @@ PhoneClaim _$PhoneClaimFromJson(Map<String, dynamic> json) => PhoneClaim(
       .toList(),
   claimId: json['claimId'] as String,
   expiresAt: DateTime.parse(json['expiresAt'] as String),
-  phone: json['phone'] as String,
+  kind: $enumDecode(_$PhoneClaimKindEnumMap, json['kind']),
+  phone: json['phone'] as String?,
 );
 
 Map<String, dynamic> _$PhoneClaimToJson(PhoneClaim instance) =>
@@ -20,5 +21,11 @@ Map<String, dynamic> _$PhoneClaimToJson(PhoneClaim instance) =>
       'charts': instance.charts,
       'claimId': instance.claimId,
       'expiresAt': instance.expiresAt.toIso8601String(),
+      'kind': instance.kind,
       'phone': instance.phone,
     };
+
+const _$PhoneClaimKindEnumMap = {
+  PhoneClaimKind.phone: 'phone',
+  PhoneClaimKind.identity: 'identity',
+};

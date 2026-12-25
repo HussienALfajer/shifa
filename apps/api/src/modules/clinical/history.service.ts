@@ -97,6 +97,7 @@ export class HistoryService {
         noKnownAllergy: stated ? await this.#stated(tx, stated) : null,
         items: await historyViews(tx, this.lists, rows, { edit, confirm: mayConfirm(who, chart) }),
         reviewed: await lastReview(tx, chart.id),
+        patientSays: null,
         allowed: edit ? ['edit_history', 'mark_reviewed'] : [],
       };
       return { answer, row: recordViewRow(who, chart.id, 'history', requestId) };

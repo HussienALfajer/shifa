@@ -79,6 +79,9 @@ export function historyLine(text: AppointmentText, h: HistoryEntry, zone: string
             : text('hArrivedNumber', { actor, number: h.ticketNumber }),
         when,
       };
+    // A-11b-04: reception took back what the patient recorded.
+    case 'arrival_undone':
+      return { what: text('hArrivalUndone', { actor }), when };
     case 'no_show':
       return {
         what: h.actorKind === 'system' ? text('hNoShowSystem') : text('hNoShow', { actor }),

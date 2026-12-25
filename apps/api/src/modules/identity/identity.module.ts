@@ -13,6 +13,7 @@ import { DeviceKeys } from './device-key.ts';
 import { DoctorClinics } from './doctor-clinics.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
+import { IdentityClaims } from './identity-claims.ts';
 import { IdentityProof } from './identity-proof.ts';
 import { InvitationsController } from './invitations.controller.ts';
 import { InvitationsService } from './invitations.service.ts';
@@ -134,6 +135,8 @@ export class IdentityModule implements OnApplicationShutdown {
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,
+        // A-11b-04: whose a patient's account is, by an identity paper
+        IdentityClaims,
         PasswordResets,
       ],
       exports: [
@@ -144,6 +147,7 @@ export class IdentityModule implements OnApplicationShutdown {
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,
+        IdentityClaims,
         BetterAuthAdapter,
         OwnerAccounts,
         MemberAccounts,

@@ -1,7 +1,17 @@
 // Booking as a signed-in patient, and «مواعيدي» (spec A-11a criteria 16, 20 to 28, 34, 36 to 39, 53, 59;
 // slice A-11a-04). A patient's session opens these routes and no other; the clinic is never named by
 // the request, it is found from the hold or the appointment that is the patient's own.
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   type BookedAppointment,
   type BookingReview,
@@ -11,11 +21,13 @@ import {
   type MyTurn,
   patientAppointment,
   patientAppointmentCancel,
+  patientAppointmentConfirm,
   patientAppointmentMove,
   patientAppointments,
   patientAppointmentTurn,
   patientBookingCreate,
   patientBookingReview,
+  patientMoveWithdraw,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
@@ -23,24 +35,25 @@ import {
 import { CurrentPatient, PatientOnly, type PatientPrincipal } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
-import { PROOF_COOKIE } from '../identity/index.ts';
+import { proofSecretOf } from '../identity/index.ts';
 import { type Caller, OnlineBookings } from './bookings.service.ts';
+import { MyAnswers } from './my-answers.service.ts';
 import { MyAppointments } from './my-appointments.service.ts';
 import { type MyChange, MyChanges } from './my-changes.service.ts';
+import { MyTurns } from './my-turns.service.ts';
 
-const sourceOf = (request: RequestMeta) => (request.fromApp ? 'app' : 'web');
-
+/** The source is what the session was opened by, whatever the request says. */
 const callerOf = (patient: PatientPrincipal, request: RequestMeta): Caller => ({
   patient,
-  proofCookie: request.cookie(PROOF_COOKIE),
-  source: sourceOf(request),
+  proofCookie: proofSecretOf(request),
+  source: patient.client,
   requestId: request.requestId,
 });
 
 const changeOf = (patient: PatientPrincipal, id: string, request: RequestMeta): MyChange => ({
   patient,
   id,
-  source: sourceOf(request),
+  source: patient.client,
   requestId: request.requestId,
 });
 
@@ -77,6 +90,8 @@ export class MyAppointmentsController {
   constructor(
     @Inject(MyAppointments) private readonly mine: MyAppointments,
     @Inject(MyChanges) private readonly changes: MyChanges,
+    @Inject(MyAnswers) private readonly answers: MyAnswers,
+    @Inject(MyTurns) private readonly turns: MyTurns,
   ) {}
 
   @PatientOnly()
@@ -126,12 +141,36 @@ export class MyAppointmentsController {
   }
 
   @PatientOnly()
+  @Contract(patientAppointmentConfirm)
+  @HttpCode(200)
+  @Post(':id/confirm')
+  confirm(
+    @CurrentPatient() patient: PatientPrincipal,
+    @Param() params: RequestParams<typeof patientAppointmentConfirm>,
+    @Body() body: RequestBody<typeof patientAppointmentConfirm>,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<MyAppointment> {
+    return this.answers.confirm(changeOf(patient, params.id, request), body);
+  }
+
+  @PatientOnly()
+  @Contract(patientMoveWithdraw)
+  @Delete(':id/move')
+  withdraw(
+    @CurrentPatient() patient: PatientPrincipal,
+    @Param() params: RequestParams<typeof patientMoveWithdraw>,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<MyAppointment> {
+    return this.answers.withdraw(changeOf(patient, params.id, request));
+  }
+
+  @PatientOnly()
   @Contract(patientAppointmentTurn)
   @Get(':id/turn')
   turn(
     @CurrentPatient() patient: PatientPrincipal,
     @Param() params: RequestParams<typeof patientAppointmentTurn>,
   ): Promise<MyTurn> {
-    return this.mine.turn(patient, params.id);
+    return this.turns.read(patient, params.id);
   }
 }

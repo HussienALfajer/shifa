@@ -10,6 +10,8 @@
 //   the asking device learns why. The right phone may still send the code after either.
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  DELETION_PHRASE,
+  NEW_PHONE_PHRASE,
   PASSWORD_PHRASE,
   type PhoneProof,
   type PhoneProofState,
@@ -26,7 +28,7 @@ import {
   type Tx,
   user,
 } from '@shifa/db';
-import { and, asc, count, eq, gte, lt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gte, lt, ne, type SQL, sql } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { userIdByPhone } from './accounts.ts';
@@ -46,7 +48,16 @@ const PHRASES: Record<ProofPurpose, string> = {
   staff_phone: PROOF_PHRASE,
   staff_password: PASSWORD_PHRASE,
   patient_sign_in: PROOF_PHRASE,
+  patient_phone: NEW_PHONE_PHRASE,
+  patient_deletion: DELETION_PHRASE,
+  web_deletion: DELETION_PHRASE,
 };
+const OF_PATIENTS: ReadonlySet<ProofPurpose> = new Set([
+  'patient_sign_in',
+  'patient_phone',
+  'patient_deletion',
+  'web_deletion',
+]);
 
 /**
  * Codes one browser may ask for in an hour, one signed-in person on any device, one network without
@@ -125,7 +136,7 @@ export class PhoneProofs {
       if (of.userId === null) {
         // Each purpose apart: patients on a clinic's Wi-Fi hold up no member who lost a password.
         const anonymous = and(eq(phoneProof.ipHmac, ipHmac), eq(phoneProof.purpose, of.purpose));
-        const patients = of.purpose === 'patient_sign_in';
+        const patients = OF_PATIENTS.has(of.purpose);
         const most = patients ? PROOF_LIMITS.patientsPerNetwork : PROOF_LIMITS.perNetwork;
         await limit(tx, anonymous, most, now);
       } else {
@@ -214,6 +225,36 @@ export class PhoneProofs {
   stateOf(row: ProofRow): PhoneProofState {
     if (row.state === 'verified') return 'verified';
     return row.expiresAt <= this.clock.now() ? 'expired' : row.state;
+  }
+
+  /**
+   * A patient's proof whose phone reception may confirm too, where no message arrives (A-11b-04):
+   * once a claim of the same number is verified the proof is, and while one waits the proof does.
+   */
+  async withClaim(row: ProofRow, claimId: string | null, requestId: string): Promise<ProofRow> {
+    if (claimId === null || row.state === 'verified') return row;
+    return this.authDb.withAuth(async (tx) => {
+      const [claim] = await tx.select().from(phoneClaim).where(eq(phoneClaim.id, claimId));
+      if (!claim || !this.provesPhone(row, claim.phoneE164)) return row;
+      if (claim.verifiedAt === null) {
+        return claim.expiresAt > row.expiresAt ? { ...row, expiresAt: claim.expiresAt } : row;
+      }
+      const [proven] = await tx
+        .update(phoneProof)
+        .set({ state: 'verified', verifiedAt: claim.verifiedAt })
+        .where(and(eq(phoneProof.id, row.id), ne(phoneProof.state, 'verified')))
+        .returning();
+      if (!proven) {
+        const [now] = await tx.select().from(phoneProof).where(eq(phoneProof.id, row.id));
+        return now ?? row;
+      }
+      await this.audit.record(
+        { event: 'auth.phone_verified', data: { purpose: row.purpose } },
+        { actorId: null, targetId: row.id, requestId },
+        tx,
+      );
+      return proven;
+    });
   }
 
   /** The proof as its page reads it again: never the code. */

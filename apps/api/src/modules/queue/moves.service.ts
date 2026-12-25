@@ -11,75 +11,36 @@
 // process-wide tenant access): idempotent, each row locked and checked again, safe across API
 // instances.
 import { Inject, Injectable } from '@nestjs/common';
-import type { QueueArriveResult, QueueCommandRequest, QueueMoveResult } from '@shifa/contracts';
+import type {
+  QueueArriveResult,
+  QueueCommandRequest,
+  QueueMoveResult,
+  UndoArrivalRequest,
+} from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
   type AppointmentRow,
-  arrivalPlace,
   dayRefusal,
+  entriesByAppointment,
   isWaiting,
-  lateMinutes,
-  occurrenceItems,
   type QueueActor,
   queueRefusal,
   queueTarget,
-  takeNumber,
-  type WalkInRule,
   writeQueueStatus,
 } from '../appointments/index.ts';
 import { TicketLinks } from '../identity/index.ts';
 import type { Who } from './access.ts';
+import { undoArrival, writeArrived } from './arrivals.ts';
 import { answerOf, openCommand } from './command.ts';
 import { branchZone, type DayOccurrence } from './day.ts';
-import { bumpOccurrence, lockOccurrence, writeArrival, writeNoShow } from './queue-store.ts';
+import { bumpOccurrence, lockOccurrence, versionsOf, writeNoShow } from './queue-store.ts';
 import { dueNoShows, lockDue } from './sweep.ts';
 import { buildTicket, mintTicket } from './tickets.ts';
 
 type Move = 'arrive' | 'no_show';
-
-/**
- * The place an arriving booking keeps: after the next waiting patient when its queue number
- * passed while it was absent (a higher number already called), else its own (OD-172).
- */
-export async function placeOnArrival(
-  tx: Tx,
-  row: AppointmentRow,
-  o: DayOccurrence,
-  rule: WalkInRule,
-  ticket: number,
-  at: Date,
-): Promise<string | null> {
-  const others = ((await occurrenceItems(tx, [o.queueId])).get(o.queueId) ?? []).filter(
-    (i) => i.item.id !== row.id,
-  );
-  const mine = row.queueNumber;
-  const passed =
-    mine !== null &&
-    others.some(
-      (i) => (i.status === 'in_room' || i.status === 'done') && (i.item.ticketNumber ?? 0) > mine,
-    );
-  const walkIn = row.source === 'walk_in';
-  return arrivalPlace(
-    others.map((i) => i.item),
-    {
-      id: row.id,
-      waiting: true,
-      ticketNumber: ticket,
-      slotStart: mine === null && !walkIn ? row.startsAt : null,
-      arrivedAt: at,
-      walkIn,
-      emergencyAt: null,
-      placedAfter: null,
-      manualAfter: null,
-      manualAt: null,
-    },
-    rule,
-    passed,
-  );
-}
 
 @Injectable()
 export class QueueMovesService {
@@ -100,6 +61,34 @@ export class QueueMovesService {
 
   noShow(who: Who, id: string, body: QueueCommandRequest, requestId: string) {
     return this.tenants.run(who.scope, (tx) => this.noShowIn(tx, who, id, body, requestId));
+  }
+
+  /** Takes back an arrival the patient recorded, until the call (spec A-11b criterion 75). */
+  undoArrive(
+    who: Who,
+    id: string,
+    body: UndoArrivalRequest,
+    requestId: string,
+  ): Promise<QueueMoveResult> {
+    return this.tenants.run(who.scope, async (tx) => {
+      const opened = await openCommand(tx, who, this.clock, id, body, 'undo_arrival', requestId);
+      const { row, actor, occurrence, reach } = opened;
+      const now = this.clock.now();
+      const answer = () => answerOf(tx, who.scope.tenantId, reach, row, occurrence, now);
+      if (opened.claim === 'replay') return answer();
+      if (row.status === 'in_room' || row.status === 'done') {
+        throw new ApiError(409, 'already_called');
+      }
+      const entry = (await entriesByAppointment(tx, [row.id])).get(row.id);
+      if (row.status !== 'waiting' || entry?.arrivedBy !== 'patient') {
+        throw new ApiError(409, 'not_self_recorded');
+      }
+      const { queueId } = occurrence;
+      const version = (await versionsOf(tx, [queueId])).get(queueId) ?? 0;
+      if (version !== body.expectVersion) throw ApiError.staleCard((await answer()).card);
+      await undoArrival(tx, actor, row, occurrence);
+      return answer();
+    });
   }
 
   /** «حضر» (or the undo of a no-show) in the caller's transaction (A-05-09: offline too). */
@@ -221,29 +210,17 @@ export class QueueMovesService {
     move: Move,
     o: DayOccurrence,
   ): Promise<void> {
-    const { rule } = await bumpOccurrence(tx, actor.tenantId, o);
-    if (move === 'no_show') {
-      await writeNoShow(tx, actor, row.id, o.queueId);
-      await writeQueueStatus(tx, actor, row.id, {
-        status: queueTarget(row.status, move),
-        kind: 'no_show',
-        event: 'queue.no_show',
-        data: { by: actor.userId === null ? 'system' : 'manual' },
-      });
+    if (move === 'arrive') {
+      await writeArrived(tx, actor, row, o);
       return;
     }
-    const ticket =
-      row.queueNumber ??
-      (await takeNumber(tx, actor.tenantId, row.memberId, row.branchId, o.date, o.shiftStart));
-    const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, actor.at);
-    await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter);
-    const undo = row.status === 'no_show';
-    const late = row.queueNumber === null ? lateMinutes(row.startsAt, actor.at) : null;
+    await bumpOccurrence(tx, actor.tenantId, o);
+    await writeNoShow(tx, actor, row.id, o.queueId);
     await writeQueueStatus(tx, actor, row.id, {
       status: queueTarget(row.status, move),
-      kind: undo ? 'no_show_undone' : 'arrived',
-      event: undo ? 'queue.no_show_undone' : 'queue.arrived',
-      data: { ticketNumber: ticket, ...(late === null ? {} : { lateMinutes: late }) },
+      kind: 'no_show',
+      event: 'queue.no_show',
+      data: { by: actor.userId === null ? 'system' : 'manual' },
     });
   }
 }

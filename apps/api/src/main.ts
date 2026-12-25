@@ -18,6 +18,7 @@ import {
   loadRealtimeConfig,
   loadStorageConfig,
 } from './config/env.ts';
+import { loadPatientAppConfig } from './config/patient-app.ts';
 import { loadPdfConfig } from './config/pdf.ts';
 import { loadPushConfig } from './config/push.ts';
 import { loadWhatsAppConfig } from './config/whatsapp.ts';
@@ -56,6 +57,7 @@ function readConfig() {
       pdf: loadPdfConfig(process.env),
       whatsapp: loadWhatsAppConfig(process.env),
       push: loadPushConfig(process.env),
+      patientApp: loadPatientAppConfig(process.env),
     };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
@@ -161,6 +163,8 @@ async function main(): Promise<void> {
     // A-09-02: without the WHATSAPP_* keys no number can be linked and no phone verified.
     // A-09-03: the message worker runs in every process; without the FCM_* keys no push is sent.
     whatsapp: { config: config.whatsapp, health: true, engine: true, push: config.push },
+    // A-11b-04: from its day on, papers appear in the patient app by themselves.
+    patientApp: config.patientApp,
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

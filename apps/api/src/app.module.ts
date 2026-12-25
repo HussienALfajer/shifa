@@ -3,6 +3,7 @@ import type { AuthDb, PatientDb, PlatformDb, ShifaDb } from '@shifa/db';
 import type { PdfServiceConfig } from '@shifa/print-templates/node';
 import type { StorageConfig } from '@shifa/storage';
 import { AccessModule, type PermissionDefinition } from './access/index.ts';
+import { loadPatientAppConfig } from './config/patient-app.ts';
 import { AnnouncementsModule } from './modules/announcements/index.ts';
 import { AppointmentsModule } from './modules/appointments/index.ts';
 import { BillingModule } from './modules/billing/index.ts';
@@ -23,7 +24,8 @@ import {
 } from './modules/identity/index.ts';
 import { MessagingModule, type WhatsAppOptions } from './modules/messaging/index.ts';
 import { OnlineBookingModule } from './modules/online-booking/index.ts';
-import { PatientAccountModule } from './modules/patient-account/index.ts';
+import { type PatientAppConfig, PatientAccountModule } from './modules/patient-account/index.ts';
+import { PatientAppModule } from './modules/patient-app/index.ts';
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
@@ -67,7 +69,7 @@ export class AppModule {
     mapTilesPath,
     bookingWebUrl,
     whatsapp,
-    patientAppSince,
+    patientApp,
     testRoutes = false,
   }: {
     db: ShifaDb;
@@ -104,8 +106,8 @@ export class AppModule {
     bookingWebUrl?: string | undefined;
     /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
     whatsapp?: WhatsAppOptions | undefined;
-    /** The day the patient app goes live, `YYYY-MM-DD` (A-11b-03); unset until A-11b-04. */
-    patientAppSince?: string | undefined;
+    /** The patient app (A-11b-04); unset: every version is answered and no paper appears by itself. */
+    patientApp?: PatientAppConfig | undefined;
     testRoutes?: boolean;
   }): DynamicModule {
     const identity = IdentityModule.register({
@@ -125,7 +127,11 @@ export class AppModule {
       ...(flagKeys ? { flags: flagKeys } : {}),
     });
     const reports = ReportsModule.register({ identity });
-    const patientAccount = PatientAccountModule.register({ patientDb, identity });
+    const patientAccount = PatientAccountModule.register({
+      patientDb,
+      identity,
+      app: patientApp ?? loadPatientAppConfig({}),
+    });
     const publicPage = PublicPageModule.register({
       platformDb,
       identity,
@@ -133,6 +139,7 @@ export class AppModule {
       mapTilesPath,
       bookingWebUrl,
     });
+    const onlineBooking = OnlineBookingModule.register({ identity, patientAccount, publicPage });
     return {
       module: AppModule,
       imports: [
@@ -164,12 +171,17 @@ export class AppModule {
         VoiceModule.register({ platformDb, identity }),
         ClinicalListsModule.register({ platformDb, identity, content: clinicalContent }),
         FilesModule.register({ identity, storage }),
-        ClinicalModule.register({ identity, content: clinicalContent, patientAppSince }),
+        ClinicalModule.register({
+          identity,
+          content: clinicalContent,
+          patientAppSince: patientApp?.since,
+        }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
         publicPage,
         patientAccount,
-        OnlineBookingModule.register({ identity, patientAccount, publicPage }),
+        onlineBooking,
+        PatientAppModule.register({ identity, patientAccount, onlineBooking, publicPage }),
         reports,
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),

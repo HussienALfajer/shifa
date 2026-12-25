@@ -17,6 +17,9 @@ export const PROOF_PHRASE = 'رمز التحقق في شفاء:';
  * phrase of what it was asked for.
  */
 export const PASSWORD_PHRASE = 'أطلب كلمة مرور جديدة لحسابي في شفاء:';
+/** The same, for a patient's account that gets another number, and for one to delete (A-11b-04). */
+export const NEW_PHONE_PHRASE = 'أطلب نقل حساب مريض في شفاء إلى هذا الرقم:';
+export const DELETION_PHRASE = 'أطلب حذف حسابي في شفاء:';
 /** Letters and digits nobody mistakes for one another. */
 export const PROOF_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const PROOF_CODE_LENGTH = 6;

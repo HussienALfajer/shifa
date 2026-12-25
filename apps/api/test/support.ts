@@ -16,6 +16,7 @@ import { type PermissionDefinition, PRODUCTION_PERMISSIONS } from '../src/access
 import { PRODUCTION_GRANTS, ROLES, type RoleGrants } from '../src/access/roles.ts';
 import { AppModule } from '../src/app.module.ts';
 import { configureApp, createAdapter } from '../src/app.ts';
+import { loadPatientAppConfig, type PatientAppConfig } from '../src/config/patient-app.ts';
 import type { ClinicalContent } from '../src/modules/clinical-lists/index.ts';
 import {
   type EntitlementDefinition,
@@ -182,6 +183,7 @@ export async function buildTestApp({
   mapTilesPath,
   whatsapp,
   patientAppSince,
+  patientApp,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -228,6 +230,8 @@ export async function buildTestApp({
   whatsapp?: WhatsAppOptions;
   /** The day the patient app goes live (A-11b-03); unset: nothing appears by itself. */
   patientAppSince?: string;
+  /** What else the patient app is told of itself (A-11b-04). */
+  patientApp?: Partial<PatientAppConfig>;
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -255,7 +259,14 @@ export async function buildTestApp({
         pdf,
         mapTilesPath,
         whatsapp,
-        patientAppSince,
+        patientApp:
+          patientApp || patientAppSince
+            ? {
+                ...loadPatientAppConfig({}),
+                ...patientApp,
+                ...(patientAppSince ? { since: patientAppSince } : {}),
+              }
+            : undefined,
         testRoutes,
       }),
     ],

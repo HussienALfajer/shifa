@@ -151,6 +151,16 @@ export const AUTH_EVENTS = [
   'auth.patient_year_wrong',
   'auth.patient_new_holder',
   'auth.patient_signed_out',
+  // A-11b-04 (spec A-11b criteria 2, 6, 11, 51, 74): a phone of the account ended from another; its
+  // number moved, or lost to an account that proved it; the account found again by an identity
+  // paper (what for; the member is the actor); its deletion asked for, taken back or done
+  'auth.patient_device_ended',
+  'auth.patient_phone_moved',
+  'auth.patient_phone_lost',
+  'auth.patient_identified',
+  'auth.patient_deletion_asked',
+  'auth.patient_restored',
+  'auth.patient_erased',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */
@@ -498,6 +508,26 @@ export const TENANT_EVENTS = [
   'patient.online_kept',
   'patient.online_stopped',
   'patient.online_allowed',
+  // A-11b-04 (spec A-11b criteria 7 to 12, 24, 27, 65 to 67, 71, 74; the chart is the target): an
+  // account linked to it (the link's id, how, and whether the file opened), three tries to link that
+  // did not agree, a link moved to another chart, its file opened, closed or its consent recorded, a
+  // link ended (by whom, a reason's key); the card of its links read; an identity paper compared
+  // (the claim is the target; whether it agreed); a paper read or opened by the account; the
+  // answers about a person's health shown to the clinic or no longer; an arrival the patient
+  // recorded, and taken back (the appointment is)
+  'patient.app_link_opened',
+  'patient.app_link_failed',
+  'patient.app_link_moved',
+  'patient.app_link_access',
+  'patient.app_link_ended',
+  'patient.app_links_viewed',
+  'patient.identity_compared',
+  'patient.paper_read',
+  'patient.paper_opened',
+  'patient.health_shared',
+  'patient.health_stopped',
+  'appointment.self_arrived',
+  'appointment.arrival_undone',
 ] as const;
 
 /** The reads a chart's read log lists (A-03 criterion 19; A-07 criterion 28). */

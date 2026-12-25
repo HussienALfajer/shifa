@@ -1,0 +1,179 @@
+// An account that lost its number, or whose number is out of reach, comes back by identity (spec A-11b
+// criteria 3, 74; slice A-11b-04), and one that is being deleted by its holder's word (criteria 6, 52).
+// The person signs in on the number they have now, into an account that names nobody yet, and says the
+// old number. Nothing answers whether that number opened an account: a code is shown either way, and
+// reception learns only whether the paper agrees. Then the older account moves to the proven number,
+// the empty one goes, and every other device ends.
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  type AccountRecovery,
+  type AccountRecoveryRead,
+  type ConfirmIdentity,
+  normalisePhone,
+} from '@shifa/contracts';
+import {
+  type AuthDb,
+  type PatientDb,
+  patientAccount,
+  patientClinics,
+  patientDevice,
+  patientPerson,
+} from '@shifa/db';
+import { eq } from 'drizzle-orm';
+import type { PatientPrincipal } from '../../access/index.ts';
+import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/index.ts';
+import { ApiError } from '../../platform/errors.ts';
+import { AUTH_DB, IdentityAudit, IdentityClaims } from '../identity/index.ts';
+import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
+import { PATIENT_DB } from './patient-accounts.ts';
+import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
+import { sameName, sameYear } from './same-person.ts';
+import { receptionCode } from './sign-in.service.ts';
+
+@Injectable()
+export class Recoveries {
+  constructor(
+    @Inject(AUTH_DB) private readonly authDb: AuthDb,
+    @Inject(PATIENT_DB) private readonly db: PatientDb,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(IdentityClaims) private readonly claims: IdentityClaims,
+    @Inject(PatientSessions) private readonly sessions: PatientSessions,
+    @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+  ) {}
+
+  async start({ accountId }: PatientPrincipal, oldPhone: string): Promise<AccountRecovery> {
+    const phone = normalisePhone(oldPhone);
+    if (!phone.ok) {
+      throw new RequestValidationError([{ path: 'body.oldPhone', code: 'invalid_format' }]);
+    }
+    if (!(await this.#isEmpty(accountId))) throw new ApiError(409, 'account_in_use');
+    const made = await this.claims.create(
+      { purpose: 'recovery', requesterId: accountId },
+      phone.e164,
+    );
+    return { id: made.id, ...receptionCode(made) };
+  }
+
+  /** `done` opens the older account here, once: the session that asked is over with its account. */
+  async read(
+    { accountId, sessionId, client }: PatientPrincipal,
+    id: string,
+    requestId: string,
+  ): Promise<{ read: AccountRecoveryRead; cookie: string | null }> {
+    const claim = await this.authDb.withAuth((tx) =>
+      this.claims.latest(tx, { id, requesterId: accountId }),
+    );
+    if (!claim) throw new NotFoundException();
+    const state = this.claims.stateOf(claim);
+    const expiresAt = claim.expiresAt.toISOString();
+    if (state !== 'agreed' || claim.subjectId === null) {
+      return {
+        read: { state: state === 'agreed' || state === 'used' ? 'expired' : state, expiresAt, token: null },
+        cookie: null,
+      };
+    }
+    // Somebody was named here since the code was asked for: nothing of theirs is dropped.
+    if (!(await this.#isEmpty(accountId))) throw new ApiError(409, 'account_in_use');
+    const opened = await this.#moveIn(claim.id, claim.subjectId, {
+      accountId,
+      sessionId,
+      client,
+      requestId,
+    });
+    return {
+      read: { state: opened ? 'done' : 'expired', expiresAt, token: opened?.token ?? null },
+      cookie: opened?.cookie ?? null,
+    };
+  }
+
+  #moveIn(
+    claimId: string,
+    subjectId: string,
+    by: { accountId: string; sessionId: string; client: 'web' | 'app'; requestId: string },
+  ): Promise<OpenedSession | null> {
+    const now = this.clock.now();
+    return this.authDb.withAuth(async (tx) => {
+      const [asking] = await tx
+        .select({ phone: patientAccount.phoneE164 })
+        .from(patientAccount)
+        .where(eq(patientAccount.id, by.accountId));
+      if (!asking?.phone) return null;
+      const holder = await accountOfNumber(tx, asking.phone);
+      const [subject] = await tx
+        .select()
+        .from(patientAccount)
+        .where(eq(patientAccount.id, subjectId))
+        .for('update');
+      if (holder?.id !== by.accountId || !subject || isErased(subject, now)) return null;
+      if (!(await this.claims.use(tx, claimId))) return null;
+      const [device] = await tx
+        .select({ model: patientDevice.model, appVersion: patientDevice.appVersion })
+        .from(patientDevice)
+        .where(eq(patientDevice.id, by.sessionId));
+      await loseNumber(tx, this.sessions, by.accountId, now);
+      await this.sessions.endAll(tx, subjectId);
+      await tx
+        .update(patientAccount)
+        .set({
+          phoneE164: asking.phone,
+          retiredAt: null,
+          yearMisses: 0,
+          earlierIds: [
+            ...new Set([...subject.earlierIds, ...holder.earlierIds].filter((i) => i !== subjectId)),
+          ],
+        })
+        .where(eq(patientAccount.id, subjectId));
+      await this.audit.record(
+        { event: 'auth.patient_phone_moved' },
+        { actorId: null, targetId: subjectId, requestId: by.requestId },
+        tx,
+      );
+      const opened = await this.sessions.open(tx, subjectId, { client: by.client, ...device });
+      await tx.delete(patientAccount).where(eq(patientAccount.id, by.accountId));
+      return opened;
+    });
+  }
+
+  /** Keeps an account that is being deleted; the same again answers the same. */
+  async restore({ accountId }: PatientPrincipal, requestId: string): Promise<void> {
+    const now = this.clock.now();
+    await this.authDb.withAuth(async (tx) => {
+      const [account] = await tx
+        .select({ deletesOn: patientAccount.deletesOn })
+        .from(patientAccount)
+        .where(eq(patientAccount.id, accountId))
+        .for('update');
+      if (!account || isErased(account, now)) throw new ApiError(410, 'account_erased');
+      if (account.deletesOn === null) return;
+      await tx
+        .update(patientAccount)
+        .set({ deletionAskedAt: null, deletesOn: null, deletionCommandId: null })
+        .where(eq(patientAccount.id, accountId));
+      await this.audit.record(
+        { event: 'auth.patient_restored' },
+        { actorId: null, targetId: accountId, requestId },
+        tx,
+      );
+    });
+  }
+
+  /** Whether an identity paper is that of this account's holder, or of whom it names without one. */
+  async paperAgrees(accountId: string, paper: ConfirmIdentity): Promise<boolean> {
+    const persons = await this.db.withAccount(accountId, (tx) => tx.select().from(patientPerson));
+    const holder = persons.filter((p) => p.relation === 'self');
+    const typed = { givenName: paper.given, fatherName: paper.father, familyName: paper.family };
+    return (holder.length > 0 ? holder : persons).some(
+      (p) =>
+        sameName(typed, p) &&
+        sameYear(paper.birthYear, { day: p.birthDate, estimated: p.birthDateEstimated }),
+    );
+  }
+
+  async #isEmpty(accountId: string): Promise<boolean> {
+    return this.db.withAccount(accountId, async (tx) => {
+      const persons = await tx.$count(patientPerson);
+      return persons === 0 && (await patientClinics(tx)).length === 0;
+    });
+  }
+}

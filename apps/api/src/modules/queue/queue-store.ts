@@ -232,11 +232,13 @@ export async function writeArrival(
   queueId: string,
   ticketNumber: number,
   placedAfter: string | null,
+  arrivedBy: 'staff' | 'patient' = 'staff',
 ): Promise<void> {
   const set = {
     queueId,
     ticketNumber,
     arrivedAt: actor.at,
+    arrivedBy,
     placedAfter,
     manualAfter: null,
     manualAt: null,

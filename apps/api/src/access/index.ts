@@ -11,6 +11,7 @@ export {
   CurrentPrincipal,
   NotInSupportSession,
   OpenWhenSuspended,
+  OpenWhileDeleting,
   PatientOnly,
   PlatformAdmin,
   Public,

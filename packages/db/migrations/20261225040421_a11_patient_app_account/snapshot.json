@@ -1,0 +1,6892 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4f0d0aa4-2992-4aa2-8fb6-0138a1b92edf",
+  "prevIds": [
+    "69c856d6-f68d-4c9e-9a57-4b4b3392d272"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account_proof"
+      ],
+      "writes": [
+        "s|tbl|public.patient_account_proof",
+        "n|tbl|public.patient_account_proof",
+        "e|tbl|public.patient_account_proof",
+        "n|rel|public.patient_account_proof",
+        "n|type|public.patient_account_proof",
+        "n|rel|public.patient_account_proof_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_consent_code"
+      ],
+      "writes": [
+        "s|tbl|public.patient_consent_code",
+        "n|tbl|public.patient_consent_code",
+        "e|tbl|public.patient_consent_code",
+        "n|rel|public.patient_consent_code",
+        "n|type|public.patient_consent_code",
+        "n|rel|public.patient_consent_code_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_device"
+      ],
+      "writes": [
+        "s|tbl|public.patient_device",
+        "n|tbl|public.patient_device",
+        "e|tbl|public.patient_device",
+        "n|rel|public.patient_device",
+        "n|type|public.patient_device",
+        "n|rel|public.patient_device_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_favourite"
+      ],
+      "writes": [
+        "s|tbl|public.patient_favourite",
+        "n|tbl|public.patient_favourite",
+        "e|tbl|public.patient_favourite",
+        "n|rel|public.patient_favourite",
+        "n|type|public.patient_favourite",
+        "n|rel|public.patient_favourite_pkey",
+        "n|rel|public.patient_favourite_account_id_clinic_id_member_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_health"
+      ],
+      "writes": [
+        "s|tbl|public.patient_health",
+        "n|tbl|public.patient_health",
+        "e|tbl|public.patient_health",
+        "n|rel|public.patient_health",
+        "n|type|public.patient_health",
+        "n|rel|public.patient_health_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_identity_claim"
+      ],
+      "writes": [
+        "s|tbl|public.patient_identity_claim",
+        "n|tbl|public.patient_identity_claim",
+        "e|tbl|public.patient_identity_claim",
+        "n|rel|public.patient_identity_claim",
+        "n|type|public.patient_identity_claim",
+        "n|rel|public.patient_identity_claim_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_inbox"
+      ],
+      "writes": [
+        "s|tbl|public.patient_inbox",
+        "n|tbl|public.patient_inbox",
+        "e|tbl|public.patient_inbox",
+        "n|rel|public.patient_inbox",
+        "n|type|public.patient_inbox",
+        "n|rel|public.patient_inbox_pkey",
+        "n|rel|public.patient_inbox_account_id_source_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_try"
+      ],
+      "writes": [
+        "s|tbl|public.patient_try",
+        "n|tbl|public.patient_try",
+        "e|tbl|public.patient_try",
+        "n|rel|public.patient_try",
+        "n|type|public.patient_try",
+        "n|rel|public.patient_try_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|tbl|public.app_news",
+        "n|tbl|public.app_news",
+        "e|tbl|public.app_news",
+        "n|rel|public.app_news",
+        "n|type|public.app_news",
+        "n|rel|public.app_news_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link_attempt"
+      ],
+      "writes": [
+        "s|tbl|public.chart_link_attempt",
+        "n|tbl|public.chart_link_attempt",
+        "e|tbl|public.chart_link_attempt",
+        "n|rel|public.chart_link_attempt",
+        "n|type|public.chart_link_attempt",
+        "n|rel|public.chart_link_attempt_pkey",
+        "n|rel|public.chart_link_attempt_tenant_id_patient_id_phone_hmac_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "health_sharing"
+      ],
+      "writes": [
+        "s|tbl|public.health_sharing",
+        "n|tbl|public.health_sharing",
+        "e|tbl|public.health_sharing",
+        "n|rel|public.health_sharing",
+        "n|type|public.health_sharing",
+        "n|rel|public.health_sharing_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "release_opening"
+      ],
+      "writes": [
+        "s|tbl|public.release_opening",
+        "n|tbl|public.release_opening",
+        "e|tbl|public.release_opening",
+        "n|rel|public.release_opening",
+        "n|type|public.release_opening",
+        "n|rel|public.release_opening_pkey",
+        "n|rel|public.release_opening_tenant_id_release_id_version_account_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "turn_alert"
+      ],
+      "writes": [
+        "s|tbl|public.turn_alert",
+        "n|tbl|public.turn_alert",
+        "e|tbl|public.turn_alert",
+        "n|rel|public.turn_alert",
+        "n|type|public.turn_alert",
+        "n|rel|public.turn_alert_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "published_doctor"
+      ],
+      "writes": [
+        "s|tbl|public.published_doctor",
+        "n|tbl|public.published_doctor",
+        "e|tbl|public.published_doctor",
+        "n|rel|public.published_doctor",
+        "n|type|public.published_doctor",
+        "n|rel|public.published_doctor_pkey",
+        "n|rel|public.published_doctor_clinic_id_member_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "arrived_by"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.arrived_by",
+        "n|col|public.queue_entry.arrived_by",
+        "e|col|public.queue_entry.arrived_by"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "queue_entry",
+        "arrival_undone_at"
+      ],
+      "writes": [
+        "s|col|public.queue_entry.arrival_undone_at",
+        "n|col|public.queue_entry.arrival_undone_at",
+        "e|col|public.queue_entry.arrival_undone_at"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "why"
+      ],
+      "writes": [
+        "s|col|public.chart_link.why",
+        "n|col|public.chart_link.why",
+        "e|col|public.chart_link.why"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "relation"
+      ],
+      "writes": [
+        "s|col|public.chart_link.relation",
+        "n|col|public.chart_link.relation",
+        "e|col|public.chart_link.relation"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "linked_by"
+      ],
+      "writes": [
+        "s|col|public.chart_link.linked_by",
+        "n|col|public.chart_link.linked_by",
+        "e|col|public.chart_link.linked_by"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "linked_by_user"
+      ],
+      "writes": [
+        "s|col|public.chart_link.linked_by_user",
+        "n|col|public.chart_link.linked_by_user",
+        "e|col|public.chart_link.linked_by_user"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "consent_at"
+      ],
+      "writes": [
+        "s|col|public.chart_link.consent_at",
+        "n|col|public.chart_link.consent_at",
+        "e|col|public.chart_link.consent_at"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "consent_way"
+      ],
+      "writes": [
+        "s|col|public.chart_link.consent_way",
+        "n|col|public.chart_link.consent_way",
+        "e|col|public.chart_link.consent_way"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "consent_by"
+      ],
+      "writes": [
+        "s|col|public.chart_link.consent_by",
+        "n|col|public.chart_link.consent_by",
+        "e|col|public.chart_link.consent_by"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "consent_from"
+      ],
+      "writes": [
+        "s|col|public.chart_link.consent_from",
+        "n|col|public.chart_link.consent_from",
+        "e|col|public.chart_link.consent_from"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "file_closed_at"
+      ],
+      "writes": [
+        "s|col|public.chart_link.file_closed_at",
+        "n|col|public.chart_link.file_closed_at",
+        "e|col|public.chart_link.file_closed_at"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "phone_changed_at"
+      ],
+      "writes": [
+        "s|col|public.chart_link.phone_changed_at",
+        "n|col|public.chart_link.phone_changed_at",
+        "e|col|public.chart_link.phone_changed_at"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "merged_from"
+      ],
+      "writes": [
+        "s|col|public.chart_link.merged_from",
+        "n|col|public.chart_link.merged_from",
+        "e|col|public.chart_link.merged_from"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "version"
+      ],
+      "writes": [
+        "s|col|public.chart_link.version",
+        "n|col|public.chart_link.version",
+        "e|col|public.chart_link.version"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "command_id"
+      ],
+      "writes": [
+        "s|col|public.chart_link.command_id",
+        "n|col|public.chart_link.command_id",
+        "e|col|public.chart_link.command_id"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "end_reason"
+      ],
+      "writes": [
+        "s|col|public.chart_link.end_reason",
+        "n|col|public.chart_link.end_reason",
+        "e|col|public.chart_link.end_reason"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chart_link",
+        "ended_by"
+      ],
+      "writes": [
+        "s|col|public.chart_link.ended_by",
+        "n|col|public.chart_link.ended_by",
+        "e|col|public.chart_link.ended_by"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "deletion_asked_at"
+      ],
+      "writes": [
+        "s|col|public.patient_account.deletion_asked_at",
+        "n|col|public.patient_account.deletion_asked_at",
+        "e|col|public.patient_account.deletion_asked_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "deletes_on"
+      ],
+      "writes": [
+        "s|col|public.patient_account.deletes_on",
+        "n|col|public.patient_account.deletes_on",
+        "e|col|public.patient_account.deletes_on"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "deletion_command_id"
+      ],
+      "writes": [
+        "s|col|public.patient_account.deletion_command_id",
+        "n|col|public.patient_account.deletion_command_id",
+        "e|col|public.patient_account.deletion_command_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "last_near"
+      ],
+      "writes": [
+        "s|col|public.patient_account.last_near",
+        "n|col|public.patient_account.last_near",
+        "e|col|public.patient_account.last_near"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "last_travel"
+      ],
+      "writes": [
+        "s|col|public.patient_account.last_travel",
+        "n|col|public.patient_account.last_travel",
+        "e|col|public.patient_account.last_travel"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_person",
+        "version"
+      ],
+      "writes": [
+        "s|col|public.patient_person.version",
+        "n|col|public.patient_person.version",
+        "e|col|public.patient_person.version"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_person",
+        "saved_at"
+      ],
+      "writes": [
+        "s|col|public.patient_person.saved_at",
+        "n|col|public.patient_person.saved_at",
+        "e|col|public.patient_person.saved_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_person",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_session",
+        "client"
+      ],
+      "writes": [
+        "s|col|public.patient_session.client",
+        "n|col|public.patient_session.client",
+        "e|col|public.patient_session.client"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_session",
+        "last_used_at"
+      ],
+      "writes": [
+        "s|col|public.patient_session.last_used_at",
+        "n|col|public.patient_session.last_used_at",
+        "e|col|public.patient_session.last_used_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_session",
+        "ended_at"
+      ],
+      "writes": [
+        "s|col|public.patient_session.ended_at",
+        "n|col|public.patient_session.ended_at",
+        "e|col|public.patient_session.ended_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "client"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.client",
+        "n|col|public.patient_sign_in.client",
+        "e|col|public.patient_sign_in.client"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "device_model"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.device_model",
+        "n|col|public.patient_sign_in.device_model",
+        "e|col|public.patient_sign_in.device_model"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "app_version"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.app_version",
+        "n|col|public.patient_sign_in.app_version",
+        "e|col|public.patient_sign_in.app_version"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "claim_id"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.claim_id",
+        "n|col|public.patient_sign_in.claim_id",
+        "e|col|public.patient_sign_in.claim_id"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chart_link",
+        "chart_link_tenant_id_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.chart_link_tenant_id_account_id_idx",
+        "n|idx|public.chart_link_tenant_id_account_id_idx",
+        "e|idx|public.chart_link_tenant_id_account_id_idx",
+        "n|rel|public.chart_link_tenant_id_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.chart_link.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_account",
+        "patient_account_deletes_on_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_account_deletes_on_idx",
+        "n|idx|public.patient_account_deletes_on_idx",
+        "e|idx|public.patient_account_deletes_on_idx",
+        "n|rel|public.patient_account_deletes_on_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_account.deletes_on"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_account_proof",
+        "patient_account_proof_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_account_proof_account_id_idx",
+        "n|idx|public.patient_account_proof_account_id_idx",
+        "e|idx|public.patient_account_proof_account_id_idx",
+        "n|rel|public.patient_account_proof_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account_proof",
+        "n|sch|public",
+        "n|col|public.patient_account_proof.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_consent_code",
+        "patient_consent_code_account_id_open_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_consent_code_account_id_open_key",
+        "n|idx|public.patient_consent_code_account_id_open_key",
+        "e|idx|public.patient_consent_code_account_id_open_key",
+        "n|rel|public.patient_consent_code_account_id_open_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_consent_code",
+        "patient_consent_code_code_hmac_open_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_consent_code_code_hmac_open_key",
+        "n|idx|public.patient_consent_code_code_hmac_open_key",
+        "e|idx|public.patient_consent_code_code_hmac_open_key",
+        "n|rel|public.patient_consent_code_code_hmac_open_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.code_hmac"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_consent_code",
+        "patient_consent_code_used_by_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_consent_code_used_by_idx",
+        "n|idx|public.patient_consent_code_used_by_idx",
+        "e|idx|public.patient_consent_code_used_by_idx",
+        "n|rel|public.patient_consent_code_used_by_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.used_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_consent_code",
+        "patient_consent_code_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_consent_code_expires_at_idx",
+        "n|idx|public.patient_consent_code_expires_at_idx",
+        "e|idx|public.patient_consent_code_expires_at_idx",
+        "n|rel|public.patient_consent_code_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_device",
+        "patient_device_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_device_account_id_idx",
+        "n|idx|public.patient_device_account_id_idx",
+        "e|idx|public.patient_device_account_id_idx",
+        "n|rel|public.patient_device_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_device",
+        "n|sch|public",
+        "n|col|public.patient_device.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_device",
+        "patient_device_push_token_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_device_push_token_key",
+        "n|idx|public.patient_device_push_token_key",
+        "e|idx|public.patient_device_push_token_key",
+        "n|rel|public.patient_device_push_token_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_device",
+        "n|sch|public",
+        "n|col|public.patient_device.push_token"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_health",
+        "patient_health_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_health_account_id_idx",
+        "n|idx|public.patient_health_account_id_idx",
+        "e|idx|public.patient_health_account_id_idx",
+        "n|rel|public.patient_health_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_health",
+        "n|sch|public",
+        "n|col|public.patient_health.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_identity_claim",
+        "patient_identity_claim_code_hmac_key"
+      ],
+      "writes": [
+        "s|idx|public.patient_identity_claim_code_hmac_key",
+        "n|idx|public.patient_identity_claim_code_hmac_key",
+        "e|idx|public.patient_identity_claim_code_hmac_key",
+        "n|rel|public.patient_identity_claim_code_hmac_key"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.code_hmac"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_identity_claim",
+        "patient_identity_claim_subject_key_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_identity_claim_subject_key_created_at_idx",
+        "n|idx|public.patient_identity_claim_subject_key_created_at_idx",
+        "e|idx|public.patient_identity_claim_subject_key_created_at_idx",
+        "n|rel|public.patient_identity_claim_subject_key_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.subject_key",
+        "n|col|public.patient_identity_claim.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_identity_claim",
+        "patient_identity_claim_proof_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_identity_claim_proof_id_idx",
+        "n|idx|public.patient_identity_claim_proof_id_idx",
+        "e|idx|public.patient_identity_claim_proof_id_idx",
+        "n|rel|public.patient_identity_claim_proof_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.proof_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_identity_claim",
+        "patient_identity_claim_requester_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_identity_claim_requester_id_idx",
+        "n|idx|public.patient_identity_claim_requester_id_idx",
+        "e|idx|public.patient_identity_claim_requester_id_idx",
+        "n|rel|public.patient_identity_claim_requester_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.requester_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_identity_claim",
+        "patient_identity_claim_subject_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_identity_claim_subject_id_idx",
+        "n|idx|public.patient_identity_claim_subject_id_idx",
+        "e|idx|public.patient_identity_claim_subject_id_idx",
+        "n|rel|public.patient_identity_claim_subject_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.subject_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_inbox",
+        "patient_inbox_account_id_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_inbox_account_id_at_idx",
+        "n|idx|public.patient_inbox_account_id_at_idx",
+        "e|idx|public.patient_inbox_account_id_at_idx",
+        "n|rel|public.patient_inbox_account_id_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_inbox",
+        "n|sch|public",
+        "n|col|public.patient_inbox.account_id",
+        "n|col|public.patient_inbox.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "patient_try",
+        "patient_try_account_id_kind_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.patient_try_account_id_kind_at_idx",
+        "n|idx|public.patient_try_account_id_kind_at_idx",
+        "e|idx|public.patient_try_account_id_kind_at_idx",
+        "n|rel|public.patient_try_account_id_kind_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.patient_try",
+        "n|sch|public",
+        "n|col|public.patient_try.account_id",
+        "n|col|public.patient_try.kind",
+        "n|col|public.patient_try.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_news",
+        "app_news_tenant_id_due_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_news_tenant_id_due_at_idx",
+        "n|idx|public.app_news_tenant_id_due_at_idx",
+        "e|idx|public.app_news_tenant_id_due_at_idx",
+        "n|rel|public.app_news_tenant_id_due_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.app_news.due_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_news",
+        "app_news_tenant_id_appointment_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_news_tenant_id_appointment_id_idx",
+        "n|idx|public.app_news_tenant_id_appointment_id_idx",
+        "e|idx|public.app_news_tenant_id_appointment_id_idx",
+        "n|rel|public.app_news_tenant_id_appointment_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.app_news.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "health_sharing",
+        "health_sharing_tenant_id_account_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.health_sharing_tenant_id_account_id_idx",
+        "n|idx|public.health_sharing_tenant_id_account_id_idx",
+        "e|idx|public.health_sharing_tenant_id_account_id_idx",
+        "n|rel|public.health_sharing_tenant_id_account_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.health_sharing",
+        "n|sch|public",
+        "n|col|public.health_sharing.tenant_id",
+        "n|col|public.health_sharing.account_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "health_sharing",
+        "health_sharing_tenant_id_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.health_sharing_tenant_id_patient_id_idx",
+        "n|idx|public.health_sharing_tenant_id_patient_id_idx",
+        "e|idx|public.health_sharing_tenant_id_patient_id_idx",
+        "n|rel|public.health_sharing_tenant_id_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.health_sharing",
+        "n|sch|public",
+        "n|col|public.health_sharing.tenant_id",
+        "n|col|public.health_sharing.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "turn_alert",
+        "turn_alert_tenant_id_until_idx"
+      ],
+      "writes": [
+        "s|idx|public.turn_alert_tenant_id_until_idx",
+        "n|idx|public.turn_alert_tenant_id_until_idx",
+        "e|idx|public.turn_alert_tenant_id_until_idx",
+        "n|rel|public.turn_alert_tenant_id_until_idx"
+      ],
+      "reads": [
+        "n|tbl|public.turn_alert",
+        "n|sch|public",
+        "n|col|public.turn_alert.tenant_id",
+        "n|col|public.turn_alert.until"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "published_doctor",
+        "published_doctor_specialty_nearest_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.published_doctor_specialty_nearest_at_idx",
+        "n|idx|public.published_doctor_specialty_nearest_at_idx",
+        "e|idx|public.published_doctor_specialty_nearest_at_idx",
+        "n|rel|public.published_doctor_specialty_nearest_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.published_doctor",
+        "n|sch|public",
+        "n|col|public.published_doctor.specialty",
+        "n|col|public.published_doctor.nearest_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account_proof"
+      ],
+      "writes": [
+        "s|fk|public.patient_account_proof.patient_account_proof_proof_id_phone_proof_id_fkey",
+        "n|fk|public.patient_account_proof.patient_account_proof_proof_id_phone_proof_id_fkey",
+        "e|fk|public.patient_account_proof.patient_account_proof_proof_id_phone_proof_id_fkey",
+        "n|con|public.patient_account_proof.patient_account_proof_proof_id_phone_proof_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account_proof",
+        "n|sch|public",
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.patient_account_proof.proof_id",
+        "n|col|public.phone_proof.id",
+        "e|uniqueness|public.phone_proof.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account_proof"
+      ],
+      "writes": [
+        "s|fk|public.patient_account_proof.patient_account_proof_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_account_proof.patient_account_proof_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_account_proof.patient_account_proof_account_id_patient_account_id_fkey",
+        "n|con|public.patient_account_proof.patient_account_proof_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account_proof",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_account_proof.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_consent_code"
+      ],
+      "writes": [
+        "s|fk|public.patient_consent_code.patient_consent_code_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_consent_code.patient_consent_code_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_consent_code.patient_consent_code_account_id_patient_account_id_fkey",
+        "n|con|public.patient_consent_code.patient_consent_code_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_consent_code"
+      ],
+      "writes": [
+        "s|fk|public.patient_consent_code.patient_consent_code_used_by_patient_account_id_fkey",
+        "n|fk|public.patient_consent_code.patient_consent_code_used_by_patient_account_id_fkey",
+        "e|fk|public.patient_consent_code.patient_consent_code_used_by_patient_account_id_fkey",
+        "n|con|public.patient_consent_code.patient_consent_code_used_by_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_consent_code",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_consent_code.used_by",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_device"
+      ],
+      "writes": [
+        "s|fk|public.patient_device.patient_device_id_patient_session_id_fkey",
+        "n|fk|public.patient_device.patient_device_id_patient_session_id_fkey",
+        "e|fk|public.patient_device.patient_device_id_patient_session_id_fkey",
+        "n|con|public.patient_device.patient_device_id_patient_session_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_device",
+        "n|sch|public",
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|col|public.patient_device.id",
+        "n|col|public.patient_session.id",
+        "e|uniqueness|public.patient_session.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_device"
+      ],
+      "writes": [
+        "s|fk|public.patient_device.patient_device_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_device.patient_device_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_device.patient_device_account_id_patient_account_id_fkey",
+        "n|con|public.patient_device.patient_device_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_device",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_device.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_favourite"
+      ],
+      "writes": [
+        "s|fk|public.patient_favourite.patient_favourite_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_favourite.patient_favourite_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_favourite.patient_favourite_account_id_patient_account_id_fkey",
+        "n|con|public.patient_favourite.patient_favourite_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_favourite",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_favourite.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_favourite"
+      ],
+      "writes": [
+        "s|fk|public.patient_favourite.patient_favourite_clinic_id_tenant_id_fkey",
+        "n|fk|public.patient_favourite.patient_favourite_clinic_id_tenant_id_fkey",
+        "e|fk|public.patient_favourite.patient_favourite_clinic_id_tenant_id_fkey",
+        "n|con|public.patient_favourite.patient_favourite_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_favourite",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.patient_favourite.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_health"
+      ],
+      "writes": [
+        "s|fk|public.patient_health.patient_health_person_id_patient_person_id_fkey",
+        "n|fk|public.patient_health.patient_health_person_id_patient_person_id_fkey",
+        "e|fk|public.patient_health.patient_health_person_id_patient_person_id_fkey",
+        "n|con|public.patient_health.patient_health_person_id_patient_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_health",
+        "n|sch|public",
+        "n|tbl|public.patient_person",
+        "n|sch|public",
+        "n|col|public.patient_health.person_id",
+        "n|col|public.patient_person.id",
+        "e|uniqueness|public.patient_person.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_health"
+      ],
+      "writes": [
+        "s|fk|public.patient_health.patient_health_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_health.patient_health_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_health.patient_health_account_id_patient_account_id_fkey",
+        "n|con|public.patient_health.patient_health_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_health",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_health.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_identity_claim"
+      ],
+      "writes": [
+        "s|fk|public.patient_identity_claim.patient_identity_claim_proof_id_phone_proof_id_fkey",
+        "n|fk|public.patient_identity_claim.patient_identity_claim_proof_id_phone_proof_id_fkey",
+        "e|fk|public.patient_identity_claim.patient_identity_claim_proof_id_phone_proof_id_fkey",
+        "n|con|public.patient_identity_claim.patient_identity_claim_proof_id_phone_proof_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.proof_id",
+        "n|col|public.phone_proof.id",
+        "e|uniqueness|public.phone_proof.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_identity_claim"
+      ],
+      "writes": [
+        "s|fk|public.patient_identity_claim.patient_identity_claim_requester_id_patient_account_id_fkey",
+        "n|fk|public.patient_identity_claim.patient_identity_claim_requester_id_patient_account_id_fkey",
+        "e|fk|public.patient_identity_claim.patient_identity_claim_requester_id_patient_account_id_fkey",
+        "n|con|public.patient_identity_claim.patient_identity_claim_requester_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.requester_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_identity_claim"
+      ],
+      "writes": [
+        "s|fk|public.patient_identity_claim.patient_identity_claim_subject_id_patient_account_id_fkey",
+        "n|fk|public.patient_identity_claim.patient_identity_claim_subject_id_patient_account_id_fkey",
+        "e|fk|public.patient_identity_claim.patient_identity_claim_subject_id_patient_account_id_fkey",
+        "n|con|public.patient_identity_claim.patient_identity_claim_subject_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_identity_claim",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_identity_claim.subject_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_inbox"
+      ],
+      "writes": [
+        "s|fk|public.patient_inbox.patient_inbox_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_inbox.patient_inbox_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_inbox.patient_inbox_account_id_patient_account_id_fkey",
+        "n|con|public.patient_inbox.patient_inbox_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_inbox",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_inbox.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_inbox"
+      ],
+      "writes": [
+        "s|fk|public.patient_inbox.patient_inbox_clinic_id_tenant_id_fkey",
+        "n|fk|public.patient_inbox.patient_inbox_clinic_id_tenant_id_fkey",
+        "e|fk|public.patient_inbox.patient_inbox_clinic_id_tenant_id_fkey",
+        "n|con|public.patient_inbox.patient_inbox_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_inbox",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.patient_inbox.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_try"
+      ],
+      "writes": [
+        "s|fk|public.patient_try.patient_try_account_id_patient_account_id_fkey",
+        "n|fk|public.patient_try.patient_try_account_id_patient_account_id_fkey",
+        "e|fk|public.patient_try.patient_try_account_id_patient_account_id_fkey",
+        "n|con|public.patient_try.patient_try_account_id_patient_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.patient_try",
+        "n|sch|public",
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_try.account_id",
+        "n|col|public.patient_account.id",
+        "e|uniqueness|public.patient_account.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|fk|public.app_news.app_news_tenant_id_tenant_id_fkey",
+        "n|fk|public.app_news.app_news_tenant_id_tenant_id_fkey",
+        "e|fk|public.app_news.app_news_tenant_id_tenant_id_fkey",
+        "n|con|public.app_news.app_news_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|fk|public.app_news.app_news_appointment_fk",
+        "n|fk|public.app_news.app_news_appointment_fk",
+        "e|fk|public.app_news.app_news_appointment_fk",
+        "n|con|public.app_news.app_news_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.app_news.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|fk|public.app_news.app_news_release_fk",
+        "n|fk|public.app_news.app_news_release_fk",
+        "e|fk|public.app_news.app_news_release_fk",
+        "n|con|public.app_news.app_news_release_fk"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.app_news.release_id",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.id",
+        "e|uniqueness|public.patient_release.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|fk|public.app_news.app_news_link_fk",
+        "n|fk|public.app_news.app_news_link_fk",
+        "e|fk|public.app_news.app_news_link_fk",
+        "n|con|public.app_news.app_news_link_fk"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.app_news.tenant_id",
+        "n|col|public.app_news.link_id",
+        "n|col|public.chart_link.tenant_id",
+        "n|col|public.chart_link.id",
+        "e|uniqueness|public.chart_link.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link_attempt"
+      ],
+      "writes": [
+        "s|fk|public.chart_link_attempt.chart_link_attempt_tenant_id_tenant_id_fkey",
+        "n|fk|public.chart_link_attempt.chart_link_attempt_tenant_id_tenant_id_fkey",
+        "e|fk|public.chart_link_attempt.chart_link_attempt_tenant_id_tenant_id_fkey",
+        "n|con|public.chart_link_attempt.chart_link_attempt_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link_attempt",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.chart_link_attempt.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link_attempt"
+      ],
+      "writes": [
+        "s|fk|public.chart_link_attempt.chart_link_attempt_patient_fk",
+        "n|fk|public.chart_link_attempt.chart_link_attempt_patient_fk",
+        "e|fk|public.chart_link_attempt.chart_link_attempt_patient_fk",
+        "n|con|public.chart_link_attempt.chart_link_attempt_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link_attempt",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.chart_link_attempt.tenant_id",
+        "n|col|public.chart_link_attempt.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "health_sharing"
+      ],
+      "writes": [
+        "s|fk|public.health_sharing.health_sharing_tenant_id_tenant_id_fkey",
+        "n|fk|public.health_sharing.health_sharing_tenant_id_tenant_id_fkey",
+        "e|fk|public.health_sharing.health_sharing_tenant_id_tenant_id_fkey",
+        "n|con|public.health_sharing.health_sharing_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.health_sharing",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.health_sharing.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "health_sharing"
+      ],
+      "writes": [
+        "s|fk|public.health_sharing.health_sharing_patient_fk",
+        "n|fk|public.health_sharing.health_sharing_patient_fk",
+        "e|fk|public.health_sharing.health_sharing_patient_fk",
+        "n|con|public.health_sharing.health_sharing_patient_fk"
+      ],
+      "reads": [
+        "n|tbl|public.health_sharing",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.health_sharing.tenant_id",
+        "n|col|public.health_sharing.patient_id",
+        "n|col|public.patient.tenant_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "release_opening"
+      ],
+      "writes": [
+        "s|fk|public.release_opening.release_opening_tenant_id_tenant_id_fkey",
+        "n|fk|public.release_opening.release_opening_tenant_id_tenant_id_fkey",
+        "e|fk|public.release_opening.release_opening_tenant_id_tenant_id_fkey",
+        "n|con|public.release_opening.release_opening_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.release_opening",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.release_opening.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "release_opening"
+      ],
+      "writes": [
+        "s|fk|public.release_opening.release_opening_release_fk",
+        "n|fk|public.release_opening.release_opening_release_fk",
+        "e|fk|public.release_opening.release_opening_release_fk",
+        "n|con|public.release_opening.release_opening_release_fk"
+      ],
+      "reads": [
+        "n|tbl|public.release_opening",
+        "n|sch|public",
+        "n|tbl|public.patient_release",
+        "n|sch|public",
+        "n|col|public.release_opening.tenant_id",
+        "n|col|public.release_opening.release_id",
+        "n|col|public.patient_release.tenant_id",
+        "n|col|public.patient_release.id",
+        "e|uniqueness|public.patient_release.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "turn_alert"
+      ],
+      "writes": [
+        "s|fk|public.turn_alert.turn_alert_tenant_id_tenant_id_fkey",
+        "n|fk|public.turn_alert.turn_alert_tenant_id_tenant_id_fkey",
+        "e|fk|public.turn_alert.turn_alert_tenant_id_tenant_id_fkey",
+        "n|con|public.turn_alert.turn_alert_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.turn_alert",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.turn_alert.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "turn_alert"
+      ],
+      "writes": [
+        "s|fk|public.turn_alert.turn_alert_appointment_fk",
+        "n|fk|public.turn_alert.turn_alert_appointment_fk",
+        "e|fk|public.turn_alert.turn_alert_appointment_fk",
+        "n|con|public.turn_alert.turn_alert_appointment_fk"
+      ],
+      "reads": [
+        "n|tbl|public.turn_alert",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.turn_alert.tenant_id",
+        "n|col|public.turn_alert.appointment_id",
+        "n|col|public.appointment.tenant_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "published_doctor"
+      ],
+      "writes": [
+        "s|fk|public.published_doctor.published_doctor_clinic_id_tenant_id_fkey",
+        "n|fk|public.published_doctor.published_doctor_clinic_id_tenant_id_fkey",
+        "e|fk|public.published_doctor.published_doctor_clinic_id_tenant_id_fkey",
+        "n|con|public.published_doctor.published_doctor_clinic_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.published_doctor",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.published_doctor.clinic_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_entry"
+      ],
+      "writes": [
+        "s|ck|public.queue_entry.queue_entry_arrived_by_check",
+        "n|ck|public.queue_entry.queue_entry_arrived_by_check",
+        "e|ck|public.queue_entry.queue_entry_arrived_by_check",
+        "n|con|public.queue_entry.queue_entry_arrived_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.queue_entry",
+        "n|sch|public",
+        "n|col|public.queue_entry.arrived_by"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|ck|public.chart_link.chart_link_file_check",
+        "n|ck|public.chart_link.chart_link_file_check",
+        "e|ck|public.chart_link.chart_link_file_check",
+        "n|con|public.chart_link.chart_link_file_check"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.why",
+        "n|col|public.chart_link.access",
+        "n|col|public.chart_link.file_closed_at",
+        "n|col|public.chart_link.consent_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|ck|public.chart_link.chart_link_consent_check",
+        "n|ck|public.chart_link.chart_link_consent_check",
+        "e|ck|public.chart_link.chart_link_consent_check",
+        "n|con|public.chart_link.chart_link_consent_check"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.consent_at",
+        "n|col|public.chart_link.consent_way",
+        "n|col|public.chart_link.consent_by",
+        "n|col|public.chart_link.consent_from"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|ck|public.chart_link.chart_link_origin_check",
+        "n|ck|public.chart_link.chart_link_origin_check",
+        "e|ck|public.chart_link.chart_link_origin_check",
+        "n|con|public.chart_link.chart_link_origin_check"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.relation",
+        "n|col|public.chart_link.linked_by",
+        "n|col|public.chart_link.linked_by_user",
+        "n|col|public.chart_link.version"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chart_link"
+      ],
+      "writes": [
+        "s|ck|public.chart_link.chart_link_end_check",
+        "n|ck|public.chart_link.chart_link_end_check",
+        "e|ck|public.chart_link.chart_link_end_check",
+        "n|con|public.chart_link.chart_link_end_check"
+      ],
+      "reads": [
+        "n|tbl|public.chart_link",
+        "n|sch|public",
+        "n|col|public.chart_link.end_reason",
+        "n|col|public.chart_link.ended_at",
+        "n|col|public.chart_link.ended_by"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account"
+      ],
+      "writes": [
+        "s|ck|public.patient_account.patient_account_deletion_check",
+        "n|ck|public.patient_account.patient_account_deletion_check",
+        "e|ck|public.patient_account.patient_account_deletion_check",
+        "n|con|public.patient_account.patient_account_deletion_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_account.deletion_asked_at",
+        "n|col|public.patient_account.deletes_on",
+        "n|col|public.patient_account.deletion_command_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account"
+      ],
+      "writes": [
+        "s|ck|public.patient_account.patient_account_alerts_check",
+        "n|ck|public.patient_account.patient_account_alerts_check",
+        "e|ck|public.patient_account.patient_account_alerts_check",
+        "n|con|public.patient_account.patient_account_alerts_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public",
+        "n|col|public.patient_account.last_near",
+        "n|col|public.patient_account.last_travel"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_session"
+      ],
+      "writes": [
+        "s|ck|public.patient_session.patient_session_client_check",
+        "n|ck|public.patient_session.patient_session_client_check",
+        "e|ck|public.patient_session.patient_session_client_check",
+        "n|con|public.patient_session.patient_session_client_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public",
+        "n|col|public.patient_session.client"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_sign_in"
+      ],
+      "writes": [
+        "s|ck|public.patient_sign_in.patient_sign_in_client_check",
+        "n|ck|public.patient_sign_in.patient_sign_in_client_check",
+        "e|ck|public.patient_sign_in.patient_sign_in_client_check",
+        "n|con|public.patient_sign_in.patient_sign_in_client_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public",
+        "n|col|public.patient_sign_in.client",
+        "n|col|public.patient_sign_in.device_model",
+        "n|col|public.patient_sign_in.app_version"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.kind",
+        "e|col|public.appointment_event.kind"
+      ],
+      "sqlHash": "7625325aaf537d8c"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|ck|public.appointment.appointment_confirmed_channel_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.status",
+        "n|col|public.appointment.confirmed_channel",
+        "e|col|public.appointment.status",
+        "e|col|public.appointment.confirmed_channel"
+      ],
+      "sqlHash": "6a0432d3f9fd3fa3"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment_event"
+      ],
+      "writes": [
+        "s|ck|public.appointment_event.appointment_event_by_check"
+      ],
+      "reads": [
+        "n|tbl|public.appointment_event",
+        "n|sch|public",
+        "n|col|public.appointment_event.by",
+        "n|col|public.appointment_event.kind",
+        "n|col|public.appointment_event.data",
+        "e|col|public.appointment_event.by",
+        "e|col|public.appointment_event.kind",
+        "e|col|public.appointment_event.data"
+      ],
+      "sqlHash": "163019f5cbc6576d"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "queue_command"
+      ],
+      "writes": [
+        "s|ck|public.queue_command.queue_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.queue_command",
+        "n|sch|public",
+        "n|col|public.queue_command.kind",
+        "e|col|public.queue_command.kind"
+      ],
+      "sqlHash": "75f7f54a339daa03"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "realtime_outbox"
+      ],
+      "writes": [
+        "s|ck|public.realtime_outbox.realtime_outbox_channel_check"
+      ],
+      "reads": [
+        "n|tbl|public.realtime_outbox",
+        "n|sch|public",
+        "n|col|public.realtime_outbox.channel",
+        "n|col|public.realtime_outbox.tenant_id",
+        "e|col|public.realtime_outbox.channel",
+        "e|col|public.realtime_outbox.tenant_id"
+      ],
+      "sqlHash": "0017e705775fe6ca"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "history_item"
+      ],
+      "writes": [
+        "s|ck|public.history_item.history_item_check"
+      ],
+      "reads": [
+        "n|tbl|public.history_item",
+        "n|sch|public",
+        "n|col|public.history_item.type",
+        "n|col|public.history_item.source",
+        "n|col|public.history_item.version",
+        "n|col|public.history_item.revisions",
+        "n|col|public.history_item.combined_into_id",
+        "n|col|public.history_item.id",
+        "e|col|public.history_item.type",
+        "e|col|public.history_item.source",
+        "e|col|public.history_item.version",
+        "e|col|public.history_item.revisions",
+        "e|col|public.history_item.combined_into_id",
+        "e|col|public.history_item.id"
+      ],
+      "sqlHash": "ba5c482baaca97f8"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "phone_proof"
+      ],
+      "writes": [
+        "s|ck|public.phone_proof.phone_proof_purpose_check"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.purpose",
+        "e|col|public.phone_proof.purpose"
+      ],
+      "sqlHash": "8a338d8873a36fb2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_account_proof",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_consent_code",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_device",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_favourite",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_health",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_identity_claim",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_inbox",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "patient_try",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "app_news",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chart_link_attempt",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "health_sharing",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "release_opening",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "turn_alert",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "published_doctor",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "arrived_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "arrival_undone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "why",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "relation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'other'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "linked_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'self'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "linked_by_user",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "consent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "consent_way",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "consent_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "consent_from",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "file_closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "phone_changed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "merged_from",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "end_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "ended_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "deletion_asked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "deletes_on",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "deletion_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "last_near",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "last_travel",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_person",
+        "name": "saved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "client",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'web'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "client",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'web'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "device_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "app_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "claim_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "proof_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "phone_e164",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "claim_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "identified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "done_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "code_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "used_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "used_for",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "used_command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "brand",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "sdk",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "app_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "push_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "permission",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'not_asked'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'high'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "battery",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "live_turn",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "leave_now",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "last_receipt_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "clinic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "doctor_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "clinic_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "allergies",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "chronic",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "medicines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "blood",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "purpose",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "code_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "proof_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "requester_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "subject_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "candidates",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "subject_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "misses",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "decided_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "decided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "source_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "event",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "clinic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "clinic_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "subject",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "target",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "whatsapp",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "release_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "link_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "ahead",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "due_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "phone_hmac",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "phone_tail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "misses",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "mismatch",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "patient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "shared",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "said",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "sent_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "appointment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "near",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "travel_minutes",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "near_told",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "leave_told_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "clinic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "name_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "clinic_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "specialty",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "city_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "area_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "nearest_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "refreshed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_tenant_id_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_deletes_on_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "deletes_on",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_account_id_open_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null and \"used_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_code_hmac_open_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null and \"used_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_used_by_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "used_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_push_token_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "push_token",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "patient_health_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_code_hmac_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hmac",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_subject_key_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "subject_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_proof_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "proof_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_requester_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "requester_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_subject_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "subject_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_account_id_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "patient_try_account_id_kind_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_tenant_id_due_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "due_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_tenant_id_appointment_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_tenant_id_account_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_tenant_id_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "turn_alert_tenant_id_until_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "until",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "published_doctor_specialty_nearest_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "specialty",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "nearest_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_proof_id_phone_proof_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "proof_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "phone_proof",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_used_by_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "used_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_id_patient_session_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_session",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "patient_favourite_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "patient_favourite_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "patient_health_person_id_patient_person_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_person",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "patient_health_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_proof_id_phone_proof_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "proof_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "phone_proof",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_requester_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "requester_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_subject_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "subject_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "patient_try_account_id_patient_account_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_account",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_release_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "release_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_release",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_link_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "link_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "chart_link",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "chart_link_attempt_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "chart_link_attempt_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_patient_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_opening_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_opening_release_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "release_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient_release",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "turn_alert_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "turn_alert_appointment_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "published_doctor_clinic_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "chart_link_attempt_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_pkey",
+        "columns": [
+          "tenant_id",
+          "person_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_opening_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "turn_alert_pkey",
+        "columns": [
+          "tenant_id",
+          "appointment_id",
+          "account_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_pkey",
+        "columns": [
+          "proof_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "patient_favourite_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "patient_health_pkey",
+        "columns": [
+          "person_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "patient_try_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "published_doctor_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "patient_favourite_account_id_clinic_id_member_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "account_id",
+          "clinic_id",
+          "member_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_account_id_source_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "account_id",
+          "source_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "chart_link_attempt_tenant_id_patient_id_phone_hmac_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "patient_id",
+          "phone_hmac"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_opening_tenant_id_release_id_version_account_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "release_id",
+          "version",
+          "account_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "published_doctor_clinic_id_member_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "clinic_id",
+          "member_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "queue_entry",
+        "name": "queue_entry_arrived_by_check",
+        "value": "\"arrived_by\" is null or \"arrived_by\" in ('staff', 'patient')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_file_check",
+        "value": "(\"why\" is null or \"why\" in ('holder', 'child', 'consent'))\n        and (\"access\" <> 'file' or (\"why\" is not null and \"file_closed_at\" is null))\n        and (\"why\" is distinct from 'consent' or \"consent_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_consent_check",
+        "value": "(\"consent_at\" is null) = (\"consent_way\" is null)\n        and (\"consent_way\" is null or \"consent_way\" in ('in_person', 'own_phone'))\n        and (\"consent_way\" is not distinct from 'in_person') = (\"consent_by\" is not null)\n        and (\"consent_way\" is not distinct from 'own_phone') = (\"consent_from\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_origin_check",
+        "value": "\"relation\" in ('self', 'child', 'parent', 'spouse', 'sibling', 'other') and \"linked_by\" in ('self', 'staff')\n        and (\"linked_by\" = 'staff') = (\"linked_by_user\" is not null) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link",
+        "name": "chart_link_end_check",
+        "value": "(\"end_reason\" is null or \"end_reason\" in ('patient_asked', 'phone_not_theirs', 'by_mistake'))\n        and (\"ended_at\" is not null or num_nonnulls(\"end_reason\", \"ended_by\") = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_deletion_check",
+        "value": "num_nulls(\"deletion_asked_at\", \"deletes_on\", \"deletion_command_id\") in (0, 3)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "patient_account_alerts_check",
+        "value": "(\"last_near\" is null or \"last_near\" between 0 and 10)\n        and (\"last_travel\" is null or \"last_travel\" between 0 and 240)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "patient_session_client_check",
+        "value": "\"client\" in ('web', 'app')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "patient_sign_in_client_check",
+        "value": "\"client\" in ('web', 'app')\n        and (\"device_model\" is null or char_length(\"device_model\") between 1 and 80)\n        and (\"app_version\" is null or char_length(\"app_version\") between 1 and 20)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_check",
+        "value": "\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$' and (\"done_at\" is null) = (\"command_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_consent_code",
+        "name": "patient_consent_code_check",
+        "value": "\"code_hmac\" ~ '^[0-9a-f]{64}$'\n        and num_nulls(\"used_at\", \"used_by\", \"used_for\", \"used_command_id\") in (0, 4)\n        and \"expires_at\" > \"created_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_device",
+        "name": "patient_device_check",
+        "value": "(\"model\" is null or char_length(\"model\") between 1 and 80) and (\"brand\" is null or char_length(\"brand\") between 1 and 40) and (\"app_version\" is null or char_length(\"app_version\") between 1 and 20)\n        and (\"push_token\" is null or char_length(\"push_token\") between 1 and 4096) and (\"sdk\" is null or \"sdk\" between 1 and 1000)\n        and \"permission\" in ('granted', 'denied', 'not_asked')\n        and \"channel\" in ('high', 'default', 'low', 'none')\n        and \"battery\" in ('free', 'restricted', 'unknown')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_favourite",
+        "name": "patient_favourite_check",
+        "value": "char_length(\"doctor_name\") between 1 and 200 and char_length(\"clinic_name\") between 1 and 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_health",
+        "name": "patient_health_check",
+        "value": "(\"allergies\" is null or (jsonb_typeof(\"allergies\") = 'object' and octet_length(\"allergies\"::text) <= 8000)) and (\"chronic\" is null or (jsonb_typeof(\"chronic\") = 'object' and octet_length(\"chronic\"::text) <= 8000)) and (\"medicines\" is null or (jsonb_typeof(\"medicines\") = 'object' and octet_length(\"medicines\"::text) <= 8000))\n        and (\"blood\" is null or \"blood\" in ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown')) and \"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_identity_claim",
+        "name": "patient_identity_claim_check",
+        "value": "\"purpose\" in ('sign_in', 'recovery', 'web_deletion') and \"state\" in ('waiting', 'agreed', 'stopped', 'used')\n        and \"code_hmac\" ~ '^[0-9a-f]{64}$' and \"subject_key\" ~ '^[0-9a-f]{64}$'\n        and \"misses\" between 0 and 3\n        and (\"purpose\" = 'recovery') = (\"requester_id\" is not null)\n        and (\"purpose\" = 'recovery') = (\"proof_id\" is null)\n        and (\"state\" in ('agreed', 'used')) = (\"subject_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_inbox",
+        "name": "patient_inbox_check",
+        "value": "\"event\" ~ '^[a-z_]{1,40}$' and (\"clinic_name\" is null or char_length(\"clinic_name\") between 1 and 200)\n        and (\"subject\" is null or octet_length(\"subject\"::text) <= 1024)\n        and (\"target\" is null or octet_length(\"target\"::text) <= 256)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_try",
+        "name": "patient_try_check",
+        "value": "\"kind\" in ('consent_code', 'check_in')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "app_news",
+        "name": "app_news_check",
+        "value": "\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')\n        and num_nonnulls(\"appointment_id\", \"release_id\", \"link_id\") = 1\n        and (\"appointment_id\" is not null) = (\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))\n        and (\"release_id\" is not null) = (\"kind\" = 'paper_ready')\n        and (\"ahead\" is not null) <= (\"kind\" = 'turn_near')\n        and \"expires_at\" > \"created_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chart_link_attempt",
+        "name": "chart_link_attempt_check",
+        "value": "\"phone_hmac\" ~ '^[0-9a-f]{64}$' and \"phone_tail\" ~ '^[0-9]{3}$'\n        and \"misses\" between 1 and 3\n        and \"mismatch\" in ('birth_year', 'sex', 'name')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "health_sharing",
+        "name": "health_sharing_check",
+        "value": "jsonb_typeof(\"said\") = 'object' and octet_length(\"said\"::text) <= 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_opening",
+        "name": "release_opening_check",
+        "value": "\"version\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "turn_alert",
+        "name": "turn_alert_check",
+        "value": "(\"near\" is null or \"near\" in (2, 3, 5, 10))\n        and (\"near_told\" is null or \"near_told\" in (2, 3, 5, 10))\n        and (\"travel_minutes\" is null or \"travel_minutes\" between 1 and 240)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_doctor",
+        "name": "published_doctor_check",
+        "value": "\"specialty\" in ('general', 'dental', 'orthopedics')\n        and char_length(\"name_key\") <= 400 and char_length(\"clinic_key\") <= 400\n        and jsonb_typeof(\"content\") = 'object' and octet_length(\"content\"::text) <= 20000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment_event\",\"appointment_event_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('created', 'rescheduled', 'confirmed', 'cancelled', 'moved_chart', 'arrived', 'called', 'recalled', 'done', 'done_undone', 'back_to_waiting', 'no_show', 'no_show_undone', 'emergency', 'moved_in_queue', 'request_accepted', 'move_requested', 'arrival_undone')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment\",\"appointment_confirmed_channel_check\"]",
+      "set": {
+        "value": "(\"status\" <> 'confirmed' or \"confirmed_channel\" is not null)\n        and (\"confirmed_channel\" is null\n          or \"confirmed_channel\" in ('phone', 'whatsapp', 'in_person', 'app'))"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"appointment_event\",\"appointment_event_by_check\"]",
+      "set": {
+        "value": "\"by\" is not null or \"kind\" = 'no_show'\n        or (\"kind\" in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested',\n            'arrived')\n          and coalesce(\"data\" ->> 'actor', '') in ('patient', 'system'))"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"queue_command\",\"queue_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('arrive', 'no_show', 'emergency', 'move', 'walk_in', 'next', 'recall', 'call', 'undo', 'back_to_waiting', 'reopen', 'delay', 'room', 'undo_arrival')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"realtime_outbox\",\"realtime_outbox_channel_check\"]",
+      "set": {
+        "value": "\"channel\" ~ '^(queue|clinical|screen|member|turn):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(\"channel\", ':', 2) = \"tenant_id\"::text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"history_item\",\"history_item_check\"]",
+      "set": {
+        "value": "\"type\" in ('allergy', 'chronic', 'medication', 'surgery', 'family', 'social', 'pregnancy', 'no_known_allergy', 'blood_group') and \"source\" in ('clinic', 'self_reported') and \"version\" >= 1 and \"revisions\" >= 0 and \"combined_into_id\" is distinct from \"id\""
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"phone_proof\",\"phone_proof_purpose_check\"]",
+      "set": {
+        "value": "\"purpose\" in ('patient_sign_in', 'staff_phone', 'staff_password', 'patient_phone', 'patient_deletion', 'web_deletion')"
+      }
+    }
+  ]
+}

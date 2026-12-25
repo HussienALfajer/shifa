@@ -9,9 +9,9 @@ part of 'error_body.dart';
 ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   message: json['message'] as String,
   code: $enumDecode(_$ErrorCodeEnumMap, json['code']),
-  fields: (json['fields'] as List<dynamic>?)
-      ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  firstPostingAt: json['firstPostingAt'] == null
+      ? null
+      : DateTime.parse(json['firstPostingAt'] as String),
   call: json['call'] == null
       ? null
       : QueueCall.fromJson(json['call'] as Map<String, dynamic>),
@@ -56,13 +56,13 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
   fieldKeys: (json['fieldKeys'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  fields: (json['fields'] as List<dynamic>?)
+      ?.map((e) => VitalOutsideLimits.fromJson(e as Map<String, dynamic>))
+      .toList(),
   accessReason: $enumDecodeNullable(
     _$AccessReasonEnumMap,
     json['accessReason'],
   ),
-  firstPostingAt: json['firstPostingAt'] == null
-      ? null
-      : DateTime.parse(json['firstPostingAt'] as String),
   holds: json['holds'] == null
       ? null
       : Money.fromJson(json['holds'] as Map<String, dynamic>),
@@ -99,6 +99,9 @@ ErrorBody _$ErrorBodyFromJson(Map<String, dynamic> json) => ErrorBody(
       ? null
       : DateTime.parse(json['nextAllowedAt'] as String),
   offset: (json['offset'] as num?)?.toInt(),
+  opensAt: json['opensAt'] == null
+      ? null
+      : DateTime.parse(json['opensAt'] as String),
   pageChecks: (json['pageChecks'] as List<dynamic>?)
       ?.map((e) => PublicPageCheck.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -208,6 +211,7 @@ Map<String, dynamic> _$ErrorBodyToJson(ErrorBody instance) => <String, dynamic>{
   'nearest': ?instance.nearest,
   'nextAllowedAt': ?instance.nextAllowedAt?.toIso8601String(),
   'offset': ?instance.offset,
+  'opensAt': ?instance.opensAt?.toIso8601String(),
   'pageChecks': ?instance.pageChecks,
   'paid': ?instance.paid,
   'payoutPreview': ?instance.payoutPreview,
@@ -507,6 +511,30 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.requestExpired: 'request_expired',
   ErrorCode.originalClosed: 'original_closed',
   ErrorCode.hasVisit: 'has_visit',
+  ErrorCode.sessionEnded: 'session_ended',
+  ErrorCode.appTooOld: 'app_too_old',
+  ErrorCode.beingDeleted: 'being_deleted',
+  ErrorCode.accountErased: 'account_erased',
+  ErrorCode.accountInUse: 'account_in_use',
+  ErrorCode.claimStopped: 'claim_stopped',
+  ErrorCode.phoneInUse: 'phone_in_use',
+  ErrorCode.proofNeeded: 'proof_needed',
+  ErrorCode.familyFull: 'family_full',
+  ErrorCode.isHolder: 'is_holder',
+  ErrorCode.noMatch: 'no_match',
+  ErrorCode.receptionNeeded: 'reception_needed',
+  ErrorCode.noOwnChart: 'no_own_chart',
+  ErrorCode.attemptGone: 'attempt_gone',
+  ErrorCode.isMinor: 'is_minor',
+  ErrorCode.notActive: 'not_active',
+  ErrorCode.tooEarly: 'too_early',
+  ErrorCode.nothingToday: 'nothing_today',
+  ErrorCode.approvalWaiting: 'approval_waiting',
+  ErrorCode.checkInOff: 'check_in_off',
+  ErrorCode.receptionOnly: 'reception_only',
+  ErrorCode.notSelfRecorded: 'not_self_recorded',
+  ErrorCode.pushOff: 'push_off',
+  ErrorCode.withdrawn: 'withdrawn',
 };
 
 const _$BillingCurrencyEnumMap = {

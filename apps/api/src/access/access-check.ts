@@ -12,6 +12,7 @@ import {
   FLAG_GATE_METADATA,
   NOT_IN_SUPPORT_METADATA,
   OPEN_WHEN_SUSPENDED_METADATA,
+  OPEN_WHILE_DELETING_METADATA,
   PATIENT_METADATA,
   PERMISSION_METADATA,
   PLATFORM_ADMIN_METADATA,
@@ -62,6 +63,8 @@ export interface AccessAnnotations {
   readInBody: boolean;
   /** @OpenWhenSuspended (A-12-04): the owner of a suspended clinic may call it. */
   openWhenSuspended: boolean;
+  /** @OpenWhileDeleting (A-11b-04): a patient whose account is being deleted may call it. */
+  openWhileDeleting: boolean;
 }
 
 /** The only permission whose routes stay open to the owner of a suspended clinic (OD-274). */
@@ -89,6 +92,7 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     notInSupport: flag(NOT_IN_SUPPORT_METADATA),
     readInBody: flag(READ_IN_BODY_METADATA),
     openWhenSuspended: flag(OPEN_WHEN_SUSPENDED_METADATA),
+    openWhileDeleting: flag(OPEN_WHILE_DELETING_METADATA),
   };
 }
 
@@ -218,6 +222,9 @@ export class AccessCheck implements OnApplicationBootstrap {
         }
         if (access.supportWrite && (!access.signedIn || access.beforeMfa)) {
           problems.push(`  ${label}: @SupportSessionWrite without @SignedIn (or with @BeforeMfa)`);
+        }
+        if (access.openWhileDeleting && !access.patientOnly) {
+          problems.push(`  ${label}: @OpenWhileDeleting without @PatientOnly`);
         }
         // The one write a support session may make is ending its own grant (A-02-05 review 9).
         if (access.supportWrite && label !== SUPPORT_END_HANDLER) {

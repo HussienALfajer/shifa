@@ -20,6 +20,9 @@ PatientHistory _$PatientHistoryFromJson(Map<String, dynamic> json) =>
               json['noKnownAllergy'] as Map<String, dynamic>,
             ),
       patientId: json['patientId'] as String,
+      patientSays: json['patientSays'] == null
+          ? null
+          : PatientSays.fromJson(json['patientSays'] as Map<String, dynamic>),
       reviewed: json['reviewed'] == null
           ? null
           : HistoryReviewed.fromJson(json['reviewed'] as Map<String, dynamic>),
@@ -31,6 +34,7 @@ Map<String, dynamic> _$PatientHistoryToJson(PatientHistory instance) =>
       'items': instance.items,
       'noKnownAllergy': instance.noKnownAllergy,
       'patientId': instance.patientId,
+      'patientSays': instance.patientSays,
       'reviewed': instance.reviewed,
     };
 

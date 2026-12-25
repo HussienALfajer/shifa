@@ -88,8 +88,10 @@ export class AccessGuard implements CanActivate {
       request.log.error({ handler, route }, 'route has no single access annotation');
       throw new InternalServerErrorException();
     }
+    // An app too old to be answered hears so on every route of the patient's, signed in or not.
+    if (route?.startsWith('/patient/')) this.#patientPort()?.admit(request as FastifyRequest);
     if (access.isPublic) return true;
-    if (access.patientOnly) return this.#patientRoute(request, { handler, route });
+    if (access.patientOnly) return this.#patientRoute(request, access, { handler, route });
 
     let principal = await this.auth.authenticate(request as FastifyRequest);
     if (principal === null) {
@@ -166,16 +168,25 @@ export class AccessGuard implements CanActivate {
    */
   async #patientRoute(
     request: GuardRequest,
+    access: AccessAnnotations,
     fields: { handler: string; route: string | undefined },
   ): Promise<true> {
-    this.#patients ??= this.moduleRef ? findPatients(this.moduleRef) : null;
-    const patient = (await this.#patients?.authenticate(request as FastifyRequest)) ?? null;
+    const patient =
+      (await this.#patientPort()?.authenticate(request as FastifyRequest)) ?? null;
     if (patient === null) {
       request.log.info({ status: 401, ...fields }, 'access denied');
       throw new UnauthorizedException();
     }
+    if (patient.deletesOn !== null && !access.openWhileDeleting) {
+      throw new ApiError(409, 'being_deleted', patient.deletesOn);
+    }
     rememberPatient(request, patient);
     return true;
+  }
+
+  #patientPort(): PatientPort | null {
+    this.#patients ??= this.moduleRef ? findPatients(this.moduleRef) : null;
+    return this.#patients;
   }
 
   /**

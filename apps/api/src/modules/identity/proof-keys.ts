@@ -22,8 +22,17 @@ export const proofRequest = (
 ): { requestId: string; ip: string; cookie: string | undefined } => ({
   requestId: request.requestId,
   ip: request.ip,
-  cookie: request.cookie(PROOF_COOKIE),
+  cookie: proofSecretOf(request),
 });
+
+/** The device's secret as sent: the patient app's header (A-11b-04), else the browser's cookie. */
+export const proofSecretOf = (request: RequestMeta): string | undefined =>
+  request.patientDevice ?? request.cookie(PROOF_COOKIE);
+
+/** Sets the browser's cookie; the app keeps its secret itself. */
+export function setProofCookie(request: RequestMeta, line: string): void {
+  if (request.patientDevice === undefined) request.setCookie(line);
+}
 
 /** The device's secret from its cookie, or null for none or a malformed one. */
 export const deviceSecretOf = (cookie: string | undefined): string | null =>

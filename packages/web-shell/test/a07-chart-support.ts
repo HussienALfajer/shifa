@@ -230,6 +230,7 @@ export const history = (extra: Partial<History> = {}): History => ({
   noKnownAllergy: null,
   items: [PENICILLIN, CHRONIC, WARFARIN, VITAMIN, APPENDIX, FATHER_HEART, PREGNANCY, OLD_PILL],
   reviewed: { on: '2026-12-05', byName: ME.name },
+  patientSays: null,
   allowed: ['edit_history', 'mark_reviewed'],
   ...extra,
 });

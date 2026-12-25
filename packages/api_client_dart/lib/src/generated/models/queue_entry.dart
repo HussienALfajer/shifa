@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'appointment_reply.dart';
 import 'appointment_source.dart';
 import 'appointment_status.dart';
+import 'arrived_by.dart';
 import 'confirmed_via.dart';
 import 'emergency_reason.dart';
 import 'no_show_by.dart';
@@ -26,6 +27,7 @@ class QueueEntry {
     required this.appointmentId,
     required this.approval,
     required this.arrivedAt,
+    required this.arrivedBy,
     required this.calledAt,
     required this.confirmedVia,
     required this.emergencyReason,
@@ -56,6 +58,8 @@ class QueueEntry {
   final WaitingApproval? approval;
   @JsonKey(includeIfNull: true)
   final DateTime? arrivedAt;
+  @JsonKey(includeIfNull: true)
+  final ArrivedBy? arrivedBy;
   @JsonKey(includeIfNull: true)
   final DateTime? calledAt;
   @JsonKey(includeIfNull: true)

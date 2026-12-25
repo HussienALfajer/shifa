@@ -14,6 +14,8 @@ type Branch = z.infer<typeof BookingBranch>;
 type Doctor = z.infer<typeof MyDoctor>;
 
 export interface ClinicFace {
+  /** The clinic is suspended or left: nothing of it can be changed online (A-11b-04). */
+  unavailable: boolean;
   clinic: Clinic;
   branch: (id: string) => Branch;
   doctor: (memberId: string) => Doctor;
@@ -22,7 +24,7 @@ export interface ClinicFace {
 /** `found`: the clinic's page, or null for one without. Read in the clinic's transaction. */
 export async function clinicFace(tx: Tx, found: FoundClinic | null): Promise<ClinicFace> {
   const copy = found?.copy.state === 'published' ? found.copy : null;
-  const [own] = await tx.select({ name: tenant.name }).from(tenant);
+  const [own] = await tx.select({ name: tenant.name, status: tenant.status }).from(tenant);
   const rows = await tx.select().from(branch).orderBy(asc(branch.createdAt), asc(branch.id));
   const members = await tx
     .select({ id: membership.id, name: membership.displayName })
@@ -32,6 +34,7 @@ export async function clinicFace(tx: Tx, found: FoundClinic | null): Promise<Cli
   // The phone patients call, else the one the clinic's messages carry.
   const phoneOf = (r: (typeof rows)[number]) => r.publicPhone ?? r.phone;
   return {
+    unavailable: own?.status === 'suspended',
     clinic: {
       name: copy?.name ?? own?.name ?? '',
       address: copy === null ? null : (found?.address ?? null),
@@ -69,6 +72,22 @@ export async function phoneToCall(tx: Tx, branchId: string): Promise<string | nu
     .from(branch)
     .where(eq(branch.id, branchId));
   return row?.publicPhone ?? row?.phone ?? null;
+}
+
+/** Until how many hours before a time each doctor's patients change it online, as the rules say now. */
+export async function deadlineHoursOf(
+  tx: Tx,
+  now: Date,
+): Promise<(memberId: string, branchId: string) => number | undefined> {
+  const weeks = await doctorWeeks(tx, now);
+  const rules = await rulesOf(
+    tx,
+    weeks.map((w) => w.scheduleId),
+  );
+  return (memberId, branchId) => {
+    const week = weeks.find((w) => w.memberId === memberId && w.branchId === branchId);
+    return week && rules.get(week.scheduleId)?.deadlineHours;
+  };
 }
 
 /** Whether a doctor of the branch approves what is booked online (criterion 41). */

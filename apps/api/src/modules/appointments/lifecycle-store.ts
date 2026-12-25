@@ -144,7 +144,8 @@ export const cancelColumns = (
   cancelledAt: NEXT_STAMP,
 });
 
-export const confirmColumns = (channel: ConfirmChannel) => ({
+/** `app`: the patient's own word (A-11b-04); a member records one of the others. */
+export const confirmColumns = (channel: ConfirmChannel | 'app') => ({
   status: 'confirmed' as const,
   confirmedChannel: channel,
 });

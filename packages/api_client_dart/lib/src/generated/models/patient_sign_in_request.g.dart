@@ -11,12 +11,18 @@ PatientSignInRequest _$PatientSignInRequestFromJson(
 ) => PatientSignInRequest(
   phone: json['phone'] as String,
   privacyVersion: (json['privacyVersion'] as num).toInt(),
+  client: json['client'] as String?,
+  device: json['device'] == null
+      ? null
+      : SignInDevice.fromJson(json['device'] as Map<String, dynamic>),
   holdId: json['holdId'] as String?,
 );
 
 Map<String, dynamic> _$PatientSignInRequestToJson(
   PatientSignInRequest instance,
 ) => <String, dynamic>{
+  'client': ?instance.client,
+  'device': ?instance.device,
   'holdId': ?instance.holdId,
   'phone': instance.phone,
   'privacyVersion': instance.privacyVersion,
