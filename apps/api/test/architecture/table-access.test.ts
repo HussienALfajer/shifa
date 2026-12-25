@@ -20,6 +20,13 @@ import {
 } from './table-access.clinical.ts';
 import { MESSAGING_EXCEPTIONS, MESSAGING_OWNED } from './table-access.messaging.ts';
 import { MERGED_LATER, MERGED_LATER_WRITES } from './table-access.online.ts';
+import {
+  CLINICAL_OF_PATIENTS,
+  CLINICAL_WRITES,
+  IDENTITY_OF_PATIENTS,
+  LINKS_OWNED,
+  REALTIME_OF_PATIENTS,
+} from './table-access.patient-app.ts';
 import { PUBLIC_EXCEPTIONS, PUBLIC_OWNED, PUBLIC_WRITES } from './table-access.public.ts';
 import {
   APPOINTMENT_EXCEPTIONS,
@@ -50,6 +57,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'phoneClaim',
     'platformInbound',
     'platformWhatsapp',
+    // A-11b-04: codes a reception answers from an identity paper
+    'patientIdentityClaim',
     'auditEvent',
   ],
   platform: ['tenant', 'auditEvent'],
@@ -91,6 +100,7 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientDuplicateFlag',
     // A-09-02: phones whose holder reception saw
     'verifiedPhone',
+    ...LINKS_OWNED,
     'auditEvent',
   ],
   // A-04-02: rooms and appointment types with their doctor and room links (audited per change)
@@ -112,7 +122,8 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   // A-05 and A-10-03: the queue (table-access.queue.ts)
   queue: QUEUE_OWNED,
   // A-05-05: signals waiting for the relay (written in the change's transaction by `signal()`)
-  realtime: ['realtimeOutbox'],
+  // and, A-11b-04, news on its way to the patients' app
+  realtime: ['realtimeOutbox', 'appNews'],
   // A-06: billing (table-access.billing.ts)
   billing: BILLING_OWNED,
   // A-07: visits and the clinical record (table-access.clinical.ts)
@@ -145,6 +156,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     setupLink: 'opening and using a link on the auth path, by its token hash alone',
     supportAccessGrant:
       'a support session reads its grant per request; a hand-off finds it by its token hash (A-02-05)',
+    ...IDENTITY_OF_PATIENTS,
   },
   messaging: MESSAGING_EXCEPTIONS,
   support: {
@@ -205,7 +217,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   queue: QUEUE_EXCEPTIONS,
   billing: BILLING_EXCEPTIONS,
   print: PRINT_EXCEPTIONS,
-  clinical: CLINICAL_EXCEPTIONS,
+  clinical: { ...CLINICAL_EXCEPTIONS, ...CLINICAL_OF_PATIENTS },
   reports: REPORTS_EXCEPTIONS,
   // The archive itself reads every table that @shifa/db's export decisions name, by their names
   exports: {
@@ -220,6 +232,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   realtime: {
     branch:
       'read: the staff token is issued only for the session’s branch while it is not archived (A-05-05)',
+    ...REALTIME_OF_PATIENTS,
   },
   scheduling: {
     branch:
@@ -250,6 +263,7 @@ const WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     historyItemRevision: 'the same step keeps what an item was before «تنبيه» joined it (A-07-05)',
     ...MERGED_LATER_WRITES,
   },
+  clinical: CLINICAL_WRITES,
   usage: {
     membership: 'a sign-in stamps last_sign_in_on (members signed in per day, A-02 criterion 17)',
   },

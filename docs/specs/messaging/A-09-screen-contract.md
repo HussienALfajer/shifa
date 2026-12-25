@@ -78,7 +78,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 ### «متابعات لم تُحجز» (`A09FollowUps`)
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
-| List (`list`, `empty`) | `GET /messaging/follow-ups` (new) | `branchId`, `cursor` | `items[]` (`visitId`, `patient`, `doctorName`, `date`, `overdueDays`, `optIn`, `lastReminder` (null, or `at`, `state`), `remindable`), `total`, `eventOn`, `nextCursor`; from 3 days before to 14 days after the date (gap 7); no clinical text; `overdueDays` is below 0 before the date | | `messages.send` | A-09-04 |
+| List (`list`, `empty`) | `GET /messaging/follow-ups` (new) | `branchId`, `cursor` | `items[]` (`visitId`, `patient`, `fileNumber`, `phone`, `doctorId`, `doctorName` (names, phone and file number null in a support session; the phone, file and doctor added by A-09-06 for «اتصال» and «احجز»), `date`, `overdueDays`, `optIn`, `lastReminder` (null, or `at`, `state`), `remindable`), `total`, `eventOn`, `nextCursor`; from 3 days before to 14 days after the date (gap 7); no clinical text; `overdueDays` is below 0 before the date | | `messages.send` | A-09-04 |
 | Send (`picked`, `sent`) | `POST /messaging/follow-ups/remind` (new) | `commandId`, `visitIds[]` (≤ 50) | `queued`, `manual` (became tasks), `skipped[]` (`visitId`, `reason` `booked`, `reminded_recently` (4 days), `opted_out`, `event_off`) → «أُرسلت رسالتان، وواحدة تنتظر أن ترسلها بيدك» | | `messages.send` | A-09-04 |
 | Book | A-04's booking with `followUpOfVisitId` (A-07) | | the row goes | | `appointments.manage` | A-07-06 (existing) |
 

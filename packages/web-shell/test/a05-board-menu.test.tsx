@@ -4,6 +4,7 @@
 // list for print, and the search of today's patients with «حضر» from a result (I3), its text in
 // the body only.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { chooseOption } from './a04-book-support.tsx';
 import { BRANCH } from './a04-support.ts';
 import {
   boardApi,
@@ -17,7 +18,6 @@ import {
   elementIn,
   inputIn,
   openBoard,
-  radioWith,
   routerOf,
   toasts,
 } from './a05-board-bench.tsx';
@@ -33,6 +33,7 @@ import {
   SAMER,
   samerCard,
   ticket,
+  today,
 } from './a05-board-support.ts';
 import { click, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
@@ -53,8 +54,8 @@ describe('the card menu', () => {
     await flush(40);
     const ask = dialog();
     await type(inputIn(ask, 'input'), '20');
-    await click(radioWith(ask, 'إجراء أطول من المتوقع'));
-    await click(buttonNamed(ask, 'حفظ التأخير'));
+    await chooseOption(ask, 'السبب', 'إجراء أطول من المتوقع');
+    await click(buttonNamed(ask, 'سجّل التأخير'));
     await flush(80);
     expect(bench.api.calls).toContain(`PUT ${DELAY}`);
     expect(bodiesOf(bench.api, `/queue/${Q_SAMER}/delay`)[0]).toMatchObject({
@@ -64,13 +65,14 @@ describe('the card menu', () => {
     expect(toasts()).toContain('تغيّر الوقت المتوقع لـ 6 مرضى');
     await click(buttonNamed(cardOf(SAMER.name), 'تعديل التأخير'));
     await flush(40);
-    await click(buttonNamed(dialog(), 'إزالة التأخير'));
+    await click(buttonNamed(dialog(), 'بدأ الطبيب: إلغاء التأخير'));
     await flush(80);
     expect(bench.api.calls).toContain(`DELETE ${DELAY}`);
   });
 
   it('records «بدأ الطبيب»', async () => {
-    const bench = boardApi();
+    // Of a delay already recorded, «بدأ الطبيب» is its end (A-09-06, `A09Delay`).
+    const bench = boardApi('reception', today({ cards: [samerCard({ delay: null })] }));
     bench.api.answers[`/api/queue/${Q_SAMER}/delay`] = () =>
       json(200, { card: samerCard(), affectedCount: 2 });
     await openBoard(bench);

@@ -68,6 +68,8 @@ const lastToggles = (print: boolean, owner: boolean, verify = owner) => [
   toggle('clinical.release', false),
   toggle('messages.setup.manage', owner),
   toggle('patients.phone.verify', verify),
+  // A-11b-04: linking a chart to the patient's app, of the same roles as vouching for a phone
+  toggle('patients.app_links.manage', verify),
   toggle('reports.finance', owner),
   toggle('reports.export', owner),
   toggle('commissions.pay', owner),

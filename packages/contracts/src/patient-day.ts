@@ -102,7 +102,7 @@ export const patientTurnAlerts = defineContract({
   path: '/patient/appointments/:id/alerts',
   summary: 'When to be told that my turn is near, and when to leave',
   request: { params: MyAppointmentParams, body: SaveTurnAlerts },
-  // 409 `not_active`: over, or it waits for the clinic.
+  // 409 `not_active`: over, or it waits for the clinic; `not_today`.
   responses: { 200: MyTurn, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 

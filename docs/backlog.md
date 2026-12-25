@@ -259,7 +259,7 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Production project id in S7 logs** (0.3-S7a security review N3, before 0.3-S7b commits logs): FCM's `fcmName` (`projects/<id>/messages/<n>`) goes to `sends.jsonl` and CLI output. Ask the owner whether the id may be public; if not, strip it before committing (the locked send test expects the full name in the local log), and add patterns built from the local `project_id`, `client_email` and `project_number`.
 - **S7 receipt dedupe and cross-isolate outbox** (0.3-S7a review 7): the probe serializes its outbox within an isolate, but the background isolate shares the file; a receipt can reach the receiver twice. The 0.3-S7b analysis dedupes receipts by `s7id`; the real app's outbox (Phase A) needs one writer or an append-only queue with sent markers.
 - **Fixture check by field** (0.3-S5c security review N5): structural fields (`name`, `author`, `source`, `version`, `browser`) pass with any text that has no digit run; give each field its own allowed pattern before the next capture.
-- **Background requests extend the idle limit** (A-01-07 analysis, gap 10): every authenticated request refreshes `lastActiveAt` (`SessionsService.authenticate`), so a screen that refreshes itself (the queue, later phases) would keep an unattended session alive. Before such a screen ships, give background requests a marker that does not count as activity, and count idle from user input.
+- **Background requests extend the idle limit** (A-01-07 analysis, gap 10): every authenticated request refreshes `lastActiveAt` (`SessionsService.authenticate`), so a screen that refreshes itself (the queue, later phases) would keep an unattended session alive. Before such a screen ships, give background requests a marker that does not count as activity, and count idle from user input. A-09-06: the watch of the messages, on every page, stops after five minutes without a touch; the queue board and other self-refreshing screens still count.
 - **Password change refused by an existing lock writes no failure row** (A-01-09 review N2, security L2): sign-in writes `auth.sign_in_failed` on the first refusal of a lock (`refused.first`); `AccountService.changePassword` writes only `auth.locked` for locks it starts. Add the row (it makes the locked A-01-09 test count six rows: change the test with the owner's consent).
 - **A sign-in racing a password change can outlive it** (A-01-09 security review L1): Better Auth reads the hash, runs scrypt and creates the session without a second look, so a sign-in with the old password in flight when the change commits keeps its session (up to 12 h; `mfa: none` for staff without TOTP). Re-read `account.password` in `SignInService` after Better Auth returns and end the new session if it changed; the same race affects the owner and super-admin password resets.
 - **Staff TOTP reset and link reset span two pools** (A-01-09 review N3, security L3): the auth step commits inside the clinic's transaction; if the clinic's commit fails afterwards, the reset stands without `member.mfa_reset` (as for `member.link_issued`, A-01-04). An outbox or a retried clinic row would close it.
@@ -624,8 +624,10 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **A wrong chime** cannot be corrected with the list of wrong clips: the chime is made by code (`packages/voice-pack/src/generate/sound.ts`).
 - **Misses on the public clip route** read the database before the limit counts them (security review): keep the published hashes in memory for a few seconds.
 
-## From slice A-11b-03 (what the clinic shows the patient)
-- **A paper or a summary of a doctor who left the clinic, or whose `clinical.release` is switched off,** can be taken back from the patient by nobody, since only its own doctor changes it. Owner, before `patientAppSince` is set (A-11b-04): should the clinic's owner be able to take it back?
+## From slice A-11b-04 (the patient's account)
+- **An owner who is not a doctor has no list** of what a doctor who left had released (OD-293): they reach a paper from the chart, and a summary only by its visit. Draw a list when a clinic asks.
+- **News is pushed at most once:** a push that Google refuses is not sent again; the inbox keeps its line. Try again if receipts show that many are lost.
+- **The marked copy of a cancelled paper** is made again after 15 minutes in memory: store it if many are opened.
 
 ## From slice A-11a-02 (verification and the public page)
 - **Legal review of the public privacy text** (release blocker, before the first clinic publishes): version 1 is written by Claude in Arabic (`apps/api/src/modules/public-page/privacy-text.ts`). A change is a new version with its `changes[]`.
@@ -674,8 +676,15 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **Words that fit a man only** in `billing.json` (`drawerSubApproved`): word them as «الموافقة: …».
 
 ## From slice A-11a-04 (the booking engine)
-- **Links of accounts in the audit** (security review): the opening, the move and the end of a `chart_link` are not audited; only the join is. A-11b-04 writes them (A-11b criterion 8).
 - **A patient's own cancellation becomes a task** for reception when WhatsApp carries nothing to them (security review): they cancelled it themselves, so no task is needed.
 - **A second account on one browser:** signing in replaces the cookie, and the first account's session lives on until its thirty days end. End it at the sign-in.
 - **The limits per network** (holds, sign-in) count the front server's address until it passes on the visitor's: the same gate as the public page's.
+- **A page's first moment:** what changes between a page's first reads and its live connection is told to nobody. The bell and the messages read again once connected (found by a journey of A-09-06 on this slice's CI); the queue's board and calls wait for the next signal: read them again too.
 - **A merge that meets a patient's change at the same moment** may lose to a deadlock and answer 500 (security review): retry it, as the join does.
+
+## From slice A-09-06 (reception's messages)
+- **WhatsApp's state is signalled to owners only:** reception's «واتساب متوقف» banner changes at the next read of the list, not at once. A signal to `messages.send` would close it.
+- **The stopped banner and the board's rows say less than drawn:** since when and why WhatsApp stopped, and the minutes on a reply's row, need new response fields.
+- **The calendar's grid wears no reply mark:** its list, the board and the appointment do. `A04Calendar` has no place drawn for one.
+- **A doctor without the right to book cannot plan a follow-up in the visit:** the card follows the visit's `book_follow_up`; the server would accept it with `clinical.notes.write`.
+- **A phone in a message's text:** the plus sign may stand on the other side in an Arabic sentence; isolate it when the wordings are next versioned.

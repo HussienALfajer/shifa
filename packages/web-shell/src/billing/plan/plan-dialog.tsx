@@ -90,6 +90,7 @@ export function PlanDialog({
             />
           ) : (
             <PlanView
+              tenantId={tenantId}
               inv={inv}
               timeZone={timeZone}
               canPay={canPay}

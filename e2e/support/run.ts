@@ -54,6 +54,9 @@ export interface RunUrls {
  */
 export const MESSAGING_OWNER_PHONE = '+963930004418';
 
+/** A patient of reception's messages (A-09-06), fixed for the same reason: a reminder reaches them. */
+export const REMINDED_PATIENT_PHONE = '+963930005518';
+
 /** The backend's one stdout line once everything answers: this prefix, then JSON. */
 export const READY_PREFIX = 'SHIFA_E2E_READY ';
 

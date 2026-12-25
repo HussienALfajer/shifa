@@ -14,6 +14,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 import { errorFacts } from '../client.ts';
 import { jittered } from '../deadline.ts';
 import { useShell } from '../providers.tsx';
+import { emitToBus, joinBus } from './bus.ts';
 
 /** What the provider needs of a Centrifuge client (tests pass a fake). */
 export interface RealtimeClientLike {
@@ -85,6 +86,7 @@ export function RealtimeProvider({
   createClient = defaultClient,
   origin,
   off = false,
+  frame = false,
 }: {
   children: ReactNode;
   /** The staff token, or null when realtime is unavailable (`useShellRealtimeToken()`). */
@@ -94,6 +96,8 @@ export function RealtimeProvider({
   origin?: string;
   /** No token fetch and no connection (the session has no branch); the hooks poll. */
   off?: boolean;
+  /** The frame's own connection, opened only while the page has none (`bus.ts`). */
+  frame?: boolean;
 }) {
   const [live, setLive] = useState(false);
   const [listeners] = useState(() => new Set<(event: RealtimeEvent) => void>());
@@ -102,8 +106,14 @@ export function RealtimeProvider({
     if (off) return;
     let cancelled = false;
     let client: RealtimeClientLike | undefined;
+    const bus = frame ? null : joinBus();
     const emit = (event: RealtimeEvent) => {
       for (const listener of listeners) listener(event);
+      if (bus) emitToBus(event);
+    };
+    const nowLive = (up: boolean) => {
+      setLive(up);
+      bus?.setLive(up);
     };
     const refresh = async () => {
       const next = await fetchToken();
@@ -135,13 +145,13 @@ export function RealtimeProvider({
           refresh,
         );
         client.on('connected', () => {
-          setLive(true);
+          nowLive(true);
         });
         client.on('connecting', () => {
-          setLive(false);
+          nowLive(false);
         });
         client.on('disconnected', () => {
-          setLive(false);
+          nowLive(false);
         });
         client.on('publication', (ctx: { data: unknown }) => {
           const parsed = StaffSignal.safeParse(ctx.data);
@@ -159,8 +169,9 @@ export function RealtimeProvider({
       cancelled = true;
       if (retry) clearTimeout(retry);
       client?.disconnect();
+      bus?.leave();
     };
-  }, [fetchToken, createClient, origin, listeners, off]);
+  }, [fetchToken, createClient, origin, listeners, off, frame]);
 
   const value = useMemo<RealtimeContextValue>(
     () => ({

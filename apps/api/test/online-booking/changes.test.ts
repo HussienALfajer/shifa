@@ -65,7 +65,7 @@ describe('a move (criteria 24, 36, 38)', () => {
     expect(said(await moveOf(p, first, at(day(1), '10:10')))).toEqual([409, 'stale']);
     const second = mine(await moveOf(p, next, at(day(2), '10:00')));
     const third = mine(await moveOf(p, second, at(day(2), '10:10')));
-    expect(third).toMatchObject({ movesLeft: 0, allowed: ['cancel'] });
+    expect(third).toMatchObject({ movesLeft: 0, allowed: ['cancel', 'confirm'] });
     expect(said(await moveOf(p, third, at(day(2), '10:20')))).toEqual([409, 'moves_used']);
     const told = await db().select().from(notice).where(eq(notice.appointmentId, first.id));
     expect(told.map((n) => n.kind).sort()).toEqual([
@@ -97,7 +97,7 @@ describe('a move (criteria 24, 36, 38)', () => {
   it('of a number is none, and another account’s appointment is not found', async () => {
     const [p, q] = [await w.patient(), await w.patient()];
     const number = await booked(w, p, evening(day(1)));
-    expect(number).toMatchObject({ changeUntil: null, allowed: ['cancel'] });
+    expect(number).toMatchObject({ changeUntil: null, allowed: ['cancel', 'confirm'] });
     expect(said(await moveOf(p, number, at(day(1), '11:00')))).toEqual([409, 'not_movable']);
     for (const res of [
       await q.browser.call('GET', `/patient/appointments/${number.id}`),
@@ -151,7 +151,7 @@ describe('what the clinic does (criteria 14, 45)', () => {
       state: 'moved_by_clinic',
       startsAt: at(day(1), '10:50'),
       movesLeft: 3,
-      allowed: ['move', 'cancel'],
+      allowed: ['move', 'cancel', 'confirm'],
     });
     // Their own move after it is theirs.
     const own = mine(await moveOf(p, moved, at(day(1), '11:10')));
@@ -197,15 +197,16 @@ describe('on the day (criteria 24, 28, 53)', () => {
     await queueBooking(w, w.dentist.membershipId);
 
     await moveTo(w, '10:00');
-    expect((await mineOf(p, noon.id)).allowed).toEqual(['move', 'cancel']);
+    const today = ['confirm', 'follow'];
+    expect((await mineOf(p, noon.id)).allowed).toEqual(['move', 'cancel', ...today]);
     w.clock.advanceBy(1);
-    expect((await mineOf(p, noon.id)).allowed).toEqual(['call']);
+    expect((await mineOf(p, noon.id)).allowed).toEqual(['call', ...today]);
     expect(said(await cancelOf(p, noon))).toEqual([409, 'too_late']);
     expect(said(await moveOf(p, noon, at(DAY, '12:30')))).toEqual([409, 'too_late']);
     const turn = MyTurn.parse(ok(await turnOf(p, noon.id)));
     expect(turn).toMatchObject({ state: 'before_arrival', yours: null });
 
-    expect((await mineOf(p, number.id)).allowed).toEqual(['cancel']);
+    expect((await mineOf(p, number.id)).allowed).toEqual(['cancel', ...today]);
     expect(MyTurn.parse(ok(await turnOf(p, number.id)))).toMatchObject({
       state: 'before_arrival',
       yours: 1,
@@ -217,7 +218,7 @@ describe('on the day (criteria 24, 28, 53)', () => {
       ahead: 0,
     });
     const here = await mineOf(p, number.id);
-    expect(here.allowed).toEqual(['call']);
+    expect(here.allowed).toEqual(['call', 'follow']);
     // In the clinic, reception changes it for everyone; nobody called it yet.
     expect(said(await cancelOf(p, here))).toEqual([409, 'too_late']);
 

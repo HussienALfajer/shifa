@@ -51,7 +51,8 @@ export async function findDoctors(
       .from(publishedDoctor)
       .where(and(sql`((${named}) or (${inClinic(filter.words)}))`, ...placed(filter)))
       .orderBy(
-        desc(sql`(${named})`),
+        // Without a word every name fits, and an order by a constant is an error.
+        ...(filter.words.length > 0 ? [desc(sql`(${named})`)] : []),
         sql`${publishedDoctor.nearestAt} asc nulls last`,
         asc(publishedDoctor.nameKey),
         asc(publishedDoctor.id),
@@ -162,7 +163,11 @@ export function doctorPlaces(db: ShifaDb): Promise<DoctorPlaces> {
   }));
 }
 
-/** The published clinics whose rows are older than `before` or not there; ids only, oldest first. */
+/**
+ * The clinics that had a page whose rows are older than `before` or not there; ids only, oldest first.
+ * One without rows is among them whatever its copy says: a clinic the platform lets go on is in the
+ * search again before anybody opened its page.
+ */
 export async function clinicsToIndex(db: ShifaDb, before: Date): Promise<string[]> {
   const oldest = sql`(select min(${publishedDoctor.refreshedAt}) from ${publishedDoctor}
     where ${publishedDoctor.clinicId} = ${publishedClinic.clinicId})`;
@@ -170,10 +175,7 @@ export async function clinicsToIndex(db: ShifaDb, before: Date): Promise<string[
     tx
       .select({ id: publishedClinic.clinicId })
       .from(publishedClinic)
-      .where(
-        sql`coalesce(${oldest} <= ${before.toISOString()}::timestamptz,
-          ${publishedClinic.content}->>'state' = 'published')`,
-      )
+      .where(sql`coalesce(${oldest} <= ${before.toISOString()}::timestamptz, true)`)
       .orderBy(sql`${oldest} asc nulls first`),
   );
   return rows.map((r) => r.id);

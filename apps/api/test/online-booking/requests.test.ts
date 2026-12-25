@@ -107,7 +107,7 @@ describe('a booking that waits (criteria 22, 39, 61)', () => {
     expect(await mineOf(p, mine.id)).toMatchObject({
       state: 'confirmed',
       decideBy: null,
-      allowed: ['move', 'cancel'],
+      allowed: ['move', 'cancel', 'confirm'],
     });
     const told = await db().select().from(notice).where(eq(notice.appointmentId, mine.id));
     expect(told.map((n) => n.kind)).toEqual(['booking_request']);
@@ -206,7 +206,7 @@ describe('a move that waits (criteria 37, 38)', () => {
       state: 'confirmed',
       startsAt: at(day(2), '10:00'),
       movesLeft: 3,
-      allowed: ['cancel'],
+      allowed: ['cancel', 'confirm'],
       move: { state: 'waiting', startsAt: at(day(2), '10:30'), reason: null },
     });
     for (const time of ['10:00', '10:30']) {
@@ -245,7 +245,7 @@ describe('a move that waits (criteria 37, 38)', () => {
       state: 'confirmed',
       startsAt: at(day(2), '11:00'),
       movesLeft: 3,
-      allowed: ['move', 'cancel'],
+      allowed: ['move', 'cancel', 'confirm'],
       move: { state: 'declined', reason: 'day_full' },
     });
     expect(mine.nearest).toHaveLength(3);

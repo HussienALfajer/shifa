@@ -1,7 +1,7 @@
 // What a doctor's own bell says of their verification (spec A-11a criteria 3, 4; the screen
 // contract's "What was decided"; slice A-11a-04), in every clinic they work in: that it was decided,
-// after the decision, and once for each licence that its end is within 30 days. The job looks every
-// six hours; what it tells is marked first, in an audited action, so two processes tell it once.
+// after the decision, and once for each licence that its end is within 30 days. The job looks a
+// minute after the start and every six hours; what it tells is marked first, in an audited action, so two processes tell it once.
 import {
   type BeforeApplicationShutdown,
   Inject,
@@ -20,6 +20,7 @@ import { addNotice } from '../messaging/index.ts';
 import { addDays, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { VERIFICATION_PLATFORM_DB } from './tokens.ts';
 
+const FIRST_MS = 60_000;
 const EVERY_MS = 6 * 3_600_000;
 const BATCH = 100;
 /** The job acts as nobody. */
@@ -31,6 +32,7 @@ class NobodyToTell extends Error {}
 @Injectable()
 export class DoctorBell implements OnApplicationBootstrap, BeforeApplicationShutdown {
   readonly #log = new Logger('DoctorBell');
+  #first: NodeJS.Timeout | undefined;
   #timer: NodeJS.Timeout | undefined;
   #running: Promise<void> = Promise.resolve();
 
@@ -42,7 +44,10 @@ export class DoctorBell implements OnApplicationBootstrap, BeforeApplicationShut
   ) {}
 
   onApplicationBootstrap(): void {
-    this.#nudge();
+    this.#first = setTimeout(() => {
+      this.#nudge();
+    }, FIRST_MS);
+    this.#first.unref();
     this.#timer = setInterval(() => {
       this.#nudge();
     }, EVERY_MS);
@@ -50,6 +55,7 @@ export class DoctorBell implements OnApplicationBootstrap, BeforeApplicationShut
   }
 
   async beforeApplicationShutdown(): Promise<void> {
+    clearTimeout(this.#first);
     clearInterval(this.#timer);
     await this.#running;
   }

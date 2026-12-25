@@ -5,6 +5,7 @@
 import type { DelayAudience, DelayTold } from '@shifa/contracts';
 import { message, messageTask, type TaskReason, type Tx } from '@shifa/db';
 import { and, eq, inArray, or } from 'drizzle-orm';
+import { bookedCharts } from '../../patients/index.ts';
 import { sessionRow } from '../session-store.ts';
 import { type AppointmentRow, expectedAt } from './appointments.ts';
 import { type Carrier, carrierOf, refusalOf, wordsOf } from './carrier.ts';
@@ -111,13 +112,20 @@ export async function delayAudience(tx: Tx, of: DelayOf, names: boolean): Promis
     ways.map(({ person }) => subjectOf(person, null)),
     carrier.session?.numberE164 ?? null,
   );
+  // Two patients may share a given name: who calls reads the whole one.
+  const whole = names
+    ? await bookedCharts(
+        tx,
+        ways.map(({ person }) => person.patientId),
+      )
+    : new Map<string, { displayName: string }>();
   const first = ways[0]?.person;
   return {
     total: ways.length,
     ...counted(ways),
     people: ways.map(({ person, way }) => ({
       appointmentId: person.id,
-      name: names ? (facts.charts.get(person.patientId)?.givenName ?? null) : null,
+      name: names ? (whole.get(person.patientId)?.displayName ?? null) : null,
       startsAt: expectedAt(person).toISOString(),
       way,
     })),
@@ -295,10 +303,9 @@ export async function delayBegan(tx: Tx, delayId: string): Promise<DelayTold> {
   const manual = rows.filter(
     ({ row, reason }) => row.state === 'manual' && !CALLS.has(reason ?? ''),
   );
-  const charts = await chartFacts(
-    tx,
-    calls.map(({ row }) => row.patientId),
-  );
+  const called = calls.map(({ row }) => row.patientId);
+  const charts = await chartFacts(tx, called);
+  const whole = await bookedCharts(tx, called);
   const start = (row: MessageRow) => (row.expectedAt ?? row.subjectAt ?? row.endsAt).toISOString();
   return {
     automatic: rows.length - calls.length - manual.length,
@@ -307,7 +314,7 @@ export async function delayBegan(tx: Tx, delayId: string): Promise<DelayTold> {
     callList: calls
       .map(({ row }) => ({
         appointmentId: row.appointmentId ?? '',
-        name: charts.get(row.patientId)?.givenName ?? '',
+        name: whole.get(row.patientId)?.displayName ?? '',
         phone: charts.get(row.patientId)?.phone ?? null,
         startsAt: start(row),
       }))
