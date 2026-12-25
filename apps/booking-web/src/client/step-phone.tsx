@@ -43,7 +43,13 @@ export function PhoneField({
       value={value}
       autoComplete="tel"
       maxLength={24}
-      error={wrong ? text('phoneBad', { example: ltr(PHONE_EXAMPLE) }) : undefined}
+      error={
+        !wrong
+          ? undefined
+          : refused && isPhone(value)
+            ? text('phoneRefused')
+            : text('phoneBad', { example: ltr(PHONE_EXAMPLE) })
+      }
       onBlur={() => {
         setLeft(true);
       }}
@@ -56,9 +62,10 @@ export function PhoneField({
 }
 
 export function StepPhone({ booking }: { booking: Booking }) {
-  const { draft, trouble, busy, update, go, prove, shop } = booking;
+  const { draft, trouble, busy, update, go, prove, shop, version } = booking;
   if (draft === null) return null;
-  const { phone, agreed } = draft;
+  const { phone } = draft;
+  const agreed = draft.agreed === version;
   return (
     <>
       <Title>{text('phoneTitle')}</Title>
@@ -76,7 +83,7 @@ export function StepPhone({ booking }: { booking: Booking }) {
           checked={agreed}
           description={text('agreeNote')}
           onCheckedChange={(next) => {
-            update({ agreed: next });
+            update({ agreed: next ? version : null });
           }}
         >
           {text('agree')}

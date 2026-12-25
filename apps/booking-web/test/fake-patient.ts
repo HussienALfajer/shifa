@@ -106,6 +106,8 @@ export function newWorld() {
     turn: null as MyTurn | null,
     nearest: [] as NextFree[],
     optIn: false,
+    /** The past has more pages. */
+    morePast: null as string | null,
     /** Answers once in place of the route: `POST /patient/bookings`. */
     refuse: new Map<string, Refused>(),
     /** Done, and its answer lost on the way, once. */
@@ -152,7 +154,7 @@ export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): 
     move: null,
     decideBy: null,
     reason: null,
-    changeUntil: at(1, '21:30'),
+    changeUntil: at(0, '21:30'),
     movesLeft: 3,
     bring: TYPES[0]?.bring ?? null,
     allowed: ['move', 'cancel'],
@@ -360,7 +362,7 @@ const ROUTES: Record<string, Route> = {
     return ok({
       upcoming: world.appointments.filter((a) => !isPast(a)),
       past: world.appointments.filter(isPast),
-      nextCursor: null,
+      nextCursor: world.morePast,
       failed: [],
     });
   },
@@ -371,7 +373,10 @@ const ROUTES: Record<string, Route> = {
   'POST /patient/appointments/:id/move': (world, _, { body }, id) => {
     const found = one(world, id);
     if (!found) return missing;
-    const startsAt = String(body?.['startsAt']);
+    if (body?.['expectedUpdatedAt'] !== found.updatedAt) {
+      return refusal({ status: 409, code: 'stale' });
+    }
+    const startsAt = String(body['startsAt']);
     if (!world.needsApproval)
       return save(world, { ...found, startsAt, movesLeft: found.movesLeft - 1 });
     const move = { state: 'waiting' as const, startsAt, decideBy: at(1, '07:30'), reason: null };

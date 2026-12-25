@@ -12,8 +12,8 @@ export function phoneWords(e164: string): string {
   return `${local.slice(0, head)} ${local.slice(head, head + 3)} ${local.slice(head + 3)}`;
 }
 
-/** Shown inside a sentence. */
-export const phoneIn = (e164: string): string => ltr(phoneWords(e164));
+/** Shown inside a sentence, never cut over two lines. */
+export const phoneIn = (e164: string): string => ltr(phoneWords(e164).replaceAll(' ', '\u00a0'));
 
 const SYMBOL: Record<Currency, PublicSiteKey | '$'> = {
   SYP: 'symbolSYP',

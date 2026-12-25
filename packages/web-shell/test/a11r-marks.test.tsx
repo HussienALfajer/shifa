@@ -81,6 +81,14 @@ describe('the day list', () => {
     expect(document.body.textContent).toContain('موعد جديد');
   });
 
+  it('drops a held time that reception booked over', async () => {
+    await openDay({
+      doctors: [slotDoctor({ appointments: [slotCard(3, '11:30')] })],
+      holds: [hold()],
+    });
+    expect(document.body.textContent).not.toContain('يُحجز الآن من الإنترنت');
+  });
+
   it('drops a held time once it ended', async () => {
     const bench = await openDay({ holds: [hold(ahead(-1))] });
     expect(bench.api.calls).toContain(`GET ${DAY}`);

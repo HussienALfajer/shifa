@@ -362,7 +362,8 @@ export function StepTime({ booking }: { booking: Booking }) {
           zone={zone}
           pick={stands ? pick : null}
           onPick={(next) => {
-            update({ pick: next });
+            // Another time is another hold: the one before is let go when this one is taken.
+            if (!isSamePick(pick, next)) update({ pick: next, hold: null });
           }}
           phone={phone}
           city={branch.city}

@@ -17,12 +17,15 @@ const REASONS = Object.keys(REASON) as DeclineReason[];
 
 export function DeclineDialog({
   about,
+  move,
   busy,
   onDecline,
   onClose,
 }: {
   /** «كريم خالد العمر · الخميس 24/12، 12:30». */
   about: string;
+  /** A move keeps the old time: other times are not shown. */
+  move: boolean;
   busy: boolean;
   onDecline: (reason: DeclineReason) => void;
   onClose: () => void;
@@ -50,7 +53,9 @@ export function DeclineDialog({
             </Radio>
           ))}
         </RadioGroup>
-        <p className="m-0 text-caption leading-body text-text-muted">{text('reasonNote')}</p>
+        <p className="m-0 text-caption leading-body text-text-muted">
+          {text(move ? 'reasonNoteMove' : 'reasonNote')}
+        </p>
         <DialogActions>
           <DialogClose>{text('back')}</DialogClose>
           <Button

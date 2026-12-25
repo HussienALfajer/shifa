@@ -3,7 +3,7 @@
 // tries, the proof that is down, a new privacy text.
 import { Callout } from '@shifa/ui/booking';
 import { phoneIn } from '../lib/say.ts';
-import { TooMany } from './look.tsx';
+import { ACTS, CallUs, TooMany } from './look.tsx';
 import type { Trouble } from './refusals.ts';
 import { text } from './when.ts';
 
@@ -65,8 +65,16 @@ export function TroubleNote({
 }) {
   if (trouble === null) return null;
   return (
-    <div role="alert">
-      <TroubleCallout trouble={trouble} phone={shop.phone} zone={shop.branch.timeZone} />
-    </div>
+    <>
+      <div role="alert">
+        <TroubleCallout trouble={trouble} phone={shop.phone} zone={shop.branch.timeZone} />
+      </div>
+      {(trouble.kind === 'many' || trouble.kind === 'down') && shop.phone !== null && (
+        // Trying again helps later; the clinic's phone helps now.
+        <div className={ACTS}>
+          <CallUs phone={shop.phone} />
+        </div>
+      )}
+    </>
   );
 }

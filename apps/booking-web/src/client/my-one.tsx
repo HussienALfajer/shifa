@@ -4,7 +4,7 @@
 // now, and on its day the turn, read again by itself.
 import type { MyAppointment, MyAppointmentDetail, MyTurn } from '@shifa/contracts';
 import { Badge, Button, Callout } from '@shifa/ui/booking';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import { bookHref } from '../lib/links.ts';
 import { ltr } from '../lib/ltr.ts';
 import { specialtyWord } from '../lib/say.ts';
@@ -83,10 +83,15 @@ export interface MyOneProps {
   movedFrom: string | undefined;
   online: boolean;
   onChanged: (next: MyAppointment) => void;
+  /** Its own read, newer than the list's: what a move begins from. */
+  onRead: (next: MyAppointment) => void;
   onSignedOut: () => void;
 }
 
-export function MyOne({ id, home, known, movedFrom, online, onChanged, onSignedOut }: MyOneProps) {
+export function MyOne(props: MyOneProps) {
+  const { id, home, known, movedFrom, online, onChanged } = props;
+  const onRead = useEffectEvent(props.onRead);
+  const onSignedOut = useEffectEvent(props.onSignedOut);
   const [read, setRead] = useState<MyAppointmentDetail | 'none' | 'lost' | null>(null);
   const [round, setRound] = useState(0);
   const [cancels, setCancels] = useState(false);
@@ -94,15 +99,17 @@ export function MyOne({ id, home, known, movedFrom, online, onChanged, onSignedO
     let left = false;
     void call<MyAppointmentDetail>('GET', `/patient/appointments/${id}`).then((answer) => {
       if (left) return;
-      if (answer.kind === 'ok') setRead(answer.data);
-      else if (answer.kind === 'refused' && answer.status === 401) onSignedOut();
-      else setRead(answer.kind === 'lost' ? 'lost' : 'none');
+      if (answer.kind === 'ok') {
+        setRead(answer.data);
+        onRead(answer.data);
+      } else if (answer.kind === 'refused' && answer.status === 401) onSignedOut();
+      else setRead(answer.kind === 'refused' && answer.status === 404 ? 'none' : 'lost');
     });
     return () => {
       left = true;
     };
     // Read again on a press, and after a change of its own.
-  }, [id, round, onSignedOut]);
+  }, [id, round]);
   const detail = typeof read === 'object' && read !== null ? read : undefined;
   const last: MyAppointment | undefined = detail ?? known;
   const { turn, failed } = useTurn(last);
@@ -161,6 +168,7 @@ export function MyOne({ id, home, known, movedFrom, online, onChanged, onSignedO
           of={of}
           home={home}
           online={online}
+          inside={turn !== null && turn.state !== 'before_arrival'}
           onCancel={() => {
             setCancels(true);
           }}
@@ -264,6 +272,7 @@ function Acts({
   of,
   home,
   online,
+  inside,
   onCancel,
   onRebook,
   nearest,
@@ -271,6 +280,8 @@ function Acts({
   of: MyAppointment;
   home: Home;
   online: boolean;
+  /** From the check-in to the end of the visit: nothing to do here but to be seen. */
+  inside: boolean;
   onCancel: () => void;
   onRebook: Parameters<typeof Nearest>[0]['onPick'];
   nearest: MyAppointmentDetail['nearest'];
@@ -280,14 +291,14 @@ function Acts({
   if (allowed.includes('rebook')) {
     return (
       <>
-        {nearest.length > 0 && doctor.slug !== null && (
+        {online && nearest.length > 0 && doctor.slug !== null && (
           <>
             <b className="font-semibold">{text('nearSame')}</b>
             <Nearest zone={branch.timeZone} nearest={nearest} onPick={onRebook} />
           </>
         )}
         <div className={ACTS}>
-          {doctor.slug !== null && (
+          {online && doctor.slug !== null && (
             <LinkButton
               href={bookHref({ doctor: doctor.slug, branch: branch.slug, type: type.id })}
               onClick={() => {
@@ -315,17 +326,23 @@ function Acts({
   const cancels = allowed.includes('cancel');
   return (
     <div className={ACTS}>
-      {!cancels && <CallUs phone={phone} variant="primary" />}
-      {moves && (
-        <LinkButton href={`#${of.id}/move`} icon="calendar" variant="primary">
-          {text('moveIt')}
-        </LinkButton>
-      )}
+      {!cancels && <CallUs phone={phone} variant={inside ? 'secondary' : 'primary'} />}
+      {moves &&
+        (online ? (
+          <LinkButton href={`#${of.id}/move`} icon="calendar" variant="primary">
+            {text('moveIt')}
+          </LinkButton>
+        ) : (
+          <Button variant="primary" startIcon="calendar" disabled>
+            {text('moveIt')}
+          </Button>
+        ))}
       {cancels && queue === null && (
         <Button disabled={!online} onClick={onCancel}>
           {text('cancelIt')}
         </Button>
       )}
+      {cancels && queue === null && of.move?.state === 'declined' && <CallUs phone={phone} />}
       <DirectionsButton branch={branch} />
       {cancels && queue !== null && (
         <>

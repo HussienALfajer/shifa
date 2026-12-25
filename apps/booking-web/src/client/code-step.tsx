@@ -242,7 +242,8 @@ function BirthYear({
       setError(text('birthWrong', { count: attemptsLeft }));
       onRead({ ...read, attemptsLeft });
     } else if (answer.status === 410 || answer.status === 404) {
-      onRead({ ...read, state: 'expired', next: null });
+      // Its answer was lost on the way: the account may be open already.
+      if (!(await onOpen())) onRead({ ...read, state: 'expired', next: null });
     } else setLost(true);
     setBusy(false);
   };

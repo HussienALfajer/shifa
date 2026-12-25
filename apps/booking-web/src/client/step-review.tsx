@@ -68,6 +68,7 @@ export function StepReview({ booking }: { booking: Booking }) {
     );
   }
   const stale = session !== null && (session.consentVersion ?? 0) < session.currentVersion;
+  const agreed = session !== null && draft.agreed === session.currentVersion;
   const ok = trouble?.kind === 'fail' ? 'tryAgain' : read.needsApproval ? 'sendRequest' : 'confirm';
   return (
     <>
@@ -81,9 +82,9 @@ export function StepReview({ booking }: { booking: Booking }) {
       </Card>
       {stale && (
         <NewPrivacy
-          agreed={draft.agreed}
-          onAgree={(agreed) => {
-            update({ agreed });
+          agreed={agreed}
+          onAgree={(next) => {
+            update({ agreed: next ? session.currentVersion : null });
           }}
         />
       )}
@@ -98,7 +99,7 @@ export function StepReview({ booking }: { booking: Booking }) {
           size="lg"
           startIcon="check"
           loading={busy}
-          disabled={!online || (stale && !draft.agreed)}
+          disabled={!online || (stale && !agreed)}
           onClick={() => void confirm()}
         >
           {text(ok)}

@@ -373,14 +373,14 @@ test('(5) their move is declined with a reason, and the old time stays', async (
     .nth(3)
     .click();
   await press(page, /^اطلب النقل/);
-  await expect(page.getByText('تنتظر العيادةُ نقل موعدك.').first()).toBeVisible();
+  await expect(page.getByText('طلب النقل ينتظر موافقة العيادة.').first()).toBeVisible();
 
   await desk.goto(`${urls().clinic}/appointments/requests`);
   const row = desk.getByTestId('online-request');
   await expect(row).toContainText('نقل موعد');
   await row.getByRole('button', { name: /^ارفض/ }).click();
   const question = desk.getByRole('dialog', { name: 'رفض الطلب' });
-  await question.getByRole('radio', { name: 'اكتمل اليوم' }).click();
+  await question.getByRole('radio', { name: 'اكتمل عدد المرضى في هذا اليوم' }).click();
   await lookAtDesk('decline');
   await question.getByRole('button', { name: 'ارفض الطلب' }).click();
   await expect(desk.getByText('بقي موعده القديم كما كان.').first()).toBeVisible();

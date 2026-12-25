@@ -11,7 +11,7 @@ The clinics' public pages on Next.js, one address per clinic, drawn on the serve
 - Server components. A client component (`'use client'`) only for what cannot work without a script; the page must read whole with scripts off.
 - Import `@shifa/ui/server`, never `@shifa/ui`; only `src/client/` imports `@shifa/ui/booking`, whose weight never reaches the clinic's and doctor's pages (the speed gate). The map (`@shifa/map`) with `import()` on a press.
 - Never `NextResponse.rewrite()` to the API: a visitor's body would reach it as another request.
-- No tracking. The patient's two `__Host-` cookies are the API's, `HttpOnly`, and pass on the patient's routes only. The device keeps an unfinished booking for an hour (`src/client/draft.ts`), erased when it is booked and on the way out; nothing of a person in an address. No cause why a doctor is missing in any answer. Nothing of a visitor in a log.
+- No tracking. The patient's two `__Host-` cookies are the API's, `HttpOnly`, and pass on the patient's routes only. The device keeps an unfinished booking (`src/client/draft.ts`): read for an hour at most from its start, erased when it is booked, on the way out and by the next visit after that hour. A booking whose answer was lost is asked for by its id before anything new begins (`use-booking.ts`: `settle`); nothing of a person in an address. No cause why a doctor is missing in any answer. Nothing of a visitor in a log.
 - Texts: `publicSite` on the server; `src/client/` takes `text` from `src/client/when.ts` (`@shifa/i18n/browser`: `publicSite` and `publicBooking`). Light theme only.
 - A lost answer is not a refusal: `call()` says `lost`, and the next try sends the same id.
 

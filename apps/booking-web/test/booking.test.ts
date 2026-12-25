@@ -58,10 +58,10 @@ describe('the four steps', () => {
     );
     await look(page, 'book-code');
     world.signIn.next = 'open';
-    await reads(page, 'راجع ثم أكّد', DOCTOR, '150,000 ل.س', 'احضر قبل 10 دقائق.');
+    await reads(page, 'راجع ثم أكّد', DOCTOR, '150,000 ل.س', 'احضر قبل الموعد بـ10 دقائق.');
     await look(page, 'book-review');
     await press(page, 'أكّد الحجز');
-    await reads(page, 'تم الحجز', 'الموعد عند العيادة الآن.', 'ليصلك التذكير');
+    await reads(page, 'تم الحجز', 'سُجّل موعدك في العيادة.', 'ليصلك التذكير');
     await look(page, 'book-done');
     const [sent] = asked(world, 'POST /patient/bookings');
     expect(sent?.body).toEqual({
@@ -159,7 +159,7 @@ describe('the four steps', () => {
     await reads(page, `خذ رقمًا عند ${DOCTOR}`, 'دورك', '31', '11:50');
     await look(page, 'book-number');
     await toReview(page);
-    await reads(page, 'دور 31', 'تلغي دورك بنفسك إلى أن يُنادى الرقم.');
+    await reads(page, 'دور 31', 'تلغي دورك بنفسك قبل أن تصل إلى العيادة.');
     await look(page, 'book-review-number');
     await press(page, 'أكّد الحجز');
     await reads(page, 'دورك 31', 'تابع الدور من «مواعيدي»');

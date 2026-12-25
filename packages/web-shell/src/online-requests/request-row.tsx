@@ -37,7 +37,7 @@ export function RequestRow({
   return (
     <li
       data-testid="online-request"
-      className="flex flex-wrap items-center gap-4 p-4 max-md:flex-col max-md:items-stretch"
+      className="flex flex-wrap items-center gap-4 p-4 max-lg:flex-col max-lg:items-stretch"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export function RequestRow({
           </span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 max-md:justify-end">
+      <div className="flex flex-wrap items-center gap-3 max-lg:justify-end">
         {request.similar !== null && (
           <Button
             disabled={locked || busy}

@@ -1,7 +1,7 @@
 'use client';
 // What a patient typed, kept on their own device while they book (slice A-11a-05, spec A-11a criterion
-// 32; gap 3): a browser closed for the code goes on from the same step. An hour at most, erased when
-// the booking is made and on sign-out; it never leaves the device by itself.
+// 32; gap 3): a browser closed for the code goes on from the same step. It is read for an
+// hour at most, and erased when the booking is made, on sign-out and by the next visit after that hour; it never leaves the device by itself.
 import type { Hold, PhoneProof } from '@shifa/contracts';
 import { blankWho, type Who } from './who.ts';
 
@@ -20,12 +20,15 @@ export interface Draft {
   who: Who;
   whoDone: boolean;
   phone: string;
-  agreed: boolean;
+  /** The version of the privacy text it was given for. */
+  agreed: number | null;
   proof: PhoneProof | null;
   /** Of the booking to come: the same through every retry. */
   id: string;
   /** Sent, its answer not seen yet. */
   sent: boolean;
+  /** When it began: it is kept for an hour of this. */
+  since: number;
 }
 
 const KEY = 'shifa.booking';
@@ -44,8 +47,8 @@ export function readDraft(): Draft | null {
   const kept = storage((s) => s.getItem(KEY));
   if (!kept) return null;
   try {
-    const { savedAt, draft } = JSON.parse(kept) as { savedAt: number; draft: Draft };
-    if (Date.now() - savedAt < KEEP && typeof draft.id === 'string') return draft;
+    const draft = JSON.parse(kept) as Draft;
+    if (Date.now() - draft.since < KEEP && typeof draft.id === 'string') return draft;
   } catch {
     // Written by an older page: begin again.
   }
@@ -55,7 +58,7 @@ export function readDraft(): Draft | null {
 
 export function saveDraft(draft: Draft): void {
   storage((s) => {
-    s.setItem(KEY, JSON.stringify({ savedAt: Date.now(), draft }));
+    s.setItem(KEY, JSON.stringify(draft));
   });
 }
 
@@ -110,14 +113,16 @@ export const newDraft = (of: { place: string; link: string; id: string }): Draft
   who: blankWho(),
   whoDone: false,
   phone: '',
-  agreed: false,
+  agreed: null,
   proof: null,
   sent: false,
+  since: Date.now(),
 });
 
 /** «احجز مرة ثانية»: the person of a past appointment, for the next booking on this device. */
 export function rememberPerson(personId: string | null, id: string): void {
-  if (personId === null) return;
+  // What was sent and not answered is found first.
+  if (personId === null || readDraft()?.sent) return;
   const draft = newDraft({ place: '', link: '', id });
   saveDraft({ ...draft, who: { ...draft.who, choice: personId } });
 }

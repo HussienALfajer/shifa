@@ -4,10 +4,10 @@
 // person is in an address that travels.
 import type { MyAppointment, MyAppointmentList, PatientSession } from '@shifa/contracts';
 import { DirectionProvider, SkeletonGroup, SkeletonText } from '@shifa/ui/booking';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Card } from '../ui/bits.tsx';
 import { call, now } from './call.ts';
-import { forgetAll, keepSignIn } from './draft.ts';
+import { forgetAll, keepSignIn, readDraft } from './draft.ts';
 import { Offline, PageFailed, useOnline } from './look.tsx';
 import { MyList } from './my-list.tsx';
 import { MyMove } from './my-move.tsx';
@@ -51,27 +51,34 @@ export function MyApp({ home }: { home: Home }) {
   const [failed, setFailed] = useState(false);
   /** The time an appointment had before it was moved here. */
   const [movedFrom, setMovedFrom] = useState<{ id: string; startsAt: string } | null>(null);
+  /** Nothing of the account stays on the page for who signs in next. */
+  const signedOut = () => {
+    setListed(null);
+    setMovedFrom(null);
+    setSession(null);
+  };
   const { id, moves } = useRoute();
   const online = useOnline();
 
   const readList = async () => {
     const answer = await call<MyAppointmentList>('GET', '/patient/appointments');
     if (answer.kind === 'ok') setListed({ list: answer.data, at: now() });
-    else if (answer.kind === 'refused' && answer.status === 401) setSession(null);
+    else if (answer.kind === 'refused' && answer.status === 401) signedOut();
     else setFailed(true);
   };
   const open = async (): Promise<boolean> => {
     setFailed(false);
     const answer = await call<PatientSession>('GET', '/patient/session');
-    if (answer.kind === 'lost') {
+    if (answer.kind === 'refused' && answer.status === 401) {
+      signedOut();
+      return false;
+    }
+    if (answer.kind !== 'ok') {
       setFailed(true);
       return false;
     }
-    if (answer.kind === 'refused') {
-      setSession(null);
-      return false;
-    }
     keepSignIn(null);
+    if (session?.phoneMasked !== answer.data.phoneMasked) setListed(null);
     setSession(answer.data);
     await readList();
     return true;
@@ -80,21 +87,39 @@ export function MyApp({ home }: { home: Home }) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    // A booking left for more than its hour goes from the device.
+    readDraft();
     void open();
   });
+  // Signed out, or in as another, in another tab.
+  const back = useEffectEvent(() => {
+    if (document.visibilityState === 'visible' && session) void open();
+  });
+  useEffect(() => {
+    const seen = () => {
+      back();
+    };
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      document.removeEventListener('visibilitychange', seen);
+    };
+  }, []);
 
   const signOut = async (): Promise<boolean> => {
     const answer = await call('DELETE', '/patient/session');
-    if (answer.kind === 'lost') return false;
+    // Only the server ends a session: until it says so, whoever is next would still be in it.
+    if (answer.kind !== 'ok' && !(answer.kind === 'refused' && answer.status === 401)) return false;
     forgetAll();
-    setListed(null);
-    setSession(null);
+    signedOut();
     window.location.hash = '';
     return true;
   };
+  const freshen = (next: MyAppointment) => {
+    setListed((old) => old && { ...old, list: withChange(old.list, next) });
+  };
   const changed = (next: MyAppointment, from?: string) => {
     setMovedFrom(from === undefined ? null : { id: next.id, startsAt: from });
-    setListed((old) => old && { ...old, list: withChange(old.list, next) });
+    freshen(next);
     void readList();
   };
 
@@ -131,7 +156,7 @@ export function MyApp({ home }: { home: Home }) {
           onSignOut={signOut}
         />
       ) : moves && shown ? (
-        <MyMove key={id} home={home} of={shown} onMoved={changed} />
+        <MyMove key={id} home={home} of={shown} onMoved={changed} onRead={freshen} />
       ) : (
         <MyOne
           key={id}
@@ -141,9 +166,8 @@ export function MyApp({ home }: { home: Home }) {
           movedFrom={movedFrom?.id === id ? movedFrom.startsAt : undefined}
           online={online}
           onChanged={changed}
-          onSignedOut={() => {
-            setSession(null);
-          }}
+          onRead={freshen}
+          onSignedOut={signedOut}
         />
       )}
     </DirectionProvider>

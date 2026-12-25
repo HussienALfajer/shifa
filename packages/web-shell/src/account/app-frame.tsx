@@ -38,8 +38,9 @@ import { Bell } from '../messaging/notices/bell.tsx';
 import { hasNotices, sendsMessages, useTaskCount } from '../messaging/reception-data.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { MessagingWatch } from '../messaging/watch.tsx';
-import { decidesRequests, useRequestCount } from '../online-requests/data.ts';
+import { useRequestCount } from '../online-requests/data.ts';
 import { useRequestText } from '../online-requests/text.ts';
+import { holds } from '../patients/data.ts';
 import { reportsAccess } from '../reporting/data.ts';
 import { schedulingAccess } from '../scheduling/data.ts';
 import type { SessionView } from '../session.ts';
@@ -208,7 +209,8 @@ export function AppFrame({
   const requests = useRequestCount(
     session?.tenantId ?? '',
     useWorkingBranch(),
-    decidesRequests(session),
+    // A support session looks at them, as it does on the page itself.
+    holds(session, 'booking.requests.decide'),
   );
   const schedules = schedulingAccess(session);
   // The owner's settings are theirs alone; who sets the messages up gets that one page (A-09-05).

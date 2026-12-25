@@ -34,10 +34,12 @@ export function MyMove({
   home,
   of,
   onMoved,
+  onRead,
 }: {
   home: Home;
   of: MyAppointment;
   onMoved: (next: MyAppointment, from?: string) => void;
+  onRead: (next: MyAppointment) => void;
 }) {
   const { clinic, doctor, branch, type } = of;
   const zone = branch.timeZone;
@@ -65,18 +67,27 @@ export function MyMove({
       startsAt,
       expectedUpdatedAt: of.updatedAt,
     });
-    setBusy(false);
     if (answer.kind === 'ok') {
       const waits = answer.data.move?.state === 'waiting';
       onMoved(answer.data, waits ? undefined : of.startsAt);
       window.location.replace(`#${of.id}`);
       return;
     }
+    setBusy(false);
     setPick(null);
     if (answer.kind === 'lost') {
       setError('notSent');
       setPick({ startsAt });
       return;
+    }
+    if (answer.error.code === 'stale') {
+      // Moved from what it is now, or shown as it is when it may not be moved any more.
+      const fresh = await call<MyAppointment>('GET', `/patient/appointments/${of.id}`);
+      if (fresh.kind === 'ok') onRead(fresh.data);
+      if (fresh.kind === 'ok' && !fresh.data.allowed.includes('move')) {
+        window.location.replace(`#${of.id}`);
+        return;
+      }
     }
     setError(REFUSED[answer.error.code] ?? 'notSent');
     times.retry();

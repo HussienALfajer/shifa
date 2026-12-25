@@ -235,6 +235,9 @@ export function CompareDialog({
           </Callout>
         )}
         <DialogActions>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>
+            {text('later')}
+          </Button>
           <Button
             disabled={!online || (busy && pressed !== 'keep')}
             loading={busy && pressed === 'keep'}

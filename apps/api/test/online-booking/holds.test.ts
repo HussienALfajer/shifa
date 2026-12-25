@@ -1,6 +1,6 @@
 // Holding a time (spec A-11a criteria 17, 25, 33, 60; slice A-11a-04): five minutes, five more, fifteen in
 // all, one a device, without a cookie up to the cap; and reception, who books over it.
-import { BookedAppointment, CalendarDay, FreeTime } from '@shifa/contracts';
+import { BookedAppointment, CalendarDay, FreeTime, PublicFreeTime } from '@shifa/contracts';
 import { bookingHold } from '@shifa/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { UNPROVEN_PER_DAY } from '../../src/modules/online-booking/hold-store.ts';
@@ -8,6 +8,7 @@ import { db, get } from '../public-page/support.ts';
 import { queueBooking, slotAt } from '../queue/support.ts';
 import {
   at,
+  type Browser,
   confirmBody,
   confirmOf,
   DAY,
@@ -75,6 +76,18 @@ describe('a hold (criteria 17, 33)', () => {
     const left = await held(w, mine, slot('09:30'));
     expect((await mine.call('DELETE', `/public/holds/${left.id}`)).statusCode).toBe(204);
     await held(w, w.browser(), slot('09:30'));
+  });
+
+  it('leaves its time free to its own device alone, which may go back to it', async () => {
+    const [mine, theirs] = [w.browser(), w.browser()];
+    await held(w, mine, slot('09:50'));
+    const path = `/public/clinics/${w.address}/doctors/${w.slug}/free-time`;
+    const times = async (browser: Browser) => {
+      const res = await browser.call('GET', `${path}?typeId=${w.typeId}&from=${DAY}&days=1`);
+      return PublicFreeTime.parse(ok(res)).days[0]?.times;
+    };
+    expect(await times(mine)).toContain(at(DAY, '09:50'));
+    expect(await times(theirs)).not.toContain(at(DAY, '09:50'));
   });
 
   it('lasts five minutes, five more when asked, fifteen in all', async () => {

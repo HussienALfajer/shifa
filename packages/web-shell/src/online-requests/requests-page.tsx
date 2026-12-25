@@ -141,6 +141,7 @@ function Requests({ tenantId, readOnly }: { tenantId: string; readOnly: boolean 
             name: declining.person.name ?? text('nameHidden'),
             when: whenOf(text, days, declining, clock),
           })}
+          move={declining.kind === 'move'}
           busy={busy !== null}
           onDecline={(reason) => {
             void answer(declining, reason).then(() => {

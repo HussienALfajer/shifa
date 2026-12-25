@@ -31,7 +31,9 @@ const config: NextConfig = {
   // `pnpm typecheck` checks the types with the repository's settings.
   typescript: { ignoreBuildErrors: true },
   images: { unoptimized: true },
-  experimental: { inlineCss: true },
+  // No request of a patient is longer (src/lib/patient-api.ts): the rest is cut off, never
+  // read into memory.
+  experimental: { inlineCss: true, proxyClientMaxBodySize: '16kb' },
 };
 
 export default config;

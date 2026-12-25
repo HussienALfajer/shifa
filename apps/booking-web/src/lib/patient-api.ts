@@ -85,7 +85,7 @@ async function bodyOf(request: Request): Promise<string | number | undefined> {
   const text = await request.text();
   if (text === '') return undefined;
   if (type !== 'application/json') return 415;
-  return text.length > MAX_BODY ? 413 : text;
+  return Buffer.byteLength(text) > MAX_BODY ? 413 : text;
 }
 
 export interface PatientAsk {

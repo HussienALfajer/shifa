@@ -12,7 +12,7 @@ import type {
   PhoneProof,
   PrivacyText,
 } from '@shifa/contracts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { bookHref, isInApp } from '../lib/links.ts';
 import { beginning } from './beginning.ts';
 import { type Answer, call, deviceTime, newId, type Refusal } from './call.ts';
@@ -20,12 +20,15 @@ import { clearDraft, type Draft, isSamePick, type Pick, type Step, saveDraft } f
 import { usePhase } from './phase.ts';
 import { type Stop, stopOf, type Trouble, troubleOf } from './refusals.ts';
 import type { Shop } from './shop.ts';
-import { savedOf, whomOf } from './who.ts';
+import { blankWho, savedOf, whomOf } from './who.ts';
 
 const isLive = (hold: Hold | null): hold is Hold =>
   hold?.state === 'held' && deviceTime(hold.until) > Date.now();
 const isOpen = (proof: PhoneProof | null): boolean =>
   proof !== null && deviceTime(proof.expiresAt) > Date.now();
+
+/** `closed`: nobody is signed in to ask, so the question waits for the sign-in. */
+type Outcome = 'booked' | 'not' | 'unknown' | 'closed';
 
 export type Booking = ReturnType<typeof useBooking>;
 
@@ -64,7 +67,11 @@ export function useBooking(shop: Shop) {
   const readSession = async (): Promise<Answer<PatientSession>> => {
     const answer = await call<PatientSession>('GET', '/patient/session');
     if (answer.kind === 'ok') signedIn(answer.data);
-    else if (answer.kind === 'refused') signedIn(null);
+    else if (answer.kind === 'refused') {
+      // A server that is busy says nothing of who is signed in.
+      if (answer.status !== 401) return { kind: 'lost' };
+      signedIn(null);
+    }
     return answer;
   };
 
@@ -77,12 +84,24 @@ export function useBooking(shop: Shop) {
     window.history.replaceState(null, '', `/my#${made.id}`);
   };
 
-  /** What was sent before the line was lost: booked, or not. */
-  const wasBooked = async (id: string): Promise<boolean> => {
+  /** What was sent before the line was lost; its id is the account's alone to ask about. */
+  const lookUp = async (id: string): Promise<Outcome> => {
     const answer = await call<MyAppointmentDetail>('GET', `/patient/appointments/${id}`);
-    if (answer.kind !== 'ok') return false;
-    finish({ ...answer.data, optIn: null, appLink: null });
-    return true;
+    if (answer.kind === 'ok') {
+      finish({ ...answer.data, optIn: null, appLink: null });
+      return 'booked';
+    }
+    if (answer.kind === 'refused' && answer.status === 401) return 'closed';
+    if (answer.kind !== 'refused' || answer.status !== 404) return 'unknown';
+    // The id stays: should the first try still arrive, the next one meets it.
+    update({ sent: false });
+    return 'not';
+  };
+
+  /** Before anything new begins: a booking sent and not answered may stand already. */
+  const settle = async (): Promise<Outcome> => {
+    const d = latest.current.draft;
+    return d?.sent ? lookUp(d.id) : 'not';
   };
 
   /** The step after the time: only what is still missing is asked. */
@@ -94,6 +113,12 @@ export function useBooking(shop: Shop) {
   };
 
   const lose = async (stopped: Stop) => {
+    const before = await settle();
+    if (before === 'booked') return;
+    if (before === 'unknown') {
+      setFailed(true);
+      return;
+    }
     const hold = latest.current.draft?.hold;
     let shown = stopped;
     if (hold && stopped.kind === 'ended') {
@@ -118,7 +143,7 @@ export function useBooking(shop: Shop) {
     if (stopped) return lose(stopped);
     if (status === 401) {
       signedIn(null);
-      update({ agreed: false, proof: null });
+      update({ agreed: null, proof: null });
       go('phone');
       return;
     }
@@ -126,9 +151,8 @@ export function useBooking(shop: Shop) {
       const text = await call<PrivacyText>('GET', '/public/privacy');
       if (text.kind === 'ok') setVersion(text.data.version);
       if (latest.current.session) await readSession();
-      update({ agreed: false });
+      update({ agreed: null });
     }
-    if (error.code === 'appointment_id_taken') update({ id: newId() });
     setTrouble(troubleOf(status, error));
   };
 
@@ -147,6 +171,12 @@ export function useBooking(shop: Shop) {
     const { draft: d } = latest.current;
     if (!d) return null;
     if (isLive(d.hold) && isSamePick(d.pick, pick)) return d.hold;
+    const before = await settle();
+    if (before === 'booked') return null;
+    if (before === 'unknown') {
+      setTrouble({ kind: 'lost' });
+      return null;
+    }
     const answer = await call<Hold>('POST', '/public/holds', {
       address: shop.address,
       doctorSlug: shop.doctor.slug,
@@ -155,7 +185,8 @@ export function useBooking(shop: Shop) {
       ...('startsAt' in pick ? pick : { queue: pick }),
     });
     if (answer.kind === 'ok') {
-      update({ hold: answer.data, pick });
+      // The code asked for before keeps the time it was asked with, not this one.
+      update({ hold: answer.data, pick, proof: null });
       return answer.data;
     }
     if (answer.kind === 'lost') setTrouble({ kind: 'lost' });
@@ -191,6 +222,9 @@ export function useBooking(shop: Shop) {
   const opened = async (): Promise<boolean> => {
     const answer = await readSession();
     if (answer.kind !== 'ok') return false;
+    const before = await settle();
+    if (before === 'booked') return true;
+    if (before === 'unknown') return false;
     update({ proof: null });
     go(following());
     return true;
@@ -205,6 +239,12 @@ export function useBooking(shop: Shop) {
     const whom = d && whomOf(d.who, s?.persons ?? []);
     if (!d?.hold || !whom) {
       go(d?.hold ? 'who' : 'time');
+      return null;
+    }
+    const before = await settle();
+    if (before === 'booked') return null;
+    if (before === 'unknown') {
+      setTrouble({ kind: 'lost' });
       return null;
     }
     const body = { holdId: d.hold.id, ...whom.whom };
@@ -236,9 +276,18 @@ export function useBooking(shop: Shop) {
         setTrouble({ kind: 'fail' });
         return;
       }
-      // An earlier try may have booked it: its patient, changed since, is another request.
-      if (answer.error.code === 'hold_ended' && d.sent && (await wasBooked(d.id))) return;
-      update({ sent: false });
+      // An earlier try may have booked it, whatever this one is refused for.
+      const taken = answer.error.code === 'appointment_id_taken';
+      if (answer.status !== 401 && (d.sent || taken)) {
+        const before = await lookUp(d.id);
+        if (before === 'booked') return;
+        if (before !== 'not') {
+          setTrouble({ kind: 'fail' });
+          return;
+        }
+        if (taken) update({ id: newId() });
+      }
+      update({ sent: answer.status === 401 && d.sent });
       await refused(answer.status, answer.error);
     });
 
@@ -273,10 +322,15 @@ export function useBooking(shop: Shop) {
       setFailed(true);
       return;
     }
-    const begun = beginning(shop, window.location.search);
-    if (begun.sent && (await wasBooked(begun.id))) return;
+    const begun = latest.current.draft ?? beginning(shop, window.location.search);
     latest.current.draft = begun;
-    update({ sent: false });
+    const before = await settle();
+    if (before === 'booked') return;
+    if (before === 'unknown') {
+      setFailed(true);
+      return;
+    }
+    update({});
     const { step, hold } = begun;
     if (hold && step !== 'time') {
       const standing = await call<Hold>('GET', `/public/holds/${hold.id}`);
@@ -293,6 +347,23 @@ export function useBooking(shop: Shop) {
     started.current = true;
     void start();
   });
+
+  // Signed out in another tab: what this one shows and keeps of the account goes with it.
+  const signedOut = useEffectEvent(async () => {
+    if (document.visibilityState === 'hidden' || latest.current.session === null || busy) return;
+    const answer = await readSession();
+    if (answer.kind !== 'refused') return;
+    const at = latest.current.draft?.step;
+    update({ who: blankWho(), whoDone: false, phone: '', agreed: null, proof: null });
+    if (at !== undefined && at !== 'time') go('who');
+  });
+  useEffect(() => {
+    const back = () => void signedOut();
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, []);
 
   const step = draft?.step;
   const phase = usePhase(draft?.hold?.until);
@@ -320,6 +391,7 @@ export function useBooking(shop: Shop) {
     shop,
     draft,
     session,
+    version,
     persons: session?.persons ?? [],
     saved: draft === null ? undefined : savedOf(draft.who, session?.persons ?? []),
     stop,

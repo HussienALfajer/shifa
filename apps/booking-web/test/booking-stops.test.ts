@@ -20,7 +20,7 @@ describe('what stops it', () => {
       'محاولات كثيرة من هذا الجهاز.',
     ],
     ['the proof is down', { status: 503, code: 'verification_down' }, 'إثبات الرقم غير متاح الآن.'],
-    ['a number of no phone', { status: 400, code: 'validation_failed' }, 'رقم غير مكتمل.'],
+    ['a number of no phone', { status: 400, code: 'validation_failed' }, 'لا يعمل هذا الرقم هنا.'],
   ])('says so beside the phone: %s', async (name, refused, said) => {
     const { page, world } = await site.visit(CHOSEN);
     await toPhone(page);

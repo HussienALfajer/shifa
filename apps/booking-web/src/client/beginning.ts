@@ -22,7 +22,9 @@ export function beginning(shop: Shop, search: string): Draft {
   const only = shop.types.length === 1 ? shop.types[0]?.id : undefined;
   const { who, phone } = kept ?? newDraft({ place, link: search, id: '' });
   return {
-    ...newDraft({ place, link: search, id: newId() }),
+    // Sent and not answered: its id goes on until it is known whether it was booked.
+    ...newDraft({ place, link: search, id: kept?.sent ? kept.id : newId() }),
+    sent: kept?.sent ?? false,
     who,
     phone,
     typeId: shop.types.find((t) => t.id === type)?.id ?? only ?? null,

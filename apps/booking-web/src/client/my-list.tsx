@@ -36,14 +36,16 @@ export interface MyListProps {
 export function MyList({ session, listed: { list }, onMore, onSignOut }: MyListProps) {
   const { upcoming, past, nextCursor, failed } = list;
   const [busy, setBusy] = useState(false);
+  const [lost, setLost] = useState(false);
   const more = async () => {
     setBusy(true);
+    setLost(false);
     const path = `/patient/appointments?cursor=${encodeURIComponent(nextCursor ?? '')}`;
     const answer = await call<MyAppointmentList>('GET', path);
     if (answer.kind === 'ok') {
       const next = answer.data;
       onMore({ ...list, past: [...past, ...next.past], nextCursor: next.nextCursor });
-    }
+    } else setLost(true);
     setBusy(false);
   };
   return (
@@ -87,6 +89,11 @@ export function MyList({ session, listed: { list }, onMore, onSignOut }: MyListP
           {past.map((a) => (
             <Past key={a.id} of={a} />
           ))}
+          {lost && (
+            <div role="alert">
+              <Callout tone="warning">{text('notRead')}</Callout>
+            </div>
+          )}
           {nextCursor !== null && (
             <div>
               <Button loading={busy} onClick={() => void more()}>

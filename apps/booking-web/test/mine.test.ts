@@ -83,7 +83,15 @@ describe('the way in and out', () => {
         of({ id: uuid(103), state: 'cancelled', startsAt: at(5, '10:00'), allowed: ['rebook'] }),
       ),
     });
-    await reads(page, 'القادمة', 'مؤكد', 'بانتظار العيادة', 'السابقة', 'ملغى', 'احجز مرة ثانية');
+    await reads(
+      page,
+      'القادمة',
+      'مؤكد',
+      'بانتظار العيادة',
+      'السابقة والملغاة',
+      'ملغى',
+      'احجز مرة ثانية',
+    );
     await look(page, 'mine-list');
     expect(site.api.seen.findLast((s) => s.line.includes('/patient/appointments'))?.line).toBe(
       'GET /patient/appointments?address=yasmin',
@@ -159,7 +167,7 @@ describe('one appointment', () => {
         },
         allowed: ['cancel'],
       },
-      ['تنتظر العيادةُ نقل موعدك.', 'وموعدك الحالي لك حتى ترد.'],
+      ['طلب النقل ينتظر موافقة العيادة.', 'وموعدك الحالي لك حتى ترد.'],
     ],
     [
       'move-no',
@@ -202,7 +210,7 @@ describe('one appointment', () => {
     await dialog.getByRole('button', { name: 'ألغِ الموعد' }).click();
     await expect.poll(() => dialog.innerText()).toContain('لم يصل الرد.');
     await dialog.getByRole('button', { name: 'ألغِ الموعد' }).click();
-    await reads(page, 'أُلغي الموعد.', 'أخبرنا العيادة.');
+    await reads(page, 'أُلغي الموعد.', 'وصل الإلغاء إلى العيادة.');
     await look(page, 'mine-cancelled');
     const ids = asked(world, 'POST /patient/appointments/:id/cancel').map(
       (a) => a.body?.['commandId'],
@@ -258,7 +266,7 @@ describe('moving it', () => {
     await press(page, '10:00');
     await look(page, 'mine-move-ask');
     await press(page, /اطلب النقل/);
-    await reads(page, 'تنتظر العيادةُ نقل موعدك.');
+    await reads(page, 'طلب النقل ينتظر موافقة العيادة.');
   });
 });
 
