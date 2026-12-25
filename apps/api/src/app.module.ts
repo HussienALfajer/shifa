@@ -24,8 +24,8 @@ import {
 } from './modules/identity/index.ts';
 import { MessagingModule, type WhatsAppOptions } from './modules/messaging/index.ts';
 import { OnlineBookingModule } from './modules/online-booking/index.ts';
-import { type PatientAppConfig, PatientAccountModule } from './modules/patient-account/index.ts';
-import { PatientAppModule } from './modules/patient-app/index.ts';
+import { PatientAccountModule, type PatientAppConfig } from './modules/patient-account/index.ts';
+import { ClinicMessages, PatientAppModule } from './modules/patient-app/index.ts';
 import { PatientsModule } from './modules/patients/index.ts';
 import { PlacesModule } from './modules/places/index.ts';
 import { PlatformModule } from './modules/platform/index.ts';
@@ -165,7 +165,10 @@ export class AppModule {
         SchedulingModule.register({ identity }),
         AppointmentsModule.register({ identity }),
         RealtimeModule.register({ flags }, realtime),
-        MessagingModule.register({ platformDb, identity, entitlements }, whatsapp),
+        MessagingModule.register(
+          { platformDb, identity, entitlements },
+          { patientApp: new ClinicMessages(patientDb, authDb), ...whatsapp },
+        ),
         QueueModule.register({ identity, flags }),
         BillingModule.register({ identity }),
         VoiceModule.register({ platformDb, identity }),

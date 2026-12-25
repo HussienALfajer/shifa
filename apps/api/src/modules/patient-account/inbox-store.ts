@@ -1,0 +1,146 @@
+// The inbox of an account and the phones it is read on (spec A-11b criteria 28 to 30, 63; ADR-0038; slice
+// A-11b-04). A line is written as the account's own database role, one for each source however often
+// it is delivered, and kept twelve months. It holds ids, times, numbers and the clinic's name: of a
+// paper only that there is one. The phones are found on the auth path; a token is never logged.
+import type { InboxEvent } from '@shifa/contracts';
+import {
+  type AuthDb,
+  type InboxSubject,
+  type PatientDb,
+  patientAccount,
+  patientDevice,
+  patientInbox,
+  patientSession,
+} from '@shifa/db';
+import { and, count, eq, gt, inArray, isNull, lte } from 'drizzle-orm';
+import { inboxLineId } from '../messaging/index.ts';
+
+const DAY = 86_400_000;
+const KEPT_DAYS = 365;
+/** A phone that said nothing for a week may have lost the app (ADR-0038). */
+const SEEN_DAYS = 7;
+
+export const inboxSince = (now: Date): Date => new Date(now.getTime() - KEPT_DAYS * DAY);
+
+export interface InboxLine {
+  /** The clinic's message or news it came from. */
+  sourceId: string;
+  event: InboxEvent;
+  personId: string | null;
+  clinic: { id: string; name: string } | null;
+  subject: InboxSubject | null;
+  target: { kind: 'appointment' | 'paper' | 'person'; id: string } | null;
+}
+
+/** Its id; the line is there whether it was written now or before. */
+export async function writeLine(
+  db: PatientDb,
+  accountId: string,
+  line: InboxLine,
+  now: Date,
+): Promise<string> {
+  const { clinic, ...rest } = line;
+  const id = inboxLineId(accountId, line.sourceId);
+  await db.withAccount(accountId, async (tx) => {
+    await tx
+      .insert(patientInbox)
+      .values({
+        ...rest,
+        id,
+        accountId,
+        clinicId: clinic?.id ?? null,
+        clinicName: clinic === null || clinic.name === '' ? null : clinic.name,
+        at: now,
+      })
+      .onConflictDoNothing();
+    await tx.delete(patientInbox).where(lte(patientInbox.at, inboxSince(now)));
+  });
+  return id;
+}
+
+export const unreadLines = (db: PatientDb, accountId: string, now: Date): Promise<number> =>
+  db.withAccount(accountId, async (tx) => {
+    const [row] = await tx
+      .select({ n: count() })
+      .from(patientInbox)
+      .where(and(isNull(patientInbox.readAt), gt(patientInbox.at, inboxSince(now))));
+    return row?.n ?? 0;
+  });
+
+export interface AccountDevice {
+  id: string;
+  accountId: string;
+  token: string;
+  /** It may show nothing: no permission, the channel off, or not seen for a week. */
+  silent: boolean;
+  liveTurn: boolean;
+  leaveNow: boolean;
+}
+export interface AccountReach {
+  phoneE164: string | null;
+  devices: AccountDevice[];
+}
+
+/** The accounts that stand, with the phones push reaches; one being deleted is left out. */
+export async function reachOf(
+  db: AuthDb,
+  accountIds: readonly string[],
+  now: Date,
+): Promise<ReadonlyMap<string, AccountReach>> {
+  const ids = [...new Set(accountIds)];
+  if (ids.length === 0) return new Map();
+  const [accounts, devices] = await db.withAuth(async (tx) => [
+    await tx
+      .select({ id: patientAccount.id, phoneE164: patientAccount.phoneE164 })
+      .from(patientAccount)
+      .where(and(inArray(patientAccount.id, ids), isNull(patientAccount.deletesOn))),
+    await tx
+      .select({ device: patientDevice, lastUsedAt: patientSession.lastUsedAt })
+      .from(patientDevice)
+      .innerJoin(patientSession, eq(patientSession.id, patientDevice.id))
+      .where(
+        and(
+          inArray(patientDevice.accountId, ids),
+          isNull(patientSession.endedAt),
+          gt(patientSession.expiresAt, now),
+        ),
+      ),
+  ]);
+  const since = now.getTime() - SEEN_DAYS * DAY;
+  const reach = new Map<string, AccountReach>(
+    accounts.map(({ id, phoneE164 }) => [id, { phoneE164, devices: [] }]),
+  );
+  for (const { device, lastUsedAt } of devices) {
+    const { id, accountId, pushToken: token, liveTurn, leaveNow } = device;
+    if (token === null) continue;
+    const seen = Math.max(
+      lastUsedAt.getTime(),
+      device.updatedAt.getTime(),
+      device.lastReceiptAt?.getTime() ?? 0,
+    );
+    const silent = !isShown(device) || seen < since;
+    reach.get(accountId)?.devices.push({ id, accountId, token, silent, liveTurn, leaveNow });
+  }
+  return reach;
+}
+
+/** The phone shows what push brings. */
+export const isShown = ({
+  permission,
+  channel,
+}: Pick<typeof patientDevice.$inferSelect, 'permission' | 'channel'>): boolean =>
+  permission === 'granted' && channel !== 'none';
+
+/** The push service no longer knows it, or another session took it. */
+export async function forgetToken(db: AuthDb, token: string, except?: string): Promise<void> {
+  await db.withAuth(async (tx) => {
+    const held = await tx
+      .select({ id: patientDevice.id })
+      .from(patientDevice)
+      .where(eq(patientDevice.pushToken, token));
+    for (const { id } of held) {
+      if (id === except) continue;
+      await tx.update(patientDevice).set({ pushToken: null }).where(eq(patientDevice.id, id));
+    }
+  });
+}

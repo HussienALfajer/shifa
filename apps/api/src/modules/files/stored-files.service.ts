@@ -43,6 +43,12 @@ export interface NamedFile extends UploadedFile {
   fileName: string | null;
 }
 
+export interface FileHead {
+  mime: FileType;
+  sha256: string;
+  bytes: number;
+}
+
 /** A file on its way to its reader. */
 export interface OpenFile {
   stream: Readable;
@@ -117,6 +123,17 @@ export class StoredFiles {
       out.set(row.id, { ...fileView(row), fileName });
     }
     return out;
+  }
+
+  /** What a reader checks the bytes of these files by, for a caller that has checked who asks. */
+  async heads(tx: Tx, ids: readonly string[]): Promise<Map<string, FileHead>> {
+    const rows = await findFiles(tx, ids);
+    return new Map(
+      rows.map((row) => {
+        const { mime } = fileView(row);
+        return [row.id, { mime, sha256: row.sha256, bytes: row.size }];
+      }),
+    );
   }
 
   /** The files sent to a chart in the last 24 hours, against `FILE_RULES.dailyLimit`. */
@@ -295,9 +312,22 @@ export class StoredFiles {
   }
 
   /** A PDF kept by `keep`, for a caller that has checked and audited who opens it. */
-  async kept(scope: RequestScope, fileId: string): Promise<FileBytes> {
+  kept(scope: RequestScope, fileId: string): Promise<FileBytes> {
+    return this.#whole(scope, fileId, 'document');
+  }
+
+  /** An attachment for its own patient, for the same caller. */
+  attached(scope: RequestScope, fileId: string): Promise<FileBytes> {
+    return this.#whole(scope, fileId, 'attachment');
+  }
+
+  async #whole(
+    scope: RequestScope,
+    fileId: string,
+    purpose: 'document' | 'attachment',
+  ): Promise<FileBytes> {
     const row = await this.#file(scope, fileId);
-    if (row.purpose !== 'document') throw new NotFoundException();
+    if (row.purpose !== purpose) throw new NotFoundException();
     const parts = await this.clinics.parts(scope, row);
     return { bytes: await parts.read('original'), mime: row.mime };
   }

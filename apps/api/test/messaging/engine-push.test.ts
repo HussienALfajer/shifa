@@ -8,7 +8,13 @@ import type { ShifaDb } from '@shifa/db';
 import { fixtureId } from '@shifa/db/testing';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { type PatientAppPort, pushReceipt } from '../../src/modules/messaging/index.ts';
+import {
+  type AppDevice,
+  type InboxMessage,
+  inboxLineId,
+  type PatientAppPort,
+  pushReceipt,
+} from '../../src/modules/messaging/index.ts';
 import { SHIFA_DB } from '../../src/platform/database.module.ts';
 import {
   attemptsOf,
@@ -29,7 +35,12 @@ interface FcmBody {
     token: string;
     notification: { title: string; body: string };
     data: Record<string, string>;
-    android: { collapse_key: string; ttl: string; priority: string };
+    android: {
+      collapse_key: string;
+      ttl: string;
+      priority: string;
+      notification?: { tag: string };
+    };
   };
 }
 
@@ -40,23 +51,28 @@ const pushed: FcmBody[] = [];
 let mode: 'ok' | 'gone' | 'fault' = 'ok';
 let tokens = 0;
 
-/** The accounts of the app. */
-const accounts = new Map<string, { id: string; token: string; silent: boolean }[]>();
-const inbox: { phone: string; text: string; pushedBefore: number }[] = [];
+/** The accounts of the app, by the chart each is linked to; its id is the chart's here. */
+const accounts = new Map<string, AppDevice[]>();
+const inbox: { of: InboxMessage; pushedBefore: number }[] = [];
+const carried: string[] = [];
 const dead: string[] = [];
 const patientApp: PatientAppPort = {
-  devices: (_tx, phones) =>
+  devices: (_tx, charts) =>
     Promise.resolve(
       new Map(
-        phones.flatMap((p) => {
-          const devices = accounts.get(p);
-          return devices ? [[p, devices] as const] : [];
+        charts.flatMap(({ patientId }) => {
+          const devices = accounts.get(patientId);
+          return devices ? [[patientId, devices] as const] : [];
         }),
       ),
     ),
-  inbox: (_tx, { phoneE164, text }) => {
-    inbox.push({ phone: phoneE164, text, pushedBefore: pushed.length });
+  inbox: (_tx, of) => {
+    inbox.push({ of, pushedBefore: pushed.length });
     return Promise.resolve(true);
+  },
+  carried: (_tx, { id }) => {
+    carried.push(id);
+    return Promise.resolve();
   },
   dead: (_tx, id) => {
     dead.push(id);
@@ -111,7 +127,7 @@ beforeEach(() => {
 async function withApp(silent = false): Promise<Person & { device: string }> {
   const p = await person(w);
   const device = `device-${p.id}`;
-  accounts.set(p.phone, [{ id: device, token: `token-${p.id}`, silent }]);
+  accounts.set(p.id, [{ id: device, accountId: p.id, token: `token-${p.id}`, silent }]);
   return { ...p, device };
 }
 const pushesOf = (p: Person) => pushed.filter((x) => x.message.token === `token-${p.id}`);
@@ -122,13 +138,28 @@ describe('a person with the app', () => {
     const before = pushed.length;
     const card = await slotFor(w, p.id, 3, '10:10');
     await w.round();
-    const kept = inbox.find((i) => i.phone === p.phone);
+    const { id } = await messageOf(p.id, 'booked');
+    const kept = inbox.find((i) => i.of.patientId === p.id);
     expect(kept?.pushedBefore).toBe(before);
-    expect(kept?.text).toContain('10:10');
+    expect(kept?.of).toMatchObject({
+      id,
+      event: 'booked',
+      phoneE164: p.phone,
+      appointmentId: card.id,
+      subjectAt: new Date(card.start),
+    });
     const [push] = pushesOf(p);
+    // The line of this account's inbox, which the receipt names again.
+    const line = inboxLineId(p.id, id);
     expect(push?.message.android).toMatchObject({
       priority: 'HIGH',
       collapse_key: `appt_${card.id}`,
+      notification: { tag: line },
+    });
+    expect(push?.message.data).toEqual({
+      event: 'booked',
+      messageId: line,
+      appointmentId: card.id,
     });
     const said = JSON.stringify(push);
     for (const secret of ['10:10', card.patient.displayName, card.doctor.name, p.phone.slice(1)]) {
@@ -136,13 +167,16 @@ describe('a person with the app', () => {
     }
     expect(textsTo(w, p.phone)).toEqual([]);
 
-    // The app received it: WhatsApp is not needed.
-    const { id } = await messageOf(p.id, 'booked');
-    await w.app.app
-      .get<ShifaDb>(SHIFA_DB)
-      .withTenant({ tenantId: w.linked.clinicId, userId: fixtureId('app') }, (tx) =>
-        pushReceipt(tx, id, w.clock.now()),
-      );
+    const received = (phoneE164: string) =>
+      w.app.app
+        .get<ShifaDb>(SHIFA_DB)
+        .withTenant({ tenantId: w.linked.clinicId, userId: fixtureId('app') }, (tx) =>
+          pushReceipt(tx, { messageId: id, phoneE164 }, w.clock.now()),
+        );
+    // A relative's phone has it: that stops nothing.
+    expect(await received('+963930000001')).toBe(false);
+    // The app of the chart's own number received it: WhatsApp is not needed.
+    expect(await received(p.phone)).toBe(true);
     await later(w, 5 * MINUTE);
     await w.drain();
     expect(await messageOf(p.id, 'booked')).toMatchObject({ state: 'delivered', channel: 'push' });
@@ -167,6 +201,8 @@ describe('a person with the app', () => {
       ['push', 'sent'],
       ['whatsapp', 'sent'],
     ]);
+    // And the inbox says that WhatsApp carried it too.
+    expect(carried).toContain(id);
   });
 
   it('whose phone shows no notifications gets it by WhatsApp at once', async () => {

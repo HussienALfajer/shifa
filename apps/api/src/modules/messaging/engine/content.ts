@@ -24,6 +24,7 @@ import { addDays, todayIn, wallClockOf } from '../../scheduling/index.ts';
 import { damascusDay } from '../../usage/index.ts';
 import { clinicNameOf } from '../state.ts';
 import type { MessageRow } from './ledger.ts';
+import type { AppChartPhone } from './ports.ts';
 import { placeOf } from './timing.ts';
 
 /** From Saturday, as `wallClockOf` counts the days. */
@@ -162,6 +163,10 @@ export async function chartFacts(
     .where(inArray(patient.id, ids));
   return new Map(rows.map((r) => [r.id, r]));
 }
+
+/** The charts with the phone their messages go to, as the patient app asks for them. */
+export const chartPhones = (charts: ReadonlyMap<string, ChartFacts>): AppChartPhone[] =>
+  [...charts].map(([patientId, { phone }]) => ({ patientId, phoneE164: phone }));
 
 /** The message's text, and which wording it is: the clinic's wordings take turns. */
 export function textOf(

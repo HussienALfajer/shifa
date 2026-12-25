@@ -15,6 +15,19 @@ export async function ownDocument(
   who: ClinicalWho,
   id: string,
 ): Promise<{ row: DocumentRow; me: string; chart: ClinicalChart }> {
+  const { row, me, chart } = await heldDocument(tx, who, id);
+  if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
+    throw new ApiError(403, 'forbidden');
+  }
+  return { row, me, chart };
+}
+
+/** The same held for a member who reads it, whoever wrote it. */
+export async function heldDocument(
+  tx: Tx,
+  who: ClinicalWho,
+  id: string,
+): Promise<{ row: DocumentRow; me: string | null; chart: ClinicalChart }> {
   const found = await findDocument(tx, id);
   if (!found) throw new NotFoundException();
   if (found.kind === 'prescription') {
@@ -34,9 +47,5 @@ export async function ownDocument(
     row.patientId,
   );
   if (chart === null || !mayRead(who, row.branchId)) throw new NotFoundException();
-  const me = await memberOfUser(tx, who.scope.userId);
-  if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
-    throw new ApiError(403, 'forbidden');
-  }
-  return { row, me, chart };
+  return { row, me: await memberOfUser(tx, who.scope.userId), chart };
 }

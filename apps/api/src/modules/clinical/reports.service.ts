@@ -213,7 +213,7 @@ export class ReportsService {
           timeZone,
         },
         signing: { default: signer.signing, imageAvailable: signer.signature !== null },
-        ...(await this.release.offer(tx, row.kind, this.clock.now())),
+        ...(await this.release.offer(tx, chart.id, row.kind, this.clock.now())),
       };
       return {
         answer: { answer, wanted: picturesNow(frozen, signer) },

@@ -13,6 +13,8 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, eq, inArray } from 'drizzle-orm';
+import { linksOfChart } from '../patients/index.ts';
+import { addAppNews } from '../realtime/index.ts';
 
 export type ReleaseRow = typeof patientRelease.$inferSelect;
 
@@ -124,6 +126,16 @@ export async function writeRelease(
       ...(because === undefined ? {} : { because }),
     },
   });
+  // Whoever sees the file hears of it once its copy is stored; a chart nobody sees tells nobody.
+  if (state === 'shown' && (await linksOfChart(tx, patientId)).some((l) => l.access === 'file')) {
+    await addAppNews(tx, {
+      tenantId,
+      kind: 'paper_ready',
+      accountId: null,
+      releaseId: row.id,
+      now: at,
+    });
+  }
   return row;
 }
 
