@@ -14,7 +14,7 @@ import {
   onlineChart,
   type Tx,
 } from '@shifa/db';
-import { and, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -57,6 +57,21 @@ const typedOf = ({ person, phone }: Booker): OnlinePerson => ({
   phoneE164: phone,
 });
 
+/**
+ * Whether the chart they were last linked to books online no more: a phone corrected there ends the
+ * link, never what the clinic said.
+ */
+async function wasStopped(tx: Tx, who: Booker): Promise<boolean> {
+  const [last] = await tx
+    .select({ patientId: chartLink.patientId })
+    .from(chartLink)
+    .where(and(eq(chartLink.accountId, who.accountId), eq(chartLink.personId, who.person.id)))
+    .orderBy(desc(chartLink.endedAt))
+    .limit(1);
+  const chart = last && (await linkedChart(tx, last.patientId));
+  return chart?.blocked === true;
+}
+
 /** The chart the person is linked to, and the link. */
 async function linkOf(tx: Tx, who: Booker) {
   const [link] = await tx
@@ -96,6 +111,8 @@ export async function planChart(
     if (chart.contactPhone === who.phone) return { patientId: chart.id };
     // The clinic gave the chart another number: it is not this phone's any more.
     ends = link.id;
+  } else if (await wasStopped(tx, who)) {
+    throw await callClinic(tx, branchId);
   }
   const alike = await alikeOnline(tx, who.person.id, typedOf(who));
   if (isBlockedAlike(alike)) throw await callClinic(tx, branchId);

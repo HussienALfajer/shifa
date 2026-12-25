@@ -70,12 +70,10 @@ export class SignInController {
   }
 
   async #answer(step: SignInStep, request: RequestMeta): Promise<PatientSignIn> {
-    const { holdId, cookie, ...answer } = step;
+    const { holdId, cookie, accountId, ...answer } = step;
     const device = request.cookie(PROOF_COOKIE);
-    if (cookie !== null) {
-      request.setCookie(cookie);
-      await this.holds.proven(device);
-    }
+    if (cookie !== null) request.setCookie(cookie);
+    if (accountId !== null) await this.holds.proven(device, accountId);
     return { ...answer, hold: await this.holds.ofSignIn(holdId, device) };
   }
 }

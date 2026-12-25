@@ -22,6 +22,7 @@ import {
   PublishedCopies,
   takesOnline,
 } from '../public-page/index.ts';
+import { lockAccount } from './booked-chart.ts';
 import {
   addHold,
   holdOfDevice,
@@ -102,6 +103,8 @@ export class Holds {
     // The one row a stranger writes: a time, for minutes, and nothing of a person.
     const scope = publicScope({ tenantId });
     return this.tenants.run(scope, async (tx) => {
+      // What an account holds is counted over all doctors.
+      if (asker.proven) await lockAccount(tx, asker.askerHmac);
       await lockHolds(tx, tenantId, memberId);
       const choice = await onlineChoice(tx, scope, this.times, {
         at,
@@ -180,9 +183,11 @@ export class Holds {
     if (hold) await prolongHold(this.patientDb, hold, until, this.clock.now());
   }
 
-  async proven(proofCookie: string | undefined): Promise<void> {
+  /** The device signed in to `accountId`: what it holds is the account's. */
+  async proven(proofCookie: string | undefined, accountId: string): Promise<void> {
     const hmac = this.proofs.deviceHmac(proofCookie);
-    if (hmac !== null) await proveHolds(this.patientDb, hmac);
+    if (hmac === null) return;
+    await proveHolds(this.patientDb, hmac, this.proofs.askerHmac({ accountId }));
   }
 
   async #find(id: string, proofCookie: string | undefined): Promise<HoldRow | undefined> {

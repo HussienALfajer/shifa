@@ -120,7 +120,7 @@ export function allowedNow(mine: Mine, state: MyAppointmentState, now: Date): My
 
 /** `movedAt`: when the appointment last moved, which answers what was refused before it. */
 function moveOf({ ask }: Mine, movedAt: Date | undefined): MyAppointment['move'] {
-  if (ask?.decideBy == null) return null;
+  if (!ask?.decideBy) return null;
   if (ask.cancelledAt && movedAt && movedAt > ask.cancelledAt) return null;
   const state = isWaiting(ask)
     ? 'waiting'
