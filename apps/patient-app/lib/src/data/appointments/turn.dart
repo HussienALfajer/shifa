@@ -22,7 +22,7 @@ enum TurnState {
   /// Called and not found: reception puts them back.
   passed,
 
-  /// The doctor's day ended before the turn came.
+  /// The clinic stopped the queue for now, and it may go on.
   stopped,
 
   /// The doctor's day was called off.
@@ -202,10 +202,7 @@ class Turn {
 
   /// Nothing more comes of it today.
   bool get over => switch (state) {
-    TurnState.done ||
-    TurnState.stopped ||
-    TurnState.dayOff ||
-    TurnState.cancelled => true,
+    TurnState.done || TurnState.dayOff || TurnState.cancelled => true,
     _ => false,
   };
 

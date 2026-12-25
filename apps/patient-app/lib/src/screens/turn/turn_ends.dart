@@ -149,15 +149,11 @@ class TurnEnded extends ConsumerWidget {
           home,
         ],
       ),
-      TurnState.stopped || TurnState.dayOff => (
+      TurnState.dayOff => (
         ShifaGlyphs.warning,
         ShifaIconBoxTone.warning,
-        turn.state == TurnState.stopped
-            ? words.patientAppStoppedTitle(doctor: doctor)
-            : words.patientAppDayOffTitle(doctor: doctor),
-        turn.state == TurnState.stopped
-            ? words.patientAppStoppedText
-            : words.patientAppDayOffText,
+        words.patientAppDayOffTitle(doctor: doctor),
+        words.patientAppDayOffText,
         [
           MainButton(
             words.patientAppBookOtherDay,

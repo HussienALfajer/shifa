@@ -320,7 +320,15 @@ void main() => takeShots([
   live('passed', {...calledTurn(times: 2), 'state': 'passed', 'now': 33}),
   live('done', turnNow({'state': 'done'}), null, const {'papers': 1}),
   live('stale', turnNow(), leaves),
-  live('stopped', turnNow({'state': 'stopped'})),
+  live(
+    'stopped',
+    turnNow({
+      'state': 'stopped',
+      'expectedAt': null,
+      'leaveAt': null,
+      'allowed': ['cancel'],
+    }),
+  ),
   live('dayOff', turnNow({'state': 'day_off'})),
   live(
     'arrived',

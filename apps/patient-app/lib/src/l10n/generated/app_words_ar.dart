@@ -2319,6 +2319,15 @@ class AppWordsAr extends AppWords {
   String get patientAppNoticeAccessText => 'افتح التطبيق لتراه.';
 
   @override
+  String patientAppNoticeBack({required String name, required String named}) {
+    String _temp0 = intl.Intl.selectLogic(named, {
+      'yes': '$name: عاد الدور بعد توقفه',
+      'other': 'عاد الدور بعد توقفه',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get patientAppNoticeBookAgain => 'احجز موعدًا آخر';
 
   @override
@@ -3871,12 +3880,10 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppStoppedText =>
-      'اعتذرت العيادة عن بقية الدور. احجز يومًا آخر أو اتصل بها.';
+      'أوقفت العيادة الدور الآن. ننبّهك حين يعود.';
 
   @override
-  String patientAppStoppedTitle({required String doctor}) {
-    return 'توقف دور $doctor اليوم';
-  }
+  String get patientAppStoppedTitle => 'توقف الدور مؤقتًا';
 
   @override
   String get patientAppSuitsMe => 'يناسبني';
@@ -4153,7 +4160,7 @@ class AppWordsAr extends AppWords {
       'لا اتصال. قد يكون الدور تقدّم. اتصل بالعيادة إن كنت قريبًا من موعدك.';
 
   @override
-  String get patientAppTurnStopped => 'توقف الدور';
+  String get patientAppTurnStopped => 'متوقف مؤقتًا';
 
   @override
   String patientAppTurnThen({required String first, required String next}) {

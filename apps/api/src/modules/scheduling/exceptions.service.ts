@@ -49,6 +49,7 @@ import {
   memberOfUser,
 } from './schedule-store.ts';
 import { assertFresh, nextStamp } from './setup-store.ts';
+import { TURNS_PORT, type TurnsPort } from './turns-port.ts';
 import { DEFAULT_TIME_ZONE, todayIn } from './zone.ts';
 
 type BranchRow = typeof branch.$inferSelect;
@@ -65,6 +66,7 @@ export class ExceptionsService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(BOOKINGS_PORT) private readonly bookings: BookingsPort,
+    @Inject(TURNS_PORT) private readonly turns: TurnsPort,
   ) {}
 
   list(
@@ -127,7 +129,9 @@ export class ExceptionsService {
     return this.tenants.run(scope, async (tx) => {
       const moving = exceptionScope(input.kind, memberOf(input), input.branchId);
       const before = await this.bookings.needsMoving(tx, moving);
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const row = await this.#insert(tx, scope, access, input, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return {
         ...(await exceptionView(tx, row, affectedBy(after))),
@@ -301,6 +305,7 @@ export class ExceptionsService {
         start: fields.startMinute,
         end: fields.endMinute,
       });
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const [row] = await tx
         .update(scheduleException)
         .set({
@@ -312,6 +317,7 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_edited', row, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return { row, before, after };
     }
@@ -332,6 +338,7 @@ export class ExceptionsService {
         current.row.branchId ?? '',
       );
       const before = await this.bookings.needsMoving(tx, moving);
+      const turns = await this.turns.places(tx, scope.tenantId, moving);
       const at = nextStamp(this.clock.now(), current.row.updatedAt);
       const [row] = await tx
         .update(scheduleException)
@@ -340,6 +347,7 @@ export class ExceptionsService {
         .returning();
       if (!row) throw new NotFoundException();
       await auditException(tx, scope, 'schedule.exception_removed', row, requestId);
+      await this.turns.changed(tx, scope.tenantId, moving, turns);
       const after = await this.bookings.needsMoving(tx, moving);
       return {
         ...(await exceptionView(tx, row)),

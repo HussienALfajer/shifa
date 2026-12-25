@@ -12,6 +12,7 @@
 // screen did with each call) and the log of the calls.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { TODAY_CHANGES_PORT } from '../appointments/index.ts';
+import { TURNS_PORT } from '../scheduling/index.ts';
 import { CallLogService } from './call-log.service.ts';
 import { QueueCallsController } from './calls.controller.ts';
 import { QueueCallsService } from './calls.service.ts';
@@ -33,6 +34,7 @@ import { ScreenDeviceService } from './screen-device.service.ts';
 import { QueueScreensController, ScreenDeviceController } from './screens.controller.ts';
 import { ScreensService } from './screens.service.ts';
 import { QueueSettingsService } from './settings.service.ts';
+import { StoppedTurns } from './stopped-turns.ts';
 import { QueueTicketsController } from './tickets.controller.ts';
 import { TicketsService } from './tickets.service.ts';
 import { TodayChanges } from './today-changes.ts';
@@ -92,8 +94,10 @@ export class QueueModule {
         CallLogService,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
+        // OD-297: a leave of today stops the turns, and lets them go on (the scheduling module's port).
+        { provide: TURNS_PORT, useClass: StoppedTurns },
       ],
-      exports: [TODAY_CHANGES_PORT],
+      exports: [TODAY_CHANGES_PORT, TURNS_PORT],
     };
   }
 }

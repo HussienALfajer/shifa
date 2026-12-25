@@ -57,6 +57,7 @@ export {
   type TypeMoved,
   typesOfServices,
 } from './service-links.ts';
+export { TURNS_PORT, type TurnPlace, type TurnsPort } from './turns-port.ts';
 export {
   addDays,
   DEFAULT_TIME_ZONE,

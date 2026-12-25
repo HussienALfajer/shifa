@@ -133,6 +133,10 @@ extension NoticeWords on AppWords {
         },
         [numbered],
       ),
+      InboxEvent.turnBack => (
+        patientAppNoticeBack(named: named, name: name),
+        [numbered],
+      ),
       InboxEvent.leaveNow => (
         patientAppNoticeLeave(named: named, name: name),
         [if (at != null) patientAppNoticeTurnAt(time: clock(at))],

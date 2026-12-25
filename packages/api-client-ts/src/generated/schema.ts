@@ -12197,7 +12197,7 @@ export interface components {
         /** @enum {string} */
         InboxAlso: "whatsapp";
         /** @enum {string} */
-        InboxEvent: "booked" | "moved" | "cancelled" | "reminder" | "reminder_soon" | "delay" | "delay_cleared" | "follow_up" | "installment" | "request_accepted" | "request_declined" | "request_unanswered" | "turn_near" | "turn_called" | "leave_now" | "paper_ready" | "access_changed" | "chart_phone_changed" | "new_device";
+        InboxEvent: "booked" | "moved" | "cancelled" | "reminder" | "reminder_soon" | "delay" | "delay_cleared" | "follow_up" | "installment" | "request_accepted" | "request_declined" | "request_unanswered" | "turn_near" | "turn_called" | "turn_back" | "leave_now" | "paper_ready" | "access_changed" | "chart_phone_changed" | "new_device";
         InboxItem: {
             also: components["schemas"]["InboxAlso"][];
             /** Format: date-time */

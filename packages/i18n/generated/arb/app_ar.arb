@@ -2794,6 +2794,18 @@
   "@patientAppNoticeAccessText": {
     "description": "patientApp.noticeAccessText"
   },
+  "patientAppNoticeBack": "{named, select, yes {{name}: عاد الدور بعد توقفه} other {عاد الدور بعد توقفه}}",
+  "@patientAppNoticeBack": {
+    "description": "patientApp.noticeBack",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppNoticeBookAgain": "احجز موعدًا آخر",
   "@patientAppNoticeBookAgain": {
     "description": "patientApp.noticeBookAgain"
@@ -4604,18 +4616,13 @@
   "@patientAppStateVisited": {
     "description": "patientApp.stateVisited"
   },
-  "patientAppStoppedText": "اعتذرت العيادة عن بقية الدور. احجز يومًا آخر أو اتصل بها.",
+  "patientAppStoppedText": "أوقفت العيادة الدور الآن. ننبّهك حين يعود.",
   "@patientAppStoppedText": {
     "description": "patientApp.stoppedText"
   },
-  "patientAppStoppedTitle": "توقف دور {doctor} اليوم",
+  "patientAppStoppedTitle": "توقف الدور مؤقتًا",
   "@patientAppStoppedTitle": {
-    "description": "patientApp.stoppedTitle",
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      }
-    }
+    "description": "patientApp.stoppedTitle"
   },
   "patientAppSuitsMe": "يناسبني",
   "@patientAppSuitsMe": {
@@ -4948,7 +4955,7 @@
   "@patientAppTurnStaleBand": {
     "description": "patientApp.turnStaleBand"
   },
-  "patientAppTurnStopped": "توقف الدور",
+  "patientAppTurnStopped": "متوقف مؤقتًا",
   "@patientAppTurnStopped": {
     "description": "patientApp.turnStopped"
   },

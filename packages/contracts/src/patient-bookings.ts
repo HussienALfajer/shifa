@@ -141,8 +141,9 @@ export const CancelMyAppointmentRequest = z
 export type CancelMyAppointmentRequest = z.infer<typeof CancelMyAppointmentRequest>;
 
 /**
- * `passed`: called and not found, or marked absent: ask at reception. `stopped`: the clinic closed
- * the queue early. `day_off`: the doctor is away. `cancelled`: today's appointment was cancelled.
+ * `passed`: called and not found, or marked absent: ask at reception. `stopped`: the clinic
+ * stopped the queue for now, and it may go on (OD-297). `day_off`: the doctor is away, or did not come
+ * back. `cancelled`: today's appointment was cancelled.
  */
 export const MyTurnState = z
   .enum([

@@ -188,7 +188,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> with Pressing {
 
   static ShifaGlyphData _glyphOf(InboxEvent event) => switch (event) {
     InboxEvent.near || InboxEvent.called => ShifaGlyphs.bellRing,
-    InboxEvent.delay || InboxEvent.delayCleared => ShifaGlyphs.clock,
+    InboxEvent.delay ||
+    InboxEvent.delayCleared ||
+    InboxEvent.turnBack => ShifaGlyphs.clock,
     InboxEvent.leaveNow => ShifaGlyphs.route,
     InboxEvent.cancelled || InboxEvent.declined => ShifaGlyphs.cancelled,
     InboxEvent.unanswered => ShifaGlyphs.hourglass,

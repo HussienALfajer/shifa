@@ -26,6 +26,7 @@ export const InboxEvent = z
     'request_unanswered',
     'turn_near',
     'turn_called',
+    'turn_back',
     'leave_now',
     'paper_ready',
     'access_changed',

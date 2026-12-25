@@ -1,0 +1,52 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1cdbde77-81eb-4d27-95d4-708c2632c75c",
+  "prevIds": [
+    "d6cd4b19-5e3a-4575-a0fa-7025a437bd7e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_news"
+      ],
+      "writes": [
+        "s|ck|public.app_news.app_news_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_news",
+        "n|sch|public",
+        "n|col|public.app_news.kind",
+        "n|col|public.app_news.appointment_id",
+        "n|col|public.app_news.release_id",
+        "n|col|public.app_news.link_id",
+        "n|col|public.app_news.queue_id",
+        "n|col|public.app_news.ahead",
+        "n|col|public.app_news.expires_at",
+        "n|col|public.app_news.created_at",
+        "e|col|public.app_news.kind",
+        "e|col|public.app_news.appointment_id",
+        "e|col|public.app_news.release_id",
+        "e|col|public.app_news.link_id",
+        "e|col|public.app_news.queue_id",
+        "e|col|public.app_news.ahead",
+        "e|col|public.app_news.expires_at",
+        "e|col|public.app_news.created_at"
+      ],
+      "sqlHash": "a50247a55a9a6503"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_news\",\"app_news_check\"]",
+      "set": {
+        "value": "\"kind\" in ('turn', 'turn_near', 'turn_called', 'turn_over', 'turn_back', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')\n        and num_nonnulls(\"appointment_id\", \"release_id\", \"link_id\", \"queue_id\") = 1\n        and (\"queue_id\" is not null) = (\"kind\" = 'turn')\n        and (\"appointment_id\" is not null) = (\"kind\" in ('turn_near', 'turn_called', 'turn_over', 'turn_back', 'leave_now'))\n        and (\"release_id\" is not null) = (\"kind\" = 'paper_ready')\n        and (\"ahead\" is not null) <= (\"kind\" = 'turn_near')\n        and \"expires_at\" > \"created_at\""
+      }
+    }
+  ]
+}

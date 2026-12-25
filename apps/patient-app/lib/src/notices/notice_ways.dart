@@ -45,6 +45,7 @@ String wayOfPush(Push push) {
 bool _ofTurn(InboxEvent event) => switch (event) {
   InboxEvent.near ||
   InboxEvent.called ||
+  InboxEvent.turnBack ||
   InboxEvent.leaveNow ||
   InboxEvent.delay ||
   InboxEvent.delayCleared => true,

@@ -45,7 +45,13 @@ class Notices {
     NoticeButton(words.patientAppNoticeCancel, 'cancel'),
   ];
 
-  static const _ofTurn = {'turn', 'turn_near', 'turn_called', 'leave_now'};
+  static const _ofTurn = {
+    'turn',
+    'turn_near',
+    'turn_called',
+    'turn_back',
+    'leave_now',
+  };
 
   NoticeTray get _tray => _ref.read(noticeTrayProvider);
   PatientStore? get _store => _ref.read(appGateProvider).store;
@@ -174,6 +180,7 @@ class Notices {
       reminderButtons,
     InboxEvent.moved => [NoticeButton.open(words.patientAppOpenAppointment)],
     InboxEvent.near ||
+    InboxEvent.turnBack ||
     InboxEvent.called => [NoticeButton.open(words.patientAppOpenTurn)],
     InboxEvent.paper => [NoticeButton.open(words.patientAppNoticeOpenPaper)],
     InboxEvent.newDevice => [
