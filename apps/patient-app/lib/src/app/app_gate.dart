@@ -6,6 +6,7 @@ import 'package:patient_app/src/api/api_signals.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/gate_state.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/data/config/app_config.dart';
 import 'package:patient_app/src/data/config/app_version.dart';
 import 'package:patient_app/src/data/pending/pending_queue.dart';
@@ -18,6 +19,9 @@ final appGateProvider = NotifierProvider<AppGate, AppState>(AppGate.new);
 final storeProvider = Provider<PatientStore>(
   (ref) => ref.watch(appGateProvider.select((state) => state.store))!,
 );
+
+/// In the store's meta while it belongs to an account.
+const accountOpenName = 'account_open';
 
 const _configName = 'app_config';
 const _tooOldName = 'too_old';
@@ -44,6 +48,18 @@ class AppGate extends Notifier<AppState> {
     return const AppState(gate: GateOpening());
   }
 
+  bool get _signedIn => switch (ref.read(sessionProvider)) {
+    SessionState.open || SessionState.leaving => true,
+    SessionState.unknown || SessionState.guest => false,
+  };
+
+  /// An account was opened on this phone with [token].
+  Future<void> openSession(String token, {bool leaving = false}) async {
+    // First, so that a session that ends half-way is known at the next start.
+    await state.store?.setMeta(accountOpenName, 'yes');
+    await ref.read(sessionProvider.notifier).open(token, leaving: leaving);
+  }
+
   static Future<void> _shut(PendingQueue? queue, PatientStore? store) async {
     await queue?.close();
     await store?.close();
@@ -57,9 +73,17 @@ class AppGate extends Notifier<AppState> {
   }
 
   Future<void> _open() async {
-    final PatientStore store;
+    PatientStore store;
     try {
-      store = await ref.read(storeOpenerProvider).open();
+      final opener = ref.read(storeOpenerProvider);
+      store = await opener.open();
+      await ref.read(sessionProvider.notifier).load();
+      if (!_signedIn && await store.meta(accountOpenName) != null) {
+        // The app was stopped while a session ended: its token is gone and
+        // what it kept is not. It goes now.
+        await opener.destroy(store);
+        store = await opener.open();
+      }
     } on Object {
       if (ref.mounted) state = const AppState(gate: GateFailed());
       return;
@@ -175,6 +199,8 @@ class AppGate extends Notifier<AppState> {
         unawaited(_nowTooOld());
       case SessionOver(:final reason):
         unawaited(endSession(reason));
+      case AccountLeaving():
+        ref.read(sessionProvider.notifier).foundLeaving();
       case ServerReached() || ServerUnreached():
         break;
     }
@@ -193,7 +219,12 @@ class AppGate extends Notifier<AppState> {
   Future<void> endSession(SessionEnd reason) =>
       _ending ??= _end(reason).whenComplete(() => _ending = null);
 
-  Future<void> _end(SessionEnd reason) async {
+  /// The patient leaves by themselves: the same erasing, with nothing to
+  /// explain afterwards.
+  Future<void> signOut() =>
+      _ending ??= _end(null).whenComplete(() => _ending = null);
+
+  Future<void> _end(SessionEnd? reason) async {
     final AppState(:store, :queue, :config) = state;
     if (store == null || state.gate is GateSignedOut) return;
     final opener = ref.read(storeOpenerProvider);
@@ -204,9 +235,14 @@ class AppGate extends Notifier<AppState> {
       // Not waited for: a write on its way may take most of a minute, and the
       // papers must not outlive the session that long.
       if (queue != null) unawaited(queue.close());
+      await ref.read(sessionProvider.notifier).forget();
       await opener.destroy(store);
       final fresh = await opener.open();
-      await _use(fresh, config, gate: GateSignedOut(reason));
+      await _use(
+        fresh,
+        config,
+        gate: reason == null ? null : GateSignedOut(reason),
+      );
     } on Object {
       if (ref.mounted) state = const AppState(gate: GateFailed());
     }

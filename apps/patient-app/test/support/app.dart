@@ -19,10 +19,14 @@ import 'store.dart';
 /// A server that answers what the test tells it to.
 class FakeApi implements HttpClientAdapter {
   /// By path; a path without an answer is a 404 as from an older server.
+  /// «POST /path» comes before «/path».
   final answers = <String, (int, Object?)>{};
 
   /// No connection at all.
   bool offline = false;
+
+  /// Holds every answer back until it completes.
+  Completer<void>? hold;
 
   /// Every request, in order.
   final requests = <RequestOptions>[];
@@ -34,6 +38,7 @@ class FakeApi implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    await hold?.future;
     if (offline) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -41,6 +46,7 @@ class FakeApi implements HttpClientAdapter {
       );
     }
     final (status, body) =
+        answers['${options.method} ${options.uri.path}'] ??
         answers[options.uri.path] ??
         (
           404,
@@ -105,15 +111,26 @@ class FakeNetwork implements NetworkChanges {
 
 /// The whole app on a fake phone, server and network, with a real store.
 class TestApp {
-  new({FakePhone? phone, PhoneStore? disk, this.handlers = const {}})
-    : phone = phone ?? FakePhone(),
-      disk = disk ?? PhoneStore();
+  new({
+    FakePhone? phone,
+    PhoneStore? disk,
+    this.handlers,
+    this.signedIn = false,
+  }) : phone = phone ?? FakePhone(),
+       disk = disk ?? PhoneStore() {
+    if (signedIn) this.disk.session.kept = testToken;
+  }
+
+  /// Whether an account is open on the phone from the start.
+  final bool signedIn;
 
   final PhoneStore disk;
   final api = FakeApi();
   final network = FakeNetwork();
   final FakePhone phone;
-  final Map<String, PendingHandler> handlers;
+
+  /// The queue's handlers in place of the app's own.
+  final Map<String, PendingHandler>? handlers;
 
   late final container = ProviderContainer(
     overrides: [
@@ -127,7 +144,9 @@ class TestApp {
       storeOpenerProvider.overrideWithValue(disk.opener),
       networkChangesProvider.overrideWithValue(network),
       nowProvider.overrideWithValue(disk.clock.now),
-      pendingHandlersProvider.overrideWithValue(handlers),
+      sessionKeysProvider.overrideWithValue(disk.session),
+      if (handlers case final handlers?)
+        pendingHandlersProvider.overrideWithValue(handlers),
     ],
   );
 
@@ -179,6 +198,9 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 }
+
+/// The token of a phone that is signed in; plainly no real one.
+final String testToken = 'T' * 43;
 
 /// The path of the app's config.
 const configPath = '/public/app-config';

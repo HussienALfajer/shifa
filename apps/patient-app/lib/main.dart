@@ -6,6 +6,7 @@ import 'package:patient_app/src/app/environment.dart';
 import 'package:patient_app/src/app/patient_app.dart';
 import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/data/session/session_keys.dart';
 import 'package:patient_app/src/data/store/store_key.dart';
 import 'package:patient_app/src/data/store/store_opener.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
       overrides: [
         environmentProvider.overrideWithValue(environment),
         phoneProvider.overrideWithValue(phone),
+        sessionKeysProvider.overrideWithValue(SecureSessionKeys()),
         storeOpenerProvider.overrideWithValue(
           StoreOpener(directory: directory, keys: SecureStoreKeys()),
         ),
