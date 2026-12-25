@@ -57,7 +57,9 @@ Every row of the [contract](../specs/patient-app/A-11b-screen-contract.md) owned
 Each for a rule of this spec, none loosened: `allowed` of an appointment gains `confirm` and `follow` (online booking); a holder's file stays when the phone changes, so those cases use another adult or another given name; an ended link stays on its chart after a merge; the owner is told 404 where the paper is not theirs to take back; the tables of architecture tests, the member's permissions and the merge steps gain the new rows.
 
 ## Evidence
-EVIDENCE
+- PR 357, merged 2026-12-25. CI on its last head `c2cfe2d9` was green in every job: `verify (full)` over all packages, the three API parts, the node packages, UI, Dart, end-to-end journeys, build and boot, the Android app ([run](https://github.com/HussienALfajer/shifa/actions/runs/51754070312)). The local `verify:full` on the same tree was stopped once CI had passed.
+- `reviewer` and `security-reviewer` ran; their findings are fixed, each with a test in `apps/api/test/patient-app` (most in `closures.test.ts`). The fixes themselves, and the new states on the clinics' site, were not reviewed again.
+- Not tried: a push to a real phone (it needs the owner's Firebase project) and a real camera on the check-in code.
 
 ## Notes for the next session
 - **A-11b-05, A-11b-06:** the contracts and the generated Dart client are the source; the push payload is in `apps/api/src/modules/patient-app/` and its test `news.test.ts`.
