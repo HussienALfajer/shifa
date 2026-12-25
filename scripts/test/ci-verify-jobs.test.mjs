@@ -9,11 +9,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
-import { PARTS } from '../lib/verify-steps.mjs';
+import { API_SHARDS, E2E_SHARDS, PARTS, WEB_SHELL_SHARDS } from '../lib/verify-steps.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const ci = parse(readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'));
-const PART_JOBS = ['node', 'api', 'build', 'dart', 'ui', 'e2e'];
+const SHARDED = { api: API_SHARDS, 'web-shell': WEB_SHELL_SHARDS, e2e: E2E_SHARDS };
+const PART_JOBS = ['node', 'api', 'web-shell', 'build', 'dart', 'ui', 'e2e'];
 const CODE_JOBS = ['checks', ...PART_JOBS, 'android'];
 // Jobs that run only pinned tools (never repository or dependency code) or nothing at all.
 const TOOL_JOBS = ['scope', 'caches', 'verify', 'audit', 'secrets', 'workflows'];
@@ -35,23 +36,30 @@ describe('ci.yml verify jobs', () => {
       'build: node scripts/verify.mjs full --part build',
       'checks: node scripts/verify.mjs docs',
       'dart: node scripts/verify.mjs full --part dart',
-      'e2e: node scripts/verify.mjs full --part e2e',
+      'e2e: node scripts/verify.mjs full --part "$PART"',
       'node: node scripts/verify.mjs full --part node',
       'ui: node scripts/verify.mjs full --part ui',
+      'web-shell: node scripts/verify.mjs full --part "$PART"',
     ]);
   });
 
-  // OD-195: the api job runs every api part of verify-steps, one shard per matrix entry.
-  it('the api job runs each api part once through its matrix', () => {
-    const api = ci.jobs.api;
-    assert.deepEqual(api.strategy.matrix.shard, [1, 2, 3]);
-    assert.equal(api.strategy['fail-fast'], false);
-    assert.equal(stepNamed('api', 'verify full --part api').env.PART, 'api-${{ matrix.shard }}');
-    assert.deepEqual(
-      api.strategy.matrix.shard.map((n) => `api-${n}`),
-      PARTS.filter((p) => p.startsWith('api-')),
-    );
-    assert.equal(api.permissions?.contents, 'read');
+  // OD-195, ADR-0066: a sharded job runs every part of its name, one per matrix entry; with the
+  // jobs above, every part of verify-steps runs in exactly one job.
+  it('the sharded jobs run each of their parts once through their matrix', () => {
+    const seen = ['build', 'dart', 'node', 'ui'];
+    for (const [id, shards] of Object.entries(SHARDED)) {
+      const job = ci.jobs[id];
+      const shard = Array.from({ length: shards }, (_, i) => i + 1);
+      assert.deepEqual(job.strategy, { 'fail-fast': false, matrix: { shard } }, id);
+      const step = stepNamed(id, `verify full --part ${id}`);
+      assert.deepEqual(step.env, { PART: `${id}-\${{ matrix.shard }}` }, id);
+      assert.equal(job.name, `verify ${id} (\${{ matrix.shard }}/${shards})`);
+      assert.deepEqual(job.permissions, { contents: 'read' }, id);
+      seen.push(...shard.map((n) => `${id}-${n}`));
+    }
+    assert.deepEqual(seen.sort(), [...PARTS].sort());
+    const matrices = Object.keys(ci.jobs).filter((id) => ci.jobs[id].strategy !== undefined);
+    assert.deepEqual(matrices.sort(), Object.keys(SHARDED).sort());
   });
 
   // Slice 0.4-03: the ui job installs Playwright's Chromium for the browser tests and pulls the
@@ -156,6 +164,7 @@ describe('ci.yml verify jobs', () => {
       'node',
       'scope',
       'ui',
+      'web-shell',
     ]);
     assert.deepEqual(verify.permissions, {});
     assert.equal(verify.steps.length, 1);
@@ -167,6 +176,7 @@ describe('ci.yml verify jobs', () => {
       CHECKS: '${{ needs.checks.result }}',
       NODE: '${{ needs.node.result }}',
       API: '${{ needs.api.result }}',
+      WEB_SHELL: '${{ needs.web-shell.result }}',
       BUILD: '${{ needs.build.result }}',
       DART: '${{ needs.dart.result }}',
       UI: '${{ needs.ui.result }}',
@@ -193,9 +203,9 @@ describe('ci.yml caches (OD-30)', () => {
   // actions/cache (not /restore) saves at the end of the job, after repository code ran.
   const isSave = (s) => /actions\/cache(\/save)?@/.test(s.uses ?? '');
 
-  it('runs on pushes to main only, with exactly these steps in this order', () => {
+  it('runs on every push to main and only there, with exactly these steps in this order', () => {
     const caches = ci.jobs.caches;
-    assert.equal(caches.if, "github.event_name == 'push' && needs.scope.outputs.mode == 'full'");
+    assert.equal(caches.if, "github.event_name == 'push'");
     assert.deepEqual(
       caches.steps.map((s) => s.name ?? s.uses.split('@')[0]),
       [
@@ -322,6 +332,7 @@ describe('verify (full) aggregator script', () => {
   const all = (result) => ({
     NODE: result,
     API: result,
+    WEB_SHELL: result,
     BUILD: result,
     DART: result,
     UI: result,
@@ -339,17 +350,24 @@ describe('verify (full) aggregator script', () => {
     assert.equal(decide({ MODE: 'full', ...push, ...all('success') }), 0);
   });
 
-  it('passes a docs-only pull request whose parts were skipped', { skip }, () => {
+  it('passes a docs-only pull request or push whose parts were skipped', { skip }, () => {
     assert.equal(decide({ MODE: 'docs', ...pr, ...all('skipped') }), 0);
+    assert.equal(decide({ MODE: 'docs', ...push, ...all('skipped') }), 0);
   });
 
   it('fails on any failed, cancelled or wrongly skipped part', { skip }, () => {
-    for (const bad of ['failure', 'cancelled', 'skipped']) {
-      for (const job of ['NODE', 'API', 'BUILD', 'DART', 'UI', 'E2E', 'ANDROID']) {
+    const jobs = Object.keys(all('')).filter((name) => name !== 'ANDROID_WANTED');
+    assert.equal(jobs.length, PART_JOBS.length + 1);
+    for (const job of jobs) {
+      for (const bad of ['failure', 'cancelled', 'skipped', '']) {
         assert.equal(decide({ MODE: 'full', ...pr, ...all('success'), [job]: bad }), 1);
       }
+      for (const bad of ['failure', 'cancelled', 'success']) {
+        assert.equal(decide({ MODE: 'docs', ...push, ...all('skipped'), [job]: bad }), 1);
+      }
     }
-    assert.equal(decide({ MODE: 'docs', ...pr, ...all('skipped'), DART: 'success' }), 1);
+    assert.equal(decide({ MODE: 'docs', ...push, CHECKS: 'failure', ...all('skipped') }), 1);
+    assert.equal(decide({ MODE: 'docs', ...push, CACHES: 'skipped', ...all('skipped') }), 1);
     assert.equal(decide({ MODE: 'full', ...pr, CHECKS: 'failure', ...all('success') }), 1);
     assert.equal(decide({ MODE: 'full', ...pr, SCOPE: 'failure', ...all('success') }), 1);
     assert.equal(decide({ MODE: '', ...pr, ...all('skipped') }), 1);
