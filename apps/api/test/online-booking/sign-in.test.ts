@@ -73,9 +73,8 @@ describe('a first sign-in (criteria 18, 19)', () => {
     expect(await db().$count(patientConsent)).toBe(1);
     // The proof was used: it stays open here, and opens nothing where its cookie was carried.
     expect((await read(b, again)).next).toBe('open');
-    const [proofOnly] = [browser()];
-    for (const [name, value] of b.jar) if (name !== PATIENT_COOKIE) proofOnly?.jar.set(name, value);
-    if (!proofOnly) throw new Error('no browser');
+    const proofOnly = browser();
+    for (const [name, value] of b.jar) if (name !== PATIENT_COOKIE) proofOnly.jar.set(name, value);
     expect(await read(proofOnly, again)).toMatchObject({ state: 'expired', next: null });
     expect(proofOnly.jar.has(PATIENT_COOKIE)).toBe(false);
   });

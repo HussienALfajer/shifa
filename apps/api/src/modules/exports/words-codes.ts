@@ -63,13 +63,6 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     no_show: 'لم يحضر',
     cancelled: 'ملغى',
   },
-  'appointment.source': {
-    phone: 'هاتف',
-    in_person: 'حضورياً',
-    walk_in: 'بلا موعد',
-    web: 'المريض من الموقع',
-    app: 'المريض من التطبيق',
-  },
   'appointment.cancel_reason': {
     patient_request: 'طلب المريض',
     clinic: 'العيادة',

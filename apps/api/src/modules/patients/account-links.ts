@@ -36,6 +36,6 @@ export async function endStrayLinks(
   of: { keep: ChartRow; other: ChartRow; merged: Holder; now: Date },
 ): Promise<void> {
   const { keep, other, merged, now } = of;
-  if (keep.contactPhone !== merged.contactPhone) await endLinks(tx, keep.id, now);
+  if (!sameHolder(keep, merged)) await endLinks(tx, keep.id, now);
   if (!sameHolder(other, merged)) await endLinks(tx, other.id, now);
 }

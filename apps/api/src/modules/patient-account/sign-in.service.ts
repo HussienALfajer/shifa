@@ -60,6 +60,8 @@ export interface SignInStep extends Omit<PatientSignIn, 'hold'> {
   holdId: string | null;
   /** Set when this call opened the account in a browser: the session's cookie. */
   cookie: string | null;
+  /** The account it opened, with the cookie; never in an answer. */
+  accountId: string | null;
 }
 
 /** What a request to go on with a sign-in carries. */
@@ -318,6 +320,7 @@ export class PatientSignIns {
       expiresAt: usableUntil(proof),
       ...nextOf(account?.deletesOn ?? null),
       ...opened,
+      accountId,
     });
   }
 
@@ -362,6 +365,7 @@ export class PatientSignIns {
       deletesOn: null,
       token: null,
       cookie: null,
+      accountId: null,
       ...of,
       expiresAt: of.expiresAt.toISOString(),
       holdId: signIn.holdId,

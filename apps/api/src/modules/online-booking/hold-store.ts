@@ -148,9 +148,13 @@ export function prolongHold(
   });
 }
 
-/** The device has proven a phone: its holds no longer count in the cap. */
-export async function proveHolds(db: PatientDb, deviceHmac: string): Promise<void> {
+/** The device has proven a phone: its holds count as the account's from now on (`askerHmac`). */
+export async function proveHolds(
+  db: PatientDb,
+  deviceHmac: string,
+  askerHmac: string,
+): Promise<void> {
   await db.withDevice(deviceHmac, (tx) =>
-    tx.update(bookingHold).set({ proven: true }).where(isNull(bookingHold.releasedAt)),
+    tx.update(bookingHold).set({ proven: true, askerHmac }).where(isNull(bookingHold.releasedAt)),
   );
 }

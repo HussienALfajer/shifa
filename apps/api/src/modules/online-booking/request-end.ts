@@ -29,7 +29,7 @@ export interface OpenRequest {
 /** The request `id`, both of its rows held; null when no patient ever asked it. */
 export async function lockRequest(tx: Tx, id: string): Promise<OpenRequest | null> {
   const found = await findAppointment(tx, id);
-  if (!found || found.approval === null) return null;
+  if (!found?.approval) return null;
   const original =
     found.moveOfId === null ? null : ((await lockAppointment(tx, found.moveOfId)) ?? null);
   const row = await lockAppointment(tx, id);

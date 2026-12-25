@@ -14,7 +14,7 @@ import { and, asc, eq, inArray, max, notInArray } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { cardsOf } from '../appointments/index.ts';
+import { cardsOf, withDeadlockRetry } from '../appointments/index.ts';
 import {
   chartPair,
   chartViewRow,
@@ -77,7 +77,7 @@ export class SimilarPatients {
   ): Promise<JoinedPatient> {
     const { scope, permissions, principal } = member;
     const { roles } = memberAccessOf(permissions, principal, scope);
-    return this.tenants.run(scope, async (tx) => {
+    const attempt = async (tx: Tx) => {
       const row = await onlineChartOf(tx, patientId, true);
       if (!row) throw new NotFoundException();
       const { commandId, intoPatientId } = input;
@@ -111,7 +111,9 @@ export class SimilarPatients {
         existing.id,
         moved.map((m) => m.id),
       );
-    });
+    };
+    // The patient may be moving one of these at this moment.
+    return withDeadlockRetry(() => this.tenants.run(scope, attempt));
   }
 
   keep(

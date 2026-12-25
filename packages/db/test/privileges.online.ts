@@ -64,7 +64,7 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'id account_id relation birth_date birth_date_estimated',
   ],
   ['shifa_patient', 'patient_account', 'SELECT', 'id phone_e164 earlier_ids'],
-  ['shifa_patient', 'booking_hold', 'UPDATE', 'until proven released_at'],
+  ['shifa_patient', 'booking_hold', 'UPDATE', 'until proven asker_hmac released_at'],
   // Whose, where and when; never the note, nor who booked
   [
     'shifa_patient',

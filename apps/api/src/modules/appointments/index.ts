@@ -3,8 +3,6 @@
 export {
   type AppointmentRow,
   activeByOccurrence,
-  appointmentInRoom,
-  appointmentsInRoom,
   cardsOf,
   findAppointment,
   insertAppointment,
@@ -39,6 +37,7 @@ export {
   freeTimeFacts,
   openQueue,
 } from './free-time-facts.ts';
+export { appointmentInRoom, appointmentsInRoom } from './in-room.ts';
 export {
   hasPassed,
   QUEUE_ACTIONS,

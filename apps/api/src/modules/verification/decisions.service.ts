@@ -250,8 +250,7 @@ export class DecisionsService {
       this.reviews.clinicsOf(id),
       this.reviews.nameOf(principal),
     ]);
-    let again = false;
-    const view = await this.platformDb.withPlatformAdmin(
+    const { view, again } = await this.platformDb.withPlatformAdmin(
       {
         actorId: principal.userId,
         event: `verification.${decision}`,
@@ -264,8 +263,7 @@ export class DecisionsService {
         const held = await reviewedOf(tx, id);
         const { verification } = held;
         if (verification.lastCommandId === commandId) {
-          again = true;
-          return this.reviews.view(tx, held, clinics);
+          return { view: await this.reviews.view(tx, held, clinics), again: true };
         }
         if (!allowed(held)) throw alreadyDecided(verification);
         if (verification.version !== expectVersion) throw new ApiError(409, 'stale');
@@ -291,7 +289,8 @@ export class DecisionsService {
             updatedAt: now,
           })
           .where(eq(doctorVerification.userId, id));
-        return this.reviews.view(tx, await reviewedOf(tx, id), clinics);
+        const done = await this.reviews.view(tx, await reviewedOf(tx, id), clinics);
+        return { view: done, again: false };
       },
     );
     if (!again) await this.bell.decided(id);
