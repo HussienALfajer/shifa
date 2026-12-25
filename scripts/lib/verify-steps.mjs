@@ -34,7 +34,7 @@
  * repository-level steps) the parts cover every full step:
  *   node  — Turborepo typecheck/lint/test of every package outside the pub workspace;
  *   dart  — pub-get, drift and Turborepo typecheck/lint/test of the pub workspace packages;
- *   build — build and the API boot check;
+ *   build — build, the API boot check and the public site's image (Docker);
  *   ui    — the browser checks of packages/ui: component tests, the Storybook test run (axe),
  *           the Storybook build and the screenshot comparison in the pinned image (Docker);
  *   e2e   — the build again (its own job), then the Playwright journeys against the built API,
@@ -74,7 +74,7 @@ export function verifySteps(mode, { affected = [], part, dartPackages = [], e2e 
   if (dartPackages.length === 0) throw new Error('verify: no pub workspace packages to split by');
   const byName = Object.fromEntries(steps.map((s) => [s.name, s]));
   const turbo = byName['typecheck+lint+test'];
-  if (part === 'build') return [byName.build, byName.boot];
+  if (part === 'build') return [byName.build, byName.boot, byName['site-image']];
   if (part === 'e2e') return [byName.build, byName.e2e];
   if (part === 'ui') return UI_STEPS.map((name) => byName[name]);
   if (part === 'node') {
@@ -214,6 +214,15 @@ function allSteps(mode, affected) {
       requires: 'build',
       cmd: 'pnpm',
       args: ['--filter', '@shifa/api', 'run', 'boot-check'],
+    },
+    // Full only (slice A-11a-03): the public site's image, built from that build and run as it
+    // will run (apps/booking-web/scripts/image-check.mjs; needs Docker).
+    {
+      name: 'site-image',
+      full: true,
+      requires: 'build',
+      cmd: 'pnpm',
+      args: ['--filter', '@shifa/booking-web', 'run', 'image-check'],
     },
     // Full only (slice 0.4-03): packages/ui in Chromium. Each waits for the one before, so two
     // browsers and two Vite servers never compete for the machine; the screenshots compare the

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Scheduling" height=300 subtitle="Chosen, holiday, full · light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); width: 680px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light"></section>
+  <section class="panel" data-theme="dark"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    window.Shifa.mount(panel, 'BookingDays', {
+      defaultValue: '2026-12-26',
+      days: [
+        { date: '2026-12-24', weekday: 'الخميس', day: '24', free: '9 أوقات' },
+        { date: '2026-12-25', weekday: 'الجمعة', day: '25', closed: 'holiday' },
+        { date: '2026-12-26', weekday: 'السبت', day: '26', free: '12 وقتًا' },
+        { date: '2026-12-27', weekday: 'الأحد', day: '27', free: '3 أوقات' },
+        { date: '2026-12-28', weekday: 'الاثنين', day: '28', free: 'وقت واحد' },
+        { date: '2026-12-29', weekday: 'الثلاثاء', day: '29', closed: 'full' },
+        { date: '2026-12-30', weekday: 'الأربعاء', day: '30', free: 'وقتان' }
+      ]
+    });
+  });
+</script>
+</body>
+</html>

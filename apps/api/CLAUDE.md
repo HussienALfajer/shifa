@@ -5,7 +5,7 @@ NestJS 12 on Fastify, one modular monolith (ADR-0003). Rules for code here: `.cl
 ## Layout
 - `src/main.ts` boots.
 - `src/app.ts` adapter (body limit 1 MB, request timeout 30 s, `trustProxy` off, request ids, routing errors → envelope), global filter, hooks. Tests use the same `createAdapter()` + `configureApp()`.
-- `src/config/env.ts` Zod config (`.env.example`): `DATABASE_URL`, `API_*`, `LOG_LEVEL`, `OTEL_*`, `SENTRY_*`, `NODE_ENV`; `whatsapp.ts`: `WHATSAPP_*`; `loadIdentityConfig()`: `DATABASE_URL_AUTH|PLATFORM`, `BETTER_AUTH_SECRET`, `AUTH_HMAC_KEY`, `CLINIC_WEB_URL`. Errors name keys.
+- `src/config/env.ts` Zod config (`.env.example`): `DATABASE_URL`, `API_*`, `LOG_LEVEL`, `OTEL_*`, `SENTRY_*`, `BOOKING_WEB_URL`; `whatsapp.ts`: `WHATSAPP_*`; `loadIdentityConfig()`: `DATABASE_URL_AUTH|PLATFORM`, `BETTER_AUTH_SECRET`, `AUTH_HMAC_KEY`, `CLINIC_WEB_URL`. Errors name keys.
 - `src/platform/` database module (`SHIFA_DB` token, pool closed at shutdown), logging, errors.
 - `src/modules/<context>/` others import only its `index.ts`. `src/platform/` and `src/access/` never import a module (lint `shifa/module-boundaries`; silencing it fails a test).
 
@@ -30,7 +30,7 @@ NestJS 12 on Fastify, one modular monolith (ADR-0003). Rules for code here: `.cl
 
 ## Commands
 - `pnpm --filter @shifa/api test` (Docker for the `db` project), `build` (tsdown → `dist/main.js`), `boot-check` (after `build`; also in `verify:full`).
-- Locally: `pnpm start` (`.env.example`).
+- Locally: `pnpm start`.
 
 ## Build
 Decorators need metadata (no Node type stripping), so tsdown bundles `src/` and `@shifa/*`; npm packages stay external and must be in this package's `dependencies` (hence `pg`).

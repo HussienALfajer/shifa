@@ -217,9 +217,13 @@ export function a05dApi(role: A05dRole = 'owner'): FakeApi {
 
 let current: Rendered | undefined;
 
-export async function openPage(api: FakeApi, path: string): Promise<HTMLElement> {
+export async function openPage(
+  api: FakeApi,
+  path: string,
+  app: 'clinic' | 'admin' = 'clinic',
+): Promise<HTMLElement> {
   onlineManager.setOnline(true);
-  current = await renderShell('clinic', api, path);
+  current = await renderShell(app, api, path);
   await flush(150);
   return document.body;
 }

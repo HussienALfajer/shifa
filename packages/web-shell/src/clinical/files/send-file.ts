@@ -67,7 +67,7 @@ interface Answer<T> {
   response: Response;
 }
 
-type Asked<T> =
+export type Asked<T> =
   | { ok: true; data: T }
   /** The server no longer has this upload. */
   | { ok: false; gone: true }
@@ -78,7 +78,10 @@ function retryAfter(response: Response): number | null {
   return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 3600) * 1000 : null;
 }
 
-async function ask<T>(send: () => Promise<Answer<T>>, signal: AbortSignal): Promise<Asked<T>> {
+export async function ask<T>(
+  send: () => Promise<Answer<T>>,
+  signal: AbortSignal,
+): Promise<Asked<T>> {
   const no = (outcome: SendOutcome, facts: ErrorFacts | null = null) =>
     ({ ok: false, gone: false, facts, outcome }) as const;
   const stopped = () => signal.aborted;
@@ -104,7 +107,7 @@ async function ask<T>(send: () => Promise<Answer<T>>, signal: AbortSignal): Prom
 }
 
 /** For the answers about one upload: 404 and 410 say that it is no more. */
-async function askUpload<T>(
+export async function askUpload<T>(
   send: () => Promise<Answer<T>>,
   signal: AbortSignal,
 ): Promise<Asked<T>> {
@@ -152,18 +155,16 @@ const sendChunk = (api: Api, upload: Upload, offset: number, file: Blob, signal:
     signal,
   );
 
-/** Sends what is missing; null once every byte is confirmed. */
-async function sendChunks(
-  api: Api,
-  upload: Upload,
-  file: FileToSend,
-  hooks: SendHooks,
-  signal: AbortSignal,
+/** Sends what is missing with `chunk`; null once every byte is confirmed. */
+export async function sendChunks(
+  upload: Pick<Upload, 'offset' | 'size'>,
+  chunk: (offset: number) => Promise<Asked<{ offset: number }>>,
+  onOffset: SendHooks['onOffset'],
 ): Promise<SendOutcome | 'gone' | null> {
   let { offset } = upload;
   let stuck = 0;
   while (offset < upload.size) {
-    const asked = await sendChunk(api, upload, offset, file.blob, signal);
+    const asked = await chunk(offset);
     let next: number;
     if (asked.ok) next = asked.data.offset;
     else if (asked.gone) return 'gone';
@@ -174,7 +175,7 @@ async function sendChunks(
     stuck = next > offset ? 0 : stuck + 1;
     if (stuck >= STUCK) return { kind: 'later', afterMs: null };
     offset = next;
-    hooks.onOffset(offset, false);
+    onOffset(offset, false);
   }
   return null;
 }
@@ -212,7 +213,13 @@ export async function sendFile(
       upload = found.data;
       hooks.onOffset(upload.offset, upload.offset > 0);
     }
-    const cut = await sendChunks(api, upload, file, hooks, signal);
+    const cut = await sendChunks(
+      upload,
+      (offset) => sendChunk(api, upload, offset, file.blob, signal),
+      (offset, resumed) => {
+        hooks.onOffset(offset, resumed);
+      },
+    );
     if (cut !== null && cut !== 'gone') return cut;
     if (cut === null) {
       const { uploadId: id } = upload;

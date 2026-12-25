@@ -28,6 +28,7 @@ import { dayDate } from '../auth/dates.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { useShell } from '../providers.tsx';
 import { useText } from '../text.ts';
+import { PublicAddressCard } from './address-card.tsx';
 import { AdminFrame } from './admin-frame.tsx';
 import { ButtonLink } from './button-link.tsx';
 import {
@@ -227,6 +228,7 @@ export function ClinicPage() {
           <div className="grid max-w-(--shifa-width-140) gap-5">
             <SubscriptionCard clinic={clinic} />
             <OwnerCard clinic={clinic} />
+            <PublicAddressCard clinic={clinic} />
           </div>
         </TabPanel>
         <TabPanel value="limits">

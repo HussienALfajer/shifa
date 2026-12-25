@@ -17,10 +17,11 @@ import {
   toWesternDigits,
   useToast,
 } from '@shifa/ui';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { SchedulingFrame, type SchedulingPlace } from '../../scheduling/frame.tsx';
+import { useVoiceText } from '../../voice/text.ts';
 import { soundTestToast, useHasVoice, useTesting } from '../screen-sound.tsx';
 import { useQueueText } from '../text.ts';
 import { AddScreenDialog } from './add-screen.tsx';
@@ -80,6 +81,7 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
   const [revoked, setRevoked] = useState<string | null>(null);
   const readOnly = access.readOnly;
   const words = useQueueText();
+  const voiceText = useVoiceText();
   const testing = useTesting();
   const hasVoice = useHasVoice(
     tenantId,
@@ -203,6 +205,11 @@ function ScreensBody({ place, adding }: { place: SchedulingPlace; adding: boolea
     <div className="flex flex-col gap-4">
       {!readOnly && list.data !== undefined && list.data.length > 0 && (
         <div className="flex justify-end">{addButton}</div>
+      )}
+      {hasVoice && (
+        <Link to="/settings/voice" className="self-start text-data font-medium text-brand-primary">
+          {voiceText('settingsLink')}
+        </Link>
       )}
       <Callout data-testid="screens-tier1" tone="info">
         {text('tier1Note')}

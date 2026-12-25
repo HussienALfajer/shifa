@@ -35,9 +35,21 @@ const LONGER: readonly { path: RegExp; answer: number; whole: number }[] = [
   { path: /^\/offline\/commands$/, answer: UPLOAD_MS, whole: WHOLE_MS },
   // A file's chunk, and its commit (A-07-14).
   { path: /^\/files\/uploads\/[^/]+\/(?:chunks\/\d+|commit)$/, answer: CHUNK_MS, whole: CHUNK_MS },
+  // The same of a doctor's paper (A-11a-03).
+  {
+    path: /^\/me\/verification\/papers\/[^/]+\/(?:chunks\/\d+|commit)$/,
+    answer: CHUNK_MS,
+    whole: CHUNK_MS,
+  },
   { path: /^\/files\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
   // A range of an export's part (A-12-06).
   { path: /^\/clinic\/exports\/content\/[^/]+$/, answer: ANSWER_MS, whole: FILE_MS },
+  // A voice pack's chunk, and its commit, which unpacks it (A-10-05).
+  {
+    path: /^\/platform\/voice-packs\/uploads\/[^/]+\/(?:chunks\/\d+|commit)$/,
+    answer: CHUNK_MS,
+    whole: CHUNK_MS,
+  },
 ];
 const USUAL = { answer: ANSWER_MS, whole: WHOLE_MS };
 

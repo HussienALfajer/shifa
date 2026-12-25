@@ -36,6 +36,8 @@ describe('«دوري»', () => {
     await open(calledCard({ state: 'heard' }));
     expect(page().textContent).toContain('سُمع النداء 10:31');
     expect(document.querySelector('[data-slot="call-confirm"]')).toBeNull();
+    // Their own calls, one press away (A-10-05).
+    expect(one('a[href^="/queue/calls"]').getAttribute('href')).toContain('from=mine&doctor=');
   });
 
   it('heard after a recall', async () => {
@@ -80,6 +82,7 @@ describe('«الشاشات»', () => {
       lastCall: { number: 12, label: 'العيادة 3', at: at('10:31'), result },
     });
     expect(card().textContent).toContain('12 إلى العيادة 3، 10:31 · سُمع');
+    expect(document.body.textContent).toContain('إعدادات الصوت');
     expect(card().textContent).toContain('كاملة');
     api.answers[TEST] = () => new Response(null, { status: 202 });
     await click(buttonNamed(card(), 'اختبار الصوت'));
@@ -117,6 +120,7 @@ describe('«الشاشات»', () => {
     expect(card().querySelector('[data-slot="sound-state"]')).toBeNull();
     expect(hasButton(card(), 'اختبار الصوت')).toBe(false);
     expect(card().textContent).not.toContain('لا تأكيد');
+    expect(document.body.textContent).not.toContain('إعدادات الصوت');
   });
 
   it('a screen that never said how it sounds', async () => {

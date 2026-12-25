@@ -16,6 +16,8 @@ export type {
   PatientsKey,
   PrescriptionsKey,
   PrintingKey,
+  PublicPageKey,
+  PublicSiteKey,
   QueueKey,
   QueueSetupKey,
   ReportingKey,
@@ -23,6 +25,9 @@ export type {
   SchedulingKey,
   StatementsKey,
   TemplatesKey,
+  VerificationKey,
+  VoiceKey,
+  VoicePacksKey,
   WaitingRoomKey,
 } from '../generated/keys.ts';
 export {

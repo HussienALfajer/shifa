@@ -26,6 +26,7 @@ import {
   useRefetchOnSignal,
   useShellRealtimeToken,
 } from '../../realtime/index.ts';
+import { useVoiceText } from '../../voice/text.ts';
 import { useWakeLock } from '../../wake-lock.ts';
 import type { QueueCard } from '../data.ts';
 import { type Ask, BoardDialog } from '../dialogs.tsx';
@@ -98,6 +99,7 @@ function Loading() {
 function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: string | null }) {
   const text = useMyQueueText();
   const words = useQueueText();
+  const voiceText = useVoiceText();
   const queryClient = useQueryClient();
   const writes = opensVisits(useSignedIn());
   const key = useMemo(() => mineKey(tenantId, branchId), [tenantId, branchId]);
@@ -155,6 +157,15 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
           <h1 className="m-0 text-heading-md leading-heading font-semibold">{text('title')}</h1>
           <p className="m-0 text-data leading-body text-text-muted">{sub}</p>
         </div>
+        {card && (
+          <Link
+            to="/queue/calls"
+            search={{ from: 'mine', doctor: card.doctor.memberId }}
+            className={'self-center text-data font-medium text-brand-primary'}
+          >
+            {voiceText('logMineTitle')}
+          </Link>
+        )}
         {delay}
       </div>
     </>

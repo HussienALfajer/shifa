@@ -107,6 +107,23 @@ describe('loadConfig', () => {
     }
   });
 
+  it('takes the public site’s origin, over https once deployed (A-11a-03)', () => {
+    const load = (extra: Record<string, string>) => loadConfig({ DATABASE_URL: URL_OK, ...extra });
+    expect(load({}).bookingWebUrl).toBeUndefined();
+    const site = 'https://shifa.invalid';
+    expect(load({ BOOKING_WEB_URL: site }).bookingWebUrl).toBe(site);
+    for (const extra of [
+      { BOOKING_WEB_URL: 'shifa.invalid' },
+      { BOOKING_WEB_URL: `${site}/clinics` },
+      { DEPLOYMENT_ENVIRONMENT: 'production' },
+      { DEPLOYMENT_ENVIRONMENT: 'staging', BOOKING_WEB_URL: 'http://shifa.invalid' },
+    ]) {
+      expect(errorOf(() => load(extra)).message).toBe(
+        'missing or invalid configuration: BOOKING_WEB_URL',
+      );
+    }
+  });
+
   it('rejects an unknown API_* key (a typo would otherwise be ignored)', () => {
     const err = errorOf(() => loadConfig({ DATABASE_URL: URL_OK, API_PROT: '8080' }));
     expect(err.message).toContain('API_PROT');

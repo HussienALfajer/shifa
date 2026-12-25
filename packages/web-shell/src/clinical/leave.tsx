@@ -5,24 +5,41 @@ import { useBlocker } from '@tanstack/react-router';
 import { useSetupText } from './setup/text.ts';
 
 export function Leave({ dirty }: { dirty: boolean }) {
-  const text = useSetupText();
   const blocker = useBlocker({
     shouldBlockFn: ({ next }) => dirty && next.pathname !== '/sign-in',
     enableBeforeUnload: () => dirty,
     withResolver: true,
   });
   return (
-    <AlertDialog
+    <AskLeave
       open={blocker.status === 'blocked'}
+      onStay={() => blocker.reset?.()}
+      onGo={() => blocker.proceed?.()}
+    />
+  );
+}
+
+/** The question itself, for a change that is not of the page: another branch chosen. */
+export function AskLeave({
+  open: asked,
+  onStay,
+  onGo,
+}: {
+  open: boolean;
+  onStay: () => void;
+  onGo: () => void;
+}) {
+  const text = useSetupText();
+  return (
+    <AlertDialog
+      open={asked}
       onOpenChange={(open) => {
-        if (!open) blocker.reset?.();
+        if (!open) onStay();
       }}
     >
       <AlertDialogContent tone="danger" title={text('leaveTitle')} description={text('leaveText')}>
         <AlertDialogCancel>{text('leaveStay')}</AlertDialogCancel>
-        <AlertDialogAction onAction={() => blocker.proceed?.()}>
-          {text('leaveGo')}
-        </AlertDialogAction>
+        <AlertDialogAction onAction={onGo}>{text('leaveGo')}</AlertDialogAction>
       </AlertDialogContent>
     </AlertDialog>
   );

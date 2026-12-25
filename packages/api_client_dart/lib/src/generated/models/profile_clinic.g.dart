@@ -16,6 +16,7 @@ ProfileClinic _$ProfileClinicFromJson(Map<String, dynamic> json) =>
       listing: Listing.fromJson(json['listing'] as Map<String, dynamic>),
       name: json['name'] as String,
       onlineBookings: (json['onlineBookings'] as num).toInt(),
+      page: json['page'] as String?,
     );
 
 Map<String, dynamic> _$ProfileClinicToJson(ProfileClinic instance) =>
@@ -26,4 +27,5 @@ Map<String, dynamic> _$ProfileClinicToJson(ProfileClinic instance) =>
       'listing': instance.listing,
       'name': instance.name,
       'onlineBookings': instance.onlineBookings,
+      'page': instance.page,
     };

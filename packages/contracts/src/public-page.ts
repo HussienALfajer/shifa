@@ -8,7 +8,13 @@ import { PublicPageCheck } from './error-shapes.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { BillingCurrency, MinorUnits } from './money-shapes.ts';
 import { Fee, Listing, MedicalSpecialty } from './public-shapes.ts';
-import { AddressProblem, PUBLIC_RULES, publicText, TypedAddress } from './public-text.ts';
+import {
+  AddressProblem,
+  PUBLIC_RULES,
+  PublicSiteOrigin,
+  publicText,
+  TypedAddress,
+} from './public-text.ts';
 
 const Stamp = z.iso.datetime();
 const command = { commandId: z.uuid(), expectVersion: z.int().min(0) };
@@ -66,6 +72,8 @@ export const PublicPage = z
   .object({
     state: PublicPageState,
     address: z.string().nullable(),
+    /** The origin the address goes in front of (`publicPageUrl`). */
+    site: PublicSiteOrigin,
     movedFrom: MovedFrom.nullable(),
     checks: z.array(PublicPageCheck),
     doctors: z.array(PublicPageDoctor),
@@ -120,6 +128,7 @@ export const PosterDoctor = z
 export const PublicPoster = z
   .object({
     address: z.string(),
+    site: PublicSiteOrigin,
     clinicName: z.string(),
     phone: z.string().nullable(),
     doctors: z.array(PosterDoctor),
@@ -218,6 +227,8 @@ export const ProfileClinic = z
     agreed: z.boolean(),
     listing: Listing,
     hiddenByClinic: HiddenParts,
+    /** The doctor's page there, while listed. */
+    page: z.string().nullable(),
     /** 0 until A-11a-04. */
     onlineBookings: z.int().min(0),
   })

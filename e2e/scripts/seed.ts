@@ -145,8 +145,11 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // twenty-seventh's owner reads the month's money and takes it as a file, and its reception logs
     // a call about an installment (A-12-05, clinic-web-a12-reports.spec.ts). The
     // twenty-eighth calls by voice (A-10-04, clinic-web-a10-voice.spec.ts). The twenty-ninth links
-    // its WhatsApp, and a member's password is forgotten (A-09-05, clinic-web-a09-messages.spec.ts). In the
-    // last two (A-12-06) the owner approves a doctor's month and pays it
+    // its WhatsApp, and a member's password is forgotten (A-09-05, clinic-web-a09-messages.spec.ts).
+    // The thirtieth has the public page: its doctor is verified, its owner publishes, a stranger
+    // reads (A-11a-03, public-site-a11.spec.ts).
+    // The thirty-first's owner sets what the voice says (A-10-05, clinic-web-a10-settings.spec.ts).
+    // In the last two (A-12-06) the owner approves a doctor's month and pays it
     // (clinic-web-a12-statements.spec.ts), and takes the clinic's data, then again once it is
     // suspended (clinic-web-a12-export.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
@@ -171,6 +174,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات أرقام العيادة': 'multi_doctor',
       'عيادة رحلات النداء الصوتي': 'multi_doctor',
       [MESSAGING_CLINIC]: 'multi_doctor',
+      'عيادة رحلات الصفحة العامة': 'multi_doctor',
+      'عيادة رحلات إعدادات الصوت': 'multi_doctor',
       'عيادة رحلات الكشوف': 'multi_doctor',
       'عيادة رحلات التصدير': 'multi_doctor',
     };
@@ -204,6 +209,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات أرقام العيادة',
       'عيادة رحلات النداء الصوتي',
       MESSAGING_CLINIC,
+      'عيادة رحلات الصفحة العامة',
+      'عيادة رحلات إعدادات الصوت',
       'عيادة رحلات الكشوف',
       'عيادة رحلات التصدير',
     ]) {
@@ -238,6 +245,27 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const messagingToken = new URL(messaging.setupUrl).hash.slice(1);
+    // The A-11a-03 journey's super admin: verifies a doctor, then moves the clinic's address.
+    const verifyPhone = generatePhone(random, 'SY');
+    const verifyAdmin = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: verifyPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const verifyToken = new URL(verifyAdmin.setupUrl).hash.slice(1);
+    // The A-10-05 journeys' super admin: uploads, hears and publishes a voice pack. Made last, so
+    // the phones of everyone before stay as they were.
+    const packsPhone = generatePhone(random, 'SY');
+    const packs = await seedSuperAdmin({
+      authDb,
+      platformDb,
+      phone: packsPhone,
+      name: person(),
+      clinicWebUrl: urls.clinicWebUrl,
+    });
+    const packsToken = new URL(packs.setupUrl).hash.slice(1);
     // The A-12-06 export journey's super admin: suspends that journey's clinic.
     const exportPhone = generatePhone(random, 'SY');
     const exportAdmin = await seedSuperAdmin({
@@ -259,6 +287,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       consoleAdmin: { phone: consolePhone, token: consoleToken },
       clinicWebAdmin: { phone: clinicWebPhone, token: clinicWebToken },
       voiceAdmin: { phone: voicePhone, token: new URL(voiceAdmin.setupUrl).hash.slice(1) },
+      verifyAdmin: { phone: verifyPhone, token: verifyToken },
+      packsAdmin: { phone: packsPhone, token: packsToken },
       clinics,
     };
   } finally {

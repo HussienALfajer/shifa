@@ -656,6 +656,14 @@ Non-blocking findings from reviews and small follow-ups. Each item names its sou
 - **An appointment opened from a report's rows** finds its branch by name (security review): a branch archived or named as another falls back to the session's. Put the branch id in the row's link.
 - **Prints of papers and tickets** (`papers/`, `tickets/`) check who asked before the layout, not after it: pass `stillHere` to `printHtml` there too, and give `printPage` the same.
 
+## From slice A-11a-03 (the public site and verification)
+- **One limit for every visitor** (launch gate, security review): behind the site's server and a proxy, all visitors share the 240 reads and 60 misses a minute of `public-limits.ts`. The site passes `x-forwarded-for` on; the outermost proxy must overwrite that header before the API trusts it ([public-site](process/public-site.md)). Part of "The public read behind the reverse proxy" above.
+- **A stopped doctor has no way to write to us on the page:** the text says to write to Shifa's team; add the platform's `supportPhone` when A-11b-04 brings it.
+- **The poster says «احجز»** while booking arrives with A-11a-05. No clinic is deployed before it; if one is, change the poster's words first.
+- **The verification queue does not name the paper that was sent anew** (critic): `VerificationItem` has no kind of paper; the request itself names it. Add it if the queue grows.
+- **Two colours for one doctor:** `Avatar` colours by its own key and `Portrait` by the name, so the same doctor can have another colour on the public page than on clinic web.
+- **Undefined widths** (`--shifa-width-32`, `-40`, `-72`) in the pages of working hours (`scheduling/hours/`, A-04): the browser ignores them. Use widths the tokens have, against the drawing.
+
 ## From slice A-12-06 (statements and the full export)
 - **A suspended clinic's session names no clinic** (security review): with two suspended clinics, a tab left on the first acts on the one the session went to. Deleting says it was not found; starting would export the other. Let the session's answer name the clinic.
 - **A long download and the automatic sign-out:** reading a part does not count as activity, so an unattended download stops with the session. The page says so; decide whether a running download may hold the session.

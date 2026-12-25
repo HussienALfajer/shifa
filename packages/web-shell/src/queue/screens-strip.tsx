@@ -6,8 +6,11 @@
 // held to their own queue, «اختبار الشاشة» only shows «اختبار». «اكتم الصوت» silences them all.
 import type { SoundReport } from '@shifa/contracts';
 import { Badge, type BadgeTone, Button, cn, Icon } from '@shifa/ui';
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { useSignedIn } from '../account/data.ts';
 import { wallClock } from '../appointments/time.ts';
+import { useVoiceText } from '../voice/text.ts';
 import { openLocalScreen, postLocalScreenTest } from '../waiting/local-screen.tsx';
 import { QUEUE_LIMITS, type QueueScreen, type QueueToday } from './data.ts';
 import type { Mute } from './mute.tsx';
@@ -28,6 +31,7 @@ const TONE: Record<QueueScreen['status'], BadgeTone> = {
 };
 /** The reception's window, where a screen's id is asked for. */
 const WINDOW = 'window';
+const LINK = 'font-medium text-brand-primary';
 
 function Cell({
   name,
@@ -98,6 +102,8 @@ export function ScreensStrip({
   online,
 }: ScreensStripProps) {
   const { text, writes, toast } = board;
+  const voiceText = useVoiceText();
+  const setsVoice = useSignedIn()?.permissions.includes('queue.setup.manage') === true;
   const testing = useTesting();
   const { screens, timeZone: zone, voice } = day;
   const speaking = voice.enabled && online;
@@ -354,6 +360,16 @@ export function ScreensStrip({
           {text(online ? 'noScreens' : 'screensOffline')}
         </p>
       )}
+      <nav aria-label={voiceText('links')} className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link to="/queue/calls" className={LINK}>
+          {voiceText('logTitle')}
+        </Link>
+        {hasVoice && setsVoice && (
+          <Link to="/settings/voice" className={LINK}>
+            {voiceText('settingsLink')}
+          </Link>
+        )}
+      </nav>
     </section>
   );
 }

@@ -29,6 +29,7 @@ import { useMessagingText } from '../messaging/text.ts';
 import { VerifyDialog } from '../messaging/verify-dialog.tsx';
 import { nationalPhone } from '../patients/format.ts';
 import { useText } from '../text.ts';
+import { AccountChips } from '../verification/frame.tsx';
 import { AppFrame } from './app-frame.tsx';
 import { isOwner, profileKey, useActiveClinic, useProfile, useSignedIn } from './data.ts';
 import { DevicesCard } from './devices-card.tsx';
@@ -180,6 +181,7 @@ export function AccountPage() {
   if (isSupport(useSignedIn())) return <Navigate to="/" replace />;
   return (
     <AppFrame current="account" title={text('accountTitle')} description={text('accountText')}>
+      <AccountChips current="me" />
       {note && (
         <div className="flex items-start gap-2">
           <Callout

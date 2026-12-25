@@ -90,8 +90,8 @@ describe('choosing the address (criterion 7)', () => {
 
 describe('the platform changes it (criterion 44)', () => {
   it('needs a reason, a new address and the version read', async () => {
-    const { version } = await addressNow();
-    expect(version).toBe(1);
+    const { version, site } = await addressNow();
+    expect([version, site]).toEqual([1, 'http://localhost:5175']);
     expect((await move({ ...command(1), address: SECOND })).statusCode).toBe(400);
     const reason = 'طلب المالك اسمًا أقصر';
     expect(reasonOf(await move({ ...command(1), address: FIRST, reason }))).toEqual([
@@ -221,6 +221,7 @@ describe('visits and the poster (criteria 13, 61)', () => {
     const poster = await get(w.app, '/public-page/poster', w.owner);
     expect(poster.json()).toEqual({
       address: FIRST,
+      site: 'http://localhost:5175',
       clinicName: expect.any(String) as string,
       phone: '+963940044111',
       doctors: [{ slug: 'dr-1', name: 'سامر الحلبي', specialty: 'dental' }],

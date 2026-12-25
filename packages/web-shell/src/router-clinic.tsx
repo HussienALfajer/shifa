@@ -35,6 +35,9 @@ export interface ClinicPages {
   queueSettings?: ComponentType;
   queueScreens?: ComponentType;
   queueScreenAdd?: ComponentType;
+  /** «الصوت» (A-10-05, `queue.setup.manage`) and «سجل النداءات» (`queue.view`). */
+  voiceSettings?: ComponentType;
+  callLog?: ComponentType;
   /** «العمل دون اتصال»: what works offline, the pending changes, the storage (A-05-13). */
   queueOffline?: ComponentType;
   /** «الحسابات» and «أسعار الصرف» (A-06-10, `billing.view`; the rates for their key). */
@@ -69,6 +72,14 @@ export interface ClinicPages {
   myPrint?: ComponentType;
   /** «أوراق اليوم» (A-08-08, `clinical.documents.print`). */
   papers?: ComponentType;
+  /** «الصفحة العامة», «الملصق», «الحجز عبر الإنترنت» and what patients see of a branch (A-11a-03). */
+  publicPage?: ComponentType;
+  poster?: ComponentType;
+  onlineBooking?: ComponentType;
+  branchPlace?: ComponentType;
+  /** A doctor's «توثيق حسابي» and «ظهوري للمرضى» (A-11a-03). */
+  verification?: ComponentType;
+  myPublicProfile?: ComponentType;
   /** «التقارير», one report, and «ملفاتي» (A-12-05; any report's key, `reports.export`). */
   reportsHome?: ComponentType;
   reportFiles?: ComponentType;
@@ -112,6 +123,8 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/queue', 'queueSettings'],
   ['/settings/screens', 'queueScreens'],
   ['/settings/screens/add', 'queueScreenAdd'],
+  ['/settings/voice', 'voiceSettings'],
+  ['/queue/calls', 'callLog'],
   ['/queue/offline', 'queueOffline'],
   ['/billing', 'billingHome'],
   ['/billing/rates', 'billingRates'],
@@ -131,6 +144,12 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/settings/print', 'branding'],
   ['/account/print', 'myPrint'],
   ['/papers', 'papers'],
+  ['/settings/public-page', 'publicPage'],
+  ['/settings/poster', 'poster'],
+  ['/settings/online-booking', 'onlineBooking'],
+  ['/branches/$id/place', 'branchPlace'],
+  ['/account/verification', 'verification'],
+  ['/account/public-profile', 'myPublicProfile'],
   ['/reports', 'reportsHome'],
   ['/reports/files', 'reportFiles'],
   ['/reports/statements', 'statements'],

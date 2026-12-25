@@ -33,6 +33,7 @@ describe('telemetry configuration', () => {
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318',
       OTEL_TRACES_SAMPLER_ARG: '0.25',
       DEPLOYMENT_ENVIRONMENT: 'staging',
+      BOOKING_WEB_URL: 'https://shifa.invalid',
     });
     expect(config.telemetry).toEqual({
       endpoint: 'http://127.0.0.1:4318',

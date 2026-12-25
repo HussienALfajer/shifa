@@ -9,6 +9,7 @@ import {
   type DoctorPublicProfile,
   type ProfileClinic,
   PUBLIC_RULES,
+  publicPageUrl,
   type SaveProfileTextRequest,
 } from '@shifa/contracts';
 import { type AuditEventName, auditEvent, doctorPhoto, doctorProfile, type Tx } from '@shifa/db';
@@ -20,9 +21,12 @@ import { ApiError } from '../../platform/errors.ts';
 import { IMAGE_OPTIONS, inspect, sniff, Turns } from '../files/index.ts';
 import { type DoctorClinic, DoctorClinics } from '../identity/index.ts';
 import { PublishedCopies } from './copies.service.ts';
+import { doctorSlug } from './copy.ts';
 import { clinicFacts, type ProfileRow } from './facts.ts';
 import { listingOf } from './listing.ts';
+import { addressesOf } from './owner-page.service.ts';
 import { type Command, lockPage, saveListing } from './page-store.ts';
+import { BOOKING_WEB_URL } from './site-origin.ts';
 
 /** The side of the square kept, twice what the page shows. */
 const PHOTO_PX = 640;
@@ -38,6 +42,7 @@ export class MyProfileService {
     @Inject(DoctorClinics) private readonly doctorClinics: DoctorClinics,
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(BOOKING_WEB_URL) private readonly site: string,
   ) {}
 
   async read(scope: RequestScope): Promise<DoctorPublicProfile> {
@@ -65,18 +70,25 @@ export class MyProfileService {
   async #clinic(userId: string, { clinicId, name }: DoctorClinic): Promise<ProfileClinic[]> {
     const scope = publicScope({ tenantId: clinicId, userId });
     const entitled = await this.copies.entitled(scope);
-    const facts = await this.tenants.run(scope, (tx) =>
-      clinicFacts(tx, this.clock.now(), entitled),
-    );
+    const { facts, address } = await this.tenants.run(scope, async (tx) => {
+      const now = this.clock.now();
+      const { current } = await addressesOf(tx, clinicId, now);
+      return { facts: await clinicFacts(tx, now, entitled), address: current };
+    });
     const me = facts.doctors.find((d) => d.userId === userId);
     if (!me) return [];
+    const listing = listingOf(facts, me);
     return [
       {
         clinicId,
         name,
         agreed: me.row?.agreed ?? false,
-        listing: listingOf(facts, me),
+        listing,
         hiddenByClinic: { photo: me.row?.hidePhoto ?? false, text: me.row?.hideText ?? false },
+        page:
+          listing.listed && me.row && address !== null
+            ? publicPageUrl(this.site, address, doctorSlug(me.row.number))
+            : null,
         onlineBookings: 0,
       },
     ];

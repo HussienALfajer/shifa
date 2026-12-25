@@ -249,3 +249,14 @@ describe('who may do what', () => {
     expect(strip().querySelector('[data-slot="sound-state"]')).not.toBeNull();
   });
 });
+
+describe('the ways to the log and the settings (A-10-05)', () => {
+  const links = () => [...strip().querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+  it('the owner is taken to both, reception to the log only', async () => {
+    await open({}, 'owner');
+    expect(links()).toEqual(['/queue/calls', '/settings/voice']);
+    await closeBoard();
+    await open();
+    expect(links()).toEqual(['/queue/calls']);
+  });
+});

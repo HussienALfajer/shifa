@@ -16,6 +16,7 @@ import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
+import { type AdminPages, adminRoutes } from './router-admin.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   closeOfflineStores,
@@ -35,7 +36,7 @@ export type { ShellApp } from './guard.ts';
 /** A page: a function component without props (the router's route component). */
 type ComponentType = () => ReactNode;
 
-export interface ShellPages extends ClinicPages {
+export interface ShellPages extends ClinicPages, AdminPages {
   signIn: ComponentType;
   mfa: ComponentType;
   home: ComponentType;
@@ -52,18 +53,6 @@ export interface ShellPages extends ClinicPages {
   /** Clinic web only: the support hand-off (`/support#<token>`) and its ended page (A-02-10). */
   supportHandoff?: ComponentType;
   supportEnded?: ComponentType;
-  /** Admin web only: the clinics list (its home), «إنشاء عيادة» and a clinic (A-01-10 checkpoint 3). */
-  clinics?: ComponentType;
-  createClinic?: ComponentType;
-  clinic?: ComponentType;
-  /** Admin web only: flags, announcements, cities and areas (A-02-09). */
-  flags?: ComponentType;
-  announcements?: ComponentType;
-  places?: ComponentType;
-  /** Admin web only: «واتساب المنصة» (A-09-05). */
-  platformMessaging?: ComponentType;
-  /** Admin web only: «القوائم السريرية» (A-07-15). */
-  clinicalLists?: ComponentType;
   notFound?: ComponentType;
 }
 
@@ -264,21 +253,8 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
       children.push(route('/settings/export', 'export', pages.clinicExport));
     }
   }
-  if (app === 'admin' && pages.createClinic) {
-    children.push(route('/clinics/new', 'signed-in', pages.createClinic));
-  }
   if (app === 'admin') {
-    if (pages.flags) children.push(route('/flags', 'signed-in', pages.flags));
-    if (pages.announcements) {
-      children.push(route('/announcements', 'signed-in', pages.announcements));
-    }
-    if (pages.places) children.push(route('/places', 'signed-in', pages.places));
-    if (pages.platformMessaging) {
-      children.push(route('/whatsapp', 'signed-in', pages.platformMessaging));
-    }
-    if (pages.clinicalLists) {
-      children.push(route('/clinical-lists', 'signed-in', pages.clinicalLists));
-    }
+    children.push(...adminRoutes(pages, (path, page) => route(path, 'signed-in', page)));
   }
   return root.addChildren(children);
 }

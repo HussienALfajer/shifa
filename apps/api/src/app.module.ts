@@ -62,6 +62,7 @@ export class AppModule {
     storage,
     pdf,
     mapTilesPath,
+    bookingWebUrl,
     whatsapp,
     patientAppSince,
     testRoutes = false,
@@ -94,6 +95,8 @@ export class AppModule {
     pdf?: PdfServiceConfig | undefined;
     /** The map's PMTiles file (A-11a-02); unset: its tiles answer 503. */
     mapTilesPath?: string | undefined;
+    /** Origin of the clinics' public pages (A-11a-03); unset: local development's. */
+    bookingWebUrl?: string | undefined;
     /** WAHA (A-09-02); unset: no number is linked or verified, and no health check runs. */
     whatsapp?: WhatsAppOptions | undefined;
     /** The day the patient app goes live, `YYYY-MM-DD` (A-11b-03); unset until A-11b-04. */
@@ -151,7 +154,13 @@ export class AppModule {
         ClinicalModule.register({ identity, content: clinicalContent, patientAppSince }),
         PrintModule.register({ identity, pdf }),
         VerificationModule.register({ platformDb, identity, storage }),
-        PublicPageModule.register({ platformDb, identity, entitlements, mapTilesPath }),
+        PublicPageModule.register({
+          platformDb,
+          identity,
+          entitlements,
+          mapTilesPath,
+          bookingWebUrl,
+        }),
         reports,
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),
