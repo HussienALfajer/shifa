@@ -106,6 +106,17 @@ function rowsOf(s: StoredResult): BillingRow[] {
   return rows;
 }
 
+/**
+ * Money taken or given at the desk whose change the server refused or met in conflict, not yet
+ * marked reviewed: the store never drops it with the day (audit SCH-01).
+ */
+export const unsettledMoney = (s: StoredResult): boolean =>
+  BILLING_COMMANDS.has(s.command.type) &&
+  ((s.result.rejected !== null && !(s.reviewed ?? []).includes('rejected')) ||
+    rowsOf(s).some(
+      (row) => row.kind === 'billing_conflict' && !(s.reviewed ?? []).includes(row.kind),
+    ));
+
 /** A command priced with a rate the branch no longer holds as current. */
 function sawOlder(s: StoredResult, current: ReadonlySet<string> | null): boolean {
   if (current === null) return false;

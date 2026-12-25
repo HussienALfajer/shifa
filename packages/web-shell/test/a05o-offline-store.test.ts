@@ -12,15 +12,21 @@ import { pull } from '../src/offline/pull.ts';
 import {
   deleteStore,
   enqueue,
+  markReviewed,
   type OfflineDb,
   openStore,
   outboxCount,
+  pendingCommands,
+  putSnapshot,
   readMeta,
   readStored,
+  resultsOf,
+  settle,
 } from '../src/offline/store.ts';
 import { BRANCH } from './a04-support.ts';
 import { DIMA, E_BOOKED, E_FIRST, Q_SAMER, SAMER, samerCard } from './a05-board-support.ts';
 import {
+  applied,
   appointmentOf,
   CURSOR,
   changes,
@@ -215,6 +221,84 @@ describe('another branch day', () => {
     expect(await pull(api(), db, BRANCH, NEXT_DAY)).toBe('snapshot');
     expect((await readMeta(db))?.date).toBe('2026-12-04');
     expect((await readStored(db))?.cards).toEqual([]);
+  });
+
+  // Audit SCH-01: an evening outage uploaded the next morning is answered moments before the
+  // snapshot of the new day; those answers were deleted before anyone saw them.
+  describe('the results', () => {
+    const DAY = 86_400_000;
+    const nextDay = (days: number) => {
+      const at = NEXT_DAY + (days - 1) * DAY;
+      const date = new Date(at).toISOString().slice(0, 10);
+      return { at, shot: snapshot({ date, now: new Date(at).toISOString(), cards: [] }) };
+    };
+    const none = { byName: null, at: null, deviceLabel: null };
+
+    /** Yesterday's commands settled this morning, with these answers. */
+    async function settled(at: number) {
+      const made = {
+        refused: commandOf('no_show', { appointmentId: E_BOOKED }),
+        conflict: commandOf('arrive', { appointmentId: E_FIRST }),
+        twice: commandOf('pay', {}),
+        money: commandOf('pay', {}),
+      };
+      for (const command of Object.values(made)) await enqueue(db, command, { number: null });
+      await settle(
+        db,
+        await pendingCommands(db),
+        [
+          applied(made.refused.commandId, { outcome: 'rejected', rejected: { code: 'forbidden' } }),
+          applied(made.conflict.commandId, {
+            outcome: 'conflict',
+            conflict: { code: 'cancelled_online', detail: none },
+          }),
+          applied(made.twice.commandId, { notice: { code: 'overpaid_to_credit' } }),
+          applied(made.money.commandId, {
+            outcome: 'rejected',
+            rejected: { code: 'depends_on_failed' },
+          }),
+        ],
+        at,
+      );
+      return made;
+    }
+    const kept = async () => (await resultsOf(db)).map((r) => r.commandId);
+
+    it('that landed today stay for review, and go on the next day', async () => {
+      const today = nextDay(1);
+      const made = await settled(today.at);
+      await putSnapshot(db, today.shot, today.at + 1_000);
+      expect(await kept()).toHaveLength(4);
+      const third = nextDay(2);
+      await putSnapshot(db, third.shot, third.at);
+      // Money the server refused is never dropped unseen: it stays until reviewed.
+      expect(await kept()).toEqual([made.money.commandId]);
+      await markReviewed(db, [{ commandId: made.money.commandId, kind: 'rejected' }]);
+      const fourth = nextDay(3);
+      await putSnapshot(db, fourth.shot, fourth.at);
+      expect(await kept()).toEqual([]);
+    });
+
+    it('are dated by the server’s clock when the device’s is wrong', async () => {
+      const today = nextDay(1);
+      // The device is a day and a half behind: its own date of the answers is an older day.
+      const behind = today.at - 1.5 * DAY;
+      await settled(behind);
+      await putSnapshot(db, today.shot, behind + 1_000);
+      expect(await kept()).toHaveLength(4);
+    });
+
+    it('of refused money go unreviewed after the server’s own keep (7 days)', async () => {
+      const first = nextDay(1);
+      const made = await settled(first.at);
+      await putSnapshot(db, first.shot, first.at + 1_000);
+      const week = nextDay(8);
+      await putSnapshot(db, week.shot, week.at - 60_000);
+      expect(await kept()).toEqual([made.money.commandId]);
+      const later = nextDay(9);
+      await putSnapshot(db, later.shot, later.at);
+      expect(await kept()).toEqual([]);
+    });
   });
 });
 

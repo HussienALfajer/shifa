@@ -11,7 +11,10 @@
 // and when the person, clinic or branch changes, unless commands are still pending (a sign-out the
 // person chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
 import type { Schemas } from '@shifa/api-client-ts';
+import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
+import { todayIn } from '../appointments/time.ts';
+import { unsettledMoney } from './after-sync-billing.ts';
 import {
   applyBillingChange,
   BILLING_ENTITIES,
@@ -194,6 +197,17 @@ const phoneTail = (p: StoredPatient): StoredPatient => ({
   contactPhone: p.contactPhone.slice(-PHONE_TAIL),
 });
 
+/**
+ * Whether a result outlives the change to the snapshot's day: one that landed on that day (by the
+ * server's clock: the device's may be wrong), or unreviewed refused money, as long as the server
+ * keeps its own copy (`keepDays`).
+ */
+function staysOn(row: StoredResult, snapshot: OfflineSnapshot, at: number): boolean {
+  const landed = row.at + (Date.parse(snapshot.now) - at);
+  if (todayIn(snapshot.timeZone, landed) >= snapshot.date) return true;
+  return unsettledMoney(row) && at - row.at <= OFFLINE_COMMAND_RULES.keepDays * 86_400_000;
+}
+
 /** Replaces the server's rows with a snapshot (the outbox, results and minted numbers stay). */
 export async function putSnapshot(
   db: OfflineDb,
@@ -202,10 +216,14 @@ export async function putSnapshot(
 ): Promise<void> {
   const tx = db.transaction([...SERVER_ROWS, 'meta', 'results', 'provisional'], 'readwrite');
   await Promise.all(SERVER_ROWS.map((name) => tx.objectStore(name).clear()));
-  // Another day: nothing of the day before stays (its results and minted numbers included).
+  // Another day: nothing of the day before stays but the answers that landed today (an outbox of
+  // yesterday sent this morning) and refused money nobody has reviewed yet (audit SCH-01).
   const held = await tx.objectStore('meta').get('meta');
   if (held && held.date !== snapshot.date) {
-    await tx.objectStore('results').clear();
+    const results = tx.objectStore('results');
+    for (const row of await results.getAll()) {
+      if (!staysOn(row, snapshot, at)) await results.delete(row.commandId);
+    }
     await tx.objectStore('provisional').clear();
   }
   for (const card of snapshot.cards) await tx.objectStore('cards').put(card);
