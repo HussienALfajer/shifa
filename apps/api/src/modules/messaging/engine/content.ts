@@ -8,6 +8,7 @@ import {
   messagePhone,
   messageText,
   ORIGINAL_WORDINGS,
+  SAMPLE_VALUES,
 } from '@shifa/contracts';
 import {
   branch,
@@ -20,6 +21,7 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { addDays, todayIn, wallClockOf } from '../../scheduling/index.ts';
+import { damascusDay } from '../../usage/index.ts';
 import { clinicNameOf } from '../state.ts';
 import type { MessageRow } from './ledger.ts';
 import { placeOf } from './timing.ts';
@@ -37,6 +39,12 @@ export function dayWords(date: string, today: string): string {
   const plain = `${weekdayOf(date)} ${String(Number(day))}/${String(Number(month))}`;
   if (date === today) return `اليوم ${plain}`;
   return date === addDays(today, 1) ? `غدًا ${plain}` : plain;
+}
+
+/** The made-up values of a sample read or sent now: its appointment is tomorrow. */
+export function sampleValues(now: Date): Required<MessageValues> {
+  const today = damascusDay(now);
+  return { ...SAMPLE_VALUES, day: dayWords(addDays(today, 1), today) };
 }
 
 /** «10:15», or a number with the time it is expected at. */

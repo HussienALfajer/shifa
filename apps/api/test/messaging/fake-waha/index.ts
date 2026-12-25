@@ -73,7 +73,12 @@ export class FakeWaha {
   readonly #hung: (() => void)[] = [];
   readonly #app = Fastify({ logger: false });
 
-  constructor(private readonly options: FakeWahaOptions) {}
+  // Written out: the journeys' backend runs this file with plain Node, which only strips types.
+  private readonly options: FakeWahaOptions;
+
+  constructor(options: FakeWahaOptions) {
+    this.options = options;
+  }
 
   static async start(options: FakeWahaOptions): Promise<FakeWaha> {
     const fake = new FakeWaha(options);

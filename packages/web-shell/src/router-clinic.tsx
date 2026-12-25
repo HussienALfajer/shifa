@@ -73,6 +73,11 @@ export interface ClinicPages {
   reportsHome?: ComponentType;
   reportFiles?: ComponentType;
   reportsOne?: ComponentType;
+  /** «واتساب العيادة» (A-09-05, the owner), «الرسائل والتذكيرات» (`messages.setup.manage`) and
+   * «الملصق والبطاقة» (the owner or `messages.view`). */
+  whatsapp?: ComponentType;
+  messagingEvents?: ComponentType;
+  messagingPoster?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -122,6 +127,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/reports', 'reportsHome'],
   ['/reports/files', 'reportFiles'],
   ['/reports/$key', 'reportsOne'],
+  ['/settings/whatsapp', 'whatsapp'],
+  ['/settings/whatsapp/poster', 'messagingPoster'],
+  ['/settings/messages', 'messagingEvents'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

@@ -18,6 +18,10 @@ Estimated hand-written lines: ~9,500 (above ADR-0032 by the owner's choice, OD-2
 ## From A-09-01
 Boards `A09Tasks`, `A09FollowUps`, `A09Delay`, `A09Replies`, `A09Messages`, `A09Papers`, `A09Plan`, `A09Bell`, `A09VerifyPhone`.
 
+## From A-09-05
+- **The poster and the card for reception:** `/settings/whatsapp/poster` opens to `messages.view`, but nothing on reception's screens leads there yet: link it from «رسائل بانتظار الإرسال» (or the menu entry of the messages).
+- Ready to use: `packages/web-shell/src/messaging/` (`proof.tsx`, `opt-in-card.tsx`, `text.ts`), the five components of `@shifa/ui`, and `e2e/support/phone.ts` for a patient who writes, on the twenty-eighth clinic's fake gateway.
+
 ## Stopped at
 Not started.
 

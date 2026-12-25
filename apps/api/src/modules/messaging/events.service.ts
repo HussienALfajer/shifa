@@ -15,7 +15,6 @@ import {
   type MessagingEvents,
   ORIGINAL_WORDINGS,
   type RestoreMessageWordings,
-  SAMPLE_VALUES,
   type SaveMessageWordings,
   type SwitchMessagingEvent,
   wordingFault,
@@ -35,7 +34,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { planReminders } from './engine/appointments.ts';
 import { carrierOf } from './engine/carrier.ts';
-import { wordingsNow } from './engine/content.ts';
+import { sampleValues, wordingsNow } from './engine/content.ts';
 import { drop } from './engine/ledger.ts';
 import { sessionRow } from './session-store.ts';
 
@@ -154,6 +153,7 @@ export class MessagingEventsService {
 
   async #wordings(tx: Tx, event: MessageEvent): Promise<MessageWordings> {
     const now = (await wordingsNow(tx, [event])).get(event);
+    const sample = sampleValues(this.clock.now());
     const keys = Object.entries(EVENT_PLACEHOLDERS[event]) as [
       MessagePlaceholderKey,
       'required' | 'optional',
@@ -163,7 +163,7 @@ export class MessagingEventsService {
       items: [...(now?.items ?? ORIGINAL_WORDINGS[event])],
       placeholders: keys.map(([key, need]) => ({ key, required: need === 'required' })),
       original: [...ORIGINAL_WORDINGS[event]],
-      sample: keys.map(([key]) => ({ key, value: SAMPLE_VALUES[key] })),
+      sample: keys.map(([key]) => ({ key, value: sample[key] })),
       maxLength: MESSAGE_RULES.textMax,
       version: now?.version ?? 0,
     };

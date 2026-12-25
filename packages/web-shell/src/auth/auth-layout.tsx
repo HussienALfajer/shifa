@@ -11,9 +11,18 @@ import { useShell } from '../providers.tsx';
 
 /**
  * `brand` (default) shows the brand panel on desktops: sign-in and the setup link. The MFA steps
- * pass false and keep the logo above the form at every size, as drawn.
+ * pass false and keep the logo above the form at every size, as drawn. `wide` is the drawn width of
+ * the step that shows a code with its QR (`A09Forgot`).
  */
-export function AuthLayout({ children, brand = true }: { children: ReactNode; brand?: boolean }) {
+export function AuthLayout({
+  children,
+  brand = true,
+  wide = false,
+}: {
+  children: ReactNode;
+  brand?: boolean;
+  wide?: boolean;
+}) {
   const text = useText();
   const { app } = useShell();
   const appName = text('appName');
@@ -37,7 +46,14 @@ export function AuthLayout({ children, brand = true }: { children: ReactNode; br
         <p className="m-0 text-caption leading-body">{text('brandSafety')}</p>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col items-center overflow-auto px-6 pt-10 pb-8 md:justify-center md:px-8 md:py-12">
-        <div className="flex w-full flex-col gap-5 md:w-(--shifa-width-120) lg:w-(--shifa-width-100)">
+        <div
+          className={cn(
+            'flex w-full flex-col gap-5',
+            wide
+              ? 'md:max-w-(--shifa-width-140)'
+              : 'md:w-(--shifa-width-120) lg:w-(--shifa-width-100)',
+          )}
+        >
           <img
             src={logoColour}
             alt={appName}
