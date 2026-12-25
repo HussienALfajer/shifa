@@ -145,7 +145,10 @@ export async function openLink(tx: Tx, actor: LinkActor, of: NewLink): Promise<L
   const { tenantId, userId } = scope;
   const { accountId, personId, patientId, consent } = of;
   const mine = and(eq(chartLink.accountId, accountId), eq(chartLink.personId, personId));
-  const before = await tx.select().from(chartLink).where(and(mine, isNull(chartLink.endedAt)));
+  const before = await tx
+    .select()
+    .from(chartLink)
+    .where(and(mine, isNull(chartLink.endedAt)));
   for (const link of before) await endLink(tx, actor, link);
   const [closed] = await tx
     .select({ at: chartLink.fileClosedAt })

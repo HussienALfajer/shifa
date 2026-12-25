@@ -106,8 +106,9 @@ export class SendAgain {
     const refusal = refusalOf(words.get(phone), state);
     if (late) return lateReason(refusal);
     // The patient's app is tried by the worker, before any member.
-    const accounts = await this.app.devices(tx, [phone]);
-    return (accounts.get(phone)?.length ?? 0) > 0 ? null : refusal;
+    const { patientId } = row;
+    const accounts = await this.app.devices(tx, [{ patientId, phoneE164: phone }], now);
+    return (accounts.get(patientId)?.length ?? 0) > 0 ? null : refusal;
   }
 }
 

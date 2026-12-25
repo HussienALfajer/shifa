@@ -89,7 +89,7 @@ export async function writeCallInto(
   commandId: string,
 ): Promise<string | null> {
   const { actor, occurrence: o } = acting;
-  const { version } = await bumpOccurrence(tx, actor.tenantId, o);
+  const { version } = await bumpOccurrence(tx, actor, o);
   const done = state.inRoom;
   if (done) {
     await writeOutOfRoom(tx, actor, done.id, 'done');

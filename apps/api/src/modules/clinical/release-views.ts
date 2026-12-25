@@ -5,10 +5,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { IssuedDocument, Release, ReleaseAction } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { ApiError } from '../../platform/errors.ts';
-import { namesByUser } from '../appointments/index.ts';
 import { type ClinicalChart, chartsTreatedBy } from '../patients/index.ts';
 import { type DocumentRow, documentHeads } from './documents-store.ts';
-import { ACCOUNT, PatientApp } from './patient-app.ts';
+import { PatientApp } from './patient-app.ts';
+import { accountOf, isOwner, type Seen, seenOf, withoutRelease } from './release-seen.ts';
 import {
   findRelease,
   type ReleaseActor,
@@ -55,31 +55,31 @@ export const releasesDocument = (
 ): boolean =>
   me !== null && me === doctorMemberId && mayWrite(who, branchId) && mayRelease(who, branchId);
 
-/** `rows` need their authors' `names`; undefined: nothing was decided yet. */
+/** `seen` of `row`'s chart, with it among its releases; undefined: nothing was decided yet. */
 export function releaseView(
   row: ReleaseRow | undefined,
-  names: ReadonlyMap<string, string>,
+  { names, account, openings }: Seen,
   allowed: readonly ReleaseAction[],
 ): Release {
-  const shown = row?.state === 'shown' && ACCOUNT === 'none' ? 'waiting_account' : row?.state;
+  const shown = row?.state === 'shown' && account === 'none' ? 'waiting_account' : row?.state;
+  const opened = row === undefined ? [] : (openings.get(row.id) ?? []);
+  const now = opened.find((o) => o.version === row?.version);
+  const earlier = opened.findLast((o) => o.version !== row?.version);
   return {
     state: shown ?? 'hidden',
     how: row?.how ?? null,
     at: row?.at.toISOString() ?? null,
     byName: row === undefined ? null : (names.get(row.by) ?? null),
-    // Nobody opens anything before there are accounts (A-11b-04).
-    openedAt: null,
-    earlierOpenedAt: null,
+    openedAt: now?.at.toISOString() ?? null,
+    earlierOpenedAt: earlier?.at.toISOString() ?? null,
     version: row?.version ?? 0,
     allowed: [...allowed],
   };
 }
 
-export const namesOf = (tx: Tx, rows: readonly (ReleaseRow | undefined)[]) =>
-  namesByUser(
-    tx,
-    rows.flatMap((r) => (r ? [r.by] : [])),
-  );
+/** What the owner may do in the stead of a doctor who cannot any more: take back, nothing else. */
+export const takeBackOnly = (row: ReleaseRow | undefined): ReleaseAction[] =>
+  row?.state === 'shown' ? ['hide'] : [];
 
 type ChartState = ClinicalChart['state'];
 
@@ -118,13 +118,25 @@ export async function releasedDocuments(
     'documentId',
     rows.map((r) => r.id),
   );
-  const names = await namesOf(tx, [...releases.values()]);
+  const [first] = rows;
+  if (!first) return [];
+  const seen = await seenOf(tx, first.patientId, [...releases.values()]);
+  const unable = isOwner(who)
+    ? await withoutRelease(
+        tx,
+        rows.map((r) => r.doctorMemberId),
+      )
+    : null;
   return rows.map((row) => {
     const head = heads.get(row.id);
     if (!head) throw new Error('no head of a document');
     const release = releases.get(row.id);
-    const allowed = releasesDocument(who, me, row) ? actionsOn(row, release, chart) : [];
-    return { ...head, release: releaseView(release, names, allowed) };
+    const allowed = releasesDocument(who, me, row)
+      ? actionsOn(row, release, chart)
+      : unable?.has(row.doctorMemberId) === true
+        ? takeBackOnly(release)
+        : [];
+    return { ...head, release: releaseView(release, seen, allowed) };
   });
 }
 
@@ -145,8 +157,9 @@ export async function releasedDocument(
 export class IssueRelease {
   constructor(@Inject(PatientApp) private readonly app: PatientApp) {}
 
-  async offer(tx: Tx, kind: DocumentRow['kind'], at: Date) {
-    return { appDefault: await this.app.appears(tx, kind, at), account: ACCOUNT };
+  async offer(tx: Tx, chartId: string, kind: DocumentRow['kind'], at: Date) {
+    const appDefault = await this.app.appears(tx, kind, at);
+    return { appDefault, account: await accountOf(tx, chartId) };
   }
 
   /** The first version, in the transaction that issues: as it appears by itself, or as ticked. */

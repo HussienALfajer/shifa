@@ -7,6 +7,7 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 /** How long a piece of news is worth sending. */
 const WORTH: Readonly<Record<AppNewsKind, number>> = {
+  turn: 5 * MINUTE,
   turn_near: 15 * MINUTE,
   turn_called: 5 * MINUTE,
   turn_over: 60 * MINUTE,
@@ -18,6 +19,7 @@ const WORTH: Readonly<Record<AppNewsKind, number>> = {
 
 type Subject =
   | { appointmentId: string; ahead?: number }
+  | { queueId: string }
   | { releaseId: string }
   | { linkId: string };
 

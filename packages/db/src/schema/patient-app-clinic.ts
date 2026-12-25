@@ -182,6 +182,8 @@ export const releaseOpening = pgTable(
 );
 
 export const APP_NEWS_KINDS = [
+  // Silent: a queue moved; whoever follows a turn of it looks again, and some are near now
+  'turn',
   'turn_near',
   'turn_called',
   // Silent: takes «تفضّل» away once the turn passed
@@ -204,6 +206,8 @@ export const appNews = pgTable(
     appointmentId: uuid('appointment_id'),
     releaseId: uuid('release_id'),
     linkId: uuid('link_id'),
+    /** The doctor's shift that moved, for `turn` (no foreign key: it may not be written yet). */
+    queueId: uuid('queue_id'),
     /** Turns ahead, for `turn_near`. */
     ahead: smallint('ahead'),
     /** Not before: `paper_ready` waits for its file by coming back later. */
@@ -233,7 +237,8 @@ export const appNews = pgTable(
     check(
       'app_news_check',
       sql`${t.kind} in (${words(APP_NEWS_KINDS)})
-        and num_nonnulls(${t.appointmentId}, ${t.releaseId}, ${t.linkId}) = 1
+        and num_nonnulls(${t.appointmentId}, ${t.releaseId}, ${t.linkId}, ${t.queueId}) = 1
+        and (${t.queueId} is not null) = (${t.kind} = 'turn')
         and (${t.appointmentId} is not null) = (${t.kind} in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))
         and (${t.releaseId} is not null) = (${t.kind} = 'paper_ready')
         and (${t.ahead} is not null) <= (${t.kind} = 'turn_near')

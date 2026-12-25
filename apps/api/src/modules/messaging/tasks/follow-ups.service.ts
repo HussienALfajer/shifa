@@ -21,7 +21,7 @@ import { addDays, instantOf, todayIn } from '../../scheduling/index.ts';
 import { assertSends, auditAsked, isSupport, type MessagingWho, visibleTo } from '../access.ts';
 import { freeKey, zonesOf } from '../engine/appointments.ts';
 import { carrierOf, refusalOf } from '../engine/carrier.ts';
-import { chartFacts } from '../engine/content.ts';
+import { chartFacts, chartPhones } from '../engine/content.ts';
 import { eventsOn, type MessageRow, plan, toTasks } from '../engine/ledger.ts';
 import {
   PATIENT_APP_PORT,
@@ -160,7 +160,7 @@ export class FollowUpRemindersService {
       );
       const phones = [...charts.values()].map((c) => c.phone);
       const optIns = await optInsOf(tx, phones);
-      const accounts = await this.app.devices(tx, phones);
+      const accounts = await this.app.devices(tx, chartPhones(charts), now);
       const zones = await zonesOf(
         tx,
         [...rows.values()].map((r) => r.branchId),
@@ -188,7 +188,8 @@ export class FollowUpRemindersService {
             const said = session !== null && word === 'on' ? 'on' : undefined;
             const refusal = refusalOf(said, state);
             // The patient's app is tried by the worker, before any member.
-            if (refusal === null || (accounts.get(phone)?.length ?? 0) > 0) answer.queued += 1;
+            const inApp = (accounts.get(row.patientId)?.length ?? 0) > 0;
+            if (refusal === null || inApp) answer.queued += 1;
             else byHand.push({ row: sent, reason: refusal });
           }
         }

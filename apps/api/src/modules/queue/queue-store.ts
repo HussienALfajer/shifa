@@ -25,7 +25,7 @@ import {
   type SavedRule,
   type WalkInRule,
 } from '../appointments/index.ts';
-import { signal } from '../realtime/index.ts';
+import { signal, turnMoved, turnNews } from '../realtime/index.ts';
 import type { DayOccurrence } from './day.ts';
 import { signalBranchScreens } from './screens-store.ts';
 
@@ -54,7 +54,7 @@ export async function ruleInForce(tx: Tx, o: DayOccurrence): Promise<SavedRule> 
  */
 export async function bumpOccurrence(
   tx: Tx,
-  tenantId: string,
+  { tenantId, at }: Pick<QueueActor, 'tenantId' | 'at'>,
   o: DayOccurrence,
 ): Promise<{ version: number; rule: WalkInRule }> {
   const rule = await ruleInForce(tx, o);
@@ -97,6 +97,8 @@ export async function bumpOccurrence(
   });
   // A-05-06: every paired screen of the branch refetches too.
   await signalBranchScreens(tx, tenantId, o.branchId, row.version);
+  // A-11b-04: and the apps of its patients read their turn again.
+  await turnMoved(tx, { tenantId, queueId: o.queueId, now: at });
   return {
     version: row.version,
     rule: ruleFor(
@@ -275,6 +277,7 @@ export async function writeNoShow(
     .insert(queueEntry)
     .values({ tenantId: actor.tenantId, appointmentId, ...set, updatedAt: undefined })
     .onConflictDoUpdate({ target: [queueEntry.tenantId, queueEntry.appointmentId], set });
+  await turnNews(tx, { tenantId: actor.tenantId, kind: 'turn_over', appointmentId, now: actor.at });
 }
 
 /** What a command id holds: new (kept now), the same move again, or another move. */

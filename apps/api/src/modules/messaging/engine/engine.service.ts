@@ -33,7 +33,7 @@ import {
   UNBOOKED_FOLLOW_UPS_PORT,
   type UnbookedFollowUpsPort,
 } from './ports.ts';
-import type { PushOutcome, PushService } from './push.ts';
+import { inboxLineId, type PushOutcome, type PushService } from './push.ts';
 import { forget, keepTasks } from './upkeep.ts';
 
 const TICK_MS = 5000;
@@ -188,29 +188,24 @@ export class MessageEngine {
       this.gateway === null
         ? { kind: 'failed' }
         : await this.gateway.send('clinics', sessionOf(tenantId), to, one.text);
-    await this.tenants.run(gatewayScope({ tenantId }), (tx) =>
-      recordSend(tx, one, sent, {
+    await this.tenants.run(gatewayScope({ tenantId }), async (tx) => {
+      await recordSend(tx, one, sent, {
         now: this.clock.now(),
         random: randomInt(1000) / 1000,
         ports,
-      }),
-    );
+      });
+      const { id, patientId } = one.row;
+      if (sent.kind === 'sent') await ports.app.carried(tx, { id, patientId, ...to });
+    });
   }
 
   async #push(tenantId: string, one: Claimed & { channel: 'push' }): Promise<void> {
     const outcomes: PushOutcome[] = [];
     const { row } = one;
     for (const device of one.devices) {
-      const outcome = await this.push?.send(
-        {
-          token: device.token,
-          messageId: row.id,
-          event: row.event,
-          subjectId: row.appointmentId ?? row.id,
-          endsAt: row.endsAt,
-        },
-        this.clock.now(),
-      );
+      const messageId = inboxLineId(device.accountId, row.id);
+      const message = { ...one.about, event: row.event, messageId };
+      const outcome = await this.push?.send(device.token, message, this.clock.now());
       outcomes.push(outcome ?? 'failed');
     }
     await this.tenants.run(gatewayScope({ tenantId }), async (tx) => {

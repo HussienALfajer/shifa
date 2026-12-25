@@ -14,7 +14,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { FixedWindows } from '../../platform/fixed-windows.ts';
-import { ScreenDevices } from '../identity/index.ts';
+import { CheckInCodes, ScreenDevices } from '../identity/index.ts';
 import { ScreenChannels } from '../realtime/index.ts';
 import { type NamedPlayList, playList } from '../voice/index.ts';
 import { readScreen } from './screen-read.ts';
@@ -37,6 +37,7 @@ export class ScreenDeviceService {
     @Inject(ScreenDevices) private readonly devices: ScreenDevices,
     @Inject(ScreenChannels) private readonly channels: ScreenChannels,
     @Inject(SHIFA_DB) private readonly db: ShifaDb,
+    @Inject(CheckInCodes) private readonly codes: CheckInCodes,
   ) {}
 
   /**
@@ -58,7 +59,7 @@ export class ScreenDeviceService {
       });
     }
     return this.#within(screen, 'read', (tx, scope, row) =>
-      readScreen(tx, scope.tenantId, row, now),
+      readScreen(tx, scope.tenantId, row, now, this.codes),
     );
   }
 

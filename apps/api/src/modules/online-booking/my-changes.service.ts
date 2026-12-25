@@ -43,10 +43,10 @@ import { addNotice, appointmentTold, settleReplies } from '../messaging/index.ts
 import { PatientAccounts } from '../patient-account/index.ts';
 import {
   type FoundClinic,
-  phoneToCall,
   PublicSiteLimiter,
   PublicTimes,
   PublishedCopies,
+  phoneToCall,
 } from '../public-page/index.ts';
 import { signal } from '../realtime/index.ts';
 import { assertChartBooks, assertDayFree, lockAccount } from './booked-chart.ts';
@@ -61,7 +61,7 @@ import { changeUntil, decideBy } from './terms.ts';
 
 /** Who changes what: the account's own appointment, found under its own role. */
 export interface MyChange {
-  patient: PatientPrincipal;
+  patient: Pick<PatientPrincipal, 'accountId'>;
   id: string;
   source: 'web' | 'app';
   requestId: string;
@@ -99,6 +99,14 @@ export class MyChanges {
     );
   }
 
+  /**
+   * One of those that go with their account (A-11b-04): asked for once and for all, so the limit of
+   * single changes does not stop it half way. As it stands now, whatever its version.
+   */
+  cancelWithAccount(change: MyChange, commandId: string): Promise<MyAppointment> {
+    return this.#change(change, commandId, null, (of) => this.#cancel(of, commandId));
+  }
+
   async move(change: MyChange, input: MoveMyAppointmentRequest): Promise<MyAppointment> {
     try {
       return await this.change(change, input.id, input.expectedUpdatedAt, (of) =>
@@ -118,9 +126,18 @@ export class MyChanges {
     expectedUpdatedAt: string | null,
     work: (of: Target) => Promise<Changed>,
   ): Promise<MyAppointment> {
+    this.#limits.take('holds', change.patient.accountId, this.clock.now());
+    return this.#change(change, commandId, expectedUpdatedAt, work);
+  }
+
+  async #change(
+    change: MyChange,
+    commandId: string | null,
+    expectedUpdatedAt: string | null,
+    work: (of: Target) => Promise<Changed>,
+  ): Promise<MyAppointment> {
     const { patient, id } = change;
     const { accountId } = patient;
-    this.#limits.take('holds', accountId, this.clock.now());
     const clinicId = await this.places.clinicOf(accountId, id);
     if (clinicId === null) throw new NotFoundException();
     const found = await this.copies.ofClinic(clinicId);

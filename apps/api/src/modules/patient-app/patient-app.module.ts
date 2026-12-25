@@ -1,10 +1,12 @@
 // The patient-app bounded context (spec A-11b; ADR-0063; slice A-11b-04): what the app reads and changes
-// of an account over every clinic it is linked to. It owns `patient_favourite`, `patient_inbox`,
-// `patient_health`, `patient_consent_code`, `chart_link_attempt`, `turn_alert`, `release_opening` and
-// `app_news`; the session is patient-account's, the bookings are online-booking's, and the papers and
-// the history are clinical's.
+// of an account over every clinic it is linked to, and the news it sends. It owns `patient_favourite`,
+// `patient_consent_code`, `patient_try`, `chart_link_attempt`, `release_opening` and `published_doctor`;
+// the session, the devices, the inbox and the health answers are patient-account's, the bookings
+// online-booking's, the turn's alerts the queue's, and the papers and the history clinical's.
 import { type DynamicModule, Module, type ModuleMetadata } from '@nestjs/common';
 import { PatientAccountController, PhoneChangeController } from './account.controller.ts';
+import { AccountEndings } from './account-endings.ts';
+import { AccountEraser } from './account-eraser.ts';
 import { AccountViews } from './account-view.service.ts';
 import { AppLinksController, IdentityClaimsController } from './app-links.controller.ts';
 import { AppLinksService } from './app-links.service.ts';
@@ -12,6 +14,7 @@ import { CheckIns } from './check-ins.service.ts';
 import { Consents } from './consents.service.ts';
 import { PatientDayController } from './day.controller.ts';
 import { AccountDeletionController, WebDeletionController } from './deletion.controller.ts';
+import { DeletionProofs } from './deletion-proofs.ts';
 import { Deletions } from './deletions.service.ts';
 import { Devices } from './devices.service.ts';
 import { DoctorSearches } from './doctor-search.service.ts';
@@ -28,6 +31,7 @@ import { DevicesController, InboxController } from './inbox.controller.ts';
 import { Inboxes } from './inbox.service.ts';
 import { LinkBooks } from './link-books.ts';
 import { LiveChannels } from './live-channels.service.ts';
+import { NewsSender, SEND_APP_NEWS } from './news-sender.ts';
 import { Papers } from './papers.service.ts';
 import { DoctorSearchController, FavouritesController } from './search.controller.ts';
 import { WebDeletions } from './web-deletions.service.ts';
@@ -41,11 +45,14 @@ export class PatientAppModule {
     patientAccount,
     onlineBooking,
     publicPage,
+    sendNews = false,
   }: {
     identity: Import;
     patientAccount: Import;
     onlineBooking: Import;
     publicPage: Import;
+    /** Sends the app's news by itself (production); without it only `NewsSender.run()` does. */
+    sendNews?: boolean | undefined;
   }): DynamicModule {
     return {
       module: PatientAppModule,
@@ -68,6 +75,11 @@ export class PatientAppModule {
         IdentityClaimsController,
       ],
       providers: [
+        { provide: SEND_APP_NEWS, useValue: sendNews },
+        NewsSender,
+        AccountEndings,
+        AccountEraser,
+        DeletionProofs,
         AccountViews,
         AppLinksService,
         CheckIns,

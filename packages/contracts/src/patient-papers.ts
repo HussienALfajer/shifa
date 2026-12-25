@@ -22,6 +22,8 @@ export const Paper = z
     /** An attachment's own name; null of the other kinds. */
     title: z.string().nullable(),
     personId: z.uuid(),
+    /** The chart link it came through (`ChartLink.id`): once that ends or closes, the phone erases it. */
+    linkId: z.uuid(),
     clinicName: z.string(),
     /** Null of an attachment that no doctor added. */
     doctorName: z.string().nullable(),

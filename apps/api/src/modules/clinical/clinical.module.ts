@@ -11,6 +11,7 @@ import { VISIT_INVOICES_PORT } from '../billing/index.ts';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
 import { UNBOOKED_FOLLOW_UPS_PORT } from '../messaging/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
+import { AppPapers } from './app-papers.ts';
 import { AttachmentViews } from './attachment-views.ts';
 import { AttachmentsController } from './attachments.controller.ts';
 import { AttachmentsService } from './attachments.service.ts';
@@ -79,7 +80,7 @@ export class ClinicalModule {
   /**
    * `identity`: the registered IdentityModule (CLOCK, ClinicalHashKey). `content`: the versions of
    * the platform's clinical lists, production's by default (tests add their own). `patientAppSince`:
-   * the day the patient app goes live; unset until A-11b-04, so nothing appears by itself.
+   * the day the patient app goes live; unset, nothing appears by itself.
    */
   static register({
     identity,
@@ -155,6 +156,7 @@ export class ClinicalModule {
         IssueRelease,
         ReleasesService,
         ToldByPatient,
+        AppPapers,
         { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
@@ -174,6 +176,7 @@ export class ClinicalModule {
         VISIT_INVOICES_PORT,
         UNBOOKED_FOLLOW_UPS_PORT,
         ToldByPatient,
+        AppPapers,
       ],
     };
   }

@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import type { PatientDb } from '@shifa/db';
 import { PATIENT_PORT } from '../../access/index.ts';
+import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB, PatientAccounts } from './patient-accounts.ts';
 import { PATIENT_APP_OPTIONS, type PatientAppConfig } from './patient-app-options.ts';
 import { PatientSessions } from './patient-sessions.ts';
@@ -35,7 +36,14 @@ export class PatientAccountModule implements OnApplicationShutdown {
     identity: Import;
     app: PatientAppConfig;
   }): DynamicModule {
-    const services = [PatientSessions, PatientSignIns, PatientAccounts, PhoneChanges, Recoveries];
+    const services = [
+      PatientSessions,
+      PatientSignIns,
+      PatientAccounts,
+      AccountPushes,
+      PhoneChanges,
+      Recoveries,
+    ];
     return {
       module: PatientAccountModule,
       imports: [identity],

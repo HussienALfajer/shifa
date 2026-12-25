@@ -41,7 +41,7 @@ import {
   yearOf,
 } from '../patients/index.ts';
 import { addDays } from '../usage/index.ts';
-import { type BookLink, LinkBooks, type LinkBookList, linkView } from './link-books.ts';
+import { type BookLink, type LinkBookList, LinkBooks, linkView } from './link-books.ts';
 
 type Typed = Pick<AddAccountPerson, 'name' | 'sex' | 'birthDate'>;
 
@@ -270,7 +270,10 @@ export class Families {
   }
 }
 
-type SavedPerson = Omit<PersonRow, 'id' | 'accountId' | 'relation' | 'version' | 'createdAt' | 'savedAt' | 'renamedAt'>;
+type SavedPerson = Omit<
+  PersonRow,
+  'id' | 'accountId' | 'relation' | 'version' | 'createdAt' | 'savedAt' | 'renamedAt'
+>;
 const isSame = (a: PersonRow, b: SavedPerson): boolean =>
   a.givenName === b.givenName &&
   a.fatherName === b.fatherName &&

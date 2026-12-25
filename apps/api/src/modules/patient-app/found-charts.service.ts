@@ -201,11 +201,7 @@ export class FoundCharts {
         ...next,
       })
       .onConflictDoUpdate({
-        target: [
-          chartLinkAttempt.tenantId,
-          chartLinkAttempt.patientId,
-          chartLinkAttempt.phoneHmac,
-        ],
+        target: [chartLinkAttempt.tenantId, chartLinkAttempt.patientId, chartLinkAttempt.phoneHmac],
         set: next,
       });
     await tx.insert(auditEvent).values({
@@ -236,10 +232,7 @@ export class FoundCharts {
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended('shifa.link:' || ${patientId}, 0))`,
     );
-    const [row] = await tx
-      .select()
-      .from(chartLinkAttempt)
-      .where(this.#triesOf(patientId, phone));
+    const [row] = await tx.select().from(chartLinkAttempt).where(this.#triesOf(patientId, phone));
     return row;
   }
 

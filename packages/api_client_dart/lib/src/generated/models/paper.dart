@@ -19,6 +19,7 @@ class Paper {
     required this.id,
     required this.isNew,
     required this.kind,
+    required this.linkId,
     required this.personId,
     required this.replacedBy,
     required this.state,
@@ -36,6 +37,7 @@ class Paper {
   final String id;
   final bool isNew;
   final MyPaperKind kind;
+  final String linkId;
   final String personId;
   @JsonKey(includeIfNull: true)
   final String? replacedBy;

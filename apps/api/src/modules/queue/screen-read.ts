@@ -15,10 +15,12 @@ import {
 } from '@shifa/contracts';
 import { branch, type Tx, tenant } from '@shifa/db';
 import { eq } from 'drizzle-orm';
+import { appDay } from '../clinical/index.ts';
+import type { CheckInCodes } from '../identity/index.ts';
 import { roomRefs } from '../scheduling/index.ts';
 import { branchValues, QUEUE_TICKET_LABEL_KEY } from '../settings/index.ts';
 import { buildBoard } from './board.ts';
-import { loadDay } from './day.ts';
+import { type Day, loadDay } from './day.ts';
 import { type ScreenRow, screenCalls } from './screens-store.ts';
 import { resultsOf } from './voice-heard.ts';
 import { phraseOf, screenVoiceOf } from './voice-state.ts';
@@ -67,6 +69,7 @@ export async function readScreen(
   tenantId: string,
   row: ScreenRow,
   now: Date,
+  codes: CheckInCodes,
 ): Promise<ScreenState> {
   const day = await loadDay(tx, tenantId, row.branchId, ALL, now);
   const board = await buildBoard(tx, day);
@@ -155,8 +158,19 @@ export async function readScreen(
     lastCalls,
     nextShift: soonest ? { startsAt: soonest.startsAt, label: soonest.label } : null,
     voice: screenVoiceOf(board.voice, row.id),
-    checkIn: null,
+    checkIn: await checkInOf(tx, day, codes),
   };
+}
+
+/** The code of the day, while the clinic takes self check-in (A-11b-04). */
+async function checkInOf(
+  tx: Tx,
+  { tenantId, branchId, today }: Day,
+  codes: CheckInCodes,
+): Promise<ScreenState['checkIn']> {
+  if (!(await appDay(tx)).selfCheckIn) return null;
+  const code = codes.of({ tenantId, branchId, date: today });
+  return { code, qr: codes.qrOf(code) };
 }
 
 async function roomNames(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {

@@ -25,6 +25,7 @@ class PaperDetail {
     required this.isNew,
     required this.kind,
     required this.lines,
+    required this.linkId,
     required this.number,
     required this.personId,
     required this.replacedBy,
@@ -50,6 +51,7 @@ class PaperDetail {
   final bool isNew;
   final MyPaperKind kind;
   final List<PaperLine> lines;
+  final String linkId;
   @JsonKey(includeIfNull: true)
   final String? number;
   final String personId;

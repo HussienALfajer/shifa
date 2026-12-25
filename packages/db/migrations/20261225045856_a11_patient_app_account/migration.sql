@@ -135,13 +135,15 @@ CREATE TABLE "app_news" (
 	"appointment_id" uuid,
 	"release_id" uuid,
 	"link_id" uuid,
+	"queue_id" uuid,
 	"ahead" smallint,
 	"due_at" timestamp with time zone NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "app_news_pkey" PRIMARY KEY("tenant_id","id"),
-	CONSTRAINT "app_news_check" CHECK ("kind" in ('turn_near', 'turn_called', 'turn_over', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')
-        and num_nonnulls("appointment_id", "release_id", "link_id") = 1
+	CONSTRAINT "app_news_check" CHECK ("kind" in ('turn', 'turn_near', 'turn_called', 'turn_over', 'leave_now', 'paper_ready', 'access_changed', 'chart_phone_changed')
+        and num_nonnulls("appointment_id", "release_id", "link_id", "queue_id") = 1
+        and ("queue_id" is not null) = ("kind" = 'turn')
         and ("appointment_id" is not null) = ("kind" in ('turn_near', 'turn_called', 'turn_over', 'leave_now'))
         and ("release_id" is not null) = ("kind" = 'paper_ready')
         and ("ahead" is not null) <= ("kind" = 'turn_near')
@@ -249,6 +251,7 @@ ALTER TABLE "patient_account" ADD COLUMN "last_near" smallint;--> statement-brea
 ALTER TABLE "patient_account" ADD COLUMN "last_travel" smallint;--> statement-breakpoint
 ALTER TABLE "patient_person" ADD COLUMN "version" integer DEFAULT 1 NOT NULL;--> statement-breakpoint
 ALTER TABLE "patient_person" ADD COLUMN "saved_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "patient_person" ADD COLUMN "renamed_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "patient_session" ADD COLUMN "client" text DEFAULT 'web' NOT NULL;--> statement-breakpoint
 ALTER TABLE "patient_session" ADD COLUMN "last_used_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
 ALTER TABLE "patient_session" ADD COLUMN "ended_at" timestamp with time zone;--> statement-breakpoint
