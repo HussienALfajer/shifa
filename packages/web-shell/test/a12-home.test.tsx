@@ -119,12 +119,15 @@ describe('the figures', () => {
 });
 
 describe('what needs attention', () => {
-  it('is counted by the server and opens its report; statements wait for their screens', async () => {
+  it('is counted by the server and opens its report, or the statements to approve', async () => {
     const api = await open();
     const strip = [...document.querySelectorAll('section')].find((s) =>
       s.textContent.startsWith('يحتاج انتباهك'),
     );
-    expect(strip?.querySelectorAll('a')).toHaveLength(3);
+    expect(strip?.querySelectorAll('a')).toHaveLength(4);
+    expect(strip?.querySelector('a[href="/reports/statements"]')?.textContent).toBe(
+      'كشفا طبيبين ينتظران الموافقة',
+    );
     const overdue = [...(strip?.querySelectorAll('a') ?? [])].find((a) =>
       a.textContent.includes('9 أقساط متأخرة'),
     );

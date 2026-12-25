@@ -127,3 +127,25 @@ export async function expireSession(sessionId: string): Promise<void> {
     await client.end();
   }
 }
+
+/**
+ * Moves records to a past moment, as one transaction with triggers off (documents are append-only):
+ * each a statement, the record's id and the moment. Only through `past.ts`; a throwaway database.
+ */
+export async function rewritePast(
+  changes: readonly (readonly [text: string, id: string, at: string])[],
+): Promise<void> {
+  const client = new pg.Client({ connectionString: urls().database });
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SELECT set_config('session_replication_role', 'replica', true)`);
+    for (const [text, id, at] of changes) {
+      const result = await client.query(text, [id, at]);
+      if (result.rowCount !== 1) throw new Error('the record to move was not found');
+    }
+    await client.query('COMMIT');
+  } finally {
+    await client.end();
+  }
+}

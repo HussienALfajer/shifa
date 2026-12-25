@@ -24,6 +24,8 @@ import { useState } from 'react';
 import { buttonLinkClass } from '../admin/button-link.tsx';
 import { SettingsBranchesCard } from '../branches/settings-branches.tsx';
 import { errorFacts } from '../client.ts';
+import { mayExport } from '../clinic-export/data.ts';
+import { useExportText } from '../clinic-export/text.ts';
 import { useClinicFacts } from '../clinic-facts.ts';
 import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
@@ -202,6 +204,7 @@ export function SettingsPage() {
   const clinical = useSetupText();
   const templates = useTemplateText();
   const printing = usePrintingText();
+  const exporting = useExportText();
   const publicPage = usePublicPageText();
   const messaging = useMessagingText();
   const session = useSignedIn();
@@ -227,6 +230,11 @@ export function SettingsPage() {
           <Link to="/settings/whatsapp" className={buttonLinkClass('secondary')}>
             {messaging('waTitle')}
           </Link>
+          {mayExport(session) && (
+            <Link to="/settings/export" className={buttonLinkClass('secondary')}>
+              {exporting('settingsLink')}
+            </Link>
+          )}
           {session.permissions.includes('clinic.settings.manage') && (
             <Link to="/settings/print" className={buttonLinkClass('secondary')}>
               {printing('brandingTitle')}

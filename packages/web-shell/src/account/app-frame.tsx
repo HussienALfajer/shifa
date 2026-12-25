@@ -30,6 +30,7 @@ import { useNeedsMovingCount } from '../appointments/data.ts';
 import { useAppointmentText } from '../appointments/text.ts';
 import { useIsPhone } from '../auth/media.ts';
 import { BRANCHES, useLimit } from '../capabilities.ts';
+import { ExportNotices } from '../clinic-export/notice.tsx';
 import { KeptTray } from '../clinical/device/tray.tsx';
 import { UploadTray } from '../clinical/files/tray.tsx';
 import { isSupport } from '../guard.ts';
@@ -208,6 +209,7 @@ export function AppFrame({
           }}
         />
       )}
+      {owner && !support && <ExportNotices />}
       <AnnouncementBanner />
       <header className="flex h-(--shifa-size-row) shrink-0 items-center gap-3 border-b border-border-default bg-bg-surface px-4">
         {phone && (

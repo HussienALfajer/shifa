@@ -23,25 +23,41 @@ export type CallRequest = Schemas['InstallmentCallRequest'];
 type Api = ShellClient['api'];
 
 export interface ReportsAccess {
+  /** Any page of the reports. */
   view: boolean;
+  /** The home and the nine reports. */
+  reports: boolean;
   export: boolean;
+  /** «كشوف الأطباء». */
+  statements: boolean;
+  /** «كشفي»: a doctor's own; a support session has no share of its own. */
+  mine: boolean;
   support: boolean;
 }
 
 export function reportsAccess(session: SessionView | undefined): ReportsAccess {
   const support = isSupport(session);
+  const reports =
+    holds(session, 'reports.finance') ||
+    holds(session, 'reports.activity') ||
+    holds(session, 'billing.view');
+  const statements = holds(session, 'commissions.view');
+  const mine =
+    holds(session, 'commissions.own') &&
+    !support &&
+    session?.roles.some((r) => r.role === 'doctor') === true;
   return {
-    view:
-      holds(session, 'reports.finance') ||
-      holds(session, 'reports.activity') ||
-      holds(session, 'billing.view'),
+    view: reports || statements || mine,
+    reports,
     export: holds(session, 'reports.export') && !support,
+    statements,
+    mine,
     support,
   };
 }
 
 /** Why a read was not answered. */
-export type ProblemKind = 'denied' | 'timeout' | 'busy' | 'failed';
+export type ProblemKind = 'denied' | 'gone' | 'timeout' | 'busy' | 'failed';
 
 export class ReportProblem extends Error {
   readonly kind: ProblemKind;
@@ -54,6 +70,7 @@ export class ReportProblem extends Error {
 function problemOf(error: unknown, status: number): ReportProblem {
   const { code } = refusalOf(error, status);
   if (status === 403) return new ReportProblem('denied');
+  if (status === 404) return new ReportProblem('gone');
   if (code === 'report_timeout') return new ReportProblem('timeout');
   return new ReportProblem(status === 429 ? 'busy' : 'failed');
 }
@@ -62,7 +79,7 @@ export const kindOf = (error: unknown): ProblemKind =>
   error instanceof ReportProblem ? error.kind : 'failed';
 
 /** The answer, or what it refused with. */
-async function answered<T>(
+export async function answered<T>(
   request: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<T> {
   const { data, error, response } = await request;

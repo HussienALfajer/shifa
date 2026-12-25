@@ -29,6 +29,8 @@ export interface Seeded {
   verifyAdmin: SeededPerson;
   /** A later super admin, for the A-10-05 voice packs. */
   packsAdmin: SeededPerson;
+  /** A twelfth super admin, for the A-12-06 export journey: suspends its clinic. */
+  exportAdmin: SeededPerson;
   clinics: { tenantId: string; owner: SeededPerson }[];
 }
 
