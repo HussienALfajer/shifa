@@ -61,6 +61,30 @@ TestApp newAccount() => signedInApp(family: familyList(const []))
     },
   );
 
+const recoveryPath = '/patient/account/recovery';
+const recoveryId = 'c0000000-0000-4000-8000-000000000009';
+
+Map<String, Object?> recoveryRead(
+  String state, {
+  String? opensAt,
+  String? token,
+}) => {
+  'state': state,
+  'expiresAt': '2026-12-22T08:00:00.000Z',
+  'opensAt': opensAt,
+  'token': token,
+};
+
+TestApp recovering(Object? read) => newAccount()
+  ..api.answers[recoveryPath] = (201, {...receptionCode(), 'id': recoveryId})
+  ..api.answers['$recoveryPath/$recoveryId'] = (200, read);
+
+Future<void> toRecovery(WidgetTester tester, TestApp app) async {
+  await type(tester, 'رقمك القديم', '0930000456');
+  await press(tester, 'أظهر رمز الاستقبال');
+  await poll(tester);
+}
+
 TestApp withCharts(List<Object?> charts) => signedInApp()
   ..api.answers[foundPath] = (
     200,
@@ -194,6 +218,32 @@ final start = <Shot>[
     await press(tester, 'متابعة');
   }),
   const Shot('start-recover', Routes.recover, newAccount),
+  Shot(
+    'start-recoverOpens',
+    Routes.recover,
+    () => recovering(
+      recoveryRead('waiting', opensAt: '2026-12-21T08:00:00.000Z'),
+    ),
+    toRecovery,
+  ),
+  Shot(
+    'start-recoverUsed',
+    Routes.recover,
+    () {
+      return recovering(
+        recoveryRead('waiting', opensAt: '2026-12-21T08:00:00.000Z'),
+      );
+    },
+    (tester, app) async {
+      await toRecovery(tester, app);
+      app.api.answers['$recoveryPath/$recoveryId'] = (
+        200,
+        recoveryRead('stopped'),
+      );
+      app.disk.clock.advanceBy(const Duration(minutes: 1));
+      await poll(tester);
+    },
+  ),
   Shot('start-found', Routes.found, () {
     return newAccount()..api.answers[personsPath] = (200, familyList());
   }),

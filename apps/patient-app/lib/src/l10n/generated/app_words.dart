@@ -4227,11 +4227,41 @@ abstract class AppWords {
   /// **'إن ذهب رقمك القديم فحسابك ما زال محفوظًا. ننقله إلى هذا الرقم بعد أن يتأكد الاستقبال من هويتك.'**
   String get patientAppRecoverIntro;
 
+  /// patientApp.recoverLateText
+  ///
+  /// In ar, this message translates to:
+  /// **'مضى الموعد ولم يُفتح الحساب هنا. مرّ بالاستقبال مرة أخرى.'**
+  String get patientAppRecoverLateText;
+
+  /// patientApp.recoverLateTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة النقل'**
+  String get patientAppRecoverLateTitle;
+
   /// patientApp.recoverNotEmpty
   ///
   /// In ar, this message translates to:
   /// **'في هذا الحساب مواعيد أو عائلة، فلا ينتقل إليه حساب آخر.'**
   String get patientAppRecoverNotEmpty;
+
+  /// patientApp.recoverOpens
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح حسابك هنا {when}'**
+  String patientAppRecoverOpens({required String when});
+
+  /// patientApp.recoverOpensStay
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق على هذا الهاتف خلال يوم من ذلك الموعد.'**
+  String get patientAppRecoverOpensStay;
+
+  /// patientApp.recoverOpensText
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد الاستقبال من هويتك، لكن حسابك ما زال مفتوحًا على هاتف آخر. ننتظر يومًا حمايةً له، وإن استُعمل هناك توقف النقل.'**
+  String get patientAppRecoverOpensText;
 
   /// patientApp.recoverPhone
   ///
@@ -4242,7 +4272,7 @@ abstract class AppWords {
   /// patientApp.recoverScan
   ///
   /// In ar, this message translates to:
-  /// **'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا.'**
+  /// **'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا، أو بعد يوم إن كان مفتوحًا على هاتف آخر.'**
   String get patientAppRecoverScan;
 
   /// patientApp.recoverText
@@ -4256,6 +4286,18 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'استعد حسابك القديم'**
   String get patientAppRecoverTitle;
+
+  /// patientApp.recoverUsedText
+  ///
+  /// In ar, this message translates to:
+  /// **'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.'**
+  String get patientAppRecoverUsedText;
+
+  /// patientApp.recoverUsedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف النقل'**
+  String get patientAppRecoverUsedTitle;
 
   /// patientApp.relation
   ///

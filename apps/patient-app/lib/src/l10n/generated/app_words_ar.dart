@@ -3207,15 +3207,35 @@ class AppWordsAr extends AppWords {
       'إن ذهب رقمك القديم فحسابك ما زال محفوظًا. ننقله إلى هذا الرقم بعد أن يتأكد الاستقبال من هويتك.';
 
   @override
+  String get patientAppRecoverLateText =>
+      'مضى الموعد ولم يُفتح الحساب هنا. مرّ بالاستقبال مرة أخرى.';
+
+  @override
+  String get patientAppRecoverLateTitle => 'انتهت مدة النقل';
+
+  @override
   String get patientAppRecoverNotEmpty =>
       'في هذا الحساب مواعيد أو عائلة، فلا ينتقل إليه حساب آخر.';
+
+  @override
+  String patientAppRecoverOpens({required String when}) {
+    return 'يُفتح حسابك هنا $when';
+  }
+
+  @override
+  String get patientAppRecoverOpensStay =>
+      'افتح التطبيق على هذا الهاتف خلال يوم من ذلك الموعد.';
+
+  @override
+  String get patientAppRecoverOpensText =>
+      'تأكد الاستقبال من هويتك، لكن حسابك ما زال مفتوحًا على هاتف آخر. ننتظر يومًا حمايةً له، وإن استُعمل هناك توقف النقل.';
 
   @override
   String get patientAppRecoverPhone => 'رقمك القديم';
 
   @override
   String get patientAppRecoverScan =>
-      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا.';
+      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا، أو بعد يوم إن كان مفتوحًا على هاتف آخر.';
 
   @override
   String get patientAppRecoverText =>
@@ -3223,6 +3243,13 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppRecoverTitle => 'استعد حسابك القديم';
+
+  @override
+  String get patientAppRecoverUsedText =>
+      'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.';
+
+  @override
+  String get patientAppRecoverUsedTitle => 'توقف النقل';
 
   @override
   String patientAppRelation({required String who}) {
