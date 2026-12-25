@@ -64,6 +64,8 @@ export { MIGRATIONS_DIR, migrate, ROLES_SQL } from './migrate.ts';
 export type { DbObserver, PoolState, QueryFacts } from './observer.ts';
 export {
   accountActiveBookings,
+  chartsOnMyPhone,
+  clinicsWithAppNews,
   clinicsWithRequestsDue,
   createPatientDb,
   type PatientDb,
@@ -88,6 +90,7 @@ export {
 export { COUNT_FUNCTIONS, RELAY_FUNCTIONS, TICKET_FUNCTIONS } from './schema/classification.ts';
 export { GATEWAY_FUNCTIONS } from './schema/classification-messaging.ts';
 export { PATIENT_FUNCTIONS } from './schema/classification-online.ts';
+export { PATIENT_APP_FUNCTIONS } from './schema/classification-patient-app.ts';
 export * from './schema/index.ts';
 export { type TenantContext, TenantContextError } from './tenant.ts';
 export { type FoundTicket, lookupTicket } from './tickets.ts';

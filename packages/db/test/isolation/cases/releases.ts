@@ -35,7 +35,7 @@ export async function prepareDocument(ctx: PrepareContext): Promise<void> {
   }
 }
 
-async function prepareRelease(ctx: PrepareContext): Promise<void> {
+export async function prepareRelease(ctx: PrepareContext): Promise<void> {
   await prepareDocument(ctx);
   for (const tenantId of ctx.tenants) {
     await ctx.inTenant(tenantId, (tx) => tx.insert(patientRelease).values(releaseRow(tenantId)));

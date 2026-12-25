@@ -21,7 +21,8 @@ import { CLINICAL_TABLES } from './classification-clinical.ts';
 import { ENTITLEMENT_TABLES } from './classification-entitlements.ts';
 import { FILE_TABLES } from './classification-files.ts';
 import { MESSAGING_TABLES } from './classification-messaging.ts';
-import { APPOINTMENT_ACCESS, ONLINE_TABLES } from './classification-online.ts';
+import { APPOINTMENT_ACCESS } from './classification-online.ts';
+import { PATIENT_ACCESS, PATIENT_APP_TABLES } from './classification-patient-app.ts';
 import { PUBLIC_TABLES } from './classification-public.ts';
 import { BRANCH_VOICE_TABLES, VOICE_SIGNAL_ACCESS, VOICE_TABLES } from './classification-voice.ts';
 import type { ExportDecision } from './export-decision.ts';
@@ -215,7 +216,7 @@ const TABLES = {
   },
   // A-03-02: a clinic's charts (spec A-03 criteria 1–3, 13) and its file-number counter. Personal
   // data on `patient`; shifa_app holds no DELETE on either (charts are never deleted).
-  patient: { kind: 'tenant' },
+  patient: { kind: 'tenant', roleAccess: PATIENT_ACCESS },
   patient_file_counter: { kind: 'tenant' },
   // A-03-03: the name tokens of a clinic's charts (criterion 5, ADR-0052); parts of names.
   patient_name_token: { kind: 'tenant' },
@@ -300,7 +301,7 @@ const TABLES = {
   ...CLINICAL_TABLES,
   ...FILE_TABLES,
   ...PUBLIC_TABLES,
-  ...ONLINE_TABLES,
+  ...PATIENT_APP_TABLES,
   ...MESSAGING_TABLES,
   // A-02-03: feature flags (criterion 7, OD-114)
   feature_flag: {

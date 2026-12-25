@@ -19,6 +19,7 @@ import {
   index,
   integer,
   pgTable,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -36,6 +37,9 @@ const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).joi
 export const PERSON_RELATIONS = ['self', 'child', 'parent', 'spouse', 'sibling', 'other'] as const;
 export type PersonRelationName = (typeof PERSON_RELATIONS)[number];
 
+export const PATIENT_CLIENTS = ['web', 'app'] as const;
+export type PatientClient = (typeof PATIENT_CLIENTS)[number];
+
 export const patientAccount = pgTable(
   'patient_account',
   {
@@ -45,9 +49,26 @@ export const patientAccount = pgTable(
     retiredAt: at('retired_at'),
     /** Wrong birth years since the last right one, whichever proof they came with. */
     yearMisses: integer('year_misses').notNull().default(0),
+    /** A-11b-04 (criteria 11, 51): asked to go, erased at `deletes_on`; until then it can return. */
+    deletionAskedAt: at('deletion_asked_at'),
+    deletesOn: at('deletes_on'),
+    deletionCommandId: uuid('deletion_command_id'),
+    /** What the live view was last asked: turns ahead (0: none; null: never) and minutes away. */
+    lastNear: smallint('last_near'),
+    lastTravel: smallint('last_travel'),
     createdAt: createdAt(),
   },
   (t) => [
+    index('patient_account_deletes_on_idx').on(t.deletesOn),
+    check(
+      'patient_account_deletion_check',
+      sql`num_nulls(${t.deletionAskedAt}, ${t.deletesOn}, ${t.deletionCommandId}) in (0, 3)`,
+    ),
+    check(
+      'patient_account_alerts_check',
+      sql`(${t.lastNear} is null or ${t.lastNear} between 0 and 10)
+        and (${t.lastTravel} is null or ${t.lastTravel} between 0 and 240)`,
+    ),
     uniqueIndex('patient_account_phone_e164_key').on(t.phoneE164),
     check('patient_account_phone_check', sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)}`),
     check(
@@ -67,11 +88,23 @@ export const patientSignIn = pgTable(
     phoneE164: text('phone_e164').notNull(),
     holdId: uuid('hold_id'),
     privacyVersion: integer('privacy_version').notNull(),
+    /** A-11b-04: who asks: the app gets a token, the web a cookie. The app names its phone. */
+    client: text('client').$type<PatientClient>().notNull().default('web'),
+    deviceModel: text('device_model'),
+    appVersion: text('app_version'),
+    /** The reception's code for this number, where no message arrives (phone_claim). */
+    claimId: uuid('claim_id'),
   },
   (t) => [
     check(
       'patient_sign_in_check',
       sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)} and ${t.privacyVersion} >= 1`,
+    ),
+    check(
+      'patient_sign_in_client_check',
+      sql`${t.client} in (${words(PATIENT_CLIENTS)})
+        and (${t.deviceModel} is null or char_length(${t.deviceModel}) between 1 and 80)
+        and (${t.appVersion} is null or char_length(${t.appVersion}) between 1 and 20)`,
     ),
   ],
 );
@@ -84,10 +117,17 @@ export const patientSession = pgTable(
       .notNull()
       .references(() => patientAccount.id, { onDelete: 'cascade' }),
     tokenHash: text('token_hash').notNull(),
+    /** A-11b-04: a cookie is refused as a token, and the reverse. */
+    client: text('client').$type<PatientClient>().notNull().default('web'),
     createdAt: createdAt(),
+    /** The app's moves on with its use; a cookie's does not. */
     expiresAt: at('expires_at').notNull(),
+    lastUsedAt: at('last_used_at').notNull().defaultNow(),
+    /** Ended by its holder or from another device: the phone is told so, and erases its store. */
+    endedAt: at('ended_at'),
   },
   (t) => [
+    check('patient_session_client_check', sql`${t.client} in (${words(PATIENT_CLIENTS)})`),
     uniqueIndex('patient_session_token_hash_key').on(t.tokenHash),
     index('patient_session_account_id_idx').on(t.accountId),
     index('patient_session_expires_at_idx').on(t.expiresAt),
@@ -114,6 +154,9 @@ export const patientPerson = pgTable(
     sex: text('sex').$type<(typeof PATIENT_SEXES)[number]>().notNull(),
     birthDate: date('birth_date', { mode: 'string' }).notNull(),
     birthDateEstimated: boolean('birth_date_estimated').notNull().default(false),
+    version: integer('version').notNull().default(1),
+    /** A-11b-04: the holder said themselves who they are (criterion 71): a later change is one. */
+    savedAt: at('saved_at'),
     createdAt: createdAt(),
   },
   (t) => [

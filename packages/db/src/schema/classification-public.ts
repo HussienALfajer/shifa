@@ -14,6 +14,8 @@ export const PUBLIC_TABLES = {
         'the super admin’s queue, search, one request and the licences given twice, only in a verification action (A-11a criteria 3, 4, 63)',
       doctor_verification_platform_decide:
         'shifa_platform marks a request opened and records its decision, only in those actions, in its own name (A-11a criteria 3, 48, 51)',
+      doctor_verification_platform_told:
+        'the platform’s daily job marks which licence end a doctor was told of, only in verification.licences_told (A-11a criterion 48)',
     },
   },
   doctor_profile: {

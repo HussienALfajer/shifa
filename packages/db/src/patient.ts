@@ -53,6 +53,14 @@ export async function patientClinics(tx: Tx): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+/** The clinics with an active chart on the signed-in account's proven number: ids only. */
+export async function chartsOnMyPhone(tx: Tx): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select tenant_id::text as id from charts_on_my_phone() order by 1`,
+  );
+  return rows.map((r) => r.id);
+}
+
 /** How many bookings to come this account has in all clinics; asked in a clinic's transaction. */
 export async function accountActiveBookings(tx: Tx, accountId: string, now: Date): Promise<number> {
   assertUuid('accountId', accountId);
@@ -60,6 +68,17 @@ export async function accountActiveBookings(tx: Tx, accountId: string, now: Date
     sql`select account_active_bookings(${accountId}::uuid, ${now.toISOString()}::timestamptz) as n`,
   );
   return rows[0]?.n ?? 0;
+}
+
+/** Up to `batch` clinics with app news to send, or somebody to tell when to leave. */
+export async function clinicsWithAppNews(db: ShifaDb, now: Date, batch: number): Promise<string[]> {
+  const { rows } = await withoutContext(db, (tx) =>
+    tx.execute<{ tenant_id: string }>(
+      sql`select tenant_id::text as tenant_id
+            from app_clinics_due(${now.toISOString()}::timestamptz, ${batch}::integer)`,
+    ),
+  );
+  return rows.map((r) => r.tenant_id);
 }
 
 /** Up to `batch` clinics with a request nobody answered in time. */

@@ -2,11 +2,17 @@
 // classification.ts to keep that file within the length limit; it spreads them in. Every one is a
 // tenant table (a clinical record is always tenant data) but the platform lists' two (A-07-04).
 import type { TableClassification } from './classification.ts';
+import {
+  ATTACHMENT_ACCESS,
+  DOCUMENT_ACCESS,
+  RELEASE_ACCESS,
+  VISIT_ACCESS,
+} from './classification-patient-app.ts';
 
 export const CLINICAL_TABLES = {
   // A-07-02: visits, their note by section (updated in place while a draft), the texts a save
   // replaced (append-only) and the command ids of clinical writes (append-only).
-  visit: { kind: 'tenant' },
+  visit: { kind: 'tenant', roleAccess: VISIT_ACCESS },
   visit_section: { kind: 'tenant' },
   visit_section_revision: { kind: 'tenant', access: 'append-only' },
   clinical_command: { kind: 'tenant', access: 'append-only' },
@@ -40,7 +46,7 @@ export const CLINICAL_TABLES = {
   visit_addendum: { kind: 'tenant', access: 'append-only' },
   visit_addendum_notice: { kind: 'tenant' },
   // A-07-09: the chart's attachments: corrected and hidden in place, never deleted
-  attachment: { kind: 'tenant' },
+  attachment: { kind: 'tenant', roleAccess: ATTACHMENT_ACCESS },
   // A-08-02: the clinic's own drugs, archived and never deleted, and a doctor's favourite drugs
   clinic_drug: { kind: 'tenant' },
   doctor_drug_favourite: { kind: 'tenant' },
@@ -56,7 +62,7 @@ export const CLINICAL_TABLES = {
   prescription: { kind: 'tenant' },
   prescription_line: { kind: 'tenant' },
   prescription_template: { kind: 'tenant' },
-  clinical_document: { kind: 'tenant' },
+  clinical_document: { kind: 'tenant', roleAccess: DOCUMENT_ACCESS },
   document_counter: { kind: 'tenant' },
   // A-08-04: the PDF kept with an issued document (named once, by a guard), and its prints
   document_pdf: { kind: 'tenant' },
@@ -69,7 +75,7 @@ export const CLINICAL_TABLES = {
   // A-11b-03: what the clinic lets the patient see of its papers, files and visit summaries, each
   // version of it (a summary's words are here only), and the owner's settings of the patient app.
   // All three are the clinic's own and leave with it in A-12's full export (ADR-0062).
-  patient_release: { kind: 'tenant' },
+  patient_release: { kind: 'tenant', roleAccess: RELEASE_ACCESS },
   patient_release_version: { kind: 'tenant', access: 'append-only' },
   patient_app_setup: { kind: 'tenant' },
   doctor_phrase: {

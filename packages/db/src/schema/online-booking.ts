@@ -25,6 +25,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { appointment } from './appointments.ts';
 import { createdAt } from './columns.ts';
+import { PERSON_RELATIONS, type PersonRelationName } from './patient-accounts.ts';
 import { patient } from './patients.ts';
 import { tenant } from './platform.ts';
 
@@ -84,6 +85,16 @@ export const onlineBooking = pgTable(
 /** What a link opens: `file` is A-11b's, never given by booking or joining. */
 export const LINK_ACCESS = ['appointments', 'file'] as const;
 export type LinkAccess = (typeof LINK_ACCESS)[number];
+/** A-11b-04 (criteria 6, 39): the holder's own chart, a child's under 18, or an adult who agreed. */
+export const LINK_WHYS = ['holder', 'child', 'consent'] as const;
+export type LinkWhy = (typeof LINK_WHYS)[number];
+export const LINKED_BY = ['self', 'staff'] as const;
+export type LinkedBy = (typeof LINKED_BY)[number];
+export const CONSENT_WAYS = ['in_person', 'own_phone'] as const;
+export type ConsentWay = (typeof CONSENT_WAYS)[number];
+export const LINK_END_REASONS = ['patient_asked', 'phone_not_theirs', 'by_mistake'] as const;
+export type LinkEndReason = (typeof LINK_END_REASONS)[number];
+const words = (list: readonly string[]) => sql.raw(list.map((c) => `'${c}'`).join(', '));
 
 export const chartLink = pgTable(
   'chart_link',
@@ -93,11 +104,61 @@ export const chartLink = pgTable(
     accountId: uuid('account_id').notNull(),
     personId: uuid('person_id').notNull(),
     patientId: uuid('patient_id').notNull(),
+    /** `file` only while it is open: row security of the papers reads it. */
     access: text('access').$type<LinkAccess>().notNull().default('appointments'),
+    /** A-11b-04: why the file is or was open. */
+    why: text('why').$type<LinkWhy>(),
+    /** The person's relation to the holder when it was linked, for the clinic's card. */
+    relation: text('relation').$type<PersonRelationName>().notNull().default('other'),
+    linkedBy: text('linked_by').$type<LinkedBy>().notNull().default('self'),
+    /** User ids (audit actors; no foreign key). */
+    linkedByUser: uuid('linked_by_user'),
+    /** An adult's consent: when, how, and who recorded it at the reception. */
+    consentAt: at('consent_at'),
+    consentWay: text('consent_way').$type<ConsentWay>(),
+    consentBy: uuid('consent_by'),
+    /** The account that gave it on its own phone. */
+    consentFrom: uuid('consent_from'),
+    /** Somebody closed the file: a consent alone opens it again. */
+    fileClosedAt: at('file_closed_at'),
+    /** The holder's number changed since it was linked. */
+    phoneChangedAt: at('phone_changed_at'),
+    /** The chart it was on before a merge. */
+    mergedFrom: uuid('merged_from'),
+    version: integer('version').notNull().default(1),
+    /** The reception's last command on it: repeating it answers the same. */
+    commandId: uuid('command_id'),
     createdAt: createdAt(),
     endedAt: at('ended_at'),
+    endReason: text('end_reason').$type<LinkEndReason>(),
+    /** Null: the patient ended it. */
+    endedBy: uuid('ended_by'),
   },
   (t) => [
+    index('chart_link_tenant_id_account_id_idx').on(t.tenantId, t.accountId),
+    check(
+      'chart_link_file_check',
+      sql`(${t.why} is null or ${t.why} in (${words(LINK_WHYS)}))
+        and (${t.access} <> 'file' or (${t.why} is not null and ${t.fileClosedAt} is null))
+        and (${t.why} is distinct from 'consent' or ${t.consentAt} is not null)`,
+    ),
+    check(
+      'chart_link_consent_check',
+      sql`(${t.consentAt} is null) = (${t.consentWay} is null)
+        and (${t.consentWay} is null or ${t.consentWay} in (${words(CONSENT_WAYS)}))
+        and (${t.consentWay} is not distinct from 'in_person') = (${t.consentBy} is not null)
+        and (${t.consentWay} is not distinct from 'own_phone') = (${t.consentFrom} is not null)`,
+    ),
+    check(
+      'chart_link_origin_check',
+      sql`${t.relation} in (${words(PERSON_RELATIONS)}) and ${t.linkedBy} in (${words(LINKED_BY)})
+        and (${t.linkedBy} = 'staff') = (${t.linkedByUser} is not null) and ${t.version} >= 1`,
+    ),
+    check(
+      'chart_link_end_check',
+      sql`(${t.endReason} is null or ${t.endReason} in (${words(LINK_END_REASONS)}))
+        and (${t.endedAt} is not null or num_nonnulls(${t.endReason}, ${t.endedBy}) = 0)`,
+    ),
     primaryKey({ name: 'chart_link_pkey', columns: [t.tenantId, t.id] }),
     uniqueIndex('chart_link_person_key')
       .on(t.tenantId, t.accountId, t.personId)
