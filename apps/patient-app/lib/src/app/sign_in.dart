@@ -7,6 +7,8 @@ import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/routes.dart';
+import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
@@ -188,6 +190,9 @@ class SignIn extends Notifier<SignInState> {
       if (!code.expiresAt.isAfter(_now)) return false;
       _agreed = json['agreed']! as int;
       _holdId = json['holdId'] as String?;
+      if (_holdId != null) {
+        ref.read(afterSignInProvider.notifier).goOnAt(Routes.book);
+      }
       state = SignInState(
         step: SignInStep.code,
         phone: json['phone']! as String,

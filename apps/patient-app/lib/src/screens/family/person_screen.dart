@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/booking.dart';
 import 'package:patient_app/src/app/family.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
@@ -220,10 +221,10 @@ class _PersonScreenState extends ConsumerState<PersonScreen> with Pressing {
       Stacked(
         gap: context.shifa.spacing.space2,
         children: [
-          MainButton(
-            words.patientAppBookFor(who: words.who(person)),
-            () => context.go(Routes.search),
-          ),
+          MainButton(words.patientAppBookFor(who: words.who(person)), () {
+            ref.read(bookForProvider.notifier).person(person.id);
+            context.go(Routes.search);
+          }),
           MainButton.second(
             words.patientAppFindFile(who: words.who(person)),
             () => context.push(Routes.charts),

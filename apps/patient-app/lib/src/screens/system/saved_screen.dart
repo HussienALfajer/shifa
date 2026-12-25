@@ -7,6 +7,7 @@ import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:patient_app/src/l10n/generated/app_words.dart';
+import 'package:patient_app/src/screens/when.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
@@ -126,22 +127,4 @@ class _AsOf extends StatelessWidget {
       ),
     );
   }
-}
-
-const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-
-/// «غدًا الخميس 24/12 · 10:15», on the clinics' clock.
-String appointmentWhen(AppWords words, DateTime startsAt, DateTime now) {
-  final local = clinicTime(startsAt);
-  final days = clinicDayStart(startsAt).difference(clinicDayStart(now)).inDays;
-  return words.patientAppAppointmentWhen(
-    day: switch (days) {
-      0 => 'today',
-      1 => 'tomorrow',
-      _ => 'other',
-    },
-    weekday: _weekdays[local.weekday - 1],
-    date: '\u2066${dayText(local)}\u2069',
-    time: clockText(local),
-  );
 }

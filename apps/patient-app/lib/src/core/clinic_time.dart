@@ -15,6 +15,14 @@ DateTime clinicDayStart(DateTime time) {
   ).subtract(clinicOffset);
 }
 
+/// The start, in UTC, of the clinics' day written [day], «2026-12-24».
+DateTime clinicDayOf(String day) =>
+    DateTime.parse('${day}T00:00:00Z').subtract(clinicOffset);
+
+/// «2026-12-24»: how the server writes the clinics' day that [time] is in.
+String clinicDayKey(DateTime time) =>
+    clinicTime(time).toIso8601String().substring(0, 10);
+
 /// «09:05», Western digits (OD-20).
 String clockText(DateTime local) => '${_two(local.hour)}:${_two(local.minute)}';
 

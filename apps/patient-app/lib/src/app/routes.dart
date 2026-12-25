@@ -10,6 +10,29 @@ abstract final class Routes {
   /// «بحث».
   static const search = '/search';
 
+  /// «المفضلة».
+  static const favourites = '/favourites';
+
+  static const _doctor = '/doctor';
+  static const _clinic = '/clinic';
+
+  /// The page of the doctor [slug] of the clinic at [address]: both are
+  /// public, as on the site. [branch] for one who works in several.
+  static String doctor(String address, String slug, {String? branch}) =>
+      '$_doctor/$address/$slug${branch == null ? '' : '?branch=$branch'}';
+
+  /// The page of the clinic at [address]: what its link and its code open.
+  static String clinic(String address) => '$_clinic/$address';
+
+  /// One appointment.
+  static String appointment(String id) => '$appointments/$id';
+
+  /// Its live turn, on its day.
+  static String turn(String id) => '${appointment(id)}/turn';
+
+  /// Booking, whichever step.
+  static const book = '/book';
+
   /// «ملفي».
   static const file = '/file';
 
@@ -99,7 +122,15 @@ abstract final class Routes {
   static const List<String> always = [privacyText, about];
 
   /// Open without an account (criterion 60).
-  static const List<String> ofGuests = [welcome, startPrivacy, signIn, search];
+  static const List<String> ofGuests = [
+    welcome,
+    startPrivacy,
+    signIn,
+    search,
+    _doctor,
+    _clinic,
+    book,
+  ];
 
   /// The first moment of a cold start.
   static const opening = '/opening';

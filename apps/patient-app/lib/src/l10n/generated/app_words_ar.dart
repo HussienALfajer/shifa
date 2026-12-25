@@ -28,6 +28,12 @@ class AppWordsAr extends AppWords {
   String get patientAppAddTitle => 'فرد جديد';
 
   @override
+  String get patientAppAddToCalendar => 'أضف إلى تقويم الهاتف';
+
+  @override
+  String get patientAppAfternoon => 'بعد الظهر';
+
+  @override
   String patientAppAge({required num count}) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -154,6 +160,27 @@ class AppWordsAr extends AppWords {
   String get patientAppBook => 'احجز موعدًا';
 
   @override
+  String get patientAppBookBusy =>
+      'طلبات كثيرة على هذا اليوم الآن. جرّب بعد قليل أو اختر يومًا آخر.';
+
+  @override
+  String get patientAppBookByPhoneText =>
+      'تطلب هذه العيادة أن تحجز معها مباشرة.';
+
+  @override
+  String get patientAppBookByPhoneTitle => 'احجز بالهاتف';
+
+  @override
+  String get patientAppBookConfirm => 'ثبّت الموعد';
+
+  @override
+  String get patientAppBookFailedText =>
+      'المشكلة عندنا. الوقت ما زال محجوزًا لك، ولن يُحجز مرتين إن أعدت المحاولة.';
+
+  @override
+  String get patientAppBookFailedTitle => 'لم يُثبَّت الموعد';
+
+  @override
   String patientAppBookFor({required String who}) {
     String _temp0 = intl.Intl.selectLogic(who, {
       'self': 'احجز موعدًا',
@@ -164,12 +191,122 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientAppBookLost => 'ابدأ الحجز من جديد';
+
+  @override
+  String get patientAppBookLostText =>
+      'مضى وقت على هذا الحجز فتحرّر. اختر الطبيب والوقت من جديد.';
+
+  @override
+  String get patientAppBookNumberAgain => 'احجز رقمًا جديدًا';
+
+  @override
+  String get patientAppBookNumberConfirm => 'ثبّت الرقم';
+
+  @override
+  String get patientAppBookNumberTitle => 'حجز رقم';
+
+  @override
+  String get patientAppBookOffText =>
+      'أوقفت العيادة الحجز من التطبيق الآن. اتصل بها لتحجز.';
+
+  @override
+  String get patientAppBookOffline => 'لا اتصال. الحجز يحتاج إنترنت.';
+
+  @override
+  String get patientAppBookOfflineText => 'لم يُرسل الحجز بعد. ما كتبته محفوظ.';
+
+  @override
+  String patientAppBookPendingText({
+    required String name,
+    required String when,
+    required String who,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'تردّ العيادة قبل $when. الوقت محجوز لك حتى ذلك الحين.',
+      'other': 'تردّ العيادة قبل $when. الوقت محجوز لـ$name حتى ذلك الحين.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppBookPendingTitle => 'أرسلنا الطلب إلى العيادة';
+
+  @override
+  String get patientAppBookSending => 'نثبّت الموعد. لا تغلق الصفحة.';
+
+  @override
+  String get patientAppBookSignIn =>
+      'ادخل برقم هاتفك لنثبّت الموعد. نحفظ اختيارك حتى تعود.';
+
+  @override
+  String patientAppBookStep({required String of, required String step}) {
+    return 'الخطوة $step من $of';
+  }
+
+  @override
+  String get patientAppBookTimeAgain => 'احجز الوقت مجددًا';
+
+  @override
+  String get patientAppBookTitle => 'حجز موعد';
+
+  @override
+  String get patientAppBookTypeAsk => 'ما نوع الموعد؟';
+
+  @override
+  String patientAppBookedAt({required String doctor, required String place}) {
+    return '$doctor · $place';
+  }
+
+  @override
+  String patientAppBookedNumber({
+    required String name,
+    required String number,
+    required String who,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'رقمك $number',
+      'other': 'رقم $name: $number',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppBookedNumberText =>
+      'ابقَ في بيتك، وننبّهك حين يقترب دورك.';
+
+  @override
+  String patientAppBookedTitle({required String name, required String who}) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'ثُبّت موعدك',
+      'other': 'ثُبّت موعد $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String patientAppBorn({required String date}) {
     return 'تولد $date';
   }
 
   @override
+  String patientAppBring({required String what}) {
+    return 'أحضر معك: $what';
+  }
+
+  @override
+  String patientAppCalendarEvent({required String doctor}) {
+    return 'موعد $doctor';
+  }
+
+  @override
+  String get patientAppCall => 'اتصل';
+
+  @override
   String get patientAppCallClinic => 'اتصل بالعيادة';
+
+  @override
+  String get patientAppChangeTime => 'غيّر الوقت';
 
   @override
   String get patientAppChartGone => 'لم يعد هذا الملف معروضًا على رقمك.';
@@ -236,6 +373,41 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppClaimedTitle => 'تم. أهلًا بك';
+
+  @override
+  String get patientAppClinicBranches => 'الفروع';
+
+  @override
+  String get patientAppClinicClosedNow => 'مغلق الآن';
+
+  @override
+  String get patientAppClinicDoctors => 'الأطباء';
+
+  @override
+  String get patientAppClinicGoneText =>
+      'تأكد من الرابط، أو امسح رمز العيادة مرة أخرى.';
+
+  @override
+  String get patientAppClinicGoneTitle => 'لا عيادة بهذا العنوان';
+
+  @override
+  String get patientAppClinicNoDoctors =>
+      'لا أطباء معروضين الآن. اتصل بالعيادة لتسأل عن المواعيد.';
+
+  @override
+  String patientAppClinicOpenUntil({required String time}) {
+    return 'مفتوح حتى $time';
+  }
+
+  @override
+  String get patientAppClinicStoppedText =>
+      'المواعيد المحجوزة باقية. للحجز أو السؤال اتصل بالعيادة.';
+
+  @override
+  String get patientAppClinicStoppedTitle => 'صفحة العيادة متوقفة الآن';
+
+  @override
+  String get patientAppClinicTitle => 'العيادة';
 
   @override
   String patientAppClinics({required num count}) {
@@ -504,6 +676,98 @@ class AppWordsAr extends AppWords {
   String get patientAppCountryTurkiye => 'تركيا';
 
   @override
+  String get patientAppDayClosed => 'عطلة';
+
+  @override
+  String get patientAppDayFull => 'اكتمل';
+
+  @override
+  String patientAppDayNumber({required String number}) {
+    return 'رقم $number';
+  }
+
+  @override
+  String patientAppDayTimes({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وقت',
+      many: '$count وقتًا',
+      few: '$count أوقات',
+      two: 'وقتان',
+      one: 'وقت واحد',
+      zero: '$count وقت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppDirections => 'الاتجاهات';
+
+  @override
+  String get patientAppDoctorAbout => 'عن الطبيب';
+
+  @override
+  String get patientAppDoctorBook => 'احجز';
+
+  @override
+  String get patientAppDoctorBranches => 'أين تريد الموعد؟';
+
+  @override
+  String get patientAppDoctorErrorText => 'المشكلة عندنا. جرّب بعد قليل.';
+
+  @override
+  String get patientAppDoctorErrorTitle => 'لم نستطع فتح هذه الصفحة';
+
+  @override
+  String get patientAppDoctorFullText =>
+      'جرّب طبيبًا آخر في العيادة نفسها، أو اتصل بها.';
+
+  @override
+  String patientAppDoctorFullTitle({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لا وقت متاح خلال $count يوم',
+      many: 'لا وقت متاح خلال $count يومًا',
+      few: 'لا وقت متاح خلال $count أيام',
+      two: 'لا وقت متاح خلال يومين',
+      one: 'لا وقت متاح خلال يوم',
+      zero: 'لا وقت متاح الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppDoctorGoneText =>
+      'ربما انتقل أو أوقفت عيادته الحجز من التطبيق.';
+
+  @override
+  String get patientAppDoctorGoneTitle => 'لم يعد هذا الطبيب متاحًا للحجز';
+
+  @override
+  String get patientAppDoctorNearest => 'أقرب الأوقات';
+
+  @override
+  String get patientAppDoctorNearestHint => 'اضغط وقتًا لتحجزه.';
+
+  @override
+  String get patientAppDoctorOther => 'ابحث عن طبيب آخر';
+
+  @override
+  String get patientAppDoctorQueueHint =>
+      'الحجز هنا بالدور. تأخذ رقمك من بيتك.';
+
+  @override
+  String get patientAppDoctorSameClinic => 'في العيادة نفسها';
+
+  @override
+  String get patientAppDoctorTimes => 'الأوقات';
+
+  @override
+  String get patientAppDoctorTitle => 'الطبيب';
+
+  @override
   String get patientAppDone => 'تم';
 
   @override
@@ -606,6 +870,48 @@ class AppWordsAr extends AppWords {
   String get patientAppFamilyTitle => 'عائلتي';
 
   @override
+  String patientAppFavouriteAdded({required String name}) {
+    return 'أُضيف $name إلى المفضلة';
+  }
+
+  @override
+  String get patientAppFavouriteGone => 'لم يعد يستقبل الحجز هنا';
+
+  @override
+  String get patientAppFavouriteLimit =>
+      'امتلأت المفضلة. أزل طبيبًا منها أولًا.';
+
+  @override
+  String patientAppFavouriteRemoved({required String name}) {
+    return 'أُزيل $name من المفضلة';
+  }
+
+  @override
+  String get patientAppFavourites => 'المفضلة';
+
+  @override
+  String get patientAppFavouritesAll => 'كل المفضلة';
+
+  @override
+  String get patientAppFavouritesNone => 'لا أطباء في المفضلة';
+
+  @override
+  String get patientAppFavouritesNoneText =>
+      'اضغط القلب في صفحة طبيب لتجده هنا.';
+
+  @override
+  String get patientAppFeeAsk => 'اسأل الاستقبال عن أجر المعاينة';
+
+  @override
+  String get patientAppFeeAtClinic => 'السعر في العيادة';
+
+  @override
+  String get patientAppFeeFree => 'مجانية';
+
+  @override
+  String get patientAppFeePaidThere => 'تُدفع في العيادة';
+
+  @override
   String get patientAppFemale => 'أنثى';
 
   @override
@@ -652,6 +958,9 @@ class AppWordsAr extends AppWords {
     });
     return '$_temp0';
   }
+
+  @override
+  String get patientAppFollowTurn => 'تابع الدور';
 
   @override
   String get patientAppFoundFirstName =>
@@ -720,6 +1029,32 @@ class AppWordsAr extends AppWords {
   String get patientAppGoHome => 'إلى الرئيسية';
 
   @override
+  String patientAppHoldNumber({required String time}) {
+    return 'الرقم محجوز لك $time دقيقة';
+  }
+
+  @override
+  String get patientAppHoldOverNumber => 'تحرّر الرقم. ما كتبته محفوظ.';
+
+  @override
+  String patientAppHoldOverStillFree({required String time}) {
+    return 'تحرّر الوقت $time. ما زال متاحًا، وما كتبته محفوظ.';
+  }
+
+  @override
+  String patientAppHoldOverText({required String time}) {
+    return 'تحرّر الوقت $time. ما كتبته محفوظ.';
+  }
+
+  @override
+  String get patientAppHoldOverTitle => 'انتهى حجز الوقت';
+
+  @override
+  String patientAppHoldTime({required String time}) {
+    return 'الوقت محجوز لك $time دقيقة';
+  }
+
+  @override
   String patientAppIdentityMinutes({required num count}) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -758,10 +1093,67 @@ class AppWordsAr extends AppWords {
   String get patientAppInboxTitle => 'الإشعارات';
 
   @override
+  String patientAppLandmark({required String place}) {
+    return 'قرب $place';
+  }
+
+  @override
   String get patientAppLicencesAll => 'كل المكونات';
 
   @override
   String get patientAppLicencesTitle => 'رخص البرامج';
+
+  @override
+  String patientAppLimitAccountTitle({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد قادم',
+      many: '$count موعدًا قادمًا',
+      few: '$count مواعيد قادمة',
+      two: 'موعدان قادمان',
+      one: 'موعد قادم',
+      zero: 'مواعيد قادمة',
+    );
+    return 'في حسابك $_temp0';
+  }
+
+  @override
+  String patientAppLimitClinicTitle({
+    required num count,
+    required String name,
+    required String who,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'لك',
+      'other': 'لـ$name',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد قادم',
+      many: '$count موعدًا قادمًا',
+      few: '$count مواعيد قادمة',
+      two: 'موعدان قادمان',
+      one: 'موعد قادم',
+      zero: 'مواعيد قادمة',
+    );
+    return '$_temp0 $_temp1 في هذه العيادة';
+  }
+
+  @override
+  String patientAppLimitOpen({required String who}) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'افتح مواعيدي',
+      'f': 'افتح مواعيدها',
+      'other': 'افتح مواعيده',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppLimitText =>
+      'هذا أقصى ما يُحجز من التطبيق. ألغِ واحدًا أو اتصل بالعيادة.';
 
   @override
   String get patientAppLinkAppointments => 'المواعيد فقط';
@@ -866,6 +1258,21 @@ class AppWordsAr extends AppWords {
   String get patientAppMeTitle => 'عرّفنا بنفسك';
 
   @override
+  String patientAppMinutes({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+      zero: '$count دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String patientAppMissingClinics({required String clinics}) {
     return 'لم تجب: $clinics';
   }
@@ -875,7 +1282,38 @@ class AppWordsAr extends AppWords {
       'نعرض الباقي، ونعيد المحاولة وحدنا.';
 
   @override
+  String patientAppMoney({required String amount, required String currency}) {
+    String _temp0 = intl.Intl.selectLogic(currency, {
+      'SYP': 'ل.س',
+      'TRY': 'ل.ت',
+      'other': 'دولار',
+    });
+    return '$amount $_temp0';
+  }
+
+  @override
+  String get patientAppMoreTime => 'أحتاج وقتًا أكثر';
+
+  @override
+  String get patientAppMorning => 'صباحًا';
+
+  @override
   String get patientAppName => 'شفاء';
+
+  @override
+  String patientAppNearWhen({
+    required String date,
+    required String day,
+    required String time,
+    required String weekday,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'اليوم $time',
+      'tomorrow': 'غدًا $time',
+      'other': '$weekday $date',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get patientAppNewNumberCloses => 'يُغلق الحساب القديم عن هذا الرقم';
@@ -896,6 +1334,28 @@ class AppWordsAr extends AppWords {
   String get patientAppNewNumberTitle => 'رقم جديد لك؟';
 
   @override
+  String get patientAppNextFull => 'اكتملت أرقام اليوم';
+
+  @override
+  String get patientAppNextNone => 'لا وقت متاح قريبًا';
+
+  @override
+  String patientAppNextNumber({required String number, required String when}) {
+    return 'رقم $number في الدور، نحو $when';
+  }
+
+  @override
+  String patientAppNextSlot({required String when}) {
+    return 'أقرب وقت: $when';
+  }
+
+  @override
+  String get patientAppNextUnread => 'الأوقات في صفحة الطبيب';
+
+  @override
+  String get patientAppNoCalendarHere => 'لا تطبيق تقويم على هذا الهاتف.';
+
+  @override
   String patientAppNoFileText({required String who}) {
     String _temp0 = intl.Intl.selectLogic(who, {
       'self': 'تستطيع الحجز الآن. تنشئ العيادة ملفك عند أول زيارة.',
@@ -904,6 +1364,10 @@ class AppWordsAr extends AppWords {
     });
     return '$_temp0';
   }
+
+  @override
+  String get patientAppNoMapHere =>
+      'لا تطبيق خرائط على هذا الهاتف. العنوان مكتوب هنا.';
 
   @override
   String get patientAppNoWhatsAppHere =>
@@ -929,6 +1393,72 @@ class AppWordsAr extends AppWords {
       'تصل الإشعارات في نسخة قادمة من التطبيق.';
 
   @override
+  String patientAppNumberAround({
+    required String date,
+    required String day,
+    required String time,
+    required String weekday,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'اليوم',
+      'tomorrow': 'غدًا',
+      'other': '$weekday $date',
+    });
+    return '$_temp0 · نحو $time';
+  }
+
+  @override
+  String get patientAppNumberEstimate => 'الرقم تقدير حتى تثبّته.';
+
+  @override
+  String patientAppNumberExpected({required String time}) {
+    return 'الوقت المتوقع نحو $time.';
+  }
+
+  @override
+  String patientAppNumberExpectedNow({
+    required String now,
+    required String time,
+  }) {
+    return 'الوقت المتوقع نحو $time. الآن رقم $now.';
+  }
+
+  @override
+  String get patientAppNumberFromHome => 'تأخذه من بيتك وتتابعه من هنا.';
+
+  @override
+  String get patientAppNumberTake => 'احجز هذا الرقم';
+
+  @override
+  String patientAppNumberToday({
+    required String date,
+    required String day,
+    required String number,
+    required String weekday,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'اليوم',
+      'tomorrow': 'غدًا',
+      'other': '$weekday $date',
+    });
+    return '$_temp0 · رقم $number';
+  }
+
+  @override
+  String get patientAppNumberYours => 'رقمك';
+
+  @override
+  String get patientAppNumbersFull => 'اكتملت أرقام هذا الدوام';
+
+  @override
+  String get patientAppNumbersFullCall => 'للضرورة اتصل بالعيادة.';
+
+  @override
+  String patientAppNumbersFullOpens({required String when}) {
+    return 'يفتح الدور القادم $when.';
+  }
+
+  @override
   String get patientAppOfflineBand => 'لا اتصال بالإنترنت.';
 
   @override
@@ -936,6 +1466,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppOfflineTitle => 'لا اتصال';
+
+  @override
+  String get patientAppOpenAppointment => 'افتح الموعد';
 
   @override
   String patientAppOpenFile({required String who}) {
@@ -958,6 +1491,12 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppOpeningLabel => 'يفتح التطبيق';
+
+  @override
+  String get patientAppOtherDay => 'اختر يومًا آخر';
+
+  @override
+  String get patientAppOtherTime => 'اختر وقتًا آخر';
 
   @override
   String patientAppPersonClinics({required String who}) {
@@ -1042,6 +1581,29 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppPhoneOldTitle => 'هاتفك لا يشغّل هذه النسخة';
+
+  @override
+  String get patientAppPhoneOnly => 'الحجز بالهاتف فقط';
+
+  @override
+  String patientAppPhoneOnlyHours({required String from, required String to}) {
+    return 'بين $from و$to.';
+  }
+
+  @override
+  String patientAppPhoneOnlyHoursBut({
+    required String days,
+    required String from,
+    required String to,
+  }) {
+    return 'بين $from و$to، عدا $days.';
+  }
+
+  @override
+  String get patientAppPhoneOnlyText => 'اتصل بها في أوقات الدوام.';
+
+  @override
+  String get patientAppPhoneOnlyTitle => 'هذه العيادة تحجز بالهاتف';
 
   @override
   String get patientAppPhoneTitle => 'رقم هاتفك';
@@ -1257,6 +1819,62 @@ class AppWordsAr extends AppWords {
   String get patientAppRetry => 'أعد المحاولة';
 
   @override
+  String get patientAppReviewApproval => 'يحتاج موافقة العيادة';
+
+  @override
+  String patientAppReviewApprovalText({required String when}) {
+    return 'تردّ العيادة قبل $when';
+  }
+
+  @override
+  String patientAppReviewArrive({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+      zero: '$count دقيقة',
+    );
+    return 'احضر قبل $_temp0';
+  }
+
+  @override
+  String patientAppReviewChange({required String when}) {
+    return 'تلغي أو تنقل حتى $when';
+  }
+
+  @override
+  String get patientAppReviewChangeText => 'بعدها تتصل بالعيادة';
+
+  @override
+  String get patientAppReviewNumberChange => 'تلغي حتى يُنادى رقمك';
+
+  @override
+  String patientAppSameDayText({required String when}) {
+    return '$when. تستطيع نقله بدل حجز ثانٍ.';
+  }
+
+  @override
+  String get patientAppSameDayTextNone =>
+      'لا يُحجز للشخص موعدان عند الطبيب نفسه في يوم واحد.';
+
+  @override
+  String patientAppSameDayTitle({
+    required String doctor,
+    required String name,
+    required String who,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'لك موعد مع $doctor هذا اليوم',
+      'other': 'لـ$name موعد مع $doctor هذا اليوم',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get patientAppSave => 'احفظ';
 
   @override
@@ -1280,10 +1898,169 @@ class AppWordsAr extends AppWords {
   String get patientAppSavedTitle => 'مواعيدي المحفوظة';
 
   @override
+  String get patientAppSearchAllAreas => 'كل المناطق';
+
+  @override
+  String get patientAppSearchAllCities => 'كل المدن';
+
+  @override
+  String get patientAppSearchAllSpecialties => 'كل الاختصاصات';
+
+  @override
+  String get patientAppSearchArea => 'المنطقة';
+
+  @override
+  String patientAppSearchAreaIn({required String city}) {
+    return 'المنطقة في $city';
+  }
+
+  @override
+  String get patientAppSearchCity => 'المدينة';
+
+  @override
+  String get patientAppSearchClear => 'امسح البحث';
+
+  @override
+  String get patientAppSearchClinic => 'عيادة';
+
+  @override
+  String patientAppSearchCount({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طبيب',
+      many: '$count طبيبًا',
+      few: '$count أطباء',
+      two: 'طبيبان',
+      one: 'طبيب واحد',
+      zero: 'لا أطباء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppSearchEverywhere => 'ابحث في كل المدن';
+
+  @override
+  String get patientAppSearchGuest =>
+      'تتصفح دون حساب. نطلب رقمك عند الحجز فقط.';
+
+  @override
+  String get patientAppSearchHint => 'اسم طبيب أو عيادة';
+
+  @override
+  String get patientAppSearchLabel => 'ابحث';
+
+  @override
+  String get patientAppSearchMore => 'أظهر المزيد';
+
+  @override
+  String get patientAppSearchNone => 'لا طبيب بهذا الاسم';
+
+  @override
+  String get patientAppSearchNoneChoice => 'لا طبيب بهذا الاختيار';
+
+  @override
+  String patientAppSearchNoneIn({required String city}) {
+    return 'لا طبيب بهذا الاسم في $city';
+  }
+
+  @override
+  String get patientAppSearchNoneText =>
+      'ربما لا تعمل عيادته مع شفاء بعد، أو يعمل في مدينة أخرى.';
+
+  @override
+  String get patientAppSearchOfflineText =>
+      'مواعيدك وأوراقك المفتوحة ما زالت معك.';
+
+  @override
+  String get patientAppSearchOfflineTitle => 'البحث يحتاج اتصالًا';
+
+  @override
+  String get patientAppSearchOrder =>
+      'الأقرب إلى الاسم أولًا، ثم أقرب وقت متاح.';
+
+  @override
+  String get patientAppSearchShow => 'أظهر النتائج';
+
+  @override
+  String get patientAppSearchSpecialties => 'الاختصاصات';
+
+  @override
+  String get patientAppSearchSpecialty => 'الاختصاص';
+
+  @override
   String get patientAppSex => 'الجنس';
 
   @override
   String get patientAppSexMissing => 'اختر أنثى أو ذكر';
+
+  @override
+  String patientAppShareAllergies({required String items}) {
+    return 'حساسية: $items';
+  }
+
+  @override
+  String patientAppShareAsk({required String name, required String who}) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self':
+          'تشارك العيادة ما كتبته عن صحتك؟ يساعد الطبيب على تجنب دواء يؤذيك.',
+      'f':
+          'تشارك العيادة ما كتبته عن صحة $name؟ يساعد الطبيب على تجنب دواء يؤذيها.',
+      'other':
+          'تشارك العيادة ما كتبته عن صحة $name؟ يساعد الطبيب على تجنب دواء يؤذيه.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String patientAppShareBlood({required String group}) {
+    return 'زمرة الدم: $group';
+  }
+
+  @override
+  String patientAppShareChronic({required String items}) {
+    return 'أمراض مزمنة: $items';
+  }
+
+  @override
+  String get patientAppShareIt => 'شارك';
+
+  @override
+  String patientAppShareMedicines({required String items}) {
+    return 'أدوية: $items';
+  }
+
+  @override
+  String get patientAppShareNo => 'ثبّت دون مشاركة';
+
+  @override
+  String patientAppShareNote({required String who}) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'يظهر في ملفك «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.',
+      'f': 'يظهر في ملفها «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.',
+      'other': 'يظهر في ملفه «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppShareNothing => 'لا شيء';
+
+  @override
+  String patientAppShareTitle({required String name, required String who}) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'self': 'أول حجز لك من التطبيق هنا',
+      'other': 'أول حجز لـ$name من التطبيق هنا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get patientAppShareUnknown => 'غير معروف';
+
+  @override
+  String get patientAppShareYes => 'شارك وثبّت الموعد';
 
   @override
   String get patientAppShowReceptionCode => 'أظهر رمز الاستقبال';
@@ -1329,6 +2106,34 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientAppSoonText => 'ثم يعود الوقت متاحًا لغيرك.';
+
+  @override
+  String patientAppSoonTitle({required num count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count ثانية',
+      many: 'بقيت $count ثانية',
+      few: 'بقيت $count ثوانٍ',
+      two: 'بقيت ثانيتان',
+      one: 'بقيت ثانية واحدة',
+      zero: 'انتهى الوقت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String patientAppSpecialty({required String key}) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'general': 'طب عام',
+      'dental': 'أسنان',
+      'other': 'عظمية',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get patientAppTabAccount => 'حسابي';
 
   @override
@@ -1345,6 +2150,39 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppTabsLabel => 'أقسام التطبيق';
+
+  @override
+  String patientAppTakenNearest({required String when}) {
+    return 'اختر وقتًا آخر. أقرب وقت بعده $when.';
+  }
+
+  @override
+  String get patientAppTakenNumberTitle => 'أُخذ هذا الرقم قبلك بلحظات';
+
+  @override
+  String get patientAppTakenText => 'اختر وقتًا آخر.';
+
+  @override
+  String patientAppTakenTitle({required String time}) {
+    return 'حُجز $time قبلك بلحظات';
+  }
+
+  @override
+  String get patientAppTimesUnreadText =>
+      'أعد المحاولة بعد قليل، أو اتصل بالعيادة.';
+
+  @override
+  String get patientAppTimesUnreadTitle => 'تعذّرت قراءة الأوقات الآن';
+
+  @override
+  String get patientAppToAppointments => 'إلى مواعيدي';
+
+  @override
+  String get patientAppTypeNoFit => 'لا يتسع لها هذا الوقت، فنعرض أوقاتًا أخرى';
+
+  @override
+  String get patientAppTypesNone =>
+      'لا حجز من التطبيق عند هذا الطبيب الآن. اتصل بالعيادة.';
 
   @override
   String get patientAppUndo => 'تراجع';
@@ -1372,6 +2210,21 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String patientAppUntilWhen({
+    required String date,
+    required String day,
+    required String time,
+    required String weekday,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': '$time اليوم',
+      'tomorrow': '$time غدًا',
+      'other': '$time يوم $weekday $date',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get patientAppUpdateNow => 'حدّث الآن';
 
   @override
@@ -1379,6 +2232,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppUpdateTitle => 'حدّث التطبيق';
+
+  @override
+  String get patientAppVerified => 'طبيب موثّق';
 
   @override
   String patientAppViewerAtClinic({required String date}) {
@@ -1437,6 +2293,20 @@ class AppWordsAr extends AppWords {
   String get patientAppViewersTitle => 'من يرى ملفي من عائلتي';
 
   @override
+  String patientAppWeekday({required String day}) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'الاثنين',
+      'tue': 'الثلاثاء',
+      'wed': 'الأربعاء',
+      'thu': 'الخميس',
+      'fri': 'الجمعة',
+      'sat': 'السبت',
+      'other': 'الأحد',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get patientAppWelcomeBook => 'احجز لك ولعائلتك';
 
   @override
@@ -1462,6 +2332,9 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppWelcomeTurnText => 'يصلك تنبيه حين يقترب دورك';
+
+  @override
+  String get patientAppWhoTitle => 'لمن الموعد؟';
 
   @override
   String get patientAppYearNone => 'اكتب السنة من أربع خانات';

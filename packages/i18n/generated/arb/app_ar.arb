@@ -25,6 +25,14 @@
   "@patientAppAddTitle": {
     "description": "patientApp.addTitle"
   },
+  "patientAppAddToCalendar": "أضف إلى تقويم الهاتف",
+  "@patientAppAddToCalendar": {
+    "description": "patientApp.addToCalendar"
+  },
+  "patientAppAfternoon": "بعد الظهر",
+  "@patientAppAfternoon": {
+    "description": "patientApp.afternoon"
+  },
   "patientAppAge": "{count, plural, zero {أقل من سنة} one {سنة واحدة} two {سنتان} few {{count} سنوات} many {{count} سنة} other {{count} سنة}}",
   "@patientAppAge": {
     "description": "patientApp.age",
@@ -160,10 +168,160 @@
   "@patientAppBook": {
     "description": "patientApp.book"
   },
+  "patientAppBookBusy": "طلبات كثيرة على هذا اليوم الآن. جرّب بعد قليل أو اختر يومًا آخر.",
+  "@patientAppBookBusy": {
+    "description": "patientApp.bookBusy"
+  },
+  "patientAppBookByPhoneText": "تطلب هذه العيادة أن تحجز معها مباشرة.",
+  "@patientAppBookByPhoneText": {
+    "description": "patientApp.bookByPhoneText"
+  },
+  "patientAppBookByPhoneTitle": "احجز بالهاتف",
+  "@patientAppBookByPhoneTitle": {
+    "description": "patientApp.bookByPhoneTitle"
+  },
+  "patientAppBookConfirm": "ثبّت الموعد",
+  "@patientAppBookConfirm": {
+    "description": "patientApp.bookConfirm"
+  },
+  "patientAppBookFailedText": "المشكلة عندنا. الوقت ما زال محجوزًا لك، ولن يُحجز مرتين إن أعدت المحاولة.",
+  "@patientAppBookFailedText": {
+    "description": "patientApp.bookFailedText"
+  },
+  "patientAppBookFailedTitle": "لم يُثبَّت الموعد",
+  "@patientAppBookFailedTitle": {
+    "description": "patientApp.bookFailedTitle"
+  },
   "patientAppBookFor": "{who, select, self {احجز موعدًا} f {احجز لها} other {احجز له}}",
   "@patientAppBookFor": {
     "description": "patientApp.bookFor",
     "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppBookLost": "ابدأ الحجز من جديد",
+  "@patientAppBookLost": {
+    "description": "patientApp.bookLost"
+  },
+  "patientAppBookLostText": "مضى وقت على هذا الحجز فتحرّر. اختر الطبيب والوقت من جديد.",
+  "@patientAppBookLostText": {
+    "description": "patientApp.bookLostText"
+  },
+  "patientAppBookNumberAgain": "احجز رقمًا جديدًا",
+  "@patientAppBookNumberAgain": {
+    "description": "patientApp.bookNumberAgain"
+  },
+  "patientAppBookNumberConfirm": "ثبّت الرقم",
+  "@patientAppBookNumberConfirm": {
+    "description": "patientApp.bookNumberConfirm"
+  },
+  "patientAppBookNumberTitle": "حجز رقم",
+  "@patientAppBookNumberTitle": {
+    "description": "patientApp.bookNumberTitle"
+  },
+  "patientAppBookOffText": "أوقفت العيادة الحجز من التطبيق الآن. اتصل بها لتحجز.",
+  "@patientAppBookOffText": {
+    "description": "patientApp.bookOffText"
+  },
+  "patientAppBookOffline": "لا اتصال. الحجز يحتاج إنترنت.",
+  "@patientAppBookOffline": {
+    "description": "patientApp.bookOffline"
+  },
+  "patientAppBookOfflineText": "لم يُرسل الحجز بعد. ما كتبته محفوظ.",
+  "@patientAppBookOfflineText": {
+    "description": "patientApp.bookOfflineText"
+  },
+  "patientAppBookPendingText": "{who, select, self {تردّ العيادة قبل {when}. الوقت محجوز لك حتى ذلك الحين.} other {تردّ العيادة قبل {when}. الوقت محجوز لـ{name} حتى ذلك الحين.}}",
+  "@patientAppBookPendingText": {
+    "description": "patientApp.bookPendingText",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppBookPendingTitle": "أرسلنا الطلب إلى العيادة",
+  "@patientAppBookPendingTitle": {
+    "description": "patientApp.bookPendingTitle"
+  },
+  "patientAppBookSending": "نثبّت الموعد. لا تغلق الصفحة.",
+  "@patientAppBookSending": {
+    "description": "patientApp.bookSending"
+  },
+  "patientAppBookSignIn": "ادخل برقم هاتفك لنثبّت الموعد. نحفظ اختيارك حتى تعود.",
+  "@patientAppBookSignIn": {
+    "description": "patientApp.bookSignIn"
+  },
+  "patientAppBookStep": "الخطوة {step} من {of}",
+  "@patientAppBookStep": {
+    "description": "patientApp.bookStep",
+    "placeholders": {
+      "of": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppBookTimeAgain": "احجز الوقت مجددًا",
+  "@patientAppBookTimeAgain": {
+    "description": "patientApp.bookTimeAgain"
+  },
+  "patientAppBookTitle": "حجز موعد",
+  "@patientAppBookTitle": {
+    "description": "patientApp.bookTitle"
+  },
+  "patientAppBookTypeAsk": "ما نوع الموعد؟",
+  "@patientAppBookTypeAsk": {
+    "description": "patientApp.bookTypeAsk"
+  },
+  "patientAppBookedAt": "{doctor} · {place}",
+  "@patientAppBookedAt": {
+    "description": "patientApp.bookedAt",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppBookedNumber": "{who, select, self {رقمك {number}} other {رقم {name}: {number}}}",
+  "@patientAppBookedNumber": {
+    "description": "patientApp.bookedNumber",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppBookedNumberText": "ابقَ في بيتك، وننبّهك حين يقترب دورك.",
+  "@patientAppBookedNumberText": {
+    "description": "patientApp.bookedNumberText"
+  },
+  "patientAppBookedTitle": "{who, select, self {ثُبّت موعدك} other {ثُبّت موعد {name}}}",
+  "@patientAppBookedTitle": {
+    "description": "patientApp.bookedTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "who": {
         "type": "String"
       }
@@ -178,9 +336,35 @@
       }
     }
   },
+  "patientAppBring": "أحضر معك: {what}",
+  "@patientAppBring": {
+    "description": "patientApp.bring",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppCalendarEvent": "موعد {doctor}",
+  "@patientAppCalendarEvent": {
+    "description": "patientApp.calendarEvent",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppCall": "اتصل",
+  "@patientAppCall": {
+    "description": "patientApp.call"
+  },
   "patientAppCallClinic": "اتصل بالعيادة",
   "@patientAppCallClinic": {
     "description": "patientApp.callClinic"
+  },
+  "patientAppChangeTime": "غيّر الوقت",
+  "@patientAppChangeTime": {
+    "description": "patientApp.changeTime"
   },
   "patientAppChartGone": "لم يعد هذا الملف معروضًا على رقمك.",
   "@patientAppChartGone": {
@@ -261,6 +445,51 @@
   "patientAppClaimedTitle": "تم. أهلًا بك",
   "@patientAppClaimedTitle": {
     "description": "patientApp.claimedTitle"
+  },
+  "patientAppClinicBranches": "الفروع",
+  "@patientAppClinicBranches": {
+    "description": "patientApp.clinicBranches"
+  },
+  "patientAppClinicClosedNow": "مغلق الآن",
+  "@patientAppClinicClosedNow": {
+    "description": "patientApp.clinicClosedNow"
+  },
+  "patientAppClinicDoctors": "الأطباء",
+  "@patientAppClinicDoctors": {
+    "description": "patientApp.clinicDoctors"
+  },
+  "patientAppClinicGoneText": "تأكد من الرابط، أو امسح رمز العيادة مرة أخرى.",
+  "@patientAppClinicGoneText": {
+    "description": "patientApp.clinicGoneText"
+  },
+  "patientAppClinicGoneTitle": "لا عيادة بهذا العنوان",
+  "@patientAppClinicGoneTitle": {
+    "description": "patientApp.clinicGoneTitle"
+  },
+  "patientAppClinicNoDoctors": "لا أطباء معروضين الآن. اتصل بالعيادة لتسأل عن المواعيد.",
+  "@patientAppClinicNoDoctors": {
+    "description": "patientApp.clinicNoDoctors"
+  },
+  "patientAppClinicOpenUntil": "مفتوح حتى {time}",
+  "@patientAppClinicOpenUntil": {
+    "description": "patientApp.clinicOpenUntil",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppClinicStoppedText": "المواعيد المحجوزة باقية. للحجز أو السؤال اتصل بالعيادة.",
+  "@patientAppClinicStoppedText": {
+    "description": "patientApp.clinicStoppedText"
+  },
+  "patientAppClinicStoppedTitle": "صفحة العيادة متوقفة الآن",
+  "@patientAppClinicStoppedTitle": {
+    "description": "patientApp.clinicStoppedTitle"
+  },
+  "patientAppClinicTitle": "العيادة",
+  "@patientAppClinicTitle": {
+    "description": "patientApp.clinicTitle"
   },
   "patientAppClinics": "{count, plural, zero {{count} عيادات} one {عيادة واحدة} two {عيادتين} few {{count} عيادات} many {{count} عيادة} other {{count} عيادة}}",
   "@patientAppClinics": {
@@ -561,6 +790,105 @@
   "@patientAppCountryTurkiye": {
     "description": "patientApp.countryTurkiye"
   },
+  "patientAppDayClosed": "عطلة",
+  "@patientAppDayClosed": {
+    "description": "patientApp.dayClosed"
+  },
+  "patientAppDayFull": "اكتمل",
+  "@patientAppDayFull": {
+    "description": "patientApp.dayFull"
+  },
+  "patientAppDayNumber": "رقم {number}",
+  "@patientAppDayNumber": {
+    "description": "patientApp.dayNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppDayTimes": "{count, plural, zero {{count} وقت} one {وقت واحد} two {وقتان} few {{count} أوقات} many {{count} وقتًا} other {{count} وقت}}",
+  "@patientAppDayTimes": {
+    "description": "patientApp.dayTimes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppDirections": "الاتجاهات",
+  "@patientAppDirections": {
+    "description": "patientApp.directions"
+  },
+  "patientAppDoctorAbout": "عن الطبيب",
+  "@patientAppDoctorAbout": {
+    "description": "patientApp.doctorAbout"
+  },
+  "patientAppDoctorBook": "احجز",
+  "@patientAppDoctorBook": {
+    "description": "patientApp.doctorBook"
+  },
+  "patientAppDoctorBranches": "أين تريد الموعد؟",
+  "@patientAppDoctorBranches": {
+    "description": "patientApp.doctorBranches"
+  },
+  "patientAppDoctorErrorText": "المشكلة عندنا. جرّب بعد قليل.",
+  "@patientAppDoctorErrorText": {
+    "description": "patientApp.doctorErrorText"
+  },
+  "patientAppDoctorErrorTitle": "لم نستطع فتح هذه الصفحة",
+  "@patientAppDoctorErrorTitle": {
+    "description": "patientApp.doctorErrorTitle"
+  },
+  "patientAppDoctorFullText": "جرّب طبيبًا آخر في العيادة نفسها، أو اتصل بها.",
+  "@patientAppDoctorFullText": {
+    "description": "patientApp.doctorFullText"
+  },
+  "patientAppDoctorFullTitle": "{count, plural, zero {لا وقت متاح الآن} one {لا وقت متاح خلال يوم} two {لا وقت متاح خلال يومين} few {لا وقت متاح خلال {count} أيام} many {لا وقت متاح خلال {count} يومًا} other {لا وقت متاح خلال {count} يوم}}",
+  "@patientAppDoctorFullTitle": {
+    "description": "patientApp.doctorFullTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppDoctorGoneText": "ربما انتقل أو أوقفت عيادته الحجز من التطبيق.",
+  "@patientAppDoctorGoneText": {
+    "description": "patientApp.doctorGoneText"
+  },
+  "patientAppDoctorGoneTitle": "لم يعد هذا الطبيب متاحًا للحجز",
+  "@patientAppDoctorGoneTitle": {
+    "description": "patientApp.doctorGoneTitle"
+  },
+  "patientAppDoctorNearest": "أقرب الأوقات",
+  "@patientAppDoctorNearest": {
+    "description": "patientApp.doctorNearest"
+  },
+  "patientAppDoctorNearestHint": "اضغط وقتًا لتحجزه.",
+  "@patientAppDoctorNearestHint": {
+    "description": "patientApp.doctorNearestHint"
+  },
+  "patientAppDoctorOther": "ابحث عن طبيب آخر",
+  "@patientAppDoctorOther": {
+    "description": "patientApp.doctorOther"
+  },
+  "patientAppDoctorQueueHint": "الحجز هنا بالدور. تأخذ رقمك من بيتك.",
+  "@patientAppDoctorQueueHint": {
+    "description": "patientApp.doctorQueueHint"
+  },
+  "patientAppDoctorSameClinic": "في العيادة نفسها",
+  "@patientAppDoctorSameClinic": {
+    "description": "patientApp.doctorSameClinic"
+  },
+  "patientAppDoctorTimes": "الأوقات",
+  "@patientAppDoctorTimes": {
+    "description": "patientApp.doctorTimes"
+  },
+  "patientAppDoctorTitle": "الطبيب",
+  "@patientAppDoctorTitle": {
+    "description": "patientApp.doctorTitle"
+  },
   "patientAppDone": "تم",
   "@patientAppDone": {
     "description": "patientApp.done"
@@ -685,6 +1013,64 @@
   "@patientAppFamilyTitle": {
     "description": "patientApp.familyTitle"
   },
+  "patientAppFavouriteAdded": "أُضيف {name} إلى المفضلة",
+  "@patientAppFavouriteAdded": {
+    "description": "patientApp.favouriteAdded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppFavouriteGone": "لم يعد يستقبل الحجز هنا",
+  "@patientAppFavouriteGone": {
+    "description": "patientApp.favouriteGone"
+  },
+  "patientAppFavouriteLimit": "امتلأت المفضلة. أزل طبيبًا منها أولًا.",
+  "@patientAppFavouriteLimit": {
+    "description": "patientApp.favouriteLimit"
+  },
+  "patientAppFavouriteRemoved": "أُزيل {name} من المفضلة",
+  "@patientAppFavouriteRemoved": {
+    "description": "patientApp.favouriteRemoved",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppFavourites": "المفضلة",
+  "@patientAppFavourites": {
+    "description": "patientApp.favourites"
+  },
+  "patientAppFavouritesAll": "كل المفضلة",
+  "@patientAppFavouritesAll": {
+    "description": "patientApp.favouritesAll"
+  },
+  "patientAppFavouritesNone": "لا أطباء في المفضلة",
+  "@patientAppFavouritesNone": {
+    "description": "patientApp.favouritesNone"
+  },
+  "patientAppFavouritesNoneText": "اضغط القلب في صفحة طبيب لتجده هنا.",
+  "@patientAppFavouritesNoneText": {
+    "description": "patientApp.favouritesNoneText"
+  },
+  "patientAppFeeAsk": "اسأل الاستقبال عن أجر المعاينة",
+  "@patientAppFeeAsk": {
+    "description": "patientApp.feeAsk"
+  },
+  "patientAppFeeAtClinic": "السعر في العيادة",
+  "@patientAppFeeAtClinic": {
+    "description": "patientApp.feeAtClinic"
+  },
+  "patientAppFeeFree": "مجانية",
+  "@patientAppFeeFree": {
+    "description": "patientApp.feeFree"
+  },
+  "patientAppFeePaidThere": "تُدفع في العيادة",
+  "@patientAppFeePaidThere": {
+    "description": "patientApp.feePaidThere"
+  },
   "patientAppFemale": "أنثى",
   "@patientAppFemale": {
     "description": "patientApp.female"
@@ -731,6 +1117,10 @@
         "type": "String"
       }
     }
+  },
+  "patientAppFollowTurn": "تابع الدور",
+  "@patientAppFollowTurn": {
+    "description": "patientApp.followTurn"
   },
   "patientAppFoundFirstName": "نعرض الاسم الأول فقط حتى تثبت أن الملف لعائلتك.",
   "@patientAppFoundFirstName": {
@@ -805,6 +1195,50 @@
   "@patientAppGoHome": {
     "description": "patientApp.goHome"
   },
+  "patientAppHoldNumber": "الرقم محجوز لك {time} دقيقة",
+  "@patientAppHoldNumber": {
+    "description": "patientApp.holdNumber",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppHoldOverNumber": "تحرّر الرقم. ما كتبته محفوظ.",
+  "@patientAppHoldOverNumber": {
+    "description": "patientApp.holdOverNumber"
+  },
+  "patientAppHoldOverStillFree": "تحرّر الوقت {time}. ما زال متاحًا، وما كتبته محفوظ.",
+  "@patientAppHoldOverStillFree": {
+    "description": "patientApp.holdOverStillFree",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppHoldOverText": "تحرّر الوقت {time}. ما كتبته محفوظ.",
+  "@patientAppHoldOverText": {
+    "description": "patientApp.holdOverText",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppHoldOverTitle": "انتهى حجز الوقت",
+  "@patientAppHoldOverTitle": {
+    "description": "patientApp.holdOverTitle"
+  },
+  "patientAppHoldTime": "الوقت محجوز لك {time} دقيقة",
+  "@patientAppHoldTime": {
+    "description": "patientApp.holdTime",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppIdentityMinutes": "يصلح {count, plural, zero {{count} دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}. لا يرى الموظف حسابك ولا سبب طلبك.",
   "@patientAppIdentityMinutes": {
     "description": "patientApp.identityMinutes",
@@ -842,6 +1276,15 @@
   "@patientAppInboxTitle": {
     "description": "patientApp.inboxTitle"
   },
+  "patientAppLandmark": "قرب {place}",
+  "@patientAppLandmark": {
+    "description": "patientApp.landmark",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppLicencesAll": "كل المكونات",
   "@patientAppLicencesAll": {
     "description": "patientApp.licencesAll"
@@ -849,6 +1292,43 @@
   "patientAppLicencesTitle": "رخص البرامج",
   "@patientAppLicencesTitle": {
     "description": "patientApp.licencesTitle"
+  },
+  "patientAppLimitAccountTitle": "في حسابك {count, plural, zero {مواعيد قادمة} one {موعد قادم} two {موعدان قادمان} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}}",
+  "@patientAppLimitAccountTitle": {
+    "description": "patientApp.limitAccountTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppLimitClinicTitle": "{who, select, self {لك} other {لـ{name}}} {count, plural, zero {مواعيد قادمة} one {موعد قادم} two {موعدان قادمان} few {{count} مواعيد قادمة} many {{count} موعدًا قادمًا} other {{count} موعد قادم}} في هذه العيادة",
+  "@patientAppLimitClinicTitle": {
+    "description": "patientApp.limitClinicTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppLimitOpen": "{who, select, self {افتح مواعيدي} f {افتح مواعيدها} other {افتح مواعيده}}",
+  "@patientAppLimitOpen": {
+    "description": "patientApp.limitOpen",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppLimitText": "هذا أقصى ما يُحجز من التطبيق. ألغِ واحدًا أو اتصل بالعيادة.",
+  "@patientAppLimitText": {
+    "description": "patientApp.limitText"
   },
   "patientAppLinkAppointments": "المواعيد فقط",
   "@patientAppLinkAppointments": {
@@ -993,6 +1473,15 @@
   "@patientAppMeTitle": {
     "description": "patientApp.meTitle"
   },
+  "patientAppMinutes": "{count, plural, zero {{count} دقيقة} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
+  "@patientAppMinutes": {
+    "description": "patientApp.minutes",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "patientAppMissingClinics": "لم تجب: {clinics}",
   "@patientAppMissingClinics": {
     "description": "patientApp.missingClinics",
@@ -1006,9 +1495,47 @@
   "@patientAppMissingClinicsText": {
     "description": "patientApp.missingClinicsText"
   },
+  "patientAppMoney": "{amount} {currency, select, SYP {ل.س} TRY {ل.ت} other {دولار}}",
+  "@patientAppMoney": {
+    "description": "patientApp.money",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppMoreTime": "أحتاج وقتًا أكثر",
+  "@patientAppMoreTime": {
+    "description": "patientApp.moreTime"
+  },
+  "patientAppMorning": "صباحًا",
+  "@patientAppMorning": {
+    "description": "patientApp.morning"
+  },
   "patientAppName": "شفاء",
   "@patientAppName": {
     "description": "patientApp.name"
+  },
+  "patientAppNearWhen": "{day, select, today {اليوم {time}} tomorrow {غدًا {time}} other {{weekday} {date}}}",
+  "@patientAppNearWhen": {
+    "description": "patientApp.nearWhen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
   },
   "patientAppNewNumberCloses": "يُغلق الحساب القديم عن هذا الرقم",
   "@patientAppNewNumberCloses": {
@@ -1034,6 +1561,43 @@
   "@patientAppNewNumberTitle": {
     "description": "patientApp.newNumberTitle"
   },
+  "patientAppNextFull": "اكتملت أرقام اليوم",
+  "@patientAppNextFull": {
+    "description": "patientApp.nextFull"
+  },
+  "patientAppNextNone": "لا وقت متاح قريبًا",
+  "@patientAppNextNone": {
+    "description": "patientApp.nextNone"
+  },
+  "patientAppNextNumber": "رقم {number} في الدور، نحو {when}",
+  "@patientAppNextNumber": {
+    "description": "patientApp.nextNumber",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNextSlot": "أقرب وقت: {when}",
+  "@patientAppNextSlot": {
+    "description": "patientApp.nextSlot",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNextUnread": "الأوقات في صفحة الطبيب",
+  "@patientAppNextUnread": {
+    "description": "patientApp.nextUnread"
+  },
+  "patientAppNoCalendarHere": "لا تطبيق تقويم على هذا الهاتف.",
+  "@patientAppNoCalendarHere": {
+    "description": "patientApp.noCalendarHere"
+  },
   "patientAppNoFileText": "{who, select, self {تستطيع الحجز الآن. تنشئ العيادة ملفك عند أول زيارة.} f {تستطيع الحجز لها الآن. تنشئ العيادة ملفها عند أول زيارة.} other {تستطيع الحجز له الآن. تنشئ العيادة ملفه عند أول زيارة.}}",
   "@patientAppNoFileText": {
     "description": "patientApp.noFileText",
@@ -1042,6 +1606,10 @@
         "type": "String"
       }
     }
+  },
+  "patientAppNoMapHere": "لا تطبيق خرائط على هذا الهاتف. العنوان مكتوب هنا.",
+  "@patientAppNoMapHere": {
+    "description": "patientApp.noMapHere"
   },
   "patientAppNoWhatsAppHere": "لم نستطع فتح واتساب. أرسل الرمز بنفسك أو ادخل من الاستقبال.",
   "@patientAppNoWhatsAppHere": {
@@ -1071,6 +1639,96 @@
   "@patientAppNotificationsNotYetText": {
     "description": "patientApp.notificationsNotYetText"
   },
+  "patientAppNumberAround": "{day, select, today {اليوم} tomorrow {غدًا} other {{weekday} {date}}} · نحو {time}",
+  "@patientAppNumberAround": {
+    "description": "patientApp.numberAround",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNumberEstimate": "الرقم تقدير حتى تثبّته.",
+  "@patientAppNumberEstimate": {
+    "description": "patientApp.numberEstimate"
+  },
+  "patientAppNumberExpected": "الوقت المتوقع نحو {time}.",
+  "@patientAppNumberExpected": {
+    "description": "patientApp.numberExpected",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNumberExpectedNow": "الوقت المتوقع نحو {time}. الآن رقم {now}.",
+  "@patientAppNumberExpectedNow": {
+    "description": "patientApp.numberExpectedNow",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNumberFromHome": "تأخذه من بيتك وتتابعه من هنا.",
+  "@patientAppNumberFromHome": {
+    "description": "patientApp.numberFromHome"
+  },
+  "patientAppNumberTake": "احجز هذا الرقم",
+  "@patientAppNumberTake": {
+    "description": "patientApp.numberTake"
+  },
+  "patientAppNumberToday": "{day, select, today {اليوم} tomorrow {غدًا} other {{weekday} {date}}} · رقم {number}",
+  "@patientAppNumberToday": {
+    "description": "patientApp.numberToday",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppNumberYours": "رقمك",
+  "@patientAppNumberYours": {
+    "description": "patientApp.numberYours"
+  },
+  "patientAppNumbersFull": "اكتملت أرقام هذا الدوام",
+  "@patientAppNumbersFull": {
+    "description": "patientApp.numbersFull"
+  },
+  "patientAppNumbersFullCall": "للضرورة اتصل بالعيادة.",
+  "@patientAppNumbersFullCall": {
+    "description": "patientApp.numbersFullCall"
+  },
+  "patientAppNumbersFullOpens": "يفتح الدور القادم {when}.",
+  "@patientAppNumbersFullOpens": {
+    "description": "patientApp.numbersFullOpens",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppOfflineBand": "لا اتصال بالإنترنت.",
   "@patientAppOfflineBand": {
     "description": "patientApp.offlineBand"
@@ -1082,6 +1740,10 @@
   "patientAppOfflineTitle": "لا اتصال",
   "@patientAppOfflineTitle": {
     "description": "patientApp.offlineTitle"
+  },
+  "patientAppOpenAppointment": "افتح الموعد",
+  "@patientAppOpenAppointment": {
+    "description": "patientApp.openAppointment"
   },
   "patientAppOpenFile": "{who, select, self {افتح ملفي} f {افتح ملفها} other {افتح ملفه}}",
   "@patientAppOpenFile": {
@@ -1107,6 +1769,14 @@
   "patientAppOpeningLabel": "يفتح التطبيق",
   "@patientAppOpeningLabel": {
     "description": "patientApp.openingLabel"
+  },
+  "patientAppOtherDay": "اختر يومًا آخر",
+  "@patientAppOtherDay": {
+    "description": "patientApp.otherDay"
+  },
+  "patientAppOtherTime": "اختر وقتًا آخر",
+  "@patientAppOtherTime": {
+    "description": "patientApp.otherTime"
   },
   "patientAppPersonClinics": "{who, select, self {عياداتك} f {عياداتها} other {عياداته}}",
   "@patientAppPersonClinics": {
@@ -1203,6 +1873,45 @@
   "patientAppPhoneOldTitle": "هاتفك لا يشغّل هذه النسخة",
   "@patientAppPhoneOldTitle": {
     "description": "patientApp.phoneOldTitle"
+  },
+  "patientAppPhoneOnly": "الحجز بالهاتف فقط",
+  "@patientAppPhoneOnly": {
+    "description": "patientApp.phoneOnly"
+  },
+  "patientAppPhoneOnlyHours": "بين {from} و{to}.",
+  "@patientAppPhoneOnlyHours": {
+    "description": "patientApp.phoneOnlyHours",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppPhoneOnlyHoursBut": "بين {from} و{to}، عدا {days}.",
+  "@patientAppPhoneOnlyHoursBut": {
+    "description": "patientApp.phoneOnlyHoursBut",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppPhoneOnlyText": "اتصل بها في أوقات الدوام.",
+  "@patientAppPhoneOnlyText": {
+    "description": "patientApp.phoneOnlyText"
+  },
+  "patientAppPhoneOnlyTitle": "هذه العيادة تحجز بالهاتف",
+  "@patientAppPhoneOnlyTitle": {
+    "description": "patientApp.phoneOnlyTitle"
   },
   "patientAppPhoneTitle": "رقم هاتفك",
   "@patientAppPhoneTitle": {
@@ -1432,6 +2141,73 @@
   "@patientAppRetry": {
     "description": "patientApp.retry"
   },
+  "patientAppReviewApproval": "يحتاج موافقة العيادة",
+  "@patientAppReviewApproval": {
+    "description": "patientApp.reviewApproval"
+  },
+  "patientAppReviewApprovalText": "تردّ العيادة قبل {when}",
+  "@patientAppReviewApprovalText": {
+    "description": "patientApp.reviewApprovalText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppReviewArrive": "احضر قبل {count, plural, zero {{count} دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
+  "@patientAppReviewArrive": {
+    "description": "patientApp.reviewArrive",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppReviewChange": "تلغي أو تنقل حتى {when}",
+  "@patientAppReviewChange": {
+    "description": "patientApp.reviewChange",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppReviewChangeText": "بعدها تتصل بالعيادة",
+  "@patientAppReviewChangeText": {
+    "description": "patientApp.reviewChangeText"
+  },
+  "patientAppReviewNumberChange": "تلغي حتى يُنادى رقمك",
+  "@patientAppReviewNumberChange": {
+    "description": "patientApp.reviewNumberChange"
+  },
+  "patientAppSameDayText": "{when}. تستطيع نقله بدل حجز ثانٍ.",
+  "@patientAppSameDayText": {
+    "description": "patientApp.sameDayText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppSameDayTextNone": "لا يُحجز للشخص موعدان عند الطبيب نفسه في يوم واحد.",
+  "@patientAppSameDayTextNone": {
+    "description": "patientApp.sameDayTextNone"
+  },
+  "patientAppSameDayTitle": "{who, select, self {لك موعد مع {doctor} هذا اليوم} other {لـ{name} موعد مع {doctor} هذا اليوم}}",
+  "@patientAppSameDayTitle": {
+    "description": "patientApp.sameDayTitle",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppSave": "احفظ",
   "@patientAppSave": {
     "description": "patientApp.save"
@@ -1466,6 +2242,117 @@
   "@patientAppSavedTitle": {
     "description": "patientApp.savedTitle"
   },
+  "patientAppSearchAllAreas": "كل المناطق",
+  "@patientAppSearchAllAreas": {
+    "description": "patientApp.searchAllAreas"
+  },
+  "patientAppSearchAllCities": "كل المدن",
+  "@patientAppSearchAllCities": {
+    "description": "patientApp.searchAllCities"
+  },
+  "patientAppSearchAllSpecialties": "كل الاختصاصات",
+  "@patientAppSearchAllSpecialties": {
+    "description": "patientApp.searchAllSpecialties"
+  },
+  "patientAppSearchArea": "المنطقة",
+  "@patientAppSearchArea": {
+    "description": "patientApp.searchArea"
+  },
+  "patientAppSearchAreaIn": "المنطقة في {city}",
+  "@patientAppSearchAreaIn": {
+    "description": "patientApp.searchAreaIn",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppSearchCity": "المدينة",
+  "@patientAppSearchCity": {
+    "description": "patientApp.searchCity"
+  },
+  "patientAppSearchClear": "امسح البحث",
+  "@patientAppSearchClear": {
+    "description": "patientApp.searchClear"
+  },
+  "patientAppSearchClinic": "عيادة",
+  "@patientAppSearchClinic": {
+    "description": "patientApp.searchClinic"
+  },
+  "patientAppSearchCount": "{count, plural, zero {لا أطباء} one {طبيب واحد} two {طبيبان} few {{count} أطباء} many {{count} طبيبًا} other {{count} طبيب}}",
+  "@patientAppSearchCount": {
+    "description": "patientApp.searchCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppSearchEverywhere": "ابحث في كل المدن",
+  "@patientAppSearchEverywhere": {
+    "description": "patientApp.searchEverywhere"
+  },
+  "patientAppSearchGuest": "تتصفح دون حساب. نطلب رقمك عند الحجز فقط.",
+  "@patientAppSearchGuest": {
+    "description": "patientApp.searchGuest"
+  },
+  "patientAppSearchHint": "اسم طبيب أو عيادة",
+  "@patientAppSearchHint": {
+    "description": "patientApp.searchHint"
+  },
+  "patientAppSearchLabel": "ابحث",
+  "@patientAppSearchLabel": {
+    "description": "patientApp.searchLabel"
+  },
+  "patientAppSearchMore": "أظهر المزيد",
+  "@patientAppSearchMore": {
+    "description": "patientApp.searchMore"
+  },
+  "patientAppSearchNone": "لا طبيب بهذا الاسم",
+  "@patientAppSearchNone": {
+    "description": "patientApp.searchNone"
+  },
+  "patientAppSearchNoneChoice": "لا طبيب بهذا الاختيار",
+  "@patientAppSearchNoneChoice": {
+    "description": "patientApp.searchNoneChoice"
+  },
+  "patientAppSearchNoneIn": "لا طبيب بهذا الاسم في {city}",
+  "@patientAppSearchNoneIn": {
+    "description": "patientApp.searchNoneIn",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppSearchNoneText": "ربما لا تعمل عيادته مع شفاء بعد، أو يعمل في مدينة أخرى.",
+  "@patientAppSearchNoneText": {
+    "description": "patientApp.searchNoneText"
+  },
+  "patientAppSearchOfflineText": "مواعيدك وأوراقك المفتوحة ما زالت معك.",
+  "@patientAppSearchOfflineText": {
+    "description": "patientApp.searchOfflineText"
+  },
+  "patientAppSearchOfflineTitle": "البحث يحتاج اتصالًا",
+  "@patientAppSearchOfflineTitle": {
+    "description": "patientApp.searchOfflineTitle"
+  },
+  "patientAppSearchOrder": "الأقرب إلى الاسم أولًا، ثم أقرب وقت متاح.",
+  "@patientAppSearchOrder": {
+    "description": "patientApp.searchOrder"
+  },
+  "patientAppSearchShow": "أظهر النتائج",
+  "@patientAppSearchShow": {
+    "description": "patientApp.searchShow"
+  },
+  "patientAppSearchSpecialties": "الاختصاصات",
+  "@patientAppSearchSpecialties": {
+    "description": "patientApp.searchSpecialties"
+  },
+  "patientAppSearchSpecialty": "الاختصاص",
+  "@patientAppSearchSpecialty": {
+    "description": "patientApp.searchSpecialty"
+  },
   "patientAppSex": "الجنس",
   "@patientAppSex": {
     "description": "patientApp.sex"
@@ -1473,6 +2360,95 @@
   "patientAppSexMissing": "اختر أنثى أو ذكر",
   "@patientAppSexMissing": {
     "description": "patientApp.sexMissing"
+  },
+  "patientAppShareAllergies": "حساسية: {items}",
+  "@patientAppShareAllergies": {
+    "description": "patientApp.shareAllergies",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareAsk": "{who, select, self {تشارك العيادة ما كتبته عن صحتك؟ يساعد الطبيب على تجنب دواء يؤذيك.} f {تشارك العيادة ما كتبته عن صحة {name}؟ يساعد الطبيب على تجنب دواء يؤذيها.} other {تشارك العيادة ما كتبته عن صحة {name}؟ يساعد الطبيب على تجنب دواء يؤذيه.}}",
+  "@patientAppShareAsk": {
+    "description": "patientApp.shareAsk",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareBlood": "زمرة الدم: {group}",
+  "@patientAppShareBlood": {
+    "description": "patientApp.shareBlood",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareChronic": "أمراض مزمنة: {items}",
+  "@patientAppShareChronic": {
+    "description": "patientApp.shareChronic",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareIt": "شارك",
+  "@patientAppShareIt": {
+    "description": "patientApp.shareIt"
+  },
+  "patientAppShareMedicines": "أدوية: {items}",
+  "@patientAppShareMedicines": {
+    "description": "patientApp.shareMedicines",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareNo": "ثبّت دون مشاركة",
+  "@patientAppShareNo": {
+    "description": "patientApp.shareNo"
+  },
+  "patientAppShareNote": "{who, select, self {يظهر في ملفك «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.} f {يظهر في ملفها «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.} other {يظهر في ملفه «ذكره المريض» حتى يؤكده طبيب. تغيّر رأيك متى شئت.}}",
+  "@patientAppShareNote": {
+    "description": "patientApp.shareNote",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareNothing": "لا شيء",
+  "@patientAppShareNothing": {
+    "description": "patientApp.shareNothing"
+  },
+  "patientAppShareTitle": "{who, select, self {أول حجز لك من التطبيق هنا} other {أول حجز لـ{name} من التطبيق هنا}}",
+  "@patientAppShareTitle": {
+    "description": "patientApp.shareTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppShareUnknown": "غير معروف",
+  "@patientAppShareUnknown": {
+    "description": "patientApp.shareUnknown"
+  },
+  "patientAppShareYes": "شارك وثبّت الموعد",
+  "@patientAppShareYes": {
+    "description": "patientApp.shareYes"
   },
   "patientAppShowReceptionCode": "أظهر رمز الاستقبال",
   "@patientAppShowReceptionCode": {
@@ -1526,6 +2502,28 @@
       }
     }
   },
+  "patientAppSoonText": "ثم يعود الوقت متاحًا لغيرك.",
+  "@patientAppSoonText": {
+    "description": "patientApp.soonText"
+  },
+  "patientAppSoonTitle": "{count, plural, zero {انتهى الوقت} one {بقيت ثانية واحدة} two {بقيت ثانيتان} few {بقيت {count} ثوانٍ} many {بقيت {count} ثانية} other {بقيت {count} ثانية}}",
+  "@patientAppSoonTitle": {
+    "description": "patientApp.soonTitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "patientAppSpecialty": "{key, select, general {طب عام} dental {أسنان} other {عظمية}}",
+  "@patientAppSpecialty": {
+    "description": "patientApp.specialty",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppTabAccount": "حسابي",
   "@patientAppTabAccount": {
     "description": "patientApp.tabAccount"
@@ -1549,6 +2547,52 @@
   "patientAppTabsLabel": "أقسام التطبيق",
   "@patientAppTabsLabel": {
     "description": "patientApp.tabsLabel"
+  },
+  "patientAppTakenNearest": "اختر وقتًا آخر. أقرب وقت بعده {when}.",
+  "@patientAppTakenNearest": {
+    "description": "patientApp.takenNearest",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppTakenNumberTitle": "أُخذ هذا الرقم قبلك بلحظات",
+  "@patientAppTakenNumberTitle": {
+    "description": "patientApp.takenNumberTitle"
+  },
+  "patientAppTakenText": "اختر وقتًا آخر.",
+  "@patientAppTakenText": {
+    "description": "patientApp.takenText"
+  },
+  "patientAppTakenTitle": "حُجز {time} قبلك بلحظات",
+  "@patientAppTakenTitle": {
+    "description": "patientApp.takenTitle",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppTimesUnreadText": "أعد المحاولة بعد قليل، أو اتصل بالعيادة.",
+  "@patientAppTimesUnreadText": {
+    "description": "patientApp.timesUnreadText"
+  },
+  "patientAppTimesUnreadTitle": "تعذّرت قراءة الأوقات الآن",
+  "@patientAppTimesUnreadTitle": {
+    "description": "patientApp.timesUnreadTitle"
+  },
+  "patientAppToAppointments": "إلى مواعيدي",
+  "@patientAppToAppointments": {
+    "description": "patientApp.toAppointments"
+  },
+  "patientAppTypeNoFit": "لا يتسع لها هذا الوقت، فنعرض أوقاتًا أخرى",
+  "@patientAppTypeNoFit": {
+    "description": "patientApp.typeNoFit"
+  },
+  "patientAppTypesNone": "لا حجز من التطبيق عند هذا الطبيب الآن. اتصل بالعيادة.",
+  "@patientAppTypesNone": {
+    "description": "patientApp.typesNone"
   },
   "patientAppUndo": "تراجع",
   "@patientAppUndo": {
@@ -1583,6 +2627,24 @@
       }
     }
   },
+  "patientAppUntilWhen": "{day, select, today {{time} اليوم} tomorrow {{time} غدًا} other {{time} يوم {weekday} {date}}}",
+  "@patientAppUntilWhen": {
+    "description": "patientApp.untilWhen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppUpdateNow": "حدّث الآن",
   "@patientAppUpdateNow": {
     "description": "patientApp.updateNow"
@@ -1594,6 +2656,10 @@
   "patientAppUpdateTitle": "حدّث التطبيق",
   "@patientAppUpdateTitle": {
     "description": "patientApp.updateTitle"
+  },
+  "patientAppVerified": "طبيب موثّق",
+  "@patientAppVerified": {
+    "description": "patientApp.verified"
   },
   "patientAppViewerAtClinic": "وافقت في العيادة يوم {date}",
   "@patientAppViewerAtClinic": {
@@ -1667,6 +2733,15 @@
   "@patientAppViewersTitle": {
     "description": "patientApp.viewersTitle"
   },
+  "patientAppWeekday": "{day, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}}",
+  "@patientAppWeekday": {
+    "description": "patientApp.weekday",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppWelcomeBook": "احجز لك ولعائلتك",
   "@patientAppWelcomeBook": {
     "description": "patientApp.welcomeBook"
@@ -1702,6 +2777,10 @@
   "patientAppWelcomeTurnText": "يصلك تنبيه حين يقترب دورك",
   "@patientAppWelcomeTurnText": {
     "description": "patientApp.welcomeTurnText"
+  },
+  "patientAppWhoTitle": "لمن الموعد؟",
+  "@patientAppWhoTitle": {
+    "description": "patientApp.whoTitle"
   },
   "patientAppYearNone": "اكتب السنة من أربع خانات",
   "@patientAppYearNone": {

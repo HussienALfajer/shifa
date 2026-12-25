@@ -63,7 +63,7 @@ void main() {
       tester,
     ) async {
       await signedInApp().pump(tester);
-      for (final name in tabs.skip(1)) {
+      for (final name in ['مواعيدي', 'ملفي']) {
         await tester.tap(tab(name));
         await tester.pumpAndSettle();
         expect(title(name), findsOneWidget);
