@@ -177,9 +177,11 @@ export function AppFrame({
   const manages = session?.permissions.includes('appointments.manage') === true;
   const moving = useNeedsMovingCount(session?.tenantId ?? '', useWorkingBranch(), manages);
   const schedules = schedulingAccess(session);
+  // The owner's settings are theirs alone; who sets the messages up gets that one page (A-09-05).
+  const setsMessages = session?.permissions.includes('messages.setup.manage') === true;
   // A support session has no account of its own to manage here: «حسابي» is absent (A-02-10).
   const shown = (place: Place) =>
-    (!OWNER_ONLY.has(place) || owner) &&
+    (!OWNER_ONLY.has(place) || owner || (place === 'settings' && setsMessages)) &&
     (place !== 'branches' || multiBranch) &&
     (place !== 'account' || !support) &&
     // «المرضى» with `patients.view` (A-03-09; criterion 23).
@@ -263,7 +265,7 @@ export function AppFrame({
             {ITEMS.filter((item) => shown(item.place)).map((item) => (
               <Link
                 key={item.place}
-                to={item.to}
+                to={item.place === 'settings' && !owner ? '/settings/messages' : item.to}
                 className={NAV_ITEM}
                 // The page names its place: «إعدادات العيادة» is not current under
                 // `/settings/scheduling/…` (A-04-08), nor «حسابي» under `/account/hours`.

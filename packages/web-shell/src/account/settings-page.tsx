@@ -30,6 +30,7 @@ import { useClinicFacts } from '../clinic-facts.ts';
 import { usePrintingText } from '../clinical/printing/text.ts';
 import { useSetupText } from '../clinical/setup/text.ts';
 import { useTemplateText } from '../clinical/templates/text.ts';
+import { useMessagingText } from '../messaging/text.ts';
 import { useShell } from '../providers.tsx';
 import { sessionQueryKey } from '../session.ts';
 import { OwnerSupportLog } from '../support/owner-support.tsx';
@@ -203,6 +204,7 @@ export function SettingsPage() {
   const templates = useTemplateText();
   const printing = usePrintingText();
   const exporting = useExportText();
+  const messaging = useMessagingText();
   const session = useSignedIn();
   const clinic = useClinicFacts(session);
   if (!session) return null;
@@ -218,6 +220,9 @@ export function SettingsPage() {
       }
       actions={
         <>
+          <Link to="/settings/whatsapp" className={buttonLinkClass('secondary')}>
+            {messaging('waTitle')}
+          </Link>
           {mayExport(session) && (
             <Link to="/settings/export" className={buttonLinkClass('secondary')}>
               {exporting('settingsLink')}

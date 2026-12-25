@@ -2,12 +2,12 @@
 // criterion 10): `/choose` on clinic web, where the guard sends a finished session the server put
 // in no clinic (several clinics, or roles in several branches of one). «أهلاً <name>، اختر
 // العيادة», the clinics last used first (selectable before suspended), then the branch step where
-// the person holds roles in two or more branches and none tenant-wide; the open invitations,
-// answered on their own link (OD-91). A choice is POST /me/switch, then the session re-read: the
+// the person holds roles in two or more branches and none tenant-wide; the invitations, answered
+// here by a verified phone (A-09-05) and on their own link by any other (OD-91). A choice is POST /me/switch, then the session re-read: the
 // router drops what was cached for no clinic and goes home. 404 `no_clinic`: the empty page.
 import type { CommonKey } from '@shifa/i18n';
 import { Button, Callout, EmptyState, Skeleton, SkeletonGroup, SkeletonText } from '@shifa/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { CodesLeftNotice } from '../auth/codes-left-notice.tsx';
 import { useMyName } from '../auth/me.ts';
@@ -16,16 +16,10 @@ import { useShell } from '../providers.tsx';
 import { useSession } from '../session.ts';
 import { useText } from '../text.ts';
 import { useSignOut } from '../use-sign-out.ts';
-import {
-  BranchCard,
-  ClinicCard,
-  exportsOnly,
-  InvitationCard,
-  type MyClinic,
-  type MyInvitation,
-} from './chooser-cards.tsx';
+import { BranchCard, ClinicCard, exportsOnly, type MyClinic } from './chooser-cards.tsx';
 import { ChooserFrame } from './chooser-frame.tsx';
 import { ROLE_TEXT } from './chooser-text.ts';
+import { Invitations, type MyInvitation } from './invitation-card.tsx';
 import { type SwitchProblem, useClinicSwitch } from './use-clinic-switch.ts';
 
 type Loaded = { kind: 'list'; clinics: MyClinic[]; invitations: MyInvitation[] } | { kind: 'none' };
@@ -38,10 +32,12 @@ class ClinicsLoadError extends Error {
 export const needsBranch = (clinic: MyClinic) =>
   !exportsOnly(clinic) && !clinic.tenantWide && clinic.branches.length > 1;
 
+const choicesKey = (userId: string) => ['me', userId, 'clinics'] as const;
+
 function useMyClinics(userId: string) {
   const { shell } = useShell();
   return useQuery({
-    queryKey: ['me', userId, 'clinics'],
+    queryKey: choicesKey(userId),
     queryFn: async (): Promise<Loaded> => {
       const { data, response } = await shell.api.GET('/me/clinics');
       if (data) return { kind: 'list', clinics: data.clinics, invitations: data.invitations };
@@ -127,6 +123,7 @@ export function ClinicChooserPage() {
 
 function Chooser({ userId }: { userId: string }) {
   const text = useText();
+  const queryClient = useQueryClient();
   const name = useMyName(userId);
   const clinics = useMyClinics(userId);
   const signOutNow = useSignOut();
@@ -267,16 +264,15 @@ function Chooser({ userId }: { userId: string }) {
           }}
         />
       ))}
-      {invitations.length > 0 && (
-        <>
-          <p className="m-0 mt-2 text-caption leading-body font-medium text-text-muted">
-            {text('chooserInvitesTitle')}
-          </p>
-          {invitations.map((i) => (
-            <InvitationCard key={i.id} invitation={i} />
-          ))}
-        </>
-      )}
+      <Invitations
+        userId={userId}
+        invitations={invitations}
+        reread={() => void clinics.refetch()}
+        onAnswered={(now) => {
+          const loaded: Loaded = { kind: 'list', ...now };
+          queryClient.setQueryData<Loaded>(choicesKey(userId), loaded);
+        }}
+      />
     </ChooserFrame>
   );
 }

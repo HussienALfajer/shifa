@@ -80,6 +80,11 @@ export interface ClinicPages {
   myStatement?: ComponentType;
   /** «تصدير بيانات العيادة» (A-12-06): its route stands apart, open to a suspended clinic's owner. */
   clinicExport?: ComponentType;
+  /** «واتساب العيادة» (A-09-05, the owner), «الرسائل والتذكيرات» (`messages.setup.manage`) and
+   * «الملصق والبطاقة» (the owner or `messages.view`). */
+  whatsapp?: ComponentType;
+  messagingEvents?: ComponentType;
+  messagingPoster?: ComponentType;
 }
 
 /** Path → page, in the order the router adds them. */
@@ -133,6 +138,9 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/reports/mine', 'myStatements'],
   ['/reports/mine/$month', 'myStatement'],
   ['/reports/$key', 'reportsOne'],
+  ['/settings/whatsapp', 'whatsapp'],
+  ['/settings/whatsapp/poster', 'messagingPoster'],
+  ['/settings/messages', 'messagingEvents'],
 ];
 
 /** The clinic routes, built with the shell's signed-in `route()` factory. */

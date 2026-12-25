@@ -17,6 +17,7 @@ import {
   measuringSheetHtml,
   type PageOptions,
   type PrintedPage,
+  posterHtml,
   type ReportPaper,
   reportHtml,
   type StatementPaper,
@@ -55,6 +56,13 @@ export const reportPaperHtml = (paper: ReportPaper): string => reportHtml(paper,
 /** A doctor's monthly statement (A-12-06). */
 export const statementPaperHtml = (paper: StatementPaper): string =>
   statementHtml(paper, options());
+
+/** The poster by which patients turn the clinic's messages on (A-09-05), its phone as it is read. */
+export const posterPaperHtml = (
+  invite: Schemas['OptInPoster'],
+  stopWord: string,
+  paper: 'a5' | 'a4',
+): string => posterHtml(invite, stopWord, paper, options());
 /** The measuring sheet for paper printed beforehand. */
 export const measureHtml = (paper: 'a5' | 'a4'): string => measuringSheetHtml(paper, options());
 

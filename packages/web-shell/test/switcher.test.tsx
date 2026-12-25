@@ -190,15 +190,27 @@ describe('the header switcher', () => {
     expect(item(m, 'كل الفروع').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('lists pending invitations for information only (improvement g)', async () => {
-    await open(api());
+  it('leads to the page where a verified phone answers an invitation (A-09 criterion 30)', async () => {
+    const r = await open(api(undefined, [{ ...INVITATION, canAnswer: true }]));
+    const m = await openMenu();
+    expect(m.textContent).toContain('اقبلها أو ارفضها من صفحة العيادات');
+    const to = [...m.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) =>
+      el.textContent.includes('افتح صفحة العيادات والدعوات'),
+    );
+    if (!to) throw new Error('no way to the invitations');
+    await click(to);
+    await until(() => r.router.state.location.pathname === '/choose');
+  });
+
+  it('lists pending invitations for information (improvement g), never one that ran out', async () => {
+    await open(api(undefined, [INVITATION, { ...INVITATION, id: ID(21), expired: true }]));
     const m = await openMenu();
     // A disabled item (owner, 2026-11-24: axe allows no `note` inside a menu).
     const notes = [...m.querySelectorAll('[data-menu-note]')];
     expect(notes).toHaveLength(1);
     expect(notes[0]?.textContent).toContain(CLINIC_INVITE);
     expect(notes[0]?.textContent).toContain('مساعد · فرع الحمدانية');
-    expect(notes[0]?.textContent).toContain('افتحها من الرابط الذي وصلك');
+    expect(notes[0]?.textContent).toContain('وثّق رقمك لتقبلها، أو افتح الرابط الذي وصلك');
   });
 
   it('switching branch sends POST /me/switch, re-reads the session and says where you are', async () => {

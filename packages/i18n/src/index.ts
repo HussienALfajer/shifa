@@ -10,6 +10,7 @@ export type {
   DocumentsKey,
   ErrorsKey,
   MessageKeys,
+  MessagingKey,
   MyQueueKey,
   Namespace,
   PatientsKey,
