@@ -76,6 +76,9 @@ export function useBooking(shop: Shop) {
   };
 
   const finish = (made: BookedAppointment) => {
+    // Nothing is left to end, to ask about or to keep again.
+    latest.current.draft = null;
+    setDraft(null);
     clearDraft();
     setStop(null);
     setTrouble(null);
