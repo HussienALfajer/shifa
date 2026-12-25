@@ -1,7 +1,9 @@
 // Slice A-09-06: the bell and «الإشعارات», as the owner approved `A09Bell` on 2026-12-24 (spec A-09
 // criterion 43): what each notice says and where it leads, reading one and all, a reply somebody dealt
 // with, and who has no bell.
+import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { joinBus } from '../src/realtime/bus.ts';
 import {
   bodiesOf,
   buttonNamed,
@@ -128,6 +130,29 @@ describe('the bell (A09Bell)', () => {
     await flush(80);
     expect(bodiesOf(api, '/me/notices/read')).toEqual([{ upTo: ID(80) }]);
     expect(panel().textContent).not.toContain('علّمها كلها مقروءة');
+  });
+
+  it('reads again once the page hears: what came before its connection was told to nobody', async () => {
+    const api = receptionApi();
+    let unread = 0;
+    api.answers[COUNT] = () => json(200, { unread });
+    await openPage(api, '/messages');
+    const page = joinBus();
+    try {
+      await flush(40);
+      const bell = one('[data-slot="notice-bell"] button');
+      expect(bell.getAttribute('aria-label')).not.toContain('1');
+      unread = 1;
+      act(() => {
+        page.setLive(true);
+      });
+      await flush(80);
+      expect(bell.getAttribute('aria-label')).toContain('1');
+    } finally {
+      act(() => {
+        page.leave();
+      });
+    }
   });
 
   it('says who dealt with a reply', async () => {
