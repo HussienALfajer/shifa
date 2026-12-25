@@ -20,7 +20,7 @@ What `apps/clinic-web` and `apps/admin-web` share (A-01-06).
 - `src/online-requests/` (A-11a-05): comparing charts is audited: read once.
 - `src/reporting/` (A-12): the server's figures only. `src/clinic-export/`: password and parts in memory only.
 - `src/patient-app/` (A-11b-06): what the patient sees, who follows a chart. `use-write.ts`: a lost answer sends the same command again.
-- `src/public-page/`, `src/verification/`, `src/admin/verification/` (A-11a): a paper is viewed, never kept; no name in a URL.
+- `src/public-page/`, `src/verification/`, `src/admin/verification/` (A-11a): a paper is never kept.
 - `src/text.ts` — `useText()`, `useErrorText()`. `useSignOut()` for every «خروج».
 - Never put a setup token, a TOTP key or URI, or a recovery code in a URL, storage, the query cache or a log.
 - Page tests: the shell in happy-dom (`test/render.tsx`, the fake API's `answers` and `bodies` in `test/support.ts`).
