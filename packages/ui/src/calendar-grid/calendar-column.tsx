@@ -151,6 +151,7 @@ export function CalendarGridColumn({
       b.sub,
       b.extra === true ? words.extraName : undefined,
       b.confirmed === true ? words.confirmed : undefined,
+      b.awaiting === true ? words.awaiting : undefined,
     ]
       .filter((part) => part !== undefined && part !== '')
       .join(words.comma);
@@ -164,6 +165,7 @@ export function CalendarGridColumn({
           />
         )}
         {b.confirmed === true && <Icon name="check-circle" />}
+        {b.awaiting === true && <Icon name="clock" />}
       </>
     );
     return (

@@ -28,6 +28,12 @@ import { attachmentsKey } from '../../clinical/files/data.ts';
 import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
 import { isSupport } from '../../guard.ts';
 import { MessagesCard } from '../../messaging/history/messages-card.tsx';
+import {
+  ChartSimilar,
+  OnlineBookingCard,
+  onlineBadges,
+} from '../../online-requests/chart-online.tsx';
+import { useRequestText } from '../../online-requests/text.ts';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
 import { type FormTarget, PatientFormHost } from '../form/host.tsx';
@@ -46,6 +52,7 @@ export function ChartPage() {
 
 function Chart({ id }: { id: string }) {
   const text = usePatientText();
+  const onlineText = useRequestText();
   const session = useSignedIn();
   const tenantId = session?.tenantId ?? '';
   const navigate = useNavigate();
@@ -190,6 +197,7 @@ function Chart({ id }: { id: string }) {
             {text('mergedText', { number: data.fileNumber, kept: data.mergedInto.fileNumber })}
           </Callout>
         )}
+        <ChartSimilar tenantId={tenantId} chart={data} onReload={() => void reload()} />
         <RecordHeader
           title={data.displayName}
           idLabel={text('fileLabel')}
@@ -202,6 +210,7 @@ function Chart({ id }: { id: string }) {
               : { label: ageText(text, data.birthDate, false), icon: 'calendar' as const },
             ...(archived ? [{ label: text('badgeArchived'), icon: 'archive' as const }] : []),
             ...(merged ? [{ label: text('badgeMerged'), tone: 'info' as const }] : []),
+            ...onlineBadges(onlineText, data),
           ]}
           facts={[
             { label: text('phone'), value: nationalPhone(data.contactPhone), kind: 'latin' },
@@ -293,6 +302,11 @@ function Chart({ id }: { id: string }) {
                           }
                         : null
                     }
+                  />
+                  <OnlineBookingCard
+                    chart={data}
+                    onChart={replace}
+                    onReload={() => void reload()}
                   />
                   <MessagesCard
                     of={{ kind: 'patient', id }}

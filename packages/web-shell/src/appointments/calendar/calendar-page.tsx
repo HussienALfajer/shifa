@@ -6,6 +6,7 @@
 // detail; a working band opens «موعد جديد» at the pressed time rounded to the doctor's step
 // (improvement 2); «طباعة قائمة اليوم» (improvement 8). Times are the answer's zone, never the
 // device's (criterion 1).
+import type { Schemas } from '@shifa/api-client-ts';
 import {
   Button,
   CalendarGrid,
@@ -16,7 +17,7 @@ import {
   Select,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
@@ -28,7 +29,6 @@ import { BookAppointment, type BookDefaults } from '../book/book-appointment.tsx
 import { useWorkingBranch } from '../branch.ts';
 import { calendarKey } from '../data.ts';
 import { AppointmentDrawer } from '../detail/detail-drawer.tsx';
-import { reasonWord } from '../needs-moving/words.ts';
 import { longDay, useAppointmentText, zoneWord } from '../text.ts';
 import {
   addDays,
@@ -40,10 +40,11 @@ import {
   wallClock,
   weekStart,
 } from '../time.ts';
-import { doctorColumns, hoursOf, monthWeeks, roomColumns, weekColumns } from './columns.ts';
+import { doctorColumns, heldOf, hoursOf, monthWeeks, roomColumns, weekColumns } from './columns.ts';
+import { ClosedNotice, NeedsMovingNotice } from './day-notices.tsx';
 import { Legend, ListView } from './list-view.tsx';
 import { PrintDialog } from './print-dialog.tsx';
-import { useCalendarDay, useCalendarMonth, useCalendarWeek } from './reads.ts';
+import { useCalendarDay, useCalendarMonth, useCalendarWeek, useLiveHolds } from './reads.ts';
 
 type View = 'list' | 'day' | 'week' | 'month';
 
@@ -77,7 +78,7 @@ export function CalendarPage() {
       ? null
       : { branchId, date, doctorId, groupBy: view === 'day' ? groupBy : 'doctor' },
   );
-  const answer = day.data;
+  const answer = useLiveHolds(day.data);
   const zone = answer?.timeZone ?? 'Asia/Damascus';
   const queryClient = useQueryClient();
   // A-05-14: «حضر» and the reprint in the list (`queue.manage`), the day read again after each.
@@ -125,6 +126,15 @@ export function CalendarPage() {
     setBooking({ doctorId: doctor, date: on, ...(start === undefined ? {} : { start }) });
   };
 
+  /** A time held online, booked here all the same (A-11a criterion 60). */
+  const bookHeld = (held: Schemas['OnlineHold']) => {
+    setBooking({
+      doctorId: held.doctorId,
+      date: shown,
+      ...(held.endsAt === null ? {} : { start: held.startsAt }),
+    });
+  };
+
   let body;
   if (day.isError || week.isError || month.isError) {
     body = (
@@ -168,7 +178,12 @@ export function CalendarPage() {
   } else if (view === 'list') {
     body = answer ? (
       <>
-        <ListView day={answer} onOpen={setOpened} arrival={arrives ? arrival : null} />
+        <ListView
+          day={answer}
+          onOpen={setOpened}
+          arrival={arrives ? arrival : null}
+          onBookHeld={readOnly || closed !== null ? null : bookHeld}
+        />
         {arrival.view}
       </>
     ) : (
@@ -196,7 +211,7 @@ export function CalendarPage() {
         : answer
           ? groupBy === 'room' && !own
             ? roomColumns(answer)
-            : doctorColumns(text, answer)
+            : doctorColumns(text, answer, !readOnly && closed === null)
           : [];
     const hours = hoursOf(columns);
     const loading = view === 'week' ? !week.data : !answer;
@@ -211,6 +226,11 @@ export function CalendarPage() {
         loading={loading}
         onOpen={(id, event) => {
           event?.preventDefault();
+          const held = heldOf(answer, id);
+          if (held !== null) {
+            bookHeld(held);
+            return;
+          }
           if (columns.some((c) => c.blocks?.some((b) => b.id === id))) setOpened(id);
         }}
         onBook={(request) => {
@@ -243,17 +263,7 @@ export function CalendarPage() {
         ) : undefined
       }
     >
-      {(answer?.needsMovingCount ?? 0) > 0 && (
-        <Link to="/appointments/needs-moving" className="no-underline">
-          <Callout
-            tone="warning"
-            icon="warning"
-            title={text('navNeedsMovingCount', { count: answer?.needsMovingCount ?? 0 })}
-          >
-            {text('calNeedsText')}
-          </Callout>
-        </Link>
-      )}
+      <NeedsMovingNotice count={answer?.needsMovingCount ?? 0} />
       <div className="flex flex-wrap items-center gap-3">
         <IconButton
           icon="caret-back"
@@ -334,19 +344,7 @@ export function CalendarPage() {
           />
         )}
       </div>
-      {closed && (
-        <Callout
-          tone="info"
-          icon="calendar"
-          title={
-            closed.reason === null
-              ? text('closureTitle')
-              : text('closureTitleReason', { reason: reasonWord(text, closed.reason) ?? '' })
-          }
-        >
-          {text('closureText')}
-        </Callout>
-      )}
+      <ClosedNotice closed={closed} />
       {view === 'day' && groupBy === 'room' && !own && (
         <Callout tone="info">{text('roomsNote')}</Callout>
       )}

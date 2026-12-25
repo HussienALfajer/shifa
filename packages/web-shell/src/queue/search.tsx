@@ -99,7 +99,7 @@ export function QueueSearch({
                     .join(' · ')}
                 </span>
               </span>
-              {item.actions.arrive ? (
+              {item.actions.arrive && item.approval === null ? (
                 <Button
                   variant="secondary"
                   size="sm"

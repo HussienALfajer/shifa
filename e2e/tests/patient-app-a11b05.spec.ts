@@ -154,7 +154,7 @@ test.beforeAll(async ({ browser }) => {
   };
   owner = await open();
   const [doctor, admin] = [await open(), await open()];
-  const clinic = seeded().clinics[33]?.owner;
+  const clinic = seeded().clinics[35]?.owner;
   if (!clinic) throw new Error('the clinic of the app’s turns is missing');
   await owner.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(owner, clinic.token, PASSWORD);

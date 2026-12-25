@@ -1,6 +1,7 @@
 /* The public site's styles (slice A-11a-03): only the parts the pages draw, so the CSS that travels
  * inside each page stays small. */
 @import "@shifa/ui/server.css";
+@import "@shifa/ui/booking.css";
 
 @source "../";
 
@@ -17,6 +18,13 @@
   grid-template-columns: minmax(0, 1fr);
   @variant md {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+/* The review's rows: what it is, its value, «غيّر». */
+@utility site-review {
+  grid-template-columns: var(--shifa-width-14) minmax(0, 1fr);
+  @variant sm {
+    grid-template-columns: var(--shifa-width-24) minmax(0, 1fr);
   }
 }
 @utility site-hours {

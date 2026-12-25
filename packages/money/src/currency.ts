@@ -3,16 +3,9 @@
 // improvement 9, [RN-09 §1], TCMB). Amounts are bigint minor units; a cash unit or a note is a
 // decimal string in major units ("10", "0.5").
 import { Decimal } from './decimal.ts';
+import { CURRENCIES, type Currency, MINOR_DIGITS } from './digits.ts';
 
-export const CURRENCIES = ['SYP', 'TRY', 'USD'] as const;
-export type Currency = (typeof CURRENCIES)[number];
-
-/** Minor digits per currency: two for all three («2,226.25 ل.س» is 222625 minor units). */
-export const MINOR_DIGITS: Readonly<Record<Currency, number>> = Object.freeze({
-  SYP: 2,
-  TRY: 2,
-  USD: 2,
-});
+export { CURRENCIES, type Currency, MINOR_DIGITS };
 
 /** The default cash unit per currency in major units (BIL-04, OD-09). */
 export const DEFAULT_CASH_UNITS: Readonly<Record<Currency, string>> = Object.freeze({

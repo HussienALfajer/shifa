@@ -10113,6 +10113,8 @@ export interface components {
             queue: components["schemas"]["AppointmentQueue"] | null;
             reply: components["schemas"]["AppointmentReply"] | null;
             room: components["schemas"]["AppointmentRoom"] | null;
+            /** @constant */
+            similar?: true;
             source: components["schemas"]["AppointmentSource"];
             /** Format: date-time */
             start: string;
@@ -10196,6 +10198,8 @@ export interface components {
             number: number;
             overbooked: boolean;
             patientName: string;
+            /** @constant */
+            similar?: true;
             source: components["schemas"]["AppointmentSource"];
             status: components["schemas"]["AppointmentStatus"];
         };
@@ -14032,6 +14036,7 @@ export interface components {
             relation: components["schemas"]["PatientRelation"] | null;
             secondPhone: string | null;
             sex: components["schemas"]["Sex"];
+            similar?: components["schemas"]["SimilarChart"];
             state: components["schemas"]["PatientState"];
             treatingDoctors: components["schemas"]["TreatingDoctor"][];
             /** Format: date-time */
@@ -14271,6 +14276,7 @@ export interface components {
             relation: components["schemas"]["PatientRelation"] | null;
             secondPhone: string | null;
             sex: components["schemas"]["Sex"];
+            similar?: components["schemas"]["SimilarChart"];
             state: components["schemas"]["PatientState"];
             treatingDoctors: components["schemas"]["TreatingDoctor"][];
             /** Format: date-time */
@@ -15031,6 +15037,7 @@ export interface components {
         PublicFreeTime: {
             days: components["schemas"]["PublicFreeDay"][];
             nearest: components["schemas"]["NextFree"];
+            needsApproval: boolean;
             searchedUntil: components["schemas"]["PublicDay"];
             timeZone: string;
         };
@@ -15337,6 +15344,8 @@ export interface components {
             patient: components["schemas"]["QueueEntryPatient"];
             recallCount: number;
             reply: components["schemas"]["AppointmentReply"] | null;
+            /** @constant */
+            similar?: true;
             slotStart: string | null;
             source: components["schemas"]["AppointmentSource"];
             status: components["schemas"]["AppointmentStatus"];
@@ -15552,6 +15561,8 @@ export interface components {
             phoneMasked: string | null;
             recallCount: number;
             reply: components["schemas"]["AppointmentReply"] | null;
+            /** @constant */
+            similar?: true;
             slotStart: string | null;
             source: components["schemas"]["AppointmentSource"];
             status: components["schemas"]["AppointmentStatus"];

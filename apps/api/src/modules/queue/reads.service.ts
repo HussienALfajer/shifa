@@ -152,6 +152,7 @@ export class QueueReadsService {
           ?.find((o) => o.queueId === day.queueOf.get(row.id));
         const arriveOpen =
           !isWaiting(row) &&
+          entry.approval === null &&
           queueRefusal(row.status, 'arrive') === null &&
           (occurrence === undefined ||
             dayRefusal({

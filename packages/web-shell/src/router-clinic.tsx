@@ -100,6 +100,8 @@ export interface ClinicPages {
    * المريض» (`patients.phone.verify`). */
   messagingTasks?: ComponentType;
   messagingFollowUps?: ComponentType;
+  /** «طلبات الحجز» (A-11a-05, `booking.requests.decide`). */
+  onlineRequests?: ComponentType;
   verifyPhone?: ComponentType;
 }
 
@@ -124,6 +126,7 @@ const PATHS: [string, keyof ClinicPages][] = [
   ['/account/leave', 'myLeave'],
   ['/appointments', 'appointments'],
   ['/appointments/needs-moving', 'needsMoving'],
+  ['/appointments/requests', 'onlineRequests'],
   ['/queue', 'queueBoard'],
   ['/queue/mine', 'myQueue'],
   ['/settings/queue', 'queueSettings'],
