@@ -182,10 +182,7 @@ void main() {
       app.watchFamily();
       await app.settle();
       expect(family(app).value, isNull);
-      expect(
-        app.api.requests.where((r) => r.uri.path == personsPath),
-        isEmpty,
-      );
+      expect(app.api.requests.where((r) => r.uri.path == personsPath), isEmpty);
     });
 
     test('a link that ended or a file that closed takes its papers', () async {

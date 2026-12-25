@@ -14,6 +14,7 @@ import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/data/pending/pending_queue.dart';
 
+import 'device.dart';
 import 'store.dart';
 
 /// A server that answers what the test tells it to.
@@ -127,6 +128,7 @@ class TestApp {
   final PhoneStore disk;
   final api = FakeApi();
   final network = FakeNetwork();
+  final device = FakeDevice();
   final FakePhone phone;
 
   /// The queue's handlers in place of the app's own.
@@ -145,6 +147,7 @@ class TestApp {
       networkChangesProvider.overrideWithValue(network),
       nowProvider.overrideWithValue(disk.clock.now),
       sessionKeysProvider.overrideWithValue(disk.session),
+      ...device.overrides,
       if (handlers case final handlers?)
         pendingHandlersProvider.overrideWithValue(handlers),
     ],
