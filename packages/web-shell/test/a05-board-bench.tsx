@@ -149,7 +149,7 @@ export async function pressKey(key: string): Promise<void> {
 
 /** The toast region (named «الإشعارات»). */
 export const toastRegion = () =>
-  must(document.querySelector<HTMLElement>('[aria-label="الإشعارات"]'), 'toast region');
+  must(document.querySelector<HTMLElement>(':not(button)[aria-label="الإشعارات"]'), 'toast region');
 
 /** The text of the toasts on screen. */
 export const toasts = () => toastRegion().textContent;
