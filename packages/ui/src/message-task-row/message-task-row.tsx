@@ -209,7 +209,14 @@ export function MessageTaskRow({
           ) : (
             <>
               {!callOnly && onOpen && (
-                <Button size="sm" startIcon="share" disabled={disabled} onClick={press(onOpen)}>
+                <Button
+                  size="sm"
+                  startIcon="share"
+                  // On a phone a line of its own, so that the others stay together under it.
+                  className="basis-full @message-row:basis-auto"
+                  disabled={disabled}
+                  onClick={press(onOpen)}
+                >
                   {words.open}
                 </Button>
               )}

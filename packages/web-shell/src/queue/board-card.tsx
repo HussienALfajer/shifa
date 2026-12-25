@@ -13,7 +13,7 @@ import type { QueueCard as Card, QueueEntry, QueueToday } from './data.ts';
 import type { Ask } from './dialogs.tsx';
 import { unheardOf } from './heard.ts';
 import type { Board } from './use-board.ts';
-import { cardView, isEnded, type OfflineMarks, type ViewClock } from './view.ts';
+import { cardView, hoursOf, isEnded, type OfflineMarks, type ViewClock } from './view.ts';
 import { callNoticeText } from './voice-alert.tsx';
 
 export interface CardActions {
@@ -116,7 +116,10 @@ export function BoardCard({
           kind: 'delay',
           queueId: card.queueId,
           doctor: card.doctor.name,
+          hours: hoursOf(card, clock.timeZone),
+          timeZone: clock.timeZone,
           hasDelay: card.delay !== null,
+          told: (card.delay?.told ?? null) !== null,
         });
         return;
       case 'back-to-waiting':

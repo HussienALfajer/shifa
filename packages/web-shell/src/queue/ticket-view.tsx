@@ -2,6 +2,7 @@
 // dialog after «حضر» and in the walk-in's saved state (slice A-05-14); times in the branch's zone.
 import { Ticket } from '@shifa/ui';
 import { wallClock } from '../appointments/time.ts';
+import { paperInvite } from '../messaging/paper-invite.ts';
 import type { PrintTicket } from '../offline/ticket.ts';
 
 export function TicketView({ ticket, timeZone }: { ticket: PrintTicket; timeZone: string }) {
@@ -17,6 +18,7 @@ export function TicketView({ ticket, timeZone }: { ticket: PrintTicket; timeZone
       eta={ticket.expectedAt ? wallClock(ticket.expectedAt, timeZone) : '—'}
       url={ticket.url}
       printedAt={wallClock(ticket.printedAt, timeZone)}
+      optIn={paperInvite(ticket.optIn)}
     />
   );
 }

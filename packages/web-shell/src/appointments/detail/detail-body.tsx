@@ -12,6 +12,9 @@ import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { InvoiceButton } from '../../billing/invoice/entry.tsx';
 import { isSupport } from '../../guard.ts';
+import { MessagesCard } from '../../messaging/history/messages-card.tsx';
+import { type Answered, REPLY_MARK, ReplyBox } from '../../messaging/replies/reply-box.tsx';
+import { useMessagingText } from '../../messaging/text.ts';
 import { holds } from '../../patients/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../../patients/text.ts';
@@ -36,6 +39,7 @@ export function DetailBody({
   onReload,
   onMove,
   onNew,
+  onFreed,
   onClose,
 }: {
   d: AppointmentDetail;
@@ -44,6 +48,8 @@ export function DetailBody({
   onReload: () => void;
   onMove: (d: AppointmentDetail) => void;
   onNew: (patient: BookPatient) => void;
+  /** Books the place this appointment freed for someone else (A-09-06). */
+  onFreed: (d: AppointmentDetail) => void;
   onClose: () => void;
 }) {
   const text = useAppointmentText();
@@ -53,6 +59,8 @@ export function DetailBody({
   const belowDesktop = useBelowDesktop();
   const [stale, setStale] = useState<{ name: string | null } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [answered, setAnswered] = useState<Answered | null>(null);
+  const messaging = useMessagingText();
   const look = statusLook(d.status);
   const cancelled = d.status === 'cancelled';
   const { allowed } = d;
@@ -123,7 +131,7 @@ export function DetailBody({
         </Callout>
       )}
       {failed && <Callout tone="danger">{text('changeFailed')}</Callout>}
-      {cancelled && (
+      {cancelled && answered !== 'accepted' && (
         <Callout tone="info" icon="x-circle" title={text('cancelledTitle')}>
           {d.cancelledByName === null
             ? text('cancelledTextNoName', {
@@ -171,8 +179,15 @@ export function DetailBody({
           <Badge tone={look.tone} size="md">
             {q && ARRIVED.has(d.status)
               ? text('statusNumber', { status: text(look.word), number: q.number })
-              : text(look.word)}
+              : d.status === 'confirmed' && d.confirmedVia === 'patient'
+                ? messaging('markConfirmedWhatsapp')
+                : text(look.word)}
           </Badge>
+          {d.reply !== null && (
+            <Badge tone={REPLY_MARK[d.reply].tone} icon={REPLY_MARK[d.reply].icon} size="md">
+              {messaging(REPLY_MARK[d.reply].word)}
+            </Badge>
+          )}
           {d.patient.noShowCount > 0 && (
             <Badge tone="warning" size="md">
               {text('noShowTimes', { count: d.patient.noShowCount })}
@@ -205,6 +220,24 @@ export function DetailBody({
           )}
         </p>
       </div>
+      <ReplyBox
+        d={d}
+        zone={zone}
+        tenantId={tenantId}
+        answered={answered}
+        onAnswered={setAnswered}
+        onDetail={(value) => {
+          changed({ kind: 'ok', value });
+        }}
+        onReload={onReload}
+        onFreed={
+          canBook
+            ? () => {
+                onFreed(d);
+              }
+            : undefined
+        }
+      />
       <DescriptionList
         aria-label={text('sectionAppointment')}
         sections={[
@@ -288,6 +321,13 @@ export function DetailBody({
           </Button>
         )}
       </div>
+      <MessagesCard
+        of={{ kind: 'appointment', id: d.id }}
+        phone={phone}
+        zone={zone}
+        headingLevel={3}
+        resend={{ appointmentId: d.id, status: d.status, startsAt: d.start }}
+      />
       <section aria-label={text('historyTitle')} className="flex flex-col gap-2">
         <h3 className="m-0 text-body font-semibold">{text('historyTitle')}</h3>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">

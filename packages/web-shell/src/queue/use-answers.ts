@@ -39,6 +39,9 @@ export function useBoardAnswers(
   const needsNetwork = () => {
     toast.show({ title: text('needsNetwork'), type: 'warning' });
   };
+  const untold = () => {
+    toast.show({ title: text('delayUntold'), type: 'warning' });
+  };
   const { db, local } = board.offline;
   const sendReprint = (appointmentId: string) => {
     void writes.ticket(appointmentId).then((result) => {
@@ -146,26 +149,42 @@ export function useBoardAnswers(
       done();
     },
     delay: async (delay) => {
-      if (ask?.kind !== 'delay') return;
+      if (ask?.kind !== 'delay') return null;
       const card = cardOf(ask.queueId);
+      const notify = 'notify' in delay && delay.notify;
       const answer = await write(
         ask.queueId,
         (env) => writes.setDelay(ask.queueId, delay, env),
-        card && twins ? twins.delay(card, delay) : null,
+        card && twins
+          ? twins.delay(
+              card,
+              'minutes' in delay ? { minutes: delay.minutes, reason: delay.reason } : delay,
+            )
+          : null,
+        // The network went meanwhile: recorded here, and nobody is told.
+        notify ? untold : undefined,
       );
+      if (answer?.told) return { affectedCount: answer.affectedCount, told: answer.told };
       if (answer) toast.show({ title: text('delayAffected', { count: answer.affectedCount }) });
       done();
+      return null;
     },
-    clearDelay: async () => {
-      if (ask?.kind !== 'delay') return;
+    clearDelay: async (notify) => {
+      if (ask?.kind !== 'delay') return null;
       const card = cardOf(ask.queueId);
       const answer = await write(
         ask.queueId,
-        (env) => writes.clearDelay(ask.queueId, env),
+        (env) => writes.clearDelay(ask.queueId, notify, env),
         card && twins ? twins.clearDelay(card) : null,
+        notify ? untold : undefined,
       );
+      const told = answer?.told;
+      if (told && told.automatic + told.manual + told.call > 0) {
+        return { affectedCount: answer.affectedCount, told };
+      }
       if (answer) toast.show({ title: text('delayCleared') });
       done();
+      return null;
     },
   };
 }

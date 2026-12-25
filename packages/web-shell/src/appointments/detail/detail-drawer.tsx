@@ -12,6 +12,7 @@ import { DEFAULT_ZONE } from '../book/use-booking.ts';
 import { type AppointmentDetail, Missing, useDetail } from '../data.ts';
 import { SideFrame } from '../frame.tsx';
 import { useAppointmentText, zoneWord } from '../text.ts';
+import { dayIn } from '../time.ts';
 import { DetailBody } from './detail-body.tsx';
 
 export interface AppointmentDrawerProps {
@@ -22,7 +23,11 @@ export interface AppointmentDrawerProps {
   onClose: () => void;
 }
 
-type Booking = { kind: 'move'; detail: AppointmentDetail } | { kind: 'new'; patient: BookPatient };
+type Booking =
+  | { kind: 'move'; detail: AppointmentDetail }
+  | { kind: 'new'; patient: BookPatient }
+  /** The place a cancelled appointment freed, for someone else (A-09-06). */
+  | { kind: 'freed'; detail: AppointmentDetail };
 
 export function AppointmentDrawer({
   branchId,
@@ -36,6 +41,16 @@ export function AppointmentDrawer({
   const detail = useDetail(tenantId, id);
   const [booking, setBooking] = useState<Booking | null>(null);
 
+  if (booking?.kind === 'freed') {
+    const { doctor, type, start } = booking.detail;
+    return (
+      <BookAppointment
+        branchId={branchId}
+        defaults={{ doctorId: doctor.memberId, typeId: type.id, start, date: dayIn(start, zone) }}
+        onClose={onClose}
+      />
+    );
+  }
   if (booking) {
     return booking.kind === 'move' ? (
       <BookAppointment
@@ -82,6 +97,9 @@ export function AppointmentDrawer({
         }}
         onNew={(patient) => {
           setBooking({ kind: 'new', patient });
+        }}
+        onFreed={(d) => {
+          setBooking({ kind: 'freed', detail: d });
         }}
         onClose={onClose}
       />

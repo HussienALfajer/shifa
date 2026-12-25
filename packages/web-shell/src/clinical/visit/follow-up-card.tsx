@@ -14,6 +14,7 @@ import { addDays, addMonths, fullDate, todayIn, wallClock } from '../../appointm
 import type { Visit } from '../data.ts';
 import { Nothing, Panel } from '../panel.tsx';
 import { useClinicalText } from '../text.ts';
+import { type FollowUpPick, useFollowUpPlan } from './use-follow-up-plan.ts';
 
 const INTERVALS = [
   { value: '1w', label: 'followUp1w' },
@@ -122,9 +123,19 @@ function PickFollowUp({
   const text = useClinicalText();
   const words = useAppointmentText();
   const today = todayIn(visit.timeZone);
-  const [interval, setInterval] = useState<FollowUpInterval>(plannedOf(visit) ?? '2w');
-  const [other, setOther] = useState<string | null>(null);
+  const planned = visit.plannedFollowUp;
+  const plan = useFollowUpPlan(tenantId, visit.id);
+  const [interval, setInterval] = useState<FollowUpInterval>(
+    plannedOf(visit) ?? planned?.interval ?? '2w',
+  );
+  const [other, setOther] = useState<string | null>(
+    planned?.interval === 'other' ? planned.date : null,
+  );
   const date = interval === 'other' ? other : dayAfter(today, interval);
+  const pickDay = (day: string | null) => {
+    setOther(day);
+    if (day !== null) plan.keep({ interval: 'other', date: day });
+  };
   const doctorId = visit.doctor.memberId;
   const types = useTypes(tenantId, online);
   // The visit's own type while it is offered; the booking changes it.
@@ -164,15 +175,22 @@ function PickFollowUp({
         onValueChange={(value) => {
           // «تاريخ آخر» starts from the day that was shown.
           if (value === 'other') setOther(date);
-          setInterval(INTERVALS.find((i) => i.value === value)?.value ?? '2w');
+          const picked = INTERVALS.find((i) => i.value === value)?.value ?? '2w';
+          setInterval(picked);
+          // What a doctor picks is kept for reception, booked or not (A-09-06).
+          if (picked !== 'other') {
+            plan.keep({ interval: picked, date: dayAfter(today, picked) });
+          }
         }}
+        disabled={!online}
       />
       {interval === 'other' && (
         <DatePicker
           label={text('followUpDate')}
           value={other}
           min={addDays(today, 1)}
-          onValueChange={setOther}
+          disabled={!online}
+          onValueChange={pickDay}
         />
       )}
       {date !== null && (
@@ -192,7 +210,7 @@ function PickFollowUp({
             size="sm"
             onClick={() => {
               setInterval('other');
-              setOther(nextFree);
+              pickDay(nextFree);
             }}
           >
             {text('followUpUseNext')}
@@ -209,6 +227,60 @@ function PickFollowUp({
         }}
       >
         {text('followUpBook')}
+      </Button>
+      <Kept
+        planned={planned}
+        plan={plan}
+        online={online}
+        shown={date === null ? null : { interval, date }}
+        named={named}
+      />
+    </div>
+  );
+}
+
+/** What reception will find if nothing is booked, and the way to keep it or take it away. */
+function Kept({
+  planned,
+  plan,
+  online,
+  shown,
+  named,
+}: {
+  planned: Visit['plannedFollowUp'];
+  plan: ReturnType<typeof useFollowUpPlan>;
+  online: boolean;
+  shown: FollowUpPick;
+  named: (day: string) => string;
+}) {
+  const text = useClinicalText();
+  if (plan.state === 'failed') {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-2 text-caption leading-body">
+        <span>{text('followUpNotKept')}</span>
+        <Button variant="ghost" size="sm" onClick={plan.retry}>
+          {text('retry')}
+        </Button>
+      </div>
+    );
+  }
+  const busy = plan.state === 'saving';
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-caption leading-body text-text-muted">
+      <span role="status" className="min-w-0">
+        {text(planned === null ? 'followUpNotYetKept' : 'followUpKept', {
+          date: planned === null ? '' : named(planned.date),
+        })}
+      </span>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={!online || busy || (planned === null && shown === null)}
+        onClick={() => {
+          plan.keep(planned === null ? shown : null);
+        }}
+      >
+        {text(planned === null ? 'followUpKeep' : 'followUpDrop')}
       </Button>
     </div>
   );

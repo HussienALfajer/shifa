@@ -13,6 +13,8 @@ export type OnThePhone = Of &
     | { does: 'scans'; phone: string }
     | { does: 'writes'; phone: string; words: string }
     | { does: 'logs-out' }
+    /** WhatsApp warns the account (A-09-06). */
+    | { does: 'is-warned' }
     /** How many messages reached this phone. */
     | { does: 'got'; phone: string }
   );
@@ -39,4 +41,5 @@ export const scans = (of: Of, phone: string) => heard({ ...of, does: 'scans', ph
 export const writes = (of: Of, phone: string, words: string) =>
   heard({ ...of, does: 'writes', phone, words });
 export const logsOut = (of: Of) => heard({ ...of, does: 'logs-out' });
+export const isWarned = (of: Of) => heard({ ...of, does: 'is-warned' });
 export const messagesTo = (of: Of, phone: string) => ask({ ...of, does: 'got', phone });

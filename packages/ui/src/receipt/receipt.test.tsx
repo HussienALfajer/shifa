@@ -154,6 +154,25 @@ describe.each(DIRS)('Receipt in a %s page', (dir) => {
     await screen.unmount();
   });
 
+  it.each([
+    [80, 24],
+    [58, 21],
+  ] as const)('on %s mm invites to WhatsApp at its foot (A-09-06)', async (width, size) => {
+    const optIn = {
+      link: 'https://wa.me/963900000418?text=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83',
+      phone: '0900 000 418',
+      keyword: 'اشتراك',
+    };
+    const screen = await renderDir(<Receipt {...BASE} width={width} optIn={optIn} />, { dir });
+    const invite = one('[data-slot="paper-invite"]');
+    const code = one('[data-slot="qr-code"]', invite);
+    expect(code.getBoundingClientRect().width).toBeCloseTo(mm(size), 0);
+    expect(invite.textContent).toContain('أرسل «اشتراك» إلى 0900 000 418');
+    expect(screen.container.textContent.trim().endsWith(invite.textContent)).toBe(true);
+    await expectAxeClean(screen.container);
+    await screen.unmount();
+  });
+
   it('is ink on white in the dark theme too', async () => {
     const screen = await renderDir(<Receipt {...BASE} />, { dir, theme: 'dark' });
     const root = one('[data-slot="receipt"]');

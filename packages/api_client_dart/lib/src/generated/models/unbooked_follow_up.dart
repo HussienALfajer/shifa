@@ -14,11 +14,14 @@ part 'unbooked_follow_up.g.dart';
 class UnbookedFollowUp {
   const UnbookedFollowUp({
     required this.date,
+    required this.doctorId,
     required this.doctorName,
+    required this.fileNumber,
     required this.lastReminder,
     required this.optIn,
     required this.overdueDays,
     required this.patient,
+    required this.phone,
     required this.remindable,
     required this.visitId,
   });
@@ -27,13 +30,18 @@ class UnbookedFollowUp {
       _$UnbookedFollowUpFromJson(json);
 
   final String date;
+  final String doctorId;
   @JsonKey(includeIfNull: true)
   final String? doctorName;
+  @JsonKey(includeIfNull: true)
+  final int? fileNumber;
   @JsonKey(includeIfNull: true)
   final FollowUpReminder? lastReminder;
   final OptInState optIn;
   final int overdueDays;
   final TaskPatient patient;
+  @JsonKey(includeIfNull: true)
+  final String? phone;
   final bool remindable;
   final String visitId;
 

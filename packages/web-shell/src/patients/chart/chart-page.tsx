@@ -27,6 +27,7 @@ import { recordKey } from '../../clinical/chart/data.ts';
 import { attachmentsKey } from '../../clinical/files/data.ts';
 import { WalkInVisitButton } from '../../clinical/open-visit.tsx';
 import { isSupport } from '../../guard.ts';
+import { MessagesCard } from '../../messaging/history/messages-card.tsx';
 import { ReadOnlyNote } from '../../support/support-banner.tsx';
 import { ChartMissing, chartKey, holds, type PatientChart, useChart, useReads } from '../data.ts';
 import { type FormTarget, PatientFormHost } from '../form/host.tsx';
@@ -281,17 +282,24 @@ function Chart({ id }: { id: string }) {
                   />
                   <FieldsCard chart={data} muted={archived || merged} />
                 </div>
-                <DoctorsCard
-                  chart={data}
-                  muted={archived || merged}
-                  onChange={
-                    allowed.edit
-                      ? () => {
-                          setForm({ kind: 'edit', chart: data });
-                        }
-                      : null
-                  }
-                />
+                <div className="flex min-w-0 flex-col gap-5">
+                  <DoctorsCard
+                    chart={data}
+                    muted={archived || merged}
+                    onChange={
+                      allowed.edit
+                        ? () => {
+                            setForm({ kind: 'edit', chart: data });
+                          }
+                        : null
+                    }
+                  />
+                  <MessagesCard
+                    of={{ kind: 'patient', id }}
+                    phone={data.contactPhone}
+                    readOnly={archived || merged}
+                  />
+                </div>
               </div>
               {allowed.readLog && <ReadsCard id={id} page={reads.data} loading={reads.isPending} />}
             </>
