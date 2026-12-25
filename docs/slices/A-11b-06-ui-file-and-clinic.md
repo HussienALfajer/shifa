@@ -31,7 +31,7 @@ Boards `A11bFile`, `A11bHealth`, `A11bAccount`, `A11bRelease`, `A11bIssue`, `A11
 - **The wrong-doctor case (OD-293)** is the server's `allowed`; the clinic's screens follow it without a rule of their own.
 
 ## Evidence
-`apps/patient-app/test/screens/{file,health}_test.dart` and their pictures (phone, dark, small phone at twice the text) · `packages/web-shell/test/a11b-*.test.tsx` · `apps/booking-web/test/delete.test.ts` · `e2e/tests/patient-app-a11.spec.ts` (a prescription waits, is shown, opened and hidden; the summary sent and withdrawn; a father's consent at reception and its end; an account deleted on the web by a reception's code; the note's text nowhere) · `apps/patient-app/test/store_listing_test.dart`.
+`apps/patient-app/test/screens/{file,health}_test.dart` and their pictures (phone, dark, small phone at twice the text) · `packages/web-shell/test/a11b-*.test.tsx` · `apps/booking-web/test/delete.test.ts` · `e2e/tests/patient-app-a11.spec.ts` (a prescription waits, is shown, opened and hidden; the summary sent and withdrawn; a father's consent at reception and its end; an account deleted on the web by a reception's code; the note's text nowhere) · `apps/patient-app/test/store_listing_test.dart`. With A-11b-04 and A-11b-05 in: the app 977 tests, all 177 earlier browser journeys and the three of A-11b-05, `pnpm verify`.
 
 ## Review
 Critic, reviewer and security reviewer, 2026-12-25; every blocking finding is fixed: the health answers that outlived a consent, a file not read again after a link, a paper told «not opened» after an earlier version was, answers arriving after sign-out, a health answer whose clinic was not reached, a cut name on the pharmacist's view. What was left is in the [backlog](../backlog.md).
