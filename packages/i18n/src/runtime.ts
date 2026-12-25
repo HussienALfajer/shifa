@@ -92,8 +92,8 @@ const RESOURCES = {
     voicePacks,
     waitingRoom,
   },
-  // `patientApp` is left out: only the Flutter app reads it, from the generated ARB (A-11b-02).
-} satisfies Record<string, Record<Exclude<Namespace, 'patientApp'>, object>>;
+  // Left out: only the Flutter app reads them, from the generated ARB (A-11b-02).
+} satisfies Record<string, Record<Exclude<Namespace, 'patientApp' | 'patientFile'>, object>>;
 
 /** Keys of `common` the web shell renders (slice A-01-06); the test checks each exists. */
 export const SHELL_KEYS = [

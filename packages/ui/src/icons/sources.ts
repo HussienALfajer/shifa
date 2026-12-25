@@ -156,4 +156,10 @@ export const FLUTTER_GLYPHS = {
   download: 'download-minimalistic',
   rotate: 'restart',
   banknote: 'banknote-2',
+  // A-11b-06: «ملفي» and «من فتح ملفي».
+  stethoscope: 'stethoscope',
+  bloodDrop: 'waterdrop',
+  eye: 'eye',
+  eyeClosed: 'eye-closed',
+  arrowForward: 'arrow-right',
 } as const satisfies Record<string, string>;

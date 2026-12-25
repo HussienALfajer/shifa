@@ -172,6 +172,25 @@ abstract final class ShifaGlyphs {
 
   /// A banknote: a price.
   static const banknote = ShifaGlyphData('banknote', paintBanknote);
+
+  /// A stethoscope: a visit, a doctor's role.
+  static const stethoscope = ShifaGlyphData('stethoscope', paintStethoscope);
+
+  /// A drop: the blood group.
+  static const bloodDrop = ShifaGlyphData('bloodDrop', paintBloodDrop);
+
+  /// An eye: who saw it.
+  static const eye = ShifaGlyphData('eye', paintEye);
+
+  /// A closed eye: no longer shown.
+  static const eyeClosed = ShifaGlyphData('eyeClosed', paintEyeClosed);
+
+  /// Points toward the logical end: sent on, to another doctor.
+  static const arrowForward = ShifaGlyphData(
+    'arrowForward',
+    paintArrowForward,
+    directional: true,
+  );
 }
 
 /// One glyph, sized and coloured by the ambient [IconTheme] unless [size] or
