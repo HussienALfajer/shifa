@@ -23,6 +23,11 @@ export type QueueSearchItem = Schemas['QueueSearchItem'];
 export type QueueList = Schemas['QueueList'];
 export type EmergencyReason = Schemas['EmergencyReason'];
 export type DelayReason = Schemas['QueueDelayReason'];
+export type DelayTold = Schemas['DelayTold'];
+/** `notify`: who is booked and has not arrived is told (A-09-06, `messages.send`). */
+export type SetDelay =
+  | { minutes: number; reason: DelayReason; notify?: boolean }
+  | { started: true; reason?: DelayReason };
 export type MoveTo = Schemas['QueueMoveTo'];
 export type EntryStatus = Schemas['AppointmentStatus'];
 
@@ -213,19 +218,20 @@ export const queueWrites = (api: Api) => ({
         body: env,
       }),
     ),
-  setDelay: (
-    queueId: string,
-    delay: { minutes: number; reason: DelayReason } | { started: true; reason?: DelayReason },
-    env: Envelope = command(),
-  ) =>
+  setDelay: (queueId: string, delay: SetDelay, env: Envelope = command()) =>
     queueResult(() =>
       api.PUT('/queue/{queueId}/delay', {
         ...queuePath(queueId),
         body: { ...env, ...delay },
       }),
     ),
-  clearDelay: (queueId: string, env: Envelope = command()) =>
-    queueResult(() => api.DELETE('/queue/{queueId}/delay', { ...queuePath(queueId), body: env })),
+  clearDelay: (queueId: string, notify: boolean, env: Envelope = command()) =>
+    queueResult(() =>
+      api.DELETE('/queue/{queueId}/delay', {
+        ...queuePath(queueId),
+        body: notify ? { ...env, notify } : env,
+      }),
+    ),
   setRoom: (queueId: string, roomId: string | null, env: Envelope = command()) =>
     queueResult(() =>
       api.PUT('/queue/{queueId}/room', { ...queuePath(queueId), body: { ...env, roomId } }),

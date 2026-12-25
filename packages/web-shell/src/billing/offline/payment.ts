@@ -175,6 +175,8 @@ export interface PrintPlace {
   sypDisplay: boolean;
   /** The rates as synced: the footer and the «دون اتصال» time. */
   rates: Schemas['RatesNow'];
+  /** What the stored patient's papers carry (A-09-06); null for who is not on the device's day. */
+  optIn: Schemas['OptInInvite'] | null;
 }
 
 /** The receipt's print data as the print route would give it, built on the device. */
@@ -250,7 +252,6 @@ export function devicePrint(
     offline: footer[0] ? { ratesAt: footer[0].at } : { ratesAt: receipt.at },
     copy: null,
     sypDisplay: place.sypDisplay,
-    // Until the papers draw the invitation (A-09-06): the stored patient carries it.
-    optIn: null,
+    optIn: place.optIn,
   };
 }

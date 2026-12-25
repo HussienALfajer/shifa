@@ -7,6 +7,8 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import type { BookingHue, RecordListItem, RecordListTool } from '@shifa/ui';
 import { cn, RecordList } from '@shifa/ui';
+import { REPLY_MARK } from '../../messaging/replies/reply-box.tsx';
+import { useMessagingText } from '../../messaging/text.ts';
 import type { Arrival } from '../../queue/use-arrival.tsx';
 import type { CalendarCard } from '../data.ts';
 import { hueOf, statusLook } from '../status.ts';
@@ -51,6 +53,7 @@ export function ListView({
   arrival: Arrival | null;
 }) {
   const text = useAppointmentText();
+  const messaging = useMessagingText();
   const zone = day.timeZone;
   const cards = day.doctors
     .flatMap((d) => d.appointments)
@@ -100,7 +103,16 @@ export function ListView({
       avatarName: name,
       ...controls(c.id, name, c.status),
       details: [
-        { badge: statusWord(text, c.status, c.queue?.number ?? null), tone: look.tone },
+        {
+          badge:
+            c.status === 'confirmed' && c.confirmedVia === 'patient'
+              ? messaging('markConfirmedWhatsapp')
+              : statusWord(text, c.status, c.queue?.number ?? null),
+          tone: look.tone,
+        },
+        ...(c.reply === null
+          ? []
+          : [{ badge: messaging(REPLY_MARK[c.reply].word), tone: REPLY_MARK[c.reply].tone }]),
         ...(c.overbooked ? [{ badge: text('extraMark'), tone: 'warning' as const }] : []),
         { text: text('fileNumber', { number: c.patient.fileNumber }) },
         { text: text(SOURCE_WORD[c.source]) },

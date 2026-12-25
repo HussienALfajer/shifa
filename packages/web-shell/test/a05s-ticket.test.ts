@@ -119,6 +119,18 @@ describe('the ticket «مؤقت»', () => {
     expect(provisionalTicket(localDay(stored(), bare, NOW), bare, E_BOOKED, PLACE)).toBeNull();
   });
 
+  it('invites to WhatsApp whom the day says never wrote to the clinic (A-09-06)', () => {
+    const optIn = { link: 'https://wa.me/963000000000', phone: '+963000000000', keyword: 'اشتراك' };
+    const outbox = [arrival()];
+    const made = (invite: typeof optIn | null) => {
+      const day = stored();
+      day.patients = day.patients.map((p) => ({ ...p, optIn: invite }));
+      return provisionalTicket(localDay(day, outbox, NOW), outbox, E_BOOKED, PLACE, NOW);
+    };
+    expect(made(optIn)?.optIn).toEqual(optIn);
+    expect(made(null)?.optIn).toBeNull();
+  });
+
   it('is read from the store right after the command was queued', async () => {
     const db = await openStore(KEY);
     await putSnapshot(db, snapshot());

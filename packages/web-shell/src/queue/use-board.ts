@@ -188,7 +188,7 @@ export function useBoard(
     queueId: string,
     online: (env: Envelope) => Promise<QueueResult<T>>,
     twin: TwinSource | null,
-    onQueued?: (view: CommandView) => void,
+    onQueued?: (view: CommandView, attempted: boolean) => void,
   ): Promise<T | null> {
     if (!offline.queue || twin === null) return run(queueId, () => online(command()));
     hold(queueId, true);
@@ -200,7 +200,7 @@ export function useBoard(
     hold(queueId, false);
     if (result.kind === 'queued') {
       await offline.refresh();
-      if (onQueued) onQueued(result.view);
+      if (onQueued) onQueued(result.view, result.attempted === true);
       else toast.show({ title: text('queuedOffline') });
       return null;
     }

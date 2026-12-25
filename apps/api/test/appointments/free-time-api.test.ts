@@ -161,6 +161,7 @@ describe('the answer', () => {
       days: [{ date: day, shifts: [], slots: [], queues: [] }],
       nextFreeDate: null,
       earliest: null,
+      holds: [],
     });
   });
 });

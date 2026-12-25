@@ -231,7 +231,7 @@ describe('recall, back to waiting and the delay', () => {
     await openPage(api, MINE_PAGE);
     await click(buttonNamed(document, 'متأخر 15 د'));
     await flush(60);
-    await click(buttonNamed(dialog(), 'إزالة التأخير'));
+    await click(buttonNamed(dialog(), 'بدأ الطبيب: إلغاء التأخير'));
     await flush(80);
     expect(api.calls).toContain(`DELETE /api/queue/${Q_SAMER}/delay`);
     expect(sent).toHaveLength(1);

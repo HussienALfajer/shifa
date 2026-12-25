@@ -35,6 +35,8 @@ async function act(fake: FakeWaha, on: OnThePhone): Promise<number> {
       return (await fake.inbound(on.session, { from: chatOf(on.phone), body: on.words })).status;
     case 'logs-out':
       return (await fake.logOut(on.session)).status;
+    case 'is-warned':
+      return (await fake.warn(on.session, 'FIRST_WARNING')).status;
     case 'got':
       return fake.sent().filter((c) => c.body['chatId'] === chatOf(on.phone)).length;
   }

@@ -25,6 +25,9 @@ const MARK_TONE: Record<QueueMark['kind'], BadgeTone> = {
   'pending-sync': 'info',
   'long-wait': 'warning',
   'no-show': 'queue-no-show',
+  'cancel-requested': 'warning',
+  'unclear-reply': 'info',
+  'confirmed-whatsapp': 'success',
 };
 
 const ROW_ACTIONS: readonly QueueRowAction[] = ['call', 'urgent', 'move', 'skip', 'ticket'];

@@ -8,6 +8,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import type { BillingKey } from '@shifa/i18n';
 import type { ReceiptLine, ReceiptProps } from '@shifa/ui';
+import { paperInvite } from '../../messaging/paper-invite.ts';
 import { timeIn, type WireMoney } from '../format.ts';
 import { amountText } from '../invoice/view.ts';
 import { type BillingText, CURRENCY_NAME, CURRENCY_SHORT } from '../text.ts';
@@ -270,6 +271,7 @@ export function receiptDoc(text: BillingText, p: ReceiptPrint): PrintDoc {
     copyAt: p.copy === null ? undefined : timeIn(p.copy.printedAt, zone),
     offlineRatesAt: p.offline === null ? undefined : timeIn(p.offline.ratesAt, zone),
     lines: [...head, ...items, ...money, ...after],
+    optIn: paperInvite(p.optIn),
   };
 }
 

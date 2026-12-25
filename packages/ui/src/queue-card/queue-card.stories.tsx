@@ -163,6 +163,18 @@ export const Vitals: Story = {
   },
 };
 
+/** What booked patients answered to their reminder (A-09-06, drawn on A09Replies). */
+export const Replies: Story = {
+  args: {
+    ...LIVE,
+    booked: [
+      { id: 'j', time: '11:15', name: N[3] ?? '', marks: [{ kind: 'confirmed-whatsapp' }] },
+      { id: 'k', time: '11:45', name: N[4] ?? '', marks: [{ kind: 'unclear-reply' }] },
+      { id: 'l', time: '12:00', name: N[5] ?? '', marks: [{ kind: 'cancel-requested' }] },
+    ],
+  },
+};
+
 /** «التالي» waits for the server. */
 export const Busy: Story = { args: { ...DELAYED, busy: true } };
 

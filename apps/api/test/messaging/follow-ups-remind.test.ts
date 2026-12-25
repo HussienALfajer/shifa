@@ -97,14 +97,20 @@ describe('the list', () => {
     expect([total, eventOn]).toEqual([3, true]);
     expect(items[0]).toMatchObject({ optIn: 'on', lastReminder: null, remindable: true });
     expect(items[0]?.patient.name).toBeTruthy();
-    // Ids, names, days and states only.
+    expect(items[0]?.phone).toMatch(/^\+963/);
+    expect(items[0]?.fileNumber).toBeGreaterThan(0);
+    expect(items[0]?.doctorId).toBe(w.doctor.membershipId);
+    // Ids, names, days, states, and what calling and booking need; never a word of the visit.
     expect(Object.keys(items[0] ?? {}).sort()).toEqual([
       'date',
+      'doctorId',
       'doctorName',
+      'fileNumber',
       'lastReminder',
       'optIn',
       'overdueDays',
       'patient',
+      'phone',
       'remindable',
       'visitId',
     ]);
@@ -150,7 +156,10 @@ describe('the list', () => {
     });
     const seen = await list(tab);
     expect(seen.items.length).toBeGreaterThan(0);
-    for (const f of seen.items) expect([f.patient.name, f.doctorName]).toEqual([null, null]);
+    for (const f of seen.items) {
+      const { patient, doctorName, phone, fileNumber } = f;
+      expect([patient.name, doctorName, phone, fileNumber]).toEqual([null, null, null, null]);
+    }
     expect(refused(await remindRaw([p.visitId], randomUUID(), tab))).toMatchObject({
       status: 403,
       code: 'support_read_only',

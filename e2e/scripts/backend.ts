@@ -19,7 +19,13 @@ import {
   waitReady,
 } from '../../apps/api/scripts/api-process.ts';
 import { startCentrifugo } from '../../apps/api/test/realtime/centrifugo.ts';
-import { MESSAGING_OWNER_PHONE, READY_PREFIX, type RunUrls, type Seeded } from '../support/run.ts';
+import {
+  MESSAGING_OWNER_PHONE,
+  READY_PREFIX,
+  REMINDED_PATIENT_PHONE,
+  type RunUrls,
+  type Seeded,
+} from '../support/run.ts';
 import { seed } from './seed.ts';
 import { startSite } from './site.ts';
 import { startWhatsApp } from './whatsapp.ts';
@@ -77,7 +83,7 @@ async function start(): Promise<{ run: RunUrls; seeded: Seeded }> {
   const garage = await startGarage();
   stops.push(() => garage.stop());
   // The WhatsApp gateway's stand-ins (A-09-05): a journey scans and writes through them.
-  const whatsapp = await startWhatsApp(apiPort, [MESSAGING_OWNER_PHONE]);
+  const whatsapp = await startWhatsApp(apiPort, [MESSAGING_OWNER_PHONE, REMINDED_PATIENT_PHONE]);
   stops.push(() => whatsapp.stop());
   const app = startApi(harness.url('app'), apiPort, {
     ...whatsapp.env,
