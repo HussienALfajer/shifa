@@ -10,7 +10,7 @@ const db = createDb(appUrl); // shifa_app, once per process
 const rows = await db.withTenant({ tenantId, branchId, userId }, (tx) => tx.select().from(branch));
 ```
 - Time limits: `src/limits.ts` (OD-243).
-- Three roles, three pools, each refusing any other role, superuser, BYPASSRLS, owner or role member: `createDb()` (`withTenant()`, `ping()`), `createAuthDb()` (`withAuth()`, `withUser(id)`, `withSetupLink(hashHex)`, `withUserLink(id, hashHex)`: invitations), `createPlatformDb()` (`withPlatformAdmin({ actorId, event, data?, … }, (tx, audit) => …)`: one null-tenant audit row per call, `data` allowlisted to short enum words). Platform helpers take that `tx`: `createClinic()` (with its owner), `issueOwnerLink()`, `registerPlatformAdmin()` (seed only).
+- Four roles, four pools, each refusing any other role, superuser, BYPASSRLS, owner or role member: `createDb()` (`withTenant()`, `ping()`), `createAuthDb()` (`withAuth()`, `withUser(id)`, `withSetupLink(hashHex)`, `withUserLink(id, hashHex)`: invitations), `createPlatformDb()` (`withPlatformAdmin({ actorId, event, data?, … }, (tx, audit) => …)`: one null-tenant audit row per call, `data` allowlisted to short enum words). Platform helpers (`createClinic()`) take that `tx`. `createPatientDb()` (`withAccount(id)`, `withDevice(hmac)`: a patient's own rows).
 - Every wrapper sets or clears every `app.*` setting with `set_config(..., true)` (`src/context.ts`): never `SET`, no session state behind PgBouncer.
 - A throw in the callback rolls back; never swallow database errors in it; `tx` dies with the callback. Raw SQL only as a `sql` template, one statement per `execute`.
 - Cross-clinic counts: integers-only SECURITY DEFINER functions (ADR-0051), in `COUNT_FUNCTIONS`, pinned in `test/privileges.test.ts`.

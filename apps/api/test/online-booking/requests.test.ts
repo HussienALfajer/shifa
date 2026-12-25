@@ -13,7 +13,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RequestSweep } from '../../src/modules/online-booking/request-sweep.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
-import { db, get, online } from '../public-page/support.ts';
+import { db, get, online, post } from '../public-page/support.ts';
 import { arriveOf, command, moveTo, slotAt } from '../queue/support.ts';
 import {
   answerOf,
@@ -158,7 +158,17 @@ describe('a booking that waits (criteria 22, 39, 61)', () => {
     const p = await w.patient();
     const mine = await booked(w, p, slot('09:30', day(2)));
     const request = await requestOf(mine.id);
+    // Neither while it waits nor after does the clinic say it was a booking.
+    const tell = (event: string) =>
+      post(
+        w.app,
+        `/appointments/${mine.id}/messages`,
+        { event, commandId: randomUUID() },
+        w.desk.cookie,
+      );
+    expect(said(await tell('booked'))).toEqual([409, 'not_true_now']);
     ok(await cancelOf(p, mine));
+    expect(said(await tell('cancelled'))).toEqual([409, 'not_true_now']);
     const late = refused(await answerOf(w, request, 'accept'));
     expect(late).toMatchObject({
       code: 'request_handled',

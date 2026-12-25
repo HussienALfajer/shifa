@@ -124,7 +124,7 @@ export const VerificationReview = z
     clinics: z.array(ReviewClinic),
     openedBy: OpenedBy.nullable(),
     sameLicence: z.array(SameLicence),
-    /** Active online bookings, for the question before a stop; 0 until A-11a-04. */
+    /** Active online bookings, for the question before a stop. */
     onlineBookings: z.int().min(0),
     version: z.int().min(0),
   })
