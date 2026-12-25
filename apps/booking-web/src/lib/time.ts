@@ -1,8 +1,8 @@
 // Days and times as the page says them (slice A-11a-03; drawings `A11Clinic`, `A11Doctor`): the
 // branch's own zone and 24 hours, never the visitor's; the week from Saturday (OD-61).
 import type { NextFree, PublicBranch } from '@shifa/contracts';
-import { FORMAT_LOCALE } from '@shifa/i18n/runtime';
-import { ltr, type SiteText } from './text.ts';
+import { FORMAT_LOCALE } from '@shifa/i18n/format-locale';
+import { ltr, type SiteText } from './ltr.ts';
 
 const DAY = 86_400_000;
 

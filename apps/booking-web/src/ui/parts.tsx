@@ -2,67 +2,15 @@
 // icon, the phone and share buttons, the way there and the week's hours.
 import type { GeoPin, PublicBranch } from '@shifa/contracts';
 import { mapsLink } from '@shifa/map/points';
-import { buttonClasses, buttonIconSize, cn, Icon, type IconName, MapBox } from '@shifa/ui/server';
-import type { ReactNode } from 'react';
+import { buttonClasses, buttonIconSize, cn, Icon, MapBox } from '@shifa/ui/server';
 import { phoneWords } from '../lib/say.ts';
 import { text } from '../lib/text.ts';
 import { type Clock, hoursRows } from '../lib/time.ts';
+import { callHref, Fact, LinkButton } from './bits.tsx';
 import { MapOpener } from './map-opener.tsx';
 import { ShareLink } from './share-link.tsx';
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <section
-      className={cn(
-        'flex flex-col gap-4 rounded-surface border border-(--shifa-card-border) bg-(--shifa-card-bg) p-4 shadow-card sm:p-6',
-        className,
-      )}
-    >
-      {children}
-    </section>
-  );
-}
-
-export const H2 = 'm-0 text-heading-sm leading-heading font-semibold';
-export const H1 = 'm-0 text-heading-md leading-heading font-bold';
-export const TEXT_LINK = cn(
-  'w-fit text-data leading-body font-medium text-brand-primary no-underline',
-  'focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-border-focus',
-);
-
-export interface LinkButtonProps {
-  href: string;
-  children: ReactNode;
-  icon?: IconName;
-  variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
-  label?: string;
-  wide?: boolean;
-}
-
-/** A link that looks like a button: it works without scripts. */
-export function LinkButton({
-  href,
-  children,
-  icon,
-  variant = 'secondary',
-  size = 'md',
-  label,
-  wide = false,
-}: LinkButtonProps) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      className={cn(buttonClasses({ variant, size }), wide && 'w-full')}
-    >
-      {icon !== undefined && <Icon name={icon} size={buttonIconSize(size)} />}
-      {children}
-    </a>
-  );
-}
-
-export const callHref = (phone: string): string => `tel:${phone}`;
+export * from './bits.tsx';
 
 export function CallButton({ phone, wide }: { phone: string | null; wide?: boolean }) {
   if (phone === null) return null;
@@ -108,20 +56,6 @@ export function Directions({
     >
       {text('directions')}
     </LinkButton>
-  );
-}
-
-/** Rows with an icon at their start and a line between them. */
-export function Facts({ children }: { children: ReactNode }) {
-  return <ul className="m-0 flex list-none flex-col p-0">{children}</ul>;
-}
-
-export function Fact({ icon, children }: { icon: IconName; children: ReactNode }) {
-  return (
-    <li className="flex gap-3 border-t border-border-default py-3 text-data leading-body first:border-t-0 first:pt-0 last:pb-0">
-      <Icon name={icon} className="mt-1 text-icon-muted" />
-      <span className="flex min-w-0 flex-col gap-0.5">{children}</span>
-    </li>
   );
 }
 

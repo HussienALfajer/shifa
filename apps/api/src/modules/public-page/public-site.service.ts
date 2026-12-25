@@ -150,6 +150,7 @@ export class PublicSiteService {
         days,
         nearest: nearestOf(times),
         searchedUntil: until,
+        needsApproval: rule.approval,
       };
     });
   }

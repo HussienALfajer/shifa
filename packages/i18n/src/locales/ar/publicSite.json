@@ -1,4 +1,5 @@
 {
+  "mine": "مواعيدي",
   "titleClinic": "{clinic} · الأطباء والدوام والحجز",
   "titleDoctor": "{doctor}، {specialty} · {clinic}",
   "descriptionClinic": "أطباء {clinic}: أقرب موعد عند كل طبيب، والعنوان ودوام العيادة ورقم الهاتف.",
@@ -75,7 +76,6 @@
   "branchNearest": "أقرب موعد: {when}",
   "nearestTimes": "أقرب المواعيد",
   "bookAppointment": "احجز موعدًا",
-  "bookByPhone": "للحجز اتصل بالعيادة على {phone}. الحجز مجاني، ولا يحتاج تطبيقًا.",
   "queueOpenUntil": "مفتوح حتى {time}",
   "queueFromTo": "من {from} إلى {to}",
   "queueNow": "الآن",
@@ -100,5 +100,10 @@
   "privacyBack": "رجوع إلى صفحة العيادة",
   "poweredBy": "تعمل هذه الصفحة على شفاء",
   "privacyVersion": "النسخة {version} · تسري من {date}",
-  "privacyChanged": "الجديد في هذه النسخة"
+  "privacyChanged": "الجديد في هذه النسخة",
+  "titleBook": "احجز عند {doctor} · {clinic}",
+  "titleMine": "مواعيدي · {clinic}",
+  "noScript": "الحجز من هنا يحتاج متصفحًا يشغّل البرامج. اتصل بالعيادة على {phone}.",
+  "noScriptNoPhone": "الحجز من هنا يحتاج متصفحًا يشغّل البرامج.",
+  "bookFree": "الحجز مجاني، ولا يحتاج تطبيقًا."
 }

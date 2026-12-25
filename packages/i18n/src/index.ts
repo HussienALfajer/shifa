@@ -16,6 +16,7 @@ export type {
   PatientsKey,
   PrescriptionsKey,
   PrintingKey,
+  PublicBookingKey,
   PublicPageKey,
   PublicSiteKey,
   QueueKey,

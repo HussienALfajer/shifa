@@ -27144,6 +27144,9 @@
           "nearest": {
             "$ref": "#/components/schemas/NextFree"
           },
+          "needsApproval": {
+            "type": "boolean"
+          },
           "searchedUntil": {
             "$ref": "#/components/schemas/PublicDay"
           },
@@ -27155,7 +27158,8 @@
           "timeZone",
           "days",
           "nearest",
-          "searchedUntil"
+          "searchedUntil",
+          "needsApproval"
         ],
         "type": "object"
       },

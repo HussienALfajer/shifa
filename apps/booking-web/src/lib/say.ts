@@ -1,8 +1,8 @@
 // A phone, a price and a doctor's name as the page writes them (slice A-11a-03).
 import type { Fee, MedicalSpecialty, PublicDoctor } from '@shifa/contracts';
 import type { PublicSiteKey } from '@shifa/i18n';
-import { type Currency, MINOR_DIGITS } from '@shifa/money';
-import { ltr, type SiteText } from './text.ts';
+import { type Currency, MINOR_DIGITS } from '@shifa/money/digits';
+import { ltr, type SiteText } from './ltr.ts';
 
 /** `+963212123456` → `021 212 3456`, `+963930012345` → `0930 012 345`; others as given. */
 export function phoneWords(e164: string): string {

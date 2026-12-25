@@ -1,6 +1,12 @@
 // What the pages read (slice A-11a-03): each read once per request, the first one taken from the
 // proxy, which asked it already (`handover.ts`).
-import type { PrivacyText, PublicClinic, PublicDoctorPage, PublicNextList } from '@shifa/contracts';
+import type {
+  PrivacyText,
+  PublicClinic,
+  PublicDoctorPage,
+  PublicNextList,
+  PublicTypeList,
+} from '@shifa/contracts';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import { ask, clinicPath, doctorPath, type Read } from './ask.ts';
@@ -31,3 +37,12 @@ export const readNext = cache(async (address: string): Promise<PublicNextList['d
 });
 
 export const readPrivacy = cache(() => read<PrivacyText>('/public/privacy'));
+
+/** What can be booked online with the doctor in the branch; none once it is switched off. */
+export const readTypes = cache(
+  async (address: string, slug: string, branch: string): Promise<PublicTypeList['items']> => {
+    const path = `${doctorPath(address, slug)}/types?branch=${encodeURIComponent(branch)}`;
+    const answer = await read<PublicTypeList>(path);
+    return answer && 'found' in answer ? answer.found.items : [];
+  },
+);

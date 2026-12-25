@@ -13456,6 +13456,7 @@ export interface components {
         PublicFreeTime: {
             days: components["schemas"]["PublicFreeDay"][];
             nearest: components["schemas"]["NextFree"];
+            needsApproval: boolean;
             searchedUntil: components["schemas"]["PublicDay"];
             timeZone: string;
         };
