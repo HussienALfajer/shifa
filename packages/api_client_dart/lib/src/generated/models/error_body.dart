@@ -52,7 +52,7 @@ class ErrorBody {
   const ErrorBody({
     required this.message,
     required this.code,
-    this.fields,
+    this.firstPostingAt,
     this.call,
     this.candidates,
     this.cap,
@@ -73,8 +73,8 @@ class ErrorBody {
     this.drug,
     this.existingName,
     this.fieldKeys,
+    this.fields,
     this.accessReason,
-    this.firstPostingAt,
     this.holds,
     this.invoice,
     this.invoiceId,
@@ -92,6 +92,7 @@ class ErrorBody {
     this.nearest,
     this.nextAllowedAt,
     this.offset,
+    this.opensAt,
     this.pageChecks,
     this.paid,
     this.payoutPreview,
@@ -207,6 +208,8 @@ class ErrorBody {
   final DateTime? nextAllowedAt;
   @JsonKey(includeIfNull: false)
   final int? offset;
+  @JsonKey(includeIfNull: false)
+  final DateTime? opensAt;
   @JsonKey(includeIfNull: false)
   final List<PublicPageCheck>? pageChecks;
   @JsonKey(includeIfNull: false)

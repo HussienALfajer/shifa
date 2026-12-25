@@ -11,6 +11,7 @@ BookingReview _$BookingReviewFromJson(Map<String, dynamic> json) =>
       arriveBefore: json['arriveBefore'] == null
           ? null
           : DateTime.parse(json['arriveBefore'] as String),
+      askShareHealth: json['askShareHealth'] as bool,
       branch: BookingBranch.fromJson(json['branch'] as Map<String, dynamic>),
       bring: json['bring'] as String?,
       changeUntil: json['changeUntil'] == null
@@ -34,6 +35,7 @@ BookingReview _$BookingReviewFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$BookingReviewToJson(BookingReview instance) =>
     <String, dynamic>{
       'arriveBefore': instance.arriveBefore?.toIso8601String(),
+      'askShareHealth': instance.askShareHealth,
       'branch': instance.branch,
       'bring': instance.bring,
       'changeUntil': instance.changeUntil?.toIso8601String(),

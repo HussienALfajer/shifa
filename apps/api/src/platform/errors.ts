@@ -29,7 +29,10 @@ import { type Logger, routeTemplate } from './logging.ts';
 export { type ErrorEnvelope, envelopeFor };
 
 export type OnlineRefusal = Partial<
-  Pick<ErrorEnvelope['error'], 'nearest' | 'bookingLimit' | 'clinicPhone' | 'requestHandled'>
+  Pick<
+    ErrorEnvelope['error'],
+    'nearest' | 'bookingLimit' | 'clinicPhone' | 'requestHandled' | 'opensAt'
+  >
 >;
 
 /**
@@ -244,7 +247,15 @@ export class ApiError extends HttpException {
 
   /** 409 `slot_taken`, `queue_full`, `limit_reached`, `call_clinic` or `request_handled`. */
   static online(
-    code: 'slot_taken' | 'queue_full' | 'limit_reached' | 'call_clinic' | 'request_handled',
+    code:
+      | 'slot_taken'
+      | 'queue_full'
+      | 'limit_reached'
+      | 'call_clinic'
+      | 'request_handled'
+      // A-11b-04: with whom to call, and when self check-in opens
+      | 'reception_needed'
+      | 'too_early',
     fields: OnlineRefusal,
   ): ApiError {
     const error = new ApiError(409, code);
@@ -255,6 +266,13 @@ export class ApiError extends HttpException {
   /** 409 `year_wrong` with the tries left (A-11a criterion 52). */
   static yearWrong(attemptsLeft: number): ApiError {
     const error = new ApiError(409, 'year_wrong');
+    error.attemptsLeft = attemptsLeft;
+    return error;
+  }
+
+  /** 409 `no_match` with the tries left; it never says what differed (A-11b criteria 9, 74). */
+  static noMatch(attemptsLeft: number): ApiError {
+    const error = new ApiError(409, 'no_match');
     error.attemptsLeft = attemptsLeft;
     return error;
   }

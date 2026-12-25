@@ -1,4 +1,22 @@
 // Public surface of the patients module: other code imports from here, never from its files.
+export {
+  type AccountIdentity,
+  adultOn,
+  agrees,
+  type ChartIdentity,
+  endLink,
+  isClosure,
+  isMinor,
+  type LinkActor,
+  type LinkRow,
+  lastLinksOfChart,
+  linksOfChart,
+  openLink,
+  opensAs,
+  openWhy,
+  setFile,
+} from './account-links.ts';
+export { type AppChart, appCharts, chartForLinks, chartsOfPhone } from './app-charts.ts';
 export { type Birth, birthOf, damascusToday } from './birth.ts';
 export {
   type BookedChart,
@@ -16,6 +34,7 @@ export {
   queueCharts,
 } from './booking.ts';
 export { type ChartGroup, chartGroup } from './chart-group.ts';
+export { linkPhoneKey } from './charts.ts';
 export {
   type ClinicalChart,
   clinicalChart,
@@ -23,6 +42,7 @@ export {
   holdChart,
   leadsToChart,
 } from './clinical-head.ts';
+export { rolesInScope } from './fields/fields.controller.ts';
 export { printedFields } from './fields/printed-fields.ts';
 export { MemberLimit } from './member-limit.ts';
 export { assertMergeStepsRegistered, MERGE_STEP_KEYS } from './merge-steps.ts';
@@ -44,6 +64,9 @@ export {
   onlineChartOf,
   onlyBooked,
 } from './online-join.ts';
+export { type DayOpening, openingsOf } from './openings.ts';
 export { PatientsModule } from './patients.module.ts';
 export { chartViewRow, writeChartView } from './reads.ts';
 export { isChartIdTaken, memberAccessOf, type RegisteredRef, walkInChart } from './register.ts';
+export { type NameParts, sameName, sameYear, yearOf } from './same-person.ts';
+export { asciiDigits } from './search.ts';

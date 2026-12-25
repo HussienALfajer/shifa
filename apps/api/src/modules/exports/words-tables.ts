@@ -1,8 +1,10 @@
 // What each table of the archive holds, for a person who reads it without us (spec A-12 criterion 36):
 // `الاسم: الشرح`. A test compares them with the export plan, so a table without words fails it.
 import { ONLINE_TABLE_WORDS } from './words-online.ts';
+import { APP_TABLE_WORDS } from './words-patient-app.ts';
 
 export const TABLE_WORDS: Readonly<Record<string, string>> = {
+  ...APP_TABLE_WORDS,
   ...ONLINE_TABLE_WORDS,
   // العيادة وفريقها
   tenant: 'العيادة: اسمها ونوعها وحالتها',

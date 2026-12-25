@@ -47,6 +47,14 @@ function turnBadge(turn: MyTurn | null): Standing | null {
       return badge('info', 'stInRoom');
     case 'done':
       return badge('neutral', 'stPast', 'check');
+    case 'passed':
+      return badge('warning', 'stPassed');
+    case 'stopped':
+      return badge('neutral', 'stStopped', 'x-circle');
+    case 'day_off':
+      return badge('neutral', 'stDayOff', 'x-circle');
+    case 'cancelled':
+      return badge('neutral', 'stCancelled', 'x-circle');
     case 'waiting':
     case 'before_arrival':
       if (turn.ahead !== null && turn.ahead <= NEAR) return badge('info', 'stNear');
@@ -97,8 +105,9 @@ function moveNotice({ move, branch }: MyAppointment): Notice | null {
 
 /** Past the deadline: only the clinic changes it, unless its patient is there already. */
 const isLate = ({ allowed }: MyAppointment, turn: MyTurn | null): boolean =>
-  allowed.length === 1 &&
-  allowed[0] === 'call' &&
+  allowed.includes('call') &&
+  !allowed.includes('move') &&
+  !allowed.includes('cancel') &&
   (turn === null || turn.state === 'before_arrival');
 
 /** `movedFrom`: the time it had until its patient moved it a moment ago. */
@@ -152,6 +161,9 @@ function aheadNotice(
   turn: MyTurn | null,
 ): Notice | null {
   const zone = of.branch.timeZone;
+  if (of.unavailable) {
+    return { tone: 'warning', icon: 'phone', title: text('nAwayTitle'), body: text('nAwayBody') };
+  }
   if (movedFrom !== undefined) {
     return {
       tone: 'success',

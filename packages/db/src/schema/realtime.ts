@@ -34,7 +34,7 @@ export const realtimeOutbox = pgTable(
     id: uuid('id').notNull().default(sql`uuidv7()`),
     /**
      * `queue:<tenant>:<branch>`, `screen:<tenant>:<screen>`, `clinical:<tenant>:<visit>` (A-07-02),
-     * `member:<tenant>:<member>` (A-09-02).
+     * `member:<tenant>:<member>` (A-09-02), `turn:<tenant>:<queue>` for patients (A-11b-04).
      */
     channel: text('channel').notNull(),
     payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
@@ -47,7 +47,7 @@ export const realtimeOutbox = pgTable(
     index('realtime_outbox_tenant_id_next_attempt_at_idx').on(t.tenantId, t.nextAttemptAt),
     check(
       'realtime_outbox_channel_check',
-      sql`${t.channel} ~ '^(queue|clinical|screen|member):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(${t.channel}, ':', 2) = ${t.tenantId}::text`,
+      sql`${t.channel} ~ '^(queue|clinical|screen|member|turn):[0-9a-f-]{36}:[0-9a-f-]{36}$' and split_part(${t.channel}, ':', 2) = ${t.tenantId}::text`,
     ),
     check('realtime_outbox_payload_check', sql`jsonb_typeof(${t.payload}) = 'object'`),
     check('realtime_outbox_attempts_check', sql`${t.attempts} >= 0`),

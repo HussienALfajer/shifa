@@ -114,6 +114,8 @@ export const PRODUCTION_PERMISSIONS = [
   { key: 'messages.send', sensitive: false },
   { key: 'messages.setup.manage', sensitive: true },
   { key: 'patients.phone.verify', sensitive: true },
+  // A-11b-04 (spec A-11b criteria 38, 39): linking a chart to a patient's app and undoing it.
+  { key: 'patients.app_links.manage', sensitive: true },
   // A-12-02 (spec A-12 Permissions; PLT-46): the money reports and every clinic total (the owner
   // and the accountant; sensitive, switchable), and the visit reports (the owner; a doctor their
   // own, decided in the handler). Receivables and installments open with `billing.view`.

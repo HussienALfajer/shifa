@@ -28,10 +28,17 @@ export const PhoneClaimChart = z
   })
   .meta({ id: 'PhoneClaimChart' });
 
+/**
+ * `identity` (A-11b-04): the person asks for an account that a proven phone alone does not open;
+ * reception answers from their identity paper with `POST /patients/identity-claims/:id/confirm`.
+ */
+export const PhoneClaimKind = z.enum(['phone', 'identity']).meta({ id: 'PhoneClaimKind' });
 export const PhoneClaim = z
   .object({
+    kind: PhoneClaimKind,
     claimId: z.uuid(),
-    phone: z.string(),
+    /** Null of `identity`: reception is not told whose number it is. */
+    phone: z.string().nullable(),
     expiresAt: Stamp,
     /** The charts on this phone in this clinic; none is an answer too. */
     charts: z.array(PhoneClaimChart),

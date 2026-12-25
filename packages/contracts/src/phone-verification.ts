@@ -17,6 +17,9 @@ export const PROOF_PHRASE = 'رمز التحقق في شفاء:';
  * phrase of what it was asked for.
  */
 export const PASSWORD_PHRASE = 'أطلب كلمة مرور جديدة لحسابي في شفاء:';
+/** The same, for a patient's account that gets another number, and for one to delete (A-11b-04). */
+export const NEW_PHONE_PHRASE = 'أطلب نقل حساب مريض في شفاء إلى هذا الرقم:';
+export const DELETION_PHRASE = 'أطلب حذف حسابي في شفاء:';
 /** Letters and digits nobody mistakes for one another. */
 export const PROOF_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const PROOF_CODE_LENGTH = 6;
@@ -35,14 +38,24 @@ export const PhoneProofState = z
   .meta({ id: 'PhoneProofState' });
 export type PhoneProofState = z.infer<typeof PhoneProofState>;
 
+/**
+ * How a patient will prove the phone, when not by the message: at a clinic's reception, with the code
+ * of the proof's `claim`. It answers also while nobody would read a message, and counts apart.
+ */
+export const ProofWay = z.enum(['reception']).meta({ id: 'ProofWay' });
+export type ProofWay = z.infer<typeof ProofWay>;
+
 export const PhoneProof = z
   .object({
     id: z.uuid(),
-    /** Only in the answer that started it; null in every later read. */
+    /** Only in the answer that started it; null in every later read, and with `way` `reception`. */
     code: z.string().nullable(),
     /** What the message says before the code, by what is asked: show it, never one of your own. */
     phrase: z.string(),
-    /** The platform's number: the page builds the `wa.me` link, and on a computer its QR. */
+    /**
+     * The platform's number: the page builds the `wa.me` link, and on a computer its QR. Empty with
+     * `way` `reception`: there is no message to send.
+     */
     platformPhone: z.string(),
     expiresAt: Stamp,
     state: PhoneProofState,

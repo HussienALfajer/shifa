@@ -12,17 +12,30 @@ export interface PatientPrincipal {
   readonly accountId: string;
   readonly sessionId: string;
   readonly expiresAt: Date;
+  /** Of the session, never of what the request says: a cookie is `web`, the app's token `app`. */
+  readonly client: 'web' | 'app';
+  /** Set while the account is being deleted: only @OpenWhileDeleting routes answer it. */
+  readonly deletesOn: Date | null;
 }
 
 export interface PatientPort {
-  /** The caller's account, or null when the request carries no open patient session. */
+  /**
+   * The caller's account, or null when the request carries no patient session. An app whose session
+   * ran out or was ended is told which (401 `session_expired`, `session_ended`), so that it erases
+   * its store; an account past its last day answers 410 `account_erased`.
+   */
   authenticate(request: FastifyRequest): Promise<PatientPrincipal | null>;
+  /** 426 `app_too_old` for an app older than the oldest answered; asked on every `/patient/` route. */
+  admit(request: FastifyRequest): void;
 }
 
 /** Injection token of the PatientPort. */
 export const PATIENT_PORT = Symbol('PATIENT_PORT');
 
-const NO_PATIENTS: PatientPort = { authenticate: () => Promise.resolve(null) };
+const NO_PATIENTS: PatientPort = {
+  authenticate: () => Promise.resolve(null),
+  admit: () => undefined,
+};
 
 /** The application's PatientPort, or one that knows nobody when no module provides one. */
 export function findPatients(moduleRef: ModuleRef): PatientPort {

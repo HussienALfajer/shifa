@@ -83,11 +83,12 @@ const accountLimit = { status: 409, code: 'limit_reached', bookingLimit: { kind:
 describe('what is held (criteria 17, 22, 25)', () => {
   it('a doctor who asks first since then, too late to answer, takes no request', async () => {
     const p = await w.patient();
-    await moveTo(w, '06:57');
-    const { id } = await held(w, p.browser, slot('09:00'));
+    // The clock starts anywhere in 06:xx.
+    await moveTo(w, '07:57');
+    const { id } = await held(w, p.browser, slot('10:00'));
     await online(w, w.dentist, { approval: true });
     try {
-      await moveTo(w, '07:00');
+      await moveTo(w, '08:00');
       expect(refused(await confirmOf(p, confirmBody(id))).code).toBe('slot_taken');
     } finally {
       await online(w, w.dentist, { approval: false });
@@ -272,7 +273,8 @@ describe('whose chart a booking made is (criteria 20, 40)', () => {
     expect(await linksOf(p)).toEqual([[same.old, true]]);
     const strange = await twins(q, w.world.phone(), 2, '10:10');
     await merged(w.world, w.owner, strange.old, strange.chart);
-    expect(await linksOf(q)).toEqual([[strange.old, false]]);
+    // Ended where it was: the kept chart never had it.
+    expect(await linksOf(q)).toEqual([[strange.chart, false]]);
   });
 
   it('is marked on the calendar, the queue and the chart for who answers requests (A-11a-05)', async () => {

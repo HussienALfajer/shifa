@@ -13,14 +13,14 @@ import {
 import { Public } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
 import { ClientRequest, type RequestMeta } from '../../platform/request-meta.ts';
-import { PROOF_COOKIE } from '../identity/index.ts';
-import { PATIENT_COOKIE } from '../patient-account/index.ts';
+import { proofSecretOf, setProofCookie } from '../identity/index.ts';
+import { credentialOf } from '../patient-account/index.ts';
 import { type Device, Holds } from './holds.service.ts';
 
 const deviceOf = (request: RequestMeta): Device => ({
   ip: request.ip,
-  proofCookie: request.cookie(PROOF_COOKIE),
-  sessionCookie: request.cookie(PATIENT_COOKIE),
+  proofCookie: proofSecretOf(request),
+  session: credentialOf(request),
 });
 
 @Controller('public/holds')
@@ -35,7 +35,7 @@ export class HoldsController {
     @ClientRequest() request: RequestMeta,
   ): Promise<Hold> {
     const { hold, cookie } = await this.holds.create(body, deviceOf(request));
-    request.setCookie(cookie);
+    setProofCookie(request, cookie);
     return hold;
   }
 

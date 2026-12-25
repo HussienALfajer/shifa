@@ -96,6 +96,11 @@ export const ScreenNextShift = z
   .object({ startsAt: Stamp, label: z.string() })
   .meta({ id: 'ScreenNextShift' });
 
+/** The day's code of this branch (A-11b-04); `qr`: plain text the app's own camera reads. */
+export const ScreenCheckIn = z
+  .object({ code: z.string().length(4), qr: z.string() })
+  .meta({ id: 'ScreenCheckIn' });
+
 export const ScreenState = z
   .object({
     clinicName: z.string(),
@@ -112,6 +117,8 @@ export const ScreenState = z
     nextShift: ScreenNextShift.nullable(),
     /** Null: the branch does not call by voice, and the screen flashes alone. */
     voice: ScreenVoice.nullable(),
+    /** Null: the clinic takes no self check-in. Taken off the wall with the figures when stale. */
+    checkIn: ScreenCheckIn.nullable(),
   })
   .meta({ id: 'ScreenState' });
 export type ScreenState = z.infer<typeof ScreenState>;

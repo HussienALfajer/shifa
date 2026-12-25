@@ -37,9 +37,15 @@ import {
   type TodayChangesPort,
   withDeadlockRetry,
 } from '../appointments/index.ts';
+import { ToldByPatient } from '../clinical/index.ts';
 import { ChartHashKey } from '../identity/index.ts';
 import { addNotice, appointmentTold, optInInvites } from '../messaging/index.ts';
-import { type BookedPerson, PatientAccounts } from '../patient-account/index.ts';
+import {
+  PATIENT_APP_OPTIONS,
+  PatientAccounts,
+  type PatientAppConfig,
+  personOf,
+} from '../patient-account/index.ts';
 import {
   clinicFace,
   type FoundClinic,
@@ -55,16 +61,15 @@ import {
   lockAccount,
   planChart,
 } from './booked-chart.ts';
+import { asksHealth, tellHealth } from './booked-health.ts';
 import { isLive, lockHold, lockHolds, useHold } from './hold-store.ts';
 import { Holds, ownHold, wantedOf } from './holds.service.ts';
+import { minesOf } from './mines.ts';
 import { MyPlaces } from './my-places.ts';
-import { minesOf, myViews } from './my-view.ts';
+import { myViews } from './my-view.ts';
 import { type OnlineChoice, type OnlinePlace, onlineChoice, onlinePlace } from './online-choice.ts';
 import { answerTo, placeFree, TimeGone } from './placing.ts';
 import { arriveBefore, changeUntil, decideBy } from './terms.ts';
-
-/** Where the patient app is, once it is published (A-11b). */
-const APP_LINK = null;
 
 /** Who asks: the account, its device and which of the two clients. */
 export interface Caller {
@@ -88,15 +93,6 @@ const shownFee = ({ kind, name, amount, currency }: Fee): ShownFee =>
     ? { kind, name, amount: Number(amount), currency }
     : { kind: 'at_clinic' };
 
-export const personView = (p: BookedPerson): Person => ({
-  id: p.id,
-  name: { given: p.givenName, father: p.fatherName, family: p.familyName },
-  sex: p.sex,
-  birthDate: p.birthDate,
-  birthDateEstimated: p.birthDateEstimated,
-  relation: p.relation,
-});
-
 @Injectable()
 export class OnlineBookings {
   readonly #limits = new PublicSiteLimiter();
@@ -105,12 +101,14 @@ export class OnlineBookings {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(Holds) private readonly holds: Holds,
-    @Inject(PatientAccounts) private readonly accounts: PatientAccounts,
+    @Inject(PatientAccounts) readonly accounts: PatientAccounts,
+    @Inject(ToldByPatient) readonly told: ToldByPatient,
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(PublicTimes) private readonly times: PublicTimes,
     @Inject(MyPlaces) private readonly places: MyPlaces,
     @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
     @Inject(TODAY_CHANGES_PORT) private readonly today: TodayChangesPort,
+    @Inject(PATIENT_APP_OPTIONS) private readonly app: PatientAppConfig,
   ) {}
 
   async review(caller: Caller, input: ReviewBookingRequest): Promise<BookingReview> {
@@ -143,13 +141,14 @@ export class OnlineBookings {
                 expectedAt: free.startsAt.toISOString(),
               }
             : null,
-          person: { id: person.id, name: personView(person).name, relation: person.relation },
+          person: { id: person.id, name: personOf(person).name, relation: person.relation },
           fee: await choice.feeOf(type),
           changeUntil: time ? changeUntil(free.startsAt, rule.deadlineHours).toISOString() : null,
           needsApproval: rule.approval,
           decideBy: rule.approval ? decideByOf(free, now).toISOString() : null,
           arriveBefore: time ? arriveBefore(free.startsAt).toISOString() : null,
           bring: type.bring,
+          askShareHealth: await asksHealth(tx, this.accounts, who),
         };
       });
     } catch (err) {
@@ -199,19 +198,14 @@ export class OnlineBookings {
             hash,
             bookerName: forSelf ? null : input.booker,
             privacyVersion: input.privacyVersion,
+            share: input.shareHealth,
             caller,
           },
         );
         written = [row];
         // Last, in a transaction of the account: a booking that failed leaves nobody there.
         await this.accounts.keep(person);
-        return this.#view(
-          tx,
-          accountId,
-          held.found,
-          row,
-          new Map([[person.id, personView(person)]]),
-        );
+        return this.#view(tx, accountId, held.found, row, new Map([[person.id, personOf(person)]]));
       });
     try {
       const booked = await withDeadlockRetry(attempt);
@@ -234,6 +228,7 @@ export class OnlineBookings {
       hash: string;
       bookerName: string | null;
       privacyVersion: number;
+      share: boolean | undefined;
       caller: Caller;
     },
   ): Promise<AppointmentRow> {
@@ -292,6 +287,8 @@ export class OnlineBookings {
       deadlineHours: rule.deadlineHours,
     });
     await useHold(tx, hold.id, row.id, now);
+    const { share } = of;
+    await tellHealth(tx, this, { scope, requestId, now }, { who, patientId, share });
     // A request is not a booking yet: its patient hears once the clinic has answered.
     if (!rule.approval) await appointmentTold(tx, 'booked', { row, now });
     await addNotice(tx, {
@@ -398,13 +395,13 @@ export class OnlineBookings {
     persons: ReadonlyMap<string, Person>,
   ): Promise<BookedAppointment> {
     const now = this.clock.now();
-    const mines = await minesOf(tx, accountId, [row.id]);
+    const mines = await minesOf(tx, accountId, [row.id], now);
     const [view] = await myViews(tx, { found, mines, persons, now });
     // Another account's booking under this id: said as for any id that is taken.
     if (!view) throw new ApiError(409, 'appointment_id_taken');
     const phone = await this.accounts.phone(accountId);
     const invite = await optInInvites(tx, row.tenantId, [phone], now);
-    return { ...view, optIn: invite(phone), appLink: APP_LINK };
+    return { ...view, optIn: invite(phone), appLink: this.app.url };
   }
 
   /** An account books and cancels as often as people do, not as programs do. */

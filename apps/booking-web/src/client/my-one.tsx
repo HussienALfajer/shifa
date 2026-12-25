@@ -240,6 +240,10 @@ function Turn({ turn, zone, failed }: { turn: MyTurn; zone: string; failed: bool
     called: text('calledNow'),
     in_room: text('inRoomNow'),
     done: text('visitDone'),
+    passed: text('passedNow'),
+    stopped: text('stoppedNow'),
+    day_off: text('dayOffNow'),
+    cancelled: text('nCancelledClinic'),
   };
   const word = said[state];
   if (word !== undefined) return <BigWhen title={word} />;

@@ -7,41 +7,24 @@ import {
   type MyAppointmentAct,
   type MyAppointmentState,
   PATIENT_BOOKING_RULES,
+  PATIENT_DAY_RULES,
   type Person,
   timeOf,
 } from '@shifa/contracts';
-import { appointment, appointmentEvent, onlineBooking, type Tx } from '@shifa/db';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { type AppointmentRow, feeView, isWaiting } from '../appointments/index.ts';
+import { appointmentEvent, type Tx } from '@shifa/db';
+import { and, desc, inArray } from 'drizzle-orm';
+import {
+  type AppointmentRow,
+  entriesByAppointment,
+  feeView,
+  hasPassed,
+  isWaiting,
+} from '../appointments/index.ts';
+import { appDay } from '../clinical/index.ts';
 import { type ClinicFace, clinicFace, type FoundClinic } from '../public-page/index.ts';
-import { offeredTypes, typeRefs } from '../scheduling/index.ts';
+import { offeredTypes, typeRefs, wallClockOf } from '../scheduling/index.ts';
+import type { Mine } from './mines.ts';
 import { changeUntil } from './terms.ts';
-
-export type OnlineBookingRow = typeof onlineBooking.$inferSelect;
-
-export interface Mine {
-  row: AppointmentRow;
-  booking: OnlineBookingRow;
-  /** The last move asked for, whatever became of it. */
-  ask: AppointmentRow | null;
-}
-
-/** The appointments `ids` that `accountId` booked, as they stand in the clinic. */
-export async function minesOf(tx: Tx, accountId: string, ids: readonly string[]): Promise<Mine[]> {
-  if (ids.length === 0) return [];
-  const rows = await tx
-    .select({ row: appointment, booking: onlineBooking })
-    .from(appointment)
-    .innerJoin(onlineBooking, eq(onlineBooking.appointmentId, appointment.id))
-    .where(and(inArray(appointment.id, [...ids]), eq(onlineBooking.accountId, accountId)));
-  const asks = await tx
-    .select()
-    .from(appointment)
-    .where(inArray(appointment.moveOfId, [...ids]))
-    .orderBy(asc(appointment.createdAt), asc(appointment.id));
-  const last = new Map(asks.map((ask) => [ask.moveOfId, ask]));
-  return rows.map((r) => ({ ...r, ask: last.get(r.row.id) ?? null }));
-}
 
 /** When the patient comes: the time, or a number's expected time. */
 export const comesAt = (row: AppointmentRow): Date => row.queueExpectedAt ?? row.startsAt;
@@ -55,7 +38,7 @@ const isOver = (row: AppointmentRow, now: Date): boolean =>
 
 type Moves = (typeof appointmentEvent.$inferSelect)[];
 
-/** The moves of these appointments, latest first. */
+/** The moves and confirmations of these appointments, latest first. */
 function movesOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<Moves> {
   return tx
     .select()
@@ -66,7 +49,7 @@ function movesOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<Moves> {
           appointmentEvent.appointmentId,
           rows.map((r) => r.id),
         ),
-        inArray(appointmentEvent.kind, ['rescheduled', 'request_accepted']),
+        inArray(appointmentEvent.kind, ['rescheduled', 'request_accepted', 'confirmed']),
       ),
     )
     .orderBy(desc(appointmentEvent.at), desc(appointmentEvent.id));
@@ -76,19 +59,34 @@ function movesOf(tx: Tx, rows: readonly AppointmentRow[]): Promise<Moves> {
  * The appointments the clinic itself moved to another time or number since its patient last chose
  * one. Another room alone is no move.
  */
-function movedByClinic(events: Moves, rows: readonly AppointmentRow[]): Set<string> {
-  const moved = new Set<string>();
+function movedByClinic(
+  events: Moves,
+  rows: readonly AppointmentRow[],
+): Map<string, NonNullable<MyAppointment['movedByClinic']>> {
+  const moved = new Map<string, NonNullable<MyAppointment['movedByClinic']>>();
   for (const row of rows) {
-    const own = events.filter((e) => e.appointmentId === row.id);
+    const own = events.filter((e) => e.appointmentId === row.id && e.kind !== 'confirmed');
     const chosen = own.findIndex((e) => e.kind !== 'rescheduled' || e.by === null);
     const first = own.slice(0, chosen === -1 ? undefined : chosen).at(-1);
     if (!first) continue;
     const { from, fromQueueNumber = null } = first.data;
     if (from !== row.startsAt.toISOString() || fromQueueNumber !== row.queueNumber) {
-      moved.add(row.id);
+      const at = (own[0] ?? first).at.toISOString();
+      moved.set(row.id, { from: typeof from === 'string' ? from : at, at });
     }
   }
   return moved;
+}
+
+/** «تأكيد» of the time it has now, whoever recorded it. */
+function confirmedOf(events: Moves, row: AppointmentRow): MyAppointment['confirmed'] {
+  if (row.status === 'booked' || row.status === 'cancelled') return null;
+  const own = events.filter((e) => e.appointmentId === row.id);
+  const last = own.find((e) => e.kind === 'confirmed');
+  // Another room is no other time: its confirmation stands while the status says so.
+  return last && (row.status === 'confirmed' || own[0] === last)
+    ? { at: last.at.toISOString() }
+    : null;
 }
 
 function stateOf({ row }: Mine, now: Date, moved: boolean): MyAppointmentState {
@@ -104,8 +102,8 @@ function stateOf({ row }: Mine, now: Date, moved: boolean): MyAppointmentState {
 
 const isAskWaiting = (ask: AppointmentRow | null): boolean => ask !== null && isWaiting(ask);
 
-/** What the patient may do now; `call` alone once nothing can be changed online. */
-export function allowedNow(mine: Mine, state: MyAppointmentState, now: Date): MyAppointmentAct[] {
+/** What the patient may change now; `call` alone once nothing can be changed online. */
+function changesNow(mine: Mine, state: MyAppointmentState, now: Date): MyAppointmentAct[] {
   const { row, booking } = mine;
   if (state === 'past' || state === 'cancelled' || state === 'unanswered') return ['rebook'];
   // «يرجى الاتصال بالعيادة» is one of the four reasons.
@@ -114,8 +112,45 @@ export function allowedNow(mine: Mine, state: MyAppointmentState, now: Date): My
   if (inClinic(row)) return ['call'];
   if (row.queueNumber !== null) return ['cancel'];
   if (now > changeUntil(row.startsAt, booking.deadlineHours)) return ['call'];
+  // What the clinic booked, the clinic moves.
+  if (!booking.online) return ['cancel', 'call'];
   const moves = booking.moves < PATIENT_BOOKING_RULES.moves && !isAskWaiting(mine.ask);
   return moves ? ['move', 'cancel'] : ['cancel'];
+}
+
+/** The day itself: whether the live view answers, and whether «سجّل وصولي» is open. */
+interface Today {
+  is: boolean;
+  checkIn: boolean;
+}
+
+function allowedNow(
+  mine: Mine,
+  state: MyAppointmentState,
+  of: { now: Date; face: ClinicFace; today: Today },
+): MyAppointmentAct[] {
+  const { row } = mine;
+  if (of.face.unavailable) return ['call'];
+  const acts = changesNow(mine, state, of.now);
+  if (state !== 'confirmed' && state !== 'moved_by_clinic') return acts;
+  if (row.status === 'booked' && !hasPassed(row, of.now)) acts.push('confirm');
+  if (of.today.checkIn) acts.push('check_in');
+  if (of.face.branch(row.branchId).pin) acts.push('directions');
+  if (of.today.is) acts.push('follow');
+  return acts;
+}
+
+/** «سجّل وصولي» opens two hours before the time, or before the shift of a number (criterion 20). */
+export const checkInOpens = (row: AppointmentRow): Date =>
+  new Date(row.startsAt.getTime() - PATIENT_DAY_RULES.checkInHours * 3_600_000);
+
+function todayOf(
+  row: AppointmentRow,
+  of: { zone: string; now: Date; on: boolean; undone: boolean },
+): Today {
+  const is = wallClockOf(row.startsAt, of.zone).date === wallClockOf(of.now, of.zone).date;
+  const comes = row.status === 'booked' || row.status === 'confirmed';
+  return { is, checkIn: is && comes && of.on && !of.undone && of.now >= checkInOpens(row) };
 }
 
 /** `movedAt`: when the appointment last moved, which answers what was refused before it. */
@@ -147,7 +182,9 @@ export async function myViews(
     now: Date;
   },
 ): Promise<MyAppointment[]> {
-  const { mines, persons, now } = of;
+  const { persons, now } = of;
+  // Of a person who was removed from the account the clinic alone keeps the appointments.
+  const mines = of.mines.filter((m) => persons.has(m.booking.personId));
   if (mines.length === 0) return [];
   const face = await clinicFace(tx, of.found);
   const types = await typeRefs(
@@ -156,9 +193,17 @@ export async function myViews(
   );
   const offered = await offeredTypes(tx);
   const rows = mines.map((m) => m.row);
-  const moves = await movesOf(tx, rows);
-  const moved = movedByClinic(moves, rows);
+  const events = await movesOf(tx, rows);
+  const moved = movedByClinic(events, rows);
+  const { selfCheckIn: on } = await appDay(tx);
+  const entries = await entriesByAppointment(
+    tx,
+    rows.map((r) => r.id),
+  );
   return mines.map((mine) => {
+    const { row } = mine;
+    const undone = Boolean(entries.get(row.id)?.arrivalUndoneAt);
+    const zone = face.branch(row.branchId).timeZone;
     const type = types.get(mine.row.typeId);
     const person = persons.get(mine.booking.personId);
     if (!type || !person) throw new Error('an online booking without its type or person');
@@ -168,8 +213,11 @@ export async function myViews(
       person,
       type: { id: type.id, name: type.name, minutes: type.durationMinutes },
       bring,
-      state: stateOf(mine, now, moved.has(mine.row.id)),
-      movedAt: moves.find((e) => e.appointmentId === mine.row.id)?.at,
+      state: stateOf(mine, now, moved.has(row.id)),
+      movedAt: events.find((e) => e.appointmentId === row.id && e.kind !== 'confirmed')?.at,
+      confirmed: confirmedOf(events, row),
+      movedByClinic: moved.get(row.id) ?? null,
+      today: todayOf(row, { zone, now, on, undone }),
       now,
     });
   });
@@ -184,6 +232,9 @@ function viewOf(
     bring: string | null;
     state: MyAppointmentState;
     movedAt: Date | undefined;
+    confirmed: MyAppointment['confirmed'];
+    movedByClinic: MyAppointment['movedByClinic'];
+    today: Today;
     now: Date;
   },
 ): MyAppointment {
@@ -210,9 +261,13 @@ function viewOf(
       row.queueNumber === null
         ? changeUntil(row.startsAt, booking.deadlineHours).toISOString()
         : null,
-    movesLeft: Math.max(0, PATIENT_BOOKING_RULES.moves - booking.moves),
+    movesLeft: booking.online ? Math.max(0, PATIENT_BOOKING_RULES.moves - booking.moves) : 0,
     bring: of.bring,
-    allowed: allowedNow(mine, state, of.now),
+    allowed: allowedNow(mine, state, of),
+    confirmed: of.confirmed,
+    movedByClinic: of.movedByClinic,
+    unavailable: of.face.unavailable,
+    papers: mine.papers,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

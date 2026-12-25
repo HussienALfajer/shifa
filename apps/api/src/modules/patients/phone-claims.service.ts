@@ -10,7 +10,7 @@ import { and, asc, eq, lte, ne, sql } from 'drizzle-orm';
 import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { PhoneClaims } from '../identity/index.ts';
+import { IdentityClaims, PhoneClaims } from '../identity/index.ts';
 import { MemberLimit } from './member-limit.ts';
 import { viewerOf, visibleChart } from './visibility.ts';
 
@@ -24,6 +24,7 @@ export class PatientPhoneClaimsService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(PhoneClaims) private readonly claims: PhoneClaims,
+    @Inject(IdentityClaims) private readonly identities: IdentityClaims,
     @Inject(CLOCK) clock: Clock,
   ) {
     this.#tries = new MemberLimit(CLAIM_TRIES, clock);
@@ -36,6 +37,22 @@ export class PatientPhoneClaimsService {
     requestId: string,
   ): Promise<PhoneClaim> {
     if (!this.#tries.take(scope)) throw new ApiError(429, 'rate_limited');
+    // A-11b-04: one code box at reception; an identity check says no number.
+    const identity = await this.identities.find(code);
+    if (identity) {
+      await this.tenants.run(scope, (tx) =>
+        tx.insert(auditEvent).values({
+          tenantId: scope.tenantId,
+          actorId: scope.userId,
+          targetId: identity.id,
+          event: 'patient.phone_claim_viewed',
+          requestId,
+          data: { claimId: identity.id, kind: 'identity' },
+        }),
+      );
+      const expiresAt = identity.expiresAt.toISOString();
+      return { kind: 'identity', claimId: identity.id, phone: null, expiresAt, charts: [] };
+    }
     const claim = await this.claims.find(code);
     const charts = await this.tenants.run(scope, async (tx) => {
       const rows = await this.#chartsOn(tx, scope, roles, claim.phoneE164);
@@ -54,6 +71,7 @@ export class PatientPhoneClaimsService {
       return rows;
     });
     return {
+      kind: 'phone',
       claimId: claim.id,
       phone: claim.phoneE164,
       expiresAt: claim.expiresAt.toISOString(),

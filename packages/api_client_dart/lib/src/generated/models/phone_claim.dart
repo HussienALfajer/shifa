@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'phone_claim_chart.dart';
+import 'phone_claim_kind.dart';
 
 part 'phone_claim.g.dart';
 
@@ -14,6 +15,7 @@ class PhoneClaim {
     required this.charts,
     required this.claimId,
     required this.expiresAt,
+    required this.kind,
     required this.phone,
   });
 
@@ -23,7 +25,9 @@ class PhoneClaim {
   final List<PhoneClaimChart> charts;
   final String claimId;
   final DateTime expiresAt;
-  final String phone;
+  final PhoneClaimKind kind;
+  @JsonKey(includeIfNull: true)
+  final String? phone;
 
   Map<String, Object?> toJson() => _$PhoneClaimToJson(this);
 }

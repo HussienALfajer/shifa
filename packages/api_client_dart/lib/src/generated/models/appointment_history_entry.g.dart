@@ -66,6 +66,7 @@ const _$AppointmentActionEnumMap = {
   AppointmentAction.unclearReply: 'unclear_reply',
   AppointmentAction.requestAccepted: 'request_accepted',
   AppointmentAction.moveRequested: 'move_requested',
+  AppointmentAction.arrivalUndone: 'arrival_undone',
 };
 
 const _$HistoryActorKindEnumMap = {

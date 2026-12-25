@@ -7,7 +7,6 @@ import {
   type MyAppointment,
   type MyAppointmentDetail,
   type MyAppointmentList,
-  type MyTurn,
   type NextFree,
   type Person,
   timeOf,
@@ -16,8 +15,8 @@ import type { Tx } from '@shifa/db';
 import { type PatientPrincipal, patientScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
-import { ApiError, describeError } from '../../platform/errors.ts';
-import { type AppointmentRow, isWaiting } from '../appointments/index.ts';
+import { describeError } from '../../platform/errors.ts';
+import type { AppointmentRow } from '../appointments/index.ts';
 import { PatientAccounts } from '../patient-account/index.ts';
 import {
   clinicFace,
@@ -25,10 +24,10 @@ import {
   PublicTimes,
   PublishedCopies,
 } from '../public-page/index.ts';
-import { myTurn } from '../queue/index.ts';
 import { cursorOf, type PageEnd, pageEndOf } from './cursor.ts';
+import { type Mine, minesOf } from './mines.ts';
 import { type MyPlace, MyPlaces } from './my-places.ts';
-import { type Mine, minesOf, myViews } from './my-view.ts';
+import { myViews } from './my-view.ts';
 import { onlineChoice, onlinePlace, type Wanted } from './online-choice.ts';
 
 const PAGE = 20;
@@ -60,7 +59,11 @@ export class MyAppointments {
 
   async list(
     { accountId }: PatientPrincipal,
-    query: { address?: string | undefined; cursor?: string | undefined },
+    query: {
+      address?: string | undefined;
+      cursor?: string | undefined;
+      personId?: string | undefined;
+    },
   ): Promise<MyAppointmentList> {
     const after = pageEndOf(query.cursor);
     if (after === undefined) {
@@ -78,7 +81,8 @@ export class MyAppointments {
       let found: FoundClinic | null = null;
       try {
         found = await this.copies.ofClinic(clinicId);
-        parts.push(await this.#part({ accountId, clinicId, found, persons, after }));
+        const { personId } = query;
+        parts.push(await this.#part({ accountId, clinicId, found, persons, after, personId }));
       } catch (err) {
         this.#log.warn({ err: describeError(err), tenantId: clinicId }, 'appointments not read');
         failed.push({ name: await this.#nameOf(clinicId, found) });
@@ -111,12 +115,15 @@ export class MyAppointments {
     found: FoundClinic | null;
     persons: ReadonlyMap<string, Person>;
     after: PageEnd | null;
+    personId: string | undefined;
   }): Promise<Part> {
-    const { accountId, clinicId, after } = of;
+    const { accountId, clinicId, after, personId } = of;
     const now = this.clock.now();
     // Only the first page has what is to come.
-    const ahead = after === null ? await this.places.ahead(accountId, clinicId, now) : [];
-    const over = await this.places.over(accountId, clinicId, { now, after, limit: PAGE + 1 });
+    const ahead =
+      after === null ? await this.places.ahead(accountId, clinicId, { now, personId }) : [];
+    const behind = { now, after, limit: PAGE + 1, personId };
+    const over = await this.places.over(accountId, clinicId, behind);
     const views = await this.#read(of, [...ahead, ...over], now);
     const byId = new Map(views.map((v) => [v.id, v]));
     const seen = (places: readonly MyPlace[]) =>
@@ -141,7 +148,7 @@ export class MyAppointments {
     const ids = places.map((p) => p.id);
     const scope = patientScope({ tenantId: of.clinicId, actor: 'patient' });
     return this.tenants.read(scope, async (tx) =>
-      myViews(tx, { ...of, mines: await minesOf(tx, of.accountId, ids), now }),
+      myViews(tx, { ...of, mines: await minesOf(tx, of.accountId, ids, now), now }),
     );
   }
 
@@ -162,7 +169,7 @@ export class MyAppointments {
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
     const now = this.clock.now();
     return this.tenants.read(scope, async (tx) => {
-      const mines = await minesOf(tx, accountId, [id]);
+      const mines = await minesOf(tx, accountId, [id], now);
       const [view] = await myViews(tx, { found, mines, persons, now });
       const [mine] = mines;
       if (!view || !mine) throw new NotFoundException();
@@ -190,22 +197,6 @@ export class MyAppointments {
       apart: { moving: row.id, keeps: true },
     });
     return choice ? choice.nearest() : [];
-  }
-
-  async turn({ accountId }: PatientPrincipal, id: string): Promise<MyTurn> {
-    const { clinicId } = await this.#clinic(accountId, id);
-    const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
-    return this.tenants.read(scope, async (tx) => {
-      const [mine] = await minesOf(tx, accountId, [id]);
-      if (!mine) throw new NotFoundException();
-      const { row } = mine;
-      const turn =
-        row.status === 'cancelled' || isWaiting(row)
-          ? null
-          : await myTurn(tx, clinicId, row, this.clock.now());
-      if (!turn) throw new ApiError(409, 'not_today');
-      return turn;
-    });
   }
 
   /** The clinic where this account booked `id`; 404 for another's, as for none. */

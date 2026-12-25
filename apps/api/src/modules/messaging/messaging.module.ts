@@ -60,7 +60,7 @@ export interface WhatsAppOptions {
   /** Firebase's credentials (A-09-03); unset: no push is sent. */
   push?: PushConfig | undefined;
   pushOptions?: PushOptions;
-  /** The patient app's accounts and devices (A-11); until then nobody has the app. */
+  /** The patient app's accounts and devices (A-11b-04); unset: nobody has the app. */
   patientApp?: PatientAppPort;
 }
 
@@ -151,7 +151,7 @@ export class MessagingModule {
         WhatsAppHealth,
         MessagingLifecycle,
       ],
-      exports: [Background, WhatsAppHealth, MessageEngine, SendAgain],
+      exports: [Background, WhatsAppHealth, MessageEngine, SendAgain, PUSH],
     };
   }
 }

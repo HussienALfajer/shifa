@@ -65,27 +65,67 @@ export const PATIENT_APP_PORT = Symbol('PATIENT_APP_PORT');
 
 export interface AppDevice {
   id: string;
+  /** Whose phone it is: the push names the line of this account's inbox. */
+  accountId: string;
   /** The push service's token: never logged. */
   token: string;
-  /** Notifications denied, the channel off, or not seen for 7 days: go on at once (ADR-0038). */
+  /**
+   * Its push takes no other channel's place: go on at once (ADR-0038). Notifications denied, the
+   * channel off, not seen for 7 days, or the phone of another account than the chart's own.
+   */
   silent: boolean;
+  /** It may hear of a follow-up or an installment: the chart's own number, or with its file open. */
+  hearsPrivate: boolean;
+}
+
+/** What only the patient, or who sees their file, hears of. */
+export const PRIVATE_EVENTS: ReadonlySet<MessageEventKey> = new Set(['follow_up', 'installment']);
+
+/** The phones a message of `event` goes to, of those of its chart. */
+export const heardBy = (
+  accounts: ReadonlyMap<string, readonly AppDevice[]>,
+  patientId: string,
+  event: MessageEventKey,
+): AppDevice[] =>
+  (accounts.get(patientId) ?? []).filter((d) => d.hearsPrivate || !PRIVATE_EVENTS.has(event));
+
+/** A chart and the phone its messages go to. */
+export interface AppChartPhone {
+  patientId: string;
+  phoneE164: string;
+}
+
+/** A message as the inbox keeps it: times and numbers, never the text. */
+export interface InboxMessage extends AppChartPhone {
+  id: string;
+  event: MessageEventKey;
+  /** The appointment a patient sees: of a move that was asked for, the one to be moved. */
+  appointmentId: string | null;
+  subjectAt: Date | null;
+  queueNumber: number | null;
+  expectedAt: Date | null;
+  delayMinutes: number | null;
 }
 
 export interface PatientAppPort {
-  /** The devices of the phones that have a verified account, by phone. */
-  devices(tx: Tx, phones: readonly string[]): Promise<ReadonlyMap<string, AppDevice[]>>;
-  /** Writes the message to the account's inbox, before any push; false without an account. */
-  inbox(
+  /** The devices of the accounts linked to these charts, by chart; [] of one without a device. */
+  devices(
     tx: Tx,
-    of: { phoneE164: string; messageId: string; event: MessageEventKey; text: string },
-  ): Promise<boolean>;
+    charts: readonly AppChartPhone[],
+    now: Date,
+  ): Promise<ReadonlyMap<string, AppDevice[]>>;
+  /** Writes the message to the inbox of each account of its chart, before any push; false for none. */
+  inbox(tx: Tx, of: InboxMessage, now: Date): Promise<boolean>;
+  /** WhatsApp took it to the chart's phone too. */
+  carried(tx: Tx, of: AppChartPhone & { id: string }): Promise<void>;
   /** The push service no longer knows this device. */
   dead(tx: Tx, deviceId: string): Promise<void>;
 }
 
-/** Until A-11 no phone has the app. */
+/** Without the patient app. */
 export const NO_PATIENT_APP: PatientAppPort = {
   devices: () => Promise.resolve(new Map()),
   inbox: () => Promise.resolve(false),
+  carried: () => Promise.resolve(),
   dead: () => Promise.resolve(),
 };

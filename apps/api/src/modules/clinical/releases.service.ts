@@ -17,7 +17,7 @@ import { and, desc, eq, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clinicRoles } from '../appointments/index.ts';
+import { clinicRoles, namesByUser } from '../appointments/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
 import { type ClinicalChart, clinicalChart } from '../patients/index.ts';
 import { AttachmentViews, assertActive, attachmentChart, rightsOn } from './attachment-views.ts';
@@ -25,8 +25,9 @@ import { chartAttachments, lockAttachment } from './attachments-store.ts';
 import { auditedRead } from './chart-access.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import type { DocumentRow } from './documents-store.ts';
-import { ownDocument } from './own-document.ts';
-import { ACCOUNT, PatientApp } from './patient-app.ts';
+import { heldDocument } from './own-document.ts';
+import { PatientApp } from './patient-app.ts';
+import { seenOf, standsInFor } from './release-seen.ts';
 import {
   checkSummary,
   findRelease,
@@ -41,11 +42,12 @@ import {
   actionsOn,
   mayRelease,
   mayReleaseFiles,
-  namesOf,
   releasedDocuments,
+  releasesDocument,
   releaseView,
   showOrHide,
   summaryActions,
+  takeBackOnly,
 } from './release-views.ts';
 import { summaryDraft } from './summary-draft.ts';
 import {
@@ -85,9 +87,13 @@ export class ReleasesService {
       const visit = await readableVisit(tx, who, visitId);
       const { row, chart, me } = visit;
       const release = await findRelease(tx, { visitId });
-      const names = await namesOf(tx, [release]);
+      const seen = await seenOf(tx, chart.id, [release]);
       const mine = ownWritable(who, visit) && mayRelease(who, row.branchId);
-      const allowed = mine ? summaryActions(release, chart.state) : [];
+      const allowed = mine
+        ? summaryActions(release, chart.state)
+        : (await standsInFor(tx, who, row.doctorMemberId))
+          ? takeBackOnly(release)
+          : [];
       const own = (await documentsOf(tx, eq(clinicalDocument.visitId, visitId))).filter((d) =>
         mayRead(who, d.branchId),
       );
@@ -102,12 +108,12 @@ export class ReleasesService {
       const view = visitViewRow(who, row, requestId);
       const answer: VisitRelease = {
         summary: release
-          ? { ...(await summaryOf(tx, release)), release: releaseView(release, names, allowed) }
+          ? { ...(await summaryOf(tx, release)), release: releaseView(release, seen, allowed) }
           : null,
         documents: await releasedDocuments(tx, who, me, own, chart.state),
         attachments: await this.#files(tx, who, chart, files),
         older: await releasedDocuments(tx, who, me, older, chart.state),
-        account: ACCOUNT,
+        account: seen.account,
         addendumAfter: await addendumAfter(tx, visitId, release),
       };
       return { answer, row: { ...view, data: { ...view.data, part: 'release' } } };
@@ -127,12 +133,12 @@ export class ReleasesService {
       'attachmentId',
       rows.map((r) => r.id),
     );
-    const names = await namesOf(tx, [...releases.values()]);
+    const seen = await seenOf(tx, chart.id, [...releases.values()]);
     const may = await mayReleaseFiles(tx, who, rights.me, chart.id);
     return (await this.attachments.of(tx, who, chart, rows, rights)).map((file) => {
       const release = releases.get(file.id);
       const allowed = may ? showOrHide(release, chart.state) : [];
-      return { ...file, release: releaseView(release, names, allowed) };
+      return { ...file, release: releaseView(release, seen, allowed) };
     });
   }
 
@@ -200,7 +206,8 @@ export class ReleasesService {
         const next = { state: 'shown', how: 'by_doctor', words } as const;
         return writeRelease(tx, actor, of, before, next);
       });
-      return releaseView(row, await namesOf(tx, [row]), summaryActions(row, chart.state));
+      const allowed = summaryActions(row, chart.state);
+      return releaseView(row, await seenOf(tx, chart.id, [row]), allowed);
     });
   }
 
@@ -220,9 +227,11 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      const visit = await readable(tx, who, await lockVisit(tx, visitId));
+      const inStead = (doctor: string) => standsInFor(tx, who, doctor);
+      const visit = await readable(tx, who, await lockVisit(tx, visitId), inStead);
       const { chart } = visit;
-      this.#assertSummary(who, visit);
+      const stead = await inStead(visit.row.doctorMemberId);
+      if (!stead) this.#assertSummary(who, visit);
       const of = { visitId };
       const row = await this.#changed(tx, who, change, command, of, async (before) => {
         if (!before) throw new NotFoundException();
@@ -231,7 +240,8 @@ export class ReleasesService {
         const next = { state: 'withdrawn', how: 'by_doctor', words } as const;
         return writeRelease(tx, this.#actor(who, chart.id, requestId), of, before, next);
       });
-      return releaseView(row, await namesOf(tx, [row]), summaryActions(row, chart.state));
+      const allowed = stead ? takeBackOnly(row) : summaryActions(row, chart.state);
+      return releaseView(row, await seenOf(tx, chart.id, [row]), allowed);
     });
   }
 
@@ -251,8 +261,12 @@ export class ReleasesService {
     };
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, who.scope.tenantId, commandId);
-      const { row: document, chart } = await ownDocument(tx, who, id);
-      if (!mayRelease(who, document.branchId)) throw new ApiError(403, 'forbidden');
+      const inStead = async (doctor: string) => !shown && (await standsInFor(tx, who, doctor));
+      const { row: document, chart, me } = await heldDocument(tx, who, id, inStead);
+      const mine = releasesDocument(who, me, document);
+      if (!mine && !(await inStead(document.doctorMemberId))) {
+        throw new ApiError(403, 'forbidden');
+      }
       const of = { documentId: id };
       const row = await this.#changed(tx, who, change, command, of, (before) => {
         if (shown && document.cancelReason === 'wrong_patient') {
@@ -260,8 +274,8 @@ export class ReleasesService {
         }
         return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);
       });
-      const allowed = actionsOn(document, row, chart.state);
-      return releaseView(row, await namesOf(tx, [row]), allowed);
+      const allowed = mine ? actionsOn(document, row, chart.state) : takeBackOnly(row);
+      return releaseView(row, await seenOf(tx, chart.id, [row]), allowed);
     });
   }
 
@@ -295,7 +309,7 @@ export class ReleasesService {
         return this.#shown(tx, this.#actor(who, chart.id, requestId), chart, of, before, shown);
       });
       const allowed = file.hiddenAt === null ? showOrHide(row, chart.state) : [];
-      return releaseView(row, await namesOf(tx, [row]), allowed);
+      return releaseView(row, await seenOf(tx, chart.id, [row]), allowed);
     });
   }
 
@@ -338,7 +352,7 @@ export class ReleasesService {
     }
     if ((before?.version ?? 0) !== expectVersion) {
       if (!before) throw new ApiError(409, 'stale');
-      const names = await namesOf(tx, [before]);
+      const names = await namesByUser(tx, [before.by]);
       throw ApiError.stale({
         updatedAt: before.at.toISOString(),
         updatedByName: names.get(before.by) ?? null,

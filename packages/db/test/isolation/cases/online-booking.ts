@@ -8,10 +8,10 @@ import { ISOLATION_APPOINTMENT, prepareAppointments } from './appointments.ts';
 import { prepareBranches } from './parents.ts';
 import { chartId, prepareCharts } from './patients.ts';
 
-const ACCOUNT = fixtureId('isolation patient account');
-const PERSON = fixtureId('isolation patient person');
+export const ACCOUNT = fixtureId('isolation patient account');
+export const PERSON = fixtureId('isolation patient person');
 
-async function prepareChartsOnly(ctx: PrepareContext): Promise<void> {
+export async function prepareChartsOnly(ctx: PrepareContext): Promise<void> {
   await prepareBranches(ctx);
   await prepareCharts(ctx);
 }

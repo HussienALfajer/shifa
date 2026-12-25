@@ -13,7 +13,15 @@ enum MyAppointmentAct {
   @JsonValue('rebook')
   rebook('rebook'),
   @JsonValue('call')
-  call('call');
+  call('call'),
+  @JsonValue('confirm')
+  confirm('confirm'),
+  @JsonValue('check_in')
+  checkIn('check_in'),
+  @JsonValue('directions')
+  directions('directions'),
+  @JsonValue('follow')
+  follow('follow');
 
   const MyAppointmentAct(this.json);
 

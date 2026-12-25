@@ -257,6 +257,8 @@ export {
 } from './offline.ts';
 export * from './online-booking.ts';
 export * from './patient-accounts.ts';
+export * from './patient-app.ts';
+export * from './patient-app-clinic.ts';
 export {
   PATIENT_FIELD_ROLES,
   PATIENT_FIELD_STATES,
@@ -307,6 +309,7 @@ export {
 } from './print.ts';
 export * from './public-directory.ts';
 export * from './public-page.ts';
+export * from './public-search.ts';
 export {
   EMERGENCY_REASONS,
   NIL_ANCHOR,

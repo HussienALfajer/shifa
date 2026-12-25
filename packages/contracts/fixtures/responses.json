@@ -24,6 +24,9 @@
         "next": "birth_year",
         "birthYearOf": "holder",
         "attemptsLeft": 2,
+        "identity": null,
+        "deletesOn": null,
+        "token": null,
         "hold": null
       }
     },
@@ -44,7 +47,12 @@
         ],
         "consentVersion": 1,
         "currentVersion": 1,
-        "expiresAt": "2027-01-24T07:00:00.000Z"
+        "expiresAt": "2027-01-24T07:00:00.000Z",
+        "deletesOn": null,
+        "family": 0,
+        "fileViewers": 0,
+        "sharedClinics": 0,
+        "devices": 1
       }
     },
     {
@@ -84,7 +92,8 @@
         "needsApproval": true,
         "decideBy": "2026-12-26T07:00:00.000Z",
         "arriveBefore": null,
-        "bring": "الصور السابقة"
+        "bring": "الصور السابقة",
+        "askShareHealth": false
       }
     },
     {
@@ -136,7 +145,11 @@
             "changeUntil": "2026-12-27T05:00:00.000Z",
             "movesLeft": 3,
             "bring": null,
-            "allowed": ["move", "cancel"],
+            "allowed": ["move", "cancel", "confirm", "directions"],
+            "confirmed": null,
+            "movedByClinic": null,
+            "unavailable": false,
+            "papers": 0,
             "updatedAt": "2026-12-25T07:00:00.123Z"
           }
         ],
@@ -156,7 +169,200 @@
         "aheadEstimated": true,
         "startsAt": "2026-12-26T14:00:00.000Z",
         "expectedAt": "2026-12-26T15:20:00.000Z",
-        "delayMinutes": null
+        "delayMinutes": null,
+        "room": "غرفة ٢",
+        "shiftStartsAt": "2026-12-26T14:00:00.000Z",
+        "delayReason": null,
+        "arrival": null,
+        "calls": [],
+        "leaveAt": "2026-12-26T14:45:00.000Z",
+        "alerts": { "near": 3, "travelMinutes": 25 },
+        "allowed": ["check_in", "cancel", "alerts"],
+        "updatedAt": "2026-12-26T14:05:00.000Z"
+      }
+    },
+    {
+      "name": "a turn called twice",
+      "schema": "MyTurn",
+      "body": {
+        "state": "called",
+        "now": 5,
+        "yours": 5,
+        "ahead": null,
+        "aheadEstimated": false,
+        "startsAt": "2026-12-26T14:00:00.000Z",
+        "expectedAt": null,
+        "delayMinutes": 20,
+        "room": "غرفة ٢",
+        "shiftStartsAt": "2026-12-26T14:00:00.000Z",
+        "delayReason": null,
+        "arrival": "patient",
+        "calls": [{ "at": "2026-12-26T15:20:00.000Z" }, { "at": "2026-12-26T15:22:00.000Z" }],
+        "leaveAt": null,
+        "alerts": { "near": null, "travelMinutes": null },
+        "allowed": [],
+        "updatedAt": "2026-12-26T15:23:00.000Z"
+      }
+    },
+    {
+      "name": "the person an account is of, with one open file",
+      "schema": "AccountPerson",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "name": { "given": "ليلى", "father": null, "family": "التجريبي" },
+        "sex": "female",
+        "birthDate": "1990-01-01",
+        "birthDateEstimated": true,
+        "relation": "self",
+        "isHolder": true,
+        "minor": false,
+        "turns18On": null,
+        "links": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000e01",
+            "clinic": {
+              "id": "0193a4c2-7d1e-7a00-8000-000000000e02",
+              "name": "عيادة تجريبية",
+              "phone": "+963940044111"
+            },
+            "since": "2026-12-25T07:00:00.000Z",
+            "file": "open",
+            "why": "holder",
+            "consentAt": null
+          }
+        ],
+        "appointments": 1,
+        "version": 1
+      }
+    },
+    {
+      "name": "charts on the proven number, one that only reception can link",
+      "schema": "FoundChartList",
+      "body": {
+        "items": [
+          {
+            "id": "AAAAAAAAAAAAAAAAAAAAAAAA",
+            "givenName": "ليلى",
+            "clinicName": "عيادة تجريبية",
+            "clinicPhone": null,
+            "state": "reception_needed",
+            "triesLeft": 0
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    {
+      "name": "a prescription whose file is still being made",
+      "schema": "PaperDetail",
+      "body": {
+        "id": "0193a4c2-7d1e-7a00-8000-000000000e03",
+        "kind": "prescription",
+        "title": null,
+        "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "linkId": "0193a4c2-7d1e-7a00-8000-000000000e01",
+        "clinicName": "عيادة تجريبية",
+        "doctorName": "طبيب تجريبي",
+        "date": "2026-12-25",
+        "isNew": true,
+        "state": "valid",
+        "replacedBy": null,
+        "editedAt": null,
+        "number": "2026-000123",
+        "clinicPhone": null,
+        "file": { "mime": "application/pdf", "sha256": null, "bytes": null, "canShare": true },
+        "lines": [
+          {
+            "name": "دواء تجريبي",
+            "strength": "500 mg",
+            "form": "أقراص",
+            "directions": "حبة كل ٨ ساعات",
+            "quantity": 21
+          }
+        ],
+        "summary": null
+      }
+    },
+    {
+      "name": "health answers that no clinic sees yet",
+      "schema": "PersonHealth",
+      "body": {
+        "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+        "allergies": { "says": "items", "items": ["بنسلين"] },
+        "chronic": { "says": "none", "items": [] },
+        "medicines": null,
+        "blood": "O+",
+        "readOnly": false,
+        "updatedAt": "2026-12-25T07:00:00.000Z",
+        "version": 1,
+        "sharedWith": [
+          {
+            "clinicId": "0193a4c2-7d1e-7a00-8000-000000000e02",
+            "name": "عيادة تجريبية",
+            "on": false
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    {
+      "name": "the inbox: a call and a new device",
+      "schema": "InboxList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000e04",
+            "event": "turn_called",
+            "personId": "0193a4c2-7d1e-7a00-8000-000000000d02",
+            "clinicName": "عيادة تجريبية",
+            "at": "2026-12-26T15:20:00.000Z",
+            "subject": {
+              "startsAt": null,
+              "number": 5,
+              "ahead": null,
+              "expectedAt": null,
+              "delayMinutes": null,
+              "destination": "غرفة ٢"
+            },
+            "also": ["whatsapp"],
+            "target": { "kind": "appointment", "id": "0193a4c2-7d1e-7a00-8000-000000000d04" },
+            "readAt": null
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000e05",
+            "event": "new_device",
+            "personId": null,
+            "clinicName": null,
+            "at": "2026-12-25T07:00:00.000Z",
+            "subject": null,
+            "also": [],
+            "target": { "kind": "devices", "id": null },
+            "readAt": "2026-12-25T07:01:00.000Z"
+          }
+        ],
+        "nextCursor": null,
+        "unread": 1
+      }
+    },
+    {
+      "name": "an account that is open on another phone waits a day to come back",
+      "schema": "AccountRecoveryRead",
+      "body": {
+        "state": "waiting",
+        "expiresAt": "2026-12-27T07:00:00.000Z",
+        "opensAt": "2026-12-26T07:00:00.000Z",
+        "token": null
+      }
+    },
+    {
+      "name": "an identity check at reception says no number",
+      "schema": "PhoneClaim",
+      "body": {
+        "kind": "identity",
+        "claimId": "0193a4c2-7d1e-7a00-8000-000000000e06",
+        "phone": null,
+        "expiresAt": "2026-12-25T07:15:00.000Z",
+        "charts": []
       }
     },
     {
@@ -213,6 +419,140 @@
       "name": "error busy",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "busy", "message": "Too many times are held" } }
+    },
+    {
+      "name": "error session_ended",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "session_ended", "message": "This session was ended" } }
+    },
+    {
+      "name": "error app_too_old",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "app_too_old", "message": "No longer supported" } }
+    },
+    {
+      "name": "error being_deleted",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "being_deleted", "message": "Restore it first" } }
+    },
+    {
+      "name": "error account_erased",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "account_erased", "message": "The account was erased" } }
+    },
+    {
+      "name": "error account_in_use",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "account_in_use", "message": "In use already" } }
+    },
+    {
+      "name": "error claim_stopped",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "claim_stopped", "message": "Try again tomorrow" } }
+    },
+    {
+      "name": "error phone_in_use",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "phone_in_use", "message": "Another account has it" } }
+    },
+    {
+      "name": "error proof_needed",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "proof_needed", "message": "Prove the number first" } }
+    },
+    {
+      "name": "error family_full",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "family_full", "message": "The family is full" } }
+    },
+    {
+      "name": "error is_holder",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "is_holder", "message": "The holder of the account" } }
+    },
+    {
+      "name": "error no_match with the tries left",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": { "code": "no_match", "message": "It does not agree", "attemptsLeft": 2 }
+      }
+    },
+    {
+      "name": "error reception_needed with whom to call",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "reception_needed",
+          "message": "Reception can link this chart",
+          "clinicPhone": "+963940044111"
+        }
+      }
+    },
+    {
+      "name": "error no_own_chart",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "no_own_chart", "message": "No open chart of one’s own" } }
+    },
+    {
+      "name": "error attempt_gone",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "attempt_gone", "message": "The tries were cleared" } }
+    },
+    {
+      "name": "error is_minor",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "is_minor", "message": "Under 18" } }
+    },
+    {
+      "name": "error not_active",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_active", "message": "Over, or it waits" } }
+    },
+    {
+      "name": "error too_early with when it opens",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "too_early",
+          "message": "Self check-in is not open yet",
+          "opensAt": "2026-12-26T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "error nothing_today",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "nothing_today", "message": "Nothing here today" } }
+    },
+    {
+      "name": "error approval_waiting",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "approval_waiting", "message": "It waits for the clinic" } }
+    },
+    {
+      "name": "error check_in_off",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "check_in_off", "message": "No self check-in here" } }
+    },
+    {
+      "name": "error reception_only",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "reception_only", "message": "Reception records it" } }
+    },
+    {
+      "name": "error not_self_recorded",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "not_self_recorded", "message": "Not by the patient" } }
+    },
+    {
+      "name": "error push_off",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "push_off", "message": "It does not reach this phone" } }
+    },
+    {
+      "name": "error withdrawn",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "withdrawn", "message": "The clinic took it back" } }
     },
     {
       "name": "error hold_ended",
@@ -693,6 +1033,7 @@
       "name": "a phone claim found at reception",
       "schema": "PhoneClaim",
       "body": {
+        "kind": "phone",
         "claimId": "0193a4c2-7d1e-7a00-8000-000000000a02",
         "phone": "+963980055003",
         "expiresAt": "2026-12-24T09:10:00.000Z",
@@ -4927,6 +5268,7 @@
           "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
           "slotStart": null,
           "arrivedAt": "2026-12-09T07:05:00.000Z",
+          "arrivedBy": "staff",
           "calledAt": null,
           "inRoomSince": null,
           "expectedAt": null,
@@ -5030,6 +5372,7 @@
                 "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
                 "slotStart": "2026-12-09T07:00:00.000Z",
                 "arrivedAt": "2026-12-09T07:26:00.000Z",
+                "arrivedBy": "patient",
                 "calledAt": null,
                 "inRoomSince": null,
                 "expectedAt": null,
@@ -5222,7 +5565,8 @@
           "volume": 80,
           "periods": [],
           "mutedUntil": null
-        }
+        },
+        "checkIn": null
       }
     },
     {
@@ -5245,6 +5589,7 @@
           "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
           "slotStart": "2026-12-09T09:00:00.000Z",
           "arrivedAt": null,
+          "arrivedBy": null,
           "calledAt": null,
           "inRoomSince": null,
           "expectedAt": null,
@@ -5305,6 +5650,7 @@
             "type": { "id": "4d5e6f70-8192-4ca3-9d4e-5f60718293a4", "name": "استشارة جديدة" },
             "slotStart": null,
             "arrivedAt": null,
+            "arrivedBy": null,
             "calledAt": null,
             "inRoomSince": null,
             "expectedAt": null,
@@ -7408,6 +7754,7 @@
           }
         ],
         "reviewed": { "on": "2026-12-22", "byName": "د. لينا" },
+        "patientSays": null,
         "allowed": ["edit_history", "mark_reviewed"]
       }
     },

@@ -8,9 +8,17 @@ part of 'person_list.dart';
 
 PersonList _$PersonListFromJson(Map<String, dynamic> json) => PersonList(
   items: (json['items'] as List<dynamic>)
-      .map((e) => Person.fromJson(e as Map<String, dynamic>))
+      .map((e) => AccountPerson.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  limit: (json['limit'] as num).toInt(),
+  unavailable: (json['unavailable'] as List<dynamic>)
+      .map((e) => e as String)
       .toList(),
 );
 
 Map<String, dynamic> _$PersonListToJson(PersonList instance) =>
-    <String, dynamic>{'items': instance.items};
+    <String, dynamic>{
+      'items': instance.items,
+      'limit': instance.limit,
+      'unavailable': instance.unavailable,
+    };

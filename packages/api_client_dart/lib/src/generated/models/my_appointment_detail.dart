@@ -11,8 +11,10 @@ import 'booking_type.dart';
 import 'decline_reason.dart';
 import 'ended_by.dart';
 import 'fee.dart';
+import 'moved_by_clinic.dart';
 import 'my_appointment_act.dart';
 import 'my_appointment_state.dart';
+import 'my_confirmation.dart';
 import 'my_doctor.dart';
 import 'my_move.dart';
 import 'my_person.dart';
@@ -28,20 +30,24 @@ class MyAppointmentDetail {
     required this.bring,
     required this.changeUntil,
     required this.clinic,
+    required this.confirmed,
     required this.decideBy,
     required this.doctor,
     required this.endedBy,
     required this.fee,
     required this.id,
     required this.move,
+    required this.movedByClinic,
     required this.movesLeft,
     required this.nearest,
+    required this.papers,
     required this.person,
     required this.queue,
     required this.reason,
     required this.startsAt,
     required this.state,
     required this.type,
+    required this.unavailable,
     required this.updatedAt,
   });
 
@@ -56,6 +62,8 @@ class MyAppointmentDetail {
   final DateTime? changeUntil;
   final BookingClinic clinic;
   @JsonKey(includeIfNull: true)
+  final MyConfirmation? confirmed;
+  @JsonKey(includeIfNull: true)
   final DateTime? decideBy;
   final MyDoctor doctor;
   @JsonKey(includeIfNull: true)
@@ -64,8 +72,11 @@ class MyAppointmentDetail {
   final String id;
   @JsonKey(includeIfNull: true)
   final MyMove? move;
+  @JsonKey(includeIfNull: true)
+  final MovedByClinic? movedByClinic;
   final int movesLeft;
   final List<NextFree> nearest;
+  final int papers;
   final MyPerson person;
   @JsonKey(includeIfNull: true)
   final BookingQueue? queue;
@@ -74,6 +85,7 @@ class MyAppointmentDetail {
   final DateTime startsAt;
   final MyAppointmentState state;
   final BookingType type;
+  final bool unavailable;
   final DateTime updatedAt;
 
   Map<String, Object?> toJson() => _$MyAppointmentDetailToJson(this);

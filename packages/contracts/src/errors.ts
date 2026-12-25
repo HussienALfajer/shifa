@@ -30,6 +30,7 @@ import {
   TaskTaken,
 } from './error-shapes.ts';
 import { BillingCurrency, Money } from './money-shapes.ts';
+import { PATIENT_APP_ERRORS } from './patient-app-errors.ts';
 import { DuplicateCandidate } from './patient-card.ts';
 import { PrintSettings } from './print-settings-shapes.ts';
 import { NextFree } from './public-shapes.ts';
@@ -433,6 +434,8 @@ export const ErrorCode = z
     'request_expired',
     'original_closed',
     'has_visit',
+    // the patient app (A-11b-04)
+    ...PATIENT_APP_ERRORS,
   ])
   .meta({ id: 'ErrorCode', description: 'Stable machine-readable error code.' });
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -489,7 +492,9 @@ export const ErrorBody = z
     card: QueueCard.optional(),
     /** The call another device made first: only with `already_called` (A-05-04, G5). */
     call: QueueCall.optional(),
-    /** Tries left: with `code_invalid` (A-05-06, G19) and `year_wrong` (A-11a-04). */
+    /** When self check-in opens: only with `too_early` (A-11b-04). */
+    opensAt: z.iso.datetime().optional(),
+    /** Tries left: with `code_invalid` (A-05-06, G19), `year_wrong` (A-11a-04), `no_match`. */
     attemptsLeft: z.int().min(0).optional(),
     /** The clinic's first financial posting: only with `base_locked` (A-06-02). */
     firstPostingAt: z.iso.datetime().optional(),
@@ -591,7 +596,7 @@ export const ErrorBody = z
     nearest: z.array(NextFree).optional(),
     /** Which limit of online booking: only with `limit_reached` there (A-11a-04). */
     bookingLimit: BookingLimit.optional(),
-    /** Whom to call: only with `call_clinic` (A-11a-04). */
+    /** Whom to call: with `call_clinic` (A-11a-04) and `reception_needed` (A-11b-04). */
     clinicPhone: z.string().nullable().optional(),
     /** Who answered the request first: only with `request_handled` (A-11a-04). */
     requestHandled: RequestHandled.optional(),

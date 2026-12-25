@@ -17,6 +17,7 @@ import {
   queueNoShow,
   queueSearch,
   queueToday,
+  queueUndoArrival,
   type RequestBody,
   type RequestParams,
   type RequestQuery,
@@ -123,6 +124,21 @@ export class QueueMovesController {
   ): Promise<QueueMoveResult> {
     const who = { scope, permissions: this.permissions, principal };
     return this.moves.noShow(who, params.id, body, request.requestId);
+  }
+
+  @RequirePermission('queue.manage')
+  @Contract(queueUndoArrival)
+  @HttpCode(200)
+  @Post(':id/undo-arrival')
+  undoArrival(
+    @Param() params: RequestParams<typeof queueUndoArrival>,
+    @Body() body: RequestBody<typeof queueUndoArrival>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<QueueMoveResult> {
+    const who = { scope, permissions: this.permissions, principal };
+    return this.moves.undoArrive(who, params.id, body, request.requestId);
   }
 }
 

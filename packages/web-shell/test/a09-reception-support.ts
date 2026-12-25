@@ -273,6 +273,7 @@ export const history = (
 export const APP_CODE = 'Q7M4PX';
 export const claim = (extra: Partial<Claim> = {}): Claim => ({
   claimId: ID(95),
+  kind: 'phone',
   phone: WHO_PHONE,
   expiresAt: ahead(8),
   charts: [

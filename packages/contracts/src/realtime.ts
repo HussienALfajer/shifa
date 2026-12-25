@@ -155,6 +155,15 @@ export const VoiceSignal = z
   .strict()
   .meta({ id: 'VoiceSignal' });
 
+/**
+ * A queue moved (A-11b-04), on its patients' channel `turn:<tenant>:<queue>`: the app reads its turn
+ * again. It holds nothing else, so nobody learns another's place from it.
+ */
+export const TurnSignal = z
+  .object({ kind: z.literal('turn') })
+  .strict()
+  .meta({ id: 'TurnSignal' });
+
 /** Every payload the relay may publish (A-05-05 `queue`, `screens`; A-05-06 the rest). */
 export const RealtimeSignal = z
   .discriminatedUnion('kind', [
@@ -178,6 +187,7 @@ export const RealtimeSignal = z
     CallSignal,
     TestSignal,
     VoiceSignal,
+    TurnSignal,
   ])
   .meta({ id: 'RealtimeSignal' });
 export type RealtimeSignal = z.infer<typeof RealtimeSignal>;

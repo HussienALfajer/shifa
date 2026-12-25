@@ -1,5 +1,11 @@
 // The tables of doctors' verification, the public page and the online rules for
 // table-access.test.ts (spec A-11a; ADR-0063; slice A-11a-02).
+import {
+  PATIENT_APP_EXCEPTIONS,
+  PATIENT_APP_OWNED,
+  PATIENT_APP_WRITES,
+} from './table-access.patient-app.ts';
+
 export const PUBLIC_OWNED: Readonly<Record<string, readonly string[]>> = {
   // A person's papers and request, the platform's decision, and what a clinic may read of it
   verification: ['doctorVerification', 'verificationPaper', 'doctorProfile', 'auditEvent'],
@@ -11,6 +17,8 @@ export const PUBLIC_OWNED: Readonly<Record<string, readonly string[]>> = {
     'doctorListing',
     'doctorPhoto',
     'onlineRule',
+    // A-11b-04: the listed doctors of every clinic, for the search
+    'publishedDoctor',
     'auditEvent',
   ],
   // A-11a-04: a patient's account across clinics, on their own login (shifa_patient)
@@ -20,7 +28,13 @@ export const PUBLIC_OWNED: Readonly<Record<string, readonly string[]>> = {
     'patientSession',
     'patientPerson',
     'patientConsent',
+    // A-11b-04: its phones, its inbox, what its people said of their health, and its other proofs
+    'patientDevice',
+    'patientInbox',
+    'patientHealth',
+    'patientAccountProof',
   ],
+  'patient-app': PATIENT_APP_OWNED,
   // A-11a-04: the times a device holds, what was booked online, and whose chart an account books on
   'online-booking': ['bookingHold', 'onlineBooking', 'chartLink', 'onlineChart'],
 };
@@ -48,7 +62,9 @@ export const PUBLIC_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, 
   'patient-account': {
     phoneProof: 'a sign-in is a phone proof; it is used once, with the account (A-11a 18, 19)',
   },
+  'patient-app': PATIENT_APP_EXCEPTIONS,
   'online-booking': {
+    patientAccount: 'how near the account wants to be told, for its next turn (A-11b criterion 16)',
     appointment:
       'read: the patient’s own appointments, the limits and the requests that wait; every change goes through the appointments module (A-11a criteria 22, 25, 34)',
     appointmentEvent:
@@ -57,6 +73,10 @@ export const PUBLIC_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, 
 };
 
 export const PUBLIC_WRITES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  appointments: {
+    queueEntry: 'a move forgets an arrival taken back on the day it had (A-11b criterion 75)',
+    turnAlert: 'a move forgets what was told of the turn it had (A-11b criterion 16)',
+  },
   branches: {
     branchPlaceCheck: 'sends the place to the platform; answering it is the platform’s alone',
   },
@@ -68,5 +88,9 @@ export const PUBLIC_WRITES: Readonly<Record<string, Readonly<Record<string, stri
   },
   'patient-account': {
     phoneProof: 'marks the proof used, in the transaction that opens the account',
+  },
+  'patient-app': PATIENT_APP_WRITES,
+  'online-booking': {
+    patientAccount: 'keeps the distance and the way’s minutes chosen last (A-11b criterion 16)',
   },
 };

@@ -1,7 +1,7 @@
 // Helpers of the A-11a-04 tests: a browser with its own network and cookies, a patient signed in on it
 // (the account is opened straight in the tables; signing in has its own tests), a published clinic
 // whose doctor takes bookings online, and the calls of the booking routes.
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   BookedAppointment,
   Hold,
@@ -32,12 +32,14 @@ import { freshIp } from '../verification/support.ts';
 
 export { at, DAY, NEXT_DAY };
 
-/** One browser, or the app on one phone. */
+/** One browser, or the app on one phone: a secret of the device and a token, and no cookie. */
 export class Browser {
   readonly ip = freshIp();
   readonly jar = new Map<string, string>();
+  readonly device = randomBytes(32).toString('base64url');
+  token: string | undefined;
   readonly #app: TestApp;
-  readonly #client: string | undefined;
+  readonly #client: 'app' | undefined;
 
   constructor(app: TestApp, client?: 'app') {
     this.#app = app;
@@ -56,15 +58,24 @@ export class Browser {
     else this.jar.set(name, value);
   }
 
+  get client(): 'web' | 'app' {
+    return this.#client ?? 'web';
+  }
+
+  #headers(): Record<string, string> {
+    if (this.client === 'web') return this.jar.size === 0 ? {} : { cookie: this.cookie };
+    return {
+      'x-shifa-device': this.device,
+      ...(this.token === undefined ? {} : { authorization: `Patient ${this.token}` }),
+    };
+  }
+
   async call(method: Method, url: string, body?: unknown): Promise<LightMyRequestResponse> {
     const res = await this.#app.app.inject({
       method,
       url,
       remoteAddress: this.ip,
-      headers: {
-        ...(this.jar.size === 0 ? {} : { cookie: this.cookie }),
-        ...(this.#client === undefined ? {} : { 'x-shifa-client': this.#client }),
-      },
+      headers: this.#headers(),
       ...(body === undefined ? {} : { payload: body as Record<string, unknown> }),
     });
     for (const line of [res.headers['set-cookie'] ?? []].flat()) this.keep(line);
@@ -145,7 +156,10 @@ export async function signedIn(
     .returning({ id: patientAccount.id });
   if (!row) throw new Error('no account');
   const sessions = w.app.app.get(PatientSessions);
-  browser.keep(await testAuthDb().withAuth((tx) => sessions.open(tx, row.id)));
+  const { client } = browser;
+  const opened = await testAuthDb().withAuth((tx) => sessions.open(tx, row.id, { client }));
+  if (opened.cookie !== null) browser.keep(opened.cookie);
+  browser.token = opened.token ?? undefined;
   return { browser, accountId: row.id, phone };
 }
 

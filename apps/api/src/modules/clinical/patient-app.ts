@@ -2,20 +2,12 @@
 // A-11b-03): the owner's kinds, the day the app began for the clinic, and whether a paper issued now
 // appears unless its doctor says otherwise. Read in the caller's transaction.
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  type DocumentKind,
-  PATIENT_APP_DEFAULTS,
-  type PatientAppAccount,
-  type PatientAppKinds,
-} from '@shifa/contracts';
+import { type DocumentKind, PATIENT_APP_DEFAULTS, type PatientAppKinds } from '@shifa/contracts';
 import { patientAppSetup, type Tx, tenant } from '@shifa/db';
 import { DEFAULT_TIME_ZONE, dayBounds, wallClockOf } from '../scheduling/index.ts';
 
-/** The day the app goes live for every clinic (`YYYY-MM-DD`), or null: set by A-11b-04. */
+/** The day the app goes live for every clinic (`YYYY-MM-DD`), or null: nothing appears by itself. */
 export const PATIENT_APP_SINCE = Symbol('PATIENT_APP_SINCE');
-
-/** No chart is linked to an account before A-11b-04. */
-export const ACCOUNT: PatientAppAccount = 'none';
 
 const KIND_SWITCH = {
   prescription: 'prescription',
@@ -35,6 +27,12 @@ export function kindsOf(row: AppSetupRow | undefined): PatientAppKinds {
   if (!row) return { ...PATIENT_APP_DEFAULTS.kinds };
   const { prescription, sickLeave, medicalReport, referral } = row;
   return { prescription, sickLeave, medicalReport, referral };
+}
+
+/** What the owner chose for the day itself (criteria 17, 20). */
+export async function appDay(tx: Tx): Promise<{ nearDefault: number; selfCheckIn: boolean }> {
+  const { nearDefault, selfCheckIn } = (await appSetup(tx)) ?? PATIENT_APP_DEFAULTS;
+  return { nearDefault, selfCheckIn };
 }
 
 @Injectable()

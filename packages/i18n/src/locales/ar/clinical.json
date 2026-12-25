@@ -428,6 +428,7 @@
   "historyNotesNone": "لا ملاحظات.",
   "historyNotesAdd": "ملاحظة عائلية أو اجتماعية جديدة",
   "historyNoteType": "نوع الملاحظة",
+  "historyBloodGroup": "زمرة الدم {group}",
   "historyFamily": "عائلي",
   "historySocial": "اجتماعي",
   "historyNote": "الملاحظة",

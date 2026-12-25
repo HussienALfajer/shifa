@@ -79,6 +79,21 @@ describe('the realtime infrastructure', () => {
         allow_history_for_client: false,
         allow_presence_for_client: false,
       }),
+      // A-11b-04: the turns of a queue, for the patients' app; a signal holds nothing, so an app
+      // that missed more reads its turn again.
+      expect.objectContaining({
+        name: 'turn',
+        history_size: 5,
+        history_ttl: '2m',
+        force_recovery: true,
+        presence: false,
+        join_leave: false,
+        allow_subscribe_for_client: false,
+        allow_subscribe_for_anonymous: false,
+        allow_publish_for_client: false,
+        allow_history_for_client: false,
+        allow_presence_for_client: false,
+      }),
     ]);
   });
 });

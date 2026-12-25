@@ -1,23 +1,46 @@
-// Firebase Cloud Messaging, HTTP v1 (spec A-09 criterion 11; ADR-0038): one visible notification per
-// device, at high priority on the "مواعيد" channel, collapsed per appointment, gone once what it says
-// is over. It says only which kind of news waits in the app: no name, time or place passes through
-// the push service. An answer of 200 is not delivery: only the app's receipt is. A send whose
-// outcome is unknown is not repeated. Nothing of a request or an answer is logged or thrown.
+// Firebase Cloud Messaging, HTTP v1 (spec A-09 criterion 11, spec A-11b criteria 16 to 18, 29, 58; ADR-0038):
+// one visible notification per device, at high priority on the "مواعيد" channel, collapsed per subject,
+// gone once what it says is over; or a silent one, which only tells the app to look again. It says only
+// which kind of news waits in the app, and ids to open: no name, time or place passes through the push
+// service. An answer of 200 is not delivery: only the app's receipt is. A send whose outcome is unknown
+// is not repeated. Nothing of a request or an answer is logged or thrown.
 import { createSign } from 'node:crypto';
-import type { MessageEventKey } from '@shifa/db';
+import type { AppNewsKind, MessageEventKey } from '@shifa/db';
 import type { PushConfig } from '../../../config/push.ts';
+import { derivedId } from '../../../platform/derived-id.ts';
 
 export type PushOutcome = 'sent' | 'dead' | 'failed';
 
-export interface PushMessage {
-  token: string;
-  messageId: string;
-  event: MessageEventKey;
+/** What a push may tell: a clinic's message, news of the app's own, or a try. */
+export type VisiblePush =
+  | MessageEventKey
+  | Exclude<AppNewsKind, 'turn' | 'turn_over'>
+  | 'new_device'
+  | 'test';
+/** `turn`: the live turn moved; `turn_over`: take its notifications away. */
+export type SilentPush = 'turn' | 'turn_over';
+
+export interface PushAbout {
   /** What it is about: an offline phone keeps only the newest of it. */
-  subjectId: string;
+  subject: string;
   /** Nothing arrives after it. */
   endsAt: Date;
+  appointmentId?: string | undefined;
+  /** The release of a new paper, which is the paper's id in the app. */
+  paperId?: string | undefined;
+  /** The appointment's version when a reminder was written: «تأكيد» sends it back. */
+  updatedAt?: string | undefined;
 }
+
+export type PushMessage = PushAbout &
+  (
+    | {
+        event: VisiblePush;
+        /** The line's id in the account's inbox. */
+        messageId: string;
+      }
+    | { event: SilentPush }
+  );
 
 export interface PushOptions {
   timeoutMs?: number;
@@ -29,7 +52,8 @@ export interface PushOptions {
 /** The Android channel "مواعيد", which the app creates (A-11). */
 export const PUSH_CHANNEL = 'appointments';
 
-const TITLES: Record<MessageEventKey, string> = {
+/** The app writes better words from its inbox; these show when it could not. */
+const TITLES: Record<VisiblePush, string> = {
   booked: 'تم حجز موعد',
   moved: 'تغيّر وقت موعد',
   cancelled: 'أُلغي موعد',
@@ -42,27 +66,53 @@ const TITLES: Record<MessageEventKey, string> = {
   request_accepted: 'قُبل طلب الموعد',
   request_declined: 'لم يُقبل طلب الموعد',
   request_unanswered: 'لم يصل جواب العيادة',
+  turn_near: 'اقترب الدور',
+  turn_called: 'حان الدور، تفضّل',
+  leave_now: 'حان وقت الانطلاق',
+  paper_ready: 'ورقة جديدة من العيادة',
+  access_changed: 'تغيّر الاطلاع على ملف',
+  chart_phone_changed: 'تغيّر رقم ملف لدى العيادة',
+  new_device: 'دخول من جهاز جديد',
+  test: 'إشعار تجريبي',
 };
-const BODY = 'افتح التطبيق لقراءة رسالة العيادة.';
+const BODY = 'افتح التطبيق لقراءة التفاصيل.';
+const BODIES: Partial<Record<VisiblePush, string>> = { test: 'وصل الإشعار إلى هاتفك.' };
 
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 const DAY_S = 86_400;
 
+/** The line of a message or a piece of news in one account's inbox: the same id, always. */
+export const inboxLineId = (accountId: string, sourceId: string): string =>
+  derivedId(`inbox:${accountId}:${sourceId}`);
+
 /** The body of one send. */
-export function pushBody(message: PushMessage, now: Date) {
+export function pushBody(token: string, message: PushMessage, now: Date) {
   const left = Math.floor((message.endsAt.getTime() - now.getTime()) / 1000);
+  const { event, appointmentId, paperId, updatedAt } = message;
+  const data = {
+    event,
+    ...('messageId' in message ? { messageId: message.messageId } : {}),
+    ...(appointmentId === undefined ? {} : { appointmentId }),
+    ...(paperId === undefined ? {} : { paperId }),
+    ...(updatedAt === undefined ? {} : { updatedAt }),
+  };
+  const android = {
+    priority: 'HIGH',
+    collapse_key: 'messageId' in message ? message.subject : `live_${message.subject}`,
+    ttl: `${String(Math.min(Math.max(left, 0), 28 * DAY_S))}s`,
+  };
+  const fcm_options = { analytics_label: event };
+  if (!('messageId' in message)) return { message: { token, data, android, fcm_options } };
+  const notification = { title: TITLES[message.event], body: BODIES[message.event] ?? BODY };
+  // The app replaces it by its tag, once it has read the line.
+  const shown = { channel_id: PUSH_CHANNEL, tag: message.messageId };
   return {
     message: {
-      token: message.token,
-      notification: { title: TITLES[message.event], body: BODY },
-      data: { messageId: message.messageId },
-      android: {
-        priority: 'HIGH',
-        collapse_key: `appt_${message.subjectId}`,
-        ttl: `${String(Math.min(Math.max(left, 0), 28 * DAY_S))}s`,
-        notification: { channel_id: PUSH_CHANNEL },
-      },
-      fcm_options: { analytics_label: message.event },
+      token,
+      notification,
+      data,
+      android: { ...android, notification: shown },
+      fcm_options,
     },
   };
 }
@@ -87,10 +137,11 @@ export class PushService {
       options.sendUrl ?? `https://fcm.googleapis.com/v1/projects/${config.projectId}/messages:send`;
   }
 
-  async send(message: PushMessage, now: Date): Promise<PushOutcome> {
+  /** `to`: the device's token, never logged. */
+  async send(to: string, message: PushMessage, now: Date): Promise<PushOutcome> {
     const access = await this.#token();
     if (access === null) return 'failed';
-    const answer = await this.#post(this.#sendUrl, JSON.stringify(pushBody(message, now)), {
+    const answer = await this.#post(this.#sendUrl, JSON.stringify(pushBody(to, message, now)), {
       authorization: `Bearer ${access}`,
       'content-type': 'application/json; charset=utf-8',
     });

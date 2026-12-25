@@ -65,7 +65,15 @@ export const platformWhatsapp = pgTable(
   ],
 );
 
-export const PROOF_PURPOSES = ['patient_sign_in', 'staff_phone', 'staff_password'] as const;
+export const PROOF_PURPOSES = [
+  'patient_sign_in',
+  'staff_phone',
+  'staff_password',
+  // A-11b-04: another number for the account, its deletion in the app, and on the web
+  'patient_phone',
+  'patient_deletion',
+  'web_deletion',
+] as const;
 export type ProofPurpose = (typeof PROOF_PURPOSES)[number];
 export const PROOF_STATES = ['waiting', 'hidden_number', 'wrong_sender', 'verified'] as const;
 export type ProofState = (typeof PROOF_STATES)[number];

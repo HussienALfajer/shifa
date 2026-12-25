@@ -11,7 +11,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError, describeError } from '../../platform/errors.ts';
 import type { Apart, HoldRow } from '../appointments/index.ts';
 import { PhoneProofs } from '../identity/index.ts';
-import { PATIENT_DB, PatientSessions } from '../patient-account/index.ts';
+import { PATIENT_DB, PatientSessions, type SessionCredential } from '../patient-account/index.ts';
 import {
   branchOf,
   doctorOf,
@@ -40,7 +40,7 @@ import { type OnlinePlace, onlineChoice, onlinePlace, type Wanted } from './onli
 export interface Device {
   ip: string;
   proofCookie: string | undefined;
-  sessionCookie: string | undefined;
+  session: SessionCredential;
 }
 
 /** What the hold is of. */
@@ -79,7 +79,7 @@ export class Holds {
     if (doctor.halted) throw new ApiError(409, 'online_off');
     const place = branchOf(found, doctor, input.branch);
     if (!place) throw new ApiError(400, 'branch_required');
-    const patient = await this.sessions.find(device.sessionCookie);
+    const patient = await this.sessions.find(device.session);
     if (patient) this.#limits.take('holds', patient.accountId, this.clock.now());
     const { hmac: deviceHmac, cookie } = this.proofs.device(device.proofCookie);
     const row = await this.#hold(found, { doctor, place }, input, {

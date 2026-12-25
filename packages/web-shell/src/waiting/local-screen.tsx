@@ -177,6 +177,8 @@ export function screenFromToday(
     lastCalls,
     nextShift: first ? { startsAt: first.at, label: labelOf(first.card) } : null,
     voice: voice && offline ? { ...voice, speaks: true } : voice,
+    // The code of the day is the paired screen's; this window has none.
+    checkIn: null,
   };
 }
 

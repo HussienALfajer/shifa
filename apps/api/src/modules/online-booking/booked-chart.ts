@@ -1,7 +1,6 @@
 // On which chart an online booking goes, and whether the person may book at all (spec A-11a criteria
 // 20, 25, 26, 40; slice A-11a-04), in the clinic's transaction. Someone booked for before is booked
-// on the chart they are linked to while its phone is still the proven one; anyone else gets a new
-// chart. What the clinic knows of either is never said: a chart whose online booking was stopped is
+// on the chart they are linked to; anyone else gets a new chart. What the clinic knows of either is never said: a chart whose online booking was stopped is
 // asked to call, as one that is archived.
 import { randomUUID } from 'node:crypto';
 import type { BookingLimitOwn } from '@shifa/contracts';
@@ -25,11 +24,15 @@ import {
   isBlockedAlike,
   joinTreatingDoctor,
   linkedChart,
+  linkPhoneKey,
   type OnlinePerson,
+  openLink,
+  opensAs,
   registerOnlineChart,
 } from '../patients/index.ts';
 import { phoneToCall } from '../public-page/index.ts';
 import { dayBounds, wallClockOf } from '../scheduling/index.ts';
+import { damascusDay } from '../usage/index.ts';
 
 export interface Booker {
   accountId: string;
@@ -40,10 +43,10 @@ export interface Booker {
   person: BookedPerson;
 }
 
-/** The chart: one the person is linked to, or a new one to be made (`ends`: the link it replaces). */
+/** The chart: one the person is linked to, or a new one to be made. */
 export type ChartPlan =
   | { patientId: string }
-  | { patientId: null; ends: string | null; alike: Awaited<ReturnType<typeof alikeOnline>> };
+  | { patientId: null; alike: Awaited<ReturnType<typeof alikeOnline>> };
 
 const callClinic = async (tx: Tx, branchId: string): Promise<ApiError> =>
   ApiError.online('call_clinic', { clinicPhone: await phoneToCall(tx, branchId) });
@@ -104,19 +107,19 @@ export async function planChart(
     // Joined while this waited: the link says where.
     link = await linkOf(tx, who);
   }
-  let ends: string | null = null;
   if (link) {
     const chart = await linkedChart(tx, link.patientId, lock);
     if (!chart?.active || chart.blocked) throw await callClinic(tx, branchId);
-    if (chart.contactPhone === who.phone) return { patientId: chart.id };
-    // The clinic gave the chart another number: it is not this phone's any more.
-    ends = link.id;
-  } else if (await wasStopped(tx, who)) {
+    // Its phone may be another's (a second phone, an adult's consent): a link that stood on the
+    // number alone ended when the clinic changed it.
+    return { patientId: chart.id };
+  }
+  if (await wasStopped(tx, who)) {
     throw await callClinic(tx, branchId);
   }
   const alike = await alikeOnline(tx, who.person.id, typedOf(who));
   if (isBlockedAlike(alike)) throw await callClinic(tx, branchId);
-  return { patientId: null, ends, alike };
+  return { patientId: null, alike };
 }
 
 /** 409 `call_clinic` for a move of an appointment on a chart that books online no more. */
@@ -265,11 +268,21 @@ export async function chartOfPlan(
     alike: plan.alike,
   });
   await tx.insert(onlineChart).values({ tenantId, patientId, similarId });
-  if (plan.ends !== null) {
-    await tx.update(chartLink).set({ endedAt: of.now }).where(eq(chartLink.id, plan.ends));
-  }
   const { accountId, person } = who;
-  await tx.insert(chartLink).values({ tenantId, accountId, personId: person.id, patientId });
+  await openLink(
+    tx,
+    { scope, requestId: of.requestId, now: of.now },
+    {
+      accountId,
+      personId: person.id,
+      patientId,
+      phoneHmac: linkPhoneKey(of.hashKey, who.phone),
+      relation: person.relation,
+      // The chart says what they typed: it is their own, a child's, or another adult's.
+      why: opensAs(person, person, damascusDay(of.now)),
+      how: 'booking',
+    },
+  );
   return patientId;
 }
 

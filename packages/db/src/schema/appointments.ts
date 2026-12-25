@@ -71,6 +71,8 @@ export const APPOINTMENT_EVENT_KINDS = [
   // A-11a-04: reception accepted what was booked online; the patient asked for another time
   'request_accepted',
   'move_requested',
+  // A-11b-04: reception took back an arrival the patient had recorded
+  'arrival_undone',
 ] as const;
 /** A-04-05 (criteria 15, 34): «طلب المريض», «العيادة», «إجازة الطبيب», «أخرى». */
 export const CANCEL_REASONS = [
@@ -98,7 +100,7 @@ export type DeclineReasonKey = (typeof DECLINE_REASONS)[number];
 export const CANCELLED_BY_KINDS = ['member', 'patient', 'system'] as const;
 export type CancelledByKind = (typeof CANCELLED_BY_KINDS)[number];
 /** A-04-05 (criterion 35): how a confirmation was given. */
-export const CONFIRM_CHANNELS = ['phone', 'whatsapp', 'in_person'] as const;
+export const CONFIRM_CHANNELS = ['phone', 'whatsapp', 'in_person', 'app'] as const;
 
 const keys = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
 const tenantId = () =>
@@ -346,7 +348,8 @@ export const appointmentEvent = pgTable(
     check(
       'appointment_event_by_check',
       sql`${t.by} is not null or ${t.kind} = 'no_show'
-        or (${t.kind} in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested')
+        or (${t.kind} in ('created', 'confirmed', 'rescheduled', 'cancelled', 'move_requested',
+            'arrived')
           and coalesce(${t.data} ->> 'actor', '') in ('patient', 'system'))`,
     ),
   ],

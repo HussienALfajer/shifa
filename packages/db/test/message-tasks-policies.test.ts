@@ -130,7 +130,8 @@ describe('the rows', () => {
   });
 
   it('only what the patient or the system did has no member', async () => {
-    const add = (kind: 'confirmed' | 'cancelled' | 'arrived', data: Record<string, string>) =>
+    type Kind = 'confirmed' | 'cancelled' | 'arrived' | 'called';
+    const add = (kind: Kind, data: Record<string, string>) =>
       sqlState(() =>
         inTenant(A, (tx) =>
           tx.insert(appointmentEvent).values({
@@ -145,7 +146,10 @@ describe('the rows', () => {
       );
     expect(await add('confirmed', { channel: 'whatsapp' })).toBe('23514');
     expect(await add('cancelled', {})).toBe('23514');
-    expect(await add('arrived', { actor: 'patient' })).toBe('23514');
+    expect(await add('called', { actor: 'patient' })).toBe('23514');
+    // A patient's own arrival (A-11b-04) says that it is theirs.
+    expect(await add('arrived', {})).toBe('23514');
+    expect(await add('arrived', { actor: 'patient' })).toBeUndefined();
     expect(await add('confirmed', { channel: 'whatsapp', actor: 'patient' })).toBeUndefined();
     // Online (A-11a-04): the patient cancels and moves without a member.
     expect(await add('cancelled', { actor: 'patient' })).toBeUndefined();

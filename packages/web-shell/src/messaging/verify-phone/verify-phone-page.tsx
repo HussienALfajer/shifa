@@ -105,11 +105,16 @@ function Desk({ tenantId }: { tenantId: string }) {
       failed(outcome.code);
       return;
     }
+    // A code that asks for an identity paper has its step with A-11b-06.
+    if (outcome.data.phone === null) {
+      failed('code_unknown');
+      return;
+    }
     setRefused(null);
     setStep({ kind: 'found', claim: outcome.data, code });
   };
 
-  const confirm = async (claim: Claim) => {
+  const confirm = async (claim: Claim, phone: string) => {
     const outcome = await send(
       (commandId) =>
         shell.api.POST('/patients/phone-claims/{id}/confirm', {
@@ -123,7 +128,7 @@ function Desk({ tenantId }: { tenantId: string }) {
       return;
     }
     setRefused(null);
-    setStep({ kind: 'done', phone: claim.phone, at: outcome.data.verifiedAt });
+    setStep({ kind: 'done', phone, at: outcome.data.verifiedAt });
     void queryClient.invalidateQueries({ queryKey: historyKey(tenantId) });
   };
 
@@ -151,17 +156,18 @@ function Desk({ tenantId }: { tenantId: string }) {
           onFind={(code) => void find(code)}
         />
       )}
-      {step.kind === 'found' && (
+      {step.kind === 'found' && step.claim.phone !== null && (
         <>
           <RefusalCallout code={refused} />
           <Found
             // Read again after a new chart: the member confirms what is shown now.
             key={step.claim.charts.map((c) => c.patientId).join()}
             claim={step.claim}
+            phone={step.claim.phone}
             busy={busy}
             online={online}
             onBack={start}
-            onConfirm={() => void confirm(step.claim)}
+            onConfirm={(phone) => void confirm(step.claim, phone)}
             onRegistered={() => void find(step.code)}
           />
         </>
@@ -269,6 +275,7 @@ function CodeStep({
 
 function Found({
   claim,
+  phone,
   busy,
   online,
   onBack,
@@ -276,10 +283,11 @@ function Found({
   onRegistered,
 }: {
   claim: Claim;
+  phone: string;
   busy: boolean;
   online: boolean;
   onBack: () => void;
-  onConfirm: () => void;
+  onConfirm: (phone: string) => void;
   onRegistered: () => void;
 }) {
   const text = useMessagingText();
@@ -298,7 +306,7 @@ function Found({
     <Box>
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Title>{text('verifyPhoneIs', { phone: isolated(nationalPhone(claim.phone)) })}</Title>
+          <Title>{text('verifyPhoneIs', { phone: isolated(nationalPhone(phone)) })}</Title>
           <p className="m-0 text-caption leading-body text-text-muted">
             {text('verifyValid', { time: clockTime(Date.parse(claim.expiresAt)) })}
           </p>
@@ -323,7 +331,7 @@ function Found({
                 startIcon="plus"
                 disabled={!online}
                 onClick={() => {
-                  setForm({ kind: 'new', phone: claim.phone });
+                  setForm({ kind: 'new', phone });
                 }}
               >
                 {text('verifyNew')}
@@ -365,7 +373,9 @@ function Found({
               startIcon="check"
               loading={busy}
               disabled={!present || !online}
-              onClick={onConfirm}
+              onClick={() => {
+                onConfirm(phone);
+              }}
             >
               {text('verifyConfirm')}
             </Button>

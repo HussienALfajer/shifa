@@ -29,6 +29,7 @@ import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { DetailChart } from '../patients/index.ts';
 import { type AppointmentRow, cardsOf } from './appointment-store.ts';
+import { forgetDay } from './moved-day.ts';
 import { isByPatient, replyLines } from './patient-answers.ts';
 import { deviceLabels } from './queue-facts.ts';
 
@@ -105,6 +106,7 @@ export async function applyChange(
   change: Change,
   requestId: string,
 ): Promise<AppointmentRow> {
+  await forgetDay(tx, id, change.set.startsAt);
   const [row] = await tx
     .update(appointment)
     .set({ ...change.set, updatedAt: NEXT_STAMP, updatedBy: scope.userId })
@@ -144,7 +146,8 @@ export const cancelColumns = (
   cancelledAt: NEXT_STAMP,
 });
 
-export const confirmColumns = (channel: ConfirmChannel) => ({
+/** `app`: the patient's own word (A-11b-04); a member records one of the others. */
+export const confirmColumns = (channel: ConfirmChannel | 'app') => ({
   status: 'confirmed' as const,
   confirmedChannel: channel,
 });

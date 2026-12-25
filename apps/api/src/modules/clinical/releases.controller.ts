@@ -1,7 +1,8 @@
 // The routes of what the clinic releases to the patient (spec A-11b criteria 21 to 24, 53 to 56, 70;
 // slice A-11b-03; the screen contract's `A11bRelease` and `A11bAppSettings` rows). A visit's releases
 // are read with its note; each change needs `clinical.release` and one's own work, which the service
-// checks in the record's branch.
+// checks in the record's branch. Of a doctor who cannot any more, the clinic's owner, known by the
+// settings' key, takes back alone (OD-293): it too is checked in the service.
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put } from '@nestjs/common';
 import {
   clinicalAttachmentRelease,
@@ -25,6 +26,7 @@ import {
   PermissionCheck,
   type Principal,
   type RequestScope,
+  RequireAnyPermission,
   RequirePermission,
 } from '../../access/index.ts';
 import { Contract } from '../../platform/contract/index.ts';
@@ -82,7 +84,7 @@ export class ReleasesController {
     return this.releases.send(this.#who(scope, principal), params.id, body, request.requestId);
   }
 
-  @RequirePermission('clinical.release')
+  @RequireAnyPermission('clinical.release', 'clinic.settings.manage')
   @Contract(clinicalSummaryWithdraw)
   @HttpCode(200)
   @Post('visits/:id/release/summary/withdraw')
@@ -96,7 +98,7 @@ export class ReleasesController {
     return this.releases.withdraw(this.#who(scope, principal), params.id, body, request.requestId);
   }
 
-  @RequirePermission('clinical.release')
+  @RequireAnyPermission('clinical.release', 'clinic.settings.manage')
   @Contract(clinicalDocumentRelease)
   @Put('documents/:id/release')
   setDocument(

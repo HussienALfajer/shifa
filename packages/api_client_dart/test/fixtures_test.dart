@@ -289,6 +289,13 @@ final _decoders = <String, Object Function(_Json)>{
   'MyAppointmentList': (json) => MyAppointmentList.fromJson(json).toJson(),
   'MyTurn': (json) => MyTurn.fromJson(json).toJson(),
   'OnlineRequestList': (json) => OnlineRequestList.fromJson(json).toJson(),
+  // A-11b-04: the people of an account, their charts, papers, health and inbox
+  'AccountPerson': (json) => AccountPerson.fromJson(json).toJson(),
+  'FoundChartList': (json) => FoundChartList.fromJson(json).toJson(),
+  'PaperDetail': (json) => PaperDetail.fromJson(json).toJson(),
+  'PersonHealth': (json) => PersonHealth.fromJson(json).toJson(),
+  'InboxList': (json) => InboxList.fromJson(json).toJson(),
+  'AccountRecoveryRead': (json) => AccountRecoveryRead.fromJson(json).toJson(),
   // A-12-02
   'Report': (json) => Report.fromJson(json).toJson(),
   'ReportRows': (json) => ReportRows.fromJson(json).toJson(),

@@ -2,7 +2,6 @@
 // 52, 60; ADR-0063; slice A-11a-04), as shifa_patient: the database shows this account's rows alone.
 // A person is saved with the booking that first named them; the same person typed again is the one
 // already there, so a family never fills with copies.
-import { createHash } from 'node:crypto';
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import {
   cleanPatientNamePart,
@@ -16,18 +15,30 @@ import { type PatientDb, patientAccount, patientConsent, patientPerson, type Tx 
 import { asc, eq, max } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { derivedId } from '../../platform/derived-id.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { birthOf, damascusToday } from '../patients/index.ts';
 import { PRIVACY_TEXT } from '../public-page/index.ts';
+import { type HealthRow, healthIn } from './health-rows.ts';
 
 /** The process's one PatientDb (createPatientDb() as shifa_patient, ADR-0063). */
 export const PATIENT_DB = Symbol('PATIENT_DB');
 
-type PersonRow = typeof patientPerson.$inferSelect;
+export type PersonRow = typeof patientPerson.$inferSelect;
 /** Whom a booking is for: `known` when the account has booked for them before. */
-export type BookedPerson = Omit<PersonRow, 'createdAt'> & { known: boolean };
+export type BookedPerson = Omit<PersonRow, 'createdAt' | 'version' | 'savedAt'> & {
+  known: boolean;
+};
+export type AccountHead = Omit<
+  PatientSession,
+  'family' | 'fileViewers' | 'sharedClinics' | 'devices'
+>;
 
-const personOf = (p: BookedPerson | PersonRow): Person => ({
+/** Ten people besides the holder. */
+export const isFamilyFull = (rows: readonly PersonRow[]): boolean =>
+  rows.filter((r) => r.relation !== 'self').length >= PATIENT_RULES.familyMax;
+
+export const personOf = (p: BookedPerson | PersonRow): Person => ({
   id: p.id,
   name: { given: p.givenName, father: p.fatherName, family: p.familyName },
   sex: p.sex,
@@ -37,20 +48,11 @@ const personOf = (p: BookedPerson | PersonRow): Person => ({
 });
 
 /** The person a booking names for the first time: the same id for the same booking, always. */
-function personIdOf(accountId: string, bookingId: string): string {
-  const hex = createHash('sha256').update(`person:${accountId}:${bookingId}`).digest('hex');
-  // Shaped as a version 8 UUID (RFC 9562: made by the application).
-  const variant = ((Number.parseInt(hex.slice(16, 17), 16) & 0x3) | 0x8).toString(16);
-  return [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    `8${hex.slice(13, 16)}`,
-    `${variant}${hex.slice(17, 20)}`,
-    hex.slice(20, 32),
-  ].join('-');
-}
+export const personIdOf = (accountId: string, commandId: string): string =>
+  derivedId(`person:${accountId}:${commandId}`);
 
-const personsIn = (tx: Tx) =>
+/** The people of the account of `tx`, the first named first. */
+export const personsIn = (tx: Tx): Promise<PersonRow[]> =>
   tx.select().from(patientPerson).orderBy(asc(patientPerson.createdAt), asc(patientPerson.id));
 
 @Injectable()
@@ -60,19 +62,27 @@ export class PatientAccounts {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  session(patient: PatientPrincipal): Promise<PatientSession> {
+  /** The account itself; what its clinics and devices add is the patient-app module's. */
+  session(patient: PatientPrincipal): Promise<AccountHead> {
     return this.db.withAccount(patient.accountId, async (tx) => ({
       phoneMasked: maskPhone(await phoneIn(tx, patient.accountId)),
-      persons: (await personsIn(tx)).map(personOf),
+      // Until it is restored it answers nothing else.
+      persons: patient.deletesOn === null ? (await personsIn(tx)).map(personOf) : [],
       consentVersion: await consentIn(tx),
       currentVersion: PRIVACY_TEXT.version,
       expiresAt: patient.expiresAt.toISOString(),
+      deletesOn: patient.deletesOn?.toISOString() ?? null,
     }));
   }
 
-  async persons(patient: PatientPrincipal): Promise<Person[]> {
-    const rows = await this.db.withAccount(patient.accountId, personsIn);
-    return rows.map(personOf);
+  /** The people of the account as they are kept, the first named first. */
+  persons(accountId: string): Promise<PersonRow[]> {
+    return this.db.withAccount(accountId, personsIn);
+  }
+
+  /** What the account says of a person's health; null while nobody answered. */
+  health(accountId: string, personId: string): Promise<HealthRow | null> {
+    return this.db.withAccount(accountId, (tx) => healthIn(tx, personId));
   }
 
   /** The account's own proven number: for the clinic's chart, never for an answer or a log. */
@@ -133,6 +143,7 @@ export class PatientAccounts {
       sex: person.sex,
       birthDate: birth.birthDate,
       birthDateEstimated: birth.estimated,
+      renamedAt: null,
       known: false,
     };
     const there = rows.find(
@@ -142,7 +153,7 @@ export class PatientAccounts {
         samePerson(r, typed),
     );
     if (there) return { ...there, known: true };
-    if (rows.length >= PATIENT_RULES.personsMax) {
+    if (typed.relation !== 'self' && isFamilyFull(rows)) {
       // Never a silent refusal of a booking: the reception takes it from here.
       throw ApiError.online('limit_reached', { bookingLimit: { kind: 'account', own: null } });
     }
@@ -182,7 +193,8 @@ const samePerson = (a: PersonRow, b: BookedPerson): boolean =>
     ? a.birthDate.slice(0, 4) === b.birthDate.slice(0, 4)
     : a.birthDate === b.birthDate);
 
-async function phoneIn(tx: Tx, accountId: string): Promise<string> {
+/** The proven number of the account of `tx`: for the clinic's chart, never for an answer or a log. */
+export async function phoneIn(tx: Tx, accountId: string): Promise<string> {
   const [row] = await tx
     .select({ phone: patientAccount.phoneE164 })
     .from(patientAccount)

@@ -45,7 +45,7 @@ const KEYS = {
   clinics: { apiKey: `clinics-api-${'k'.repeat(40)}`, hmacKey: `clinics-hmac-${'k'.repeat(40)}` },
 };
 
-export interface MessagingWorldOptions extends TeamWorldOptions {
+export interface MessagingWorldOptions extends Omit<TeamWorldOptions, 'patientApp'> {
   gateway?: WhatsAppOptions['gateway'];
   /** The push service and the app's accounts (A-09-03). */
   push?: WhatsAppOptions['push'];

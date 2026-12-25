@@ -8,7 +8,7 @@ import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { Sex } from './patient-card.ts';
 import { BirthDateInput, CalendarDate, NamePart } from './patient-input.ts';
-import { PhoneProof, PhoneProofParams, PhoneProofState } from './phone-verification.ts';
+import { PhoneProof, PhoneProofParams, PhoneProofState, ProofWay } from './phone-verification.ts';
 import { Hold } from './public-holds.ts';
 
 const Stamp = z.iso.datetime();
@@ -18,8 +18,8 @@ export const PATIENT_RULES = {
   sessionDays: 30,
   /** Wrong birth years before only «هذا الرقم جديد لي» and reception are left. */
   yearTries: 3,
-  /** People one account books for. */
-  personsMax: 20,
+  /** People one account books for, besides its holder (A-11b criterion 7). */
+  familyMax: 10,
 } as const;
 
 /** The holder's word for the person; the clinic's chart keeps its own relation. */
@@ -65,18 +65,41 @@ export const NewPerson = z
   .meta({ id: 'NewPerson' });
 export type NewPerson = z.infer<typeof NewPerson>;
 
+const Named = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
+/** The phone as it names itself, to be told apart in «أجهزتي». */
+export const SignInDevice = z
+  .strictObject({ model: Named(80), appVersion: Named(20) })
+  .meta({ id: 'SignInDevice' });
 /** `holdId`: the time that waits for the proof; left out on «مواعيدي». */
 export const PatientSignInRequest = z
   .strictObject({
     phone: z.string().min(1).max(32),
     holdId: z.uuid().optional(),
     privacyVersion: PrivacyVersion,
+    /** The app: it gets a token instead of a cookie, and is a device of «أجهزتي». */
+    client: z.literal('app').optional(),
+    device: SignInDevice.optional(),
+    /** «الدخول من الاستقبال»: no message; the proof waits for reception's code. */
+    way: ProofWay.optional(),
   })
   .meta({ id: 'PatientSignInRequest' });
 export type PatientSignInRequest = z.infer<typeof PatientSignInRequest>;
 
-/** `open`: the session is open on this device. `birth_year`: nothing is, until it is answered. */
-export const SignInNext = z.enum(['open', 'birth_year']).meta({ id: 'SignInNext' });
+/**
+ * `open`: the session is open on this device. `birth_year`: nothing is, until it is answered.
+ * `restore`: it is open, and answers nothing but restoring the account, which is being deleted.
+ */
+export const SignInNext = z.enum(['open', 'birth_year', 'restore']).meta({ id: 'SignInNext' });
+/** `stopped`: three names and years did not agree; not before tomorrow. */
+export const SignInIdentity = z
+  .enum(['waiting', 'expired', 'stopped'])
+  .meta({ id: 'SignInIdentity' });
 /** Whose birth year is asked: the holder's, or anyone's the account booked for when it has no holder. */
 export const BirthYearOf = z.enum(['holder', 'family']).meta({ id: 'BirthYearOf' });
 
@@ -89,6 +112,12 @@ export const PatientSignIn = z
     /** Only with `birth_year`; `attemptsLeft` 0: only a new holder or reception. */
     birthYearOf: BirthYearOf.nullable(),
     attemptsLeft: z.int().min(0).nullable(),
+    /** Reception's word after three wrong years (A-11b-04); null while none was asked for. */
+    identity: SignInIdentity.nullable(),
+    /** With `restore`: when the account goes. */
+    deletesOn: Stamp.nullable(),
+    /** The app's session, once, in the answer that opened it; null for a browser. */
+    token: z.string().nullable(),
     /** The time that waits; null without one. */
     hold: Hold.nullable(),
   })
@@ -118,12 +147,16 @@ export const PatientSession = z
     consentVersion: z.int().min(1).nullable(),
     currentVersion: z.int().min(1),
     expiresAt: Stamp,
+    /** Set while the account is being deleted: only restoring it answers. */
+    deletesOn: Stamp.nullable(),
+    /** A-11b-04, for «حسابي»: family besides the holder, who sees my file, clinics, devices. */
+    family: z.int().min(0),
+    fileViewers: z.int().min(0),
+    sharedClinics: z.int().min(0),
+    devices: z.int().min(0),
   })
   .meta({ id: 'PatientSession' });
 export type PatientSession = z.infer<typeof PatientSession>;
-
-export const PersonList = z.object({ items: z.array(Person) }).meta({ id: 'PersonList' });
-export type PersonList = z.infer<typeof PersonList>;
 
 export const PatientConsent = z
   .strictObject({ privacyVersion: PrivacyVersion })
@@ -187,12 +220,4 @@ export const patientConsentSave = defineContract({
   request: { body: PatientConsent },
   // 409 `privacy_changed`: another version is in force.
   responses: { 200: PatientSession, 409: ErrorEnvelope },
-});
-
-export const patientPersons = defineContract({
-  operationId: 'patientPersons',
-  method: 'GET',
-  path: '/patient/persons',
-  summary: 'The people this account books for',
-  responses: { 200: PersonList },
 });

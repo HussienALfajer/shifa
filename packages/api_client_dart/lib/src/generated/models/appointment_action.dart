@@ -47,7 +47,9 @@ enum AppointmentAction {
   @JsonValue('request_accepted')
   requestAccepted('request_accepted'),
   @JsonValue('move_requested')
-  moveRequested('move_requested');
+  moveRequested('move_requested'),
+  @JsonValue('arrival_undone')
+  arrivalUndone('arrival_undone');
 
   const AppointmentAction(this.json);
 

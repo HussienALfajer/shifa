@@ -12,23 +12,35 @@ export {
   tellCleared,
   tellDelay,
 } from './engine/delays.ts';
-export { MessageEngine } from './engine/engine.service.ts';
+export { MessageEngine, PUSH } from './engine/engine.service.ts';
 export { type InstallmentTold, installmentsTold } from './engine/installments.ts';
 export { eventsOn } from './engine/ledger.ts';
 export { pushReceipt } from './engine/outcome.ts';
 export {
+  type AppChartPhone,
   type AppDevice,
   INSTALLMENTS_PORT,
+  type InboxMessage,
   type InstallmentsPort,
   PATIENT_ANSWERS_PORT,
   PATIENT_APP_PORT,
   type PatientAnswersPort,
   type PatientAppPort,
+  PRIVATE_EVENTS,
   UNBOOKED_FOLLOW_UPS_PORT,
   type UnbookedFollowUpRow,
   type UnbookedFollowUpsPort,
 } from './engine/ports.ts';
-export type { PushOptions } from './engine/push.ts';
+export {
+  inboxLineId,
+  type PushAbout,
+  type PushMessage,
+  type PushOptions,
+  type PushOutcome,
+  type PushService,
+  type SilentPush,
+  type VisiblePush,
+} from './engine/push.ts';
 export { WhatsAppHealth } from './health.service.ts';
 export { auditedMessages, messageHistory } from './history/heads.ts';
 export { SendAgain } from './history/send-again.ts';

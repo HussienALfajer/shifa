@@ -11,6 +11,7 @@ import { VISIT_INVOICES_PORT } from '../billing/index.ts';
 import { type ClinicalContent, PUBLISHED_CONTENT } from '../clinical-lists/index.ts';
 import { UNBOOKED_FOLLOW_UPS_PORT } from '../messaging/index.ts';
 import { VISIT_CHANNELS_PORT } from '../realtime/index.ts';
+import { AppPapers } from './app-papers.ts';
 import { AttachmentViews } from './attachment-views.ts';
 import { AttachmentsController } from './attachments.controller.ts';
 import { AttachmentsService } from './attachments.service.ts';
@@ -58,6 +59,7 @@ import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
+import { ToldByPatient } from './told-by-patient.ts';
 import { UnbookedFollowUps } from './unbooked-follow-ups-port.ts';
 import { UnsignedService } from './unsigned.service.ts';
 import { VisitBundlesService } from './visit-bundles.service.ts';
@@ -78,7 +80,7 @@ export class ClinicalModule {
   /**
    * `identity`: the registered IdentityModule (CLOCK, ClinicalHashKey). `content`: the versions of
    * the platform's clinical lists, production's by default (tests add their own). `patientAppSince`:
-   * the day the patient app goes live; unset until A-11b-04, so nothing appears by itself.
+   * the day the patient app goes live; unset, nothing appears by itself.
    */
   static register({
     identity,
@@ -153,6 +155,8 @@ export class ClinicalModule {
         PatientAppSettingsService,
         IssueRelease,
         ReleasesService,
+        ToldByPatient,
+        AppPapers,
         { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },
@@ -166,7 +170,14 @@ export class ClinicalModule {
         { provide: VISIT_INVOICES_PORT, useClass: VisitInvoices },
         { provide: UNBOOKED_FOLLOW_UPS_PORT, useClass: UnbookedFollowUps },
       ],
-      exports: [VISIT_CHANNELS_PORT, FOLLOW_UP_PORT, VISIT_INVOICES_PORT, UNBOOKED_FOLLOW_UPS_PORT],
+      exports: [
+        VISIT_CHANNELS_PORT,
+        FOLLOW_UP_PORT,
+        VISIT_INVOICES_PORT,
+        UNBOOKED_FOLLOW_UPS_PORT,
+        ToldByPatient,
+        AppPapers,
+      ],
     };
   }
 }

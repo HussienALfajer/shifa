@@ -64,6 +64,7 @@ export function entryOf(state: DayState, id: string): Entry | null {
     type: { id: a.typeId, name: state.types.get(a.typeId)?.name ?? '' },
     slotStart: card?.occurrence.mode === 'queue' ? null : a.startsAt,
     arrivedAt: null,
+    arrivedBy: null,
     calledAt: null,
     inRoomSince: null,
     expectedAt: null,

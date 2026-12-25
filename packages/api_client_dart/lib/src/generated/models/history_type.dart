@@ -19,7 +19,9 @@ enum HistoryType {
   @JsonValue('social')
   social('social'),
   @JsonValue('pregnancy')
-  pregnancy('pregnancy');
+  pregnancy('pregnancy'),
+  @JsonValue('blood_group')
+  bloodGroup('blood_group');
 
   const HistoryType(this.json);
 

@@ -27,6 +27,7 @@ const FOLLOW_UP: Words = {
   '1m': 'بعد شهر',
   '3m': 'بعد ثلاثة أشهر',
 };
+const IN_PERSON_OR_APP: Words = { in_person: 'حضورياً', app: 'من التطبيق' };
 const SIGNING: Words = { hand: 'توقيع باليد', image: 'صورة التوقيع' };
 const REPORT_KIND: Words = {
   sick_leave: 'إجازة مرضية',
@@ -72,8 +73,9 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     unanswered: 'لم تُجب العيادة على الطلب في وقته',
     move_ended: 'انتهى طلب نقل موعد آخر',
   },
-  'appointment.confirmed_channel': { phone: 'هاتف', whatsapp: 'واتساب', in_person: 'حضورياً' },
+  'appointment.confirmed_channel': { phone: 'هاتف', whatsapp: 'واتساب', ...IN_PERSON_OR_APP },
   'appointment_event.kind': {
+    arrival_undone: 'أُلغي تسجيل وصوله',
     created: 'حُجز',
     rescheduled: 'نُقل إلى وقت آخر',
     confirmed: 'أُكّد',
@@ -169,6 +171,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
     social: 'عادات',
     pregnancy: 'حمل',
     no_known_allergy: 'لا حساسية معروفة',
+    blood_group: 'زمرة الدم',
   },
   'history_item.source': { clinic: 'العيادة', self_reported: 'قاله المريض' },
   'installment_call.result': {

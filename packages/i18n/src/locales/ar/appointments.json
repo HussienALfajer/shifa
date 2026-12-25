@@ -111,6 +111,7 @@
   "hRequestKept": "أُبقي الموعد بعد طلب الإلغاء · {actor}",
   "hUnclearReply": "رد غير محدد · واتساب",
   "hArrived": "حضر · {actor}",
+  "hArrivalUndone": "تراجع عن وصول سجّله المريض بنفسه · {actor}",
   "hCreated": "حُجز · {actor}",
   "hNoShow": "لم يحضر · {actor}",
   "hNoShowSystem": "لم يحضر · تلقائيًا بعد انتهاء الفترة",

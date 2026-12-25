@@ -25,7 +25,6 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ChartHashKey } from '../identity/index.ts';
-import { endLinks } from './account-links.ts';
 import { birthOf, damascusToday } from './birth.ts';
 import { audit, EDITABLE, type Editable, editOf } from './chart-input.ts';
 import {
@@ -47,6 +46,7 @@ import { acknowledgedCandidates } from './duplicates.ts';
 import { relationOn, restoredRelation } from './family.ts';
 import { loadFields, purgeExpired } from './fields/field-store.ts';
 import { planFieldValues, writeFieldValues } from './fields/field-values.ts';
+import { identityChanged, linkTriesOver, phonesChanged } from './link-changes.ts';
 import { namesChanged, writeNameKey } from './name-keys.ts';
 import { chartViewRow, writeChartView } from './reads.ts';
 import { assertReplay, registerChart, savedQuery } from './register.ts';
@@ -192,7 +192,16 @@ export class PatientsService {
           .returning();
         if (!row) throw new NotFoundException();
         if (namesChanged(current, next)) await writeNameKey(tx, row);
-        if (row.contactPhone !== current.contactPhone) await endLinks(tx, id, at);
+        const actor = { scope, requestId, now: at };
+        await identityChanged(tx, actor, current, row);
+        if (row.contactPhone !== current.contactPhone || row.secondPhone !== current.secondPhone) {
+          const { key } = this.hashKey;
+          await phonesChanged(tx, actor, { id, before: current, after: row, key });
+        }
+        // What somebody typed is compared with the chart as it is now.
+        if (changed.some((key) => key === 'birthDate' || key === 'sex' || key === 'contactPhone')) {
+          await linkTriesOver(tx, id);
+        }
         if (changed.length > 0 || written.length > 0) {
           await audit(tx, scope, 'patient.edited', id, requestId, {
             ...Object.fromEntries(changed.map((key) => [key, true])),

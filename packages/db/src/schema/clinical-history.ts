@@ -41,6 +41,8 @@ export const HISTORY_ITEM_TYPES = [
   'social',
   'pregnancy',
   'no_known_allergy',
+  // A-11b-04: told by the patient in the app, or written at the clinic
+  'blood_group',
 ] as const;
 export type HistoryItemTypeName = (typeof HISTORY_ITEM_TYPES)[number];
 export const HISTORY_SOURCES = ['clinic', 'self_reported'] as const;

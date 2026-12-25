@@ -53,6 +53,23 @@ export async function patientClinics(tx: Tx): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+/** The clinics with an active chart on the signed-in account's proven number: ids only. */
+export async function chartsOnMyPhone(tx: Tx): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select tenant_id::text as id from charts_on_my_phone() order by 1`,
+  );
+  return rows.map((r) => r.id);
+}
+
+/** Every clinic that holds a row with the account's id, an ended link's too (`withAuth()`): its erasing. */
+export async function clinicsOfAccount(tx: Tx, accountId: string): Promise<string[]> {
+  assertUuid('accountId', accountId);
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`select tenant_id::text as id from clinics_of_account(${accountId}::uuid) order by 1`,
+  );
+  return rows.map((r) => r.id);
+}
+
 /** How many bookings to come these accounts have in all clinics; asked in a clinic's transaction. */
 export async function accountActiveBookings(
   tx: Tx,
@@ -65,6 +82,17 @@ export async function accountActiveBookings(
           from unnest(${`{${accountIds.join(',')}}`}::uuid[]) as a(id)`,
   );
   return rows[0]?.n ?? 0;
+}
+
+/** Up to `batch` clinics with app news to send, or somebody to tell when to leave. */
+export async function clinicsWithAppNews(db: ShifaDb, now: Date, batch: number): Promise<string[]> {
+  const { rows } = await withoutContext(db, (tx) =>
+    tx.execute<{ tenant_id: string }>(
+      sql`select tenant_id::text as tenant_id
+            from app_clinics_due(${now.toISOString()}::timestamptz, ${batch}::integer)`,
+    ),
+  );
+  return rows.map((r) => r.tenant_id);
 }
 
 /** Up to `batch` clinics with a request nobody answered in time. */

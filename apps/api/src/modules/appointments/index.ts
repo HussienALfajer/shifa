@@ -49,6 +49,7 @@ export {
   applyChange,
   assertFresh,
   cancelColumns,
+  confirmColumns,
   lastEventOf,
   lockAppointment,
   namesByMember,

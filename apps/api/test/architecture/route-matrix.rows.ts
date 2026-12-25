@@ -189,6 +189,8 @@ export const CLINIC_ROWS: Matrix = {
   },
   'POST /appointments/:id/arrive': deskWrite,
   'POST /appointments/:id/no-show': deskWrite,
+  // A-11b-04: the matrix's patient recorded no arrival (409 `not_self_recorded` once access passed)
+  'POST /appointments/:id/undo-arrival': deskWrite,
   // A-05-03: «طارئ» and a move (queue.manage, as arrival: the matrix's appointment is booked, not
   // waiting: 409 `invalid_transition` once access passed); the queue settings (queue.setup.manage:
   // the owner; a doctor's save names no doctor of the branch: 404; the branch's saves once: 200).

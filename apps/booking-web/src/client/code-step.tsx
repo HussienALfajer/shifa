@@ -10,6 +10,7 @@ import { phoneIn } from '../lib/say.ts';
 import { Card, LinkButton } from '../ui/bits.tsx';
 import { type Answer, call, deviceTime } from './call.ts';
 import { CAPTION, CallUs, codeWords, StepActs, Title } from './look.tsx';
+import { Restoring } from './restoring.tsx';
 import { text, timeOf } from './when.ts';
 
 const POLL = 3000;
@@ -40,7 +41,8 @@ function useSignIn(id: string, onRead: (read: PatientSignIn) => Promise<boolean>
   const [read, setRead] = useState<PatientSignIn | null>(null);
   const [gone, setGone] = useState(false);
   const settled = useEffectEvent((next: PatientSignIn) => onRead(next));
-  const over = gone || read?.state === 'expired' || read?.next === 'birth_year';
+  const asks = read?.next === 'birth_year' || read?.next === 'restore';
+  const over = gone || read?.state === 'expired' || asks;
   useEffect(() => {
     if (over) return;
     let left = false;
@@ -92,6 +94,10 @@ export function Proving(props: ProvingProps) {
   }, [proof.id]);
   if (read?.next === 'birth_year') {
     return <BirthYear id={proof.id} read={read} {...props} onRead={setRead} />;
+  }
+  if (read?.next === 'restore') {
+    const { deletesOn } = read;
+    return <Restoring {...{ deletesOn, zone: props.zone, onOpen, onBack: onChangeNumber }} />;
   }
   const state = gone || proof.code === null ? 'expired' : (read?.state ?? 'waiting');
   const again = state === 'wrong_sender' || state === 'expired';
@@ -235,8 +241,10 @@ function BirthYear({
       `/patient/sign-in/${id}/birth-year`,
       body,
     );
-    if (answer.kind === 'ok') setLost(!(await onOpen()));
-    else if (answer.kind === 'lost') setLost(true);
+    if (answer.kind === 'ok') {
+      if (answer.data.next === 'restore') onRead(answer.data);
+      else setLost(!(await onOpen()));
+    } else if (answer.kind === 'lost') setLost(true);
     else if (answer.error.code === 'year_wrong') {
       const attemptsLeft = answer.error.attemptsLeft ?? 0;
       setError(text('birthWrong', { count: attemptsLeft }));

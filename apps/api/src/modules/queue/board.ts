@@ -165,6 +165,7 @@ export async function buildBoard(tx: Tx, day: Day): Promise<Board> {
       // A walk-in holds no slot (OD-174); a queue booking has its number instead.
       slotStart: r.queueNumber === null && r.source !== 'walk_in' ? r.startsAt.toISOString() : null,
       arrivedAt: iso(entry?.arrivedAt),
+      arrivedBy: entry?.arrivedAt ? (entry.arrivedBy ?? 'staff') : null,
       calledAt: null,
       inRoomSince: null,
       expectedAt: null,

@@ -49,7 +49,11 @@ export const QUEUE_COMMAND_KINDS = [
   'reopen',
   'delay',
   'room',
+  // A-11b-04: reception takes back an arrival the patient recorded
+  'undo_arrival',
 ] as const;
+/** A-11b-04 (criteria 18, 73): who recorded the arrival. */
+export const ARRIVED_BY = ['staff', 'patient'] as const;
 /** A doctor × branch's walk-in rule (criterion 5; A-05-03). */
 export const WALK_IN_RULES = ['every_n', 'arrival'] as const;
 /** The anchor of a place at the top of the waiting (`manual_after`, `placed_after`). */
@@ -127,6 +131,10 @@ export const queueEntry = pgTable(
     queueId: uuid('queue_id').notNull(),
     ticketNumber: integer('ticket_number'),
     arrivedAt: at('arrived_at'),
+    /** A-11b-04: null for arrivals of before it, which the staff recorded. */
+    arrivedBy: text('arrived_by').$type<(typeof ARRIVED_BY)[number]>(),
+    /** Reception did not find who recorded the arrival: only reception records it again. */
+    arrivalUndoneAt: at('arrival_undone_at'),
     /** A-05-03: a manual place, kept until the patient leaves waiting. */
     manualPosition: integer('manual_position'),
     emergencyReason: text('emergency_reason').$type<(typeof EMERGENCY_REASONS)[number]>(),
@@ -182,6 +190,10 @@ export const queueEntry = pgTable(
       .on(t.tenantId, t.queueId, t.ticketNumber)
       .where(sql`${t.ticketNumber} is not null`),
     index('queue_entry_tenant_id_queue_id_idx').on(t.tenantId, t.queueId),
+    check(
+      'queue_entry_arrived_by_check',
+      sql`${t.arrivedBy} is null or ${t.arrivedBy} in (${sql.raw(keys(ARRIVED_BY))})`,
+    ),
     check(
       'queue_entry_ticket_number_check',
       sql`${t.ticketNumber} is null or ${t.ticketNumber} >= 1`,

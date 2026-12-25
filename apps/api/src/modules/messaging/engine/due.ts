@@ -5,14 +5,16 @@
 // the message was planned. Nothing is sent here: the gateway is called after the commit, and asks
 // once more (`stillToSend`), as other work of the clinic may have gone before it.
 import { message, messageAttempt, type TaskReason, type Tx, tenant } from '@shifa/db';
-import { and, asc, desc, eq, inArray, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, lte } from 'drizzle-orm';
 import type { SessionRow } from '../session-store.ts';
+import { aboutOf, inboxFirst, triedInApp } from './app-first.ts';
 import { zonesOf } from './appointments.ts';
 import { type Carrier, carrierOf, lateReason, refusalOf, wordsOf } from './carrier.ts';
-import { type ChartFacts, chartFacts, textFacts, textOf } from './content.ts';
+import { type ChartFacts, chartFacts, chartPhones, textFacts, textOf } from './content.ts';
 import { fullPhones, sentLastHour } from './counts.ts';
 import { drop, type MessageRow, toTasks } from './ledger.ts';
-import type { AppDevice, PatientAppPort, TruthPorts } from './ports.ts';
+import { type AppDevice, heardBy, type PatientAppPort, type TruthPorts } from './ports.ts';
+import type { PushAbout } from './push.ts';
 import { HOURLY_CAP, isQuiet, postponed } from './timing.ts';
 import { sortTruth } from './truth.ts';
 
@@ -34,7 +36,7 @@ export type Claimed = {
   attemptId: string;
   phoneE164: string;
   text: string;
-} & ({ channel: 'whatsapp' } | { channel: 'push'; devices: AppDevice[] });
+} & ({ channel: 'whatsapp' } | { channel: 'push'; devices: AppDevice[]; about: PushAbout });
 
 export interface Look {
   claimed: Claimed[];
@@ -79,9 +81,9 @@ export async function lookAt(
   );
   const phones = [...charts.values()].map((c) => c.phone);
   const words = await wordsOf(tx, phones, carrier.session?.numberE164 ?? null);
-  const accounts = await ports.app.devices(tx, phones);
+  const accounts = await ports.app.devices(tx, chartPhones(charts), now);
   const tried = await triedInApp(tx, live, accounts.size > 0);
-  await inboxFirst(tx, tenantId, { live, charts, accounts, tried, carrier, app: ports.app }, now);
+  await inboxFirst(tx, tenantId, { live, charts, accounts, tried, app: ports.app }, now);
 
   const tasks: { row: MessageRow; reason: TaskReason }[] = [];
   const pushes: Ready[] = [];
@@ -94,7 +96,7 @@ export async function lookAt(
       tasks.push({ row, reason: lateReason(refusal) });
       continue;
     }
-    const of = ports.pushOn ? (accounts.get(chart.phone) ?? []) : [];
+    const of = ports.pushOn ? heardBy(accounts, row.patientId, row.event) : [];
     const zone = zones.get(row.branchId) ?? 'UTC';
     const push = of.length > 0 && !tried.has(`push:${row.id}`);
     // Nothing leaves in the quiet hours; what a member must do shows at once.
@@ -154,61 +156,6 @@ async function nextToSend(
   return sends.filter((s) => !full.has(s.chart.phone)).slice(0, 1);
 }
 
-/** `inbox:<id>` and `push:<id>` of the messages the app already has. */
-async function triedInApp(
-  tx: Tx,
-  rows: readonly MessageRow[],
-  anyAccount: boolean,
-): Promise<ReadonlySet<string>> {
-  if (!anyAccount || rows.length === 0) return new Set();
-  const found = await tx
-    .select({ id: messageAttempt.messageId, channel: messageAttempt.channel })
-    .from(messageAttempt)
-    .where(
-      and(
-        inArray(
-          messageAttempt.messageId,
-          rows.map((r) => r.id),
-        ),
-        inArray(messageAttempt.channel, ['inbox', 'push']),
-      ),
-    );
-  return new Set(found.map((f) => `${f.channel}:${f.id}`));
-}
-
-/** The app's inbox has every message of its account before any other channel is tried (ADR-0038). */
-async function inboxFirst(
-  tx: Tx,
-  tenantId: string,
-  of: {
-    live: readonly MessageRow[];
-    charts: ReadonlyMap<string, ChartFacts>;
-    accounts: ReadonlyMap<string, AppDevice[]>;
-    tried: ReadonlySet<string>;
-    carrier: Carrier;
-    app: PatientAppPort;
-  },
-  now: Date,
-): Promise<void> {
-  const phoneOf = (row: MessageRow) => of.charts.get(row.patientId)?.phone ?? '';
-  const rows = of.live.filter((r) => of.accounts.has(phoneOf(r)) && !of.tried.has(`inbox:${r.id}`));
-  if (rows.length === 0) return;
-  const facts = await textFacts(tx, tenantId, rows, of.carrier.session?.numberE164 ?? null);
-  for (const row of rows) {
-    const { text } = textOf(row, facts, now);
-    const { id: messageId, event } = row;
-    if (!(await of.app.inbox(tx, { phoneE164: phoneOf(row), messageId, event, text }))) continue;
-    await tx.insert(messageAttempt).values({
-      tenantId,
-      messageId,
-      channel: 'inbox',
-      state: 'sent',
-      startedAt: now,
-      sentAt: now,
-    });
-  }
-}
-
 async function claimAll(
   tx: Tx,
   tenantId: string,
@@ -252,7 +199,11 @@ async function claimAll(
       .returning({ id: messageAttempt.id });
     if (!attempt) throw new Error('message attempt not written');
     const base = { row, attemptId: attempt.id, phoneE164: chart.phone, text };
-    claimed.push(channel === 'push' ? { ...base, channel, devices } : { ...base, channel });
+    claimed.push(
+      channel === 'push'
+        ? { ...base, channel, devices, about: await aboutOf(tx, row) }
+        : { ...base, channel },
+    );
   }
   return claimed;
 }

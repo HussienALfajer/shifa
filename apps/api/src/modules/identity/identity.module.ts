@@ -8,11 +8,13 @@ import { AccountService } from './account.service.ts';
 import { BetterAuthAdapter } from './better-auth.adapter.ts';
 import { createShifaAuth } from './better-auth.ts';
 import { ChartHashKey } from './chart-hash-key.ts';
+import { CheckInCodes } from './check-in-codes.ts';
 import { ClinicalHashKey } from './clinical-hash-key.ts';
 import { DeviceKeys } from './device-key.ts';
 import { DoctorClinics } from './doctor-clinics.ts';
 import { IdentityController } from './identity.controller.ts';
 import { IdentityAudit } from './identity-audit.ts';
+import { IdentityClaims } from './identity-claims.ts';
 import { IdentityProof } from './identity-proof.ts';
 import { InvitationsController } from './invitations.controller.ts';
 import { InvitationsService } from './invitations.service.ts';
@@ -130,10 +132,14 @@ export class IdentityModule implements OnApplicationShutdown {
         ChartHashKey,
         // A-07-02: the clinical commands' replay hash
         ClinicalHashKey,
+        // A-11b-04: the code of the day on a branch's waiting-room screen
+        CheckInCodes,
         // A-09-02: phones proven by WhatsApp or at reception, and what they open
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,
+        // A-11b-04: whose a patient's account is, by an identity paper
+        IdentityClaims,
         PasswordResets,
       ],
       exports: [
@@ -144,6 +150,7 @@ export class IdentityModule implements OnApplicationShutdown {
         PlatformNumber,
         PhoneProofs,
         PhoneClaims,
+        IdentityClaims,
         BetterAuthAdapter,
         OwnerAccounts,
         MemberAccounts,
@@ -153,6 +160,7 @@ export class IdentityModule implements OnApplicationShutdown {
         TicketLinks,
         ChartHashKey,
         ClinicalHashKey,
+        CheckInCodes,
         CLOCK,
       ],
     };

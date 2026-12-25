@@ -18,6 +18,7 @@ part 'booking_review.g.dart';
 class BookingReview {
   const BookingReview({
     required this.arriveBefore,
+    required this.askShareHealth,
     required this.branch,
     required this.bring,
     required this.changeUntil,
@@ -37,6 +38,7 @@ class BookingReview {
 
   @JsonKey(includeIfNull: true)
   final DateTime? arriveBefore;
+  final bool askShareHealth;
   final BookingBranch branch;
   @JsonKey(includeIfNull: true)
   final String? bring;

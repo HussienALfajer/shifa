@@ -43,10 +43,10 @@ import {
 } from '../patients/index.ts';
 import { bookingType, branchDoctors, todayIn } from '../scheduling/index.ts';
 import { assertDevice, assertManage, type Reach, viewReach, type Who } from './access.ts';
+import { placeOnArrival } from './arrivals.ts';
 import { walkInTiming } from './call-facts.ts';
 import { answerOf } from './command.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow, occurrencesOn } from './day.ts';
-import { placeOnArrival } from './moves.service.ts';
 import { bumpOccurrence, claimCommand, sessionDevice, writeArrival } from './queue-store.ts';
 import { buildTicket, mintTicket } from './tickets.ts';
 import { walkInPlace } from './walk-in-place.ts';
@@ -200,7 +200,7 @@ export class WalkInsService {
     // The doctor treats the chart now, as a booking makes it (A-03 criterion 10; review N5).
     await joinTreatingDoctor(tx, who.scope, patient.id, body.doctorMemberId, requestId);
     const manageReach = await assertManage(tx, who, body.branchId, body.doctorMemberId, patient.id);
-    const { rule } = await bumpOccurrence(tx, who.scope.tenantId, o);
+    const { rule } = await bumpOccurrence(tx, actor, o);
     const number =
       o.mode === 'queue'
         ? await takeNumber(tx, who.scope.tenantId, o.memberId, o.branchId, o.date, o.shiftStart)
