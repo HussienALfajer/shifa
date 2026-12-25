@@ -5,7 +5,6 @@
   "offlineMine": "هذه آخر نسخة وصلت في {time}. التغيير يحتاج اتصالًا.",
   "offlineMineFirst": "نكمل حين يعود الاتصال.",
   "errorBodyPhone": "لم يصل الرد من الخادم. أعد المحاولة بعد قليل، أو اتصل بالعيادة على {phone}.",
-  "stepOf": "الخطوة {step} من 4: {name}",
   "stepTime": "الموعد",
   "stepWho": "لمن الموعد",
   "stepPhone": "هاتفك",

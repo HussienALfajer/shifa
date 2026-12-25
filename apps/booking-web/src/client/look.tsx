@@ -273,6 +273,7 @@ export function PageFailed({ phone, onRetry }: { phone: string | null; onRetry: 
   return (
     <EmptyState
       icon="warning"
+      headingLevel={1}
       title={text('errorTitle')}
       description={
         phone === null ? text('errorBody') : text('errorBodyPhone', { phone: phoneIn(phone) })

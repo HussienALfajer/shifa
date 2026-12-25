@@ -1,30 +1,16 @@
 // Slice A-11a-03: the built site against a stand-in API, read as HTML with no script run (spec A-11a
 // criterion 12): each state of the approved drawings, the statuses a search engine goes by, the
 // way from an old address, and what the site lets through to the API.
-import { type ChildProcess, spawn } from 'node:child_process';
 import { request } from 'node:http';
-import { connect, createServer } from 'node:net';
-import { join } from 'node:path';
+import { connect } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CLINIC, type FakeApi, NAMES, startFakeApi } from './fake-api.ts';
+import { newWorld } from './fake-patient.ts';
+import { SITE, type Site, startSite } from './serve.ts';
 
-const APP = join(import.meta.dirname, '..');
-const DIST = '.next/test';
-const SITE = 'shifa.invalid';
 let api: FakeApi;
-let server: ChildProcess;
+let site: Site;
 let port = 0;
-
-const freePort = () =>
-  new Promise<number>((resolve) => {
-    const probe = createServer();
-    probe.listen(0, '127.0.0.1', () => {
-      const found = (probe.address() as { port: number }).port;
-      probe.close(() => {
-        resolve(found);
-      });
-    });
-  });
 
 interface Answer {
   status: number;
@@ -34,8 +20,15 @@ interface Answer {
   words: string;
 }
 
+interface Asking {
+  method?: string;
+  agent?: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
 /** fetch() does not let a test name the host. */
-function get(host: string, path = '/', more: { method?: string; agent?: string } = {}) {
+function get(host: string, path = '/', more: Asking = {}) {
   return new Promise<Answer>((resolve, reject) => {
     const sent = request(
       {
@@ -43,7 +36,7 @@ function get(host: string, path = '/', more: { method?: string; agent?: string }
         port,
         path,
         method: more.method ?? 'GET',
-        headers: { host, 'user-agent': more.agent ?? 'test', cookie: 'left=over' },
+        headers: { host, 'user-agent': more.agent ?? 'test', cookie: 'left=over', ...more.headers },
       },
       (response) => {
         let html = '';
@@ -62,49 +55,20 @@ function get(host: string, path = '/', more: { method?: string; agent?: string }
       },
     );
     sent.on('error', reject);
-    sent.end();
+    sent.end(more.body);
   });
 }
 const clinic = (address: string, path?: string, agent?: string) =>
   get(`${address}.${SITE}`, path, agent === undefined ? {} : { agent });
 
-const run = (script: string, env: Record<string, string> = {}) =>
-  spawn(process.execPath, [script], {
-    cwd: APP,
-    env: { ...process.env, SHIFA_SITE_DIST: DIST, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
 beforeAll(async () => {
-  const build = run('scripts/build.mjs');
-  let log = '';
-  build.stdout.on('data', (d) => (log += String(d)));
-  build.stderr.on('data', (d) => (log += String(d)));
-  const code = await new Promise((resolve) => build.on('close', resolve));
-  if (code !== 0) throw new Error(`next build failed:\n${log}`);
   api = await startFakeApi();
-  port = await freePort();
-  // The folder the image holds, not `next start`.
-  server = run(`${DIST}/standalone/apps/booking-web/server.js`, {
-    PORT: String(port),
-    // The image's value; with 127.0.0.1 Next takes its own rewrites for another server's.
-    HOSTNAME: '0.0.0.0',
-    BOOKING_WEB_URL: `https://${SITE}`,
-    SHIFA_API_URL: api.url,
-  });
-  for (let i = 0; i < 100; i++) {
-    const up = await get(SITE, '/robots.txt').then(
-      (a) => a.status === 200,
-      () => false,
-    );
-    if (up) return;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error('the site did not start');
-}, 180_000);
+  site = await startSite(api.url);
+  port = site.port;
+});
 
 afterAll(async () => {
-  server.kill();
+  site.close();
   await api.close();
 });
 
@@ -262,13 +226,13 @@ describe('addresses', () => {
 });
 
 describe('the doctor’s page', () => {
-  it('shows the nearest days, three times each, and calls to book', async () => {
+  it('shows the nearest days, three times each, and books', async () => {
     const { words, html } = await clinic('yasmin', '/dr-2');
     expect(words).toContain(`د. ${NAMES[1]}`);
     expect(words).toContain('09:15 09:30 10:00');
     expect(words).not.toContain('10:15');
     expect(words).toContain('السعر النهائي في العيادة بعد الفحص.');
-    expect(html).toMatch(/<a href="tel:\+963\d+"[^>]*>(?:(?!<\/a>)[\s\S])*احجز موعدًا/);
+    expect(html).toMatch(/<a href="\/dr-2\/book\?branch=b-1"[^>]*>(?:(?!<\/a>)[\s\S])*احجز موعدًا/);
   });
 
   it('shows today’s number (state `queue`)', async () => {
@@ -385,5 +349,83 @@ describe('what reaches the API', () => {
         'GET /public/map/tiles/2/2/2',
       ]);
     }
+  });
+});
+
+describe('what a patient’s browser may ask (slice A-11a-05)', () => {
+  const HOLD = '00000000-0000-4000-8000-000000000050';
+  const JSON_TYPE = { 'content-type': 'application/json' };
+  const post = (
+    path: string,
+    body: string,
+    headers: Record<string, string> = {},
+    host = 'yasmin',
+  ) =>
+    get(`${host}.${SITE}`, `/api${path}`, {
+      method: 'POST',
+      body,
+      headers: { ...JSON_TYPE, ...headers },
+    });
+
+  it('carries the patient’s two cookies both ways, and no other', async () => {
+    api.world = newWorld();
+    const cookie = 'theme=dark; __Host-shifa.patient=a; shifa.session=staff; __Host-shifa.proof=b';
+    const made = await post('/public/holds', '{"startsAt":"2026-12-26T06:30:00.000Z"}', { cookie });
+    expect(made.status).toBe(201);
+    expect(api.world.asked[0]?.cookie).toBe('__Host-shifa.patient=a; __Host-shifa.proof=b');
+    expect(made.headers['set-cookie']).toEqual([
+      '__Host-shifa.proof=device; Path=/; Secure; HttpOnly; SameSite=Lax',
+    ]);
+    expect(made.headers['cache-control']).toBe('no-store');
+  });
+
+  it('refuses another site’s page, a large body and a body that is not JSON', async () => {
+    api.world = newWorld();
+    const path = '/patient/bookings';
+    expect((await post(path, '{}', { origin: 'https://other.invalid' })).status).toBe(403);
+    expect((await post(path, '{}', { origin: 'null' })).status).toBe(403);
+    expect((await post(path, JSON.stringify({ a: 'x'.repeat(9000) }))).status).toBe(413);
+    expect((await post(path, 'a=1', { 'content-type': 'text/plain' })).status).toBe(415);
+    expect(api.world.asked).toEqual([]);
+    const own = await post('/public/holds', '{}', { origin: `https://yasmin.${SITE}` });
+    expect(own.status).toBe(201);
+  });
+
+  it('reads the appointments of this address’s clinic, whatever the query says', async () => {
+    api.seen.length = 0;
+    await clinic('yasmin', '/api/patient/appointments?address=other&cursor=c1&more=1');
+    expect(api.seen.map((s) => s.line)).toEqual([
+      'GET /patient/appointments?cursor=c1&address=yasmin',
+    ]);
+  });
+
+  it('serves no other route, method or address', async () => {
+    api.seen.length = 0;
+    for (const path of [
+      '/patient/persons',
+      '/patient/consent',
+      '/patient/bookings',
+      '/patient/appointments/1',
+      '/patient/sign-in',
+      `/public/holds/${HOLD}/extend`,
+    ]) {
+      expect((await clinic('yasmin', `/api${path}`)).status, path).toBe(404);
+    }
+    expect((await get(SITE, '/api/patient/session')).status).toBe(404);
+    expect((await get('other.invalid', '/api/patient/session')).status).toBe(404);
+    expect(api.seen).toEqual([]);
+  });
+
+  it('keeps the booking and «مواعيدي» out of the search engines', async () => {
+    for (const path of ['/dr-2/book?branch=b-1', '/my']) {
+      const { status, html, words } = await clinic('yasmin', path);
+      expect(status, path).toBe(200);
+      expect(html, path).toMatch(/<meta name="robots" content="noindex/);
+      // Without scripts there is the phone.
+      expect(words, path).toMatch(/اتصل|هاتف/);
+    }
+    // What was booked stays there while the page is stopped.
+    expect((await clinic('stopped', '/my')).status).toBe(200);
+    expect((await clinic('stopped')).html).toContain('href="/my"');
   });
 });

@@ -124,17 +124,19 @@ function Row({
   return (
     <div className="site-review grid items-baseline gap-3 border-t border-border-default py-3 text-data leading-body first:border-t-0 first:pt-0">
       <dt className="text-text-muted">{label}</dt>
-      <dd className="m-0 flex min-w-0 flex-col items-start">
-        <b className="font-semibold break-words">{value}</b>
-        {note !== undefined && note !== '' && (
-          <small className="text-caption leading-body text-text-muted">{note}</small>
+      <dd className="m-0 flex min-w-0 items-start justify-between gap-3">
+        <span className="flex min-w-0 flex-col items-start">
+          <b className="font-semibold break-words">{value}</b>
+          {note !== undefined && note !== '' && (
+            <small className="text-caption leading-body text-text-muted">{note}</small>
+          )}
+        </span>
+        {onChange && (
+          <Button variant="ghost" size="sm" aria-label={changeLabel} onClick={onChange}>
+            {text('change')}
+          </Button>
         )}
       </dd>
-      {onChange && (
-        <Button variant="ghost" size="sm" aria-label={changeLabel} onClick={onChange}>
-          {text('change')}
-        </Button>
-      )}
     </div>
   );
 }

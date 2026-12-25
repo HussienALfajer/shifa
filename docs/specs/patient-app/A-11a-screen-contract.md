@@ -53,7 +53,7 @@ The rules of [A-08's contract](../clinical/A-08-screen-contract.md) hold unchang
 | Screen · state | Route | Request fields | Response fields → what they drive | Errors and statuses → screen behaviour | Access | Owner |
 |---|---|---|---|---|---|---|
 | Types (`A11Book` `type`) | `GET /public/clinics/:address/doctors/:slug/types` (new) | `branch` | `items[]` (`id`, `name`, `minutes`, `hint` `first`/`follow_up` or null, `fee`, `bring`); the types offered online only | | public | A-11a-02 |
-| Days and times (`time`, `noTimes`) | `GET /public/clinics/:address/doctors/:slug/free-time` (new) | `branch`, `typeId`, `from`, `days` (≤ 14) | `timeZone`, `days[]` (`date`, `times[]`, `queues[]`, `closed`), `nearest`, `searchedUntil`; A-04's function under the rules of 14 | 409 `online_off` → «الحجز بالهاتف» | public | A-11a-02 |
+| Days and times (`time`, `noTimes`) | `GET /public/clinics/:address/doctors/:slug/free-time` (new) | `branch`, `typeId`, `from`, `days` (≤ 14) | `timeZone`, `days[]` (`date`, `times[]`, `queues[]`, `closed`), `nearest`, `searchedUntil`, `needsApproval` (A-11a-05: a move says before it is sent that the clinic answers first); A-04's function under the rules of 14 | 409 `online_off` → «الحجز بالهاتف» | public | A-11a-02 |
 | A number (`number`) | the same read | | `days[].queues[]`, one per shift occurrence as A-04 names it (`date`, `shiftId`): `now`, `nextNumber`, `expectedAt`, `openUntil`, or `full` with `opensAt`; a day may hold times in one shift and numbers in another | | public | A-11a-02 |
 
 ## Contract: booking (`A11Book`)

@@ -66,7 +66,7 @@ export function BookApp({ shop }: { shop: Shop }) {
   const { step, name } = PLACES[draft.step];
   return (
     <Shell online={online}>
-      <BookingSteps step={step} label={text('stepOf', { step, name: text(name) })} />
+      <BookingSteps step={step} label={text(name)} />
       <Held booking={booking} />
       <Current booking={booking} />
     </Shell>

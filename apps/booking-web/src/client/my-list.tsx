@@ -70,7 +70,10 @@ export function MyList({ session, listed: { list }, onMore, onSignOut }: MyListP
             return (
               <a key={a.id} href={`#${a.id}`} className={cn(CARD, PRESS, 'no-underline')}>
                 <Words of={a} />
-                <Badge tone={badge.tone} icon={badge.icon}>
+                <Badge
+                  tone={badge.tone}
+                  {...(badge.icon === undefined ? {} : { icon: badge.icon })}
+                >
                   {badge.label}
                 </Badge>
               </a>

@@ -7,14 +7,15 @@ import { fullWhen, text, untilWhen, whenOf } from './when.ts';
 
 export interface Standing {
   tone: NonNullable<BadgeProps['tone']>;
-  icon: IconName;
+  /** Only of a neutral one: a status tone carries its own. */
+  icon?: IconName;
   label: string;
 }
-const badge = (tone: Standing['tone'], icon: IconName, key: Parameters<typeof text>[0]) => ({
-  tone,
-  icon,
-  label: text(key),
-});
+const badge = (
+  tone: Standing['tone'],
+  key: Parameters<typeof text>[0],
+  icon?: IconName,
+): Standing => ({ tone, label: text(key), ...(icon === undefined ? {} : { icon }) });
 
 /** So few before it that the way there begins. */
 const NEAR = 3;
@@ -22,18 +23,18 @@ const NEAR = 3;
 export function badgeOf({ state }: MyAppointment, turn: MyTurn | null = null): Standing {
   switch (state) {
     case 'waiting_approval':
-      return badge('warning', 'clock', 'stWaiting');
+      return badge('warning', 'stWaiting');
     case 'declined':
-      return badge('neutral', 'x-circle', 'stDeclined');
+      return badge('neutral', 'stDeclined', 'x-circle');
     case 'unanswered':
-      return badge('neutral', 'x-circle', 'stUnanswered');
+      return badge('neutral', 'stUnanswered', 'x-circle');
     case 'cancelled':
-      return badge('neutral', 'x-circle', 'stCancelled');
+      return badge('neutral', 'stCancelled', 'x-circle');
     case 'past':
-      return badge('neutral', 'check', 'stPast');
+      return badge('neutral', 'stPast', 'check');
     case 'confirmed':
     case 'moved_by_clinic':
-      return turnBadge(turn) ?? badge('success', 'check-circle', 'stConfirmed');
+      return turnBadge(turn) ?? badge('success', 'stConfirmed');
   }
 }
 
@@ -41,15 +42,15 @@ function turnBadge(turn: MyTurn | null): Standing | null {
   if (turn === null) return null;
   switch (turn.state) {
     case 'called':
-      return badge('info', 'users', 'stCalled');
+      return badge('info', 'stCalled');
     case 'in_room':
-      return badge('info', 'users', 'stInRoom');
+      return badge('info', 'stInRoom');
     case 'done':
-      return badge('neutral', 'check', 'stPast');
+      return badge('neutral', 'stPast', 'check');
     case 'waiting':
     case 'before_arrival':
-      if (turn.ahead !== null && turn.ahead <= NEAR) return badge('info', 'users', 'stNear');
-      return turn.state === 'waiting' ? badge('info', 'users', 'stArrived') : null;
+      if (turn.ahead !== null && turn.ahead <= NEAR) return badge('info', 'stNear');
+      return turn.state === 'waiting' ? badge('info', 'stArrived') : null;
   }
 }
 

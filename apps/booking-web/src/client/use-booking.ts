@@ -16,14 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bookHref, isInApp } from '../lib/links.ts';
 import { beginning } from './beginning.ts';
 import { type Answer, call, deviceTime, newId, type Refusal } from './call.ts';
-import {
-  clearDraft,
-  type Draft,
-  isSamePick,
-  type Pick,
-  type Step,
-  saveDraft,
-} from './draft.ts';
+import { clearDraft, type Draft, isSamePick, type Pick, type Step, saveDraft } from './draft.ts';
 import { usePhase } from './phase.ts';
 import { type Stop, stopOf, type Trouble, troubleOf } from './refusals.ts';
 import type { Shop } from './shop.ts';

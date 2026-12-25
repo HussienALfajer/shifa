@@ -23,7 +23,7 @@ import {
   type WhoField,
 } from './who.ts';
 
-const FORM = 'grid gap-4 sm:grid-cols-2';
+const FORM = 'grid grid-cols-1 gap-4 sm:grid-cols-2';
 
 export function StepWho({ booking }: { booking: Booking }) {
   const { draft, persons, update, go, whoChosen } = booking;

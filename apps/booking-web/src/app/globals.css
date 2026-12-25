@@ -22,9 +22,9 @@
 }
 /* The review's rows: what it is, its value, «غيّر». */
 @utility site-review {
-  grid-template-columns: var(--shifa-width-14) minmax(0, 1fr) auto;
+  grid-template-columns: var(--shifa-width-14) minmax(0, 1fr);
   @variant sm {
-    grid-template-columns: var(--shifa-width-24) minmax(0, 1fr) auto;
+    grid-template-columns: var(--shifa-width-24) minmax(0, 1fr);
   }
 }
 @utility site-hours {

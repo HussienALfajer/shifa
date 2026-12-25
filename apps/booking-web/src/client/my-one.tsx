@@ -71,6 +71,10 @@ function useTurn(of: MyAppointment | undefined): { turn: MyTurn | null; failed: 
   return read !== null && read.id === id ? read : { turn: null, failed: false };
 }
 
+/** From its check-in on a number or a time is the clinic's to change (OD-291). */
+const asOfNow = (of: MyAppointment, turn: MyTurn | null): MyAppointment =>
+  turn === null || turn.state === 'before_arrival' ? of : { ...of, allowed: ['call'] };
+
 export interface MyOneProps {
   id: string;
   home: Home;
@@ -100,8 +104,9 @@ export function MyOne({ id, home, known, movedFrom, online, onChanged, onSignedO
     // Read again on a press, and after a change of its own.
   }, [id, round, onSignedOut]);
   const detail = typeof read === 'object' && read !== null ? read : undefined;
-  const of: MyAppointment | undefined = detail ?? known;
-  const { turn, failed } = useTurn(of);
+  const last: MyAppointment | undefined = detail ?? known;
+  const { turn, failed } = useTurn(last);
+  const of = last && asOfNow(last, turn);
   const again = () => {
     setRound((n) => n + 1);
   };
@@ -146,7 +151,7 @@ export function MyOne({ id, home, known, movedFrom, online, onChanged, onSignedO
             </Title>
             <span className={CAPTION}>{nameOf(of.person.name)}</span>
           </div>
-          <Badge tone={badge.tone} icon={badge.icon}>
+          <Badge tone={badge.tone} {...(badge.icon === undefined ? {} : { icon: badge.icon })}>
             {badge.label}
           </Badge>
         </div>

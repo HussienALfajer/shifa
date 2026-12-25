@@ -6727,7 +6727,6 @@ export type PublicBookingKey =
   | 'stUnanswered'
   | 'stWaiting'
   | 'stay'
-  | 'stepOf'
   | 'stepPhone'
   | 'stepReview'
   | 'stepTime'
