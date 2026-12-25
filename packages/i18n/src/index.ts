@@ -13,6 +13,7 @@ export type {
   MessagingKey,
   MyQueueKey,
   Namespace,
+  OnlineRequestsKey,
   PatientsKey,
   PrescriptionsKey,
   PrintingKey,

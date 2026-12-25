@@ -17,8 +17,8 @@ import {
 } from './a05d-support.ts';
 import {
   COLLEAGUE,
-  DOCTOR_NAME,
   type Desk,
+  DOCTOR_NAME,
   day,
   mine,
   OTHER,

@@ -21,8 +21,8 @@ import { bodiesOf, buttonNamed, hasButton, one } from './a05d-support.ts';
 import {
   COLLEAGUE,
   type Head,
-  head,
   type History,
+  head,
   history,
   SENDS,
   TEXT,

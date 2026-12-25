@@ -203,6 +203,8 @@ export type Outcome<T> =
       until?: number | undefined;
       /** With `taken` and `reply_handled`: the colleague who was first. */
       who?: string | undefined;
+      /** With `request_handled`: how the online request was answered, and by whom (A-11a-05). */
+      handled?: Schemas['RequestHandled'] | undefined;
     };
 
 /** The colleague a refusal names; for the page's own sentence, never a log. */
@@ -210,6 +212,9 @@ function whoOf(error: unknown): string | undefined {
   const facts = (error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
   return facts?.taken?.name ?? facts?.replyHandled?.byName ?? undefined;
 }
+
+const handledOf = (error: unknown) =>
+  (error as { error?: Schemas['ErrorBody'] } | undefined)?.error?.requestHandled ?? undefined;
 
 interface Answer<T> {
   data?: T | undefined;
@@ -239,7 +244,7 @@ export function useCommand() {
       if (response.status < 500) kept.current = null;
       if (data !== undefined) return { kind: 'ok', data };
       const { code, until } = errorFacts(error);
-      return { kind: 'refused', code, until, who: whoOf(error) };
+      return { kind: 'refused', code, until, who: whoOf(error), handled: handledOf(error) };
     } catch {
       return { kind: 'refused', code: 'network' };
     } finally {

@@ -23,6 +23,8 @@ import errors from './locales/ar/errors.json' with { type: 'json' };
 import messaging from './locales/ar/messaging.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
 import myQueue from './locales/ar/myQueue.json' with { type: 'json' };
+// A-11a-05: «طلبات الحجز», comparing two charts and the marks of online bookings.
+import onlineRequests from './locales/ar/onlineRequests.json' with { type: 'json' };
 // A-03-09: the patient screens' words, apart from the shell's `common`.
 import patients from './locales/ar/patients.json' with { type: 'json' };
 // A-08-06: the prescription, its card in a visit and the question at signing.
@@ -72,6 +74,7 @@ const RESOURCES = {
     errors,
     messaging,
     myQueue,
+    onlineRequests,
     patients,
     prescriptions,
     printing,
@@ -144,6 +147,7 @@ export function createI18n(): i18n {
       'errors',
       'messaging',
       'myQueue',
+      'onlineRequests',
       'patients',
       'prescriptions',
       'printing',

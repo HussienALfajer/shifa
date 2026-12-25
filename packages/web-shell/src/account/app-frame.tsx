@@ -38,6 +38,8 @@ import { Bell } from '../messaging/notices/bell.tsx';
 import { hasNotices, sendsMessages, useTaskCount } from '../messaging/reception-data.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { MessagingWatch } from '../messaging/watch.tsx';
+import { decidesRequests, useRequestCount } from '../online-requests/data.ts';
+import { useRequestText } from '../online-requests/text.ts';
 import { reportsAccess } from '../reporting/data.ts';
 import { schedulingAccess } from '../scheduling/data.ts';
 import type { SessionView } from '../session.ts';
@@ -56,6 +58,7 @@ type Place =
   | 'messages'
   | 'appointments'
   | 'needsMoving'
+  | 'requests'
   | 'queue'
   | 'myQueue'
   | 'account'
@@ -79,6 +82,7 @@ const ITEMS: {
     | '/messages'
     | '/appointments'
     | '/appointments/needs-moving'
+    | '/appointments/requests'
     | '/queue'
     | '/queue/mine'
     | '/account'
@@ -105,6 +109,8 @@ const ITEMS: {
     icon: 'warning',
     key: 'navNeedsMoving',
   },
+  // A-11a-05: «طلبات الحجز», once a doctor of the branch takes online bookings after approval.
+  { place: 'requests', to: '/appointments/requests', icon: 'calendar-plus', key: 'navRequests' },
   // A-05-11: «الدور اليوم» with `queue.view`.
   { place: 'queue', to: '/queue', icon: 'bell', key: 'navQueue' },
   // A-05-15: «دوري», a doctor's own queue (`queue.call` held as a doctor).
@@ -152,6 +158,12 @@ function WaitingCount({ session }: { session: SessionView }) {
   return <CountBadge tone="danger" count={count} label={text('tasksCount', { count })} />;
 }
 
+function RequestCount({ count }: { count: number }) {
+  const text = useRequestText();
+  if (count === 0) return null;
+  return <CountBadge tone="danger" count={count} label={text('navCount', { count })} />;
+}
+
 function CodesBadge({ userId }: { userId: string }) {
   const text = useText();
   const { data } = useMfaStatus(userId);
@@ -193,6 +205,11 @@ export function AppFrame({
   const showNav = !phone || menu;
   const manages = session?.permissions.includes('appointments.manage') === true;
   const moving = useNeedsMovingCount(session?.tenantId ?? '', useWorkingBranch(), manages);
+  const requests = useRequestCount(
+    session?.tenantId ?? '',
+    useWorkingBranch(),
+    decidesRequests(session),
+  );
   const schedules = schedulingAccess(session);
   // The owner's settings are theirs alone; who sets the messages up gets that one page (A-09-05).
   const setsMessages = session?.permissions.includes('messages.setup.manage') === true;
@@ -206,6 +223,7 @@ export function AppFrame({
     (place !== 'messages' || sendsMessages(session)) &&
     // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
     (place !== 'needsMoving' || manages) &&
+    (place !== 'requests' || current === 'requests' || requests.data?.show === true) &&
     (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
     (place !== 'queue' || session?.permissions.includes('queue.view') === true) &&
     (place !== 'myQueue' || doctorCalls(session)) &&
@@ -300,6 +318,7 @@ export function AppFrame({
                 <Icon name={item.icon} />
                 <span className="flex-1">{text(item.key)}</span>
                 {item.place === 'needsMoving' && <MovingCount count={moving.data ?? 0} />}
+                {item.place === 'requests' && <RequestCount count={requests.data?.count ?? 0} />}
                 {item.place === 'messages' && session && <WaitingCount session={session} />}
               </Link>
             ))}

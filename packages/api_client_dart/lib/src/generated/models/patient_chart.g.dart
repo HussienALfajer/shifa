@@ -53,6 +53,9 @@ PatientChart _$PatientChartFromJson(Map<String, dynamic> json) => PatientChart(
       .toList(),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   updatedByName: json['updatedByName'] as String?,
+  similar: json['similar'] == null
+      ? null
+      : SimilarChart.fromJson(json['similar'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$PatientChartToJson(PatientChart instance) =>
@@ -83,6 +86,7 @@ Map<String, dynamic> _$PatientChartToJson(PatientChart instance) =>
       'relation': instance.relation,
       'secondPhone': instance.secondPhone,
       'sex': instance.sex,
+      'similar': ?instance.similar,
       'state': instance.state,
       'treatingDoctors': instance.treatingDoctors,
       'updatedAt': instance.updatedAt.toIso8601String(),

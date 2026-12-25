@@ -14,15 +14,43 @@ const LOOK: Record<Notice['kind'], [NoticeTone, IconName]> = {
   whatsapp_paused: ['danger', 'warning'],
   whatsapp_unlinked: ['danger', 'warning'],
   whatsapp_unseen: ['warning', 'phone'],
+  online_booking: ['info', 'calendar-plus'],
+  booking_request: ['warning', 'clock'],
+  online_move: ['info', 'calendar'],
+  online_cancel: ['info', 'x-circle'],
+  verification_decided: ['info', 'check-circle'],
+  licence_ending: ['warning', 'clock'],
 };
 
-const REPLY = {
+const ABOUT = {
   cancel_request: ['bellCancel', 'bellCancelMany'],
   unclear_reply: ['bellUnclear', 'bellUnclearMany'],
   late_reply: ['bellLate', 'bellLateMany'],
+  online_booking: ['bellBooked', 'bellBookedMany'],
+  booking_request: ['bellRequest', 'bellRequestMany'],
+  online_move: ['bellMoved', 'bellMovedMany'],
+  online_cancel: ['bellCancelled', 'bellCancelledMany'],
 } as const;
 
-export type NoticePlace = 'appointment' | 'queue' | 'tasks' | 'whatsapp';
+export type NoticePlace =
+  | 'appointment'
+  | 'queue'
+  | 'tasks'
+  | 'whatsapp'
+  | 'requests'
+  | 'calendar'
+  | 'verification';
+
+/** Where several of a kind are seen together. */
+const TOGETHER = {
+  cancel_request: ['queue', 'bellOpenQueue'],
+  unclear_reply: ['queue', 'bellOpenQueue'],
+  late_reply: ['queue', 'bellOpenQueue'],
+  online_booking: ['calendar', 'bellOpenCalendar'],
+  booking_request: ['requests', 'bellOpenRequests'],
+  online_move: ['calendar', 'bellOpenCalendar'],
+  online_cancel: ['calendar', 'bellOpenCalendar'],
+} as const;
 
 export interface NoticeWords {
   tone: NoticeTone;
@@ -65,7 +93,19 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       link: text('bellOpenWhatsapp'),
     };
   }
-  const [one, many] = REPLY[kind];
+  if (kind === 'verification_decided' || kind === 'licence_ending') {
+    const ending = kind === 'licence_ending';
+    return {
+      tone,
+      icon,
+      title: text(ending ? 'bellLicence' : 'bellVerified'),
+      detail: text(ending ? 'bellLicenceText' : 'bellVerifiedText'),
+      place: 'verification',
+      link: text('bellOpenVerification'),
+    };
+  }
+  const [one, many] = ABOUT[kind];
+  const [together, togetherLink] = TOGETHER[kind];
   const alone = subject !== null && subject.appointmentId !== null;
   const doctor = subject?.doctorName ?? null;
   const startsAt = subject?.startsAt ?? null;
@@ -75,6 +115,8 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       : doctor === null
         ? momentOf(text, startsAt, now)
         : text('bellWith', { when: momentOf(text, startsAt, now), doctor });
+  // A request is answered on its page, alone or not.
+  const opens = alone && kind !== 'booking_request';
   return {
     tone: handledBy === null ? tone : 'info',
     icon: handledBy === null ? icon : 'check',
@@ -82,8 +124,8 @@ export function noticeWords(text: MessagingText, notice: Notice, now: number): N
       ? text(one, { name: subject.patientName ?? text('nameHidden') })
       : text(many, { count }),
     detail: handledBy === null ? about : text('bellHandled', { name: handledBy }),
-    place: alone ? 'appointment' : 'queue',
-    link: alone ? text('bellOpenAppointment') : text('bellOpenQueue'),
+    place: opens ? 'appointment' : together,
+    link: text(opens ? 'bellOpenAppointment' : togetherLink),
   };
 }
 

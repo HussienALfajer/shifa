@@ -84,6 +84,9 @@ export const SOURCE_WORD = {
   app: 'sourceApp',
 } as const satisfies Record<AppointmentSource, AppointmentsKey>;
 
+export const isOnline = (source: AppointmentSource): source is 'web' | 'app' =>
+  source === 'web' || source === 'app';
+
 export const CHANNEL_WORD = {
   phone: 'channelPhone',
   whatsapp: 'channelWhatsapp',

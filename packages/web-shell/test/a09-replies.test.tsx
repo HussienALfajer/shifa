@@ -2,10 +2,10 @@
 // criteria 18, 19, 37): «ردود تحتاجك» over the day's queue; in the appointment a request to cancel is
 // accepted or not, a reply nobody understood is read on the clinic's phone; what a colleague did first.
 import { afterEach, describe, expect, it } from 'vitest';
-import * as board from './a05-board-bench.tsx';
-import { today } from './a05-board-support.ts';
 import { closePage, DETAIL, detailApi, drawer, openDetail, SHOWN } from './a04-detail-support.tsx';
 import { detail, slotCard } from './a04-support.ts';
+import * as board from './a05-board-bench.tsx';
+import { today } from './a05-board-support.ts';
 import { bodiesOf, buttonNamed, hasButton, one } from './a05d-support.ts';
 import { COLLEAGUE, type Reply, reply, SENDS, WHO } from './a09-reception-support.ts';
 import { ago, ahead, ID } from './a09-support.ts';

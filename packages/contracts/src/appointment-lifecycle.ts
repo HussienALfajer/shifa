@@ -10,7 +10,7 @@ import { DeclineReason, OnlineSource } from './appointment-status.ts';
 import { AppointmentCard, AppointmentPatient, QueueChoice } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { Sex } from './patient-card.ts';
+import { Sex, SimilarChart } from './patient-card.ts';
 import { Fee } from './public-shapes.ts';
 
 const Stamp = z.iso.datetime();
@@ -158,12 +158,6 @@ export const AppointmentOnline = z
   })
   .meta({ id: 'AppointmentOnline' });
 export type AppointmentOnline = z.infer<typeof AppointmentOnline>;
-
-/** The chart that a chart made online looks like: compare, then join or keep (criterion 20). */
-export const SimilarChart = z
-  .object({ patientId: z.uuid(), fileNumber: z.int().min(1), noShows: z.int().min(0) })
-  .meta({ id: 'SimilarChart' });
-export type SimilarChart = z.infer<typeof SimilarChart>;
 
 /** The chart as the detail names it: the line under the name, and the phone for a call. */
 export const AppointmentDetailPatient = AppointmentPatient.extend({

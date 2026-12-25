@@ -151,6 +151,19 @@ describe.each(DIRS)('CalendarGrid in %s', (dir) => {
     await screen.unmount();
   });
 
+  it('names a booking the clinic has not accepted yet as awaiting, with a clock', async () => {
+    const columns = COLUMNS.map((c) => ({
+      ...c,
+      blocks: c.blocks?.map((b) => ({ ...b, confirmed: false, awaiting: b.id === 'a1' })),
+    }));
+    const screen = await renderDir(<CalendarGrid aria-label="x" columns={columns} />, { dir });
+    const word = rtl ? 'ينتظر موافقتك' : 'awaits your approval';
+    expect(block(name(0)).getAttribute('aria-label')).toContain(word);
+    expect(block(name(1)).getAttribute('aria-label')).not.toContain(word);
+    expect(block(name(0)).querySelectorAll('svg')).toHaveLength(1);
+    await screen.unmount();
+  });
+
   it('places blocks on the hour rows: 64 px an hour, 48 compact', async () => {
     for (const [density, hour] of [
       ['comfortable', 64],

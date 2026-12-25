@@ -8,7 +8,7 @@ import type { CalendarBlock, CalendarColumn, CalendarMonthDay } from '@shifa/ui'
 import type { CalendarCard } from '../data.ts';
 import { reasonWord } from '../needs-moving/words.ts';
 import { hueOf, statusLook } from '../status.ts';
-import { type AppointmentText, joined, weekdayWord } from '../text.ts';
+import { type AppointmentText, isOnline, joined, SOURCE_WORD, weekdayWord } from '../text.ts';
 import { dayMonth, hoursToCover, wallClock } from '../time.ts';
 
 type Column = Pick<Schemas['CalendarDoctor'], 'shifts' | 'blocked' | 'appointments' | 'queues'>;
@@ -30,6 +30,7 @@ function blocksOf(cards: readonly CalendarCard[], zone: string, sub: (c: Calenda
       hue: hueOf(c.type.colour),
       extra: c.overbooked,
       confirmed: statusLook(c.status).confirmed,
+      ...(c.approval === null ? {} : { awaiting: true }),
       ...(overlaps ? { lane: 1 as const } : {}),
       href: `#${c.id}`,
     });
@@ -81,20 +82,71 @@ function body(
   };
 }
 
+/** «استشارة جديدة · ويب · ملف مشابه» (A-11a-05). */
+function typeLine(text: AppointmentText, c: CalendarCard): string {
+  return joined(
+    c.type.name,
+    isOnline(c.source) ? text(SOURCE_WORD[c.source]) : '',
+    c.similar === true ? text('similarMark') : '',
+  );
+}
+
+const HELD = 'hold:';
+
+/** The held time a pressed block stands for, or null for an appointment. */
+export const heldOf = (day: Schemas['CalendarDay'] | undefined, blockId: string) =>
+  day?.holds.find((h) => blockId === `${HELD}${h.doctorId}:${h.startsAt}`) ?? null;
+
+/** Times being booked online now: a press books over them, so they are blocks for who books and
+ * shades for who reads. A held number has no time of its own and shows in the list only. */
+function heldTimes(text: AppointmentText, day: Schemas['CalendarDay'], doctorId: string) {
+  return day.holds.flatMap((h) =>
+    h.doctorId === doctorId && h.endsAt !== null
+      ? [
+          {
+            id: `${HELD}${h.doctorId}:${h.startsAt}`,
+            from: wallClock(h.startsAt, day.timeZone),
+            to: wallClock(h.endsAt, day.timeZone),
+            title: text('heldTitle'),
+            sub: text('heldUntil', { time: wallClock(h.until, day.timeZone) }),
+          },
+        ]
+      : [],
+  );
+}
+
 const stripTitle = (name: string) => name.replace(/^د\.\s*/, '');
 
 export function doctorColumns(
   text: AppointmentText,
   day: Schemas['CalendarDay'],
+  books: boolean,
 ): CalendarColumn[] {
-  return day.doctors.map((d) => ({
-    id: d.memberId,
-    title: d.name,
-    avatarName: stripTitle(d.name),
-    // Each range isolated left to right, so «09:00–13:00» is not turned round in Arabic.
-    sub: d.shifts.map((s) => `⁦${s.start}–${s.end}⁩`).join('، '),
-    ...body(text, d.memberId, d, day.timeZone, (c) => c.type.name),
-  }));
+  return day.doctors.map((d) => {
+    const drawn = body(text, d.memberId, d, day.timeZone, (c) => typeLine(text, c));
+    const held = heldTimes(text, day, d.memberId);
+    return {
+      id: d.memberId,
+      title: d.name,
+      avatarName: stripTitle(d.name),
+      // Each range isolated left to right, so «09:00–13:00» is not turned round in Arabic.
+      sub: d.shifts.map((s) => `⁦${s.start}–${s.end}⁩`).join('، '),
+      ...drawn,
+      ...(books
+        ? { blocks: [...drawn.blocks, ...held.map((h) => ({ ...h, hue: 'slate' as const }))] }
+        : {
+            shades: [
+              ...drawn.shades,
+              ...held.map((h) => ({
+                from: h.from,
+                to: h.to,
+                label: h.title,
+                icon: 'clock' as const,
+              })),
+            ],
+          }),
+    };
+  });
 }
 
 export function roomColumns(day: Schemas['CalendarDay']): CalendarColumn[] {
@@ -122,7 +174,7 @@ export function weekColumns(
     sub: dayMonth(d.date),
     dayNumber: String(Number(d.date.slice(8))),
     today: d.today,
-    ...body(text, d.date, d, week.timeZone, (c) => c.type.name),
+    ...body(text, d.date, d, week.timeZone, (c) => typeLine(text, c)),
   }));
 }
 

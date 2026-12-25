@@ -3,12 +3,11 @@
 // `booking.requests.decide`: the owner and a receptionist, in their branches. A support session reads
 // without names and phones. The first answer counts: the next one is told whose it was.
 import { z } from 'zod';
-import { SimilarChart } from './appointment-lifecycle.ts';
 import { DeclineReason, OnlineSource } from './appointment-status.ts';
 import { AppointmentCard, AppointmentDoctor } from './appointments.ts';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
-import { Sex } from './patient-card.ts';
+import { Sex, SimilarChart } from './patient-card.ts';
 import { CalendarDate } from './patient-input.ts';
 import { PatientChart, PatientIdParams } from './patients.ts';
 

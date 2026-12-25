@@ -21,12 +21,15 @@ import { useNow } from '../reception-frame.tsx';
 import { useMessagingText } from '../text.ts';
 import { type NoticePlace, noticeAt, noticeWords } from './words.ts';
 
-const HREF: Record<NoticePlace, '/appointments' | '/queue' | '/messages' | '/settings/whatsapp'> = {
+const HREF = {
   appointment: '/appointments',
   queue: '/queue',
   tasks: '/messages',
   whatsapp: '/settings/whatsapp',
-};
+  requests: '/appointments/requests',
+  calendar: '/appointments',
+  verification: '/account/verification',
+} as const satisfies Record<NoticePlace, string>;
 
 const SECTION =
   'm-0 border-y border-border-default bg-bg-surface-raised px-4 py-2 text-caption leading-body font-medium text-text-muted';

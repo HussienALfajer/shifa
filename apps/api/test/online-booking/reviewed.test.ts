@@ -2,7 +2,7 @@
 // however often a number changes its holder or its device, first bookings at the same moment, a hold
 // that keeps its place, and accounts that lose a chart with its phone.
 import { randomUUID } from 'node:crypto';
-import { MyAppointment } from '@shifa/contracts';
+import { CalendarDay, MyAppointment, PatientChart, QueueToday } from '@shifa/contracts';
 import {
   appointment,
   bookingHold,
@@ -241,7 +241,13 @@ describe('what a clinic reads and answers (criteria 22, 37, 40)', () => {
 
 describe('whose chart a booking made is (criteria 20, 40)', () => {
   /** The chart of a new booking of `p`, and one that reception has of the same person. */
-  const twins = async (p: Patient, contactPhone: string, n: number, time: string) => {
+  const twins = async (
+    p: Patient,
+    contactPhone: string,
+    n: number,
+    time: string,
+    date = day(7),
+  ) => {
     const { name, sex, birthDate } = somebody(n);
     const old = await registered(w.world, w.owner, {
       contactPhone,
@@ -251,7 +257,7 @@ describe('whose chart a booking made is (criteria 20, 40)', () => {
       sex,
       birthDate,
     });
-    const mine = await bookedFor(w, p, slot(time, day(7)), n);
+    const mine = await bookedFor(w, p, slot(time, date), n);
     return { old: old.id, chart: await chartOf(mine.id) };
   };
   const linksOf = async (p: Patient) => {
@@ -267,6 +273,38 @@ describe('whose chart a booking made is (criteria 20, 40)', () => {
     const strange = await twins(q, w.world.phone(), 2, '10:10');
     await merged(w.world, w.owner, strange.old, strange.chart);
     expect(await linksOf(q)).toEqual([[strange.old, false]]);
+  });
+
+  it('is marked on the calendar, the queue and the chart for who answers requests (A-11a-05)', async () => {
+    const p = await w.patient();
+    const { chart, old } = await twins(p, p.phone, 4, '10:30', DAY);
+    const { branchId } = w.clinic;
+    const marks = async (cookie: string) => {
+      const day = CalendarDay.parse(
+        ok(await get(w.app, `/scheduling/calendar/day?branchId=${branchId}&date=${DAY}`, cookie)),
+      );
+      const queue = QueueToday.parse(
+        ok(await get(w.app, `/queue/today?branchId=${branchId}`, cookie)),
+      );
+      const read = PatientChart.parse(ok(await get(w.app, `/patients/${chart}`, cookie)));
+      return {
+        day: day.doctors
+          .flatMap((d) => d.appointments)
+          .filter((a) => [chart, old].includes(a.patient.id))
+          .map((a) => a.similar),
+        queue: queue.cards
+          .flatMap((c) => c.notArrived)
+          .filter((e) => [chart, old].includes(e.patient.id))
+          .map((e) => e.similar),
+        chart: read.similar?.patientId,
+      };
+    };
+    expect(await marks(w.desk.cookie)).toEqual({ day: [true], queue: [true], chart: old });
+    expect(await marks(w.dentist.cookie)).toEqual({
+      day: [undefined],
+      queue: [undefined],
+      chart: undefined,
+    });
   });
 
   it('is compared and joined by who answers for its branch', async () => {

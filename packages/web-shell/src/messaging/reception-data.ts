@@ -32,10 +32,15 @@ export const historyKey = (tenantId: string) => [...messagingKey(tenantId), 'his
 export const sendsMessages = (session: SessionView | undefined) =>
   session?.permissions.includes('messages.send') === true;
 
-/** The notices are of who sends messages and of the clinic's owner (the server decides again). */
+const NOTIFIED = ['clinic.settings.manage', 'appointments.view', 'booking.requests.decide'];
+
+/** The notices are of who sends messages, of the clinic's owner, and since A-11a-04 of who sees online
+ * bookings and of doctors for their own verification (the server decides again). */
 export const hasNotices = (session: SessionView | undefined) =>
   session?.support === null &&
-  (sendsMessages(session) || session.permissions.includes('clinic.settings.manage'));
+  (sendsMessages(session) ||
+    NOTIFIED.some((key) => session.permissions.includes(key)) ||
+    session.roles.some((r) => r.role === 'doctor'));
 
 const from = (cursor: string | null) => (cursor === null ? {} : { cursor });
 

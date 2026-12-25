@@ -14,6 +14,7 @@ import {
   PatientRelation,
   PatientState,
   Sex,
+  SimilarChart,
   TreatingDoctor,
 } from './patient-card.ts';
 import { PatientChartField, PatientFieldValues } from './patient-fields.ts';
@@ -117,6 +118,8 @@ export const PatientChart = z
     /** «لا يحجز عبر الإنترنت»: since when, and who said so (A-11a-04). */
     onlineBlocked: OnlineBlocked.nullable(),
     noShowCount: z.int().min(0),
+    /** «ملف مشابه» (A-11a-05): only for who answers requests, while nobody said who they are. */
+    similar: SimilarChart.optional(),
   })
   .meta({ id: 'PatientChart' });
 export type PatientChart = z.infer<typeof PatientChart>;

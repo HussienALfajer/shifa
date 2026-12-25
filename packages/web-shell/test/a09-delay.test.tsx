@@ -5,8 +5,8 @@ import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  bodiesOf,
   boardApi,
+  bodiesOf,
   buttonNamed,
   cardOf,
   closeBoard,

@@ -6,6 +6,7 @@ export interface CalendarWords {
   extra: string;
   extraName: string;
   confirmed: string;
+  awaiting: string;
   of: string;
   queue: string;
   comma: string;
@@ -22,6 +23,7 @@ export const CALENDAR_WORDS: Record<'rtl' | 'ltr', CalendarWords> = {
     extra: 'إضافي',
     extraName: 'حجز إضافي',
     confirmed: 'مؤكد',
+    awaiting: 'ينتظر موافقتك',
     of: 'من',
     queue: 'بأرقام الدور',
     comma: '، ',
@@ -36,6 +38,7 @@ export const CALENDAR_WORDS: Record<'rtl' | 'ltr', CalendarWords> = {
     extra: 'Extra',
     extraName: 'extra booking',
     confirmed: 'confirmed',
+    awaiting: 'awaits your approval',
     of: 'of',
     queue: 'By queue number',
     comma: ', ',

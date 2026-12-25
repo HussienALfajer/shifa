@@ -37,6 +37,7 @@ export interface Column {
       arrivedAt: string | null;
       /** A-11a-04: waits for the clinic. */
       approval: CalendarCard['approval'];
+      similar?: true;
     }[];
   }[];
 }
@@ -117,6 +118,7 @@ export function columnOf(
             source: r.source,
             arrivedAt: card?.queue?.arrivedAt ?? null,
             approval: waitingApproval(r),
+            ...(card?.similar === true ? { similar: true as const } : {}),
           };
         }),
       };

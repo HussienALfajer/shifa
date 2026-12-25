@@ -1,7 +1,10 @@
 // The calendar's reads (slice A-04-07 part 4; screen contract `A04Calendar`): one read per view,
 // keyed by the clinic first, quiet; ids, dates and flags only in the query (`includePhone` a flag,
 // never a phone). `date` null asks the branch's today.
+import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useNow } from '../../messaging/reception-frame.tsx';
 import { useShell } from '../../providers.tsx';
 import { type Api, calendarKey, QUIET } from '../data.ts';
 
@@ -91,4 +94,15 @@ export function useCalendarMonth(
     staleTime: 0,
     ...QUIET,
   });
+}
+
+/** The day without the held times that ended: they end by the clock alone (A-11a-05). */
+export function useLiveHolds(
+  day: Schemas['CalendarDay'] | undefined,
+): Schemas['CalendarDay'] | undefined {
+  const now = useNow();
+  return useMemo(
+    () => day && { ...day, holds: day.holds.filter((h) => Date.parse(h.until) > now) },
+    [day, now],
+  );
 }

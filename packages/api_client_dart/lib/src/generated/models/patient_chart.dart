@@ -14,6 +14,7 @@ import 'patient_merged_into.dart';
 import 'patient_relation.dart';
 import 'patient_state.dart';
 import 'sex.dart';
+import 'similar_chart.dart';
 import 'treating_doctor.dart';
 
 part 'patient_chart.g.dart';
@@ -51,6 +52,7 @@ class PatientChart {
     required this.treatingDoctors,
     required this.updatedAt,
     required this.updatedByName,
+    this.similar,
   });
 
   factory PatientChart.fromJson(Map<String, Object?> json) =>
@@ -95,6 +97,8 @@ class PatientChart {
   @JsonKey(includeIfNull: true)
   final String? secondPhone;
   final Sex sex;
+  @JsonKey(includeIfNull: false)
+  final SimilarChart? similar;
   final PatientState state;
   final List<TreatingDoctor> treatingDoctors;
   final DateTime updatedAt;

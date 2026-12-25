@@ -14,8 +14,8 @@ import { receiptPrint } from './a06-print-support.ts';
 import { BILLING, buttonNamed, closePage, must, openPage } from './a06-support.ts';
 import {
   atFixtureTime,
-  cashBench,
   KEY as CASH_KEY,
+  cashBench,
   offlineSnapshot,
   until,
 } from './a06o-support.ts';

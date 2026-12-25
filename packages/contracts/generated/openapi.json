@@ -4845,6 +4845,10 @@
               }
             ]
           },
+          "similar": {
+            "const": true,
+            "type": "boolean"
+          },
           "source": {
             "$ref": "#/components/schemas/AppointmentSource"
           },
@@ -5255,6 +5259,10 @@
           },
           "patientName": {
             "type": "string"
+          },
+          "similar": {
+            "const": true,
+            "type": "boolean"
           },
           "source": {
             "$ref": "#/components/schemas/AppointmentSource"
@@ -22543,6 +22551,9 @@
           "sex": {
             "$ref": "#/components/schemas/Sex"
           },
+          "similar": {
+            "$ref": "#/components/schemas/SimilarChart"
+          },
           "state": {
             "$ref": "#/components/schemas/PatientState"
           },
@@ -23830,6 +23841,9 @@
           },
           "sex": {
             "$ref": "#/components/schemas/Sex"
+          },
+          "similar": {
+            "$ref": "#/components/schemas/SimilarChart"
           },
           "state": {
             "$ref": "#/components/schemas/PatientState"
@@ -28631,6 +28645,10 @@
               }
             ]
           },
+          "similar": {
+            "const": true,
+            "type": "boolean"
+          },
           "slotStart": {
             "anyOf": [
               {
@@ -29701,6 +29719,10 @@
                 "type": "null"
               }
             ]
+          },
+          "similar": {
+            "const": true,
+            "type": "boolean"
           },
           "slotStart": {
             "anyOf": [
