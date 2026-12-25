@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shifa_ui/src/theme/theme.dart';
 import 'package:shifa_ui/src/widgets/badge.dart';
 import 'package:shifa_ui/src/widgets/card.dart';
+import 'package:shifa_ui/src/widgets/card_note.dart';
 import 'package:shifa_ui/src/widgets/text_roles.dart';
 import 'package:shifa_ui/src/widgets/turn_figures.dart';
 
@@ -48,13 +49,21 @@ class ShifaTurnCard extends StatelessWidget {
     required this.status,
     required this.about,
     this.expected,
+    this.time,
+    this.note,
     this.labels = const ShifaTurnLabels(),
     this.onPressed,
     super.key,
   });
 
-  /// My number.
-  final int number;
+  /// My number; null of an appointment by time before its patient arrives.
+  final int? number;
+
+  /// In place of the number while there is none: «11:50».
+  final String? time;
+
+  /// One line on a quiet fill: when to leave.
+  final String? note;
 
   /// The number inside; null before the first call.
   final int? now;
@@ -85,6 +94,7 @@ class ShifaTurnCard extends StatelessWidget {
     final shifa = context.shifa;
     final spacing = shifa.spacing;
     final expected = this.expected;
+    final note = this.note;
     return ShifaCard(
       padding: spacing.space4,
       onPressed: onPressed,
@@ -105,7 +115,11 @@ class ShifaTurnCard extends StatelessWidget {
           ),
           ShifaFigures(
             figures: [
-              (label: labels.mine, value: '$number', mine: true),
+              (
+                label: labels.mine,
+                value: '${number ?? time ?? unknown}',
+                mine: true,
+              ),
               (
                 label: labels.now,
                 value: '${now ?? labels.notStarted}',
@@ -125,6 +139,7 @@ class ShifaTurnCard extends StatelessWidget {
                 Text('${labels.expected} $expected', style: shifa.strongText),
             ],
           ),
+          if (note != null) ShifaCardNote(note),
         ],
       ),
     );
@@ -141,13 +156,17 @@ class ShifaTurnView extends StatelessWidget {
     required this.ahead,
     required this.status,
     this.expected,
+    this.time,
     this.note,
     this.labels = const ShifaTurnLabels(),
     super.key,
   });
 
-  /// My number.
-  final int number;
+  /// My number; null of an appointment by time before its patient arrives.
+  final int? number;
+
+  /// In place of the number while there is none: «11:50».
+  final String? time;
 
   /// The number inside; null before the first call.
   final int? now;
@@ -190,7 +209,7 @@ class ShifaTurnView extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '$number',
+                    '${number ?? time ?? ShifaTurnCard.unknown}',
                     textScaler: TextScaler.noScaling,
                     style: shifa.typography.turnNumber.copyWith(
                       color: shifa.colors.textDefault,

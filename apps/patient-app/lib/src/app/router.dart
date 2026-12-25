@@ -6,6 +6,8 @@ import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/screens/account/about_screen.dart';
 import 'package:patient_app/src/screens/account/licences_screen.dart';
+import 'package:patient_app/src/screens/appointments/appointments_screen.dart';
+import 'package:patient_app/src/screens/home/home_screen.dart';
 import 'package:patient_app/src/screens/search/search_screen.dart';
 import 'package:patient_app/src/screens/shell/shell_screen.dart';
 import 'package:patient_app/src/screens/shell/tabs.dart';
@@ -65,8 +67,8 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
         pageBuilder: (context, state, tabs) =>
             _page(state, ShellScreen(tabs: tabs)),
         branches: [
-          _tab(Routes.home, const HomeTab()),
-          _tab(Routes.appointments, const AppointmentsTab()),
+          _tab(Routes.home, const HomeScreen()),
+          _tab(Routes.appointments, const AppointmentsScreen()),
           _tab(Routes.search, const SearchScreen()),
           _tab(Routes.file, const FileTab()),
           _tab(Routes.account, const AccountTab(), [
@@ -86,6 +88,7 @@ GoRouter buildRouter(ValueNotifier<Entry> entry, {String? initialLocation}) {
       ...startRoutes(_route),
       ...familyRoutes(_route),
       ...doctorRoutes(_route),
+      ...visitRoutes(_route),
       _route(Routes.opening, (_) => const OpeningScreen()),
       _route(Routes.failed, (_) => const FailedScreen()),
       _route(Routes.update, (_) => const UpdateScreen()),

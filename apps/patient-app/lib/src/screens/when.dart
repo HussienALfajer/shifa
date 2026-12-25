@@ -32,6 +32,10 @@ extension WhenWords on AppWords {
     time: clock(at),
   );
 
+  /// [near], with its time on any day: «الأحد 27/12 · 10:45».
+  String at(DateTime at, DateTime now) =>
+      dayKey(at, now) == 'other' ? exact(at) : near(at, now);
+
   /// «06:15 غدًا»: a limit is one of the hour, whichever the day.
   String until(DateTime at, DateTime now) => patientAppUntilWhen(
     day: dayKey(at, now),

@@ -240,9 +240,7 @@ class _DoctorScreenState extends ConsumerState<DoctorScreen> with Pressing {
           title: words.patientAppNextFull,
           text: next!.at == null
               ? words.patientAppNumbersFullCall
-              : words.patientAppNumbersFullOpens(
-                  when: words.near(next.at!, now),
-                ),
+              : words.patientAppNumbersFullOpens(when: words.at(next.at!, now)),
         ),
         _ => ShifaNotice(
           tone: ShifaStatusTone.warning,

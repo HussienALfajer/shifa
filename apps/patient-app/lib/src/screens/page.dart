@@ -100,7 +100,7 @@ class AppPage extends ConsumerWidget {
               ),
             ),
           ),
-          if (foot.isNotEmpty) _Foot(children: foot),
+          if (foot.isNotEmpty) PageFoot(children: foot),
         ],
       ),
     );
@@ -209,9 +209,12 @@ class _Messages extends StatelessWidget {
   }
 }
 
-class _Foot extends StatelessWidget {
-  const new({required this.children});
+/// The buttons that stay at the foot of a screen.
+class PageFoot extends StatelessWidget {
+  /// The main one first.
+  const new({required this.children, super.key});
 
+  /// Buttons and lines.
   final List<Widget> children;
 
   @override

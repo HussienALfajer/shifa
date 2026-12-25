@@ -72,7 +72,7 @@ class FavouritesNotifier extends CachedNotifier<Favourites> {
   ]);
 
   /// Keeps the doctor [slug] of the clinic at [address], or no longer.
-  Future<void> keep(String address, String slug, {required bool on}) async =>
+  Future<void> choose(String address, String slug, {required bool on}) async =>
       await take(
         on
             ? await _doctors.addFavourite(address, slug)

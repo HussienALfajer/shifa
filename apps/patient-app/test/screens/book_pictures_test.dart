@@ -12,6 +12,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
+import '../support/booking_answers.dart';
 import '../support/doctor_answers.dart';
 import '../support/shots.dart';
 

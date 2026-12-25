@@ -7,12 +7,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/api/connection.dart';
+import 'package:patient_app/src/api/turn_socket.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/environment.dart';
 import 'package:patient_app/src/app/patient_app.dart';
 import 'package:patient_app/src/app/phone.dart';
 import 'package:patient_app/src/app/providers.dart';
+import 'package:patient_app/src/app/turn.dart';
 import 'package:patient_app/src/data/pending/pending_queue.dart';
+import 'package:patient_app/src/screens/turn/scanner.dart';
 
 import 'store.dart';
 
@@ -118,6 +121,12 @@ class FakePhone implements Phone {
     return true;
   }
 
+  @override
+  Future<bool> openSettings() async {
+    opened.add('settings');
+    return true;
+  }
+
   /// What was handed to other apps.
   final shared = <String>[];
 
@@ -139,6 +148,51 @@ class FakeNetwork implements NetworkChanges {
   void joined(bool value) => _changes.add(value);
 }
 
+/// The live channel of a test.
+class FakeSocket implements TurnSocket {
+  /// The tokens it was opened with.
+  final tokens = <String>[];
+  var _signals = StreamController<void>.broadcast();
+
+  Future<TurnSocket> open(Uri apiUrl, String path, String token) async {
+    tokens.add(token);
+    _signals = StreamController<void>.broadcast();
+    return this;
+  }
+
+  /// A queue moved.
+  void moved() => _signals.add(null);
+
+  /// The line broke.
+  Future<void> broke() => _signals.close();
+
+  @override
+  Stream<void> get signals => _signals.stream;
+
+  @override
+  Future<void> close() async {}
+}
+
+/// The camera of a test: sees what the test shows it.
+class FakeScanner {
+  /// Shows it a code.
+  late ValueChanged<String> see;
+
+  /// Whether the camera is refused, or broken when false; null: it works.
+  bool? problem;
+
+  Widget show({
+    required ValueChanged<String> onCode,
+    required ValueChanged<bool> onProblem,
+  }) {
+    see = onCode;
+    if (problem case final refused?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onProblem(refused));
+    }
+    return const SizedBox.expand();
+  }
+}
+
 /// The whole app on a fake phone, server and network, with a real store.
 class TestApp {
   new({
@@ -158,6 +212,8 @@ class TestApp {
   final api = FakeApi();
   final network = FakeNetwork();
   final FakePhone phone;
+  final socket = FakeSocket();
+  final scanner = FakeScanner();
 
   /// The queue's handlers in place of the app's own.
   final Map<String, PendingHandler>? handlers;
@@ -175,6 +231,8 @@ class TestApp {
       networkChangesProvider.overrideWithValue(network),
       nowProvider.overrideWithValue(disk.clock.now),
       sessionKeysProvider.overrideWithValue(disk.session),
+      turnSocketProvider.overrideWithValue(socket.open),
+      scannerProvider.overrideWithValue(scanner.show),
       if (handlers case final handlers?)
         pendingHandlersProvider.overrideWithValue(handlers),
     ],

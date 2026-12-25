@@ -12,6 +12,7 @@ import 'package:shifa_ui/shifa_ui.dart';
 
 import '../support/answers.dart';
 import '../support/app.dart';
+import '../support/booking_answers.dart';
 import '../support/doctor_answers.dart';
 import '../support/shots.dart';
 import 'book_pictures_test.dart'
@@ -151,9 +152,7 @@ void main() {
       app.api.answers[bookPath] = (201, appointment());
       await press(tester, 'أعد المحاولة');
       expect(app.booking.step, BookStep.done);
-      final ids = [
-        for (final body in app.all(bookPath)) (body! as Json)['id'],
-      ];
+      final ids = [for (final body in app.all(bookPath)) (body! as Json)['id']];
       expect(ids, hasLength(2));
       expect(ids.toSet(), hasLength(1));
     });

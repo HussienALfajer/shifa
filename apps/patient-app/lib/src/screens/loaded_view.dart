@@ -139,3 +139,20 @@ String asOfWords(AppWords words, DateTime savedAt, DateTime now) {
           time: ltr(clockText(local)),
         );
 }
+
+/// «لم تجب: مركز النور»: clinics whose part is missing on a screen.
+class MissingClinics extends StatelessWidget {
+  /// Names [clinics].
+  const new(this.clinics, {super.key});
+
+  /// Those that did not answer.
+  final List<String> clinics;
+
+  @override
+  Widget build(BuildContext context) => ShifaNotice(
+    tone: ShifaStatusTone.warning,
+    glyph: ShifaGlyphs.warning,
+    title: context.words.patientAppMissingClinics(clinics: clinics.join('، ')),
+    text: context.words.patientAppMissingClinicsText,
+  );
+}

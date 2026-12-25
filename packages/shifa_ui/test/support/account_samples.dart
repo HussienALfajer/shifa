@@ -10,6 +10,28 @@ final _typed = TextEditingController(text: '0930 000 123');
 
 /// Golden file → state → widget.
 final Map<String, Map<String, Widget>> accountSamples = {
+  'called_card': {
+    'called': const ShifaCalledCard(
+      title: 'تفضّل إلى العيادة 2',
+      detail: 'ريم أحمد العلي · رقم 31 · د. سامر حداد',
+    ),
+  },
+  'turn_card_time': {
+    'by time, with when to leave': const ShifaTurnCard(
+      number: null,
+      time: '11:50',
+      now: null,
+      ahead: null,
+      status: ShifaBadge(
+        label: 'لم يبدأ بعد',
+        tone: ShifaStatusTone.neutral,
+        glyph: ShifaGlyphs.clock,
+      ),
+      about: 'ريم أحمد العلي · د. سامر حداد · العيادة 2',
+      note: 'انطلق نحو 11:30',
+      onPressed: _nothing,
+    ),
+  },
   'segmented': {
     'two views': const ShifaSegmented(
       label: 'المواعيد',

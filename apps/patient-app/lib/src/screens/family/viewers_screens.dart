@@ -11,7 +11,6 @@ import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/core/phone_number.dart';
 import 'package:patient_app/src/data/family/family_repository.dart';
-import 'package:patient_app/src/screens/family/charts_screens.dart';
 import 'package:patient_app/src/screens/loaded_view.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';

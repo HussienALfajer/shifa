@@ -2,8 +2,10 @@ package app.shifa.patient
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.CalendarContract
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -21,6 +23,7 @@ class MainActivity : FlutterActivity() {
                     "sdk" -> result.success(Build.VERSION.SDK_INT)
                     "model" -> result.success(model())
                     "calendar" -> result.success(opens(calendarEvent(call)))
+                    "settings" -> result.success(opens(settings()))
                     "share" -> result.success(opens(shared(call)))
                     else -> result.notImplemented()
                 }
@@ -39,6 +42,12 @@ class MainActivity : FlutterActivity() {
             .setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text")),
         null,
+    )
+
+    // The app's own page in Android's settings, where a permission that was refused for good is given.
+    private fun settings() = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", packageName, null),
     )
 
     private fun opens(intent: Intent): Boolean = try {
