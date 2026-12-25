@@ -119,16 +119,8 @@ export function WalkInDrawer({
     : typesOf(types.data ?? [], doctor?.memberId ?? null);
   const type = offered.find((t) => t.id === typeId) ?? offered[0];
 
-  const blocked = patient
-    ? null
-    : draft
-      ? draftProblem(draft) === 'similar'
-        ? text('walkInNeedSimilar')
-        : draftProblem(draft) === 'fields'
-          ? text('walkInNeedNew')
-          : null
-      : text('walkInNeedPatient');
-  const caption = blocked ?? (doctor ? null : text('walkInNeedDoctor'));
+  const blocked = patient ? null : draft ? draftProblem(draft) : 'walkInNeedPatient';
+  const caption = blocked ? text(blocked) : doctor ? null : text('walkInNeedDoctor');
 
   function restart() {
     setPatient(null);
@@ -211,6 +203,9 @@ export function WalkInDrawer({
         // The lost press may have been saved, then the walk-in changed: say so before a second.
         setProblem({ kind: 'taken' });
         void queryClient.invalidateQueries({ queryKey: todayKey(tenantId, branchId) });
+      } else if (answer.code === 'possible_duplicate' && answer.candidates.length > 0) {
+        // The save found charts the check did not: offered as the check's own (audit PAT-04).
+        setDraft((d) => (d ? { ...d, candidates: answer.candidates, ack: false } : d));
       } else setProblem({ kind: 'refused' });
       return;
     }

@@ -17,6 +17,15 @@ import {
   RecordList,
 } from '@shifa/ui';
 import { useState } from 'react';
+import {
+  type QuickErrors,
+  type QuickFields,
+  quickErrors,
+  quickErrorsOf,
+  quickMissing,
+  quickPatient,
+} from '../../patients/quick.ts';
+import { usePatientText } from '../../patients/text.ts';
 import { useSearch } from '../../patients/use-search.ts';
 import { useShell } from '../../providers.tsx';
 import { newAppointmentId } from '../data.ts';
@@ -129,54 +138,45 @@ export function PatientSearch({
   );
 }
 
-interface QuickDraft {
-  given: string;
-  father: string;
-  family: string;
-  phone: string;
-  sex: 'female' | 'male' | null;
-  age: number | null;
-}
-
-const EMPTY: QuickDraft = { given: '', father: '', family: '', phone: '', sex: null, age: null };
+const EMPTY: QuickFields = { given: '', father: '', family: '', phone: '', sex: null, age: null };
 
 /** The short registration of a new chart inside the booking. */
 export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) => void }) {
   const text = useAppointmentText();
+  const patientText = usePatientText();
   const { shell } = useShell();
-  const [draft, setDraft] = useState<QuickDraft>(EMPTY);
+  const [draft, setDraft] = useState<QuickFields>(EMPTY);
   const [id] = useState(newAppointmentId);
   const [tried, setTried] = useState(false);
-  const [phoneBad, setPhoneBad] = useState(false);
+  /** The server's 400: the fields it named, or none this form shows. */
+  const [refused, setRefused] = useState<QuickErrors | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [ack, setAck] = useState(false);
   const [busy, setBusy] = useState(false);
-  const set = (patch: Partial<QuickDraft>) => {
+  const set = (patch: Partial<QuickFields>) => {
+    setRefused(null);
     setDraft((d) => ({ ...d, ...patch }));
   };
   const missing = (v: unknown) =>
     tried && (v === '' || v === null) ? text('required') : undefined;
+  const errors = { ...(tried ? quickErrors(draft) : {}), ...refused };
+  const errorOf = (name: keyof QuickErrors) => {
+    const key = errors[name];
+    return key ? patientText(key) : undefined;
+  };
 
   async function register() {
     setTried(true);
-    const { given, father, family, phone, sex, age } = draft;
-    if (!given.trim() || !family.trim() || !phone.trim() || sex === null || age === null) return;
+    if (quickMissing(draft) || Object.keys(quickErrors(draft)).length > 0) return;
     setBusy(true);
+    setRefused(null);
     try {
       const { data, error, response } = await shell.api.POST('/patients', {
-        body: {
+        body: quickPatient(
           id,
-          givenName: given.trim(),
-          fatherName: father.trim() === '' ? null : father.trim(),
-          familyName: family.trim(),
-          contactPhone: phone.trim(),
-          sex,
-          age: { value: age, unit: 'years' },
-          // The charts the member can see: their ids are what "register anyway" acknowledges.
-          acknowledgedCandidateIds: ack
-            ? candidates.flatMap((c) => (c.visible && c.card !== null ? [c.card.id] : []))
-            : [],
-        },
+          draft,
+          ack ? candidates.flatMap((c) => (c.visible && c.card !== null ? [c.card.id] : [])) : [],
+        ),
       });
       if (data) {
         onChoose({ id: data.id, displayName: data.displayName, fileNumber: data.fileNumber });
@@ -184,7 +184,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
       }
       const body = (error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
       if (body?.code === 'possible_duplicate') setCandidates(body.candidates ?? []);
-      else if (response.status === 400) setPhoneBad(true);
+      else if (response.status === 400) setRefused(quickErrorsOf(body?.details ?? []));
     } catch {
       // No answer: the button stays to send again with the same id.
     } finally {
@@ -201,7 +201,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
         label={text('givenName')}
         required
         value={draft.given}
-        error={missing(draft.given.trim())}
+        error={errorOf('given') ?? missing(draft.given.trim())}
         onValueChange={(v) => {
           set({ given: v });
         }}
@@ -210,6 +210,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
         label={text('fatherName')}
         hint={text('optional')}
         value={draft.father}
+        error={errorOf('father')}
         onValueChange={(v) => {
           set({ father: v });
         }}
@@ -218,7 +219,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
         label={text('familyName')}
         required
         value={draft.family}
-        error={missing(draft.family.trim())}
+        error={errorOf('family') ?? missing(draft.family.trim())}
         onValueChange={(v) => {
           set({ family: v });
         }}
@@ -229,9 +230,8 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
         dir="ltr"
         required
         value={draft.phone}
-        error={phoneBad ? text('phoneInvalid') : missing(draft.phone.trim())}
+        error={errorOf('phone') ?? missing(draft.phone.trim())}
         onValueChange={(v) => {
-          setPhoneBad(false);
           set({ phone: v });
         }}
       />
@@ -256,7 +256,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
         max={120}
         required
         value={draft.age}
-        error={missing(draft.age)}
+        error={errorOf('age') ?? missing(draft.age)}
         onValueChange={(v) => {
           set({ age: v });
         }}
@@ -292,6 +292,11 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
           <Checkbox checked={ack} onCheckedChange={setAck}>
             {text('ackSimilar')}
           </Checkbox>
+        </div>
+      )}
+      {refused !== null && Object.keys(refused).length === 0 && (
+        <div className="sm:col-span-2">
+          <Callout tone="danger">{text('quickRefused')}</Callout>
         </div>
       )}
       <div className="flex justify-end sm:col-span-2">
