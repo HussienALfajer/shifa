@@ -8,8 +8,8 @@ import {
   clinicalDocumentGet,
   clinicalPrescriptionIssue,
   clinicalPrescriptionPreview,
-  type DocumentHead,
   type DocumentView,
+  type IssuedDocument,
   type PrescriptionPreview,
   type RequestBody,
   type RequestParams,
@@ -60,7 +60,7 @@ export class DocumentsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
-  ): Promise<DocumentHead> {
+  ): Promise<IssuedDocument> {
     return this.issuing.issue(this.#who(scope, principal), params.id, body, request.requestId);
   }
 

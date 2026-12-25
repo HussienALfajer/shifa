@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'page_data.dart';
 import 'page_images.dart';
+import 'patient_app_account.dart';
 import 'safety_summary.dart';
 import 'signing_offer.dart';
 
@@ -14,6 +15,8 @@ part 'prescription_preview.g.dart';
 @JsonSerializable()
 class PrescriptionPreview {
   const PrescriptionPreview({
+    required this.account,
+    required this.appDefault,
     required this.diagnoses,
     required this.images,
     required this.incomplete,
@@ -25,6 +28,8 @@ class PrescriptionPreview {
   factory PrescriptionPreview.fromJson(Map<String, Object?> json) =>
       _$PrescriptionPreviewFromJson(json);
 
+  final PatientAppAccount account;
+  final bool appDefault;
   final List<String> diagnoses;
   @JsonKey(includeIfNull: true)
   final PageImages? images;

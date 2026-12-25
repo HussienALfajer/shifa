@@ -438,6 +438,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.notCancelled: 'not_cancelled',
   ErrorCode.bundleChanged: 'bundle_changed',
   ErrorCode.changedSince: 'changed_since',
+  ErrorCode.notSigned: 'not_signed',
+  ErrorCode.fileHidden: 'file_hidden',
   ErrorCode.notReady: 'not_ready',
   ErrorCode.addressTaken: 'address_taken',
   ErrorCode.addressFixed: 'address_fixed',

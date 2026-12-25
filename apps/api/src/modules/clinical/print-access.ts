@@ -6,17 +6,24 @@ import { NotFoundException } from '@nestjs/common';
 import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { chartVisibility, clinicalChart } from '../patients/index.ts';
+import { type ClinicalChart, chartVisibility, clinicalChart } from '../patients/index.ts';
 import { dayBounds, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { branchZone } from './document-paper.ts';
 import { type DocumentRow, ownPaper } from './documents-store.ts';
 import { type ClinicalWho, mayPrintIn, mayRead, rolesIn } from './visit-access.ts';
 
 /** Whether the member reads the document in the chart (criterion 36). */
-export async function readsInChart(tx: Tx, who: ClinicalWho, row: DocumentRow): Promise<boolean> {
-  if (!mayRead(who, row.branchId)) return false;
-  const roles = rolesIn(who.principal, row.branchId);
-  return (await clinicalChart(tx, who.scope, roles, row.patientId)) !== null;
+export const readsInChart = async (tx: Tx, who: ClinicalWho, row: DocumentRow): Promise<boolean> =>
+  (await chartRead(tx, who, row)) !== null;
+
+/** The same, with the chart it is read in; null when it is not. */
+export async function chartRead(
+  tx: Tx,
+  who: ClinicalWho,
+  row: DocumentRow,
+): Promise<ClinicalChart | null> {
+  if (!mayRead(who, row.branchId)) return null;
+  return clinicalChart(tx, who.scope, rolesIn(who.principal, row.branchId), row.patientId);
 }
 
 /**

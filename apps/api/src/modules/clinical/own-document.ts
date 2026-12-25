@@ -1,0 +1,42 @@
+// A document held for a write of its own doctor (spec A-08 criterion 49; A-11b criterion 21): its
+// cancelling, and what the patient sees of it. 404 unread, 403 another doctor's. A prescription is
+// held by its visit; a report, which may have none, by its chart and its row.
+import { NotFoundException } from '@nestjs/common';
+import type { Tx } from '@shifa/db';
+import { ApiError } from '../../platform/errors.ts';
+import { type ClinicalChart, clinicalChart, holdChart } from '../patients/index.ts';
+import { memberOfUser } from '../scheduling/index.ts';
+import { type DocumentRow, findDocument, lockDocument } from './documents-store.ts';
+import { type ClinicalWho, mayRead, mayWrite, readable, rolesIn } from './visit-access.ts';
+import { lockVisit } from './visit-store.ts';
+
+export async function ownDocument(
+  tx: Tx,
+  who: ClinicalWho,
+  id: string,
+): Promise<{ row: DocumentRow; me: string; chart: ClinicalChart }> {
+  const found = await findDocument(tx, id);
+  if (!found) throw new NotFoundException();
+  if (found.kind === 'prescription') {
+    if (found.visitId === null) throw new Error('a prescription without its visit');
+    await readable(tx, who, await lockVisit(tx, found.visitId));
+  } else {
+    await holdChart(tx, found.patientId);
+    await lockDocument(tx, id);
+  }
+  // Again under the lock: another tab may have cancelled it.
+  const row = await findDocument(tx, id);
+  if (!row) throw new NotFoundException();
+  const chart = await clinicalChart(
+    tx,
+    who.scope,
+    rolesIn(who.principal, row.branchId),
+    row.patientId,
+  );
+  if (chart === null || !mayRead(who, row.branchId)) throw new NotFoundException();
+  const me = await memberOfUser(tx, who.scope.userId);
+  if (me === null || me !== row.doctorMemberId || !mayWrite(who, row.branchId)) {
+    throw new ApiError(403, 'forbidden');
+  }
+  return { row, me, chart };
+}

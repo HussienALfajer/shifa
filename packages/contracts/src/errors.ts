@@ -348,6 +348,10 @@ export const ErrorCode = z
     // changed since
     'bundle_changed',
     'changed_since',
+    // what the patient sees (A-11b-03): the summary of a visit still open; a file hidden in the
+    // chart
+    'not_signed',
+    'file_hidden',
     // the public page (A-11a-02): something it needs is missing (with `pageChecks`); an address
     // another clinic has or had; the page's address is chosen once; the page is not published
     'not_ready',

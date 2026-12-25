@@ -132,6 +132,8 @@ export function reportRead(shown: Draft, extra: Partial<ReportRead> = {}): Repor
     }),
     images: IMAGES,
     signing: { default: 'hand', imageAvailable: true },
+    appDefault: true,
+    account: 'none',
     ...extra,
   };
 }

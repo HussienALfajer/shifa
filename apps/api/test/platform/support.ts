@@ -34,6 +34,7 @@ export type PlatformAppOptions = Pick<
   | 'whatsapp'
   | 'forwardLogs'
   | 'clinicalContent'
+  | 'patientAppSince'
 >;
 
 export async function platformApp(

@@ -8,6 +8,8 @@ part of 'prescription_preview.dart';
 
 PrescriptionPreview _$PrescriptionPreviewFromJson(Map<String, dynamic> json) =>
     PrescriptionPreview(
+      account: $enumDecode(_$PatientAppAccountEnumMap, json['account']),
+      appDefault: json['appDefault'] as bool,
       diagnoses: (json['diagnoses'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -25,10 +27,17 @@ PrescriptionPreview _$PrescriptionPreviewFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PrescriptionPreviewToJson(
   PrescriptionPreview instance,
 ) => <String, dynamic>{
+  'account': instance.account,
+  'appDefault': instance.appDefault,
   'diagnoses': instance.diagnoses,
   'images': instance.images,
   'incomplete': instance.incomplete,
   'page': instance.page,
   'safety': instance.safety,
   'signing': instance.signing,
+};
+
+const _$PatientAppAccountEnumMap = {
+  PatientAppAccount.none: 'none',
+  PatientAppAccount.linked: 'linked',
 };

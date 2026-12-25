@@ -142,7 +142,7 @@ export async function dayWorld(
   seed: number,
   options: Pick<
     TeamWorldOptions,
-    'realtime' | 'storage' | 'pdf' | 'forwardLogs' | 'clinicalContent'
+    'realtime' | 'storage' | 'pdf' | 'forwardLogs' | 'clinicalContent' | 'patientAppSince'
   > = {},
 ): Promise<DayWorld> {
   const clock = new FixedClock(START < new Date() ? new Date() : START);

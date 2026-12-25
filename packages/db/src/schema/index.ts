@@ -146,6 +146,7 @@ export {
   prescriptionLine,
   prescriptionTemplate,
 } from './clinical-prescriptions.ts';
+export * from './clinical-releases.ts';
 export {
   REPORT_KINDS,
   REPORT_STATES,

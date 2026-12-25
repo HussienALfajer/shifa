@@ -30,7 +30,7 @@ const attachers: MatrixRow = { ...noteReaders, receptionist: 404 };
 const anyMember: MatrixRow = attachers;
 
 /** `clinical.setup.manage`: the owner; a support session reads. */
-const ownerOnly: MatrixRow = { ...noteWriters, doctor: 403 };
+export const ownerOnly: MatrixRow = { ...noteWriters, doctor: 403 };
 
 /** @PlatformAdmin(): super admins only. */
 const superAdmin: MatrixRow = { ...ownerOnly, platform_admin: 200 };

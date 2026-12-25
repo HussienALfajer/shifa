@@ -8,6 +8,7 @@ import 'document_head.dart';
 import 'document_print.dart';
 import 'page_data.dart';
 import 'page_images.dart';
+import 'release.dart';
 
 part 'document_view.g.dart';
 
@@ -20,6 +21,7 @@ class DocumentView {
     required this.page,
     required this.patientId,
     required this.prints,
+    required this.release,
     required this.visitId,
   });
 
@@ -33,6 +35,7 @@ class DocumentView {
   final PageData page;
   final String patientId;
   final List<DocumentPrint> prints;
+  final Release release;
   @JsonKey(includeIfNull: true)
   final String? visitId;
 
