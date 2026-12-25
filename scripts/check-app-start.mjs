@@ -11,8 +11,9 @@ import { median, totalTime } from './lib/apk-size.mjs';
 
 const APP = 'app.shifa.patient';
 const STARTS = 5;
-// The words of the first tab in the bar, and of the screen of a store that did not open.
-const HOME = 'الرئيسية';
+// The words of the welcome, which a phone without an account opens on, and of the screen of a store
+// that did not open.
+const WELCOME = 'ابدأ برقم هاتفك';
 const FAILED = 'حدث خطأ';
 
 const adb = (...args) =>
@@ -37,13 +38,16 @@ function storeSalt() {
 }
 
 async function firstScreen() {
+  let last = '';
   for (let i = 0; i < 15; i += 1) {
     const seen = screen();
     if (seen.includes(FAILED)) throw new Error('the store did not open');
-    if (seen.includes(HOME)) return;
+    if (seen.includes(WELCOME)) return;
+    last = seen || last;
     await sleep(1000);
   }
-  throw new Error('the first screen did not come');
+  const words = [...last.matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((match) => match[1]);
+  throw new Error(`the first screen did not come, but: ${words.join(' | ') || 'nothing'}`);
 }
 
 const [apk] = process.argv.slice(2);
