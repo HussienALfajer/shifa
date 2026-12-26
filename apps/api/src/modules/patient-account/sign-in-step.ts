@@ -3,7 +3,6 @@
 import type { PatientSignIn, ReceptionCode } from '@shifa/contracts';
 import { type ProofRow, usableUntil } from '../identity/index.ts';
 import type { SessionCredential } from './patient-sessions.ts';
-import { patientCookieFor } from './session-cookie.ts';
 import type { SignInRow } from './sign-in-wait.ts';
 
 /** The answer without its hold, which online booking adds. */
@@ -51,10 +50,6 @@ export const nextOf = (deletesOn: Date | null): Pick<SignInStep, 'next' | 'delet
   deletesOn === null
     ? { next: 'open', deletesOn: null }
     : { next: 'restore', deletesOn: deletesOn.toISOString() };
-
-/** The session's secret once more, as its opening gave it. */
-export const sayAgain = ({ client, secret }: { client: SignInRow['client']; secret: string }) =>
-  client === 'web' ? { cookie: patientCookieFor(secret) } : { token: secret };
 
 /** A code for reception, as its screen shows it: the QR holds the code itself. */
 export const receptionCode = (made: { code: string; expiresAt: Date }): ReceptionCode => ({

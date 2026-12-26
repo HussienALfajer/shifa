@@ -18,7 +18,7 @@ The audit of Phase A found two places where a person's word stands for a proof a
 - What the app asks by itself (the receipt of a push, the inbox it draws it from, a new push address) carries `x-shifa-own-work: 1` and counts as no use. Anyone who sends it holds a session of the account already, and all it does is that a request refuses nobody.
 - A code from the phone itself opens the account whole, and ends the sessions that only a reception had opened.
 - A booking in another clinic makes its own chart, as every first booking does. Its link carries no key of the number, opens no medical file, and ends when reception joins the chart to one the clinic had, in the merge of two charts too, unless both name the same person or somebody agreed since.
-- The device that waits keeps its proof cookie for three days. A session's token follows from the proof and the device's secret, so the same device may ask for it again for five minutes after an answer that was lost.
+- The device that waits keeps its proof cookie for three days. The app's token follows from the proof and the phone's secret, so the same phone may ask for it again for five minutes after an answer that was lost. A browser may not: a used proof opens nothing there.
 
 **An account that comes back by an identity paper** (amends OD-296)
 - It waits the day whenever the account still has its number, not only when a phone has it open. One that lost its number opens at once.

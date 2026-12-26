@@ -61,7 +61,6 @@ import {
   receptionCode,
   type SignInDevice,
   type SignInStep,
-  sayAgain,
   stepOf,
 } from './sign-in-step.ts';
 import {
@@ -391,11 +390,13 @@ export class PatientSignIns {
 
   /**
    * After its use: open while this device still holds a session of that number's account. When the
-   * answer that opened it was lost, the same device gets the same session again for some minutes.
+   * answer that opened it was lost, the same phone gets the same token again for some minutes.
    */
   async #after(proof: ProofRow, signIn: SignInRow, device: SignInDevice): Promise<SignInStep> {
-    const lost = await this.#lost(proof, signIn, device);
-    const patient = await this.sessions.find(lost ?? device.session);
+    const token = await this.#lost(proof, signIn, device);
+    const session: SessionCredential =
+      token === null ? device.session : { client: 'app', secret: token };
+    const patient = await this.sessions.find(session);
     if (!patient) return overStep(proof, signIn);
     const [own] = await this.authDb.withAuth((tx) =>
       tx
@@ -413,20 +414,23 @@ export class PatientSignIns {
           state: 'verified',
           expiresAt: usableUntil(proof),
           ...nextOf(patient.deletesOn),
-          ...(lost ? sayAgain(lost) : {}),
+          token,
         })
       : overStep(proof, signIn);
   }
 
-  /** The session the proof opened a moment ago, for a device that comes back without one. */
+  /**
+   * The token the proof opened a moment ago, for a phone that comes back without one. Never in a
+   * browser, where a used proof opens nothing: its cookie could be carried elsewhere.
+   */
   async #lost(
     proof: ProofRow,
     { client }: SignInRow,
     { proofCookie, session }: SignInDevice,
-  ): Promise<(SessionCredential & { secret: string }) | null> {
-    const isOver = (proof.usedAt?.getTime() ?? 0) + SAID_AGAIN <= this.clock.now().getTime();
-    const secret = isOver ? undefined : this.proofs.sessionToken(proof.id, proofCookie);
-    if (secret === undefined || (await this.sessions.find(session))) return null;
-    return { client, secret };
+  ): Promise<string | null> {
+    const until = (proof.usedAt?.getTime() ?? 0) + SAID_AGAIN;
+    if (client !== 'app' || until <= this.clock.now().getTime()) return null;
+    if (await this.sessions.find(session)) return null;
+    return this.proofs.sessionToken(proof.id, proofCookie) ?? null;
   }
 }
