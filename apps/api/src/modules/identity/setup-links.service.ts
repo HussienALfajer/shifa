@@ -27,6 +27,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { createPerson, forgetPhoneProof, setPassword, userIdByPhone } from './accounts.ts';
+import { ownsAnyClinic } from './clinic-owner.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { ADMIN_SETUP_IDENTIFIER, linkTokenHash } from './links.ts';
 import { checkPasswordRules, passwordError } from './password-rules.ts';
@@ -185,6 +186,9 @@ export class SetupLinksService {
             .from(membership)
             .where(eq(membership.userId, userId));
           if (clinics.some((c) => c.tenantId !== found.tenantId)) throw linkInvalid();
+          // Nor an owner's: they may have become one since it was issued (OD-324). Shifa's own
+          // link for an owner is an `owner_setup` one.
+          if (await ownsAnyClinic(tx, userId)) throw linkInvalid();
           // Whoever used the link holds the account now, perhaps not the phone. Here and not only
           // when it is issued: the phone may have been proven again in between (OD-91).
           await forgetPhoneProof(tx, userId, now);

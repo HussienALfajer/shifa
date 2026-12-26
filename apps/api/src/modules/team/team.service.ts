@@ -334,9 +334,15 @@ export class TeamService {
     return this.tenants.run(scope, async (tx) => {
       // Under the owners' lock: a promotion since the first read is seen, as in resetMfa.
       await lockOwners(tx);
-      await refuseOwnersAccount(tx, row);
       await limitMemberLinks(tx, scope);
+      // Waits for a use of the earlier link, then reads the member again: an account set up or a
+      // phone corrected meanwhile makes `purpose` stale (security review of OD-324).
       await replaceLinks(tx, row.id);
+      const now = await this.#member(tx, row.id);
+      await refuseOwnersAccount(tx, now);
+      if (now.userId !== row.userId || now.phoneE164 !== row.phoneE164) {
+        throw new ApiError(409, 'conflict');
+      }
       await tx.insert(setupLink).values({
         tenantId: scope.tenantId,
         membershipId: row.id,
