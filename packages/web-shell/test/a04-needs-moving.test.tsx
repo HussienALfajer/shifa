@@ -110,6 +110,23 @@ describe('the list (reception)', () => {
   });
 });
 
+describe('an appointment whose time went by under a leave (audit SCH-06)', () => {
+  it('says so and offers only its cancellation, with no message of a day gone', async () => {
+    const api = movingApi();
+    api.answers[LIST] = () =>
+      json(200, needsMoving({ items: [movingItem(1, { past: true, nearest: null })] }));
+    const root = await openPage(api, PAGE);
+    expect(textOf(root)).toContain('مضى وقته');
+    expect(textOf(root)).toContain('إجازة الطبيب · أُضيف 30/11');
+    const labels = [...root.querySelectorAll('main button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent.trim(),
+    );
+    expect(labels.filter((l) => l.startsWith('نقل'))).toEqual([]);
+    expect(labels.some((l) => l.includes('واتساب') || l.includes('لا وقت قريب'))).toBe(false);
+    buttonIn(root, 'إلغاء الموعد');
+  });
+});
+
 describe('other states', () => {
   it('a doctor sees their own, without filters', async () => {
     const root = await openPage(movingApi('doctor'), PAGE);

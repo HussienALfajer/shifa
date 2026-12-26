@@ -57,7 +57,7 @@ export class NeedsMovingService {
     const ownOnly = reach === 'own' || charts.limited;
     const own = ownOnly ? await memberOfUser(tx, who.scope.userId) : null;
     if (ownOnly && own === null) return [];
-    return this.moving.entries(tx, { branchId, memberId: own });
+    return this.moving.listed(tx, { branchId, memberId: own });
   }
 
   count(who: Who, branchId: string): Promise<NeedsMovingCount> {
@@ -94,7 +94,7 @@ export class NeedsMovingService {
         const card = cards[i];
         if (!card) continue;
         const nearest =
-          i < NEEDS_MOVING_RULES.nearestMax
+          i < NEEDS_MOVING_RULES.nearestMax && !entry.past
             ? await this.free.nearest(tx, {
                 doctorId: entry.row.memberId,
                 branchId: entry.row.branchId,
@@ -115,6 +115,7 @@ export class NeedsMovingService {
           cause: entry.cause.cause,
           causeDetail: entry.cause.detail,
           causeAt: entry.cause.at.toISOString(),
+          past: entry.past,
           nearest: nearest ? { start: nearest.start.toISOString(), roomId: nearest.roomId } : null,
         });
       }

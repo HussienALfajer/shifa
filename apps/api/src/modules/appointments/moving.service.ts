@@ -7,7 +7,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { PreviewAppointment } from '@shifa/contracts';
 import { appointment, type Tx } from '@shifa/db';
-import { and, asc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { bookedCharts, chartVisibility } from '../patients/index.ts';
 import {
@@ -21,8 +35,9 @@ import {
   typeLimits,
   typeRefs,
 } from '../scheduling/index.ts';
+import { absences, LOOK_BACK_MS } from './absence.ts';
 import type { AppointmentRow } from './appointment-store.ts';
-import { isWaiting } from './approval.ts';
+import { isWaiting, standing } from './approval.ts';
 import { type Cause, causeOf, wallSpan } from './needs-moving.ts';
 
 /** A booking that needs moving with its row and cause. */
@@ -30,6 +45,8 @@ export interface MovingEntry {
   row: AppointmentRow;
   cause: Cause;
   zone: string;
+  /** Its time has passed: it can only be cancelled. */
+  past: boolean;
 }
 
 @Injectable()
@@ -56,17 +73,64 @@ export class MovingService implements BookingsPort {
       .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
   }
 
-  /** Every booking of the scope that needs moving, nearest first, with its cause. */
-  async entries(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
-    // A-11a-04: a request is answered, not moved: declining it tells the patient to choose again.
-    const rows = (await this.#future(tx, scope)).filter((r) => !isWaiting(r));
+  /**
+   * The list: every booking of the scope that needs moving, nearest first; then the ones whose time
+   * passed under a leave or a closure while nobody moved them, latest first (absence.ts).
+   */
+  async listed(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
+    return [...(await this.entries(tx, scope)), ...(await this.#missed(tx, scope))];
+  }
+
+  async #missed(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
+    const now = this.clock.now();
+    const rows = await tx
+      .select()
+      .from(appointment)
+      .where(
+        and(
+          inArray(appointment.status, ['booked', 'confirmed']),
+          standing,
+          scope.branchId ? eq(appointment.branchId, scope.branchId) : undefined,
+          scope.memberId ? eq(appointment.memberId, scope.memberId) : undefined,
+          gte(appointment.startsAt, new Date(now.getTime() - LOOK_BACK_MS)),
+          or(
+            and(isNull(appointment.queueNumber), lte(appointment.startsAt, now)),
+            and(isNotNull(appointment.queueNumber), lte(appointment.endsAt, now)),
+          ),
+        ),
+      )
+      .orderBy(desc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
     if (rows.length === 0) return [];
+    const zones = await this.#zones(tx, rows, scope);
+    const zoneOf = (branchId: string) => zones.get(branchId) ?? 'UTC';
+    const causes = await absences(tx, rows, zoneOf);
+    return rows.flatMap((row) => {
+      const cause = causes.get(row.id);
+      return cause ? [{ row, cause, zone: zoneOf(row.branchId), past: true }] : [];
+    });
+  }
+
+  /** The zone of each branch the rows are in (a preview's proposed one for the scope's). */
+  async #zones(
+    tx: Tx,
+    rows: readonly AppointmentRow[],
+    scope: MovingScope,
+  ): Promise<Map<string, string>> {
     const zones = new Map<string, string>();
     for (const branchId of new Set(rows.map((r) => r.branchId))) {
       const branch = await appointmentBranch(tx, branchId);
       const proposed = scope.branchId === branchId ? scope.zone : undefined;
       zones.set(branchId, proposed ?? branch?.timeZone ?? 'UTC');
     }
+    return zones;
+  }
+
+  /** Every future booking of the scope that needs moving, nearest first, with its cause. */
+  async entries(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
+    // A-11a-04: a request is answered, not moved: declining it tells the patient to choose again.
+    const rows = (await this.#future(tx, scope)).filter((r) => !isWaiting(r));
+    if (rows.length === 0) return [];
+    const zones = await this.#zones(tx, rows, scope);
     const rooms = await roomStates(
       tx,
       rows.flatMap((r) => (r.roomId ? [r.roomId] : [])),
@@ -95,7 +159,7 @@ export class MovingService implements BookingsPort {
     }
     return rows.flatMap((row) => {
       const cause = causes.get(row.id);
-      return cause ? [{ row, cause, zone: zones.get(row.branchId) ?? 'UTC' }] : [];
+      return cause ? [{ row, cause, zone: zones.get(row.branchId) ?? 'UTC', past: false }] : [];
     });
   }
 

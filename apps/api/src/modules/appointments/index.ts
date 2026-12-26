@@ -1,5 +1,6 @@
 // Public surface of the appointments module: other code imports from here, never from its files.
 
+export { absences, LOOK_BACK_MS } from './absence.ts';
 export {
   type AppointmentRow,
   activeByOccurrence,

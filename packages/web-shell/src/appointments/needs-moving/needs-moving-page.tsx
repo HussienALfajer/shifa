@@ -151,10 +151,14 @@ export function NeedsMovingPage() {
             id: item.id,
             title: name,
             avatarName: name,
-            details: [{ badge: causeLine(text, item, zone), tone: 'warning' as const }],
+            details: [
+              ...(item.past ? [{ badge: text('nmPast'), tone: 'neutral' as const }] : []),
+              { badge: causeLine(text, item, zone), tone: 'warning' as const },
+            ],
             cells: [{ text: whenOf(text, item, zone) }, { text: item.doctor.name }],
             tools: [
-              ...(writes
+              // One whose time went by is only cancelled: its action, below.
+              ...(writes && !item.past
                 ? [
                     {
                       icon: 'calendar' as const,
@@ -166,7 +170,7 @@ export function NeedsMovingPage() {
                   ]
                 : []),
               // WhatsApp and the call only with a phone (the contract: hidden without one).
-              ...(phoned(item)
+              ...(phoned(item) && !item.past
                 ? [
                     {
                       icon: 'share' as const,
@@ -188,7 +192,7 @@ export function NeedsMovingPage() {
                     },
                   ]
                 : []),
-              ...(writes
+              ...(writes && !item.past
                 ? [
                     {
                       icon: 'x-circle' as const,
@@ -214,10 +218,10 @@ export function NeedsMovingPage() {
                         },
                       }
                     : {
-                        label: text('nmNoNearest'),
+                        label: text(item.past ? 'cancelAppointment' : 'nmNoNearest'),
                         variant: 'secondary' as const,
                         onClick: () => {
-                          setOpen({ kind: 'move', item });
+                          setOpen({ kind: item.past ? 'detail' : 'move', item });
                         },
                       },
                 }),
@@ -238,6 +242,7 @@ export function NeedsMovingPage() {
       }
     >
       <Callout tone="info">{text('nmNote')}</Callout>
+      {items.some((i) => i.past) && <Callout tone="warning">{text('nmPastNote')}</Callout>}
       {moved && (
         <Callout
           tone="success"
