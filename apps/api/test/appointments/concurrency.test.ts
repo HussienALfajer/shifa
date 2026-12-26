@@ -1,5 +1,6 @@
 // A-04 criteria 12–14, 26 (slice A-04-04): the database refuses a double booking under concurrent
-// saves. 50 parallel bookings of one slot → exactly 1 created and 49 × 409 `slot_taken`; one room
+// saves. As many bookings of one slot as the pool holds, in one instant → exactly 1 created, every
+// other 409 `slot_taken`, none by a deadlock; 50 at once → 1 created and 49 refused; one room
 // across two doctors; one doctor across two branches (an appointment in another branch blocks the
 // time). Two receptionists × 30 bookings of one queue occurrence → numbers 1–30 without duplicates
 // or gaps, then 409 `shift_full`. Parallel overbookings of one shift stop at the doctor's cap (409
@@ -12,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { addBranchViaApi, createRoom, openBranchLimit } from '../scheduling/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
+import { atOnce, deadlocks } from './at-once.ts';
 import {
   ahead,
   appointmentsOf,
@@ -58,34 +60,74 @@ async function newDoctor(capacity = 30, overbookLimit = 2): Promise<string> {
 }
 
 const chart = (i: number) => charts[i % charts.length] ?? '';
-const statusCodes = (all: LightMyRequestResponse[]) =>
-  all.map((r) =>
-    r.statusCode === 201 ? 201 : `${String(r.statusCode)} ${String(errorOf(r).code)}`,
-  );
+const codeOf = (r: LightMyRequestResponse) =>
+  r.statusCode === 201 ? '201' : `${String(r.statusCode)} ${String(errorOf(r).code)}`;
+/** How many of each answer: a failure prints them all. */
+function tally(all: LightMyRequestResponse[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const code of all.map(codeOf)) counts[code] = (counts[code] ?? 0) + 1;
+  return counts;
+}
+
+/** The connections of the API's pool (`packages/db/src/pool.ts`): as many bookings run at once. */
+const POOL = 10;
 
 describe('one slot, many hands', () => {
-  it('50 parallel bookings of one slot: 1 created, 49 × 409 slot_taken', async () => {
+  const bookings = (count: number, doctorId: string, start: string) =>
+    Array.from({ length: count }, (_, i) => ({
+      desk: i % 2 === 0 ? deskA : deskB,
+      body: bookingBody({
+        patientId: chart(i),
+        branchId: clinic.branchId,
+        doctorId,
+        typeId: plain,
+        start,
+      }),
+    }));
+  const sendAll = (all: ReturnType<typeof bookings>) =>
+    Promise.all(all.map(({ desk, body }) => book(world.app, desk, body)));
+  const storedOf = async (doctorId: string) =>
+    (await appointmentsOf(clinic.clinicId)).filter((r) => r.memberId === doctorId);
+
+  it('as many as the pool holds, in one instant: 1 created, every other 409 slot_taken', async () => {
     const doctorId = await newDoctor();
-    const all = await Promise.all(
-      Array.from({ length: 50 }, (_, i) =>
-        book(
-          world.app,
-          i % 2 === 0 ? deskA : deskB,
-          bookingBody({
-            patientId: chart(i),
-            branchId: clinic.branchId,
-            doctorId,
-            typeId: plain,
-            start: at(day, '10:15'),
-          }),
-        ),
-      ),
+    const before = await deadlocks();
+    // Again and again, a slot of its own each time: how the writes meet is chance.
+    const slots = [2, 3, 4, 5].flatMap((days) =>
+      ['09:00', '10:00', '11:00', '12:00'].map((time) => at(ahead(clock, days), time)),
     );
-    const codes = statusCodes(all);
-    expect(codes.filter((c) => c === 201)).toHaveLength(1);
-    expect(codes.filter((c) => c === '409 slot_taken')).toHaveLength(49);
-    const rows = (await appointmentsOf(clinic.clinicId)).filter((r) => r.memberId === doctorId);
-    expect(rows).toHaveLength(1);
+    for (const [i, start] of slots.entries()) {
+      const count = [3, 5, POOL][i % 3] ?? POOL;
+      const all = await atOnce(count, () => sendAll(bookings(count, doctorId, start)));
+      expect(tally(all), start).toEqual({ '201': 1, '409 slot_taken': count - 1 });
+    }
+    const stored = (await storedOf(doctorId)).map((r) => r.startsAt.toISOString());
+    expect(stored.sort()).toEqual(slots);
+    // Refused in turn, at once: never by waiting for each other until the database ends one.
+    expect((await deadlocks()) - before).toBe(0);
+  });
+
+  it('50 parallel bookings of one slot: 1 created, no other success, and each refusal is a known one', async () => {
+    const doctorId = await newDoctor();
+    const sent = bookings(50, doctorId, at(day, '10:15'));
+    const all = await sendAll(sent);
+    const { '201': created, '409 slot_taken': taken = 0, ...others } = tally(all);
+    // Five times what the pool holds: on a slow machine some wait past its limit for a connection
+    // and hear that the server is busy (OD-243), which says nothing of the slot.
+    const { '503 service_unavailable': busy = 0, ...unknown } = others;
+    expect({ created, refused: taken + busy, unknown }).toEqual({
+      created: 1,
+      refused: 49,
+      unknown: {},
+    });
+    expect(await storedOf(doctorId)).toHaveLength(1);
+    // Who heard «busy» tries again, as the desk does, and hears of the slot.
+    const again = sent.filter((_, i) => all[i]?.statusCode === 503);
+    for (let i = 0; i < again.length; i += POOL) {
+      const group = again.slice(i, i + POOL);
+      expect(tally(await sendAll(group))).toEqual({ '409 slot_taken': group.length });
+    }
+    expect(await storedOf(doctorId)).toHaveLength(1);
   });
 
   it('one room across two doctors: the second booking of the room is refused', async () => {
@@ -111,9 +153,7 @@ describe('one slot, many hands', () => {
         ),
       ),
     );
-    const codes = statusCodes(all);
-    expect(codes.filter((c) => c === 201)).toHaveLength(1);
-    expect(codes.filter((c) => c === '409 slot_taken')).toHaveLength(9);
+    expect(tally(all)).toEqual({ '201': 1, '409 slot_taken': 9 });
   });
 
   it('one doctor across two branches: an appointment elsewhere blocks the time', async () => {
@@ -198,8 +238,6 @@ describe('the overbooking cap', () => {
         book(world.app, owner, bookingBody({ ...input, patientId: chart(i + 1), overbook: true })),
       ),
     );
-    const codes = statusCodes(all);
-    expect(codes.filter((c) => c === 201)).toHaveLength(2);
-    expect(codes.filter((c) => c === '409 overbook_limit')).toHaveLength(4);
+    expect(tally(all)).toEqual({ '201': 2, '409 overbook_limit': 4 });
   });
 });

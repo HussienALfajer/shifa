@@ -51,7 +51,7 @@ import {
 } from '../scheduling/index.ts';
 import { type AppointmentRow, findAppointment } from './appointment-store.ts';
 import { isWaiting } from './approval.ts';
-import { endAskedMove } from './asked-move.ts';
+import { endAskedMove, turnToEndMove } from './asked-move.ts';
 import {
   assertCalendar,
   assertOverbook,
@@ -193,7 +193,14 @@ export class LifecycleService {
       expectedUpdatedAt,
       replyId,
       requestId,
-    }: { expectedUpdatedAt: string; replyId?: string | undefined; requestId: string },
+      doctorId: toDoctor,
+    }: {
+      expectedUpdatedAt: string;
+      replyId?: string | undefined;
+      requestId: string;
+      /** Whom a reschedule goes to. */
+      doctorId?: string;
+    },
     plan: Plan,
   ): Promise<AppointmentDetail> {
     const view = viewReach(actor.permissions, actor.principal);
@@ -220,6 +227,7 @@ export class LifecycleService {
         // ends here, before the plan, which may want that very time.
         if (isWaiting(row)) throw new ApiError(409, 'conflict');
         if (action !== 'confirm') {
+          await turnToEndMove(tx, actor.scope.tenantId, { originalId: id, toDoctor });
           await endAskedMove(tx, actor.scope.tenantId, id, requestId);
         }
         const written = await plan(tx, row);

@@ -22,8 +22,7 @@ let doc: OpenApiDocument;
 beforeAll(async () => {
   production = await buildTestApp({ db: offlineDb() });
   doc = buildOpenApiDocument(production.app);
-  // A whole document takes seconds on a busy CI runner, more as routes grow.
-}, 60_000);
+});
 
 afterAll(async () => {
   await production.app.close();

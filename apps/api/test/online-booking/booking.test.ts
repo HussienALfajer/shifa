@@ -1,11 +1,10 @@
 // Booking what is held (spec A-11a criteria 16, 20, 21, 23, 25, 26, 34, 52, 65; slice A-11a-04): the
-// summary, a replay by the client's id, whose chart it goes on, the limits, and fifty at once for
-// one time.
+// summary, a replay by the client's id, whose chart it goes on and the limits; fifty at once for one
+// time are in `many-at-once.test.ts`.
 import { randomUUID } from 'node:crypto';
 import { BookedAppointment, BookingReview, PatientChart } from '@shifa/contracts';
 import {
   appointment,
-  bookingHold,
   chartLink,
   notice,
   onlineBooking,
@@ -26,12 +25,11 @@ import {
   bookedFor,
   confirmBody,
   confirmOf,
+  DAMASCUS_DAY,
   DAY,
   evening,
   held,
-  holdOf,
   listOf,
-  NEXT_DAY,
   type OnlineWorld,
   ok,
   onlineWorld,
@@ -283,7 +281,7 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
     const { id } = await booked(w, p, slot('09:30', day(1)), { person });
     const chart = await chartOf((await rowOf(id)).patientId);
     expect(chart).toMatchObject({ birthDateEstimated: true });
-    expect(chart.birthDate.slice(0, 4)).toBe(String(Number(DAY.slice(0, 4)) - 30));
+    expect(chart.birthDate.slice(0, 4)).toBe(String(Number(DAMASCUS_DAY.slice(0, 4)) - 30));
   });
 
   it('«لا يحجز عبر الإنترنت»: asked to call, with the clinic’s number, and what is booked stays', async () => {
@@ -385,38 +383,5 @@ describe('the limits (criterion 25)', () => {
     const no = answers.find((r) => r.statusCode === 409);
     if (!no) throw new Error('both booked');
     expect(refused(no)).toMatchObject(reached('account', null));
-  });
-});
-
-describe('many at once', () => {
-  it('fifty for one time, by the web and by reception: one is booked', async () => {
-    await db().delete(bookingHold);
-    const patients = await Promise.all(Array.from({ length: 25 }, () => w.patient()));
-    const charts: string[] = [];
-    for (let i = 0; i < 25; i += 1) charts.push(await chartId(w.world, w.clinic));
-    const online = patients.map(async (p) => {
-      const hold = await holdOf(w, p.browser, slot('12:50', NEXT_DAY));
-      return hold.statusCode === 201 || hold.statusCode === 200
-        ? confirmOf(p, confirmBody(hold.json<{ id: string }>().id))
-        : hold;
-    });
-    const desk = charts.map((id) => deskBooks(id, at(NEXT_DAY, '12:50')));
-    const all = await Promise.all([...online, ...desk]);
-    expect(all.filter((r) => r.statusCode === 201)).toHaveLength(1);
-    for (const r of all) if (r.statusCode !== 201) expect(said(r)).toEqual([409, 'slot_taken']);
-    const rows = await db()
-      .select()
-      .from(appointment)
-      .where(eq(appointment.startsAt, new Date(at(NEXT_DAY, '12:50'))));
-    expect(rows).toHaveLength(1);
-  });
-
-  it('twenty numbers at once are twenty numbers', async () => {
-    const date = day(3);
-    const patients = await Promise.all(Array.from({ length: 20 }, () => w.patient()));
-    const made = await Promise.all(patients.map((p) => booked(w, p, evening(date))));
-    expect(made.map((m) => m.queue?.number ?? 0).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 20 }, (_, i) => i + 1),
-    );
   });
 });

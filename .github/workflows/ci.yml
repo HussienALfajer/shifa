@@ -731,6 +731,22 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      # Maven's servers at times refuse the runners' network for a moment (429 Too Many Requests,
+      # run 51688086543), and Flutter tries again after 0.1 s, too soon. So Gradle's plugins and
+      # the app's libraries are fetched on their own first (the task only reads each library's
+      # metadata), and once more after a minute when that fails. Never the build or a test: what
+      # fails there fails. JDK 21 as below.
+      - name: Fetch the Android libraries
+        working-directory: apps/patient-app
+        run: |
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          node ../../scripts/dart.mjs flutter build apk --release --config-only
+          fetch() { (cd android && ./gradlew --quiet :app:checkReleaseAarMetadata); }
+          if ! fetch; then
+            echo "::warning::fetching the Android libraries failed; trying once more in 60 s"
+            sleep 60
+            fetch
+          fi
       # JDK 21 of the image, not its default 17: the lint of Android's Gradle plugin calls
       # List.removeLast(), which came with 21, once it reads a plugin's KDoc (firebase_core).
       - name: Build the APKs

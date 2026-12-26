@@ -119,5 +119,5 @@ describe('a client that dies mid-transaction', () => {
     open.raw.kill();
     const nextPid = await expectCleanNextClient(open.pid);
     findings['idleTimeout'] = { endedPid: open.pid, nextPid, timeout: open.timeout };
-  }, 30_000);
+  });
 });

@@ -12,6 +12,8 @@ export type Answer<T> =
   | { kind: 'lost' };
 
 const PATIENCE = 25_000;
+/** Before a read is asked again: long enough for a network that is changing to settle. */
+const PAUSE = 1000;
 
 let skew = 0;
 /** The `Date` header has whole seconds: a smaller difference is not the clock's. */
@@ -37,31 +39,62 @@ async function errorOf(response: Response): Promise<Refusal | null> {
   }
 }
 
+/** One request and what its answer says; throws when the line broke or patience ran out. */
+async function once<T>(path: string, init: RequestInit): Promise<Answer<T>> {
+  const response = await fetch(`/api${path}`, init);
+  learnTime(response.headers.get('date'));
+  if (response.ok) {
+    const data: unknown = response.status === 204 ? undefined : await response.json();
+    return { kind: 'ok', data: data as T };
+  }
+  const error = await errorOf(response);
+  // A 5xx without a reason of its own says nothing of what was done.
+  if (error === null || (response.status >= 500 && response.status !== 503)) {
+    return { kind: 'lost' };
+  }
+  return { kind: 'refused', status: response.status, error };
+}
+
+/** `PAUSE`, or less when patience runs out meanwhile. */
+const pause = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => {
+    const over = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', over);
+      resolve();
+    };
+    const timer = setTimeout(over, PAUSE);
+    signal.addEventListener('abort', over);
+  });
+
+/**
+ * A read whose line broke is asked once more after a moment, within the same patience: a phone that
+ * goes from Wi-Fi to its mobile network drops what was being asked. A request that changes something
+ * is never sent again here: nobody knows whether it arrived.
+ */
 export async function call<T>(method: string, path: string, body?: unknown): Promise<Answer<T>> {
   const patience = new AbortController();
+  const { signal } = patience;
   const timer = setTimeout(() => {
     patience.abort();
   }, PATIENCE);
+  const init: RequestInit = {
+    method,
+    cache: 'no-store',
+    signal,
+    ...(body === undefined
+      ? {}
+      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  };
   try {
-    const response = await fetch(`/api${path}`, {
-      method,
-      cache: 'no-store',
-      signal: patience.signal,
-      ...(body === undefined
-        ? {}
-        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-    });
-    learnTime(response.headers.get('date'));
-    if (response.ok) {
-      const data: unknown = response.status === 204 ? undefined : await response.json();
-      return { kind: 'ok', data: data as T };
+    try {
+      return await once<T>(path, init);
+    } catch (broken) {
+      if (method !== 'GET' || signal.aborted) throw broken;
+      await pause(signal);
+      // Out of patience: a fetch already aborted sends nothing, and throws.
+      return await once<T>(path, init);
     }
-    const error = await errorOf(response);
-    // A 5xx without a reason of its own says nothing of what was done.
-    if (error === null || (response.status >= 500 && response.status !== 503)) {
-      return { kind: 'lost' };
-    }
-    return { kind: 'refused', status: response.status, error };
   } catch {
     return { kind: 'lost' };
   } finally {
