@@ -22,7 +22,7 @@ import { Background } from '../background.ts';
 import { type SendOutcome, sessionOf, WhatsAppGateway } from '../gateway.ts';
 import { sessionRow } from '../session-store.ts';
 import { GATEWAY } from '../tokens.ts';
-import { type Claimed, type Look, lookAt, type Ports, stillToSend } from './due.ts';
+import { type Claimed, type Look, lookAt, type Ports, stillToPush, stillToSend } from './due.ts';
 import { planInstallments } from './installments.ts';
 import { endLostSends, recordPush, recordSend } from './outcome.ts';
 import {
@@ -202,17 +202,21 @@ export class MessageEngine {
   async #push(tenantId: string, one: Claimed & { channel: 'push' }): Promise<void> {
     const outcomes: PushOutcome[] = [];
     const { row } = one;
-    for (const device of one.devices) {
+    const devices = await this.tenants.run(gatewayScope({ tenantId }), (tx) =>
+      stillToPush(tx, one, this.#ports, this.clock.now()),
+    );
+    if (devices.length === 0) return;
+    for (const device of devices) {
       const messageId = inboxLineId(device.accountId, row.id);
       const message = { ...one.about, event: row.event, messageId };
       const outcome = await this.push?.send(device.token, message, this.clock.now());
       outcomes.push(outcome ?? 'failed');
     }
     await this.tenants.run(gatewayScope({ tenantId }), async (tx) => {
-      for (const [i, device] of one.devices.entries()) {
+      for (const [i, device] of devices.entries()) {
         if (outcomes[i] === 'dead') await this.#ports.app.dead(tx, device.id);
       }
-      await recordPush(tx, one, outcomes, this.clock.now());
+      await recordPush(tx, { ...one, devices }, outcomes, this.clock.now());
     });
   }
 }
