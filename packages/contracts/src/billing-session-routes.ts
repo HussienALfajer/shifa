@@ -14,6 +14,8 @@
 // * `POST /billing/sessions/:id/approve`, `…/recount` (`billing.cash.approve` in the branch, with a
 //   note; never on one's own session: 403 `own_session`; 409 `not_awaiting`).
 // * `GET /billing/sessions?branchId=&date=` (`billing.cash.approve`): the branch day.
+// * `GET /billing/sessions/waiting?branchId=` (`billing.cash.approve`): the counted sessions awaiting
+//   approval, of any day, the oldest count first (A-13-02).
 // * `POST /billing/sessions/:id/remind` (`billing.cash.approve`): 202, stored and signalled; 409
 //   `not_not_closed` unless the session is past its day.
 // * `GET /billing/sessions/:id/z-report?width=` (own, or `billing.cash.approve`): 409 `not_closed`
@@ -28,6 +30,7 @@ import {
   SessionDay,
   SessionExpenseResult,
   SessionMovement,
+  WaitingSessions,
   ZReport,
   ZReportWidth,
 } from './billing-sessions.ts';
@@ -150,6 +153,9 @@ export const MySessionQuery = z.object({ branchId: z.uuid() }).meta({ id: 'MySes
 export const SessionDayQuery = z
   .object({ branchId: z.uuid(), date: CalendarDate.refine(realDate) })
   .meta({ id: 'SessionDayQuery' });
+export const WaitingSessionsQuery = z
+  .object({ branchId: z.uuid().optional() })
+  .meta({ id: 'WaitingSessionsQuery' });
 export const ZReportQuery = z.object({ width: ZReportWidth }).meta({ id: 'ZReportQuery' });
 
 export const billingSessionMine = defineContract({
@@ -263,6 +269,17 @@ export const billingSessionDay = defineContract({
   // 400 `validation_failed` (`not_today`: a date in the future).
   request: { query: SessionDayQuery },
   responses: { 200: SessionDay, 404: ErrorEnvelope },
+});
+
+export const billingSessionsWaiting = defineContract({
+  operationId: 'billingSessionsWaiting',
+  method: 'GET',
+  path: '/billing/sessions/waiting',
+  summary: 'The cash sessions awaiting approval, of any day, the oldest count first',
+  // Without `branchId`: the session's branch, or every branch where the reader approves.
+  // 404 for a branch where they do not.
+  request: { query: WaitingSessionsQuery },
+  responses: { 200: WaitingSessions, 404: ErrorEnvelope },
 });
 
 export const billingSessionRemind = defineContract({

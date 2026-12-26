@@ -57,6 +57,7 @@ export * from './files.ts';
 export * from './flags.ts';
 export { foldArabic, matchesWordStart } from './fold-arabic.ts';
 export * from './health.ts';
+export * from './home.ts';
 export * from './identity.ts';
 export { anonymousSchemas, schemaId, unnamedSchemaExports } from './lint.ts';
 export * from './messaging-events.ts';

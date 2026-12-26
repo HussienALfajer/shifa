@@ -209,6 +209,12 @@ export const SessionDay = z
   .meta({ id: 'SessionDay' });
 export type SessionDay = z.infer<typeof SessionDay>;
 
+/** «الصناديق», «بانتظار الموافقة» (A-13-02): of any day, the oldest count first. */
+export const WaitingSessions = z
+  .object({ sessions: z.array(Session) })
+  .meta({ id: 'WaitingSessions' });
+export type WaitingSessions = z.infer<typeof WaitingSessions>;
+
 export const ZReportWidth = z.enum(['80', 'a4']).meta({ id: 'ZReportWidth' });
 
 export const ZReportCurrency = z

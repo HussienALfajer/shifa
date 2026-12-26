@@ -143,6 +143,7 @@ export const onlineRequestsCount = defineContract({
   method: 'GET',
   path: '/booking/requests/count',
   summary: 'How many wait, and whether the menu shows them',
+  background: true,
   request: { query: OnlineRequestsCountQuery },
   responses: { 200: OnlineRequestsCount, 403: ErrorEnvelope },
 });

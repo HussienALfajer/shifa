@@ -217,6 +217,7 @@ export const schedulingNeedsMovingCount = defineContract({
   method: 'GET',
   path: '/scheduling/needs-moving/count',
   summary: 'How many appointments need moving in this member’s scope',
+  background: true,
   request: { query: NeedsMovingCountQuery },
   responses: { 200: NeedsMovingCount, 404: ErrorEnvelope },
 });
