@@ -83,6 +83,7 @@ describe('POST /webhooks/whatsapp/:container', () => {
     const now = w.clock.now().getTime();
     const [leaves, answers] = [w.phone(), w.phone()];
     const late = { at: now - 5 * HOUR };
+    const sent = w.clinics.sent().length;
     const stop = await w.clinics.inbound(
       clinic.session,
       { from: chatOf(leaves), body: 'إيقاف', timestamp: Math.floor(late.at / 1000) },
@@ -101,6 +102,8 @@ describe('POST /webhooks/whatsapp/:container', () => {
     expect((await w.clinics.deliver(stop.raw)).status).toBe(204);
     expect((await su().select().from(whatsappSeen)).length).toBe(seen);
     await w.settled();
+    // Whoever asked for no messages gets none hours later, maybe at night.
+    expect(w.clinics.sent()).toHaveLength(sent);
   });
 
   it('hears no word older than twelve hours, or ahead of the clock: 401', async () => {

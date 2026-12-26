@@ -13,7 +13,14 @@ import { backToQueue } from './engine/ledger.ts';
 import { messageTick } from './engine/outcome.ts';
 import { PATIENT_ANSWERS_PORT, type PatientAnswersPort } from './engine/ports.ts';
 import { sessionOf, WhatsAppGateway } from './gateway.ts';
-import { chatKind, type GatewayEvent, numberOf, phoneOfChat, warningOf } from './gateway-events.ts';
+import {
+  chatKind,
+  FRESH_MS,
+  type GatewayEvent,
+  numberOf,
+  phoneOfChat,
+  warningOf,
+} from './gateway-events.ts';
 import { answerOf, isOptIn, isOptOut } from './keywords.ts';
 import { addNotice } from './notices/notice-store.ts';
 import { recordInbound, WHATSAPP_FEATURE, type Word } from './opt-ins.ts';
@@ -187,6 +194,8 @@ export class ClinicEvents {
     const { phone, numberE164, after } = of;
     const { tenantId } = row;
     const word = wordOf(event.text);
+    // A stop heard hours late is obeyed in silence: its answer could reach them at night.
+    const fresh = now.getTime() - event.sentAt.getTime() <= FRESH_MS;
     // A clinic without the feature collects nobody; someone who wants no messages is still heard.
     if (word !== 'out' && !(await featureOn(tx, tenantId, WHATSAPP_FEATURE, now))) return;
     const result = await recordInbound(tx, {
@@ -222,7 +231,7 @@ export class ClinicEvents {
       after.push(() => {
         this.trials.sendSoon(tenantId, trial, of.requestId);
       });
-    } else if (result.confirmStop && (await maySend(tx, row, now))) {
+    } else if (result.confirmStop && fresh && (await maySend(tx, row, now))) {
       const text = optedOutText(await clinicNameOf(tx, tenantId));
       after.push(() => {
         this.#confirmStop(tenantId, { phoneE164: phone, chat: event.chat }, text, of.requestId);

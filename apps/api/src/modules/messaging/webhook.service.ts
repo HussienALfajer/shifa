@@ -11,15 +11,14 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import type { RequestMeta } from '../../platform/request-meta.ts';
 import { ClinicEvents, type Handled } from './clinic-events.ts';
 import { PLATFORM_SESSION, tenantOfSession } from './gateway.ts';
-import { type GatewayEvent, readEvent } from './gateway-events.ts';
+import { FRESH_MS, type GatewayEvent, readEvent } from './gateway-events.ts';
 import { isKnownWord } from './keywords.ts';
 import { PlatformEvents } from './platform-events.ts';
 import { WHATSAPP_CONFIG } from './tokens.ts';
 
-/** An event older, or further ahead, than this is not believed: a captured one dies with it. */
-const FRESH_MS = 10 * 60_000;
 /**
- * But a person's word to a clinic («إيقاف», «إلغاء») written while the API was away is still heard
+ * An event that is not fresh (`FRESH_MS`) is not believed: a captured one dies with it. But a
+ * person's word to a clinic («إيقاف», «إلغاء») written while the API was away is still heard
  * (audit M-2): it counts by its own time, and its receipt, kept for a day (`ClinicEvents`), lets it
  * through once. The gateway's tries end before this (infra/whatsapp/compose.yml).
  */
