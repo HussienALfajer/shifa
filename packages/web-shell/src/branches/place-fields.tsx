@@ -103,19 +103,26 @@ export function PlaceFields({
   areaError?: string | undefined;
 }) {
   const text = useText();
-  const { data: cities = [], isError, refetch } = useClinicPlaces();
-  const archivedLabel = (p: Place) => text('placeArchivedOption', { name: p.name });
+  const { data, isError, refetch } = useClinicPlaces();
   const heldCity = held.city ?? null;
   const heldArea = held.area ?? null;
+  const failed = isError && data === undefined;
+  // Unread, only the city the branch holds is known: still named, not to be changed.
+  const cities: ClinicCity[] = data ?? [];
+  const known: readonly Place[] = failed && heldCity !== null ? [heldCity] : cities;
+  const archivedLabel = (p: Place) => text('placeArchivedOption', { name: p.name });
   const city: Place | null =
     cities.find((c) => c.id === cityId) ?? (heldCity?.id === cityId ? heldCity : null);
-  const areas = city ? (cities.find((c) => c.id === city.id)?.areas ?? []) : [];
+  const areas: readonly Place[] =
+    failed && heldArea !== null ? [heldArea] : (cities.find((c) => c.id === city?.id)?.areas ?? []);
   const keptArea = heldArea?.archived && heldArea.id === areaId ? heldArea : null;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {isError && (
+      {failed && (
         <div className="sm:col-span-2">
-          <LoadFailed retry={refetch} />
+          <LoadFailed retry={refetch} title={text('placesFailedTitle')}>
+            {text('placesFailedText')}
+          </LoadFailed>
         </div>
       )}
       <Combobox
@@ -124,8 +131,9 @@ export function PlaceFields({
         placeholder={text('placeCitySearch')}
         clearLabel={text('placeClear')}
         emptyMessage={text('placeCityNone')}
-        items={itemsOf(cities, heldCity, archivedLabel)}
+        items={itemsOf(known, heldCity, archivedLabel)}
         value={cityId}
+        disabled={failed}
         onValueChange={(next) => {
           // The area belongs to its city: a new city clears it.
           onChange({ cityId: next, areaId: next === cityId ? areaId : null });
@@ -147,7 +155,7 @@ export function PlaceFields({
         emptyMessage={text('placeAreaNone', { city: city?.name ?? '' })}
         items={itemsOf(areas, keptArea, archivedLabel)}
         value={areaId}
-        disabled={city === null}
+        disabled={city === null || failed}
         onValueChange={(next) => {
           onChange({ cityId, areaId: next });
         }}

@@ -87,11 +87,13 @@ describe('branch dialog: city and area', () => {
     api.answers[PLACES_PATH] = () => errorAnswer(500, 'internal');
     await click(button(must(shown?.container), 'إضافة فرع'));
     await flush(40);
-    expect(dialog().textContent).toContain('تعذّر التحميل');
+    expect(dialog().textContent).toContain('تعذّر تحميل المدن');
+    expect(dialog().textContent).toContain('يمكن حفظ الفرع الآن وتحديد المدينة لاحقًا');
+    expect(combo('المدينة').disabled).toBe(true);
     api.answers[PLACES_PATH] = places;
     await click(button(dialog(), 'إعادة المحاولة'));
     await flush(40);
-    expect(dialog().textContent).not.toContain('تعذّر التحميل');
+    expect(dialog().textContent).not.toContain('تعذّر تحميل المدن');
     await pick('المدينة', 'حل', 'حلب');
     expect(combo('المدينة').value).toBe('حلب');
   });
