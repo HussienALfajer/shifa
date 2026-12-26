@@ -13,7 +13,10 @@ export type LocalToday = Schemas['QueueToday'];
 type Entry = Schemas['QueueEntry'];
 
 export interface LocalDay {
+  /** As the board draws it: one card a doctor, the shift shown now. */
   day: LocalToday;
+  /** The cards of every shift of today (a doctor's second shift too), each doctor's in order. */
+  cards: readonly StoredCard[];
   /** When the last pull's answer came (ms): the board's clock moves on from `day.now`. */
   receivedAt: number;
   /** Appointment and queue ids a pending command touched. */
@@ -40,6 +43,26 @@ function stateAt(card: StoredCard, now: number): StoredCard['state'] {
   if (now < Date.parse(card.occurrence.start)) return 'before';
   if (now >= Date.parse(card.occurrence.end)) return 'ended';
   return 'live';
+}
+
+/**
+ * The shift each doctor's card shows, by the server's rule (`shownOccurrence` of the API's
+ * board.ts) on the device's clock: the first with patients waiting or in the room, else the first
+ * before its automatic no-show, else the last.
+ */
+function shownCards(cards: readonly StoredCard[], now: number): StoredCard[] {
+  const byDoctor = new Map<string, StoredCard[]>();
+  for (const c of cards) {
+    const id = c.doctor.memberId;
+    byDoctor.set(id, [...(byDoctor.get(id) ?? []), c]);
+  }
+  return [...byDoctor.values()].flatMap((list) => {
+    const shown =
+      list.find((c) => c.inRoom !== null || c.waiting.length > 0) ??
+      list.find((c) => now < Date.parse(c.autoNoShowAt)) ??
+      list.at(-1);
+    return shown ? [shown] : [];
+  });
 }
 
 function summaryOf(cards: readonly StoredCard[]): LocalToday['summary'] {
@@ -75,8 +98,15 @@ export function localDay(
   outbox: readonly OutboxEntry[],
   now: number = Date.now(),
 ): LocalDay {
+  // Every shift of the day, each doctor's in order (the store keeps them by id).
+  const kept = [...stored.cards].sort((a, b) =>
+    a.doctor.memberId === b.doctor.memberId
+      ? Date.parse(a.occurrence.start) - Date.parse(b.occurrence.start)
+      : stored.cards.findIndex((c) => c.doctor.memberId === a.doctor.memberId) -
+        stored.cards.findIndex((c) => c.doctor.memberId === b.doctor.memberId),
+  );
   const state: DayState = {
-    cards: new Map(stored.cards.map((c) => [c.queueId, structuredClone(c)])),
+    cards: new Map(kept.map((c) => [c.queueId, structuredClone(c)])),
     appointments: new Map(stored.appointments.map((a) => [a.id, a])),
     patients: new Map(stored.patients.map((p) => [p.id, p])),
     types: new Map(stored.types.map((t) => [t.id, t])),
@@ -88,10 +118,7 @@ export function localDay(
     provisionalFiles: new Map(),
   };
   for (const queued of outbox) applyCommand(state, queued.command);
-  const cards = stored.cards
-    .map((c) => state.cards.get(c.queueId))
-    .filter((c): c is StoredCard => c !== undefined)
-    .map((c) => ({ ...c, state: stateAt(c, now) }));
+  const cards = [...state.cards.values()].map((c) => ({ ...c, state: stateAt(c, now) }));
   const entries = new Map<string, { entry: Entry; queueId: string | null }>();
   for (const card of cards) {
     for (const e of [card.inRoom, ...card.waiting, ...card.notArrived, ...card.exits]) {
@@ -109,12 +136,13 @@ export function localDay(
       date: stored.meta.date,
       now: stored.meta.pulledNow,
       hasShiftsToday: cards.length > 0,
-      cards,
+      cards: shownCards(cards, now),
       summary: summaryOf(cards),
       screens: [],
       ticketLabel: stored.settings.branch.ticketLabel,
       voice: voiceOf(stored),
     },
+    cards,
     receivedAt: stored.meta.pulledAt,
     pending: state.pending,
     provisionalTickets: state.provisionalTickets,

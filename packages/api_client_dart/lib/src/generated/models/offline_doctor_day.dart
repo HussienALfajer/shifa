@@ -11,13 +11,12 @@ part 'offline_doctor_day.g.dart';
 
 @JsonSerializable()
 class OfflineDoctorDay {
-  const OfflineDoctorDay({required this.card, required this.counters});
+  const OfflineDoctorDay({required this.cards, required this.counters});
 
   factory OfflineDoctorDay.fromJson(Map<String, Object?> json) =>
       _$OfflineDoctorDayFromJson(json);
 
-  @JsonKey(includeIfNull: true)
-  final QueueCard? card;
+  final List<QueueCard> cards;
   final List<OfflineCounter> counters;
 
   Map<String, Object?> toJson() => _$OfflineDoctorDayToJson(this);

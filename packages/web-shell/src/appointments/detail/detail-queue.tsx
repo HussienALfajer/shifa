@@ -83,7 +83,9 @@ export function DetailQueueActions({
         className="flex flex-col gap-3 rounded-card border border-border-default p-4"
       >
         <h3 className="m-0 text-body font-semibold">{text('noShowAsk', { name })}</h3>
-        <p className="m-0 text-data text-text-muted">{text('noShowBody')}</p>
+        <p className="m-0 text-data text-text-muted">
+          {text(status === 'waiting' ? 'noShowBodyWaiting' : 'noShowBody')}
+        </p>
         <div className="flex justify-end gap-2">
           <Button
             variant="secondary"
@@ -97,7 +99,7 @@ export function DetailQueueActions({
             variant="danger"
             loading={busy}
             onClick={() => {
-              void arrival.noShow(d.id).then(() => {
+              void arrival.noShow(d.id, name).then(() => {
                 setAsking(false);
               });
             }}
@@ -126,7 +128,8 @@ export function DetailQueueActions({
       </Button>,
     );
   }
-  if (manage && open && (allowed.noShow || closedDay)) {
+  // A patient who checked in and left too (`waiting`).
+  if (manage && ((open && closedDay) || allowed.noShow)) {
     buttons.push(
       <Button
         key="no-show"

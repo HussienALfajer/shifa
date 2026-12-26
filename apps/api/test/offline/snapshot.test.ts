@@ -104,7 +104,11 @@ describe('GET /offline/snapshot', () => {
     expect(snap.timeZone).toBe(ZONE);
     expect(snap.date).toBe(DAY);
     expect(snap.now).toBe(w.clock.now().toISOString());
-    expect(snap.cards).toEqual(board.cards);
+    // The board shows one shift a doctor; the device gets both (an outage may last into the next).
+    expect(snap.cards).toEqual(expect.arrayContaining(board.cards));
+    const mine = snap.cards.filter((c) => c.doctor.memberId === samer.membershipId);
+    expect(mine.map((c) => c.occurrence.start)).toEqual([at(DAY, '09:00'), at(DAY, '17:00')]);
+    expect(mine[1]?.notArrived.map((e) => e.appointmentId)).toEqual([ids.q]);
     const byId = new Map(snap.appointments.map((x) => [x.id, x]));
     expect([...byId.keys()].sort()).toEqual([ids.a, ids.b, ids.c, ids.q, ids.cancelled].sort());
     expect(byId.get(ids.a)).toMatchObject({ status: 'waiting', memberId: samer.membershipId });

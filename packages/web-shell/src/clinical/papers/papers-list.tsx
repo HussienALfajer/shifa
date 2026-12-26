@@ -7,9 +7,11 @@ import { NOUN, numberWords, useDocumentText } from '../documents/text.ts';
 import { usePrintingText } from '../printing/text.ts';
 import {
   type PatientPapers,
+  printedHere,
   type Sent,
   stateOf,
   type TodayDocument,
+  timeOrDate,
   toTakeBack,
 } from './papers-model.ts';
 import type { PapersPrint } from './use-papers-print.ts';
@@ -46,7 +48,7 @@ function Badges({
       )}
       {state === 'cancelled' && paper.cancelledAt !== null && (
         <Badge tone="danger">
-          {text('badgeCancelled', { time: wallClock(paper.cancelledAt, zone) })}
+          {text('badgeCancelled', { time: timeOrDate(paper.cancelledAt, zone) })}
         </Badge>
       )}
       {sent === undefined && state === 'printed' && (
@@ -113,7 +115,7 @@ function Row({
           <span className="min-w-0 break-words">
             {text('papersMeta', {
               doctor: paper.doctorName,
-              time: wallClock(paper.issuedAt, zone),
+              time: timeOrDate(paper.issuedAt, zone),
             })}
           </span>
         </span>
@@ -136,7 +138,7 @@ function Row({
             </Button>
           </>
         )}
-        {print}
+        {printedHere(paper, zone) && print}
         {sent === undefined && toTakeBack(paper) && (
           <Button
             size="sm"

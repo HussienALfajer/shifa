@@ -285,4 +285,34 @@ describe('editing and removing (A04Exceptions: removeAsk, removed)', () => {
     await flush(40);
     expect(textOf(must(notice('past')))).toContain('انتهى');
   });
+
+  // Audit SCH-06: its past days say who was absent on them.
+  it('a leave under way keeps its first day and says so', async () => {
+    const api = settingsApi('receptionist');
+    api.answers['/api/scheduling/exceptions'] = () =>
+      list([exception(1, { from: day(-2), to: day(3) })]);
+    shown = await open(api, PAGE);
+    await click(must(shown.container.querySelector<HTMLElement>('[aria-label^="تعديل"]')));
+    await flush(40);
+    expect(textOf(form())).toContain('بدأت الإجازة، فلا يتغيّر أول يوم. يمكن تغيير آخر يوم.');
+    // «إجازة ساعات» would make it one day, its first: closed too.
+    const spans = [...form().querySelectorAll<HTMLElement>('[role="radio"]')];
+    expect(spans.map((r) => r.matches('[aria-disabled="true"], :disabled'))).toEqual([true, true]);
+    // Those it already touches are not counted again.
+    expect(textOf(form())).toContain('لا مواعيد جديدة تتأثر بهذا التعديل');
+    const segments = [...form().querySelectorAll<HTMLElement>('[role="spinbutton"]')];
+    const off = segments.map((s) => s.matches('[aria-disabled="true"], :disabled'));
+    expect(off).toEqual([true, true, true, false, false, false]);
+  });
+
+  it('a closure under way says so of the closure', async () => {
+    const api = settingsApi('receptionist');
+    const closure = { kind: 'closure' as const, memberId: null, reasonKey: 'maintenance' as const };
+    api.answers['/api/scheduling/exceptions'] = () =>
+      list([exception(1, { ...closure, from: day(-2), to: day(3) })]);
+    shown = await open(api, PAGE);
+    await click(must(shown.container.querySelector<HTMLElement>('[aria-label^="تعديل"]')));
+    await flush(40);
+    expect(textOf(form())).toContain('بدأ الإغلاق، فلا يتغيّر أول يوم. يمكن تغيير آخر يوم.');
+  });
 });

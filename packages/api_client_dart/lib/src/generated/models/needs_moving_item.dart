@@ -33,6 +33,7 @@ class NeedsMovingItem {
     required this.id,
     required this.nearest,
     required this.overbooked,
+    required this.past,
     required this.patient,
     required this.queue,
     required this.reply,
@@ -62,6 +63,7 @@ class NeedsMovingItem {
   @JsonKey(includeIfNull: true)
   final NearestFree? nearest;
   final bool overbooked;
+  final bool past;
   final NeedsMovingPatient patient;
   @JsonKey(includeIfNull: true)
   final AppointmentQueue? queue;

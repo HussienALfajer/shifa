@@ -111,18 +111,22 @@ export interface DoctorChange {
 /**
  * Sets the chart's list to `ids` (deduplicated). A new id must be an active doctor member of the
  * clinic (400 `doctor_not_member`); an id already on the list stays whatever its state. Answers
- * what changed (empty lists: nothing).
+ * what changed (empty lists: nothing). With `before`, the list the form was filled from, a doctor
+ * who is not in it joined since and stays (audit PAT-07).
  */
 export async function setTreatingDoctors(
   tx: Tx,
   scope: { tenantId: string; userId: string },
   chartId: string,
   ids: readonly string[],
+  before?: readonly string[],
 ): Promise<DoctorChange> {
   const wanted = [...new Set(ids)];
   const now = await currentIds(tx, chartId);
   const added = wanted.filter((id) => !now.has(id));
-  const removed = [...now].filter((id) => !wanted.includes(id));
+  const removed = [...now].filter(
+    (id) => !wanted.includes(id) && (before === undefined || before.includes(id)),
+  );
   const doctors = await activeDoctors(tx, added);
   if (added.some((id) => !doctors.has(id))) throw new ApiError(400, 'doctor_not_member');
   if (removed.length > 0) {

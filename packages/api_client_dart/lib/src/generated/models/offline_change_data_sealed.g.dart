@@ -13,9 +13,9 @@ Map<String, dynamic> _$OfflineChangeDataSealedToJson(
 OfflineChangeDataSealedOfflineDoctorDay
 _$OfflineChangeDataSealedOfflineDoctorDayFromJson(Map<String, dynamic> json) =>
     OfflineChangeDataSealedOfflineDoctorDay(
-      card: json['card'] == null
-          ? null
-          : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
+      cards: (json['cards'] as List<dynamic>)
+          .map((e) => QueueCard.fromJson(e as Map<String, dynamic>))
+          .toList(),
       counters: (json['counters'] as List<dynamic>)
           .map((e) => OfflineCounter.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -23,7 +23,7 @@ _$OfflineChangeDataSealedOfflineDoctorDayFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$OfflineChangeDataSealedOfflineDoctorDayToJson(
   OfflineChangeDataSealedOfflineDoctorDay instance,
-) => <String, dynamic>{'card': ?instance.card, 'counters': instance.counters};
+) => <String, dynamic>{'cards': instance.cards, 'counters': instance.counters};
 
 OfflineChangeDataSealedOfflineAppointment
 _$OfflineChangeDataSealedOfflineAppointmentFromJson(

@@ -141,6 +141,8 @@ export function useBoardAnswers(
         target.queueId,
         (env) => writes.noShow(target.id, env),
         card && twins ? twins.noShow(card, target.id) : null,
+        undefined,
+        target.name,
       );
       done();
     },

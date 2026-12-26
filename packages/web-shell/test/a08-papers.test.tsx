@@ -4,7 +4,7 @@
 import { TodayDocument } from '@shifa/contracts';
 import { onlineManager } from '@tanstack/react-query';
 import { act } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chooseOption } from './a04-book-support.tsx';
 import { AID } from './a04-support.ts';
 import { at, DIMA } from './a05-board-support.ts';
@@ -32,10 +32,13 @@ import { errorAnswer } from './support.ts';
 
 let paperTray: ReturnType<typeof printer>;
 beforeEach(() => {
+  // The day of the papers: another day's say their date.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(at('11:04')) });
   paperTray = printer();
 });
 afterEach(async () => {
   await closePage();
+  vi.useRealTimers();
   paperTray.restore();
   onlineManager.setOnline(true);
 });
@@ -215,6 +218,19 @@ describe('cancelled after it was printed', () => {
   it('counts them when there are more', async () => {
     await open(papersBench([TAKEN, { ...TAKEN, id: AID(889), number: '2026-000777' }]));
     expect(shown()).toContain('أُلغيت ورقتان بعد طباعتهما');
+  });
+
+  // Audit PAT-06: the paper of an earlier day stays until it is back.
+  it('names the day of a paper issued before today, and prints it no more', async () => {
+    const old = { ...TAKEN, issuedAt: '2026-11-30T09:12:00.000Z' };
+    const bench = await open(papersBench([old, RX]));
+    expect(row(old).textContent).toContain('صدرت 30/11/2026 12:12');
+    expect(row(old).textContent).toContain('ملغاة 10:47');
+    expect(row(RX).textContent).toContain('صدرت 10:52');
+    // The server prints today's papers only.
+    expect(hasButton(row(old), named('اطبع وعليها «ملغاة»', 'وصفة', old))).toBe(false);
+    await press(named('استُردّت', 'وصفة', old));
+    expect(bodiesOf(bench.api, `/clinical/documents/${old.id}/recovered`)).toHaveLength(1);
   });
 });
 

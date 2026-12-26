@@ -191,7 +191,8 @@ export async function loadDay(
  * The occurrence an appointment's entry holds (A-05-02 review N2, settled in A-05-03): once in a
  * queue, an appointment keeps it, so a leave or extra shift added during the day does not regroup
  * its entries, numbers or version. The day's own occurrence when it is one of `list`, else the
- * row written in (its mode from the booking).
+ * row written in (its mode from the booking). An entry with no arrival and no no-show (an arrival
+ * taken back) holds none: the appointment may have moved to another day, shift or doctor since.
  */
 function storedOccurrence(
   row: AppointmentRow,
@@ -199,7 +200,7 @@ function storedOccurrence(
   stored: ReadonlyMap<string, QueueOccurrenceRow>,
   list: readonly DayOccurrence[],
 ): DayOccurrence | null {
-  if (!entry) return null;
+  if (!entry || (entry.arrivedAt === null && entry.noShowAt === null)) return null;
   const own = list.find((o) => o.queueId === entry.queueId);
   if (own) return own;
   const o = stored.get(entry.queueId);

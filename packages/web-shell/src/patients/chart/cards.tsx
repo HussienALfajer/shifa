@@ -20,13 +20,8 @@ import { ROLE_TEXT } from '../../chooser/chooser-text.ts';
 import { useText } from '../../text.ts';
 import type { ChartField, ChartReadPage, PatientChart } from '../data.ts';
 import { clock, nationalPhone, shortDate } from '../format.ts';
-import {
-  ageText,
-  type PatientText,
-  RELATION_OF_HOLDER,
-  RELATION_WORD,
-  usePatientText,
-} from '../text.ts';
+import { ageText, RELATION_OF_HOLDER, RELATION_WORD, usePatientText } from '../text.ts';
+import { fieldValueText } from './field-value.ts';
 
 export function ChartCard({
   title,
@@ -171,37 +166,6 @@ export function DoctorsCard({
   );
 }
 
-function valueOf(text: PatientText, field: ChartField): string {
-  const v = field.value;
-  if (v === null || v === '' || (Array.isArray(v) && v.length === 0)) return '';
-  const label = (id: string) => {
-    const o = field.options.find((x) => x.id === id);
-    if (!o) return '';
-    return o.archived ? text('archivedChoice', { label: o.label }) : o.label;
-  };
-  switch (field.type) {
-    case 'single_choice':
-      return typeof v === 'string' ? label(v) : '';
-    case 'multi_choice':
-      return Array.isArray(v)
-        ? v
-            .map(label)
-            .filter((l) => l !== '')
-            .join('، ')
-        : '';
-    case 'yes_no':
-      return v === true ? text('yes') : text('no');
-    case 'date':
-      return typeof v === 'string' ? shortDate(v) : '';
-    case 'phone':
-      return typeof v === 'string' ? nationalPhone(v) : '';
-    case 'text':
-    case 'long_text':
-    case 'number':
-      return String(v);
-  }
-}
-
 export function FieldsCard({ chart, muted }: { chart: PatientChart; muted: boolean }) {
   const text = usePatientText();
   if (chart.fields.length === 0) return null;
@@ -215,7 +179,7 @@ export function FieldsCard({ chart, muted }: { chart: PatientChart; muted: boole
       .map((f) => ({
         id: f.key,
         label: f.label,
-        value: valueOf(text, f),
+        value: fieldValueText(text, f),
         ...(f.type === 'phone' ? { kind: 'latin' as const } : {}),
         ...(f.sensitive
           ? { badge: { label: text('sensitive'), tone: 'warning' as const, icon: 'eye' as const } }

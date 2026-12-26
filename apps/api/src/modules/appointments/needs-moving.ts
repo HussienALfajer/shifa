@@ -80,14 +80,14 @@ function fitsHours(a: MovingAppointment, facts: MovingFacts, date: string): bool
   );
 }
 
-/** The first cause that holds, or null when the appointment still fits. */
-export function causeOf(a: MovingAppointment, facts: MovingFacts): Cause | null {
-  const { doctor } = facts;
-  if (!doctor.inBranch) {
-    return { cause: 'doctor_left_branch', detail: null, at: doctor.leftAt, ref: null };
-  }
-  const span = wallSpan(a, facts.zone);
-  const closure = doctor.closures.find((e) => covers(e, span.date));
+/** The branch's closure or the doctor's leave that meets the appointment's time, or null. */
+export function absenceOf(
+  a: MovingAppointment,
+  away: Pick<DoctorMovingFacts, 'closures' | 'leaves'>,
+  zone: string,
+): Cause | null {
+  const span = wallSpan(a, zone);
+  const closure = away.closures.find((e) => covers(e, span.date));
   if (closure) {
     return {
       cause: 'branch_closure',
@@ -96,7 +96,7 @@ export function causeOf(a: MovingAppointment, facts: MovingFacts): Cause | null 
       ref: closure.id,
     };
   }
-  const leave = doctor.leaves.find(
+  const leave = away.leaves.find(
     (e) =>
       covers(e, span.date) &&
       (e.startMinute === null ||
@@ -104,6 +104,17 @@ export function causeOf(a: MovingAppointment, facts: MovingFacts): Cause | null 
         (e.startMinute < span.end && span.start < e.endMinute)),
   );
   if (leave) return { cause: 'doctor_leave', detail: null, at: changedAt(leave), ref: leave.id };
+  return null;
+}
+
+/** The first cause that holds, or null when the appointment still fits. */
+export function causeOf(a: MovingAppointment, facts: MovingFacts): Cause | null {
+  const { doctor } = facts;
+  if (!doctor.inBranch) {
+    return { cause: 'doctor_left_branch', detail: null, at: doctor.leftAt, ref: null };
+  }
+  const absence = absenceOf(a, doctor, facts.zone);
+  if (absence) return absence;
   const room = a.roomId ? facts.rooms.get(a.roomId) : undefined;
   if (a.roomId && room?.archivedAt) {
     return { cause: 'room_archived', detail: room.name, at: room.archivedAt, ref: a.roomId };
@@ -116,7 +127,7 @@ export function causeOf(a: MovingAppointment, facts: MovingFacts): Cause | null 
       return { cause: 'type_limits', detail: null, at: type.updatedAt, ref: a.typeId };
     }
   }
-  if (!fitsHours(a, facts, span.date)) {
+  if (!fitsHours(a, facts, wallSpan(a, facts.zone).date)) {
     return {
       cause: 'hours_changed',
       detail: null,

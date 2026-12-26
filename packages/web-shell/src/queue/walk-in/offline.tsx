@@ -23,7 +23,11 @@ export function offlineDoctors(local: LocalDay): WalkInDoctor[] {
     const kept = local.settings.doctors.find((d) => d.memberId === memberId);
     return kept ? { rule: kept.walkInRule, n: kept.n } : { rule: 'every_n', n: 2 };
   };
-  return local.day.cards.map((card) => {
+  return local.day.cards.map((shown) => {
+    // The shift now, while the board may still show the one before it (patients wait there).
+    const card =
+      local.cards.find((c) => c.doctor.memberId === shown.doctor.memberId && c.state === 'live') ??
+      shown;
     const live = card.state === 'live';
     const last = card.waiting.at(-1);
     const numbers = [card.inRoom, ...card.waiting, ...card.notArrived, ...card.exits].map(

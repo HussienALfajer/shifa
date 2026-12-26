@@ -7,8 +7,9 @@
 // chart becomes merged (read-only in the database too), and the kept chart takes the chosen
 // identity. A merge cannot be undone. Audit `patient.merged` on the kept chart: the other chart's
 // id and the field keys taken from it, never a value. Both answers carry chart data, so each
-// writes `patient.chart_viewed` rows (criterion 18): the preview one per chart (no custom field
-// values in it), the merge one for the kept summary.
+// writes `patient.chart_viewed` rows (criterion 18): the preview one per chart (with the
+// custom field values it is about to delete, and those kept instead), the merge one for the kept
+// summary.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   MergePreviewQuery,
@@ -35,7 +36,7 @@ import {
 } from './charts.ts';
 import { doctorRows, treatingDoctorsOf } from './doctors.ts';
 import { relationOn } from './family.ts';
-import { fieldsFilledBy } from './fields/field-merge.ts';
+import { fieldsDroppedBy, fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
 import { holds } from './fields/field-values.ts';
 import { settleMergedLinks } from './link-changes.ts';
@@ -74,9 +75,11 @@ export class PatientMergeService {
       const keepId = query.keep ?? (a.fileNumber < b.fileNumber ? a.id : b.id);
       const [keep, other] = keepId === a.id ? [a, b] : [b, a];
       const cards = await previewCards(tx, [keep, other]);
-      const fields = (await loadFields(tx, reader.now)).filter(
+      const live = await loadFields(tx, reader.now);
+      const fields = live.filter(
         ({ row }) => row.state === 'active' && holds(reader.roles, row.viewRoles),
       );
+      const dropped = await fieldsDroppedBy(tx, keep.id, other.id, live, reader.roles);
       const keptDoctors = new Set((await treatingDoctorsOf(tx, keep.id)).map((d) => d.memberId));
       const joined = (await treatingDoctorsOf(tx, other.id)).filter(
         (d) => !keptDoctors.has(d.memberId),
@@ -84,8 +87,12 @@ export class PatientMergeService {
       const keepCard = cards.get(keep.id);
       const otherCard = cards.get(other.id);
       if (!keepCard || !otherCard) throw new Error('preview cards not read');
+      const shown = {
+        [keep.id]: dropped.fieldsDropped.map((f) => f.keep),
+        [other.id]: dropped.fieldsDropped.map((f) => f.other),
+      };
       const rows = [keep, other].map((r) =>
-        chartViewRow({ id: r.id, fields: [] }, scope, access, requestId),
+        chartViewRow({ id: r.id, fields: shown[r.id] ?? [] }, scope, access, requestId),
       );
       if (scope.readOnly !== true) for (const row of rows) await writeChartView(tx, scope, row);
       return {
@@ -95,6 +102,7 @@ export class PatientMergeService {
           other: otherCard,
           ...differencesOf(keep, other),
           fieldsFilled: await fieldsFilledBy(tx, keep.id, other.id, fields),
+          ...dropped,
           doctorsJoined: joined.map((d) => ({ name: d.name })),
           familyPhone: keep.contactPhone,
           clinicalCounts: await clinicalCountsOf(tx, other.id),

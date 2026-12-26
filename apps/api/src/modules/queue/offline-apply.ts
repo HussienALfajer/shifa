@@ -5,6 +5,7 @@
 // * `arrive` remaps the ticket number and public token the device printed (both tokens keep
 //   working for the day); an automatic no-show met is undone (`auto_no_show_undone`), a no-show
 //   by hand is a conflict (`invalid_transition`); `undo_no_show` undoes either.
+// * `no_show` of a patient who is waiting only when the device showed them waiting (`arrived`).
 // * `next` names the patient the device called (OD-176); `call` and `move` are re-applied against
 //   the server's state without the card's version (a move `after` a patient gone: `stale`).
 // * `delay`, `clear_delay` and `room`: last write wins, the history keeps both.
@@ -118,8 +119,7 @@ export class OfflineApply {
       case 'undo_no_show':
         return this.#arrive(ctx, body, c.type, c.payload);
       case 'no_show':
-        await this.moves.noShowIn(tx, who, c.payload.appointmentId, body, requestId, dayAt);
-        return plain();
+        return this.#noShow(ctx, body, c.payload);
       case 'next':
         await this.calls.nextIn(tx, who, c.payload.queueId, body, requestId, {
           named: c.payload.appointmentId,
@@ -235,6 +235,26 @@ export class OfflineApply {
         );
       }
     }
+  }
+
+  /**
+   * «لم يحضر» offline: a patient who arrived meanwhile without the device knowing it is there, so
+   * the no-show is a conflict; one the device showed waiting has left (`arrived`).
+   */
+  async #noShow(
+    ctx: ApplyContext,
+    body: QueueCommandRequest,
+    { appointmentId: id, arrived }: Extract<OfflineCommand, { type: 'no_show' }>['payload'],
+  ): Promise<Applied> {
+    const { tx, who, requestId, dayAt } = ctx;
+    const row = await findAppointment(tx, id);
+    if (!row) throw new NotFoundException();
+    await assertManage(tx, who, row.branchId, row.memberId, row.patientId);
+    if (row.status === 'waiting' && !arrived && !(await keptOnline(tx, body.commandId))) {
+      throw ApiError.invalidTransition(row.status);
+    }
+    await this.moves.noShowIn(tx, who, id, body, requestId, dayAt);
+    return plain();
   }
 
   /**

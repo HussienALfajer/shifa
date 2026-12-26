@@ -3,6 +3,7 @@
 // and another clinic answer 404; a file is opened by a link of its reader with one audit row, its
 // small picture shown beside the gallery's; a support session reads and changes nothing; a merge
 // moves the files, hidden ones too; the chart's channel tells of each change by ids alone.
+import { randomUUID } from 'node:crypto';
 import { RealtimeToken } from '@shifa/contracts';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -298,7 +299,7 @@ describe('a chart merge', () => {
     // A gallery open on either chart is told.
     const told = (await outboxOf(tenantId())).map((s) => s.channel);
     for (const id of [keep.id, left.id]) expect(told).toContain(`clinical:${tenantId()}:${id}`);
-    // The old chart's id leads to the kept one's; it takes no write.
+    // The old chart's id leads to the kept one's.
     for (const id of [keep.id, left.id]) {
       const { items } = await list(doctor.cookie, id);
       expect(items.map((a) => [a.id, a.visitId, a.fromFileNumber, a.version])).toEqual([
@@ -306,13 +307,40 @@ describe('a chart merge', () => {
       ]);
     }
     expect(await kept(hidden.id)).toMatchObject({ patientId: keep.id, fromPatientId: left.id });
-    const refused = await attachOf(w, doctor.cookie, left.id, { fileId: waiting, visitId: null });
-    expect([refused.statusCode, errorOf(refused).code]).toEqual([409, 'patient_merged']);
-    attached(await attachOf(w, doctor.cookie, keep.id, { fileId: waiting, visitId: null }));
+    // A file that waited on a device names the old chart, and lands on the kept one; so does its
+    // command when the answer was lost (audit PAT-08).
+    const sent = { commandId: randomUUID(), fileId: waiting, visitId: null };
+    const late = attached(await attachOf(w, doctor.cookie, left.id, sent));
+    expect(await kept(late.id)).toMatchObject({ patientId: keep.id, fromPatientId: null });
+    expect(attached(await attachOf(w, doctor.cookie, left.id, sent))).toEqual(late);
+    expect((await list(doctor.cookie, keep.id)).items).toHaveLength(2);
     const rows = await clinicalAudit(tenantId(), 'clinical.attachment_moved');
     expect(rows.filter((r) => r.targetId === shown.id).map((r) => r.data)).toEqual([
       { patientId: keep.id, fromPatientId: left.id },
     ]);
+  });
+
+  // The merged chart has no visit any more: under «مرضاي فقط» it is nobody's patient.
+  it('leads a doctor of «مرضاي فقط» to the kept chart when that one is theirs', async () => {
+    const [keep, left, stranger] = [await newChart(), await newChart(), await newChart()];
+    await open(left);
+    const mine = await fileFor(w, doctor.cookie, left);
+    const theirs = await fileFor(w, other.cookie, left);
+    await merged(w.world, w.owner, keep, left);
+    await setMyPatientsOnly(w.world, w.clinic, true);
+    try {
+      const sent = { commandId: randomUUID(), fileId: mine, visitId: null };
+      const late = attached(await attachOf(w, doctor.cookie, left, sent));
+      expect(await kept(late.id)).toMatchObject({ patientId: keep, fromPatientId: null });
+      expect(attached(await attachOf(w, doctor.cookie, left, sent))).toEqual(late);
+      // The kept chart decides: whoever does not treat its patient learns nothing of either.
+      for (const chart of [left, keep, stranger]) {
+        const res = await attachOf(w, other.cookie, chart, { fileId: theirs, visitId: null });
+        expect(res.statusCode).toBe(404);
+      }
+    } finally {
+      await setMyPatientsOnly(w.world, w.clinic, false);
+    }
   });
 
   it('and an attaching at the same moment both finish', async () => {

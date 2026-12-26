@@ -63,7 +63,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Rows of people or records: search results, a family, duplicate candidates, treating doctors, the recently opened, a clinic’s fields. Each item has a `title` (with `matches`, the indexes of its matched words, shown heavier), the avatar or an `icon`, `details` (short texts and badges), `cells` for the `columns` of the table layout, and at its end a chevron (an `href` row is a link), an `action`, `tools`, or a `badge`. `locked` hides a record’s name and avatar; `dim` mutes an archived one; `current` marks the selected one. Layouts `table` (shown as two lines under 640 px), `stack` and `tiles`; sizes `md` and `sm`; `loading`, `empty` and a `footer`. Use `onOpen` to route a link row in the app.\n\n**Accessibility.** A `role="list"` named by `aria-label`, each row a `listitem`. The link rows share one Tab stop: ↑ and ↓ move between rows, Home and End go to the first and last, Enter opens the link. A row with its own buttons keeps them in the Tab order and the arrows land on its first one. Each row is read once: the title, the second line, then each column with its header (the visible header row is `aria-hidden`); the avatar is not read again. A locked row is read by its title and its lock’s label («مخفي عنك», `lockedLabel`). The current row has `aria-current="true"`. Matched words are bold, never another colour, and read as plain text. While loading the list is `aria-busy`.',
+          'Rows of people or records: search results, a family, duplicate candidates, treating doctors, the recently opened, a clinic’s fields. Each item has a `title` (with `matches`, the indexes of its matched words, shown heavier), the avatar or an `icon`, `details` (short texts and badges), `cells` for the `columns` of the table layout, and at its end a chevron (an `href` row is a link), an `action`, `tools`, or a `badge`. `locked` hides a record’s name and avatar; `dim` mutes an archived one; `current` marks the selected one. Layouts `table` (shown as two lines under 640 px, where `tools` with an `action` go under a title short of room), `stack` and `tiles`; sizes `md` and `sm`; `loading`, `empty` and a `footer`. Use `onOpen` to route a link row in the app.\n\n**Accessibility.** A `role="list"` named by `aria-label`, each row a `listitem`. The link rows share one Tab stop: ↑ and ↓ move between rows, Home and End go to the first and last, Enter opens the link. A row with its own buttons keeps them in the Tab order and the arrows land on its first one. Each row is read once: the title, the second line, then each column with its header (the visible header row is `aria-hidden`); the avatar is not read again. A locked row is read by its title and its lock’s label («مخفي عنك», `lockedLabel`). The current row has `aria-current="true"`. Matched words are bold, never another colour, and read as plain text. While loading the list is `aria-busy`.',
       },
     },
   },
@@ -292,6 +292,38 @@ export const AppointmentStatuses: Story = {
         },
       ]}
     />
+  ),
+};
+
+/** On a phone, tools and a button short of room go under the title; a button alone stays beside. */
+export const ToolsAndButtonPhone: Story = {
+  render: () => (
+    <div className="w-(--shifa-width-90) max-w-full">
+      <RecordList
+        aria-label="مواعيد على الهاتف"
+        layout="stack"
+        items={[
+          {
+            id: 'm1',
+            title: name(3),
+            details: [{ badge: 'إجازة الطبيب · أُضيف 30/11', tone: 'warning' }],
+            tools: [
+              { icon: 'calendar', label: `نقل موعد ${name(3)} إلى وقت آخر`, onClick: noop },
+              { icon: 'share', label: `إبلاغ ${name(3)} عبر واتساب`, onClick: noop },
+              { icon: 'phone', label: `اتصال بـ${name(3)}`, onClick: noop },
+              { icon: 'x-circle', label: `إلغاء موعد ${name(3)}`, onClick: noop },
+            ],
+            action: { label: 'نقل إلى الخميس 03/12 · 10:00', onClick: noop },
+          },
+          {
+            id: 'm2',
+            title: name(4),
+            details: [{ badge: 'مضى وقته' }],
+            action: { label: 'إلغاء الموعد', onClick: noop },
+          },
+        ]}
+      />
+    </div>
   ),
 };
 

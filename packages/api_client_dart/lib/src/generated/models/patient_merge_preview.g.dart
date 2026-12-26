@@ -21,6 +21,10 @@ PatientMergePreview _$PatientMergePreviewFromJson(Map<String, dynamic> json) =>
         json['expectedUpdatedAt'] as Map<String, dynamic>,
       ),
       familyPhone: json['familyPhone'] as String,
+      fieldsDropped: (json['fieldsDropped'] as List<dynamic>)
+          .map((e) => MergeDroppedField.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      fieldsDroppedHidden: (json['fieldsDroppedHidden'] as num).toInt(),
       fieldsFilled: (json['fieldsFilled'] as List<dynamic>)
           .map((e) => MergeFilledField.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -37,6 +41,8 @@ Map<String, dynamic> _$PatientMergePreviewToJson(
   'doctorsJoined': instance.doctorsJoined,
   'expectedUpdatedAt': instance.expectedUpdatedAt,
   'familyPhone': instance.familyPhone,
+  'fieldsDropped': instance.fieldsDropped,
+  'fieldsDroppedHidden': instance.fieldsDroppedHidden,
   'fieldsFilled': instance.fieldsFilled,
   'keep': instance.keep,
   'other': instance.other,

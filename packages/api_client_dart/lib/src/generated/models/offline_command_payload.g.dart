@@ -9,10 +9,11 @@ part of 'offline_command_payload.dart';
 OfflineCommandPayload _$OfflineCommandPayloadFromJson(
   Map<String, dynamic> json,
 ) => OfflineCommandPayload(
-  lines: (json['lines'] as List<dynamic>?)
-      ?.map((e) => OfflineInvoiceLine.fromJson(e as Map<String, dynamic>))
+  invoiceRefs: (json['invoiceRefs'] as List<dynamic>?)
+      ?.map((e) => e as String)
       .toList(),
   appointmentId: json['appointmentId'] as String?,
+  arrived: json['arrived'] as bool?,
   branchId: json['branchId'] as String?,
   changeCurrencies: (json['changeCurrencies'] as List<dynamic>?)
       ?.map((e) => $enumDecode(_$BillingCurrencyEnumMap, e))
@@ -29,10 +30,10 @@ OfflineCommandPayload _$OfflineCommandPayloadFromJson(
   doneAppointmentId: json['doneAppointmentId'] as String?,
   dueSeen: json['dueSeen'] as String?,
   invoiceRef: json['invoiceRef'] as String?,
-  invoiceRefs: (json['invoiceRefs'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
   afterAppointmentId: json['afterAppointmentId'] as String?,
+  lines: (json['lines'] as List<dynamic>?)
+      ?.map((e) => OfflineInvoiceLine.fromJson(e as Map<String, dynamic>))
+      .toList(),
   minutes: (json['minutes'] as num?)?.toInt(),
   note: json['note'] as String?,
   patient: json['patient'] == null
@@ -45,10 +46,8 @@ OfflineCommandPayload _$OfflineCommandPayloadFromJson(
   provisionalTicketNumber: (json['provisionalTicketNumber'] as num?)?.toInt(),
   provisionalToken: json['provisionalToken'] as String?,
   queueId: json['queueId'] as String?,
-  ratesSeen: (json['ratesSeen'] as List<dynamic>?)
-      ?.map((e) => OfflineRateSeen.fromJson(e as Map<String, dynamic>))
-      .toList(),
   useCredit: json['useCredit'] as String?,
+  reason: json['reason'] as String?,
   reasonCode: json['reasonCode'] as String?,
   receiptRef: json['receiptRef'] as String?,
   refundLines: (json['refundLines'] as List<dynamic>?)
@@ -64,7 +63,9 @@ OfflineCommandPayload _$OfflineCommandPayloadFromJson(
       .toList(),
   to: $enumDecodeNullable(_$QueueMoveToEnumMap, json['to']),
   typeId: json['typeId'] as String?,
-  reason: json['reason'] as String?,
+  ratesSeen: (json['ratesSeen'] as List<dynamic>?)
+      ?.map((e) => OfflineRateSeen.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$OfflineCommandPayloadToJson(
@@ -72,6 +73,7 @@ Map<String, dynamic> _$OfflineCommandPayloadToJson(
 ) => <String, dynamic>{
   'afterAppointmentId': ?instance.afterAppointmentId,
   'appointmentId': ?instance.appointmentId,
+  'arrived': ?instance.arrived,
   'branchId': ?instance.branchId,
   'changeCurrencies': ?instance.changeCurrencies,
   'currency': ?instance.currency,

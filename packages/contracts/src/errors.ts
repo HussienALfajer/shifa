@@ -163,6 +163,8 @@ export const ErrorCode = z
     'invalid_transition',
     'not_today',
     'outside_arrival_window',
+    // «لم يحضر» of a patient whose visit is signed or holds the doctor's work (audit SCH-04)
+    'visit_written',
     'device_mismatch',
     // a reception write from a session with no registered device (A-05-13, OD-180)
     'device_required',

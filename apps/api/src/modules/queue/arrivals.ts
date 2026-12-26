@@ -22,7 +22,7 @@ import {
   writeQueueStatus,
 } from '../appointments/index.ts';
 import { branchZone, type DayOccurrence, occurrenceOfRow } from './day.ts';
-import { bumpOccurrence, lockOccurrence, writeArrival } from './queue-store.ts';
+import { bumpOccurrence, clearNoShow, lockOccurrence, writeArrival } from './queue-store.ts';
 
 /**
  * The place an arriving booking keeps: after the next waiting patient when its queue number
@@ -77,14 +77,23 @@ export async function writeArrived(
   // An arrival that was taken back left its number, in this queue alone.
   const left = (await entriesByAppointment(tx, [row.id])).get(row.id);
   const kept = left?.arrivalUndoneAt && left.queueId === o.queueId ? left.ticketNumber : null;
-  const ticket =
-    row.queueNumber ??
-    kept ??
-    (await takeNumber(tx, actor.tenantId, row.memberId, row.branchId, o.date, o.shiftStart));
-  const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, actor.at);
-  await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter, by);
   const undo = row.status === 'no_show';
-  const late = row.queueNumber === null ? lateMinutes(row.startsAt, actor.at) : null;
+  // Marked a no-show while waiting: undone, the patient has the number, the time and the place
+  // they had.
+  const had = undo && left?.arrivedAt && left.queueId === o.queueId ? left : null;
+  let ticket = had?.ticketNumber ?? null;
+  if (ticket === null) {
+    ticket =
+      row.queueNumber ??
+      kept ??
+      (await takeNumber(tx, actor.tenantId, row.memberId, row.branchId, o.date, o.shiftStart));
+    const placedAfter = await placeOnArrival(tx, row, o, rule, ticket, actor.at);
+    await writeArrival(tx, actor, row.id, o.queueId, ticket, placedAfter, by);
+  } else {
+    await clearNoShow(tx, actor, row.id);
+  }
+  const at = had?.arrivedAt ?? actor.at;
+  const late = row.queueNumber === null ? lateMinutes(row.startsAt, at) : null;
   await writeQueueStatus(tx, actor, row.id, {
     status: queueTarget(row.status, 'arrive'),
     kind: undo ? 'no_show_undone' : 'arrived',

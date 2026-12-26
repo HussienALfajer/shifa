@@ -71,13 +71,15 @@ export const NearestFree = z
 /**
  * One appointment to move. `causeDetail`: the room's name, or the closure's reason text or key,
  * else null; `causeAt`: when the cause was added (the exception, the room's archive, the type's or
- * week's save, the schedule's archive).
+ * week's save, the schedule's archive). `past`: its time went by under a leave or a closure while
+ * nobody moved it; it can only be cancelled (`nearest` null).
  */
 export const NeedsMovingItem = AppointmentCard.extend({
   patient: NeedsMovingPatient,
   cause: NeedsMovingCause,
   causeDetail: z.string().nullable(),
   causeAt: Stamp,
+  past: z.boolean(),
   nearest: NearestFree.nullable(),
 }).meta({ id: 'NeedsMovingItem' });
 export type NeedsMovingItem = z.infer<typeof NeedsMovingItem>;
@@ -99,7 +101,7 @@ export const NeedsMovingCounts = z
   })
   .meta({ id: 'NeedsMovingCounts' });
 
-/** Nearest appointment first (criterion 36). */
+/** Nearest appointment first (criterion 36), then the ones whose time went by, latest first. */
 export const NeedsMoving = z
   .object({
     timeZone: z.string(),

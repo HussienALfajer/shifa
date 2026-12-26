@@ -358,6 +358,45 @@ describe('reschedule', () => {
     expect(next.queue?.number).toBe(2);
   });
 
+  // Audit SCH-07: criterion 34 gives a new number for a move to another shift only.
+  it('another type in the same queue shift keeps the number, its time and the confirmation', async () => {
+    const doctorId = await newDoctor();
+    const other = await typeId(world, owner, { name: 'كشف آخر' });
+    await booked(world.app, owner, await queueOf(doctorId));
+    await booked(world.app, owner, await queueOf(doctorId));
+    const card = await booked(world.app, owner, await queueOf(doctorId));
+    const sure = ok(
+      await confirm(world.app, owner, card.id, {
+        channel: 'phone',
+        expectedUpdatedAt: card.updatedAt,
+      }),
+    );
+    const typed = ok(
+      await reschedule(world.app, owner, card.id, {
+        doctorId,
+        typeId: other,
+        queue: { date: day, shiftId: '17:00' },
+        expectedUpdatedAt: sure.updatedAt,
+      }),
+    );
+    expect(typed).toMatchObject({ status: 'confirmed', type: { id: other }, queue: card.queue });
+    expect(typed.queue?.number).toBe(3);
+    const next = await booked(world.app, owner, await queueOf(doctorId));
+    expect(next.queue?.number).toBe(4);
+    // The checks of a move still hold.
+    const elsewhere = await typeId(world, owner, {
+      name: 'كشف طبيب آخر',
+      doctorIds: [await newDoctor()],
+    });
+    const refused = await reschedule(world.app, owner, card.id, {
+      doctorId,
+      typeId: elsewhere,
+      queue: { date: day, shiftId: '17:00' },
+      expectedUpdatedAt: typed.updatedAt,
+    });
+    expect(refused.statusCode).toBe(400);
+  });
+
   it('a slot booking moves into a queue shift and back', async () => {
     const doctorId = await newDoctor();
     const card = await booked(world.app, owner, await slotOf(doctorId, '09:00'));

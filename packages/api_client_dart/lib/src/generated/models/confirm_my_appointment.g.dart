@@ -11,6 +11,9 @@ ConfirmMyAppointment _$ConfirmMyAppointmentFromJson(
 ) => ConfirmMyAppointment(
   commandId: json['commandId'] as String,
   expectedUpdatedAt: DateTime.parse(json['expectedUpdatedAt'] as String),
+  pressedAt: json['pressedAt'] == null
+      ? null
+      : DateTime.parse(json['pressedAt'] as String),
 );
 
 Map<String, dynamic> _$ConfirmMyAppointmentToJson(
@@ -18,4 +21,5 @@ Map<String, dynamic> _$ConfirmMyAppointmentToJson(
 ) => <String, dynamic>{
   'commandId': instance.commandId,
   'expectedUpdatedAt': instance.expectedUpdatedAt.toIso8601String(),
+  'pressedAt': ?instance.pressedAt?.toIso8601String(),
 };

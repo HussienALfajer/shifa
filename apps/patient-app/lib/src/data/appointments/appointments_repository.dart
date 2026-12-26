@@ -40,11 +40,13 @@ class AppointmentsRepository {
       plainJson(await answerOf(_api.patientAppointment(id: id)));
 
   /// Says that the patient comes to the appointment as they saw it at
-  /// [updatedAt].
+  /// [updatedAt]. It was pressed at [pressedAt]: what they wrote to the clinic
+  /// since then stays for a person to answer.
   Future<Json> confirm(
     String id, {
     required String commandId,
     required DateTime updatedAt,
+    required DateTime pressedAt,
   }) async => plainJson(
     await answerOf(
       _api.patientAppointmentConfirm(
@@ -52,6 +54,7 @@ class AppointmentsRepository {
         body: api.ConfirmMyAppointment(
           commandId: commandId,
           expectedUpdatedAt: updatedAt,
+          pressedAt: pressedAt.toUtc(),
         ),
       ),
     ),

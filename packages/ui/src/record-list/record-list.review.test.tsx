@@ -104,6 +104,61 @@ describe.each(DIRS)('RecordList review fixes in %s', (dir) => {
     await screen.unmount();
   });
 
+  it('on a phone, tools and a button go under the title; in a wide list they stay beside it', async () => {
+    const row = (width: string) =>
+      renderDir(
+        <div style={{ width }}>
+          <RecordList
+            aria-label="مواعيد"
+            layout="stack"
+            items={[
+              {
+                id: 'a',
+                title: A ?? '',
+                details: [{ badge: 'إجازة الطبيب · أُضيف أمس' }],
+                tools: [
+                  { icon: 'calendar', label: 'نقل', onClick: () => undefined },
+                  { icon: 'share', label: 'إبلاغ', onClick: () => undefined },
+                  { icon: 'phone', label: 'اتصال', onClick: () => undefined },
+                ],
+                action: { label: 'نقل إلى الخميس · صباحًا', onClick: () => undefined },
+              },
+              {
+                id: 'b',
+                title: B ?? '',
+                action: { label: 'فتح الملف', onClick: () => undefined },
+              },
+            ]}
+          />
+        </div>,
+        { dir },
+      );
+    const box = (id: string, part: string) => {
+      const el = document.querySelector(`[data-id="${id}"] ${part}`);
+      if (el === null) throw new Error(`no ${part} in ${id}`);
+      return el.getBoundingClientRect();
+    };
+    const TITLE = '[data-slot="record-title"]';
+    const ACTION = '[data-tool="action"]';
+
+    const phone = await row('343px');
+    expect(box('a', ACTION).top).toBeGreaterThanOrEqual(box('a', TITLE).bottom);
+    expect(box('a', '[data-tool="0"]').top).toBeGreaterThanOrEqual(box('a', TITLE).bottom);
+    // Nothing leaves the row.
+    const edge = document.querySelector('[data-id="a"]');
+    expect(edge?.scrollWidth).toBe(edge?.clientWidth);
+    // A row with a button alone has the room.
+    expect(box('b', ACTION).top).toBeLessThan(box('b', TITLE).bottom);
+    await phone.unmount();
+
+    // Beside it wherever there is room, in a narrow panel too.
+    for (const width of ['560px', '700px']) {
+      const wide = await row(width);
+      expect(box('a', ACTION).top).toBeLessThan(box('a', TITLE).bottom);
+      await wide.unmount();
+    }
+  });
+
   it('the footer is after the list, not one of its items', async () => {
     const screen = await renderDir(<Fields />, { dir });
     const list = screen.getByRole('list', { name: 'حقول' }).element();

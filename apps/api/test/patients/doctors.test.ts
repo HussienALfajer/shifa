@@ -8,6 +8,8 @@
 // - A deactivated doctor stays on the chart marked inactive and is not offered.
 // - `patient.doctors_changed` holds member ids only.
 import { randomUUID } from 'node:crypto';
+import { patientTreatingDoctor } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, post, type TeamWorld, teamWorld } from '../team/support.ts';
@@ -24,6 +26,7 @@ import {
   registered,
 } from './support.ts';
 
+const db = () => superuserDb(workerDatabaseName());
 const clock = testClock();
 let world: TeamWorld;
 let clinic: Clinic;
@@ -143,6 +146,33 @@ describe('changing the list (criteria 10, 20)', () => {
       treatingDoctorIds: [],
     });
     expect(none.json<ChartBody>().treatingDoctors).toEqual([]);
+  });
+
+  it('keeps a doctor who joined after the form was opened (audit PAT-07)', async () => {
+    const chart = await registered(world, reception.cookie, {
+      treatingDoctorIds: [first.membershipId],
+    });
+    // As a booking or a visit adds them: without moving the chart's `updatedAt`.
+    await db().insert(patientTreatingDoctor).values({
+      tenantId: clinic.clinicId,
+      patientId: chart.id,
+      memberId: leaving.membershipId,
+      addedBy: reception.userId,
+    });
+    const res = await edit(world, reception.cookie, chart.id, {
+      expectedUpdatedAt: chart.updatedAt,
+      treatingDoctorIds: [second.membershipId],
+      treatingDoctorsBefore: [first.membershipId],
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(idsOf(res.json<ChartBody>())).toEqual(sorted(second.membershipId, leaving.membershipId));
+    // Taken off by name once the form shows them.
+    const off = await edit(world, reception.cookie, chart.id, {
+      expectedUpdatedAt: res.json<ChartBody>().updatedAt,
+      treatingDoctorIds: [second.membershipId],
+      treatingDoctorsBefore: [second.membershipId, leaving.membershipId],
+    });
+    expect(idsOf(off.json<ChartBody>())).toEqual([second.membershipId]);
   });
 
   it('is refused on an archived chart and to the accountant', async () => {

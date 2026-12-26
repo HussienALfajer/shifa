@@ -292,7 +292,9 @@ export class ExceptionsService {
         );
       }
       if (input.to < current.today) throw refused('body.to', 'effective_date');
-      if (input.from !== current.row.dateFrom && input.from < current.today) {
+      // Nor does one under way start later: its past days say who was absent on them (audit SCH-06).
+      const started = current.row.dateFrom < current.today;
+      if (input.from !== current.row.dateFrom && (started || input.from < current.today)) {
         throw refused('body.from', 'effective_date');
       }
       const fields = rowFields(input);
