@@ -2,7 +2,7 @@
 // one of days ago, with the queue its appointments are in, and a queue that went on.
 import { appointment, queueCall, queueEntry, queueOccurrence } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { backOf, callEntryOf, called } from './call-support.ts';
 import {
   arrived,
@@ -15,8 +15,8 @@ import {
   today,
 } from './support.ts';
 
-/** Moves an appointment and the queue it is in, with its times and calls, back by `days`. */
-export async function back(id: string, days: number): Promise<void> {
+/** Moves appointments of one queue, and that queue with its times and calls, back by `days`. */
+export async function back(id: string, days: number, ...others: string[]): Promise<void> {
   const db = superuserDb(workerDatabaseName());
   const by = sql`make_interval(hours => ${days * 24})`;
   const [entry] = await db.select().from(queueEntry).where(eq(queueEntry.appointmentId, id));
@@ -28,7 +28,7 @@ export async function back(id: string, days: number): Promise<void> {
       endsAt: sql`${appointment.endsAt} - ${by}`,
       bufferUntil: sql`${appointment.bufferUntil} - ${by}`,
     })
-    .where(eq(appointment.id, id));
+    .where(inArray(appointment.id, [id, ...others]));
   await db
     .update(queueOccurrence)
     .set({

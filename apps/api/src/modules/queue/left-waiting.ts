@@ -2,15 +2,15 @@
 // OD-312; audit SCH-04). It has no undo and counts against the patient, so a row is taken only when
 // the day's own record says that the doctor went on without them; in doubt it stays open:
 // * no device can still send something about that day (LEFT_WAITING_MS after its end);
-// * the queue called somebody after they arrived. A doctor who works on paper calls nobody, and
-//   everyone may have been seen;
+// * the queue called somebody who arrived after them, or called them and left nobody uncalled. A
+//   doctor who works on paper, from the start or after a first call, may have seen everyone;
 // * nobody called is still in the room: whoever stopped pressing «التالي» may have seen the rest;
 // * the doctor was not still working when the day ended: after midnight nobody can be called;
 // * no visit holds anything of them.
 // Asked of all the rows at once: one that stays open is asked again at every read of the queue.
 import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { appointment, queueCall, queueEntry, queueOccurrence, type Tx } from '@shifa/db';
-import { and, eq, gte, inArray, isNull, max, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNull, max, notExists, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { AppointmentRow } from '../appointments/index.ts';
 import { seenAmong } from '../clinical/index.ts';
@@ -32,15 +32,47 @@ export async function leftWaiting(
   const other = alias(queueEntry, 'other_entry');
   const sameQueue = eq(other.queueId, queueEntry.queueId);
   const ofQueue = eq(queueCall.queueId, queueEntry.queueId);
-  const calledAfter = tx
+  const called = and(eq(queueCall.kind, 'call'), isNull(queueCall.undoneAt));
+  // Somebody who came after them was called.
+  const passedBy = tx
+    .select({ one: sql`1` })
+    .from(queueCall)
+    .innerJoin(other, eq(other.appointmentId, queueCall.appointmentId))
+    .where(
+      and(
+        ofQueue,
+        sameQueue,
+        called,
+        gt(other.arrivedAt, queueEntry.arrivedAt),
+        gte(queueCall.at, queueEntry.arrivedAt),
+      ),
+    );
+  const ownCall = tx
     .select({ one: sql`1` })
     .from(queueCall)
     .where(
       and(
         ofQueue,
-        eq(queueCall.kind, 'call'),
-        isNull(queueCall.undoneAt),
+        called,
+        eq(queueCall.appointmentId, queueEntry.appointmentId),
         gte(queueCall.at, queueEntry.arrivedAt),
+      ),
+    );
+  // Nobody called these: with them left, the calls stopped, and the doctor may have gone on by paper.
+  const uncalled = tx
+    .select({ one: sql`1` })
+    .from(other)
+    .innerJoin(appointment, eq(appointment.id, other.appointmentId))
+    .where(
+      and(
+        sameQueue,
+        eq(appointment.status, 'waiting'),
+        notExists(
+          tx
+            .select({ one: sql`1` })
+            .from(queueCall)
+            .where(and(ofQueue, called, eq(queueCall.appointmentId, other.appointmentId))),
+        ),
       ),
     );
   const stillIn = tx
@@ -61,7 +93,7 @@ export async function leftWaiting(
       id: queueEntry.appointmentId,
       arrivedAt: queueEntry.arrivedAt,
       date: queueOccurrence.queueDate,
-      wentOn: sql<boolean>`exists ${calledAfter}`,
+      wentOn: sql<boolean>`(exists ${passedBy} or (exists ${ownCall} and not exists ${uncalled}))`,
       unfinished: sql<boolean>`exists ${stillIn}`,
       lastWork: sql`greatest(${lastCall}, ${lastMove})`.mapWith(queueCall.at),
     })

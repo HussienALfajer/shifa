@@ -49,7 +49,7 @@ const others: Member[] = [];
 beforeAll(async () => {
   w = await dayWorld(2028_02_08);
   doctor = await w.doctor();
-  for (let i = 0; i < 10; i += 1) others.push(await w.doctor());
+  for (let i = 0; i < 11; i += 1) others.push(await w.doctor());
   await moveTo(w, '08:50');
 }, 240_000);
 
@@ -222,6 +222,26 @@ describe('the close of a finished day', () => {
     const [empty] = await visitsOf(w.clinic.clinicId, absent.appointmentId);
     expect(empty).toMatchObject({ state: 'draft', discardedAt: null });
     expect(await clinicalAudit(w.clinic.clinicId, 'clinical.visit_discarded')).toEqual([]);
+  }, 60_000);
+
+  // Number 1 was called and sent back; the doctor then went on by a paper list.
+  it('blames nobody when only the first of ten was called', async () => {
+    const by = other(10);
+    const ids: string[] = [];
+    for (let i = 0; i < 10; i += 1) {
+      const time = `${String(10 + Math.floor(i / 6))}:${String(i % 6)}0`;
+      const { id } = await slotAt(w, by.membershipId, time);
+      w.clock.advanceBy(1000);
+      await arrived(w, id);
+      ids.push(id);
+    }
+    const [first = '', ...rest] = ids;
+    await callIn(by, first);
+    moved(await backOf(w, w.desk.cookie, first));
+    await back(first, 3, ...rest);
+    await today(w);
+    const found = await Promise.all(ids.map(statusOf));
+    expect(found).toEqual(ids.map(() => 'waiting'));
   }, 60_000);
 
   // A device without internet sends what it did until midnight: 36 hours from there.
