@@ -79,6 +79,22 @@ describe('TV: connection', () => {
     await advance(15_000);
     expect(root.querySelector('[data-slot="tv-offline"]')).toBeNull();
   });
+
+  it('booted without a network says «غير متصل», then shows the numbers once a read answers', async () => {
+    tv.paired();
+    let down = true;
+    fakeFetch({
+      [STATE]: () => (down ? Promise.reject(new TypeError('offline')) : json(200, screenState())),
+      [RT]: () => Promise.reject(new TypeError('offline')),
+    });
+    const root = await tv.open();
+    expect(text(root)).toContain('غير متصل');
+    expect(text(root)).toContain('تعيد الشاشة المحاولة من تلقاء نفسها');
+    down = false;
+    await advance(15_000);
+    expect(text(root)).not.toContain('غير متصل');
+    expect(columns(root)).toHaveLength(4);
+  });
 });
 
 describe('TV: the picture', () => {

@@ -11448,6 +11448,8 @@ export type WaitingRoomKey =
   | 'tvNoShiftTitle'
   | 'tvNoShiftToday'
   | 'tvOffline'
+  | 'tvOfflineStartText'
+  | 'tvOfflineStartTitle'
   | 'tvPage'
   | 'tvPairHint'
   | 'tvPairText'

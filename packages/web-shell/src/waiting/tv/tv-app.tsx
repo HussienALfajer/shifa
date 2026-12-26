@@ -61,7 +61,11 @@ function Device({
   if (!screen.state) {
     return (
       <TvFrame label={t('tvRegion')}>
-        <div className="flex-1" />
+        {screen.failed ? (
+          <TvMiddle title={t('tvOfflineStartTitle')} text={t('tvOfflineStartText')} />
+        ) : (
+          <div className="flex-1" />
+        )}
         {screen.test && <TvTest label={t('tvTest')} />}
       </TvFrame>
     );

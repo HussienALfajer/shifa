@@ -3,7 +3,6 @@
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
 - **medium** · The appointment WhatsApp message (waMessage) names no clinic or branch: the patient reads «نذكّركم بموعدكم … مع د. …» from an unknown number. Add the clinic's name, which useActiveClinic() already holds. · **now** · A-04-07
-- **medium** · A paired TV that boots without network shows a blank dark frame until its first read succeeds. Show «غير متصل» when `failed` and no state yet (Device in waiting/tv/tv-app.tsx). · **now** · A-05-12
 - **medium** · «مواعيد تحتاج نقلاً» rechecks every future booking on each list, count and schedule, exception or room write, and works out `nearest` over 31 days for the first items. Bound the horizon and measure it. · At the staging load rehearsal before the pilot · A-04-05
 - **medium** · After midnight, «حضر» for a shift that ended at 23:30 answers not_today, though arrival should stay open to its end + 1 h, and the board no longer shows that shift. · Before a clinic with a shift ending after 23:00 (Ramadan evenings) · A-05-02
 - **medium** · A chart merge that moves today's appointments and an edit of today's shifts or leave send no queue signal, so open boards stay old until another write (they poll only while the socket is down). · When schedule and exception writes or the merge are next touched · A-05-05
