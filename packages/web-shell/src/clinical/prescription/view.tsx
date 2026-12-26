@@ -307,7 +307,7 @@ export function PrescriptionView({
           }}
         />
       )}
-      {!over && <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />}
+      {!over && <LeaveQuestion saver={saver} view={view} online={online} kept={kept} draft />}
     </div>
   );
 }

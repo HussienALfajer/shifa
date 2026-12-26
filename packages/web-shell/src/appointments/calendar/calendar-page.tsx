@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { useKeptOverBranch } from '../../branch-change/rebuild.tsx';
 import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
 import { useArrival } from '../../queue/use-arrival.tsx';
@@ -64,9 +65,10 @@ export function CalendarPage() {
       : ownOnly
         ? '/account/hours'
         : null;
-  const [view, setView] = useState<View>(ownOnly ? 'day' : 'list');
+  // The day and the view outlive a change of branch; the doctor does not (A-13-04).
+  const [view, setView] = useKeptOverBranch<View>('calendar.view', ownOnly ? 'day' : 'list');
   const [groupBy, setGroupBy] = useState<'doctor' | 'room'>('doctor');
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useKeptOverBranch<string | null>('calendar.date', null);
   const [doctorId, setDoctorId] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);

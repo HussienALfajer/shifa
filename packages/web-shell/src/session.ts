@@ -4,6 +4,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query';
 import { forgetRememberedPhone } from './auth/remembered-phone.ts';
+import { forgetReturn } from './branch-change/return-kept.ts';
 import { errorFacts, type ShellClient } from './client.ts';
 import { isSupport, type SignInReason } from './guard.ts';
 import { anyOwed, forgetOwed, isOwed, rememberOwed } from './owed-sign-out.ts';
@@ -210,6 +211,8 @@ export async function signOut(
   // The person is leaving this computer: the remembered phone goes before the request, whatever
   // the answer (checkpoint 5 security review L2).
   if (announce === 'signed_out') forgetRememberedPhone();
+  // Only the idle limit keeps the page for a return (A-13 criterion 17).
+  if (announce !== 'idle') forgetReturn();
   // Every way a session ends here (the person, the idle or 12-hour limit, a refused session):
   // the person's offline stores go unless changes wait in them (A-05-13, security review M1).
   // A sign-out the person chose asks first when changes wait (A-05-16, `sign-out-guard.tsx`).

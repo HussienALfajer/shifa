@@ -7,12 +7,26 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  Outlet,
   type RouterHistory,
   redirect,
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { forgetHeldInvitation, hasHeldInvitation } from './auth/held-invitation.ts';
+import {
+  changeBranch,
+  endNoticeAway,
+  onlyBranchChanged,
+  type SignedIn,
+} from './branch-change/follow.ts';
+import { setBranchNotice } from './branch-change/notice.tsx';
+import { BranchOutlet } from './branch-change/rebuild.tsx';
+import {
+  followReturn,
+  forgetReturnOfAnother,
+  holdPairingLink,
+  keepReturn,
+} from './branch-change/return.ts';
+import { forgetReturn } from './branch-change/return-kept.ts';
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
@@ -142,9 +156,23 @@ async function loadSession(context: ShellRouterContext): Promise<SessionState> {
 }
 
 function guard(kind: RouteKind) {
-  return async ({ context }: { context: ShellRouterContext }) => {
+  return async ({
+    context,
+    location,
+  }: {
+    context: ShellRouterContext;
+    location: { pathname: string; search: object };
+  }) => {
     if (kind === 'open') return;
-    const outcome = decideRoute(context.app, kind, await loadSession(context));
+    const state = await loadSession(context);
+    const outcome = decideRoute(context.app, kind, state);
+    if (context.app === 'clinic') {
+      if (state.kind === 'signed-in') forgetReturnOfAnother(state.session);
+      // A television's pairing link, opened signed out (A-13 criterion 18).
+      if (outcome.action === 'redirect' && ['/sign-in', '/mfa', '/choose'].includes(outcome.to)) {
+        holdPairingLink(location.pathname, location.search as Record<string, unknown>);
+      }
+    }
     // Signed in to answer an invitation (A-01-08): a finished session on clinic web goes back to
     // the invitation, whose token waits in memory (auth/held-invitation.ts).
     const finished =
@@ -167,7 +195,15 @@ function guard(kind: RouteKind) {
     ) {
       forgetHeldInvitation();
     }
-    if (outcome.action === 'stay') return;
+    if (outcome.action === 'stay') {
+      if (context.app !== 'clinic' || kind !== 'signed-in' || state.kind !== 'signed-in') return;
+      // Back to the page an idle sign-out took them from (A-13 criterion 16).
+      const back = followReturn(state.session, location.pathname);
+      if (back === null) return;
+      const { to, params, search } = back;
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's redirect
+      throw redirect({ to, params, ...(search ? { search } : {}), replace: true } as never);
+    }
     if (outcome.action === 'sign-out') {
       await signOut(context.shell, context.queryClient);
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's redirect
@@ -193,7 +229,7 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     component: () => (
       <IdleBoundary>
         {app === 'clinic' && <HeardSwitch />}
-        <Outlet />
+        <BranchOutlet />
       </IdleBoundary>
     ),
     ...(pages.notFound ? { notFoundComponent: pages.notFound } : {}),
@@ -270,10 +306,7 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
  * A new session id for the same person and clinic, from a session that still owed the second
  * factor to one that passed it: the cookie rotated by enrol/confirm or the challenge.
  */
-function isMfaRotation(
-  previous: SessionState | undefined,
-  next: Extract<SessionState, { kind: 'signed-in' }>,
-): boolean {
+function isMfaRotation(previous: SessionState | undefined, next: SignedIn): boolean {
   if (previous?.kind !== 'signed-in') return false;
   const a = previous.session;
   const b = next.session;
@@ -289,10 +322,7 @@ function isMfaRotation(
  * A rotation this tab asked for (a change of password, a TOTP enrolment from My account): the
  * same person, clinic and branch, from the session id it named (`expectOwnRotation`).
  */
-function isOwnRotation(
-  previous: SessionState | undefined,
-  next: Extract<SessionState, { kind: 'signed-in' }>,
-): boolean {
+function isOwnRotation(previous: SessionState | undefined, next: SignedIn): boolean {
   if (previous?.kind !== 'signed-in') return false;
   const a = previous.session;
   const b = next.session;
@@ -323,19 +353,27 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     void closeOfflineStores(queryClient);
     queryClient.clear();
   };
+  /** Only the idle limit keeps the page for the same person's return (A-13 criteria 16, 17). */
+  const leavePage = (reason: string) => {
+    if (app !== 'clinic') return;
+    if (reason === 'idle') keepReturn(router, queryClient.getQueryData(sessionQueryKey));
+    else forgetReturn();
+  };
   const toSignIn = (reason: string) =>
     void router.navigate({ to: '/sign-in', search: searchFor(reason), ignoreBlocker: true });
   // Mid-session only: a 401 for a visitor who never had a session is the guard's business.
   const offEnded = shell.onSessionEnded((code, reason) => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in') return;
+    const why = reason ?? otherTab ?? code;
+    leavePage(why);
     forget();
     // A support grant that ended: the page that says how, never sign-in (A-02-10).
     if (reason === 'support_ended' && app === 'clinic') {
       void router.navigate({ to: '/support/ended', ignoreBlocker: true });
       return;
     }
-    toSignIn(reason ?? otherTab ?? code);
+    toSignIn(why);
   });
   /**
    * The other tab's sign-out did not reach the server (A-07-16): this tab shows the same person's
@@ -344,12 +382,15 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
   const leftUnheardHere = (reason: string): boolean => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in' || !isOwed(known.session.sessionId)) return false;
+    leavePage(reason);
     forget();
     toSignIn(reason);
     return true;
   };
   // Never on the message alone: the server's answer decides (tabs.ts), or what that tab left owed.
   const offTabs = onOtherTabSignOut((tabReason) => {
+    // «خروج» in one tab ends what every tab kept.
+    if (tabReason !== 'idle') forgetReturn();
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in' || leftUnheardHere(tabReason)) return;
     otherTab = tabReason;
@@ -374,11 +415,13 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
   const SESSION_HASH = hashKey(sessionQueryKey);
   let identity: string | undefined;
   let before: SessionState | undefined;
+  const offLeft = app === 'clinic' ? endNoticeAway(router) : () => undefined;
   const offCache = queryClient.getQueryCache().subscribe((event) => {
     if (event.query.queryHash !== SESSION_HASH) return;
     if (event.type === 'removed') {
       identity = undefined;
       before = undefined;
+      setBranchNotice(null);
       return;
     }
     if (event.type !== 'updated') return;
@@ -396,6 +439,16 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     // The rotation after the second factor is the same person in the same clinic: what is cached
     // stays theirs, and the MFA page shows the recovery codes before it goes on (A-01-07).
     if (!changed || rotated) return;
+    if (app === 'clinic' && onlyBranchChanged(previous, state)) {
+      changeBranch({
+        router,
+        queryClient,
+        keepHash: SESSION_HASH,
+        previous,
+        session: state.session,
+      });
+      return;
+    }
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
     // Another person: the former one never signs out here, so their offline stores go now.
     if (previous?.kind === 'signed-in' && previous.session.userId !== userId) {
@@ -422,6 +475,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     offTabs();
     offSwitch();
     offCache();
+    offLeft();
   };
   return { router, dispose };
 }
