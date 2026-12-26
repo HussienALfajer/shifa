@@ -162,6 +162,24 @@ export async function closePersonStores(
   }
 }
 
+/**
+ * The first read of the session on this page: the day that a browser closed without «خروج» kept in
+ * plain text goes, whosever it was when nobody is signed in, else everybody's but this person's.
+ * What was not sent stays for its own member. A support session says nothing of the clinic session
+ * beside it. Never throws.
+ */
+export async function dropLeftBehind(state: SessionState): Promise<void> {
+  if (state.kind === 'signed-in' ? isSupport(state.session) : state.reason === 'support_ended') {
+    return;
+  }
+  try {
+    const { dropLeftStores } = await import('./offline/lifetime.ts');
+    await dropLeftStores(state.kind === 'signed-in' ? state.session.userId : null);
+  } catch {
+    // Storage blocked or the module unavailable: nothing to delete.
+  }
+}
+
 /** The signed-in person's stores, as they leave. Never throws. */
 export async function closeOfflineStores(queryClient: QueryClient, discard = false): Promise<void> {
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);

@@ -148,10 +148,22 @@ export async function closeStoresOf(
  * to sign in, send and review them (nobody else on this browser is shown them).
  */
 export async function dropOtherStores(current: StoreKey, at = Date.now()): Promise<void> {
-  if (typeof indexedDB.databases !== 'function') return;
   const mine = storeName(current);
+  await dropStores((name) => name !== mine, at);
+}
+
+/**
+ * The same for what a browser closed without «خروج» left (second sweep of the audit of phase A,
+ * S-1): the stores of everybody but `userId`, or every store when nobody is signed in (null).
+ */
+export async function dropLeftStores(userId: string | null, at = Date.now()): Promise<void> {
+  await dropStores((name) => userId === null || !name.endsWith(`:${userId}`), at);
+}
+
+async function dropStores(goes: (name: string) => boolean, at: number): Promise<void> {
+  if (typeof indexedDB.databases !== 'function') return;
   for (const { name } of await indexedDB.databases()) {
-    if (!name?.startsWith(STORE_PREFIX) || name === mine) continue;
+    if (!name?.startsWith(STORE_PREFIX) || !goes(name)) continue;
     const db = (await openDB(name)) as unknown as OfflineDb;
     let waits: boolean;
     try {

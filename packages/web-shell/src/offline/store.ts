@@ -10,7 +10,8 @@
 // pull never loses a pending command. Lifetime: today and this branch only; deleted at sign-out
 // and when the person, clinic or branch changes, unless commands are still pending or cash the
 // server refused waits for review (cut to what names it, a week at most; a sign-out the person
-// chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
+// chose warns first and deletes them once confirmed, A-05-16); so too at the next load of a browser
+// that was closed instead, when nobody or somebody else is signed in (`dropLeftStores`).
 import type { Schemas } from '@shifa/api-client-ts';
 import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
