@@ -29,6 +29,7 @@ import { findAddendum, insertAddendum, unsignedSignal } from './addenda-store.ts
 import { AttachmentViews } from './attachment-views.ts';
 import { diagnosesOf } from './diagnoses-store.ts';
 import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
+import { discardVisit } from './left-visits.ts';
 import { prescriptionsOf } from './prescription-store.ts';
 import { draftHeads } from './prescription-view.ts';
 import { addProblems, extract, servicesVersion } from './signing-store.ts';
@@ -50,7 +51,6 @@ import {
   lockVisit,
   sectionsOf,
   touchVisit,
-  type VisitRow,
 } from './visit-store.ts';
 import { visitView, visitViewRow, writeView } from './visit-view.ts';
 import { setsOfVisit } from './vitals-store.ts';
@@ -200,7 +200,7 @@ export class SigningService {
           if (await this.#isDeleted(tx, who, id)) continue;
           const { row } = await this.#own(tx, who, id);
           // Asked of drafts only, so a signed visit is never empty.
-          if (await isEmptyVisit(tx, id)) await this.#discard(tx, actor, row);
+          if (await isEmptyVisit(tx, id)) await discardVisit(tx, actor, row);
           else filled.push(id);
         }
         return filled;
@@ -214,16 +214,6 @@ export class SigningService {
       throw refused;
     }
     return { deleted: visitIds.length };
-  }
-
-  async #discard(tx: Tx, actor: Actor, { id, patientId, appointmentId }: VisitRow): Promise<void> {
-    const row = await touchVisit(tx, actor, id, {
-      discardedAt: actor.at,
-      discardedBy: actor.userId,
-    });
-    await auditVisit(tx, actor, 'clinical.visit_discarded', id, { patientId, appointmentId });
-    await visitSignal(tx, actor.tenantId, id, row.version);
-    await unsignedSignal(tx, actor.tenantId, row);
   }
 
   /** The member's own visit deleted before: a repeat of the request. */

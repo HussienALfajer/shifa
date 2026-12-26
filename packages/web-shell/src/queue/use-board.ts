@@ -126,6 +126,10 @@ export function useBoard(
           type: 'warning',
         });
         break;
+      case 'visit_written':
+        void refetch();
+        toast.show({ title: text('visitWritten'), type: 'warning' });
+        break;
       case 'not_self_recorded':
         void refetch();
         toast.show({ title: appText('arrivalNotSelf'), type: 'warning' });

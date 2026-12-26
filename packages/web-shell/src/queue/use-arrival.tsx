@@ -23,6 +23,8 @@ function refusalWords(text: QueueText, result: QueueResult<unknown>): string {
       return text('outsideWindow');
     case 'invalid_transition':
       return text('changed', { status: result.entryStatus ?? 'other' });
+    case 'visit_written':
+      return text('visitWritten');
     // OD-180: the device is registered from «الدور اليوم».
     case 'device_required':
     case 'device_mismatch':

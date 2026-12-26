@@ -4,11 +4,12 @@
 // turn is over; a row left waiting on a finished day is closed once no device can still send
 // anything about it.
 import { AppointmentDetail, OFFLINE_COMMAND_RULES, Ticket } from '@shifa/contracts';
-import { appointment, queueEntry, queueOccurrence, visit } from '@shifa/db';
+import { visit } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { detail } from '../appointments/lifecycle-support.ts';
+import { back } from './left-support.ts';
 import { publicOf, publicStatus, tokenOf } from './public-support.ts';
 import {
   arrived,
@@ -44,28 +45,6 @@ const left = async (id: string) =>
 const card = async () => cardOf(await today(w), doctor.membershipId);
 const statusOf = async (id: string) =>
   AppointmentDetail.parse(await detail(w.world.app, w.desk.cookie, id));
-
-/** Moves an appointment and the queue it is in back by `hours`. */
-async function back(id: string, hours: number): Promise<void> {
-  const by = sql`make_interval(hours => ${hours})`;
-  const [entry] = await db().select().from(queueEntry).where(eq(queueEntry.appointmentId, id));
-  await db()
-    .update(appointment)
-    .set({
-      startsAt: sql`${appointment.startsAt} - ${by}`,
-      endsAt: sql`${appointment.endsAt} - ${by}`,
-      bufferUntil: sql`${appointment.bufferUntil} - ${by}`,
-    })
-    .where(eq(appointment.id, id));
-  await db()
-    .update(queueOccurrence)
-    .set({
-      queueDate: sql`${queueOccurrence.queueDate} - ${Math.round(hours / 24)}::int`,
-      startsAt: sql`${queueOccurrence.startsAt} - ${by}`,
-      endsAt: sql`${queueOccurrence.endsAt} - ${by}`,
-    })
-    .where(eq(queueOccurrence.id, entry?.queueId ?? ''));
-}
 
 describe('«لم يحضر» on a waiting row', () => {
   it('ends the turn without a call or a visit, and the undo gives the place back', async () => {
@@ -123,12 +102,12 @@ describe('a row left waiting on a finished day', () => {
     await today(w);
     expect((await statusOf(id)).status).toBe('waiting');
     // Yesterday's: a device without internet since then may still say it was called.
-    await back(id, 24);
+    await back(id, 1);
     await today(w);
     expect((await statusOf(id)).status).toBe('waiting');
-    await back(id, 24);
-    // Its shift ended 41 hours ago.
-    expect(41).toBeGreaterThan(OFFLINE_COMMAND_RULES.maxAgeHours);
+    await back(id, 1);
+    // Its day ended 38 hours ago.
+    expect(38).toBeGreaterThan(OFFLINE_COMMAND_RULES.maxAgeHours);
     await today(w);
     const closed = await statusOf(id);
     expect(closed.status).toBe('no_show');

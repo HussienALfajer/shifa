@@ -297,6 +297,17 @@ describe('the detail', () => {
     expect(document.body.textContent).toContain('الرقم 15');
   });
 
+  it('says why «لم يحضر» is refused once the doctor wrote', async () => {
+    const bench = detailBench(detail(SHOWN, { allowed: { ...ARRIVE_ALL } }));
+    bench.api.answers[`/api/appointments/${SHOWN.id}/no-show`] = () =>
+      errorAnswer(409, 'visit_written');
+    await click(buttonIn(await openDetail(bench), 'لم يحضر'));
+    await flush(40);
+    await click(buttonIn(drawer(), 'تأكيد: لم يحضر'));
+    await flush(120);
+    expect(document.body.textContent).toContain('نادِ المريض من جديد ثم أنهِ زيارته');
+  });
+
   it('a waiting patient: the number, the place and expected time, the reprint and the history', async () => {
     const card = slotCard(1, '10:00', {
       status: 'waiting',

@@ -281,6 +281,7 @@ export const OfflineConflictCode = z
     'not_today',
     'outside_arrival_window',
     'invalid_transition',
+    'visit_written',
     'already_called',
     'nobody_waiting',
     'nobody_in_room',

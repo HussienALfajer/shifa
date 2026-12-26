@@ -255,6 +255,20 @@ describe('arrival and no-show', () => {
     await flush(80);
     expect(bodiesOf(bench.api, `/appointments/${E_SECOND}/no-show`)).toHaveLength(1);
   });
+
+  it('says to call a patient whose doctor wrote, and reads the day again', async () => {
+    const bench = boardApi();
+    bench.api.answers[`/api/appointments/${E_SECOND}/no-show`] = () =>
+      errorAnswer(409, 'visit_written');
+    await openBoard(bench);
+    const reads = () => bench.api.calls.filter((c) => c.startsWith('GET /api/queue/today')).length;
+    const before = reads();
+    await choose(cardOf(SAMER.name), `إجراءات ${SECOND_NAME}`, 'لم يحضر');
+    await click(buttonNamed(dialog(), 'لم يحضر'));
+    await flush(120);
+    expect(toasts()).toContain('نادِ المريض من جديد ثم أنهِ زيارته');
+    expect(reads()).toBeGreaterThan(before);
+  });
 });
 
 describe('order', () => {

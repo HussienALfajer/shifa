@@ -260,8 +260,9 @@ export const queueNoShow = defineContract({
   operationId: 'queueNoShow',
   method: 'POST',
   path: '/appointments/:id/no-show',
-  summary: 'Mark a booked or confirmed appointment of today as a no-show',
-  // 409 `invalid_transition`, `not_today`, `command_id_taken`; 403 `device_mismatch`, `device_required`.
+  summary: 'Mark a booked, confirmed or waiting appointment of today as a no-show',
+  // 409 `invalid_transition`, `not_today`, `visit_written` (sent back to waiting after the doctor
+  // wrote), `command_id_taken`; 403 `device_mismatch`, `device_required`.
   request: { params: QueueAppointmentParams, body: QueueCommandRequest },
   responses: { 200: QueueMoveResult, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

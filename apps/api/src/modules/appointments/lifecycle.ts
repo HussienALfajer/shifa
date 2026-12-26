@@ -4,8 +4,8 @@
 // (`appointment_cancelled`); once its time has passed, an appointment may only be cancelled
 // (`appointment_past`, spec gap 11); the day's states take none of them (`conflict`). The queue's
 // moves: booked/confirmed → waiting (arrive) or no-show; waiting → in room (call) or no-show (the
-// patient left without being seen: recommended, waiting for the owner); in room → done
-// (finish) or waiting (back to waiting); done → in room (reopen, the same day); no-show → waiting
+// patient left without being seen, OD-312; the queue refuses it once their visit is written); in
+// room → done (finish) or waiting (back to waiting); done → in room (reopen, the same day); no-show → waiting
 // (arrive, the undo); anything else `invalid_transition`. The day rules (today, the arrival
 // window) live in the queue module. Used by the changes (409) and by the detail's `allowed`.
 import type { AppointmentStatus } from '@shifa/contracts';
