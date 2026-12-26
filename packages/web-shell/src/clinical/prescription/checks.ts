@@ -154,8 +154,17 @@ export function checkRows(
             : text('checkClear', { drugs: drugs(clear), agents: known.join('، ') }),
       );
     const unchecked = count('unchecked');
-    if (unchecked > 0)
-      add('unchecked', 'warning', text('checkUnchecked', { drugs: drugs(unchecked) }));
+    if (unchecked > 0) {
+      // Every recorded allergy, the compared ones too: what is left to do by hand is all of them.
+      const agents = alerts.flatMap((a) => (a.kind === 'allergy' && a.label ? [a.label] : []));
+      add(
+        'unchecked',
+        'warning',
+        agents.length === 0
+          ? text('checkUncheckedNoAgents', { drugs: drugs(unchecked) })
+          : text('checkUnchecked', { drugs: drugs(unchecked), agents: agents.join('، ') }),
+      );
+    }
     const pending = count('pending');
     if (pending > 0)
       add('pending', 'never', text('checkPending', { drugs: drugs(pending) }), 'clock');

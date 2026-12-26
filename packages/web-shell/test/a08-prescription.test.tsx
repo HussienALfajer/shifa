@@ -156,7 +156,7 @@ describe('adding a drug', () => {
     await savedNow();
     expect(lineAt(1).textContent).toContain('نص حر');
     expect(lineAt(1).textContent).toContain('الحساسية: لم تُفحص تلقائيًا');
-    expect(part('checks').textContent).toContain('دواء واحد: لم تُفحص الحساسية تلقائيًا');
+    expect(part('checks').textContent).toContain('دواء واحد: الفحص التلقائي هنا لا يكفي.');
   });
 
   it('to the clinic’s own drugs, once, and into the prescription', async () => {
@@ -373,8 +373,10 @@ describe('what was not compared is said', () => {
     const shown = prescription([line(1, PARACETAMOL, { safety: unchecked('unknown_agent') })]);
     const safety = { ...shown.safety, agentsUnknown: ['بنسلين'] };
     await open(rxServer({ ...shown, safety }));
-    expect(part('checks').textContent).toContain('حساسية «بنسلين»: فيها ما لا تعرفه القائمة');
-    expect(part('checks').textContent).not.toContain('لا تطابق');
+    const checks = part('checks').textContent;
+    expect(checks).toContain('حساسية «بنسلين»: لم يتعرّف شفاء على كل كلماتها');
+    expect(checks).toContain('الفحص التلقائي هنا لا يكفي. تلزم المقارنة يدويًا مع حساسية بنسلين.');
+    expect(checks).not.toContain('لا تطابق');
   });
 
   it('when the list is hidden: names only, and why', async () => {
