@@ -89,7 +89,6 @@ function ShiftRow({
       }
     >
       <TimeInput
-        className="w-(--shifa-width-37-5)"
         label={text('from')}
         value={shift.start}
         disabled={props.readOnly}
@@ -99,7 +98,6 @@ function ShiftRow({
         }}
       />
       <TimeInput
-        className="w-(--shifa-width-37-5)"
         label={text('to')}
         value={shift.end}
         disabled={props.readOnly}
