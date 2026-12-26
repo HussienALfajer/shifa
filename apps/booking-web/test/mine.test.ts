@@ -300,6 +300,15 @@ describe('one appointment', () => {
     await expect.poll(() => dialog.innerText()).toContain('انتهت مهلة التغيير من هنا.');
   });
 
+  it('says to call when the clinic takes no change from here', async () => {
+    const { page, world } = await site.visit(ONE, { world: mine(of()) });
+    await press(page, 'ألغِ الموعد');
+    world.refuse.set('POST /patient/appointments/:id/cancel', { status: 409, code: 'call_clinic' });
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'ألغِ الموعد' }).click();
+    await expect.poll(() => dialog.innerText()).toContain('اتصل بالعيادة.');
+  });
+
   it('is not found on another account', async () => {
     const { page } = await site.visit(ONE, { world: mine() });
     await reads(page, 'لا نجد هذا الموعد على حسابك.');
