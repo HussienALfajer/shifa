@@ -36,12 +36,13 @@ export function useAppLinks(tenantId: string, patientId: string, enabled: boolea
 }
 
 /** Why a command changed nothing, as the card says it. */
-export type AccountRefusal = 'changed' | 'gone' | 'minor' | 'lost' | 'refused';
+export type AccountRefusal = 'changed' | 'gone' | 'minor' | 'phone' | 'lost' | 'refused';
 
 function refusalOf(result: Exclude<ClinicalResult<unknown>, { kind: 'ok' }>): AccountRefusal {
   if (result.kind === 'noAnswer') return 'lost';
   if (result.code === 'stale' || result.status === 404) return 'changed';
   if (result.code === 'attempt_gone') return 'gone';
+  if (result.code === 'other_phone') return 'phone';
   return result.code === 'is_minor' ? 'minor' : 'refused';
 }
 

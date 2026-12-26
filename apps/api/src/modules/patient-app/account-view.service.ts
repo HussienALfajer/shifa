@@ -17,15 +17,14 @@ export class AccountViews {
   ) {}
 
   async session(patient: PatientPrincipal): Promise<PatientSession> {
-    const { accountId } = patient;
     const head = await this.accounts.session(patient);
     if (patient.deletesOn !== null) {
       return { ...head, family: 0, fileViewers: 0, sharedClinics: 0, devices: 0 };
     }
     const [fileViewers, sharedClinics, sessions] = await Promise.all([
-      this.consents.countViewers(accountId),
-      this.health.countShared(accountId),
-      this.sessions.list(accountId),
+      this.consents.countViewers(patient),
+      this.health.countShared(patient),
+      this.sessions.list(patient.accountId),
     ]);
     const family = head.persons.filter((p) => p.relation !== 'self').length;
     return { ...head, family, fileViewers, sharedClinics, devices: sessions.length };

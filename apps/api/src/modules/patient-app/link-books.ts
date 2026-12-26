@@ -6,7 +6,12 @@ import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { ChartFile, ChartLink } from '@shifa/contracts';
 import { chartLink, type LinkWhy, type Tx } from '@shifa/db';
 import { and, asc, eq, isNull } from 'drizzle-orm';
-import { patientScope, type RequestScope, TenantDb } from '../../access/index.ts';
+import {
+  type PatientReach,
+  patientScope,
+  type RequestScope,
+  TenantDb,
+} from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { describeError } from '../../platform/errors.ts';
 import { MyPlaces } from '../online-booking/index.ts';
@@ -98,10 +103,10 @@ export class LinkBooks {
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
   ) {}
 
-  /** Every clinic of the account; one it only booked in has no links. */
-  async all(accountId: string, requestId = 'patient-links'): Promise<LinkBookList> {
-    return this.each(await this.places.clinics(accountId), (clinicId) =>
-      this.one(accountId, clinicId, requestId),
+  /** Every clinic of the account in reach; one it only booked in has no links. */
+  async all(reach: PatientReach, requestId = 'patient-links'): Promise<LinkBookList> {
+    return this.each(await this.places.clinics(reach), (clinicId) =>
+      this.one(reach.accountId, clinicId, requestId),
     );
   }
 
@@ -123,6 +128,7 @@ export class LinkBooks {
     return { books, unavailable };
   }
 
+  /** Of a clinic that was found in reach. */
   async one(accountId: string, clinicId: string, requestId: string): Promise<LinkBook> {
     const now = this.clock.now();
     const found = await this.copies.ofClinic(clinicId);
@@ -146,10 +152,10 @@ export class LinkBooks {
   }
 
   /** The clinic and row of one open link of the account; 404 for another's. */
-  async find(accountId: string, linkId: string): Promise<{ clinicId: string; row: LinkRow }> {
-    for (const clinicId of await this.places.clinics(accountId)) {
+  async find(reach: PatientReach, linkId: string): Promise<{ clinicId: string; row: LinkRow }> {
+    for (const clinicId of await this.places.clinics(reach)) {
       const row = await this.run(clinicId, 'patient-links', (tx) =>
-        openLinkOf(tx, accountId, linkId),
+        openLinkOf(tx, reach.accountId, linkId),
       );
       if (row) return { clinicId, row };
     }

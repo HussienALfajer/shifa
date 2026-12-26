@@ -13,7 +13,15 @@ export const PLATFORM_EVENTS = [
   'owner.sessions_ended',
   // A-01-11: a pending owner's phone corrected (OD-99)
   'owner.phone_changed',
+  // A member's TOTP that no owner may reset (A-01b criterion 3): the person is the target
+  // One that was refused says why; the clinic is the target when the phone is nobody's there
+  'clinic.member_mfa_reset',
+  'clinic.member_reset_refused',
   'platform.admin_created',
+  // The seed command again, for a super admin who never set a password, and with --reset-existing
+  // for one who is locked out (the password, TOTP and sessions gone)
+  'platform.admin_link_issued',
+  'platform.admin_reset',
   // A-02-02: entitlements, overrides and the type change (criterion 18)
   'entitlement.viewed',
   'entitlement.history_viewed',
@@ -161,6 +169,11 @@ export const AUTH_EVENTS = [
   'auth.patient_deletion_asked',
   'auth.patient_restored',
   'auth.patient_erased',
+  // ADR-0069: a reception confirmed the number of an account that is there; what was asked of it, a
+  // sign-in or its deletion, waits a day or is refused at once (the account is the target; the
+  // clinic and its claim; for its holder or for a new one)
+  'auth.patient_sign_in_waits',
+  'auth.patient_deletion_waits',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */

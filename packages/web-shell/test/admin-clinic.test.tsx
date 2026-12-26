@@ -50,6 +50,9 @@ async function pick(root: HTMLElement, name: string) {
   throw new Error(`no choice ${name}`);
 }
 
+/** Nothing is sent without a reason. */
+const LOST = 'فقد هاتفه أو كلمة مروره';
+
 const owner = () => document.querySelector<HTMLElement>('[data-testid="owner-card"]');
 
 describe('Admin web: a clinic', () => {
@@ -113,6 +116,7 @@ describe('Admin web: a clinic', () => {
     await click(button(owner() ?? r.container, 'رابط إعداد جديد'));
     expect(alert().textContent).toContain('تُمسح كلمة مرور المالك');
     expect(alert().textContent).toContain('تنتهي كل جلساته');
+    await pick(alert(), LOST);
     await click(button(alert(), 'إصدار رابط جديد'));
     await flush(40);
     expect(fake.calls).toContain(`POST ${base(ACTIVE.id)}/owner/setup-link`);
@@ -135,11 +139,13 @@ describe('Admin web: a clinic', () => {
     const r = await open(fake, ACTIVE.id);
     await click(button(owner() ?? r.container, 'إعادة ضبط التحقق بخطوتين'));
     expect(fake.calls).not.toContain(`POST ${base(ACTIVE.id)}/owner/reset-mfa`);
+    await pick(alert(), LOST);
     await click(button(alert(), 'إعادة الضبط'));
     await flush(30);
     expect(fake.calls).toContain(`POST ${base(ACTIVE.id)}/owner/reset-mfa`);
     expect(text()).toContain('أُعيد ضبط التحقق بخطوتين');
     await click(button(owner() ?? r.container, 'إنهاء جلسات المالك'));
+    await pick(alert(), LOST);
     await click(button(alert(), 'إنهاء الجلسات'));
     await flush(30);
     expect(fake.calls).toContain(`POST ${base(ACTIVE.id)}/owner/end-sessions`);

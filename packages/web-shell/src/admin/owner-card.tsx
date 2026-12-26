@@ -3,8 +3,10 @@
 // expiry or «انتهى الرابط». A new setup link (confirmed: for an active owner the password is
 // cleared and every session ends; for a pending one the earlier link stops) shown once; reset MFA
 // and end sessions for an owner with an account, each confirmed; a pending owner's phone corrected
-// (PATCH …/owner) with the new link shown once. 409 `owner_account_exists` or
-// `owner_setup_pending` from an action whose premise changed reads the clinic again.
+// (PATCH …/owner) with the new link shown once. 409 `owner_account_exists`, `owner_setup_pending`
+// or `member_deactivated` from an action whose premise changed reads the clinic again. A clinic can
+// have several owners: one card each, every action names its owner by membership and gives a reason
+// (ADR-0069); one the clinic deactivated is shown and not acted on.
 import type { CommonKey } from '@shifa/i18n';
 import {
   AlertDialog,
@@ -22,7 +24,14 @@ import { clockTime, dayDate } from '../auth/dates.ts';
 import { errorFacts } from '../client.ts';
 import { useShell } from '../providers.tsx';
 import { useText } from '../text.ts';
-import { type ClinicDetail, clinicKey, type SetupLink } from './data.ts';
+import {
+  type ClinicDetail,
+  type ClinicOwner,
+  clinicKey,
+  type HelpReason,
+  type SetupLink,
+} from './data.ts';
+import { HelpReasonChoice } from './help-reason.tsx';
 import { LinkShown } from './link-shown.tsx';
 import { PhoneDialog } from './phone-dialog.tsx';
 
@@ -40,7 +49,44 @@ const STATUS = {
   deactivated: { word: 'ownerDeactivated', tone: 'warning' },
 } as const satisfies Record<string, { word: CommonKey; tone: string }>;
 
-export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
+/** What an action of these answers says when the owner changed meanwhile. */
+const CHANGED: Record<string, Note> = {
+  // The owner has no account (a new link reset it meanwhile): say why nothing happened.
+  owner_setup_pending: {
+    tone: 'warning',
+    title: 'ownerNotSetUpTitle',
+    text: 'ownerNotSetUpText',
+  },
+  member_deactivated: {
+    tone: 'warning',
+    title: 'ownerDeactivatedTitle',
+    text: 'ownerDeactivatedText',
+  },
+};
+
+/** Every owner of the clinic, each on a card of their own. */
+export function OwnerCards({ clinic }: { clinic: ClinicDetail }) {
+  if (clinic.owners.length === 0) return <NoOwnerCard />;
+  return clinic.owners.map((owner) => (
+    <OwnerCard key={owner.membershipId} clinic={clinic} owner={owner} />
+  ));
+}
+
+function NoOwnerCard() {
+  const text = useText();
+  return (
+    <div data-testid="owner-card" className="contents">
+      <Card className="gap-3 p-(--shifa-card-padding)">
+        <h2 className="m-0 text-heading-sm leading-heading font-semibold">
+          {text('ownerCardTitle')}
+        </h2>
+        <p className="m-0 text-data text-text-muted">{text('ownerNone')}</p>
+      </Card>
+    </div>
+  );
+}
+
+function OwnerCard({ clinic, owner }: { clinic: ClinicDetail; owner: ClinicOwner }) {
   const text = useText();
   const { shell } = useShell();
   const queryClient = useQueryClient();
@@ -48,8 +94,20 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
   const [link, setLink] = useState<SetupLink | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [failure, setFailure] = useState<'network' | 'server' | null>(null);
-  const { owner } = clinic;
-  const path = { params: { path: { id: clinic.id } } };
+  const [reason, setReason] = useState<HelpReason | null>(null);
+  const [noReason, setNoReason] = useState(false);
+  /** What an action sends; without a reason the dialog stays open and says so. */
+  const request = () => {
+    if (reason === null) {
+      setFailure(null);
+      setNoReason(true);
+      throw new Error('no reason chosen');
+    }
+    return {
+      params: { path: { id: clinic.id } },
+      body: { membershipId: owner.membershipId, reason },
+    };
+  };
   const reread = () => queryClient.invalidateQueries({ queryKey: clinicKey(clinic.id) });
 
   const showLink = (issued: SetupLink) => {
@@ -79,26 +137,32 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
     throw new Error(`owner action answered ${String(response.status)}`);
   }
 
+  /** A 409 because the owner changed meanwhile: said on the card, which is read again. */
+  async function changedMeanwhile(error: unknown, response: Response): Promise<boolean> {
+    const said = response.status === 409 ? CHANGED[errorFacts(error).code] : undefined;
+    if (said === undefined) return false;
+    setNote(said);
+    await reread();
+    return true;
+  }
+
   async function newLink() {
-    const { data, response } = await attempt(() =>
-      shell.api.POST('/platform/clinics/{id}/owner/setup-link', path),
+    const sent = request();
+    const { data, error, response } = await attempt(() =>
+      shell.api.POST('/platform/clinics/{id}/owner/setup-link', sent),
     );
-    if (!data) refusedBy(response);
-    showLink(data);
+    if (data) showLink(data);
+    else if (!(await changedMeanwhile(error, response))) refusedBy(response);
   }
 
   async function ownerAction(kind: 'mfa' | 'sessions') {
+    const sent = request();
     const { error, response } = await attempt(() =>
       kind === 'mfa'
-        ? shell.api.POST('/platform/clinics/{id}/owner/reset-mfa', path)
-        : shell.api.POST('/platform/clinics/{id}/owner/end-sessions', path),
+        ? shell.api.POST('/platform/clinics/{id}/owner/reset-mfa', sent)
+        : shell.api.POST('/platform/clinics/{id}/owner/end-sessions', sent),
     );
-    if (response.status === 409 && errorFacts(error).code === 'owner_setup_pending') {
-      // The owner has no account (a new link reset it meanwhile): say why nothing happened.
-      setNote({ tone: 'warning', title: 'ownerNotSetUpTitle', text: 'ownerNotSetUpText' });
-      await reread();
-      return;
-    }
+    if (await changedMeanwhile(error, response)) return;
     if (!response.ok) refusedBy(response);
     setNote(
       kind === 'mfa'
@@ -107,36 +171,32 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
     );
   }
 
-  if (owner === null) {
-    return (
-      <div data-testid="owner-card" className="contents">
-        <Card className="gap-3 p-(--shifa-card-padding)">
-          <h2 className="m-0 text-heading-sm leading-heading font-semibold">
-            {text('ownerCardTitle')}
-          </h2>
-          <p className="m-0 text-data text-text-muted">{text('ownerNone')}</p>
-        </Card>
-      </div>
-    );
-  }
+  /** Opens an action's question, its reason not chosen yet. */
+  const askFor = (next: 'link' | 'mfa' | 'sessions') => {
+    setReason(null);
+    setNoReason(false);
+    setFailure(null);
+    setAsk(next);
+  };
 
   const expires = owner.linkExpiresAt === null ? null : Date.parse(owner.linkExpiresAt);
   const status = STATUS[owner.status];
+  const { name } = owner;
   const confirm = {
     link: {
-      title: text('ownerNewLinkTitle'),
+      title: text('ownerNewLinkTitle', { name }),
       body: text(owner.status === 'pending' ? 'ownerNewLinkPending' : 'ownerNewLinkActive'),
       action: text('ownerNewLinkAction'),
       run: newLink,
     },
     mfa: {
-      title: text('ownerResetMfaTitle'),
+      title: text('ownerResetMfaTitle', { name }),
       body: text('ownerResetMfaText'),
       action: text('ownerResetMfaAction'),
       run: () => ownerAction('mfa'),
     },
     sessions: {
-      title: text('ownerEndSessionsTitle'),
+      title: text('ownerEndSessionsTitle', { name }),
       body: text('ownerEndSessionsText'),
       action: text('ownerEndSessionsAction'),
       run: () => ownerAction('sessions'),
@@ -189,17 +249,25 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
             <LinkShown key={link.url} link={link} />
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            startIcon="file-text"
-            onClick={() => {
-              setAsk('link');
-            }}
-          >
-            {text('ownerNewLink')}
-          </Button>
-          {owner.status === 'pending' && (
+        {owner.status === 'deactivated' && note === null && (
+          <p className="m-0 text-data leading-body text-text-muted">
+            {text('ownerDeactivatedText')}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          {owner.status !== 'deactivated' && (
+            <Button
+              variant="secondary"
+              startIcon="file-text"
+              onClick={() => {
+                askFor('link');
+              }}
+            >
+              {text('ownerNewLink')}
+            </Button>
+          )}
+          {/* The number is corrected for the clinic's only owner (OD-99). */}
+          {owner.status === 'pending' && clinic.owners.length === 1 && (
             <Button
               variant="ghost"
               startIcon="phone"
@@ -216,7 +284,7 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
                 variant="ghost"
                 startIcon="phone"
                 onClick={() => {
-                  setAsk('mfa');
+                  askFor('mfa');
                 }}
               >
                 {text('ownerResetMfa')}
@@ -225,7 +293,7 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
                 variant="ghost"
                 startIcon="sign-out"
                 onClick={() => {
-                  setAsk('sessions');
+                  askFor('sessions');
                 }}
               >
                 {text('ownerEndSessions')}
@@ -241,9 +309,20 @@ export function OwnerCard({ clinic }: { clinic: ClinicDetail }) {
         >
           {asked && (
             <AlertDialogContent tone="danger" title={asked.title} description={asked.body}>
+              <div className="basis-full">
+                <HelpReasonChoice
+                  value={reason}
+                  missing={noReason && reason === null}
+                  onChange={setReason}
+                />
+              </div>
               <AlertDialogCancel>{text('back')}</AlertDialogCancel>
               <AlertDialogAction
-                errorText={text(failure === 'server' ? 'serverErrorText' : 'ownerActionUnknown')}
+                errorText={
+                  failure === null
+                    ? undefined
+                    : text(failure === 'server' ? 'serverErrorText' : 'ownerActionUnknown')
+                }
                 onAction={asked.run}
               >
                 {asked.action}

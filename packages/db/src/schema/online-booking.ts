@@ -50,6 +50,11 @@ export const onlineBooking = pgTable(
     appointmentId: uuid('appointment_id').notNull(),
     accountId: uuid('account_id').notNull(),
     personId: uuid('person_id').notNull(),
+    /**
+     * The session that booked it: one that a reception's word opened reads its own bookings and that
+     * clinic's, no other of the account (ADR-0069). Null for those made before it was kept.
+     */
+    sessionId: uuid('session_id'),
     /** For the holder of the account, or for one of the family. */
     forSelf: boolean('for_self').notNull(),
     /** Who booked for someone else, as they wrote it (criterion 34). */

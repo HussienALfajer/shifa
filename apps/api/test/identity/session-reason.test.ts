@@ -3,6 +3,7 @@
 // password is in account.test.ts). A missing or forged cookie stays 401 `unauthorized` with no
 // reason.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ownerAct } from '../platform/support.ts';
 import {
   activeMember,
   type Clinic,
@@ -57,12 +58,7 @@ describe('reason of an ended session (criterion 9)', () => {
 
   it('ended by the super admin → ended', async () => {
     const other = await world.clinic();
-    const res = await post(
-      world.app,
-      `/platform/clinics/${other.clinicId}/owner/end-sessions`,
-      {},
-      world.admin.cookie,
-    );
+    const res = await ownerAct(world.app, other, 'end-sessions', world.admin.cookie);
     expect(res.statusCode, res.body).toBe(204);
     expect(await errorOf(other.owner.cookie)).toMatchObject({
       code: 'session_expired',

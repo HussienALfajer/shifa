@@ -20,6 +20,7 @@ class WebDeletion {
     required this.deletion,
     required this.expiresAt,
     required this.next,
+    required this.opensAt,
     required this.plan,
     required this.state,
   });
@@ -36,6 +37,8 @@ class WebDeletion {
   final DateTime expiresAt;
   @JsonKey(includeIfNull: true)
   final WebDeletionNext? next;
+  @JsonKey(includeIfNull: true)
+  final DateTime? opensAt;
   @JsonKey(includeIfNull: true)
   final DeletionPlan? plan;
   final PhoneProofState state;

@@ -82,9 +82,12 @@ export const ClinicSummary = ClinicFields.extend({
 }).meta({ id: 'ClinicSummary' });
 export type ClinicSummary = z.infer<typeof ClinicSummary>;
 
-export const ClinicDetail = ClinicFields.extend({ owner: ClinicOwner.nullable() }).meta({
-  id: 'ClinicDetail',
-});
+export const ClinicDetail = ClinicFields.extend({
+  /** The first of `owners`; null when the clinic has none. */
+  owner: ClinicOwner.nullable(),
+  /** Every owner: the active ones first, then the pending, then those who left (ADR-0069). */
+  owners: z.array(ClinicOwner),
+}).meta({ id: 'ClinicDetail' });
 export type ClinicDetail = z.infer<typeof ClinicDetail>;
 
 export const ClinicList = z.object({ clinics: z.array(ClinicSummary) }).meta({ id: 'ClinicList' });
@@ -172,32 +175,68 @@ export const platformOwnerPhone = defineContract({
   responses: { 200: SetupLinkIssued, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
-/** Replaces the owner's earlier link; for a set-up owner it also resets the password. */
+/** Why a super admin helps with an account; kept in the audit row. */
+export const AccountHelpReason = z
+  .enum(['lost_access', 'suspected_misuse', 'other'])
+  .meta({ id: 'AccountHelpReason' });
+
+/** Which owner (a clinic may have several) and why (ADR-0069). */
+export const OwnerActionRequest = z
+  .object({ membershipId: z.uuid(), reason: AccountHelpReason })
+  .meta({ id: 'OwnerActionRequest' });
+export type OwnerActionRequest = z.infer<typeof OwnerActionRequest>;
+
+/** A member by their phone, as typed (400 on body.phone when it is none), and why. */
+export const MemberMfaResetRequest = z
+  .object({ phone: z.string().min(1).max(32), reason: AccountHelpReason })
+  .meta({ id: 'MemberMfaResetRequest' });
+export type MemberMfaResetRequest = z.infer<typeof MemberMfaResetRequest>;
+
+/**
+ * Replaces the owner's earlier link; for a set-up owner it also resets the password. 404: no owner
+ * of this clinic; 409 `member_deactivated`: they left it; `owner_account_exists`, here and below: they
+ * are invited to a clinic that has an owner, who alone sends the invitation again.
+ */
 export const platformOwnerSetupLink = defineContract({
   operationId: 'platformOwnerSetupLink',
   method: 'POST',
   path: '/platform/clinics/:id/owner/setup-link',
-  summary: 'Issue a new setup link to the owner (ends the owner’s sessions)',
-  request: { params: ClinicIdParams },
-  responses: { 200: SetupLinkIssued, 404: ErrorEnvelope },
+  summary: 'Issue a new setup link to an owner (ends the owner’s sessions)',
+  request: { params: ClinicIdParams, body: OwnerActionRequest },
+  responses: { 200: SetupLinkIssued, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const platformOwnerResetMfa = defineContract({
   operationId: 'platformOwnerResetMfa',
   method: 'POST',
   path: '/platform/clinics/:id/owner/reset-mfa',
-  summary: 'Reset the owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)',
-  request: { params: ClinicIdParams },
-  // 409 `owner_setup_pending`: the owner has no account yet (A-01-11).
-  responses: { 204: null, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  summary: 'Reset an owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)',
+  request: { params: ClinicIdParams, body: OwnerActionRequest },
+  // 409 `owner_setup_pending`: the owner has no account yet (A-01-11); `member_deactivated`.
+  responses: { 204: null, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
 export const platformOwnerEndSessions = defineContract({
   operationId: 'platformOwnerEndSessions',
   method: 'POST',
   path: '/platform/clinics/:id/owner/end-sessions',
-  summary: 'End every session of the owner',
-  request: { params: ClinicIdParams },
-  // 409 `owner_setup_pending`: the owner has no account yet (A-01-11).
-  responses: { 204: null, 404: ErrorEnvelope, 409: ErrorEnvelope },
+  summary: 'End every session of an owner',
+  request: { params: ClinicIdParams, body: OwnerActionRequest },
+  // 409 `owner_setup_pending`: the owner has no account yet (A-01-11); `member_deactivated`.
+  responses: { 204: null, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
+});
+
+/**
+ * For a member no owner may reset, their account being in several clinics (A-01b criterion 3). By
+ * phone: a super admin sees no list of a clinic's members. 404: nobody of this clinic has it (a super
+ * admin's own account neither); 409 `member_deactivated`: they left it, `mfa_not_enrolled`: nothing to
+ * reset.
+ */
+export const platformMemberResetMfa = defineContract({
+  operationId: 'platformMemberResetMfa',
+  method: 'POST',
+  path: '/platform/clinics/:id/members/reset-mfa',
+  summary: 'Reset a member’s TOTP by their phone (ends all their sessions)',
+  request: { params: ClinicIdParams, body: MemberMfaResetRequest },
+  responses: { 204: null, 400: ErrorEnvelope, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });

@@ -128,7 +128,9 @@ async function withApp(silent = false): Promise<Person & { device: string }> {
   const p = await person(w);
   const device = `device-${p.id}`;
   const token = `token-${p.id}`;
-  accounts.set(p.id, [{ id: device, accountId: p.id, token, silent, hearsPrivate: true }]);
+  accounts.set(p.id, [
+    { id: device, accountId: p.id, token, silent, hearsPrivate: true, only: null },
+  ]);
   return { ...p, device };
 }
 const pushesOf = (p: Person) => pushed.filter((x) => x.message.token === `token-${p.id}`);

@@ -177,6 +177,8 @@ class _DeleteScreenState extends ConsumerState<DeleteScreen> with Pressing {
             ),
           ],
         ),
+        if (plan.inOneClinic && plan.upcoming == 0)
+          Say.quiet(words.patientAppDeleteOneClinic),
       ],
     );
   }
@@ -214,6 +216,7 @@ class _DeleteScreenState extends ConsumerState<DeleteScreen> with Pressing {
             ),
           ],
         ),
+        if (plan.inOneClinic) Say.quiet(words.patientAppDeleteOneClinic),
       ],
     );
   }

@@ -17,7 +17,7 @@ import { ltr } from '../lib/ltr.ts';
 import { dateIn, fullDate } from '../lib/time.ts';
 import { Card } from '../ui/bits.tsx';
 import { DeleteClaim, DeleteCode, DeleteExpired, DeleteWait, typedPhone } from './delete-proof.tsx';
-import { ACTS, Offline, StepActs, Title, useOnline } from './look.tsx';
+import { ACTS, CAPTION, Offline, StepActs, Title, useOnline } from './look.tsx';
 import { isPhone, PhoneField } from './step-phone.tsx';
 import { TroubleCallout } from './trouble.tsx';
 import {
@@ -27,7 +27,7 @@ import {
   useDeletion,
   ZONE,
 } from './use-deletion.ts';
-import { text } from './when.ts';
+import { text, timeOf } from './when.ts';
 
 export function DeleteApp({ rules }: { rules: DeleteRules }) {
   const deletion = useDeletion();
@@ -68,6 +68,10 @@ function Step(props: StepProps) {
     case 'appointments':
     case 'failed':
       return <Confirm {...props} />;
+    case 'held':
+      return <Held {...props} />;
+    case 'refused':
+      return <Refused {...props} />;
     case 'done':
       return <Done {...props} />;
     case 'none':
@@ -262,6 +266,7 @@ function Confirm({ deletion, rules }: StepProps) {
             <Radio value="cancel">{text('delApptsCancel')}</Radio>
           </RadioGroup>
         )}
+        {read?.plan?.inOneClinic === true && <p className={CAPTION}>{text('delOneClinic')}</p>}
         <div className={ACTS}>
           <Button variant="danger" size="lg" loading={busy} onClick={send}>
             {text('delConfirm')}
@@ -270,6 +275,44 @@ function Confirm({ deletion, rules }: StepProps) {
             {text('delStepBack')}
           </Button>
         </div>
+      </Card>
+    </>
+  );
+}
+
+/** A reception alone confirmed the number: it waits a day, and is confirmed here again (ADR-0069). */
+function Held({ deletion: { read } }: StepProps) {
+  if (!read?.opensAt) return null;
+  const at = (iso: string) => ({
+    date: fullDate(dateIn(ZONE, new Date(iso))),
+    time: timeOf(ZONE, iso),
+  });
+  return (
+    <>
+      <Title>{text('delHeldTitle')}</Title>
+      <Card>
+        <Callout tone="info" icon="clock" title={text('delHeldLead', at(read.opensAt))}>
+          {text('delHeldBody')}
+        </Callout>
+        <p className="m-0">{text('delHeldStay', at(read.expiresAt))}</p>
+      </Card>
+    </>
+  );
+}
+
+function Refused({ deletion: { again } }: StepProps) {
+  return (
+    <>
+      <Title>{text('delRefusedTitle')}</Title>
+      <Card>
+        <Callout tone="warning" title={text('delRefusedLead')}>
+          {text('delRefusedBody')}
+        </Callout>
+        <StepActs>
+          <Button variant="primary" size="lg" onClick={again}>
+            {text('delRefusedAgain')}
+          </Button>
+        </StepActs>
       </Card>
     </>
   );

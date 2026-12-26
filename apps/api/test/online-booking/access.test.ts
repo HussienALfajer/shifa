@@ -3,15 +3,19 @@
 // joined or kept by reception; and nothing the clinic knows leaves in a public answer or a log.
 import { randomUUID } from 'node:crypto';
 import { JoinedPatient, SimilarCharts } from '@shifa/contracts';
-import { appointment, auditEvent, onlineChart, patient } from '@shifa/db';
+import { appointment, auditEvent, chartLink, onlineChart, patient } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { booked as deskBooked } from '../appointments/support.ts';
+import { cardOf, deskDo } from '../patient-app/support.ts';
 import { registered } from '../patients/support.ts';
 import { clinicPage, db, get, patch, post } from '../public-page/support.ts';
 import { arrived } from '../queue/support.ts';
 import {
+  at,
   booked,
+  cancelOf,
   DAY,
   held,
   listOf,
@@ -23,6 +27,7 @@ import {
   requestsOf,
   said,
   sameAs,
+  signedIn,
   slot,
   somebody,
 } from './support.ts';
@@ -42,7 +47,7 @@ const chartOf = async (appointmentId: string) => {
   return row.patientId;
 };
 /** An old chart of the clinic, and the same person's booking from another account of that phone. */
-async function twins(p: Patient, time: string, n: number) {
+async function twins(p: Patient, time: string, n: number, apart: Record<string, unknown> = {}) {
   const { name, sex, birthDate } = somebody(n, { relation: 'self' });
   const old = await registered(w.world, w.owner, {
     contactPhone: p.phone,
@@ -51,6 +56,7 @@ async function twins(p: Patient, time: string, n: number) {
     familyName: name.family,
     sex,
     birthDate,
+    ...apart,
   });
   const mine = await booked(w, p, slot(time, day(1)), {
     person: somebody(n, { relation: 'self' }),
@@ -161,6 +167,122 @@ describe('the chart a booking made (criterion 40)', () => {
     ok(await patch(w.app, `/patients/${old.id}`, change, w.owner));
     const next = await booked(w, p, slot('09:30', day(2)), sameAs(mine));
     expect(await chartOf(next.id)).not.toBe(old.id);
+  });
+
+  it.each([
+    {
+      say: 'another phone',
+      n: 10,
+      time: '10:20',
+      other: () => ({ contactPhone: w.world.phone() }),
+    },
+    {
+      say: 'a birth year two years off',
+      n: 11,
+      time: '10:30',
+      other: () => ({ birthDate: '1989-03-03' }),
+    },
+  ])('joined to a chart of $say: the account is not linked to it', async ({ n, time, other }) => {
+    const p = await w.patient();
+    const { old, mine, chart } = await twins(p, time, n, other());
+    // What the clinic itself booked on its chart.
+    const theirs = await deskBooked(w.app, w.desk.cookie, {
+      patientId: old.id,
+      branchId: w.clinic.branchId,
+      doctorId: w.dentist.membershipId,
+      typeId: w.typeId,
+      start: at(day(3), time),
+    });
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    expect(await chartOf(mine.id)).toBe(old.id);
+
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toEqual([]);
+    expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
+    const res = await p.browser.call('GET', `/patient/appointments/${theirs.id}`);
+    expect(res.statusCode).toBe(404);
+    // What they booked stays theirs to read and to cancel.
+    const own = await mineOf(p, mine.id);
+    expect((await cancelOf(p, own)).statusCode).toBeLessThan(300);
+  });
+
+  it('joined after reception wrote the old chart’s phone on it: the account is not linked', async () => {
+    const p = await w.patient();
+    const contactPhone = w.world.phone();
+    const { old, mine, chart } = await twins(p, '11:00', 14, { contactPhone });
+    const { updatedAt: expectedUpdatedAt } = ok(
+      await get(w.app, `/patients/${chart}`, w.owner),
+    ) as { updatedAt: string };
+    const change = { expectedUpdatedAt, contactPhone, acknowledgedCandidateIds: [old.id] };
+    ok(await patch(w.app, `/patients/${chart}`, change, w.owner));
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toEqual([]);
+    expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
+  });
+
+  it.each([
+    { say: 'ends where the kept chart has not the account’s number', n: 15, time: '11:10' },
+    {
+      say: 'stays where the kept chart has it as a second number',
+      n: 16,
+      time: '11:20',
+      has: true,
+    },
+  ])('joined after the account’s number became a second one: the link $say', async (of) => {
+    const p = await w.patient();
+    const contactPhone = w.world.phone();
+    const secondPhone = p.phone;
+    const { old, chart } = await twins(p, of.time, of.n, {
+      contactPhone,
+      ...(of.has ? { secondPhone } : {}),
+    });
+    const { updatedAt: expectedUpdatedAt } = ok(
+      await get(w.app, `/patients/${chart}`, w.owner),
+    ) as { updatedAt: string };
+    const change = {
+      expectedUpdatedAt,
+      contactPhone,
+      secondPhone,
+      acknowledgedCandidateIds: [old.id],
+    };
+    ok(await patch(w.app, `/patients/${chart}`, change, w.owner));
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toHaveLength(of.has ? 1 : 0);
+  });
+
+  it('booked with a phone that another clinic’s reception confirmed: joined, the link ends', async () => {
+    const elsewhere = randomUUID();
+    const p = await signedIn(w, w.browser(), w.world.phone(), elsewhere);
+    // The very phone and birth year of the old chart: only the proof is another clinic's (ADR-0069).
+    const { old, mine, chart } = await twins(p, '10:40', 12);
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toEqual([]);
+    expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
+  });
+
+  it('and stays where this clinic’s reception agreed to it since', async () => {
+    const p = await signedIn(w, w.browser(), w.world.phone(), randomUUID());
+    const { old, chart } = await twins(p, '10:50', 13);
+    const [item] = (await cardOf(w, chart)).items;
+    ok(
+      await deskDo(w, chart, `/${item?.id ?? ''}/consent`, {
+        present: true,
+        agreed: true,
+        expectVersion: item?.version,
+      }),
+    );
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    // Still with no number this clinic has a proof of: the consent alone keeps it.
+    expect(links).toMatchObject([{ endedAt: null, access: 'file', phoneHmac: null }]);
   });
 
   it('kept: they are two people, and nobody is asked again', async () => {

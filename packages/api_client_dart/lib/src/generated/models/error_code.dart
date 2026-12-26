@@ -561,6 +561,8 @@ enum ErrorCode {
   phoneInUse('phone_in_use'),
   @JsonValue('proof_needed')
   proofNeeded('proof_needed'),
+  @JsonValue('phone_unproven')
+  phoneUnproven('phone_unproven'),
   @JsonValue('family_full')
   familyFull('family_full'),
   @JsonValue('is_holder')
@@ -575,6 +577,8 @@ enum ErrorCode {
   attemptGone('attempt_gone'),
   @JsonValue('is_minor')
   isMinor('is_minor'),
+  @JsonValue('other_phone')
+  otherPhone('other_phone'),
   @JsonValue('not_active')
   notActive('not_active'),
   @JsonValue('too_early')

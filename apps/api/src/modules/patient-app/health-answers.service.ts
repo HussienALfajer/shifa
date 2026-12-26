@@ -56,12 +56,13 @@ export class HealthAnswers {
   ) {}
 
   /** An adult's own answers are read by their consent, and the clinic it was given in keeps that. */
-  async read({ accountId }: PatientPrincipal, personId: string): Promise<PersonHealth> {
+  async read(patient: PatientPrincipal, personId: string): Promise<PersonHealth> {
+    const { accountId } = patient;
     const own = await this.db.withAccount(accountId, async (tx) => {
       if (!(await personsIn(tx)).some((p) => p.id === personId)) throw new NotFoundException();
       return healthIn(tx, personId);
     });
-    const { clinics, unavailable } = await this.#clinicsOf(accountId, personId);
+    const { clinics, unavailable } = await this.#clinicsOf(patient, personId);
     const by = clinics.find((c) => c.owner !== null);
     if (!by?.owner) return view(personId, own, { clinics, unavailable, readOnly: false });
     await this.links.run(by.clinicId, 'patient-health', (tx) =>
@@ -85,7 +86,7 @@ export class HealthAnswers {
     requestId: string,
   ): Promise<PersonHealth> {
     const { accountId } = patient;
-    const { clinics } = await this.#writable(accountId, personId);
+    const { clinics } = await this.#writable(patient, personId);
     const { row, previous } = await this.db.withAccount(accountId, async (tx) => {
       await lockPeople(tx, accountId);
       const before = await healthIn(tx, personId);
@@ -121,7 +122,7 @@ export class HealthAnswers {
     requestId: string,
   ): Promise<PersonHealth> {
     const { accountId } = patient;
-    const { own, clinics } = await this.#writable(accountId, personId);
+    const { own, clinics } = await this.#writable(patient, personId);
     const clinic = clinics.find((c) => c.clinicId === clinicId);
     if (!clinic) throw new NotFoundException();
     const { patientId } = clinic;
@@ -141,12 +142,12 @@ export class HealthAnswers {
   }
 
   /** How many clinics see somebody's answers, for «حسابي». */
-  async countShared(accountId: string): Promise<number> {
-    const { books } = await this.links.all(accountId);
+  async countShared(patient: PatientPrincipal): Promise<number> {
+    const { books } = await this.links.all(patient);
     let count = 0;
     for (const { clinicId } of books) {
       const rows = await this.links.run(clinicId, 'patient-health', (tx) =>
-        sharingsOf(tx, accountId),
+        sharingsOf(tx, patient.accountId),
       );
       if ([...rows.values()].some((r) => r.shared)) count += 1;
     }
@@ -154,21 +155,22 @@ export class HealthAnswers {
   }
 
   /** 403 for the answers of an adult's own account. */
-  async #writable(accountId: string, personId: string) {
-    const own = await this.db.withAccount(accountId, async (tx) => {
+  async #writable(patient: PatientPrincipal, personId: string) {
+    const own = await this.db.withAccount(patient.accountId, async (tx) => {
       if (!(await personsIn(tx)).some((p) => p.id === personId)) throw new NotFoundException();
       return healthIn(tx, personId);
     });
-    const { clinics } = await this.#clinicsOf(accountId, personId);
+    const { clinics } = await this.#clinicsOf(patient, personId);
     if (clinics.some((c) => c.owner !== null)) throw new ApiError(403, 'forbidden');
     return { own, clinics };
   }
 
   async #clinicsOf(
-    accountId: string,
+    patient: PatientPrincipal,
     personId: string,
   ): Promise<{ clinics: TellsIn[]; unavailable: string[] }> {
-    const { books, unavailable } = await this.links.all(accountId);
+    const { accountId } = patient;
+    const { books, unavailable } = await this.links.all(patient);
     const clinics: TellsIn[] = [];
     for (const { clinicId, name, links } of books) {
       const link = links.find((l) => l.row.personId === personId);

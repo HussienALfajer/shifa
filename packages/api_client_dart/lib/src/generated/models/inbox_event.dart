@@ -45,7 +45,11 @@ enum InboxEvent {
   @JsonValue('chart_phone_changed')
   chartPhoneChanged('chart_phone_changed'),
   @JsonValue('new_device')
-  newDevice('new_device');
+  newDevice('new_device'),
+  @JsonValue('opening_asked')
+  openingAsked('opening_asked'),
+  @JsonValue('deletion_asked')
+  deletionAsked('deletion_asked');
 
   const InboxEvent(this.json);
 

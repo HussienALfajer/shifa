@@ -12,7 +12,12 @@ import {
   timeOf,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
-import { type PatientPrincipal, patientScope, TenantDb } from '../../access/index.ts';
+import {
+  type PatientPrincipal,
+  type PatientReach,
+  patientScope,
+  TenantDb,
+} from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { describeError } from '../../platform/errors.ts';
@@ -58,7 +63,7 @@ export class MyAppointments {
   ) {}
 
   async list(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     query: {
       address?: string | undefined;
       cursor?: string | undefined;
@@ -69,12 +74,12 @@ export class MyAppointments {
     if (after === undefined) {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
-    let clinics = await this.places.clinics(accountId);
+    let clinics = await this.places.visited(patient);
     if (query.address !== undefined) {
       const only = (await this.copies.find(query.address))?.scope.tenantId;
       clinics = clinics.filter((id) => id === only);
     }
-    const persons = await this.accounts.byId(accountId);
+    const persons = await this.accounts.byId(patient.accountId);
     const parts: Part[] = [];
     const failed: MyAppointmentList['failed'] = [];
     for (const clinicId of clinics) {
@@ -82,7 +87,7 @@ export class MyAppointments {
       try {
         found = await this.copies.ofClinic(clinicId);
         const { personId } = query;
-        parts.push(await this.#part({ accountId, clinicId, found, persons, after, personId }));
+        parts.push(await this.#part({ patient, clinicId, found, persons, after, personId }));
       } catch (err) {
         this.#log.warn({ err: describeError(err), tenantId: clinicId }, 'appointments not read');
         failed.push({ name: await this.#nameOf(clinicId, found) });
@@ -110,20 +115,20 @@ export class MyAppointments {
   }
 
   async #part(of: {
-    accountId: string;
+    patient: PatientReach;
     clinicId: string;
     found: FoundClinic | null;
     persons: ReadonlyMap<string, Person>;
     after: PageEnd | null;
     personId: string | undefined;
   }): Promise<Part> {
-    const { accountId, clinicId, after, personId } = of;
+    const { patient, clinicId, after, personId } = of;
     const now = this.clock.now();
     // Only the first page has what is to come.
     const ahead =
-      after === null ? await this.places.ahead(accountId, clinicId, { now, personId }) : [];
+      after === null ? await this.places.ahead(patient, clinicId, { now, personId }) : [];
     const behind = { now, after, limit: PAGE + 1, personId };
-    const over = await this.places.over(accountId, clinicId, behind);
+    const over = await this.places.over(patient, clinicId, behind);
     const views = await this.#read(of, [...ahead, ...over], now);
     const byId = new Map(views.map((v) => [v.id, v]));
     const seen = (places: readonly MyPlace[]) =>
@@ -136,7 +141,7 @@ export class MyAppointments {
 
   #read(
     of: {
-      accountId: string;
+      patient: PatientReach;
       clinicId: string;
       found: FoundClinic | null;
       persons: ReadonlyMap<string, Person>;
@@ -147,8 +152,9 @@ export class MyAppointments {
     if (places.length === 0) return Promise.resolve([]);
     const ids = places.map((p) => p.id);
     const scope = patientScope({ tenantId: of.clinicId, actor: 'patient' });
+    const { accountId } = of.patient;
     return this.tenants.read(scope, async (tx) =>
-      myViews(tx, { ...of, mines: await minesOf(tx, of.accountId, ids, now), now }),
+      myViews(tx, { ...of, mines: await minesOf(tx, accountId, ids, now), now }),
     );
   }
 
@@ -163,8 +169,9 @@ export class MyAppointments {
     }
   }
 
-  async one({ accountId }: PatientPrincipal, id: string): Promise<MyAppointmentDetail> {
-    const { clinicId, found } = await this.#clinic(accountId, id);
+  async one(patient: PatientPrincipal, id: string): Promise<MyAppointmentDetail> {
+    const { accountId } = patient;
+    const { clinicId, found } = await this.#clinic(patient, id);
     const persons = await this.accounts.byId(accountId);
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
     const now = this.clock.now();
@@ -201,10 +208,10 @@ export class MyAppointments {
 
   /** The clinic where this account booked `id`; 404 for another's, as for none. */
   async #clinic(
-    accountId: string,
+    patient: PatientReach,
     id: string,
   ): Promise<{ clinicId: string; found: FoundClinic | null }> {
-    const clinicId = await this.places.clinicOf(accountId, id);
+    const clinicId = await this.places.clinicOf(patient, id);
     if (clinicId === null) throw new NotFoundException();
     return { clinicId, found: await this.copies.ofClinic(clinicId) };
   }

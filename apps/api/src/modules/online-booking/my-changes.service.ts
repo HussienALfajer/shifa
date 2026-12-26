@@ -14,7 +14,7 @@ import {
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
-  type PatientPrincipal,
+  type PatientReach,
   patientScope,
   type RequestScope,
   TenantDb,
@@ -61,7 +61,7 @@ import { changeUntil, decideBy } from './terms.ts';
 
 /** Who changes what: the account's own appointment, found under its own role. */
 export interface MyChange {
-  patient: Pick<PatientPrincipal, 'accountId'>;
+  patient: PatientReach;
   id: string;
   source: 'web' | 'app';
   requestId: string;
@@ -138,7 +138,7 @@ export class MyChanges {
   ): Promise<MyAppointment> {
     const { patient, id } = change;
     const { accountId } = patient;
-    const clinicId = await this.places.clinicOf(accountId, id);
+    const clinicId = await this.places.clinicOf(patient, id);
     if (clinicId === null) throw new NotFoundException();
     const found = await this.copies.ofClinic(clinicId);
     const persons = await this.accounts.byId(accountId);
@@ -226,11 +226,8 @@ export class MyChanges {
     if (!choice) throw new ApiError(409, 'online_off');
     await assertChartBooks(tx, row.patientId, row.branchId);
     if (overlapsOwn(row, startsAt, choice)) throw new ApiError(409, 'overlaps_own');
-    const who = {
-      accountId: change.patient.accountId,
-      personId: booking.personId,
-      patientId: row.patientId,
-    };
+    const { personId } = booking;
+    const who = { reach: change.patient, personId, patientId: row.patientId };
     const { memberId } = row;
     await assertDayFree(tx, who, { memberId, startsAt, zone: choice.zone, moving: row.id });
     const { free } = choice;
@@ -356,8 +353,7 @@ export class MyChanges {
 
   /** The nearest free times for a move, read after the refused one. */
   async #nearest({ patient, id }: MyChange, startsAt: Date): Promise<NextFree[]> {
-    const { accountId } = patient;
-    const clinicId = await this.places.clinicOf(accountId, id);
+    const clinicId = await this.places.clinicOf(patient, id);
     if (clinicId === null) return [];
     const found = await this.copies.ofClinic(clinicId);
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });

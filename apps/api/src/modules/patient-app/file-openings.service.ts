@@ -25,14 +25,14 @@ export class FileOpenings {
   ) {}
 
   async list(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     personId: string,
     cursor: string | undefined,
   ): Promise<FileOpeningList> {
     if (cursor !== undefined && !Behind.safeParse(cursor.split('|')).success) {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
-    const { books, unavailable } = await this.links.all(accountId);
+    const { books, unavailable } = await this.links.all(patient);
     const open = new Map(
       books.flatMap((book) => {
         const charts = book.links

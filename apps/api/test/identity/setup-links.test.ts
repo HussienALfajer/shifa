@@ -10,6 +10,7 @@ import {
   createClinicViaApi,
   errorCode,
   linkRows,
+  ownerAct,
   platformApp,
   platformAuditRows,
   post,
@@ -107,12 +108,7 @@ describe('one-time and one answer (criterion 4)', () => {
 
   it('re-issuing invalidates the earlier link', async () => {
     const created = await createClinicViaApi(app, admin, phone(1));
-    const reissued = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/setup-link`,
-      undefined,
-      admin,
-    );
+    const reissued = await ownerAct(app, created, 'setup-link', admin);
     expect(reissued.statusCode).toBe(200);
     const fresh = tokenOf(reissued.json<{ url: string }>().url);
     expect(errorCode(await view(tokenOf(created.linkUrl)))).toBe('link_invalid');
@@ -124,12 +120,7 @@ describe('one-time and one answer (criterion 4)', () => {
     const used = tokenOf((await createClinicViaApi(app, admin, phone(1))).linkUrl);
     await consume(used);
     const replacedClinic = await createClinicViaApi(app, admin, phone(2));
-    await post(
-      app,
-      `/platform/clinics/${replacedClinic.clinicId}/owner/setup-link`,
-      undefined,
-      admin,
-    );
+    await ownerAct(app, replacedClinic, 'setup-link', admin);
     const expiring = tokenOf((await createClinicViaApi(app, admin, phone(3))).linkUrl);
     const unknown = 'A'.repeat(43);
 
@@ -189,12 +180,7 @@ describe('setting the password (criteria 5, 8)', () => {
   it('a new link for a set-up owner resets the password: the old one stops working at once', async () => {
     const created = await createClinicViaApi(app, admin, phone(1));
     await consume(tokenOf(created.linkUrl));
-    const reissued = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/setup-link`,
-      undefined,
-      admin,
-    );
+    const reissued = await ownerAct(app, created, 'setup-link', admin);
     expect((await signIn(app, phone(1))).statusCode).toBe(401);
     const fresh = tokenOf(reissued.json<{ url: string }>().url);
     expect((await consume(fresh, 'another calm password 7')).statusCode).toBe(200);

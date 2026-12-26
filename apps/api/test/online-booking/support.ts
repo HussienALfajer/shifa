@@ -10,6 +10,7 @@ import {
   MyAppointmentList,
   type NextFree,
   OnlineRequestList,
+  PATIENT_OWN_WORK_HEADER,
 } from '@shifa/contracts';
 import { patientAccount } from '@shifa/db';
 import { testAuthDb } from '@shifa/db/testing';
@@ -38,6 +39,8 @@ export class Browser {
   readonly jar = new Map<string, string>();
   readonly device = randomBytes(32).toString('base64url');
   token: string | undefined;
+  /** What the app does while nobody touches it, as when a push wakes it. */
+  isByItself = false;
   readonly #app: TestApp;
   readonly #client: 'app' | undefined;
 
@@ -67,6 +70,7 @@ export class Browser {
     return {
       'x-shifa-device': this.device,
       ...(this.token === undefined ? {} : { authorization: `Patient ${this.token}` }),
+      ...(this.isByItself ? { [PATIENT_OWN_WORK_HEADER]: '1' } : {}),
     };
   }
 
@@ -148,6 +152,8 @@ export async function signedIn(
   w: Pick<PageWorld, 'world' | 'app'>,
   browser: Browser,
   phone = w.world.phone(),
+  /** The clinic whose reception confirmed the phone; null: the phone itself did. */
+  provenIn: string | null = null,
 ): Promise<Patient> {
   const [row] = await db()
     .insert(patientAccount)
@@ -157,7 +163,9 @@ export async function signedIn(
   if (!row) throw new Error('no account');
   const sessions = w.app.app.get(PatientSessions);
   const { client } = browser;
-  const opened = await testAuthDb().withAuth((tx) => sessions.open(tx, row.id, { client }));
+  const opened = await testAuthDb().withAuth((tx) =>
+    sessions.open(tx, row.id, { client, provenIn }),
+  );
   if (opened.cookie !== null) browser.keep(opened.cookie);
   browser.token = opened.token ?? undefined;
   return { browser, accountId: row.id, phone };

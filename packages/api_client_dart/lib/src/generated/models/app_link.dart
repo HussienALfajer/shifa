@@ -22,6 +22,7 @@ class AppLink {
     required this.holderName,
     required this.id,
     required this.linkedBy,
+    required this.otherPhone,
     required this.phoneChangedAt,
     required this.phoneTail,
     required this.relation,
@@ -41,6 +42,7 @@ class AppLink {
   final String? holderName;
   final String id;
   final AppLinkedBy linkedBy;
+  final bool otherPhone;
   @JsonKey(includeIfNull: true)
   final DateTime? phoneChangedAt;
   @JsonKey(includeIfNull: true)

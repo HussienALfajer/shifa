@@ -2,8 +2,10 @@
 // 74), for the sign-in and for the deletion on the web: one opening of a number at a time, the birth
 // year of whom the account names, its wrong answers, and the number leaving the account.
 import { PATIENT_RULES } from '@shifa/contracts';
-import { patientAccount, patientPerson, type Tx } from '@shifa/db';
-import { eq, sql } from 'drizzle-orm';
+import { patientAccount, patientPerson, phoneProof, type Tx } from '@shifa/db';
+import { and, eq, isNull, sql } from 'drizzle-orm';
+import type { PatientReach } from '../../access/index.ts';
+import { ApiError } from '../../platform/errors.ts';
 import type { IdentityAudit, IdentityClaimRow, ProofRow } from '../identity/index.ts';
 import { usableUntil } from '../identity/index.ts';
 import type { PatientSessions } from './patient-sessions.ts';
@@ -18,11 +20,29 @@ export interface Asked {
   matches: (year: number) => boolean;
 }
 
+/**
+ * 409 `phone_unproven` for a phone that a clinic's reception confirmed: a new number and a consent code
+ * reach every clinic, and need the phone's own proof of the number first (ADR-0069).
+ */
+export function assertPhoneProven({ provenIn }: Pick<PatientReach, 'provenIn'>): void {
+  if (provenIn !== null) throw new ApiError(409, 'phone_unproven');
+}
+
 /** One opening, move or deletion of a number at a time, until the transaction ends. */
 export const lockNumber = (tx: Tx, phoneE164: string) =>
   tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended('shifa.patient:' || ${phoneE164}, 0))`,
   );
+
+/** Uses the proof up; false when it was used already. */
+export async function useProof(tx: Tx, proof: ProofRow, now: Date): Promise<boolean> {
+  const used = await tx
+    .update(phoneProof)
+    .set({ usedAt: now })
+    .where(and(eq(phoneProof.id, proof.id), isNull(phoneProof.usedAt)))
+    .returning({ id: phoneProof.id });
+  return used.length > 0;
+}
 
 /** The number's account, held until the transaction ends. */
 export async function accountOfNumber(tx: Tx, phoneE164: string): Promise<AccountRow | null> {

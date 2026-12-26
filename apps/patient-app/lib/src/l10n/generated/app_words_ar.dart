@@ -608,6 +608,13 @@ class AppWordsAr extends AppWords {
   String get patientAppChartsNone => 'لا ملف على هذا الرقم';
 
   @override
+  String get patientAppChartsNoneHere => 'لا ملف على رقمك في هذه العيادة';
+
+  @override
+  String get patientAppChartsNoneHereText =>
+      'أكدت عيادة رقمك، فنبحث عندها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لنبحث في كل العيادات. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
+
+  @override
   String get patientAppChartsNoneText =>
       'ربما سجّلت العيادة رقمًا آخر لك. يصححه الاستقبال، وتستطيع الحجز الآن دون ملف.';
 
@@ -697,7 +704,8 @@ class AppWordsAr extends AppWords {
   String get patientAppClaimQr => 'رمز الدخول من الاستقبال';
 
   @override
-  String get patientAppClaimScan => 'يمسحه موظف الاستقبال فتدخل حالًا.';
+  String get patientAppClaimScan =>
+      'يمسحه موظف الاستقبال فتدخل حالًا. وإن كان على رقمك حساب من قبل فقد يُفتح بعد يوم.';
 
   @override
   String get patientAppClaimTitle => 'أرِ هذا الرمز للاستقبال';
@@ -1174,6 +1182,10 @@ class AppWordsAr extends AppWords {
   String get patientAppDeleteNow => 'احذف حسابي الآن';
 
   @override
+  String get patientAppDeleteOneClinic =>
+      'أكدت عيادة رقمك، فلا نعرض هنا إلا مواعيدها. مواعيدكم في غيرها تبقى محجوزة، وتلغونها بالاتصال بها.';
+
+  @override
   String get patientAppDeleteOpen => 'احذف حسابي';
 
   @override
@@ -1363,6 +1375,10 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppErrorTooMany => 'محاولات كثيرة. جرّب بعد قليل.';
+
+  @override
+  String get patientAppErrorUnproven =>
+      'أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
 
   @override
   String get patientAppEveryone => 'الكل';
@@ -1668,6 +1684,10 @@ class AppWordsAr extends AppWords {
   String get patientAppHomeOffTurnOn => 'شغّل الإشعارات';
 
   @override
+  String get patientAppHomeOneClinic =>
+      'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لترى كل عياداتك. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.';
+
+  @override
   String patientAppHomePapers({required num count}) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1715,7 +1735,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppIdentityText =>
-      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا.';
+      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا، أو بعد يوم إن أكد الاستقبال رقمك أيضًا.';
 
   @override
   String get patientAppIdentityTitle => 'أرِ الاستقبال هويتك وهذا الرمز';
@@ -2481,6 +2501,26 @@ class AppWordsAr extends AppWords {
   }
 
   @override
+  String get patientAppNoticeDeletion => 'طُلب حذف حسابك';
+
+  @override
+  String get patientAppNoticeDeletionOn => 'بدأ حذف حسابك';
+
+  @override
+  String get patientAppNoticeDeletionOnText =>
+      'إن لم تطلب ذلك فسجّل الدخول من جديد لتسترجعه.';
+
+  @override
+  String patientAppNoticeDeletionRead({required String when}) {
+    return 'يمكن أن يبدأ الحذف $when، إلا إن فُتح التطبيق هنا قبل تأكيده: فتحه يوقف الطلب. إن كان الطلب منك فاحذف الحساب من «حسابي».';
+  }
+
+  @override
+  String patientAppNoticeDeletionText({required String when}) {
+    return 'يمكن أن يبدأ الحذف $when. إن لم يكن الطلب منك فافتح التطبيق ليتوقف. وإن كان الطلب منك فلا تفتح التطبيق على هذا الهاتف قبل أن تؤكد الحذف.';
+  }
+
+  @override
   String get patientAppNoticeDevice => 'دخل هاتف جديد إلى حسابك';
 
   @override
@@ -2593,6 +2633,19 @@ class AppWordsAr extends AppWords {
   String get patientAppNoticeOpenPaper => 'افتحها';
 
   @override
+  String get patientAppNoticeOpening => 'هاتف جديد يطلب فتح حسابك';
+
+  @override
+  String patientAppNoticeOpeningRead({required String when}) {
+    return 'يُفتح له $when، إلا إن فُتح التطبيق هنا قبل ذلك: فتحه يوقف الطلب. إن كان الطلب منك فادخل من الهاتف الجديد برسالة واتساب، أو أرِ هويتك في عيادة أخرى.';
+  }
+
+  @override
+  String patientAppNoticeOpeningText({required String when}) {
+    return 'يُفتح له $when. إن لم يكن الطلب منك فافتح التطبيق ليتوقف. وإن كان الطلب منك فلا تفتح التطبيق على هذا الهاتف قبل ذلك.';
+  }
+
+  @override
   String get patientAppNoticePaper => 'ورقة جديدة من العيادة';
 
   @override
@@ -2699,6 +2752,15 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppNoticeUnansweredText => 'ولم يبقَ الوقت محجوزًا';
+
+  @override
+  String patientAppNoticeWhen({
+    required String date,
+    required String time,
+    required String weekday,
+  }) {
+    return 'يوم $weekday $date الساعة $time';
+  }
 
   @override
   String get patientAppNoticesAlways =>
@@ -2917,6 +2979,50 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppOpeningLabel => 'يفتح التطبيق';
+
+  @override
+  String get patientAppOpensLateText =>
+      'لم يُفتح الحساب هنا في موعده. مرّ بالاستقبال مرة أخرى.';
+
+  @override
+  String get patientAppOpensLateTitle => 'انتهت المدة';
+
+  @override
+  String get patientAppOpensNow => 'افتحه الآن برسالة واتساب';
+
+  @override
+  String get patientAppOpensProve => 'أثبت رقمك من واتساب';
+
+  @override
+  String get patientAppOpensText =>
+      'أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، فلا تستعمله على الهاتف القديم قبل ذلك: استعماله يوقف فتحه هنا. ثم ترى ما يخص هذه العيادة وحدها، إلى أن تثبت رقمك من واتساب. وإن كان واتساب يعمل على رقمك فلا داعي للانتظار.';
+
+  @override
+  String patientAppOpensTitle({required String when}) {
+    return 'يُفتح الحساب هنا $when';
+  }
+
+  @override
+  String get patientAppOpensUsedText =>
+      'استُعمل الحساب على هاتف آخر، فتوقف فتحه هنا. إن كان حسابك فأثبت رقمك من واتساب، أو أرِ الاستقبال هويتك. وإن أريتها في عيادة من قبل وتوقف الفتح، فأرها في عيادة أخرى. أما تأكيد الاستقبال لرقمك وحده فلا يفتحه قبل أربعة أسابيع.';
+
+  @override
+  String get patientAppOpensUsedTitle => 'توقف فتح الحساب';
+
+  @override
+  String patientAppOpensWhen({
+    required String date,
+    required String day,
+    required String time,
+    required String weekday,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'اليوم',
+      'tomorrow': 'غدًا',
+      'other': 'يوم $weekday $date',
+    });
+    return '$_temp0 الساعة $time';
+  }
 
   @override
   String get patientAppOtherDay => 'اختر يومًا آخر';
@@ -3212,6 +3318,9 @@ class AppWordsAr extends AppWords {
       'إن لم توافق تستطيع قراءة أوراقك وحذف حسابك، ولا تستطيع الحجز.';
 
   @override
+  String get patientAppRecoverAgain => 'ابدأ من جديد';
+
+  @override
   String get patientAppRecoverIntro =>
       'إن ذهب رقمك القديم فحسابك ما زال محفوظًا. ننقله إلى هذا الرقم بعد أن يتأكد الاستقبال من هويتك.';
 
@@ -3232,30 +3341,31 @@ class AppWordsAr extends AppWords {
   }
 
   @override
-  String get patientAppRecoverOpensStay =>
-      'افتح التطبيق على هذا الهاتف خلال يوم من ذلك الموعد.';
+  String patientAppRecoverOpensStay({required String when}) {
+    return 'افتح التطبيق على هذا الهاتف بعد ذلك الموعد، وقبل $when.';
+  }
 
   @override
   String get patientAppRecoverOpensText =>
-      'تأكد الاستقبال من هويتك، لكن حسابك ما زال مفتوحًا على هاتف آخر. ننتظر يومًا حمايةً له، وإن استُعمل هناك توقف النقل.';
+      'تأكد الاستقبال من هويتك. ننتظر يومًا حمايةً لصاحب الحساب، فلا تستعمله على الهاتف القديم قبل ذلك: استعماله يوقف النقل. ثم تُفتح أوراق هذه العيادة، ويفتح لك استقبال كل عيادة أخرى أوراقها.';
 
   @override
   String get patientAppRecoverPhone => 'رقمك القديم';
 
   @override
   String get patientAppRecoverScan =>
-      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا، أو بعد يوم إن كان مفتوحًا على هاتف آخر.';
+      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا بعد يوم، أو حالًا إن لم يبقَ مرتبطًا برقم.';
 
   @override
   String get patientAppRecoverText =>
-      'تعود عائلتك وأوراقك، ويُغلق الحساب عن الرقم القديم.';
+      'تعود عائلتك ومواعيدك وأوراق العيادة التي ترى هويتك، ويُغلق الحساب عن الرقم القديم. أوراق العيادات الأخرى يفتحها استقبال كل منها.';
 
   @override
   String get patientAppRecoverTitle => 'استعد حسابك القديم';
 
   @override
   String get patientAppRecoverUsedText =>
-      'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.';
+      'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأرِ هويتك في عيادة أخرى، فالعيادة نفسها لا تنقله بها قبل أربعة أسابيع.';
 
   @override
   String get patientAppRecoverUsedTitle => 'توقف النقل';

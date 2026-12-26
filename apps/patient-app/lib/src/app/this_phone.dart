@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/api/api_client.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/api/notice_tray.dart';
 import 'package:patient_app/src/api/push.dart';
@@ -136,7 +137,10 @@ class ThisPhoneNotices extends Notifier<PhoneNotices> {
     }
     _wasOpen = open;
     if (_store == null || !open) return const PhoneNotices();
-    final moved = ref.watch(pushServiceProvider).moved.listen((_) => report());
+    final moved = ref
+        .watch(pushServiceProvider)
+        .moved
+        .listen((_) => byItself(report));
     ref
       ..onDispose(() => unawaited(moved.cancel()))
       ..listen(resumedProvider, (_, _) => unawaited(report()));

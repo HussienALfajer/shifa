@@ -1,0 +1,478 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d1e5e1fc-3eb1-4076-b68e-f9811dd640ec",
+  "prevIds": [
+    "5078cf69-630c-43e5-bc38-29cb6eddb6de"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "phone_proof",
+        "proven_in"
+      ],
+      "writes": [
+        "s|col|public.phone_proof.proven_in",
+        "n|col|public.phone_proof.proven_in",
+        "e|col|public.phone_proof.proven_in"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "online_booking",
+        "session_id"
+      ],
+      "writes": [
+        "s|col|public.online_booking.session_id",
+        "n|col|public.online_booking.session_id",
+        "e|col|public.online_booking.session_id"
+      ],
+      "reads": [
+        "n|tbl|public.online_booking",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "asked_at"
+      ],
+      "writes": [
+        "s|col|public.patient_account.asked_at",
+        "n|col|public.patient_account.asked_at",
+        "e|col|public.patient_account.asked_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "asked_in"
+      ],
+      "writes": [
+        "s|col|public.patient_account.asked_in",
+        "n|col|public.patient_account.asked_in",
+        "e|col|public.patient_account.asked_in"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "refused_at"
+      ],
+      "writes": [
+        "s|col|public.patient_account.refused_at",
+        "n|col|public.patient_account.refused_at",
+        "e|col|public.patient_account.refused_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "refused_in"
+      ],
+      "writes": [
+        "s|col|public.patient_account.refused_in",
+        "n|col|public.patient_account.refused_in",
+        "e|col|public.patient_account.refused_in"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_session",
+        "proven_in"
+      ],
+      "writes": [
+        "s|col|public.patient_session.proven_in",
+        "n|col|public.patient_session.proven_in",
+        "e|col|public.patient_session.proven_in"
+      ],
+      "reads": [
+        "n|tbl|public.patient_session",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "waits_since"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.waits_since",
+        "n|col|public.patient_sign_in.waits_since",
+        "e|col|public.patient_sign_in.waits_since"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "waits_for"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.waits_for",
+        "n|col|public.patient_sign_in.waits_for",
+        "e|col|public.patient_sign_in.waits_for"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_sign_in",
+        "waits_as"
+      ],
+      "writes": [
+        "s|col|public.patient_sign_in.waits_as",
+        "n|col|public.patient_sign_in.waits_as",
+        "e|col|public.patient_sign_in.waits_as"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account_proof",
+        "waits_since"
+      ],
+      "writes": [
+        "s|col|public.patient_account_proof.waits_since",
+        "n|col|public.patient_account_proof.waits_since",
+        "e|col|public.patient_account_proof.waits_since"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account_proof",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "phone_proof"
+      ],
+      "writes": [
+        "s|ck|public.phone_proof.phone_proof_proven_in_check",
+        "n|ck|public.phone_proof.phone_proof_proven_in_check",
+        "e|ck|public.phone_proof.phone_proof_proven_in_check",
+        "n|con|public.phone_proof.phone_proof_proven_in_check"
+      ],
+      "reads": [
+        "n|tbl|public.phone_proof",
+        "n|sch|public",
+        "n|col|public.phone_proof.proven_in",
+        "n|col|public.phone_proof.verified_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_sign_in"
+      ],
+      "writes": [
+        "s|ck|public.patient_sign_in.patient_sign_in_waits_check",
+        "n|ck|public.patient_sign_in.patient_sign_in_waits_check",
+        "e|ck|public.patient_sign_in.patient_sign_in_waits_check",
+        "n|con|public.patient_sign_in.patient_sign_in_waits_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_sign_in",
+        "n|sch|public",
+        "n|col|public.patient_sign_in.waits_since",
+        "n|col|public.patient_sign_in.waits_for",
+        "n|col|public.patient_sign_in.waits_as"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "patient_account_proof"
+      ],
+      "writes": [
+        "s|ck|public.patient_account_proof.patient_account_proof_waits_check",
+        "n|ck|public.patient_account_proof.patient_account_proof_waits_check",
+        "e|ck|public.patient_account_proof.patient_account_proof_waits_check",
+        "n|con|public.patient_account_proof.patient_account_proof_waits_check"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account_proof",
+        "n|sch|public",
+        "n|col|public.patient_account_proof.waits_since",
+        "n|col|public.patient_account_proof.account_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "proven_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "online_booking",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "asked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "asked_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "refused_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "refused_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_session",
+        "name": "proven_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "waits_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "waits_for",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "waits_as",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "waits_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "phone_proof",
+        "name": "phone_proof_proven_in_check",
+        "value": "\"proven_in\" is null or \"verified_at\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_sign_in",
+        "name": "patient_sign_in_waits_check",
+        "value": "num_nulls(\"waits_since\", \"waits_for\", \"waits_as\") in (0, 3)\n        and (\"waits_as\" is null or \"waits_as\" in ('holder', 'new_holder'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account_proof",
+        "name": "patient_account_proof_waits_check",
+        "value": "\"waits_since\" is null or \"account_id\" is not null",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

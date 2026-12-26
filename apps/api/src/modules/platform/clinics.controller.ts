@@ -9,6 +9,7 @@ import {
   platformClinic,
   platformClinics,
   platformCreateClinic,
+  platformMemberResetMfa,
   platformOwnerEndSessions,
   platformOwnerPhone,
   platformOwnerResetMfa,
@@ -93,6 +94,7 @@ export class ClinicsController {
   @Post(':id/owner/setup-link')
   async ownerSetupLink(
     @Param() params: RequestParams<typeof platformOwnerSetupLink>,
+    @Body() body: RequestBody<typeof platformOwnerSetupLink>,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<SetupLinkIssued> {
@@ -100,6 +102,7 @@ export class ClinicsController {
       principal,
       params.id,
       'setup-link',
+      body,
       request.requestId,
     );
     if (!issued) throw new Error('no setup link was issued');
@@ -112,10 +115,11 @@ export class ClinicsController {
   @Post(':id/owner/reset-mfa')
   async ownerResetMfa(
     @Param() params: RequestParams<typeof platformOwnerResetMfa>,
+    @Body() body: RequestBody<typeof platformOwnerResetMfa>,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<void> {
-    await this.clinics.ownerAction(principal, params.id, 'reset-mfa', request.requestId);
+    await this.clinics.ownerAction(principal, params.id, 'reset-mfa', body, request.requestId);
   }
 
   @PlatformAdmin()
@@ -124,9 +128,24 @@ export class ClinicsController {
   @Post(':id/owner/end-sessions')
   async ownerEndSessions(
     @Param() params: RequestParams<typeof platformOwnerEndSessions>,
+    @Body() body: RequestBody<typeof platformOwnerEndSessions>,
     @CurrentPrincipal() principal: Principal,
     @ClientRequest() request: RequestMeta,
   ): Promise<void> {
-    await this.clinics.ownerAction(principal, params.id, 'end-sessions', request.requestId);
+    await this.clinics.ownerAction(principal, params.id, 'end-sessions', body, request.requestId);
+  }
+
+  /** A member whose account no owner may reset, by their phone (A-01b criterion 3). */
+  @PlatformAdmin()
+  @Contract(platformMemberResetMfa)
+  @HttpCode(204)
+  @Post(':id/members/reset-mfa')
+  async memberResetMfa(
+    @Param() params: RequestParams<typeof platformMemberResetMfa>,
+    @Body() body: RequestBody<typeof platformMemberResetMfa>,
+    @CurrentPrincipal() principal: Principal,
+    @ClientRequest() request: RequestMeta,
+  ): Promise<void> {
+    await this.clinics.resetMemberMfa(principal, params.id, body, request.requestId);
   }
 }

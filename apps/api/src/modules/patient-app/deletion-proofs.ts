@@ -3,7 +3,7 @@
 // told only that a phone is being confirmed. It opens no session.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { PhoneProof, PhoneProofState, ProofWay, ReceptionCode } from '@shifa/contracts';
-import { type AuthDb, type ProofPurpose, patientAccountProof } from '@shifa/db';
+import { type AuthDb, type ProofPurpose, patientAccountProof, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -16,7 +16,7 @@ import {
   type ProofRequest,
   type ProofRow,
 } from '../identity/index.ts';
-import { goesOnUntil, receptionCode } from '../patient-account/index.ts';
+import { goesOnUntil, heldUntil, receptionCode } from '../patient-account/index.ts';
 
 /** What the device that asks holds: its secret, and the request's id for the audit. */
 export interface ProofDevice {
@@ -71,12 +71,21 @@ export class DeletionProofs {
     return { proof, ask, claim };
   }
 
-  /** How it stands, and until when: proven, it goes on for some minutes. */
-  stateOf({ proof, claim }: OwnProof): { state: PhoneProofState; expiresAt: Date } {
+  /** How it stands, and until when: proven, it goes on for some minutes, or as long as it waits. */
+  stateOf({ proof, ask, claim }: OwnProof): { state: PhoneProofState; expiresAt: Date } {
     const state = this.proofs.stateOf(proof);
     if (state !== 'verified') return { state, expiresAt: proof.expiresAt };
-    const expiresAt = goesOnUntil(proof, claim);
+    const expiresAt = ask.waitsSince ? heldUntil(ask.waitsSince) : goesOnUntil(proof, claim);
     return { state: expiresAt <= this.clock.now() ? 'expired' : state, expiresAt };
+  }
+
+  /** Since when it waits, as it is written now. */
+  async waitsSince(tx: Tx, id: string): Promise<Date | null> {
+    const [row] = await tx
+      .select({ since: patientAccountProof.waitsSince })
+      .from(patientAccountProof)
+      .where(eq(patientAccountProof.proofId, id));
+    return row?.since ?? null;
   }
 
   /** A code reception proves the phone with. */

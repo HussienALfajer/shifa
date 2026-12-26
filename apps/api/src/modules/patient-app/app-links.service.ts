@@ -154,9 +154,12 @@ export class AppLinksService {
   /** The patient is here and agreed. What a parent had closed opens the same way. */
   consent(who: LinkWho, of: Of, body: RecordAppConsent): Promise<AppLinks> {
     return this.#change(who, of, body, async ({ tx, actor, chart, links, link }) => {
-      const minor = isMinor(chart, damascusToday(this.clock));
+      const today = damascusToday(this.clock);
+      const minor = isMinor(chart, today);
       if (minor && link.fileClosedAt === null) throw new ApiError(409, 'is_minor');
       const isSelf = link.relation === 'self';
+      const { phone } = await this.#account(link.accountId);
+      if (hasOtherPhone(link, phone, chart, today)) throw new ApiError(409, 'other_phone');
       await setFile(tx, actor, link, {
         why: isSelf ? 'holder' : minor ? 'child' : 'consent',
         consent: { way: 'in_person', by: who.scope.userId },
@@ -274,9 +277,9 @@ export class AppLinksService {
     for (const link of links) {
       const { phone, holderName } = await this.#account(link.accountId);
       const why = openWhy(link, chart, today);
-      if (why === 'holder' && phone !== chart.contactPhone && phone !== chart.secondPhone) {
-        provenPhone ??= phone;
-      }
+      const otherPhone = hasOtherPhone(link, phone, chart, today);
+      // Not once the clinic itself wrote another number: whose the older one is now, nobody asked.
+      if (why === 'holder' && otherPhone && link.phoneChangedAt === null) provenPhone ??= phone;
       items.push({
         id: link.id,
         holderName,
@@ -295,6 +298,7 @@ export class AppLinksService {
               }
             : null,
         phoneChangedAt: link.phoneChangedAt?.toISOString() ?? null,
+        otherPhone,
         version: link.version,
         allowed: [
           ...(why === null && (!isMinor(chart, today) || link.fileClosedAt !== null)
@@ -351,6 +355,22 @@ export class AppLinksService {
     });
   }
 }
+
+/**
+ * Whether the account that a file opens to without the patient's own word, their own or, of a child, a
+ * parent's, has a number that the chart has not. After an account came back by a paper read elsewhere,
+ * that is all a reception sees of it: it corrects the chart first, once it saw who asks, and no consent
+ * is recorded before (ADR-0069).
+ */
+const hasOtherPhone = (
+  link: Pick<LinkRow, 'relation'>,
+  phone: string | null,
+  chart: AppChart,
+  today: string,
+): boolean =>
+  (link.relation === 'self' || isMinor(chart, today)) &&
+  phone !== chart.contactPhone &&
+  phone !== chart.secondPhone;
 
 /** The day a file that was a parent's to see closed, while a link from before that day is left. */
 function turned18On(chart: AppChart, links: readonly LinkRow[], today: string): string | null {

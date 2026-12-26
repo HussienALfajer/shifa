@@ -12237,6 +12237,29 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<void> platformMemberResetMfa({
+    required String id,
+    required MemberMfaResetRequest body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<void>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/platform/clinics/${id}/members/reset-mfa',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    await _dio.fetch<void>(_options);
+  }
+
+  @override
   Future<ClinicMessaging> clinicMessaging({required String id}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -12418,11 +12441,15 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<void> platformOwnerEndSessions({required String id}) async {
+  Future<void> platformOwnerEndSessions({
+    required String id,
+    required OwnerActionRequest body,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
     final _options = _setStreamType<void>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -12437,11 +12464,15 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<void> platformOwnerResetMfa({required String id}) async {
+  Future<void> platformOwnerResetMfa({
+    required String id,
+    required OwnerActionRequest body,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
     final _options = _setStreamType<void>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -12456,11 +12487,15 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<SetupLinkIssued> platformOwnerSetupLink({required String id}) async {
+  Future<SetupLinkIssued> platformOwnerSetupLink({
+    required String id,
+    required OwnerActionRequest body,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
     final _options = _setStreamType<SetupLinkIssued>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(

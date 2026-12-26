@@ -153,7 +153,12 @@ Json privacyText({int version = 1}) => {
   ],
 };
 
-Json accountSession({int agreed = 1, int current = 1, String? deletesOn}) => {
+Json accountSession({
+  int agreed = 1,
+  int current = 1,
+  String? deletesOn,
+  bool inOneClinic = false,
+}) => {
   'phoneMasked': '+963 ••• 123',
   'persons': const <Json>[],
   'consentVersion': agreed,
@@ -164,6 +169,7 @@ Json accountSession({int agreed = 1, int current = 1, String? deletesOn}) => {
   'fileViewers': 1,
   'sharedClinics': 1,
   'devices': 2,
+  'inOneClinic': inOneClinic,
 };
 
 Json phoneProof({String code = 'K7M4PX', String state = 'waiting'}) => {
@@ -180,6 +186,7 @@ Json signInRead({
   String? next,
   int? attemptsLeft,
   String? identity,
+  String? opensAt,
   String? token,
 }) => {
   'state': state,
@@ -189,6 +196,7 @@ Json signInRead({
   'attemptsLeft': attemptsLeft,
   'identity': identity,
   'deletesOn': null,
+  'opensAt': opensAt,
   'token': token,
   'hold': null,
 };

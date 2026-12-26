@@ -117,7 +117,7 @@ export class OnlineBookings {
     const held = await this.#held(caller, input.holdId);
     // The hold's own id stands for the booking to come: nothing is written.
     const person = await this.accounts.whom(accountId, input, input.holdId);
-    const who = { ...(await this.#account(accountId)), person };
+    const who = { ...(await this.#account(caller.patient)), person };
     try {
       return await this.tenants.read(held.scope, async (tx) => {
         const now = this.clock.now();
@@ -161,14 +161,14 @@ export class OnlineBookings {
     this.#count(caller);
     const { accountId } = caller.patient;
     const hash = this.#hashOf(input);
-    const clinicId = await this.places.clinicOf(accountId, input.id);
+    const clinicId = await this.places.clinicOf(caller.patient, input.id);
     if (clinicId !== null) return this.#replay(accountId, clinicId, input.id, hash);
     let held: Held;
     try {
       held = await this.#held(caller, input.holdId);
     } catch (err) {
       // The hold may have become this very booking since: its first answer is still on the way.
-      const booked = await this.places.clinicOf(accountId, input.id);
+      const booked = await this.places.clinicOf(caller.patient, input.id);
       if (booked === null) throw err;
       return this.#replay(accountId, booked, input.id, hash);
     }
@@ -178,7 +178,7 @@ export class OnlineBookings {
       throw new RequestValidationError([{ path: 'body.booker', code: 'custom' }]);
     }
     await this.accounts.consent(accountId, input.privacyVersion);
-    const account = await this.#account(accountId);
+    const account = await this.#account(caller.patient);
     /** The row this request wrote, for the board after commit; none for a replay. */
     let written: AppointmentRow[] = [];
     const attempt = () =>
@@ -280,6 +280,7 @@ export class OnlineBookings {
       appointmentId: row.id,
       accountId: who.accountId,
       personId: who.person.id,
+      sessionId: who.sessionId,
       forSelf: who.person.relation === 'self',
       bookerName: of.bookerName,
       shownFee: shownFee(fee),
@@ -302,9 +303,11 @@ export class OnlineBookings {
     return row;
   }
 
-  async #account(accountId: string): Promise<Omit<Booker, 'person'>> {
+  async #account(patient: PatientPrincipal): Promise<Omit<Booker, 'person'>> {
+    const { accountId, sessionId, provenIn } = patient;
     const phone = await this.accounts.phone(accountId);
-    return { accountId, phone, earlier: await this.accounts.earlier(accountId) };
+    const earlier = await this.accounts.earlier(accountId);
+    return { accountId, sessionId, provenIn, phone, earlier };
   }
 
   /** What is held while it is this device's, the page is up and the doctor takes bookings. */
@@ -343,7 +346,14 @@ export class OnlineBookings {
     { held, choice, now }: { held: Held; choice: Taken; now: Date },
   ): Promise<void> {
     const { hold } = held;
-    const at = { memberId: hold.memberId, startsAt: choice.free.startsAt, zone: choice.zone };
+    const { memberId, branchId, clinicId: tenantId } = hold;
+    const at = {
+      tenantId,
+      branchId,
+      memberId,
+      startsAt: choice.free.startsAt,
+      zone: choice.zone,
+    };
     return assertWithinLimits(tx, who, patientId, at, now);
   }
 

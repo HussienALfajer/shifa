@@ -1,6 +1,6 @@
 // A clinic on admin web (slice A-01-10 checkpoint 3; prototype `Main`, approved 2026-11-24; A-01a
-// criteria 3, 13). GET /platform/clinics/:id: the clinic's own fields and its owner card, never
-// clinic data. Status and subscription end are edited here (PATCH, «حفظ» waits for a change, a
+// criteria 3, 13). GET /platform/clinics/:id: the clinic's own fields and its owners' cards, never
+// clinic data; a member helped by their phone (member-help.tsx). Status and subscription end are edited here (PATCH, «حفظ» waits for a change, a
 // warning when choosing suspended, no connection names the status still in force). An unknown
 // clinic is the 404 page with the way back.
 import type { CommonKey } from '@shifa/i18n';
@@ -42,8 +42,9 @@ import {
   useClinic,
 } from './data.ts';
 import { LimitsTab } from './limits-tab.tsx';
+import { MemberHelpCard } from './member-help.tsx';
 import { MessagingTab } from './messaging-tab.tsx';
-import { OwnerCard } from './owner-card.tsx';
+import { OwnerCards } from './owner-card.tsx';
 import { SettingsTab } from './settings-tab.tsx';
 import { SupportTab } from './support-tab.tsx';
 import { UsageTab } from './usage-tab.tsx';
@@ -227,7 +228,8 @@ export function ClinicPage() {
         <TabPanel value="info">
           <div className="grid max-w-(--shifa-width-140) gap-5">
             <SubscriptionCard clinic={clinic} />
-            <OwnerCard clinic={clinic} />
+            <OwnerCards clinic={clinic} />
+            <MemberHelpCard clinicId={clinic.id} />
             <PublicAddressCard clinic={clinic} />
           </div>
         </TabPanel>

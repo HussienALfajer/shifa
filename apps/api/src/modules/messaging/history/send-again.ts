@@ -19,7 +19,7 @@ import {
 import { carrierOf, lateReason, refusalOf, wordsOf } from '../engine/carrier.ts';
 import { chartFacts } from '../engine/content.ts';
 import { eventsOn, type MessageRow, plan, toTasks } from '../engine/ledger.ts';
-import { PATIENT_APP_PORT, type PatientAppPort } from '../engine/ports.ts';
+import { heardBy, PATIENT_APP_PORT, type PatientAppPort } from '../engine/ports.ts';
 import { newsWindow } from '../engine/timing.ts';
 import type { TaskRow } from '../tasks/no-reply.ts';
 import { UNTOUCHED, writeTask } from '../tasks/task-writes.ts';
@@ -92,14 +92,14 @@ export class SendAgain {
     const [written] = await plan(tx, [{ ...values, commandId }], now);
     // The appointment is held, so nobody else took the key.
     if (!written) throw new Error('message not planned');
-    const reason = await this.#byHand(tx, row, window === null, now);
+    const reason = await this.#byHand(tx, written, window === null, now);
     if (reason === null) return { row: written, task: null };
     await toTasks(tx, [{ row: written, reason }], now);
     return reread(tx, written.id);
   }
 
   /** Why a member must send it, known at once; null while a channel may carry it. */
-  async #byHand(tx: Tx, row: Subject, late: boolean, now: Date): Promise<TaskReason | null> {
+  async #byHand(tx: Tx, row: MessageRow, late: boolean, now: Date): Promise<TaskReason | null> {
     const { session, state } = await carrierOf(tx, row.tenantId, now);
     const phone = (await chartFacts(tx, [row.patientId])).get(row.patientId)?.phone ?? '';
     const words = await wordsOf(tx, [phone], session?.numberE164 ?? null);
@@ -108,7 +108,7 @@ export class SendAgain {
     // The patient's app is tried by the worker, before any member.
     const { patientId } = row;
     const accounts = await this.app.devices(tx, [{ patientId, phoneE164: phone }], now);
-    return (accounts.get(patientId)?.length ?? 0) > 0 ? null : refusal;
+    return heardBy(accounts, row).length > 0 ? null : refusal;
   }
 }
 

@@ -1,7 +1,8 @@
 // «عائلتي» (spec A-11b criteria 7, 9, 11, 37, 39, 44; slice A-11b-04): the holder and up to ten people,
 // each with the charts linked to them. Who somebody is decides which files open, so what is changed
 // here closes a file that no longer agrees and never opens one: a holder who becomes somebody else
-// needs a reception from then on.
+// needs a reception from then on. What closes does so in every clinic; what is shown is in the
+// session's reach alone (ADR-0069).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AccountPerson,
@@ -15,7 +16,7 @@ import {
 } from '@shifa/contracts';
 import { type PatientDb, patientPerson, type Tx } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
-import type { PatientPrincipal } from '../../access/index.ts';
+import { type PatientPrincipal, type PatientReach, wholeAccount } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { endSharing } from '../clinical/index.ts';
@@ -60,19 +61,19 @@ export class Families {
     @Inject(LinkBooks) private readonly links: LinkBooks,
   ) {}
 
-  async list({ accountId }: PatientPrincipal): Promise<PersonList> {
-    const { persons, unavailable } = await this.view(accountId);
+  async list(patient: PatientPrincipal): Promise<PersonList> {
+    const { persons, unavailable } = await this.view(patient);
     return { items: persons, limit: PATIENT_RULES.familyMax, unavailable };
   }
 
-  /** The people with their links and appointments, the holder first. */
-  async view(accountId: string): Promise<{ persons: AccountPerson[]; unavailable: string[] }> {
-    const rows = await this.db.withAccount(accountId, personsIn);
-    const { books, unavailable } = await this.links.all(accountId);
+  /** The people with their links and appointments in reach, the holder first. */
+  async view(reach: PatientReach): Promise<{ persons: AccountPerson[]; unavailable: string[] }> {
+    const rows = await this.db.withAccount(reach.accountId, personsIn);
+    const { books, unavailable } = await this.links.all(reach);
     const now = this.clock.now();
     const counts: ReadonlyMap<string, number>[] = [];
     for (const { clinicId } of books) {
-      counts.push(await this.places.countAhead(accountId, clinicId, now));
+      counts.push(await this.places.countAhead(reach, clinicId, now));
     }
     const today = damascusToday(this.clock);
     const persons = [...rows]
@@ -81,14 +82,15 @@ export class Families {
     return { persons, unavailable };
   }
 
-  async one(accountId: string, id: string): Promise<AccountPerson> {
-    const person = (await this.view(accountId)).persons.find((p) => p.id === id);
+  async one(reach: PatientReach, id: string): Promise<AccountPerson> {
+    const person = (await this.view(reach)).persons.find((p) => p.id === id);
     if (!person) throw new NotFoundException();
     return person;
   }
 
   /** The same command adds nobody twice; 409 `family_full` past ten. */
-  async add({ accountId }: PatientPrincipal, body: AddAccountPerson): Promise<AccountPerson> {
+  async add(patient: PatientPrincipal, body: AddAccountPerson): Promise<AccountPerson> {
+    const { accountId } = patient;
     const id = personIdOf(accountId, body.commandId);
     const typed = { ...this.#typed(body), relation: body.relation };
     await this.db.withAccount(accountId, async (tx) => {
@@ -101,17 +103,18 @@ export class Families {
         .insert(patientPerson)
         .values({ id, accountId, ...typed, savedAt: now, createdAt: now });
     });
-    return this.one(accountId, id);
+    return this.one(patient, id);
   }
 
   /** Who the holder is; `expectVersion` 0 until somebody is. */
   async saveSelf(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     body: SaveSelfRequest,
     requestId: string,
   ): Promise<AccountPerson> {
+    const { accountId } = patient;
     const typed = this.#typed(body);
-    const { books } = await this.links.all(accountId, requestId);
+    const { books } = await this.links.all(wholeAccount(accountId), requestId);
     const { row, renamed } = await this.db.withAccount(accountId, async (tx) => {
       await lockPeople(tx, accountId);
       const now = this.clock.now();
@@ -157,16 +160,17 @@ export class Families {
       return { row: saved, renamed: renames };
     });
     await this.#narrow(accountId, row, requestId, renamed ? 'renamed' : 'corrected');
-    return this.one(accountId, row.id);
+    return this.one(patient, row.id);
   }
 
   /** 409 `is_holder` for the holder, `stale` when it changed since. */
   async change(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     id: string,
     body: ChangeAccountPerson,
     requestId: string,
   ): Promise<AccountPerson> {
+    const { accountId } = patient;
     const typed = { ...this.#typed(body), relation: body.relation };
     const row = await this.db.withAccount(accountId, async (tx) => {
       await lockPeople(tx, accountId);
@@ -184,7 +188,7 @@ export class Families {
       return saved;
     });
     await this.#narrow(accountId, row, requestId, 'corrected');
-    return this.one(accountId, id);
+    return this.one(patient, id);
   }
 
   /**
@@ -209,7 +213,7 @@ export class Families {
     personIds: readonly string[],
     requestId: string,
   ): Promise<void> {
-    for (const clinicId of await this.places.clinics(accountId)) {
+    for (const clinicId of await this.places.clinics(wholeAccount(accountId))) {
       const book = await this.links.one(accountId, clinicId, requestId);
       await this.links.run(clinicId, requestId, async (tx, actor) => {
         for (const link of book.links.filter(which)) await endLink(tx, actor, link.row);
@@ -218,9 +222,30 @@ export class Families {
     }
   }
 
+  /**
+   * Another clinic's reception found the account's holder by a paper: every file but in `clinicId` is
+   * closed until that clinic agrees too (ADR-0069). One that cannot be closed now fails it all.
+   */
+  async closeElsewhere(
+    accountId: string,
+    clinicId: string | null,
+    requestId: string,
+  ): Promise<void> {
+    const clinics = await this.places.clinics(wholeAccount(accountId));
+    for (const other of clinics.filter((id) => id !== clinicId)) {
+      const { links } = await this.links.one(accountId, other, requestId);
+      const open = links.filter((l) => l.why !== null);
+      if (open.length === 0) continue;
+      const to = { why: null, closed: true, because: 'recovered' } as const;
+      await this.links.run(other, requestId, async (tx, actor) => {
+        for (const link of open) await setFile(tx, actor, link.row, to);
+      });
+    }
+  }
+
   /** 204 also for a link that ended already. */
-  async unlink({ accountId }: PatientPrincipal, id: string, requestId: string): Promise<void> {
-    const found = await this.links.find(accountId, id).catch((err: unknown) => {
+  async unlink(patient: PatientPrincipal, id: string, requestId: string): Promise<void> {
+    const found = await this.links.find(patient, id).catch((err: unknown) => {
       if (err instanceof NotFoundException) return null;
       throw err;
     });
@@ -260,7 +285,7 @@ export class Families {
       (settledAt(link) ?? 0) > (row.savedAt ?? 0) || agreesStill(link);
     const agreesStill = ({ why, chart }: BookLink) =>
       why === null || (why === 'consent' ? agrees(row, chart) : opensAs(row, chart, today) === why);
-    for (const clinicId of await this.places.clinics(accountId)) {
+    for (const clinicId of await this.places.clinics(wholeAccount(accountId))) {
       const { links } = await this.links.one(accountId, clinicId, requestId);
       const closing = links.filter((l) => l.row.personId === row.id && !stands(l));
       if (closing.length === 0) continue;

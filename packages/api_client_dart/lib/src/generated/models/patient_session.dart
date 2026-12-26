@@ -18,6 +18,7 @@ class PatientSession {
     required this.expiresAt,
     required this.family,
     required this.fileViewers,
+    required this.inOneClinic,
     required this.persons,
     required this.phoneMasked,
     required this.sharedClinics,
@@ -35,6 +36,7 @@ class PatientSession {
   final DateTime expiresAt;
   final int family;
   final int fileViewers;
+  final bool inOneClinic;
   final List<Person> persons;
   final String phoneMasked;
   final int sharedClinics;

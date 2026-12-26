@@ -10,6 +10,7 @@ import {
   isClosedTo,
   isClosure,
   isMinor,
+  isUnproven,
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
@@ -41,6 +42,10 @@ function sameWhole(a: Whole, b: Whole, why: LinkWhy | null): boolean {
   return sameHolder(a, b) && a.sex === b.sex && (why !== 'holder' || sameName(name(a), name(b)));
 }
 
+/** What links know a chart's numbers by. */
+const phoneKeysOf = ({ contactPhone, secondPhone }: Phones, key: Buffer): string[] =>
+  [contactPhone, secondPhone].flatMap((p) => (p === null ? [] : [linkPhoneKey(key, p)]));
+
 /**
  * The chart has other phones. A link that shows its appointments stood on the account's number: with
  * that number gone from the chart it ends. Every other link stays, marked when the chart's own number
@@ -51,9 +56,7 @@ export async function phonesChanged(
   actor: LinkActor,
   of: { id: string; before: Phones; after: Phones; key: Buffer },
 ): Promise<void> {
-  const keysOf = ({ contactPhone, secondPhone }: Phones) =>
-    [contactPhone, secondPhone].flatMap((p) => (p === null ? [] : [linkPhoneKey(of.key, p)]));
-  const [had, has] = [keysOf(of.before), keysOf(of.after)];
+  const [had, has] = [phoneKeysOf(of.before, of.key), phoneKeysOf(of.after, of.key)];
   const isOther = of.before.contactPhone !== of.after.contactPhone;
   for (const link of await linksOfChart(tx, of.id, true)) {
     const own = link.phoneHmac;
@@ -130,7 +133,9 @@ export async function settleMergedLinks(
   for (const chart of [keep, other]) {
     const there = were[chart === keep ? other.id : keep.id] ?? [];
     for (const link of await linksOfChart(tx, chart.id, true)) {
-      if (link.access === 'file') {
+      if (isUnproven(link)) {
+        await endLink(tx, actor, link);
+      } else if (link.access === 'file') {
         if (sameWhole(chart, merged, link.why)) open.push({ link, there });
         else await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
       } else if (sameHolder(chart, merged)) {
@@ -148,6 +153,34 @@ export async function settleMergedLinks(
     }
   }
 }
+
+/**
+ * Before the bookings of a chart that an online booking made join `existing`, or the two are merged: an
+ * account goes on to that chart only where its number and birth year are the chart's (A-11b criterion
+ * 8), whichever of the two stays; a number that a member wrote on it later says nothing of the
+ * account's. Two charts of the clinic's own may narrow a file to the appointments; here even those
+ * would be somebody else's. `key`: the one that links know a number by.
+ */
+export async function endLinksOfOther(
+  tx: Tx,
+  actor: LinkActor,
+  { online, existing, key }: { online: ChartRow; existing: ChartRow; key: Buffer },
+): Promise<void> {
+  const isSame = sameHolder(online, existing);
+  const has = phoneKeysOf(existing, key);
+  for (const link of await linksOfChart(tx, online.id, true)) {
+    if (!isSame || standsOnOldPhone(link, has)) await endLink(tx, actor, link);
+  }
+}
+
+/**
+ * Of an account that added the chart itself, by a number that is the chart's own no more or is none of
+ * `has`; nobody agreed since.
+ */
+const standsOnOldPhone = (link: LinkRow, has: readonly string[]): boolean =>
+  link.linkedBy === 'self' &&
+  link.consentAt === null &&
+  (link.phoneChangedAt !== null || (link.phoneHmac !== null && !has.includes(link.phoneHmac)));
 
 /** The tries that did not agree with the chart count no more. */
 export async function linkTriesOver(tx: Tx, patientId: string): Promise<void> {
