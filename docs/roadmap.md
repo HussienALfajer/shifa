@@ -9,7 +9,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Phase | Content | Exit criteria | State |
 |---|---|---|---|
 | 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), spike S8 (before phase B, OD-53) |
-| A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25. Open: the phase audit, `/release` and the first deployment, the [release blockers](release-blockers.md) |
+| A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog. Open: the owner's walkthrough, `/release` and the first deployment, the [release blockers](release-blockers.md) |
 | B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Not started |
 | Pilot gate | Closed pilot with dental and general clinics after A and B | 4 weeks of daily use; findings triaged | Waits for B, OD-01 and OD-03 |
 | C Orthopedics | Full orthopedics module, PROM engine, licensed content once signed ([domain](domain/orthopedics.md)) | Advisor sign-off; laterality safety tests green | Not started |
@@ -17,8 +17,8 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- The audit of phase A and its fixes.
-- Way of working: larger slices, gates as they really are, one card for drawings ([ADR-0067](adr/0067-real-gates-larger-slices-and-one-card-approval.md)); a faster CI: main does not repeat what the pull request proved, and a nightly run repeats everything ([ADR-0068](adr/0068-proven-pushes-and-nightly-run.md)).
+- The owner's walkthrough of phase A, and the answers to the rows of the [audit](audits/A-2026-12-26.md) in [open decisions](open-decisions.md).
+- The drawing of the clinic's home page: today it is a placeholder.
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).
