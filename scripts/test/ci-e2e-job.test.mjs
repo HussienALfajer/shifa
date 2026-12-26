@@ -32,12 +32,18 @@ describe('ci.yml verify e2e', () => {
     );
   });
 
-  it('keeps traces for failed journeys only, for a week', () => {
+  // ADR-0066: a shard near its limit needs more shards. The limit is not raised to hide it.
+  it('gives a shard 20 minutes', () => {
+    assert.equal(job['timeout-minutes'], 20);
+  });
+
+  it('keeps traces for failed journeys only, for a week, under a name per shard', () => {
     assert.equal(job.env?.E2E_TRACE, '1');
     const upload = job.steps.find((s) =>
       /actions\/upload-artifact@[0-9a-f]{40}/.test(s.uses ?? ''),
     );
     assert.equal(upload?.if, 'failure()');
+    assert.equal(upload.with.name, 'e2e-traces-${{ matrix.shard }}');
     assert.equal(upload.with.path, 'e2e/test-results/');
     assert.equal(upload.with['retention-days'], 7);
   });

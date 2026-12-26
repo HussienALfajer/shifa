@@ -1,11 +1,13 @@
-// CI's split of `verify full` into parallel jobs (OD-34): `verify docs` plus the parts node,
-// dart and build run every full step with the same arguments, and the Turborepo filters split
-// the packages without a gap or an overlap. ci.yml itself: ci-verify-jobs.test.mjs.
+// CI's split of `verify full` into parallel jobs (OD-34, ADR-0066): `verify docs` plus the parts
+// run every full step with the same arguments, the Turborepo filters split the packages and the
+// shards split the suites without a gap or an overlap. ci.yml itself: ci-verify-jobs.test.mjs.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { API_SHARDS, PARTS, verifySteps } from '../lib/verify-steps.mjs';
+import { e2ePlan } from '../lib/e2e.mjs';
+import { API_SHARDS, PARTS, verifySteps, WEB_SHELL_SHARDS } from '../lib/verify-steps.mjs';
 import { dartWorkspacePackages } from '../lib/workspace.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -13,7 +15,17 @@ const dart = dartWorkspacePackages(root);
 const part = (name) => verifySteps('full', { part: name, dartPackages: dart });
 const turboOf = (steps) => steps.find((s) => s.name === 'typecheck+lint+test');
 const filters = (step) => step.args.filter((a) => a.startsWith('--filter='));
-const API_STEPS = ['api-test', 'api-typecheck+lint'];
+/** The packages whose Vitest suite is sharded over parts of their own (OD-195, ADR-0066). */
+const SPLITS = [
+  { name: 'api', pkg: '@shifa/api', dir: 'apps/api', shards: API_SHARDS },
+  {
+    name: 'web-shell',
+    pkg: '@shifa/web-shell',
+    dir: 'packages/web-shell',
+    shards: WEB_SHELL_SHARDS,
+  },
+];
+const isSplit = (p) => SPLITS.some((s) => p.startsWith(`${s.name}-`));
 
 describe('verify parts', () => {
   it('docs plus the parts run every full step, each exactly where expected', () => {
@@ -37,56 +49,65 @@ describe('verify parts', () => {
       'docs:instructions',
       'docs:lint-root',
       'docs:scripts-test',
-      'e2e:build',
-      'e2e:e2e',
+      // The shards themselves (every one once): verify-e2e.test.mjs.
+      ...Array.from({ length: 8 }, (_, i) => [`e2e-${i + 1}:build`, `e2e-${i + 1}:e2e`]).flat(),
       'node:typecheck+lint+test',
       'ui:ui-browser',
       'ui:ui-screenshots',
       'ui:ui-storybook',
       'ui:ui-storybook-build',
+      'web-shell-1:web-shell-test',
+      'web-shell-1:web-shell-typecheck+lint',
+      'web-shell-2:web-shell-test',
     ]);
-    // The api parts carry the Turborepo step's share for @shifa/api under their own names.
-    const fullNames = new Set([...verifySteps('full').map((s) => s.name), ...API_STEPS]);
+    // The split packages' parts carry their share of the Turborepo step under their own names.
+    const splitSteps = SPLITS.flatMap((s) => [`${s.name}-test`, `${s.name}-typecheck+lint`]);
+    const fullNames = new Set([...verifySteps('full').map((s) => s.name), ...splitSteps]);
     assert.deepEqual(new Set(covered.map((c) => c.split(':')[1])), fullNames);
   });
 
-  // OD-195: @shifa/api's suite kept `verify node packages` at 14–23 minutes; it runs as shards.
-  it('the api parts run every shard of @shifa/api once, and its typecheck and lint once', () => {
-    const apiParts = PARTS.filter((p) => p.startsWith('api-'));
-    assert.equal(apiParts.length, API_SHARDS);
-    const shards = apiParts.map((p) => part(p).find((s) => s.name === 'api-test')?.args);
-    assert.deepEqual(
-      shards,
-      apiParts.map((_, i) => [
-        '--filter',
-        '@shifa/api',
-        'exec',
-        'vitest',
-        'run',
-        `--shard=${i + 1}/${API_SHARDS}`,
-      ]),
-    );
-    const typecheck = apiParts.flatMap((p) => part(p).filter((s) => s.name !== 'api-test'));
-    assert.equal(typecheck.length, 1);
-    assert.deepEqual(typecheck[0].args, [
-      'exec',
-      'turbo',
-      'run',
-      'typecheck',
-      'lint',
-      '--output-logs=errors-only',
-      '--force',
-      '--filter=@shifa/api',
-    ]);
+  // OD-195, ADR-0066: these suites kept `verify node packages` on the critical path.
+  it('the split parts run every shard of their package once, and its typecheck and lint once', () => {
+    for (const { name, pkg, dir, shards } of SPLITS) {
+      const parts = Array.from({ length: shards }, (_, i) => `${name}-${i + 1}`);
+      assert.deepEqual(
+        PARTS.filter((p) => p.startsWith(`${name}-`)),
+        parts,
+      );
+      const tests = parts.map((p) => part(p).find((s) => s.name === `${name}-test`));
+      assert.deepEqual(
+        tests.map((s) => [s?.cmd, ...(s?.args ?? [])]),
+        parts.map((_, i) =>
+          ['pnpm', '--filter', pkg, 'exec', 'vitest', 'run'].concat(`--shard=${i + 1}/${shards}`),
+        ),
+      );
+      const rest = parts.flatMap((p) => part(p).filter((s) => s.name !== `${name}-test`));
+      assert.equal(rest.length, 1);
+      assert.deepEqual(
+        [rest[0].cmd, ...rest[0].args],
+        ['pnpm', 'exec', 'turbo', 'run', 'typecheck', 'lint']
+          .concat('--output-logs=errors-only', '--force')
+          .concat(`--filter=${pkg}`),
+      );
+      // The shards stand in for the package's own `test` script, so it must stay a plain run.
+      const manifest = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8'));
+      assert.equal(manifest.name, pkg);
+      assert.equal(manifest.scripts.test, 'vitest run', `${pkg}: its shards run "vitest run"`);
+    }
   });
 
   it('a part keeps the full arguments of each step it runs', () => {
     const full = Object.fromEntries(verifySteps('full').map((s) => [s.name, s]));
-    for (const p of PARTS.filter((name) => !name.startsWith('api-'))) {
+    for (const p of PARTS.filter((name) => !isSplit(name))) {
       for (const step of part(p)) {
         const base = full[step.name].args;
+        const shard = step.name === 'e2e' ? [`--shard=${p.slice('e2e-'.length)}/8`] : [];
         assert.deepEqual(step.args.slice(0, base.length), base, `${p}:${step.name}`);
-        assert.deepEqual(step.args.slice(base.length), filters(step), `${p}:${step.name}`);
+        assert.deepEqual(
+          step.args.slice(base.length),
+          [...filters(step), ...shard],
+          `${p}:${step.name}`,
+        );
       }
     }
     // CI's `checks` job runs `verify docs` in place of these full steps: same command, same args.
@@ -113,6 +134,7 @@ describe('verify parts', () => {
     assert.deepEqual(filters(turboOf(part('node'))), [
       ...dart.map((p) => `--filter=!${p}`),
       '--filter=!@shifa/api',
+      '--filter=!@shifa/web-shell',
     ]);
   });
 
@@ -151,6 +173,30 @@ describe('verify parts', () => {
     );
   });
 
+  // `pnpm --filter <name>` with no such package exits 0 and runs nothing: a renamed package would
+  // pass every step below without a test.
+  it('filters by names that packages of the workspace have', () => {
+    const list = spawnSync('git', ['ls-files', '-z', 'package.json', '*/package.json'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    const names = new Set(
+      list.stdout
+        .split('\0')
+        .filter(Boolean)
+        .map((file) => JSON.parse(readFileSync(join(root, file), 'utf8')).name),
+    );
+    const filtered = [...verifySteps('full'), ...PARTS.flatMap(part), ...e2ePlan({ fast: false })]
+      .flatMap(({ args }) =>
+        args.map((a, i) => (args[i - 1] === '--filter' ? a : /^--filter=!?(.+)$/.exec(a)?.[1])),
+      )
+      .filter((name) => name !== undefined);
+    for (const name of ['@shifa/api', '@shifa/e2e', '@shifa/ui', '@shifa/web-shell']) {
+      assert.ok(filtered.includes(name), name);
+    }
+    for (const name of filtered) assert.ok(names.has(name), `no package is named ${name}`);
+  });
+
   it('refuses a part outside full mode, an unknown part or no Dart packages', () => {
     assert.throws(() => verifySteps('fast', { part: 'node', dartPackages: dart }), /full mode/);
     assert.throws(() => verifySteps('full', { part: 'docs', dartPackages: dart }), /unknown part/);
@@ -163,6 +209,9 @@ describe('verify parts', () => {
       ['full', '--part'],
       ['fast', '--part', 'node'],
       ['full', '--part', 'x'],
+      ['full', '--part', 'e2e'],
+      ['full', '--part', 'e2e-9'],
+      ['full', '--part', 'web-shell-3'],
     ]) {
       const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
       assert.equal(r.status, 2, args.join(' '));
