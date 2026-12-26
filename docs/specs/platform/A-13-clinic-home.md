@@ -1,6 +1,6 @@
 # Spec A-13: the clinic's home page
 
-Status: Draft, waiting for the owner's approval · Date: 2026-12-26 · Risk tier: T0 (criteria 16–18 touch sign-in; the rest is T1) · Owner: product owner
+Status: Approved by the owner 2026-12-26 · Date: 2026-12-26 · Risk tier: T0 (criteria 16–18 touch sign-in; the rest is T1) · Owner: product owner
 Builds on [A-01b](A-01b-team-roles-branches-switcher.md), [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-06](../billing/A-06-billing-three-currencies.md), [A-12](../reporting/A-12-reports-and-export.md), all merged. Decisions: ADR-0047; OD-326 to OD-329.
 
 ## Goal
