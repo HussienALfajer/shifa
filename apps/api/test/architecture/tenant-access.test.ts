@@ -1,8 +1,8 @@
 // A-01b criterion 8 (review 3 of A-01-04): product modules reach tenant data only through
 // TenantDb with the scope the guard checked. The raw handle (SHIFA_DB), a direct withTenant(),
 // and the scope exceptions (linkScope(), withScope(); A-05-06 deviceScope()) are allowed only in
-// the files listed
-// here, each with its reason; anything new must be added with a reason, in review.
+// the files listed here, each with its reason; so is inTenantContext() on the platform's pool.
+// Anything new must be added with a reason, in review, and a line whose use is gone is removed.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
@@ -11,7 +11,19 @@ import { describe, expect, it } from 'vitest';
 const MODULES = join(import.meta.dirname, '..', '..', 'src', 'modules');
 
 /** Pattern → files (relative to src/modules) allowed to use it, and why. */
-const ALLOWED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+type Allowed = Readonly<Record<string, Readonly<Record<string, string>>>>;
+const ALLOWED: Allowed = {
+  // The platform's own way into one clinic's tables, inside withPlatformAdmin()'s audited action.
+  inTenantContext: {
+    'entitlements/admin.service.ts':
+      'the super admin reads and changes a clinic’s limits and features, in the audited actions of A-02-02',
+    'settings/admin.service.ts':
+      'the super admin reads and changes a clinic’s settings, in the audited setting.* actions',
+    'support/platform-support.service.ts':
+      'the super admin asks for and ends support access to one clinic, after it was found, audited',
+    'messaging/clinic-messaging.service.ts':
+      'whether the clinic’s plan has WhatsApp, for the super admin’s audited messaging page',
+  },
   SHIFA_DB: {
     'health/health.service.ts': 'readiness probe: ping() only',
     'identity/sessions.service.ts': 'builds the principal before any scope exists (AuthPort)',
@@ -165,13 +177,22 @@ function names(file: string, text: string): Set<string> {
   return found;
 }
 
-export function tenantAccessViolations(root: string): string[] {
+export function tenantAccessViolations(root: string, allowed: Allowed = ALLOWED): string[] {
   const problems: string[] = [];
+  const uses = new Set<string>();
   for (const file of sourceFiles(root)) {
     const name = relative(root, file).replaceAll('\\', '/');
     const used = names(file, readFileSync(file, 'utf8'));
-    for (const [pattern, files] of Object.entries(ALLOWED)) {
-      if (used.has(pattern) && !(name in files)) problems.push(`${name} uses ${pattern}`);
+    for (const [pattern, files] of Object.entries(allowed)) {
+      if (!used.has(pattern)) continue;
+      uses.add(`${pattern} ${name}`);
+      if (!(name in files)) problems.push(`${name} uses ${pattern}`);
+    }
+  }
+  // A line that outlives its use would let the next use of that file in without a review.
+  for (const [pattern, files] of Object.entries(allowed)) {
+    for (const name of Object.keys(files)) {
+      if (!uses.has(`${pattern} ${name}`)) problems.push(`${name} no longer uses ${pattern}`);
     }
   }
   return problems.sort();
@@ -197,15 +218,27 @@ describe('tenant access in product modules', () => {
           "  run(body: B) { return this.db['withTenant']({ tenantId: body.clinicId }, fn); }",
           '  other(p: P) { return ws(this.db, ls({ tenantId: p.id, userId }), fn); }',
           '  third(q: Q) { return this.tenants.run(ds({ tenantId: q.id, branchId: null }), fn); }',
+          '  fourth(tx: P, id: string) { return inTenantContext(tx, id, fn); }',
           '}',
         ].join('\n'),
       );
-      expect(tenantAccessViolations(root)).toEqual([
+      const none = Object.fromEntries(Object.keys(ALLOWED).map((pattern) => [pattern, {}]));
+      expect(tenantAccessViolations(root, none)).toEqual([
         'reports/r.ts uses SHIFA_DB',
         'reports/r.ts uses deviceScope',
+        'reports/r.ts uses inTenantContext',
         'reports/r.ts uses linkScope',
         'reports/r.ts uses withScope',
         'reports/r.ts uses withTenant',
+      ]);
+      // A line of the list whose file is gone, or has stopped using what it was let in for.
+      const stale = {
+        linkScope: { 'reports/r.ts': 'used', 'reports/gone.ts': 'the file is gone' },
+        jobScope: { 'reports/r.ts': 'the use is gone' },
+      };
+      expect(tenantAccessViolations(root, stale)).toEqual([
+        'reports/gone.ts no longer uses linkScope',
+        'reports/r.ts no longer uses jobScope',
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
