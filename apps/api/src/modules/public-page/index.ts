@@ -4,6 +4,7 @@ export {
   type ClinicFace,
   clinicFace,
   deadlineHoursOf,
+  isUnavailable,
   phoneToCall,
 } from './clinic-face.ts';
 export { type FoundClinic, PUBLIC_BOOKING, PublishedCopies } from './copies.service.ts';

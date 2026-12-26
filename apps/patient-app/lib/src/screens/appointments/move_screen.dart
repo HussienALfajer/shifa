@@ -83,6 +83,8 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Pressing {
         }
       },
       onError: (error) {
+        // Read again, so that the next try is of the appointment as it is.
+        if (isRefused(error, 'stale')) changes.readAgain(item.id);
         final text = _refusal(words, error);
         if (text == null) return false;
         messages.say(Message(text, tone: ShifaSnackbarTone.error));

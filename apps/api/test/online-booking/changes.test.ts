@@ -3,9 +3,10 @@
 // patient reads after the clinic changed it.
 import { randomUUID } from 'node:crypto';
 import { MyAppointment, MyTurn } from '@shifa/contracts';
-import { appointment, notice } from '@shifa/db';
+import { appointment, notice, tenant } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MyChanges } from '../../src/modules/online-booking/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { db, get, online, post } from '../public-page/support.ts';
 import { arrived, moveTo, queueBooking } from '../queue/support.ts';
@@ -129,6 +130,43 @@ describe('a cancellation (criterion 24)', () => {
     expect(await listOf(p, '?address=none-such')).toMatchObject({ upcoming: [], past: [] });
     const [row] = await db().select().from(appointment).where(eq(appointment.id, first.id));
     expect(row).toMatchObject({ cancelReason: 'patient_request', cancelledByKind: 'patient' });
+  });
+
+  it('is refused while the clinic is suspended, as the read says, and goes with the account', async () => {
+    const p = await w.patient();
+    const first = await booked(w, p, slot('09:40', day(1)));
+    const done = await booked(w, p, slot('09:40', day(2)));
+    const commandId = randomUUID();
+    ok(await cancelOf(p, done, commandId));
+    const status = (to: 'suspended' | 'active') =>
+      db().update(tenant).set({ status: to }).where(eq(tenant.id, w.clinic.clinicId));
+    await status('suspended');
+    try {
+      const seen = await mineOf(p, first.id);
+      expect(seen).toMatchObject({ unavailable: true, allowed: ['call'] });
+      const refusal = refused(await cancelOf(p, seen));
+      expect(refusal).toMatchObject({ status: 409, code: 'call_clinic' });
+      expect(refusal.clinicPhone).toBe(seen.branch.phone);
+      const confirmed = await p.browser.call('POST', `/patient/appointments/${first.id}/confirm`, {
+        commandId: randomUUID(),
+        expectedUpdatedAt: seen.updatedAt,
+      });
+      expect(said(confirmed)).toEqual([409, 'call_clinic']);
+      expect((await mineOf(p, first.id)).state).toBe('confirmed');
+      // One that was done before is answered as it was.
+      expect(mine(await cancelOf(p, done, commandId)).state).toBe('cancelled');
+      // An account that ends takes its appointments along, whatever became of the clinic.
+      const change = {
+        patient: { accountId: p.accountId },
+        id: first.id,
+        source: 'web' as const,
+        requestId: randomUUID(),
+      };
+      const gone = await w.app.app.get(MyChanges).cancelWithAccount(change, randomUUID());
+      expect(gone.state).toBe('cancelled');
+    } finally {
+      await status('active');
+    }
   });
 });
 

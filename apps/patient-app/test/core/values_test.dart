@@ -1,5 +1,6 @@
 // Small values: versions, the config, the clinics' clock, kept appointments.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:patient_app/src/app/turn.dart';
 import 'package:patient_app/src/core/clinic_time.dart';
 import 'package:patient_app/src/data/appointments/saved_appointment.dart';
 import 'package:patient_app/src/data/config/app_config.dart';
@@ -64,6 +65,30 @@ void main() {
       DateTime.utc(2026, 12, 22, 21),
     );
     expect(dateText(clinicTime(DateTime.utc(2026, 12, 31, 22))), '1/1/2027');
+  });
+
+  group("a turn that was kept is of the clinics' own day", () {
+    // Hours of the clinics: 20:30 there is 17:30 UTC.
+    DateTime at(int day, int hour, int minute) =>
+        DateTime.utc(2026, 12, day, hour, minute).subtract(clinicOffset);
+    bool shown(DateTime saved, DateTime now) => TurnNotifier.isToday(
+      StoredDoc(id: 'a', body: const {}, savedAt: saved),
+      now,
+    );
+
+    test('tonight it stays until midnight', () {
+      final saved = at(23, 20, 30);
+      expect(shown(saved, at(23, 21, 5)), isTrue);
+      expect(shown(saved, at(23, 21, 40)), isTrue);
+      expect(shown(saved, at(23, 23, 59)), isTrue);
+      expect(shown(saved, at(24, 0, 1)), isFalse);
+    });
+
+    test('of yesterday evening it is over in the morning', () {
+      for (final saved in [at(22, 20, 30), at(22, 21, 5), at(22, 21, 40)]) {
+        expect(shown(saved, at(23, 9, 0)), isFalse, reason: '$saved');
+      }
+    });
   });
 
   group('kept appointments', () {

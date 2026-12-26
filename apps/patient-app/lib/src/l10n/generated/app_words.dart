@@ -660,6 +660,18 @@ abstract class AppWords {
   /// **'ما نوع الموعد؟'**
   String get patientAppBookTypeAsk;
 
+  /// patientApp.bookUnknownText
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نعرف إن ثُبّت الموعد. أعد المحاولة: لن يُحجز مرتين.'**
+  String get patientAppBookUnknownText;
+
+  /// patientApp.bookUnknownTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الرد'**
+  String get patientAppBookUnknownTitle;
+
   /// patientApp.bookedAt
   ///
   /// In ar, this message translates to:

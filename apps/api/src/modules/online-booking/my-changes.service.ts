@@ -43,6 +43,7 @@ import { addNotice, appointmentTold, settleReplies } from '../messaging/index.ts
 import { PatientAccounts } from '../patient-account/index.ts';
 import {
   type FoundClinic,
+  isUnavailable,
   PublicSiteLimiter,
   PublicTimes,
   PublishedCopies,
@@ -101,7 +102,8 @@ export class MyChanges {
 
   /**
    * One of those that go with their account (A-11b-04): asked for once and for all, so the limit of
-   * single changes does not stop it half way. As it stands now, whatever its version.
+   * single changes does not stop it half way, nor does a suspended clinic. As it stands now, whatever
+   * its version.
    */
   cancelWithAccount(change: MyChange, commandId: string): Promise<MyAppointment> {
     return this.#change(change, commandId, null, (of) => this.#cancel(of, commandId));
@@ -127,7 +129,14 @@ export class MyChanges {
     work: (of: Target) => Promise<Changed>,
   ): Promise<MyAppointment> {
     this.#limits.take('holds', change.patient.accountId, this.clock.now());
-    return this.#change(change, commandId, expectedUpdatedAt, work);
+    return this.#change(change, commandId, expectedUpdatedAt, async (of) => {
+      // Of a suspended clinic nothing changes online, as its appointments say (`unavailable`).
+      if (await isUnavailable(of.tx)) {
+        const clinicPhone = await phoneToCall(of.tx, of.row.branchId);
+        throw ApiError.online('call_clinic', { clinicPhone });
+      }
+      return work(of);
+    });
   }
 
   async #change(

@@ -101,11 +101,20 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen>
     },
     name: 'withdraw',
     onError: (error) {
-      if (!isRefused(error, 'request_handled')) return false;
+      final words = context.words;
+      final message = switch (error) {
+        RefusedError(code: 'request_handled') => Message(
+          words.patientAppMoveHandled,
+        ),
+        RefusedError(code: 'call_clinic') => Message(
+          words.patientAppLateTitle,
+          tone: ShifaSnackbarTone.error,
+        ),
+        _ => null,
+      };
+      if (message == null) return false;
       ref.read(appointmentChangesProvider).readAgain(widget.id);
-      ref
-          .read(messageProvider.notifier)
-          .say(Message(context.words.patientAppMoveHandled));
+      ref.read(messageProvider.notifier).say(message);
       return true;
     },
   );
@@ -143,9 +152,6 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen>
     final now = ref.watch(nowProvider)();
     final change = _change;
     final until = item.changeUntil;
-    final open =
-        item.state == AppointmentState.booked ||
-        item.state == AppointmentState.waiting;
     final sent = change != null && change.refused == null;
     return [
       AppointmentHead(item, badge: words.badgeOf(item, change)),
@@ -159,7 +165,7 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen>
           item.state == AppointmentState.unanswered ||
           item.state == AppointmentState.cancelled)
         NearestTimes(detail),
-      if (open && !item.unavailable) VisitPlaceCard(item),
+      if (item.stands && !item.unavailable) VisitPlaceCard(item),
       if (item.state == AppointmentState.booked && !item.unavailable)
         ShifaCard(
           child: ShifaFacts(
@@ -292,7 +298,9 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen>
           words.patientAppFollowTurn,
           () => unawaited(context.push(Routes.turn(item.id))),
         )
-      else if (change?.refused == 'too_late' && phone != null)
+      else if ((change?.refused == 'too_late' ||
+              change?.refused == 'call_clinic') &&
+          phone != null)
         call(main: true)
       else if (item.can(AppointmentAct.confirm))
         ConfirmButton(

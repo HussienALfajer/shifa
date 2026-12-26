@@ -19,6 +19,7 @@ const REFUSED: Record<string, Key> = {
   too_late: 'tooLate',
   already_called: 'alreadyCalled',
   stale: 'changedMeanwhile',
+  call_clinic: 'moveOff',
 };
 
 export function CancelDialog({
