@@ -42,7 +42,7 @@ The day (PAT-20 to PAT-23, SCH-19, VOX-26)
 16. The live view shows now, my number, ahead, expected time and delay, by websocket while open and every 20 s without it. When it cannot refresh it keeps the last figures with their time.
 17. **«اقترب دورك»** is sent once when the chosen number of patients is ahead (2, 3, 5 or 10; the clinic's default is 3), also to someone who took a number and has not arrived. It says how many are ahead, never a promise of time.
 18. **«تفضّل إلى العيادة 2»** is sent on each call and recall to the patient waiting, with A-10's destination or the doctor's name. It ends after 5 minutes. When the turn passes the app removes it.
-19. The reminder has «تأكيد» and «إلغاء» in the notification and in the app; both act at once, cancelling within the clinic's deadline.
+19. The reminder has «تأكيد» and «إلغاء» in the notification and in the app; both act at once, cancelling within the clinic's deadline. «تأكيد» also closes an «إلغاء» the patient wrote by WhatsApp before it.
 20. **Self check-in** is off until the owner turns it on. The waiting-room screen shows a code that changes daily; scanning it from 2 hours before the time marks arrival as «سجّل وصوله بنفسه». Without a screen reception does it.
 
 «ملفي الطبي» (PAT-25 to PAT-27, CLN-20; OD-276)

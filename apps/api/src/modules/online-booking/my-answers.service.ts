@@ -11,6 +11,7 @@ import {
   hasPassed,
   isWaiting,
 } from '../appointments/index.ts';
+import { settleReplies } from '../messaging/index.ts';
 import { type Changed, type MyChange, MyChanges, type Target } from './my-changes.service.ts';
 
 @Injectable()
@@ -36,10 +37,15 @@ export class MyAnswers {
   }
 
   async #confirm({ tx, scope, row, change, now }: Target, commandId: string): Promise<Changed> {
-    if (row.status === 'confirmed' && !hasPassed(row, now)) return [];
-    if (row.status !== 'booked' || isWaiting(row) || hasPassed(row, now)) {
+    const active = row.status === 'booked' || row.status === 'confirmed';
+    if (!active || isWaiting(row) || hasPassed(row, now)) {
       throw new ApiError(409, 'not_active');
     }
+    // An «إلغاء» they wrote before this is taken back by it: nobody cancels on it (audit PUB-03).
+    const { tenantId } = scope;
+    const reply = { tenantId, appointmentId: row.id, outcome: 'confirmed', userId: null } as const;
+    await settleReplies(tx, { ...reply, now });
+    if (row.status === 'confirmed') return [];
     const written = await applyChange(
       tx,
       scope,

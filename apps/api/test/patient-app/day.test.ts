@@ -10,7 +10,7 @@ import {
   PatientAppSettings,
   PatientHome,
 } from '@shifa/contracts';
-import { queueCall, turnAlert } from '@shifa/db';
+import { messageReply, queueCall, turnAlert } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckInCodes } from '../../src/modules/identity/index.ts';
@@ -119,6 +119,47 @@ describe('before the day begins (06:xx)', () => {
     expect(again.confirmed).toBeNull();
     const stranger = await w.phoneApp();
     expect((await confirmRaw(stranger, again)).statusCode).toBe(404);
+  });
+
+  // Audit PUB-03: they wrote «إلغاء» to the clinic, then changed their mind here.
+  it('«تأكيد» answers the cancellation they had asked for by WhatsApp', async () => {
+    const app = await w.phoneApp();
+    const mine = await booked(w, app, slot('10:50'));
+    const asks = async () => {
+      const [reply] = await db()
+        .insert(messageReply)
+        .values({
+          tenantId: w.clinic.clinicId,
+          kind: 'cancel_request',
+          branchId: w.clinic.branchId,
+          appointmentId: mine.id,
+          subjectAt: new Date(at(DAY, '10:50')),
+          at: w.clock.now(),
+        })
+        .returning({ id: messageReply.id });
+      if (!reply) throw new Error('no reply');
+      return reply.id;
+    };
+    const outcomeOf = async (id: string) => {
+      const [row] = await db().select().from(messageReply).where(eq(messageReply.id, id));
+      return row && [row.outcome, row.handledBy];
+    };
+    const first = await asks();
+    const confirmed = MyAppointment.parse(ok(await confirmRaw(app, mine)));
+    expect(confirmed.confirmed).not.toBeNull();
+    expect(await outcomeOf(first)).toEqual(['confirmed', null]);
+    // The desk that still has it on its screen cancels nothing.
+    const late = await post(
+      w.app,
+      `/messaging/replies/${first}/keep`,
+      { commandId: randomUUID() },
+      w.owner,
+    );
+    expect(said(late)).toEqual([409, 'reply_handled']);
+    // Asked again after it, and confirmed again.
+    const second = await asks();
+    ok(await confirmRaw(app, await mineOf(app, mine.id)));
+    expect(await outcomeOf(second)).toEqual(['confirmed', null]);
   });
 
   it('a move that waits is withdrawn, and the time stays', async () => {
