@@ -6,6 +6,7 @@ import type {
   BookedAppointment,
   BookingReview,
   Hold,
+  MyAppointment,
   MyAppointmentDetail,
   PatientSession,
   PatientSignIn,
@@ -26,6 +27,10 @@ const isLive = (hold: Hold | null): hold is Hold =>
   hold?.state === 'held' && deviceTime(hold.until) > Date.now();
 const isOpen = (proof: PhoneProof | null): boolean =>
   proof !== null && deviceTime(proof.expiresAt) > Date.now();
+
+/** Still to come, or waits for the clinic's answer: the others are over and say nothing of a next one. */
+const stands = ({ state }: MyAppointment): boolean =>
+  state === 'confirmed' || state === 'moved_by_clinic' || state === 'waiting_approval';
 
 /** `closed`: nobody is signed in to ask, so the question waits for the sign-in. */
 type Outcome = 'booked' | 'not' | 'unknown' | 'closed';
@@ -92,6 +97,11 @@ export function useBooking(shop: Shop) {
   const lookUp = async (id: string): Promise<Outcome> => {
     const answer = await call<MyAppointmentDetail>('GET', `/patient/appointments/${id}`);
     if (answer.kind === 'ok') {
+      if (!stands(answer.data)) {
+        // It was made and ended since; the next one is another booking.
+        update({ sent: false, id: newId() });
+        return 'not';
+      }
       finish({ ...answer.data, optIn: null, appLink: null });
       return 'booked';
     }
@@ -273,7 +283,13 @@ export function useBooking(shop: Shop) {
         privacyVersion: s?.currentVersion ?? version,
       });
       if (answer.kind === 'ok') {
-        finish(answer.data);
+        if (stands(answer.data)) {
+          finish(answer.data);
+          return;
+        }
+        // The first try's booking, ended since: its time is not held any more.
+        update({ sent: false, id: newId() });
+        await lose({ kind: 'ended', nearest: [] });
         return;
       }
       if (answer.kind === 'lost') {
