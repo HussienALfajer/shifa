@@ -76,7 +76,7 @@ From the approved drawings ([A-09-01](../../slices/A-09-01-design-and-screen-con
 41. An unclear reply's text is neither kept nor shown (18); the screen says to read it on the clinic's phone and offers a call first.
 42. The opt-in QR prints on tickets and receipts only for phones that never wrote to the clinic.
 43. Notices are kept 30 days.
-44. Verifying a phone serves every chart on it in that clinic. Verified by a reception, it serves that clinic only: the sign-in it opens finds and links no chart of another clinic until the phone itself sends a code (ADR-0069).
+44. Verifying a phone serves every chart on it in that clinic. Verified by a reception, it serves that clinic only: the sign-in it opens finds, links and shows nothing of another clinic until the phone itself sends a code, and an account's deletion on the web by it waits a day (ADR-0069).
 45. An owner's number and a number without an account end on the same page (29).
 46. Stopping all sending leaves phone verification working. Allowing it again asks for a reason, and clinics that WhatsApp warned stay paused until their owner resumes.
 47. Clearing a delay after telling patients tells only those whom the first message reached, with their original time.
