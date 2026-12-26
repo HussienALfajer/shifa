@@ -90,6 +90,10 @@ describe('the phrase a room’s name says', () => {
     [' الغرفه   20 ', 'd.room.20'],
     ['الكرسي 10', 'd.chair.10'],
     ['الإدارة', suggestedPhrase('الاداره')],
+    ['عيادة 3', 'd.clinic.3'],
+    ['غرفة رقم 1', 'd.room.1'],
+    ['كرسي ٢', 'd.chair.2'],
+    ['مختبر', 'd.place.laboratory'],
   ])('«%s»', (name, key) => {
     expect(suggestedPhrase(name)).toBe(key);
     expect(key).not.toBeNull();

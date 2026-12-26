@@ -93,12 +93,13 @@ export function correctedVolume(volume: number | null, correction: number): numb
   return Math.min(VOICE_RULES.volumeMax, Math.max(VOICE_RULES.volumeMin, volume + correction));
 }
 
-/** A name as compared: folded, digits one form, the word «رقم» and extra spaces gone. */
+/** A name as compared: folded, digits one form, the word «رقم», its own «ال» and extra spaces gone. */
 const matchKey = (name: string) =>
   foldArabic(name)
     .split(/\s+/u)
     .filter((word) => word !== '' && word !== 'رقم')
-    .join(' ');
+    .join(' ')
+    .replace(/^ال/u, '');
 
 const BY_NAME = new Map(VOICE_PHRASES.map((phrase) => [matchKey(phrase.text), phrase.key]));
 const KEYS = new Set(VOICE_PHRASES.map((phrase) => phrase.key));
