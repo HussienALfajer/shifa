@@ -20,6 +20,8 @@ describe('the archive’s password', () => {
     ['a city and a year', 'aleppo202611'],
     ['a city, a sign and a year', 'aleppo-202611'],
     ['a name and a year', 'mohammad1990'],
+    ['a name and a birthday', 'mohammad15081990'],
+    ['a name and a run of digits', 'mohammad12345678'],
   ])('refuses %s', (_, password) => {
     expect(reasons(password)).toEqual(['archive_password_easy']);
   });
@@ -29,6 +31,9 @@ describe('the archive’s password', () => {
     ['jasmine-2026-aleppo'],
     ['qamar-7294-zaytun-barada-nahr-shams-laymun-3018'],
     ['kH7#pQ2!vX9z'],
+    // Long numbers of no order are no year.
+    ['Tr7!92846105'],
+    ['Tz4k81927364550'],
   ])('takes %s', (password) => {
     expect(reasons(password)).toEqual([]);
   });

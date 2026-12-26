@@ -132,15 +132,26 @@ const RUNS =
   '01234567890 abcdefghijklmnopqrstuvwxyz qwertyuiop asdfghjkl zxcvbnm 1q2w3e4r5t6y7u8i9o0p q1w2e3r4t5y6u7i8o9p0 1qaz2wsx3edc4rfv5tgb6yhn7ujm';
 const GUESSED = /password|passw0rd|admin|welcome|letmein|iloveyou|shifa/g;
 
+/** A number people put after a name: up to four digits, a date with its year, or a keyboard run. */
+function commonEnding(digits: string): boolean {
+  if (/^(\d{1,4}|(19|20)\d{2}\d{0,4}|\d{0,4}(19|20)\d{2})$/.test(digits)) return true;
+  return Array.from(digits.slice(1)).every((sign, i) => {
+    const before = digits.charAt(i);
+    return before === sign || RUNS.includes(before + sign) || RUNS.includes(sign + before);
+  });
+}
+
 /**
  * A guess at the archive is cheap and nobody counts them (1,000 rounds, on the guesser's machine), so
- * length alone protects nothing: numbers alone, or fewer than six different signs once the number at
- * the end (a name and a year), the repeats, the keyboard runs and the best-known words are left out,
- * is easy. The server refuses its list of common passwords too.
+ * length alone protects nothing: numbers alone, or fewer than six different signs once a common
+ * number at the end, the repeats, the keyboard runs and the best-known words are left out, is easy.
+ * The server refuses its list of common passwords too.
  */
 export function easyArchivePassword(password: string): boolean {
   if (!/[a-z]/i.test(password)) return true;
-  const words = password.toLowerCase().replace(/[^a-z0-9]?\d+$/, '');
+  const words = password
+    .toLowerCase()
+    .replace(/[^a-z0-9]?(\d+)$/, (end, digits: string) => (commonEnding(digits) ? '' : end));
   const rest = Array.from(words.replace(GUESSED, ''));
   const own = rest.filter((sign, i) => {
     const before = rest[i - 1];
