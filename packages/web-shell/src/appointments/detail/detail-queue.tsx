@@ -126,7 +126,8 @@ export function DetailQueueActions({
       </Button>,
     );
   }
-  if (manage && open && (allowed.noShow || closedDay)) {
+  // A patient who checked in and left too (`waiting`).
+  if (manage && ((open && closedDay) || allowed.noShow)) {
     buttons.push(
       <Button
         key="no-show"

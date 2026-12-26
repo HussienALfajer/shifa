@@ -3,7 +3,8 @@
 // confirmed → rescheduled or cancelled (confirming again is a `conflict`); cancelled → nothing
 // (`appointment_cancelled`); once its time has passed, an appointment may only be cancelled
 // (`appointment_past`, spec gap 11); the day's states take none of them (`conflict`). The queue's
-// moves: booked/confirmed → waiting (arrive) or no-show; waiting → in room (call); in room → done
+// moves: booked/confirmed → waiting (arrive) or no-show; waiting → in room (call) or no-show (the
+// patient left without being seen: recommended, waiting for the owner); in room → done
 // (finish) or waiting (back to waiting); done → in room (reopen, the same day); no-show → waiting
 // (arrive, the undo); anything else `invalid_transition`. The day rules (today, the arrival
 // window) live in the queue module. Used by the changes (409) and by the detail's `allowed`.
@@ -65,7 +66,7 @@ const QUEUE_MOVES: Readonly<
 > = {
   booked: { arrive: 'waiting', no_show: 'no_show' },
   confirmed: { arrive: 'waiting', no_show: 'no_show' },
-  waiting: { call: 'in_room' },
+  waiting: { call: 'in_room', no_show: 'no_show' },
   in_room: { finish: 'done', back_to_waiting: 'waiting' },
   done: { reopen: 'in_room' },
   no_show: { arrive: 'waiting' },

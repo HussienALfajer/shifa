@@ -340,6 +340,22 @@ describe('the detail', () => {
     expect(hasButtonIn(root, 'حضر')).toBe(false);
   });
 
+  it('a waiting patient who left: «لم يحضر», asked once', async () => {
+    const card = slotCard(1, '10:00', {
+      status: 'waiting',
+      queue: queueOf(14, at('10:26'), at('11:15'), 3),
+    });
+    const bench = detailBench(detail(card, { allowed: { ...ALLOW_NONE, noShow: true } }));
+    bench.api.answers[`/api/appointments/${card.id}/no-show`] = () =>
+      json(200, { entry: {}, card: {} });
+    const root = await openDetail(bench, card.id);
+    await click(buttonIn(root, 'لم يحضر'));
+    await flush(40);
+    await click(buttonIn(drawer(), 'تأكيد: لم يحضر'));
+    await flush(120);
+    expect(bench.api.calls).toContain(`POST /api/appointments/${card.id}/no-show`);
+  });
+
   it('explains an arrival more than 10 minutes late', async () => {
     const card = slotCard(1, '10:00', {
       status: 'waiting',

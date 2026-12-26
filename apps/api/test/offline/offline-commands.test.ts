@@ -104,6 +104,23 @@ describe('each queue type, applied as its online twin', () => {
     expect((await detail(w.world.app, w.owner, id('c'))).status).toBe('waiting');
   });
 
+  it('marks a patient it showed waiting as gone, never one who arrived unknown to it', async () => {
+    const before = await waitingIds();
+    const unknown = await send(cmd(w, 'no_show', { appointmentId: id('c') }));
+    expect(unknown).toMatchObject({
+      outcome: 'conflict',
+      conflict: { code: 'invalid_transition' },
+    });
+    expect(await waitingIds()).toEqual(before);
+    const gone = cmd(w, 'no_show', { appointmentId: id('c'), arrived: true });
+    expect((await send(gone)).outcome).toBe('applied');
+    expect((await detail(w.world.app, w.owner, id('c'))).status).toBe('no_show');
+    expect((await send(cmd(w, 'undo_no_show', { appointmentId: id('c') }))).outcome).toBe(
+      'applied',
+    );
+    expect(await waitingIds()).toEqual(before);
+  });
+
   it('puts an emergency first and moves a patient by hand against the server’s order', async () => {
     const emergency = cmd(w, 'emergency', { appointmentId: id('b'), reason: 'pain' });
     expect((await send(emergency)).outcome).toBe('applied');

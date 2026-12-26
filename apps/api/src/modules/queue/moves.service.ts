@@ -139,7 +139,7 @@ export class QueueMovesService {
         // The occurrence before the booking, as every queue write locks them (A-05-04 review B1).
         await lockOccurrence(tx, due.occurrence.queueId);
         const row = await lockDue(tx, due.id);
-        if (row?.status !== 'booked' && row?.status !== 'confirmed') continue;
+        if (row?.status !== due.status) continue;
         await this.#write(tx, actor, row, 'no_show', due.occurrence);
       }
     });

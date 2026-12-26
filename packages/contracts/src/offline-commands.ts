@@ -110,7 +110,15 @@ export const OfflineArrivePayload = z
   })
   .meta({ id: 'OfflineArrivePayload' });
 
-/** A move on one appointment (no-show, call, back to waiting, reopen). */
+/**
+ * «لم يحضر» offline. `arrived`: the device showed the patient waiting (they checked in and left);
+ * without it, a patient the server has as arrived stays there (conflict `invalid_transition`).
+ */
+export const OfflineNoShowPayload = z
+  .strictObject({ appointmentId: z.uuid(), arrived: z.literal(true).optional() })
+  .meta({ id: 'OfflineNoShowPayload' });
+
+/** A move on one appointment (call, back to waiting, reopen). */
 export const OfflineEntryPayload = z
   .strictObject({ appointmentId: z.uuid() })
   .meta({ id: 'OfflineEntryPayload' });
@@ -173,7 +181,7 @@ const PAYLOADS = {
   add_walk_in: OfflineAddWalkInPayload,
   arrive: OfflineArrivePayload,
   undo_no_show: OfflineArrivePayload,
-  no_show: OfflineEntryPayload,
+  no_show: OfflineNoShowPayload,
   next: OfflineNextPayload,
   recall: OfflineQueuePayload,
   call: OfflineEntryPayload,
@@ -213,6 +221,7 @@ export const OfflineCommandPayload = z
     afterAppointmentId: z.uuid().optional(),
     minutes: z.int().optional(),
     started: z.literal(true).optional(),
+    arrived: z.literal(true).optional(),
     roomId: z.uuid().nullable().optional(),
     ...OFFLINE_BILLING_PAYLOAD_FIELDS,
   })

@@ -70,7 +70,8 @@ describe('arrival «حضر»', () => {
     const d = AppointmentDetail.parse(await detail(w.world.app, w.desk.cookie, first.id));
     expect(d.status).toBe('waiting');
     expect(d.queue).toMatchObject({ number: 1, arrivedAt: a.entry.arrivedAt, ahead: 1 });
-    expect(d.allowed).toMatchObject({ arrive: false, noShow: false });
+    // A patient who left before the turn may be marked (criterion 2).
+    expect(d.allowed).toMatchObject({ arrive: false, noShow: true });
     expect(d.dayRefusal).toBeNull();
   });
 
