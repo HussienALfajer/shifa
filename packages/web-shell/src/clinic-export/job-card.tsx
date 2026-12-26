@@ -23,7 +23,7 @@ import { countText } from '../reporting/format.ts';
 import { useOnce } from '../reporting/statements/dialog.tsx';
 import { deleteExport, type ExportJob, type RestartProblem, restartExport } from './data.ts';
 import { PartList, Progress } from './parts.tsx';
-import { passwordProblem } from './password.ts';
+import { passwordProblem, saidAtOnce } from './password.ts';
 import { passwordWords } from './start-dialog.tsx';
 import { type ExportText, sizeText, useExportText, whenText } from './text.ts';
 
@@ -120,6 +120,7 @@ const RESTART: Record<RestartProblem, ClinicExportKey> = {
   late: 'stoppedLate',
   running: 'restartRunning',
   forbidden: 'restartForbidden',
+  easy: 'passwordEasyServer',
   refused: 'restartFailed',
 };
 
@@ -140,7 +141,7 @@ function Restart({
   const [left, setLeft] = useState(false);
   const [problem, setProblem] = useState<RestartProblem | null>(null);
   const wrong = passwordProblem(password);
-  const said = password !== '' && wrong !== null && (left || wrong !== 'short') ? wrong : null;
+  const said = password !== '' && wrong !== null && (left || saidAtOnce(wrong)) ? wrong : null;
   const restart = () =>
     once(async () => {
       setProblem(null);

@@ -18,9 +18,10 @@ export type IdleState =
   | { kind: 'warning'; secondsLeft: number }
   | { kind: 'expired' };
 
-/** What tabs tell each other (BroadcastChannel). */
+/** What tabs tell each other (BroadcastChannel): the limits of the session it names, no other's. */
 export interface IdleMessage extends SessionExpiry {
   type: 'session';
+  sessionId: string;
 }
 
 /** Another tab's message, checked: the channel carries whatever a tab of this origin posts. */
@@ -29,6 +30,7 @@ export function isIdleMessage(value: unknown): value is IdleMessage {
   const m = value as Record<string, unknown>;
   return (
     m['type'] === 'session' &&
+    typeof m['sessionId'] === 'string' &&
     Number.isFinite(m['idleExpiresAt']) &&
     Number.isFinite(m['absoluteExpiresAt'])
   );
@@ -43,6 +45,8 @@ export function idleState(expiry: SessionExpiry, now: number): IdleState {
 }
 
 export interface IdleTrackerOptions {
+  /** The session these limits are of. */
+  sessionId: string;
   expiry: SessionExpiry;
   now: () => number;
   /** Asks the server again; the new limits, or null when the session is gone. */
@@ -63,7 +67,7 @@ export interface IdleTracker {
   tick(): void;
   /** True once a refresh found no session: the 401 rule, not the idle timer, ends the page. */
   gone(): boolean;
-  /** Another tab refreshed: only a later idle limit is taken. */
+  /** Another tab refreshed this same session: only a later idle limit is taken. */
   receive(message: unknown): void;
   /** A newer server answer for this session (a switch's re-read): its idle limit, as it is. */
   answer(expiry: SessionExpiry): void;
@@ -99,6 +103,10 @@ export function createIdleTracker(options: IdleTrackerOptions): IdleTracker {
     return true;
   };
 
+  const tell = () => {
+    options.post({ type: 'session', sessionId: options.sessionId, ...current });
+  };
+
   const refresh = () => {
     const now = options.now();
     if (ended || now - lastRefresh < REFRESH_EVERY_MS) return;
@@ -110,7 +118,7 @@ export function createIdleTracker(options: IdleTrackerOptions): IdleTracker {
           ended = true;
           return;
         }
-        if (adopt(next.idleExpiresAt)) options.post({ type: 'session', ...current });
+        if (adopt(next.idleExpiresAt)) tell();
       },
       // A failed refresh changes nothing: the limits stay, the next activity asks again.
       () => {
@@ -131,7 +139,9 @@ export function createIdleTracker(options: IdleTrackerOptions): IdleTracker {
     },
     gone: () => ended,
     receive(message) {
-      if (isIdleMessage(message)) take(message.idleExpiresAt);
+      if (isIdleMessage(message) && message.sessionId === options.sessionId) {
+        take(message.idleExpiresAt);
+      }
     },
     answer(expiry) {
       if (!ended) adopt(expiry.idleExpiresAt);
@@ -145,7 +155,7 @@ export function createIdleTracker(options: IdleTrackerOptions): IdleTracker {
           ended = true;
           return false;
         }
-        if (adopt(next.idleExpiresAt)) options.post({ type: 'session', ...current });
+        if (adopt(next.idleExpiresAt)) tell();
         return true;
       } catch (error) {
         lastRefresh = Number.NEGATIVE_INFINITY;

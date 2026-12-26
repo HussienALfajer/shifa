@@ -155,7 +155,7 @@ export class PatientSignIns {
         });
       }
       if (!(await this.#use(tx, proof))) return null;
-      return this.#open(tx, { ...own, account, requestId: device.requestId });
+      return this.#open(tx, { ...own, account, device });
     });
     // Another read of this device used it a moment ago.
     return opened ? this.#told(opened) : this.#over(proof, signIn);
@@ -188,9 +188,9 @@ export class PatientSignIns {
           { actorId: null, targetId: account.id, requestId },
           tx,
         );
-        return this.#open(tx, { ...own, account: null, before: account, requestId });
+        return this.#open(tx, { ...own, account: null, before: account, device });
       }
-      return this.#open(tx, { ...own, account, requestId });
+      return this.#open(tx, { ...own, account, device });
     });
     if (answer === null) throw expired();
     // Thrown after the commit: the miss is counted.
@@ -288,10 +288,11 @@ export class PatientSignIns {
       account: AccountRow | null;
       /** Of a number new to its holder: the account that had it. */
       before?: AccountRow;
-      requestId: string;
+      device: SignInDevice;
     },
   ): Promise<SignInStep> {
-    const { proof, signIn, account, before, requestId } = of;
+    const { proof, signIn, account, before, device } = of;
+    const { requestId } = device;
     const now = this.clock.now();
     let accountId = account?.id;
     if (account) await forgetMisses(tx, account);
@@ -311,6 +312,9 @@ export class PatientSignIns {
       .insert(patientConsent)
       .values({ accountId, version: signIn.privacyVersion, at: now })
       .onConflictDoNothing();
+    if (signIn.client === 'web') {
+      await this.sessions.endReplaced(tx, device.session, accountId, requestId);
+    }
     const { id, cookie, token } = await this.sessions.open(tx, accountId, {
       client: signIn.client,
       model: signIn.deviceModel,

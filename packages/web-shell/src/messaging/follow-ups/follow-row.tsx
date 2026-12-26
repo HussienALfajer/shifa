@@ -76,7 +76,7 @@ export function FollowRow({
         </b>
         <span>{dayLeft(text, item.date, dayIn(now, zone))}</span>
       </div>
-      <div className="flex min-w-0 flex-1 basis-(--shifa-width-40) flex-col gap-1">
+      <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
         <strong id={nameId} className="text-data leading-body font-semibold break-words">
           {name}
         </strong>

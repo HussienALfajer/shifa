@@ -127,6 +127,40 @@ export const ClinicExportPage = z
   .meta({ id: 'ClinicExportPage' });
 export type ClinicExportPage = z.infer<typeof ClinicExportPage>;
 
+/** What a hand runs along on a keyboard, and the words a guesser tries first. */
+const RUNS =
+  '01234567890 abcdefghijklmnopqrstuvwxyz qwertyuiop asdfghjkl zxcvbnm 1q2w3e4r5t6y7u8i9o0p q1w2e3r4t5y6u7i8o9p0 1qaz2wsx3edc4rfv5tgb6yhn7ujm';
+const GUESSED = /password|passw0rd|admin|welcome|letmein|iloveyou|shifa/g;
+
+/** A number people put after a name: up to four digits, a date with its year, or a keyboard run. */
+function commonEnding(digits: string): boolean {
+  if (/^(\d{1,4}|(19|20)\d{2}\d{0,4}|\d{0,4}(19|20)\d{2})$/.test(digits)) return true;
+  return Array.from(digits.slice(1)).every((sign, i) => {
+    const before = digits.charAt(i);
+    return before === sign || RUNS.includes(before + sign) || RUNS.includes(sign + before);
+  });
+}
+
+/**
+ * A guess at the archive is cheap and nobody counts them (1,000 rounds, on the guesser's machine), so
+ * length alone protects nothing: numbers alone, or fewer than six different signs once a common
+ * number at the end, the repeats, the keyboard runs and the best-known words are left out, is easy.
+ * The server refuses its list of common passwords too.
+ */
+export function easyArchivePassword(password: string): boolean {
+  if (!/[a-z]/i.test(password)) return true;
+  const words = password
+    .toLowerCase()
+    .replace(/[^a-z0-9]?(\d+)$/, (end, digits: string) => (commonEnding(digits) ? '' : end));
+  const rest = Array.from(words.replace(GUESSED, ''));
+  const own = rest.filter((sign, i) => {
+    const before = rest[i - 1];
+    if (before === undefined) return true;
+    return before !== sign && !RUNS.includes(before + sign) && !RUNS.includes(sign + before);
+  });
+  return new Set(own).size < 6;
+}
+
 export const ArchivePassword = z
   .string()
   .max(CLINIC_EXPORT_RULES.passwordMax)
@@ -134,6 +168,10 @@ export const ArchivePassword = z
     params: { reason: 'archive_password_short' },
   })
   .refine((p) => /^[\x20-\x7e]*$/.test(p), { params: { reason: 'archive_password_letters' } })
+  // A short one, or one of other letters, is told that alone.
+  .refine((p) => !/^[\x20-\x7e]{12,}$/.test(p) || !easyArchivePassword(p), {
+    params: { reason: 'archive_password_easy' },
+  })
   .meta({ id: 'ArchivePassword' });
 
 export const ClinicExportStart = z

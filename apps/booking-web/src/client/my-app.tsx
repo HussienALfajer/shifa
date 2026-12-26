@@ -44,6 +44,19 @@ function useRoute(): { id: string | null; moves: boolean } {
 export interface Listed {
   list: MyAppointmentList;
   at: Date;
+  account: string;
+}
+
+/** Which account a session is of: two phones may look the same once masked. */
+const accountOf = ({ phoneMasked, persons }: PatientSession) =>
+  [phoneMasked, ...persons.map((p) => p.id).sort()].join(' ');
+
+/** The first page read again, with the older ones that were read after it. */
+function withOlder(fresh: MyAppointmentList, before: MyAppointmentList): MyAppointmentList {
+  const read = new Set([...fresh.upcoming, ...fresh.past].map((a) => a.id));
+  const older = before.past.filter((a) => !read.has(a.id));
+  if (older.length === 0) return fresh;
+  return { ...fresh, past: [...fresh.past, ...older], nextCursor: before.nextCursor };
 }
 
 export function MyApp({ home }: { home: Home }) {
@@ -61,10 +74,16 @@ export function MyApp({ home }: { home: Home }) {
   const { id, moves } = useRoute();
   const online = useOnline();
 
-  const readList = async () => {
+  const readList = async (account: string) => {
     const answer = await call<MyAppointmentList>('GET', '/patient/appointments');
-    if (answer.kind === 'ok') setListed({ list: answer.data, at: now() });
-    else if (answer.kind === 'refused' && answer.status === 401) signedOut();
+    if (answer.kind === 'ok') {
+      const fresh = answer.data;
+      setListed((old) => ({
+        list: old?.account === account ? withOlder(fresh, old.list) : fresh,
+        at: now(),
+        account,
+      }));
+    } else if (answer.kind === 'refused' && answer.status === 401) signedOut();
     else setFailed(true);
   };
   const open = async (): Promise<boolean> => {
@@ -79,11 +98,15 @@ export function MyApp({ home }: { home: Home }) {
       return false;
     }
     keepSignIn(null);
-    if (session?.phoneMasked !== answer.data.phoneMasked) setListed(null);
+    const account = accountOf(answer.data);
+    if (!session || accountOf(session) !== account) {
+      setListed(null);
+      setMovedFrom(null);
+    }
     setSession(answer.data);
     // Nothing else of an account being deleted answers.
     if (answer.data.deletesOn !== null) return true;
-    await readList();
+    await readList(account);
     return true;
   };
   const started = useRef(false);
@@ -103,8 +126,11 @@ export function MyApp({ home }: { home: Home }) {
       back();
     };
     document.addEventListener('visibilitychange', seen);
+    // Two windows side by side are never hidden.
+    window.addEventListener('focus', seen);
     return () => {
       document.removeEventListener('visibilitychange', seen);
+      window.removeEventListener('focus', seen);
     };
   }, []);
 
@@ -123,7 +149,17 @@ export function MyApp({ home }: { home: Home }) {
   const changed = (next: MyAppointment, from?: string) => {
     setMovedFrom(from === undefined ? null : { id: next.id, startsAt: from });
     freshen(next);
-    void readList();
+    if (session) void readList(accountOf(session));
+  };
+  /** Only onto the list it was asked for: not another account's, nor one read further since. */
+  const addOlder = (asked: Listed, page: MyAppointmentList) => {
+    setListed((old) => {
+      if (old?.account !== asked.account || old.list.nextCursor !== asked.list.nextCursor) {
+        return old;
+      }
+      const past = [...old.list.past, ...page.past];
+      return { ...old, list: { ...old.list, past, nextCursor: page.nextCursor } };
+    });
   };
 
   if (failed && listed === null) {
@@ -165,8 +201,8 @@ export function MyApp({ home }: { home: Home }) {
           home={home}
           session={session}
           listed={listed}
-          onMore={(more) => {
-            setListed({ ...listed, list: more });
+          onMore={(page) => {
+            addOlder(listed, page);
           }}
           onSignOut={signOut}
         />

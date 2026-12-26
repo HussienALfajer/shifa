@@ -67,8 +67,8 @@ export const startOf = (w: TeamWorld, owner: Owner, body: Record<string, unknown
     },
     owner.cookie,
   );
-export const restartOf = (w: TeamWorld, owner: Owner, id: string) =>
-  post(w.app, `/clinic/exports/${id}/restart`, { archivePassword: ARCHIVE }, owner.cookie);
+export const restartOf = (w: TeamWorld, owner: Owner, id: string, archivePassword = ARCHIVE) =>
+  post(w.app, `/clinic/exports/${id}/restart`, { archivePassword }, owner.cookie);
 export const statusOf = (w: TeamWorld, cookie: string, id: string) =>
   get(w.app, `/clinic/exports/${id}`, cookie);
 export const removeOf = (w: TeamWorld, cookie: string, id: string) =>

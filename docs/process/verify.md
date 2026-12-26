@@ -1,7 +1,7 @@
 # How `verify` works
 
 Status: Living · Last updated: 2026-12-26 · Owner: product owner
-Sources: ADR-0033, ADR-0055, ADR-0066, OD-30 to OD-34, OD-195, [workflow §5](development-workflow.md#5-verification)
+Sources: ADR-0033, ADR-0055, ADR-0066, ADR-0068, OD-30 to OD-34, OD-195, [workflow §5](development-workflow.md#5-verification)
 
 Purpose: the internals of `pnpm verify`, for work on the checks themselves or when one behaves oddly. When to run what is in the workflow, §5.
 
@@ -11,7 +11,7 @@ Purpose: the internals of `pnpm verify`, for work on the checks themselves or wh
 |---|---|---|
 | `pnpm verify` (fast) | Repository checks, drift, and typecheck, lint and tests of the packages affected since main; no build, no browser | Before a PR; the Stop hook |
 | `pnpm verify:e2e` | Fast, plus the journeys when `e2e/` or something it depends on changed | When a journey changes |
-| `pnpm verify:full` | Every step, no Turborepo cache | CI on every PR and push to main, as parallel jobs |
+| `pnpm verify:full` | Every step, no Turborepo cache | CI on every PR, on a push to main that its PR did not prove, and at night, as parallel jobs ([what runs when](ci.md)) |
 | `node scripts/verify.mjs docs` | Repository checks only (format, instruction sizes, protected files, root lint, script tests, file length) | CI on a PR or a push to main that changes only `docs/`; documents that code reads (`scripts/lib/doc-inputs.mjs`) count as code |
 
 - Each prints a short summary; full logs are in `.verify/logs/`. One run at a time: a lock refuses the second.
@@ -19,7 +19,7 @@ Purpose: the internals of `pnpm verify`, for work on the checks themselves or wh
 - **Steps** run in parallel unless they share a resource; `scripts/lib/verify-steps.mjs` says which waits for which and why. Times overlap, so they do not add up.
 - **Green tree:** an all-green fast or full run records the tree (`scripts/lib/green-tree.mjs`), and the Stop hook skips a tree that already passed. The slice's bookkeeping is left out of the record.
 - **Fast leaves out** the script tests that start containers, unless a file they cover changed (`scripts/lib/script-tests.mjs`, OD-32), and tests too slow for the inner loop (`SHIFA_SKIP_SLOW_TESTS=1`).
-- **CI** splits full into the parts of `scripts/lib/verify-steps.mjs` (OD-34, OD-195): the API tests in three shards, the web shell in two, the journeys in eight, each with its own backend (ADR-0066). The required check `verify (full)` passes only when every part did. No job restores a Turborepo cache.
+- **CI** splits full into the parts of `scripts/lib/verify-steps.mjs` (OD-34, OD-195): the API tests in five shards dealt by time, the web shell in two, the journeys in eight, each with its own backend (ADR-0066, ADR-0068). `ui` runs the component tests, `ui-shots` the screenshots. The required check `verify (full)` passes only when every part did. No job restores a Turborepo cache.
 
 ## Protected files
 

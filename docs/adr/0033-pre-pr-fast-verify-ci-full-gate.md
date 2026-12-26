@@ -1,6 +1,6 @@
 # ADR-0033: Before a PR, fast `verify` locally; CI is the full gate
 
-Status: Accepted (owner, 2026-11-16) · Date: 2026-11-16 · Deciders: product owner (with Claude) · Amends: the "Checks" step of root `CLAUDE.md` "Finishing a task" and the Verify step and definition of done in [development workflow](../process/development-workflow.md) §3–§4
+Status: Accepted (owner, 2026-11-16) · Amended by ADR-0068 · Date: 2026-11-16 · Deciders: product owner (with Claude) · Amends: the "Checks" step of root `CLAUDE.md` "Finishing a task" and the Verify step and definition of done in [development workflow](../process/development-workflow.md) §3–§4
 
 ## Context
 Root `CLAUDE.md` asked for `pnpm verify:full` green on the final tree before every PR, and CI then ran the same full `verify` again as the required `verify (full)` check, which blocks the merge (branch protection, ADR-0028 auto-merge). The owner found that checks after a task took longer than the task. Phases 1–3 of the speed-up (#46, #47, #48–#51) cut local `verify full` from about 2.5–3 min to about 65–70 s and split CI into parallel jobs, but a local full run still repeats, on one machine, work that CI repeats anyway on every pull request; and inside a sandboxed WSL2 session the Docker-backed half cannot run at all (OD-24).

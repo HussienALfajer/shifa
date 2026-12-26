@@ -81,6 +81,8 @@ function picturesReady(doc: Document, ms: number): Promise<unknown> {
 export interface PrintOptions {
   /** Prints the page's window; `win.print()` by default (tests pass their own). */
   print?: (win: Window) => void;
+  /** Asked once the page is laid out, which takes a moment: false when who asked has left. */
+  stillHere?: () => boolean;
 }
 
 export interface PrintDocument {
@@ -97,13 +99,14 @@ export interface PrintDocument {
   frameWidth?: string;
 }
 
-/** Prints one document from its own page; resolves when printing returned. */
+/** Prints one document from its own page; resolves when printing returned, or who asked has left. */
 export async function printPage(
   { title, node, slot, minMm, css, frameWidth = '120mm' }: PrintDocument,
   {
     print = (win) => {
       win.print();
     },
+    stillHere = () => true,
   }: PrintOptions = {},
 ): Promise<void> {
   const frame = document.createElement('iframe');
@@ -152,6 +155,7 @@ export async function printPage(
       const page = doc.createElement('style');
       page.textContent = css(length);
       doc.head.append(page);
+      if (!stillHere()) return;
       win.focus();
       print(win);
     } finally {

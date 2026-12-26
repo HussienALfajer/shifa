@@ -56,6 +56,7 @@ describe('trailing refresh and a session found gone', () => {
     let refreshes = 0;
     let answer: SessionExpiry | null = expiry;
     const tracker = createIdleTracker({
+      sessionId: 'mine',
       expiry,
       now: () => clock.now,
       refresh: () => {

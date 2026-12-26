@@ -36,6 +36,12 @@
   --container-message-row: 640px;
 }
 
+/* How tall a centred modal may grow (Dialog, AlertDialog): the screen less the 16 px its `inset-4`
+ * keeps at the top and the bottom; `max-h-full` is the whole screen, the inset ignored. */
+@utility max-h-room {
+  max-height: calc(100% - var(--shifa-space-4) * 2);
+}
+
 /* CalendarGrid's blocks (A-04-01) draw their type and «إضافي» mark from data attributes. A
  * block's name says time, name, type and mark in order; axe (WCAG 2.5.3) wants the words seen to
  * run in that order too, and its icon-ligature check drops Arabic words at random, so the block

@@ -148,10 +148,15 @@ export function moveKind(
   }
 }
 
+/** The figure and its currency inside `moveAmount`'s words; null when the API leaves it out. */
+export function moveFigure(text: BillingText, m: SessionMovement): string | null {
+  return m.amount === undefined ? null : amountText(text, positive(m.amount));
+}
+
 /** A movement's amount; «يظهر بعد العدّ» when the API leaves it out (blind, OD-197). */
 export function moveAmount(text: BillingText, m: SessionMovement): string {
-  if (m.amount === undefined) return text('drawerAfterCount');
-  const amount = amountText(text, positive(m.amount));
+  const amount = moveFigure(text, m);
+  if (m.amount === undefined || amount === null) return text('drawerAfterCount');
   const words =
     m.kind === 'sale'
       ? text('moveTaken', { amount })

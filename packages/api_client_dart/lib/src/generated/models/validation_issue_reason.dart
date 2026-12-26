@@ -268,6 +268,8 @@ enum ValidationIssueReason {
   archivePasswordShort('archive_password_short'),
   @JsonValue('archive_password_letters')
   archivePasswordLetters('archive_password_letters'),
+  @JsonValue('archive_password_easy')
+  archivePasswordEasy('archive_password_easy'),
   @JsonValue('placeholder_missing')
   placeholderMissing('placeholder_missing'),
   @JsonValue('link_not_allowed')

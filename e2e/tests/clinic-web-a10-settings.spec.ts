@@ -253,7 +253,9 @@ test('(5) a call stands in the log with what became of it; the doctor sees their
   }
   await doctor.goto(`${urls().clinic}/queue/mine`);
   await doctor.getByRole('button', { name: /^التالي: / }).click();
-  await expect(doctor.getByText(/^نُودي الرقم /)).toBeVisible();
+  // The Toast itself: for a moment its screen-reader copy, outside this region, holds the same words.
+  const toasts = doctor.getByRole('region', { name: 'الإشعارات', exact: true });
+  await expect(toasts.getByText(/^نُودي الرقم /)).toBeVisible();
 
   await owner.goto(`${urls().clinic}/queue`);
   await owner.getByRole('link', { name: 'سجل النداءات' }).click();

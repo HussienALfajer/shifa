@@ -16,14 +16,9 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..');
 export const UI_ROOT = join(REPO_ROOT, 'packages', 'ui');
 /** App code: raw buttons are refused here (slice A-01-06). */
 export const APPS_ROOT = join(REPO_ROOT, 'apps');
-const TAILWIND_THEME = join(
-  REPO_ROOT,
-  'packages',
-  'tokens',
-  'generated',
-  'css',
-  'tailwind-theme.css',
-);
+const GENERATED_CSS = join(REPO_ROOT, 'packages', 'tokens', 'generated', 'css');
+const TAILWIND_THEME = join(GENERATED_CSS, 'tailwind-theme.css');
+const TOKENS_CSS = join(GENERATED_CSS, 'tokens.css');
 
 /**
  * The spacing steps the token theme offers, as Tailwind names them (`4`, `0.5`): read from the
@@ -37,11 +32,23 @@ export function spacingSteps() {
   );
 }
 
+/**
+ * The custom properties the tokens define (`--shifa-size-dialog`), from the generated stylesheet.
+ * @returns {Set<string>}
+ */
+export function tokenNames() {
+  const css = readFileSync(TOKENS_CSS, 'utf8');
+  return new Set([...css.matchAll(/^\s*(--shifa-[\w-]+):/gm)].map((m) => m[1] ?? ''));
+}
+
 /** The UI rules of spec 0.4 criterion 6, for every file (ADR-0039, design-system.md). */
 export function uiRules() {
   return {
     'shifa/no-physical-direction': 'error',
-    'shifa/no-hardcoded-design-values': ['error', { spacing: [...spacingSteps()] }],
+    'shifa/no-hardcoded-design-values': [
+      'error',
+      { spacing: [...spacingSteps()], tokens: [...tokenNames()] },
+    ],
     'shifa/ui-sdk-only-in-ui': ['error', { uiRoot: UI_ROOT }],
     'shifa/no-ui-sdk-agent': 'error',
     'shifa/no-raw-button': ['error', { appsRoot: APPS_ROOT }],

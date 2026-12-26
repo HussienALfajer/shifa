@@ -1,6 +1,7 @@
 import { dbTestProject } from '@shifa/db/vitest.db.config';
 import { defineConfig } from 'vitest/config';
 import { TEST_LIMITS } from '../../tooling/vitest/limits.ts';
+import { BalancedSequencer } from './vitest.sequencer.ts';
 
 // Tests that never reach PostgreSQL run without Docker; the rest use the @shifa/db harness.
 const unit = [
@@ -19,6 +20,7 @@ const unit = [
   'test/access/principal.test.ts',
   'test/access/test-support.test.ts',
   'test/architecture/module-imports.test.ts',
+  'test/architecture/shards.test.ts',
   'test/contract/contract-check.test.ts',
   'test/contract/binary.test.ts',
   'test/contract/validation.test.ts',
@@ -115,6 +117,15 @@ const telemetry = [
   'test/telemetry/ticket-redaction.test.ts',
   // A-09-02: phone numbers, messages, codes, QR values and the gateway's keys.
   'test/telemetry/messaging-leak.test.ts',
+  // Setup links, second factors, team corrections, bookings, the calendar, custom field values and
+  // a visit's summary, with query spans recorded: a leak test always belongs in this list.
+  'test/telemetry/mfa-link-leak.test.ts',
+  'test/telemetry/team-corrections-leak.test.ts',
+  'test/telemetry/appointments-leak.test.ts',
+  'test/telemetry/appointments-lifecycle-leak.test.ts',
+  'test/telemetry/calendar-leak.test.ts',
+  'test/telemetry/field-values-leak.test.ts',
+  'test/telemetry/release-leak.test.ts',
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on
@@ -135,7 +146,8 @@ const withIdentityTimeout = (project: ReturnType<typeof dbTestProject>) =>
 // 70 s of one worker and load on the shared database) and also asserts no cross-clinic hit at
 // that size. Only `verify fast` sets SHIFA_SKIP_SLOW_TESTS=1 (OD-195); every other run, CI's api
 // parts and a plain `vitest run` included, keeps it, so the gate fails closed. A-12 criterion 7
-// writes a year of 45,000 visits the same way.
+// writes a year of 45,000 visits the same way. Their speed targets are a switch of their own
+// (test/speed-limits.ts): the pull-request gate checks the answers, the nightly run the times too.
 const slow = ['test/patients/search-bench.test.ts', 'test/reports/year-speed.test.ts'];
 const skipSlow = process.env['SHIFA_SKIP_SLOW_TESTS'] === '1';
 const db = withIdentityTimeout(
@@ -147,6 +159,7 @@ const telemetryProject = withIdentityTimeout(
 
 export default defineConfig({
   test: {
+    sequence: { sequencer: BalancedSequencer },
     projects: [
       { test: { ...TEST_LIMITS, name: 'unit', include: unit } },
       db,

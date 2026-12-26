@@ -41,15 +41,16 @@ afterAll(async () => {
   await w.day.world.app.app.close();
 });
 
-const mine = async () => {
+const myDrawer = async () => {
   const res = await get(
     w.day.world.app,
     `/billing/sessions/mine?branchId=${w.branchId}`,
     w.desk.cookie,
   );
   if (res.statusCode !== 200) throw new Error(`mine: ${res.body}`);
-  return MySession.parse(res.json()).session;
+  return MySession.parse(res.json());
 };
+const mine = async () => (await myDrawer()).session;
 
 const rateIdOf = async (currency: string) =>
   (await ratesNowOf(w)).rates.find((r) => r.currency === currency)?.current?.id ?? null;
@@ -172,6 +173,9 @@ describe('POST /billing/payments: the spec’s 400 USD story (criteria 15, 16, 3
       ['sale', 'USD', 16200n, false],
     ]);
     expect(moves.every((m) => m.sessionId === w.session.id)).toBe(true);
+    // «الحركات» names the receipt by its number, never by its id.
+    const listed = (await myDrawer()).movements.filter((m) => moves.some((x) => x.id === m.id));
+    expect(listed.map((m) => m.ref)).toEqual([numberOf(1), numberOf(1), numberOf(1)]);
     const stored = await linesOfReceipt(receipt.id);
     expect(stored.map((l) => l.position)).toEqual([0, 1, 2, 3, 4]);
     // The session counts the receipt and adds the rounding in the base currency.

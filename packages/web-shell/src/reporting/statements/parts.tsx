@@ -69,7 +69,7 @@ export function StatementRow({
         )}
       </div>
       {children}
-      <div className="flex min-w-0 basis-(--shifa-width-40) flex-col items-start gap-1">
+      <div className="flex min-w-0 basis-(--shifa-width-37-5) flex-col items-start gap-1">
         <StateBadge look={look} />
         {note !== undefined && (
           <span className="text-caption leading-body text-text-muted tabular-nums">{note}</span>

@@ -4,21 +4,31 @@
 import { Button, Callout } from '@shifa/ui';
 import { useText } from '../text.ts';
 
-export function LoadFailed({ retry }: { retry: () => unknown }) {
+export function LoadFailed({
+  retry,
+  title,
+  children,
+}: {
+  retry: () => unknown;
+  /** What could not be read, where only a part of the page did not come. */
+  title?: string;
+  /** What can be done meanwhile. */
+  children?: string;
+}) {
   const text = useText();
   return (
     <Callout
       data-testid="load-failed"
       tone="danger"
       icon="wifi-slash"
-      title={text('loadFailedTitle')}
+      title={title ?? text('loadFailedTitle')}
       action={
         <Button size="sm" variant="secondary" onClick={() => void retry()}>
           {text('retry')}
         </Button>
       }
     >
-      {text('loadFailedText')}
+      {children ?? text('loadFailedText')}
     </Callout>
   );
 }

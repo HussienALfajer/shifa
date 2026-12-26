@@ -20,6 +20,7 @@ import {
   session,
 } from './a06-drawer-support.ts';
 import {
+  ACCOUNTANT,
   at,
   billingApi,
   bodiesOf,
@@ -132,6 +133,9 @@ describe('open, blind before the count (OD-197)', () => {
     expect(list[3]).toContain('مصروف · قرطاسية');
     expect(list[3]).toContain('1,500.00 ل.س');
     expect(list[4]).toContain('إلى الخزنة');
+    // «الرقم»: the receipt's number, and «—» where there is no receipt.
+    const refs = rows(root).map((r) => r.querySelectorAll('td')[2]?.textContent);
+    expect(refs).toEqual(['2026-000185', '2026-000185', '2026-000177', '—', '—']);
   });
 
   it('records an expense with its currency, category and note, without a photo', async () => {
@@ -384,7 +388,7 @@ describe('after the count', () => {
     api.answers['/api/billing/sessions'] = () => json(201, session({ id: SESSION_ID }));
     const root = await openPage(api, DRAWER);
     const subtitle = root.querySelector('h1')?.nextElementSibling?.textContent ?? '';
-    expect(subtitle).toContain('08:32 حتى 17:52');
+    expect(subtitle).toContain(`08:32 حتى 17:52 · الموافقة: ${ACCOUNTANT}`);
     expect(root.textContent).toContain('مغلق');
     expect(hasButton(root, 'طباعة تقرير Z')).toBe(true);
     expect(hasButton(root, 'تقرير Z بحجم A4')).toBe(true);

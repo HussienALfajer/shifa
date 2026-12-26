@@ -36,6 +36,7 @@ describe('cn', () => {
     expect(cn('bg-bg-surface', 'bg-brand-primary')).toBe('bg-brand-primary');
     expect(cn('rounded-md', 'rounded-control')).toBe('rounded-control');
     expect(cn('shadow-card', 'shadow-focus')).toBe('shadow-focus');
+    expect(cn('max-h-room', 'max-h-none')).toBe('max-h-none');
   });
 
   it('drops falsy parts', () => {

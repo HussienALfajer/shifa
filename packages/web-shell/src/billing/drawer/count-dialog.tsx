@@ -109,7 +109,7 @@ export function CountDialog({
             time: timeIn(result.countedAt ?? new Date().toISOString(), context.timeZone),
           })}
           closeLabel={text('drawerDialogClose')}
-          className="w-(--shifa-size-command-wide)"
+          className="w-(--shifa-size-command)"
         >
           <div className="flex flex-col gap-4">
             {result.state === 'awaiting_approval' ? (
@@ -128,7 +128,7 @@ export function CountDialog({
                 {text('resultClosedText')}
               </Callout>
             )}
-            <CurrencyCards list={result.perCurrency} />
+            <CurrencyCards list={result.perCurrency} inDialog />
             <DialogActions>
               <Button variant="primary" onClick={close}>
                 {text('resultDone')}
@@ -151,7 +151,7 @@ export function CountDialog({
         title={text('countTitle')}
         description={text('countSub')}
         closeLabel={text('drawerDialogClose')}
-        className="w-(--shifa-size-command-wide)"
+        className="w-(--shifa-size-command)"
       >
         <div className="flex flex-col gap-4">
           <Callout tone="info" title={text('countHintTitle')}>
@@ -165,6 +165,7 @@ export function CountDialog({
                 key={c}
                 label={text(CURRENCY_NAME[c])}
                 unit={text(CURRENCY_SYMBOL[c])}
+                steppers={false}
                 min={0}
                 disabled={byNotes(c)}
                 hint={byNotes(c) ? text('countFromNotes') : undefined}

@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · Prints of papers and tickets check who asked before the layout, not after it, so a patient's paper can open after a switch or sign-out. Pass stillHere to printHtml in clinical/papers and give printPage the same. · **now** · A-12-05
 - **medium** · A PDF in a patient's file opens in the browser's own reader: a link inside it can take the app's tab to another site (the browser asks first), and phones without a reader need a separate window. Use pdf.js without links. · When the file viewer is next touched, or a clinic reports it · A-07-14
 - **medium** · An allergy recorded on another device does not reach an open prescription until its next save: writes to the history send no signal. · When history.service.ts or the visit signals are next touched · A-08-06
 - **medium** · owner question · Signing out offline with unsent notes puts «احذف واخرج» first and shows a disabled main button; «اخرج وأبقِها على الجهاز» is secondary. Draw it again with keeping as the main action. · When the sign-out question is next drawn · A-08-08

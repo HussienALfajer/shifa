@@ -95,8 +95,11 @@ async function withinCap(p: Place, shift: ResolvedShift, lock = true): Promise<v
  *
  * Whoever frees a time and then writes another (a move that ends the move asked for) takes the
  * turns of both before the first of the two writes: a booking that has the turn and reads the row
- * being freed waits for its transaction. The order is always the account, the appointment's row,
- * the online holds, then the turn: doctors before rooms, each in the order of their ids.
+ * being freed waits for its transaction. The order is the account, the appointment's row, the online
+ * holds, then the turn: doctors before rooms, each in the order of their ids, within one call only.
+ * A move that ends the move asked for calls twice: it holds the asked room's turn
+ * (`turnToEndMove`) before it takes the new room's in `placeSlot`. Two such moves with their rooms
+ * crossed can wait for each other: the database ends one, and `withDeadlockRetry` runs it again.
  */
 export async function takeTurns(
   tx: Tx,

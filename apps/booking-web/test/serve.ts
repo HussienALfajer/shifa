@@ -1,8 +1,8 @@
 // The site as its image runs it: built once for all test files (`build.ts`), one server per file.
 import { spawn } from 'node:child_process';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { freePort } from '../../../tooling/vitest/free-port.ts';
 
 const APP = join(import.meta.dirname, '..');
 const DIST = '.next/test';
@@ -13,17 +13,6 @@ export const run = (script: string, env: Record<string, string> = {}) =>
     cwd: APP,
     env: { ...process.env, SHIFA_SITE_DIST: DIST, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
-const freePort = () =>
-  new Promise<number>((resolve) => {
-    const probe = createServer();
-    probe.listen(0, '127.0.0.1', () => {
-      const found = (probe.address() as { port: number }).port;
-      probe.close(() => {
-        resolve(found);
-      });
-    });
   });
 
 const isUp = (port: number, host: string) =>

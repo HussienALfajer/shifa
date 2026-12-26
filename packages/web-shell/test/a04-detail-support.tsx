@@ -39,6 +39,11 @@ export async function closePage(): Promise<void> {
   Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
 }
 
+export const routerOf = () => {
+  if (!current) throw new Error('no page');
+  return current.router;
+};
+
 export async function openDetail(bench: DetailBench, id: string = SHOWN.id): Promise<HTMLElement> {
   onlineManager.setOnline(true);
   function Host() {

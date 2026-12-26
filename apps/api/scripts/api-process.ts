@@ -1,9 +1,10 @@
 // Runs the built API as a child process, exactly as `pnpm start` does. Shared by boot-check.ts
 // and obs-smoke.ts.
 import { type ChildProcess, spawn } from 'node:child_process';
-import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+export { freePort } from '../../../tooling/vitest/free-port.ts';
 
 export const APP_DIR = join(import.meta.dirname, '..');
 export const MAIN = join(APP_DIR, 'dist', 'main.js');
@@ -13,20 +14,6 @@ const READY_TIMEOUT_MS = 30_000;
 
 export class ApiProcessError extends Error {
   override name = 'ApiProcessError';
-}
-
-export async function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      server.close(() => {
-        if (address && typeof address === 'object') resolve(address.port);
-        else reject(new ApiProcessError('could not pick a free port'));
-      });
-    });
-  });
 }
 
 export interface Running {

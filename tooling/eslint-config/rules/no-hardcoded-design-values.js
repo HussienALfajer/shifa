@@ -1,8 +1,9 @@
 // Spec 0.4 criterion 6: colours, spacing and fonts come from the tokens. In class lists that
 // means no arbitrary value (`p-[13px]`, `bg-[#fff]`) and no spacing step the token theme does
 // not offer (`p-14`, `gap-2.5`); in inline styles no literal colour, length or font family.
-// A reference to a token custom property (`h-(--shifa-…)`, `var(--shifa-…)`) is allowed, and so
-// is one to the sizes UI SDK measures at run time (`min-w-(--anchor-width)` for a popup,
+// A reference to a token custom property (`h-(--shifa-…)`, `var(--shifa-…)`) is allowed when that
+// token exists (a misnamed one gives no value at all, and nobody is told), and so is one to the
+// sizes UI SDK measures at run time (`min-w-(--anchor-width)` for a popup,
 // `h-(--accordion-panel-height)` for an opening panel), which are not design values.
 import { classVisitors, splitClasses } from './class-strings.js';
 
@@ -16,6 +17,8 @@ const SIZING =
 const NUMERIC = /^\d+(?:\.\d+)?$/;
 const TOKEN_REFERENCE =
   /^(?:\((?:--shifa-[\w-]+|--(?:anchor-width|anchor-height|available-width|available-height|accordion-panel-height))\)|\[var\(--shifa-[\w-]+\)\])$/;
+/** A whole token name in a class or a style (`(--shifa-x)`, `var(--shifa-x, …)`), not a built one. */
+const TOKEN_NAME = /\(\s*(--shifa-[\w-]+)\s*[),]/g;
 
 const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 const LENGTH = /(?:^|[\s(,])-?\d*\.?\d+(?:px|rem|em|pt|vh|vw|ch|ex)\b/;
@@ -87,7 +90,10 @@ export const noHardcodedDesignValuesRule = {
     schema: [
       {
         type: 'object',
-        properties: { spacing: { type: 'array', items: { type: 'string' } } },
+        properties: {
+          spacing: { type: 'array', items: { type: 'string' } },
+          tokens: { type: 'array', items: { type: 'string' } },
+        },
         required: ['spacing'],
         additionalProperties: false,
       },
@@ -99,13 +105,25 @@ export const noHardcodedDesignValuesRule = {
       hardcodedColor: 'A literal colour; use a semantic colour token (var(--shifa-color-…)).',
       hardcodedFont: 'A literal font family; use var(--shifa-font-family-…) or font-sans.',
       hardcodedLength: 'A literal length; use a spacing, size or type token (var(--shifa-…)).',
+      unknownToken:
+        "No token is named '{{value}}', so the browser drops the whole value; use one of packages/tokens/generated/css/tokens.css.",
     },
   },
   create(context) {
     const spacing = new Set(context.options[0]?.spacing ?? []);
     const steps = [...spacing].join(', ');
+    const tokens = context.options[0]?.tokens && new Set(context.options[0].tokens);
+    /** @param {any} node @param {string} text */
+    const reportUnknown = (node, text) => {
+      if (!tokens) return;
+      for (const [, name = ''] of text.matchAll(TOKEN_NAME)) {
+        if (!tokens.has(name))
+          context.report({ node, messageId: 'unknownToken', data: { value: name } });
+      }
+    };
     return classVisitors(context, {
       onClasses(node, text) {
+        reportUnknown(node, text);
         for (const { raw } of splitClasses(text)) {
           const problem = hardcodedClass(raw, spacing);
           if (problem) {
@@ -114,6 +132,7 @@ export const noHardcodedDesignValuesRule = {
         }
       },
       onStyle(property, name, value) {
+        if (typeof value === 'string') reportUnknown(property, value);
         const messageId = hardcodedStyle(name, value);
         if (messageId) context.report({ node: property, messageId });
       },

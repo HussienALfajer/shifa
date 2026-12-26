@@ -14,14 +14,14 @@ import {
   OtpInput,
   PasswordInput,
 } from '@shifa/ui';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { type Lock, lockOf, useLock } from '../auth/lock.ts';
 import { LockCallout } from '../auth/lock-callout.tsx';
 import { useShell } from '../providers.tsx';
 import { useCommandId, useOnce } from '../reporting/statements/dialog.tsx';
 import { useText } from '../text.ts';
 import { type ExportJob, type StartProblem, startExport } from './data.ts';
-import { type PasswordProblem, passwordProblem, suggestPassword } from './password.ts';
+import { type PasswordProblem, passwordProblem, saidAtOnce, suggestPassword } from './password.ts';
 import { type ExportText, useExportText } from './text.ts';
 
 const DIGITS = 6;
@@ -30,11 +30,13 @@ const PROBLEM: Record<PasswordProblem, ClinicExportKey> = {
   short: 'passwordShort',
   long: 'passwordLong',
   letters: 'passwordLetters',
+  easy: 'passwordEasy',
 };
 export const passwordWords = (text: ExportText, problem: PasswordProblem) =>
   text(PROBLEM[problem], LIMITS);
 
-type Said = Exclude<StartProblem['kind'], 'password' | 'code' | 'lock'>;
+/** `easy` goes back to the archive's password, which it is about. */
+type Said = Exclude<StartProblem['kind'], 'password' | 'code' | 'lock' | 'easy'>;
 const SAID: Record<Said, ClinicExportKey> = {
   running: 'failRunning',
   today: 'failOther',
@@ -81,9 +83,15 @@ export function StartDialog({
   const [suggested, setSuggested] = useState(false);
   const [left, setLeft] = useState(false);
   const [sending, setSending] = useState(false);
+  /** The password the server found on its list of common ones. */
+  const [refused, setRefused] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (refused !== null) field.current?.focus();
+  }, [refused]);
+  const known = refused !== null && refused === archive;
   const problem = passwordProblem(archive);
-  // The letters are said at once, the length once the field is left.
-  const said = archive !== '' && problem !== null && (left || problem !== 'short') ? problem : null;
+  const said = archive !== '' && problem !== null && (left || saidAtOnce(problem)) ? problem : null;
   const differs = again !== '' && again !== archive && (left || again.length >= archive.length);
   return (
     <Dialog
@@ -101,10 +109,17 @@ export function StartDialog({
         {step === 1 ? (
           <div className="flex flex-col gap-4">
             <PasswordInput
+              ref={field}
               label={text('password')}
               autoComplete="new-password"
               hint={text('passwordHint', LIMITS)}
-              error={said === null ? undefined : passwordWords(text, said)}
+              error={
+                known
+                  ? text('passwordEasyServer')
+                  : said === null
+                    ? undefined
+                    : passwordWords(text, said)
+              }
               value={archive}
               onValueChange={(value) => {
                 setArchive(value);
@@ -148,7 +163,7 @@ export function StartDialog({
               </Button>
               <Button
                 variant="primary"
-                disabled={problem !== null || again !== archive}
+                disabled={problem !== null || known || again !== archive}
                 onClick={() => {
                   setStep(2);
                 }}
@@ -164,6 +179,10 @@ export function StartDialog({
             onSending={setSending}
             onStarted={onStarted}
             onStale={onStale}
+            onEasy={() => {
+              setRefused(archive);
+              setStep(1);
+            }}
             onBack={() => {
               setStep(1);
             }}
@@ -180,6 +199,7 @@ function Confirm({
   onSending,
   onStarted,
   onStale,
+  onEasy,
   onBack,
 }: {
   withFiles: boolean;
@@ -187,6 +207,8 @@ function Confirm({
   onSending: (sending: boolean) => void;
   onStarted: (job: ExportJob) => Promise<void>;
   onStale: () => void;
+  /** The server knows the archive's password from its list. */
+  onEasy: () => void;
   onBack: () => void;
 }) {
   const text = useExportText();
@@ -223,6 +245,10 @@ function Confirm({
         return;
       }
       const { problem: why } = answer;
+      if (why.kind === 'easy') {
+        onEasy();
+        return;
+      }
       if (why.kind === 'lock') setLock(lockOf(why.code, why.until, why.response));
       else setProblem(why);
       // A code is good once; the password stays unless it was the wrong one.
@@ -240,7 +266,8 @@ function Confirm({
       {problem !== null &&
         problem.kind !== 'password' &&
         problem.kind !== 'code' &&
-        problem.kind !== 'lock' && (
+        problem.kind !== 'lock' &&
+        problem.kind !== 'easy' && (
           <Callout
             tone={problem.kind === 'offline' ? 'danger' : 'warning'}
             {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}

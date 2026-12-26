@@ -1,8 +1,8 @@
 // Invoices (spec A-06 criteria 11–14, 35–38, 33; slice A-06-04b; contract rows «الفاتورة»):
 // * `open`: a draft for a chart, a doctor and optionally an appointment of the chart in the
 //   branch (`billing.charge` there; a doctor their own patients only); the appointment type's
-//   service comes first, in its currency; an open draft of the same appointment is answered
-//   instead of a second; `commandId` replays;
+//   service comes first, in its currency; an open draft of the same appointment, else its
+//   issued or paid invoice, is answered instead of a second; `commandId` replays;
 // * `read`: `billing.view` in its branch (404 otherwise, and a doctor's not-own patient);
 // * `update`: a draft's lines and discounts with `expectVersion` (409 `stale` with the invoice);
 //   lines keep the price they were added at; a discount above the clinic's limit needs
@@ -42,7 +42,13 @@ import {
   discountApproval,
   storedDiscount,
 } from './invoice-checks.ts';
-import { insertDraft, lineOf, openDraftOf, typeService } from './invoice-drafts.ts';
+import {
+  insertDraft,
+  lineOf,
+  openDraftOf,
+  standingInvoiceOf,
+  typeService,
+} from './invoice-drafts.ts';
 import { baseTotalOf, type Discount } from './invoice-rules.ts';
 import {
   type BranchMoney,
@@ -135,9 +141,13 @@ export class BillingInvoicesService {
         );
       };
       // At most one open draft per appointment (a partial unique index), whoever opens it first:
-      // reception here or the doctor's services (A-07-06); voided ones stay.
+      // reception here or the doctor's services (A-07-06); voided ones stay. With no draft, the
+      // appointment's issued or paid invoice is answered: a second would charge the visit twice.
       const row =
-        (await openDraftOf(tx, subject)) ?? (await opened()) ?? (await openDraftOf(tx, subject));
+        (await openDraftOf(tx, subject)) ??
+        (await standingInvoiceOf(tx, subject.appointmentId)) ??
+        (await opened()) ??
+        (await openDraftOf(tx, subject));
       if (!row) throw new Error('invoice not written');
       await this.visits.changed(tx, row);
       await keepCommand(tx, scope, { ...body, kind: 'invoice_open', targetId: row.id });

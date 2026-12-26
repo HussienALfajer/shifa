@@ -64,7 +64,7 @@ export function MessageLine({
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
-        <div className="flex min-w-0 flex-1 basis-(--shifa-width-40) flex-col gap-1">
+        <div className="flex min-w-0 flex-1 basis-(--shifa-width-37-5) flex-col gap-1">
           <span className="text-data leading-body">{about}</span>
           {line !== '' && <span className="text-caption leading-body text-text-muted">{line}</span>}
         </div>
