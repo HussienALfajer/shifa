@@ -309,9 +309,14 @@ describe('the start', () => {
     await type(code(), '111111');
     await click(go());
     await flush(100);
-    expect(one('[data-kind="easy"]', dialog()).textContent).toContain('سهلة التخمين');
-    await click(buttonNamed(dialog(), 'السابق'));
-    expect(passwords()).toBeTruthy();
+    // Back where it can be put right, said of the field itself.
+    const refused = passwords();
+    expect(refused.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(refused);
+    expect(dialog().textContent).toContain('سهلة التخمين');
+    expect(buttonNamed(dialog(), 'التالي').disabled).toBe(true);
+    await type(refused, 'olive press, spring 27');
+    expect(dialog().textContent).not.toContain('سهلة التخمين');
   });
 
   it('a double press starts one', async () => {
