@@ -179,6 +179,7 @@ describe('a member who lost their authenticator (A-01b criterion 3)', () => {
       [other, m.phone],
       [clinic, pending],
       [clinic, world.phone()],
+      [clinic, world.admin.phone],
     ] as const) {
       expect((await reset(where, { phone, ...why })).statusCode).toBe(404);
     }

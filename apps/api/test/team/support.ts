@@ -42,7 +42,7 @@ export interface Clinic {
 export interface TeamWorld {
   app: TestApp;
   clock: FixedClock;
-  admin: { cookie: string };
+  admin: { cookie: string; phone: string };
   /** A fresh synthetic phone per call. */
   phone(): string;
   /** A new clinic with its owner set up and signed in (MFA verified). */
