@@ -108,6 +108,15 @@ describe('one queue of a shift with a leave in it', () => {
     expect(await waiting(late)).toEqual([1, 2]);
   });
 
+  it('a leave is moved to a later hour while the queue runs', async () => {
+    // Before the clock goes on: a leave holds in every branch, so it ends with the day in Damascus,
+    // which comes in the middle of this shift when the run starts in the evening.
+    const { id, updatedAt } = movedLeave;
+    const removed = await removeException(w.world.app, w.owner, id, updatedAt);
+    expect(removed.statusCode, removed.body).toBeLessThan(300);
+    await awayFor(moved, '12:00', '12:30');
+  });
+
   it('a shift made longer, then a leave: the numbers go on after it', async () => {
     await week(longer, '09:00', '13:00');
     await awayFor(longer, '09:50', '10:20');
@@ -119,11 +128,6 @@ describe('one queue of a shift with a leave in it', () => {
   });
 
   it('a leave saved before anybody came: the numbers go on after it', async () => {
-    const { id, updatedAt } = movedLeave;
-    const removed = await removeException(w.world.app, w.owner, id, updatedAt);
-    expect(removed.statusCode, removed.body).toBeLessThan(300);
-    await awayFor(moved, '12:00', '12:30');
-
     await moveTo(w, '11:35');
     const next = await walkIn(ahead);
     expect(next.entry.ticketNumber).toBe(2);
@@ -165,7 +169,7 @@ describe('one queue of a shift with a leave in it', () => {
     expect(next.card.queueId).not.toBe(first.get(extra));
   });
 
-  it('a leave moved to a later hour during the shift: the numbers go on after it', async () => {
+  it('the numbers go on after the leave that was moved', async () => {
     const before = await waiting(moved);
     await moveTo(w, '12:35');
     const next = await walkIn(moved);
