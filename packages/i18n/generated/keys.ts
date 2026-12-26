@@ -1896,6 +1896,7 @@ export type ClinicExportKey =
   | 'otherClinics'
   | 'otherText'
   | 'otherTitle'
+  | 'partClinical'
   | 'partDownloaded'
   | 'partGone'
   | 'partOf'

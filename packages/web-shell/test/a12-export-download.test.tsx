@@ -112,6 +112,7 @@ describe('a part', () => {
       [errorAnswer(410, 'expired'), 'لم يعد هذا الجزء موجودًا'],
       [errorAnswer(503, 'storage_unavailable'), 'خدمة التخزين لا تجيب'],
       [errorAnswer(403, 'not_starter'), 'لم يُفتح التنزيل'],
+      [errorAnswer(403, 'forbidden'), 'هذا التصدير يضم السجل الطبي، وحسابك لا يقرؤه الآن.'],
     ] as const) {
       const api = exportApi(ready());
       api.answers[`${EXPORT_API}/${JOB_ID}/parts/1/link`] = () => answer.clone();

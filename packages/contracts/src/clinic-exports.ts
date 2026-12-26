@@ -286,7 +286,8 @@ export const clinicExportPartLink = defineContract({
   method: 'POST',
   path: '/clinic/exports/:id/parts/:n/link',
   summary: 'A link of five minutes to a part of the caller’s own export',
-  // 403 `not_starter`; 409 `export_not_ready`; 410 `expired`, `deleted`.
+  // 403 `not_starter`, or `forbidden`: clinical content the starter may read no more; 409
+  // `export_not_ready`; 410 `expired`, `deleted`.
   request: { params: ClinicExportPartParams },
   responses: { 200: FileLink, ...REFUSED, 409: ErrorEnvelope, 410: ErrorEnvelope },
 });

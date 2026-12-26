@@ -15,6 +15,7 @@ const TROUBLE: Record<Trouble, { title?: ClinicExportKey; text: ClinicExportKey 
   cut: { title: 'cutTitle', text: 'cutText' },
   storage: { title: 'storageTitle', text: 'storageText' },
   gone: { text: 'partGone' },
+  clinical: { text: 'partClinical' },
   refused: { text: 'partRefused' },
 };
 

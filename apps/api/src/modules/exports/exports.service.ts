@@ -236,8 +236,9 @@ export class ExportsService {
     return view;
   }
 
-  async link({ scope }: Caller, id: string, n: number, meta: RequestMeta): Promise<FileLink> {
+  async link(caller: Caller, id: string, n: number, meta: RequestMeta): Promise<FileLink> {
     if (!this.storage.available) throw new ApiError(503, 'storage_unavailable');
+    const { scope } = caller;
     const { userId, tenantId } = scope;
     const now = this.clock.now();
     return this.tenants.run(scope, async (tx) => {
@@ -247,6 +248,7 @@ export class ExportsService {
       const state = stateNow(row, now);
       if (state === 'expired' || state === 'deleted') throw new ApiError(410, state);
       if (state !== 'ready') throw new ApiError(409, 'export_not_ready');
+      if (!this.#mayRead(row, caller.principal)) throw new ForbiddenException();
       const part = (await partsOf(tx, [id])).find((p) => p.n === n);
       if (!part) throw new NotFoundException();
       if (await noteDownloaded(tx, part.id, now)) {
@@ -265,13 +267,18 @@ export class ExportsService {
   }
 
   /** 404 whatever is wrong with the link: it says nothing about what there is. */
-  async content({ scope }: Caller, token: string, meta: RequestMeta): Promise<PartBytes> {
+  async content(
+    { scope, principal }: Caller,
+    token: string,
+    meta: RequestMeta,
+  ): Promise<PartBytes> {
     const now = this.clock.now();
     const partId = this.storage.available ? this.storage.signedPart(scope, token, now) : null;
     if (partId === null) throw new NotFoundException();
     const found = await this.tenants.run(scope, (tx) => partWithExport(tx, partId));
     if (found?.row.startedBy !== scope.userId) throw new NotFoundException();
     const { part, row } = found;
+    if (!this.#mayRead(row, principal)) throw new NotFoundException();
     const { bytes: size, sha256, wrappedKey, keyId } = part;
     if (stateNow(row, now) !== 'ready' || !size || !sha256 || !wrappedKey) {
       throw new NotFoundException();
@@ -323,6 +330,11 @@ export class ExportsService {
   /** What the starter may see now is what the archive holds. */
   #clinical(principal: Principal): boolean {
     return this.permissions.holds(principal, 'clinical.notes.view');
+  }
+
+  /** An archive with clinical content is opened only while its starter may read notes. */
+  #mayRead(row: ExportRow, principal: Principal): boolean {
+    return !row.clinical || this.#clinical(principal);
   }
 
   /** Before anything is counted: the storage is there and answers. */
@@ -386,7 +398,7 @@ export class ExportsService {
     const now = this.clock.now();
     if (stateNow(row, now) !== 'stopped') throw new ApiError(409, 'not_stopped');
     if (!restartable(row, now)) throw new ApiError(410, 'expired');
-    if (row.clinical && !this.#clinical(principal)) throw new ForbiddenException();
+    if (!this.#mayRead(row, principal)) throw new ForbiddenException();
     return row;
   }
 }
