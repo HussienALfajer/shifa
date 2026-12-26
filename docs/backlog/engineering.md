@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · `drift-migrations.mjs` reads the local `main` before `origin/main`, so a stale `main` can hide an older migration slipped under a merged one, and CI skips the rule. Use `lib/base-ref.mjs` and fetch `main` in CI. · **now** · 0.2-07a
 - **medium** · patient-field-pattern-cost.test.ts asserts under 200 ms of wall time and fails when verify runs beside other work. Compare with a baseline run in the same test, or count program steps. · **now** · A-04-03
 - **low** · A bare `npx <name>` of a package outside the lockfile downloads and runs it in Claude's shell. Set `"env": { "npm_config_yes": "false" }` in `.claude/settings.json`. · **now** · 0.4-03
 - **low** · call-flash.review.test.tsx reads the DOM right after onDone fires, so it failed once under load; move the "flash is gone" check inside vi.waitFor. · **now** · A-05-02
