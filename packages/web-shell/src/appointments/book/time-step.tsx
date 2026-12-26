@@ -16,7 +16,7 @@ import {
 } from '@shifa/ui';
 import { APPOINTMENT_NOTE_MAX } from '../data.ts';
 import { joined, longDay, nearDay, useAppointmentText } from '../text.ts';
-import { dayIn, todayIn, wallClock } from '../time.ts';
+import { dayIn, etaClock, todayIn, wallClock } from '../time.ts';
 import { dayIsEmpty, isFull, overbookCount, roomChoices } from './model.ts';
 import type { Booking } from './use-booking.ts';
 
@@ -219,7 +219,7 @@ export function TimeStep({ b }: { b: Booking }) {
             taken: q.taken,
             capacity: q.capacity,
             next: q.nextNumber,
-            eta: wallClock(q.nextExpectedAt, zone),
+            eta: etaClock(q.nextExpectedAt, zone),
             overbook: state.overbook && isFull(q),
           }))}
           value={state.pick?.kind === 'queue' ? state.pick.shiftId : null}

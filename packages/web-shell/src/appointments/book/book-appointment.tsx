@@ -20,7 +20,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { AppointmentCard, AppointmentDetail } from '../data.ts';
 import { SideFrame } from '../frame.tsx';
 import { joined, longDay, shortDay, useAppointmentText, zoneWord } from '../text.ts';
-import { dayIn, dayMonth, wallClock } from '../time.ts';
+import { dayIn, dayMonth, etaClock, wallClock } from '../time.ts';
 import { NoticeCallout } from './notices.tsx';
 import { ChosenPatient, PatientSearch, QuickRegister } from './patient-step.tsx';
 import { SavedView } from './saved.tsx';
@@ -168,12 +168,12 @@ export function BookAppointment(props: BookAppointmentProps) {
       overbooking ? text('extraMark') : '',
     );
   } else if (queue) {
-    footLine = text('footQueue', {
-      day: shortDay(text, state.date),
-      number: queue.nextNumber,
-      time: wallClock(queue.nextExpectedAt, zone),
-      doctor: doctorName,
-    });
+    const said = { day: shortDay(text, state.date), number: queue.nextNumber, doctor: doctorName };
+    const time = etaClock(queue.nextExpectedAt, zone);
+    footLine =
+      time === undefined
+        ? joined(said.day, text('queueNumber', { number: said.number }), said.doctor)
+        : text('footQueue', { ...said, time });
   }
   const saveLabel = moving
     ? text('saveReschedule')

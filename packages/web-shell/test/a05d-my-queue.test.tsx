@@ -257,6 +257,30 @@ describe('no shift, ended, offline, error', () => {
     expect(hasButton(document, 'التالي')).toBe(false);
   });
 
+  // Walk of 2026-12-26: «اليوم 00:00–00:00» for a shift the other pages write «00:00–24:00».
+  it('a shift that ends at midnight ends at 24:00, running or next', async () => {
+    const api = a05dApi('doctor');
+    const day = samerCard().occurrence;
+    api.answers['/api/queue/mine'] = () =>
+      json(
+        200,
+        mine({ card: samerCard({ occurrence: { ...day, start: at('00:00'), end: at('24:00') } }) }),
+      );
+    await openPage(api, MINE_PAGE);
+    expect(page().textContent).toContain('00:00–24:00');
+    await closePage();
+    api.answers['/api/queue/mine'] = () =>
+      json(
+        200,
+        mine({
+          card: null,
+          nextOccurrence: { start: at('17:00'), end: at('24:00'), mode: 'queue', bookedCount: 3 },
+        }),
+      );
+    await openPage(api, MINE_PAGE);
+    expect(page().textContent).toContain('17:00–24:00');
+  });
+
   it('no shift today at all', async () => {
     const api = a05dApi('doctor');
     api.answers['/api/queue/mine'] = () => json(200, mine({ card: null }));
