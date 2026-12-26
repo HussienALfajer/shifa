@@ -14,7 +14,7 @@ const ZIP_PART = 'application/octet-stream';
 
 export type PartEnd =
   | { kind: 'whole'; blob: Blob }
-  | { kind: 'cut' | 'storage' | 'gone' | 'clinical' | 'refused' | 'stopped' };
+  | { kind: 'cut' | 'storage' | 'gone' | 'forbidden' | 'refused' | 'stopped' };
 
 interface Kept {
   slices: Blob[];
@@ -55,8 +55,8 @@ async function linkTo(api: Api, id: string, n: number, signal: AbortSignal): Pro
   if ([404, 410].includes(response.status)) return { kind: 'gone' };
   const { code } = refusalOf(error, response.status);
   if (code === 'storage_unavailable' || code === 'service_unavailable') return { kind: 'storage' };
-  // It holds clinical content, and the person's right to read it ended since.
-  if (code === 'forbidden') return { kind: 'clinical' };
+  // A right ended since: to read notes, or to export at all. The page knows what the archive holds.
+  if (code === 'forbidden') return { kind: 'forbidden' };
   return { kind: response.status >= 500 ? 'cut' : 'refused' };
 }
 

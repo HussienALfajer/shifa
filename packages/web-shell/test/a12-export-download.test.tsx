@@ -15,6 +15,7 @@ import {
   job,
   part,
   servePart,
+  suspendedOwner,
 } from './a12-export-support.ts';
 import { at, NOW } from './a12-reporting-support.ts';
 import { click, flush } from './render.tsx';
@@ -122,6 +123,51 @@ describe('a part', () => {
       expect(saved).toEqual([]);
       await closePage();
     }
+  });
+
+  /** The page of a ready export whose link to part 1 is refused as `forbidden`. */
+  const forbidden = async (
+    extra: Parameters<typeof job>[1] = {},
+    session?: Parameters<typeof exportApi>[1],
+  ) => {
+    const page = exportPage({ current: job('ready', { parts: [PART], ...extra }) });
+    const api = exportApi(page, session);
+    api.answers[`${EXPORT_API}/${JOB_ID}/parts/1/link`] = () => errorAnswer(403, 'forbidden');
+    await openPage(api, EXPORT_PAGE);
+    return api;
+  };
+
+  it('of a clinical export refused: what to do next, and nothing that loses it', async () => {
+    await forbidden();
+    await press('نزّل الجزء 1');
+    const said = one('[data-kind="clinical"]').textContent;
+    expect(said).toContain('«الفريق»');
+    // Today's counts even when it is deleted, and another needs no deletion.
+    expect(said).toContain('من الغد');
+    expect(said).not.toContain('حذف');
+  });
+
+  it('of a clinical export in a suspended clinic: to contact Shifa, for «الفريق» is shut', async () => {
+    await forbidden({}, suspendedOwner());
+    await press('نزّل الجزء 1');
+    const said = one('[data-kind="clinical"]').textContent;
+    expect(said).toContain('تواصل مع شفاء');
+    expect(said).not.toContain('من صفحتك في «الفريق»');
+  });
+
+  it('refused without clinical content says nothing of the medical record', async () => {
+    await forbidden({ clinical: false });
+    await press('نزّل الجزء 1');
+    expect(one('[data-kind="refused"]').textContent).toContain('لم يُفتح التنزيل');
+    expect(document.body.textContent).not.toContain('هذا التصدير يضم السجل الطبي');
+  });
+
+  it('refused since the owner role ended: the page says so, downloaded before or not', async () => {
+    const api = await forbidden({ parts: [{ ...PART, downloadedAt: at('10:30') }] });
+    api.answers[EXPORT_API] = () => errorAnswer(403, 'forbidden');
+    await press('نزّل ثانية الجزء 1');
+    expect(document.querySelector('[data-testid="export-part"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('هذا التصدير يضم السجل الطبي');
   });
 
   it('kept for whoever asked, and for nobody after them', async () => {
