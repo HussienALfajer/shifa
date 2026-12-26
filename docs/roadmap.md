@@ -18,7 +18,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 
 ## Now
 - The owner's walkthrough of phase A, with the page of its journeys ([audit](audits/A-2026-12-26.md)).
-- The drawing of the clinic's home page: today it is a placeholder.
+- The clinic's home page, today a placeholder: [spec A-13](specs/platform/A-13-clinic-home.md), then its drawings.
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).
