@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · --shifa-width-32, -40 and -72 are used in working hours, voice periods, statements and message rows but no token defines them, so those widths are ignored. Use defined widths, and make a check refuse unknown ones. · **now** · A-11a-03
 - **low** · «وافق {by}» in billing.json (drawerSubApproved) fits a man only; write «الموافقة: {by}». · **now** · A-12-06
 - **medium** · Generated CSS holds resolved colours, so a clinic brand colour set at runtime does not reach the buttons. Emit `var()` references and add light and comfortable blocks. · When clinic brand colours (PLT-41) are built · 0.4-01
 - **medium** · owner question · The compact AlertChip shows «بنسلين» with an icon and a colour only, so an allergy and a medicine the patient takes look alike. Show the owner one that keeps the word «حساسية». · When a compact AlertChip is first placed on a screen · A-07-10

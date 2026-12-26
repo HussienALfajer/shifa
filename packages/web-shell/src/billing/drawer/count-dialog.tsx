@@ -108,7 +108,7 @@ export function CountDialog({
             time: timeIn(result.countedAt ?? new Date().toISOString(), context.timeZone),
           })}
           closeLabel={text('drawerDialogClose')}
-          className="w-(--shifa-size-command-wide)"
+          className="w-(--shifa-size-command)"
         >
           <div className="flex flex-col gap-4">
             {above.length > 0 ? (
@@ -146,7 +146,7 @@ export function CountDialog({
         title={text('countTitle')}
         description={text('countSub')}
         closeLabel={text('drawerDialogClose')}
-        className="w-(--shifa-size-command-wide)"
+        className="w-(--shifa-size-command)"
       >
         <div className="flex flex-col gap-4">
           <Callout tone="info" title={text('countHintTitle')}>

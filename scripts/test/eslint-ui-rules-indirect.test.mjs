@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { ESLint, RuleTester } from 'eslint';
-import { createConfig } from '../../tooling/eslint-config/index.js';
+import { createConfig, tokenNames } from '../../tooling/eslint-config/index.js';
 import { noHardcodedDesignValuesRule } from '../../tooling/eslint-config/rules/no-hardcoded-design-values.js';
 import { noPhysicalDirectionRule } from '../../tooling/eslint-config/rules/no-physical-direction.js';
 
@@ -107,6 +107,16 @@ describe('no-hardcoded-design-values through constants and newer utilities', () 
         ),
       ],
     });
+  });
+});
+
+describe('token names', () => {
+  it('come from the generated stylesheet of @shifa/tokens', () => {
+    const names = tokenNames();
+    for (const name of ['--shifa-size-dialog', '--shifa-width-60', '--shifa-space-0-5']) {
+      assert.ok(names.has(name), name);
+    }
+    assert.ok(!names.has('--shifa-width-32'));
   });
 });
 

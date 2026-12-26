@@ -89,7 +89,7 @@ function ShiftRow({
       }
     >
       <TimeInput
-        className="w-(--shifa-width-32)"
+        className="w-(--shifa-width-37-5)"
         label={text('from')}
         value={shift.start}
         disabled={props.readOnly}
@@ -99,7 +99,7 @@ function ShiftRow({
         }}
       />
       <TimeInput
-        className="w-(--shifa-width-32)"
+        className="w-(--shifa-width-37-5)"
         label={text('to')}
         value={shift.end}
         disabled={props.readOnly}
@@ -126,7 +126,7 @@ function ShiftRow({
       />
       {shift.mode === 'queue' && (
         <NumberInput
-          className="w-(--shifa-width-40)"
+          className="w-(--shifa-width-37-5)"
           label={text('capacity')}
           unit={text('capacityUnit')}
           min={CAPACITY_MIN}
@@ -240,7 +240,7 @@ export function WeekDays(props: DayProps) {
             data-testid="day"
             className="flex flex-col gap-3 border-b border-border-default pb-3 last:border-b-0 md:flex-row md:items-start"
           >
-            <div className="flex w-(--shifa-width-40) shrink-0 flex-col gap-1">
+            <div className="flex w-(--shifa-width-37-5) shrink-0 flex-col gap-1">
               <Switch
                 checked={shifts.length > 0}
                 disabled={props.readOnly}

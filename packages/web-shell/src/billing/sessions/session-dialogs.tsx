@@ -66,7 +66,7 @@ export function ApproveDialog({ session, zone, onDecided, onStale, onClose }: Ap
             : text('approveSub', { time: timeIn(session.countedAt, zone) })
         }
         closeLabel={text('drawerDialogClose')}
-        className="w-(--shifa-size-page-narrow)"
+        className="w-(--shifa-size-command)"
       >
         <div className="flex flex-col gap-4">
           {failure !== null && <DrawerProblem failure={failure} />}
@@ -115,7 +115,7 @@ export function DetailsDialog({
         title={text('sessionsDetailsTitle', { name: cashierOf(text, session) })}
         description={hours}
         closeLabel={text('drawerDialogClose')}
-        className="w-(--shifa-size-page-narrow)"
+        className="w-(--shifa-size-command)"
       >
         <CurrencyCards list={session.perCurrency} />
       </DialogContent>
