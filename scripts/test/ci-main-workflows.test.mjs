@@ -80,7 +80,7 @@ describe('nightly.yml', () => {
 
   it('runs all of ci.yml three times, one after another, unless clearly not needed', () => {
     const { repeat, needed } = nightly.jobs;
-    assert.equal(repeat.uses, './.github/workflows/ci.yml');
+    assert.equal(repeat.uses, '$/.github/workflows/ci.yml');
     assert.deepEqual(repeat.strategy, {
       'fail-fast': false,
       'max-parallel': 1,

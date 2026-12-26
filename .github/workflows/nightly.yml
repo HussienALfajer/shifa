@@ -60,6 +60,6 @@ jobs:
       max-parallel: 1
       matrix:
         repeat: [1, 2, 3]
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
     with:
       repeat: ${{ matrix.repeat }}
