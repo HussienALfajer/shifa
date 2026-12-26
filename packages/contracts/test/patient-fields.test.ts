@@ -160,8 +160,7 @@ describe('custom expressions (criterion 39, spec gap 18)', () => {
       type: 'text',
       validation: { ...NONE, pattern: { preset: 'custom', expression: '(a+)+$' } },
     });
-    const check = (length: number) =>
-      checkPatientFieldValue(custom, `${'a'.repeat(length - 1)}b`);
+    const check = (length: number) => checkPatientFieldValue(custom, `${'a'.repeat(length - 1)}b`);
     // Sixteen times the length: at most a few times past linear, never the square or worse.
     expect(growthPastLinear(check, 4)).toBeLessThan(4);
     expect(check(191)).toBe('invalid_format');
