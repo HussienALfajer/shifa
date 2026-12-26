@@ -88,7 +88,7 @@ export type GatewayEvent = EventBase &
         /** The message's own time. */
         sentAt: Date;
         /** Set for a plain message only: an edit, a reaction or a deletion says no word. */
-        text: string | null;
+        text: string | null; // Its first TEXT_MAX characters.
         messageId: string | null;
         /** The key of the message it quotes; null for none, or one that names no message. */
         quoted: string | null;
@@ -122,6 +122,12 @@ function quotedKey(replyTo: unknown): string | null {
   return messageKeyOf(id) ?? (/^[0-9A-Za-z]{1,128}$/.test(id) ? id : null);
 }
 
+/**
+ * What is read of a text: the words and codes looked for are at most a line, and a message may be
+ * as long as the body limit. Cut, not refused: a long message is still an answer nobody understood.
+ */
+const TEXT_MAX = 1_000;
+
 /** The sender, time and text of an inbound event; null for one that is dropped. */
 function inboundFields(
   event: string,
@@ -141,7 +147,10 @@ function inboundFields(
   const sentAt = new Date(
     Math.min(ownTime ? Math.floor(seconds) * 1000 : at.getTime(), at.getTime()),
   );
-  const text = event === 'message' && typeof payload['body'] === 'string' ? payload['body'] : null;
+  const text =
+    event === 'message' && typeof payload['body'] === 'string'
+      ? payload['body'].slice(0, TEXT_MAX)
+      : null;
   const quoted = event === 'message' ? quotedKey(payload['replyTo']) : null;
   return { chat, sentAt, text, quoted, messageId: event === 'message' && parts ? id : null };
 }
