@@ -127,6 +127,7 @@ function ShiftRow({
           className="w-(--shifa-width-37-5)"
           label={text('capacity')}
           unit={text('capacityUnit')}
+          steppers={false}
           min={CAPACITY_MIN}
           max={CAPACITY_MAX}
           value={shift.capacity}
@@ -238,7 +239,7 @@ export function WeekDays(props: DayProps) {
             data-testid="day"
             className="flex flex-col gap-3 border-b border-border-default pb-3 last:border-b-0 md:flex-row md:items-start"
           >
-            <div className="flex w-(--shifa-width-37-5) shrink-0 flex-col gap-1">
+            <div className="flex shrink-0 md:w-(--shifa-width-24) flex-col gap-1">
               <Switch
                 checked={shifts.length > 0}
                 disabled={props.readOnly}
