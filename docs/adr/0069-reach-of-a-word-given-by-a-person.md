@@ -1,6 +1,6 @@
 # ADR-0069: What a member's or a super admin's word opens: one clinic, one named person, and never at once
 
-Status: Proposed · Date: 2026-12-26 · Deciders: product owner (with Claude) · Amends: [ADR-0063](0063-patient-account-outside-clinics-and-published-directory.md) (the reach of a patient's session) and [ADR-0036](0036-whatsapp-gateway-pacing-and-reverse-verification.md) (what reception's confirmation of a phone is worth) · Relates to: OD-86, OD-95, OD-296 in [open decisions](../open-decisions.md)
+Status: Proposed · Date: 2026-12-26 · Deciders: product owner (with Claude) · Amends: [ADR-0063](0063-patient-account-outside-clinics-and-published-directory.md) (the reach of a patient's session) and [ADR-0036](0036-whatsapp-gateway-pacing-and-reverse-verification.md) (what reception's confirmation of a phone is worth) · Relates to: OD-86, OD-95, OD-296, OD-305, OD-306, OD-307 in [open decisions](../open-decisions.md)
 
 ## Context
 The audit of Phase A found two places where a person's word stands for a proof and reached further than the specs say.
