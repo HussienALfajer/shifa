@@ -24,6 +24,7 @@ import {
   type Shown,
   type TodayDocument,
   type TodayDocuments,
+  timeOrDate,
   toTakeBack,
   viewOf,
 } from './papers-model.ts';
@@ -77,7 +78,7 @@ function TakeBack({ papers, zone }: { papers: readonly TodayDocument[]; zone: st
       })}
     >
       {text('takeBackText', {
-        time: first.cancelledAt === null ? '' : wallClock(first.cancelledAt, zone),
+        time: first.cancelledAt === null ? '' : timeOrDate(first.cancelledAt, zone),
         doctor: first.doctorName,
       })}
     </Callout>

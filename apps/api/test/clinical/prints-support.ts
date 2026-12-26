@@ -73,10 +73,10 @@ export const filesOfDocuments = (tenantId: string): Promise<number> =>
 export const keptCopies = (tenantId: string): Promise<number> =>
   db().$count(documentPdf, and(eq(documentPdf.tenantId, tenantId), isNotNull(documentPdf.fileId)));
 
-/** Rewrites when and where a document was issued, past its guard. */
+/** Rewrites when and where a document was issued, or when it was cancelled, past its guard. */
 export async function moveDocument(
   id: string,
-  set: Partial<Pick<typeof clinicalDocument.$inferInsert, 'issuedAt' | 'branchId'>>,
+  set: Partial<Pick<typeof clinicalDocument.$inferInsert, 'issuedAt' | 'branchId' | 'cancelledAt'>>,
 ): Promise<void> {
   await db().transaction(async (tx) => {
     await tx.execute(sql`set local session_replication_role = replica`);
