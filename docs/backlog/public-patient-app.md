@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · On the web, an appointment that the clinic moved does not say its old time. The API sends movedByClinic.from since A-11b-04 and the app shows it; read it in booking-web (my-one.tsx, standing.ts). · **now** · A-11a-05
 - **medium** · `ShifaTextField` has no copy and paste toolbar or selection handles, so a patient cannot paste or correct text by touch in the app's forms. Draw one in Arabic and add it. · Before the patient app is published · 0.4-08
 - **medium** · The patient app's key store (store_key.dart, flutter_secure_storage) has no on-device test, and iOS will need first_unlock_this_device and the store excluded from backups. · The real-phone run before the store release (Android); when an iOS build is added · 0.3-S1e
 - **medium** · owner question · Links to the clinic's page open in the browser, not the patient app: the site must serve /.well-known/assetlinks.json with the applicationId and the signing key's fingerprint, which wait for OD-285. · When OD-285 is settled, before the app is distributed · A-11b-05

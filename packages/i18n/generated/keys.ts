@@ -8138,6 +8138,7 @@ export type PublicBookingKey =
   | 'nAwayBody'
   | 'nAwayTitle'
   | 'nByClinicBody'
+  | 'nByClinicFrom'
   | 'nByClinicNumber'
   | 'nByClinicTitle'
   | 'nCancelledClinic'

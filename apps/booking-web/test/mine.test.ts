@@ -180,7 +180,11 @@ describe('one appointment', () => {
       ['لم تقبل العيادة هذا الموعد.', 'اكتمل عدد المرضى', '10:30', 'كل الأوقات'],
     ],
     ['unanswered', { state: 'unanswered', allowed: ['rebook'] }, ['لم تؤكده العيادة.', '10:30']],
-    ['by-clinic', { state: 'moved_by_clinic' }, ['نقلت العيادة موعدك.']],
+    [
+      'by-clinic',
+      { state: 'moved_by_clinic', movedByClinic: { from: at(1, '08:15'), at: at(0, '07:00') } },
+      ['نقلت العيادة موعدك.', 'موعدك السابق:', '08:15', 'إن لم يناسبك الوقت الجديد'],
+    ],
     [
       'move-wait',
       {
