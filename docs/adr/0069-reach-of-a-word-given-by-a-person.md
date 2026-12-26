@@ -10,22 +10,25 @@ The audit of Phase A found two places where a person's word stands for a proof a
 
 ## Decision
 **Reception's word on a phone**
-- The proof and the session keep the clinic that saw the person (`proven_in`, null when the phone itself sent the code). Until the phone sends a code, such a session reaches that clinic's part of the account and what it booked itself (`online_booking.session_id`): its charts, papers, appointments, visits to the file, notifications and pushes. That holds after the wait too, and in every place that reads an account by clinic: those take the account with its clinic (`PatientReach`), never the account alone.
+- The proof and the session keep the clinic that saw the person (`proven_in`, null when the phone itself sent the code). Until the phone sends a code, such a session reaches that clinic's part of the account and what it booked itself (`online_booking.session_id`): its charts, papers, appointments, visits to the file, notifications and pushes. That holds after the wait too, and in every place that reads an account by clinic: those take the account with its clinic (`PatientReach`), never the account alone. The session answers `inOneClinic`, and the app says so where something could look missing.
+- What it booked in another clinic is its own: its push, its line in the inbox and its receipt too. Where a booking it may not read stands in the way of a new one, the answer is `call_clinic`, not which limit.
 - What closes access still reaches every clinic: removing a person, taking a consent back, erasing the account.
 - Such a session neither gives nor types a consent code and does not change the account's number: 409 `phone_unproven`, with the way out (sign in by WhatsApp).
 - It opens a new account, or one that names nobody and is open nowhere, at once. Any other account waits: after the right birth year, an agreed identity paper or «هذا الرقم جديد لي», its phones are told that a new phone asks for it and when it opens (`opening_asked`), and it opens a day later, for one day. Any use of the account in the first day refuses. This is OD-296's rule, always applied, also when no phone has the account open.
-- A refusal stands for four weeks: until then a member's word does not begin another wait for that account. The phone's own code and an identity paper are not held up by it.
-- What the app asks by itself (the receipt of a push, the inbox it draws it from, a new push address) carries `x-shifa-own-work: 1` and counts as no use. Anyone who sends it holds a session of the account already, and all it does is that a request refuses nobody.
+- A refusal stands for four weeks: until then a member's word does not begin another wait for that account. The phone's own code is not held up by it. An identity paper begins a wait of its own, with its own day. A paper that was refused is remembered as well: for four weeks a paper read in the same clinic opens nothing while the account has its number; another clinic may still read one.
+- What the app asks by itself (the receipt of a push, the inbox it draws it from, the appointment and the lists read again, a new push address) carries `x-shifa-own-work: 1` and counts as no use; on any other route the header says nothing. Anyone who sends it holds a session of the account already, and all it does is that a request refuses nobody.
 - A code from the phone itself opens the account whole, and ends the sessions that only a reception had opened.
-- A booking in another clinic makes its own chart, as every first booking does. Its link carries no key of the number, opens no medical file, and ends when reception joins the chart to one the clinic had, in the merge of two charts too, unless both name the same person or somebody agreed since.
+- A booking in another clinic makes its own chart, as every first booking does. Its link carries no key of the number and opens no medical file. Once the phone sends its code, the patient links the chart as any other on the number, and the file opens. When reception joins the chart to one the clinic had, or merges the two, the link stays only where somebody agreed to it since and both charts have the same phone and birth year.
 - The device that waits keeps its proof cookie for three days. The app's token follows from the proof and the phone's secret, so the same phone may ask for it again for five minutes after an answer that was lost. A browser may not: a used proof opens nothing there.
 
 **An account that comes back by an identity paper** (amends OD-296)
 - It waits the day whenever the account still has its number, not only when a phone has it open. One that lost its number opens at once.
 - The medical files of every clinic but the one that read the paper close when it moves, and stay closed, also after a sign-in on the new number, until that clinic links them again or their owner agrees. The appointments stay.
+- Reception cannot record a consent on such a link, or on any an account made for itself, while the number the account proved is neither of the chart's two: 409 `other_phone`. The card and the dialog show the mismatch, whatever opened or closed the file. Somebody whose number really changed shows the paper, reception corrects the chart's number first, and an appointments-only link that ended by it is added again.
+- A link that an account made for itself and that stood on a number the chart no longer has ends when the chart is joined, unless somebody agreed since.
 
 **Deleting an account on the web with a clinic's word**
-- The first confirming begins the same day's wait and tells the account's phones (`deletion_asked`); a use refuses it. After it the page asks again. A code from the phone itself deletes as before.
+- The first confirming begins the same day's wait and tells the account's phones (`deletion_asked`); a use refuses it. It is judged by that word alone: who has only a paper signs in with it and deletes in the app. After it the page asks again. A code from the phone itself deletes as before.
 - Only that clinic's appointments are counted and cancelled, and the page says so. In the app the session's own reach decides the same.
 - The account's other phones are told of every deletion that begins, before their sessions end.
 
@@ -42,7 +45,10 @@ The audit of Phase A found two places where a person's word stands for a proof a
 − Nobody is told when no phone has the account open; the wait then only gives time.
 − An account being deleted comes back a day later by reception's word: asked for on the last of the fourteen days, that is too late.
 − Who cannot send the code never sees more than one clinic in one session; the texts say so and how to go on.
-− After a return by a paper, each other clinic opens its files again itself.
+− A booking that a one-clinic session made in another clinic is out of its view after it signs out and is confirmed at reception again: the booking stands, and that clinic, or the phone's own code, shows it.
+− After a return by a paper, each other clinic opens its files again itself. The appointments of every clinic can be seen and cancelled, and the family's health answers come back.
+− Two clinics that each accept a false paper have a try each in four weeks; the account's phones are told of each wait that begins.
+− Only an account's link to its own person is held to the chart's number: a child's or a relative's link is not refused this way, though its account may have been taken back by a paper; the file still closed then and opens by a consent alone.
 − What belongs to no clinic is the account's and shows in a bounded session: the family's names, the health answers typed there, favourites, the list of phones.
 − A session opened by a member's word counts as a use, so it can refuse a return by a paper.
 − Two charts of different people joined by mistake lose the account's link when one was made online; it is linked again at reception.
