@@ -320,6 +320,29 @@ describe('a chart merge', () => {
     ]);
   });
 
+  // The merged chart has no visit any more: under «مرضاي فقط» it is nobody's patient.
+  it('leads a doctor of «مرضاي فقط» to the kept chart when that one is theirs', async () => {
+    const [keep, left, stranger] = [await newChart(), await newChart(), await newChart()];
+    await open(left);
+    const mine = await fileFor(w, doctor.cookie, left);
+    const theirs = await fileFor(w, other.cookie, left);
+    await merged(w.world, w.owner, keep, left);
+    await setMyPatientsOnly(w.world, w.clinic, true);
+    try {
+      const sent = { commandId: randomUUID(), fileId: mine, visitId: null };
+      const late = attached(await attachOf(w, doctor.cookie, left, sent));
+      expect(await kept(late.id)).toMatchObject({ patientId: keep, fromPatientId: null });
+      expect(attached(await attachOf(w, doctor.cookie, left, sent))).toEqual(late);
+      // The kept chart decides: whoever does not treat its patient learns nothing of either.
+      for (const chart of [left, keep, stranger]) {
+        const res = await attachOf(w, other.cookie, chart, { fileId: theirs, visitId: null });
+        expect(res.statusCode).toBe(404);
+      }
+    } finally {
+      await setMyPatientsOnly(w.world, w.clinic, false);
+    }
+  });
+
   it('and an attaching at the same moment both finish', async () => {
     const [keep, left] = [await newChart(), await newChart()];
     const mine = await attachNow(w, doctor.cookie, left);
