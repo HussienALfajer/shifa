@@ -85,7 +85,7 @@ describe('a word nobody understood is never called clear', () => {
 });
 
 // «ومشتقاته», «مجموعة» and their like widen an allergy to its drug group, which is compared anyway;
-// beside anything whose group is not known they reach what nobody compared.
+// beside anything whose group is not known, or not the whole family, they reach what nobody compared.
 describe('a word for the family of an agent', () => {
   const PENICILLIN = [
     'بنسلين ومشتقاته',
@@ -105,11 +105,12 @@ describe('a word for the family of an agent', () => {
     expect(checker.knows(agent)).toBe(true);
   });
 
+  // The family is wider than the group (allergy-families.test.ts).
   it.each(['مركبات السلفا', 'السلفا ومركباتها', 'مشتقات البنسلين ومشتقات السلفا'])(
-    '%s',
+    '%s: its group is met, another drug is unchecked',
     (agent) => {
       expect(found(COTRIMOXAZOLE, agent).state).toBe('match');
-      expect(found('Paracetamol', agent).state).toBe('clear');
+      expect(found('Paracetamol', agent).state).toBe('unchecked');
     },
   );
 

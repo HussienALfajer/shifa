@@ -4,6 +4,7 @@
 // safe: `clear` is «compared, nothing found», and what was not compared says why. Interactions and
 // dose limits are not looked at anywhere here.
 import type { AllergenItem } from './allergens.ts';
+import { RELATED_DRUGS, WHOLE_GROUPS } from './allergy-families.ts';
 import {
   aroundWords,
   familyWords,
@@ -93,6 +94,16 @@ interface Understood {
   readonly known: boolean;
 }
 
+/** What of a drug is held against an agent. */
+interface Compared {
+  readonly names: readonly Phrase[];
+  /** Also all that the listed drugs it names are called, a trade name's substances among them. */
+  readonly called: readonly Phrase[];
+  readonly keys: readonly string[];
+  /** Its names are of no listed drug. */
+  readonly unlisted: boolean;
+}
+
 export interface AllergyChecker {
   /** False: some of it is in no list; of that, only its own words were compared. */
   readonly knows: (agent: string) => boolean;
@@ -125,10 +136,13 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
   const groupNames = tables.groups.map((g) => ({
     key: g.key,
     phrases: phrases([g.nameAr, g.nameEn]),
-    stands: g.agents.length > 0,
+    whole: WHOLE_GROUPS.has(g.key),
   }));
-  /** With names alone compared, no agent stands for a group. */
-  const grouped = new Set(namesOnly ? [] : tables.groups.flatMap((g) => g.agents));
+  /** The agents that a whole group stands for; none with names alone compared. */
+  const grouped = new Set(
+    namesOnly ? [] : tables.groups.filter((g) => WHOLE_GROUPS.has(g.key)).flatMap((g) => g.agents),
+  );
+  const relatedTo = new Map(Object.entries(RELATED_DRUGS).map(([key, n]) => [key, phrases(n)]));
 
   const isAround = aroundWords(fold);
   const familyAt = familyWords(fold);
@@ -173,15 +187,15 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     const agentIds = new Set(found.map((a) => a.id));
     const agentNames = found.flatMap((a) => a.phrases);
     const typedKeys = typed.map((g) => g.key);
+    // The name of a wider family than its group is left over: it reaches what nobody compared.
+    const wholes = typed.filter((g) => g.whole).flatMap((g) => g.phrases);
     const inGroups = new Set([...named.groups, ...typedKeys]);
     // Also a piece of a drug's name, such as one substance of two: its group is not known.
     const left = leftOver(
       own,
-      [...agentNames, ...named.names, ...typed.flatMap((g) => g.phrases)],
-      // Agents that a whole drug group stands for, and those groups by their names.
-      [...found.filter((a) => grouped.has(a.id)), ...typed.filter((g) => g.stands)].flatMap(
-        (a) => a.phrases,
-      ),
+      [...agentNames, ...named.names, ...wholes],
+      // Whole groups by their names, and the agents they stand for.
+      [...found.filter((a) => grouped.has(a.id)).flatMap((a) => a.phrases), ...wholes],
     );
     return {
       own,
@@ -217,11 +231,44 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     return group.related.some((id) => of.has(id)) ? 'related' : null;
   }
 
-  function meets(names: readonly Phrase[], keys: readonly string[], agent: Understood) {
-    const named = names.some((n) => holds(agent.own, n) || agent.names.some((a) => holds(n, a)));
+  const holdsAny = (names: readonly Phrase[], of: readonly Phrase[]) =>
+    names.some((n) => of.some((p) => holds(n, p)));
+
+  /** The drug is one that may share with the agent's family from another group (RELATED_DRUGS). */
+  function byFamily({ called, keys, unlisted }: Compared, agent: Understood): boolean {
+    const ofAgent = tables.groups.filter(
+      (g) => agent.groups.has(g.key) || g.agents.some((id) => agent.agentIds.has(id)),
+    );
+    const related = [...ofAgent.map((g) => g.key), ...agent.agentIds].flatMap(
+      (key) => relatedTo.get(key) ?? [],
+    );
+    if (related.length === 0) return false;
+    if (holdsAny(called, related)) return true;
+    // Known by its group alone, it may be one of them.
+    return unlisted && listed.some((d) => keys.includes(d.group) && holdsAny(d.names, related));
+  }
+
+  function compared(drug: CheckedDrug): Compared {
+    const names = phrases(drug.names.flatMap(aliasesOf));
+    if (namesOnly) return { names, called: names, keys: [], unlisted: false };
+    const named = names.map(drugsNamed);
+    // Without a group of its own, one its name says is used to warn, never to call it clear.
+    const guessed = named.flatMap((n) => [...n.groups]);
+    return {
+      names,
+      called: [...names, ...named.flatMap((n) => [...n.names, ...n.parts])],
+      keys: drug.group === null ? guessed : [drug.group],
+      unlisted: guessed.length === 0,
+    };
+  }
+
+  function meets(drug: Compared, agent: Understood) {
+    const { names, keys } = drug;
+    const named = names.some((n) => holds(agent.own, n)) || holdsAny(names, agent.names);
     if (named) return 'match';
     const found = keys.map((key) => byGroup(key, agent));
-    return found.includes('match') ? 'match' : found.includes('related') ? 'related' : null;
+    if (found.includes('match')) return 'match';
+    return found.includes('related') || (!namesOnly && byFamily(drug, agent)) ? 'related' : null;
   }
 
   return () => {
@@ -234,13 +281,10 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     return {
       knows: (agent) => understood(agent).known,
       check(drug, allergies, recorded) {
-        const names = phrases(drug.names.flatMap(aliasesOf));
-        // Without a group of its own, one its name says is used to warn, never to call it clear.
-        const guessed = namesOnly ? [] : names.flatMap((n) => [...drugsNamed(n).groups]);
-        const keys = namesOnly ? [] : drug.group === null ? guessed : [drug.group];
+        const of = compared(drug);
         const found = allergies.map((allergy) => ({
           allergy,
-          state: meets(names, keys, understood(allergy.agent)),
+          state: meets(of, understood(allergy.agent)),
         }));
         for (const state of ['match', 'related'] as const) {
           const met = found.filter((f) => f.state === state);
