@@ -1499,6 +1499,7 @@ export type BillingKey =
   | 'unitsSub'
   | 'unitsTitle'
   | 'voidAlready'
+  | 'voidBelowUnitText'
   | 'voidCreditFirst'
   | 'voidDeniedText'
   | 'voidDeniedTitle'

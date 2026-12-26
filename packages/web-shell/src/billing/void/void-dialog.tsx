@@ -4,7 +4,9 @@
 // audit row) and «فتح فاتورة جديدة بنفس البنود» on by default; the invoice is voided with the
 // version it was read at, and the new draft opens in the drawer. With payments (or a 409
 // `has_payments`) it asks to refund them or keep them as credit first, through the refund dialog,
-// then offers the void again on the invoice as it now is. A 409 `voided` reads the invoice again:
+// then offers the void again on the invoice as it now is. What is left below a cash unit (after
+// «كله بالليرة») cannot go back in cash: only the credit is offered, with the reason. A 409
+// `voided` reads the invoice again:
 // after a void whose answer was lost it goes on to the new draft like the answer would have;
 // otherwise it says that it is voided already. Without `billing.void` it says who can.
 // Online only: offline (A-06-13) the drawer already refuses every write.
@@ -18,11 +20,12 @@ import {
   Select,
   Textarea,
 } from '@shifa/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { accountWrites, settleInvoices, type VoidReasonCode } from '../account-data.ts';
 import { type AccountProblem, AccountProblemNote, accountProblemOf } from '../account-problem.tsx';
+import { QUIET } from '../data.ts';
 import { sendBilling } from '../errors.ts';
 import { staleInvoice } from '../invoice/use-editor.ts';
 import { amountText } from '../invoice/view.ts';
@@ -38,6 +41,31 @@ const REASONS = [
   ['duplicate', 'invVoidDuplicate'],
   ['other', 'invVoidOther'],
 ] as const;
+
+/**
+ * Whether nothing of what is left can go back in cash. The server's own preview says it
+ * (`refund_exceeds_paid` for a refund that names no lines: each currency's rest is below its cash
+ * unit). Another refusal (no open drawer) is not this one: the refund dialog explains it.
+ */
+function useCashRefusal(tenantId: string, inv: Invoice, enabled: boolean) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...invoiceKey(tenantId, inv.id), 'cash-refusal', inv.version],
+    queryFn: async (): Promise<boolean> => {
+      const outcome = await accountWrites(shell.api).refundPreview({
+        invoiceId: inv.id,
+        to: 'cash',
+      });
+      return (
+        !outcome.ok &&
+        outcome.failure.kind === 'refused' &&
+        outcome.failure.code === 'refund_exceeds_paid'
+      );
+    },
+    enabled,
+    ...QUIET,
+  });
+}
 
 export function VoidDialog({
   tenantId,
@@ -73,6 +101,8 @@ export function VoidDialog({
   const hasPaid = inv.totals.paid.minor !== '0' || problem?.kind === 'has_payments';
   const paid =
     problem?.kind === 'has_payments' && problem.amount !== null ? problem.amount : inv.totals.paid;
+  const cash = useCashRefusal(tenantId, inv, allowed && refundAllowed && hasPaid);
+  const belowUnit = hasPaid && cash.data === true;
 
   if (refunding !== null) {
     return (
@@ -154,7 +184,9 @@ export function VoidDialog({
             </Callout>
           ) : hasPaid ? (
             <Callout tone="warning" data-kind="void-paid" title={text('voidHasPaymentsTitle')}>
-              {text('voidHasPaymentsText', { amount: amountText(text, paid) })}
+              {text(belowUnit ? 'voidBelowUnitText' : 'voidHasPaymentsText', {
+                amount: amountText(text, paid),
+              })}
             </Callout>
           ) : (
             <Callout tone="info" title={text('voidKeepsTitle')}>
@@ -211,21 +243,24 @@ export function VoidDialog({
             {allowed && hasPaid ? (
               <>
                 <Button
-                  variant="secondary"
+                  variant={belowUnit ? 'primary' : 'secondary'}
                   onClick={() => {
                     setRefunding('credit');
                   }}
                 >
                   {text('voidCreditFirst')}
                 </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setRefunding('cash');
-                  }}
-                >
-                  {text('voidRefundFirst')}
-                </Button>
+                {!belowUnit && (
+                  <Button
+                    variant="primary"
+                    loading={cash.isLoading}
+                    onClick={() => {
+                      setRefunding('cash');
+                    }}
+                  >
+                    {text('voidRefundFirst')}
+                  </Button>
+                )}
               </>
             ) : (
               <Button variant="danger" disabled={!allowed || busy} onClick={() => void send()}>

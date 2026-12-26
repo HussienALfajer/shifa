@@ -75,7 +75,9 @@ export function useRefund(
   const [previewProblem, setPreviewProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<RefundResult | null>(null);
-  // «كله بالليرة» gives the whole back, but less than a cash unit may stay on the invoice.
+  // What the untouched lines give back, in base minor units: the whole, by the server's preview.
+  const [whole, setWhole] = useState<bigint | null>(null);
+  // «كله بالليرة» of the whole gives it all back, but less than a cash unit may stay on the invoice.
   const [allSyp, setAllSyp] = useState(false);
 
   const sent = Object.entries(lines).flatMap(([currency, minor]) =>
@@ -124,6 +126,7 @@ export function useRefund(
         setPreview(outcome.data);
         // The cap in the tender currencies fills the fields until the cashier changes one.
         if (!touched && outcome.data.to === 'cash') {
+          setWhole(wireMinor(outcome.data.total.minor));
           setLines(
             Object.fromEntries(
               outcome.data.lines.map((l) => [l.currency, wireMinor(l.amount.minor)]),
@@ -214,11 +217,11 @@ export function useRefund(
       setAllSyp(false);
       setLines((all) => ({ ...all, [currency]: minor }));
     },
-    /** «كله بالليرة» (gap 24): the whole refund in SYP at the give rate. */
+    /** «كله بالليرة» (gap 24): the previewed refund, whole or a part, in SYP at the give rate. */
     takeSyp: () => {
       if (preview?.sypOffer === undefined || preview.sypOffer === null) return;
       setTouched(true);
-      setAllSyp(true);
+      setAllSyp(whole !== null && wireMinor(preview.total.minor) >= whole);
       setLines({ SYP: wireMinor(preview.sypOffer.minor) });
     },
     preview,
