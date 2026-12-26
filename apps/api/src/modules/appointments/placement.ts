@@ -73,11 +73,15 @@ export interface Placed {
 /** Writes the placed appointment (an insert, or the moved row's update) in `tx`. */
 export type Write = (tx: Tx, placed: Placed) => Promise<AppointmentRow>;
 
-/** The doctor's shifts in the branch on the date `date(zone)`. */
-async function shiftsOn(p: Place, date: (zone: string) => string): Promise<ResolvedShift[]> {
+/** The doctor's shifts in the branch on the date `date(zone)`, and the branch's zone. */
+async function shiftsOn(
+  p: Place,
+  date: (zone: string) => string,
+): Promise<{ zone: string; shifts: ResolvedShift[] }> {
   const branch = await bookingBranch(p.tx, p.branchId);
   if (!branch) throw new NotFoundException();
-  return shiftsOf(p.tx, p.doctorId, p.branchId, branch.timeZone, [date(branch.timeZone)]);
+  const zone = branch.timeZone;
+  return { zone, shifts: await shiftsOf(p.tx, p.doctorId, p.branchId, zone, [date(zone)]) };
 }
 
 /** 409 `overbook_limit` when the doctor's overbookings in the occurrence reached the cap. */
@@ -126,7 +130,7 @@ const NO_QUEUE = {
 export async function placeSlot(p: Place, start: Date, write: Write): Promise<AppointmentRow> {
   const { tx, type } = p;
   if (start.getTime() <= p.now.getTime()) throw invalid('body.start', 'past');
-  const shifts = await shiftsOn(p, (zone) => wallClockOf(start, zone).date);
+  const { shifts } = await shiftsOn(p, (zone) => wallClockOf(start, zone).date);
   const shift = slotShiftAt(shifts, start, type.durationMinutes, type.bufferMinutes);
   if (!shift) throw new ApiError(409, 'outside_hours');
   const endsAt = new Date(start.getTime() + type.durationMinutes * MINUTE);
@@ -180,7 +184,7 @@ export async function placeQueue(
 ): Promise<AppointmentRow> {
   const { tx } = p;
   if (p.roomId !== null) throw invalid('body.roomId');
-  const shifts = await shiftsOn(p, () => choice.date);
+  const { zone, shifts } = await shiftsOn(p, () => choice.date);
   const shift = shifts.find((s) => s.mode === 'queue' && timeOf(s.startMinute) === choice.shiftId);
   if (!shift) throw new ApiError(409, 'outside_hours');
   if (shift.end.getTime() <= p.now.getTime()) throw invalid('body.queue', 'past');
@@ -189,7 +193,7 @@ export async function placeQueue(
   const capacity = shift.capacity ?? 0;
   // Hours changed while somebody is in the queue go on with its numbers (audit C-1).
   const { startMinute, date } = shift;
-  const kept = await keptQueues(tx, { memberId: p.doctorId, branchId: p.branchId }, [
+  const kept = await keptQueues(tx, { memberId: p.doctorId, branchId: p.branchId }, zone, [
     { ...shift, shiftStart: startMinute },
   ]);
   const number = await takeNumber(

@@ -84,6 +84,7 @@ export async function freeTimeFacts(
   const kept = await keptQueues(
     tx,
     { memberId: doctorId, branchId },
+    zone,
     queues.map((s) => ({ ...s, shiftStart: s.startMinute })),
   );
   for (const [key, queue] of kept) {

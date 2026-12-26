@@ -13,11 +13,13 @@ export async function numbersInRoom(
   tx: Tx,
   tenantId: string,
   doctor: { memberId: string; branchId: string },
+  zone: string,
   shifts: readonly ResolvedShift[],
 ): Promise<(shift: ResolvedShift) => number | null> {
   const kept = await keptQueues(
     tx,
     doctor,
+    zone,
     shifts.map((s) => ({ ...s, shiftStart: s.startMinute })),
   );
   // Hours on both sides of a leave are of one queue.
