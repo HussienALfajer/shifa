@@ -159,6 +159,37 @@ describe('the way in and out', () => {
     expect(await words(page)).not.toContain(HOLDER.name.given);
   });
 
+  it('the same account, looked at again: the older ones already read stay', async () => {
+    const past = (n: number, given: string) =>
+      of({
+        id: uuid(n),
+        state: 'past',
+        startsAt: at(-n, '10:00'),
+        allowed: ['rebook'],
+        person: { ...of().person, name: { ...of().person.name, given } },
+      });
+    const { page, world } = await site.visit('/my', {
+      world: (w) => {
+        mine(past(110, 'رنا'))(w);
+        w.morePast = 'older';
+      },
+    });
+    await reads(page, 'رنا');
+    world.appointments = [past(111, 'لينا')];
+    world.morePast = null;
+    await press(page, 'مواعيد أقدم');
+    await reads(page, 'رنا', 'لينا');
+    // The first page as the server answers it again, with one more to come after it.
+    world.appointments = [past(110, 'رنا')];
+    world.morePast = 'older';
+    const before = site.api.seen.length;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect.poll(() => site.api.seen.length).toBeGreaterThan(before + 1);
+    await page.waitForTimeout(200);
+    expect(await words(page)).toContain('لينا');
+    expect(await page.getByRole('button', { name: 'مواعيد أقدم' }).count()).toBe(0);
+  });
+
   it('says there are none, and leaves the device on the way out', async () => {
     const { page, world } = await site.visit('/my', { world: mine() });
     await reads(page, 'لا مواعيد قادمة', 'هاتفك');

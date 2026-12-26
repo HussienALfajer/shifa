@@ -29,7 +29,8 @@ export interface MyListProps {
   home: Home;
   session: PatientSession;
   listed: Listed;
-  onMore: (list: MyAppointmentList) => void;
+  /** The next page of the past. */
+  onMore: (page: MyAppointmentList) => void;
   onSignOut: () => Promise<boolean>;
 }
 
@@ -42,10 +43,8 @@ export function MyList({ session, listed: { list }, onMore, onSignOut }: MyListP
     setLost(false);
     const path = `/patient/appointments?cursor=${encodeURIComponent(nextCursor ?? '')}`;
     const answer = await call<MyAppointmentList>('GET', path);
-    if (answer.kind === 'ok') {
-      const next = answer.data;
-      onMore({ ...list, past: [...past, ...next.past], nextCursor: next.nextCursor });
-    } else setLost(true);
+    if (answer.kind === 'ok') onMore(answer.data);
+    else setLost(true);
     setBusy(false);
   };
   return (
