@@ -2,7 +2,8 @@
 // criterion 45; improvement 15): the patient's open invoices oldest first (number, date, doctor,
 // what is left of the total, the next installment), each opening the invoice drawer for
 // `billing.charge`; and the movements newest first (time in the branch's zone, kind, number,
-// amount, who), a page at a time. Both read with `billing.view` and draw nothing on a 404.
+// amount, who), a page at a time, an invoice's number opening it for whoever charges, refunds or
+// voids. Both read with `billing.view` and draw nothing on a 404.
 import {
   Badge,
   Button,
@@ -142,7 +143,10 @@ export function MovementsCard({ tenantId, patientId }: { tenantId: string; patie
   const balance = usePatientBalance(tenantId, patientId, access.view);
   const query = usePatientMovements(tenantId, patientId, access.view);
   const timeZone = useZone(tenantId);
-  if (!access.view) return null;
+  const [open, setOpen] = useState<string | null>(null);
+  if (!access.view || session === undefined) return null;
+  // Paid ones too: the open invoices' list does not hold them, and a refund starts from there.
+  const opens = access.charge || access.refund || access.void;
   if (balance.error instanceof BalanceReadError && balance.error.status === 404) return null;
   const items: PatientMovement[] = query.data?.pages.flatMap((p) => p.items) ?? [];
   const when = (iso: string) => `${dayText(dayIn(iso, timeZone))} ${timeIn(iso, timeZone)}`;
@@ -190,7 +194,20 @@ export function MovementsCard({ tenantId, patientId }: { tenantId: string; patie
                     </td>
                     <td className={CELL}>{text(MOVE_WORD[m.kind])}</td>
                     <td className={`${CELL} tabular-nums`}>
-                      <bdi>{m.number ?? '—'}</bdi>
+                      {opens && (m.kind === 'invoice' || m.kind === 'void') && m.number !== null ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={text('moveOpenInvoice', { number: m.number })}
+                          onClick={() => {
+                            setOpen(m.ref);
+                          }}
+                        >
+                          <bdi>{m.number}</bdi>
+                        </Button>
+                      ) : (
+                        <bdi>{m.number ?? '—'}</bdi>
+                      )}
                     </td>
                     <td className={`${CELL} tabular-nums`}>
                       <bdi>{amountText(text, m.amount)}</bdi>
@@ -213,6 +230,17 @@ export function MovementsCard({ tenantId, patientId }: { tenantId: string; patie
             </div>
           )}
         </CardBody>
+        {open !== null && (
+          <InvoiceDrawer
+            tenantId={tenantId}
+            session={session}
+            target={{ kind: 'read', invoiceId: open }}
+            onClose={() => {
+              setOpen(null);
+              void query.refetch();
+            }}
+          />
+        )}
       </Card>
     </div>
   );

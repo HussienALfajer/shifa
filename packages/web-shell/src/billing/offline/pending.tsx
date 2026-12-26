@@ -2,6 +2,7 @@
 // "Offline: what works, pending"): what the device can do for billing offline and what needs the
 // connection, and each billing change waiting named as drawn («فاتورة مؤقتة 12: name»; the name is
 // the invoice the device showed with it, kept in the outbox entry's view).
+import { useSignedIn } from '../../account/data.ts';
 import type { ReviewRow } from '../../offline/after-sync.ts';
 import {
   BILLING_COMMANDS,
@@ -9,6 +10,7 @@ import {
   shownInvoice,
 } from '../../offline/after-sync-billing.ts';
 import type { OutboxEntry, StoredResult } from '../../offline/store.ts';
+import { accountAccess } from '../account-data.ts';
 import { amountText } from '../invoice/view.ts';
 import type { BillingText } from '../text.ts';
 import { useBillingText } from '../text.ts';
@@ -18,7 +20,8 @@ const NEEDS = ['needsVoid', 'needsCash', 'needsRates', 'needsOpen'] as const;
 
 export function BillingWorks() {
   const text = useBillingText();
-  return WORKS.map((k) => <li key={k}>{text(k)}</li>);
+  const { refund } = accountAccess(useSignedIn());
+  return WORKS.filter((k) => k !== 'worksRefund' || refund).map((k) => <li key={k}>{text(k)}</li>);
 }
 
 export function BillingNeeds() {

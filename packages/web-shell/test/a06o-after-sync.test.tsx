@@ -242,6 +242,21 @@ describe('«بانتظار المزامنة» with billing changes', () => {
     // What works offline names the billing too.
     expect(document.body.textContent).toContain('إصدار فاتورة برقم مؤقت');
   });
+
+  it('names the refund among what works only for whoever may refund (walk 2026-12-26)', async () => {
+    const works = async (extra: readonly string[]) => {
+      await openPage(cashBench(extra).api, '/queue/offline');
+      const words = () =>
+        [...document.querySelectorAll('section[aria-labelledby="works"] li')].map(
+          (li) => li.textContent,
+        );
+      await until(() => words().includes('إصدار فاتورة برقم مؤقت'), 'the billing works');
+      return words();
+    };
+    expect(await works([])).not.toContain('الاسترداد');
+    await closePage();
+    expect(await works(['billing.refund'])).toContain('الاسترداد');
+  });
 });
 
 describe('«بعد المزامنة» with billing results', () => {

@@ -141,6 +141,66 @@ describe('a refund to cash (refundFull, refundPart)', () => {
   });
 });
 
+describe('after everything paid was given back for a service not given (walk 2026-12-26)', () => {
+  const saved = () => must(document.querySelector<HTMLElement>('[data-testid="refund-saved"]'));
+  const stands = () => saved().querySelector<HTMLElement>('[data-kind="refund-stands"]');
+
+  it('says the invoice still stands and leads to its void', async () => {
+    await openRefund();
+    await click(buttonNamed(refund(), 'استرداد'));
+    await flush(50);
+    expect(must(stands()).textContent).toContain('الفاتورة ما زالت قائمة');
+    await click(buttonNamed(must(stands()), 'إلغاء الفاتورة'));
+    await flush(80);
+    expect(document.querySelector('[data-testid="refund-saved"]')).toBeNull();
+    expect(voiding().textContent).toContain('سبب الإلغاء');
+  });
+
+  it('says it without the way there to whoever may not void', async () => {
+    const api = accountApi('accountant', paidInvoice());
+    const session = must(api.session);
+    api.session = {
+      ...session,
+      permissions: session.permissions.filter((p) => p !== 'billing.void'),
+    };
+    await openRefund(api);
+    await click(buttonNamed(refund(), 'استرداد'));
+    await flush(50);
+    expect(must(stands()).textContent).toContain('الفاتورة ما زالت قائمة');
+    expect(must(stands()).querySelector('button')).toBeNull();
+  });
+
+  it('is silent when a part stays paid, or the reason is another', async () => {
+    const api = accountApi('accountant', paidInvoice());
+    const whole = refunded();
+    const part = must(whole.invoice);
+    api.answers['/api/billing/refunds'] = () =>
+      json(201, {
+        ...whole,
+        invoice: {
+          ...part,
+          state: 'partly_paid',
+          totals: { ...part.totals, paid: { currency: 'SYP', minor: '50000' } },
+        },
+      });
+    await openRefund(api);
+    await type(amountOf(line('SYP')), '730');
+    await flush(500);
+    await click(buttonNamed(refund(), 'استرداد'));
+    await flush(50);
+    expect(stands()).toBeNull();
+    await closePage();
+
+    const other = accountApi('accountant', paidInvoice());
+    other.answers['/api/billing/refunds'] = () =>
+      json(201, { ...whole, receipt: { ...whole.receipt, reasonCode: 'patient_request' } });
+    await openRefund(other);
+    await click(buttonNamed(refund(), 'استرداد'));
+    await flush(50);
+    expect(stands()).toBeNull();
+  });
+});
+
 describe('a refund to the patient’s credit (refundCredit, gap 23)', () => {
   it('sends no lines and says what the credit gains', async () => {
     const api = accountApi('accountant', paidInvoice());
