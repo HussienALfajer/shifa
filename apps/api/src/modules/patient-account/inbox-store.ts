@@ -12,7 +12,7 @@ import {
   patientInbox,
   patientSession,
 } from '@shifa/db';
-import { and, count, eq, gt, inArray, isNull, lte, or } from 'drizzle-orm';
+import { and, count, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import type { PatientReach } from '../../access/index.ts';
 import { inboxLineId } from '../messaging/index.ts';
 
@@ -59,13 +59,22 @@ export async function writeLine(
   return id;
 }
 
-/** The lines in reach: the account's own, and those of a clinic the session reads (ADR-0069). */
-export const linesIn = ({ provenIn }: PatientReach) =>
+/** A session's reach, with the appointments it booked itself outside its clinic. */
+export interface LineReach extends PatientReach {
+  readonly bookedElsewhere: readonly string[];
+}
+
+/** The lines in reach: the account's own, a clinic's that the session reads, and of its own bookings. */
+export const linesIn = ({ provenIn, bookedElsewhere: own }: LineReach) =>
   provenIn === null
     ? undefined
-    : or(isNull(patientInbox.clinicId), eq(patientInbox.clinicId, provenIn));
+    : or(
+        isNull(patientInbox.clinicId),
+        eq(patientInbox.clinicId, provenIn),
+        own.length === 0 ? undefined : inArray(sql`${patientInbox.target}->>'id'`, [...own]),
+      );
 
-export const unreadLines = (db: PatientDb, reach: PatientReach, now: Date): Promise<number> =>
+export const unreadLines = (db: PatientDb, reach: LineReach, now: Date): Promise<number> =>
   db.withAccount(reach.accountId, async (tx) => {
     const { readAt, at } = patientInbox;
     const [row] = await tx

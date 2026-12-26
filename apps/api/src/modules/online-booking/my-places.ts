@@ -119,6 +119,26 @@ export class MyPlaces {
     return found;
   }
 
+  /** `reach`, with what its own session booked outside its clinic: the lines of these are its too. */
+  async withBooked<T extends PatientReach>(
+    reach: T,
+  ): Promise<T & { bookedElsewhere: readonly string[] }> {
+    const { accountId, sessionId, provenIn } = reach;
+    const bookedElsewhere: string[] = [];
+    if (provenIn === null || sessionId === null) return { ...reach, bookedElsewhere };
+    for (const clinicId of await this.clinics(wholeAccount(accountId))) {
+      if (isInReach(reach, clinicId)) continue;
+      const booked = await this.db.withAccountIn(accountId, clinicId, (tx) =>
+        tx
+          .select({ id: onlineBooking.appointmentId })
+          .from(onlineBooking)
+          .where(eq(onlineBooking.sessionId, sessionId)),
+      );
+      bookedElsewhere.push(...booked.map((b) => b.id));
+    }
+    return { ...reach, bookedElsewhere };
+  }
+
   /** The clinic where `id` is the account's, booked by it or on a linked chart; else null. */
   async clinicOf(reach: PatientReach, id: string): Promise<string | null> {
     for (const clinicId of await this.clinics(wholeAccount(reach.accountId))) {

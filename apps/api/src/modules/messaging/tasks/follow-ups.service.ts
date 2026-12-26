@@ -192,7 +192,7 @@ export class FollowUpRemindersService {
             const said = session !== null && word === 'on' ? 'on' : undefined;
             const refusal = refusalOf(said, state);
             // The patient's app is tried by the worker, before any member.
-            const inApp = heardBy(accounts, row.patientId, 'follow_up').length > 0;
+            const inApp = heardBy(accounts, sent).length > 0;
             if (refusal === null || inApp) answer.queued += 1;
             else byHand.push({ row: sent, reason: refusal });
           }

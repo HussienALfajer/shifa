@@ -7,7 +7,7 @@ import type { PatientDb } from '@shifa/db';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { describeError } from '../../platform/errors.ts';
-import { MyAppointments, MyTurns } from '../online-booking/index.ts';
+import { MyAppointments, MyPlaces, MyTurns } from '../online-booking/index.ts';
 import { PATIENT_DB, unreadLines } from '../patient-account/index.ts';
 import { fileOf, LinkBooks } from './link-books.ts';
 import { type MyPaper, Papers } from './papers.service.ts';
@@ -42,6 +42,7 @@ export class Homes {
     @Inject(PATIENT_DB) private readonly db: PatientDb,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(MyAppointments) private readonly appointments: MyAppointments,
+    @Inject(MyPlaces) private readonly places: MyPlaces,
     @Inject(MyTurns) private readonly turns: MyTurns,
     @Inject(LinkBooks) private readonly links: LinkBooks,
     @Inject(Papers) private readonly papers: Papers,
@@ -62,7 +63,7 @@ export class Homes {
       upcoming: upcoming.filter((a) => !today.includes(a)).slice(0, PATIENT_DAY_RULES.upcomingMax),
       total: upcoming.length,
       newPapers: countNew(papers),
-      unread: await unreadLines(this.db, patient, now),
+      unread: await unreadLines(this.db, await this.places.withBooked(patient), now),
       consentNeeded: [...new Set(waiting.map((l) => l.row.personId))],
       unavailable: [...new Set([...unavailable, ...unread, ...failed.map((f) => f.name)])],
     };

@@ -14,7 +14,7 @@ import { and, desc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
-import { cursorOf, pageEndOf } from '../online-booking/index.ts';
+import { cursorOf, MyPlaces, pageEndOf } from '../online-booking/index.ts';
 import { inboxSince, linesIn, PATIENT_DB, unreadLines } from '../patient-account/index.ts';
 
 const PAGE = 30;
@@ -50,6 +50,7 @@ export class Inboxes {
   constructor(
     @Inject(PATIENT_DB) private readonly db: PatientDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(MyPlaces) private readonly places: MyPlaces,
   ) {}
 
   async list(patient: PatientPrincipal, cursor: string | undefined): Promise<InboxList> {
@@ -58,6 +59,7 @@ export class Inboxes {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
     const now = this.clock.now();
+    const reach = await this.places.withBooked(patient);
     const { at, id } = patientInbox;
     const rows = await this.db.withAccount(patient.accountId, (tx) =>
       tx
@@ -66,7 +68,7 @@ export class Inboxes {
         .where(
           and(
             gt(at, inboxSince(now)),
-            linesIn(patient),
+            linesIn(reach),
             after ? or(lt(at, after.at), and(eq(at, after.at), lt(id, after.id))) : undefined,
           ),
         )
@@ -78,19 +80,20 @@ export class Inboxes {
     return {
       items: page.map(itemOf),
       nextCursor: last && rows.length > PAGE ? cursorOf(last) : null,
-      unread: await unreadLines(this.db, patient, now),
+      unread: await unreadLines(this.db, reach, now),
     };
   }
 
   async read(patient: PatientPrincipal, { ids }: ReadInbox): Promise<InboxUnread> {
     const now = this.clock.now();
+    const reach = await this.places.withBooked(patient);
     const { id, readAt } = patientInbox;
     await this.db.withAccount(patient.accountId, (tx) =>
       tx
         .update(patientInbox)
         .set({ readAt: now })
-        .where(and(isNull(readAt), linesIn(patient), ids ? inArray(id, ids) : undefined)),
+        .where(and(isNull(readAt), linesIn(reach), ids ? inArray(id, ids) : undefined)),
     );
-    return { unread: await unreadLines(this.db, patient, now) };
+    return { unread: await unreadLines(this.db, reach, now) };
   }
 }

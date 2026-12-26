@@ -5,14 +5,17 @@
 // follow-up or an installment goes to that account, or to one the file is open to.
 import {
   type AuthDb,
+  appointment,
   chartLink,
+  onlineBooking,
   type PatientDb,
   patientDevice,
   patientInbox,
   type Tx,
   tenant,
 } from '@shifa/db';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { isInReach } from '../../access/index.ts';
 import {
   type AppChartPhone,
   type AppDevice,
@@ -21,7 +24,6 @@ import {
   PRIVATE_EVENTS,
 } from '../messaging/index.ts';
 import { reachOf, writeLine } from '../patient-account/index.ts';
-import { heardBy } from './followers.ts';
 
 type LinkRow = typeof chartLink.$inferSelect;
 
@@ -39,6 +41,28 @@ async function linksOf(tx: Tx, patientIds: readonly string[]): Promise<LinkRow[]
     const key = `${patientId}:${accountId}`;
     return !seen.has(key) && seen.add(key);
   });
+}
+
+/** What these sessions booked in this clinic, by session: a move that is asked for with its first. */
+async function bookedBySessions(
+  tx: Tx,
+  sessionIds: readonly string[],
+): Promise<ReadonlyMap<string, string[]>> {
+  const booked = new Map<string, string[]>();
+  if (sessionIds.length === 0) return booked;
+  const { sessionId, appointmentId } = onlineBooking;
+  const rows = await tx
+    .select({ sessionId, id: appointment.id })
+    .from(onlineBooking)
+    .innerJoin(
+      appointment,
+      or(eq(appointment.id, appointmentId), eq(appointment.moveOfId, appointmentId)),
+    )
+    .where(inArray(sessionId, [...sessionIds]));
+  for (const { sessionId: by, id } of rows) {
+    if (by !== null) booked.set(by, [...(booked.get(by) ?? []), id]);
+  }
+  return booked;
 }
 
 export class ClinicMessages implements PatientAppPort {
@@ -62,18 +86,26 @@ export class ClinicMessages implements PatientAppPort {
       now,
     );
     const phones = new Map(charts.map((c) => [c.patientId, c.phoneE164]));
+    const theirs = await bookedBySessions(
+      tx,
+      links.flatMap((l) =>
+        (reach.get(l.accountId)?.devices ?? []).flatMap((d) =>
+          isInReach(d, l.tenantId) ? [] : [d.id],
+        ),
+      ),
+    );
     const found = new Map<string, AppDevice[]>();
     for (const { tenantId, patientId, accountId, access } of links) {
       const account = reach.get(accountId);
       if (!account) continue;
       const own = account.phoneE164 === phones.get(patientId);
-      const devices = heardBy(account.devices, tenantId).map(({ id, token, silent }) => ({
-        id,
-        accountId,
-        token,
-        silent: silent || !own,
-        hearsPrivate: own || access === 'file',
-      }));
+      const devices = account.devices.flatMap((device) => {
+        const { id, token, silent } = device;
+        const only = isInReach(device, tenantId) ? null : (theirs.get(id) ?? []);
+        if (only?.length === 0) return [];
+        const hearsPrivate = own || access === 'file';
+        return [{ id, accountId, token, silent: silent || !own, hearsPrivate, only }];
+      });
       found.set(patientId, [...(found.get(patientId) ?? []), ...devices]);
     }
     return found;

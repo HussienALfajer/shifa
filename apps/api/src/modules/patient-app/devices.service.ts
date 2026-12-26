@@ -5,17 +5,19 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { MyDeviceList, SaveDevice, TestPush, ThisDevice } from '@shifa/contracts';
 import { type AuthDb, type PatientDb, patientDevice, patientInbox } from '@shifa/db';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { AUTH_DB } from '../identity/index.ts';
 import { pushReceipt } from '../messaging/index.ts';
+import { MyPlaces } from '../online-booking/index.ts';
 import {
   AccountPushes,
   forgetToken,
   isShown,
+  linesIn,
   PATIENT_DB,
   PatientSessions,
   phoneIn,
@@ -51,6 +53,7 @@ export class Devices {
     @Inject(PatientSessions) private readonly sessions: PatientSessions,
     @Inject(AccountPushes) private readonly pushes: AccountPushes,
     @Inject(LinkBooks) private readonly links: LinkBooks,
+    @Inject(MyPlaces) private readonly places: MyPlaces,
   ) {}
 
   async list({ accountId, sessionId }: PatientPrincipal): Promise<MyDeviceList> {
@@ -104,11 +107,10 @@ export class Devices {
     return { sentAt: now.toISOString(), messageId };
   }
 
-  async receipts(
-    { accountId, sessionId }: PatientPrincipal,
-    ids: readonly string[],
-  ): Promise<void> {
+  async receipts(patient: PatientPrincipal, ids: readonly string[]): Promise<void> {
+    const { accountId, sessionId } = patient;
     const now = this.clock.now();
+    const reach = await this.places.withBooked(patient);
     const { phoneE164, lines } = await this.db.withAccount(accountId, async (tx) => {
       await tx
         .update(patientDevice)
@@ -119,7 +121,7 @@ export class Devices {
         lines: await tx
           .select({ messageId: patientInbox.sourceId, clinicId: patientInbox.clinicId })
           .from(patientInbox)
-          .where(inArray(patientInbox.id, [...ids])),
+          .where(and(inArray(patientInbox.id, [...ids]), linesIn(reach))),
       };
     });
     for (const { messageId, clinicId } of lines) {

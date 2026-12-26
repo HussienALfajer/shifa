@@ -181,11 +181,14 @@ export class Consents {
     return (await this.#viewings(patient)).all.size;
   }
 
-  /** From the other account's next request on. The same again answers as things stand. */
+  /**
+   * From the other account's next request on, in every clinic, whatever this session reads (ADR-0069).
+   * The same again answers as things stand.
+   */
   async end(patient: PatientPrincipal, id: string, requestId: string): Promise<FileViewerList> {
     const { accountId } = patient;
     const known = new Set<string>();
-    for (const clinicId of await this.places.clinics(patient)) {
+    for (const clinicId of await this.places.clinics(wholeAccount(accountId))) {
       await this.links.run(clinicId, requestId, async (tx, actor) => {
         for (const own of await this.#own(tx, actor, accountId)) {
           const theirs = (await lastLinksOfChart(tx, own.row.patientId)).filter(

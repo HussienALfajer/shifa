@@ -11,10 +11,11 @@ import {
   PatientHome,
   PatientSession,
 } from '@shifa/contracts';
-import { chartLink, tenant } from '@shifa/db';
-import { and, eq, isNull } from 'drizzle-orm';
+import { chartLink, message, tenant } from '@shifa/db';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckInCodes } from '../../src/modules/identity/index.ts';
+import { Background, MessageEngine } from '../../src/modules/messaging/index.ts';
 import { visitFor } from '../clinical/prescriptions-support.ts';
 import { APP_SINCE, released, sendRaw } from '../clinical/releases-support.ts';
 import { signedNow } from '../clinical/signing-support.ts';
@@ -36,7 +37,7 @@ import {
   somebody,
 } from '../online-booking/support.ts';
 import { get } from '../public-page/support.ts';
-import type { Member } from '../queue/support.ts';
+import { type Member, moveTo } from '../queue/support.ts';
 import type { Clinic } from '../team/support.ts';
 import { type FakePush, newsRun, reachable, startFakePush } from './push.ts';
 import { App, type AppWorld, db, ok, said, withApps, withOwnChart } from './support.ts';
@@ -127,7 +128,9 @@ describe('a phone that one reception confirmed (ADR-0069)', () => {
     const theirs = await booked(w, app, slot('11:00'), { personId: me.id });
     const hold = await held(w, bounded.browser, slot('11:20'));
     const res = await confirmOf(bounded, confirmBody(hold.id, { personId: me.id }));
-    expect(said(res)).toEqual([409, 'limit_reached']);
+    // Nor that there is one: `limit_reached` `same_day` would say so.
+    expect(said(res)).toEqual([409, 'call_clinic']);
+    expect(res.body).not.toContain('same_day');
     expect(res.body).not.toContain(theirs.id);
     expect(res.body).not.toContain(theirs.startsAt);
   });
@@ -162,6 +165,40 @@ describe('a phone that one reception confirmed (ADR-0069)', () => {
     expect(push.to(theirs)).toEqual([]);
   });
 
+  it('notifications: of what it booked itself elsewhere, and of nothing else there', async () => {
+    const { app, bounded, me } = await twoPhones();
+    const [mine, theirs] = [await reachable(app), await reachable(bounded)];
+    const first = await booked(w, app, slot('10:10'), { personId: me.id });
+    const own = await booked(w, bounded, slot('10:10', NEXT_DAY), { personId: me.id });
+    // Nothing leaves in the quiet hours; what waited for their end goes in its first half hour.
+    await moveTo(w, '08:40');
+    await w.app.app.get(MessageEngine).run();
+    await w.app.app.get(Background).settled();
+    const heard = (token: string) =>
+      push.to(token).flatMap(({ data }) => (data.event === 'booked' ? [data.appointmentId] : []));
+    expect(heard(mine).sort()).toEqual([first.id, own.id].sort());
+    expect(heard(theirs)).toEqual([own.id]);
+    // A receipt stops the clinic's next channel: of what is out of reach it counts for nothing.
+    const messageIds = push.to(mine).map((m) => m.data.messageId);
+    ok(await bounded.raw('POST', '/patient/devices/receipts', { messageIds }));
+    const arrived = await db()
+      .select({ id: message.appointmentId })
+      .from(message)
+      .where(
+        and(inArray(message.appointmentId, [first.id, own.id]), eq(message.state, 'delivered')),
+      );
+    expect(arrived).toEqual([{ id: own.id }]);
+    const inbox = async () => InboxList.parse(await bounded.call('GET', '/patient/inbox'));
+    const { items, unread } = await inbox();
+    expect(items.map((i) => i.target?.id)).toEqual([own.id]);
+    expect(unread).toBe(1);
+    expect((await homeOf(bounded)).unread).toBe(1);
+    ok(await bounded.raw('POST', '/patient/inbox/read', { all: true }));
+    expect((await inbox()).unread).toBe(0);
+    const whole = InboxList.parse(await app.call('GET', '/patient/inbox'));
+    expect(whole.items.find((i) => i.target?.id === first.id)?.readAt).toBeNull();
+  });
+
   it('family: the links, the counts and the viewers of that clinic alone', async () => {
     const { app, bounded, me, link, nearLink } = await twoPhones();
     await booked(w, app, slot('11:40'), { personId: me.id });
@@ -186,6 +223,18 @@ describe('a phone that one reception confirmed (ADR-0069)', () => {
     expect(await viewers(bounded)).toEqual([nearLink.clinic.name]);
     const session = PatientSession.parse(await bounded.call('GET', '/patient/session'));
     expect(session.fileViewers).toBe(1);
+    // Its texts say that it is of one clinic; the whole one says nothing.
+    expect(session.inOneClinic).toBe(true);
+    const wholeOne = PatientSession.parse(await app.call('GET', '/patient/session'));
+    expect(wholeOne.inOneClinic).toBe(false);
+
+    // Taking a consent back closes the file in every clinic, wherever it is asked from.
+    const [viewer] = FileViewerList.parse(await bounded.call('GET', '/patient/consents')).items;
+    const end = `/patient/consents/${viewer?.id ?? ''}/end`;
+    ok(await bounded.raw('POST', end, { commandId: randomUUID() }));
+    const left = (await relative.person(them.id)).links;
+    expect(left.map((l) => l.file)).toEqual(['closed', 'closed']);
+    expect(await viewers(app)).toBeUndefined();
   });
 
   it('consent codes: it makes none and types none', async () => {

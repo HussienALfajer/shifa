@@ -153,7 +153,10 @@ const ofPerson = (tx: Tx, of: { accountId: string; personId: string; patientId: 
     ),
   );
 
-/** 409 `limit_reached` `same_day`: one active booking of a person with a doctor on a day. */
+/**
+ * 409 `limit_reached` `same_day`: one active booking of a person with a doctor on a day. Of one that is
+ * out of the session's reach, `call_clinic` alone.
+ */
 export async function assertDayFree(
   tx: Tx,
   who: { reach: PatientReach; personId: string; patientId: string | null },
@@ -180,6 +183,8 @@ export async function assertDayFree(
     .limit(1);
   if (!row) return;
   const own = await ownOf(tx, who.reach, row);
+  // That there is one is what this session may not read (ADR-0069): the clinic says it.
+  if (own === null && !isInReach(who.reach, row.tenantId)) throw await callClinic(tx, row.branchId);
   throw ApiError.online('limit_reached', { bookingLimit: { kind: 'same_day', own } });
 }
 
