@@ -123,6 +123,13 @@ export function detailsOf(text: BillingText, s: Session, days: Days): RecordList
   ];
 }
 
+/** Its receipts; with none but a late one beside the count, «لا إيصالات» alone would deny that one. */
+export function receiptsOf(text: BillingText, s: Session): string {
+  return s.receiptCount === 0 && s.perCurrency.some((c) => c.late !== undefined)
+    ? text('sessionsNoneBefore')
+    : text('sessionsReceipts', { count: s.receiptCount });
+}
+
 /** The result per currency once counted, or the expected balance now. */
 export function resultOf(text: BillingText, s: Session): string {
   if (isCounted(s)) {

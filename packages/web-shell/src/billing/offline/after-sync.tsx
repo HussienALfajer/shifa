@@ -61,9 +61,12 @@ const nameOf = (text: BillingText, row: BillingRow) => shownPatient(text, row.st
 export function BillingAfterSync({
   rows,
   onReview,
+  onRefunded,
 }: {
   rows: readonly BillingRow[];
-  onReview: (rows: readonly BillingRow[]) => Promise<void>;
+  onReview: (row: BillingRow) => Promise<void>;
+  /** The excess of the row was given back: reviewed at once, or a second press pays it again. */
+  onRefunded: (row: BillingRow) => Promise<void>;
 }) {
   const text = useBillingText();
   const navigate = useNavigate();
@@ -100,7 +103,7 @@ export function BillingAfterSync({
     kind: 'muted' as const,
   });
   const tools = (row: BillingRow) => [
-    { icon: 'check' as const, label: text('syncReviewed'), onClick: () => void onReview([row]) },
+    { icon: 'check' as const, label: text('syncReviewed'), onClick: () => void onReview(row) },
   ];
   const titled = (row: BillingRow) =>
     [text(WHAT[row.what], { number: row.provisional ?? '' }), nameOf(text, row)].join(' · ');
@@ -234,8 +237,7 @@ export function BillingAfterSync({
       </section>
     );
 
-  if (rows.length === 0) return null;
-  return (
+  const list = rows.length > 0 && (
     <div data-testid="after-sync-billing" className="flex flex-col gap-3">
       {receipts.length > 0 && (
         <div>
@@ -266,17 +268,24 @@ export function BillingAfterSync({
         groups.infos.map(infoItem),
       )}
       <p className="m-0 text-caption text-text-muted">{text('syncLine')}</p>
+    </div>
+  );
+  // The saved refund's receipt stays open after its row, maybe the last one, is reviewed.
+  return (
+    <>
+      {list}
       {refunding?.invoiceId && (
         <CreditRefund
           tenantId={tenantId}
           invoiceId={refunding.invoiceId}
           excess={refunding.credit}
+          onSaved={() => void onRefunded(refunding)}
           onClose={() => {
             setRefunding(null);
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -288,24 +297,36 @@ function CreditRefund({
   tenantId,
   invoiceId,
   excess,
+  onSaved,
   onClose,
 }: {
   tenantId: string;
   invoiceId: string;
   excess: Extract<BillingRow, { kind: 'twice' }>['credit'];
+  onSaved: () => void;
   onClose: () => void;
 }) {
+  const text = useBillingText();
   const inv = useInvoice(tenantId, invoiceId).data;
   const context = useBillingContext(tenantId, inv?.branchId ?? '', inv !== undefined).data;
   if (!inv || !context) return null;
   const minor = excess === null ? null : wireMinor(excess.minor);
   const unit = excess === null ? 1n : cashUnits(context)[excess.currency];
+  const rest = minor === null ? 0n : minor % unit;
+  const note =
+    excess === null || rest === 0n
+      ? null
+      : text('refundExcessRest', {
+          excess: amountText(text, excess),
+          rest: amountText(text, { currency: excess.currency, minor: rest.toString() }),
+        });
   return (
     <RefundDialog
       tenantId={tenantId}
       inv={inv}
       allowed
-      fromCredit={{ excess: minor === null ? null : minor - (minor % unit) }}
+      fromCredit={{ excess: minor === null ? null : minor - rest, note }}
+      onSaved={onSaved}
       onClose={onClose}
     />
   );

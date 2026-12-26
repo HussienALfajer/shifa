@@ -59,7 +59,10 @@ export function useRefund(
     fromCredit ? ['credit', inv.patient.id] : [inv.id],
   );
   const [kept, setKept] = useState<RefundRequest | null>(() => pendingRefund(keptKey) ?? null);
-  const [reason, setReason] = useState<RefundReasonCode>(kept?.reasonCode ?? 'not_provided');
+  // An excess was paid by mistake: «خدمة لم تُقدَّم» would be untrue of it.
+  const [reason, setReason] = useState<RefundReasonCode>(
+    kept?.reasonCode ?? (fromCredit ? 'other' : 'not_provided'),
+  );
   const [to, setTo] = useState<RefundTo>(fromCredit ? 'cash' : (kept?.to ?? opts.to));
   const [lines, setLines] = useState<Lines>({});
   const [touched, setTouched] = useState(false);

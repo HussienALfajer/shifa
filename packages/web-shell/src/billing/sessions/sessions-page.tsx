@@ -35,7 +35,7 @@ import { useBillingText } from '../text.ts';
 import { DayCards } from './day-cards.tsx';
 import { ApproveDialog, DetailsDialog } from './session-dialogs.tsx';
 import { sessionWrites, useSessionDay } from './sessions-data.ts';
-import { cashierOf, detailsOf, hoursOf, resultOf } from './sessions-view.ts';
+import { cashierOf, detailsOf, hoursOf, receiptsOf, resultOf } from './sessions-view.ts';
 
 interface Scope {
   branchId: string | null;
@@ -245,7 +245,7 @@ function SessionsBody({
       ],
       cells: [
         { text: resultOf(text, session) },
-        { text: text('sessionsReceipts', { count: session.receiptCount }), kind: 'muted' },
+        { text: receiptsOf(text, session), kind: 'muted' },
       ],
       action: actionOf(session),
     }));
@@ -304,8 +304,8 @@ function SessionsBody({
             layout={stack ? 'stack' : 'table'}
             titleHeader={text('sessionsColCashier')}
             columns={[
-              { header: text('sessionsColResult'), weight: 1.6 },
-              { header: text('sessionsColReceipts'), weight: 0.5 },
+              { header: text('sessionsColResult'), weight: 1.9 },
+              { header: text('sessionsColReceipts'), weight: 0.8 },
             ]}
             items={items}
             empty={{

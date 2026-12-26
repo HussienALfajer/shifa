@@ -137,7 +137,7 @@ Print data, field by field; one print path for all, as a raster image on thermal
 | Changes since | `GET /offline/changes` (A-05-08) | | entities `invoice`, `receipt`, `rate`, `service`, `session` in commit order | | | A-06-08 |
 | Offline: what works, pending (`pending`) | the device store | | the works list; «بانتظار المزامنة · 5» from the outbox | | | A-06-13 |
 | Sync (`syncing`) | `POST /offline/commands` (A-05-09, gains the types below) | as A-05 | `results[]` as A-05, with `remaps` gaining `invoiceNumber` (provisional → final) and `receiptNumber`, `conflict.code` from the table below, `notice` (applied with something to review: `overpaid_to_credit`, `credit_gone` with `owed`, `allocated_oldest`, `rate_superseded`) | as A-05 | `queue.offline` | A-06-08 |
-| After sync (`results`, `clean`; gaps 37–39) | the `results[]`, kept until «تمّت المراجعة» | | «أرقام صارت نهائية» with «إعادة طباعة» and «إعادة طباعة الإيصالات المتغيّرة (3)»; «دُفعت مرتين» with «استرداد الزيادة»; «تعارضات» with «فتح صندوقي»; «للعلم» | | | A-06-13 |
+| After sync (`results`, `clean`; gaps 37–39) | the `results[]`, kept until «تمّت المراجعة» | | «أرقام صارت نهائية» with «إعادة طباعة» and «إعادة طباعة الإيصالات المتغيّرة (3)»; «دُفعت مرتين» with «استرداد الزيادة», the row reviewed once the refund is saved; refused money («مال غير مسجَّل») with «فتح الملف» or «الحسابات», cleared one row at a time after a question, never by «تمّت مراجعة الكل»; «تعارضات» with «فتح صندوقي»; «للعلم» | | | A-06-13 |
 
 **Offline billing commands** (`type` → payload → the same service as online; outcomes):
 | Type | Payload | Online twin | Remaps | Conflicts and notices |

@@ -355,13 +355,13 @@ describe('a second count with cash from the sync', () => {
     await click(buttonNamed(dialog(), 'حفظ العدّ'));
     await flush(60);
     const result = dialog();
-    expect(result.textContent).toContain('حركات وصلت من المزامنة بعد عدّ سابق');
+    expect(result.textContent).toContain('نقد متأخر، ضمن العدّ:أُرسل');
     expect(result.textContent).toContain('أُرسل الإغلاق لموافقة المحاسبة');
     expect(result.textContent).not.toContain('أُغلق الصندوق');
     // In this count already: said as part of what is expected, not as something to add to it.
-    expect(result.textContent).toContain('ضمن المتوقع: قُبض من المزامنة1,500.00');
-    expect(result.textContent).not.toContain('بعد العدّ من المزامنة');
-    expect(result.textContent).not.toContain('أُعيد من المزامنة');
+    expect(result.textContent).toContain('نقد متأخر، ضمن العدّ: قُبض1,500.00');
+    expect(result.textContent).not.toContain('خارج العدّ');
+    expect(result.textContent).not.toContain('ضمن العدّ: أُعيد');
   });
 });
 
