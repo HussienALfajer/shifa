@@ -18,9 +18,16 @@ export interface Cap {
    * receipt lowered `base`: the amounts are then more than what may go back.
    */
   exact: boolean;
+  /** Credit paid a part, so more may go back in cash than `perCurrency` holds; else never more. */
+  credit: boolean;
 }
 
-export const emptyCap = (): Cap => ({ base: 0n, perCurrency: new Map(), exact: true });
+export const emptyCap = (): Cap => ({
+  base: 0n,
+  perCurrency: new Map(),
+  exact: true,
+  credit: false,
+});
 
 type ReceiptRow = typeof receipt.$inferSelect;
 
@@ -64,7 +71,8 @@ async function paidNet(
   const cap = emptyCap();
   if (ids.length === 0) return cap;
   const lines = await tx.select().from(receiptLine).where(inArray(receiptLine.receiptId, ids));
-  cap.exact = !lines.some((l) => l.credit) && !receipts.some((r) => (r.toCreditMinor ?? 0n) > 0n);
+  cap.credit = lines.some((l) => l.credit);
+  cap.exact = !cap.credit && !receipts.some((r) => (r.toCreditMinor ?? 0n) > 0n);
   const shares = invoiceId === null ? null : await sharesOf(tx, invoiceId, ids);
   for (const r of receipts) {
     const share = shares?.get(r.id) ?? { num: 1n, den: 1n };
@@ -107,7 +115,7 @@ function less(paid: Cap, given: Cap, also = 0n): Cap {
   }
   if ([...given.perCurrency.keys()].some((c) => !paid.perCurrency.has(c))) exact = false;
   const base = paid.base - given.base - also;
-  return { base: base > 0n ? base : 0n, perCurrency, exact };
+  return { base: base > 0n ? base : 0n, perCurrency, exact, credit: paid.credit };
 }
 
 /** Receipts that paid `invoiceId` (payments and deposits) and the refunds made from it. */
@@ -143,11 +151,19 @@ export async function invoiceCap(tx: Tx, invoiceId: string): Promise<Cap> {
   );
 }
 
-/** The cap of a refund from one receipt (towards its invoice, or all of it when it has none). */
+/**
+ * The cap of a refund from one receipt (towards its invoice, or all of it when it has none). The
+ * only receipt that paid the invoice has the invoice's cap: a refund that named the invoice alone
+ * was from it too. With several, which one such a refund was from is not known.
+ */
 export async function receiptCap(tx: Tx, row: ReceiptRow, invoiceId: string | null): Promise<Cap> {
   const refunds = await tx.select().from(receipt).where(eq(receipt.refundsReceiptId, row.id));
   const cap = less(await paidNet(tx, [row], invoiceId), await refundedBy(tx, refunds));
   if (invoiceId === null) return cap;
   const whole = await invoiceCap(tx, invoiceId);
-  return cap.base > whole.base ? { ...cap, base: whole.base, exact: false } : cap;
+  const all = await receiptsOfInvoice(tx, invoiceId);
+  if (all.paid.length === 1) return whole;
+  const unnamed = all.refunds.some((r) => r.refundsReceiptId === null);
+  const base = cap.base > whole.base ? whole.base : cap.base;
+  return { ...cap, base, exact: cap.exact && !unnamed && base === cap.base };
 }

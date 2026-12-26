@@ -46,8 +46,13 @@ async function visitPaid(time: string) {
   return { invoice, receipt };
 }
 
-/** The whole of it given back offline by the owner. */
-const giveBack = (receiptId: string, provisionalNumber: number, snap = owner.snap) =>
+/** The whole of it (or `amount`) given back offline by the owner. */
+const giveBack = (
+  receiptId: string,
+  provisionalNumber: number,
+  snap = owner.snap,
+  amount = '150000',
+) =>
   oneFrom(
     w,
     owner,
@@ -55,7 +60,7 @@ const giveBack = (receiptId: string, provisionalNumber: number, snap = owner.sna
       w,
       {
         receiptRef: receiptId,
-        refundLines: [{ currency: 'SYP', amount: '150000' }],
+        refundLines: [{ currency: 'SYP', amount }],
         sessionId: owner.session.id,
         provisionalNumber,
       },
@@ -87,6 +92,22 @@ describe('a full refund given offline (BIL-1)', () => {
     const r = await giveBack(receipt.id, 4);
     expect(r.outcome).toBe('conflict');
     expect(r.conflict?.code).toBe('refund_exceeds_paid');
+    // The 500.00 that is left is still the patient's: that refund was from this receipt too.
+    const rest = await giveBack(receipt.id, 6, owner.snap, '50000');
+    expect(rest.outcome).toBe('applied');
+    expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'issued', paidMinor: 0n });
+  });
+
+  it('is held to what the invoice has left when a refund did not say from which receipt', async () => {
+    const { invoice } = await issued(w, '10:30', [{ serviceId: w.services.visit }]);
+    const half = { invoiceIds: [invoice.id], tenders: [{ currency: 'SYP', amount: '75000' }] };
+    const first = paid(await payOf(w, half)).receipt;
+    const second = paid(await payOf(w, half)).receipt;
+    const lines = [{ currency: 'SYP', amount: '100000' }];
+    refunded(await refundOf(w, { invoiceId: invoice.id, lines }, w.owner));
+    expect((await giveBack(first.id, 7, owner.snap, '75000')).outcome).toBe('conflict');
+    expect((await giveBack(first.id, 8, owner.snap, '25000')).outcome).toBe('applied');
+    expect((await giveBack(second.id, 9, owner.snap, '50000')).outcome).toBe('conflict');
   });
 
   it('is refused above what was paid net of the change given in another currency', async () => {

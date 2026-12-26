@@ -10,7 +10,8 @@
 //   base must stay within the cap (409 `refund_exceeds_paid` with `cap`), but offline, where the
 //   cash was already given, within what was paid (`offlineUse`);
 // * what the invoice was paid falls in proportion to what the refund uses of the cap (all of it
-//   when the whole cap goes back), and is owed again (OD-205).
+//   when the whole cap goes back; offline, by what was handed over in the invoice's currency), and
+//   is owed again (OD-205).
 import { NotFoundException } from '@nestjs/common';
 import type { RefundPreviewRequest } from '@shifa/contracts';
 import { receipt, receiptInvoice, type Tx } from '@shifa/db';
@@ -45,7 +46,7 @@ import { OfflineRejection } from './offline-rejection.ts';
 import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
 import { type Cap, emptyCap, invoiceCap, receiptCap } from './refunds-cap.ts';
-import { keptParts, offlineUse } from './refunds-use.ts';
+import { dropShare, keptParts, offlineUse, paidDropOf, type Refunding } from './refunds-use.ts';
 import type { SessionRow } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
 
@@ -252,12 +253,21 @@ export async function refundPlan(
   // To credit, or the default lines: all that is left goes back (the unit's remainder is kept).
   const whole_ = body.to === 'credit' || body.lines === undefined;
   const total = body.to === 'credit' ? cap.base : given;
-  // Offline the cash was already given: its worth at the give rate alone never refuses it.
-  const held =
-    offline && body.to === 'cash'
-      ? offlineUse({ cap, whole: whole?.base ?? 0n, invoice, lines, total })
+  // Offline the cash was already given: its worth at the give rate neither refuses nor sizes it.
+  const handed: Refunding | null =
+    offline && !whole_
+      ? {
+          cap,
+          whole: whole?.base ?? 0n,
+          invoice,
+          lines,
+          total,
+          worth: ({ currency: c, amount }) =>
+            c === m.base || table.rates[c] ? toBase(table, c, dec(amount), 'give') : null,
+        }
       : null;
-  if (held === null && (total > cap.base || total <= 0n)) {
+  const held = handed && offlineUse(handed);
+  if (handed ? held === null : total > cap.base || total <= 0n) {
     const error = new ApiError(409, 'refund_exceeds_paid');
     error.figures = {
       cap: {
@@ -270,10 +280,7 @@ export async function refundPlan(
   const used = held ?? (whole_ ? cap.base : total);
   let paidDrop = 0n;
   if (invoice && whole && whole.base > 0n) {
-    paidDrop =
-      used === whole.base
-        ? invoice.paidMinor
-        : (2n * invoice.paidMinor * used + whole.base) / (2n * whole.base);
+    paidDrop = handed ? paidDropOf(handed, used) : dropShare(invoice.paidMinor, used, whole.base);
   }
   return {
     to: body.to,
