@@ -160,9 +160,10 @@ extension NoticeWords on AppWords {
           // Who reads the push has not opened the app; who reads the inbox has,
           // and that stopped what was asked.
           if (at != null)
-            push
-                ? patientAppNoticeOpeningText(when: dated(at))
-                : patientAppNoticeOpeningRead(when: dated(at)),
+            if (push)
+              patientAppNoticeOpeningText(when: dated(at))
+            else
+              patientAppNoticeOpeningRead(when: dated(at)),
         ],
       ),
       InboxEvent.deletionAsked when at != null => (
