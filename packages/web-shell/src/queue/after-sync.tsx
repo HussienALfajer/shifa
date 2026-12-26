@@ -65,11 +65,7 @@ function useResults(): StoredResult[] | null {
 /** The rows of «بعد المزامنة» on this device: A-05's and the billing's (A-06-13). */
 export function useReviewRows(): { rows: ReviewRow[]; billing: BillingRow[] } | null {
   const results = useResults();
-  const held = useOffline().billing?.rates.rates;
-  const current = held ? new Set(held.flatMap((t) => (t.current ? [t.current.id] : []))) : null;
-  return results === null
-    ? null
-    : { rows: reviewRows(results), billing: billingRows(results, current) };
+  return results === null ? null : { rows: reviewRows(results), billing: billingRows(results) };
 }
 
 function nameOf(row: ReviewRow, local: LocalDay | null, text: QueueText): string {
