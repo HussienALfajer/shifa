@@ -1,5 +1,6 @@
 // Slice A-11a-05: the parts of the booking that need no browser.
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { call } from '../src/client/call.ts';
 import { calendarFile } from '../src/client/ics.ts';
 import { asksBooker, blankWho, errorsOf, savedOf, type Who, whomOf } from '../src/client/who.ts';
 import { bookHref, browserLink, isInApp, readBookLink } from '../src/lib/links.ts';
@@ -10,6 +11,65 @@ const typed = (choice: 'me' | 'other', relation: 'self' | 'child'): Who => {
   const one = { ...name, father: name.father ?? '', sex, age: 6, relation };
   return { ...blankWho(), choice, [choice]: one };
 };
+
+describe('a line that breaks', () => {
+  const fetched = vi.fn<typeof fetch>();
+  const broken = () => Promise.reject(new TypeError('Failed to fetch'));
+  const answered = () => Promise.resolve(Response.json({ here: true }));
+  /** The call's answer, every pause and deadline of it passed. */
+  const answerOf = async (method: string) => {
+    const answer = call(method, '/patient/session');
+    await vi.runAllTimersAsync();
+    return answer;
+  };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', fetched);
+  });
+  afterEach(() => {
+    fetched.mockReset();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('is asked once more for a read, after a moment', async () => {
+    fetched.mockImplementationOnce(broken).mockImplementationOnce(answered);
+    const answer = call('GET', '/patient/session');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    await vi.runAllTimersAsync();
+    expect(await answer).toEqual({ kind: 'ok', data: { here: true } });
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it('is lost when the second try breaks too', async () => {
+    fetched.mockImplementation(broken);
+    expect(await answerOf('GET')).toEqual({ kind: 'lost' });
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['POST', 'DELETE'])('never sends a change again (%s)', async (method) => {
+    fetched.mockImplementation(broken);
+    expect(await answerOf(method)).toEqual({ kind: 'lost' });
+    expect(fetched).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not asked again after an answer without a reason, or once patience ran out', async () => {
+    fetched.mockImplementationOnce(() => Promise.resolve(new Response(null, { status: 502 })));
+    expect(await answerOf('GET')).toEqual({ kind: 'lost' });
+    expect(fetched).toHaveBeenCalledTimes(1);
+    fetched.mockImplementation(
+      (_, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('aborted', 'AbortError'));
+          });
+        }),
+    );
+    expect(await answerOf('GET')).toEqual({ kind: 'lost' });
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('whom a booking is for', () => {
   it('sends what was typed, and the booker of someone else', () => {
