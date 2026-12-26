@@ -1,10 +1,10 @@
 # A-13 screen-to-API contract
 
-Status: Proposed, drawn in [A-13-01](../../slices/A-13-01-design-and-screen-contract.md), waits for the owner · Date: 2026-12-26 · Owner: product owner
-Companion of [spec A-13](A-13-clinic-home.md) (ADR-0047). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
+Status: Approved by the owner 2026-12-26, drawn in [A-13-01](../../slices/A-13-01-design-and-screen-contract.md) · Date: 2026-12-26 · Owner: product owner
+Companion of [spec A-13](A-13-clinic-home.md) (ADR-0047). A row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read it
-The rules of [A-06's contract](../billing/A-06-screen-contract.md) hold: one row per screen and state, `Money` as `{ currency, minor }`, keys not Arabic text, ids and dates only in URLs, and the shared answers (401, 403 `forbidden`, 403 `support_read_only`, 5xx) not repeated. "Gap n" (ف) and "improvement n" are the numbered items of the slice file. **Owner** is the slice that delivers and tests the row: A-13-02 (API), A-13-03 (home and lists), A-13-04 (branch change and return).
+The rules of [A-06's contract](../billing/A-06-screen-contract.md) hold: one row per screen and state, `Money` as `{ currency, minor }`, keys not Arabic text, ids and dates only in URLs, and the shared answers (401, 403 `forbidden`, 403 `support_read_only`, 5xx) not repeated. "Gap n" (ف) and "improvement n" are the numbered items of the slice file. **Owner** is the slice that delivers and tests the row: A-13-02 (API), A-13-03 (web).
 
 ## Shared shapes
 - **`Home`**: `branchId` (null = every branch the reader covers), `day` (the branch's date; with several branches in different zones, the first one's), `timeZone`, `generatedAt`, `main` (`my_queue`, `queue`, `billing`), `second` (`reports`, `papers`, or null), `mine` (`HomeQueue` or null), `queue` (`HomeQueue` or null), `billing` (`HomeBilling` or null), `received` (boolean: «المقبوض اليوم» may be asked for), `waiting[]` (`HomeItem`), `branches[]` (`HomeBranch`; empty for one branch and for a solo clinic), `setup` (`HomeSetup` or null), `failed[]` (`mine`, `queue`, `billing`, `waiting`, `branches`, `setup`).
@@ -60,13 +60,13 @@ Order on the page: as in this table. The role chooses, the key admits: a key giv
 | «الصناديق», «بانتظار الموافقة» (gap 3) | `GET /billing/sessions/waiting?branchId` (new) | `sessions[]` (`Session`), oldest first | Empty, loading, failed as drawn | `billing.cash.approve` | A-13-02, A-13-03 |
 | «كشوف الأطباء», «بانتظار الموافقة» (gap 4) | `GET /commissions/statements/waiting` (new) | `items[]` (`StatementHead`), oldest month first | same | `commissions.view` | A-13-02, A-13-03 |
 | «حسابي»: «حول التطبيق» | none | | A link to `/about` | | A-13-03 |
-| Branch change, same page | `POST /me/switch` (exists), `GET /auth/session` | the new session | Every cached answer of the old branch is dropped before the page is drawn again; dialogs close; filters that name a doctor, room or branch are dropped | | A-13-04 |
-| Branch change, unsaved typing | none before the answer | | «البقاء في فرع …» sends nothing; «انتقل دون حفظ» sends the switch | | A-13-04 |
-| Page not open in the new branch | as the change | the new role's rights | Home with the notice (gap 8), until it is closed or left | | A-13-04 |
-| A visit, a prescription, a report being written | as the change | | Settled first as today (A-07-16); then home with the notice that it stayed in its branch | | A-13-04 |
-| Another tab hears the change | none | | As the rows above; with unsaved typing it goes home as today | | A-13-04 |
-| Return after an idle sign-out | none | `sessionStorage`: route name, its ids, member, clinic, branch, time | No match in any of them, or the page not open now: home, nothing said | | A-13-04 |
-| The TV's pairing link, signed out | none | the code of `/settings/screens/add` only | Any other address is ignored | `queue.setup.manage` | A-13-04 |
+| Branch change, same page | `POST /me/switch` (exists), `GET /auth/session` | the new session | Every cached answer of the old branch is dropped before the page is drawn again; dialogs close; filters that name a doctor, room or branch are dropped | | A-13-03 |
+| Branch change, unsaved typing | none before the answer | | «البقاء في فرع …» sends nothing; «انتقل دون حفظ» sends the switch | | A-13-03 |
+| Page not open in the new branch | as the change | the new role's rights | Home with the notice (gap 8), until it is closed or left | | A-13-03 |
+| A visit, a prescription, a report being written | as the change | | Settled first as today (A-07-16); then home with the notice that it stayed in its branch | | A-13-03 |
+| Another tab hears the change | none | | As the rows above; with unsaved typing it goes home as today | | A-13-03 |
+| Return after an idle sign-out | none | `sessionStorage`: route name, its ids, member, clinic, branch, time | No match in any of them, or the page not open now: home, nothing said | | A-13-03 |
+| The TV's pairing link, signed out | none | the code of `/settings/screens/add` only | Any other address is ignored | `queue.setup.manage` | A-13-03 |
 
 ## What the API lacks today
 1. No route answers a clinic's home: a page would need up to 12 requests, one per count and branch. `GET /home` answers once.

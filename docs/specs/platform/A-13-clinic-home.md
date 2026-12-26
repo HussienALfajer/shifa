@@ -1,6 +1,6 @@
 # Spec A-13: the clinic's home page
 
-Status: Approved by the owner 2026-12-26 · Date: 2026-12-26 · Risk tier: T0 (criteria 16–18 touch sign-in; the rest is T1) · Owner: product owner
+Status: Approved by the owner 2026-12-26; drawings approved the same day, criteria 20–33 added ([A-13-01](../../slices/A-13-01-design-and-screen-contract.md), [contract](A-13-screen-contract.md)) · Date: 2026-12-26 · Risk tier: T0 (criteria 16–18 and 30 touch sign-in and sessions; the rest is T1) · Owner: product owner
 Builds on [A-01b](A-01b-team-roles-branches-switcher.md), [A-05](../scheduling/A-05-queue-and-reception-day.md), [A-06](../billing/A-06-billing-three-currencies.md), [A-12](../reporting/A-12-reports-and-export.md), all merged. Decisions: ADR-0047; OD-326 to OD-329.
 
 ## Goal
@@ -54,6 +54,22 @@ Back to your page after an automatic sign-out (OD-329)
 Kept from today
 19. The recovery-codes and 12-hour notices stay. «حول التطبيق», with the licences it must show, moves to «حسابي»; sign-out stays in the menu; the second factor's state stays in «حسابي».
 
+Added with the drawings (ف = gap of A-13-01)
+20. «تجهيز العيادة» stands between the main button and «اليوم»; finished steps are one line (ف1).
+21. In «كل الفروع» «الدور اليوم» asks which branch, with who waits in each, then switches and opens it (ف2).
+22. «الصناديق» has «بانتظار الموافقة»: the drawers awaiting approval of any day, oldest first (ف3). «كشوف الأطباء» has the same for any ended month (ف4). Home and the strip of «التقارير» open these views.
+23. For a reader without a queue, a branch's line shows invoices not paid and open drawers. Items that belong to the whole clinic (statements, overdue unsigned visits) say «العيادة كلها», are in no branch's line, and the page says so (ف5).
+24. An owner who is also a doctor sees «مرضاك أنت» first, then the branch as one line; their own appointments to move are inside the branch's item (ف6).
+25. «لا دوام اليوم» shows only with no shift today and nobody present; also in a branch's line (ف7).
+26. The notice of criterion 11 stays until it is closed or home is left; for a visit it says that it is saved in its branch (ف8).
+27. The doctor's «بانتظار توقيعك» counts visits past the clinic's hours and new addenda, not today's drafts and not empty ones (ف9).
+28. «فواتير اليوم لم تُدفع» includes today's drafts and says so (ف10).
+29. In a support session nothing switches: branch lines are plain rows, items open their page directly.
+30. A request the page makes by itself is marked and does not move the session's last activity on the server; the menu's own counts too (ف11).
+31. Each item shows the age of its oldest, or the nearest date of an appointment to move (improvement 1).
+32. The average wait stands under «في الانتظار» (one branch only) and the next appointment's time under «لم يحضروا بعد» (improvement 2).
+33. The shown amount hides by itself after two minutes (improvement 3).
+
 ## Edge cases and offline
 - A device that keeps reception's day (A-05) shows «اليوم» from it when the line is cut, with the offline banner; «ينتظرك» says it needs the internet. Another device keeps the last figures with their time, or says there is no connection.
 - No shifts today: «لا دوام اليوم» with the main button still there. A doctor with no hours in this branch: the same, with «أوقات عملي».
@@ -79,6 +95,8 @@ Tenant and branch scope come from the checked session. The page opens no chart, 
 | 10–13 | Router tests over every clinic route (stay or home); journey: queue and calendar across two branches, a role that differs, unsaved typing, two tabs |
 | 14 | API test per step, missing then done |
 | 16–18 | Router tests: same and other person, 12 hours, second factor, chooser, sign-out by hand, foreign address; journey after an idle sign-out; `security-reviewer` |
+| 20–29, 31–33 | API tests for the figures, counts and the two views; component tests for what is shown; the journeys of 9 and 10–13 |
+| 30 | API test: a marked request leaves `lastActiveAt`, an unmarked one moves it; an expired session stays expired |
 | Offline | Journey on a reception device with the network cut |
 
 ## Screens
