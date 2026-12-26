@@ -260,4 +260,19 @@ describe('editing and removing (A04Exceptions: removeAsk, removed)', () => {
     await flush(40);
     expect(textOf(must(notice('past')))).toContain('انتهى');
   });
+
+  // Audit SCH-06: its past days say who was absent on them.
+  it('a leave under way keeps its first day and says so', async () => {
+    const api = settingsApi('receptionist');
+    api.answers['/api/scheduling/exceptions'] = () =>
+      list([exception(1, { from: day(-2), to: day(3) })]);
+    shown = await open(api, PAGE);
+    await click(must(shown.container.querySelector<HTMLElement>('[aria-label^="تعديل"]')));
+    await flush(40);
+    const hint = 'تاريخ البداية مضى فلا يتغيّر. غيّر تاريخ النهاية.';
+    expect(textOf(form())).toContain(hint);
+    const segments = [...form().querySelectorAll<HTMLElement>('[role="spinbutton"]')];
+    const off = segments.map((s) => s.matches('[aria-disabled="true"], :disabled'));
+    expect(off).toEqual([true, true, true, false, false, false]);
+  });
 });

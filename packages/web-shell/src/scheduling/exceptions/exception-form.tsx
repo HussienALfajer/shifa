@@ -144,6 +144,8 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
   const extra = draft.kind === 'extra';
   const closure = draft.kind === 'closure';
   const timed = extra || (leave && draft.span === 'part');
+  // Its past days say who was absent on them, so the server refuses another first day.
+  const started = editing !== null && editing.from < ctx.today;
   const err = (f: DraftField) => {
     const reason = fields.get(f);
     if (!reason) return undefined;
@@ -250,7 +252,8 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 label={timed ? text('day') : text('fromDate')}
                 min={ctx.today}
                 value={draft.from}
-                disabled={draft.emergency}
+                disabled={draft.emergency || started}
+                hint={started ? text('startedHint') : undefined}
                 error={err('from')}
                 onValueChange={(v) => {
                   if (v !== null) change({ from: v, to: draft.to < v ? v : draft.to });
