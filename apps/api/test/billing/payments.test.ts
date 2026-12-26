@@ -9,6 +9,7 @@
 // rounding total. Replays, concurrency, `overpaid_choose`, `invoice_not_payable`.
 import { MySession } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DAY } from '../queue/support.ts';
 import { get } from '../scheduling/support.ts';
 import { currencyOf, openOf, parsed, voidOf } from './invoices-support.ts';
 import {
@@ -28,7 +29,8 @@ import {
 } from './payments-support.ts';
 
 let w: PaymentWorld;
-const YEAR = String(new Date().getUTCFullYear());
+// The branch's year: on 31 December from 18:00 UTC it is already the next one.
+const YEAR = DAY.slice(0, 4);
 const numberOf = (n: number) => `${YEAR}-${String(n).padStart(6, '0')}`;
 
 beforeAll(async () => {

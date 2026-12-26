@@ -2,7 +2,7 @@
 // "Branch cards", "The zone field", "Impact", "Save"; criteria 1, 30; gaps 36, 37; improvement
 // 36): the zone and the clock on each card, the zone field with its search, the impact before
 // saving, the question, and the refusals.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STAMP, zoneApi } from './a04s-setup-support.ts';
 import {
   BRANCH,
@@ -13,14 +13,18 @@ import {
   RECEPTION,
   textOf,
 } from './a04s-support.ts';
+import { atFixtureTime } from './a05o-bench.tsx';
 import { cardOf, dialog } from './branches-support.ts';
 import { button, click, field, flush, type Rendered, type as typeInto } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
 let shown: Rendered | undefined;
+// The clock stands still: the minute on the screen is the minute the test reads after it.
+beforeEach(atFixtureTime);
 afterEach(async () => {
   await shown?.unmount();
   shown = undefined;
+  vi.useRealTimers();
 });
 
 const clock = (zone: string) =>

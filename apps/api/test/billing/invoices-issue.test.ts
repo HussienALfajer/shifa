@@ -5,6 +5,7 @@
 // the same lines when asked; the lab cost of an issued line is set by anyone but its doctor; the
 // first issue locks the base currency; audit rows carry codes only.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DAY } from '../queue/support.ts';
 import { get } from '../scheduling/support.ts';
 import {
   commandOf,
@@ -24,7 +25,8 @@ import {
 } from './invoices-support.ts';
 
 let w: InvoiceWorld;
-const YEAR = String(new Date().getUTCFullYear());
+// The branch's year: on 31 December from 18:00 UTC it is already the next one.
+const YEAR = DAY.slice(0, 4);
 
 beforeAll(async () => {
   w = await invoiceWorld(2026_12_73);

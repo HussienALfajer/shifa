@@ -26,11 +26,11 @@ import {
   publishedClinic,
   type RuleFields,
 } from '../public-page/support.ts';
-import { at, DAY, type Member, NEXT_DAY } from '../queue/support.ts';
+import { at, DAMASCUS_DAY, DAY, type Member, NEXT_DAY } from '../queue/support.ts';
 import type { TestApp } from '../support.ts';
 import { freshIp } from '../verification/support.ts';
 
-export { at, DAY, NEXT_DAY };
+export { at, DAMASCUS_DAY, DAY, NEXT_DAY };
 
 /** One browser, or the app on one phone: a secret of the device and a token, and no cookie. */
 export class Browser {

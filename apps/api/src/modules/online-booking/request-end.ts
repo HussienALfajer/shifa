@@ -14,6 +14,7 @@ import {
   isWaiting,
   lockAppointment,
   namesByUser,
+  takeTurns,
   type Writer,
 } from '../appointments/index.ts';
 import { appointmentTold, settleReplies } from '../messaging/index.ts';
@@ -126,6 +127,9 @@ export async function acceptMove(
   if (original.status !== 'booked' && original.status !== 'confirmed') {
     throw new ApiError(409, 'original_closed');
   }
+  // Its turn first: a booking of that time which had the turn would wait for the row given up here,
+  // and the time taken below would wait for that booking.
+  await takeTurns(tx, scope.tenantId, { doctors: [ask.memberId], rooms: [ask.roomId] });
   // The asked row gives its time up first: one doctor has one patient at a time.
   await applyChange(
     tx,

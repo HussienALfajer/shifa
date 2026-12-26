@@ -292,6 +292,13 @@ describe('ci.yml caches (OD-30)', () => {
     }
     assert.equal(ci.jobs.android.env.SHIFA_ANDROID_DEBUG_SIGNED, '1');
     assert.match(stepNamed('android', 'Build the APKs').run, /--split-per-abi/);
+    // The one thing tried twice is the download from Maven (429), before the build and apart from it.
+    const names = ci.jobs.android.steps.map((s) => s.name);
+    assert.equal(names.indexOf('Build the APKs') - names.indexOf('Fetch the Android libraries'), 1);
+    const fetch = stepNamed('android', 'Fetch the Android libraries').run;
+    assert.deepEqual(fetch.match(/:app:\w+/g), [':app:checkReleaseAarMetadata']);
+    const again = runs(ci.jobs.android).filter((r) => /\bsleep 60\b/.test(r));
+    assert.deepEqual(again, [fetch]);
     assert.ok(!/secrets\./.test(JSON.stringify(ci.jobs.android)), 'no signing key in CI');
   });
 

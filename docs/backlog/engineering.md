@@ -2,11 +2,8 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · patient-field-pattern-cost.test.ts asserts under 200 ms of wall time and fails when verify runs beside other work. Compare with a baseline run in the same test, or count program steps. · **now** · A-04-03
 - **low** · A bare `npx <name>` of a package outside the lockfile downloads and runs it in Claude's shell. Set `"env": { "npm_config_yes": "false" }` in `.claude/settings.json`. · **now** · 0.4-03
-- **low** · call-flash.review.test.tsx reads the DOM right after onDone fires, so it failed once under load; move the "flash is gone" check inside vi.waitFor. · **now** · A-05-02
 - **low** · packages/db/CLAUDE.md and /db-migration do not say that an owner data migration on appointment, patient or queue_* must disable user triggers (deferred change triggers need the tenant context at COMMIT) and that devices then resnapshot. · **now** · A-05-08
-- **low** · design-system-bundle.test.ts «gives every public component a preview…» reads files of every component under the default 5 s limit and timed out under load; give it a longer timeout. · **now** · A-06-08
 - **medium** · The next slow parts of a CI run are the three API shards and `verify ui`; the journeys' shards are uneven (the slowest takes twice the fastest). Add API shards, split `ui`, rebalance the journeys. · When a CI run passes 15 minutes again, or with ADR-0068 · ADR-0066
 - **low** · A data migration that updates every `patient` row must skip merged ones, because `patient_merge_guard` refuses any update of them. `/db-migration` does not say so. · When the first backfill of `patient` is planned · A-03-08
 - **low** · In local development both web apps run on one host, and cookies ignore the port, so a support session's cookie also takes over admin web (403 on platform routes). Serve one app on another host name. · When local web dev set-up is next touched · A-02-05
