@@ -134,6 +134,8 @@ describe('refused money', () => {
     const shown = refusedBilling(text, must(rows.find((r) => r.commandId === made.refused)), true);
     expect(shown.name).toBe(`${NAME} · ملف 10288`);
     expect(shown.lines[0]).toContain('1,500.00');
+    // No patient id is kept: the row leads to «الحسابات», not to the file.
+    expect(shown.patientId).toBeNull();
     const conflict = billingRows(rows).find((r) => r.kind === 'billing_conflict');
     expect(conflict?.invoice?.patient.displayName).toBe(NAME);
   });
