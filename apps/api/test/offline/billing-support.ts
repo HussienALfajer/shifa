@@ -77,6 +77,8 @@ export interface PayInput {
   provisionalNumber: number;
   changeCurrencies?: string[];
   residue?: 'rounding' | 'credit';
+  /** The patient's credit the device spent, base minor units. */
+  useCredit?: string;
   sessionId?: string;
   ratesSeen?: OfflineRateSeen[];
 }
@@ -91,6 +93,7 @@ export const payCmd = (w: CashWorld, input: PayInput, snap = w.snap): Cmd =>
     provisionalNumber: input.provisionalNumber,
     ratesSeen: input.ratesSeen ?? seenOf(snap),
     ...(input.residue ? { residue: input.residue } : {}),
+    ...(input.useCredit ? { useCredit: input.useCredit } : {}),
   });
 
 export interface RefundInput {

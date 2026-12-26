@@ -7,7 +7,8 @@
 //   server's invoice or receipt to reprint (`created`).
 // * `twice`: another device paid the invoice first; the excess became the patient's credit
 //   (`overpaid_to_credit`, gap 37).
-// * `conflict`: the billing conflicts and the plan changed online (`allocated_oldest`, gap 38).
+// * `conflict`: the billing conflicts, the plan changed online (`allocated_oldest`, gap 38) and the
+//   patient's credit spent elsewhere meanwhile (`credit_gone`, with what is still owed).
 // * `info`: a rate entered during the outage (`rate_superseded`, gap 39), a service stopped.
 // A billing rejection stays with A-05's refused rows (`after-sync.ts`).
 import type { Schemas } from '@shifa/api-client-ts';
@@ -43,7 +44,7 @@ interface Base {
 
 export type ConflictCode =
   | Schemas['OfflineConflictCode']
-  | Extract<Schemas['OfflineNoticeCode'], 'allocated_oldest'>;
+  | Extract<Schemas['OfflineNoticeCode'], 'allocated_oldest' | 'credit_gone'>;
 
 export type BillingRow =
   | (Base & { kind: 'final'; to: string })
@@ -52,6 +53,8 @@ export type BillingRow =
       kind: 'billing_conflict';
       code: ConflictCode;
       detail: Schemas['OfflineConflictDetail'] | null;
+      /** `credit_gone`: what the invoice still owes. */
+      owed: Schemas['Money'] | null;
     })
   | (Base & { kind: 'info'; code: 'rate_superseded' | 'service_inactive' });
 
@@ -91,13 +94,19 @@ function rowsOf(s: StoredResult): BillingRow[] {
       kind: 'billing_conflict',
       code: r.conflict.code,
       detail: r.conflict.detail,
+      owed: null,
     });
-  } else if (notice?.code === 'allocated_oldest') {
+  }
+  // A conflict and the credit gone can both be true: each is its own row.
+  if (notice?.code === 'credit_gone' || (notice?.code === 'allocated_oldest' && !r.conflict)) {
+    const credit = notice.code === 'credit_gone';
     rows.push({
       ...base('billing_conflict'),
+      ...(credit ? { key: `${s.commandId}:credit` } : {}),
       kind: 'billing_conflict',
-      code: 'allocated_oldest',
+      code: notice.code,
       detail: null,
+      owed: notice.owed ?? null,
     });
   }
   if (notice?.code === 'rate_superseded' || notice?.code === 'service_inactive') {

@@ -4,8 +4,9 @@
 //   in any state (a session past its day or closed meanwhile still takes the cash), else
 //   rejected `no_session`;
 // * the payment is worked out against what the device saw due, so the change it gave is the
-//   receipt's; what it applied above what is due now (another device paid, the invoice was
-//   voided) becomes the patient's credit in the base currency.
+//   receipt's; the credit it spent is what is still there, and what it applied above what is due
+//   now (another device paid, the invoice was voided) becomes the patient's credit in the base
+//   currency.
 import type { Tx } from '@shifa/db';
 import {
   type Currency,
@@ -62,6 +63,44 @@ export async function heldSession(
 }
 
 const RECEIVE = { from: 'receive', to: 'receive' } as const;
+
+/**
+ * The device's result with the credit that is really there (audit BIL-4, BIL-5). It was worked out
+ * with the credit the device asked for, which is what decided the change it gave; credit spent
+ * elsewhere meanwhile, or too small for a minor unit of `currency`, only settles that much less,
+ * and the change lines stay as given. `asked` and `held` are base minor units; the credit is the
+ * last tender. `credit`: what is spent.
+ */
+export function withRealCredit(
+  result: PaymentResult,
+  asked: bigint,
+  held: bigint,
+  table: RateTable,
+  currency: Currency,
+): { result: PaymentResult; credit: bigint } {
+  const line = result.tenders.at(-1);
+  if (asked === 0n || !line) return { result, credit: 0n };
+  const real = asked > held ? held : asked;
+  const worth =
+    real === asked
+      ? line.invoiceEquivalent
+      : toMinor(convert(table, table.base, currency, dec(real), RECEIVE));
+  const cash = result.tenders.slice(0, -1);
+  const used = worth > 0n;
+  const gone = line.invoiceEquivalent - (used ? worth : 0n);
+  return {
+    credit: used ? real : 0n,
+    result: {
+      ...result,
+      tenders: used
+        ? [...cash, { ...line, minor: real, invoiceEquivalent: worth, baseEquivalent: real }]
+        : cash,
+      paid: result.paid - gone,
+      applied: result.applied - gone,
+      remainder: result.remainder + gone,
+    },
+  };
+}
 
 /** The device's result with what it applied above `due` moved to the patient's credit. */
 export function atRealDue(

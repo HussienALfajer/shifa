@@ -41,7 +41,7 @@ export function RefundDialog({
   inv,
   allowed,
   to = 'cash',
-  fromCredit = false,
+  fromCredit,
   onRefunded,
   onClose,
 }: {
@@ -50,8 +50,8 @@ export function RefundDialog({
   /** `billing.refund`, not a support session. */
   allowed: boolean;
   to?: RefundTo;
-  /** The patient's credit given back in cash (A-06-13 «استرداد الزيادة»). */
-  fromCredit?: boolean;
+  /** The patient's credit given back in cash (A-06-13 «استرداد الزيادة»), starting at `excess`. */
+  fromCredit?: { excess: bigint | null };
   /** Called once the refund is recorded; without it the dialog shows the receipt. */
   onRefunded?: (result: RefundResult) => void;
   onClose: () => void;
@@ -88,7 +88,7 @@ export function RefundDialog({
           />
         ) : (
           <div data-testid="refund-dialog" className="flex flex-col gap-4">
-            <Body r={r} inv={inv} allowed={allowed} fromCredit={fromCredit} />
+            <Body r={r} inv={inv} allowed={allowed} fromCredit={fromCredit !== undefined} />
             <DialogActions>
               <Button variant="ghost" onClick={onClose}>
                 {text('invCancel')}

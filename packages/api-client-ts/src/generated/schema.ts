@@ -11133,6 +11133,7 @@ export interface components {
             id: string;
             motherName?: string | null;
             previousFileNumber?: string | null;
+            quick?: boolean;
             relation?: components["schemas"]["PatientRelation"] | null;
             secondPhone?: string | null;
             sex: components["schemas"]["Sex"];
@@ -13393,6 +13394,8 @@ export interface components {
             commands: components["schemas"]["OfflineCommand"][];
             /** Format: uuid */
             deviceId: string;
+            /** Format: date-time */
+            sentAt?: string;
         };
         OfflineCommandsResult: {
             results: components["schemas"]["OfflineCommandResult"][];
@@ -13449,9 +13452,10 @@ export interface components {
         OfflineNotice: {
             code: components["schemas"]["OfflineNoticeCode"];
             credit?: components["schemas"]["Money"];
+            owed?: components["schemas"]["Money"];
         };
         /** @enum {string} */
-        OfflineNoticeCode: "auto_no_show_undone" | "overpaid_to_credit" | "allocated_oldest" | "rate_superseded" | "service_inactive";
+        OfflineNoticeCode: "auto_no_show_undone" | "overpaid_to_credit" | "credit_gone" | "allocated_oldest" | "rate_superseded" | "service_inactive";
         /** @enum {string} */
         OfflineOutcome: "applied" | "replayed" | "conflict" | "rejected";
         OfflinePatient: {

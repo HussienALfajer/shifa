@@ -38,12 +38,15 @@ export function useRefund(
     to: RefundTo;
     /**
      * «استرداد الزيادة» after sync (A-06-13, gap 37): the patient's credit given back in cash
-     * (the `patientId` target), the invoice only names the patient.
+     * (the `patientId` target), the invoice only names the patient. `excess`: what the row is
+     * about, base minor units in whole cash units. The fields start with it, not with the whole
+     * credit; the cashier may raise it (audit BIL-10).
      */
-    fromCredit?: boolean | undefined;
+    fromCredit?: { excess: bigint | null } | undefined;
   },
 ) {
-  const fromCredit = opts.fromCredit === true;
+  const fromCredit = opts.fromCredit !== undefined;
+  const excess = opts.fromCredit?.excess ?? null;
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const writes = accountWrites(shell.api);
@@ -106,6 +109,13 @@ export function useRefund(
           return;
         }
         setPreviewProblem(null);
+        const { base } = outcome.data.cap;
+        if (!touched && excess !== null && excess < wireMinor(base.minor)) {
+          // The excess is a part of the credit: an explicit line, previewed again as such.
+          setTouched(true);
+          setLines({ [base.currency]: excess > 0n ? excess : null });
+          return;
+        }
         setPreview(outcome.data);
         // The cap in the tender currencies fills the fields until the cashier changes one.
         if (!touched && outcome.data.to === 'cash') {

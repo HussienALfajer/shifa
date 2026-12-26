@@ -3,8 +3,9 @@
 // worked out against what it saw due (payments-offline.ts); then `writePayment` with the
 // provisional number, `late` on a session not open any more. Kept conflicts, first met first:
 // `invoice_voided_online`, `session_closed`, `session_past_day`; notices, first met first:
-// `overpaid_to_credit` (with the credit), `allocated_oldest` (a plan changed since the device's
-// last snapshot), `rate_superseded`.
+// `overpaid_to_credit` (with the credit), `credit_gone` (the credit it counted on was spent
+// elsewhere; with what is still owed), `allocated_oldest` (a plan changed since the device's last
+// snapshot), `rate_superseded`.
 import type { OfflineCommand } from '@shifa/contracts';
 import { installmentPlan } from '@shifa/db';
 import { and, gte, inArray } from 'drizzle-orm';
@@ -105,18 +106,22 @@ export async function offlineReceive(
           .where(
             and(inArray(installmentPlan.invoiceId, ids), gte(installmentPlan.updatedAt, since)),
           );
-  const credit = plan.result.toCredit;
+  // Net of the credit this receipt spent: what the patient gained, never their own credit again.
+  const gained = (plan.result.toCredit?.minor ?? 0n) - plan.credit;
+  const owed = plan.due - plan.result.applied;
   const notice: OfflineBillingResult['notice'] =
-    plan.excess > 0n && credit
+    plan.excess > 0n && gained > 0n
       ? {
           code: 'overpaid_to_credit',
-          credit: { currency: credit.currency, minor: credit.minor.toString() },
+          credit: { currency: plan.money.base, minor: gained.toString() },
         }
-      : replanned.length > 0
-        ? { code: 'allocated_oldest' }
-        : rates.superseded
-          ? { code: 'rate_superseded' }
-          : null;
+      : plan.creditGone > 0n && owed > 0n
+        ? { code: 'credit_gone', owed: { currency: plan.currency, minor: owed.toString() } }
+        : replanned.length > 0
+          ? { code: 'allocated_oldest' }
+          : rates.superseded
+            ? { code: 'rate_superseded' }
+            : null;
   return {
     remaps: {
       receiptNumber: { from: p.provisionalNumber, to: (saved && receiptNumber(saved)) ?? '' },

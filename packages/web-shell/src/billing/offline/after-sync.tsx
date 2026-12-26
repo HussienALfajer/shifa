@@ -10,7 +10,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useWorkingBranch } from '../../appointments/branch.ts';
-import { wallClock } from '../../appointments/time.ts';
+import { dayClock, todayIn, wallClock } from '../../appointments/time.ts';
 import {
   type BillingRow,
   billingGroups,
@@ -22,6 +22,7 @@ import { accountAccess } from '../account-data.ts';
 import { useBillingContext } from '../data.ts';
 import { amountText } from '../invoice/view.ts';
 import { useInvoice } from '../invoice-data.ts';
+import { cashUnits, wireMinor } from '../pay/amounts.ts';
 import { useBillingPrint } from '../print/use-print.tsx';
 import { RefundDialog } from '../refund/refund-dialog.tsx';
 import { type BillingText, useBillingText } from '../text.ts';
@@ -34,6 +35,7 @@ const CONFLICT: Record<string, readonly [Key, Key]> = {
   session_past_day: ['syncPastDayBadge', 'syncPastDayText'],
   session_closed: ['syncClosedBadge', 'syncClosedText'],
   allocated_oldest: ['syncPlanBadge', 'syncPlanText'],
+  credit_gone: ['syncCreditGoneBadge', 'syncCreditGoneText'],
 };
 /** The conflicts that touched the drawer: «فتح صندوقي». */
 const DRAWER: ReadonlySet<ConflictCode> = new Set([
@@ -70,6 +72,7 @@ export function BillingAfterSync({
   const tenantId = session?.tenantId ?? '';
   const branchId = useWorkingBranch() ?? '';
   const zone = offline.local?.day.timeZone ?? 'UTC';
+  const today = offline.local?.day.date ?? todayIn(zone);
   const width = useBillingContext(tenantId, branchId).data?.receiptWidth ?? '80';
   const prints = useBillingPrint();
   const [failed, setFailed] = useState(false);
@@ -91,8 +94,8 @@ export function BillingAfterSync({
 
   const times = (row: BillingRow) => ({
     text: text('syncTimes', {
-      device: wallClock(row.stored.command.deviceTime, zone),
-      server: wallClock(row.stored.at, zone),
+      device: dayClock(row.stored.command.deviceTime, zone, today),
+      server: dayClock(row.stored.at, zone, today),
     }),
     kind: 'muted' as const,
   });
@@ -183,7 +186,15 @@ export function BillingAfterSync({
       icon: 'warning',
       details: [
         { badge: text(badge), tone: 'warning' },
-        { text: [who, text(words)].filter(Boolean).join(' · ') },
+        {
+          text: [
+            who,
+            text(words),
+            row.owed && text('syncOwed', { amount: amountText(text, row.owed) }),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        },
       ],
       cells: [times(row)],
       ...(DRAWER.has(row.code)
@@ -259,6 +270,7 @@ export function BillingAfterSync({
         <CreditRefund
           tenantId={tenantId}
           invoiceId={refunding.invoiceId}
+          excess={refunding.credit}
           onClose={() => {
             setRefunding(null);
           }}
@@ -268,17 +280,33 @@ export function BillingAfterSync({
   );
 }
 
-/** «استرداد الزيادة»: the invoice read for the patient, the refund from their credit. */
+/**
+ * «استرداد الزيادة»: the invoice read for the patient, the refund from their credit, starting at
+ * the row's excess rounded down to the cash unit (the rest of their credit is theirs to keep).
+ */
 function CreditRefund({
   tenantId,
   invoiceId,
+  excess,
   onClose,
 }: {
   tenantId: string;
   invoiceId: string;
+  excess: Extract<BillingRow, { kind: 'twice' }>['credit'];
   onClose: () => void;
 }) {
   const inv = useInvoice(tenantId, invoiceId).data;
-  if (!inv) return null;
-  return <RefundDialog tenantId={tenantId} inv={inv} allowed fromCredit onClose={onClose} />;
+  const context = useBillingContext(tenantId, inv?.branchId ?? '', inv !== undefined).data;
+  if (!inv || !context) return null;
+  const minor = excess === null ? null : wireMinor(excess.minor);
+  const unit = excess === null ? 1n : cashUnits(context)[excess.currency];
+  return (
+    <RefundDialog
+      tenantId={tenantId}
+      inv={inv}
+      allowed
+      fromCredit={{ excess: minor === null ? null : minor - (minor % unit) }}
+      onClose={onClose}
+    />
+  );
 }
