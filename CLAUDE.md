@@ -31,7 +31,7 @@ Finish in the same turn, without asking, on a branch; stop and report at the fir
 1. The change was seen working: its tests once, `pnpm verify` once on the final tree; nothing green is run again. T0 and hard bugs get what they need.
 2. Visible work passed the `critic` before the owner saw it; the tier's reviewers ran and their real findings are fixed.
 3. Docs the change made stale are updated; no `.env`, key, dump or stray file is staged.
-4. The PR is open against `main` (`## Summary`, `## Test plan`) with Auto-fix, and squash auto-merge unless it is one that waits for the owner. Red CI is fixed on the branch.
+4. The PR is open against `main` (`## Summary`, `## Test plan`) with Auto-fix, and squash auto-merge unless it is one that waits for the owner. Red CI is fixed on the branch. An open `main-red` issue is fixed first, in its own PR (`docs/process/ci.md`).
 
 ## Talking to the owner
 - Arabic for every message, question, card and report. Repository content is English; the product UI is Arabic-first (RTL).

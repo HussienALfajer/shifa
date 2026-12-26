@@ -18,7 +18,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 
 ## Now
 - The audit of phase A and its fixes.
-- Way of working: larger slices, gates as they really are, one card for drawings ([ADR-0067](adr/0067-real-gates-larger-slices-and-one-card-approval.md)); a faster CI.
+- Way of working: larger slices, gates as they really are, one card for drawings ([ADR-0067](adr/0067-real-gates-larger-slices-and-one-card-approval.md)); a faster CI: main does not repeat what the pull request proved, and a nightly run repeats everything ([ADR-0068](adr/0068-proven-pushes-and-nightly-run.md)).
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).

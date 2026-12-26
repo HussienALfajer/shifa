@@ -5,7 +5,8 @@
 // call is one `withTenant()` transaction through the pooler, as a request makes it. The plans use
 // the token and phone-tail indexes under RLS (OD-42: no LEAKPROOF change).
 // The charts are written in bulk as the superuser (names, keys and tokens computed by the same
-// TypeScript functions the chart repository uses), then analysed.
+// TypeScript functions the chart repository uses), then analysed. The pull-request gate checks what is
+// found, that no hit is another clinic's, and the plans; the nightly run the times too (ADR-0068).
 import { performance } from 'node:perf_hooks';
 import {
   type DuplicateCheckRequest,
@@ -28,6 +29,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { duplicateQuery, findCandidates } from '../../src/modules/patients/duplicates.ts';
 import { nameQuery } from '../../src/modules/patients/name-search.ts';
 import { findHits, parseSearch } from '../../src/modules/patients/search.service.ts';
+import { SPEED_LIMITS } from '../speed-limits.ts';
 
 const CHARTS = 50_000;
 const BATCH = 2_500;
@@ -197,7 +199,7 @@ describe('search at 50,000 charts in each of two clinics, behind PgBouncer (crit
       'a searchable phone value (A-03-06)',
       (_c: Chart, file: number) => `09${String(file).padStart(8, '0')}`,
     ],
-  ] as const)('%s: p95 within 150 ms', async (name, term) => {
+  ] as const)(`%s${SPEED_LIMITS ? ': p95 within 150 ms' : ''}`, async (name, term) => {
     const result = await measure(term);
     process.stdout.write(
       `search bench: ${name}: p50 ${String(result.p50)} ms, p95 ${String(result.p95)} ms, ` +
@@ -207,7 +209,7 @@ describe('search at 50,000 charts in each of two clinics, behind PgBouncer (crit
     const least = name.startsWith('a typo') ? RUNS * CLINICS.length * 0.9 : RUNS * CLINICS.length;
     expect(result.found).toBeGreaterThanOrEqual(least);
     expect(result.foreign).toBe(0);
-    expect(result.p95).toBeLessThanOrEqual(P95_MS);
+    if (SPEED_LIMITS) expect(result.p95).toBeLessThanOrEqual(P95_MS);
   });
 });
 
@@ -261,7 +263,7 @@ describe('the duplicate check at 50,000 charts in each of two clinics (criteria 
         birthDate: c.birthDate,
       }),
     ],
-  ] as const)('%s: p95 within 150 ms', async (name, input) => {
+  ] as const)(`%s${SPEED_LIMITS ? ': p95 within 150 ms' : ''}`, async (name, input) => {
     const result = await measureDuplicates(input);
     process.stdout.write(
       `duplicate bench: ${name}: p50 ${String(result.p50)} ms, p95 ${String(result.p95)} ms, ` +
@@ -269,7 +271,7 @@ describe('the duplicate check at 50,000 charts in each of two clinics (criteria 
     );
     expect(result.found).toBe(RUNS * CLINICS.length);
     expect(result.foreign).toBe(0);
-    expect(result.p95).toBeLessThanOrEqual(P95_MS);
+    if (SPEED_LIMITS) expect(result.p95).toBeLessThanOrEqual(P95_MS);
   });
 });
 
