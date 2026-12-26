@@ -1,6 +1,6 @@
 # UI screenshots, browser checks and the design-system sync
 
-Status: Living · Last updated: 2026-11-20 · Owner: product owner
+Status: Living · Last updated: 2026-12-26 · Owner: product owner
 
 How `packages/ui` is checked in a browser (slice 0.4-03): component tests, every story with axe, and a screenshot of every story compared with a committed baseline. Spec 0.4 criterion 9; design doc `docs/architecture/design-system.md`.
 
@@ -24,6 +24,13 @@ After an intended visual change (a component, a token, the image or Playwright v
 3. Look at every changed file in `packages/ui/screenshots/baselines/` against the approved sheet before committing it; the PR says why the pictures changed.
 
 Without Docker (the sandboxed WSL2 session, OD-24): run the **ui-baselines** workflow (Actions, run workflow on your branch), download its `ui-screenshot-baselines` artifact, copy the files into `packages/ui/screenshots/baselines/`, look at them and commit them. The workflow reads the repository only; it never commits or pushes.
+
+## Screens against the drawings
+The screenshots above are of components. A UI slice also compares its whole screens with the approved drawings, each difference fixed or explained:
+- while building, with `pnpm app:shot` ([run-the-app.md](run-the-app.md));
+- on the pull request, with the pictures of CI's journeys: the artifacts `e2e-screens-1` to `-8` of the run (light and dark, secrets masked, synthetic data, kept 7 days). Each journey file is in one shard, so a screen's picture is in the artifact of its shard.
+
+The pull request says so in one line ([workflow §6](development-workflow.md#6-pull-requests)).
 
 ## Syncing the design system
 The Shifa Design System (a Design System artifact in Claude, read-only, `"editing": "code"`) is rebuilt from the repository, never edited on its page (ADR-0040).
