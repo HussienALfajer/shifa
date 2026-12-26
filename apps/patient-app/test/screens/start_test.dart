@@ -109,7 +109,13 @@ void main() {
       final app = atReception();
       await app.pump(tester, at: Routes.startPrivacy);
       await toWait(tester, app);
-      expect(find.textContaining('يُفتح الحساب هنا غدًا'), findsOneWidget);
+      expect(
+        find.textContaining('يُفتح الحساب هنا غدًا الساعة'),
+        findsOneWidget,
+      );
+      // Until when it stays there to be fetched, and how not to stop it.
+      expect(find.textContaining('وقبل يوم الثلاثاء'), findsOneWidget);
+      expect(find.textContaining('على الهاتف القديم قبل ذلك'), findsOneWidget);
       expect(app.session, SessionState.guest);
 
       app.disk.clock.advanceBy(const Duration(hours: 25));
@@ -126,6 +132,19 @@ void main() {
       await poll(tester);
       expect(later.session, SessionState.open);
       expect(find.byType(ShifaTabBar), findsOneWidget);
+    });
+
+    testWidgets('who has WhatsApp need not wait the day', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      await press(tester, 'افتحه الآن برسالة واتساب');
+      expect(find.text('أعطني الرمز'), findsOneWidget);
+      // Pressing it gives up nothing: the day goes on after a restart.
+      final later = TestApp(disk: app.disk..restart())
+        ..api.answers.addAll(app.api.answers);
+      await later.pump(tester, at: Routes.home);
+      expect(find.textContaining('يُفتح الحساب هنا'), findsOneWidget);
     });
 
     testWidgets('an account used meanwhile does not open here', (tester) async {
@@ -147,7 +166,7 @@ void main() {
         () => app.container.read(storeProvider).meta('sign_in'),
       );
       expect(kept, isEmpty);
-      await press(tester, 'أعد المحاولة');
+      await press(tester, 'أثبت رقمك من واتساب');
       expect(find.text('أعطني الرمز'), findsOneWidget);
     });
 

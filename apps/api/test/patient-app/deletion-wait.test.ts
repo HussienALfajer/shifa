@@ -147,6 +147,12 @@ describe('with a number that a reception alone confirmed (ADR-0069)', () => {
     await settled();
     // Told as its session ended, though nothing finds the phone after that.
     expect(eventsTo(token)).toEqual(['deletion_asked', 'deletion_asked']);
+    // The first says what opening the app does; it does nothing any more to one that has begun.
+    const [asked, begun] = push.to(token).map((m) => m.notification);
+    expect(asked?.body).toContain('ليتوقف الطلب');
+    expect(asked?.body).toContain('فلا تفتح التطبيق على هذا الهاتف');
+    expect(begun?.title).toBe('بدأ حذف حسابك');
+    expect(begun?.body).not.toContain('افتح التطبيق');
     expect((await app.raw('GET', '/patient/session')).statusCode).toBe(401);
 
     const [row] = await db()

@@ -156,11 +156,23 @@ extension NoticeWords on AppWords {
       ),
       InboxEvent.openingAsked => (
         patientAppNoticeOpening,
-        [if (at != null) patientAppNoticeOpeningText(when: _said(at))],
+        [
+          // Who reads the push has not opened the app; who reads the inbox has,
+          // and that stopped what was asked.
+          if (at != null)
+            push
+                ? patientAppNoticeOpeningText(when: dated(at))
+                : patientAppNoticeOpeningRead(when: dated(at)),
+        ],
       ),
       InboxEvent.deletionAsked when at != null => (
         patientAppNoticeDeletion,
-        [patientAppNoticeDeletionText(when: _said(at))],
+        [
+          if (push)
+            patientAppNoticeDeletionText(when: dated(at))
+          else
+            patientAppNoticeDeletionRead(when: dated(at)),
+        ],
       ),
       InboxEvent.deletionAsked => (
         patientAppNoticeDeletionOn,
@@ -175,13 +187,6 @@ extension NoticeWords on AppWords {
       ].join(' · '),
     );
   }
-
-  /// «يوم الخميس 24/12 الساعة 11:14», inside a sentence.
-  String _said(DateTime at) => patientAppNoticeWhen(
-    weekday: weekday(at),
-    date: day(at),
-    time: clock(at),
-  );
 
   /// Not beside those that are about the account itself.
   static String? _clinic(InboxLine line) => switch (line.event) {

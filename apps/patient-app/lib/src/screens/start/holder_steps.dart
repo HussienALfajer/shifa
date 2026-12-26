@@ -192,6 +192,7 @@ class _OpeningStepState extends ConsumerState<OpeningStep> with Pressing {
       ),
       onBack: signIn.anotherPhone,
       onAgain: signIn.anotherPhone,
+      onWhatsApp: signIn.anotherPhone,
       onPaper: busy ? null : () => press(signIn.toIdentity),
     );
   }

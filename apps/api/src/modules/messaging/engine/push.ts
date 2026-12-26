@@ -32,6 +32,8 @@ export interface PushAbout {
   paperId?: string | undefined;
   /** The appointment's version when a reminder was written: «تأكيد» sends it back. */
   updatedAt?: string | undefined;
+  /** Of `deletion_asked`: it waits no more, and opening the app stops nothing. */
+  hasBegun?: boolean | undefined;
 }
 
 export type PushMessage = PushAbout &
@@ -82,9 +84,16 @@ const TITLES: Record<VisiblePush, string> = {
 };
 const BODY = 'افتح التطبيق لقراءة التفاصيل.';
 const BODIES: Partial<Record<VisiblePush, string>> = {
-  opening_asked: 'إن لم تطلب ذلك فافتح التطبيق ليُرفض الطلب.',
-  deletion_asked: 'إن لم تطلب ذلك فافتح التطبيق.',
+  opening_asked:
+    'إن لم تطلب ذلك فافتح التطبيق ليتوقف الطلب. وإن طلبته فلا تفتح التطبيق على هذا الهاتف قبل أن يُفتح الحساب على الآخر.',
+  deletion_asked:
+    'إن لم تطلب ذلك فافتح التطبيق ليتوقف الطلب. وإن طلبته فلا تفتح التطبيق على هذا الهاتف قبل أن تؤكد الحذف.',
   test: 'وصل الإشعار إلى هاتفك.',
+};
+/** A deletion that waits for nothing: the phone is signed out, so the app cannot write better words. */
+const DELETION_BEGUN = {
+  title: 'بدأ حذف حسابك',
+  body: 'إن لم تطلب ذلك فسجّل الدخول من جديد لتسترجعه.',
 };
 
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
@@ -112,7 +121,10 @@ export function pushBody(token: string, message: PushMessage, now: Date) {
   };
   const fcm_options = { analytics_label: event };
   if (!('messageId' in message)) return { message: { token, data, android, fcm_options } };
-  const notification = { title: TITLES[message.event], body: BODIES[message.event] ?? BODY };
+  const notification =
+    message.event === 'deletion_asked' && message.hasBegun === true
+      ? DELETION_BEGUN
+      : { title: TITLES[message.event], body: BODIES[message.event] ?? BODY };
   // The app replaces it by its tag, once it has read the line.
   const shown = { channel_id: PUSH_CHANNEL, tag: message.messageId };
   return {

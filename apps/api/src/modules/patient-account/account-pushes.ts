@@ -121,6 +121,7 @@ export class AccountPushes {
     const line = { sourceId, event, personId: null, clinic: null, subject, target: null };
     const messageId = await this.line(accountId, line);
     const endsAt = opensAt ?? new Date(this.clock.now().getTime() + 7 * DAY);
-    this.tell(devices, messageId, event, { subject: event, endsAt });
+    const hasBegun = event === 'deletion_asked' && opensAt === null;
+    this.tell(devices, messageId, event, { subject: event, endsAt, hasBegun });
   }
 }

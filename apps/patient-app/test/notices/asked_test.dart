@@ -3,6 +3,7 @@
 // is not its holder's use, which would refuse the request unseen.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/api/api_client.dart';
+import 'package:patient_app/src/app/routes.dart';
 
 import '../support/app.dart';
 import '../support/settings_answers.dart';
@@ -68,13 +69,24 @@ void main() {
     ];
     expect(opening.title, 'هاتف جديد يطلب فتح حسابك');
     expect(opening.text, contains('يوم الخميس'));
-    expect(opening.text, contains('فاستعمال الحساب قبل ذلك يرفضه'));
+    expect(opening.text, contains('فافتح التطبيق ليتوقف'));
+    // Whoever asked for it with a new phone must not refuse it from the old.
+    expect(opening.text, contains('فلا تفتح التطبيق على هذا الهاتف قبل ذلك'));
     expect(deletion.title, 'طُلب حذف حسابك');
     expect(deletion.text, contains('يوم الخميس'));
+    expect(deletion.text, contains('فافتح التطبيق ليتوقف'));
+    expect(deletion.text, contains('فلا تفتح التطبيق على هذا الهاتف قبل'));
     expect(begun.title, 'بدأ حذف حسابك');
     // Nothing to press that would lead nowhere: opening the app refuses it.
     for (final notice in [opening, deletion, begun]) {
       expect(notice.buttons, isEmpty);
     }
+  });
+
+  testWidgets('the inbox says that opening the app stops it', (tester) async {
+    final app = settingsApp(inbox: [openingLine, deletionLine]);
+    await app.pump(tester, at: Routes.inbox);
+    expect(find.textContaining('فتحه يوقف الطلب'), findsNWidgets(2));
+    expect(find.textContaining('فلا تفتح التطبيق'), findsNothing);
   });
 }

@@ -925,7 +925,7 @@ abstract class AppWords {
   /// patientApp.chartsNoneHereText
   ///
   /// In ar, this message translates to:
-  /// **'أكدت عيادة رقمك، فنبحث عندها وحدها. لنبحث في كل العيادات سجّل الخروج، ثم ادخل برسالة واتساب.'**
+  /// **'أكدت عيادة رقمك، فنبحث عندها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لنبحث في كل العيادات. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
   String get patientAppChartsNoneHereText;
 
   /// patientApp.chartsNoneText
@@ -1045,7 +1045,7 @@ abstract class AppWords {
   /// patientApp.claimScan
   ///
   /// In ar, this message translates to:
-  /// **'يمسحه موظف الاستقبال فتدخل حالًا.'**
+  /// **'يمسحه موظف الاستقبال فتدخل حالًا. وإن كان على رقمك حساب من قبل فقد يُفتح بعد يوم.'**
   String get patientAppClaimScan;
 
   /// patientApp.claimTitle
@@ -1912,7 +1912,7 @@ abstract class AppWords {
   /// patientApp.errorUnproven
   ///
   /// In ar, this message translates to:
-  /// **'أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. سجّل الخروج ثم ادخل برسالة واتساب.'**
+  /// **'أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
   String get patientAppErrorUnproven;
 
   /// patientApp.everyone
@@ -2336,7 +2336,7 @@ abstract class AppWords {
   /// patientApp.homeOneClinic
   ///
   /// In ar, this message translates to:
-  /// **'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. لترى كل عياداتك سجّل الخروج، ثم ادخل برسالة واتساب.'**
+  /// **'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. إن كان واتساب يعمل على رقمك فسجّل الخروج وادخل برسالته لترى كل عياداتك. وإلا فلا تسجّل الخروج: الدخول من الاستقبال مرة أخرى ينتظر يومًا.'**
   String get patientAppHomeOneClinic;
 
   /// patientApp.homePapers
@@ -3357,10 +3357,16 @@ abstract class AppWords {
   /// **'إن لم تطلب ذلك فسجّل الدخول من جديد لتسترجعه.'**
   String get patientAppNoticeDeletionOnText;
 
+  /// patientApp.noticeDeletionRead
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن أن يبدأ الحذف {when}، إلا إن فُتح التطبيق هنا قبل تأكيده: فتحه يوقف الطلب. إن كان الطلب منك فاحذف الحساب من «حسابي».'**
+  String patientAppNoticeDeletionRead({required String when});
+
   /// patientApp.noticeDeletionText
   ///
   /// In ar, this message translates to:
-  /// **'يمكن أن يبدأ الحذف {when}. إن لم يكن الطلب منك فافتح التطبيق، فاستعمال الحساب قبل ذلك يرفضه.'**
+  /// **'يمكن أن يبدأ الحذف {when}. إن لم يكن الطلب منك فافتح التطبيق ليتوقف. وإن كان الطلب منك فلا تفتح التطبيق على هذا الهاتف قبل أن تؤكد الحذف.'**
   String patientAppNoticeDeletionText({required String when});
 
   /// patientApp.noticeDevice
@@ -3469,10 +3475,16 @@ abstract class AppWords {
   /// **'هاتف جديد يطلب فتح حسابك'**
   String get patientAppNoticeOpening;
 
+  /// patientApp.noticeOpeningRead
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح له {when}، إلا إن فُتح التطبيق هنا قبل ذلك: فتحه يوقف الطلب. إن كان الطلب منك فادخل من الهاتف الجديد برسالة واتساب، أو أرِ هويتك في عيادة أخرى.'**
+  String patientAppNoticeOpeningRead({required String when});
+
   /// patientApp.noticeOpeningText
   ///
   /// In ar, this message translates to:
-  /// **'يُفتح له {when}. إن لم يكن الطلب منك فافتح التطبيق، فاستعمال الحساب قبل ذلك يرفضه.'**
+  /// **'يُفتح له {when}. إن لم يكن الطلب منك فافتح التطبيق ليتوقف. وإن كان الطلب منك فلا تفتح التطبيق على هذا الهاتف قبل ذلك.'**
   String patientAppNoticeOpeningText({required String when});
 
   /// patientApp.noticePaper
@@ -3906,10 +3918,22 @@ abstract class AppWords {
   /// **'انتهت المدة'**
   String get patientAppOpensLateTitle;
 
+  /// patientApp.opensNow
+  ///
+  /// In ar, this message translates to:
+  /// **'افتحه الآن برسالة واتساب'**
+  String get patientAppOpensNow;
+
+  /// patientApp.opensProve
+  ///
+  /// In ar, this message translates to:
+  /// **'أثبت رقمك من واتساب'**
+  String get patientAppOpensProve;
+
   /// patientApp.opensText
   ///
   /// In ar, this message translates to:
-  /// **'أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا. ثم ترى ما يخص هذه العيادة وحدها، إلى أن تثبت رقمك من واتساب.'**
+  /// **'أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، فلا تستعمله على الهاتف القديم قبل ذلك: استعماله يوقف فتحه هنا. ثم ترى ما يخص هذه العيادة وحدها، إلى أن تثبت رقمك من واتساب. وإن كان واتساب يعمل على رقمك فلا داعي للانتظار.'**
   String get patientAppOpensText;
 
   /// patientApp.opensTitle
@@ -3921,7 +3945,7 @@ abstract class AppWords {
   /// patientApp.opensUsedText
   ///
   /// In ar, this message translates to:
-  /// **'استُعمل الحساب على هاتف آخر، فلا يُفتح هنا بتأكيد الاستقبال لرقمك وحده قبل أربعة أسابيع. إن كان حسابك فأثبت رقمك من واتساب، أو أرِ الاستقبال هويتك. وإن أريتها في عيادة من قبل وتوقف الفتح، فأرها في عيادة أخرى.'**
+  /// **'استُعمل الحساب على هاتف آخر، فتوقف فتحه هنا. إن كان حسابك فأثبت رقمك من واتساب، أو أرِ الاستقبال هويتك. وإن أريتها في عيادة من قبل وتوقف الفتح، فأرها في عيادة أخرى. أما تأكيد الاستقبال لرقمك وحده فلا يفتحه قبل أربعة أسابيع.'**
   String get patientAppOpensUsedText;
 
   /// patientApp.opensUsedTitle
@@ -3929,6 +3953,17 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'توقف فتح الحساب'**
   String get patientAppOpensUsedTitle;
+
+  /// patientApp.opensWhen
+  ///
+  /// In ar, this message translates to:
+  /// **'{day, select, today {اليوم} tomorrow {غدًا} other {يوم {weekday} {date}}} الساعة {time}'**
+  String patientAppOpensWhen({
+    required String date,
+    required String day,
+    required String time,
+    required String weekday,
+  });
 
   /// patientApp.otherDay
   ///
@@ -4339,6 +4374,12 @@ abstract class AppWords {
   /// **'إن لم توافق تستطيع قراءة أوراقك وحذف حسابك، ولا تستطيع الحجز.'**
   String get patientAppReconsentWithout;
 
+  /// patientApp.recoverAgain
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get patientAppRecoverAgain;
+
   /// patientApp.recoverIntro
   ///
   /// In ar, this message translates to:
@@ -4372,13 +4413,13 @@ abstract class AppWords {
   /// patientApp.recoverOpensStay
   ///
   /// In ar, this message translates to:
-  /// **'افتح التطبيق على هذا الهاتف خلال يوم من ذلك الموعد.'**
-  String get patientAppRecoverOpensStay;
+  /// **'افتح التطبيق على هذا الهاتف بعد ذلك الموعد، وقبل {when}.'**
+  String patientAppRecoverOpensStay({required String when});
 
   /// patientApp.recoverOpensText
   ///
   /// In ar, this message translates to:
-  /// **'تأكد الاستقبال من هويتك. ننتظر يومًا حمايةً لصاحب الحساب، وإن استُعمل على هاتف آخر توقف النقل. ثم تُفتح أوراق هذه العيادة، ويفتح لك استقبال كل عيادة أخرى أوراقها.'**
+  /// **'تأكد الاستقبال من هويتك. ننتظر يومًا حمايةً لصاحب الحساب، فلا تستعمله على الهاتف القديم قبل ذلك: استعماله يوقف النقل. ثم تُفتح أوراق هذه العيادة، ويفتح لك استقبال كل عيادة أخرى أوراقها.'**
   String get patientAppRecoverOpensText;
 
   /// patientApp.recoverPhone

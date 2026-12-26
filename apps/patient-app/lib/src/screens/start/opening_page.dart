@@ -28,6 +28,7 @@ class OpeningPage extends ConsumerWidget {
     required this.check,
     required this.said,
     required this.onAgain,
+    this.onWhatsApp,
     this.onPaper,
     this.fallback = Routes.home,
     this.onBack,
@@ -46,9 +47,16 @@ class OpeningPage extends ConsumerWidget {
   /// Starts over.
   final VoidCallback onAgain;
 
+  /// Proves the number by its own WhatsApp, which does not wait; null where
+  /// that opens nothing.
+  final VoidCallback? onWhatsApp;
+
   /// Shows reception a paper, once it was stopped; null where there is no
   /// such way.
   final VoidCallback? onPaper;
+
+  /// How long an account that opened stays there to be fetched.
+  static const _openFor = Duration(days: 1);
 
   /// The screen before, when there is none.
   final String fallback;
@@ -60,22 +68,40 @@ class OpeningPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final now = ref.watch(nowProvider)();
+    final at = opensAt ?? now;
     return AppPage(
       title: said.title,
       fallback: fallback,
       onBack: onBack,
       foot: [
-        if (check != IdentityCheck.waiting)
-          MainButton(words.patientAppRetry, onAgain),
-        if (check == IdentityCheck.stopped && onPaper != null)
-          MainButton.light(words.patientAppShowReceptionCode, onPaper),
+        ...switch (check) {
+          IdentityCheck.waiting => [
+            if (onWhatsApp != null)
+              MainButton.light(words.patientAppOpensNow, onWhatsApp),
+          ],
+          IdentityCheck.expired => [MainButton(words.patientAppRetry, onAgain)],
+          IdentityCheck.stopped when onWhatsApp != null => [
+            MainButton(words.patientAppOpensProve, onWhatsApp),
+            if (onPaper != null)
+              MainButton.light(words.patientAppShowReceptionCode, onPaper),
+          ],
+          // The same clinic would refuse it again: not the first thing to do.
+          IdentityCheck.stopped => [
+            MainButton.light(words.patientAppRecoverAgain, onAgain),
+          ],
+        },
       ],
       children: [
         switch (check) {
           IdentityCheck.waiting => OneThing(
             glyph: ShifaGlyphs.clock,
-            title: said.opens(words.at(opensAt ?? now, now)),
-            lines: [said.opensText, words.patientAppRecoverOpensStay],
+            title: said.opens(words.said(at, now)),
+            lines: [
+              said.opensText,
+              words.patientAppRecoverOpensStay(
+                when: words.dated(at.add(_openFor)),
+              ),
+            ],
           ),
           IdentityCheck.expired => ShifaNotice(
             tone: ShifaStatusTone.warning,
