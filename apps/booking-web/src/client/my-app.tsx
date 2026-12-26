@@ -79,7 +79,10 @@ export function MyApp({ home }: { home: Home }) {
       return false;
     }
     keepSignIn(null);
-    if (session?.phoneMasked !== answer.data.phoneMasked) setListed(null);
+    if (session?.phoneMasked !== answer.data.phoneMasked) {
+      setListed(null);
+      setMovedFrom(null);
+    }
     setSession(answer.data);
     // Nothing else of an account being deleted answers.
     if (answer.data.deletesOn !== null) return true;
@@ -103,8 +106,11 @@ export function MyApp({ home }: { home: Home }) {
       back();
     };
     document.addEventListener('visibilitychange', seen);
+    // Two windows side by side are never hidden.
+    window.addEventListener('focus', seen);
     return () => {
       document.removeEventListener('visibilitychange', seen);
+      window.removeEventListener('focus', seen);
     };
   }, []);
 

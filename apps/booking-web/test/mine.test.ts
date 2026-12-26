@@ -147,6 +147,18 @@ describe('the way in and out', () => {
     expect(await words(page)).not.toContain('نحو');
   });
 
+  it('another account in another window: nothing of the first stays when this one is used', async () => {
+    const { page, world } = await site.visit('/my', { world: mine(of()) });
+    await reads(page, 'القادمة', HOLDER.name.given);
+    world.persons = [CHILD];
+    world.session = { ...sessionOf(world), phoneMasked: '+963 ••• ••• 456' };
+    world.appointments = [];
+    // Two windows side by side: neither is ever hidden, so only the focus tells.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await reads(page, 'لا مواعيد قادمة');
+    expect(await words(page)).not.toContain(HOLDER.name.given);
+  });
+
   it('says there are none, and leaves the device on the way out', async () => {
     const { page, world } = await site.visit('/my', { world: mine() });
     await reads(page, 'لا مواعيد قادمة', 'هاتفك');
