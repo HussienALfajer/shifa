@@ -5,8 +5,10 @@
 // own transaction:
 // 1. the device's row locked (two uploads of one device run one after the other);
 // 2. a result stored for its id answers again (`applied` → `replayed`; a conflict stays one);
-// 3. a device time older than 36 h is `rejected` `too_old`; a later one counts as the server's;
-//    a payload its type's schema refuses is `rejected` `validation_failed` (audit PAT-02);
+// 3. its device time by the server's clock (`sentAt`) decides its day; a queue change of a day
+//    that is over is the conflict `not_today`, money or a chart past its limit is `rejected`
+//    `too_old` (offline-age.ts); a payload its type's schema refuses is `rejected`
+//    `validation_failed` (audit PAT-02);
 // 4. a savepoint, its online twin's core with the command's id and device time; the result row in
 //    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
 //    the conflict with who made the change that won (ids, named when answered); 400/403/404
@@ -44,7 +46,8 @@ import { heldBillingCommand, OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
 import { callById, lastCalls } from './call-store.ts';
-import { boundedDeviceTime, OfflineApply, targetOf } from './offline-apply.ts';
+import { clockOffset, correctedTime, dayOf } from './offline-age.ts';
+import { OfflineApply, targetOf } from './offline-apply.ts';
 import { DependsOnFailed } from './offline-registration.ts';
 import {
   answerResults,
@@ -152,8 +155,12 @@ export class OfflineCommandsService {
     });
     const answered: { row: StoredRow; again: boolean }[] = [];
     let stopped = true;
+    const received = this.clock.now();
+    const offset = clockOffset(body.sentAt, received);
     try {
-      for (const command of body.commands) {
+      for (const sent of body.commands) {
+        const deviceTime = correctedTime(sent.deviceTime, offset, received);
+        const command = { ...sent, deviceTime };
         answered.push(
           await this.tenants.run(who.scope, (tx) =>
             this.#one(tx, who, body.deviceId, command, requestId),
@@ -238,9 +245,13 @@ export class OfflineCommandsService {
         result,
       }).then((row) => ({ row, again: false }));
     const now = this.clock.now();
-    const dayAt = boundedDeviceTime(envelope.deviceTime, now);
+    const dayAt = dayOf(envelope.type, envelope.deviceTime, now);
     if (dayAt === 'too_old') {
       return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'too_old' } });
+    }
+    if (dayAt === 'not_today') {
+      const conflict = { code: dayAt, byUserId: null, at: null, deviceId: null };
+      return store('conflict', { ...EMPTY_RESULT, conflict });
     }
     const payload = readOfflinePayload(envelope.type, envelope.payload);
     if (payload === null) {

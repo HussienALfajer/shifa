@@ -42,8 +42,15 @@ export const OFFLINE_COMMAND_RULES = {
   maxBatch: 200,
   /** The chunk the client sends. */
   chunk: 50,
-  /** A command whose device time is older than this is `rejected` `too_old` (A-05-08's keep). */
-  maxAgeHours: 36,
+  /** A queue change older than this belongs to a day that is over: conflict `not_today`. */
+  queueMaxAgeHours: 36,
+  /**
+   * Money (`issue_invoice`, `pay`, `deposit`, `refund`) and a chart registered are taken up to
+   * this age, else `rejected` `too_old` (audit SCH-02, BIL-2). A weekend and a holiday must fit;
+   * never above `keepDays`, so a result is still stored for any repeat young enough to apply.
+   * Recommended, waiting for the owner's decision (spec A-06, criterion 28).
+   */
+  maxAgeDays: 7,
   /** Stored results are kept this long (deleted on a later upload). */
   keepDays: 7,
 } as const;
@@ -76,7 +83,15 @@ export type OfflineCommand = {
  * `maxBatch` answers 413 `batch_too_large` (the schema's own cap only bounds the body).
  */
 export const OfflineCommandsRequest = z
-  .strictObject({ deviceId: z.uuid(), commands: z.array(OfflineCommand).min(1).max(1000) })
+  .strictObject({
+    deviceId: z.uuid(),
+    commands: z.array(OfflineCommand).min(1).max(1000),
+    /**
+     * What the device's clock shows as it sends: the server moves every `deviceTime` by the
+     * difference from its own clock. Absent from an app cached before it (then no correction).
+     */
+    sentAt: Stamp.optional(),
+  })
   .meta({ id: 'OfflineCommandsRequest' });
 
 /**

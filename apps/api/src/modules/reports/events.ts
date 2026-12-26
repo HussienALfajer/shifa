@@ -79,7 +79,7 @@ export function withinSql(s: ReportScope, column: SQL, lateMs = 0): SQL {
 }
 
 /** How long after its moment an offline receipt may arrive: its command's oldest age, and a day. */
-const OFFLINE_LATE_MS = (OFFLINE_COMMAND_RULES.maxAgeHours + 24) * 3_600_000;
+const OFFLINE_LATE_MS = (OFFLINE_COMMAND_RULES.maxAgeDays + 1) * 86_400_000;
 
 /**
  * The receipts of the two periods, as `(…)` for a join, each at its moment `at`: one taken offline

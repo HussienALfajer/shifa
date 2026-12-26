@@ -2,7 +2,9 @@
 // "Offline: what works, pending"): what the device can do for billing offline and what needs the
 // connection, and each billing change waiting named as drawn («فاتورة مؤقتة 12: name»; the name is
 // the invoice the device showed with it, kept in the outbox entry's view).
-import type { OutboxEntry } from '../../offline/store.ts';
+import type { OutboxEntry, StoredResult } from '../../offline/store.ts';
+import type { WireMoney } from '../format.ts';
+import { amountText } from '../invoice/view.ts';
 import type { BillingText } from '../text.ts';
 import { useBillingText } from '../text.ts';
 
@@ -17,6 +19,33 @@ export function BillingWorks() {
 export function BillingNeeds() {
   const text = useBillingText();
   return NEEDS.map((k) => <li key={k}>{text(k)}</li>);
+}
+
+/**
+ * A billing change the server refused (audit BIL-2): the patient the device showed with it, the
+ * cash that moved («قُبض», «أُعيد») or the invoice's total, and that it must be recorded again
+ * (`again`), so money in the drawer is never a bare «دفعة».
+ */
+export function refusedBilling(text: BillingText, s: StoredResult, again: boolean) {
+  const shown = s.view.billing?.invoices[0] ?? null;
+  const { tenders, refundLines } = s.command.payload;
+  const sum = (lines: readonly { currency: string; amount: string }[]) =>
+    lines
+      .map((l) => ({ currency: l.currency, minor: l.amount }) as WireMoney)
+      .map((m) => amountText(text, m))
+      .join(' و');
+  const moved =
+    tenders && tenders.length > 0
+      ? text('syncPaid', { amount: sum(tenders) })
+      : refundLines && refundLines.length > 0
+        ? text('syncReturned', { amount: sum(refundLines) })
+        : shown && s.command.type === 'issue_invoice'
+          ? amountText(text, shown.totals.total)
+          : null;
+  return {
+    name: shown?.patient.displayName ?? text('syncPatientUnknown'),
+    lines: [moved, again ? text('syncUnrecorded') : null].filter((l) => l !== null),
+  };
 }
 
 /** «فاتورة مؤقتة 12: name», «إيصال مؤقت 7: name», «استرداد مؤقت 9: name». */

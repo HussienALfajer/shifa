@@ -3,7 +3,7 @@
 // the evening shift's arrival window) and synced at 00:20 applies to yesterday's occurrence; one
 // made at 00:20 for yesterday's booking is `not_today`. A device clock ahead of the server's is
 // taken as the server's (an arrival stamped 23:30 at 21:30 still arrives); a device time older
-// than 36 hours is rejected `too_old` and changes nothing.
+// than 36 hours is `not_today` and changes nothing (audit SCH-02; older money: offline-old.test.ts).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
 import {
@@ -56,15 +56,15 @@ const arrivals = async (appointmentId: string) =>
   (await eventsOf(w.clinic.clinicId, appointmentId)).filter((e) => e.kind === 'arrived');
 
 describe('a device time older than 36 hours', () => {
-  it('is rejected too_old, stored, and changes nothing', async () => {
+  it('is the conflict not_today for a queue change, stored, and changes nothing', async () => {
     const old = new Date(w.clock.now().getTime() - 37 * 3_600_000).toISOString();
     const c = cmd(w, 'arrive', { appointmentId: id(0) }, old);
     const r = await one(w, desk.cookie, device, c);
-    expect(r.outcome).toBe('rejected');
-    expect(r.rejected?.code).toBe('too_old');
+    expect(r.outcome).toBe('conflict');
+    expect(r.conflict?.code).toBe('not_today');
     expect(await arrivals(id(0))).toHaveLength(0);
     const stored = (await storedOf(w.clinic.clinicId)).find((s) => s.id === c.commandId);
-    expect(stored?.outcome).toBe('rejected');
+    expect(stored?.outcome).toBe('conflict');
   });
 });
 

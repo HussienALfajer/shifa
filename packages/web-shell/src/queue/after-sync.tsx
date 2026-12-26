@@ -9,8 +9,10 @@
 import { Button, EmptyState, RecordList, type RecordListItem } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { wallClock } from '../appointments/time.ts';
+import { dayClock, todayIn, wallClock } from '../appointments/time.ts';
 import { BillingAfterSync } from '../billing/offline/after-sync.tsx';
+import { refusedBilling } from '../billing/offline/pending.tsx';
+import { useBillingText } from '../billing/text.ts';
 import {
   changedTickets,
   fileRemapText,
@@ -19,7 +21,7 @@ import {
   type ReviewRow,
   reviewRows,
 } from '../offline/after-sync.ts';
-import { type BillingRow, billingRows } from '../offline/after-sync-billing.ts';
+import { BILLING_COMMANDS, type BillingRow, billingRows } from '../offline/after-sync-billing.ts';
 import type { LocalDay } from '../offline/local-day.ts';
 import { markReviewed, resultsOf, type StoredResult } from '../offline/store.ts';
 import { useOffline } from '../offline/use-offline.tsx';
@@ -99,6 +101,8 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
   const offline = useOffline();
   const local = offline.local;
   const zone = local?.day.timeZone ?? 'UTC';
+  const today = local?.day.date ?? todayIn(zone);
+  const billingText = useBillingText();
   const [printing, setPrinting] = useState<Printing | null>(null);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState(false);
@@ -138,8 +142,8 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
 
   const times = (row: ReviewRow) => ({
     text: text('afterTimes', {
-      device: wallClock(row.stored.command.deviceTime, zone),
-      server: wallClock(row.stored.at, zone),
+      device: dayClock(row.stored.command.deviceTime, zone, today),
+      server: dayClock(row.stored.at, zone, today),
     }),
     kind: 'muted' as const,
   });
@@ -240,14 +244,21 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
     };
   };
 
-  const rejectedItem = (row: Extract<ReviewRow, { kind: 'rejected' }>): RecordListItem => ({
-    id: row.key,
-    title: `${text(COMMAND_WORD[row.stored.command.type])}: ${nameOf(row, local, text)}`,
-    icon: 'warning',
-    details: [{ text: rejectedWords(row, rows, text) }],
-    cells: [times(row)],
-    tools: reviewed(row),
-  });
+  const rejectedItem = (row: Extract<ReviewRow, { kind: 'rejected' }>): RecordListItem => {
+    // `command_id_taken` may have been saved before: checked first, never typed again blindly.
+    const money = BILLING_COMMANDS.has(row.stored.command.type)
+      ? refusedBilling(billingText, row.stored, row.code !== 'command_id_taken')
+      : null;
+    const name = money?.name ?? nameOf(row, local, text);
+    return {
+      id: row.key,
+      title: `${text(COMMAND_WORD[row.stored.command.type])}: ${name}`,
+      icon: 'warning',
+      details: [rejectedWords(row, rows, text), ...(money?.lines ?? [])].map((t) => ({ text: t })),
+      cells: [times(row)],
+      tools: reviewed(row),
+    };
+  };
 
   const duplicateItem = (row: Extract<ReviewRow, { kind: 'duplicate' }>): RecordListItem => {
     const file = row.stored.result.remaps.fileNumber?.to;

@@ -332,14 +332,23 @@ export async function readStored(db: OfflineDb): Promise<StoredDay | null> {
 // ---------------------------------------------------------------------------------------------
 // The outbox
 
-/** Puts a command at the end of the outbox; its sequence. */
+/**
+ * Puts a command at the end of the outbox; its sequence. A clock that fell back since the last
+ * pull (a machine restarted with a dead battery) would date it before the day it was made on: it
+ * takes the pull's time, the latest the device knows (audit SCH-02).
+ */
 export async function enqueue(
   db: OfflineDb,
   command: OfflineCommand,
   view: CommandView,
   at = Date.now(),
 ): Promise<number> {
-  return db.add('outbox', { command, view, queuedAt: at });
+  const pulledAt = (await readMeta(db))?.pulledAt;
+  const dated =
+    pulledAt !== undefined && Date.parse(command.deviceTime) < pulledAt && at < pulledAt
+      ? { ...command, deviceTime: new Date(pulledAt).toISOString() }
+      : command;
+  return db.add('outbox', { command: dated, view, queuedAt: at });
 }
 
 export async function pendingCommands(db: OfflineDb, limit?: number): Promise<OutboxEntry[]> {

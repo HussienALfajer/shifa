@@ -38,8 +38,9 @@ function inForceAt(rows: readonly RateRow[], currency: Currency, branchId: strin
 
 /**
  * The device's last snapshot with billing, as far as an offline command may still lean on it: no
- * further back than a command may be (`maxAgeHours`, A-05's `too_old`), so an old snapshot's
- * rates, prices and session no longer count. `at`: since when (now, without a snapshot).
+ * further back than a command may be (`maxAgeDays`) and the day before it, when the snapshot it
+ * was made on was taken; an older snapshot's rates, prices and session no longer count. `at`:
+ * since when (now, without a snapshot).
  */
 export async function snapshotOf(
   tx: Tx,
@@ -54,7 +55,7 @@ export async function snapshotOf(
     })
     .from(billingDeviceCounter)
     .where(eq(billingDeviceCounter.deviceId, deviceId));
-  const oldest = new Date(now.getTime() - OFFLINE_COMMAND_RULES.maxAgeHours * 3_600_000);
+  const oldest = new Date(now.getTime() - (OFFLINE_COMMAND_RULES.maxAgeDays + 1) * 86_400_000);
   if (!row?.at || row.at < oldest)
     return { at: row?.at && row.at > now ? now : oldest, rateIds: [], sessionId: null };
   return { at: row.at, rateIds: row.rateIds, sessionId: row.sessionId };

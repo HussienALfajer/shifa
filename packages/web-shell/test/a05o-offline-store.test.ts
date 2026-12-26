@@ -223,6 +223,22 @@ describe('another branch day', () => {
     expect((await readStored(db))?.cards).toEqual([]);
   });
 
+  it('a clock that fell back never dates a change before the last pull (audit SCH-02)', async () => {
+    const today = Date.parse(snapshot().now);
+    await putSnapshot(db, snapshot(), today);
+    const command = commandOf('no_show', { appointmentId: E_BOOKED });
+    const fellBack = Date.parse('2020-01-01T00:00:00.000Z');
+    const wrong = { ...command, deviceTime: new Date(fellBack).toISOString() };
+    await enqueue(db, wrong, { number: null }, fellBack);
+    const right = { ...command, commandId: crypto.randomUUID() };
+    right.deviceTime = new Date(today + 60_000).toISOString();
+    await enqueue(db, right, { number: null }, today + 60_000);
+    expect((await pendingCommands(db)).map((e) => e.command.deviceTime)).toEqual([
+      new Date(today).toISOString(),
+      right.deviceTime,
+    ]);
+  });
+
   // Audit SCH-01: an evening outage uploaded the next morning is answered moments before the
   // snapshot of the new day; those answers were deleted before anyone saw them.
   describe('the results', () => {

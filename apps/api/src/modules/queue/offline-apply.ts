@@ -15,7 +15,6 @@
 //   (`kept`) and stored as the command's conflict, with what it wrote.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
-  OFFLINE_COMMAND_RULES,
   type OfflineCommand,
   PROVISIONAL_TICKET_TOKEN,
   type QueueCommandRequest,
@@ -362,14 +361,4 @@ async function resolvedRef(
 async function receiptOf(ctx: ApplyContext, ref: string): Promise<string> {
   const stored = await storedResult(ctx.tx, ref);
   return resolvedRef(ctx, ref, stored?.type === 'deposit' ? 'deposit' : 'pay', 'receiptId');
-}
-
-/** Device time bounded: later than the server's is the server's; older than 36 h is too old. */
-export function boundedDeviceTime(deviceTime: string, now: Date): Date | 'too_old' {
-  const at = new Date(deviceTime);
-  if (at.getTime() > now.getTime()) return now;
-  if (now.getTime() - at.getTime() > OFFLINE_COMMAND_RULES.maxAgeHours * 3_600_000) {
-    return 'too_old';
-  }
-  return at;
 }

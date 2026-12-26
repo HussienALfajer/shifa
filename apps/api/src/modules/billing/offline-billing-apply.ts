@@ -12,7 +12,14 @@
 // The device's counter of provisional numbers moves past the highest it used.
 import { NotFoundException } from '@nestjs/common';
 import type { OfflineCommand, OfflineInvoiceLine } from '@shifa/contracts';
-import { billingDeviceCounter, billingSetup, invoice, servicePriceEvent, type Tx } from '@shifa/db';
+import {
+  billingDeviceCounter,
+  billingSetup,
+  invoice,
+  type OfflineStoredResult,
+  servicePriceEvent,
+  type Tx,
+} from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
@@ -61,7 +68,7 @@ interface Remap {
 
 export interface OfflineBillingResult {
   remaps: { invoiceNumber?: Remap; receiptNumber?: Remap };
-  notice: { code: string; credit?: { currency: string; minor: string } } | null;
+  notice: OfflineStoredResult['notice'];
   /** A conflict met while the money was written anyway (ids only). */
   kept: {
     code: string;
@@ -180,8 +187,12 @@ async function offlineLine(
   };
 }
 
-/** The chart, doctor and appointment of an offline invoice, checked as `open` checks them. */
-async function assertParties(tx: Tx, who: Who, p: IssuePayload): Promise<void> {
+/**
+ * The chart and doctor of an offline invoice, checked as `open` checks them, and its appointment:
+ * null when it changed online meanwhile (cancelled, waiting for approval, another doctor), because
+ * the money is already in the drawer and an invoice needs no appointment (audit BIL-2).
+ */
+async function assertParties(tx: Tx, who: Who, p: IssuePayload): Promise<string | null> {
   const reach = await openReach(tx, who, p.branchId);
   if (!(await activeBranches(tx)).some((b) => b.id === p.branchId)) throw new NotFoundException();
   const chart = (await bookedCharts(tx, [p.patientId])).get(p.patientId);
@@ -191,18 +202,11 @@ async function assertParties(tx: Tx, who: Who, p: IssuePayload): Promise<void> {
   await assertChart(tx, reach, p.patientId);
   if (!(await isActiveDoctor(tx, p.doctorMemberId))) throw new NotFoundException();
   if (reach.limited && p.doctorMemberId !== reach.me) throw new NotFoundException();
-  if (p.appointmentId !== null) {
-    const a = await findAppointment(tx, p.appointmentId);
-    if (
-      a?.patientId !== p.patientId ||
-      a.branchId !== p.branchId ||
-      a.memberId !== p.doctorMemberId ||
-      a.status === 'cancelled' ||
-      isWaiting(a)
-    ) {
-      throw new NotFoundException();
-    }
-  }
+  if (p.appointmentId === null) return null;
+  const a = await findAppointment(tx, p.appointmentId);
+  if (a?.patientId !== p.patientId || a.branchId !== p.branchId) throw new NotFoundException();
+  const usable = a.memberId === p.doctorMemberId && a.status !== 'cancelled' && !isWaiting(a);
+  return usable ? a.id : null;
 }
 
 export async function offlineIssue(
@@ -211,7 +215,7 @@ export async function offlineIssue(
 ): Promise<OfflineBillingResult> {
   const { tx, who, clock } = ctx;
   const { scope } = who;
-  await assertParties(tx, who, p);
+  const appointmentId = await assertParties(tx, who, p);
   const now = clock.now();
   const since = await snapshotAtOf(tx, ctx.deviceId, now);
   const today = await moneyOf(tx, scope.tenantId, p.branchId, clock);
@@ -277,7 +281,7 @@ export async function offlineIssue(
     number,
     issuedAt: now,
     issuedBy: scope.userId,
-    appointmentId: p.appointmentId,
+    appointmentId,
     ...approval,
   });
   await keepCommand(tx, scope, {
