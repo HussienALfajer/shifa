@@ -76,7 +76,7 @@ export const queueOccurrence = pgTable(
     branchId: uuid('branch_id').notNull(),
     queueDate: date('queue_date', { mode: 'string' }).notNull(),
     shiftStart: integer('shift_start').notNull(),
-    /** The occurrence's instants when it was first written in. */
+    /** The widest hours the occurrence had at a write in it: each write may widen them, none narrows. */
     startsAt: at('starts_at').notNull(),
     endsAt: at('ends_at').notNull(),
     version: integer('version').notNull().default(0),
