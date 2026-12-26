@@ -391,8 +391,10 @@ describe('at the reception (criteria 9, 12, 65, 66, 73)', () => {
     expect((await spouse.person(theirs.id)).links).toEqual([]);
     expect((await app.persons())[0]?.links).toMatchObject([{ file: 'open' }]);
     const { items, provenPhone } = await cardOf(w, chart.id);
+    expect(items[0]).toMatchObject({ otherPhone: true, phoneTail: app.phone.slice(-3) });
     expect(items[0]?.phoneChangedAt).not.toBeNull();
-    expect(provenPhone).toBe(app.phone);
+    // The clinic itself wrote another number: the account's older one is not offered in its place.
+    expect(provenPhone).toBeNull();
     // The chart is on the number no more: nobody else finds it.
     expect(await app.found()).toEqual([]);
   });

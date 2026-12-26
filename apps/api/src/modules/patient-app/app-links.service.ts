@@ -278,7 +278,8 @@ export class AppLinksService {
       const { phone, holderName } = await this.#account(link.accountId);
       const why = openWhy(link, chart, today);
       const otherPhone = hasOtherPhone(link, phone, chart, today);
-      if (why === 'holder' && otherPhone) provenPhone ??= phone;
+      // Not once the clinic itself wrote another number: whose the older one is now, nobody asked.
+      if (why === 'holder' && otherPhone && link.phoneChangedAt === null) provenPhone ??= phone;
       items.push({
         id: link.id,
         holderName,

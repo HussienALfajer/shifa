@@ -3,6 +3,8 @@
 // are closed, and a reception opens its own only once the chart has that number too.
 import { randomUUID } from 'node:crypto';
 import { AccountRecovery, AccountRecoveryRead, AppLinks } from '@shifa/contracts';
+import { chartLink } from '@shifa/db';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { call } from '../messaging/support.ts';
 import { candidatesOf, edit, registered } from '../patients/support.ts';
@@ -18,13 +20,13 @@ import {
   there,
   w,
 } from './signing-in.ts';
-import { type App, LAILA, linkRows, ok, said } from './support.ts';
+import { type App, db, LAILA, linkRows, ok, said } from './support.ts';
 
 beforeAll(() => startDesks(2028_03_07), 180_000);
 afterAll(closeDesks);
 
-const cardAt = async (id: string) => {
-  const { card } = AppLinks.parse(ok(await call(w.app, 'GET', url(id), there.cookie)));
+const cardAt = async (id: string, desk = there) => {
+  const { card } = AppLinks.parse(ok(await call(w.app, 'GET', url(id), desk.cookie)));
   if (!card) throw new Error('no card');
   return card;
 };
@@ -83,7 +85,7 @@ async function cameBack(file: (before: App) => ReturnType<typeof ownFile> = ownF
   const url = `/patient/account/recovery/${id}`;
   app.browser.token = AccountRecoveryRead.parse(await app.call('GET', url)).token ?? undefined;
   expect(await fileThere(app)).toBe('closed');
-  return { app, chart };
+  return { app, chart, accountId: before.accountId };
 }
 
 it('is not opened by a consent while the chart has another number, and the card says so', async () => {
@@ -97,6 +99,18 @@ it('is not opened by a consent while the chart has another number, and the card 
   expect(said(await consentRaw(chart.id))).toEqual([409, 'other_phone']);
   expect((await linkRows(chart.id))[0]).toMatchObject({ access: 'appointments', consentAt: null });
   expect(await fileThere(app)).toBe('closed');
+});
+
+it('the desk that read the paper keeps the file open, and is offered the new number', async () => {
+  const { app, accountId } = await cameBack();
+  const [link] = await db()
+    .select({ chartId: chartLink.patientId })
+    .from(chartLink)
+    .where(and(eq(chartLink.accountId, accountId), eq(chartLink.why, 'holder')));
+  expect(await cardAt(link?.chartId ?? '', here)).toMatchObject({
+    provenPhone: app.phone,
+    items: [{ why: 'holder', otherPhone: true, phoneChangedAt: null }],
+  });
 });
 
 it('opens once the reception has given the chart that number', async () => {
