@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **high** · «فاتورة» on an appointment whose invoice is already issued or paid opens a second draft for the same visit: open() looks for a draft only. Return the appointment's live invoice instead (appointmentInvoices). · **now** · A-06-11a
 - **medium** · «الرقم» in «الحركات» of «صندوقي» shows «—» for every sale and refund: movementView sends the receipt's id, which the screen hides. Send the receipt number. · **now** · A-06-12
 - **medium** · Offline, a discount above 100 % or above the line's amount is accepted and gives a negative total; the sync then rejects the invoice and its payment. Check discountFits in priced() (billing/offline/invoice.ts). · **now** · A-06-13
 - **low** · On a slow line a second edit of an invoice's lines or discount before the first is saved meets a false «stale» warning: disable these controls while the editor is busy. · **now** · A-06-11a
