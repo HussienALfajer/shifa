@@ -54,6 +54,7 @@ export function InvoiceLines({
   const busy = editor.busy !== null;
   const lines = linesInput(inv);
   const add = (serviceId: string, source: 'price_list' | 'frequent') => {
+    if (busy) return;
     void editor.save({ lines: [...lines, { serviceId, quantity: 1, source }] });
   };
   const replace = (lineId: string, change: Partial<InvoiceLineInput> | null) => {
@@ -71,6 +72,9 @@ export function InvoiceLines({
         <h3 id="inv-lines" className="m-0 text-body font-semibold">
           {text('invLines')}
         </h3>
+        <span role="status" className="text-caption text-text-muted">
+          {busy && editor.busy !== 'issue' ? text('invSaving') : ''}
+        </span>
         <span className="flex-1" />
         {inv.issuedAt === null ? null : (
           <span className="text-caption text-text-muted">
@@ -188,11 +192,11 @@ export function InvoiceLines({
       </ul>
       {editable && (
         <div className="flex flex-col gap-2">
+          {/* Never disabled while an edit is saved: the next service's typing would lose its focus. */}
           <Combobox
             label={text('invAddService')}
             placeholder={text('invAddServiceHint')}
             emptyMessage={text('invAddServiceNone')}
-            disabled={busy}
             value={null}
             items={services.map((s) => ({
               value: s.id,

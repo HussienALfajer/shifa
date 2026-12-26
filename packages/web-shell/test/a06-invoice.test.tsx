@@ -57,8 +57,9 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     expect(bodiesOf(bench.api, '/billing/invoices')).toHaveLength(1);
     const note = drawer().querySelector('[data-kind="hasIssued"]');
     expect(note?.textContent).toContain('لهذا الموعد فاتورة صادرة');
-    expect(note?.textContent).toContain('فاتورة جديدة تُفتح من ملف المريض');
-    await click(buttonNamed(drawer(), 'فتح ملف المريض'));
+    // The next button is named: it opens the chart, not another invoice.
+    expect(note?.textContent).toContain('من ملف المريض، زر «فاتورة»');
+    await click(buttonNamed(drawer(), 'فتح الملف'));
     await flush(50);
     expect(detailRouter().state.location.pathname).toBe(`/patients/${paid.patient.id}`);
   });
@@ -135,6 +136,7 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
       appointmentTypeIds: [],
     };
     api.answers['/api/billing/services/frequent'] = () => json(200, { items: [service] });
+    api.answers['/api/billing/services'] = () => json(200, { items: [service] });
     const wait = Promise.withResolvers<undefined>();
     api.answers[`/api/billing/invoices/${DRAFT_ID}`] = async (body) => {
       if (body === undefined) return json(200, draft());
@@ -149,13 +151,27 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     expect(chip().disabled).toBe(true);
     expect(buttonNamed(drawer(), 'خيارات السطر 1').disabled).toBe(true);
     expect(buttonNamed(drawer(), 'تغيير العملة').disabled).toBe(true);
+    expect(buttonNamed(drawer(), 'إضافة خصم').disabled).toBe(true);
+    expect(text()).toContain('جارٍ الحفظ');
+    // The search keeps the focus of who types the next service; a choice waits.
+    const search = field(drawer(), 'أضف خدمة');
+    expect(search.disabled).toBe(false);
+    search.focus();
+    await type(search, 'تصوير');
+    await flush(50);
+    const option = document.querySelector<HTMLElement>('[role="option"]');
+    if (!option) throw new Error('no service offered');
+    await click(option);
+    expect(bodiesOf(api, `/billing/invoices/${DRAFT_ID}`)).toHaveLength(1);
+    expect(document.activeElement).toBe(search);
     wait.resolve(undefined);
     await flush(50);
+    expect(text()).not.toContain('جارٍ الحفظ');
     expect(chip().disabled).toBe(false);
     expect(drawer().querySelector('[data-kind="stale"]')).toBeNull();
   });
 
-  it('says that a discount is more than what it is taken off, and what to do', async () => {
+  const tooLarge = (path: string) => {
     const api = invoiceApi();
     api.answers[`/api/billing/invoices/${DRAFT_ID}`] = (body) =>
       body === undefined
@@ -164,12 +180,37 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
             error: {
               code: 'validation_failed',
               message: 'Error',
-              details: [{ path: 'body.discount.value', code: 'custom', reason: 'discount_value' }],
+              details: [{ path, code: 'custom', reason: 'discount_value' }],
             },
           });
-    await openFromDueList(api, null);
+    return api;
+  };
+
+  it('says at the field that the invoice’s discount is more than the invoice', async () => {
+    await openFromDueList(tooLarge('body.discount.value'), null);
     await click(buttonNamed(drawer(), 'إضافة خصم'));
     await type(field(drawer(), 'الخصم'), '100');
+    await click(buttonNamed(drawer(), 'تطبيق'));
+    await flush(50);
+    expect(field(drawer(), 'الخصم').getAttribute('aria-invalid')).toBe('true');
+    expect(text()).toContain('الخصم أكبر من مجموع الفاتورة. المطلوب مبلغ أقل.');
+    expect(drawer().querySelector('[data-kind="discountTooLarge"]')).toBeNull();
+    // Said of what was sent, not of the next figure.
+    await type(field(drawer(), 'الخصم'), '1');
+    expect(text()).not.toContain('الخصم أكبر من مجموع الفاتورة');
+  });
+
+  it('says that a line’s discount is more than what it is taken off, and what to do', async () => {
+    await openFromDueList(tooLarge('body.lines.0.discount.value'), null);
+    await click(buttonNamed(drawer(), 'خيارات السطر 1'));
+    await flush(30);
+    const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((i) =>
+      i.textContent.includes('خصم'),
+    );
+    if (!item) throw new Error('no discount in the line’s menu');
+    await click(item);
+    await flush(30);
+    await type(field(drawer(), item.textContent), '9000');
     const shown: Element[] = [];
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
       this: Element,

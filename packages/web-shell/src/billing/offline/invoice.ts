@@ -63,7 +63,11 @@ export interface DraftTarget {
   at: string;
 }
 
-/** Who the draft is for, from today's store: the patient, the doctor and the visit's type. */
+/**
+ * Who the draft is for, from today's store: the patient, the doctor and the visit's type. Only the
+ * visit that was asked for is charged by it, as on the server: another of the patient's visits may be
+ * another doctor's, or have its invoice already. It only names the doctor where none was given.
+ */
 export function draftTarget(
   t: {
     patientId: string;
@@ -74,11 +78,11 @@ export function draftTarget(
   day: LocalDay,
 ): DraftTarget | null {
   const patient = day.patients.get(t.patientId);
-  const visit = day.appointments.find(
-    (a) =>
-      a.id === t.appointmentId || (t.appointmentId === undefined && a.patientId === t.patientId),
-  );
-  const memberId = t.doctorMemberId ?? visit?.memberId ?? null;
+  const visit = day.appointments.find((a) => a.id === t.appointmentId);
+  const memberId =
+    t.doctorMemberId ??
+    (visit ?? day.appointments.find((a) => a.patientId === t.patientId))?.memberId ??
+    null;
   if (!patient || memberId === null) return null;
   return {
     id: crypto.randomUUID(),

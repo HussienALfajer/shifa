@@ -31,10 +31,11 @@ export function ProblemNote({ problem, onDone }: { problem: Problem; onDone: () 
   }, [problem]);
   // The discount field says these itself (gap 10).
   if (problem.kind === 'aboveLimit' || problem.kind === 'reasonRequired') return null;
+  if (problem.kind === 'discountTooLarge' && problem.atField) return null;
   const [title, body] = PROBLEM_WORDS[problem.kind];
   const stale = problem.kind === 'stale';
   return (
-    <div ref={place}>
+    <div ref={place} className="scroll-mt-4">
       <Callout
         tone={stale || problem.kind === 'noRate' ? 'warning' : 'danger'}
         {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}
@@ -69,12 +70,13 @@ export function HasIssuedNote({
   const text = useBillingText();
   const navigate = useNavigate();
   return (
-    <Callout
-      tone="info"
-      data-kind="hasIssued"
-      title={text('invHasIssuedTitle')}
-      action={
-        !offline && session.permissions.includes('patients.view') ? (
+    <Callout tone="info" data-kind="hasIssued" title={text('invHasIssuedTitle')}>
+      {/* On a phone the button is under the words, not beside them. */}
+      <span className="flex flex-col items-start gap-2 md:flex-row md:items-center">
+        <span className="min-w-0 flex-1">
+          {text(offline ? 'invHasIssuedOffline' : 'invHasIssuedText')}
+        </span>
+        {!offline && session.permissions.includes('patients.view') && (
           <Button
             size="sm"
             variant="secondary"
@@ -85,10 +87,8 @@ export function HasIssuedNote({
           >
             {text('invOpenChart')}
           </Button>
-        ) : undefined
-      }
-    >
-      {text(offline ? 'invHasIssuedOffline' : 'invHasIssuedText')}
+        )}
+      </span>
     </Callout>
   );
 }

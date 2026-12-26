@@ -42,8 +42,9 @@ export function useDeviceEditor(
     } catch (err) {
       if (err instanceof NoRateError) setProblem({ kind: 'noRate' });
       // Drawn as the server's own refusal of it (400 `discount_value`).
-      else if (err instanceof DiscountError) setProblem({ kind: 'discountTooLarge' });
-      else throw err;
+      else if (err instanceof DiscountError) {
+        setProblem({ kind: 'discountTooLarge', atField: change.discount !== undefined });
+      } else throw err;
       return Promise.resolve(null);
     }
   };
