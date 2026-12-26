@@ -1,6 +1,6 @@
 # A-08-06 UI code 1: components, the prescription, issue, print and viewer
 
-Status: Done 2026-12-24 (parts 1 and 2 in PR 318, part 3 after A-08-04) · Tier: T0 · Branch: `feat/A-08-06-ui-prescription-and-documents` (a project thread uses its own)
+Status: Done (#318, #321, 2026-12-24; parts 1 and 2 in #318, part 3 in #321) · Tier: T0 · Branch: `feat/A-08-06-ui-prescription-and-documents` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 4–16, 21–25, 30, 34, 38–43, 49, 50 on screen, 35, 36 · Requirements: CLN-16, PLT-38, CLN-17, CLN-18, CLN-03, CLN-12, CLN-19, CLN-20 · Decisions: ADR-0040, ADR-0046, ADR-0048, ADR-0047, OD-260, OD-262, OD-264
 
 Two pull requests: parts 1 and 2 first (they need slices 02 and 03 only), part 3 once A-08-04 is merged, so that both slices could be built at the same time.

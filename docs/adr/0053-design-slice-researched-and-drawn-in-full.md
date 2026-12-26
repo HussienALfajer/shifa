@@ -1,6 +1,6 @@
 # ADR-0053: A design slice researches first, then draws every gap and improvement at once for the owner to keep or drop
 
-Status: Accepted (owner, 2026-11-30, OD-156) · Date: 2026-11-30 · Deciders: product owner (with Claude) · Amends: [ADR-0047](0047-screens-drawn-before-the-api-with-a-contract.md) (how the design slice's analysis is made and shown)
+Status: Accepted (owner, 2026-11-30, OD-156); "one screen at a time" superseded by [ADR-0067](0067-real-gates-larger-slices-and-one-card-approval.md) (one card per checkpoint) · Date: 2026-11-30 · Deciders: product owner (with Claude) · Amends: [ADR-0047](0047-screens-drawn-before-the-api-with-a-contract.md) (how the design slice's analysis is made and shown)
 
 ## Context
 ADR-0047 has a design slice draw every screen of a spec before the API, then list spec gaps and costed improvements for the owner to accept one by one; only accepted improvements are drawn. A-04-01 (appointments, checkpoint 1) showed two weaknesses:

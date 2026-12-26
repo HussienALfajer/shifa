@@ -1,6 +1,6 @@
 # A-08-07 UI code 2: reports, templates, bundles and clinic drugs
 
-Status: Done 2026-12-24 · Tier: T0 · Branch: `feat/A-08-07-ui-reports-and-templates` (a project thread uses its own)
+Status: Done (#323, 2026-12-24) · Tier: T0 · Branch: `feat/A-08-07-ui-reports-and-templates` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 3, 7, 17–22, 33, 45–48, 54 on screen, 35, 36 · Requirements: CLN-21, CLN-22, CLN-17, CLN-23 · Decisions: ADR-0009, ADR-0046, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).
@@ -76,7 +76,7 @@ Templates, bundles and clinic drugs, where they differ from the drawings:
 - `verify`: see the pull request.
 - Isolation suite: no new table or route; the report routes' cases of A-08-05 still pass, with a concurrency case for the allergy lock.
 - Screenshots / recordings: `clinic-web-a08-reports.spec.ts` (4 journeys, clinic 26) and `clinic-web-a08-bundles.spec.ts` (5 journeys, clinic 25); axe clean in light and dark at 390, 768 and 1280 px.
-- Reviewer findings fixed: the race between an allergy and a referral's issue (security, blocking); the false «changed elsewhere» after a lost answer; stale alerts in the bundle dialog on a prescription; a part of the visit found inside other words; words shown under another version's number; an archived draft's form; the chart left on screen after 403; from the critic, the tablet layout, the paper before its fonts, the phone's action row and the weight of the allergy notice. Deferred: [backlog](../backlog.md), «From A-08-07».
+- Reviewer findings fixed: the race between an allergy and a referral's issue (security, blocking); the false «changed elsewhere» after a lost answer; stale alerts in the bundle dialog on a prescription; a part of the visit found inside other words; words shown under another version's number; an archived draft's form; the chart left on screen after 403; from the critic, the tablet layout, the paper before its fonts, the phone's action row and the weight of the allergy notice. Deferred: [backlog](../backlog/README.md), «From A-08-07».
 
 ## Notes for the next session
 - `Notices`, `PaperPreview`'s `live` and `Whole` are shared pieces: use them before writing another.

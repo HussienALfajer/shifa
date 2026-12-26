@@ -1,6 +1,6 @@
 # A-07-09 Attachments on the chart and the expense photo
 
-Status: Merged ([#304](https://github.com/HussienALfajer/shifa/pull/304)) · Tier: T0 · Branch: `feat/A-07-09-attachments-and-expense-photo`
+Status: Done (#304, 2026-12-23) · Tier: T0 · Branch: `feat/A-07-09-attachments-and-expense-photo`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 2 (open on first attachment), 16 (timeline), 22, 25, 26, 28, 29 · Requirements: CLN-03 (attachments), CLN-14, CLN-15 · Decisions: OD-196, OD-231, OD-236
 
 ## Goal

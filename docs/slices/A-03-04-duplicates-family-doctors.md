@@ -1,6 +1,6 @@
 # A-03-04 Duplicates, family and treating doctors
 
-Status: Built, in review · Tier: T0 · Branch: `feat/A-03-04-duplicates-family-doctors`
+Status: Done (#202, 2026-11-28) · Tier: T0 · Branch: `feat/A-03-04-duplicates-family-doctors`
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 7, 9, 10, 20 (duplicate registered anyway, treating doctors changed); from A-03-01: criteria 27, 29 · Requirements: CLN-41 (warning part), CLN-42, CLN-43 · Decisions: OD-138, OD-139, OD-140
 
 Third API slice of A-03, after A-03-03.

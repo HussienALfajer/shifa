@@ -118,6 +118,6 @@ Unprofessional or missing answers in A-01 routes that the A-02 screens meet, eac
 |---|---|---|---|
 | `GET /platform/clinics` | The search is `ILIKE '%…%'` on the raw name: «احمد» does not find «أحمد», «الطبى» does not find «الطبي», and a match in the middle of a word counts; the clinic picker (flags, announcements) needs the same matching as Combobox | Search on a folded name (alef forms, taa marbuta, alef maqsura, diacritics) at the start of a word; one fold function shared with the cities search | A-02-03 |
 | `GET /platform/clinics` | No `lastActivityAt` or `signIns7d` | Added from `usage_daily` and the clinic's last activity | A-02-07 |
-| `GET /platform/clinics` | Returns every clinic with no page; fine for the pilot (tens of clinics), not for hundreds | Recorded in `docs/backlog.md`; no change in A-02 | — |
+| `GET /platform/clinics` | Returns every clinic with no page; fine for the pilot (tens of clinics), not for hundreds | Recorded in `docs/backlog/platform.md`; no change in A-02 | — |
 | `PATCH /platform/clinics/:id` | The type cannot be changed, and a type change has no audit row | Gains `type`; the plan follows the type at once; audited (criterion 18) | A-02-02 |
 | `GET /clinic/settings`, `PATCH /clinic/settings` | `idleMinutes` is a column of `tenant`, with no source and no lock | Served by the cascade with `source` and `locked`; a write under a lock answers 409 `setting_locked` (new) | A-02-04 |

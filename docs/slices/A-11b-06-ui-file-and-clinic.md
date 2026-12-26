@@ -1,6 +1,6 @@
 # A-11b-06 UI code 2: the medical file and the clinic's side
 
-Status: Built (2026-12-25) · Tier: T0 (patient clinical data on screen) · Branch: `feat/A-11b-06-ui-file-and-clinic` (a project thread uses its own)
+Status: Done (#356, 2026-12-25) · Tier: T0 (patient clinical data on screen) · Branch: `feat/A-11b-06-ui-file-and-clinic` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 5, 6, 10, 12, 17, 20–27, 31–33, 35, 41, 42, 48–50, 53–56, 61, 64–70, 74 on screen · Decisions: ADR-0046, ADR-0047, OD-276, OD-277, OD-281
 Needs: A-11b-02 and A-11b-04; the release part needs A-11b-03 only. Runs beside A-11b-05.
 
@@ -34,7 +34,7 @@ Boards `A11bFile`, `A11bHealth`, `A11bAccount`, `A11bRelease`, `A11bIssue`, `A11
 `apps/patient-app/test/screens/{file,health}_test.dart` and their pictures (phone, dark, small phone at twice the text) · `packages/web-shell/test/a11b-*.test.tsx` · `apps/booking-web/test/delete.test.ts` · `e2e/tests/patient-app-a11.spec.ts` (a prescription waits, is shown, opened and hidden; the summary sent and withdrawn; a father's consent at reception and its end; an account deleted on the web by a reception's code; the note's text nowhere) · `apps/patient-app/test/store_listing_test.dart`. With A-11b-04 and A-11b-05 in: the app 977 tests, all 177 earlier browser journeys and the three of A-11b-05, `pnpm verify`.
 
 ## Review
-Critic, reviewer and security reviewer, 2026-12-25; every blocking finding is fixed: the health answers that outlived a consent, a file not read again after a link, a paper told «not opened» after an earlier version was, answers arriving after sign-out, a health answer whose clinic was not reached, a cut name on the pharmacist's view. What was left is in the [backlog](../backlog.md).
+Critic, reviewer and security reviewer, 2026-12-25; every blocking finding is fixed: the health answers that outlived a consent, a file not read again after a link, a paper told «not opened» after an earlier version was, answers arriving after sign-out, a health answer whose clinic was not reached, a cut name on the pharmacist's view. What was left is in the [backlog](../backlog/README.md).
 
 ## Stopped at
 Done, but for what only the owner can do ([release](../process/patient-app-release.md)): the app's identity and key and so the signed APK (OD-285), the cold start of criterion 32 on a real cheap phone, the legal review of the privacy text, and a try of the lock, a PDF and the share sheet on Android 10 and on a newer one.

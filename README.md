@@ -6,11 +6,11 @@ Multi-tenant clinic management platform and patient app for private clinics in S
 - **Patient app (Flutter, Android first):** booking or taking a queue number, live queue position, family profiles, records released by the clinic.
 - **Platform:** one model for solo doctors, multi-doctor clinics and multi-branch groups, with per-clinic features and settings managed by a super admin.
 
-**Status:** Phase 0.2, foundation tooling — no product features yet. See [docs/roadmap.md](docs/roadmap.md).
+**Status:** in development, not yet used by a clinic. Where it stands: [docs/roadmap.md](docs/roadmap.md).
 
 ## Documentation
 
 - [Documentation map](docs/README.md)
-- [Vision](docs/product/vision.md) · [Release 1 scope](docs/product/scope-release-1.md)
+- [Vision](docs/product/vision.md) · [Release 1 scope](docs/product/scope-release-1.md) · [Design principles](docs/product/design-principles.md)
 - [Architecture](docs/architecture/overview.md) · [Decisions (ADRs)](docs/adr/README.md)
 - [How we build with Claude Code](docs/process/development-workflow.md)

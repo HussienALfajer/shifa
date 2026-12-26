@@ -1,6 +1,6 @@
 # A-02-02 Entitlements, plans and overrides
 
-Status: Built, in review · Tier: T0 · Branch: `claude/eloquent-archimedes-s0wr42` (cloud session; planned as `feat/A-02-02-entitlements-and-overrides`)
+Status: Done (#183, 2026-11-27) · Tier: T0 · Branch: `claude/eloquent-archimedes-s0wr42` (cloud session; planned as `feat/A-02-02-entitlements-and-overrides`)
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) criteria 1–3, 18 (type, plan and override events) · Requirements: PLT-13, PLT-21, PLT-29 · Decisions: ADR-0007, OD-109, OD-110 · From A-02-01: criteria 20
 
 First API slice of A-02, after the design slice [A-02-01](A-02-01-design-and-screen-contract.md) (approved). Schema changes of A-02 are serialised: A-02-02 → 03 → 04 → 05 → 06 → 07.

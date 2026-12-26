@@ -1,6 +1,6 @@
 # A-01-04 Members, invitations, roles, toggles and scope binding
 
-Status: Built, in review · Tier: T0 · Branch: `feat/A-01-04-members-roles-toggles-scope` (built on the cloud session branch `claude/trusting-lovelace-ywznf7`, [cloud sessions](../process/cloud-sessions.md) §4)
+Status: Done (#134, 2026-11-23) · Tier: T0 · Branch: `feat/A-01-04-members-roles-toggles-scope` (built on the cloud session branch `claude/trusting-lovelace-ywznf7`, [cloud sessions](../process/cloud-sessions.md) §4)
 Spec: [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) criteria 2–8, 12 (team events); [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) criterion 9 (the owner's idle setting) · Requirements: PLT-05, PLT-06, PLT-42, PLT-43, PLT-45, PLT-46, PLT-47 · Decisions: OD-76, OD-78
 
 After [A-01-03](A-01-03-mfa-setup-links-and-super-admin-api.md) (merged).

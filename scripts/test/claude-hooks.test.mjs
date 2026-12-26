@@ -4,6 +4,7 @@ import {
   checkBash,
   checkEdit,
   codeChanges,
+  isSettledAdr,
   isStatusLineEdit,
   stripPayload,
   toRepoPath,
@@ -50,6 +51,19 @@ describe('isStatusLineEdit', () => {
     assert.equal(isStatusLineEdit('Status: Accepted\n## Decision', 'Status: X\n## Changed'), false);
     assert.equal(isStatusLineEdit('## Decision', '## Changed'), false);
     assert.equal(isStatusLineEdit(undefined, 'Status: X'), false);
+  });
+  it('rejects a return to Proposed, which would open the body again', () => {
+    assert.equal(isStatusLineEdit('Status: Accepted', 'Status: Proposed (again)'), false);
+  });
+});
+
+describe('isSettledAdr', () => {
+  it('fixes every status but Proposed, by the first Status line', () => {
+    for (const status of ['Accepted (owner)', 'Superseded by ADR-0003', 'Rejected']) {
+      assert.equal(isSettledAdr(`# T\n\nStatus: ${status}\n\nStatus: Proposed\n`), true, status);
+    }
+    assert.equal(isSettledAdr('# T\n'), true);
+    assert.equal(isSettledAdr('# T\n\nStatus: Proposed (blocked by OD-01)\n'), false);
   });
 });
 

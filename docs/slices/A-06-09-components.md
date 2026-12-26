@@ -1,6 +1,6 @@
 # A-06-09 Components approved at A-06-01
 
-Status: Merged ([#256](https://github.com/HussienALfajer/shifa/pull/256), 2026-12-11) · Tier: T1 · Branch: `claude/project-thread-acmkjz` (the cloud session's branch)
+Status: Done (#256, 2026-12-11) · Tier: T1 · Branch: `claude/project-thread-acmkjz` (the cloud session's branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), the components approved at A-06-01 (RateCard, TenderRow, Receipt, two icons) · Requirements: —
 
 ## Goal

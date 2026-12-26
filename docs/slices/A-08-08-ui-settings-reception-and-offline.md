@@ -1,6 +1,6 @@
 # A-08-08 UI code 3: branding, «طباعتي», admin lists, reception and offline
 
-Status: Done (2026-12-24) · Tier: T0 · Branch: `feat/A-08-08-ui-settings-reception-and-offline` (built in a project thread, on its own branch)
+Status: Done (#322, 2026-12-24) · Tier: T0 · Branch: `feat/A-08-08-ui-settings-reception-and-offline` (built in a project thread, on its own branch)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 2, 26–32, 51–53, 55–58 on screen, «Offline», 35, 36 · Requirements: PLT-05, PLT-15, PLT-37, PLT-38, CLN-19, CLN-32 · Decisions: OD-261, OD-262, ADR-0031, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).

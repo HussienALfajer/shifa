@@ -1,6 +1,6 @@
 # A-02-06 Cities and areas, a branch's place
 
-Status: Built, reviewed, PR open · Tier: T0 · Branch: `claude/admiring-johnson-rxetti` (cloud session; planned as `feat/A-02-06-cities-areas-branch-place`)
+Status: Done (#188, 2026-11-27) · Tier: T0 · Branch: `claude/admiring-johnson-rxetti` (cloud session; planned as `feat/A-02-06-cities-areas-branch-place`)
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) criteria 15, 18 (city and area events); criterion 10 (contract step) · Requirements: PLT-15 · Decisions: OD-113; OD-129 to OD-132, ADR-0051 · From A-02-01: criteria 15 (amended), 24
 
 After [A-02-05](A-02-05-support-access.md) (merged).

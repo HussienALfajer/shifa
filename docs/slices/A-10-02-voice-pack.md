@@ -1,6 +1,6 @@
 # A-10-02 The voice pack: made, checked, reviewed and published
 
-Status: Done (2026-12-24) · Tier: T0 (migration, platform publishing, public clip route, uploaded files) · Branch: `feat/A-10-02-voice-pack` (built in a project thread, on its own branch)
+Status: Done (#331, 2026-12-24) · Tier: T0 (migration, platform publishing, public clip route, uploaded files) · Branch: `feat/A-10-02-voice-pack` (built in a project thread, on its own branch)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), criteria 1, 2 (the list), 7–11, 34, 35, 44 (the list), 45 · Requirements: VOX-01, VOX-02, VOX-05, VOX-06, VOX-09, VOX-10 · Decisions: ADR-0037, ADR-0059, OD-264, OD-270, OD-272
 
 ## Goal
@@ -52,7 +52,7 @@ Rollback: the tables are new and nothing older reads them; the earlier build run
 - Isolation: no tenant table added; privileges, row security and route matrix extended.
 - `verify`: format, instructions, scripts, drift, lint and types pass; tests: 2,714 of 2,717 in the API and every other affected package passed in one run, the three left (lists of byte routes, of raw handles and the support matrix) and two time limits in `voice-pack` were fixed and run again alone. The whole gate runs in CI (`verify (full)`).
 - Reviews (`reviewer`, `security-reviewer`). Fixed, with tests: the same piece sent twice at once was stored twice; an Opus packet larger than the decoder's buffer left a version in `checking` for good; silence, clipping and loudness had no test of their own; an empty clip answered 500; a clip that is too long was called `format`; a second stop repeated the signal's version; one clip that never passes lost the whole run of the generator; checks of several packs ran at once; a hostile clip filled the log.
-- Deferred to [backlog](../backlog.md): the clip route's limit behind the proxy (release blocker, with the QR page's), a database read per miss, sounds of failed versions.
+- Deferred to [backlog](../backlog/README.md): the clip route's limit behind the proxy (release blocker, with the QR page's), a database read per miss, sounds of failed versions.
 
 ### Locked test changes
 None were locked (built in a project thread): no earlier assertion was removed. Two lists moved to companion files for the 400-line rule (`table-access.queue.ts`, `openapi.paths.screens.ts`).

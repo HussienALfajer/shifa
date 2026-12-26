@@ -1,6 +1,6 @@
 # A-11a-05 UI code 2: booking, «مواعيدي», requests and marks
 
-Status: Built (2026-12-25) · Tier: T0 (public writes and patient data on screen) · Branch: `feat/A-11a-05-ui-booking-and-requests` (a project thread uses its own)
+Status: Done (#354, 2026-12-25) · Tier: T0 (public writes and patient data on screen) · Branch: `feat/A-11a-05-ui-booking-and-requests` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), criteria 16–29, 32–41, 45, 52, 53, 56–60, 64, 65 on screen · Decisions: ADR-0046, ADR-0047, OD-279
 Needs: A-11a-03 and A-11a-04.
 

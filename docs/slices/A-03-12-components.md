@@ -1,6 +1,6 @@
 # A-03-12 Components: RecordList, RecordHeader, DescriptionList, EditableList and the Drawer «wide»
 
-Status: Done · Tier: T1 · Branch: `feat/A-03-12-components` (built in a cloud session on its assigned branch, `claude/eloquent-archimedes-3djyl2`, `docs/process/cloud-sessions.md` §4)
+Status: Done (#199, 2026-11-27) · Tier: T1 · Branch: `feat/A-03-12-components` (built in a cloud session on its assigned branch, `claude/eloquent-archimedes-3djyl2`, `docs/process/cloud-sessions.md` §4)
 Spec: [A-03](../specs/patients/A-03-patients.md) (the components its screens need) · Decisions: ADR-0039, ADR-0040, ADR-0046, ADR-0047, ADR-0048
 
 Added at the A-03-01 re-plan (owner, 2026-11-27), on the A-02 model (`feat/A-02-components`): the approved components are built ahead of the UI code slices, in one PR. It touches only `packages/ui` and the design system, no schema and no API contract, so it may run in its own worktree beside the API slices, starting once A-03-01 is merged.

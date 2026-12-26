@@ -1,6 +1,6 @@
 # A-02-05 Read-only support access
 
-Status: Done (merged [#187](https://github.com/HussienALfajer/shifa/pull/187), 2026-11-27) · Tier: T0 · Branch: `claude/admiring-johnson-rxetti` (cloud session; planned as `feat/A-02-05-support-access`)
+Status: Done (#187, 2026-11-27) · Tier: T0 · Branch: `claude/admiring-johnson-rxetti` (cloud session; planned as `feat/A-02-05-support-access`)
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) criteria 11–14 · Requirements: PLT-14, PLT-46 (`support.elevate` reserved), PLT-47 · Decisions: OD-111, OD-112, ADR-0043, ADR-0044; new ADR (support grant mechanism) · From A-02-01: criteria 11–13 (amended), 26
 
 After [A-02-04](A-02-04-settings-cascade.md) (merged), so every A-02 write route before it is in the support matrix; later write routes join the matrix automatically.

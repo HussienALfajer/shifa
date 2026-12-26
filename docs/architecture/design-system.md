@@ -1,6 +1,6 @@
 # Design system
 
-Status: Draft · Last updated: 2026-11-26 · Owner: product owner
+Status: Living · Last updated: 2026-12-25 · Owner: product owner
 Sources: RN-17, RN-19
 
 Shifa has its own design system, built on UI SDK headless behaviours for the web (Base UI as per-component fallback) and on a matching Flutter widget library, both generated from one set of design tokens ([ADR-0011 and ADR-0039](../adr/README.md)). Phase 0.4 builds it from [spec 0.4](../specs/design-system/0.4-design-system-foundations.md). This document defines the token model, the component plan, RTL and typography rules, clinic theming, and how quality is checked.
@@ -271,9 +271,8 @@ The layers of the guide are the token layers: Foundations = primitive, Theme = b
 Every new design for Shifa (a component sheet, a screen, a prototype, a deck) follows these steps, in any session:
 1. **Use the Shifa Design System.** Find it by name among the account's Design System artifacts (it is not the account default, so name it), read its `project/README.md` first, and install it on the canvas so its tokens, type styles, fonts and (from 0.4-03) components are the ones drawn with. Never another design system, a look-alike or an own palette.
 2. **Keep the Shifa Guide's rules** (06 Rules, the README's usage rules): meanings not palette steps; status never by colour alone; red for critical clinical alerts only; locked colours never themed; contrast in light and dark; Arabic RTL first with Western digits; synthetic data only.
-3. **Missing value or component:** do not invent a one-off on the canvas. A missing token is added in `packages/tokens`, regenerated and synced first. A missing component found by the design slice (ADR-0047) is drawn in that slice from the system's tokens and real components: on its own sheet with every state and at once on every screen that needs it; the owner approves it or asks for changes; then it is built in `packages/ui` with `/ui-component` and synced before the screens' code uses it (ADR-0046).
-4. **Use the whole API.** The design slice's contract table names every route, response field and error the screens use, or why one is not shown; missing or unprofessional API answers are reported to the owner and fixed in the API, never in the client (ADR-0046, ADR-0047).
-5. **Exploration outside the system** (for example comparing palettes) is allowed only on a separate canvas, never inside the Shifa Design System, and the owner's choice then goes into code first.
+3. **Missing value or component:** do not invent a one-off on the canvas. A missing token is added in `packages/tokens`, regenerated and synced first; a missing component is drawn on its own sheet and on its screens (`/design-slice`), approved, built with `/ui-component` and synced before screen code uses it (ADR-0046).
+4. **Exploration outside the system** (for example comparing palettes) is allowed only on a separate canvas, never inside the Shifa Design System, and the owner's choice then goes into code first.
 
 ### Direction of flow
 
@@ -294,21 +293,9 @@ approved sheet ──▶ component code            approved screen ──▶ scr
 3. **Code:** built in `packages/ui` to match the sheet, with the RTL, axe and screenshot tests.
 4. **Sync:** `pnpm design-system:build` and the publish in `docs/process/ui-screenshots.md` push the real components; the sheet is marked superseded.
 
-### Screen cycle (Phase A onward)
+### Screens
 
-Amended by [ADR-0042](../adr/0042-screens-drawn-per-ui-batch-with-analysis.md) (2026-11-23), [ADR-0046](../adr/0046-full-api-use-and-components-drawn-with-screens.md) (2026-11-24) and [ADR-0047](../adr/0047-screens-drawn-before-the-api-with-a-contract.md) (owner, 2026-11-25; from A-02 on).
-
-1. **Inventory in `/spec`:** the spec lists each screen in words: purpose, sizes, every state and the data and actions it shows. No drawing.
-2. **Draw in the design slice, before the API:** the first slice after the spec draws every screen of the spec in Arabic RTL, light and dark, at the sizes needed, with synthetic data. A large set is approved at several checkpoints (for example one per app). The Shifa Design System is installed and used throughout: its real components from the bundle, its tokens for every colour, space, radius, shadow and size, its type styles; no literal colour or own value; the artboards are checked for both before they are shown (OD-80).
-   - The drawings are a working prototype: artboards marked interactive, fields and buttons work, the flow runs from screen to screen, and every listed state is reachable in Play; the owner tests it there before approving (OD-80).
-3. **Analyse and write the contract:** with the drawings, a written analysis in the slice file:
-   - the **screen-to-API contract table**: for every screen and state, the route (existing or planned), request and response fields, every error code and status with what the screen does, and the permission; anything unprofessional in the existing API (ADR-0046);
-   - spec gaps, added to the spec;
-   - improvements, each with what it adds and its estimated lines, accepted or declined by the owner one by one (accepted ones are drawn and become spec criteria);
-   - missing components, drawn on their own sheet with every state and on their screens (ADR-0046).
-4. **Approval and re-plan:** the owner approves the drawings, the contract and the improvements; `/slice-plan` re-estimates the slices and the owner sees the final count before building.
-5. **API slices:** each delivers its contract rows, proven by contract tests. A change forced during the build updates the row and the drawing in the same slice and is reported to the owner; it is never worked around in the client.
-6. **UI code slices, last:** each starts by checking the drawings and the contract against the built API (a mismatch is fixed in the API), applies any design-system release to the drawings, builds the approved missing components with `/ui-component` and syncs them, then builds the screens. The browser screenshot (real backend) is compared with the drawing and each difference is fixed or explained.
+Every screen of a spec is drawn before its API is built, with the contract the API delivers (ADR-0040, ADR-0042, ADR-0046, ADR-0047, ADR-0053, ADR-0067). The procedure (research, drawing, contract, the owner's card) is the `/design-slice` skill, and only there; coding from the approved drawing is `/build-slice`.
 
 ### Limits
 
@@ -320,8 +307,7 @@ Amended by [ADR-0042](../adr/0042-screens-drawn-per-ui-batch-with-analysis.md) (
 
 ## Working with Claude Code
 
-- `/spec` lists the screens of a feature in words; the design slice draws them before the API with the analysis and the contract and gets the owner's approval; `/slice-plan` orders design → API → UI code; `/build-slice` proves each contract row in the API slices and compares the built screen with the approved drawing (ADR-0040, ADR-0047).
-- The `/ui-component` skill holds the component checklist (the design sheet and its approval, API conventions, RTL, a11y, stories, tests, the sync to the design system) and points to the best existing component to copy.
+- The `/ui-component` skill holds the component checklist (the sheet and its approval, API conventions, RTL, a11y, stories, tests, the sync) and points to the best existing component to copy.
 - The upstream `ui-sdk` agent skill is not vendored; `/ui-component` (`references/ui-sdk.md`) holds our notes, re-read at every UI SDK upgrade (ADR-0041).
 
 ## Effort and risks

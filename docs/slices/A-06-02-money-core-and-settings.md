@@ -1,6 +1,6 @@
 # A-06-02 Money core, currencies per branch and billing settings
 
-Status: Merged (#257) · Tier: T0 · Branch: `feat/A-06-02-money-core-and-settings`
+Status: Done (#257, 2026-12-11) · Tier: T0 · Branch: `feat/A-06-02-money-core-and-settings`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–4, 32 (currencies, units, base, SYP display, stale hours, limits, threshold, expense categories), 33 (settings and base changes) · Requirements: BIL-01 to BIL-05, BIL-31, PLT-03 (currencies per branch)
 
 ## Goal

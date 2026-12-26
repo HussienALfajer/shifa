@@ -10,7 +10,10 @@ Shifa's web components: UI SDK behaviours (`@ui-sdk/react`, `@ui-sdk/core`) with
 - A text field's box is `FieldGroup`, never UI SDK's `InputGroup`: it loses the first letter typed while a render waits (`src/field/typing-race.test.tsx`).
 - Density by token variables and `in-data-[density=compact]:`; `motion-reduce:` also matches `data-motion="reduce"`. Focus rings never transition.
 - A component is coded only from a sheet the owner approved (ADR-0040). Icons: `Icon` over the curated list in `src/icons/icon.tsx` (Solar Broken, CC BY 4.0, one tone in the text colour, OD-65: `src/icons/sources.ts` maps our names to Solar's, `pnpm --filter @shifa/ui icons:sync` writes `src/icons/generated/icons.ts` and the Flutter painters, never edit them; the Healthicons tooth in `src/icons/health/`; keep the licence notes); directional icons mirror in RTL.
-- Stories (`*.stories.tsx`) render in the eight combinations of direction × theme × density (`.storybook/matrix.tsx`; `parameters.matrix: false` for one); text states via `storyStates()`; synthetic names from `@shifa/testing` only.
+- Western digits shown, Arabic-Indic accepted (`useWesternDigits`, OD-20); dates and numbers in `ar-SY-u-nu-latn`, the week from Saturday (OD-61).
+- Stories (`*.stories.tsx`) render in the eight combinations of direction × theme × density (`.storybook/matrix.tsx`; `parameters.matrix: false` for one); text states via `storyStates()`.
+- Names in tests and stories come from `test/fixtures.ts` (the synthetic generator), never typed in.
+- Arabic letters in a test: `pressKeys` outside a text field, `typeArabic` inside one.
 - Browser tests use `test/support/` (`renderDir`, `expectArrow`, `expectPopupSide`, `typeArabic`, `expectDigitsAccepted`, `expectAxeClean`, `tokenColor`). `await` every `unmount()`; click an `aria-disabled` element with `{ force: true }`.
 
 ## Commands

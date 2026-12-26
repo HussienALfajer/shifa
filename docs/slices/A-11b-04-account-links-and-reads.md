@@ -1,6 +1,6 @@
 # A-11b-04 The patient's account, links and reads (API)
 
-Status: Built (2026-12-25) · Tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-04-account-links-and-reads` (a project thread uses its own)
+Status: Done (#357, 2026-12-25) · Tier: T0 (authentication, patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-04-account-links-and-reads` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–20, 25–31, 34, 37–41, 43–53, 57–60, 62–69, 71–75 in the API · Requirements: PAT-09 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25, PAT-26, PAT-29, PLT-07, PLT-08, SCH-19, VOX-26 · Decisions: ADR-0016, ADR-0038, ADR-0063, OD-276, OD-277, OD-281, OD-293, OD-295, OD-296
 Needs: A-09-02 to A-09-04, A-10-03, A-11a-02, A-11a-04 and A-11b-03.
 

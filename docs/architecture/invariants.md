@@ -1,6 +1,6 @@
 # Invariants
 
-Status: Living · Last updated: 2026-12-23 · Owner: product owner · Sources: specs A-01a to A-07, [ADR-0004](../adr/0004-postgresql-pooled-tenancy-rls.md), [ADR-0010](../adr/0010-web-apps-stack.md), OD-242 to OD-244
+Status: Living · Last updated: 2026-12-25 · Owner: product owner · Sources: specs A-01a to A-07, [ADR-0004](../adr/0004-postgresql-pooled-tenancy-rls.md), [ADR-0010](../adr/0010-web-apps-stack.md), OD-242 to OD-244
 
 What must stay true whatever fails: a slow database, a killed server, a cut line, a deploy. A change that can break one of these names it in its slice, and a failure rehearsal ([failure-rehearsal](../process/failure-rehearsal.md)) checks the ones marked so. A broken invariant stops the release; a slow screen does not.
 
@@ -15,4 +15,4 @@ What must stay true whatever fails: a slow database, a killed server, a cut line
 | 7 | Reception, doctor and screens see a queue change within 2 s on a LAN (A-05 criterion 20). | Outbox relay and Centrifugo; polling every 15 s without it | `apps/api/test/realtime/latency.test.ts` |
 | 8 | A chart with ten years of visits opens within 1 s at p95 on the server (OD-244). | Indexes that lead with the chart, a timeline in pages, the last ten readings only | `apps/api/test/clinical/chart-speed.test.ts` (500 visits, one caller); on the staging server: not yet |
 | 9 | No patient data in logs, metrics, traces, errors or URLs. | Allowlists in `telemetry/scrub.ts` and the Collector | `apps/api/test/telemetry/*-leak.test.ts` |
-| 10 | A signed clinical note never changes; corrections are addenda. | Database guard (planned, A-07-07) | Not built yet |
+| 10 | A signed clinical note never changes; corrections are addenda. | Triggers `visit_guard`, `visit_content_guard` and `visit_addendum_guard` (migration `20261223064839_a07_signing_guard`), whatever the caller | `packages/db/test/visit-guards.test.ts`, `apps/api/test/clinical/signing.test.ts`, `apps/api/test/clinical/addenda.test.ts` |

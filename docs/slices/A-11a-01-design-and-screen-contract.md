@@ -1,6 +1,6 @@
 # A-11a-01 Design slice: every verification, public page and booking screen and the screen-to-API contract
 
-Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11a-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#332, 2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11a-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), section "Screens" (all of it), criteria 1–29 as seen on screen · Requirements: PLT-08, PLT-11, PLT-12, PLT-39, SCH-10 to SCH-13, SCH-17, PAT-15, PAT-16, PAT-19, PAT-22, PAT-31, PAT-32, PAT-34, MSG-04 · Decisions: ADR-0010, ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0063, OD-264, OD-278, OD-279
 
 First slice of A-11a: nothing of it is built before its drawings, contract and kept improvements are approved. No product code.
