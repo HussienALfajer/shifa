@@ -290,6 +290,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.mfaNotOwed: 'mfa_not_owed',
   ErrorCode.mfaNotEnrolled: 'mfa_not_enrolled',
   ErrorCode.ownerRoleProtected: 'owner_role_protected',
+  ErrorCode.ownerLinkPlatform: 'owner_link_platform',
   ErrorCode.ownerAccountExists: 'owner_account_exists',
   ErrorCode.memberDeactivated: 'member_deactivated',
   ErrorCode.memberNotDeactivated: 'member_not_deactivated',

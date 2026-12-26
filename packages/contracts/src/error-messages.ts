@@ -36,6 +36,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   mfa_not_owed: 'No two-factor code is due for this session',
   mfa_not_enrolled: 'Two-factor is not enrolled',
   owner_role_protected: 'Only the owner themselves or the platform removes an owner’s role',
+  owner_link_platform: 'An owner’s new password goes through the platform',
   owner_account_exists: 'The clinic’s owner already has an account',
   member_deactivated: 'This member is deactivated',
   member_not_deactivated: 'This member is not deactivated',

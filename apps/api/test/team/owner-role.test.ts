@@ -2,10 +2,11 @@
 // co-owner cannot demote an owner, reset their TOTP and take the account over through a new
 // link. The owner themselves still may give it up (while another owner stays).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { testClock } from '../identity/support.ts';
+import { PASSWORD, signIn, testClock } from '../identity/support.ts';
 import { enrolTotp } from '../platform/support.ts';
 import {
   activeMember,
+  addMember,
   type Clinic,
   errorCode,
   get,
@@ -54,6 +55,26 @@ describe('another owner’s owner role (OD-97)', () => {
       clinic.owner.cookie,
     );
     expect(errorCode(reset)).toBe('owner_mfa_platform');
+  });
+
+  it('a co-owner gets no password link for them (409 owner_link_platform); nothing changes', async () => {
+    const b = await coOwner();
+    const url = `/team/members/${b.membershipId}/setup-link`;
+    const res = await post(world.app, url, {}, clinic.owner.cookie);
+    expect(res.statusCode).toBe(409);
+    expect(errorCode(res)).toBe('owner_link_platform');
+    // Their session and their password stand.
+    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(200);
+    expect((await signIn(world.app, b.phone, PASSWORD)).statusCode).toBe(200);
+  });
+
+  it('an owner who has not set up their account yet still gets a new link', async () => {
+    const added = await addMember(world.app, clinic.owner.cookie, {
+      phone: world.phone(),
+      roles: [{ role: 'owner', branchId: null }],
+    });
+    const url = `/team/members/${added.membershipId}/setup-link`;
+    expect((await post(world.app, url, {}, clinic.owner.cookie)).statusCode).toBe(200);
   });
 
   it('the owner may give up their own owner role while another owner stays', async () => {
