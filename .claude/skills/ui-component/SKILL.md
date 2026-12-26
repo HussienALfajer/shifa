@@ -33,4 +33,4 @@ From slices 0.4-03 and 0.4-04 (ADR-0039, ADR-0041). Read `packages/ui/CLAUDE.md`
 One attempt by configuration or a wrapper inside `packages/ui`, noted in the results table. Still failing: rebuild on `@base-ui/react` (exact pin, licence in `dependency-licences.json`) with its `DirectionProvider`, same props and tests; add "component, upstream issue, date" to the design doc's fallback list.
 
 ## Done
-`pnpm verify`; `node scripts/verify.mjs full --part ui` green; reviewer agent; README and preview per component for the design system (`references/patterns.md`); the owner starts the sync (`docs/process/ui-screenshots.md`), then the sheet is marked superseded.
+`pnpm verify`; `node scripts/verify.mjs full --part ui` and `--part ui-shots` green; reviewer agent; README and preview per component for the design system (`references/patterns.md`); the owner starts the sync (`docs/process/ui-screenshots.md`), then the sheet is marked superseded.

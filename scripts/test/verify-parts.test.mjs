@@ -38,6 +38,8 @@ describe('verify parts', () => {
       'api-1:api-typecheck+lint',
       'api-2:api-test',
       'api-3:api-test',
+      'api-4:api-test',
+      'api-5:api-test',
       'build:boot',
       'build:build',
       'build:site-image',
@@ -53,10 +55,10 @@ describe('verify parts', () => {
       // The shards themselves (every one once): verify-e2e.test.mjs.
       ...Array.from({ length: 8 }, (_, i) => [`e2e-${i + 1}:build`, `e2e-${i + 1}:e2e`]).flat(),
       'node:typecheck+lint+test',
+      'ui-shots:ui-screenshots',
+      'ui-shots:ui-storybook-build',
       'ui:ui-browser',
-      'ui:ui-screenshots',
       'ui:ui-storybook',
-      'ui:ui-storybook-build',
       'web-shell-1:web-shell-test',
       'web-shell-1:web-shell-typecheck+lint',
       'web-shell-2:web-shell-test',
@@ -148,9 +150,9 @@ describe('verify parts', () => {
   });
 
   // Slice 0.4-03: the browser checks of packages/ui (component tests, Storybook test run with axe,
-  // Storybook build, screenshots in Docker) are their own part; fast mode stays without a browser.
-  it('ui runs the four UI steps, in full mode only, screenshots after the Storybook build', () => {
-    const ui = part('ui');
+  // Storybook build, screenshots in Docker) are two parts (ADR-0068); fast mode has no browser.
+  it('the ui parts run the four UI steps, in full mode only, screenshots after their build', () => {
+    const ui = [...part('ui'), ...part('ui-shots')];
     assert.deepEqual(
       ui.map((s) => [s.name, s.cmd, ...s.args]),
       [

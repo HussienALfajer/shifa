@@ -45,7 +45,11 @@ describe('ci.yml verify e2e', () => {
     assert.equal(job.env?.E2E_TRACE, '1');
     const upload = uploadOf('Upload traces');
     assert.equal(upload?.if, 'failure()');
-    assert.equal(upload.with.name, 'e2e-traces-${{ matrix.shard }}');
+    // The suffix is the nightly run's repeat; a pull request and a push have none (ADR-0068).
+    assert.equal(
+      upload.with.name,
+      "e2e-traces-${{ matrix.shard }}${{ inputs.repeat && format('-{0}', inputs.repeat) || '' }}",
+    );
     assert.equal(upload.with.path, 'e2e/test-results/');
     assert.equal(upload.with['retention-days'], 7);
   });
@@ -57,7 +61,7 @@ describe('ci.yml verify e2e', () => {
     const upload = uploadOf('Upload screens');
     assert.equal(upload?.if, '${{ !cancelled() }}');
     assert.deepEqual(upload.with, {
-      name: 'e2e-screens-${{ matrix.shard }}',
+      name: "e2e-screens-${{ matrix.shard }}${{ inputs.repeat && format('-{0}', inputs.repeat) || '' }}",
       path: '${{ runner.temp }}/screens/',
       'retention-days': 7,
       'if-no-files-found': 'ignore',
