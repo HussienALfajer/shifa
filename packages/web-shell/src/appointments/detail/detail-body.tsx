@@ -158,7 +158,7 @@ export function DetailBody({
         </Callout>
       )}
       <OnlineNotices d={d} zone={zone} tenantId={tenantId} onReload={onReload} />
-      {d.reply === null && <DetailNotices d={d} zone={zone} />}
+      {d.reply === null && !missedByClinic && <DetailNotices d={d} zone={zone} />}
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
           {text(missedByClinic ? 'pastMissedText' : 'pastDetailText')}
@@ -246,7 +246,7 @@ export function DetailBody({
         }
       />
       {/* What the patient asked comes first. */}
-      {d.reply !== null && <DetailNotices d={d} zone={zone} />}
+      {d.reply !== null && !missedByClinic && <DetailNotices d={d} zone={zone} />}
       <DescriptionList
         aria-label={text('sectionAppointment')}
         sections={[
@@ -266,7 +266,8 @@ export function DetailBody({
           },
         ]}
       />
-      {!cancelled && (
+      {/* No arrival and no absence of a patient whose doctor was away. */}
+      {!cancelled && !missedByClinic && (
         <DetailQueueActions
           d={d}
           zone={zone}

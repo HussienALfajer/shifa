@@ -8,7 +8,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from './a03-support.ts';
 import { buttonIn, chooseOption, textOf } from './a04-book-support.tsx';
 import { closePage, movingApi, openPage } from './a04-detail-support.tsx';
-import { ALLOW_NONE, BRANCH, detail, PATIENT, ROOM_1, ROOM_2, SLOT_DOCTOR } from './a04-support.ts';
+import {
+  ALLOW_NONE,
+  a04Session,
+  BRANCH,
+  detail,
+  PATIENT,
+  ROOM_1,
+  ROOM_2,
+  SLOT_DOCTOR,
+} from './a04-support.ts';
 import { movingItem, needsMoving } from './a04-views.ts';
 import { click, flush } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
@@ -128,10 +137,18 @@ describe('an appointment whose time went by under a leave (audit SCH-06)', () =>
 
   it('gives the steps in order, the call first, and speaks of no absence when opened', async () => {
     const api = movingApi();
+    api.session = a04Session('reception', ['queue.view', 'queue.manage']);
     const item = movingItem(1, { past: true, nearest: null });
     api.answers[LIST] = () => json(200, needsMoving({ items: [item] }));
     api.answers[`/api/appointments/${item.id}`] = () =>
-      json(200, detail(item, { allowed: { ...ALLOW_NONE, cancel: true } }));
+      // On the day itself the API still lets a member record an absence by hand.
+      json(
+        200,
+        detail(item, {
+          allowed: { ...ALLOW_NONE, cancel: true, noShow: true },
+          dayRefusal: 'outside_arrival_window',
+        }),
+      );
     const root = await openPage(api, PAGE);
     expect(textOf(root)).toContain('الاتصال بالمريض، ثم «إلغاء الموعد»، ثم «موعد جديد للمريض»');
     // At this width the other rows have no call.
@@ -141,6 +158,8 @@ describe('an appointment whose time went by under a leave (audit SCH-06)', () =>
     const opened = textOf(document.body);
     expect(opened).toContain('بعد «إلغاء الموعد» يظهر «موعد جديد للمريض»');
     expect(opened).not.toContain('من قائمة الدور اليومية');
+    expect(opened).not.toContain('لم يحضر');
+    expect(opened).not.toContain('لا يُسجَّل الحضور الآن');
   });
 });
 
