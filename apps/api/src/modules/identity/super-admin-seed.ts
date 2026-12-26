@@ -20,6 +20,7 @@ import {
   verification,
 } from '@shifa/db';
 import { and, eq, isNotNull } from 'drizzle-orm';
+import { isDeployed } from '../../config/env.ts';
 import { type Clock, systemClock } from '../../platform/clock.ts';
 import { clearPassword, createPerson, userIdByPhone } from './accounts.ts';
 import { ADMIN_SETUP_IDENTIFIER, LINK_TTL_MS, linkUrls, newLinkToken } from './links.ts';
@@ -81,8 +82,7 @@ export function parseSeedArgs(
   }
   // Deployed by either signal (security review L4): NODE_ENV or DEPLOYMENT_ENVIRONMENT.
   const deployed =
-    nodeEnv === 'production' ||
-    ['staging', 'production', 'prod'].includes((deploymentEnvironment ?? '').trim().toLowerCase());
+    nodeEnv === 'production' || isDeployed({ DEPLOYMENT_ENVIRONMENT: deploymentEnvironment });
   if (deployed && !argv.includes('--allow-production')) {
     throw new SeedError('refused in a deployed environment without --allow-production');
   }

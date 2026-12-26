@@ -23,7 +23,7 @@ Read when the server starts, so one image serves every environment.
 |---|---|
 | `BOOKING_WEB_URL` | The site's own origin; clinics are names under it. The API reads the same key for the addresses it shows. Locally `http://localhost:5175`. |
 | `SHIFA_API_URL` | The API as this server reaches it. Locally `http://127.0.0.1:3000`. |
-| `DEPLOYMENT_ENVIRONMENT` | `staging` or `production`: both addresses must then be named, and the site's must be `https`. |
+| `DEPLOYMENT_ENVIRONMENT` | `staging` or `production` (any name but `development`, `local`, `test` and `ci` counts as a deployment): both addresses must then be named, and the site's must be `https`. |
 | `HOSTNAME` | `0.0.0.0` in the image. The server refuses to start on a loopback name: Next would take its own rewrites for another server's and ask itself forever. |
 
 ## Run it
