@@ -1,13 +1,12 @@
 // The account part of the member drawer (slice A-01-08 checkpoint 3; prototype `Team08`; A-01b
 // criterion 3, OD-95): TOTP on or off and its reset (an enrolled non-owner), a new link (pending:
 // «إصدار رابط جديد», the earlier stops; active: «رابط لكلمة مرور جديدة», the password cleared and
-// sessions ended; another owner's goes through the super admin), «إلغاء الدعوة» or «إيقاف
-// الحساب», and «إعادة التفعيل»; each confirmed. Nothing on oneself (A-01-12: the server refuses
-// `self_action` too). The last owner's deactivation is disabled with the reason. A refusal the
-// confirmation cannot fix closes it and is named in the drawer; `last_owner` and a lost answer stay
-// in the confirmation. A-02-10: a deactivated doctor is not reactivated at a full
-// doctors' limit (the Callout, the button disabled; a 409 `limit_reached` stays in the
-// confirmation); a support session draws every action disabled.
+// sessions ended), «إلغاء الدعوة» or «إيقاف الحساب», and «إعادة التفعيل»; each confirmed. Nothing
+// on oneself (A-01-12: the server refuses `self_action` too). The last owner's deactivation is
+// disabled with the reason. A refusal the confirmation cannot fix closes it and is named in the
+// drawer; `last_owner` and a lost answer stay in the confirmation. A-02-10: a deactivated doctor
+// is not reactivated at a full doctors' limit (the Callout, the button disabled; a 409
+// `limit_reached` stays in the confirmation); a support session draws every action disabled.
 import type { CommonKey } from '@shifa/i18n';
 import {
   AlertDialog,
@@ -39,7 +38,6 @@ export interface Note {
 /** Codes that close the confirmation and are named in the drawer, with a fresh read. */
 const EXPLAINED: Record<string, Note> = {
   account_shared: { tone: 'warning', title: 'memberSharedTitle', text: 'memberSharedText' },
-  owner_link_platform: { tone: 'warning', title: 'memberOwnerLinkTitle', text: 'memberMfaOwner' },
   mfa_not_enrolled: { tone: 'warning', title: 'memberMfaGoneTitle', text: 'memberMfaGoneText' },
   member_deactivated: {
     tone: 'warning',
@@ -210,7 +208,7 @@ export function MemberAccount({
             </Callout>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            {(status === 'pending' || (status === 'active' && !owner)) && (
+            {status !== 'deactivated' && (
               <Button
                 variant="secondary"
                 startIcon="file-text"

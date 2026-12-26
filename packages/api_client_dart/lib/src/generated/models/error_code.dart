@@ -101,8 +101,6 @@ enum ErrorCode {
   mfaNotEnrolled('mfa_not_enrolled'),
   @JsonValue('owner_role_protected')
   ownerRoleProtected('owner_role_protected'),
-  @JsonValue('owner_link_platform')
-  ownerLinkPlatform('owner_link_platform'),
   @JsonValue('owner_account_exists')
   ownerAccountExists('owner_account_exists'),
   @JsonValue('member_deactivated')

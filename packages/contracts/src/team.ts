@@ -298,8 +298,7 @@ export const teamMemberLink = defineContract({
   summary: 'Issue a new link (staff recovery); ends the member’s sessions',
   request: { params: MemberIdParams },
   // 409 `self_action`, `member_deactivated`; `account_shared`: the account works in another
-  // clinic too; no link (OD-86); `owner_link_platform`: another owner with an account, whose
-  // password the super admin resets (as their TOTP). 429 `rate_limited`, counted as an add (A-09-02).
+  // clinic too; no link (OD-86). 429 `rate_limited`, counted as an add (A-09-02).
   responses: { 200: MemberLinkIssued, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 

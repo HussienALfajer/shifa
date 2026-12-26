@@ -95,7 +95,6 @@ export const ErrorCode = z
     'mfa_not_owed',
     'mfa_not_enrolled',
     'owner_role_protected',
-    'owner_link_platform',
     // account and platform API gaps (A-01-11)
     'owner_account_exists',
     // team and branch API gaps (A-01-12)

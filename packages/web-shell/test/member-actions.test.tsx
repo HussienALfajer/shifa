@@ -206,29 +206,6 @@ describe('Member drawer: account actions', () => {
     expect(drawer().textContent).toContain('إدارة شفاء');
   });
 
-  it('no password link for another owner; the super admin gives one', async () => {
-    const other = {
-      ...DOCTOR,
-      roles: [{ role: 'owner' as const, branchId: null, branchName: null }],
-    };
-    await openMember(other.name, teamApi({ members: [SELF, other] }));
-    expect(has(drawer(), 'رابط لكلمة مرور جديدة')).toBe(false);
-    expect(drawer().textContent).toContain('كلمة مرور جديدة');
-    expect(drawer().textContent).toContain('إدارة شفاء');
-  });
-
-  it('409 owner_link_platform, for an owner since the drawer opened: said, no link', async () => {
-    const api = teamApi();
-    await openMember(DOCTOR.name, api);
-    api.answers[`${memberPath(DOCTOR.id)}/setup-link`] = () =>
-      errorAnswer(409, 'owner_link_platform');
-    await click(button(drawer(), 'رابط لكلمة مرور جديدة'));
-    await click(button(confirmation(), 'إصدار الرابط'));
-    await flush(40);
-    expect(document.body.textContent).toContain('هذا حساب مالك');
-    expect(drawer().querySelector('[data-testid="link-shown"]')).toBeNull();
-  });
-
   it('409 mfa_not_enrolled reads the member again', async () => {
     const api = teamApi();
     await openMember(ASSISTANT.name, api);

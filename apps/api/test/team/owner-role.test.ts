@@ -2,7 +2,7 @@
 // co-owner cannot demote an owner, reset their TOTP and take the account over through a new
 // link. The owner themselves still may give it up (while another owner stays).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PASSWORD, signIn, testClock } from '../identity/support.ts';
+import { testClock } from '../identity/support.ts';
 import { enrolTotp } from '../platform/support.ts';
 import {
   activeMember,
@@ -14,6 +14,7 @@ import {
   post,
   type TeamWorld,
   teamWorld,
+  useMemberLink,
 } from './support.ts';
 
 const clock = testClock();
@@ -57,15 +58,21 @@ describe('another owner’s owner role (OD-97)', () => {
     expect(errorCode(reset)).toBe('owner_mfa_platform');
   });
 
-  it('a co-owner gets no password link for them (409 owner_link_platform); nothing changes', async () => {
+  // Their only way back while the super admin's link reaches one owner per clinic (backlog: identity).
+  it('a co-owner’s link brings back an owner who lost the password, who still owes the TOTP', async () => {
     const b = await coOwner();
     const url = `/team/members/${b.membershipId}/setup-link`;
     const res = await post(world.app, url, {}, clinic.owner.cookie);
-    expect(res.statusCode).toBe(409);
-    expect(errorCode(res)).toBe('owner_link_platform');
-    // Their session and their password stand.
-    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(200);
-    expect((await signIn(world.app, b.phone, PASSWORD)).statusCode).toBe(200);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(401);
+    const cookie = await useMemberLink(world.app, res.json<{ url: string }>().url);
+    // The password alone opens nothing: whoever made the link does not hold the second factor.
+    expect((await get(world.app, '/auth/session', cookie)).json()).toMatchObject({
+      mfa: 'pending',
+    });
+    const team = await get(world.app, '/team/members', cookie);
+    expect(team.statusCode).toBe(403);
+    expect(errorCode(team)).toBe('mfa_challenge_required');
   });
 
   it('an owner who has not set up their account yet still gets a new link', async () => {
