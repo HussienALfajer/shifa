@@ -1,5 +1,5 @@
 // A branch's today as a reception device keeps it (spec A-05 criterion 21; slice A-05-08): the
-// board's cards (as `GET /queue/today`), today's appointments of every status (the cancelled ones
+// board's card of every shift, today's appointments of every status (the cancelled ones
 // with no queue), their charts with the no-show count, and each occurrence's next ticket number.
 // Built from the member's reach (A-03-07: "my patients only" leaves out charts they may not see,
 // with their appointments), in the caller's transaction. The snapshot and the changes both read
@@ -30,6 +30,7 @@ import type { BranchVoice } from './voice-state.ts';
 
 export interface OfflineDay {
   day: Day;
+  /** Every shift's card, not only the one the board shows: an outage may last into the next. */
   cards: QueueCard[];
   /** Every appointment of the day as a queue entry, by id (the cards' entries). */
   entries: Map<string, QueueEntry>;
@@ -137,7 +138,9 @@ export async function offlineDay(
   patients.sort((a, b) => a.id.localeCompare(b.id));
   return {
     day,
-    cards: board.shown,
+    cards: day.doctors.flatMap((d) =>
+      (day.occurrences.get(d.memberId) ?? []).flatMap((o) => board.cards.get(o.queueId) ?? []),
+    ),
     entries: board.entries,
     appointments,
     patients,

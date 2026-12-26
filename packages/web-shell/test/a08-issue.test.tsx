@@ -16,7 +16,7 @@ import {
   routerOf,
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
-import { VISIT_PAGE } from './a07-visit-support.ts';
+import { VISIT_PAGE, visit } from './a07-visit-support.ts';
 import {
   boxNamed,
   documentApi,
@@ -41,6 +41,7 @@ import {
   RX_PAGE,
   type RxServer,
   rxServer,
+  unchecked,
 } from './a08-prescription-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, type FakeApi, json } from './support.ts';
@@ -135,6 +136,24 @@ describe('the dialog', () => {
     const points = one('[data-testid="issue-points"]').textContent;
     expect(points).toContain('السطر 1: تنبيه حساسية أقررتَ به. السبب: لا بديل مناسب');
     expect(points).toContain('السطر 2: لم تُفحص الحساسية تلقائيًا');
+  });
+
+  // The line was compared with the known agent only: it has no mark, so the agent is named here.
+  it('names an allergy no list knows, though its line was compared with the others', async () => {
+    const safety = { ...unchecked('unknown_agent') };
+    const shown = prescription([line(1, PARACETAMOL, { safety })]);
+    const [known] = visit().alerts;
+    const other = { ...must(known, 'alert'), label: 'غبار الطلع', historyItemId: null };
+    const alerts = [must(known, 'alert'), other];
+    await ask(
+      rxServer(
+        { ...shown, safety: { ...shown.safety, agentsUnknown: ['غبار الطلع'] } },
+        { alerts },
+      ),
+    );
+    expect(one('[data-testid="issue-points"]').textContent).toContain(
+      'حساسية «غبار الطلع»: لم يتعرّف شفاء على كل كلماتها',
+    );
   });
 
   it('a doctor without a picture of a signature signs by hand', async () => {

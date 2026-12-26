@@ -45,10 +45,17 @@ export function BeforeIssue({ page, view }: { page: PrescriptionPage; view: Draf
   const unrecorded = view.summary.allergyState === 'not_recorded';
   const points = unrecorded
     ? [{ id: 'none', words: rx('checkNotRecorded', { sex: page.patient.sex }) }]
-    : pointsOf(view, knownAgents(view, page.alerts).length).map(({ id, key, values }) => ({
-        id,
-        words: text(key, values),
-      }));
+    : [
+        // A line compared with the known agents only has no mark of its own: said here.
+        ...view.summary.agentsUnknown.map((agent) => ({
+          id: `agent:${agent}`,
+          words: rx('checkAgentUnknown', { agent }),
+        })),
+        ...pointsOf(view, knownAgents(view, page.alerts).length).map(({ id, key, values }) => ({
+          id,
+          words: text(key, values),
+        })),
+      ];
   return (
     <div className="flex flex-col gap-2">
       <AlertChips alerts={page.alerts} />

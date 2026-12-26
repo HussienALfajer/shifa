@@ -3,6 +3,7 @@
 // offline too. The rule of a match is the server's own (todays-papers.service.ts).
 import type { Schemas } from '@shifa/api-client-ts';
 import { normaliseName } from '@shifa/contracts';
+import { dayIn, fullDate, todayIn, wallClock } from '../../appointments/time.ts';
 
 export type TodayDocument = Schemas['TodayDocument'];
 export type TodayDocuments = Schemas['TodayDocuments'];
@@ -23,6 +24,20 @@ export const stateOf = ({ cancelledAt, printed }: TodayDocument): PaperState =>
 /** Cancelled after it was printed, and not back yet. */
 export const toTakeBack = (paper: TodayDocument): boolean =>
   paper.cancelledAfterPrint && paper.recoveredAt === null;
+
+/**
+ * Only today's papers are printed here (criterion 26); of an earlier day come those to take back
+ * alone, so a device whose date is wrong hides no other paper's button.
+ */
+export const printedHere = (paper: TodayDocument, zone: string): boolean =>
+  !paper.cancelledAfterPrint || dayIn(paper.issuedAt, zone) === todayIn(zone);
+
+/** The time of an instant, with its date when it was not today (a paper to take back, criterion 56). */
+export function timeOrDate(at: string, zone: string): string {
+  const day = dayIn(at, zone);
+  const time = wallClock(at, zone);
+  return day === todayIn(zone) ? time : `${fullDate(day)} ${time}`;
+}
 
 function matcher(query: string): (paper: TodayDocument) => boolean {
   const words = normaliseName(query)

@@ -95,7 +95,7 @@ describe('the exception form against the API’s answers', () => {
     expect(callsTo(api, 'POST', `/scheduling/exceptions/${item.id}/preview`)).toBe(1);
     expect(callsTo(api, 'POST', '/scheduling/exceptions/preview')).toBe(0);
     expect(sent).toMatchObject({ expectedUpdatedAt: item.updatedAt, from: item.from });
-    expect(textOf(form())).toContain('لا مواعيد تتأثر');
+    expect(textOf(form())).toContain('لا مواعيد جديدة تتأثر بهذا التعديل');
   });
 
   it('shift_overlap on an extra shift names the other branch and its times', async () => {

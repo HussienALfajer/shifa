@@ -271,6 +271,7 @@ export function BoardDialog({
       return (
         <AskOnce
           title={text('noShowAsk', { name: ask.name })}
+          // The board asks it of a waiting row only.
           body={text('noShowBody')}
           confirm={text('noShowConfirm')}
           onConfirm={answers.noShow}

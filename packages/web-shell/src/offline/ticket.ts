@@ -59,7 +59,7 @@ export function provisionalTicket(
   const found = local.entries.get(appointmentId);
   const token = tokenOf(outbox, appointmentId);
   if (minted === undefined || !found || token === null) return null;
-  const card = local.day.cards.find((c) => c.queueId === found.queueId);
+  const card = local.cards.find((c) => c.queueId === found.queueId);
   if (!card) return null;
   const waiting = found.entry.status === 'waiting';
   return {
@@ -119,7 +119,7 @@ export const offlineMarkOf = (local: LocalDay, at: number = Date.now()): Offline
 
 /** A doctor's list of the offline day, in the A4 sheet's shape (every status, as the card shows). */
 export function localList(local: LocalDay, queueId: string): QueueList | null {
-  const card = local.day.cards.find((c) => c.queueId === queueId);
+  const card = local.cards.find((c) => c.queueId === queueId);
   if (!card) return null;
   const entries = [card.inRoom, ...card.waiting, ...card.notArrived, ...card.exits].flatMap((e) =>
     e ? [e] : [],
@@ -133,9 +133,9 @@ export function localList(local: LocalDay, queueId: string): QueueList | null {
   };
 }
 
-/** Every doctor's list of the branch's offline day (criterion 22; the A4 day list). */
+/** Every doctor's lists of the branch's offline day, one a shift (criterion 22; the A4 day list). */
 export const dayLists = (local: LocalDay): QueueList[] =>
-  local.day.cards.flatMap((c) => {
+  local.cards.flatMap((c) => {
     const list = localList(local, c.queueId);
     return list ? [list] : [];
   });

@@ -35,20 +35,24 @@ export function resolverException(row: ExceptionRow): ResolverException | null {
   };
 }
 
-/** The doctor's leave, the branch's closures and the doctor's extra shifts there, within dates. */
+/**
+ * The doctor's leave, the branch's closures and the doctor's extra shifts there, within dates.
+ * `removed`: with those removed since, for what a day that passed was.
+ */
 export async function exceptionsFor(
   tx: Tx,
   memberId: string,
   branchId: string,
   from: string,
   to: string,
+  removed = false,
 ): Promise<ExceptionRow[]> {
   return tx
     .select()
     .from(scheduleException)
     .where(
       and(
-        isNull(scheduleException.removedAt),
+        removed ? undefined : isNull(scheduleException.removedAt),
         lte(scheduleException.dateFrom, to),
         gte(scheduleException.dateTo, from),
         or(

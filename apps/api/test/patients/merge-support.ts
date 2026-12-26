@@ -33,6 +33,8 @@ export interface MergePreview {
   differences: Difference[];
   sameCount: number;
   fieldsFilled: { key: string; label: string }[];
+  fieldsDropped: { keep: ChartField; other: ChartField }[];
+  fieldsDroppedHidden: number;
   doctorsJoined: { name: string }[];
   familyPhone: string;
   clinicalCounts: {

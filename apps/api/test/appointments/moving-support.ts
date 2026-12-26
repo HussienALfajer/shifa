@@ -15,6 +15,7 @@ export interface MovingItemBody extends Omit<CardBody, 'patient'> {
     | 'hours_changed';
   causeDetail: string | null;
   causeAt: string;
+  past: boolean;
   nearest: { start: string; roomId: string | null } | null;
 }
 

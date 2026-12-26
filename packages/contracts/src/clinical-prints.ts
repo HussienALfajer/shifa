@@ -23,6 +23,8 @@ export const DOCUMENT_PRINT_RULES = {
   downloadsPerMinute: 20,
   /** Pages on a screen (documents and previews), and lists and blank sheets: each for itself. */
   readsPerMinute: 120,
+  /** A paper cancelled after it was printed is asked for this long after the cancel. */
+  takeBackDays: 30,
   /** Papers of a day one answer lists. */
   todayMax: 1_000,
   todayQueryMax: 100,

@@ -49,14 +49,17 @@ function arrive(state: DayState, c: OfflineCommand, p: Payload) {
   if (wasNoShow) card.counts = { ...card.counts, noShow: Math.max(0, card.counts.noShow - 1) };
   else card.notArrivedCount = Math.max(0, card.notArrivedCount - 1);
   const made = ms(c.deviceTime);
+  // Marked a no-show while waiting: undone, they came when they came.
+  const arrivedAt = (wasNoShow ? entry.arrivedAt : null) ?? c.deviceTime;
   const late =
     card.occurrence.mode === 'slot' &&
     entry.slotStart !== null &&
-    made - ms(entry.slotStart) > LATE_MINUTES * MINUTE;
+    !entry.marks.includes('late_arrival') &&
+    ms(arrivedAt) - ms(entry.slotStart) > LATE_MINUTES * MINUTE;
   const arrived: Entry = {
     ...entry,
     status: 'waiting',
-    arrivedAt: c.deviceTime,
+    arrivedAt,
     ticketNumber: p.provisionalTicketNumber ?? entry.ticketNumber,
     noShowBy: null,
     noShowAt: null,
@@ -74,12 +77,16 @@ function noShow(state: DayState, c: OfflineCommand, p: Payload) {
   const found = id ? take(state, id) : null;
   if (!id || !found) return;
   const { card, entry, from } = found;
-  if (from !== 'notArrived' && from !== 'none') {
+  // Waiting only when the press was on a waiting row, as the server (a patient who left).
+  const left = from === 'waiting' && p.arrived === true;
+  if (!left && from !== 'notArrived' && from !== 'none') {
     putBack(state, found);
     return;
   }
-  card.notArrivedCount = Math.max(0, card.notArrivedCount - 1);
-  card.exits.push({ ...entry, status: 'no_show', noShowBy: 'manual', noShowAt: c.deviceTime });
+  if (!left) card.notArrivedCount = Math.max(0, card.notArrivedCount - 1);
+  const gone = left ? { expectedAt: null, ahead: null } : {};
+  const noShowAt = c.deviceTime;
+  card.exits.push({ ...entry, ...gone, status: 'no_show', noShowBy: 'manual', noShowAt });
   card.counts = { ...card.counts, noShow: card.counts.noShow + 1 };
   touch(state, id, card.queueId);
 }
@@ -107,7 +114,9 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
   const made = ms(c.deviceTime);
   const cards = [...state.cards.values()].filter((x) => x.doctor.memberId === p.doctorMemberId);
   const card =
-    cards.find((x) => made >= ms(x.occurrence.start) && made < ms(x.occurrence.end)) ?? cards[0];
+    cards.find((x) => made >= ms(x.occurrence.start) && made < ms(x.occurrence.end)) ??
+    cards.filter((x) => made >= ms(x.occurrence.start)).at(-1) ??
+    cards[0];
   const known = state.patients.get(p.patientRef);
   const patient = state.registered.get(p.patientRef) ?? (known ? patientOf(known) : undefined);
   if (!card || !patient) return;

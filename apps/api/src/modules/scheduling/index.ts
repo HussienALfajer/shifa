@@ -26,7 +26,7 @@ export {
   branchDoctors,
   branchHasSchedule,
 } from './calendar-facts.ts';
-export { shiftsOf } from './day-plan.ts';
+export { exceptionsFor, shiftsOf } from './day-plan.ts';
 export {
   type DoctorMovingFacts,
   doctorMovingFacts,

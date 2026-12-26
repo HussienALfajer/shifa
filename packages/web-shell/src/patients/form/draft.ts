@@ -273,6 +273,8 @@ export function updateBody(
   const before = chart.treatingDoctors.map((t) => t.memberId).sort();
   if (JSON.stringify([...d.doctors].sort()) !== JSON.stringify(before)) {
     body['treatingDoctorIds'] = d.doctors;
+    // Who a booking or a visit added while the form was open stays on the chart.
+    body['treatingDoctorsBefore'] = before;
   }
   const held = Object.fromEntries(chart.fields.map((f) => [f.key, f.value]));
   const changed = new Set(

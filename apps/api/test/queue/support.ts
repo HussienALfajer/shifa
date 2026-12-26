@@ -13,7 +13,7 @@ import {
   QueueToday,
   type QueueToday as QueueTodayBody,
 } from '@shifa/contracts';
-import { appointmentEvent, auditEvent, queueEntry } from '@shifa/db';
+import { appointmentEvent, auditEvent, queueEntry, session } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { FixedClock } from '@shifa/testing';
 import { and, asc, eq, like } from 'drizzle-orm';
@@ -130,6 +130,16 @@ export async function moveTo(w: DayWorld, time: string, date = DAY): Promise<voi
     }
     if (left <= STEP) return;
   }
+}
+
+/** Past the sessions' 12 hours: the clock jumps, and every session begins anew there. */
+export async function jumpTo(w: DayWorld, time: string, date = DAY): Promise<void> {
+  const now = new Date(at(date, time));
+  w.clock.advanceBy(now.getTime() - w.clock.now().getTime());
+  const expiresAt = new Date(now.getTime() + 12 * 3_600_000);
+  await superuserDb(workerDatabaseName())
+    .update(session)
+    .set({ createdAt: now, lastActiveAt: now, expiresAt });
 }
 
 type Role = 'receptionist' | 'assistant' | 'accountant' | 'doctor';

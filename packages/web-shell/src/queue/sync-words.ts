@@ -32,6 +32,7 @@ export const CONFLICT_WORD = {
   not_today: 'conflictNotToday',
   outside_arrival_window: 'conflictOutsideArrivalWindow',
   invalid_transition: 'conflictInvalidTransition',
+  visit_written: 'conflictVisitWritten',
   already_called: 'conflictAlreadyCalled',
   nobody_waiting: 'conflictNobodyWaiting',
   nobody_in_room: 'conflictNobodyInRoom',

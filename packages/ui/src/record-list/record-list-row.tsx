@@ -189,6 +189,10 @@ function Lead({ item, ctx }: { item: RecordListItem; ctx: RowContext }) {
   );
 }
 
+/** Tools and a button can leave a phone's title a few letters wide: short of room, they go under it. */
+const crowded = (item: RecordListItem) =>
+  item.action !== undefined && (item.tools ?? []).length > 0;
+
 function Trail({ item, link, ctx }: { item: RecordListItem; link: boolean; ctx: RowContext }) {
   if (link) {
     return ctx.chevron ? (
@@ -200,7 +204,13 @@ function Trail({ item, link, ctx }: { item: RecordListItem; link: boolean; ctx: 
   const tools = item.tools ?? [];
   if (tools.length === 0 && item.action === undefined && item.badge === undefined) return null;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1">
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1',
+        crowded(item) && '@max-record-table:ms-auto @max-record-table:max-w-full',
+        crowded(item) && '@max-record-table:flex-wrap @max-record-table:justify-end',
+      )}
+    >
       {tools.map((tool, i) => {
         // Disabled stays focusable (`aria-disabled`): a tool that moves its row to an end must
         // keep the keyboard's focus, as EditableList's do.
@@ -263,6 +273,7 @@ export function RecordRow({ item, ctx }: { item: RecordListItem; ctx: RowContext
   const box = cn(
     'flex min-h-(--shifa-size-row) min-w-0 items-center text-text-default no-underline',
     ctx.small ? 'gap-3 px-3 py-2' : 'gap-4 px-4 py-3',
+    crowded(item) && '@max-record-table:flex-wrap @max-record-table:gap-y-1',
     'in-data-[density=compact]:py-1',
   );
   const content = (
@@ -270,7 +281,11 @@ export function RecordRow({ item, ctx }: { item: RecordListItem; ctx: RowContext
       <Lead item={item} ctx={ctx} />
       <span
         style={share(ctx.table ? TITLE_SHARE : 1)}
-        className={cn('flex min-w-0 flex-col gap-0.5', ctx.small ? 'text-data' : 'text-body')}
+        className={cn(
+          'flex min-w-0 flex-col gap-0.5',
+          ctx.small ? 'text-data' : 'text-body',
+          crowded(item) && '@max-record-table:min-w-(--shifa-width-37-5)',
+        )}
       >
         <Title item={item} dim={dim} />
         <Details item={item} ctx={ctx} cellsHere={ctx.table ? 'narrow' : 'all'} />

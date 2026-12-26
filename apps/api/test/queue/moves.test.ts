@@ -1,7 +1,7 @@
 // Spec A-05 criteria 2–5 (slice A-05-02): the one table of an appointment's moves gains the day's
 // moves, every allowed and refused pair: booked/confirmed → waiting (arrive) or no-show; waiting →
-// in room (call); in room → done (finish) or back to waiting; done → in room (reopen); no-show →
-// waiting (arrive, the undo). Everything else answers `invalid_transition`; A-04's own moves keep
+// in room (call) or no-show (left without being seen); in room → done (finish) or back to waiting;
+// done → in room (reopen); no-show → waiting (arrive, the undo). Everything else answers `invalid_transition`; A-04's own moves keep
 // their refusals. The day rules: arrival from the shift's day start to its end + 1 h, another
 // day `not_today`; the automatic no-show is due at the end + 1 h; the queue id is stable per
 // occurrence and differs between clinics and occurrences; the base order of the waiting.
@@ -33,7 +33,7 @@ const ALLOWED: Readonly<Partial<Record<AppointmentStatus, Partial<Record<QueueAc
   {
     booked: { arrive: 'waiting', no_show: 'no_show' },
     confirmed: { arrive: 'waiting', no_show: 'no_show' },
-    waiting: { call: 'in_room' },
+    waiting: { call: 'in_room', no_show: 'no_show' },
     in_room: { finish: 'done', back_to_waiting: 'waiting' },
     done: { reopen: 'in_room' },
     no_show: { arrive: 'waiting' },

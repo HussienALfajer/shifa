@@ -10,7 +10,7 @@ import {
   PatientAppSettings,
   PatientHome,
 } from '@shifa/contracts';
-import { queueCall, turnAlert } from '@shifa/db';
+import { messageReply, queueCall, turnAlert } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckInCodes } from '../../src/modules/identity/index.ts';
@@ -49,10 +49,11 @@ const turnOf = async (app: App, id: string) =>
 const alertsRaw = (app: App, id: string, near: number | null, travelMinutes: number | null) =>
   app.raw('PUT', `/patient/appointments/${id}/alerts`, { near, travelMinutes });
 type Seen = Pick<MyAppointmentDetail, 'id' | 'updatedAt'>;
-const confirmRaw = (app: App, seen: Seen, commandId = randomUUID()) =>
+const confirmRaw = (app: App, seen: Seen, commandId = randomUUID(), pressedAt?: Date) =>
   app.raw('POST', `/patient/appointments/${seen.id}/confirm`, {
     commandId,
     expectedUpdatedAt: seen.updatedAt,
+    ...(pressedAt ? { pressedAt: pressedAt.toISOString() } : {}),
   });
 const codeOf = (date = DAY, { clinicId: tenantId, branchId } = w.clinic) =>
   w.app.app.get(CheckInCodes).of({ tenantId, branchId, date });
@@ -119,6 +120,79 @@ describe('before the day begins (06:xx)', () => {
     expect(again.confirmed).toBeNull();
     const stranger = await w.phoneApp();
     expect((await confirmRaw(stranger, again)).statusCode).toBe(404);
+  });
+
+  // Audit PUB-03: they wrote «إلغاء» to the clinic, then changed their mind here.
+  const wrote = async (
+    kind: 'cancel_request' | 'unclear',
+    id: string,
+    startsAt: string,
+    when = w.clock.now(),
+  ) => {
+    const [reply] = await db()
+      .insert(messageReply)
+      .values({
+        tenantId: w.clinic.clinicId,
+        kind,
+        branchId: w.clinic.branchId,
+        appointmentId: id,
+        subjectAt: new Date(startsAt),
+        at: when,
+      })
+      .returning({ id: messageReply.id });
+    if (!reply) throw new Error('no reply');
+    return reply.id;
+  };
+  const outcomeOf = async (id: string) => {
+    const [row] = await db().select().from(messageReply).where(eq(messageReply.id, id));
+    return row && [row.outcome, row.handledBy];
+  };
+  const minutesAgo = (n: number) => new Date(w.clock.now().getTime() - n * 60_000);
+
+  it('«تأكيد» answers the cancellation they had asked for by WhatsApp', async () => {
+    const app = await w.phoneApp();
+    const mine = await booked(w, app, slot('10:50'));
+    const asks = () => wrote('cancel_request', mine.id, at(DAY, '10:50'));
+    const first = await asks();
+    const confirmed = MyAppointment.parse(ok(await confirmRaw(app, mine)));
+    expect(confirmed.confirmed).not.toBeNull();
+    expect(await outcomeOf(first)).toEqual(['confirmed', null]);
+    // The desk that still has it on its screen cancels nothing.
+    const late = await post(
+      w.app,
+      `/messaging/replies/${first}/keep`,
+      { commandId: randomUUID() },
+      w.owner,
+    );
+    expect(said(late)).toEqual([409, 'reply_handled']);
+    // Asked again after it, and confirmed again.
+    const second = await asks();
+    ok(await confirmRaw(app, await mineOf(app, mine.id), randomUUID(), w.clock.now()));
+    expect(await outcomeOf(second)).toEqual(['confirmed', null]);
+  });
+
+  // The phone had no internet when they pressed it, and they wrote to the clinic since.
+  it('«تأكيد» that waited on the phone leaves a cancellation asked for after it', async () => {
+    const app = await w.phoneApp();
+    const mine = await booked(w, app, slot('12:50'));
+    const before = await wrote('unclear', mine.id, at(DAY, '12:50'), minutesAgo(30));
+    const after = await wrote('cancel_request', mine.id, at(DAY, '12:50'), minutesAgo(10));
+    const commandId = randomUUID();
+    const sent = await confirmRaw(app, mine, commandId, minutesAgo(20));
+    expect(MyAppointment.parse(ok(sent)).confirmed).not.toBeNull();
+    expect(await outcomeOf(before)).toEqual(['confirmed', null]);
+    expect(await outcomeOf(after)).toEqual([null, null]);
+    // Its answer was lost: sent again, it says no more; nor does one that names no time.
+    const now = await mineOf(app, mine.id);
+    ok(await confirmRaw(app, mine, commandId, minutesAgo(20)));
+    ok(await confirmRaw(app, now, randomUUID(), minutesAgo(20)));
+    ok(await confirmRaw(app, now));
+    expect(await outcomeOf(after)).toEqual([null, null]);
+    // A phone whose clock is ahead speaks for no time to come.
+    const later = await wrote('unclear', mine.id, at(DAY, '12:50'), minutesAgo(-5));
+    ok(await confirmRaw(app, now, randomUUID(), minutesAgo(-60)));
+    expect(await outcomeOf(after)).toEqual(['confirmed', null]);
+    expect(await outcomeOf(later)).toEqual([null, null]);
   });
 
   it('a move that waits is withdrawn, and the time stays', async () => {

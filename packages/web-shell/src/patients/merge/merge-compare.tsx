@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from 'react';
 import { nationalPhone, shortDate } from '../format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../text.ts';
+import { MergeDropped } from './merge-dropped.tsx';
 import {
   FIELD_WORD,
   type MergeField,
@@ -189,6 +190,7 @@ export function MergeCompare({
             })}
           </div>
         )}
+        <MergeDropped preview={preview} />
       </Section>
 
       <Section title={text('mergeJoinedTitle')}>

@@ -183,6 +183,7 @@ export function movingItem(n: number, extra: Partial<Item> = {}): Item {
     cause: 'doctor_leave',
     causeDetail: null,
     causeAt: '2026-11-30T09:00:00.000Z',
+    past: false,
     nearest: { start: '2026-12-03T07:00:00.000Z', roomId: ROOM_2.id },
     ...extra,
   };

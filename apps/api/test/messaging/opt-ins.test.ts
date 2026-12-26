@@ -110,6 +110,23 @@ describe('turning messages on and off', () => {
     expect(await kept(phone)).toBe('stopped');
   });
 
+  // Audit PUB-04.
+  it('a stop with a full stop or the quotes of our own text is a stop, confirmed once', async () => {
+    const phone = w.phone();
+    const before = w.clinics.sent().length;
+    await writes(phone, 'stop.');
+    expect(await kept(phone)).toBe('stopped');
+    expect(w.clinics.sent().length).toBe(before + 1);
+    await writes(phone, `«${OPT_IN_KEYWORD}»`);
+    expect(await kept(phone)).toBe('on');
+    // A question that names the word is no answer.
+    await writes(phone, 'ماذا يفعل «إيقاف»؟');
+    expect(await kept(phone)).toBe('on');
+    await writes(phone, '«إيقاف»');
+    expect(await kept(phone)).toBe('stopped');
+    expect(w.clinics.sent().length).toBe(before + 1);
+  });
+
   it('orders by the message’s own time, and the stop wins the same second', async () => {
     const phone = w.phone();
     await writes(phone, 'مرحبا');

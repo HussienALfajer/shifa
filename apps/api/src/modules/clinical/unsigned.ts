@@ -78,6 +78,13 @@ export async function isEmptyVisit(tx: Tx, id: string): Promise<boolean> {
   return draft?.empty === true;
 }
 
+/** Those of the visits that hold nothing now. */
+export async function emptyVisits(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const drafts = await draftsWhere(tx, inArray(visit.id, [...ids]));
+  return new Set(drafts.filter((d) => d.empty).map((d) => d.id));
+}
+
 /** The clinic's setting (4–72 hours). */
 export async function unsignedAfterHours(tx: Tx, tenantId: string): Promise<number> {
   return Number(

@@ -30,6 +30,9 @@ UpdatePatientRequest _$UpdatePatientRequestFromJson(
   treatingDoctorIds: (json['treatingDoctorIds'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  treatingDoctorsBefore: (json['treatingDoctorsBefore'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 Map<String, dynamic> _$UpdatePatientRequestToJson(
@@ -50,6 +53,7 @@ Map<String, dynamic> _$UpdatePatientRequestToJson(
   'secondPhone': ?instance.secondPhone,
   'sex': ?instance.sex,
   'treatingDoctorIds': ?instance.treatingDoctorIds,
+  'treatingDoctorsBefore': ?instance.treatingDoctorsBefore,
 };
 
 const _$PatientRelationEnumMap = {

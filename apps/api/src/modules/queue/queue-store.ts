@@ -281,6 +281,20 @@ export async function writeNoShow(
   await turnNews(tx, { tenantId: actor.tenantId, kind: 'turn_over', appointmentId, now: actor.at });
 }
 
+/** The no-show of a patient who had arrived, undone: the entry stands as it was. */
+export async function clearNoShow(tx: Tx, actor: QueueActor, appointmentId: string): Promise<void> {
+  await tx
+    .update(queueEntry)
+    .set({
+      noShowBy: null,
+      noShowAt: null,
+      deviceId: actor.deviceId,
+      updatedBy: actor.userId,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(queueEntry.appointmentId, appointmentId));
+}
+
 /** What a command id holds: new (kept now), the same move again, or another move. */
 export type Claim = 'new' | 'replay' | 'taken';
 

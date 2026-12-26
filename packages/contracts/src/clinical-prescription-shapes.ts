@@ -74,6 +74,7 @@ export type SafetyState = z.infer<typeof SafetyState>;
 
 /**
  * `allergy_not_recorded`: the chart says nothing of allergies, so there was nothing to compare with.
+ * `no_group`: the drug, or a substance in its name, is of no known group.
  * `list_hidden`: the drug or the allergen list is hidden, so names alone were compared.
  * `unknown_agent`: one of the recorded allergies is of no agent the lists know.
  */

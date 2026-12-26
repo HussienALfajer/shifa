@@ -113,7 +113,7 @@ export function deviceRows(
   if (local === null) return [];
   const rows = commands.flatMap(({ command, view, sent }): LogRow[] => {
     const queueId = queueOf({ command }, local);
-    const card = local.day.cards.find((c) => c.queueId === queueId);
+    const card = local.cards.find((c) => c.queueId === queueId);
     if (!card || view.number === null) return [];
     return [
       {

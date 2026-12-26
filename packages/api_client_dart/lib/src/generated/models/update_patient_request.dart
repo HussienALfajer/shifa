@@ -29,6 +29,7 @@ class UpdatePatientRequest {
     this.secondPhone,
     this.sex,
     this.treatingDoctorIds,
+    this.treatingDoctorsBefore,
   });
 
   factory UpdatePatientRequest.fromJson(Map<String, Object?> json) =>
@@ -63,6 +64,8 @@ class UpdatePatientRequest {
   final Sex? sex;
   @JsonKey(includeIfNull: false)
   final List<String>? treatingDoctorIds;
+  @JsonKey(includeIfNull: false)
+  final List<String>? treatingDoctorsBefore;
 
   Map<String, Object?> toJson() => _$UpdatePatientRequestToJson(this);
 }

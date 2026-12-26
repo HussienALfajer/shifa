@@ -11,6 +11,7 @@ class ConfirmMyAppointment {
   const ConfirmMyAppointment({
     required this.commandId,
     required this.expectedUpdatedAt,
+    this.pressedAt,
   });
 
   factory ConfirmMyAppointment.fromJson(Map<String, Object?> json) =>
@@ -18,6 +19,8 @@ class ConfirmMyAppointment {
 
   final String commandId;
   final DateTime expectedUpdatedAt;
+  @JsonKey(includeIfNull: false)
+  final DateTime? pressedAt;
 
   Map<String, Object?> toJson() => _$ConfirmMyAppointmentToJson(this);
 }

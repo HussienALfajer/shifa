@@ -695,7 +695,7 @@ abstract class CoreClient {
     @Body() required SendMessageAgain body,
   });
 
-  /// Mark a booked or confirmed appointment of today as a no-show
+  /// Mark a booked, confirmed or waiting appointment of today as a no-show
   @POST('/appointments/{id}/no-show')
   Future<QueueMoveResult> queueNoShow({
     @Path('id') required String id,

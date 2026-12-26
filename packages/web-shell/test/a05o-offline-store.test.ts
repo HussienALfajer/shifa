@@ -123,7 +123,7 @@ describe('the changes', () => {
             id: SAMER.memberId,
             op: 'upsert',
             data: {
-              card: moved,
+              cards: [moved],
               counters: [{ queueId: Q_SAMER, memberId: SAMER.memberId, nextTicketNumber: 16 }],
             },
           },
@@ -188,7 +188,7 @@ describe('the changes', () => {
             entity: 'doctor',
             id: SAMER.memberId,
             op: 'upsert',
-            data: { card: samerCard({ version: 12 }), counters: [] },
+            data: { cards: [samerCard({ version: 12 })], counters: [] },
           },
         ]),
       );

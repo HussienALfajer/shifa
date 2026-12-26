@@ -78,6 +78,8 @@ export function preview(swap = false): Preview {
       { key: 'cf_2', label: 'شركة التأمين' },
       { key: 'cf_4', label: 'رقم بطاقة التأمين' },
     ],
+    fieldsDropped: [],
+    fieldsDroppedHidden: 0,
     doctorsJoined: [{ name: OLD_DOCTOR.display }],
     familyPhone: keep.contactPhone,
     clinicalCounts: { visits: 0, problems: 0, history: 0, attachments: 0, documents: 0 },

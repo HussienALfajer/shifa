@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'merge_clinical_counts.dart';
 import 'merge_difference.dart';
+import 'merge_dropped_field.dart';
 import 'merge_filled_field.dart';
 import 'merge_joined_doctor.dart';
 import 'merge_preview_card.dart';
@@ -21,6 +22,8 @@ class PatientMergePreview {
     required this.doctorsJoined,
     required this.expectedUpdatedAt,
     required this.familyPhone,
+    required this.fieldsDropped,
+    required this.fieldsDroppedHidden,
     required this.fieldsFilled,
     required this.keep,
     required this.other,
@@ -35,6 +38,8 @@ class PatientMergePreview {
   final List<MergeJoinedDoctor> doctorsJoined;
   final MergeStamps expectedUpdatedAt;
   final String familyPhone;
+  final List<MergeDroppedField> fieldsDropped;
+  final int fieldsDroppedHidden;
   final List<MergeFilledField> fieldsFilled;
   final MergePreviewCard keep;
   final MergePreviewCard other;

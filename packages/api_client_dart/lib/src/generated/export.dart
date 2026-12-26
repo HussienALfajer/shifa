@@ -603,6 +603,7 @@ export 'models/membership_status.dart';
 export 'models/merge_choices.dart';
 export 'models/merge_clinical_counts.dart';
 export 'models/merge_difference.dart';
+export 'models/merge_dropped_field.dart';
 export 'models/merge_field.dart';
 export 'models/merge_filled_field.dart';
 export 'models/merge_joined_doctor.dart';

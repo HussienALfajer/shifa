@@ -3,6 +3,7 @@
 // chart picked (active only, this one left out, an archived one refused without a request), the
 // two charts side by side with the older kept, a choice per differing field, what is joined, the
 // question naming both file numbers, done; states not active, stale and not found.
+import type { Schemas } from '@shifa/api-client-ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ARCHIVED,
@@ -185,6 +186,46 @@ describe('merge (A03Merge)', () => {
     expect(text).toContain(OLD_DOCTOR.display);
     expect(text).toContain(national(PHONE));
     expect(button(page, 'دمج 1077 في 1043')).toBeTruthy();
+  });
+
+  it('names what the merge deletes before the question and in it (audit PAT-05)', async () => {
+    const api = mergeApi();
+    const field = (value: string): Schemas['PatientChartField'] => ({
+      key: 'cf_7',
+      label: 'رقم التأمين',
+      section: 'التأمين',
+      order: 0,
+      type: 'text',
+      value,
+      sensitive: false,
+      options: [],
+    });
+    const dropped = [{ keep: field('قديم-11'), other: field('جديد-22') }];
+    api.answers[PREVIEW] = () =>
+      json(200, { ...preview(), fieldsDropped: dropped, fieldsDroppedHidden: 1 });
+    shown = await open(api, MERGE);
+    const page = shown.container;
+    await pick(page);
+    const text = textOf(page);
+    expect(text).toContain('قيم تُحذف نهائيًا من الملف 1077');
+    expect(text).toContain('رقم التأمين');
+    expect(text).toContain('تلزم كتابتها في الملف 1043 قبل الدمج، فتحلّ محل قيمته الحالية.');
+    expect(text).toContain('تبقى «قديم-11» · تُحذف «جديد-22»');
+    expect(text).toContain('قيمة حقل واحد لا يظهر لك');
+    expect(text).not.toContain('لا يُحذف شيء');
+    await click(button(page, 'دمج 1077 في 1043'));
+    expect(dialogText()).toContain('تُحذف نهائيًا من الملف 1077 قيم: رقم التأمين');
+    expect(dialogText()).toContain('قيمة حقل واحد لا يظهر لك');
+    expect(dialogText()).not.toContain('لا يُحذف أي منهما');
+  });
+
+  it('says nothing of deletion when the clinic fields agree', async () => {
+    const api = mergeApi();
+    shown = await open(api, MERGE);
+    await pick(shown.container);
+    expect(textOf(shown.container)).not.toContain('تُحذف نهائيًا');
+    await click(button(shown.container, 'دمج 1077 في 1043'));
+    expect(dialogText()).not.toContain('تُحذف');
   });
 
   it('keeping the other chart asks the preview again with `keep`', async () => {

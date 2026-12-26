@@ -37,6 +37,7 @@ const ARRIVED = new Set<AppointmentDetail['status']>(['waiting', 'in_room', 'don
 export function DetailBody({
   d,
   zone,
+  missedByClinic,
   tenantId,
   onReload,
   onMove,
@@ -46,6 +47,8 @@ export function DetailBody({
 }: {
   d: AppointmentDetail;
   zone: string;
+  /** Its time went by under a leave or a closure: no absence of the patient. */
+  missedByClinic: boolean;
   tenantId: string;
   onReload: () => void;
   onMove: (d: AppointmentDetail) => void;
@@ -155,10 +158,10 @@ export function DetailBody({
         </Callout>
       )}
       <OnlineNotices d={d} zone={zone} tenantId={tenantId} onReload={onReload} />
-      {d.reply === null && <DetailNotices d={d} zone={zone} />}
+      {d.reply === null && !missedByClinic && <DetailNotices d={d} zone={zone} />}
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
-          {text('pastDetailText')}
+          {text(missedByClinic ? 'pastMissedText' : 'pastDetailText')}
         </Callout>
       )}
       <div className="flex flex-col gap-3">
@@ -243,7 +246,7 @@ export function DetailBody({
         }
       />
       {/* What the patient asked comes first. */}
-      {d.reply !== null && <DetailNotices d={d} zone={zone} />}
+      {d.reply !== null && !missedByClinic && <DetailNotices d={d} zone={zone} />}
       <DescriptionList
         aria-label={text('sectionAppointment')}
         sections={[
@@ -263,7 +266,8 @@ export function DetailBody({
           },
         ]}
       />
-      {!cancelled && (
+      {/* No arrival and no absence of a patient whose doctor was away. */}
+      {!cancelled && !missedByClinic && (
         <DetailQueueActions
           d={d}
           zone={zone}
