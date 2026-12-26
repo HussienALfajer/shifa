@@ -74,6 +74,10 @@ export const BILLING_COMMAND_KINDS = [
   'payment',
   'deposit',
   'refund',
+  // The cashier's own movements, their target the movement (audit BIL-3)
+  'expense',
+  'safe_deposit',
+  'float_adjustment',
 ] as const;
 
 const tenantId = () =>
@@ -349,7 +353,7 @@ export const billingCommand = pgTable(
     /** The client's `commandId`. */
     id: uuid('id').notNull(),
     kind: text('kind').$type<(typeof BILLING_COMMAND_KINDS)[number]>().notNull(),
-    /** The invoice the command acted on. */
+    /** The invoice the command acted on, the receipt or the drawer movement it wrote. */
     targetId: uuid('target_id').notNull(),
     userId: uuid('user_id').notNull(),
     deviceTime: at('device_time').notNull(),

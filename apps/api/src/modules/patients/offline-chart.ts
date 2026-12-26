@@ -30,7 +30,8 @@ export async function offlineChart(
   requestId: string,
   hashKey: Buffer,
 ): Promise<OfflineChart> {
-  const done = await registerChart(tx, scope, access, input, now, requestId, hashKey, 'flag');
+  // Always short: the device shows no custom field, and the patient's walk-in and money follow.
+  const done = await registerChart(tx, scope, access, input, now, requestId, hashKey, 'flag', true);
   const { row, reader, candidates } = done;
   for (const candidateId of candidates) {
     await tx

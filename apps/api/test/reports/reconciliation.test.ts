@@ -234,10 +234,13 @@ describe.each(['USD', 'SYP', 'TRY'])('random receipts reported in %s', (currency
     expect(unconverted).toEqual([]);
     expect(BigInt(reconciliation?.received.minor ?? '0')).not.toBe(0n);
     if (currency !== 'USD') return;
-    // The rounding is what the receipts themselves wrote, not where a difference hides: beside it
-    // only a cent at most for each deposit whose excess became credit when its draft was issued.
+    // The rounding is what the receipts themselves wrote (with a refund's exchange difference), not
+    // where a difference hides: beside it only a cent at most for each deposit whose excess became
+    // credit when its draft was issued.
     const receipts = await receiptsOf(w.day.clinic.clinicId);
-    const stored = receipts.reduce((n, r) => n + (r.roundingBaseMinor ?? 0n), 0n);
+    const own = (r: (typeof receipts)[number]) =>
+      (r.roundingBaseMinor ?? 0n) + (r.exchangeBaseMinor ?? 0n);
+    const stored = receipts.reduce((n, r) => n + own(r), 0n);
     const beside = BigInt(reconciliation?.rounding.minor ?? '0') - stored;
     const deposits = receipts.filter((r) => r.kind === 'deposit').length;
     expect(Math.abs(Number(beside))).toBeLessThanOrEqual(deposits);

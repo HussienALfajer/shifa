@@ -1,10 +1,11 @@
 // Writes of one refund (spec A-06 criteria 20, 33, 44; OD-205; slice A-06-07), inside the refund
 // transaction once the plan is checked: a receipt of `kind: refund` numbered from the clinic's
-// yearly counter with its out lines at give rates (the unit's remainder kept as its rounding), the
-// invoice it gives back from with what its paid amount falls by, negative allocations taken from
-// the last lines first, one `refund` drawer movement per currency, the credit it gains or spends,
-// the invoice moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids
-// and codes only) and the kept command id.
+// yearly counter with its out lines at give rates (the unit's remainder kept as its rounding, what
+// the rates' move since the payment kept or cost as its exchange difference), the invoice it gives
+// back from with what its paid amount falls by, negative allocations taken from the last lines
+// first, one `refund` drawer movement per currency, the credit it gains or spends, the invoice
+// moved back (`paid` → `partly_paid` → `issued`) and owed again, the audit row (ids and codes only)
+// and the kept command id.
 import {
   allowLateMovement,
   auditEvent,
@@ -24,6 +25,7 @@ import { todayIn } from '../scheduling/index.ts';
 import { writeCredit } from './credit-store.ts';
 import { type InvoiceRow, linesOf } from './invoices-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
+import { writtenAt } from './payments-offline.ts';
 import { nextReceiptNumber } from './payments-writes.ts';
 import type { RefundPlan } from './refunds-plan.ts';
 import { saveSession } from './sessions-writes.ts';
@@ -80,15 +82,19 @@ export async function writeRefund(
   input: RefundInput,
   clock: Clock,
 ): Promise<string> {
-  const at = clock.now();
   const late = input.offline?.late === true;
+  const at = writtenAt(plan.session, late, clock.now());
   if (late) await tx.execute(allowLateMovement);
   const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
   const number = await nextReceiptNumber(tx, scope.tenantId, year);
   const toCash = plan.to === 'cash';
-  const kept = toCash ? plan.used - plan.total : 0n;
+  const { rounding, exchange } = toCash ? plan.kept : { rounding: 0n, exchange: 0n };
   const keptIn =
-    kept > 0n ? toMinor(fromBase(plan.table, plan.currency, dec(kept.toString()), 'give')) : 0n;
+    rounding > 0n
+      ? toMinor(fromBase(plan.table, plan.currency, dec(rounding.toString()), 'give'))
+      : 0n;
+  // A cut below one minor unit of the receipt's currency is no rounding line: it stays counted.
+  const moved = exchange + (keptIn === 0n ? rounding : 0n);
   const [saved] = await tx
     .insert(receipt)
     .values({
@@ -103,7 +109,8 @@ export async function writeRefund(
       currency: plan.currency,
       baseCurrency: plan.money.base,
       roundingMinor: keptIn !== 0n ? keptIn : null,
-      roundingBaseMinor: keptIn !== 0n ? kept : null,
+      roundingBaseMinor: keptIn !== 0n ? rounding : null,
+      exchangeBaseMinor: moved !== 0n ? moved : null,
       toCreditMinor: toCash ? null : plan.total,
       reasonCode: input.reasonCode,
       note: input.note,

@@ -1,0 +1,103 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5078cf69-630c-43e5-bc38-29cb6eddb6de",
+  "prevIds": [
+    "1cdbde77-81eb-4d27-95d4-708c2632c75c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "receipt",
+        "exchange_base_minor"
+      ],
+      "writes": [
+        "s|col|public.receipt.exchange_base_minor",
+        "n|col|public.receipt.exchange_base_minor",
+        "e|col|public.receipt.exchange_base_minor"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt"
+      ],
+      "writes": [
+        "s|ck|public.receipt.receipt_exchange_check",
+        "n|ck|public.receipt.receipt_exchange_check",
+        "e|ck|public.receipt.receipt_exchange_check",
+        "n|con|public.receipt.receipt_exchange_check"
+      ],
+      "reads": [
+        "n|tbl|public.receipt",
+        "n|sch|public",
+        "n|col|public.receipt.exchange_base_minor",
+        "n|col|public.receipt.kind",
+        "n|col|public.receipt.to_credit_minor"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "billing_command"
+      ],
+      "writes": [
+        "s|ck|public.billing_command.billing_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.billing_command",
+        "n|sch|public",
+        "n|col|public.billing_command.kind",
+        "e|col|public.billing_command.kind"
+      ],
+      "sqlHash": "8af1111ca36cbb06"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "exchange_base_minor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt",
+        "name": "receipt_exchange_check",
+        "value": "\"exchange_base_minor\" is null or (\"exchange_base_minor\" <> 0 and \"kind\" = 'refund' and \"to_credit_minor\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"billing_command\",\"billing_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund', 'expense', 'safe_deposit', 'float_adjustment')"
+      }
+    }
+  ]
+}

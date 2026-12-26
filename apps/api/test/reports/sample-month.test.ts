@@ -10,7 +10,7 @@ import { cashMovementPhoto } from '@shifa/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { monthSpan, shiftMonth } from '../../src/modules/reports/periods.ts';
 import { depositOf, refunded, refundOf } from '../billing/credit-support.ts';
-import { voidOf } from '../billing/invoices-support.ts';
+import { commandOf, voidOf } from '../billing/invoices-support.ts';
 import {
   issued,
   issuedFor,
@@ -54,7 +54,7 @@ async function expense(currency: string, amount: string, categoryId: string, dat
   const res = await post(
     w.day.world.app,
     `/billing/sessions/${w.session.id}/expenses`,
-    { currency, amount, categoryId, note: 'قرطاسية' },
+    { ...commandOf(w), currency, amount, categoryId, note: 'قرطاسية' },
     w.desk.cookie,
   );
   if (res.statusCode !== 201) throw new Error(`expense: ${res.body}`);

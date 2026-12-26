@@ -95,7 +95,8 @@ export interface FieldValuePlan {
  * Checks `input` for the chart (criteria 16, 17): every key must be an active field (400 at its
  * path otherwise) the member's roles may edit (403 `field_not_editable`). On a registration
  * (`chartId` null: no stored values yet), defaults fill the editable fields not sent and required
- * ones are enforced; on an edit, only the keys sent change. Writes nothing.
+ * ones are enforced (not on a short registration: `missing`); on an edit, only the keys sent
+ * change. Writes nothing.
  */
 export async function planFieldValues(
   tx: Tx,
@@ -103,6 +104,8 @@ export async function planFieldValues(
   chartId: string | null,
   fields: readonly LoadedField[],
   input: PatientFieldValues | undefined,
+  /** `defer`: a short registration, whose form shows no field, leaves a missing one empty. */
+  missing: 'refuse' | 'defer' = 'refuse',
 ): Promise<FieldValuePlan> {
   const mode = chartId === null ? 'create' : 'edit';
   const sent = input ?? {};
@@ -131,11 +134,13 @@ export async function planFieldValues(
     const editable = holds(roles, editRoles);
     const was = current.get(field.row.id)?.value;
     let value: unknown;
-    if (Object.hasOwn(sent, key)) value = sent[key];
+    const given = Object.hasOwn(sent, key);
+    if (given) value = sent[key];
     else if (mode === 'create' && editable) value = defaultOf(field);
     else continue;
     const rules = rulesHolding(field, was);
-    const required = rules.required && editable && (mode === 'create' || was !== undefined);
+    const asked = mode === 'create' ? given || missing === 'refuse' : was !== undefined;
+    const required = rules.required && editable && asked;
     const problem = checkPatientFieldValue({ ...rules, required }, value);
     if (problem) issues.push({ path: pathOf(key), code: problem });
     else next.push({ field, value: storedPatientFieldValue(rules, value) as StoredValue | null });

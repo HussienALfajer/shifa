@@ -20,7 +20,8 @@ import {
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { asc, eq } from 'drizzle-orm';
 import { openSession, type PaymentWorld, paymentWorld } from '../billing/payments-support.ts';
-import { registered } from '../queue/support.ts';
+import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
+import { registered, registerOf } from '../queue/support.ts';
 import { type Cmd, cmd, sync } from './commands-support.ts';
 import { snapshot } from './support.ts';
 
@@ -77,6 +78,8 @@ export interface PayInput {
   provisionalNumber: number;
   changeCurrencies?: string[];
   residue?: 'rounding' | 'credit';
+  /** The patient's credit the device spent, base minor units. */
+  useCredit?: string;
   sessionId?: string;
   ratesSeen?: OfflineRateSeen[];
 }
@@ -91,6 +94,7 @@ export const payCmd = (w: CashWorld, input: PayInput, snap = w.snap): Cmd =>
     provisionalNumber: input.provisionalNumber,
     ratesSeen: input.ratesSeen ?? seenOf(snap),
     ...(input.residue ? { residue: input.residue } : {}),
+    ...(input.useCredit ? { useCredit: input.useCredit } : {}),
   });
 
 export interface RefundInput {
@@ -145,6 +149,24 @@ export async function deskFor(w: CashWorld, cookie: string): Promise<Desk> {
   const snap = await snapshot(w.day, cookie);
   if (!snap.deviceId) throw new Error('no device');
   return { cookie, deviceId: snap.deviceId, session, snap };
+}
+
+/** The member signs in again (a session ends within 12 hours); the cookie. */
+export async function signedAgain(w: CashWorld, phone: string): Promise<string> {
+  const res = await signIn(w.day.world.app, phone, PASSWORD);
+  if (res.statusCode !== 200) throw new Error(`sign-in: ${String(res.statusCode)} ${res.body}`);
+  return sessionCookie(res);
+}
+
+/** The desk after its member signed in again with the device they had. */
+export async function deskAgain(w: CashWorld, phone: string, held: Desk): Promise<Desk> {
+  const cookie = await signedAgain(w, phone);
+  const bound = await registerOf(w.day.world.app, cookie, {
+    label: `desk-${randomUUID().slice(0, 8)}`,
+    deviceId: held.deviceId,
+  });
+  if (bound.statusCode >= 300) throw new Error(`device: ${bound.body}`);
+  return { ...held, cookie };
 }
 
 /** Uploads the commands from another desk's device. */

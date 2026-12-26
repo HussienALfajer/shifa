@@ -1,0 +1,3 @@
+ALTER TABLE "receipt" ADD COLUMN "exchange_base_minor" bigint;--> statement-breakpoint
+ALTER TABLE "receipt" ADD CONSTRAINT "receipt_exchange_check" CHECK ("exchange_base_minor" is null or ("exchange_base_minor" <> 0 and "kind" = 'refund' and "to_credit_minor" is null));--> statement-breakpoint
+ALTER TABLE "billing_command" DROP CONSTRAINT "billing_command_kind_check", ADD CONSTRAINT "billing_command_kind_check" CHECK ("kind" in ('invoice_open', 'invoice_issue', 'payment', 'deposit', 'refund', 'expense', 'safe_deposit', 'float_adjustment'));

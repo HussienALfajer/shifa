@@ -9,13 +9,14 @@ import 'fake-indexeddb/auto';
 import type { Schemas } from '@shifa/api-client-ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteStore, enqueue, openStore, putSnapshot } from '../src/offline/store.ts';
-import { refundPreview } from './a06-account-support.ts';
+import { refunded, refundPreview } from './a06-account-support.ts';
 import { invoice } from './a06-invoice-support.ts';
 import { receiptPrint } from './a06-print-support.ts';
 import {
   at,
   buttonNamed,
   closePage,
+  hasButton,
   ID,
   must,
   NOW,
@@ -103,6 +104,11 @@ const pay10 = command(
   { invoiceRefs: [INVOICE_ID], sessionId: SESSION_ID, provisionalNumber: 10, tenders: [] },
   '10:58',
 );
+const pay11 = command(
+  'pay',
+  { invoiceRefs: [INVOICE_ID], sessionId: SESSION_ID, provisionalNumber: 11, tenders: [] },
+  '10:59',
+);
 
 const MADE: Made[] = [
   {
@@ -129,7 +135,7 @@ const MADE: Made[] = [
     answer: (id) =>
       applied(id, {
         remaps: { receiptNumber: { from: 8, to: '2026-000194' } },
-        notice: { code: 'overpaid_to_credit', credit: { currency: 'SYP', minor: '75000' } },
+        notice: { code: 'overpaid_to_credit', credit: { currency: 'USD', minor: '5050' } },
         created: { receiptId: RECEIPT_8, invoiceId: INVOICE_ID },
       }),
   },
@@ -155,13 +161,19 @@ const MADE: Made[] = [
         created: { receiptId: RECEIPT_10, invoiceId: INVOICE_ID },
       }),
   },
+  {
+    command: pay11,
+    number: 11,
+    answer: (id) =>
+      applied(id, { notice: { code: 'credit_gone', owed: { currency: 'USD', minor: '5000' } } }),
+  },
 ];
 
 /** The store as the device left it: today, and the billing changes made offline in order. */
-async function madeOffline(): Promise<void> {
+async function madeOffline(made: readonly Made[] = MADE): Promise<void> {
   const db = await openStore(KEY);
   await putSnapshot(db, offlineSnapshot());
-  for (const m of MADE) {
+  for (const m of made) {
     const shown =
       m.command.type === 'issue_invoice'
         ? invoice({ id: m.command.commandId, number: null, provisionalNumber: 12, patient })
@@ -174,8 +186,8 @@ async function madeOffline(): Promise<void> {
   db.close();
 }
 
-async function synced(): Promise<CashBench> {
-  await madeOffline();
+async function synced(made?: readonly Made[]): Promise<CashBench> {
+  await madeOffline(made);
   const bench = cashBench(['billing.refund']);
   bench.api.answers['/api/offline/commands'] = (body) => {
     const sent = body as { commands: { commandId: string }[] };
@@ -233,7 +245,7 @@ describe('«بعد المزامنة» with billing results', () => {
     expect(text).toContain('الفاتورة المؤقتة 12 صارت 2026-000192');
     expect(text).toContain('الإيصال المؤقت 7 صار 2026-000193');
     expect(text).toContain('دُفعت مرتين · 1');
-    expect(text).toContain('تعارضات · 1');
+    expect(text).toContain('تعارضات · 2');
     expect(text).toContain('للعلم · 1');
     expect(text).toContain('الجهاز 10:49 · الخادم');
     const page = must(document.querySelector<HTMLElement>('[data-testid="after-sync"]'));
@@ -260,18 +272,33 @@ describe('«بعد المزامنة» with billing results', () => {
   it('says a payment made on two devices became credit and offers its refund', async () => {
     const bench = await synced();
     const row = rowWith('دُفعت من جهازين');
-    expect(row.textContent).toContain('750.00');
+    expect(row.textContent).toContain('50.50');
     expect(row.textContent).toContain('صارت رصيدًا دائنًا للمريض');
+    // The patient also holds a deposit of 200.00: their credit is 250.50, the excess is 50.50.
+    bench.api.answers['/api/billing/refunds/preview'] = () =>
+      json(
+        200,
+        refundPreview({ cap: { base: { currency: 'USD', minor: '25050' }, perCurrency: [] } }),
+      );
     await click(buttonNamed(row, 'استرداد الزيادة'));
-    await until(
-      () => (bench.api.bodies['/api/billing/refunds/preview'] ?? []).length > 0,
-      'the preview',
-    );
-    expect(bench.api.bodies['/api/billing/refunds/preview']?.[0]).toMatchObject({
+    const sent = () => bench.api.bodies['/api/billing/refunds/preview'] ?? [];
+    await until(() => sent().length > 1, 'the excess previewed');
+    expect(sent()[0]).toMatchObject({ patientId: PATIENT_ID, to: 'cash' });
+    expect(sent()[0]).not.toHaveProperty('invoiceId');
+    // Audit BIL-10: it starts at the excess in whole cash units, not at the whole credit.
+    expect(sent().at(-1)).toMatchObject({
       patientId: PATIENT_ID,
       to: 'cash',
+      lines: [{ currency: 'USD', amount: '5000' }],
     });
-    expect(bench.api.bodies['/api/billing/refunds/preview']?.[0]).not.toHaveProperty('invoiceId');
+  });
+
+  it('says the patient’s credit was spent elsewhere, with what is still owed (audit BIL-5)', async () => {
+    await synced();
+    const row = rowWith('الرصيد الدائن صُرف قبله');
+    expect(row.textContent).toContain('حُفظ النقد المقبوض');
+    expect(row.textContent).toContain('بقي على الفاتورة');
+    expect(row.textContent).toContain('50.00');
   });
 
   it('explains a conflict with who and when, and opens «صندوقي»', async () => {
@@ -281,6 +308,124 @@ describe('«بعد المزامنة» with billing results', () => {
     expect(row.textContent).toContain(OTHER_CASHIER);
     await click(buttonNamed(row, 'فتح صندوقي'));
     await until(() => routerOf().state.location.pathname === '/billing/drawer', 'the drawer');
+  });
+
+  it('gives the excess back once: the row goes when the refund is saved, its receipt stays', async () => {
+    // Only the payment made twice is left to review, so its row is the last on the page.
+    const bench = await synced([must(MADE[2])]);
+    await click(buttonNamed(rowWith('الإيصال المؤقت 8 صار'), 'تمّت المراجعة'));
+    await until(() => !billing().textContent.includes('أرقام صارت نهائية'), 'the number reviewed');
+    const credit = { currency: 'USD' as const, minor: '5050' };
+    bench.api.answers['/api/billing/refunds/preview'] = (body) =>
+      json(200, {
+        ...refundPreview({ cap: { base: credit, perCurrency: [] } }),
+        ...((body as { lines?: unknown }).lines ? { drawerShort: [] } : {}),
+      });
+    bench.api.answers['/api/billing/refunds'] = () => json(201, { ...refunded(), invoice: null });
+    await click(buttonNamed(rowWith('دُفعت من جهازين'), 'استرداد الزيادة'));
+    const sent = () => bench.api.bodies['/api/billing/refunds/preview'] ?? [];
+    await until(() => sent().length > 1, 'the excess previewed');
+    await flush(100);
+    const dialog = must(document.querySelector<HTMLElement>('[data-testid="refund-dialog"]'));
+    // Why 50 and not 50.50; and never a reason the cashier did not choose.
+    expect(dialog.textContent).toMatch(/(?<![\d.])0\.50 دولار/);
+    expect(dialog.textContent).not.toContain('خدمة لم تُقدَّم');
+    await click(buttonNamed(dialog, 'استرداد'));
+    await until(() => document.querySelector('[data-testid="refund-saved"]') !== null, 'saved');
+    expect(bench.api.bodies['/api/billing/refunds']?.[0]).toMatchObject({ reasonCode: 'other' });
+    await flush(100);
+    expect(document.querySelector('[data-testid="after-sync-billing"]')).toBeNull();
+    expect(document.querySelector('[data-testid="refund-saved"]')).not.toBeNull();
+    // Also for whoever opens the page again on this device.
+    await closePage();
+    await openPage(bench.api, '/queue/offline');
+    await until(
+      () => document.body.textContent.includes('لا شيء للمراجعة'),
+      'nothing left to review',
+    );
+  });
+
+  it('names the patient, the cash and the day of money the server refused (audit BIL-2)', async () => {
+    const money = (type: Command['type'], extra: Record<string, unknown>, day: string) => ({
+      ...command(type, { sessionId: SESSION_ID, provisionalNumber: 21, ...extra }, '18:30'),
+      deviceTime: at('18:30', day),
+    });
+    const tenders = [
+      { currency: 'SYP', amount: '100000' },
+      { currency: 'USD', amount: '500' },
+    ];
+    const pay = money('pay', { invoiceRefs: [INVOICE_ID], tenders }, '2026-11-24');
+    const refundLines = [{ currency: 'SYP', amount: '40000' }];
+    const refund = money('refund', { invoiceRef: INVOICE_ID, refundLines }, '2026-12-02');
+    const db = await openStore(KEY);
+    await putSnapshot(db, offlineSnapshot());
+    const saved = money('pay', { invoiceRefs: [INVOICE_ID], tenders }, '2026-12-02');
+    for (const c of [pay, refund, saved]) {
+      const billing_ = { invoices: [invoice({ patient })], receipt: null };
+      await enqueue(db, c, { number: '21', billing: billing_ });
+    }
+    db.close();
+    const bench = cashBench();
+    bench.api.answers['/api/offline/commands'] = (body) => {
+      const sent = body as { commands: { commandId: string }[] };
+      const refused = (id: string): CommandResult => ({
+        ...applied(id),
+        outcome: 'rejected',
+        rejected: { code: id === refund.commandId ? 'command_id_taken' : 'too_old' },
+      });
+      return json(200, {
+        serverTime: NOW,
+        results: sent.commands.map((c) =>
+          c.commandId === saved.commandId
+            ? applied(c.commandId, {
+                remaps: { receiptNumber: { from: 21, to: '2026-000196' } },
+                created: { receiptId: RECEIPT_7, invoiceId: INVOICE_ID },
+              })
+            : refused(c.commandId),
+        ),
+      });
+    };
+    await openPage(bench.api, '/queue/offline');
+    const page = () => must(document.querySelector<HTMLElement>('[data-testid="after-sync"]'));
+    const rows = () => [...page().querySelectorAll<HTMLElement>('[role="listitem"]')];
+    await until(() => rows().length === 3, 'the refused rows');
+    const [paid, returned] = rows().map((r) => r.textContent);
+    expect(paid).toContain(`دفعة: ${PATIENT_A}`);
+    expect(paid).toContain('مال غير مسجَّل');
+    // The cash first and what to do about it; why it was refused comes last.
+    expect(paid).toMatch(
+      /قُبض 1,000\.00 ل\.س و5\.00 دولار ولم يدخل في الحسابات\. يلزم تسجيل الدفعة من جديد\..*أقدم من أن يُطبَّق/,
+    );
+    expect(paid).toContain('الجهاز 24/11/2026 18:30');
+    expect(returned).toContain(`استرداد: ${PATIENT_A}`);
+    expect(returned).toContain('400.00');
+    expect(returned).toContain('الجهاز 18:30');
+    // Money that may be saved already: looked for among the invoices, not in the queue.
+    expect(returned).toContain('ربما حُفظ من قبل');
+    expect(returned).toContain('فواتير المريض');
+    expect(returned).not.toContain('مال غير مسجَّل');
+    expect(returned).not.toContain('من جديد');
+
+    // «تمّت مراجعة الكل» leaves the money: nothing else on the device says it was taken.
+    await click(buttonNamed(page(), 'تمّت مراجعة الكل'));
+    await until(() => rows().length === 2, 'the final number reviewed');
+    expect(hasButton(page(), 'تمّت مراجعة الكل')).toBe(false);
+    expect(page().textContent).toContain('سطرًا سطرًا');
+    // Its own tick asks first, with the amount.
+    const ask = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+    await click(buttonNamed(must(rows()[0]), 'تمّت المراجعة'));
+    expect(must(ask()).textContent).toContain('1,000.00');
+    await click(buttonNamed(must(ask()), 'رجوع'));
+    expect(rows()).toHaveLength(2);
+    await click(buttonNamed(must(rows()[0]), 'تمّت المراجعة'));
+    await click(buttonNamed(must(ask()), 'سُجِّل، إزالة السطر'));
+    await until(() => rows().length === 1, 'the money marked');
+    // From the row to the patient's own invoices.
+    await click(buttonNamed(must(rows()[0]), 'فتح الملف'));
+    await until(
+      () => routerOf().state.location.pathname === `/patients/${PATIENT_ID}`,
+      'the patient',
+    );
   });
 
   it('keeps a row until «تمّت المراجعة»', async () => {

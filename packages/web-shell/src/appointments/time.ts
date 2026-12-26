@@ -135,6 +135,13 @@ export function fullDate(date: string): string {
   return `${pad(d)}/${pad(m)}/${String(y)}`;
 }
 
+/** `HH:mm` of an instant of `today`; of another day, with its date before it. */
+export function dayClock(instant: string | number | Date, timeZone: string, today: string): string {
+  const day = dayIn(instant, timeZone);
+  const time = wallClock(instant, timeZone);
+  return day === today ? time : `${fullDate(day)} ${time}`;
+}
+
 /** Part of the day of a wall-clock time: «صباحاً» before 12, «بعد الظهر» before 17, else «مساءً». */
 export function partOfDay(time: string): 'morning' | 'afternoon' | 'evening' {
   const at = minutesOf(time);

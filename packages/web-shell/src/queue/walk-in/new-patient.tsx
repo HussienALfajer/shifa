@@ -2,22 +2,27 @@
 // form (father's name optional) kept as a draft and sent with the walk-in itself (`newPatient`,
 // one transaction). Once the names and the phone are typed, A-03's duplicate check runs; each
 // similar chart is offered first («اختيار هذا الملف»), and a new chart waits until it is chosen
-// or set aside («ليس أيًّا منها»), whose ids the walk-in then acknowledges.
+// or set aside («ليس أيًّا منها»), whose ids the walk-in then acknowledges. The check takes the age
+// too (the full-name rule needs the birth year), and what the server would refuse is said at its
+// field and never sent or queued (audit PAT-02, PAT-04; patients/quick.ts).
 import { Button, Callout, Checkbox, Input, NumberInput, Radio, RadioGroup } from '@shifa/ui';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BookPatient } from '../../appointments/book/book-appointment.tsx';
 import { useAppointmentText } from '../../appointments/text.ts';
+import {
+  type QuickErrors,
+  type QuickFields,
+  quickAge,
+  quickErrors,
+  quickMissing,
+  quickPatient,
+} from '../../patients/quick.ts';
+import { usePatientText } from '../../patients/text.ts';
 import { useQueueText } from '../text.ts';
 import { type Candidate, type NewPatient, useWalkInWrites } from './data.ts';
 
-export interface QuickDraft {
+export interface QuickDraft extends QuickFields {
   id: string;
-  given: string;
-  father: string;
-  family: string;
-  phone: string;
-  sex: 'female' | 'male' | null;
-  age: number | null;
   candidates: Candidate[];
   /** «ليس أيًّا منها»: the similar charts are set aside. */
   ack: boolean;
@@ -40,27 +45,17 @@ const PAUSE_MS = 300;
 const shown = (candidates: Candidate[]) =>
   candidates.flatMap((c) => (c.visible && c.card !== null ? [c.card] : []));
 
-/** What blocks the save: `fields`, `similar`, or null when the draft can be sent. */
-export function draftProblem(draft: QuickDraft): 'fields' | 'similar' | null {
-  const { given, family, phone, sex, age } = draft;
-  if (!given.trim() || !family.trim() || !phone.trim() || sex === null || age === null) {
-    return 'fields';
-  }
-  return shown(draft.candidates).length > 0 && !draft.ack ? 'similar' : null;
+/** What blocks the save (its text), or null when the draft can be sent. */
+export function draftProblem(
+  draft: QuickDraft,
+): 'walkInNeedNew' | 'walkInNeedFix' | 'walkInNeedSimilar' | null {
+  if (quickMissing(draft)) return 'walkInNeedNew';
+  if (Object.keys(quickErrors(draft)).length > 0) return 'walkInNeedFix';
+  return shown(draft.candidates).length > 0 && !draft.ack ? 'walkInNeedSimilar' : null;
 }
 
-export function newPatientOf(draft: QuickDraft): NewPatient {
-  return {
-    id: draft.id,
-    givenName: draft.given.trim(),
-    fatherName: draft.father.trim() === '' ? null : draft.father.trim(),
-    familyName: draft.family.trim(),
-    contactPhone: draft.phone.trim(),
-    sex: draft.sex ?? 'female',
-    age: { value: draft.age ?? 0, unit: 'years' },
-    acknowledgedCandidateIds: draft.ack ? shown(draft.candidates).map((c) => c.id) : [],
-  };
-}
+export const newPatientOf = (draft: QuickDraft): NewPatient =>
+  quickPatient(draft.id, draft, draft.ack ? shown(draft.candidates).map((c) => c.id) : []);
 
 export function QuickWalkInPatient({
   draft,
@@ -73,9 +68,21 @@ export function QuickWalkInPatient({
 }) {
   const text = useAppointmentText();
   const queueText = useQueueText();
+  const patientText = usePatientText();
   const writes = useWalkInWrites();
   const asked = useRef(0);
-  const { given, family, phone } = draft;
+  const { given, father, family, phone, age } = draft;
+  // A field's error shows once it is left, or once the form is complete and only errors block it.
+  const [left, setLeft] = useState<ReadonlySet<keyof QuickErrors>>(new Set());
+  const errors = quickErrors(draft);
+  const complete = !quickMissing(draft);
+  const errorOf = (name: keyof QuickErrors) => {
+    const key = errors[name];
+    return key && (complete || left.has(name)) ? patientText(key) : undefined;
+  };
+  const leave = (name: keyof QuickErrors) => () => {
+    setLeft((names) => new Set([...names, name]));
+  };
   const change = useRef(onChange);
   change.current = onChange;
   const check = useRef(writes.duplicates);
@@ -88,8 +95,10 @@ export function QuickWalkInPatient({
       void check
         .current({
           givenName: given.trim(),
+          ...(father.trim() ? { fatherName: father.trim() } : {}),
           familyName: family.trim(),
           contactPhone: phone.trim(),
+          ...(age === null ? {} : { age: quickAge(age) }),
         })
         .then((candidates) => {
           if (ticket === asked.current) change.current({ candidates, ack: false });
@@ -98,7 +107,7 @@ export function QuickWalkInPatient({
     return () => {
       clearTimeout(timer);
     };
-  }, [given, family, phone]);
+  }, [given, father, family, phone, age]);
 
   const similar = shown(draft.candidates);
   return (
@@ -107,6 +116,8 @@ export function QuickWalkInPatient({
         label={text('givenName')}
         required
         value={draft.given}
+        error={errorOf('given')}
+        onBlur={leave('given')}
         onValueChange={(v) => {
           onChange({ given: v });
         }}
@@ -115,6 +126,8 @@ export function QuickWalkInPatient({
         label={text('familyName')}
         required
         value={draft.family}
+        error={errorOf('family')}
+        onBlur={leave('family')}
         onValueChange={(v) => {
           onChange({ family: v });
         }}
@@ -125,6 +138,8 @@ export function QuickWalkInPatient({
         dir="ltr"
         required
         value={draft.phone}
+        error={errorOf('phone')}
+        onBlur={leave('phone')}
         onValueChange={(v) => {
           onChange({ phone: v });
         }}
@@ -136,6 +151,7 @@ export function QuickWalkInPatient({
         max={120}
         required
         value={draft.age}
+        error={errorOf('age')}
         onValueChange={(v) => {
           onChange({ age: v });
         }}
@@ -156,6 +172,8 @@ export function QuickWalkInPatient({
         label={text('fatherName')}
         hint={text('optional')}
         value={draft.father}
+        error={errorOf('father')}
+        onBlur={leave('father')}
         onValueChange={(v) => {
           onChange({ father: v });
         }}

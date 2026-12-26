@@ -166,6 +166,12 @@ export const CreatePatientRequest = z
     contactPhone: PhoneInput,
     sex: Sex,
     ...identityFields,
+    /**
+     * «تسجيل سريع»: the short form, which shows no custom field. A required field left out is
+     * stored empty, to be completed on the chart later, instead of refusing the registration
+     * (audit PAT-03; recommended, waiting for the owner's decision). Values sent are checked.
+     */
+    quick: z.boolean().optional(),
   })
   .superRefine((input, ctx) => {
     if ((input.birthDate === undefined) === (input.age === undefined)) {

@@ -171,8 +171,15 @@ export interface OfflineStoredResult {
     at: string | null;
     deviceId: string | null;
   } | null;
-  /** `credit` is the over-payment an `overpaid_to_credit` became (base currency, minor units). */
-  notice: { code: string; credit?: { currency: string; minor: string } } | null;
+  /**
+   * Minor units: `credit`, the over-payment an `overpaid_to_credit` became (base currency);
+   * `owed`, what the invoices of a `credit_gone` still owe (the receipt's currency).
+   */
+  notice: {
+    code: string;
+    credit?: { currency: string; minor: string };
+    owed?: { currency: string; minor: string };
+  } | null;
   duplicateOf: string[];
   rejected: { code: string } | null;
   /** A chart this command made (register_patient), for a later walk-in's `patientRef`. */

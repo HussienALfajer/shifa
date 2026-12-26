@@ -27,12 +27,12 @@ All reports
 
 Money reports (owner, accountant)
 8. **«الإيراد والتحصيل»** by doctor, branch, service, day or month. Issued («الإيراد») is invoices by issue date after discounts; an invoice voided counts as minus on the day it was voided. Collected («التحصيل») is receipt allocations by receipt date, minus refunds. Discounts and voids are shown apart.
-9. The page reconciles: money received = collected on invoices + credit and deposits added − credit used − refunds of credit ± rounding. A difference is shown as an error, never hidden.
+9. The page reconciles: money received = collected on invoices + credit and deposits added − credit used − refunds of credit ± rounding and the exchange difference of refunds (A-06 criterion 20). A difference is shown as an error, never hidden.
 10. A receipt's base value is shared among its allocations by what each is worth in the receipt's currency; the shares add up to it exactly.
 11. **«الذمم»**: unpaid balances now, per patient and invoice currency, aged 0–30, 31–60, 61–90 and over 90 days from issue; a planned invoice ages each installment from its due date. The converted total uses each invoice's stored rate. Patients' credit is shown apart and never netted.
 12. **«الأقساط»**: due in the period and overdue, with the phone for calling. Reception sees 11 and 12 for its branches, as it sees balances today, without clinic totals.
 13. **«المصاريف»** by category, branch and currency, with rows and photos. Safe deposits are not expenses.
-14. **«التقريب وفرق الصرف»**: rounding per currency, the fractions of doctors' payouts included (criterion 21); and what the gap between receive and give rates earned on change, at the rates stored on each line.
+14. **«التقريب وفرق الصرف»**: rounding per currency, the fractions of doctors' payouts included (criterion 21); and what the gap between receive and give rates earned on change, at the rates stored on each line, or a rate's move between a payment and its refund, as the refund stored it (`exchange_base_minor`).
 15. **«إغلاقات الصناديق»**: closes in the period per cashier and currency: expected, counted, difference, approver; late offline movements marked. Each opens its Z report.
 
 Doctor statements (BIL-34; OD-08, OD-275)

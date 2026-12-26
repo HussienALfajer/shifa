@@ -19,7 +19,7 @@ import { BillingFrame, type BillingPlace } from '../frame.tsx';
 import { amountText } from '../invoice/view.ts';
 import { useBillingPrint, type ZWidth } from '../print/use-print.tsx';
 import { SESSION_STATE, useBillingText } from '../text.ts';
-import { CurrencyCards } from './cards.tsx';
+import { CurrencyCards, LateNote } from './cards.tsx';
 import { type CashDialog, CashDialogs } from './cash-dialogs.tsx';
 import { CountDialog } from './count-dialog.tsx';
 import { type Session, settleDrawer } from './drawer-data.ts';
@@ -270,6 +270,12 @@ function DrawerBody({ place }: { place: BillingPlace }) {
             <Callout tone="info" title={text('drawerAwaitingTitle')}>
               {text('drawerAwaitingText')}
             </Callout>
+          )}
+          {counted(session) && (
+            <LateNote
+              list={session.perCurrency}
+              words={session.state === 'closed' ? 'lateNoteClosed' : 'lateNoteAwaiting'}
+            />
           )}
           <section aria-labelledby="drawer-cards" className="flex flex-col gap-3">
             <h2 id="drawer-cards" className="m-0 text-heading-sm font-semibold">

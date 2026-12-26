@@ -11135,6 +11135,7 @@ export interface components {
             id: string;
             motherName?: string | null;
             previousFileNumber?: string | null;
+            quick?: boolean;
             relation?: components["schemas"]["PatientRelation"] | null;
             secondPhone?: string | null;
             sex: components["schemas"]["Sex"];
@@ -11723,7 +11724,11 @@ export interface components {
             amount: components["schemas"]["AmountMinor"];
             /** Format: uuid */
             categoryId: string;
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note?: string;
             /** Format: uuid */
             photoFileId?: string;
@@ -11895,7 +11900,11 @@ export interface components {
         };
         FloatAdjustmentRequest: {
             amount: components["schemas"]["SignedAmountMinor"];
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note: string;
         };
         FollowUpAppointment: {
@@ -13402,6 +13411,8 @@ export interface components {
             commands: components["schemas"]["OfflineCommand"][];
             /** Format: uuid */
             deviceId: string;
+            /** Format: date-time */
+            sentAt?: string;
         };
         OfflineCommandsResult: {
             results: components["schemas"]["OfflineCommandResult"][];
@@ -13458,9 +13469,10 @@ export interface components {
         OfflineNotice: {
             code: components["schemas"]["OfflineNoticeCode"];
             credit?: components["schemas"]["Money"];
+            owed?: components["schemas"]["Money"];
         };
         /** @enum {string} */
-        OfflineNoticeCode: "auto_no_show_undone" | "overpaid_to_credit" | "allocated_oldest" | "rate_superseded" | "service_inactive";
+        OfflineNoticeCode: "auto_no_show_undone" | "overpaid_to_credit" | "credit_gone" | "allocated_oldest" | "rate_superseded" | "service_inactive";
         /** @enum {string} */
         OfflineOutcome: "applied" | "replayed" | "conflict" | "rejected";
         OfflinePatient: {
@@ -16536,7 +16548,11 @@ export interface components {
         };
         SafeDepositRequest: {
             amount: components["schemas"]["AmountMinor"];
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note?: string;
         };
         SafetyAllergy: {
@@ -17050,6 +17066,8 @@ export interface components {
             expenses: components["schemas"]["Money"];
             float: components["schemas"]["Money"];
             floatAdjustments: components["schemas"]["Money"];
+            late?: components["schemas"]["SessionLateCash"];
+            lateCounted?: components["schemas"]["SessionLateCash"];
             overThreshold?: boolean;
             refundCount?: number;
             refunds?: components["schemas"]["Money"];
@@ -17094,6 +17112,10 @@ export interface components {
             counted: components["schemas"]["Money"][];
             /** Format: uuid */
             sessionId: string;
+        };
+        SessionLateCash: {
+            given: components["schemas"]["Money"];
+            taken: components["schemas"]["Money"];
         };
         SessionList: {
             sessions: components["schemas"]["SessionSummary"][];

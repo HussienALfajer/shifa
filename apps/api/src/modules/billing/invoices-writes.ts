@@ -36,7 +36,7 @@ export function invalid(path: string, reason: ValidationIssueReason): RequestVal
   return new RequestValidationError([{ path, code: 'custom', reason }]);
 }
 
-export type CommandKind = 'invoice_open' | 'invoice_issue' | 'payment' | 'deposit' | 'refund';
+export type CommandKind = typeof billingCommand.$inferSelect.kind;
 
 /**
  * One command id space (A-06-08, backlog A-06-04b): 409 `command_id_taken` when a queue write or

@@ -9,8 +9,11 @@
 import { Button, EmptyState, RecordList, type RecordListItem } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { wallClock } from '../appointments/time.ts';
+import { dayClock, todayIn, wallClock } from '../appointments/time.ts';
 import { BillingAfterSync } from '../billing/offline/after-sync.tsx';
+import { MoneyAsk } from '../billing/offline/money-ask.tsx';
+import { refusedBilling, shownPatient, unrecordedCash } from '../billing/offline/pending.tsx';
+import { useBillingText } from '../billing/text.ts';
 import {
   changedTickets,
   fileRemapText,
@@ -19,7 +22,7 @@ import {
   type ReviewRow,
   reviewRows,
 } from '../offline/after-sync.ts';
-import { type BillingRow, billingRows } from '../offline/after-sync-billing.ts';
+import { BILLING_COMMANDS, type BillingRow, billingRows } from '../offline/after-sync-billing.ts';
 import type { LocalDay } from '../offline/local-day.ts';
 import { markReviewed, resultsOf, type StoredResult } from '../offline/store.ts';
 import { useOffline } from '../offline/use-offline.tsx';
@@ -99,13 +102,23 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
   const offline = useOffline();
   const local = offline.local;
   const zone = local?.day.timeZone ?? 'UTC';
+  const today = local?.day.date ?? todayIn(zone);
+  const billingText = useBillingText();
   const [printing, setPrinting] = useState<Printing | null>(null);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState(false);
+  const [ask, setAsk] = useState<{
+    row: ReviewRow | BillingRow;
+    moved: string;
+    name: string;
+  } | null>(null);
   const groups = groupsOf(rows);
   const changed = changedTickets(rows).filter((r) => !gone.has(r.key));
 
-  const review = async (list: readonly (ReviewRow | BillingRow)[]) => {
+  const isMoney = (row: ReviewRow | BillingRow) => unrecordedCash(billingText, row) !== null;
+  const plain = [...rows, ...billing].filter((row) => !isMoney(row));
+
+  const mark = async (list: readonly (ReviewRow | BillingRow)[]) => {
     if (!offline.db) return;
     await markReviewed(
       offline.db,
@@ -116,6 +129,12 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
       ]),
     );
     window.dispatchEvent(new Event(REVIEWED));
+  };
+  /** Cash the server did not record is asked about first: nothing else here says it was taken. */
+  const review = async (row: ReviewRow | BillingRow) => {
+    const moved = unrecordedCash(billingText, row);
+    if (moved === null) return mark([row]);
+    setAsk({ row, moved, name: shownPatient(billingText, row.stored) });
   };
 
   /** The server's copies of the rows' tickets; a row no longer waiting is marked. */
@@ -138,8 +157,8 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
 
   const times = (row: ReviewRow) => ({
     text: text('afterTimes', {
-      device: wallClock(row.stored.command.deviceTime, zone),
-      server: wallClock(row.stored.at, zone),
+      device: dayClock(row.stored.command.deviceTime, zone, today),
+      server: dayClock(row.stored.at, zone, today),
     }),
     kind: 'muted' as const,
   });
@@ -147,7 +166,7 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
     {
       icon: 'check' as const,
       label: text('afterReviewed'),
-      onClick: () => void review([row]),
+      onClick: () => void review(row),
     },
   ];
   const openChart = (id: string) => {
@@ -240,14 +259,38 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
     };
   };
 
-  const rejectedItem = (row: Extract<ReviewRow, { kind: 'rejected' }>): RecordListItem => ({
-    id: row.key,
-    title: `${text(COMMAND_WORD[row.stored.command.type])}: ${nameOf(row, local, text)}`,
-    icon: 'warning',
-    details: [{ text: rejectedWords(row, rows, text) }],
-    cells: [times(row)],
-    tools: reviewed(row),
-  });
+  const rejectedItem = (row: Extract<ReviewRow, { kind: 'rejected' }>): RecordListItem => {
+    const money = BILLING_COMMANDS.has(row.stored.command.type)
+      ? refusedBilling(billingText, row.stored, row.code !== 'command_id_taken')
+      : null;
+    const name = money?.name ?? nameOf(row, local, text);
+    const patientId = money?.patientId ?? null;
+    // What to do comes first, why it was refused last; of money maybe saved the words say both.
+    const why = money && row.code === 'command_id_taken' ? [] : [reasonOf(row, rows, text)];
+    return {
+      id: row.key,
+      title: `${text(COMMAND_WORD[row.stored.command.type])}: ${name}`,
+      icon: 'warning',
+      details: [
+        ...(money?.badge ? [{ badge: money.badge, tone: 'warning' as const }] : []),
+        ...[...(money?.lines ?? []), ...why].map((t) => ({ text: t })),
+      ],
+      cells: [times(row)],
+      ...(money
+        ? {
+            action: {
+              label: patientId === null ? billingText('syncOpenBilling') : text('afterOpenChart'),
+              variant: 'secondary' as const,
+              onClick: () => {
+                if (patientId === null) void navigate({ to: '/billing' });
+                else openChart(patientId);
+              },
+            },
+          }
+        : {}),
+      tools: reviewed(row),
+    };
+  };
 
   const duplicateItem = (row: Extract<ReviewRow, { kind: 'duplicate' }>): RecordListItem => {
     const file = row.stored.result.remaps.fileNumber?.to;
@@ -311,12 +354,8 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
             {text('afterReprintAll', { count: changed.length })}
           </Button>
         )}
-        {rows.length + billing.length > 0 && (
-          <Button
-            variant="secondary"
-            startIcon="check"
-            onClick={() => void review([...rows, ...billing])}
-          >
+        {plain.length > 0 && (
+          <Button variant="secondary" startIcon="check" onClick={() => void mark(plain)}>
             {text('afterReviewedAll')}
           </Button>
         )}
@@ -345,6 +384,7 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
             'after-rejected',
             text('groupRejected', { count: groups.rejected.length }),
             groups.rejected.map(rejectedItem),
+            groups.rejected.some(isMoney) ? billingText('syncMoneyFoot') : undefined,
           )}
           {section(
             'after-duplicates',
@@ -357,19 +397,25 @@ export function AfterSync({ rows, billing }: { rows: ReviewRow[]; billing: Billi
             text('groupNotices', { count: groups.notices.length }),
             groups.notices.map(noticeItem),
           )}
-          <BillingAfterSync rows={billing} onReview={review} />
-          {rows.length > 0 && (
-            <p className="m-0 text-caption text-text-muted">{text('afterLine')}</p>
-          )}
         </>
       )}
+      {/* Outside the list: its saved refund stays open after the last row is reviewed. */}
+      <BillingAfterSync rows={billing} onReview={review} onRefunded={(row) => mark([row])} />
+      {rows.length > 0 && <p className="m-0 text-caption text-text-muted">{text('afterLine')}</p>}
+      <MoneyAsk
+        ask={ask}
+        onMark={() => mark(ask === null ? [] : [ask.row])}
+        onClose={() => {
+          setAsk(null);
+        }}
+      />
       {printing && <PrintSheet printing={printing} />}
     </section>
   );
 }
 
 /** `depends_on_failed` names the change it followed (the walk-in's registration). */
-function rejectedWords(
+function reasonOf(
   row: Extract<ReviewRow, { kind: 'rejected' }>,
   rows: readonly ReviewRow[],
   text: QueueText,

@@ -208,7 +208,7 @@ function reconciliationTable({ reconciliation: r }: Report): PaperTable | null {
     ['+ عربون ورصيد أُضيف', r.creditAdded],
     ['− رصيد استُعمل', r.creditUsed],
     ['− رصيد رُدّ إلى أصحابه', r.creditRefunded],
-    ['± فرق التقريب', r.rounding],
+    ['± فرق التقريب والصرف', r.rounding],
     ['ما قُبض من المرضى', r.received],
     // Never hidden (criterion 9).
     ...(r.ok ? [] : [['فرق غير مفسَّر', r.difference] as const]),

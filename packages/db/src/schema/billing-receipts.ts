@@ -96,6 +96,11 @@ export const receipt = pgTable(
     baseCurrency: text('base_currency').$type<BillingCurrency>().notNull(),
     roundingMinor: minor('rounding_minor'),
     roundingBaseMinor: minor('rounding_base_minor'),
+    /**
+     * A refund's exchange difference, base currency: what it used of the money paid less what it
+     * handed over and its rounding, since the rates moved (+ kept, − given beyond it).
+     */
+    exchangeBaseMinor: minor('exchange_base_minor'),
     toCreditMinor: minor('to_credit_minor'),
     commandId: uuid('command_id').notNull(),
     offline: boolean('offline').notNull().default(false),
@@ -165,6 +170,10 @@ export const receipt = pgTable(
     check(
       'receipt_number_check',
       sql`(${t.number} is null) = (${t.numberYear} is null) and (${t.number} is null or ${t.number} > 0) and (${t.provisionalNumber} is null or ${t.provisionalNumber} > 0) and (${t.number} is not null or ${t.provisionalNumber} is not null)`,
+    ),
+    check(
+      'receipt_exchange_check',
+      sql`${t.exchangeBaseMinor} is null or (${t.exchangeBaseMinor} <> 0 and ${t.kind} = 'refund' and ${t.toCreditMinor} is null)`,
     ),
     // At most one rounding line, never zero, and never with a credit (criteria 15, 16).
     check(

@@ -6,7 +6,8 @@
 //   409 `session_already_open`, or `previous_not_closed` with the session's id when it is past its
 //   day); a float per enabled currency of the branch, a currency left out opening at zero;
 // * expenses, safe deposits and float adjustments: movements of the own open session per
-//   currency; taking out more than the drawer holds answers 409 `exceeds_drawer`, never the figure.
+//   currency, once per `commandId`; taking out more than the drawer holds answers 409
+//   `exceeds_drawer`, never the figure.
 // The first cash movement locks the base currency (criterion 3). Every change raises the version
 // and writes the `billing.session` signal; the open writes an audit row (codes and ids only).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -35,7 +36,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { StoredFiles } from '../files/index.ts';
 import { memberOfUser, todayIn } from '../scheduling/index.ts';
 import { attachPhoto } from './expense-photos.ts';
-import { invalid } from './invoices-writes.ts';
+import { invalid, keepCommand, replayOf } from './invoices-writes.ts';
 import {
   activeBranch,
   assertCashier,
@@ -66,7 +67,7 @@ import {
 import { enabledByBranch, lockSetup, nameOfUser } from './settings-store.ts';
 
 interface MovementInput {
-  kind: Exclude<CashMovementKindName, 'sale' | 'refund' | 'doctor_payout'>;
+  kind: Extract<CashMovementKindName, 'expense' | 'safe_deposit' | 'float_adjustment'>;
   currency: Currency;
   /** Signed by the effect on the drawer. */
   amountMinor: bigint;
@@ -204,11 +205,11 @@ export class BillingSessionsService {
         note: body.note ?? null,
       };
     };
-    return this.#move(who, id, input, photo);
+    return this.#move(who, id, { ...body, kind: 'expense' }, input, photo);
   }
 
   async safeDeposit(who: Who, id: string, body: SafeDepositRequest): Promise<Session> {
-    const { session } = await this.#move(who, id, () =>
+    const { session } = await this.#move(who, id, { ...body, kind: 'safe_deposit' }, () =>
       Promise.resolve({
         kind: 'safe_deposit' as const,
         currency: body.currency,
@@ -221,7 +222,7 @@ export class BillingSessionsService {
   }
 
   async floatAdjustment(who: Who, id: string, body: FloatAdjustmentRequest): Promise<Session> {
-    const { session } = await this.#move(who, id, () =>
+    const { session } = await this.#move(who, id, { ...body, kind: 'float_adjustment' }, () =>
       Promise.resolve({
         kind: 'float_adjustment' as const,
         currency: body.currency,
@@ -233,25 +234,33 @@ export class BillingSessionsService {
     return session;
   }
 
-  /** A movement of the own open session, checked against what the drawer holds. */
+  /**
+   * A movement of the own open session, checked against what the drawer holds, or the one its
+   * command already wrote (audit BIL-3), whatever became of the session since.
+   */
   #move(
     who: Who,
     id: string,
+    command: { commandId: string; deviceTime: string; kind: MovementInput['kind'] },
     input: (tx: Tx) => Promise<MovementInput>,
     photo?: { fileId: string; requestId: string },
   ): Promise<SessionExpenseResult> {
     const { scope } = who;
     return this.tenants.run(scope, async (tx) => {
+      // The session is locked first: a repeat sent beside the first waits, then finds its movement.
       const { row, me } = await (await ownSession(tx, who))(id);
+      const { commandId, deviceTime, kind } = command;
+      const held = await replayOf(tx, scope, commandId, kind);
+      if (held !== null) return this.#written(tx, who, me, row, held);
       const zone = await zoneOf(tx, row.branchId);
       if (row.state !== 'open' || sessionPastDay(row, zone, this.clock)) {
         throw new ApiError(409, 'session_not_open');
       }
       const m = await input(tx);
       const expected = await expectedCash(tx, row.id);
-      const held = expected.get(m.currency);
-      if (held === undefined) throw invalid('body.currency', 'currency_off');
-      if (held + m.amountMinor < 0n) throw new ApiError(409, 'exceeds_drawer');
+      const holds = expected.get(m.currency);
+      if (holds === undefined) throw invalid('body.currency', 'currency_off');
+      if (holds + m.amountMinor < 0n) throw new ApiError(409, 'exceeds_drawer');
       const at = this.clock.now();
       const [written] = await tx
         .insert(cashMovement)
@@ -268,6 +277,7 @@ export class BillingSessionsService {
         })
         .returning();
       if (!written) throw new Error('cash movement not written');
+      await keepCommand(tx, scope, { commandId, deviceTime, kind, targetId: written.id });
       // A photo that is not there to take never blocks the expense (A-07 criterion 57).
       const attached =
         photo !== undefined &&
@@ -285,6 +295,21 @@ export class BillingSessionsService {
         ),
       };
     });
+  }
+
+  /** The movement a repeated command wrote, and its session as it is now. */
+  async #written(
+    tx: Tx,
+    who: Who,
+    me: string,
+    row: SessionRow,
+    movementId: string,
+  ): Promise<SessionExpenseResult> {
+    const all = await movementViews(tx, row.id, modeFor(who, me, row));
+    const movement = all.find((m) => m.id === movementId);
+    // Written in another session of theirs: another write's id.
+    if (!movement) throw new ApiError(409, 'command_id_taken');
+    return { session: await this.#view(tx, who, me, row), movement };
   }
 
   #view(tx: Tx, who: Who, me: string | null, row: SessionRow): Promise<Session> {

@@ -19,20 +19,24 @@ export function dayCardOf(
   sessions: readonly Session[],
 ): CardView {
   const allClosed = c.closedCount === c.sessionCount;
-  const awaitingAbove = sessions.some(
-    (s) =>
-      s.state === 'awaiting_approval' &&
-      s.perCurrency.some((p) => p.currency === c.currency && p.overThreshold === true),
-  );
-  // A count awaiting approval is counted (`closedCount`) but not closed: it says so first.
-  const badge: CardView['badge'] = awaitingAbove
+  const awaiting = sessions
+    .filter((s) => s.state === 'awaiting_approval')
+    .flatMap((s) => s.perCurrency.filter((p) => p.currency === c.currency));
+  // A count awaiting approval is counted (`closedCount`) but not closed: it says so first, for a
+  // difference above the threshold or for cash the sync brought after a count.
+  const badge: CardView['badge'] = awaiting.some((p) => p.overThreshold === true)
     ? { tone: 'warning', label: text('sessionsDayAwaiting') }
-    : allClosed
-      ? { tone: 'success', label: text('sessionsDayAllClosed') }
-      : {
-          tone: 'neutral',
-          label: text('sessionsDayClosed', { closed: c.closedCount, count: c.sessionCount }),
-        };
+    : awaiting.some((p) => (p.late ?? p.lateCounted) !== undefined)
+      ? { tone: 'warning', label: text('sessionAwaiting') }
+      : // Only an earlier session's late cash is shown: nothing of this day to close.
+        c.sessionCount === 0
+        ? null
+        : allClosed
+          ? { tone: 'success', label: text('sessionsDayAllClosed') }
+          : {
+              tone: 'neutral',
+              label: text('sessionsDayClosed', { closed: c.closedCount, count: c.sessionCount }),
+            };
   return {
     currency: c.currency,
     name: text(CURRENCY_NAME[c.currency]),
@@ -64,29 +68,66 @@ export const isCounted = (s: Session) => s.state === 'awaiting_approval' || s.st
 /** Who, by name; a former member without a name stays readable. */
 export const cashierOf = (text: BillingText, s: Session) => s.member.name ?? text('sessionsNoName');
 
-/** When it was open: «08:32 حتى 17:40», «منذ 13:00», or the day it was left open. */
-export function hoursOf(text: BillingText, s: Session, zone: string, today: string): string {
+/** The day shown (`viewed`) and the branch's today, to say the day of an earlier session. */
+export interface Days {
+  zone: string;
+  today: string;
+  viewed: string;
+}
+
+/** When it was open: «08:32 حتى 17:40» (with its day in another day's list), «منذ 13:00». */
+export function hoursOf(text: BillingText, s: Session, { zone, today, viewed }: Days): string {
   const from = timeIn(s.openedAt, zone);
   const end = s.closedAt ?? s.countedAt;
-  if (isCounted(s) && end !== null) return text('sessionsHours', { from, to: timeIn(end, zone) });
+  if (isCounted(s) && end !== null) {
+    const to = timeIn(end, zone);
+    return s.branchDay === viewed
+      ? text('sessionsHours', { from, to })
+      : text('sessionsHoursDay', { date: shortDate(s.branchDay, today), from, to });
+  }
   if (s.state === 'not_closed') {
     return text('sessionsSinceDay', { date: shortDate(s.branchDay, today), time: from });
   }
   return text('sessionsSince', { time: from });
 }
 
-/** The second line: the device, the hours and the state. */
-export function detailsOf(
-  text: BillingText,
-  s: Session,
-  zone: string,
-  today: string,
-): RecordListDetail[] {
+/**
+ * «قُبض 1,500.00 ل.س · أُعيد 200.00 ل.س»: what the sync brought after the count (`late`), or after
+ * an earlier one and so inside this one (`lateCounted`); null without any.
+ */
+function lateIn(text: BillingText, s: Session, part: 'late' | 'lateCounted'): string | null {
+  const moves = s.perCurrency.flatMap(({ [part]: late }) =>
+    late === undefined
+      ? []
+      : [
+          ...(isEven(late.taken)
+            ? []
+            : [text('syncPaid', { amount: amountText(text, late.taken) })]),
+          ...(isEven(late.given)
+            ? []
+            : [text('syncReturned', { amount: amountText(text, late.given) })]),
+        ],
+  );
+  if (moves.length === 0) return null;
+  return text(part === 'late' ? 'sessionsLate' : 'sessionsLateIn', { moves: moves.join(' · ') });
+}
+
+/** The second line: the device, the hours, the state, and cash the sync brought after a count. */
+export function detailsOf(text: BillingText, s: Session, days: Days): RecordListDetail[] {
+  const late = [lateIn(text, s, 'lateCounted'), lateIn(text, s, 'late')];
   return [
     ...(s.deviceLabel === null ? [] : [{ text: s.deviceLabel }]),
-    { text: hoursOf(text, s, zone, today) },
+    { text: hoursOf(text, s, days) },
     { badge: text(SESSION_STATE[s.state]), tone: STATE_TONE[s.state] },
+    ...late.flatMap((line) => (line === null ? [] : [{ text: line }])),
   ];
+}
+
+/** Its receipts; with none but a late one beside the count, «لا إيصالات» alone would deny that one. */
+export function receiptsOf(text: BillingText, s: Session): string {
+  return s.receiptCount === 0 && s.perCurrency.some((c) => c.late !== undefined)
+    ? text('sessionsNoneBefore')
+    : text('sessionsReceipts', { count: s.receiptCount });
 }
 
 /** The result per currency once counted, or the expected balance now. */

@@ -26,6 +26,7 @@ class CreatePatientRequest {
     this.fields,
     this.motherName,
     this.previousFileNumber,
+    this.quick,
     this.relation,
     this.secondPhone,
     this.treatingDoctorIds,
@@ -53,6 +54,8 @@ class CreatePatientRequest {
   final String? motherName;
   @JsonKey(includeIfNull: false)
   final String? previousFileNumber;
+  @JsonKey(includeIfNull: false)
+  final bool? quick;
   @JsonKey(includeIfNull: false)
   final PatientRelation? relation;
   @JsonKey(includeIfNull: false)

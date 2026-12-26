@@ -103,6 +103,8 @@ export type QueueResult<T> =
       call: QueueCall | null;
       entryStatus: EntryStatus | null;
       reasons: string[];
+      /** The similar charts of a 409 `possible_duplicate` (a walk-in's new chart). */
+      candidates: Schemas['DuplicateCandidate'][];
     }
   /**
    * `network`: nothing came back in time, or a 502, 503 or 504 (the server is not there: offline,
@@ -136,6 +138,7 @@ export async function queueResult<T>(send: () => Promise<Answer<T>>): Promise<Qu
     call: error.call ?? null,
     entryStatus: error.status ?? null,
     reasons: (error.details ?? []).flatMap((d) => (d.reason ? [d.reason] : [])),
+    candidates: error.candidates ?? [],
   };
 }
 

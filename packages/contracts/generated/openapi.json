@@ -10715,6 +10715,9 @@
               }
             ]
           },
+          "quick": {
+            "type": "boolean"
+          },
           "relation": {
             "anyOf": [
               {
@@ -13807,8 +13810,18 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
           },
           "note": {
             "maxLength": 200,
@@ -13822,6 +13835,8 @@
           }
         },
         "required": [
+          "commandId",
+          "deviceTime",
           "currency",
           "amount",
           "categoryId"
@@ -14624,8 +14639,18 @@
           "amount": {
             "$ref": "#/components/schemas/SignedAmountMinor"
           },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
           },
           "note": {
             "maxLength": 200,
@@ -14634,6 +14659,8 @@
           }
         },
         "required": [
+          "commandId",
+          "deviceTime",
           "currency",
           "amount",
           "note"
@@ -22107,6 +22134,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
           }
         },
         "required": [
@@ -22353,6 +22385,9 @@
           },
           "credit": {
             "$ref": "#/components/schemas/Money"
+          },
+          "owed": {
+            "$ref": "#/components/schemas/Money"
           }
         },
         "required": [
@@ -22364,6 +22399,7 @@
         "enum": [
           "auto_no_show_undone",
           "overpaid_to_credit",
+          "credit_gone",
           "allocated_oldest",
           "rate_superseded",
           "service_inactive"
@@ -37670,8 +37706,18 @@
           "amount": {
             "$ref": "#/components/schemas/AmountMinor"
           },
+          "commandId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
           "currency": {
             "$ref": "#/components/schemas/BillingCurrency"
+          },
+          "deviceTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
           },
           "note": {
             "maxLength": 200,
@@ -37680,6 +37726,8 @@
           }
         },
         "required": [
+          "commandId",
+          "deviceTime",
           "currency",
           "amount"
         ],
@@ -40360,6 +40408,12 @@
           "floatAdjustments": {
             "$ref": "#/components/schemas/Money"
           },
+          "late": {
+            "$ref": "#/components/schemas/SessionLateCash"
+          },
+          "lateCounted": {
+            "$ref": "#/components/schemas/SessionLateCash"
+          },
           "overThreshold": {
             "type": "boolean"
           },
@@ -40548,6 +40602,21 @@
           "sessionId",
           "at",
           "counted"
+        ],
+        "type": "object"
+      },
+      "SessionLateCash": {
+        "properties": {
+          "given": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "taken": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "taken",
+          "given"
         ],
         "type": "object"
       },

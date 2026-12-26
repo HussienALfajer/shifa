@@ -198,6 +198,16 @@ describe('receipt checks', () => {
     );
   });
 
+  it('keeps a signed exchange difference of a cash refund only, never zero', async () => {
+    const back = { kind: 'refund', reasonCode: 'patient_request' } as const;
+    expect(await refusal(another({ exchangeBaseMinor: 5n }))).toBe('23514');
+    expect(await refusal(another({ ...back, exchangeBaseMinor: 0n }))).toBe('23514');
+    expect(await refusal(another({ ...back, exchangeBaseMinor: 5n, toCreditMinor: 3n }))).toBe(
+      '23514',
+    );
+    expect(await refusal(another({ ...back, exchangeBaseMinor: -5n }))).toBe(undefined);
+  });
+
   it('numbers receipts once per clinic and year and takes a command id once', async () => {
     expect(await refusal(another({ number: 1 }))).toBe('23505');
     expect(

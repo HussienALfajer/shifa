@@ -10,6 +10,8 @@ enum OfflineNoticeCode {
   autoNoShowUndone('auto_no_show_undone'),
   @JsonValue('overpaid_to_credit')
   overpaidToCredit('overpaid_to_credit'),
+  @JsonValue('credit_gone')
+  creditGone('credit_gone'),
   @JsonValue('allocated_oldest')
   allocatedOldest('allocated_oldest'),
   @JsonValue('rate_superseded')

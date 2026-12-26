@@ -3,7 +3,8 @@
 // * `count`: the own session's count per currency, by amount or by notes, every currency of the
 //   session once (400 `count_currency`, `note_value`); the expected balance, the difference and
 //   the threshold are frozen with it; the session closes, or awaits approval when a currency's
-//   difference is above the threshold (never netted across currencies). The same `commandId`
+//   difference is above the threshold (never netted across currencies) or the count includes cash
+//   the offline sync brought after an earlier one, whatever the difference. The same `commandId`
 //   answers the same; another count of a counted session is 409 `already_counted`. A session past
 //   its day («لم يُغلق») counts too: that is how it closes.
 // * `approve` and `recount`: `billing.cash.approve` in the branch, never on one's own session
@@ -21,6 +22,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { invalid } from './invoices-writes.ts';
 import { approvedSession, ownSession, viewFor, type Who } from './session-access.ts';
 import { isOverThreshold, NoteValueError, notesTotal, thresholdMinor } from './session-rules.ts';
+import { lateOf } from './sessions-late.ts';
 import { expectedIn, factsOf } from './sessions-store.ts';
 import { auditSession, saveSession } from './sessions-writes.ts';
 import { billingValues } from './settings-store.ts';
@@ -107,7 +109,10 @@ export class BillingSessionCloseService {
           );
       }
       const at = this.clock.now();
-      const state = over.length > 0 ? 'awaiting_approval' : 'closed';
+      // Late cash changes what the drawer should hold after the cashier saw a first count: a
+      // second count that includes it never closes unseen (security review S3).
+      const late = (await lateOf(tx, [row.id])).has(row.id);
+      const state = over.length > 0 || late ? 'awaiting_approval' : 'closed';
       const saved = await saveSession(tx, row, at, {
         state,
         countedAt: at,
@@ -119,7 +124,7 @@ export class BillingSessionCloseService {
         requestId,
         sessionId: row.id,
         event: 'billing.session_closed',
-        data: { state, over },
+        data: { state, over, ...(late ? { late } : {}) },
       });
       return viewFor(tx, who, me, saved, this.clock);
     });

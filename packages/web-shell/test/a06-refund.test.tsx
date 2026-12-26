@@ -56,6 +56,16 @@ describe('a refund to cash (refundFull, refundPart)', () => {
     expect(refund().textContent).toContain('15.30');
   });
 
+  it('names a payment of this device that has no number yet by its time', async () => {
+    const inv = paidInvoice();
+    const [paid] = inv.payments;
+    await openRefund(
+      accountApi('accountant', { ...inv, payments: [{ ...must(paid), number: null }] }),
+    );
+    expect(refund().textContent).toContain('قُبض دون اتصال 10:40');
+    expect(refund().textContent).not.toContain('قُبض في إيصال');
+  });
+
   it('sends the reason, the invoice and a command id; untouched lines are the whole refund', async () => {
     const api = await openRefund();
     await click(buttonNamed(refund(), 'استرداد'));

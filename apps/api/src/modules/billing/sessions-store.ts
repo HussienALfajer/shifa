@@ -24,11 +24,12 @@ import {
   type Tx,
 } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { and, asc, count, desc, eq, inArray, ne, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNull, lte, ne, or, sum } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { photosOf } from './expense-photos.ts';
 import { receiptNumber } from './receipts-store.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
+import { type LateCash, lateOf, type SessionLate } from './sessions-late.ts';
 
 export type SessionRow = typeof cashSession.$inferSelect;
 export type CurrencyRow = typeof cashSessionCurrency.$inferSelect;
@@ -148,6 +149,18 @@ export interface SessionFacts {
   nonCash: bigint;
 }
 
+/**
+ * The rows a session's figures hold (joined to it): a late one (A-06-08, OD-208) stays outside the
+ * count it came after, where the day shows it apart, and is inside once the session is counted
+ * again: its cash was in the drawer (audit BIL-9).
+ */
+const inCount = (rows: typeof cashMovement | typeof receipt) =>
+  or(
+    eq(rows.late, false),
+    isNull(cashSession.countedAt),
+    lte(rows.createdAt, cashSession.countedAt),
+  );
+
 /** Each session's currencies and movement sums. */
 export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<string, SessionFacts>> {
   const out = new Map<string, SessionFacts>();
@@ -173,8 +186,8 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
       n: count(),
     })
     .from(cashMovement)
-    // Late rows (A-06-08, OD-208) stay outside the session's figures: the day shows them apart.
-    .where(and(inArray(cashMovement.sessionId, [...ids]), eq(cashMovement.late, false)))
+    .innerJoin(cashSession, eq(cashSession.id, cashMovement.sessionId))
+    .where(and(inArray(cashMovement.sessionId, [...ids]), inCount(cashMovement)))
     .groupBy(
       cashMovement.sessionId,
       cashMovement.currency,
@@ -195,8 +208,8 @@ export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<strin
       rounding: sum(receipt.roundingBaseMinor),
     })
     .from(receipt)
-    // A late receipt (A-06-08) is outside the session's count, as its movements are.
-    .where(and(inArray(receipt.sessionId, [...ids]), eq(receipt.late, false)))
+    .innerJoin(cashSession, eq(cashSession.id, receipt.sessionId))
+    .where(and(inArray(receipt.sessionId, [...ids]), inCount(receipt)))
     .groupBy(receipt.sessionId);
   for (const r of receipts) {
     if (r.sessionId === null) continue;
@@ -291,6 +304,10 @@ export async function sessionViews(
     tx,
     rows.map((r) => r.id),
   );
+  const late = await lateOf(
+    tx,
+    rows.map((r) => r.id),
+  );
   const names = await namesOf(
     tx,
     rows.map((r) => r.memberId),
@@ -321,7 +338,10 @@ export async function sessionViews(
       countedAt: row.countedAt?.toISOString() ?? null,
       state: stateOf(row, zones.get(row.branchId) ?? 'Asia/Damascus', ctx.clock),
       perCurrency: f.currencies.map((c) =>
-        currencyView(c, f.totals.get(c.currency) ?? zero(), expected.get(c.currency) ?? 0n, full),
+        currencyView(c, f.totals.get(c.currency) ?? zero(), expected.get(c.currency) ?? 0n, {
+          full,
+          late: late.get(row.id)?.get(c.currency),
+        }),
       ),
       ...(full ? { nonCash: money('SYP', f.nonCash) } : {}),
       roundingTotal: money(ctx.base, f.rounding),
@@ -340,9 +360,15 @@ export async function sessionViews(
   });
 }
 
-function currencyView(c: CurrencyRow, t: Totals, live: bigint, full: boolean): SessionCurrency {
+function currencyView(
+  c: CurrencyRow,
+  t: Totals,
+  live: bigint,
+  { full, late }: { full: boolean; late: SessionLate | undefined },
+): SessionCurrency {
   const cur = c.currency;
   const counted = c.countedMinor;
+  const lateView = (l: LateCash) => ({ taken: money(cur, l.taken), given: money(cur, l.given) });
   return {
     currency: cur,
     float: money(cur, c.floatMinor),
@@ -361,6 +387,8 @@ function currencyView(c: CurrencyRow, t: Totals, live: bigint, full: boolean): S
           overThreshold: c.overThreshold ?? false,
         }
       : {}),
+    ...(full && late?.after ? { late: lateView(late.after) } : {}),
+    ...(full && late?.counted ? { lateCounted: lateView(late.counted) } : {}),
   };
 }
 

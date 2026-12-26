@@ -202,7 +202,10 @@ export const movementOf = (
   kind: 'expenses' | 'safe-deposits' | 'float-adjustments',
   body: Record<string, unknown>,
   cookie: string,
-) => post(w.world.app, `/billing/sessions/${id}/${kind}`, body, cookie);
+) => {
+  const command = { commandId: randomUUID(), deviceTime: new Date().toISOString() };
+  return post(w.world.app, `/billing/sessions/${id}/${kind}`, { ...command, ...body }, cookie);
+};
 
 /** A count by amount of each currency (minor units). */
 export const amounts = (syp: string, tr: string, usd: string) => [

@@ -8,10 +8,11 @@ import { chooseOption } from './a04-book-support.tsx';
 import {
   awaiting,
   BLIND_MOVES,
-  CATEGORIES,
+  COMMAND,
   COUNTED,
   closed,
   DRAWER,
+  drawerApi,
   FULL_MOVES,
   mine,
   SESSION_ID,
@@ -26,7 +27,6 @@ import {
   buttonNamed,
   CASHIER,
   closePage,
-  context,
   DOCTOR,
   hasButton,
   must,
@@ -39,20 +39,6 @@ import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
 afterEach(closePage);
-
-function drawerApi(answer = mine(), role: 'receptionist' | 'owner' = 'receptionist') {
-  const api = billingApi(role);
-  api.answers['/api/billing/sessions/mine'] = () => json(200, answer);
-  api.answers['/api/billing/context'] = (_b, url) =>
-    json(
-      200,
-      context(url.searchParams.get('branchId') ?? SHAHBA, {
-        expenseCategories: CATEGORIES,
-        session: answer.session ? { id: answer.session.id, state: 'open' } : null,
-      }),
-    );
-  return api;
-}
 
 const cards = (root: ParentNode) => [
   ...root.querySelectorAll<HTMLElement>('[data-slot="drawer-card"]'),
@@ -165,7 +151,7 @@ describe('open, blind before the count (OD-197)', () => {
     await click(buttonNamed(dlg, 'حفظ المصروف'));
     await flush(60);
     expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/expenses`)).toEqual([
-      { currency: 'SYP', amount: '150000', categoryId: STATIONERY, note: 'ورق طابعة' },
+      { ...COMMAND, currency: 'SYP', amount: '150000', categoryId: STATIONERY, note: 'ورق طابعة' },
     ]);
     expect(root.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -193,8 +179,8 @@ describe('open, blind before the count (OD-197)', () => {
     await click(buttonNamed(dialog(), 'حفظ الإيداع'));
     await flush(60);
     expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/safe-deposits`)).toEqual([
-      { currency: 'SYP', amount: '1000000' },
-      { currency: 'USD', amount: '20000' },
+      { ...COMMAND, currency: 'SYP', amount: '1000000' },
+      { ...COMMAND, currency: 'USD', amount: '20000' },
     ]);
   });
 
@@ -217,9 +203,9 @@ describe('open, blind before the count (OD-197)', () => {
     await click(buttonNamed(dialog(), 'حفظ الإيداع'));
     await flush(60);
     expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/safe-deposits`)).toEqual([
-      { currency: 'SYP', amount: '1000000' },
-      { currency: 'USD', amount: '20000' },
-      { currency: 'USD', amount: '10000' },
+      { ...COMMAND, currency: 'SYP', amount: '1000000' },
+      { ...COMMAND, currency: 'USD', amount: '20000' },
+      { ...COMMAND, currency: 'USD', amount: '10000' },
     ]);
   });
 
@@ -236,7 +222,7 @@ describe('open, blind before the count (OD-197)', () => {
     await click(buttonNamed(dialog(), 'حفظ التعديل'));
     await flush(60);
     expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/float-adjustments`)).toEqual([
-      { currency: 'SYP', amount: '-200000', note: 'فكّة إلى الخزنة' },
+      { ...COMMAND, currency: 'SYP', amount: '-200000', note: 'فكّة إلى الخزنة' },
     ]);
   });
 });
@@ -344,6 +330,38 @@ describe('the blind count (criterion 24; improvement 16)', () => {
     ).map((b) => b.commandId);
     expect(ids[0]).toBe(ids[1]);
     expect(one('[data-kind="already_counted"]').textContent).toContain('العدّ محفوظ');
+  });
+});
+
+describe('a second count with cash from the sync', () => {
+  it('says it went to accounts though every difference is within the limit', async () => {
+    const even = awaiting();
+    const late = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '0' },
+    };
+    even.perCurrency = even.perCurrency.map((c) => ({
+      ...c,
+      overThreshold: false,
+      ...(c.currency === 'SYP' ? { lateCounted: late } : {}),
+    }));
+    const api = drawerApi();
+    api.answers[`/api/billing/sessions/${SESSION_ID}/count`] = () => json(200, even);
+    const root = await openPage(api, DRAWER);
+    await click(buttonNamed(root, 'إغلاق الصندوق'));
+    await type(field(dialog(), 'ليرة سورية جديدة'), '6980');
+    await type(field(dialog(), 'ليرة تركية'), '2180');
+    await type(field(dialog(), 'دولار أمريكي'), '70');
+    await click(buttonNamed(dialog(), 'حفظ العدّ'));
+    await flush(60);
+    const result = dialog();
+    expect(result.textContent).toContain('نقد متأخر، ضمن العدّ:أُرسل');
+    expect(result.textContent).toContain('أُرسل الإغلاق لموافقة المحاسبة');
+    expect(result.textContent).not.toContain('أُغلق الصندوق');
+    // In this count already: said as part of what is expected, not as something to add to it.
+    expect(result.textContent).toContain('نقد متأخر، ضمن العدّ: قُبض1,500.00');
+    expect(result.textContent).not.toContain('خارج العدّ');
+    expect(result.textContent).not.toContain('ضمن العدّ: أُعيد');
   });
 });
 

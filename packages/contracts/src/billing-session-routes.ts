@@ -6,7 +6,8 @@
 //   open session per member and branch (409 `session_already_open`; 409 `previous_not_closed`
 //   with `sessionId` when the open one is past its branch day).
 // * `POST /billing/sessions/:id/expenses`, `…/safe-deposits`, `…/float-adjustments` (own open
-//   session): 409 `session_not_open`; 409 `exceeds_drawer` without the figure.
+//   session): `commandId` is the idempotency key; 409 `session_not_open`; 409 `exceeds_drawer`
+//   without the figure.
 // * `POST /billing/sessions/:id/count` (own): the blind count by amount or by notes, frozen once
 //   saved (409 `already_counted`); `closed`, or `awaiting_approval` when a currency's difference is
 //   above the threshold.
@@ -46,6 +47,12 @@ const realDate = (day: string): boolean => {
 /** A positive amount in minor units. */
 const positive = AmountMinor.refine((s) => s !== '0');
 
+/**
+ * The idempotency key of a drawer movement: a retry after a lost answer sends the same one, and the
+ * movement already written is answered (409 `command_id_taken` for another write's).
+ */
+const command = { commandId: z.uuid(), deviceTime: z.iso.datetime() };
+
 /** A currency's opening float in minor units (a currency left out opens at zero). */
 export const SessionFloatInput = z
   .strictObject({ currency: BillingCurrency, minor: AmountMinor })
@@ -58,6 +65,7 @@ export type OpenSessionRequest = z.infer<typeof OpenSessionRequest>;
 
 export const ExpenseRequest = z
   .strictObject({
+    ...command,
     currency: BillingCurrency,
     amount: positive,
     categoryId: z.uuid(),
@@ -78,13 +86,14 @@ export const ExpensePhotoRequest = z
 export type ExpensePhotoRequest = z.infer<typeof ExpensePhotoRequest>;
 
 export const SafeDepositRequest = z
-  .strictObject({ currency: BillingCurrency, amount: positive, note: note.optional() })
+  .strictObject({ ...command, currency: BillingCurrency, amount: positive, note: note.optional() })
   .meta({ id: 'SafeDepositRequest' });
 export type SafeDepositRequest = z.infer<typeof SafeDepositRequest>;
 
 /** A float adjustment: minor units added (positive) or taken out (negative), never zero. */
 export const FloatAdjustmentRequest = z
   .strictObject({
+    ...command,
     currency: BillingCurrency,
     amount: z
       .string()

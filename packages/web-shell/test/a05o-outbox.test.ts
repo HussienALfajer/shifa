@@ -91,6 +91,15 @@ describe('the upload', () => {
     expect(results[0]?.result.outcome).toBe('applied');
   });
 
+  it('says what this device’s clock shows as it sends (audit SCH-02)', async () => {
+    await fill(1);
+    const before = Date.now();
+    await upload(api(), db, options);
+    const sentAt = Date.parse((sent()[0] as Sent & { sentAt: string }).sentAt);
+    expect(sentAt).toBeGreaterThanOrEqual(before);
+    expect(sentAt).toBeLessThanOrEqual(Date.now());
+  });
+
   it('reports its progress, «3 من 7»', async () => {
     await fill(7);
     const progress: [number, number][] = [];

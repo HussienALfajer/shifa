@@ -13,6 +13,7 @@ class OfflineCommandsRequest {
   const OfflineCommandsRequest({
     required this.commands,
     required this.deviceId,
+    this.sentAt,
   });
 
   factory OfflineCommandsRequest.fromJson(Map<String, Object?> json) =>
@@ -20,6 +21,8 @@ class OfflineCommandsRequest {
 
   final List<OfflineCommand> commands;
   final String deviceId;
+  @JsonKey(includeIfNull: false)
+  final DateTime? sentAt;
 
   Map<String, Object?> toJson() => _$OfflineCommandsRequestToJson(this);
 }

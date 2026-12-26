@@ -5,7 +5,10 @@
 // own transaction:
 // 1. the device's row locked (two uploads of one device run one after the other);
 // 2. a result stored for its id answers again (`applied` → `replayed`; a conflict stays one);
-// 3. a device time older than 36 h is `rejected` `too_old`; a later one counts as the server's;
+// 3. its device time by the server's clock (`sentAt`) decides its day; a queue change of a day
+//    that is over is the conflict `not_today`, money or a chart past its limit is `rejected`
+//    `too_old` (offline-age.ts); a payload its type's schema refuses is `rejected`
+//    `validation_failed` (audit PAT-02);
 // 4. a savepoint, its online twin's core with the command's id and device time; the result row in
 //    the same transaction as the move. A 409 of the core rolls back to the savepoint and stores
 //    the conflict with who made the change that won (ids, named when answered); 400/403/404
@@ -15,16 +18,19 @@
 //    backlog A-05-09 N5: one bad command never blocks the device's outbox).
 // An id an online write kept first (its answer lost, then queued offline) answers `replayed`.
 // One audit row per upload: `queue.offline_synced` with the device and counts only, written even
-// when the upload stops (for the commands it applied).
+// when the upload stops (for the commands it applied); and one per billing command that saved
+// nothing, with its code and cash (`billing.offline_refused`).
 import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   OFFLINE_COMMAND_RULES,
   type OfflineCommand,
-  type OfflineCommandsRequest,
+  type OfflineCommandEnvelope,
   type OfflineCommandsResult,
   OfflineConflictCode,
   type OfflineOutcome,
   type OfflineRejectedCode,
+  type OfflineUpload,
+  readOfflinePayload,
 } from '@shifa/contracts';
 import { auditEvent, type OfflineStoredResult, type Tx } from '@shifa/db';
 import { TenantDb } from '../../access/index.ts';
@@ -37,11 +43,12 @@ import {
   isUnavailable,
 } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
-import { heldBillingCommand, OfflineRejection } from '../billing/index.ts';
+import { auditRefused, heldBillingCommand, OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
 import { callById, lastCalls } from './call-store.ts';
-import { boundedDeviceTime, OfflineApply, targetOf } from './offline-apply.ts';
+import { clockOffset, correctedTime, dayOf } from './offline-age.ts';
+import { OfflineApply, targetOf } from './offline-apply.ts';
 import { DependsOnFailed } from './offline-registration.ts';
 import {
   answerResults,
@@ -138,11 +145,7 @@ export class OfflineCommandsService {
     @Inject(OfflineApply) private readonly apply: OfflineApply,
   ) {}
 
-  async upload(
-    who: Who,
-    body: OfflineCommandsRequest,
-    requestId: string,
-  ): Promise<OfflineCommandsResult> {
+  async upload(who: Who, body: OfflineUpload, requestId: string): Promise<OfflineCommandsResult> {
     if (body.commands.length > OFFLINE_COMMAND_RULES.maxBatch) {
       throw new ApiError(413, 'batch_too_large');
     }
@@ -153,12 +156,22 @@ export class OfflineCommandsService {
     });
     const answered: { row: StoredRow; again: boolean }[] = [];
     let stopped = true;
+    const received = this.clock.now();
+    const offset = clockOffset(body.sentAt, received);
     try {
-      for (const command of body.commands) {
+      for (const sent of body.commands) {
+        const deviceTime = correctedTime(sent.deviceTime, offset, received);
+        const command = { ...sent, deviceTime };
         answered.push(
-          await this.tenants.run(who.scope, (tx) =>
-            this.#one(tx, who, body.deviceId, command, requestId),
-          ),
+          await this.tenants.run(who.scope, async (tx) => {
+            const answer = await this.#one(tx, who, body.deviceId, command, requestId);
+            const { outcome, result } = answer.row;
+            if (!answer.again) {
+              const { deviceId } = body;
+              await auditRefused(tx, who.scope, { requestId, deviceId, command, outcome, result });
+            }
+            return answer;
+          }),
         );
       }
       stopped = false;
@@ -215,12 +228,12 @@ export class OfflineCommandsService {
     tx: Tx,
     who: Who,
     deviceId: string,
-    command: OfflineCommand,
+    envelope: OfflineCommandEnvelope,
     requestId: string,
   ): Promise<{ row: StoredRow; again: boolean }> {
     if (!(await lockDevice(tx, deviceId))) throw new ApiError(403, 'device_mismatch');
     const userId = who.scope.userId;
-    const stored = await storedResult(tx, command.commandId);
+    const stored = await storedResult(tx, envelope.commandId);
     if (stored) {
       // Another member's or device's id is never answered with its result.
       if (stored.userId !== userId || stored.deviceId !== deviceId) {
@@ -234,15 +247,24 @@ export class OfflineCommandsService {
         tenantId: who.scope.tenantId,
         deviceId,
         userId,
-        command,
+        command: envelope,
         outcome,
         result,
       }).then((row) => ({ row, again: false }));
     const now = this.clock.now();
-    const dayAt = boundedDeviceTime(command.deviceTime, now);
+    const dayAt = dayOf(envelope.type, envelope.deviceTime, now);
     if (dayAt === 'too_old') {
       return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'too_old' } });
     }
+    if (dayAt === 'not_today') {
+      const conflict = { code: dayAt, byUserId: null, at: null, deviceId: null };
+      return store('conflict', { ...EMPTY_RESULT, conflict });
+    }
+    const payload = readOfflinePayload(envelope.type, envelope.payload);
+    if (payload === null) {
+      return store('rejected', { ...EMPTY_RESULT, rejected: { code: 'validation_failed' } });
+    }
+    const command = { ...envelope, payload } as OfflineCommand;
     const online = await keptOnline(tx, command.commandId);
     if (BILLING_TYPES.has(command.type)) {
       const kept = await keptBilling(tx, command, userId, online);

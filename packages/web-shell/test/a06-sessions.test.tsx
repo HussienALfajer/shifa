@@ -116,6 +116,77 @@ describe('the branch day', () => {
     expect(syp?.textContent).toContain('كلها مغلقة');
   });
 
+  it('says what the sync brought after a count, on the day’s card and on its session', async () => {
+    const late = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '20000' },
+    };
+    const even = { currency: 'SYP' as const, minor: '0' };
+    const [base] = day().sessions;
+    const earlier = {
+      ...must(base),
+      branchDay: '2026-11-29',
+      receiptCount: 0,
+      perCurrency: must(base).perCurrency.map((c) => ({
+        ...c,
+        overThreshold: false,
+        ...(c.currency === 'SYP' ? { difference: even, late } : {}),
+      })),
+    };
+    const shown = day({
+      roundingTotal: { currency: 'USD', minor: '-3' },
+      day: day().day.map((c) =>
+        c.currency === 'SYP' ? { ...c, late: { currency: 'SYP' as const, minor: '130000' } } : c,
+      ),
+      sessions: [earlier],
+    });
+    const root = await openPage(sessionsApi(shown), SESSIONS);
+    const [syp, tryCard] = dayCards(root);
+    expect(syp?.textContent).toContain('نقد متأخر، خارج العدّ1,300.00');
+    // The minus on its number's left inside the Arabic line, as in the reports.
+    expect(root.textContent).toContain('فروق التقريب اليوم: \u2066-0.03\u2069 دولار');
+    // Even, yet it waits: no difference is named, and only the currency the cash came in.
+    expect(syp?.textContent).toContain('بانتظار الموافقة');
+    expect(syp?.textContent).not.toContain('فرق بانتظار الموافقة');
+    expect(tryCard?.textContent).not.toContain('بانتظار الموافقة');
+    const row = rowOf(root, CASHIER);
+    expect(row.textContent).toContain('نقد متأخر، خارج العدّ: قُبض 1,500.00 ل.س · أُعيد 200.00 ل.س');
+    // «لا إيصالات» alone would deny the late one beside it.
+    expect(row.textContent).toContain('لا إيصالات قبل العدّ');
+    // An earlier day's drawer in today's list says its day.
+    expect(row.textContent).toMatch(/29.*08:32 حتى 17:40/);
+    await click(buttonNamed(row, 'مراجعة وموافقة'));
+    expect(dialog().textContent).toContain('نقد متأخر، خارج العدّ: قُبض1,500.00');
+    expect(dialog().textContent).toContain('نقد متأخر، خارج العدّ: أُعيد200.00');
+    // What the approver can do about it.
+    expect(dialog().querySelector('[data-kind="late"]')?.textContent).toContain(
+      '«إعادة للعدّ» تُدخله في العدّ الجديد',
+    );
+  });
+
+  it('says cash of the sync that the new count holds apart from what is outside it', async () => {
+    const lateCounted = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '0' },
+    };
+    const even = { currency: 'SYP' as const, minor: '0' };
+    const recounted = day({
+      sessions: day().sessions.map((s) => ({
+        ...s,
+        perCurrency: s.perCurrency.map((c) => ({
+          ...c,
+          overThreshold: false,
+          ...(c.currency === 'SYP' ? { difference: even, lateCounted } : {}),
+        })),
+      })),
+    });
+    const root = await openPage(sessionsApi(recounted), SESSIONS);
+    expect(dayCards(root)[0]?.textContent).toContain('بانتظار الموافقة');
+    const row = rowOf(root, CASHIER);
+    expect(row.textContent).toContain('نقد متأخر، ضمن العدّ: قُبض 1,500.00 ل.س');
+    expect(row.textContent).not.toContain('خارج العدّ');
+  });
+
   it('says a day without sessions plainly', async () => {
     const root = await openPage(
       sessionsApi(day({ day: [], sessions: [], nonCash: { currency: 'SYP', minor: '0' } })),

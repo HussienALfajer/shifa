@@ -18,7 +18,13 @@ import { rowsForBranch } from './rates-store.ts';
 export interface SeenRates {
   /** The branch's money with the seen rates in place of today's. */
   money: BranchMoney;
-  superseded: boolean;
+  /** Of them, those no longer in force, with the rate in force now. */
+  replaced: ReplacedRate[];
+}
+
+export interface ReplacedRate {
+  seen: string;
+  current: string | null;
 }
 
 const EPOCH = new Date(0);
@@ -38,8 +44,10 @@ function inForceAt(rows: readonly RateRow[], currency: Currency, branchId: strin
 
 /**
  * The device's last snapshot with billing, as far as an offline command may still lean on it: no
- * further back than a command may be (`maxAgeHours`, A-05's `too_old`), so an old snapshot's
- * rates, prices and session no longer count. `at`: since when (now, without a snapshot).
+ * further back than a command may be (`maxAgeDays`) and the day before it, when the snapshot it
+ * was made on was taken. `at`: since when what the device could learn counts. A device with no
+ * such snapshot could learn nothing: since now, no rate and no session, so it can name only the
+ * member's open session and what is in force (security review S1).
  */
 export async function snapshotOf(
   tx: Tx,
@@ -54,9 +62,8 @@ export async function snapshotOf(
     })
     .from(billingDeviceCounter)
     .where(eq(billingDeviceCounter.deviceId, deviceId));
-  const oldest = new Date(now.getTime() - OFFLINE_COMMAND_RULES.maxAgeHours * 3_600_000);
-  if (!row?.at || row.at < oldest)
-    return { at: row?.at && row.at > now ? now : oldest, rateIds: [], sessionId: null };
+  const oldest = new Date(now.getTime() - (OFFLINE_COMMAND_RULES.maxAgeDays + 1) * 86_400_000);
+  if (!row?.at || row.at < oldest) return { at: now, rateIds: [], sessionId: null };
   return { at: row.at, rateIds: row.rateIds, sessionId: row.sessionId };
 }
 
@@ -81,7 +88,7 @@ export async function seenRates(
   const since = snap.at;
   const rows = await rowsForBranch(tx, m.base, branchId, EPOCH);
   const rates: BranchMoney['rates'] = {};
-  let superseded = false;
+  const replaced: ReplacedRate[] = [];
   for (const s of input.seen) {
     const row = rows.find((r) => r.id === s.rateId);
     if (
@@ -94,12 +101,13 @@ export async function seenRates(
       throw new OfflineRejection('rate_unknown');
     }
     // Given by the last snapshot, in force now, or entered since the snapshot (a change sent it).
+    const current = inForceAt(rows, row.currency, branchId, now)?.id ?? null;
     const held =
       snap.rateIds.includes(row.id) ||
-      inForceAt(rows, row.currency, branchId, now)?.id === row.id ||
+      current === row.id ||
       row.createdAt.getTime() > since.getTime();
     if (!held) throw new OfflineRejection('rate_unknown');
-    if (inForceAt(rows, row.currency, branchId, now)?.id !== row.id) superseded = true;
+    if (current !== row.id) replaced.push({ seen: row.id, current });
     rates[row.currency] = {
       id: row.id,
       receive: row.receive,
@@ -107,5 +115,5 @@ export async function seenRates(
       effectiveAt: row.effectiveAt,
     };
   }
-  return { money: { ...m, rates }, superseded };
+  return { money: { ...m, rates }, replaced };
 }

@@ -13,6 +13,11 @@ export interface ContractRequest {
   /** JSON body. */
   body?: z.ZodType;
   /**
+   * What the server reads in place of `body` (the documented shape) when a part of it is checked
+   * later, by the service: a batch whose items are refused one by one (audit PAT-02).
+   */
+  reads?: z.ZodType;
+  /**
    * Raw bytes instead of a JSON body (A-07-08: an upload's chunk): `application/octet-stream`, at
    * most `maxBytes` and never more than the API's body limit. The handler's `@Body()` is a Buffer.
    * With `mediaType: 'application/json'` (A-09-02: a signed webhook) the JSON's own bytes, unparsed.
@@ -67,7 +72,9 @@ export type RequestQuery<C extends Contract> = Part<C, 'query'>;
 /** What the handler receives from `@Body()` after validation; the bytes of a `binary` one. */
 export type RequestBody<C extends Contract> = C['request'] extends { binary: unknown }
   ? Uint8Array
-  : Part<C, 'body'>;
+  : C['request'] extends { reads: z.ZodType }
+    ? Part<C, 'reads'>
+    : Part<C, 'body'>;
 /** The body the handler returns for `status`. */
 export type ResponseBody<
   C extends Contract,

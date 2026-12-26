@@ -11,7 +11,7 @@ part 'offline_notice.g.dart';
 
 @JsonSerializable()
 class OfflineNotice {
-  const OfflineNotice({required this.code, this.credit});
+  const OfflineNotice({required this.code, this.credit, this.owed});
 
   factory OfflineNotice.fromJson(Map<String, Object?> json) =>
       _$OfflineNoticeFromJson(json);
@@ -19,6 +19,8 @@ class OfflineNotice {
   final OfflineNoticeCode code;
   @JsonKey(includeIfNull: false)
   final Money? credit;
+  @JsonKey(includeIfNull: false)
+  final Money? owed;
 
   Map<String, Object?> toJson() => _$OfflineNoticeToJson(this);
 }

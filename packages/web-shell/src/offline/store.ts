@@ -8,15 +8,20 @@
 // «بعد المزامنة», A-05-16) and the `provisional` numbers minted here. The server's rows are never
 // edited locally: the offline day is them with the outbox applied on top (`local-day.ts`), so a
 // pull never loses a pending command. Lifetime: today and this branch only; deleted at sign-out
-// and when the person, clinic or branch changes, unless commands are still pending (a sign-out the
-// person chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
+// and when the person, clinic or branch changes, unless commands are still pending or cash the
+// server refused waits for review (cut to what names it, a week at most; a sign-out the person
+// chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
 import type { Schemas } from '@shifa/api-client-ts';
+import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
+import { todayIn } from '../appointments/time.ts';
+import { cutMoney, unsettledMoney } from './after-sync-billing.ts';
 import {
   applyBillingChange,
   BILLING_ENTITIES,
   type BillingView,
   createBillingStores,
+  type InvoiceBrief,
   putBilling,
   type StoredBillingBlock,
   type StoredInvoice,
@@ -70,6 +75,8 @@ export interface CommandView {
   number: string | null;
   /** A billing command: the invoices and receipt as the device worked them out (A-06-13). */
   billing?: BillingView;
+  /** Instead of `billing` on refused money kept past its day or its session (`cutMoney`). */
+  brief?: InvoiceBrief;
 }
 
 export interface OutboxEntry {
@@ -197,6 +204,22 @@ const phoneTail = (p: StoredPatient): StoredPatient => ({
   contactPhone: p.contactPhone.slice(-PHONE_TAIL),
 });
 
+/**
+ * What outlives its day or its member's session of a result: refused money nobody has reviewed, cut
+ * to what names it (`cutMoney`), as long as the server keeps its own copy (`keepDays`); of any
+ * other, nothing (null).
+ */
+const leftOf = (row: StoredResult, at: number): StoredResult | null =>
+  unsettledMoney(row) && at - row.at <= OFFLINE_COMMAND_RULES.keepDays * 86_400_000
+    ? cutMoney(row)
+    : null;
+
+/** Whether the answer landed on the snapshot's day, by the server's clock (the device's may lie). */
+function landedOn(row: StoredResult, snapshot: OfflineSnapshot, at: number): boolean {
+  const landed = row.at + (Date.parse(snapshot.now) - at);
+  return todayIn(snapshot.timeZone, landed) >= snapshot.date;
+}
+
 /** Replaces the server's rows with a snapshot (the outbox, results and minted numbers stay). */
 export async function putSnapshot(
   db: OfflineDb,
@@ -205,10 +228,17 @@ export async function putSnapshot(
 ): Promise<void> {
   const tx = db.transaction([...SERVER_ROWS, 'meta', 'results', 'provisional'], 'readwrite');
   await Promise.all(SERVER_ROWS.map((name) => tx.objectStore(name).clear()));
-  // Another day: nothing of the day before stays (its results and minted numbers included).
+  // Another day: nothing of the day before stays but the answers that landed today (an outbox of
+  // yesterday sent this morning) and, cut, refused money nobody has reviewed yet (audit SCH-01).
   const held = await tx.objectStore('meta').get('meta');
   if (held && held.date !== snapshot.date) {
-    await tx.objectStore('results').clear();
+    const results = tx.objectStore('results');
+    for (const row of await results.getAll()) {
+      if (landedOn(row, snapshot, at)) continue;
+      const left = leftOf(row, at);
+      if (left === null) await results.delete(row.commandId);
+      else await results.put(left);
+    }
     await tx.objectStore('provisional').clear();
   }
   for (const card of snapshot.cards) await tx.objectStore('cards').put(card);
@@ -317,14 +347,23 @@ export async function readStored(db: OfflineDb): Promise<StoredDay | null> {
 // ---------------------------------------------------------------------------------------------
 // The outbox
 
-/** Puts a command at the end of the outbox; its sequence. */
+/**
+ * Puts a command at the end of the outbox; its sequence. A clock that fell back since the last
+ * pull (a machine restarted with a dead battery) would date it before the day it was made on: it
+ * takes the pull's time, the latest the device knows (audit SCH-02).
+ */
 export async function enqueue(
   db: OfflineDb,
   command: OfflineCommand,
   view: CommandView,
   at = Date.now(),
 ): Promise<number> {
-  return db.add('outbox', { command, view, queuedAt: at });
+  const pulledAt = (await readMeta(db))?.pulledAt;
+  const dated =
+    pulledAt !== undefined && Date.parse(command.deviceTime) < pulledAt && at < pulledAt
+      ? { ...command, deviceTime: new Date(pulledAt).toISOString() }
+      : command;
+  return db.add('outbox', { command: dated, view, queuedAt: at });
 }
 
 export async function pendingCommands(db: OfflineDb, limit?: number): Promise<OutboxEntry[]> {
@@ -406,16 +445,31 @@ export async function clearOutbox(db: OfflineDb): Promise<void> {
 // Lifetime
 
 /**
- * Keeps only what a store with pending commands needs until its member signs in again (the
- * outbox, the numbers minted and the meta): today's rows and the results go (security review
- * M2); the next sign-in pulls the day again.
+ * Keeps only what must wait for the store's own member to sign in again: the outbox (with the
+ * numbers minted and the meta) and, cut, refused money not yet reviewed. Today's rows and the other
+ * results go (security review M2); the next sign-in pulls the day again. Whether anything waits.
  */
-export async function trimToOutbox(db: OfflineDb): Promise<void> {
+export async function trimToOutbox(db: OfflineDb, at = Date.now()): Promise<boolean> {
   // A store from before an upgrade lacks the newer rows (review S1): clear what it has.
-  const names = [...SERVER_ROWS, 'results' as const].filter((n) => db.objectStoreNames.contains(n));
-  const tx = db.transaction(names, 'readwrite');
+  const has = (name: (typeof SERVER_ROWS)[number] | 'results' | 'outbox') =>
+    db.objectStoreNames.contains(name);
+  const names = SERVER_ROWS.filter(has);
+  const waits = (['results', 'outbox'] as const).filter(has);
+  if (waits.length === 0) return false;
+  const tx = db.transaction([...names, ...waits], 'readwrite');
   await Promise.all(names.map((name) => tx.objectStore(name).clear()));
+  let left = 0;
+  for (const row of has('results') ? await tx.objectStore('results').getAll() : []) {
+    const cut = leftOf(row, at);
+    if (cut === null) await tx.objectStore('results').delete(row.commandId);
+    else {
+      await tx.objectStore('results').put(cut);
+      left += 1;
+    }
+  }
+  if (has('outbox')) left += await tx.objectStore('outbox').count();
   await tx.done;
+  return left > 0;
 }
 
 // `closeForSignOut`, `closeStoresOf`, `pendingOf` and `dropOtherStores`: `lifetime.ts`.

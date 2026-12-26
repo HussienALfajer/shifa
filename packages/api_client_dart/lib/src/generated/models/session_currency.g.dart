@@ -26,6 +26,12 @@ SessionCurrency _$SessionCurrencyFromJson(
   expected: json['expected'] == null
       ? null
       : Money.fromJson(json['expected'] as Map<String, dynamic>),
+  lateValue: json['late'] == null
+      ? null
+      : SessionLateCash.fromJson(json['late'] as Map<String, dynamic>),
+  lateCounted: json['lateCounted'] == null
+      ? null
+      : SessionLateCash.fromJson(json['lateCounted'] as Map<String, dynamic>),
   overThreshold: json['overThreshold'] as bool?,
   refundCount: (json['refundCount'] as num?)?.toInt(),
   refunds: json['refunds'] == null
@@ -47,6 +53,8 @@ Map<String, dynamic> _$SessionCurrencyToJson(SessionCurrency instance) =>
       'expenses': instance.expenses,
       'float': instance.float,
       'floatAdjustments': instance.floatAdjustments,
+      'late': ?instance.lateValue,
+      'lateCounted': ?instance.lateCounted,
       'overThreshold': ?instance.overThreshold,
       'refundCount': ?instance.refundCount,
       'refunds': ?instance.refunds,

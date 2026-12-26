@@ -10,7 +10,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useSignedIn } from '../../account/data.ts';
 import { useWorkingBranch } from '../../appointments/branch.ts';
-import { wallClock } from '../../appointments/time.ts';
+import { dayClock, todayIn, wallClock } from '../../appointments/time.ts';
 import {
   type BillingRow,
   billingGroups,
@@ -22,9 +22,11 @@ import { accountAccess } from '../account-data.ts';
 import { useBillingContext } from '../data.ts';
 import { amountText } from '../invoice/view.ts';
 import { useInvoice } from '../invoice-data.ts';
+import { cashUnits, wireMinor } from '../pay/amounts.ts';
 import { useBillingPrint } from '../print/use-print.tsx';
 import { RefundDialog } from '../refund/refund-dialog.tsx';
 import { type BillingText, useBillingText } from '../text.ts';
+import { shownPatient } from './pending.tsx';
 
 type Key = Parameters<BillingText>[0];
 
@@ -34,6 +36,7 @@ const CONFLICT: Record<string, readonly [Key, Key]> = {
   session_past_day: ['syncPastDayBadge', 'syncPastDayText'],
   session_closed: ['syncClosedBadge', 'syncClosedText'],
   allocated_oldest: ['syncPlanBadge', 'syncPlanText'],
+  credit_gone: ['syncCreditGoneBadge', 'syncCreditGoneText'],
 };
 /** The conflicts that touched the drawer: «فتح صندوقي». */
 const DRAWER: ReadonlySet<ConflictCode> = new Set([
@@ -53,15 +56,17 @@ const FINAL: Record<BillingRow['what'], Key> = {
   refund: 'syncFinalRefund',
 };
 
-const nameOf = (text: BillingText, row: BillingRow) =>
-  row.invoice?.patient.displayName ?? text('syncPatientUnknown');
+const nameOf = (text: BillingText, row: BillingRow) => shownPatient(text, row.stored);
 
 export function BillingAfterSync({
   rows,
   onReview,
+  onRefunded,
 }: {
   rows: readonly BillingRow[];
-  onReview: (rows: readonly BillingRow[]) => Promise<void>;
+  onReview: (row: BillingRow) => Promise<void>;
+  /** The excess of the row was given back: reviewed at once, or a second press pays it again. */
+  onRefunded: (row: BillingRow) => Promise<void>;
 }) {
   const text = useBillingText();
   const navigate = useNavigate();
@@ -70,6 +75,7 @@ export function BillingAfterSync({
   const tenantId = session?.tenantId ?? '';
   const branchId = useWorkingBranch() ?? '';
   const zone = offline.local?.day.timeZone ?? 'UTC';
+  const today = offline.local?.day.date ?? todayIn(zone);
   const width = useBillingContext(tenantId, branchId).data?.receiptWidth ?? '80';
   const prints = useBillingPrint();
   const [failed, setFailed] = useState(false);
@@ -91,19 +97,19 @@ export function BillingAfterSync({
 
   const times = (row: BillingRow) => ({
     text: text('syncTimes', {
-      device: wallClock(row.stored.command.deviceTime, zone),
-      server: wallClock(row.stored.at, zone),
+      device: dayClock(row.stored.command.deviceTime, zone, today),
+      server: dayClock(row.stored.at, zone, today),
     }),
     kind: 'muted' as const,
   });
   const tools = (row: BillingRow) => [
-    { icon: 'check' as const, label: text('syncReviewed'), onClick: () => void onReview([row]) },
+    { icon: 'check' as const, label: text('syncReviewed'), onClick: () => void onReview(row) },
   ];
   const titled = (row: BillingRow) =>
     [text(WHAT[row.what], { number: row.provisional ?? '' }), nameOf(text, row)].join(' · ');
 
   const finalItem = (row: Extract<BillingRow, { kind: 'final' }>): RecordListItem => {
-    const inv = row.invoice;
+    const inv = row.stored.view.billing?.invoices[0] ?? null;
     const receipt = row.stored.view.billing?.receipt ?? null;
     const paidIn = receipt?.lines.filter((l) => l.direction === 'in') ?? [];
     const detail =
@@ -183,7 +189,15 @@ export function BillingAfterSync({
       icon: 'warning',
       details: [
         { badge: text(badge), tone: 'warning' },
-        { text: [who, text(words)].filter(Boolean).join(' · ') },
+        {
+          text: [
+            who,
+            text(words),
+            row.owed && text('syncOwed', { amount: amountText(text, row.owed) }),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        },
       ],
       cells: [times(row)],
       ...(DRAWER.has(row.code)
@@ -223,8 +237,7 @@ export function BillingAfterSync({
       </section>
     );
 
-  if (rows.length === 0) return null;
-  return (
+  const list = rows.length > 0 && (
     <div data-testid="after-sync-billing" className="flex flex-col gap-3">
       {receipts.length > 0 && (
         <div>
@@ -255,30 +268,66 @@ export function BillingAfterSync({
         groups.infos.map(infoItem),
       )}
       <p className="m-0 text-caption text-text-muted">{text('syncLine')}</p>
+    </div>
+  );
+  // The saved refund's receipt stays open after its row, maybe the last one, is reviewed.
+  return (
+    <>
+      {list}
       {refunding?.invoiceId && (
         <CreditRefund
           tenantId={tenantId}
           invoiceId={refunding.invoiceId}
+          excess={refunding.credit}
+          onSaved={() => void onRefunded(refunding)}
           onClose={() => {
             setRefunding(null);
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
-/** «استرداد الزيادة»: the invoice read for the patient, the refund from their credit. */
+/**
+ * «استرداد الزيادة»: the invoice read for the patient, the refund from their credit, starting at
+ * the row's excess rounded down to the cash unit (the rest of their credit is theirs to keep).
+ */
 function CreditRefund({
   tenantId,
   invoiceId,
+  excess,
+  onSaved,
   onClose,
 }: {
   tenantId: string;
   invoiceId: string;
+  excess: Extract<BillingRow, { kind: 'twice' }>['credit'];
+  onSaved: () => void;
   onClose: () => void;
 }) {
+  const text = useBillingText();
   const inv = useInvoice(tenantId, invoiceId).data;
-  if (!inv) return null;
-  return <RefundDialog tenantId={tenantId} inv={inv} allowed fromCredit onClose={onClose} />;
+  const context = useBillingContext(tenantId, inv?.branchId ?? '', inv !== undefined).data;
+  if (!inv || !context) return null;
+  const minor = excess === null ? null : wireMinor(excess.minor);
+  const unit = excess === null ? 1n : cashUnits(context)[excess.currency];
+  const rest = minor === null ? 0n : minor % unit;
+  const note =
+    excess === null || rest === 0n
+      ? null
+      : text('refundExcessRest', {
+          excess: amountText(text, excess),
+          rest: amountText(text, { currency: excess.currency, minor: rest.toString() }),
+        });
+  return (
+    <RefundDialog
+      tenantId={tenantId}
+      inv={inv}
+      allowed
+      fromCredit={{ excess: minor === null ? null : minor - rest, note }}
+      onSaved={onSaved}
+      onClose={onClose}
+    />
+  );
 }

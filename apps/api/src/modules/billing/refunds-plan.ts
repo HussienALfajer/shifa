@@ -7,14 +7,17 @@
 //   none; offline (A-06-08), the session the device held (payments-offline.ts) and the rates it saw;
 // * the lines at today's give rates: the cashier's, or by default each original currency's net
 //   in the order it was paid, the rest of the cap rounded down to the cash unit; their worth in
-//   base must stay within the cap (409 `refund_exceeds_paid` with `cap`);
+//   base must stay within the cap (409 `refund_exceeds_paid` with `cap`), but offline, where the
+//   cash was already given, within what was paid (`offlineUse`);
 // * what the invoice was paid falls in proportion to what the refund uses of the cap (all of it
-//   when the whole cap goes back), and is owed again (OD-205).
+//   when the whole cap goes back; offline, by what was handed over in the invoice's currency), and
+//   is owed again (OD-205).
 import { NotFoundException } from '@nestjs/common';
 import type { RefundPreviewRequest } from '@shifa/contracts';
 import { receipt, receiptInvoice, type Tx } from '@shifa/db';
 import {
   type Currency,
+  ceilMinor,
   convert,
   dec,
   floorToUnit,
@@ -42,7 +45,8 @@ import { invalid } from './invoices-writes.ts';
 import { OfflineRejection } from './offline-rejection.ts';
 import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
-import { type Cap, invoiceCap, receiptCap } from './refunds-cap.ts';
+import { type Cap, emptyCap, invoiceCap, receiptCap, receiptOwn } from './refunds-cap.ts';
+import { dropShare, keptParts, offlineUse } from './refunds-use.ts';
 import type { SessionRow } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
 
@@ -75,6 +79,8 @@ export interface RefundPlan {
   total: bigint;
   /** What the refund uses of the cap: the total, or the whole cap when it all goes back. */
   used: bigint;
+  /** `used` less `total` (refunds-use.ts): the cash unit's cut, and the rates' move (signed). */
+  kept: { rounding: bigint; exchange: bigint };
   /** What the invoice's paid amount falls by. */
   paidDrop: bigint;
 }
@@ -137,26 +143,35 @@ async function targetOf(ctx: Context, body: Body, lock: boolean) {
   return { invoice: null, patientId, branchId, fromReceipt: null };
 }
 
-/** The default lines: each original currency's net in turn, the rest rounded down to the unit. */
+/**
+ * The default lines: each original currency's net in turn, the rest rounded down to the unit.
+ * `cut`: what the cash units left out, in base.
+ */
 function defaultLines(cap: Cap, base: Currency, units: Record<Currency, bigint>, table: RateTable) {
   const out: { currency: Currency; amount: bigint }[] = [];
   let left = cap.base;
+  let cut = dec('0');
   const order = cap.perCurrency.size > 0 ? [...cap.perCurrency] : [[base, cap.base] as const];
   for (const [c, net] of order) {
     if (left <= 0n) break;
-    const room = floorToUnit(fromBase(table, c, dec(left.toString()), 'give'), units[c]);
-    const amount = net < room ? floorToUnit(dec(net.toString()), units[c]) : room;
+    const room = fromBase(table, c, dec(left.toString()), 'give');
+    const paid = dec(net.toString());
+    const exact = paid.lessThan(room) ? paid : room;
+    const amount = floorToUnit(exact, units[c]);
+    cut = cut.plus(toBase(table, c, exact.minus(amount.toString()), 'give'));
     if (amount <= 0n) continue;
     out.push({ currency: c, amount });
     left -= toMinor(toBase(table, c, dec(amount.toString()), 'give'));
   }
-  return out;
+  return { lines: out, cut: ceilMinor(cut) };
 }
 
 /** The offline part of a refund plan: the session the device held, the rates it saw. */
 export interface OfflineRefund {
   sessionId?: string | undefined;
   snapshot: HeldSnapshot;
+  /** When the cash was given: the command's time, by the server's clock. */
+  takenAt: Date;
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }
 
@@ -167,11 +182,22 @@ async function sessionOf(
   branchId: string,
   lock: boolean,
   offline: OfflineRefund | undefined,
+  invoice: InvoiceRow | null,
 ): Promise<SessionRow | null> {
   if (body.to !== 'cash') return null;
   if (!offline) return openSessionFor(ctx.tx, ctx.who, branchId, m.zone, ctx.clock, lock);
-  if (offline.sessionId === undefined) throw new OfflineRejection('no_session');
-  return heldSession(ctx.tx, ctx.who, branchId, offline.sessionId, offline.snapshot);
+  const { sessionId } = offline;
+  if (sessionId === undefined) throw new OfflineRejection('no_session');
+  return heldSession(
+    ctx.tx,
+    ctx.who,
+    branchId,
+    { ...offline, sessionId },
+    {
+      rates: m.rates,
+      invoices: invoice ? [invoice] : [],
+    },
+  );
 }
 
 export async function refundPlan(
@@ -187,22 +213,19 @@ export async function refundPlan(
   }
   const today = await moneyOf(tx, who.scope.tenantId, branchId, ctx.clock);
   const m = offline ? await offline.money(today, branchId) : today;
-  const session = await sessionOf(ctx, body, m, branchId, lock, offline);
+  const session = await sessionOf(ctx, body, m, branchId, lock, offline, invoice);
   const memberId = session?.memberId ?? (await memberOfUser(tx, who.scope.userId));
   if (memberId === null) throw new ApiError(403, 'forbidden');
   const whole = invoice ? await invoiceCap(tx, invoice.id) : null;
   let cap: Cap;
   if (fromReceipt) cap = await receiptCap(tx, fromReceipt, invoice?.id ?? null);
   else if (whole) cap = whole;
-  else cap = { base: 0n, perCurrency: new Map() };
+  else cap = emptyCap();
   if (!invoice) {
     // The credit is spent: hold it as a payment spending credit does (one spender at a time).
     if (lock) await lockCredit(tx, who.scope.tenantId, patientId);
     const balance = await creditBalance(tx, [patientId]);
-    cap = {
-      base: cap.base > 0n && cap.base < balance ? cap.base : balance,
-      perCurrency: new Map(),
-    };
+    cap = { ...emptyCap(), base: cap.base > 0n && cap.base < balance ? cap.base : balance };
   }
   const table = giveTable(m);
   const values = await billingValues(tx, who.scope.tenantId);
@@ -214,10 +237,14 @@ export async function refundPlan(
   const currency = invoice?.currency ?? m.base;
   const asked =
     body.to === 'credit'
-      ? []
-      : (body.lines?.map((l) => ({ currency: l.currency, amount: BigInt(l.amount) })) ??
-        defaultLines(cap, m.base, units, table));
-  const lines = asked.map((l, i): RefundLine => {
+      ? { lines: [], cut: 0n }
+      : body.lines === undefined
+        ? defaultLines(cap, m.base, units, table)
+        : {
+            lines: body.lines.map((l) => ({ currency: l.currency, amount: BigInt(l.amount) })),
+            cut: 0n,
+          };
+  const lines = asked.lines.map((l, i): RefundLine => {
     if (!m.enabled.includes(l.currency)) {
       throw invalid(`body.lines.${String(i)}.currency`, 'refund_currency');
     }
@@ -239,7 +266,24 @@ export async function refundPlan(
   // To credit, or the default lines: all that is left goes back (the unit's remainder is kept).
   const whole_ = body.to === 'credit' || body.lines === undefined;
   const total = body.to === 'credit' ? cap.base : given;
-  if (total > cap.base || total <= 0n) {
+  // Offline the cash was already given: its worth at the give rate neither refuses nor sizes it.
+  const handed = offline !== undefined && !whole_;
+  const held = handed
+    ? offlineUse({
+        cap,
+        whole: whole?.base ?? 0n,
+        invoice,
+        own:
+          invoice && fromReceipt
+            ? await receiptOwn(tx, fromReceipt.id, invoice)
+            : (invoice?.paidMinor ?? 0n),
+        lines,
+        total,
+        worth: ({ currency: c, amount }) =>
+          c === m.base || table.rates[c] ? toBase(table, c, dec(amount), 'give') : null,
+      })
+    : null;
+  if (handed ? held === null : total > cap.base || total <= 0n) {
     const error = new ApiError(409, 'refund_exceeds_paid');
     error.figures = {
       cap: {
@@ -249,13 +293,10 @@ export async function refundPlan(
     };
     throw error;
   }
-  const used = whole_ ? cap.base : total;
-  let paidDrop = 0n;
-  if (invoice && whole && whole.base > 0n) {
-    paidDrop =
-      used === whole.base
-        ? invoice.paidMinor
-        : (2n * invoice.paidMinor * used + whole.base) / (2n * whole.base);
+  const used = held?.used ?? (whole_ ? cap.base : total);
+  let paidDrop = held?.paidDrop ?? 0n;
+  if (!held && invoice && whole && whole.base > 0n) {
+    paidDrop = dropShare(invoice.paidMinor, used, whole.base);
   }
   return {
     to: body.to,
@@ -272,6 +313,7 @@ export async function refundPlan(
     lines,
     total,
     used,
+    kept: keptParts(used, total, asked.cut),
     paidDrop,
   };
 }
