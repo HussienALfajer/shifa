@@ -154,6 +154,18 @@ extension NoticeWords on AppWords {
         patientAppNoticeDevice,
         [patientAppNoticeDeviceText],
       ),
+      InboxEvent.openingAsked => (
+        patientAppNoticeOpening,
+        [if (at != null) patientAppNoticeOpeningText(when: _said(at))],
+      ),
+      InboxEvent.deletionAsked when at != null => (
+        patientAppNoticeDeletion,
+        [patientAppNoticeDeletionText(when: _said(at))],
+      ),
+      InboxEvent.deletionAsked => (
+        patientAppNoticeDeletionOn,
+        [patientAppNoticeDeletionOnText],
+      ),
     };
     return (
       title: title,
@@ -164,9 +176,19 @@ extension NoticeWords on AppWords {
     );
   }
 
-  /// Not beside the two that are about the account itself.
+  /// «يوم الخميس 24/12 الساعة 11:14», inside a sentence.
+  String _said(DateTime at) => patientAppNoticeWhen(
+    weekday: weekday(at),
+    date: day(at),
+    time: clock(at),
+  );
+
+  /// Not beside those that are about the account itself.
   static String? _clinic(InboxLine line) => switch (line.event) {
-    InboxEvent.access || InboxEvent.newDevice => null,
+    InboxEvent.access ||
+    InboxEvent.newDevice ||
+    InboxEvent.openingAsked ||
+    InboxEvent.deletionAsked => null,
     _ => line.clinic,
   };
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patient_app/src/api/api_client.dart';
 import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/api/notice_tag.dart';
 import 'package:patient_app/src/api/notice_tray.dart';
@@ -63,8 +64,11 @@ class Notices {
   }
 
   /// A push arrived. [drawn] when the system shows the server's words of it
-  /// already: it does so while the app is closed.
-  Future<void> received(Push push, {required bool drawn}) async {
+  /// already: it does so while the app is closed. Nobody pressed anything.
+  Future<void> received(Push push, {required bool drawn}) =>
+      byItself(() => _received(push, drawn: drawn));
+
+  Future<void> _received(Push push, {required bool drawn}) async {
     if (!_signedIn) {
       // Of an account that left while the phone had no connection.
       if (push.messageId case final id?) await _tray.removeSystems(id);

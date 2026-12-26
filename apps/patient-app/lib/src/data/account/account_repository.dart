@@ -111,8 +111,14 @@ enum RecoveryState {
   done,
 }
 
-/// What deleting the account would meet.
-typedef DeletionPlan = ({int upcoming, int cancellable, int days});
+/// What deleting the account would meet. `inOneClinic`: only what is booked at
+/// the clinic that confirmed this phone; the others stay.
+typedef DeletionPlan = ({
+  int upcoming,
+  int cancellable,
+  int days,
+  bool inOneClinic,
+});
 
 /// How the change of the account's number stands: `phoneMasked` is what the
 /// account has once it `moved`.
@@ -275,6 +281,7 @@ class AccountRepository {
       upcoming: plan.upcoming,
       cancellable: plan.cancellable,
       days: plan.days,
+      inOneClinic: plan.inOneClinic,
     );
   }
 

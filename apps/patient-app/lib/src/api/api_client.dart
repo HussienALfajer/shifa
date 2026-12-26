@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:patient_app/src/api/api_credentials.dart';
 import 'package:patient_app/src/api/api_signals.dart';
@@ -12,6 +14,14 @@ const deviceHeader = 'x-shifa-device';
 
 /// The account's session: `Patient <token>`.
 const authorizationHeader = 'authorization';
+
+/// `1` on what the app asks while nobody touches it. The server counts it as
+/// no use of the account, which would refuse whoever asked for it (ADR-0069).
+const ownWorkHeader = 'x-shifa-own-work';
+
+/// Does [work] in the app's own name: nobody asked for it.
+R byItself<R>(R Function() work) =>
+    runZoned(work, zoneValues: {ownWorkHeader: '1'});
 
 /// The one HTTP client: the generated `ShifaApi` is built on it, so every
 /// request names the version and every answer is looked at once.
@@ -42,6 +52,9 @@ Dio buildDio({
               if (credentials.authorization case final authorization?) {
                 // Unless it is asked for a session that was left.
                 options.headers[authorizationHeader] ??= authorization;
+              }
+              if (Zone.current[ownWorkHeader] case final String own) {
+                options.headers[ownWorkHeader] = own;
               }
             }
             handler.next(options);

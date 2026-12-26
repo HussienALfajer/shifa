@@ -49,6 +49,11 @@ void main() => takeShots([
     Routes.inbox,
     () => settingsApp(inbox: inboxLines(read: true)),
   ),
+  Shot(
+    'inbox-asked',
+    Routes.inbox,
+    () => settingsApp(inbox: [openingLine, deletionLine, deletedLine]),
+  ),
   Shot('inbox-empty', Routes.inbox, () => settingsApp(inbox: const [])),
   Shot(
     'inbox-offline',
@@ -133,6 +138,20 @@ void main() => takeShots([
   _set('sign-out', Routes.account, act: tap(['تسجيل الخروج'])),
   _set('delete', Routes.delete),
   _set('delete-visits', Routes.delete, act: tap(['متابعة'])),
+  _set(
+    'delete-one-clinic',
+    Routes.delete,
+    app: () => settingsApp(inOneClinic: true),
+    act: tap(['متابعة']),
+  ),
+  _set(
+    'phone-unproven',
+    Routes.phone,
+    app: () =>
+        settingsApp()
+          ..api.answers['POST $phoneChangePath'] = refused('phone_unproven'),
+    act: _phone,
+  ),
   _set(
     'delete-last',
     Routes.delete,
