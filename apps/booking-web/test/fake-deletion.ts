@@ -9,16 +9,30 @@ export interface Deletable {
   read: Pick<WebDeletion, 'state' | 'next'> & Partial<WebDeletion>;
   /** Minutes a reception's code is given. */
   claimFor: number;
+  /** The next confirming of a clinic's word waits a day. */
+  holds: boolean;
 }
 export const newDeletable = (): Deletable => ({
   read: { state: 'waiting', next: null },
   claimFor: 10,
+  holds: true,
 });
 
 export const provenWith = (upcoming: number): Deletable['read'] => ({
   state: 'verified',
   next: upcoming === 0 ? 'confirm' : 'appointments',
-  plan: { upcoming, cancellable: Math.max(upcoming - 1, 0), days: 14 },
+  plan: { upcoming, cancellable: Math.max(upcoming - 1, 0), days: 14, inOneClinic: false },
+});
+/** A reception alone confirmed the number: the first confirming begins a day's wait. */
+export const provenByClinic = (upcoming: number): Deletable['read'] => {
+  const { plan, ...read } = provenWith(upcoming);
+  return { ...read, plan: plan ? { ...plan, inOneClinic: true } : null };
+};
+export const heldUntilTomorrow = (): Deletable['read'] => ({
+  state: 'verified',
+  next: 'waiting',
+  opensAt: inMinutes(24 * 60),
+  expiresAt: inMinutes(48 * 60),
 });
 export const asksYear = (): Deletable['read'] => ({
   state: 'verified',
@@ -31,6 +45,7 @@ const readOf = ({ read }: Deletable): WebDeletion => ({
   expiresAt: inMinutes(9),
   birthYearOf: null,
   attemptsLeft: null,
+  opensAt: null,
   plan: null,
   deletion: null,
   ...read,
@@ -74,7 +89,10 @@ const birthYear: Route = (of, body) => {
 
 const confirm: Route = (of, body) => {
   const { plan } = of.read;
-  if (of.read.next !== 'done') {
+  if (plan?.inOneClinic === true && of.holds) {
+    of.holds = false;
+    of.read = heldUntilTomorrow();
+  } else if (of.read.next !== 'done') {
     const cancelled = body?.['appointments'] === 'cancel' ? (plan?.cancellable ?? 0) : 0;
     const kept = (plan?.upcoming ?? 0) - cancelled;
     const deletion = { deletesOn: DELETES_ON, cancelled, kept };

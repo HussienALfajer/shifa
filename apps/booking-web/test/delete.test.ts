@@ -3,7 +3,13 @@
 import type { Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Browsed, look, reads, startBrowsing, type Visiting, words } from './browse.ts';
-import { asksYear, DELETES_ON, type Deletable, provenWith } from './fake-deletion.ts';
+import {
+  asksYear,
+  DELETES_ON,
+  type Deletable,
+  provenByClinic,
+  provenWith,
+} from './fake-deletion.ts';
 import { HOLDER, sessionOf, type World } from './fake-patient.ts';
 import { asked, press } from './steps.ts';
 
@@ -253,6 +259,41 @@ describe('deleting', () => {
     );
     await page.reload();
     await reads(page, 'يُحذف حسابك يوم 6/1/2027.');
+  });
+
+  it('waits a day after a clinic’s word, also in a closed browser, then asks again', async () => {
+    const { page, context, world } = await proven(provenByClinic(2));
+    await reads(page, 'لكم موعدان قادمان.', 'مواعيد العيادة التي أكدت رقمك وحدها');
+    await look(page, 'delete-one-clinic');
+    await press(page, 'احذف حسابي');
+    await reads(
+      page,
+      'طلب الحذف ينتظر',
+      'إن استُعمل الحساب قبل ذلك توقف الطلب',
+      'لا يبدأ الحذف وحده',
+    );
+    await look(page, 'delete-held');
+    // The number stays on nobody's computer for a day, only what the browser goes on with.
+    expect(await page.evaluate(() => localStorage.getItem('shifa.deletion'))).toContain(
+      '"phone":""',
+    );
+    await page.close();
+    const again = await context.newPage();
+    // Longer than an unfinished deletion is kept.
+    await again.clock.setFixedTime(new Date(Date.now() + 25 * 3_600_000));
+    world.deletion.read = provenByClinic(2);
+    await again.goto('/delete-account');
+    await press(again, 'احذف حسابي');
+    await reads(again, 'بدأ الحذف');
+    expect(asked(world, CONFIRM)).toHaveLength(2);
+  });
+
+  it('says that the account was used meanwhile, and how its holder goes on', async () => {
+    const { page } = await proven({ state: 'verified', next: 'stopped' });
+    await reads(page, 'توقف طلب الحذف', 'لم يُحذف شيء.');
+    await look(page, 'delete-refused');
+    await press(page, 'أثبت الرقم من واتساب');
+    await reads(page, 'احذف حسابك في شفاء');
   });
 
   it('begins again once the account was kept meanwhile', async () => {
