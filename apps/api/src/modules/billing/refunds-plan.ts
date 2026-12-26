@@ -45,8 +45,8 @@ import { invalid } from './invoices-writes.ts';
 import { OfflineRejection } from './offline-rejection.ts';
 import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
-import { type Cap, emptyCap, invoiceCap, receiptCap } from './refunds-cap.ts';
-import { dropShare, keptParts, offlineUse, paidDropOf, type Refunding } from './refunds-use.ts';
+import { type Cap, emptyCap, invoiceCap, receiptCap, receiptOwn } from './refunds-cap.ts';
+import { dropShare, keptParts, offlineUse } from './refunds-use.ts';
 import type { SessionRow } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
 
@@ -267,19 +267,22 @@ export async function refundPlan(
   const whole_ = body.to === 'credit' || body.lines === undefined;
   const total = body.to === 'credit' ? cap.base : given;
   // Offline the cash was already given: its worth at the give rate neither refuses nor sizes it.
-  const handed: Refunding | null =
-    offline && !whole_
-      ? {
-          cap,
-          whole: whole?.base ?? 0n,
-          invoice,
-          lines,
-          total,
-          worth: ({ currency: c, amount }) =>
-            c === m.base || table.rates[c] ? toBase(table, c, dec(amount), 'give') : null,
-        }
-      : null;
-  const held = handed && offlineUse(handed);
+  const handed = offline !== undefined && !whole_;
+  const held = handed
+    ? offlineUse({
+        cap,
+        whole: whole?.base ?? 0n,
+        invoice,
+        own:
+          invoice && fromReceipt
+            ? await receiptOwn(tx, fromReceipt.id, invoice)
+            : (invoice?.paidMinor ?? 0n),
+        lines,
+        total,
+        worth: ({ currency: c, amount }) =>
+          c === m.base || table.rates[c] ? toBase(table, c, dec(amount), 'give') : null,
+      })
+    : null;
   if (handed ? held === null : total > cap.base || total <= 0n) {
     const error = new ApiError(409, 'refund_exceeds_paid');
     error.figures = {
@@ -290,10 +293,10 @@ export async function refundPlan(
     };
     throw error;
   }
-  const used = held ?? (whole_ ? cap.base : total);
-  let paidDrop = 0n;
-  if (invoice && whole && whole.base > 0n) {
-    paidDrop = handed ? paidDropOf(handed, used) : dropShare(invoice.paidMinor, used, whole.base);
+  const used = held?.used ?? (whole_ ? cap.base : total);
+  let paidDrop = held?.paidDrop ?? 0n;
+  if (!held && invoice && whole && whole.base > 0n) {
+    paidDrop = dropShare(invoice.paidMinor, used, whole.base);
   }
   return {
     to: body.to,

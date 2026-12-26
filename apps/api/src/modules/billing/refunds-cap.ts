@@ -152,6 +152,32 @@ export async function invoiceCap(tx: Tx, invoiceId: string): Promise<Cap> {
 }
 
 /**
+ * What is left of what one receipt paid of the invoice, in its currency: what it applied less what
+ * its own refunds took off, never above what the invoice still has. All of that when it is the only
+ * receipt (`receiptCap`).
+ */
+export async function receiptOwn(
+  tx: Tx,
+  receiptId: string,
+  invoice: { id: string; paidMinor: bigint },
+): Promise<bigint> {
+  const { paid, refunds } = await receiptsOfInvoice(tx, invoice.id);
+  if (paid.length === 1) return invoice.paidMinor;
+  const named = refunds.filter((r) => r.refundsReceiptId === receiptId).map((r) => r.id);
+  const rows = await tx
+    .select({ id: receiptInvoice.receiptId, applied: receiptInvoice.appliedMinor })
+    .from(receiptInvoice)
+    .where(eq(receiptInvoice.invoiceId, invoice.id));
+  let own = 0n;
+  for (const { id, applied } of rows) {
+    if (id === receiptId) own += applied;
+    else if (named.includes(id)) own -= applied;
+  }
+  if (own < 0n) return 0n;
+  return own < invoice.paidMinor ? own : invoice.paidMinor;
+}
+
+/**
  * The cap of a refund from one receipt (towards its invoice, or all of it when it has none). The
  * only receipt that paid the invoice has the invoice's cap: a refund that named the invoice alone
  * was from it too. With several, which one such a refund was from is not known.

@@ -5,7 +5,9 @@
 // difference and the day does not add it a second time.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { refunded, refundOf } from '../billing/credit-support.ts';
-import { issued, paid, payOf } from '../billing/payments-support.ts';
+import { visitOf } from '../billing/invoices-support.ts';
+import { issued, issuedFor, paid, payOf } from '../billing/payments-support.ts';
+import { createService } from '../billing/services-support.ts';
 import { DAY } from '../queue/support.ts';
 import { get, post } from '../scheduling/support.ts';
 import {
@@ -140,6 +142,103 @@ describe('a full refund given offline (BIL-1)', () => {
     expect(r.outcome).toBe('applied');
     // 1,500 ÷ 118 = 12.71 USD.
     expect((await receiptRow(r.created?.receiptId ?? '')).exchangeBaseMinor).toBe(-117n);
+    expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'issued', paidMinor: 0n });
+  });
+});
+
+/** `amount` SYP given back offline by the owner, naming the invoice as the device does. */
+const giveInvoice = (invoiceId: string, provisionalNumber: number, amount: string) =>
+  oneFrom(
+    w,
+    owner,
+    refundCmd(
+      w,
+      {
+        invoiceRef: invoiceId,
+        refundLines: [{ currency: 'SYP', amount }],
+        sessionId: owner.session.id,
+        provisionalNumber,
+      },
+      owner.snap,
+    ),
+  );
+
+/** An invoice of one service at `price` SYP for the chart. */
+async function pricedAt(patientId: string, price: string) {
+  const { id } = await createService(w.day.world.app, w.owner, { price });
+  return issuedFor(w, patientId, [{ serviceId: id }]);
+}
+
+describe('a full refund when the cash is not what the invoice was paid (criterion 20)', () => {
+  // The device was given the rates in force by its last snapshot.
+  beforeAll(async () => {
+    owner.snap = await snapshot(w.day, owner.cookie);
+  });
+
+  it('is taken when the change was rounded in the patient’s favour', async () => {
+    const { patientId } = await visitOf(w, '10:40');
+    // 2,000.00 for 1,062.50 and 940.00 change: 1,060.00 is in the drawer. The device fills 1,062.50.
+    for (const [price, tender, number] of [
+      ['106250', '200000', 10],
+      ['150200', '200000', 11],
+      ['127500', '150000', 12],
+    ] as const) {
+      const invoice = await pricedAt(patientId, price);
+      const tenders = [{ currency: 'SYP', amount: tender }];
+      const pay = { invoiceIds: [invoice.id], tenders, changeCurrencies: ['SYP'] };
+      expect(paid(await payOf(w, pay)).receipt.rounding).not.toBeNull();
+      const more = await giveInvoice(invoice.id, number, (BigInt(price) + 1_000n).toString());
+      expect(more).toMatchObject({ rejected: null, conflict: { code: 'refund_exceeds_paid' } });
+      expect((await giveInvoice(invoice.id, number, price)).outcome).toBe('applied');
+      expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'issued', paidMinor: 0n });
+      const again = await giveInvoice(invoice.id, number, '1000');
+      expect(again.conflict?.code).toBe('refund_exceeds_paid');
+    }
+  });
+
+  it('is taken for each invoice of a receipt that paid several', async () => {
+    const { patientId } = await visitOf(w, '10:50');
+    const bills = [await pricedAt(patientId, '106250'), await pricedAt(patientId, '130000')];
+    const tenders = [{ currency: 'SYP', amount: '250000' }];
+    const invoiceIds = bills.map((b) => b.id);
+    paid(await payOf(w, { invoiceIds, tenders, changeCurrencies: ['SYP'] }));
+    for (const [i, { id, totals }] of bills.entries()) {
+      expect((await giveInvoice(id, 13 + i, totals.total.minor)).outcome).toBe('applied');
+      expect(await invoiceRow(id)).toMatchObject({ state: 'issued', paidMinor: 0n });
+    }
+  });
+
+  it('is refused above it, in two parts too, when it was paid in dollars', async () => {
+    const { invoice } = await issued(w, '11:00', [{ serviceId: w.services.visit }]);
+    const tenders = [{ currency: 'USD', amount: '2000' }];
+    paid(await payOf(w, { invoiceIds: [invoice.id], tenders, changeCurrencies: ['USD'] }));
+    // The pound falls: 1,400.00 is worth less than the half of the dollars that is left.
+    const rate = { currency: 'SYP', scope: 'clinic', receive: '520', give: '512' };
+    const large = { confirmLargeChange: true, reason: 'قفزة في السوق' };
+    const made = await post(w.day.world.app, '/billing/rates', { ...rate, ...large }, w.owner);
+    expect(made.statusCode).toBe(201);
+    owner.snap = await snapshot(w.day, owner.cookie);
+    expect((await giveInvoice(invoice.id, 15, '75000')).outcome).toBe('applied');
+    const more = await giveInvoice(invoice.id, 16, '140000');
+    expect(more.conflict?.code).toBe('refund_exceeds_paid');
+    expect((await giveInvoice(invoice.id, 17, '75000')).outcome).toBe('applied');
+    expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'issued', paidMinor: 0n });
+  });
+
+  it('owes again what each of two receipts at two rates had paid', async () => {
+    const { invoice } = await issued(w, '11:10', [{ serviceId: w.services.visit }]);
+    const half = { invoiceIds: [invoice.id], tenders: [{ currency: 'SYP', amount: '75000' }] };
+    paid(await payOf(w, half));
+    const rate = { currency: 'SYP', scope: 'clinic', receive: '900', give: '890' };
+    const large = { confirmLargeChange: true, reason: 'قفزة في السوق' };
+    const made = await post(w.day.world.app, '/billing/rates', { ...rate, ...large }, w.owner);
+    expect(made.statusCode).toBe(201);
+    const { receipt } = paid(await payOf(w, half));
+    // The dearer pounds of the first are most of the base; 750.00 of the invoice is this one's.
+    expect((await giveBack(receipt.id, 18, owner.snap, '76000')).outcome).toBe('conflict');
+    expect((await giveBack(receipt.id, 18, owner.snap, '75000')).outcome).toBe('applied');
+    expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'partly_paid', paidMinor: 75000n });
+    expect((await giveInvoice(invoice.id, 19, '75000')).outcome).toBe('applied');
     expect(await invoiceRow(invoice.id)).toMatchObject({ state: 'issued', paidMinor: 0n });
   });
 });

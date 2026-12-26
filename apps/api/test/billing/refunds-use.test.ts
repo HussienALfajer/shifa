@@ -1,17 +1,24 @@
 // Audit BIL-1 and BIL-8: what a refund uses of its cap, and the split of what it does not hand over
-// into rounding and exchange. No database: the uploads themselves are test/offline/billing-worth.
-import { dec, toMinor } from '@shifa/money';
+// into rounding and exchange. No database: the uploads themselves are test/offline/billing-worth,
+// random sequences refunds-model.test.ts.
+import { dec } from '@shifa/money';
 import { describe, expect, it } from 'vitest';
 import {
   type Given,
   keptParts,
-  offlineUse,
-  paidDropOf,
+  type Refunding,
+  offlineUse as useOf,
 } from '../../src/modules/billing/refunds-use.ts';
 
 /** Worth in USD cents with the pound at `rate` a dollar. */
 const worthAt = (rate: string) => (g: Given) =>
   g.currency === 'SYP' ? dec(g.amount).dividedBy(rate) : dec(g.amount);
+
+/** The base it uses, or null; all the invoice has paid is this cap's unless `own` says less. */
+const offlineUse = (r: Omit<Refunding, 'own'> & { own?: bigint }) =>
+  useOf({ own: r.invoice?.paidMinor ?? 0n, ...r })?.used ?? null;
+const paidDropOf = (r: Omit<Refunding, 'own'> & { own?: bigint }) =>
+  useOf({ own: r.invoice?.paidMinor ?? 0n, ...r })?.paidDrop;
 
 // 1,500.00 SYP paid at 130 a dollar: 11.54 USD.
 const paid = { currency: 'SYP' as const, paidMinor: 150_000n };
@@ -49,11 +56,18 @@ describe('offlineUse (BIL-1)', () => {
     // 2,800.00 of 1,500.00 at 256 a dollar: 10.94 USD, below the 11.54 paid.
     expect(offlineUse(back(280_000n, 1_094n))).toBeNull();
     const left = { ...cap, base: 77n, perCurrency: new Map([['SYP' as const, 10_000n]]) };
-    expect(offlineUse({ ...back(11_000n, 43n), cap: left, whole: 77n })).toBeNull();
-    // Also when a refund that named no receipt lowered what is left; not when credit paid a part.
+    const some = { currency: 'SYP' as const, paidMinor: 10_000n };
+    const most = { ...back(11_000n, 43n), cap: left, whole: 77n, invoice: some };
+    expect(offlineUse(most)).toBeNull();
+    // Also when a refund that named no receipt lowered what is left, or credit paid a part.
     expect(offlineUse({ ...back(280_000n, 1_094n), cap: { ...cap, exact: false } })).toBeNull();
     const mixed = { ...cap, exact: false, credit: true };
-    expect(offlineUse({ ...back(280_000n, 1_094n), cap: mixed })).toBe(1_094n);
+    expect(offlineUse({ ...back(280_000n, 1_094n), cap: mixed })).toBeNull();
+    // Paid in dollars, 750.00 already back: 1,400.00 at 512 is 2.73 of the 5.77 left.
+    const usd = { ...cap, base: 577n, perCurrency: new Map([['USD' as const, 1_154n]]) };
+    const rest = { currency: 'SYP' as const, paidMinor: 75_000n };
+    const again = { ...back(140_000n, 273n), whole: 577n, invoice: rest };
+    expect(offlineUse({ ...again, cap: { ...usd, exact: false } })).toBeNull();
   });
 
   it('keeps the worth in base for a refund in another currency', () => {
@@ -89,6 +103,7 @@ describe('offlineUse (BIL-1)', () => {
       ...back(amount, total),
       cap: half,
       whole: 1_154n,
+      own: 75_000n,
     });
     expect(offlineUse(of(75_000n, 586n))).toBe(577n);
     expect(offlineUse(of(150_000n, 1_172n))).toBeNull();
@@ -125,92 +140,37 @@ describe('offlineUse (BIL-1)', () => {
   });
 });
 
-describe('paidDropOf', () => {
+describe('change rounded at the payment', () => {
+  it('takes what the invoice was paid when the cash is less, and the cash when it is more', () => {
+    // 1,062.50 paid with 2,000.00 and 940.00 change: 1,060.00 in the drawer.
+    const invoice = { currency: 'SYP' as const, paidMinor: 106_250n };
+    const net = (amount: bigint) => ({
+      cap: { ...cap, base: 817n, perCurrency: new Map([['SYP' as const, amount]]) },
+      whole: 817n,
+      invoice,
+    });
+    const favour = (amount: bigint) => ({ ...back(amount, 830n), ...net(106_000n) });
+    expect(offlineUse(favour(106_250n))).toBe(817n);
+    expect(offlineUse(favour(106_000n))).toBe(817n);
+    expect(offlineUse(favour(106_251n))).toBeNull();
+    const kept = (amount: bigint) => ({ ...back(amount, 830n), ...net(106_500n) });
+    expect(offlineUse(kept(106_250n))).toBe(817n);
+    expect(offlineUse(kept(106_500n))).toBe(817n);
+    expect(offlineUse(kept(106_501n))).toBeNull();
+    // Between the two: no more stays paid than the cash that is left.
+    expect(paidDropOf(kept(106_400n))).toBe(106_150n);
+  });
+});
+
+describe('what the invoice owes again', () => {
   it('owes again exactly what went back in the invoice’s currency', () => {
-    expect(paidDropOf(back(50_000n, 391n), 385n)).toBe(50_000n);
-    expect(paidDropOf(back(150_000n, 1_172n), 1_154n)).toBe(150_000n);
+    expect(paidDropOf(back(50_000n, 391n))).toBe(50_000n);
+    expect(paidDropOf(back(150_000n, 1_172n))).toBe(150_000n);
   });
 
   it('owes again the share used when it went back in another', () => {
     const usd = { ...back(0n, 577n), lines: [{ currency: 'USD' as const, amount: 577n }] };
-    expect(paidDropOf(usd, 577n)).toBe(75_000n);
-  });
-});
-
-// A seeded generator of integers only (no floats anywhere in the property test).
-function* lcg(seed: bigint): Generator<bigint> {
-  let s = seed;
-  for (;;) {
-    s = (s * 6364136223846793005n + 1442695040888963407n) % 2n ** 64n;
-    yield s >> 33n;
-  }
-}
-
-describe('property: refunds given offline at rates that move', () => {
-  const rnd = lcg(20261226n);
-  const next = (n: bigint) => (rnd.next().value as bigint) % n;
-
-  /** What is left of one payment: in the currency it was paid in, in base, and on the invoice. */
-  const paidIn = (currency: 'SYP' | 'USD', rate: bigint) => {
-    const syp = (next(5_000n) + 20n) * 500n;
-    const base = toMinor(dec(syp).dividedBy(rate.toString()));
-    return { currency, left: currency === 'SYP' ? syp : base, base, paidMinor: syp, given: 0n };
-  };
-
-  /** One refund in SYP (two desks change nothing: the invoice is locked). Whether it was taken. */
-  const refund = (s: ReturnType<typeof paidIn>, amount: bigint, rate: bigint): boolean => {
-    const same = s.currency === 'SYP';
-    const input = {
-      cap: {
-        base: s.base,
-        perCurrency: new Map([[s.currency, s.left]]),
-        exact: same || s.given === 0n,
-        credit: false,
-      },
-      whole: s.base,
-      invoice: { currency: 'SYP' as const, paidMinor: s.paidMinor },
-      lines: [{ currency: 'SYP' as const, amount }],
-      total: toMinor(dec(amount).dividedBy(rate.toString())),
-      worth: worthAt(rate.toString()),
-    };
-    const used = offlineUse(input);
-    if (used === null) return false;
-    expect(used >= 0n && used <= s.base).toBe(true);
-    s.paidMinor -= paidDropOf(input, used);
-    s.base -= used;
-    s.given += amount;
-    if (same) s.left -= amount;
-    expect(s.paidMinor >= 0n).toBe(true);
-    return true;
-  };
-  const rateNow = () => next(350n) + 50n;
-
-  it('never gives back more than was paid in the currency, and never refuses a right one', () => {
-    for (let i = 0; i < 2_000; i += 1) {
-      const s = paidIn('SYP', rateNow());
-      const whole = s.left;
-      for (let n = next(6n); n > 0n && s.left > 500n; n -= 1n) {
-        // One in three asks for more than is left.
-        const over = next(3n) === 0n;
-        const amount = over ? s.left + (next(400n) + 1n) * 500n : (next(s.left / 500n) + 1n) * 500n;
-        expect(refund(s, amount, rateNow())).toBe(!over);
-      }
-      if (s.left > 0n) expect(refund(s, s.left, rateNow())).toBe(true);
-      expect(s).toMatchObject({ left: 0n, base: 0n, paidMinor: 0n, given: whole });
-      expect(refund(s, 500n, rateNow())).toBe(false);
-    }
-  });
-
-  it('gives back in the invoice’s currency, part by part, all that was paid in another', () => {
-    for (let i = 0; i < 2_000; i += 1) {
-      const s = paidIn('USD', rateNow());
-      const whole = s.paidMinor;
-      for (let n = next(6n); n > 0n && s.paidMinor > 500n; n -= 1n) {
-        expect(refund(s, (next(s.paidMinor / 500n) + 1n) * 500n, rateNow())).toBe(true);
-      }
-      if (s.paidMinor > 0n) expect(refund(s, s.paidMinor, rateNow())).toBe(true);
-      expect(s).toMatchObject({ base: 0n, paidMinor: 0n, given: whole });
-    }
+    expect(paidDropOf(usd)).toBe(75_000n);
   });
 });
 
