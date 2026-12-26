@@ -125,7 +125,7 @@ export function Moves({
                 <tr className="text-caption text-text-muted">
                   <th className={CELL}>{text('drawerColAt')}</th>
                   <th className={CELL}>{text('drawerColKind')}</th>
-                  <th className={CELL}>{text('drawerColRef')}</th>
+                  <th className={`${CELL} hidden md:table-cell`}>{text('drawerColRef')}</th>
                   <th className={CELL}>{text('drawerColAmount')}</th>
                 </tr>
               </thead>
@@ -143,9 +143,15 @@ export function Moves({
                           offline={offline}
                           onChanged={onChanged}
                         />
+                        {/* Four columns are wider than a phone: the number goes under its movement. */}
+                        {m.ref !== null && (
+                          <span className="w-full text-caption text-text-muted tabular-nums md:hidden">
+                            <bdi>{m.ref}</bdi>
+                          </span>
+                        )}
                       </div>
                     </td>
-                    <td className={`${CELL} whitespace-nowrap tabular-nums`}>
+                    <td className={`${CELL} hidden whitespace-nowrap tabular-nums md:table-cell`}>
                       <bdi>{m.ref ?? '—'}</bdi>
                     </td>
                     <td className={`${CELL} tabular-nums`}>
