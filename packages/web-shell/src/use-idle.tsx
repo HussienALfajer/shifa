@@ -26,10 +26,12 @@ import {
   type IdleState,
   type IdleTracker,
   idleAction,
+  isIdleMessage,
   type SessionExpiry,
 } from './idle-timer.ts';
 import { useShell } from './providers.tsx';
 import {
+  askSessionAgain,
   cachedSupport,
   fetchSession,
   type SessionState,
@@ -115,7 +117,13 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
   minutes.current = session?.idleMinutes;
   const start = useMemo(
     () =>
-      session ? { expiry: expiryOf(session), offset: clockOffset(session, Date.now()) } : undefined,
+      session
+        ? {
+            sessionId: session.sessionId,
+            expiry: expiryOf(session),
+            offset: clockOffset(session, Date.now()),
+          }
+        : undefined,
     // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the session's id only
     [sessionId],
   );
@@ -130,6 +138,7 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
     const channel =
       typeof BroadcastChannel === 'function' ? new BroadcastChannel(TAB_CHANNEL) : undefined;
     const tracker = createIdleTracker({
+      sessionId: start.sessionId,
       expiry: start.expiry,
       now,
       refresh: async () => {
@@ -144,8 +153,17 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
       },
       post: (message) => channel?.postMessage(message),
     });
+    // Another session at work in this browser: this page's ended, or it is a support session's. The
+    // server says which, once for each, before this tab's own limit would sign that person out.
+    const asked = new Set<string>();
     const onMessage = (event: MessageEvent<unknown>) => {
-      tracker.receive(event.data);
+      const message = event.data;
+      tracker.receive(message);
+      if (!isIdleMessage(message)) return;
+      const other = message.sessionId;
+      if (other === start.sessionId || asked.has(other)) return;
+      asked.add(other);
+      void askSessionAgain(shell, queryClient).catch(() => asked.delete(other));
     };
     channel?.addEventListener('message', onMessage);
     const onActivity = () => {

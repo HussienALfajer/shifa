@@ -126,6 +126,19 @@ export function signOutCount(): number {
   return signOuts;
 }
 
+/**
+ * Asks the server whose session this tab holds now, because another tab said that it changed: the
+ * answer goes into the cache, where the router drops what was the previous session's; a 401 goes
+ * through the client's session-ended rule. Rejects when no answer came.
+ */
+export async function askSessionAgain(shell: ShellClient, queryClient: QueryClient): Promise<void> {
+  const asked = signOutCount();
+  const state = await fetchSession(shell);
+  if (state.kind === 'signed-in' && signOutCount() === asked) {
+    queryClient.setQueryData(sessionQueryKey, state);
+  }
+}
+
 /** True when the cached session is a support session (its sign-out ends the grant). */
 export function cachedSupport(queryClient: QueryClient): boolean {
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
