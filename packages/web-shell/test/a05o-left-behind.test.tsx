@@ -1,23 +1,29 @@
 // Second sweep of the audit of phase A, S-1 (spec A-05, "Data and privacy"; OD-321): a browser closed
 // without «خروج» keeps the reception's day in plain text. The first read of the session finds it:
 // nobody is signed in (401), or somebody else is, and what the day held goes; what was not sent
-// stays, cut to it, for its own member. A person still signed in keeps their day, and so does the
+// stays, cut to it, for its own member; with nobody signed in, so does what the server refused and
+// nobody has seen, until the day ends. A person still signed in keeps their day, and so does the
 // clinic session behind a support tab that ended.
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
+import { dropLeftStores } from '../src/offline/lifetime.ts';
 import {
   deleteStore,
   enqueue,
+  markReviewed,
   openStore,
   outboxCount,
+  pendingCommands,
   putSnapshot,
   readStored,
+  resultsOf,
   type StoreKey,
+  settle,
   storeName,
 } from '../src/offline/store.ts';
 import { AID } from './a04-support.ts';
 import { E_BOOKED } from './a05-board-support.ts';
-import { commandOf, KEY, OTHER_CLINIC, snapshot } from './a05o-support.ts';
+import { applied, commandOf, KEY, OTHER_CLINIC, snapshot } from './a05o-support.ts';
 import { flush, renderShell } from './render.tsx';
 import { type FakeApi, fakeApi, SESSION } from './support.ts';
 
@@ -65,6 +71,46 @@ describe('the day a closed browser left behind', () => {
     expect(await readStored(db)).toBeNull();
     expect(await db.count('patients')).toBe(0);
     db.close();
+  });
+
+  it('keeps until the day ends what the server refused and nobody has seen (OD-185)', async () => {
+    await left(KEY);
+    let db = await openStore(KEY);
+    const made = {
+      conflict: commandOf('arrive', { appointmentId: E_BOOKED }),
+      refused: commandOf('no_show', { appointmentId: E_BOOKED }),
+      twice: commandOf('pay', {}),
+      reviewed: commandOf('no_show', { appointmentId: E_BOOKED }),
+      fine: commandOf('arrive', { appointmentId: E_BOOKED }),
+    };
+    for (const command of Object.values(made)) await enqueue(db, command, { number: null });
+    const rejected = { outcome: 'rejected', rejected: { code: 'forbidden' } } as const;
+    await settle(db, await pendingCommands(db), [
+      applied(made.conflict.commandId, {
+        outcome: 'conflict',
+        conflict: {
+          code: 'cancelled_online',
+          detail: { byName: null, at: null, deviceLabel: null },
+        },
+      }),
+      applied(made.refused.commandId, rejected),
+      applied(made.twice.commandId, { notice: { code: 'overpaid_to_credit' } }),
+      applied(made.reviewed.commandId, rejected),
+      applied(made.fine.commandId),
+    ]);
+    await markReviewed(db, [{ commandId: made.reviewed.commandId, kind: 'rejected' }]);
+    db.close();
+
+    await open(fakeApi(null), '/sign-in');
+    db = await openStore(KEY);
+    const kept = [made.conflict, made.refused, made.twice].map((c) => c.commandId);
+    expect((await resultsOf(db)).map((r) => r.commandId).sort()).toEqual(kept.sort());
+    expect(await db.count('patients')).toBe(0);
+    db.close();
+
+    // At the first load of another day it goes.
+    await dropLeftStores(null, Date.now() + 86_400_000);
+    expect(await names()).toEqual([]);
   });
 
   it('goes when another person is signed in; their own stays', async () => {

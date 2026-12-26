@@ -165,7 +165,8 @@ export async function closePersonStores(
 /**
  * The first read of the session on this page: the day that a browser closed without «خروج» kept in
  * plain text goes, whosever it was when nobody is signed in, else everybody's but this person's.
- * What was not sent stays for its own member. A support session says nothing of the clinic session
+ * What was not sent stays for its own member and, with nobody signed in, so do refusals they have not
+ * seen, until the day ends. A support session says nothing of the clinic session
  * beside it. Never throws.
  */
 export async function dropLeftBehind(state: SessionState): Promise<void> {
