@@ -11,7 +11,11 @@ enum SignInNext {
   @JsonValue('birth_year')
   birthYear('birth_year'),
   @JsonValue('restore')
-  restore('restore');
+  restore('restore'),
+  @JsonValue('waiting')
+  waiting('waiting'),
+  @JsonValue('stopped')
+  stopped('stopped');
 
   const SignInNext(this.json);
 

@@ -15,6 +15,13 @@ enum SignInStage {
 
   /// It is open and being deleted.
   restore,
+
+  /// Reception alone confirmed the number of an account that is there: it
+  /// opens a day later.
+  waiting,
+
+  /// That account was used elsewhere meanwhile: it does not open here.
+  stopped,
 }
 
 /// How reception's word on the holder's identity stands.
@@ -39,6 +46,7 @@ class SignInAnswer {
     this.ofFamily = false,
     this.attemptsLeft,
     this.identity,
+    this.opensAt,
     this.token,
   });
 
@@ -49,6 +57,8 @@ class SignInAnswer {
       api.SignInNext.open => SignInStage.open,
       api.SignInNext.birthYear => SignInStage.birthYear,
       api.SignInNext.restore => SignInStage.restore,
+      api.SignInNext.waiting => SignInStage.waiting,
+      api.SignInNext.stopped => SignInStage.stopped,
       null => null,
     },
     ofFamily: read.birthYearOf == api.BirthYearOf.family,
@@ -59,6 +69,7 @@ class SignInAnswer {
       api.SignInIdentity.stopped => IdentityCheck.stopped,
       null => null,
     },
+    opensAt: read.opensAt?.toUtc(),
     token: read.token,
   );
 
@@ -77,6 +88,9 @@ class SignInAnswer {
 
   /// Reception's word, once it was asked for.
   final IdentityCheck? identity;
+
+  /// When an account that waits opens here, in UTC.
+  final DateTime? opensAt;
 
   /// The session, once.
   final String? token;

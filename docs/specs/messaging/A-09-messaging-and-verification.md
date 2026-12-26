@@ -56,7 +56,7 @@ Phone verification (MSG-20 to MSG-22, MSG-24; ADR-0036)
 25. The platform number never starts a chat; its one reply names the action and says whom to contact if it was not asked for. A wrong sender, reused, expired or other-device code fails, and says which only to the asking device.
 26. Limits count per device, sender and address, never in a way that lets a stranger lock someone's number (backlog, 0.3-S5b). Every start, success and failure is audited without the number.
 27. **Hidden number**: WhatsApp now lets people use a username and hide their number. A sender whose number cannot be found never verifies; the screen says «لم يصلنا رقمك من واتساب» and offers reception (28) or, for staff, the owner's link. The same patient at a clinic's number is not opted in, and the health page counts such messages.
-28. **At reception** (MSG-21): staff with the permission scan or type the claim code from the patient's phone, see the charts on that number in this clinic, check the person and confirm. It verifies the phone only and links no chart by itself. Audited with the member.
+28. **At reception** (MSG-21): staff with the permission scan or type the claim code from the patient's phone, see the charts on that number in this clinic, check the person and confirm. It verifies the phone only and links no chart by itself. For a patient's sign-in it reaches the charts of this clinic alone (44), and an account that is there already opens a day later, its phones told (A-11b criterion 1, ADR-0069). Audited with the member.
 29. **Staff password** (OD-267): on «نسيت كلمة المرور» a member who is not an owner proves their phone, then sets a password by A-01a's criterion 8; all sessions end. TOTP, when enrolled, is still asked at sign-in. Owners and super admins are sent to a recovery code or the platform. The answer never tells whether a number has an account.
 30. A member verifies their own phone from «حسابي». A verified phone may accept or decline an invitation from the clinic chooser (closes OD-91's wait); an unverified one keeps using the link. OD-88's risk ends for verified phones and stays for the rest.
 
@@ -76,7 +76,7 @@ From the approved drawings ([A-09-01](../../slices/A-09-01-design-and-screen-con
 41. An unclear reply's text is neither kept nor shown (18); the screen says to read it on the clinic's phone and offers a call first.
 42. The opt-in QR prints on tickets and receipts only for phones that never wrote to the clinic.
 43. Notices are kept 30 days.
-44. Verifying a phone serves every chart on it in that clinic.
+44. Verifying a phone serves every chart on it in that clinic. Verified by a reception, it serves that clinic only: the sign-in it opens finds and links no chart of another clinic until the phone itself sends a code (ADR-0069).
 45. An owner's number and a number without an account end on the same page (29).
 46. Stopping all sending leaves phone verification working. Allowing it again asks for a reason, and clinics that WhatsApp warned stay paused until their owner resumes.
 47. Clearing a delay after telling patients tells only those whom the first message reached, with their original time.

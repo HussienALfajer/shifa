@@ -26,6 +26,7 @@ import {
   requestsOf,
   said,
   sameAs,
+  signedIn,
   slot,
   somebody,
 } from './support.ts';
@@ -203,6 +204,18 @@ describe('the chart a booking made (criterion 40)', () => {
     // What they booked stays theirs to read and to cancel.
     const own = await mineOf(p, mine.id);
     expect((await cancelOf(p, own)).statusCode).toBeLessThan(300);
+  });
+
+  it('booked with a phone that another clinic’s reception confirmed: joined, the link ends', async () => {
+    const elsewhere = randomUUID();
+    const p = await signedIn(w, w.browser(), w.world.phone(), elsewhere);
+    // The very phone and birth year of the old chart: only the proof is another clinic's (ADR-0069).
+    const { old, mine, chart } = await twins(p, '10:40', 12);
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toEqual([]);
+    expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
   });
 
   it('kept: they are two people, and nobody is asked again', async () => {

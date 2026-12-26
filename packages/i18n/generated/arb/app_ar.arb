@@ -2024,7 +2024,7 @@
   "@patientAppIdentityStoppedTitle": {
     "description": "patientApp.identityStoppedTitle"
   },
-  "patientAppIdentityText": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا.",
+  "patientAppIdentityText": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا، أو بعد يوم إن أكد الاستقبال رقمك أيضًا.",
   "@patientAppIdentityText": {
     "description": "patientApp.identityText"
   },
@@ -3492,6 +3492,35 @@
   "patientAppOpeningLabel": "يفتح التطبيق",
   "@patientAppOpeningLabel": {
     "description": "patientApp.openingLabel"
+  },
+  "patientAppOpensLateText": "لم يُفتح الحساب هنا في موعده. مرّ بالاستقبال مرة أخرى.",
+  "@patientAppOpensLateText": {
+    "description": "patientApp.opensLateText"
+  },
+  "patientAppOpensLateTitle": "انتهت المدة",
+  "@patientAppOpensLateTitle": {
+    "description": "patientApp.opensLateTitle"
+  },
+  "patientAppOpensText": "أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا.",
+  "@patientAppOpensText": {
+    "description": "patientApp.opensText"
+  },
+  "patientAppOpensTitle": "يُفتح الحساب هنا {when}",
+  "@patientAppOpensTitle": {
+    "description": "patientApp.opensTitle",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "patientAppOpensUsedText": "استُعمل الحساب على هاتف آخر. إن كان حسابك فأثبت رقمك من واتساب، وإن لم تكن أنت من استعمله فأخبر الاستقبال.",
+  "@patientAppOpensUsedText": {
+    "description": "patientApp.opensUsedText"
+  },
+  "patientAppOpensUsedTitle": "توقف فتح الحساب",
+  "@patientAppOpensUsedTitle": {
+    "description": "patientApp.opensUsedTitle"
   },
   "patientAppOtherDay": "اختر يومًا آخر",
   "@patientAppOtherDay": {

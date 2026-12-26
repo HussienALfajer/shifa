@@ -234,6 +234,7 @@ const signIn = (world: World): PatientSignIn => ({
   hold: world.hold,
   identity: null,
   deletesOn: null,
+  opensAt: null,
   token: null,
   ...world.signIn,
 });

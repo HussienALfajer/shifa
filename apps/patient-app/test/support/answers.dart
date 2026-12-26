@@ -180,6 +180,7 @@ Json signInRead({
   String? next,
   int? attemptsLeft,
   String? identity,
+  String? opensAt,
   String? token,
 }) => {
   'state': state,
@@ -189,6 +190,7 @@ Json signInRead({
   'attemptsLeft': attemptsLeft,
   'identity': identity,
   'deletesOn': null,
+  'opensAt': opensAt,
   'token': token,
   'hold': null,
 };

@@ -130,7 +130,10 @@ export async function settleMergedLinks(
   for (const chart of [keep, other]) {
     const there = were[chart === keep ? other.id : keep.id] ?? [];
     for (const link of await linksOfChart(tx, chart.id, true)) {
-      if (link.access === 'file') {
+      if (link.linkedBy === 'self' && link.phoneHmac === null) {
+        // Booked with a number this clinic has no proof of (ADR-0069): it reaches no older chart.
+        await endLink(tx, actor, link);
+      } else if (link.access === 'file') {
         if (sameWhole(chart, merged, link.why)) open.push({ link, there });
         else await fileDoubted(tx, actor, link, { chart: merged, because: 'merged' });
       } else if (sameHolder(chart, merged)) {

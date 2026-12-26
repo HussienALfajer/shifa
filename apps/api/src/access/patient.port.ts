@@ -14,6 +14,11 @@ export interface PatientPrincipal {
   readonly expiresAt: Date;
   /** Of the session, never of what the request says: a cookie is `web`, the app's token `app`. */
   readonly client: 'web' | 'app';
+  /**
+   * The clinic whose reception confirmed the phone: the number finds charts there alone (ADR-0069).
+   * Null when the phone proved itself.
+   */
+  readonly provenIn: string | null;
   /** Set while the account is being deleted: only @OpenWhileDeleting routes answer it. */
   readonly deletesOn: Date | null;
 }

@@ -18,7 +18,7 @@ import {
   patientSession,
   type Tx,
 } from '@shifa/db';
-import { and, desc, eq, gt, isNull, lte, ne } from 'drizzle-orm';
+import { and, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import type { PatientPort, PatientPrincipal } from '../../access/index.ts';
 import { isOlder } from '../../config/patient-app.ts';
@@ -53,6 +53,8 @@ export const credentialOf = (request: RequestMeta): SessionCredential =>
 /** Who opens a session: the app names its phone. */
 export interface SessionClient {
   client: PatientClient;
+  /** The clinic whose reception confirmed the phone; null: the phone itself proved it. */
+  provenIn: string | null;
   model?: string | null;
   appVersion?: string | null;
 }
@@ -118,6 +120,7 @@ export class PatientSessions implements PatientPort {
           sessionId: patientSession.id,
           expiresAt: patientSession.expiresAt,
           client: patientSession.client,
+          provenIn: patientSession.provenIn,
           lastUsedAt: patientSession.lastUsedAt,
           endedAt: patientSession.endedAt,
           deletesOn: patientAccount.deletesOn,
@@ -155,6 +158,7 @@ export class PatientSessions implements PatientPort {
         accountId,
         tokenHash,
         client: of.client,
+        provenIn: of.provenIn,
         createdAt: now,
         lastUsedAt: now,
         expiresAt: expiryOf(of.client, now),
@@ -229,6 +233,40 @@ export class PatientSessions implements PatientPort {
     if (ended.length === 0) return false;
     await tx.delete(patientDevice).where(eq(patientDevice.id, sessionId));
     return true;
+  }
+
+  /** Whether the account is open anywhere now. */
+  async isOpen(tx: Tx, accountId: string): Promise<boolean> {
+    const open = await tx.$count(
+      patientSession,
+      and(
+        eq(patientSession.accountId, accountId),
+        isNull(patientSession.endedAt),
+        gt(patientSession.expiresAt, this.clock.now()),
+      ),
+    );
+    return open > 0;
+  }
+
+  /**
+   * The phone itself proved the account's number: what a reception's word alone had opened ends
+   * (ADR-0069), and `mine`, the session that proved it, is bound to no clinic any more.
+   */
+  async phoneSpoke(tx: Tx, accountId: string, mine?: string): Promise<void> {
+    if (mine !== undefined) {
+      await tx.update(patientSession).set({ provenIn: null }).where(eq(patientSession.id, mine));
+    }
+    const rows = await tx
+      .select({ id: patientSession.id })
+      .from(patientSession)
+      .where(
+        and(
+          eq(patientSession.accountId, accountId),
+          isNotNull(patientSession.provenIn),
+          isNull(patientSession.endedAt),
+        ),
+      );
+    for (const { id } of rows) await this.endOne(tx, accountId, id);
   }
 
   /** Ends every session of an account, but `except`. */

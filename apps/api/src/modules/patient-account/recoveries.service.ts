@@ -65,7 +65,7 @@ export class Recoveries {
 
   /** `done` opens the older account here, once: the session that asked is over with its account. */
   async read(
-    { accountId, sessionId, client }: PatientPrincipal,
+    { accountId, sessionId, client, provenIn }: PatientPrincipal,
     id: string,
     requestId: string,
   ): Promise<{ read: AccountRecoveryRead; cookie: string | null }> {
@@ -98,7 +98,7 @@ export class Recoveries {
       const opensAt = wait.state === 'waiting' ? wait.opensAt : null;
       return answer(wait.state, wait.until, { opensAt });
     }
-    const by = { accountId, sessionId, client, requestId };
+    const by = { accountId, sessionId, client, provenIn, requestId };
     const opened = await this.#moveIn(claim, claim.subjectId, by);
     if (!opened) return answer('expired', wait.until);
     this.pushes.newDevice(claim.subjectId, opened.id);
@@ -120,7 +120,9 @@ export class Recoveries {
   #moveIn(
     claim: IdentityClaimRow,
     subjectId: string,
-    by: { accountId: string; sessionId: string; client: 'web' | 'app'; requestId: string },
+    by: Pick<PatientPrincipal, 'accountId' | 'sessionId' | 'client' | 'provenIn'> & {
+      requestId: string;
+    },
   ): Promise<OpenedSession | null> {
     const now = this.clock.now();
     return this.authDb.withAuth(async (tx) => {
@@ -163,7 +165,8 @@ export class Recoveries {
         { actorId: null, targetId: subjectId, requestId: by.requestId },
         tx,
       );
-      const opened = await this.sessions.open(tx, subjectId, { client: by.client, ...device });
+      const { client, provenIn } = by;
+      const opened = await this.sessions.open(tx, subjectId, { client, provenIn, ...device });
       await tx.delete(patientAccount).where(eq(patientAccount.id, by.accountId));
       return opened;
     });

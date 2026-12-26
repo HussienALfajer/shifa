@@ -8,6 +8,7 @@ import {
   auditEvent,
   type IdentityClaimPurpose,
   type ProofPurpose,
+  type SignInWaitsAs,
   type Tx,
 } from '@shifa/db';
 import { AUTH_DB } from './tokens.ts';
@@ -91,7 +92,9 @@ export type IdentityEvent =
   | { event: 'auth.patient_identified'; data: { for: IdentityClaimPurpose } }
   | { event: 'auth.patient_deletion_asked' }
   | { event: 'auth.patient_restored' }
-  | { event: 'auth.patient_erased' };
+  | { event: 'auth.patient_erased' }
+  // ADR-0069 (target: the account that waits).
+  | { event: 'auth.patient_sign_in_waits'; data: { as: SignInWaitsAs } };
 
 export interface AuditIds {
   actorId: string | null;

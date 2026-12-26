@@ -9,49 +9,13 @@ import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/providers.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/session.dart';
+import 'package:patient_app/src/app/sign_in_step.dart';
 import 'package:patient_app/src/app/start.dart';
 import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
 
-/// Where the patient stands in signing in (board `A11bStart`).
-enum SignInStep {
-  /// Types the number.
-  phone,
-
-  /// Sends the code from WhatsApp.
-  code,
-
-  /// Shows a code to reception.
-  counter,
-
-  /// Reception confirmed the number.
-  confirmed,
-
-  /// The account exists: the holder's birth year.
-  birthYear,
-
-  /// No year is left: only reception opens the account.
-  reception,
-
-  /// The number is new to its owner.
-  newNumber,
-
-  /// Shows reception a code and an identity paper.
-  identity,
-
-  /// The account is open.
-  done,
-}
-
-/// Why no code can be had now.
-enum SignInTrouble {
-  /// Too many codes were asked for.
-  tooMany,
-
-  /// WhatsApp at our side is off.
-  down,
-}
+export 'package:patient_app/src/app/sign_in_step.dart';
 
 /// A sign-in under way.
 @immutable
@@ -67,6 +31,7 @@ class SignInState {
     this.troubleUntil,
     this.counter,
     this.identity,
+    this.opensAt,
     this.attemptsLeft,
     this.wrongYear = false,
     this.ofFamily = false,
@@ -96,8 +61,12 @@ class SignInState {
   /// What reception is shown.
   final CounterCode? counter;
 
-  /// Reception's word on the holder.
+  /// Reception's word on the holder; while the account is
+  /// [SignInStep.opening], how that stands.
   final IdentityCheck? identity;
+
+  /// When the account opens here, in UTC.
+  final DateTime? opensAt;
 
   /// Birth years left.
   final int? attemptsLeft;
@@ -119,6 +88,7 @@ class SignInState {
     DateTime? sentAt,
     CounterCode? counter,
     IdentityCheck? identity,
+    DateTime? opensAt,
     int? attemptsLeft,
     bool wrongYear = false,
     bool? ofFamily,
@@ -130,6 +100,7 @@ class SignInState {
     sentAt: sentAt ?? this.sentAt,
     counter: counter ?? this.counter,
     identity: identity,
+    opensAt: opensAt,
     attemptsLeft: attemptsLeft ?? this.attemptsLeft,
     wrongYear: wrongYear,
     ofFamily: ofFamily ?? this.ofFamily,
@@ -145,6 +116,12 @@ class SignIn extends Notifier<SignInState> {
   /// A message takes seconds: after this it is said to be missing.
   static const lateAfter = Duration(minutes: 1);
 
+  /// How often the server is asked while a day passes.
+  static const _openingPeriod = Duration(minutes: 1);
+
+  /// How long an account that opened stays there to be fetched.
+  static const _openFor = Duration(days: 1);
+
   static const _keptName = 'sign_in';
 
   /// The privacy text agreed to on the way here.
@@ -152,6 +129,9 @@ class SignIn extends Notifier<SignInState> {
 
   /// A time that waits for the sign-in (a booking begun without an account).
   String? _holdId;
+
+  /// When the server last said that the account does not open yet.
+  DateTime? _askedAt;
 
   AccountRepository get _repository => ref.read(accountRepositoryProvider);
   DateTime get _now => ref.read(nowProvider)();
@@ -193,8 +173,21 @@ class SignIn extends Notifier<SignInState> {
       if (kept == null || kept.isEmpty || !ref.mounted) return false;
       final json = jsonDecode(kept) as Json;
       final code = PhoneCode.fromJson(json['code']! as Json);
-      if (!code.expiresAt.isAfter(_now)) return false;
+      final opensAt = DateTime.tryParse('${json['opensAt']}');
+      final until = opensAt?.add(_openFor) ?? code.expiresAt;
+      if (!until.isAfter(_now)) return false;
       _agreed = json['agreed']! as int;
+      if (opensAt != null) {
+        _askedAt = null;
+        state = SignInState(
+          step: SignInStep.opening,
+          phone: json['phone']! as String,
+          code: code,
+          identity: IdentityCheck.waiting,
+          opensAt: opensAt,
+        );
+        return true;
+      }
       _holdId = json['holdId'] as String?;
       if (_holdId != null) {
         ref.read(afterSignInProvider.notifier).goOnAt(Routes.book);
@@ -260,15 +253,27 @@ class SignIn extends Notifier<SignInState> {
     );
   }
 
-  Future<void> _keep(PhoneCode code) async => await _store?.setMeta(
-    _keptName,
-    jsonEncode({
-      'phone': state.phone,
-      'agreed': _agreed,
-      'holdId': _holdId,
-      'code': code.toJson(),
-    }),
-  );
+  Future<void> _keep(PhoneCode code, {DateTime? opensAt}) async =>
+      await _store?.setMeta(
+        _keptName,
+        jsonEncode({
+          'phone': state.phone,
+          'agreed': _agreed,
+          // A time held for a booking is gone long before a day has passed.
+          'holdId': opensAt == null ? _holdId : null,
+          'code': code.toJson(),
+          'opensAt': opensAt?.toIso8601String(),
+        }),
+      );
+
+  /// Whatever was kept to go on with is over.
+  Future<void> _forget() async {
+    try {
+      await _store?.setMeta(_keptName, '');
+    } on Object {
+      // The store just closed: what it holds is read as over anyway.
+    }
+  }
 
   /// A new code for the same number.
   Future<void> again() => start(state.phone!);
@@ -309,7 +314,7 @@ class SignIn extends Notifier<SignInState> {
   Future<void> check() async {
     final asked = state;
     final id = asked.code?.id;
-    if (id == null || !_waits(asked)) return;
+    if (id == null || !_waits(asked) || _isEarly(asked)) return;
     final SignInAnswer answer;
     try {
       answer = await _repository.signIn(id);
@@ -319,7 +324,11 @@ class SignIn extends Notifier<SignInState> {
       // Gone at the server (404, 410): as good as ended.
       if (error.status == 404 || error.status == 410) {
         if (ref.mounted && state.step == asked.step) {
-          state = state.at(SignInStep.code, proof: ProofState.expired);
+          if (asked.step == SignInStep.opening) {
+            await _notOpening(IdentityCheck.expired);
+          } else {
+            state = state.at(SignInStep.code, proof: ProofState.expired);
+          }
         }
       }
       return;
@@ -335,12 +344,46 @@ class SignIn extends Notifier<SignInState> {
     SignInStep.code =>
       state.trouble == null && state.proof != ProofState.expired,
     SignInStep.counter || SignInStep.identity => true,
+    SignInStep.opening => state.identity == IdentityCheck.waiting,
     _ => false,
   };
+
+  /// While a day passes the server is not asked every few seconds.
+  bool _isEarly(SignInState state) {
+    final (opensAt, last) = (state.opensAt, _askedAt);
+    return state.step == SignInStep.opening &&
+        opensAt != null &&
+        last != null &&
+        _now.isBefore(opensAt) &&
+        _now.difference(last) < _openingPeriod;
+  }
+
+  /// Opens here at [opensAt]; kept, for the app may be closed until then.
+  Future<void> _opening(DateTime? opensAt) async {
+    _askedAt = _now;
+    final before = state.opensAt;
+    state = state.at(
+      SignInStep.opening,
+      identity: IdentityCheck.waiting,
+      opensAt: opensAt,
+    );
+    if (opensAt != before) await _keep(state.code!, opensAt: opensAt);
+  }
+
+  Future<void> _notOpening(IdentityCheck because) async {
+    state = state.at(SignInStep.opening, identity: because);
+    await _forget();
+  }
 
   Future<void> _take(SignInAnswer answer) async {
     final atCounter = state.step == SignInStep.counter;
     switch (answer.stage) {
+      case SignInStage.waiting:
+        await _opening(answer.opensAt);
+      case SignInStage.stopped:
+        await _notOpening(IdentityCheck.stopped);
+      case null when state.step == SignInStep.opening:
+        await _notOpening(IdentityCheck.expired);
       case null when answer.proof == ProofState.verified:
       case null when atCounter:
         // Used elsewhere, or the code reception was shown is over.

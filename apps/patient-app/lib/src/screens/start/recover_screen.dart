@@ -17,9 +17,9 @@ import 'package:patient_app/src/screens/every.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
 import 'package:patient_app/src/screens/start/holder_steps.dart';
+import 'package:patient_app/src/screens/start/opening_page.dart';
 import 'package:patient_app/src/screens/start/proof_views.dart';
 import 'package:patient_app/src/screens/start/sign_in_screen.dart';
-import 'package:patient_app/src/screens/when.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
 
@@ -168,9 +168,19 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> with Pressing {
         SignInScreen.period,
         onTick: _tick,
         child: switch (asked.opensAt) {
-          final opensAt? => _OpeningPage(
+          final opensAt? => OpeningPage(
             opensAt,
             check: _check,
+            said: (
+              title: words.patientAppRecoverTitle,
+              opens: (at) => words.patientAppRecoverOpens(when: at),
+              opensText: words.patientAppRecoverOpensText,
+              lateTitle: words.patientAppRecoverLateTitle,
+              lateText: words.patientAppRecoverLateText,
+              usedTitle: words.patientAppRecoverUsedTitle,
+              usedText: words.patientAppRecoverUsedText,
+            ),
+            fallback: Routes.me,
             onAgain: _drop,
           ),
           null => IdentityCodePage(
@@ -199,53 +209,6 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> with Pressing {
           onSubmitted: _start,
         ),
         Say.quiet(words.patientAppRecoverText),
-      ],
-    );
-  }
-}
-
-/// Reception agreed, and the older account is still open on another phone.
-class _OpeningPage extends ConsumerWidget {
-  const new(this.opensAt, {required this.check, required this.onAgain});
-
-  final DateTime opensAt;
-  final IdentityCheck check;
-  final VoidCallback onAgain;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.words;
-    final now = ref.watch(nowProvider)();
-    return AppPage(
-      title: words.patientAppRecoverTitle,
-      fallback: Routes.me,
-      foot: [
-        if (check != IdentityCheck.waiting)
-          MainButton(words.patientAppRetry, onAgain),
-      ],
-      children: [
-        switch (check) {
-          IdentityCheck.waiting => OneThing(
-            glyph: ShifaGlyphs.clock,
-            title: words.patientAppRecoverOpens(when: words.at(opensAt, now)),
-            lines: [
-              words.patientAppRecoverOpensText,
-              words.patientAppRecoverOpensStay,
-            ],
-          ),
-          IdentityCheck.expired => ShifaNotice(
-            tone: ShifaStatusTone.warning,
-            glyph: ShifaGlyphs.clock,
-            title: words.patientAppRecoverLateTitle,
-            text: words.patientAppRecoverLateText,
-          ),
-          IdentityCheck.stopped => ShifaNotice(
-            tone: ShifaStatusTone.danger,
-            glyph: ShifaGlyphs.error,
-            title: words.patientAppRecoverUsedTitle,
-            text: words.patientAppRecoverUsedText,
-          ),
-        },
       ],
     );
   }

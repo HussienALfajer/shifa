@@ -9,6 +9,7 @@ import 'package:patient_app/src/data/account/account_repository.dart';
 import 'package:patient_app/src/data/account/phone_proof.dart';
 import 'package:patient_app/src/screens/page.dart';
 import 'package:patient_app/src/screens/pressing.dart';
+import 'package:patient_app/src/screens/start/opening_page.dart';
 import 'package:patient_app/src/screens/start/proof_views.dart';
 import 'package:patient_app/src/screens/words.dart';
 import 'package:shifa_ui/shifa_ui.dart';
@@ -157,6 +158,35 @@ class _IdentityStepState extends ConsumerState<IdentityStep> with Pressing {
       onAgain: () => press(signIn.toIdentity),
       busy: busy,
       scan: words.patientAppIdentityText,
+    );
+  }
+}
+
+/// «يُفتح الحساب هنا غدًا»: reception alone confirmed a number that has an
+/// account.
+class OpeningStep extends ConsumerWidget {
+  /// While a day passes.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final signIn = ref.read(signInProvider.notifier);
+    final state = ref.watch(signInProvider);
+    return OpeningPage(
+      state.opensAt,
+      check: state.identity ?? IdentityCheck.waiting,
+      said: (
+        title: words.patientAppBirthTitle,
+        opens: (at) => words.patientAppOpensTitle(when: at),
+        opensText: words.patientAppOpensText,
+        lateTitle: words.patientAppOpensLateTitle,
+        lateText: words.patientAppOpensLateText,
+        usedTitle: words.patientAppOpensUsedTitle,
+        usedText: words.patientAppOpensUsedText,
+      ),
+      onBack: signIn.anotherPhone,
+      onAgain: signIn.anotherPhone,
     );
   }
 }

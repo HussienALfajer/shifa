@@ -68,8 +68,9 @@ export class FoundCharts {
     @Inject(Families) private readonly families: Families,
   ) {}
 
-  async list({ accountId }: PatientPrincipal): Promise<FoundChartList> {
-    const { phone, clinicIds } = await this.#mine(accountId);
+  async list(patient: PatientPrincipal): Promise<FoundChartList> {
+    const { accountId } = patient;
+    const { phone, clinicIds } = await this.#mine(patient);
     const { books, unavailable } = await this.links.each(clinicIds, (clinicId) =>
       this.#foundIn(accountId, clinicId, phone),
     );
@@ -82,13 +83,14 @@ export class FoundCharts {
 
   /** 409 `no_match` with the tries left, then `reception_needed`; neither says what differed. */
   async link(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     id: string,
     body: LinkFoundChart,
     requestId: string,
   ): Promise<ChartLink> {
+    const { accountId } = patient;
     this.#limits.take('holds', accountId, this.clock.now());
-    const { phone, clinicIds, persons } = await this.#mine(accountId);
+    const { phone, clinicIds, persons } = await this.#mine(patient);
     const person = persons.find((p) => p.id === body.personId);
     if (!person) throw new NotFoundException();
     for (const clinicId of clinicIds) {
@@ -115,11 +117,12 @@ export class FoundCharts {
     throw new NotFoundException();
   }
 
-  #mine(accountId: string) {
+  /** A number that a reception confirmed finds the charts of that clinic alone (A-09 criterion 44). */
+  #mine({ accountId, provenIn }: PatientPrincipal) {
     return this.db.withAccount(accountId, async (tx) => ({
       phone: await phoneIn(tx, accountId),
       persons: await personsIn(tx),
-      clinicIds: await chartsOnMyPhone(tx),
+      clinicIds: (await chartsOnMyPhone(tx)).filter((id) => provenIn === null || id === provenIn),
     }));
   }
 

@@ -133,7 +133,7 @@ export class PhoneChanges {
   }
 
   #moved(
-    { accountId }: PatientPrincipal,
+    { accountId, sessionId }: PatientPrincipal,
     proof: ProofRow,
     ask: AskRow,
     of: { commandId: string; take: boolean; requestId: string },
@@ -170,6 +170,7 @@ export class PhoneChanges {
           earlierIds: [...new Set([...own.earlierIds, ...earlier])].filter((i) => i !== accountId),
         })
         .where(eq(patientAccount.id, accountId));
+      await this.sessions.phoneSpoke(tx, accountId, sessionId);
       await tx
         .update(patientAccountProof)
         .set({ doneAt: now, commandId: of.commandId })

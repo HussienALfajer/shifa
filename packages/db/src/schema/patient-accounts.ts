@@ -40,6 +40,10 @@ export type PersonRelationName = (typeof PERSON_RELATIONS)[number];
 export const PATIENT_CLIENTS = ['web', 'app'] as const;
 export type PatientClient = (typeof PATIENT_CLIENTS)[number];
 
+/** Who asks after the wait: the account's holder, or somebody the number is new to. */
+const SIGN_IN_WAITS_AS = ['holder', 'new_holder'] as const;
+export type SignInWaitsAs = (typeof SIGN_IN_WAITS_AS)[number];
+
 export const patientAccount = pgTable(
   'patient_account',
   {
@@ -96,8 +100,20 @@ export const patientSignIn = pgTable(
     appVersion: text('app_version'),
     /** The reception's code for this number, where no message arrives (phone_claim). */
     claimId: uuid('claim_id'),
+    /**
+     * Reception alone confirmed the number of an account that is there (ADR-0069): since when it
+     * waits, for which account, and what opens after its day.
+     */
+    waitsSince: at('waits_since'),
+    waitsFor: uuid('waits_for'),
+    waitsAs: text('waits_as').$type<SignInWaitsAs>(),
   },
   (t) => [
+    check(
+      'patient_sign_in_waits_check',
+      sql`num_nulls(${t.waitsSince}, ${t.waitsFor}, ${t.waitsAs}) in (0, 3)
+        and (${t.waitsAs} is null or ${t.waitsAs} in (${words(SIGN_IN_WAITS_AS)}))`,
+    ),
     check(
       'patient_sign_in_check',
       sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)} and ${t.privacyVersion} >= 1`,
@@ -121,6 +137,8 @@ export const patientSession = pgTable(
     tokenHash: text('token_hash').notNull(),
     /** A-11b-04: a cookie is refused as a token, and the reverse. */
     client: text('client').$type<PatientClient>().notNull().default('web'),
+    /** The clinic whose reception confirmed its phone: it finds that clinic's charts alone. */
+    provenIn: uuid('proven_in'),
     createdAt: createdAt(),
     /** The app's moves on with its use; a cookie's does not. */
     expiresAt: at('expires_at').notNull(),

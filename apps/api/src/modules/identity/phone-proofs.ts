@@ -242,6 +242,7 @@ export class PhoneProofs {
   /**
    * A patient's proof whose phone reception may confirm too, where no message arrives (A-11b-04):
    * once a claim of the same number is verified the proof is, and while one waits the proof does.
+   * The proof keeps the clinic (`provenIn`), which bounds what it opens (ADR-0069).
    */
   async withClaim(row: ProofRow, claimId: string | null, requestId: string): Promise<ProofRow> {
     if (claimId === null || row.state === 'verified') return row;
@@ -253,7 +254,7 @@ export class PhoneProofs {
       }
       const [proven] = await tx
         .update(phoneProof)
-        .set({ state: 'verified', verifiedAt: claim.verifiedAt })
+        .set({ state: 'verified', verifiedAt: claim.verifiedAt, provenIn: claim.verifiedIn })
         .where(and(eq(phoneProof.id, row.id), ne(phoneProof.state, 'verified')))
         .returning();
       if (!proven) {

@@ -44,6 +44,29 @@ TestApp asking({int left = 3, String? identity}) => proving(
   ),
 );
 
+final Map<String, Object?> dayAfter = signInRead(
+  state: 'verified',
+  next: 'waiting',
+  opensAt: '2026-12-21T08:00:00.000Z',
+);
+
+/// Reception confirmed a number whose account is there.
+TestApp atReception() => proving(
+  start: (201, phoneProof(code: '')),
+  read: signInRead(state: 'verified', next: 'birth_year', attemptsLeft: 3),
+)..api.answers['$readPath/birth-year'] = (200, dayAfter);
+
+/// The right year is said, and the day begins.
+Future<void> toWait(WidgetTester tester, TestApp app) async {
+  await toPhone(tester, app);
+  await type(tester, 'رقم الهاتف', '0930000123');
+  await press(tester, 'ليس عندي واتساب');
+  await poll(tester);
+  app.api.answers[readPath] = (200, dayAfter);
+  await type(tester, 'سنة الميلاد', '1984');
+  await press(tester, 'متابعة');
+}
+
 Future<void> toStage(WidgetTester tester, TestApp app) async {
   await toCode(tester, app);
   await poll(tester);
@@ -207,6 +230,19 @@ final start = <Shot>[
   Shot('start-newNumber', Routes.startPrivacy, asking, (tester, app) async {
     await toStage(tester, app);
     await press(tester, 'هذا الرقم جديد لي');
+  }),
+  const Shot('start-opens', Routes.startPrivacy, atReception, toWait),
+  Shot('start-opensUsed', Routes.startPrivacy, atReception, (
+    tester,
+    app,
+  ) async {
+    await toWait(tester, app);
+    app.api.answers[readPath] = (
+      200,
+      signInRead(state: 'verified', next: 'stopped'),
+    );
+    app.disk.clock.advanceBy(const Duration(minutes: 1));
+    await poll(tester);
   }),
   Shot('start-restore', Routes.home, () {
     return signedInApp(

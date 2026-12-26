@@ -14405,6 +14405,7 @@ export interface components {
             hold: components["schemas"]["Hold"] | null;
             identity: components["schemas"]["SignInIdentity"] | null;
             next: components["schemas"]["SignInNext"] | null;
+            opensAt: string | null;
             state: components["schemas"]["PhoneProofState"];
             token: string | null;
         };
@@ -17290,7 +17291,7 @@ export interface components {
         /** @enum {string} */
         SignInIdentity: "waiting" | "expired" | "stopped";
         /** @enum {string} */
-        SignInNext: "open" | "birth_year" | "restore";
+        SignInNext: "open" | "birth_year" | "restore" | "waiting" | "stopped";
         SignInRequest: {
             password: string;
             phone: string;

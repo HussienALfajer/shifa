@@ -38,6 +38,8 @@ export interface Booker {
   accountId: string;
   /** The account's proven number. */
   phone: string;
+  /** The clinic whose reception confirmed that number; null: the phone itself proved it. */
+  provenIn: string | null;
   /** The accounts that number opened before: a new holder's limit is not a new one. */
   earlier: readonly string[];
   person: BookedPerson;
@@ -268,7 +270,8 @@ export async function chartOfPlan(
     alike: plan.alike,
   });
   await tx.insert(onlineChart).values({ tenantId, patientId, similarId });
-  const { accountId, person } = who;
+  const { accountId, person, provenIn } = who;
+  const isProven = provenIn === null || provenIn === tenantId;
   await openLink(
     tx,
     { scope, requestId: of.requestId, now: of.now },
@@ -276,7 +279,8 @@ export async function chartOfPlan(
       accountId,
       personId: person.id,
       patientId,
-      phoneHmac: linkPhoneKey(of.hashKey, who.phone),
+      // Without its key the link ends when the chart goes together with one the clinic had.
+      phoneHmac: isProven ? linkPhoneKey(of.hashKey, who.phone) : null,
       relation: person.relation,
       // The chart says what they typed: it is their own, a child's, or another adult's.
       why: opensAs(person, person, damascusDay(of.now)),

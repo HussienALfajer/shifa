@@ -117,7 +117,7 @@ export class OnlineBookings {
     const held = await this.#held(caller, input.holdId);
     // The hold's own id stands for the booking to come: nothing is written.
     const person = await this.accounts.whom(accountId, input, input.holdId);
-    const who = { ...(await this.#account(accountId)), person };
+    const who = { ...(await this.#account(caller.patient)), person };
     try {
       return await this.tenants.read(held.scope, async (tx) => {
         const now = this.clock.now();
@@ -178,7 +178,7 @@ export class OnlineBookings {
       throw new RequestValidationError([{ path: 'body.booker', code: 'custom' }]);
     }
     await this.accounts.consent(accountId, input.privacyVersion);
-    const account = await this.#account(accountId);
+    const account = await this.#account(caller.patient);
     /** The row this request wrote, for the board after commit; none for a replay. */
     let written: AppointmentRow[] = [];
     const attempt = () =>
@@ -302,9 +302,9 @@ export class OnlineBookings {
     return row;
   }
 
-  async #account(accountId: string): Promise<Omit<Booker, 'person'>> {
+  async #account({ accountId, provenIn }: PatientPrincipal): Promise<Omit<Booker, 'person'>> {
     const phone = await this.accounts.phone(accountId);
-    return { accountId, phone, earlier: await this.accounts.earlier(accountId) };
+    return { accountId, phone, provenIn, earlier: await this.accounts.earlier(accountId) };
   }
 
   /** What is held while it is this device's, the page is up and the doctor takes bookings. */

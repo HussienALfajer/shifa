@@ -22,6 +22,9 @@ PatientSignIn _$PatientSignInFromJson(Map<String, dynamic> json) =>
           : Hold.fromJson(json['hold'] as Map<String, dynamic>),
       identity: $enumDecodeNullable(_$SignInIdentityEnumMap, json['identity']),
       next: $enumDecodeNullable(_$SignInNextEnumMap, json['next']),
+      opensAt: json['opensAt'] == null
+          ? null
+          : DateTime.parse(json['opensAt'] as String),
       state: $enumDecode(_$PhoneProofStateEnumMap, json['state']),
       token: json['token'] as String?,
     );
@@ -35,6 +38,7 @@ Map<String, dynamic> _$PatientSignInToJson(PatientSignIn instance) =>
       'hold': instance.hold,
       'identity': instance.identity,
       'next': instance.next,
+      'opensAt': instance.opensAt?.toIso8601String(),
       'state': instance.state,
       'token': instance.token,
     };
@@ -54,6 +58,8 @@ const _$SignInNextEnumMap = {
   SignInNext.open: 'open',
   SignInNext.birthYear: 'birth_year',
   SignInNext.restore: 'restore',
+  SignInNext.waiting: 'waiting',
+  SignInNext.stopped: 'stopped',
 };
 
 const _$PhoneProofStateEnumMap = {

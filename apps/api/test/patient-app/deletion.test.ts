@@ -23,6 +23,7 @@ import {
   patient,
   patientAccount,
   patientPerson,
+  phoneProof,
 } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -87,12 +88,20 @@ const ended = async (...of: Parameters<typeof askRaw>) =>
 async function deleted(app: App, appointments = 'keep') {
   return ended(app, await provenAtDesk(app.browser, `${OWN}/proof`), appointments);
 }
+/**
+ * As if the phone had sent the code itself: a reception alone opens an account that is there a day later
+ * (reception-proof.test.ts). After the first read, which notes the reception on the proof.
+ */
+async function bySelf(proofId: string): Promise<void> {
+  await db().update(phoneProof).set({ provenIn: null }).where(eq(phoneProof.id, proofId));
+}
 /** Signs in again on another phone, as far as `next`. */
 async function again(phone: string, year: number) {
   const app = await newPhone(phone);
   const url = `/patient/sign-in/${app.id}`;
   const first = PatientSignIn.parse(ok(await app.browser.call('GET', url)));
   expect(first.next).toBe('birth_year');
+  await bySelf(app.id);
   const read = PatientSignIn.parse(
     ok(await app.browser.call('POST', `${url}/birth-year`, { year })),
   );
@@ -239,10 +248,11 @@ describe('on the web (criteria 52, 69, 74)', () => {
       phone: app.phone,
       privacyVersion: 1,
     });
-    const url = `/patient/sign-in/${signing}/birth-year`;
-    expect(PatientSignIn.parse(ok(await web.call('POST', url, { year: 1984 }))).next).toBe(
-      'restore',
-    );
+    const url = `/patient/sign-in/${signing}`;
+    ok(await web.call('GET', url));
+    await bySelf(signing);
+    const year = await web.call('POST', `${url}/birth-year`, { year: 1984 });
+    expect(PatientSignIn.parse(ok(year)).next).toBe('restore');
     expect(PatientSession.parse(ok(await restoreRaw(web))).deletesOn).toBeNull();
     expect(await readOf(b, id)).toMatchObject({ next: 'done', deletion: null });
   });

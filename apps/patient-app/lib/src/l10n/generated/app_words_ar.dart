@@ -1715,7 +1715,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppIdentityText =>
-      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا.';
+      'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا، أو بعد يوم إن أكد الاستقبال رقمك أيضًا.';
 
   @override
   String get patientAppIdentityTitle => 'أرِ الاستقبال هويتك وهذا الرمز';
@@ -2917,6 +2917,29 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppOpeningLabel => 'يفتح التطبيق';
+
+  @override
+  String get patientAppOpensLateText =>
+      'لم يُفتح الحساب هنا في موعده. مرّ بالاستقبال مرة أخرى.';
+
+  @override
+  String get patientAppOpensLateTitle => 'انتهت المدة';
+
+  @override
+  String get patientAppOpensText =>
+      'أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا.';
+
+  @override
+  String patientAppOpensTitle({required String when}) {
+    return 'يُفتح الحساب هنا $when';
+  }
+
+  @override
+  String get patientAppOpensUsedText =>
+      'استُعمل الحساب على هاتف آخر. إن كان حسابك فأثبت رقمك من واتساب، وإن لم تكن أنت من استعمله فأخبر الاستقبال.';
+
+  @override
+  String get patientAppOpensUsedTitle => 'توقف فتح الحساب';
 
   @override
   String get patientAppOtherDay => 'اختر يومًا آخر';

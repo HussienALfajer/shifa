@@ -148,6 +148,8 @@ export async function signedIn(
   w: Pick<PageWorld, 'world' | 'app'>,
   browser: Browser,
   phone = w.world.phone(),
+  /** The clinic whose reception confirmed the phone; null: the phone itself did. */
+  provenIn: string | null = null,
 ): Promise<Patient> {
   const [row] = await db()
     .insert(patientAccount)
@@ -157,7 +159,9 @@ export async function signedIn(
   if (!row) throw new Error('no account');
   const sessions = w.app.app.get(PatientSessions);
   const { client } = browser;
-  const opened = await testAuthDb().withAuth((tx) => sessions.open(tx, row.id, { client }));
+  const opened = await testAuthDb().withAuth((tx) =>
+    sessions.open(tx, row.id, { client, provenIn }),
+  );
   if (opened.cookie !== null) browser.keep(opened.cookie);
   browser.token = opened.token ?? undefined;
   return { browser, accountId: row.id, phone };

@@ -167,6 +167,9 @@ export const AUTH_EVENTS = [
   'auth.patient_deletion_asked',
   'auth.patient_restored',
   'auth.patient_erased',
+  // ADR-0069: a reception confirmed the number of an account that is there; it waits a day (the
+  // account is the target; for its holder or for a new one)
+  'auth.patient_sign_in_waits',
 ] as const;
 
 /** Team, branch and switcher events, written inside a tenant. */

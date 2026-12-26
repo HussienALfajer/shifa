@@ -2354,7 +2354,7 @@ abstract class AppWords {
   /// patientApp.identityText
   ///
   /// In ar, this message translates to:
-  /// **'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا.'**
+  /// **'يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا الحساب يُفتح هنا حالًا، أو بعد يوم إن أكد الاستقبال رقمك أيضًا.'**
   String get patientAppIdentityText;
 
   /// patientApp.identityTitle
@@ -3817,6 +3817,42 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'يفتح التطبيق'**
   String get patientAppOpeningLabel;
+
+  /// patientApp.opensLateText
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفتح الحساب هنا في موعده. مرّ بالاستقبال مرة أخرى.'**
+  String get patientAppOpensLateText;
+
+  /// patientApp.opensLateTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت المدة'**
+  String get patientAppOpensLateTitle;
+
+  /// patientApp.opensText
+  ///
+  /// In ar, this message translates to:
+  /// **'أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا.'**
+  String get patientAppOpensText;
+
+  /// patientApp.opensTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح الحساب هنا {when}'**
+  String patientAppOpensTitle({required String when});
+
+  /// patientApp.opensUsedText
+  ///
+  /// In ar, this message translates to:
+  /// **'استُعمل الحساب على هاتف آخر. إن كان حسابك فأثبت رقمك من واتساب، وإن لم تكن أنت من استعمله فأخبر الاستقبال.'**
+  String get patientAppOpensUsedText;
+
+  /// patientApp.opensUsedTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف فتح الحساب'**
+  String get patientAppOpensUsedTitle;
 
   /// patientApp.otherDay
   ///

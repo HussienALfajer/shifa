@@ -26,6 +26,23 @@
         "attemptsLeft": 2,
         "identity": null,
         "deletesOn": null,
+        "opensAt": null,
+        "token": null,
+        "hold": null
+      }
+    },
+    {
+      "name": "a sign-in that waits a day after the reception’s word",
+      "schema": "PatientSignIn",
+      "body": {
+        "state": "verified",
+        "expiresAt": "2026-12-27T07:15:00.000Z",
+        "next": "waiting",
+        "birthYearOf": null,
+        "attemptsLeft": null,
+        "identity": null,
+        "deletesOn": null,
+        "opensAt": "2026-12-26T07:15:00.000Z",
         "token": null,
         "hold": null
       }

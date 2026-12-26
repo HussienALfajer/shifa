@@ -22,6 +22,7 @@ class PatientSignIn {
     required this.hold,
     required this.identity,
     required this.next,
+    required this.opensAt,
     required this.state,
     required this.token,
   });
@@ -42,6 +43,8 @@ class PatientSignIn {
   final SignInIdentity? identity;
   @JsonKey(includeIfNull: true)
   final SignInNext? next;
+  @JsonKey(includeIfNull: true)
+  final DateTime? opensAt;
   final PhoneProofState state;
   @JsonKey(includeIfNull: true)
   final String? token;

@@ -19,32 +19,33 @@ export interface RecoveryWait {
   until: Date;
 }
 
-/** How an agreed claim on `subjectId` stands at `now`. */
+/** The end of a wait that began `since`: a day, and one more to come back in. */
+export const heldUntil = (since: Date): Date => new Date(since.getTime() + 2 * DAY);
+
+/**
+ * How an agreed claim on `subjectId` stands at `now`. `always`: it waits though no phone has the
+ * account open (a sign-in that reception alone let through, ADR-0069).
+ */
 export async function recoveryWait(
   tx: Tx,
   { decidedAt, subjectId }: Pick<IdentityClaimRow, 'decidedAt' | 'subjectId'>,
   now: Date,
+  { always = false } = {},
 ): Promise<RecoveryWait> {
   if (decidedAt === null || subjectId === null) throw new Error('a claim nobody agreed to');
   const [account] = await tx
     .select({ phone: patientAccount.phoneE164 })
     .from(patientAccount)
     .where(eq(patientAccount.id, subjectId));
-  const sessions = await tx
-    .select()
-    .from(patientSession)
-    .where(eq(patientSession.accountId, subjectId));
+  const all = await tx.select().from(patientSession).where(eq(patientSession.accountId, subjectId));
+  // One that had ended by then says nothing of the time after.
+  const sessions = all.filter((s) => s.endedAt === null || s.endedAt > decidedAt);
   const held =
     typeof account?.phone === 'string' &&
-    sessions.some(
-      (s) =>
-        s.createdAt <= decidedAt &&
-        s.expiresAt > decidedAt &&
-        (s.endedAt === null || s.endedAt > decidedAt),
-    );
+    (always || sessions.some((s) => s.createdAt <= decidedAt && s.expiresAt > decidedAt));
   const at = decidedAt.getTime();
   const opensAt = held ? new Date(at + DAY) : null;
-  const until = new Date(held ? at + 2 * DAY : at + AT_ONCE);
+  const until = held ? heldUntil(decidedAt) : new Date(at + AT_ONCE);
   // A use is written once an hour: the last one written may stand for one just after the decision.
   const since = held ? at - HOUR : at;
   const state = sessions.some((s) => s.lastUsedAt.getTime() > since)
