@@ -25,6 +25,7 @@ CreatePatientRequest _$CreatePatientRequestFromJson(
   fields: json['fields'] as Map<String, dynamic>?,
   motherName: json['motherName'] as String?,
   previousFileNumber: json['previousFileNumber'] as String?,
+  quick: json['quick'] as bool?,
   relation: $enumDecodeNullable(_$PatientRelationEnumMap, json['relation']),
   secondPhone: json['secondPhone'] as String?,
   treatingDoctorIds: (json['treatingDoctorIds'] as List<dynamic>?)
@@ -46,6 +47,7 @@ Map<String, dynamic> _$CreatePatientRequestToJson(
   'id': instance.id,
   'motherName': ?instance.motherName,
   'previousFileNumber': ?instance.previousFileNumber,
+  'quick': ?instance.quick,
   'relation': ?instance.relation,
   'secondPhone': ?instance.secondPhone,
   'sex': instance.sex,

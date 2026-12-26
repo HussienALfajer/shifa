@@ -7,11 +7,13 @@ import type { Currency } from '@shifa/money';
 import { NumberInput, Select, Textarea } from '@shifa/ui';
 import { useState } from 'react';
 import { useShell } from '../../providers.tsx';
-import { minorOf } from '../pay/amounts.ts';
+import type { Command } from '../invoice-data.ts';
+import { fieldOf, minorOf } from '../pay/amounts.ts';
 import { CURRENCY_NAME, CURRENCY_SYMBOL, useBillingText } from '../text.ts';
-import { CurrencySelect, Frame, NOTE_MAX, trimmed, useSend } from './cash-form.tsx';
-import { drawerWrites } from './drawer-data.ts';
+import { CurrencySelect, Frame, NOTE_MAX, trimmed } from './cash-form.tsx';
+import { type AdjustBody, drawerWrites, type SafeBody } from './drawer-data.ts';
 import { ExpenseDialog } from './expense-dialog.tsx';
+import { useMovements } from './use-movement.ts';
 
 export type CashDialog = 'expense' | 'safe' | 'adjust';
 
@@ -36,9 +38,15 @@ export function CashDialogs(props: Props) {
 function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Props) {
   const text = useBillingText();
   const { shell } = useShell();
-  const [values, setValues] = useState<Record<string, number | null>>({});
-  const [note, setNote] = useState('');
-  const { failure, busy, run } = useSend(onSaved);
+  // One request per currency: each one saved leaves the form at once.
+  const { kept, failure, busy, lost, locked, send } = useMovements(
+    `safe:${sessionId}`,
+    (body: Command & SafeBody) => drawerWrites(shell.api).safe(sessionId, body),
+  );
+  const [values, setValues] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(kept.map((k) => [k.currency, fieldOf(k.currency, BigInt(k.amount))])),
+  );
+  const [note, setNote] = useState(kept[0]?.note ?? '');
   const amounts = currencies.flatMap((c) => {
     const minor = minorOf(c, values[c]);
     return minor === null ? [] : [{ currency: c, amount: minor.toString() }];
@@ -49,21 +57,16 @@ function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Prop
       description={text('safeSub')}
       failure={failure}
       busy={busy}
-      go={text('safeGo')}
+      go={text(lost ? 'payRetry' : 'safeGo')}
       ready={amounts.length > 0}
       onClose={onClose}
       onSend={() => {
-        // One write per currency: each one saved leaves the form at once, so a resend after a
-        // refusal never deposits it twice (the route takes no command id).
-        void run(
-          amounts.map(
-            (a) => () => drawerWrites(shell.api).safe(sessionId, { ...a, ...trimmed(note) }),
-          ),
-          (index) => {
-            const sent = amounts[index];
-            if (sent === undefined) return;
+        void send(
+          amounts.map((a) => ({ ...a, ...trimmed(note) })),
+          (sent, _answer, left) => {
             setValues((old) => ({ ...old, [sent.currency]: null }));
-            if (index < amounts.length - 1) onChanged();
+            if (left > 0) onChanged();
+            else onSaved();
           },
         );
       }}
@@ -74,6 +77,7 @@ function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Prop
           label={text(CURRENCY_NAME[c])}
           unit={text(CURRENCY_SYMBOL[c])}
           min={0}
+          disabled={locked}
           value={values[c] ?? null}
           onValueChange={(v) => {
             setValues((old) => ({ ...old, [c]: v }));
@@ -83,6 +87,7 @@ function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Prop
       <Textarea
         label={text('safeNote')}
         dir="auto"
+        disabled={locked}
         maxLength={NOTE_MAX}
         value={note}
         onValueChange={setNote}
@@ -94,11 +99,18 @@ function SafeDialog({ sessionId, currencies, onSaved, onChanged, onClose }: Prop
 function AdjustDialog({ sessionId, currencies, onSaved, onClose }: Props) {
   const text = useBillingText();
   const { shell } = useShell();
-  const [currency, setCurrency] = useState<Currency>(currencies[0] ?? 'SYP');
-  const [take, setTake] = useState(false);
-  const [amount, setAmount] = useState<number | null>(null);
-  const [note, setNote] = useState('');
-  const { failure, busy, run } = useSend(onSaved);
+  const { kept, failure, busy, lost, locked, send } = useMovements(
+    `adjust:${sessionId}`,
+    (body: Command & AdjustBody) => drawerWrites(shell.api).adjust(sessionId, body),
+  );
+  const [sent] = kept;
+  const by = sent === undefined ? null : BigInt(sent.amount);
+  const [currency, setCurrency] = useState<Currency>(sent?.currency ?? currencies[0] ?? 'SYP');
+  const [take, setTake] = useState(by !== null && by < 0n);
+  const [amount, setAmount] = useState<number | null>(
+    by === null ? null : fieldOf(currency, by < 0n ? -by : by),
+  );
+  const [note, setNote] = useState(sent?.note ?? '');
   const minor = minorOf(currency, amount);
   return (
     <Frame
@@ -106,25 +118,25 @@ function AdjustDialog({ sessionId, currencies, onSaved, onClose }: Props) {
       description={text('adjustSub')}
       failure={failure}
       busy={busy}
-      go={text('adjustGo')}
+      go={text(lost ? 'payRetry' : 'adjustGo')}
       ready={minor !== null && note.trim() !== ''}
       onClose={onClose}
       onSend={() => {
         if (minor === null) return;
-        void run([
-          () =>
-            drawerWrites(shell.api).adjust(sessionId, {
-              currency,
-              amount: (take ? -minor : minor).toString(),
-              note: note.trim(),
-            }),
-        ]);
+        const signed = (take ? -minor : minor).toString();
+        void send([{ currency, amount: signed, note: note.trim() }], onSaved);
       }}
     >
-      <CurrencySelect currencies={currencies} value={currency} onChange={setCurrency} />
+      <CurrencySelect
+        currencies={currencies}
+        value={currency}
+        onChange={setCurrency}
+        disabled={locked}
+      />
       <Select
         label={text('adjustKind')}
         required
+        disabled={locked}
         items={[
           { value: 'add', label: text('adjustAdd') },
           { value: 'take', label: text('adjustTake') },
@@ -138,6 +150,7 @@ function AdjustDialog({ sessionId, currencies, onSaved, onClose }: Props) {
         label={text('expenseAmount')}
         unit={text(CURRENCY_SYMBOL[currency])}
         min={0}
+        disabled={locked}
         value={amount}
         onValueChange={setAmount}
       />
@@ -145,6 +158,7 @@ function AdjustDialog({ sessionId, currencies, onSaved, onClose }: Props) {
         label={text('adjustReason')}
         hint={text('adjustReasonHint')}
         required
+        disabled={locked}
         dir="auto"
         maxLength={NOTE_MAX}
         value={note}

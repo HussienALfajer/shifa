@@ -22,7 +22,7 @@ export async function auditSession(
     requestId: string;
     sessionId: string;
     event: SessionEvent;
-    data: Record<string, string | string[]>;
+    data: Record<string, string | boolean | string[]>;
   },
 ): Promise<void> {
   await tx.insert(auditEvent).values({

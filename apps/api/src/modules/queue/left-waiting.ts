@@ -17,7 +17,7 @@ import { seenAmong } from '../clinical/index.ts';
 import { dayBounds } from '../scheduling/index.ts';
 
 /** After the end of the day: a device without internet may send its last commands this late. */
-export const LEFT_WAITING_MS = OFFLINE_COMMAND_RULES.maxAgeHours * 3_600_000;
+export const LEFT_WAITING_MS = OFFLINE_COMMAND_RULES.queueMaxAgeHours * 3_600_000;
 
 /** A doctor who called or finished somebody this close to midnight was still working then. */
 const WORKED_ON_MS = 3_600_000;

@@ -227,6 +227,7 @@
   "walkInNeedPatient": "اختر المريض أولًا",
   "walkInNeedDoctor": "اختر طبيبًا في فترة الآن",
   "walkInNeedNew": "أكمل الاسم والكنية والهاتف والجنس والعمر",
+  "walkInNeedFix": "يلزم تصحيح الحقول المعلَّمة",
   "walkInNeedSimilar": "اختر الملف المشابه، أو أكّد أنه ملف جديد",
   "walkInAddPrint": "إضافة وطباعة التذكرة",
   "walkInAdd": "إضافة دون طباعة",

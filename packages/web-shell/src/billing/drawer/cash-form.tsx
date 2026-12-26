@@ -1,9 +1,9 @@
 // What the open drawer's dialogs share (slice A-06-12; drawing `A06Drawer`): the frame with its
-// problem and actions, the writes sent in order, the currency.
+// problem and actions, the currency.
 import type { Currency } from '@shifa/money';
 import { Button, Dialog, DialogActions, DialogContent, Select } from '@shifa/ui';
-import { type ReactNode, useState } from 'react';
-import type { BillingFailure, BillingOutcome } from '../errors.ts';
+import type { ReactNode } from 'react';
+import type { BillingFailure } from '../errors.ts';
 import { CURRENCY_NAME, useBillingText } from '../text.ts';
 import { DrawerProblem } from './drawer-problem.tsx';
 
@@ -63,45 +63,23 @@ export function Frame({
   );
 }
 
-export function useSend(onSaved: () => void) {
-  const [failure, setFailure] = useState<BillingFailure | null>(null);
-  const [busy, setBusy] = useState(false);
-  /** Sends the writes in order and stops at the first refusal; `saved` follows each success. */
-  const run = async (
-    writes: (() => Promise<BillingOutcome<unknown>>)[],
-    saved?: (index: number) => void,
-  ) => {
-    setBusy(true);
-    setFailure(null);
-    for (const [index, write] of writes.entries()) {
-      const outcome = await write();
-      if (!outcome.ok) {
-        setBusy(false);
-        setFailure(outcome.failure);
-        return;
-      }
-      saved?.(index);
-    }
-    setBusy(false);
-    onSaved();
-  };
-  return { failure, busy, run };
-}
-
 export function CurrencySelect({
   currencies,
   value,
   onChange,
+  disabled = false,
 }: {
   currencies: readonly Currency[];
   value: Currency;
   onChange: (c: Currency) => void;
+  disabled?: boolean;
 }) {
   const text = useBillingText();
   return (
     <Select
       label={text('expenseCurrency')}
       required
+      disabled={disabled}
       items={currencies.map((c) => ({ value: c, label: text(CURRENCY_NAME[c]) }))}
       value={value}
       onValueChange={(v) => {

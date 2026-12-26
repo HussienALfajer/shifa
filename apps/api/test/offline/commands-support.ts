@@ -32,8 +32,13 @@ export const cmd = (
 export const provisionalToken = (date: string) =>
   `p${date.replaceAll('-', '')}${randomBytes(16).toString('base64url')}`;
 
-export const uploadOf = (w: DayWorld, cookie: string, deviceId: string, commands: readonly Cmd[]) =>
-  post(w.world.app, '/offline/commands', { deviceId, commands }, cookie);
+export const uploadOf = (
+  w: DayWorld,
+  cookie: string,
+  deviceId: string,
+  commands: readonly Cmd[],
+  extra: { sentAt?: string } = {},
+) => post(w.world.app, '/offline/commands', { deviceId, commands, ...extra }, cookie);
 
 /** The answer of an upload that must succeed (200), checked against its contract. */
 export function uploaded(res: LightMyRequestResponse): OfflineCommandsResult {

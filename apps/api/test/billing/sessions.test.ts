@@ -11,6 +11,7 @@
 import { randomUUID } from 'node:crypto';
 import { BillingContext, BillingSettings, Session } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { activeMember } from '../team/support.ts';
 import {
   cur,
   errorOf,
@@ -207,6 +208,39 @@ describe('movements', () => {
     expect(settings.expenseCategories.find((c) => c.id === w.categories.stationery)?.useCount).toBe(
       1,
     );
+  });
+
+  // Audit BIL-3: a retry after a lost answer sends the same command.
+  it('writes a repeated movement once and answers the one it wrote', async () => {
+    const m = await activeMember(w.world, w.clinic, [{ role: 'receptionist', branchId: w.main }]);
+    const s = await opened(w, m, floats('100000', '0', '0'));
+    const command = () => ({ commandId: randomUUID(), deviceTime: new Date().toISOString() });
+    const cash = { currency: 'SYP', amount: '1000' };
+    for (const [kind, body] of [
+      ['expenses', { ...cash, categoryId: w.categories.stationery }],
+      ['safe-deposits', cash],
+      ['float-adjustments', { ...cash, amount: '-1000', note: 'سحب' }],
+    ] as const) {
+      const sent = { ...command(), ...body };
+      const answers = [
+        ...(await Promise.all([1, 2].map(() => movementOf(w, s.id, kind, sent, m.cookie)))),
+        await movementOf(w, s.id, kind, sent, m.cookie),
+      ];
+      expect(answers.map((r) => [kind, r.statusCode])).toEqual(answers.map(() => [kind, 201]));
+      if (kind !== 'expenses') continue;
+      const ids = answers.map((r) => r.json<{ movement: { id: string } }>().movement.id);
+      expect(new Set(ids).size).toBe(1);
+      // The same id for another kind of write is refused, never answered as this one.
+      const taken = { ...cash, commandId: sent.commandId };
+      const other = await movementOf(w, s.id, 'safe-deposits', taken, m.cookie);
+      expect(errorOf(other).code).toBe('command_id_taken');
+    }
+    const mine = await mineOf(w, m.cookie);
+    expect(mine.movements.map((x) => [x.kind, x.amount?.minor])).toEqual([
+      ['expense', '-1000'],
+      ['safe_deposit', '-1000'],
+      ['float_adjustment', '-1000'],
+    ]);
   });
 
   it('refuses an archived category, a category of no clinic and a currency of no session', async () => {

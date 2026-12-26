@@ -86,6 +86,12 @@ function invoiceCtes(s: ReportScope): SQL {
 }
 
 /**
+ * What a receipt's cash and its invoices do not share, in base: its rounding, and a refund's
+ * exchange difference. The page's reconciliation holds them in one line.
+ */
+const BESIDE = sql`coalesce(r.rounding_base_minor, 0) + coalesce(r.exchange_base_minor, 0)`;
+
+/**
  * The receipts of the period, the deposits of drafts issued in it, and what each collected.
  * `held`: taken for (or given back from) an invoice not issued at that time.
  */
@@ -97,7 +103,7 @@ export function collectedCtes(s: ReportScope): SQL {
   return sql`
     taken as materialized (
       select ${periodSql(sql`r.at`)} as p, ${dayOf(sql`r.at`)}, r.id, r.kind, r.branch_id,
-        r.patient_id, r.at, r.created_at, r.currency, coalesce(r.rounding_base_minor, 0) as rounding,
+        r.patient_id, r.at, r.created_at, r.currency, ${BESIDE} as rounding,
         ${reportRateSql(sql`r.at`)} as rate
       from days s join ${receiptsSql(s)} r on r.branch_id = s.branch
       where ${periodSql(sql`r.at`)} is not null
@@ -106,7 +112,7 @@ export function collectedCtes(s: ReportScope): SQL {
       select ${periodSql(sql`i.issued_at`)} as p, ${dayOf(sql`i.issued_at`)}, i.id as invoice_id,
         i.issued_at, i.branch_id, ${reportRateSql(sql`i.issued_at`)} as rate, ri.applied_minor, r.id,
         r.kind, r.patient_id, r.created_at, r.currency,
-        coalesce(r.rounding_base_minor, 0) as rounding
+        ${BESIDE} as rounding
       from ${receipt} r
       join ${receiptInvoice} ri on ri.receipt_id = r.id
       join ${invoice} i on i.id = ri.invoice_id and r.created_at <= i.issued_at

@@ -44,7 +44,8 @@ export function expenseEvents(s: ReportScope): SQL {
 /**
  * `rounding`: what a receipt's cash unit kept (+) or gave (−). `rateGain`: change given in another
  * currency was worked out at the give rate; at the receive rate of the same row it was worth less.
- * Change in the receipt's own currency came off what was owed with no conversion: no gain.
+ * Change in the receipt's own currency came off what was owed with no conversion: no gain. It also
+ * has what a refund kept (+) or cost (−) because the rates moved since the money was paid.
  * `rounding` also has what the cash unit left out (+) or added (−) when a payment closed a doctor's
  * statement (A-12-03): in its drawer's branch, or in the clinic's first when paid outside one.
  */
@@ -74,6 +75,12 @@ export function roundingEvents(s: ReportScope): SQL {
       join ${exchangeRate} x on x.tenant_id = l.tenant_id and x.id = l.rate_id
       where r.kind <> 'refund' and l.currency <> r.currency and x.receive <> l.rate`,
       sql`l.currency, null::numeric, round((l.amount_minor / l.rate - l.amount_minor / x.receive) * ${rate})`,
+    )}
+    union all
+    ${facts(
+      'rateGain',
+      sql`where r.exchange_base_minor is not null`,
+      sql`r.currency, null::numeric, round(r.exchange_base_minor * ${rate})`,
     )}
     union all
     select s.p, 'rounding', o.created_at, (o.created_at at time zone s.tz)::date, s.branch,

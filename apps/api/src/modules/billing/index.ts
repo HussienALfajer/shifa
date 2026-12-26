@@ -15,6 +15,7 @@ export {
   type OfflineBillingResult,
   offlineIssue,
 } from './offline-billing-apply.ts';
+export { auditRefused } from './offline-billing-audit.ts';
 export { offlineReceive } from './offline-billing-pay.ts';
 export { offlineRefund } from './offline-billing-refund.ts';
 export {
@@ -49,6 +50,7 @@ export {
   UNIT_SERIES,
 } from './rate-series.ts';
 export { receiptNumber } from './receipts-store.ts';
+export { afterCount } from './sessions-late.ts';
 export { billingValues } from './settings-store.ts';
 export { type ShownPrice, shownPrices } from './shown-prices.ts';
 export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';

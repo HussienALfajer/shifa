@@ -109,7 +109,7 @@ describe('a row left waiting on a finished day', () => {
     expect((await statusOf(id)).status).toBe('waiting');
     await back(id, 1);
     // Its day ended 38 hours ago.
-    expect(38).toBeGreaterThan(OFFLINE_COMMAND_RULES.maxAgeHours);
+    expect(38).toBeGreaterThan(OFFLINE_COMMAND_RULES.queueMaxAgeHours);
     await today(w);
     const closed = await statusOf(id);
     expect(closed.status).toBe('no_show');

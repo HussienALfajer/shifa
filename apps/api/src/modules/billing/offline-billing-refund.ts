@@ -11,7 +11,8 @@ import {
   type OfflineBillingResult,
   sessionConflict,
 } from './offline-billing-apply.ts';
-import { seenRates, snapshotOf } from './offline-rates.ts';
+import { auditReplacedRates } from './offline-billing-audit.ts';
+import { type ReplacedRate, seenRates, snapshotOf } from './offline-rates.ts';
 import { findReceipt, receiptNumber } from './receipts-store.ts';
 import { refundPlan } from './refunds-plan.ts';
 import { writeRefund } from './refunds-writes.ts';
@@ -29,7 +30,8 @@ export async function offlineRefund(
   p: RefundPayload,
 ): Promise<OfflineBillingResult> {
   const { tx, who, clock } = ctx;
-  const rates = { superseded: false };
+  // Filled by the rates check inside the plan.
+  const replaced: ReplacedRate[] = [];
   const snapshot = await snapshotOf(tx, ctx.deviceId, clock.now());
   const plan = await refundPlan(
     { tx, who, clock },
@@ -44,13 +46,14 @@ export async function offlineRefund(
     {
       sessionId: p.sessionId,
       snapshot,
+      takenAt: new Date(ctx.deviceTime),
       money: async (m, branchId) => {
         const seen = await seenRates(
           tx,
           { money: m, branchId, deviceId: ctx.deviceId, seen: p.ratesSeen },
           clock,
         );
-        rates.superseded = seen.superseded;
+        replaced.push(...seen.replaced);
         return seen.money;
       },
     },
@@ -70,13 +73,19 @@ export async function offlineRefund(
     },
     clock,
   );
+  await auditReplacedRates(tx, who.scope, {
+    requestId: ctx.requestId,
+    targetId: receiptId,
+    type: 'refund',
+    replaced,
+  });
   await advanceCounter(ctx, 'receipt', p.provisionalNumber);
   const saved = await findReceipt(tx, receiptId);
   return {
     remaps: {
       receiptNumber: { from: p.provisionalNumber, to: (saved && receiptNumber(saved)) ?? '' },
     },
-    notice: rates.superseded ? { code: 'rate_superseded' } : null,
+    notice: replaced.length > 0 ? { code: 'rate_superseded' } : null,
     kept: plan.session ? sessionConflict(plan.session, plan.money.zone, clock) : null,
     ...(plan.invoice ? { invoiceId: plan.invoice.id } : {}),
     receiptId,

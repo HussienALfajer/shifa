@@ -51,11 +51,7 @@ export function useWalkInWrites() {
     add: ({ patient, ...rest }: WalkInSend) =>
       queueResult(() => shell.api.POST('/queue/walk-ins', { body: { ...rest, ...patient } })),
     /** A-03's check while the quick registration is typed (`POST /patients/duplicates`). */
-    duplicates: async (draft: {
-      givenName: string;
-      familyName: string;
-      contactPhone: string;
-    }): Promise<Candidate[]> => {
+    duplicates: async (draft: Schemas['DuplicateCheckRequest']): Promise<Candidate[]> => {
       try {
         const { data } = await shell.api.POST('/patients/duplicates', { body: draft });
         return data?.candidates ?? [];

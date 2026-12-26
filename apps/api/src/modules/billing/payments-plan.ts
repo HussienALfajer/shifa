@@ -59,7 +59,7 @@ import {
   type PlanInvoice,
   spreadOldestFirst,
 } from './payment-rules.ts';
-import { atRealDue, heldSession, type OfflinePlan } from './payments-offline.ts';
+import { atRealDue, heldSession, type OfflinePlan, withRealCredit } from './payments-offline.ts';
 import { assertCashier } from './session-access.ts';
 import { lockSession, type SessionRow, sessionPastDay, unclosedSession } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
@@ -105,6 +105,8 @@ export interface Plan {
   draft: boolean;
   /** The credit spent, base minor units, and the chart's credit before this receipt. */
   credit: bigint;
+  /** Offline: the credit the device counted on that is no longer there (0 online). */
+  creditGone: bigint;
   creditBefore: bigint;
   session: SessionRow;
   money: BranchMoney;
@@ -252,7 +254,7 @@ export async function paymentPlan(
   const today = await moneyOf(tx, who.scope.tenantId, branchId, clock);
   const m = offline ? await offline.money(today, branchId) : today;
   const session = offline
-    ? await heldSession(tx, who, branchId, offline.sessionId, offline.snapshot)
+    ? await heldSession(tx, who, branchId, offline, { rates: m.rates, invoices: rows })
     : await openSessionFor(tx, who, branchId, m.zone, clock, options.lock);
   const cur = first?.currency ?? m.base;
   await currenciesOn(tx, req, m, session.id);
@@ -261,9 +263,8 @@ export async function paymentPlan(
   if (options.lock && asked > 0n) await lockCredit(tx, who.scope.tenantId, patientId);
   const creditBefore = await creditBalance(tx, [patientId]);
   // Offline, credit spent meanwhile is not refused: the cash is kept, the credit there is used and
-  // the invoice still owes the rest (A-06-08).
+  // the invoice still owes the rest (A-06-08; `withRealCredit`).
   if (asked > creditBefore && !offline) throw new ApiError(409, 'no_credit');
-  const credit = asked > creditBefore ? creditBefore : asked;
   const lines = await linesOf(
     tx,
     rows.map((r) => r.id),
@@ -280,7 +281,7 @@ export async function paymentPlan(
   const values = await billingValues(tx, who.scope.tenantId);
   const tenders = [
     ...req.tenders.map((t) => ({ currency: t.currency, minor: BigInt(t.amount) })),
-    ...(credit > 0n ? [{ currency: m.base, minor: credit }] : []),
+    ...(asked > 0n ? [{ currency: m.base, minor: asked }] : []),
   ];
   const compute = (due: bigint, change: readonly Currency[], residue: 'rounding' | 'credit') =>
     computePayment({
@@ -309,17 +310,20 @@ export async function paymentPlan(
   const toCreditOnly = first === null;
   // Offline, worked out against what the device saw due; the excess over `due` is credit.
   const worked = offline?.dueSeen !== undefined && !toCreditOnly && !draft ? offline.dueSeen : due;
-  const computed =
+  const asGiven =
     toCreditOnly || draft
       ? compute(due, [], 'credit')
       : compute(worked, req.changeCurrencies, req.residue ?? 'rounding');
-  const result = keptResidue(offline ? atRealDue(computed, due, table, cur) : computed);
-  transferWithinDue(req.tenders, result, due);
-  const creditLine = credit > 0n ? result.tenders.at(-1) : undefined;
-  // Credit too small to reach a minor unit of the invoice's currency would be spent for nothing.
-  if (creditLine && (creditLine.invoiceEquivalent > due || creditLine.invoiceEquivalent <= 0n)) {
+  // Credit too small to reach a minor unit of the invoice's currency would be spent for nothing:
+  // refused online, not spent offline. Offline the due is the one the device saw (audit BIL-4).
+  const worth = asked > 0n ? asGiven.tenders.at(-1)?.invoiceEquivalent : undefined;
+  if (worth !== undefined && (worth > worked || (worth <= 0n && !offline))) {
     throw invalid('body.useCredit', 'credit_over_due');
   }
+  const real = withRealCredit(asGiven, asked, creditBefore, table, cur);
+  const { credit, result: computed } = real;
+  const result = keptResidue(offline ? atRealDue(computed, due, table, cur) : computed);
+  transferWithinDue(req.tenders, result, due);
   if (
     options.pay &&
     !offline &&
@@ -354,6 +358,7 @@ export async function paymentPlan(
     branchId,
     draft,
     credit,
+    creditGone: asked - credit,
     creditBefore,
     session,
     money: m,

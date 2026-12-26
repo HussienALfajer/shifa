@@ -72,7 +72,12 @@ async function send(api: Api, db: OfflineDb, options: UploadOptions): Promise<Up
     if (chunk.length === 0) return { kind: 'done', sent: done };
     const answered = await api
       .POST('/offline/commands', {
-        body: { deviceId: options.deviceId, commands: chunk.map((e) => e.command) },
+        body: {
+          deviceId: options.deviceId,
+          commands: chunk.map((e) => e.command),
+          // This clock as it sends: the server measures how wrong the commands' times are.
+          sentAt: new Date().toISOString(),
+        },
       })
       .catch(() => null);
     if (answered === null) return { kind: 'retry' };

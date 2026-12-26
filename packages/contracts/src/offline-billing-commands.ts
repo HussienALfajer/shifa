@@ -183,6 +183,8 @@ export const OFFLINE_BILLING_CONFLICTS = [
 ] as const;
 export const OFFLINE_BILLING_NOTICES = [
   'overpaid_to_credit',
+  // The credit the device spent was no longer there: the cash is kept, the rest is owed.
+  'credit_gone',
   'allocated_oldest',
   'rate_superseded',
   'service_inactive',
@@ -193,5 +195,8 @@ export const OFFLINE_BILLING_REJECTIONS = [
   'rate_unknown',
 ] as const;
 
-/** What a billing notice carries: the credit an over-payment became (`overpaid_to_credit`). */
-export const OFFLINE_NOTICE_FIELDS = { credit: Money.optional() };
+/**
+ * What a billing notice carries: the credit an over-payment became (`overpaid_to_credit`), what the
+ * invoices still owe (`credit_gone`).
+ */
+export const OFFLINE_NOTICE_FIELDS = { credit: Money.optional(), owed: Money.optional() };

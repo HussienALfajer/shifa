@@ -205,6 +205,7 @@ export const COLUMN_WORDS: Readonly<Record<string, string>> = {
   ends_at: 'وقت النهاية',
   ends_branch_override: 'أنهى سعراً خاصاً بالفرع',
   event: 'اسم الحدث بالإنكليزية',
+  exchange_base_minor: minor('فرق الصرف بالعملة الأساسية'),
   expected_minor: minor('المتوقع'),
   expense_category_id: 'بند المصروف',
   expires_at: 'ينتهي في',

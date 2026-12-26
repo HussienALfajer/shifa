@@ -74,6 +74,7 @@ export * from './needs-moving.ts';
 export * from './offline.ts';
 export * from './offline-billing.ts';
 export * from './offline-billing-commands.ts';
+export * from './offline-command-payloads.ts';
 export * from './offline-commands.ts';
 export * from './onboarding.ts';
 export * from './online-requests.ts';

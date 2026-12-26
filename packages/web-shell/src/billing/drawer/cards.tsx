@@ -1,10 +1,27 @@
 // A card per currency (slice A-06-12; drawing `A06Drawer`; gap 30; OD-197): blind before the
 // count, the result after it, never netted across currencies (criterion 24). Shared by «صندوقي»,
 // the count's result and «الصناديق»'s approval.
-import { Badge } from '@shifa/ui';
+import { Badge, Callout } from '@shifa/ui';
 import { useBillingText } from '../text.ts';
 import type { SessionCurrency } from './drawer-data.ts';
 import { cardOf } from './drawer-view.ts';
+
+/** Says once that cash the sync brought after the count is not in the result below it. */
+export function LateNote({
+  list,
+  words,
+}: {
+  list: readonly SessionCurrency[];
+  words: 'lateNoteApprove' | 'lateNoteAwaiting' | 'lateNoteClosed';
+}) {
+  const text = useBillingText();
+  if (!list.some((c) => c.late !== undefined)) return null;
+  return (
+    <Callout tone="info" data-kind="late" title={text('lateNoteTitle')}>
+      {text(words)}
+    </Callout>
+  );
+}
 
 export function CurrencyCards({
   list,

@@ -88,7 +88,14 @@ describe('with the expense', () => {
     await click(buttonNamed(dialog(), 'حفظ المصروف'));
     await flush(60);
     expect(bodiesOf(api, EXPENSES)).toEqual([
-      { currency: 'SYP', amount: '150000', categoryId: STATIONERY, photoFileId: upload?.[0] },
+      {
+        commandId: expect.any(String) as string,
+        deviceTime: expect.any(String) as string,
+        currency: 'SYP',
+        amount: '150000',
+        categoryId: STATIONERY,
+        photoFileId: upload?.[0],
+      },
     ]);
     expect(document.body.textContent).toContain('مع صورة الإيصال');
   });
@@ -104,9 +111,9 @@ describe('with the expense', () => {
     expect(one('[data-testid="expense-no-photo"]').textContent).toContain('لا توقف المصروف');
     await click(buttonNamed(dialog(), 'احفظ دون الصورة'));
     await flush(60);
-    expect(bodiesOf(api, EXPENSES)).toEqual([
-      { currency: 'SYP', amount: '150000', categoryId: STATIONERY },
-    ]);
+    const [body] = bodiesOf(api, EXPENSES);
+    expect(body).toMatchObject({ currency: 'SYP', amount: '150000', categoryId: STATIONERY });
+    expect(body).not.toHaveProperty('photoFileId');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 

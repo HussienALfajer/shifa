@@ -4,13 +4,16 @@
 // the branch's zone (improvement 5) and the payments list (OD-217). Only the number is a
 // left-to-right run; currency names are Arabic words.
 import type { Currency } from '@shifa/money';
+import { isolated } from '../../clinical/prescription/model.ts';
 import { formatPrice, formatRate, timeIn, type WireMoney } from '../format.ts';
 import type { Invoice, InvoiceLine } from '../invoice-data.ts';
 import { type BillingText, CURRENCY_SYMBOL, CURRENCY_UNIT } from '../text.ts';
 
-/** «1,500.00 ل.س». */
+/** «1,500.00 ل.س»; a minus stays on its number's left inside Arabic words, as in the reports. */
 export function amountText(text: BillingText, m: WireMoney): string {
-  return `${formatPrice(m)} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
+  const figure = formatPrice(m);
+  const shown = figure.startsWith('-') ? isolated(figure) : figure;
+  return `${shown} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
 }
 
 /** The notes under a line's name: where it came from and whose price it is. */

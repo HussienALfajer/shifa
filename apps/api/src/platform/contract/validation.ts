@@ -146,7 +146,7 @@ export class ContractValidationInterceptor implements NestInterceptor {
     const req = context.switchToHttp().getRequest<FastifyRequest>();
     const issues: ValidationIssue[] = [];
     for (const part of PARTS) {
-      const schema = request[part];
+      const schema = (part === 'body' ? request.reads : undefined) ?? request[part];
       if (!schema) continue;
       const result = schema.safeParse(req[part]);
       if (result.success) req[part] = result.data;

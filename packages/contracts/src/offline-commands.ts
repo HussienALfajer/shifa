@@ -18,26 +18,22 @@
 // A-06-08 adds the billing types `issue_invoice`, `pay`, `deposit`, `refund` (payloads in
 // offline-billing-commands.ts): a billing conflict that keeps the money (`invoice_voided_online`,
 // `session_past_day`, `session_closed`) answers `conflict` with `created` and `remaps` filled.
+// The types and their payloads are in offline-command-payloads.ts.
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import {
   OFFLINE_BILLING_CONFLICTS,
   OFFLINE_BILLING_NOTICES,
-  OFFLINE_BILLING_PAYLOAD_FIELDS,
   OFFLINE_BILLING_REJECTIONS,
   OFFLINE_NOTICE_FIELDS,
-  OfflineDepositPayload,
-  OfflineIssueInvoicePayload,
-  OfflinePayPayload,
-  OfflineRefundPayload,
   OfflineRemapFinal,
 } from './offline-billing-commands.ts';
-import { CreatePatientRequest } from './patients.ts';
-import { QUEUE_CALL_RULES } from './queue-calls.ts';
-import { EmergencyReason, QueueDelayReason } from './queue-card.ts';
-import { QueueMoveTo } from './queue-order.ts';
-import { PROVISIONAL_TICKET_TOKEN } from './queue-tickets.ts';
+import {
+  OfflineCommandPayload,
+  OfflineCommandType,
+  type OfflinePayloadOf,
+} from './offline-command-payloads.ts';
 
 const Stamp = z.iso.datetime();
 
@@ -46,190 +42,22 @@ export const OFFLINE_COMMAND_RULES = {
   maxBatch: 200,
   /** The chunk the client sends. */
   chunk: 50,
-  /** A command whose device time is older than this is `rejected` `too_old` (A-05-08's keep). */
-  maxAgeHours: 36,
+  /** A queue change older than this belongs to a day that is over: conflict `not_today`. */
+  queueMaxAgeHours: 36,
+  /**
+   * Money (`issue_invoice`, `pay`, `deposit`, `refund`) and a chart registered are taken up to
+   * this age, else `rejected` `too_old` (audit SCH-02, BIL-2). A weekend and a holiday must fit;
+   * never above `keepDays`, so a result is still stored for any repeat young enough to apply.
+   * Recommended, waiting for the owner's decision (spec A-06, criterion 28).
+   */
+  maxAgeDays: 7,
   /** Stored results are kept this long (deleted on a later upload). */
   keepDays: 7,
 } as const;
 
-export const OfflineCommandType = z
-  .enum([
-    'register_patient',
-    'add_walk_in',
-    'arrive',
-    'no_show',
-    'undo_no_show',
-    'next',
-    'recall',
-    'call',
-    'back_to_waiting',
-    'reopen',
-    'emergency',
-    'move',
-    'delay',
-    'clear_delay',
-    'room',
-    // A-06-08: offline cash (offline-billing-commands.ts)
-    'issue_invoice',
-    'pay',
-    'deposit',
-    'refund',
-  ])
-  .meta({ id: 'OfflineCommandType' });
-export type OfflineCommandType = z.infer<typeof OfflineCommandType>;
-
-const ProvisionalTicketNumber = z.int().min(1);
-const ProvisionalToken = z.string().regex(PROVISIONAL_TICKET_TOKEN);
-
-/** A chart registered offline (A-03's quick registration) with the device's «م-0012» number. */
-export const OfflineRegisterPatientPayload = z
-  .strictObject({ patient: CreatePatientRequest, provisionalFileNumber: z.int().min(1) })
-  .meta({ id: 'OfflineRegisterPatientPayload' });
-
 /**
- * A walk-in as `POST /queue/walk-ins`: `patientRef` a chart's id, or the command id of a
- * `register_patient` earlier in the outbox.
- */
-export const OfflineAddWalkInPayload = z
-  .strictObject({
-    branchId: z.uuid(),
-    doctorMemberId: z.uuid(),
-    typeId: z.uuid(),
-    patientRef: z.uuid(),
-    provisionalTicketNumber: ProvisionalTicketNumber,
-    provisionalToken: ProvisionalToken,
-  })
-  .meta({ id: 'OfflineAddWalkInPayload' });
-
-/** «حضر» (and the undo of a no-show) with the ticket the device printed. */
-export const OfflineArrivePayload = z
-  .strictObject({
-    appointmentId: z.uuid(),
-    provisionalTicketNumber: ProvisionalTicketNumber.optional(),
-    provisionalToken: ProvisionalToken.optional(),
-  })
-  .meta({ id: 'OfflineArrivePayload' });
-
-/**
- * «لم يحضر» offline. `arrived`: the device showed the patient waiting (they checked in and left);
- * without it, a patient the server has as arrived stays there (conflict `invalid_transition`).
- */
-export const OfflineNoShowPayload = z
-  .strictObject({ appointmentId: z.uuid(), arrived: z.literal(true).optional() })
-  .meta({ id: 'OfflineNoShowPayload' });
-
-/** A move on one appointment (call, back to waiting, reopen). */
-export const OfflineEntryPayload = z
-  .strictObject({ appointmentId: z.uuid() })
-  .meta({ id: 'OfflineEntryPayload' });
-
-/**
- * «التالي» offline (OD-176): `appointmentId` the waiting patient the device called (null: it only
- * ended the visit), `doneAppointmentId` the one it finished. Applied only while that patient is
- * still waiting, else conflict `already_called` with the call that won.
- */
-export const OfflineNextPayload = z
-  .strictObject({
-    queueId: z.uuid(),
-    appointmentId: z.uuid().nullable(),
-    doneAppointmentId: z.uuid().nullable(),
-  })
-  .meta({ id: 'OfflineNextPayload' });
-
-/** A write on an occurrence (recall, clear the delay). */
-export const OfflineQueuePayload = z
-  .strictObject({ queueId: z.uuid() })
-  .meta({ id: 'OfflineQueuePayload' });
-
-export const OfflineEmergencyPayload = z
-  .strictObject({ appointmentId: z.uuid(), reason: EmergencyReason })
-  .meta({ id: 'OfflineEmergencyPayload' });
-
-/** A move by hand, re-applied against the server's order (`after` a patient gone: `stale`). */
-export const OfflineMovePayload = z
-  .strictObject({
-    appointmentId: z.uuid(),
-    to: QueueMoveTo,
-    afterAppointmentId: z.uuid().optional(),
-  })
-  .meta({ id: 'OfflineMovePayload' });
-
-export const OfflineDelayPayload = z
-  .strictObject({
-    queueId: z.uuid(),
-    minutes: z
-      .int()
-      .min(QUEUE_CALL_RULES.delayMinMinutes)
-      .max(QUEUE_CALL_RULES.delayMaxMinutes)
-      .optional(),
-    started: z.literal(true).optional(),
-    reason: QueueDelayReason.optional(),
-  })
-  .refine((v) => (v.minutes === undefined) !== (v.started === undefined), {
-    path: ['minutes'],
-    message: 'minutes or started',
-  })
-  .meta({ id: 'OfflineDelayPayload' });
-
-export const OfflineRoomPayload = z
-  .strictObject({ queueId: z.uuid(), roomId: z.uuid().nullable() })
-  .meta({ id: 'OfflineRoomPayload' });
-
-/** Each type's payload, checked strictly (unknown keys and another type's fields refused). */
-const PAYLOADS = {
-  register_patient: OfflineRegisterPatientPayload,
-  add_walk_in: OfflineAddWalkInPayload,
-  arrive: OfflineArrivePayload,
-  undo_no_show: OfflineArrivePayload,
-  no_show: OfflineNoShowPayload,
-  next: OfflineNextPayload,
-  recall: OfflineQueuePayload,
-  call: OfflineEntryPayload,
-  back_to_waiting: OfflineEntryPayload,
-  reopen: OfflineEntryPayload,
-  emergency: OfflineEmergencyPayload,
-  move: OfflineMovePayload,
-  delay: OfflineDelayPayload,
-  clear_delay: OfflineQueuePayload,
-  room: OfflineRoomPayload,
-  issue_invoice: OfflineIssueInvoicePayload,
-  pay: OfflinePayPayload,
-  deposit: OfflineDepositPayload,
-  refund: OfflineRefundPayload,
-} as const satisfies Record<OfflineCommandType, z.ZodType>;
-
-/**
- * Every payload field of every type, each optional, as one named object (the generated clients
- * hold no unions); the command's `type` decides which fields it takes (`PAYLOADS`). `reason` is
- * an `EmergencyReason` for `emergency` and a `QueueDelayReason` for `delay`.
- */
-export const OfflineCommandPayload = z
-  .strictObject({
-    patient: CreatePatientRequest.optional(),
-    provisionalFileNumber: z.int().min(1).optional(),
-    branchId: z.uuid().optional(),
-    doctorMemberId: z.uuid().optional(),
-    typeId: z.uuid().optional(),
-    patientRef: z.uuid().optional(),
-    provisionalTicketNumber: ProvisionalTicketNumber.optional(),
-    provisionalToken: z.string().optional(),
-    queueId: z.uuid().optional(),
-    appointmentId: z.uuid().nullable().optional(),
-    doneAppointmentId: z.uuid().nullable().optional(),
-    reason: z.string().optional(),
-    to: QueueMoveTo.optional(),
-    afterAppointmentId: z.uuid().optional(),
-    minutes: z.int().optional(),
-    started: z.literal(true).optional(),
-    arrived: z.literal(true).optional(),
-    roomId: z.uuid().nullable().optional(),
-    ...OFFLINE_BILLING_PAYLOAD_FIELDS,
-  })
-  .meta({ id: 'OfflineCommandPayload' });
-
-/**
- * One change made offline: its id (kept across retries), type, payload (as `PAYLOADS[type]`:
- * 400 `validation_failed` at `payload.<field>` otherwise) and the device's time.
+ * One change made offline: its id (kept across retries), type, payload (the type's own fields) and
+ * the device's time.
  */
 export const OfflineCommand = z
   .strictObject({
@@ -238,13 +66,6 @@ export const OfflineCommand = z
     payload: OfflineCommandPayload,
     deviceTime: Stamp,
   })
-  .superRefine((command, ctx) => {
-    const checked = PAYLOADS[command.type].safeParse(command.payload);
-    if (checked.success) return;
-    for (const issue of checked.error.issues) {
-      ctx.addIssue({ code: 'custom', path: ['payload', ...issue.path], message: issue.message });
-    }
-  })
   .meta({ id: 'OfflineCommand' });
 
 /** A command as the server reads it once checked: its payload typed by its `type`. */
@@ -252,7 +73,7 @@ export type OfflineCommand = {
   [T in OfflineCommandType]: {
     commandId: string;
     type: T;
-    payload: z.infer<(typeof PAYLOADS)[T]>;
+    payload: OfflinePayloadOf<T>;
     deviceTime: string;
   };
 }[OfflineCommandType];
@@ -262,13 +83,31 @@ export type OfflineCommand = {
  * `maxBatch` answers 413 `batch_too_large` (the schema's own cap only bounds the body).
  */
 export const OfflineCommandsRequest = z
-  .strictObject({ deviceId: z.uuid(), commands: z.array(OfflineCommand).min(1).max(1000) })
+  .strictObject({
+    deviceId: z.uuid(),
+    commands: z.array(OfflineCommand).min(1).max(1000),
+    /**
+     * What the device's clock shows as it sends: the server moves every `deviceTime` by the
+     * difference from its own clock. Absent from an app cached before it (then no correction).
+     */
+    sentAt: Stamp.optional(),
+  })
   .meta({ id: 'OfflineCommandsRequest' });
-/** The upload as the server reads it once checked (each command typed by its `type`). */
-export interface OfflineCommandsRequest {
-  deviceId: string;
-  commands: OfflineCommand[];
-}
+
+/**
+ * A command as it arrives: the envelope checked, the payload not yet. The service checks it with
+ * `readOfflinePayload`, so one bad payload is rejected alone and never the whole upload.
+ */
+export const OfflineCommandEnvelope = OfflineCommand.extend({ payload: z.unknown() }).meta({
+  id: 'OfflineCommandEnvelope',
+});
+export type OfflineCommandEnvelope = z.infer<typeof OfflineCommandEnvelope>;
+
+/** The upload as the server reads it: `OfflineCommandsRequest` with its payloads unchecked. */
+export const OfflineUpload = OfflineCommandsRequest.extend({
+  commands: z.array(OfflineCommandEnvelope).min(1).max(1000),
+}).meta({ id: 'OfflineUpload' });
+export type OfflineUpload = z.infer<typeof OfflineUpload>;
 
 export const OfflineOutcome = z
   .enum(['applied', 'replayed', 'conflict', 'rejected'])
@@ -399,6 +238,6 @@ export const offlineCommands = defineContract({
   path: '/offline/commands',
   summary: 'Upload the changes a reception device made offline, in order; each one’s result',
   // 413 `batch_too_large`; 403 `device_mismatch` (nothing applied), `forbidden`.
-  request: { body: OfflineCommandsRequest },
+  request: { body: OfflineCommandsRequest, reads: OfflineUpload },
   responses: { 200: OfflineCommandsResult, 403: ErrorEnvelope, 413: ErrorEnvelope },
 });

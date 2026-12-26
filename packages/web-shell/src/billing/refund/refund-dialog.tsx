@@ -6,6 +6,7 @@
 // and a lost answer retried as the same refund. Without `billing.refund` the dialog says who can,
 // and sends nothing. The refund's receipt prints once saved at the branch's width (A-06-12;
 // criterion 47), also when the void dialog takes the result.
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { type Currency, isCurrency } from '@shifa/money';
 import {
   Button,
@@ -21,6 +22,7 @@ import {
 import type { RefundReasonCode, RefundResult } from '../account-data.ts';
 import { AccountProblemNote, receiptNumber } from '../account-problem.tsx';
 import { useBillingContext } from '../data.ts';
+import { timeIn } from '../format.ts';
 import { amountText } from '../invoice/view.ts';
 import type { Invoice } from '../invoice-data.ts';
 import { fieldOf, minorOf } from '../pay/amounts.ts';
@@ -41,8 +43,9 @@ export function RefundDialog({
   inv,
   allowed,
   to = 'cash',
-  fromCredit = false,
+  fromCredit,
   onRefunded,
+  onSaved,
   onClose,
 }: {
   tenantId: string;
@@ -50,15 +53,23 @@ export function RefundDialog({
   /** `billing.refund`, not a support session. */
   allowed: boolean;
   to?: RefundTo;
-  /** The patient's credit given back in cash (A-06-13 «استرداد الزيادة»). */
-  fromCredit?: boolean;
+  /** The patient's credit given back in cash (A-06-13 «استرداد الزيادة»), starting at `excess`. */
+  fromCredit?: {
+    excess: bigint | null;
+    /** Why less than the excess goes back in cash, or null. */
+    note: string | null;
+  };
   /** Called once the refund is recorded; without it the dialog shows the receipt. */
   onRefunded?: (result: RefundResult) => void;
+  /** Told that the refund is recorded, while the dialog shows its receipt. */
+  onSaved?: () => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
   const r = useRefund(tenantId, inv, { allowed, to, fromCredit });
-  const width = useBillingContext(tenantId, inv.branchId).data?.receiptWidth ?? null;
+  const context = useBillingContext(tenantId, inv.branchId).data;
+  const width = context?.receiptWidth ?? null;
+  const zone = context?.timeZone ?? DEFAULT_TIME_ZONE;
   // Shown here: printed once on the saved state. Taken by the void dialog: printed as it is handed
   // over (the dialog closes at once, so a failed print is not reported there).
   const receiptPrint = useReceiptOnce(
@@ -88,7 +99,7 @@ export function RefundDialog({
           />
         ) : (
           <div data-testid="refund-dialog" className="flex flex-col gap-4">
-            <Body r={r} inv={inv} allowed={allowed} fromCredit={fromCredit} />
+            <Body r={r} inv={inv} allowed={allowed} fromCredit={fromCredit} zone={zone} />
             <DialogActions>
               <Button variant="ghost" onClick={onClose}>
                 {text('invCancel')}
@@ -98,7 +109,9 @@ export function RefundDialog({
                 disabled={!r.canRefund}
                 onClick={() => {
                   void r.refund().then((done) => {
-                    if (done === null || onRefunded === undefined) return;
+                    if (done === null) return;
+                    onSaved?.();
+                    if (onRefunded === undefined) return;
                     if (width !== null) void prints.receipt(done.receipt.id, width);
                     onRefunded(done);
                   });
@@ -119,11 +132,13 @@ function Body({
   inv,
   allowed,
   fromCredit,
+  zone,
 }: {
   r: RefundState;
   inv: Invoice;
   allowed: boolean;
-  fromCredit: boolean;
+  fromCredit: { note: string | null } | undefined;
+  zone: string;
 }) {
   const text = useBillingText();
   const paid = fromCredit
@@ -143,7 +158,10 @@ function Body({
         {paid.map((p) => (
           <li key={`${p.receiptId}-${p.kind}`} className="flex justify-between gap-3">
             <span className="text-text-muted">
-              {text('refundPaidIn', { number: p.number ?? '' })}
+              {/* Taken on this device and not sent yet: no number to name it by. */}
+              {p.number === null
+                ? text('refundPaidOffline', { time: timeIn(p.at, zone) })
+                : text('refundPaidIn', { number: p.number })}
             </span>
             <b className="tabular-nums">
               <bdi>{amountText(text, p.amount)}</bdi>
@@ -151,6 +169,7 @@ function Body({
           </li>
         ))}
       </ul>
+      {fromCredit?.note && <p className="m-0 text-data text-text-muted">{fromCredit.note}</p>}
       <Select
         label={text('refundReason')}
         required
@@ -183,6 +202,8 @@ function Body({
               <strong className="flex-1 self-center text-data">{text(CURRENCY_NAME[c])}</strong>
               <NumberInput
                 label={text('refundGiven')}
+                // Or it runs out of the dialog on a phone.
+                className="min-w-0"
                 unit={text(CURRENCY_SYMBOL[c])}
                 min={0}
                 disabled={r.locked}

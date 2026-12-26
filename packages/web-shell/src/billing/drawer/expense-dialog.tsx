@@ -8,12 +8,13 @@ import { useState } from 'react';
 import { PhotoField } from '../../clinical/files/photo-field.tsx';
 import { usePhoto } from '../../clinical/files/use-photo.ts';
 import { useShell } from '../../providers.tsx';
-import type { BillingFailure } from '../errors.ts';
 import { amountText } from '../invoice/view.ts';
-import { minorOf } from '../pay/amounts.ts';
+import type { Command } from '../invoice-data.ts';
+import { fieldOf, minorOf } from '../pay/amounts.ts';
 import { CURRENCY_SYMBOL, useBillingText } from '../text.ts';
 import { CurrencySelect, Frame, NOTE_MAX, trimmed } from './cash-form.tsx';
-import { drawerWrites } from './drawer-data.ts';
+import { drawerWrites, type ExpenseBody } from './drawer-data.ts';
+import { useMovements } from './use-movement.ts';
 
 export function ExpenseDialog({
   sessionId,
@@ -33,47 +34,47 @@ export function ExpenseDialog({
   const text = useBillingText();
   const toast = useToast();
   const { shell } = useShell();
-  const [currency, setCurrency] = useState<Currency>(currencies[0] ?? 'SYP');
-  const [amount, setAmount] = useState<number | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
-  const [note, setNote] = useState('');
-  const [failure, setFailure] = useState<BillingFailure | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { kept, failure, busy, lost, locked, send } = useMovements(
+    `expense:${sessionId}`,
+    (body: Command & ExpenseBody) => drawerWrites(shell.api).expense(sessionId, body),
+  );
+  const [sent] = kept;
+  const [currency, setCurrency] = useState<Currency>(sent?.currency ?? currencies[0] ?? 'SYP');
+  const [amount, setAmount] = useState<number | null>(
+    sent === undefined ? null : fieldOf(sent.currency, BigInt(sent.amount)),
+  );
+  const [category, setCategory] = useState<string | null>(sent?.categoryId ?? null);
+  const [note, setNote] = useState(sent?.note ?? '');
   const photo = usePhoto();
   const minor = minorOf(currency, amount);
 
   const save = async () => {
     if (minor === null || category === null) return;
     const { fileId } = photo;
-    setBusy(true);
-    setFailure(null);
-    const saved = await drawerWrites(shell.api).expense(sessionId, {
+    const body = {
       currency,
       amount: minor.toString(),
       categoryId: category,
       ...trimmed(note),
       ...(fileId === null ? {} : { photoFileId: fileId }),
+    };
+    await send([body], (written, { movement }) => {
+      const attached = movement.photo !== null;
+      toast.show({
+        type: 'success',
+        title: text('expenseSaved'),
+        description: [
+          amountText(text, { currency: written.currency, minor: written.amount }),
+          categories.find((c) => c.id === written.categoryId)?.label,
+          ...(attached ? [text('expenseWithPhoto')] : []),
+          // Sent, but no longer there to take: the expense stands without it.
+          ...(written.photoFileId !== undefined && !attached ? [text('expensePhotoLater')] : []),
+        ]
+          .filter((part) => part !== undefined)
+          .join(' · '),
+      });
+      onSaved();
     });
-    setBusy(false);
-    if (!saved.ok) {
-      setFailure(saved.failure);
-      return;
-    }
-    const kept = saved.data.movement.photo !== null;
-    toast.show({
-      type: 'success',
-      title: text('expenseSaved'),
-      description: [
-        amountText(text, { currency, minor: minor.toString() }),
-        categories.find((c) => c.id === category)?.label,
-        ...(kept ? [text('expenseWithPhoto')] : []),
-        // Sent, but no longer there to take: the expense stands without it.
-        ...(fileId !== null && !kept ? [text('expensePhotoLater')] : []),
-      ]
-        .filter((part) => part !== undefined)
-        .join(' · '),
-    });
-    onSaved();
   };
 
   return (
@@ -83,7 +84,13 @@ export function ExpenseDialog({
       failure={failure}
       busy={busy}
       go={text(
-        photo.waiting ? 'expenseWaitsPhoto' : photo.missing ? 'expenseGoWithoutPhoto' : 'expenseGo',
+        lost
+          ? 'payRetry'
+          : photo.waiting
+            ? 'expenseWaitsPhoto'
+            : photo.missing
+              ? 'expenseGoWithoutPhoto'
+              : 'expenseGo',
       )}
       ready={minor !== null && category !== null && !photo.waiting}
       onClose={onClose}
@@ -91,8 +98,14 @@ export function ExpenseDialog({
         void save();
       }}
     >
-      <CurrencySelect currencies={currencies} value={currency} onChange={setCurrency} />
+      <CurrencySelect
+        currencies={currencies}
+        value={currency}
+        onChange={setCurrency}
+        disabled={locked}
+      />
       <NumberInput
+        disabled={locked}
         label={text('expenseAmount')}
         unit={text(CURRENCY_SYMBOL[currency])}
         min={0}
@@ -102,6 +115,7 @@ export function ExpenseDialog({
       <Select
         label={text('expenseCategory')}
         required
+        disabled={locked}
         items={categories.map((c) => ({ value: c.id, label: c.label }))}
         value={category}
         hint={categories.length === 0 ? text('expenseNoCategories') : undefined}
@@ -110,12 +124,13 @@ export function ExpenseDialog({
       <Textarea
         label={text('expenseNote')}
         hint={text('expenseNoteHint')}
+        disabled={locked}
         dir="auto"
         maxLength={NOTE_MAX}
         value={note}
         onValueChange={setNote}
       />
-      <PhotoField label={text('expensePhoto')} photo={photo} disabled={busy} />
+      <PhotoField label={text('expensePhoto')} photo={photo} disabled={locked} />
       {photo.missing && (
         <Callout tone="info" title={text('expenseNoPhotoTitle')} data-testid="expense-no-photo">
           {text('expenseNoPhotoText')}

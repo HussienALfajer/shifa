@@ -5,7 +5,7 @@ import type { Report, ReportGroup, ReportPoint, ReportRows } from '@shifa/contra
 import { cashMovement, cashSession, cashSessionCurrency, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, count, eq, gte, inArray, isNotNull, lt, or } from 'drizzle-orm';
-import { memberNames, userNames } from '../billing/index.ts';
+import { afterCount, memberNames, userNames } from '../billing/index.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { worthAt } from './convert.ts';
 import { branchNames } from './names.ts';
@@ -134,7 +134,8 @@ async function lateMovements(tx: Tx, ids: readonly string[]): Promise<Map<string
   const rows = await tx
     .select({ id: cashMovement.sessionId, currency: cashMovement.currency, n: count() })
     .from(cashMovement)
-    .where(and(inArray(cashMovement.sessionId, [...new Set(ids)]), eq(cashMovement.late, true)))
+    .innerJoin(cashSession, eq(cashSession.id, cashMovement.sessionId))
+    .where(and(inArray(cashMovement.sessionId, [...new Set(ids)]), afterCount()))
     .groupBy(cashMovement.sessionId, cashMovement.currency);
   return new Map(rows.map((r) => [`${r.id}:${r.currency}`, r.n]));
 }

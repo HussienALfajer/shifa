@@ -19,6 +19,7 @@ import {
   patientAudit,
   registered,
 } from '../patients/support.ts';
+import { fieldOf } from '../patients/values-support.ts';
 import {
   activeMember,
   cardOf,
@@ -29,6 +30,7 @@ import {
   moveTo,
   today,
 } from '../queue/support.ts';
+import { added as addedWalkIn, walkInBody, walkInOf } from '../queue/walk-in-support.ts';
 import { cmd, deviceOf, one, provisionalToken, sameAs, sync } from './commands-support.ts';
 
 let w: DayWorld;
@@ -178,6 +180,16 @@ describe('add_walk_in', () => {
     expect((await one(w, mixed.cookie, mixedDevice, theirs)).outcome).toBe('applied');
     const mine = await one(w, w.desk.cookie, device, walkIn(theirs.commandId, 1));
     expect(mine.rejected?.code).toBe('depends_on_failed');
+  });
+
+  // Audit PAT-03: a field the clinic made required is on neither short form; the patient, their
+  // walk-in and their money are never refused for it.
+  it('is not refused for a required field of the clinic, offline and online', async () => {
+    await fieldOf(w.world.app, w.owner, 'text', { required: true });
+    const reg = register(chartInput(w.world.phone()));
+    const results = await sync(w, w.desk.cookie, device, [reg, walkIn(reg.commandId, 9)]);
+    expect(results.map((r) => r.outcome)).toEqual(['applied', 'applied']);
+    addedWalkIn(await walkInOf(w, w.desk.cookie, walkInBody(w, doctor.membershipId)));
   });
 });
 

@@ -6,7 +6,7 @@
 import { Button, Dialog, DialogActions, DialogContent, Textarea } from '@shifa/ui';
 import { useState } from 'react';
 import { useShell } from '../../providers.tsx';
-import { CurrencyCards } from '../drawer/cards.tsx';
+import { CurrencyCards, LateNote } from '../drawer/cards.tsx';
 import type { Session } from '../drawer/drawer-data.ts';
 import { DrawerProblem } from '../drawer/drawer-problem.tsx';
 import type { BillingFailure } from '../errors.ts';
@@ -70,6 +70,7 @@ export function ApproveDialog({ session, zone, onDecided, onStale, onClose }: Ap
       >
         <div className="flex flex-col gap-4">
           {failure !== null && <DrawerProblem failure={failure} />}
+          <LateNote list={session.perCurrency} words="lateNoteApprove" />
           <CurrencyCards list={session.perCurrency} inDialog />
           <Textarea
             label={text('approveNote')}
@@ -117,7 +118,11 @@ export function DetailsDialog({
         closeLabel={text('drawerDialogClose')}
         className="w-(--shifa-size-command)"
       >
-        <CurrencyCards list={session.perCurrency} inDialog />
+        <div className="flex flex-col gap-4">
+          {/* The viewer's own drawer awaiting another's approval is read here too. */}
+          <LateNote list={session.perCurrency} words="lateNoteAwaiting" />
+          <CurrencyCards list={session.perCurrency} inDialog />
+        </div>
       </DialogContent>
     </Dialog>
   );

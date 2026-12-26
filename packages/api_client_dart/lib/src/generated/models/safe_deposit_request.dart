@@ -13,7 +13,9 @@ part 'safe_deposit_request.g.dart';
 class SafeDepositRequest {
   const SafeDepositRequest({
     required this.amount,
+    required this.commandId,
     required this.currency,
+    required this.deviceTime,
     this.note,
   });
 
@@ -21,7 +23,9 @@ class SafeDepositRequest {
       _$SafeDepositRequestFromJson(json);
 
   final AmountMinor amount;
+  final String commandId;
   final BillingCurrency currency;
+  final DateTime deviceTime;
   @JsonKey(includeIfNull: false)
   final String? note;
 

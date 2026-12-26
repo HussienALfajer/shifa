@@ -3,7 +3,18 @@
 // blind before the count (counts of sales and refunds, no amounts) and full after it, its
 // movements, and the branch day. Synthetic names only (`@shifa/testing`, through a06-support).
 import type { Schemas } from '@shifa/api-client-ts';
-import { ACCOUNTANT, at, CASHIER, ID, OTHER_CASHIER, SHAHBA } from './a06-support.ts';
+import { expect } from 'vitest';
+import {
+  ACCOUNTANT,
+  at,
+  billingApi,
+  CASHIER,
+  context,
+  ID,
+  OTHER_CASHIER,
+  SHAHBA,
+} from './a06-support.ts';
+import { json } from './support.ts';
 
 export type Session = Schemas['Session'];
 export type SessionCurrency = Schemas['SessionCurrency'];
@@ -185,6 +196,27 @@ export const CATEGORIES = [
   { id: STATIONERY, label: 'قرطاسية' },
   { id: HOSPITALITY, label: 'ضيافة' },
 ];
+
+/** What every cash write carries, so a retry is the same write (audit BIL-3). */
+export const COMMAND = {
+  commandId: expect.any(String) as string,
+  deviceTime: expect.any(String) as string,
+};
+
+/** The API of a member whose own drawer answers `answer`. */
+export function drawerApi(answer = mine(), role: 'receptionist' | 'owner' = 'receptionist') {
+  const api = billingApi(role);
+  api.answers['/api/billing/sessions/mine'] = () => json(200, answer);
+  api.answers['/api/billing/context'] = (_b, url) =>
+    json(
+      200,
+      context(url.searchParams.get('branchId') ?? SHAHBA, {
+        expenseCategories: CATEGORIES,
+        session: answer.session ? { id: answer.session.id, state: 'open' } : null,
+      }),
+    );
+  return api;
+}
 
 /** «الصناديق»: a day per currency, never netted (gap 40). */
 export const DAY_CURRENCIES: SessionDay['day'] = [

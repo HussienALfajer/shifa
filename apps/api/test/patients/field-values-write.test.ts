@@ -148,6 +148,14 @@ describe('required and default (criterion 17, OD-146 point 1)', () => {
     expect(missing.statusCode, missing.body).toBe(400);
     expect(pathsOf(missing)).toContain(`body.fields.${required.key}`);
     expect(pathsOf(missing)).not.toContain(`body.fields.${doctorsOnly.key}`);
+    // «تسجيل سريع» shows no field: stored without it, defaults filled, sent values still checked
+    // (audit PAT-03); the full form asks again only for what the chart already held.
+    const quick = (fields: Record<string, unknown> = {}) =>
+      register(world, reception, chartInput(world.phone(), { quick: true, fields }));
+    const short = chartIn(await quick(), 201);
+    expect(valueOf(short, required.key)).toBeNull();
+    expect(valueOf(short, withDefault.key)).toBe(7);
+    expect(pathsOf(await quick({ [required.key]: null }))).toEqual([`body.fields.${required.key}`]);
     const chart = chartIn(await registerWith(reception, { [required.key]: 'تم' }), 201);
     expect(valueOf(chart, withDefault.key)).toBe(7);
     expect(valueOf(chart, doctorsOnly.key)).toBeNull();

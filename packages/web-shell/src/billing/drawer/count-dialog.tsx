@@ -2,8 +2,9 @@
 // 24; gap 31; improvement 16; OD-220): the blind count per currency, any currency by notes
 // (criterion 46; one currency's notes at a time, the Syrian pound first; the field then shows their sum), saved once with a `commandId`
 // kept until answered; then the result per currency from the answer (counted, expected, the
-// difference, above the threshold or not), never netted. Above the threshold the session went to
-// «بانتظار الموافقة» with the count itself: the cashier writes no note (OD-220) and closes with «تمّ».
+// difference, above the threshold or not), never netted. Above the threshold, or with cash the
+// offline sync brought after an earlier count (criterion 24), the session went to «بانتظار الموافقة»
+// with the count itself: the cashier writes no note (OD-220) and closes with «تمّ».
 import { type Currency, majorToMinor } from '@shifa/money';
 import {
   Button,
@@ -111,10 +112,14 @@ export function CountDialog({
           className="w-(--shifa-size-command)"
         >
           <div className="flex flex-col gap-4">
-            {above.length > 0 ? (
+            {result.state === 'awaiting_approval' ? (
               <Callout
                 tone="warning"
-                title={text('resultAboveTitle', { currencies: above.join('، ') })}
+                title={
+                  above.length > 0
+                    ? text('resultAboveTitle', { currencies: above.join('، ') })
+                    : text('resultLateTitle')
+                }
               >
                 {text('resultAboveText')}
               </Callout>
@@ -153,6 +158,7 @@ export function CountDialog({
             {text('countHintText')}
           </Callout>
           {failure !== null && <DrawerProblem failure={failure} />}
+          {/* Three in a row leave no room for the digits on a phone. */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {currencies.map((c) => (
               <NumberInput

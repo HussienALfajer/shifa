@@ -22,6 +22,7 @@ import type { Clock } from '../../platform/clock.ts';
 import { todayIn } from '../scheduling/index.ts';
 import { writeCredit } from './credit-store.ts';
 import { keepCommand, saveInvoice } from './invoices-writes.ts';
+import { writtenAt } from './payments-offline.ts';
 import type { Plan } from './payments-plan.ts';
 import { markFirstPosting, saveSession } from './sessions-writes.ts';
 
@@ -75,8 +76,8 @@ export async function writePayment(
   input: WriteInput,
   clock: Clock,
 ): Promise<string> {
-  const at = clock.now();
   const late = input.offline?.late === true;
+  const at = writtenAt(plan.session, late, clock.now());
   if (late) await tx.execute(allowLateMovement);
   const year = Number(todayIn(plan.money.zone, clock).slice(0, 4));
   const number = await nextReceiptNumber(tx, scope.tenantId, year);

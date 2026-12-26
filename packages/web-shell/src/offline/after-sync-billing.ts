@@ -7,10 +7,12 @@
 //   server's invoice or receipt to reprint (`created`).
 // * `twice`: another device paid the invoice first; the excess became the patient's credit
 //   (`overpaid_to_credit`, gap 37).
-// * `conflict`: the billing conflicts and the plan changed online (`allocated_oldest`, gap 38).
+// * `conflict`: the billing conflicts, the plan changed online (`allocated_oldest`, gap 38) and the
+//   patient's credit spent elsewhere meanwhile (`credit_gone`, with what is still owed).
 // * `info`: a rate entered during the outage (`rate_superseded`, gap 39), a service stopped.
 // A billing rejection stays with A-05's refused rows (`after-sync.ts`).
 import type { Schemas } from '@shifa/api-client-ts';
+import type { InvoiceBrief } from './billing-store.ts';
 import type { OfflineCommand, StoredResult } from './store.ts';
 
 export const BILLING_COMMANDS: ReadonlySet<OfflineCommand['type']> = new Set([
@@ -33,7 +35,7 @@ interface Base {
   /** The number the device minted. */
   provisional: number | null;
   /** The invoice the device showed with the change (its patient, its number). */
-  invoice: Schemas['Invoice'] | null;
+  invoice: InvoiceBrief | null;
   /** The server's invoice and receipt, for the reprint and the credit refund. */
   invoiceId: string | null;
   receiptId: string | null;
@@ -43,7 +45,7 @@ interface Base {
 
 export type ConflictCode =
   | Schemas['OfflineConflictCode']
-  | Extract<Schemas['OfflineNoticeCode'], 'allocated_oldest'>;
+  | Extract<Schemas['OfflineNoticeCode'], 'allocated_oldest' | 'credit_gone'>;
 
 export type BillingRow =
   | (Base & { kind: 'final'; to: string })
@@ -52,6 +54,8 @@ export type BillingRow =
       kind: 'billing_conflict';
       code: ConflictCode;
       detail: Schemas['OfflineConflictDetail'] | null;
+      /** `credit_gone`: what the invoice still owes. */
+      owed: Schemas['Money'] | null;
     })
   | (Base & { kind: 'info'; code: 'rate_superseded' | 'service_inactive' });
 
@@ -66,7 +70,7 @@ function invoiceNamed(command: OfflineCommand): string | null {
 
 function rowsOf(s: StoredResult): BillingRow[] {
   const r = s.result;
-  const shown = s.view.billing?.invoices[0] ?? null;
+  const shown = shownInvoice(s);
   const base = (kind: BillingReviewKind): Base => ({
     key: `${s.commandId}:${kind}`,
     kind,
@@ -91,13 +95,19 @@ function rowsOf(s: StoredResult): BillingRow[] {
       kind: 'billing_conflict',
       code: r.conflict.code,
       detail: r.conflict.detail,
+      owed: null,
     });
-  } else if (notice?.code === 'allocated_oldest') {
+  }
+  // A conflict and the credit gone can both be true: each is its own row.
+  if (notice?.code === 'credit_gone' || (notice?.code === 'allocated_oldest' && !r.conflict)) {
+    const credit = notice.code === 'credit_gone';
     rows.push({
       ...base('billing_conflict'),
+      ...(credit ? { key: `${s.commandId}:credit` } : {}),
       kind: 'billing_conflict',
-      code: 'allocated_oldest',
+      code: notice.code,
       detail: null,
+      owed: notice.owed ?? null,
     });
   }
   if (notice?.code === 'rate_superseded' || notice?.code === 'service_inactive') {
@@ -105,6 +115,51 @@ function rowsOf(s: StoredResult): BillingRow[] {
   }
   return rows;
 }
+
+/**
+ * Money taken or given at the desk whose change the server refused or met in conflict, not yet
+ * marked reviewed: the store never drops it with the day (audit SCH-01).
+ */
+export const unsettledMoney = (s: StoredResult): boolean =>
+  BILLING_COMMANDS.has(s.command.type) &&
+  ((s.result.rejected !== null && !(s.reviewed ?? []).includes('rejected')) ||
+    rowsOf(s).some(
+      (row) => row.kind === 'billing_conflict' && !(s.reviewed ?? []).includes(row.kind),
+    ));
+
+/**
+ * What is kept of refused money once its day or its member's session is over: the patient's name and
+ * file number, the numbers and the amounts, never the invoice, the receipt or the command's text
+ * (security review S6). The rates it saw go too: they were news for that day only.
+ */
+export function cutMoney(s: StoredResult): StoredResult {
+  const shown = shownInvoice(s);
+  const { invoiceRefs, invoiceRef, receiptRef, provisionalNumber, tenders, refundLines } =
+    s.command.payload;
+  const payload = {
+    ...(invoiceRefs ? { invoiceRefs } : {}),
+    ...(invoiceRef ? { invoiceRef } : {}),
+    ...(receiptRef ? { receiptRef } : {}),
+    ...(provisionalNumber === undefined ? {} : { provisionalNumber }),
+    ...(tenders ? { tenders } : {}),
+    ...(refundLines ? { refundLines } : {}),
+  };
+  const brief = shown && {
+    number: shown.number,
+    provisionalNumber: shown.provisionalNumber,
+    patient: { displayName: shown.patient.displayName, fileNumber: shown.patient.fileNumber },
+    totals: { total: shown.totals.total },
+  };
+  return {
+    ...s,
+    command: { ...s.command, payload },
+    view: { number: s.view.number, ...(brief ? { brief } : {}) },
+  };
+}
+
+/** The invoice the device showed with the change, whole on its day or what a cut row kept. */
+export const shownInvoice = (s: Pick<StoredResult, 'view'>): InvoiceBrief | null =>
+  s.view.billing?.invoices[0] ?? s.view.brief ?? null;
 
 /** A command priced with a rate the branch no longer holds as current. */
 function sawOlder(s: StoredResult, current: ReadonlySet<string> | null): boolean {
@@ -148,7 +203,7 @@ export function billingRows(
     stored: first,
     what: whatOf(first.command.type),
     provisional: Number(first.view.number) || null,
-    invoice: first.view.billing?.invoices[0] ?? null,
+    invoice: shownInvoice(first),
     invoiceId: first.result.created?.invoiceId ?? invoiceNamed(first.command),
     receiptId: first.result.created?.receiptId ?? null,
     others: newer.slice(1).map((s) => s.commandId),
