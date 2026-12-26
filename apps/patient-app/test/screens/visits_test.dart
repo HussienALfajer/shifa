@@ -25,6 +25,29 @@ final String moveToLater = Notices.words.patientAppMoveTo(
 void main() {
   setUpAll(loadShifaFonts);
 
+  // ADR-0069: nothing is missing without a word on why.
+  for (final (one, title, text) in [
+    (true, 'لا ملف على رقمك في هذه العيادة', findsOneWidget),
+    (false, 'لا ملف على هذا الرقم', findsNothing),
+  ]) {
+    testWidgets('home and the files say that they are of one clinic: $one', (
+      tester,
+    ) async {
+      TestApp app() => visitsApp()
+        ..api.answers.addAll({
+          sessionPath: (200, accountSession(inOneClinic: one)),
+          foundPath: (
+            200,
+            {'items': const <Object?>[], 'unavailable': const <String>[]},
+          ),
+        });
+      await app().pump(tester);
+      expect(find.textContaining('فترى هنا ما يخصها وحدها'), text);
+      await app().pump(tester, at: Routes.charts);
+      expect(find.text(title), findsOneWidget);
+    });
+  }
+
   group('a cold start in airplane mode', () {
     testWidgets('shows the appointments, the turn and their time', (
       tester,

@@ -13,6 +13,7 @@ class Account {
     required this.fileViewers,
     required this.sharedClinics,
     required this.devices,
+    this.inOneClinic = false,
     this.deletesOn,
   });
 
@@ -25,6 +26,7 @@ class Account {
     fileViewers: session.fileViewers,
     sharedClinics: session.sharedClinics,
     devices: session.devices,
+    inOneClinic: session.inOneClinic,
     deletesOn: session.deletesOn?.toUtc(),
   );
 
@@ -48,6 +50,10 @@ class Account {
 
   /// The phones the account is open on.
   final int devices;
+
+  /// Whether a clinic's reception confirmed the number of this phone: only
+  /// what is of that clinic shows, until the number itself writes.
+  final bool inOneClinic;
 
   /// When the account goes, while it is being deleted.
   final DateTime? deletesOn;

@@ -324,6 +324,13 @@ final family = <Shot>[
   ),
   Shot('family-noCharts', Routes.charts, () => withCharts(const [])),
   Shot(
+    'family-noChartsHere',
+    Routes.charts,
+    () =>
+        withCharts(const [])
+          ..api.answers[sessionPath] = (200, accountSession(inOneClinic: true)),
+  ),
+  Shot(
     'family-match',
     Routes.chart(chartId),
     () => withCharts([foundChart('سلمى')]),

@@ -27,9 +27,11 @@ class ChartsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final found = ref.watch(foundChartsProvider);
+    final account = ref.watch(accountProvider).value;
+    final one = account?.inOneClinic ?? false;
     final phone = switch (ref.watch(ownPhoneProvider).value) {
       final own? => phoneText(own),
-      null => ltr(ref.watch(accountProvider).value?.phoneMasked ?? ''),
+      null => ltr(account?.phoneMasked ?? ''),
     };
     return AppPage(
       title: words.patientAppChartsTitle,
@@ -39,8 +41,12 @@ class ChartsScreen extends ConsumerWidget {
           if (charts.isEmpty && missing.isEmpty)
             ShifaEmptyState(
               glyph: ShifaGlyphs.document,
-              title: words.patientAppChartsNone,
-              text: words.patientAppChartsNoneText,
+              title: one
+                  ? words.patientAppChartsNoneHere
+                  : words.patientAppChartsNone,
+              text: one
+                  ? words.patientAppChartsNoneHereText
+                  : words.patientAppChartsNoneText,
               action: ShifaButton(
                 label: words.patientAppBook,
                 onPressed: () => context.go(Routes.search),
@@ -50,7 +56,9 @@ class ChartsScreen extends ConsumerWidget {
             Say(words.patientAppChartsIntro(phone: phone)),
             FoundCharts(charts),
             if (missing.isNotEmpty) MissingClinics(missing),
-            Say.small(words.patientAppChartsOther),
+            Say.small(
+              one ? words.patientAppHomeOneClinic : words.patientAppChartsOther,
+            ),
           ],
         ],
         AsyncError(:final error) => [
