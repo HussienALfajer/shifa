@@ -103,9 +103,14 @@ export class SessionsService {
   /**
    * The principal of the session with this token; null when there is none. A session past its
    * idle or absolute limit is deleted, audited, and answers SessionExpiredError. Any other request
-   * refreshes its last activity.
+   * refreshes its last activity, unless no person made it (`background`).
    */
-  async authenticate(token: string, requestId: string): Promise<Principal | null> {
+  async authenticate(
+    token: string,
+    requestId: string,
+    /** A page's own refresh (A-13-02): every limit is checked, and no activity is recorded. */
+    background = false,
+  ): Promise<Principal | null> {
     const now = this.clock.now();
     const [row] = await this.authDb.withAuth((tx) =>
       tx.select().from(session).where(eq(session.token, token)).limit(1),
@@ -113,9 +118,10 @@ export class SessionsService {
     if (!row) return null;
     // A support session (A-02-05): its grant decides, never a membership.
     if (row.supportGrantId !== null) {
-      return this.support.principal(row, now, requestId, async (reason) => {
+      const end = async (reason: SessionEndReason) => {
         await this.end(row.userId, [row.id], reason, requestId);
-      });
+      };
+      return this.support.principal(row, now, requestId, end, background);
     }
     const view = await tenantView(this.db, row.userId, row.activeTenantId, row.activeBranchId);
     const reason = this.#expiry(row, view.idleMinutes, now);
@@ -124,10 +130,12 @@ export class SessionsService {
       throw new SessionExpiredError(reason === 'idle' ? 'idle' : 'absolute');
     }
     const factors = await this.authDb.withUser(row.userId, async (tx) => {
-      await tx.update(session).set({ lastActiveAt: now }).where(eq(session.id, row.id));
+      if (!background) {
+        await tx.update(session).set({ lastActiveAt: now }).where(eq(session.id, row.id));
+      }
       return accountFactors(tx, row.userId);
     });
-    if (view.active && row.activeTenantId) {
+    if (view.active && row.activeTenantId && !background) {
       await this.#touchMember(row.userId, row.activeTenantId, now);
     }
     const mfa: MfaState = !factors.totpEnrolled

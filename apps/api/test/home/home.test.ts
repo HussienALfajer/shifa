@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setKey } from '../billing/payments-support.ts';
 import { setMyPatientsOnly } from '../patients/reads-support.ts';
 import { at, DAY, type Member, today, ZONE } from '../queue/support.ts';
-import { activeMember } from '../team/support.ts';
 import {
   askHome,
   countsOf,
@@ -162,10 +161,8 @@ describe('each role in one branch (criterion 1)', () => {
   });
 
   it('two roles: the queue of one, and nothing twice', async () => {
-    const m = await activeMember(w.day.world, w.day.clinic, [
-      { role: 'doctor', branchId: null },
-      { role: 'receptionist', branchId: null },
-    ]);
+    const m = w.twoRoles;
+    await sessionIn(m, null);
     const h = await home(m.cookie, main);
     expect(shape(h)).toMatchObject({ main: 'my_queue', blocks: ['mine', 'queue'] });
     // The branch's appointments to move hold the member's own.
@@ -279,9 +276,7 @@ describe('nothing of a patient and no amount (criterion 6)', () => {
 
 describe('a member with no role left', () => {
   it('has no home', async () => {
-    const m = await activeMember(w.day.world, w.day.clinic, [
-      { role: 'assistant', branchId: main },
-    ]);
+    const m = w.leaver;
     await db().delete(roleAssignment).where(eq(roleAssignment.membershipId, m.membershipId));
     expect((await askHome(w.app, m.cookie)).statusCode).toBe(403);
   });

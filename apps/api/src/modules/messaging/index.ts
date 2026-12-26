@@ -54,3 +54,5 @@ export {
   replyMarks,
   settleReplies,
 } from './replies/reply-store.ts';
+export { FollowUpRemindersService } from './tasks/follow-ups.service.ts';
+export { TasksService } from './tasks/tasks.service.ts';

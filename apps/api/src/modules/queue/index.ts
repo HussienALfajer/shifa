@@ -1,5 +1,6 @@
 // Public surface of the queue module: other code imports from here, never from its files.
 export { arriveBySelf, type SelfArrival } from './arrivals.ts';
+export { type DayFigures, QueueFigures } from './figures.ts';
 export {
   leaveAtOf,
   type MovedQueue,

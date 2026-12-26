@@ -18,6 +18,7 @@ import { QueueCallsController } from './calls.controller.ts';
 import { QueueCallsService } from './calls.service.ts';
 import { QueueDayService } from './day-queue.service.ts';
 import { DevicesService } from './devices.service.ts';
+import { QueueFigures } from './figures.ts';
 import { QueueMovesService } from './moves.service.ts';
 import { OfflineController } from './offline.controller.ts';
 import { OfflineService } from './offline.service.ts';
@@ -92,12 +93,14 @@ export class QueueModule {
         OfflineRegistration,
         VoiceSettingsService,
         CallLogService,
+        // A-13-02: the home page's figures of the day
+        QueueFigures,
         // A-05-05: A-04's writes of today move the occurrence (the appointments module's port).
         { provide: TODAY_CHANGES_PORT, useClass: TodayChanges },
         // OD-297: a leave of today stops the turns, and lets them go on (the scheduling module's port).
         { provide: TURNS_PORT, useClass: StoppedTurns },
       ],
-      exports: [TODAY_CHANGES_PORT, TURNS_PORT],
+      exports: [TODAY_CHANGES_PORT, TURNS_PORT, QueueFigures],
     };
   }
 }

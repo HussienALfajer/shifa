@@ -17,6 +17,7 @@ import {
 import { and, asc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { auditSetup } from './setup-store.ts';
+import { todayIn } from './zone.ts';
 
 export type ScheduleRow = typeof schedule.$inferSelect;
 export type WeekRow = typeof scheduleWeek.$inferSelect;
@@ -174,6 +175,32 @@ export async function weeksOf(
     out.set(week.scheduleId, list);
   }
   return out;
+}
+
+/**
+ * Whether one of the doctors has weekly hours in an active branch: the usual week, a change to come
+ * or a temporary one not yet ended (A-13-02: a step of setting the clinic up).
+ */
+export async function anyHours(tx: Tx, memberIds: readonly string[], now: Date): Promise<boolean> {
+  const schedules = await tx
+    .select({ id: schedule.id, timeZone: branch.timeZone })
+    .from(schedule)
+    .innerJoin(branch, eq(branch.id, schedule.branchId))
+    .where(
+      and(
+        inArray(schedule.memberId, [...memberIds]),
+        isNull(schedule.archivedAt),
+        isNull(branch.archivedAt),
+      ),
+    );
+  const weeks = await weeksOf(
+    tx,
+    schedules.map((s) => s.id),
+  );
+  return schedules.some(({ id, timeZone }) => {
+    const set = weekSet(weeks.get(id) ?? [], todayIn(timeZone, { now: () => now }));
+    return [set.current, set.pending, set.temporary].some((w) => (w?.shifts.length ?? 0) > 0);
+  });
 }
 
 export interface WeekSet {

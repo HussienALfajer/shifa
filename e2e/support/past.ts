@@ -28,3 +28,17 @@ export const paidLastMonth = (invoiceId: string, receiptId: string) =>
     ],
     ['UPDATE "receipt" SET created_at = $2 WHERE id = $1', receiptId, `${lastMonth()}-10T08:00Z`],
   ]);
+
+/** A visit was opened `hours` ago and left since. */
+export const startedInThePast = (visitId: string, hours: number) =>
+  rewritePast([
+    [
+      'UPDATE "visit" SET created_at = $2 WHERE id = $1',
+      visitId,
+      new Date(Date.now() - hours * 3_600_000).toISOString(),
+    ],
+  ]);
+
+/** An installment fell due on `date`. */
+export const dueInThePast = (installmentId: string, date: string) =>
+  rewritePast([['UPDATE "installment" SET due_date = $2 WHERE id = $1', installmentId, date]]);

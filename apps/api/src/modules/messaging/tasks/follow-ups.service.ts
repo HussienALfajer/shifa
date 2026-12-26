@@ -60,12 +60,7 @@ export class FollowUpRemindersService {
   list(who: MessagingWho, { branchId, cursor }: FollowUpListQuery): Promise<FollowUpList> {
     const after = placeAt(cursor);
     return this.tenants.run(who.scope, async (tx) => {
-      assertSends(who, branchId);
-      const now = this.clock.now();
-      const zone = (await zonesOf(tx, [branchId])).get(branchId) ?? 'UTC';
-      const today = todayIn(zone, { now: () => now });
-      const all = await this.ports.followUps.unbooked(tx, { branchId, ...windowOf(today) });
-      const rows = await ofActiveCharts(tx, await visibleTo(tx, who, all));
+      const { rows, today, now } = await this.unbookedIn(tx, who, branchId);
       const page = pageOf(rows, {
         place: (r) => ({ at: new Date(`${r.dueOn}T00:00:00Z`), id: r.visitId }),
         after,
@@ -78,6 +73,20 @@ export class FollowUpRemindersService {
         nextCursor: page.nextCursor,
       };
     });
+  }
+
+  /** The branch's whole list, before it is cut into pages (A-13-02: the home page counts it). */
+  async unbookedIn(
+    tx: Tx,
+    who: MessagingWho,
+    branchId: string,
+  ): Promise<{ rows: UnbookedFollowUpRow[]; today: string; now: Date }> {
+    assertSends(who, branchId);
+    const now = this.clock.now();
+    const zone = (await zonesOf(tx, [branchId])).get(branchId) ?? 'UTC';
+    const today = todayIn(zone, { now: () => now });
+    const all = await this.ports.followUps.unbooked(tx, { branchId, ...windowOf(today) });
+    return { rows: await ofActiveCharts(tx, await visibleTo(tx, who, all)), today, now };
   }
 
   async #views(

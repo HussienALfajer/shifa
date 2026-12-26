@@ -100,12 +100,19 @@ export class TasksService {
 
   /** Beside «الرسائل» in the menu: those reminded without an answer are not waiting. */
   count(who: MessagingWho, branchId: string): Promise<TaskCount> {
-    return this.tenants.run(who.scope, async (tx) => {
-      assertSends(who, branchId);
-      const now = this.clock.now();
-      const { open } = await waitingIn(tx, who, branchId, { ports: this.ports, now, quiet: false });
-      return { count: open.length };
-    });
+    return this.tenants.run(who.scope, async (tx) => ({
+      count: (await this.openIn(tx, who, branchId)).length,
+    }));
+  }
+
+  /** When each of the branch's open tasks was made, the oldest first (A-13-02: the home page). */
+  async openIn(tx: Tx, who: MessagingWho, branchId: string): Promise<Date[]> {
+    assertSends(who, branchId);
+    const now = this.clock.now();
+    const { open } = await waitingIn(tx, who, branchId, { ports: this.ports, now, quiet: false });
+    return open
+      .flatMap(({ task }) => (task === null ? [] : [task.createdAt]))
+      .sort((a, b) => a.getTime() - b.getTime());
   }
 
   take(who: MessagingWho, id: string, input: TakeTask): Promise<Task> {

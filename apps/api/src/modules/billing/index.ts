@@ -64,3 +64,12 @@ export {
   visitServiceChoices,
   visitsWithServices,
 } from './visit-services.ts';
+export {
+  awaitingSessions,
+  currenciesWithoutRate,
+  hasPricedService,
+  openSessions,
+  ownPastDay,
+  staleRates,
+  unpaidTodayRows,
+} from './waiting.ts';

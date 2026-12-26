@@ -52,7 +52,7 @@ export interface Day {
   patientPhone: string;
 }
 
-interface Booked {
+export interface Booked {
   chart: PatientChart;
   booking: AppointmentCard;
 }
@@ -67,7 +67,12 @@ export function timesLeftToday(count: number, now = Date.now()): string[] {
     .map((at) => new Date(at).toISOString());
 }
 
-async function book(day: Day, index: number, place: Record<string, unknown>, phone?: string) {
+export async function book(
+  day: Day,
+  index: number,
+  place: Record<string, unknown>,
+  phone?: string,
+) {
   const sex = index % 2 === 0 ? 'female' : 'male';
   const who = generatePersonName(random, { sex, adult: true, region: 'aleppo' });
   const chart = await expectCall<PatientChart>(day.owner, 201, 'POST', '/patients', {
@@ -166,7 +171,7 @@ async function sign(day: Day, visitId: string): Promise<void> {
   });
 }
 
-interface Prices {
+export interface Prices {
   consultation: string;
   imaging: string;
   braces: string;
@@ -209,7 +214,7 @@ async function openMoney({ owner, branchId }: Day): Promise<Prices> {
   };
 }
 
-async function invoice(day: Day, chart: PatientChart, serviceId: string): Promise<Invoice> {
+export async function invoice(day: Day, chart: PatientChart, serviceId: string): Promise<Invoice> {
   const { owner } = day;
   const draft = await expectCall<Invoice>(owner, 201, 'POST', '/billing/invoices', {
     ...command(),
@@ -241,7 +246,7 @@ async function pay(day: Day, { id }: Invoice, currency: string, amount: string):
   });
 }
 
-export async function seedDay(day: Day): Promise<void> {
+export async function seedDay(day: Day): Promise<Prices> {
   const { owner } = day;
   const booked: Booked[] = [];
   const number = { doctorId: day.doctorId, queue: { date: damascusDate(), shiftId: '00:00' } };
@@ -331,4 +336,5 @@ export async function seedDay(day: Day): Promise<void> {
     downPayment: '300000',
     installments: [30, 60, 90].map((days) => ({ dueDate: damascusDate(days), amount: '300000' })),
   });
+  return prices;
 }

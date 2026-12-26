@@ -154,6 +154,12 @@ export interface HomeWorld extends PaymentWorld {
   /** Reception and a doctor of the second branch alone. */
   deskOfSecond: Member;
   secondDoctor: Member;
+  /** Doctor and reception everywhere. */
+  twoRoles: Member;
+  /** A doctor of the main branch who is reception in the second. */
+  both: Member;
+  /** An assistant, whose role a test takes away. */
+  leaver: Member;
 }
 
 /** Another branch's zone is the main one's: their days are the same day. */
@@ -231,6 +237,7 @@ export const asked = (id: string, since: Date, day: DayWorld) =>
       .update(appointment)
       .set({
         approval: 'waiting',
+        source: 'web',
         decideBy: new Date(day.clock.now().getTime() + 20 * 3_600_000),
         createdAt: since,
       })
@@ -298,6 +305,21 @@ export async function homeWorld(seed: number): Promise<HomeWorld> {
   };
   const deskOfSecond = await of(second);
   const spare = await of(branchId);
+  // Before the clock moves: a link is made by the database's clock.
+  const withRoles = async (...roles: Parameters<typeof activeMember>[2]) => {
+    const m = await activeMember(world, clinic, roles);
+    day.cookies.add(m.cookie);
+    return m;
+  };
+  const twoRoles = await withRoles(
+    { role: 'doctor', branchId: null },
+    { role: 'receptionist', branchId: null },
+  );
+  const both = await withRoles(
+    { role: 'doctor', branchId },
+    { role: 'receptionist', branchId: second },
+  );
+  const leaver = await withRoles({ role: 'assistant', branchId });
 
   // The money: a debt and a draft of today, an instalment past its day, two ended months.
   await issued(w, '11:00', [{ serviceId: w.services.implant }]);
@@ -346,13 +368,12 @@ export async function homeWorld(seed: number): Promise<HomeWorld> {
     await addException(app, owner, leave(branch, m.membershipId, dayPlus(1)));
   }
   const hoursAgo = (hours: number) => new Date(day.clock.now().getTime() - hours * 3_600_000);
-  for (const [branch, m, hours] of [
-    [branchId, otherDoctor, 3],
-    [branchId, otherDoctor, 5],
-    [second, secondDoctor, 7],
+  for (const [branch, m, time, hours] of [
+    [branchId, otherDoctor, '10:30', 3],
+    [branchId, otherDoctor, '10:50', 5],
+    [second, secondDoctor, '10:30', 7],
   ] as const) {
-    const time = `10:${String(hours)}0`;
-    const { id } = await slotIn(day, branch, m.membershipId, time.slice(0, 5), dayPlus(2));
+    const { id } = await slotIn(day, branch, m.membershipId, time, dayPlus(2));
     await asked(id, hoursAgo(hours), day);
   }
 
@@ -394,7 +415,7 @@ export async function homeWorld(seed: number): Promise<HomeWorld> {
 
   await rateOfYesterday(clinic.clinicId, 'SYP');
   await rateFrom(clinic.clinicId, 'TRY', '41', dayPlus(-1), { branchId: second });
-  return { ...w, app, deskOfSecond, secondDoctor };
+  return { ...w, app, deskOfSecond, secondDoctor, twoRoles, both, leaver };
 }
 
 /** The person's sessions are in `branchId`, or in «كل الفروع». */

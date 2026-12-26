@@ -1015,6 +1015,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/sessions/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cash sessions awaiting approval, of any day, the oldest count first */
+        get: operations["billingSessionsWaiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/sessions/{id}/approve": {
         parameters: {
             query?: never;
@@ -3173,6 +3190,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/commissions/statements/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctors’ statements of ended months that wait for approval, the oldest month first */
+        get: operations["statementsWaiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/commissions/statements/{memberId}/{month}": {
         parameters: {
             query?: never;
@@ -3370,6 +3404,23 @@ export interface paths {
         };
         /** Readiness probe */
         get: operations["healthReady"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in member’s home: the day’s figures and what waits for them, as counts */
+        get: operations["homeRead"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12209,11 +12260,88 @@ export interface components {
         };
         /** @enum {string} */
         HoldState: "held" | "taken_by_clinic" | "ended";
+        Home: {
+            billing: components["schemas"]["HomeBilling"] | null;
+            branchId: string | null;
+            branches: components["schemas"]["HomeBranch"][];
+            day: string;
+            failed: components["schemas"]["HomePart"][];
+            /** Format: date-time */
+            generatedAt: string;
+            main: components["schemas"]["HomeMain"];
+            mine: components["schemas"]["HomeQueue"] | null;
+            queue: components["schemas"]["HomeQueue"] | null;
+            received: boolean;
+            second: components["schemas"]["HomeSecond"] | null;
+            setup: components["schemas"]["HomeSetup"] | null;
+            timeZone: string;
+            waiting: components["schemas"]["HomeItem"][];
+        };
+        HomeBilling: {
+            openSessions: number;
+            unpaidToday: number;
+        };
+        HomeBranch: {
+            billing: components["schemas"]["HomeBilling"] | null;
+            /** Format: uuid */
+            branchId: string;
+            items: number | null;
+            name: string;
+            queue: components["schemas"]["HomeBranchQueue"] | null;
+            working: boolean;
+        };
+        HomeBranchQueue: {
+            done: number;
+            waiting: number;
+        };
+        HomeItem: {
+            branches: components["schemas"]["HomeItemBranch"][];
+            count: number;
+            key: components["schemas"]["HomeItemKey"];
+            oldestAt: string | null;
+            parts: components["schemas"]["HomeItemParts"] | null;
+        };
+        HomeItemBranch: {
+            /** Format: uuid */
+            branchId: string;
+            count: number;
+        };
+        /** @enum {string} */
+        HomeItemKey: "own_drawer" | "unsigned" | "own_moving" | "drawers" | "rates_stale" | "requests" | "moving" | "messages" | "follow_ups" | "overdue" | "statements" | "late_visits";
+        HomeItemParts: {
+            addenda?: number;
+            currencies?: components["schemas"]["BillingCurrency"][];
+            overdue?: number;
+        };
+        /** @enum {string} */
+        HomeMain: "my_queue" | "queue" | "billing";
         HomeNewPapers: {
             clinicName: string;
             count: number;
             /** Format: uuid */
             personId: string;
+        };
+        /** @enum {string} */
+        HomePart: "mine" | "queue" | "billing" | "waiting" | "branches" | "setup";
+        HomeQueue: {
+            avgWaitMinutes: number | null;
+            done: number;
+            inRoom: number;
+            nextAt: string | null;
+            noShow: number | null;
+            toCome: number;
+            waiting: number;
+            working: boolean;
+        };
+        /** @enum {string} */
+        HomeSecond: "reports" | "papers";
+        HomeSetup: {
+            appointmentType: boolean;
+            doctor: boolean;
+            hours: boolean;
+            missingRates: components["schemas"]["BillingCurrency"][];
+            pricedService: boolean;
+            rates: boolean;
         };
         HomeTurn: {
             appointment: components["schemas"]["MyAppointment"];
@@ -18678,6 +18806,12 @@ export interface components {
             decideBy: string;
             moveOf: string | null;
         };
+        WaitingSessions: {
+            sessions: components["schemas"]["Session"][];
+        };
+        WaitingStatements: {
+            items: components["schemas"]["StatementHead"][];
+        };
         WalkInPatientRef: {
             fileNumber: number;
             /** Format: uuid */
@@ -22830,6 +22964,64 @@ export interface operations {
             };
         };
     };
+    billingSessionsWaiting: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingSessions"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     billingSessionApprove: {
         parameters: {
             query?: never;
@@ -23997,7 +24189,9 @@ export interface operations {
             query: {
                 branchId: string;
             };
-            header?: never;
+            header?: {
+                "x-shifa-background"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -31882,6 +32076,62 @@ export interface operations {
             };
         };
     };
+    statementsWaiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingStatements"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     statementRead: {
         parameters: {
             query?: {
@@ -32770,6 +33020,57 @@ export interface operations {
             };
             /** @description Service unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    homeRead: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: {
+                "x-shifa-background"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Home"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -33681,7 +33982,9 @@ export interface operations {
     meNoticesCount: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-shifa-background"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -36388,7 +36691,9 @@ export interface operations {
             query: {
                 branchId: string;
             };
-            header?: never;
+            header?: {
+                "x-shifa-background"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -53505,7 +53810,9 @@ export interface operations {
             query: {
                 branchId: string;
             };
-            header?: never;
+            header?: {
+                "x-shifa-background"?: string;
+            };
             path?: never;
             cookie?: never;
         };

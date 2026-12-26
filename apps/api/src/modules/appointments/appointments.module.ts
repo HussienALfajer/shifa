@@ -52,7 +52,7 @@ export class AppointmentsModule {
         // A-09-04: the messaging module's, which cannot import this one.
         { provide: PATIENT_ANSWERS_PORT, useClass: PatientAnswers },
       ],
-      exports: [BOOKINGS_PORT, PATIENT_ANSWERS_PORT],
+      exports: [BOOKINGS_PORT, PATIENT_ANSWERS_PORT, NeedsMovingService],
     };
   }
 }

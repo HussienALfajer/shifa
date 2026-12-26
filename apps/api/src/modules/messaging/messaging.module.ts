@@ -151,7 +151,16 @@ export class MessagingModule {
         WhatsAppHealth,
         MessagingLifecycle,
       ],
-      exports: [Background, WhatsAppHealth, MessageEngine, SendAgain, PUSH],
+      exports: [
+        Background,
+        WhatsAppHealth,
+        MessageEngine,
+        SendAgain,
+        PUSH,
+        // A-13-02: the home page counts the two lists
+        TasksService,
+        FollowUpRemindersService,
+      ],
     };
   }
 }

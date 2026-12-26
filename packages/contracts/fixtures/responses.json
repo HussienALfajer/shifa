@@ -10899,6 +10899,237 @@
       "name": "error deleted",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "deleted", "message": "This was deleted" } }
+    },
+    {
+      "name": "an owner's home over every branch, one part not read",
+      "schema": "Home",
+      "body": {
+        "branchId": null,
+        "day": "2026-12-12",
+        "timeZone": "Asia/Damascus",
+        "generatedAt": "2026-12-12T09:00:00.000Z",
+        "main": "queue",
+        "second": "reports",
+        "mine": null,
+        "queue": {
+          "waiting": 3,
+          "inRoom": 1,
+          "toCome": 7,
+          "done": 5,
+          "noShow": 1,
+          "avgWaitMinutes": null,
+          "nextAt": "2026-12-12T09:30:00.000Z",
+          "working": true
+        },
+        "billing": null,
+        "received": true,
+        "waiting": [
+          {
+            "key": "drawers",
+            "count": 2,
+            "oldestAt": "2026-12-10T17:00:00.000Z",
+            "parts": null,
+            "branches": [
+              {
+                "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "key": "statements",
+            "count": 3,
+            "oldestAt": "2026-10-31T21:00:00.000Z",
+            "parts": null,
+            "branches": []
+          }
+        ],
+        "branches": [
+          {
+            "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+            "name": "الفرع الرئيسي",
+            "working": true,
+            "queue": {
+              "waiting": 3,
+              "done": 5
+            },
+            "billing": null,
+            "items": 2
+          },
+          {
+            "branchId": "0193a4c2-7d1e-7a00-8000-000000000509",
+            "name": "فرع أعزاز",
+            "working": false,
+            "queue": {
+              "waiting": 0,
+              "done": 0
+            },
+            "billing": null,
+            "items": 0
+          }
+        ],
+        "setup": null,
+        "failed": ["setup"]
+      }
+    },
+    {
+      "name": "a new clinic's home of one branch",
+      "schema": "Home",
+      "body": {
+        "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+        "day": "2026-12-12",
+        "timeZone": "Asia/Damascus",
+        "generatedAt": "2026-12-12T09:00:00.000Z",
+        "main": "my_queue",
+        "second": null,
+        "mine": {
+          "waiting": 0,
+          "inRoom": 0,
+          "toCome": 0,
+          "done": 0,
+          "noShow": null,
+          "avgWaitMinutes": null,
+          "nextAt": null,
+          "working": false
+        },
+        "queue": null,
+        "billing": {
+          "unpaidToday": 2,
+          "openSessions": 1
+        },
+        "received": false,
+        "waiting": [
+          {
+            "key": "unsigned",
+            "count": 2,
+            "oldestAt": "2026-12-10T08:00:00.000Z",
+            "parts": {
+              "overdue": 1,
+              "addenda": 1
+            },
+            "branches": []
+          },
+          {
+            "key": "rates_stale",
+            "count": 1,
+            "oldestAt": null,
+            "parts": {
+              "currencies": ["SYP"]
+            },
+            "branches": []
+          }
+        ],
+        "branches": [],
+        "setup": {
+          "doctor": true,
+          "hours": true,
+          "appointmentType": true,
+          "pricedService": false,
+          "rates": false,
+          "missingRates": ["TRY"]
+        },
+        "failed": []
+      }
+    },
+    {
+      "name": "the drawers that wait for a decision",
+      "schema": "WaitingSessions",
+      "body": {
+        "sessions": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000501",
+            "member": {
+              "memberId": "0193a4c2-7d1e-7a00-8000-000000000502",
+              "name": "سلمى"
+            },
+            "branchId": "0193a4c2-7d1e-7a00-8000-000000000503",
+            "deviceLabel": "مكتب الاستقبال 1",
+            "openedAt": "2026-12-12T07:00:00.000Z",
+            "branchDay": "2026-12-12",
+            "closedAt": null,
+            "countedAt": "2026-12-12T17:00:00.000Z",
+            "state": "awaiting_approval",
+            "perCurrency": [
+              {
+                "currency": "SYP",
+                "float": {
+                  "currency": "SYP",
+                  "minor": "500000"
+                },
+                "saleCount": 2,
+                "refundCount": 0,
+                "expenses": {
+                  "currency": "SYP",
+                  "minor": "5000"
+                },
+                "safeDeposits": {
+                  "currency": "SYP",
+                  "minor": "0"
+                },
+                "floatAdjustments": {
+                  "currency": "SYP",
+                  "minor": "0"
+                },
+                "doctorPayouts": {
+                  "currency": "SYP",
+                  "minor": "0"
+                },
+                "counted": null
+              }
+            ],
+            "roundingTotal": {
+              "currency": "USD",
+              "minor": "0"
+            },
+            "receiptCount": 2,
+            "approval": null,
+            "remindedAt": null,
+            "version": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "the statements that wait for approval",
+      "schema": "WaitingStatements",
+      "body": {
+        "items": [
+          {
+            "memberId": "01960000-0000-7000-8000-0000000000a1",
+            "name": "طبيب تجريبي",
+            "active": true,
+            "month": "2026-11",
+            "state": "ready",
+            "rule": {
+              "pct": "35",
+              "effectiveFrom": "2026-11-01",
+              "lab": "full",
+              "labPct": null,
+              "byName": "مالك تجريبي",
+              "at": "2026-11-01T06:00:00.000Z"
+            },
+            "collected": {
+              "currency": "USD",
+              "minor": "10000"
+            },
+            "share": {
+              "currency": "USD",
+              "minor": "3500"
+            },
+            "paid": {
+              "currency": "USD",
+              "minor": "0"
+            },
+            "remaining": {
+              "currency": "USD",
+              "minor": "0"
+            },
+            "blockedBy": "2026-10",
+            "version": 0,
+            "allowed": ["approve", "show_live"]
+          }
+        ]
+      }
     }
   ],
   "invalid": [

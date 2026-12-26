@@ -20,6 +20,8 @@ import {
   statementLive,
   statementRead,
   statementsList,
+  statementsWaiting,
+  type WaitingStatements,
 } from '@shifa/contracts';
 import {
   CurrentPrincipal,
@@ -56,6 +58,16 @@ export class StatementsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<StatementList> {
     return this.statements.list(this.#who(scope, principal), query.month);
+  }
+
+  @RequirePermission('commissions.view')
+  @Contract(statementsWaiting)
+  @Get('statements/waiting')
+  waiting(
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<WaitingStatements> {
+    return this.statements.waiting(this.#who(scope, principal));
   }
 
   @RequirePermission('commissions.view')

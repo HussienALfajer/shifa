@@ -16111,6 +16111,332 @@
         ],
         "type": "string"
       },
+      "Home": {
+        "properties": {
+          "billing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeBilling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/HomeBranch"
+            },
+            "type": "array"
+          },
+          "day": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "type": "string"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/HomePart"
+            },
+            "type": "array"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "main": {
+            "$ref": "#/components/schemas/HomeMain"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeQueue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "queue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeQueue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received": {
+            "type": "boolean"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeSecond"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeSetup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "waiting": {
+            "items": {
+              "$ref": "#/components/schemas/HomeItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "branchId",
+          "day",
+          "timeZone",
+          "generatedAt",
+          "main",
+          "second",
+          "mine",
+          "queue",
+          "billing",
+          "received",
+          "waiting",
+          "branches",
+          "setup",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "HomeBilling": {
+        "properties": {
+          "openSessions": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unpaidToday": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unpaidToday",
+          "openSessions"
+        ],
+        "type": "object"
+      },
+      "HomeBranch": {
+        "properties": {
+          "billing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeBilling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "queue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeBranchQueue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "branchId",
+          "name",
+          "working",
+          "queue",
+          "billing",
+          "items"
+        ],
+        "type": "object"
+      },
+      "HomeBranchQueue": {
+        "properties": {
+          "done": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "waiting": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting",
+          "done"
+        ],
+        "type": "object"
+      },
+      "HomeItem": {
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/HomeItemBranch"
+            },
+            "type": "array"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "key": {
+            "$ref": "#/components/schemas/HomeItemKey"
+          },
+          "oldestAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeItemParts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "count",
+          "oldestAt",
+          "parts",
+          "branches"
+        ],
+        "type": "object"
+      },
+      "HomeItemBranch": {
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branchId",
+          "count"
+        ],
+        "type": "object"
+      },
+      "HomeItemKey": {
+        "enum": [
+          "own_drawer",
+          "unsigned",
+          "own_moving",
+          "drawers",
+          "rates_stale",
+          "requests",
+          "moving",
+          "messages",
+          "follow_ups",
+          "overdue",
+          "statements",
+          "late_visits"
+        ],
+        "type": "string"
+      },
+      "HomeItemParts": {
+        "properties": {
+          "addenda": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "overdue": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "HomeMain": {
+        "enum": [
+          "my_queue",
+          "queue",
+          "billing"
+        ],
+        "type": "string"
+      },
       "HomeNewPapers": {
         "properties": {
           "clinicName": {
@@ -16131,6 +16457,132 @@
           "personId",
           "clinicName",
           "count"
+        ],
+        "type": "object"
+      },
+      "HomePart": {
+        "enum": [
+          "mine",
+          "queue",
+          "billing",
+          "waiting",
+          "branches",
+          "setup"
+        ],
+        "type": "string"
+      },
+      "HomeQueue": {
+        "properties": {
+          "avgWaitMinutes": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "done": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "inRoom": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "nextAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "noShow": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCome": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "waiting": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "working": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "waiting",
+          "inRoom",
+          "toCome",
+          "done",
+          "noShow",
+          "avgWaitMinutes",
+          "nextAt",
+          "working"
+        ],
+        "type": "object"
+      },
+      "HomeSecond": {
+        "enum": [
+          "reports",
+          "papers"
+        ],
+        "type": "string"
+      },
+      "HomeSetup": {
+        "properties": {
+          "appointmentType": {
+            "type": "boolean"
+          },
+          "doctor": {
+            "type": "boolean"
+          },
+          "hours": {
+            "type": "boolean"
+          },
+          "missingRates": {
+            "items": {
+              "$ref": "#/components/schemas/BillingCurrency"
+            },
+            "type": "array"
+          },
+          "pricedService": {
+            "type": "boolean"
+          },
+          "rates": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "doctor",
+          "hours",
+          "appointmentType",
+          "pricedService",
+          "rates",
+          "missingRates"
         ],
         "type": "object"
       },
@@ -48448,6 +48900,34 @@
         ],
         "type": "object"
       },
+      "WaitingSessions": {
+        "properties": {
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessions"
+        ],
+        "type": "object"
+      },
+      "WaitingStatements": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StatementHead"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "WalkInPatientRef": {
         "properties": {
           "fileNumber": {
@@ -54098,6 +54578,77 @@
         "x-permission": "billing.cash.session"
       }
     },
+    "/billing/sessions/waiting": {
+      "get": {
+        "operationId": "billingSessionsWaiting",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingSessions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "The cash sessions awaiting approval, of any day, the oldest count first",
+        "x-permission": "billing.cash.approve"
+      }
+    },
     "/billing/sessions/{id}/approve": {
       "post": {
         "operationId": "billingSessionApprove",
@@ -55553,6 +56104,14 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
               "type": "string"
             }
           }
@@ -65219,6 +65778,65 @@
         "x-permission": "commissions.view"
       }
     },
+    "/commissions/statements/waiting": {
+      "get": {
+        "operationId": "statementsWaiting",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingStatements"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "summary": "The doctors’ statements of ended months that wait for approval, the oldest month first",
+        "x-permission": "commissions.view"
+      }
+    },
     "/commissions/statements/{memberId}/{month}": {
       "get": {
         "operationId": "statementRead",
@@ -66359,6 +66977,75 @@
         "x-public": true
       }
     },
+    "/home": {
+      "get": {
+        "operationId": "homeRead",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "The signed-in member’s home: the day’s figures and what waits for them, as counts",
+        "x-permission": "clinic.capabilities.view"
+      }
+    },
     "/invitations/accept": {
       "post": {
         "operationId": "invitationAccept",
@@ -67400,6 +68087,16 @@
     "/me/notices/count": {
       "get": {
         "operationId": "meNoticesCount",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -70663,6 +71360,14 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
               "type": "string"
             }
           }
@@ -92052,6 +92757,14 @@
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-shifa-background",
+            "required": false,
+            "schema": {
               "type": "string"
             }
           }

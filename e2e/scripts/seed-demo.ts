@@ -16,6 +16,7 @@ import { type A04Member, seedA04World } from './seed-a04.ts';
 import { command, seedA05World } from './seed-a05.ts';
 import { addSlotDoctor, linkPlatform, openOnline, publish, showDoctor } from './seed-a11.ts';
 import { addQueueDoctor, seedDay } from './seed-demo-day.ts';
+import { seedWaiting } from './seed-demo-waiting.ts';
 
 /** Every account's password: typed by a person, worth nothing outside this database. */
 export const DEMO_PASSWORD = 'shifa-local-demo';
@@ -160,7 +161,7 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
   const accountant = await member(world.accountant);
 
   say('today: the queue, visits and money');
-  await seedDay({
+  const day = {
     owner: first.page,
     doctor: doctor.page,
     branchId: world.branchId,
@@ -168,7 +169,10 @@ export async function seedDemo({ browser, urls, say }: DemoOptions): Promise<Dem
     onlineDoctorId: online.id,
     typeId: world.followUp.id,
     patientPhone: DEMO_PATIENT_PHONE,
-  });
+  };
+  const prices = await seedDay(day);
+  say('what waits for each role');
+  await seedWaiting(day, reception.page, prices);
 
   say('the public page and online booking');
   await linkPlatform(admin);

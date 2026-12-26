@@ -15,6 +15,7 @@ import {
   billingSessionRecount,
   billingSessionRemind,
   billingSessionSafeDeposit,
+  billingSessionsWaiting,
   billingSessionZReport,
   type MySession,
   type RequestBody,
@@ -23,6 +24,7 @@ import {
   type Session,
   type SessionDay,
   type SessionExpenseResult,
+  type WaitingSessions,
   type ZReport,
 } from '@shifa/contracts';
 import {
@@ -73,6 +75,17 @@ export class BillingSessionsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<SessionDay> {
     return this.days.day(this.#who(scope, principal), query.branchId, query.date);
+  }
+
+  @RequirePermission('billing.cash.approve')
+  @Contract(billingSessionsWaiting)
+  @Get('waiting')
+  waiting(
+    @Query() query: RequestQuery<typeof billingSessionsWaiting>,
+    @CurrentScope() scope: RequestScope,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<WaitingSessions> {
+    return this.days.waiting(this.#who(scope, principal), query.branchId);
   }
 
   @RequirePermission('billing.cash.session')

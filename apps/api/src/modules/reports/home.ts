@@ -8,9 +8,10 @@ import type {
   ReportsHome,
   ReportsHomeQuery,
 } from '@shifa/contracts';
-import { cashSession, type Tx } from '@shifa/db';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
+import type { Tx } from '@shifa/db';
+import { sql } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
+import { awaitingSessions } from '../billing/index.ts';
 import { unbookedFollowUps } from '../clinical/index.ts';
 import { addDays, DEFAULT_TIME_ZONE, todayIn } from '../scheduling/index.ts';
 import { overdueParts } from './debts.ts';
@@ -30,7 +31,7 @@ import {
   type Who,
 } from './report-scope.ts';
 import { sessionsReport } from './sessions-report.ts';
-import { waitingMonths } from './statement-build.ts';
+import { waitingStatements } from './statement-build.ts';
 
 const KEYS = Object.keys(RIGHT_OF) as ReportKey[];
 /** The unbooked follow-ups worth a call now: as A-09's list, 3 days ahead to 14 behind. */
@@ -63,19 +64,11 @@ async function overdue(tx: Tx, s: ReportScope): Promise<ReportAttention> {
 
 /** Drawers whose difference waits for a decision, whenever they were counted. */
 async function differences(tx: Tx, s: ReportScope): Promise<ReportAttention> {
-  const [row] = await tx
-    .select({ n: count() })
-    .from(cashSession)
-    .where(
-      and(
-        eq(cashSession.state, 'awaiting_approval'),
-        inArray(
-          cashSession.branchId,
-          s.branches.map((b) => b.id),
-        ),
-      ),
-    );
-  return { key: 'session_difference', count: row?.n ?? 0, amount: null, report: 'sessions' };
+  const waiting = await awaitingSessions(
+    tx,
+    s.branches.map((b) => b.id),
+  );
+  return { key: 'session_difference', count: waiting.length, amount: null, report: 'sessions' };
 }
 
 async function unbooked(tx: Tx, s: ReportScope): Promise<ReportAttention> {
@@ -121,7 +114,9 @@ export async function reportsHome(
   }
   let statements: ReportsHome['statements'] = null;
   if (who.permissions.holds(who.principal, 'commissions.view')) {
-    statements = { waiting: await waitingMonths(tx, todayIn(DEFAULT_TIME_ZONE, clock)) };
+    statements = {
+      waiting: (await waitingStatements(tx, todayIn(DEFAULT_TIME_ZONE, clock))).length,
+    };
     if (statements.waiting > 0) {
       attention.push({
         key: 'unapproved',

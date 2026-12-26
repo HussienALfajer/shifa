@@ -6,9 +6,10 @@ import { appointment, branch, cashSession, visit } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq, min } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { at, DAY, type Member } from '../queue/support.ts';
+import { at, DAY } from '../queue/support.ts';
 import { LAST, PREV } from '../reports/statements-support.ts';
-import { activeMember, addBranch, errorCode } from '../team/support.ts';
+import { post } from '../scheduling/support.ts';
+import { addBranch, errorCode } from '../team/support.ts';
 import {
   askHome,
   countsOf,
@@ -18,25 +19,19 @@ import {
   homeWorld,
   itemOf,
   LISTS,
+  ok,
   ownerOf,
   sessionIn,
 } from './support.ts';
 
 let w: HomeWorld;
 let main: string;
-/** A doctor of the main branch who is reception in the second. */
-let both: Member;
 
 const db = () => superuserDb(workerDatabaseName());
 
 beforeAll(async () => {
   w = await homeWorld(2029_01_06);
   main = w.branchId;
-  both = await activeMember(w.day.world, w.day.clinic, [
-    { role: 'doctor', branchId: main },
-    { role: 'receptionist', branchId: w.second },
-  ]);
-  w.day.cookies.add(both.cookie);
   for (const m of [w.desk, w.doctor, w.accountant, w.assistant]) await sessionIn(m, null);
   await sessionIn(await ownerOf(w.app, w.owner), null);
 }, 300_000);
@@ -227,10 +222,13 @@ describe('«كل الفروع» (criteria 9, 23)', () => {
   });
 
   it('a role held in one branch chooses there alone', async () => {
-    const first = await home(both.cookie, main);
+    // «كل الفروع» is for a role of the whole clinic: this member chooses one of theirs.
+    const choice = { tenantId: w.day.clinic.clinicId, branchId: main };
+    ok(await post(w.app, '/me/switch', choice, w.both.cookie));
+    const first = await home(w.both.cookie, main);
     expect(shape(first)).toMatchObject({ main: 'my_queue', blocks: ['mine'] });
     expect(keysOf(first)).toEqual([]);
-    const second = await home(both.cookie, w.second);
+    const second = await home(w.both.cookie, w.second);
     expect(shape(second)).toMatchObject({ main: 'queue', blocks: ['queue'] });
     expect(countsOf(second)).toEqual({ requests: 1, moving: 1, follow_ups: 1 });
   });

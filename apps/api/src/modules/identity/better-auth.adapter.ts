@@ -4,7 +4,12 @@
 // limits, and the principal built from the active tenant's memberships. Contract: access/auth.port.ts.
 import { HttpException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
-import { type AuthPort, type Principal, SessionExpiredError } from '../../access/index.ts';
+import {
+  type Authenticating,
+  type AuthPort,
+  type Principal,
+  SessionExpiredError,
+} from '../../access/index.ts';
 import { errorClass, isUnavailable } from '../../platform/errors.ts';
 import { parseCookies } from '../../platform/request-meta.ts';
 import {
@@ -31,14 +36,17 @@ export class BetterAuthAdapter implements AuthPort {
     @Inject(IDENTITY_CONFIG) private readonly secrets: IdentitySecrets,
   ) {}
 
-  async authenticate(request: FastifyRequest): Promise<Principal | null> {
+  async authenticate(
+    request: FastifyRequest,
+    { background }: Authenticating = { background: false },
+  ): Promise<Principal | null> {
     const cookies = parseCookies(request.headers.cookie);
     // A support tab (A-02-05, ADR-0050): its own cookie comes first. Once its session row is gone
     // the cookie is ignored when the browser also holds a clinic session; alone, it answers
     // `session_expired` (`ended`) and is cleared (review 7).
     const support = verifySessionCookie(cookies.get(SUPPORT_COOKIE), this.secrets.betterAuthSecret);
     if (support !== null) {
-      const principal = await this.#lookup(request, support);
+      const principal = await this.#lookup(request, support, background);
       if (principal !== null) return principal;
     }
     const token = verifySessionCookie(cookies.get(SESSION_COOKIE), this.secrets.betterAuthSecret);
@@ -47,16 +55,20 @@ export class BetterAuthAdapter implements AuthPort {
     }
     // A missing or forged cookie is anonymous: 401 `unauthorized`, no reason.
     if (token === null) return null;
-    const principal = await this.#lookup(request, token);
+    const principal = await this.#lookup(request, token, background);
     // A genuine cookie whose session is gone was ended elsewhere (another device, the owner,
     // the super admin, a change of password) or cleaned after its limit: `ended` (A-01-09).
     if (principal === null) throw new SessionExpiredError('ended');
     return principal;
   }
 
-  async #lookup(request: FastifyRequest, token: string): Promise<Principal | null> {
+  async #lookup(
+    request: FastifyRequest,
+    token: string,
+    background: boolean,
+  ): Promise<Principal | null> {
     try {
-      return await this.sessions.authenticate(token, request.id);
+      return await this.sessions.authenticate(token, request.id, background);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       // Class and SQLSTATE only: an error's message or cause may quote the token.

@@ -41,6 +41,7 @@ const SRC = join(import.meta.dirname, '..', '..', 'src');
 /** Tables each module owns (writes and reads). */
 const OWNED: Readonly<Record<string, readonly string[]>> = {
   health: [],
+  home: [],
   identity: [
     'user',
     'session',
@@ -224,6 +225,10 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     storedFile: 'read: how many files an export would hold and what they weigh (A-12 criterion 60)',
     membership: 'read: who started or deleted an export; whether they still belong to the clinic',
     roleAssignment: 'read: an export ends when its starter is no longer an owner (A-12-04)',
+  },
+  home: {
+    branch:
+      'read: the branches a member covers, their names and zones, for the page’s lines and days (A-13 criteria 9, 23)',
   },
   places: {
     branch:

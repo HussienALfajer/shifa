@@ -6,12 +6,20 @@
 import { installment, installmentPlan, invoice, type Tx } from '@shifa/db';
 import type { Currency } from '@shifa/money';
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, type SQL } from 'drizzle-orm';
-import { fill, type InstallmentRow, numberText } from '../billing/index.ts';
+import type { Clock } from '../../platform/clock.ts';
+import { billingValues, fill, type InstallmentRow, numberText } from '../billing/index.ts';
 import { chartsTreatedBy } from '../patients/index.ts';
-import { todayIn } from '../scheduling/index.ts';
+import { addDays, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { partWorth } from './convert.ts';
 import { daysBetween } from './periods.ts';
-import type { ReportScope } from './report-scope.ts';
+import {
+  type ClinicFacts,
+  clinicBranches,
+  type ReportScope,
+  readable,
+  reportScope,
+  type Who,
+} from './report-scope.ts';
 
 export interface Part {
   invoiceId: string;
@@ -146,9 +154,10 @@ async function partsOf(tx: Tx, s: ReportScope, invoices: readonly InvoiceRow[]):
   });
 }
 
-/** Every part still owed now. */
-export async function openParts(tx: Tx, s: ReportScope): Promise<Part[]> {
-  const open = await invoicesOf(tx, s, inArray(invoice.state, ['issued', 'partly_paid']));
+/** Every part still owed now, of the invoices matching `where`. */
+export async function openParts(tx: Tx, s: ReportScope, where?: SQL): Promise<Part[]> {
+  const owed = inArray(invoice.state, ['issued', 'partly_paid']);
+  const open = await invoicesOf(tx, s, and(owed, where));
   return (await partsOf(tx, s, open)).filter((p) => p.left > 0n);
 }
 
@@ -181,5 +190,38 @@ export async function dueParts(tx: Tx, s: ReportScope, from: string, to: string)
 
 /** The installments past their date and not paid. */
 export async function overdueParts(tx: Tx, s: ReportScope): Promise<Part[]> {
-  return (await openParts(tx, s)).filter((p) => p.installmentId !== null && p.days > 0);
+  // Only invoices with an installment due by the latest of the branches' todays (a day's margin).
+  const due = tx
+    .select({ invoiceId: installmentPlan.invoiceId })
+    .from(installment)
+    .innerJoin(installmentPlan, eq(installmentPlan.id, installment.planId))
+    .where(and(isNull(installment.retiredAt), lte(installment.dueDate, addDays(s.today, 1))));
+  const parts = await openParts(tx, s, inArray(invoice.id, due));
+  return parts.filter((p) => p.installmentId !== null && p.days > 0);
+}
+
+/**
+ * The same with no amount in it (A-13-02: the home page): the branch and the due day of each, the
+ * oldest first. Of all the reader sees when no branch is named; none when they see none.
+ */
+export async function overdueInstallments(
+  tx: Tx,
+  who: Who,
+  branchIds: readonly string[],
+  clock: Clock,
+): Promise<{ branchId: string; dueOn: string }[]> {
+  const { base } = await billingValues(tx, who.scope.tenantId);
+  const facts: ClinicFacts = {
+    branches: await clinicBranches(tx),
+    base,
+    currency: base,
+    rates: new Map(),
+    me: await memberOfUser(tx, who.scope.userId),
+  };
+  if (readable(who, facts, 'installments', branchIds).length === 0) return [];
+  const query = { basis: 'overdue' as const, branchIds: branchIds.join(',') || undefined };
+  const parts = await overdueParts(tx, reportScope(who, facts, 'installments', query, clock));
+  return parts
+    .map((p) => ({ branchId: p.branchId, dueOn: p.since }))
+    .sort((a, b) => (a.dueOn < b.dueOn ? -1 : a.dueOn > b.dueOn ? 1 : 0));
 }

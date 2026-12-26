@@ -5,6 +5,8 @@
 import { Inject, Injectable, type OnApplicationBootstrap, RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { DiscoveryService, MetadataScanner, ModuleRef, Reflector } from '@nestjs/core';
+import type { Contract } from '@shifa/contracts';
+import { CONTRACT_METADATA } from '../platform/contract/decorator.ts';
 import {
   ANY_PERMISSION_METADATA,
   BEFORE_MFA_METADATA,
@@ -65,6 +67,8 @@ export interface AccessAnnotations {
   openWhenSuspended: boolean;
   /** @OpenWhileDeleting (A-11b-04): a patient whose account is being deleted may call it. */
   openWhileDeleting: boolean;
+  /** Its contract's `background` (A-13-02): a marked request leaves the session's last activity. */
+  background: boolean;
 }
 
 /** The only permission whose routes stay open to the owner of a suspended clinic (OD-274). */
@@ -93,6 +97,8 @@ export function readAccess(reflector: Reflector, handler: object): AccessAnnotat
     readInBody: flag(READ_IN_BODY_METADATA),
     openWhenSuspended: flag(OPEN_WHEN_SUSPENDED_METADATA),
     openWhileDeleting: flag(OPEN_WHILE_DELETING_METADATA),
+    background:
+      reflector.get<Contract | undefined>(CONTRACT_METADATA, handler as never)?.background === true,
   };
 }
 
@@ -245,6 +251,13 @@ export class AccessCheck implements OnApplicationBootstrap {
           (access.permission === undefined || method !== RequestMethod.POST)
         ) {
           problems.push(`  ${label}: @ReadInBody without @RequirePermission on a POST`);
+        }
+        // Refreshed by a page nobody touches: a member's read, never a write or a session's own route.
+        if (
+          access.background &&
+          (access.permission === undefined || method !== RequestMethod.GET)
+        ) {
+          problems.push(`  ${label}: a background contract without @RequirePermission on a GET`);
         }
       }
     }

@@ -134,15 +134,20 @@ const firstOpen = (l: Ledger, memberId: string): string | null => {
   return closed ? shiftMonth(closed.month, 1) : startOf(l, memberId);
 };
 
-/** How many ended months of any doctor hold something and wait for the owner's approval. */
-export async function waitingMonths(tx: Tx, today: string): Promise<number> {
+export interface WaitingMonth {
+  memberId: string;
+  month: string;
+}
+
+/** Each ended month of any doctor that holds something and waits for the owner's approval. */
+export async function waitingStatements(tx: Tx, today: string): Promise<WaitingMonth[]> {
   const current = monthOf(today);
   const frozen = Map.groupBy(await frozenStatements(tx), (s) => s.memberId);
   const active = await monthsOf(tx);
   const members = [...frozen.keys()];
   const rules = Map.groupBy(await rulesOf(tx, members), (r) => r.memberId);
   const changed = new Set((await labChanges(tx, members, rules)).map((x) => x.memberId));
-  let waiting = 0;
+  const waiting: WaitingMonth[] = [];
   for (const member of new Set([...members, ...active.keys()])) {
     const closed = frozen.get(member)?.at(-1);
     const mine = active.get(member) ?? [];
@@ -154,7 +159,10 @@ export async function waitingMonths(tx: Tx, today: string): Promise<number> {
         changed.has(member) ||
         mine.some((a) => a.left && a.month <= closed.month));
     if (behind) months.add(shiftMonth(closed.month, 1));
-    for (const m of months) if (m > (closed?.month ?? '') && m < current) waiting += 1;
+    for (const month of months) {
+      if (month > (closed?.month ?? '') && month < current)
+        waiting.push({ memberId: member, month });
+    }
   }
   return waiting;
 }

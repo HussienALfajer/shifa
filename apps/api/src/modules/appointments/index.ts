@@ -67,6 +67,7 @@ export {
   onlineTaken,
   withoutTaken,
 } from './online-holds.ts';
+export { NeedsMovingService } from './needs-moving.service.ts';
 export { patientMarks } from './patient-answers.ts';
 export { type Place, type Placed, placeQueue, placeSlot, takeTurns } from './placement.ts';
 export {

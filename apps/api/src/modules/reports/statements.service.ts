@@ -11,8 +11,10 @@ import type {
   MyStatementQuery,
   MyStatements,
   Statement,
+  StatementHead,
   StatementList,
   StatementQuery,
+  WaitingStatements,
 } from '@shifa/contracts';
 import { auditEvent, doctorStatement, doctorStatementLine, type Tx } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
@@ -33,6 +35,7 @@ import {
   type Ledger,
   ledgerOf,
   startOf,
+  waitingStatements,
 } from './statement-build.ts';
 import { frozenStatements } from './statement-reads.ts';
 import {
@@ -211,6 +214,22 @@ export class StatementsService {
         },
         months,
       };
+    });
+  }
+
+  /** «بانتظار الموافقة» (A-13-02): every ended month not approved, the oldest first, then by name. */
+  waiting(who: Who): Promise<WaitingStatements> {
+    return this.reads.asked(who.scope, false, async (tx) => {
+      const l = await openLedger(tx, who, this.clock);
+      const r = await readerOf(tx, who);
+      const months = Map.groupBy(await waitingStatements(tx, l.scope.today), (w) => w.month);
+      const items: StatementHead[] = [];
+      for (const [month, waiting] of [...months].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        const members = waiting.map((w) => w.memberId);
+        const heads = await headsOf(tx, l, r, await buildMonth(tx, l, month, members));
+        items.push(...heads.sort((a, b) => byName.compare(a.name, b.name)));
+      }
+      return { items };
     });
   }
 

@@ -9,6 +9,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import type { FixedClock } from '@shifa/testing';
 import { and, eq, isNotNull } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { chartId } from '../appointments/support.ts';
 import { testClock } from '../identity/support.ts';
 import { supportTabOn } from '../patients/reads-support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
@@ -72,51 +73,7 @@ describe('the routes that honour the mark', () => {
   });
 });
 
-describe('a member’s session', () => {
-  it('stays where it was after each of the five, which answer as always', async () => {
-    expect(await signedIn(desk.cookie)).toBe(200);
-    const before = await activity();
-    for (const url of refreshed()) {
-      clock.advanceBy(2 * MINUTE);
-      const marked = await ask(url, desk.cookie, '1');
-      expect([url, marked.statusCode]).toEqual([url, 200]);
-      expect([url, await activity()]).toEqual([url, before]);
-    }
-    // Asked for by hand, the same read is activity.
-    const now = clock.now().toISOString();
-    expect((await ask('/home', desk.cookie)).statusCode).toBe(200);
-    expect(await activity()).toEqual([now, now]);
-  });
-
-  it('moves whatever the mark says on every other route, and with any other mark', async () => {
-    for (const [url, mark] of [
-      ['/auth/session', '1'],
-      ['/patients?limit=5', '1'],
-      [`/queue/today?branchId=${clinic.branchId}`, '1'],
-      ['/home', 'true'],
-      ['/home', '0'],
-    ] as const) {
-      clock.advanceBy(2 * MINUTE);
-      expect([url, (await ask(url, desk.cookie, mark)).statusCode]).toEqual([url, 200]);
-      expect([url, (await activity())[0]]).toEqual([url, clock.now().toISOString()]);
-    }
-  });
-
-  it('ends at its limit however often the page refreshes, and stays ended', async () => {
-    const m = await activeMember(world, clinic, [{ role: 'receptionist', branchId: null }]);
-    expect(await signedIn(m.cookie)).toBe(200);
-    const statuses: number[] = [];
-    for (let i = 0; i < 14; i += 1) {
-      clock.advanceBy(5 * MINUTE);
-      statuses.push((await ask('/home', m.cookie, '1')).statusCode);
-    }
-    const ended = statuses.indexOf(401);
-    expect(ended).toBeGreaterThan(0);
-    expect(new Set(statuses.slice(ended))).toEqual(new Set([401]));
-    expect(await signedIn(m.cookie)).toBe(401);
-  });
-});
-
+// First: a grant is opened by the database's clock, which this file then leaves behind.
 describe('a support session', () => {
   it('stays where it was too, and each read is written down', async () => {
     const { tab } = await supportTabOn(world, clinic);
@@ -148,5 +105,51 @@ describe('a support session', () => {
     expect(await requests()).toBe(written + 1);
     clock.advanceBy(11 * MINUTE);
     expect((await ask('/home', tab, '1')).statusCode).toBe(401);
+  });
+});
+
+describe('a member’s session', () => {
+  it('stays where it was after each of the five, which answer as always', async () => {
+    expect(await signedIn(desk.cookie)).toBe(200);
+    const before = await activity();
+    for (const url of refreshed()) {
+      clock.advanceBy(2 * MINUTE);
+      const marked = await ask(url, desk.cookie, '1');
+      expect([url, marked.statusCode]).toEqual([url, 200]);
+      expect([url, await activity()]).toEqual([url, before]);
+    }
+    // Asked for by hand, the same read is activity.
+    const now = clock.now().toISOString();
+    expect((await ask('/home', desk.cookie)).statusCode).toBe(200);
+    expect(await activity()).toEqual([now, now]);
+  });
+
+  it('moves whatever the mark says on every other route, and with any other mark', async () => {
+    const chart = await chartId(world, clinic);
+    for (const [url, mark] of [
+      ['/auth/session', '1'],
+      [`/patients/${chart}`, '1'],
+      [`/queue/today?branchId=${clinic.branchId}`, '1'],
+      ['/home', 'true'],
+      ['/home', '0'],
+    ] as const) {
+      clock.advanceBy(2 * MINUTE);
+      expect([url, (await ask(url, desk.cookie, mark)).statusCode]).toEqual([url, 200]);
+      expect([url, (await activity())[0]]).toEqual([url, clock.now().toISOString()]);
+    }
+  });
+
+  it('ends at its limit however often the page refreshes, and stays ended', async () => {
+    const m = await activeMember(world, clinic, [{ role: 'receptionist', branchId: null }]);
+    expect(await signedIn(m.cookie)).toBe(200);
+    const statuses: number[] = [];
+    for (let i = 0; i < 14; i += 1) {
+      clock.advanceBy(5 * MINUTE);
+      statuses.push((await ask('/home', m.cookie, '1')).statusCode);
+    }
+    const ended = statuses.indexOf(401);
+    expect(ended).toBeGreaterThan(0);
+    expect(new Set(statuses.slice(ended))).toEqual(new Set([401]));
+    expect(await signedIn(m.cookie)).toBe(401);
   });
 });

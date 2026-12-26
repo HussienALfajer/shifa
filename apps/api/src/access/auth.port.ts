@@ -20,9 +20,17 @@ import type { Principal } from './principal.ts';
 
 export const AUTH_PORT = Symbol('AUTH_PORT');
 
+export interface Authenticating {
+  /**
+   * No person made the request (A-13-02): the session's limits hold as always and its last activity
+   * stays where it was. The guard says so, for a route whose contract allows it.
+   */
+  background: boolean;
+}
+
 export interface AuthPort {
   /** The caller's principal, or null when the request is not authenticated. */
-  authenticate(request: FastifyRequest): Promise<Principal | null>;
+  authenticate(request: FastifyRequest, how?: Authenticating): Promise<Principal | null>;
 }
 
 /**

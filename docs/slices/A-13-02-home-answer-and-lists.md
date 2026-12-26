@@ -1,6 +1,6 @@
 # A-13-02 API: the home answer and the two waiting lists
 
-Status: Planned · Tier: T0 (session activity; counts of money and patient work by role and branch) · PR: auto-merge · Branch: `feat/A-13-02-home-answer`
+Status: In review · Tier: T0 (session activity; counts of money and patient work by role and branch) · PR: auto-merge · Branch: `claude/project-thread-4x4qo2`
 Spec: [A-13](../specs/platform/A-13-clinic-home.md), criteria 1–6, 9, 14, 22–25, 27–32 on the server · Requirements: PLT-03, PLT-42, PLT-43, PLT-45, SCH-31, SCH-33 · Decisions: ADR-0047, OD-326 to OD-329
 
 ## Goal
@@ -19,7 +19,20 @@ Estimated hand-written lines: ~3,500.
 Reviewers: `reviewer`, `security-reviewer`. No table, permission key or migration; if one turns out to be needed, stop and tell the owner.
 
 ## Decisions
-Claude's, as drawn: one answer and not one request per block, so a page costs one read a minute; a count that cannot be shared with its list is a defect of the plan, not a reason for a second query.
+Claude's, as drawn: one answer and not one request per block, so a page costs one read a minute; a count that cannot be shared with its list is a defect of the plan, not a reason for a second query. While building:
+- **The mark is part of the contract.** `background: true` in `defineContract` is the only list of the routes that honour `x-shifa-background: 1`; the guard reads it, the boot check refuses it on a write or a route without a permission, and OpenAPI documents the header there. `GET /home` is guarded by `clinic.capabilities.view`, which every clinic role holds.
+- **Roles and keys are asked in each branch.** A member who is a doctor in one branch and reception in another gets each block over the branches where the role is. A role held only in named branches has no «كل الفروع» (the switcher asks for a branch), as before.
+- **One snapshot, a savepoint per part.** A part that fails is named in `failed` and logged by class only. The due no-shows are written before the snapshot, as before each read of the board; where that fails, the queue block is named as failed instead of shown late.
+- **`branches` fails with the figures it stands on.** `HomeBranch.items` is null when `waiting` failed, so a line never says 0 for what was not read.
+- **Archived branches:** a drawer awaiting approval and an overdue installment of an archived branch count in «كل الفروع» and have no line, as their lists show them.
+- **`oldestAt` is always an instant:** a due day is its first moment in its branch, a month its first in Asia/Damascus.
+- **Nothing twice:** `own_moving` leaves out the branches of `moving`; when every branch's queue is only the reader's own («مرضاي فقط»), the queue block is left out beside `mine`.
+- **`own` figures only** in a doctor's branch line; `working` for the accountant comes from the day of the queue, which their key lets them read.
+- `HomeSetup.missingRates` names the currencies without a clinic rate against today's base currency; a rate dated later does not count yet.
+- `overdueParts` (also the strip of «التقارير») now reads only the invoices with an installment due, not every open one: home asks each minute.
 
-## Stopped at
-Not started.
+## Locked test changes
+The tests were written before the code and never run then. Corrected on the first run, no expectation loosened: an appointment asked for online needs `source: 'web'`; members and support grants are made before the clock moves (their rows are checked against the database's clock); the chart route of the ignored mark is `/patients/:id`; a member of two branches chooses one first.
+
+## Evidence
+TODO
