@@ -44,6 +44,8 @@ const answerOf = (r: LightMyRequestResponse) =>
   r.statusCode === 201 ? 'booked' : said(r).join(' ');
 const TAKEN = '409 slot_taken';
 const BUSY = '503 service_unavailable';
+/** The shortest wait that ends in `BUSY`: a lock's (`LOCK_TIMEOUT_MS` of `@shifa/db`, OD-243). */
+const LOCK_WAIT_MS = 3_000;
 
 describe('many at once', () => {
   it('fifty for one time, by the web and by reception: one is booked', async () => {
@@ -76,13 +78,28 @@ describe('many at once', () => {
   it('twenty numbers at once are twenty numbers', async () => {
     const when = evening(addDays(DAY, 3));
     const patients = await Promise.all(Array.from({ length: 20 }, () => w.patient()));
-    const all = await Promise.all(patients.map((p) => online(p, when)));
+    const waited: number[] = [];
+    const all = await Promise.all(
+      patients.map(async (p, i) => {
+        const sent = performance.now();
+        const answer = await online(p, when);
+        waited[i] = performance.now() - sent;
+        return answer;
+      }),
+    );
     const numberOf = (r: LightMyRequestResponse) =>
       BookedAppointment.parse(ok(r)).queue?.number ?? 0;
-    // A doctor's online bookings go one at a time, and these are twice what the pool holds: at most
-    // the half that waited outside it may hear that the server is busy.
     const busy = patients.filter((_, i) => all[i] && answerOf(all[i]) === BUSY);
-    expect(busy.length).toBeLessThanOrEqual(10);
+    // How many are refused depends on the machine: a doctor's online bookings go one at a time, and
+    // each waits for the pool (5 s) and for its turn (3 s) in both of its requests. What the design
+    // promises on any machine is that nobody is turned away before the shorter wait is over, so a
+    // server that refuses instead of queueing fails here however few it refuses…
+    const early = waited.filter(
+      (ms, i) => all[i] && answerOf(all[i]) === BUSY && ms < LOCK_WAIT_MS,
+    );
+    expect(early).toEqual([]);
+    // …and that those in line do get through while the others wait: one alone would be no line.
+    expect(all.length - busy.length).toBeGreaterThan(1);
     const numbers = all
       .filter((r) => answerOf(r) !== BUSY)
       .map(numberOf)
