@@ -1,6 +1,6 @@
 # A-07-06 Phrases, «نفس الزيارة السابقة», services and follow-up
 
-Status: Merged ([#301](https://github.com/HussienALfajer/shifa/pull/301)) · Tier: T0 (money: lines on invoices) · Branch: `feat/A-07-06-phrases-services-and-follow-up`
+Status: Done (#301, 2026-12-23) · Tier: T0 (money: lines on invoices) · Branch: `feat/A-07-06-phrases-services-and-follow-up`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 6, 17, 18, 28, 29 · Requirements: CLN-07, CLN-37 · Decisions: OD-187, OD-235
 
 ## Goal

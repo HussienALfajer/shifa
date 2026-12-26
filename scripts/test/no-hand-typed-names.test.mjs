@@ -1,5 +1,5 @@
 // Slice 0.4-12 (P-N1, audit 0.4): people's names in code, stories, previews and goldens come from
-// the generator in @shifa/testing (.claude/rules/patient-data.md, .claude/rules/ui.md). The four
+// the generator in @shifa/testing (.claude/rules/patient-data.md, packages/ui/CLAUDE.md). The four
 // names the audit found typed in by hand are refused in every tracked text file of apps, packages,
 // scripts, spikes and design. docs/ is left out: it quotes the audit. The names are built from
 // their parts here, so this file does not hold them itself.

@@ -1,6 +1,6 @@
 # A-06-11b UI code 2b: installments, refund, void and the patient's balance
 
-Status: In review · Tier: T0 · Branch: `claude/tender-ptolemy-kvr76a` (cloud session; the planned `feat/A-06-11b-ui-plans-refunds-balance` was not used)
+Status: Done (#283, 2026-12-15) · Tier: T0 · Branch: `claude/tender-ptolemy-kvr76a` (cloud session; the planned `feat/A-06-11b-ui-plans-refunds-balance` was not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 13 (void), 18–20, 43–45 on screen · Requirements: BIL-20 to BIL-22
 
 ## Goal

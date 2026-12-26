@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { block, git, projectDir, readEvent } from './lib/io.mjs';
-import { checkEdit, isStatusLineEdit, toRepoPath } from './lib/policy.mjs';
+import { checkEdit, isSettledAdr, isStatusLineEdit, toRepoPath } from './lib/policy.mjs';
 
 try {
   const event = await readEvent({ failClosed: true });
@@ -45,7 +45,7 @@ try {
 
   const reason = checkEdit(repoPath, {
     onMain: mainCopy !== null,
-    acceptedOnMain: mainCopy !== null && /^Status:\s*Accepted/m.test(mainCopy),
+    acceptedOnMain: mainCopy !== null && isSettledAdr(mainCopy),
     statusLineOnly,
     lockedTests,
   });

@@ -1,6 +1,6 @@
 # A-05-12 UI code 2a: tickets, the public QR page and the waiting-room screen
 
-Status: In review · Tier: T1 · Branch: `feat/A-05-12-ui-tickets-screens-doctor-settings`
+Status: Done (#238, 2026-12-03) · Tier: T1 · Branch: `feat/A-05-12-ui-tickets-screens-doctor-settings`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens ticket, public QR page, waiting-room screen; criteria 14–19, 40, 45–47 on screen
 
 After A-05-05 to A-05-07 and A-05-10; may run beside A-05-11 if their files do not meet. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).

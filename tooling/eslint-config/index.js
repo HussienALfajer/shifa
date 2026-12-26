@@ -1,5 +1,6 @@
 // Shared ESLint flat config for every TypeScript package.
 // Type-aware rules catch what formatting and tsc cannot (unawaited promises, unsafe any).
+// TypeScript stays on 6.0 until typescript-eslint supports 7.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import js from '@eslint/js';

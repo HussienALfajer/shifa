@@ -1,6 +1,6 @@
 # A-12-06 UI code 2: statements, «كشفي» and the full export
 
-Status: Done (2026-12-24) · Tier: T0 (money and patient data on screen) · Branch: `feat/A-12-06-ui-statements-and-export` (a project thread uses its own)
+Status: Done (#351, 2026-12-25) · Tier: T0 (money and patient data on screen) · Branch: `feat/A-12-06-ui-statements-and-export` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), criteria 16–22, 31–41, 43, 45–50, 53, 54, 58–61 on screen · Requirements: BIL-34, PLT-49 · Decisions: ADR-0046, ADR-0047, ADR-0055, OD-264, OD-273 to OD-275
 Needs: A-12-04, and the components of A-12-05.
 

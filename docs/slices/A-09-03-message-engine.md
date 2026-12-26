@@ -1,6 +1,6 @@
 # A-09-03 The message engine: events, texts, pacing and channels (API)
 
-Status: Built (2026-12-24) · Tier: T0 (patient data, tenancy/RLS, migration, billing) · Branch: `feat/A-09-03-message-engine` (a project thread uses its own)
+Status: Done (#340, 2026-12-24) · Tier: T0 (patient data, tenancy/RLS, migration, billing) · Branch: `feat/A-09-03-message-engine` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 1–8, 10, 11, 14, 16, 32, 46 (what waits), 19 (pacing), 35, 38, 39 (the saved interval), 47, 54 · Requirements: MSG-01 to MSG-03, MSG-08, MSG-15, MSG-19, SCH-25 · Decisions: ADR-0003, ADR-0017, ADR-0036, ADR-0038, OD-12, OD-46, OD-268
 Needs: A-09-02.
 

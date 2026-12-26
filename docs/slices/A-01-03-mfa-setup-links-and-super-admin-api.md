@@ -1,6 +1,6 @@
 # A-01-03 MFA, setup links and the super-admin API
 
-Status: Built, in review · Tier: T0 · Branch: `feat/A-01-03-mfa-setup-links-super-admin-api` (built on the cloud session branch `claude/youthful-pasteur-c19sod`, [cloud sessions](../process/cloud-sessions.md) §4)
+Status: Done (#133, 2026-11-23) · Tier: T0 · Branch: `feat/A-01-03-mfa-setup-links-super-admin-api` (built on the cloud session branch `claude/youthful-pasteur-c19sod`, [cloud sessions](../process/cloud-sessions.md) §4)
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) criteria 2–5, 11–14; edge case "same owner phone in two clinics" (issues the invitation; acceptance in A-01-04) · Requirements: PLT-01, PLT-19, PLT-47, PLT-48 · Decisions: OD-76, OD-77, OD-82
 
 After [A-01-02](A-01-02-better-auth-sign-in-and-sessions.md) (merged).

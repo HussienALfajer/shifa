@@ -1,6 +1,6 @@
 # A-05-01 Design slice: every A-05 screen and the screen-to-API contract
 
-Status: In review (three checkpoints approved by the owner 2026-12-01) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
+Status: Done (#227, 2026-12-01; three checkpoints approved by the owner 2026-12-01) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-05-01-design-and-screen-contract`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md), section "Screens" (all of it), criteria 1–30 as seen on screen · Requirements: SCH-16 to SCH-34 (as the spec lists them), VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-80, OD-163 to OD-173
 
 First slice of A-05 (ADR-0047, ADR-0053): nothing of A-05 is built before its drawings, contract and kept improvements are approved. No product code, so it may run beside the A-04 UI code slices A-04-07 and A-04-08.

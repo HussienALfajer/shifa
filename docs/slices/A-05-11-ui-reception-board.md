@@ -1,6 +1,6 @@
 # A-05-11 UI code 1a: «الدور اليوم»
 
-Status: In review · Tier: T1 · Branch: `feat/A-05-11-ui-reception-board`
+Status: Done (#240, 2026-12-03) · Tier: T1 · Branch: `feat/A-05-11-ui-reception-board`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens «الدور اليوم», its dialogs and the screen status strip; criteria 1–12, 20, 31–37 on screen
 
 After A-05-02 to A-05-06 and A-05-10. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).

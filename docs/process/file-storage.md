@@ -34,7 +34,7 @@ Tests start their own Garage with Testcontainers (`@shifa/storage/testing`): the
 ## Change the root key
 1. Add the new key at the **end** of `STORAGE_ROOT_KEYS` and restart every API process, so each can read it.
 2. Move it to the **front** and restart again. New files use it, and each clinic gets a new Garage key with its next upload.
-3. Move the old files' data keys (`rewrapKey()`). The command that walks the rows is not written yet ([backlog](../backlog.md)); until it has run, keep the old key in the list.
+3. Move the old files' data keys (`rewrapKey()`). The command that walks the rows is not written yet ([backlog](../backlog/README.md)); until it has run, keep the old key in the list.
 4. When no row of `stored_file`, `upload_session` or `tenant_storage` names the old key, remove it from the list and delete its keys in Garage (`garage key delete`).
 
 ## When Garage's data is lost or older than the database

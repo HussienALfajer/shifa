@@ -1,6 +1,6 @@
 # A-01-02 Better Auth sign-in and sessions
 
-Status: PR open (reviews done, findings fixed) · Tier: T0 · Branch: `feat/A-01-02-better-auth-sign-in-and-sessions` (built on the cloud session branch `claude/inspiring-cori-1u1itc`, [cloud sessions](../process/cloud-sessions.md) §4)
+Status: Done (#132, 2026-11-23) · Tier: T0 · Branch: `feat/A-01-02-better-auth-sign-in-and-sessions` (built on the cloud session branch `claude/inspiring-cori-1u1itc`, [cloud sessions](../process/cloud-sessions.md) §4)
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) criteria 6–10, 14 (sign-in, lockout and session events), 15, 16; [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) criterion 13 (matrix asserts the Better Auth adapter) · Requirements: PLT-10, PLT-47, PLT-48 · Decisions: ADR-0016 (amended here: memberships in our own tables, no organization plugin, as both specs define), OD-77, OD-82
 
 After [A-01-01](A-01-01-data-model-and-rls.md) (merged).

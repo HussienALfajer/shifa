@@ -1,6 +1,6 @@
 # A-07-02 Visit core, template engine and the note draft
 
-Status: In review · Tier: T0 · Branch: `claude/project-thread-yxmcue`
+Status: Done (#296, 2026-12-23) · Tier: T0 · Branch: `claude/project-thread-yxmcue`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 1–5, 7, 28, 29 (visit rows), 30–32, 62, 63 (its routes) · Requirements: CLN-04, CLN-05, CLN-08, CLN-27, CLN-28, CLN-29, PLT-44, PLT-47 · Decisions: ADR-0009, ADR-0047, OD-140, OD-227, OD-228, OD-229, OD-245, OD-246
 
 ## Goal

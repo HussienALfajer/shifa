@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Usage: node scripts/check-pr-size.mjs <base-ref>
 // Advisory: always exits 0; above the budget it prints a warning (a GitHub annotation in
-// Actions). The owner removed the hard limit on 2026-11-09.
+// Actions), and one for each new slice file above its size. The owner removed the hard limit on
+// 2026-11-09.
 
 import { execFileSync } from 'node:child_process';
-import { judge, measure, parseNumstatZ } from './lib/pr-size.mjs';
+import { judge, largeSliceFiles, measure, parseNumstatZ } from './lib/pr-size.mjs';
 
 const base = process.argv[2];
 if (!base) {
@@ -34,8 +35,22 @@ if (entries.length) {
 
 const { counted, excluded } = measure(entries, generated);
 const verdict = judge(counted);
-const inActions = process.env.GITHUB_ACTIONS === 'true';
-const prefix = { ok: '', warn: inActions ? '::warning::' : 'warning: ' }[verdict.level];
+const warning = process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : 'warning: ';
+const prefix = { ok: '', warn: warning }[verdict.level];
 process.stdout.write(
   `${prefix}${verdict.message} (${excluded} generated/binary file(s) excluded)\n`,
 );
+
+const added = git([
+  'diff',
+  '-z',
+  '--name-only',
+  '--diff-filter=A',
+  `${base}...HEAD`,
+  '--',
+  'docs/slices/',
+])
+  .split('\0')
+  .filter(Boolean)
+  .map((path) => ({ path, bytes: Number(git(['cat-file', '-s', `HEAD:${path}`])) }));
+for (const message of largeSliceFiles(added)) process.stdout.write(`${warning}${message}\n`);

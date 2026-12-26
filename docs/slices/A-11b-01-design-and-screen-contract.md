@@ -1,6 +1,6 @@
 # A-11b-01 Design slice: every patient app screen, the clinic's side and the screen-to-API contract
 
-Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11b-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#339, 2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-11b-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), section "Screens" (all of it), criteria 1–35 as seen on screen · Requirements: PAT-01 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25 to PAT-27, PAT-29, PAT-30, PLT-07, PLT-08, CLN-13, CLN-20, SCH-19, SCH-24, VOX-26 · Decisions: ADR-0012, ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0063, OD-264, OD-276, OD-277, OD-281
 
 First slice of A-11b: no screen of it is built before its drawings, contract and kept improvements are approved. No product code.

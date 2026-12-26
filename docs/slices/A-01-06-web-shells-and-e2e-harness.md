@@ -1,6 +1,6 @@
 # A-01-06 Web shells and the real-backend end-to-end harness
 
-Status: In review · Tier: T1 · Branch: `feat/A-01-06-web-shells-and-e2e-harness`
+Status: Done (#138, 2026-11-24) · Tier: T1 · Branch: `feat/A-01-06-web-shells-and-e2e-harness`
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) and [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) verification rows "Flows" and "Screens" (the harness they need); A-01a criterion 9 on the client side (idle warning one minute before, 401 → sign-in) · Requirements: none new · Decisions: ADR-0002, ADR-0010, ADR-0039, ADR-0042, ADR-0044
 
 After [A-01-05](A-01-05-branches-and-switcher.md) (merged). Re-planned on 2026-11-24 against the merged A-01-01 to A-01-05 code. Changes no schema and no contract.
