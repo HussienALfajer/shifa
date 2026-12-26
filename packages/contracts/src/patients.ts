@@ -187,6 +187,11 @@ export const UpdatePatientRequest = z
     contactPhone: PhoneInput.optional(),
     sex: Sex.optional(),
     ...identityFields,
+    /**
+     * With `treatingDoctorIds`: the ids the form was filled from. Only one of these is taken off
+     * the chart, so a doctor whom a booking or a visit added since stays.
+     */
+    treatingDoctorsBefore: z.array(z.uuid()).max(100).optional(),
   })
   .superRefine((input, ctx) => {
     if (input.birthDate !== undefined && input.age !== undefined) {

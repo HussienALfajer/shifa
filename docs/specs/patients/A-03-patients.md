@@ -35,7 +35,7 @@ Family (OD-138)
 9. Charts with the same contact phone form a family. Each chart has an optional relation to the phone's holder «صاحب الهاتف، ابن، ابنة، زوج، زوجة، أب، أم، أخ، أخت، آخر». Typing a phone that exists shows the family; the summary lists the other members with «إضافة فرد من العائلة» (phone prefilled). Changing the phone moves the chart to that family.
 
 Treating doctors and "my patients only" (OD-140)
-10. A chart lists its treating doctors «الأطباء المعالجون» (doctor members of the clinic). A doctor who registers a chart is added; others pick one or more, or none; anyone who may edit the chart can change the list. A-04 and A-07 add doctors from appointments and visits.
+10. A chart lists its treating doctors «الأطباء المعالجون» (doctor members of the clinic). A doctor who registers a chart is added; others pick one or more, or none; anyone who may edit the chart can change the list. Saving the form removes only doctors it was opened with (`treatingDoctorsBefore`): one who joined meanwhile by a visit or an appointment stays. A-04 and A-07 add doctors from appointments and visits.
 11. The organization setting `patients.my_patients_only` (A-02 cascade; boolean, default off; owner) limits a member whose roles in the clinic grant doctor but not owner to charts listing them: search, family lists and the summary leave the rest out, a direct read answers 404 `not_found`, and duplicate candidates outside the list show only «ملف مشابه لدى طبيب آخر» with the file number.
 
 Summary, archive and edit (OD-143)
