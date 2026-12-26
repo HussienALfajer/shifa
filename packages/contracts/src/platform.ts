@@ -194,7 +194,8 @@ export type MemberMfaResetRequest = z.infer<typeof MemberMfaResetRequest>;
 
 /**
  * Replaces the owner's earlier link; for a set-up owner it also resets the password. 404: no owner
- * of this clinic; 409 `member_deactivated`: they left it.
+ * of this clinic; 409 `member_deactivated`: they left it; `owner_account_exists`, here and below: they
+ * are invited to a clinic that has an owner, who alone sends the invitation again.
  */
 export const platformOwnerSetupLink = defineContract({
   operationId: 'platformOwnerSetupLink',

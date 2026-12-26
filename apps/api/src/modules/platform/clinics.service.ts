@@ -203,10 +203,15 @@ export class ClinicsService {
     const action = { event: OWNER_EVENTS[kind], requestId, data } as const;
     const by = { actorId: principal.userId, requestId };
     return this.#run(principal, action, async (tx, audit) => {
-      const owner = (await ownerRows(tx, id)).find((o) => o.id === membershipId);
+      const all = await ownerRows(tx, id);
+      const owner = all.find((o) => o.id === membershipId);
       if (!owner) throw new NotFoundException();
       // They may own or work in other clinics: this one has no say over their account any more.
       if (owner.status === 'deactivated') throw new ApiError(409, 'member_deactivated');
+      // Invited by who runs the clinic: only that owner sends the invitation again, or takes it back.
+      if (owner.status === 'pending' && all.some((o) => o.status === 'active')) {
+        throw new ApiError(409, 'owner_account_exists');
+      }
       audit.setTarget(owner.userId ?? owner.id);
       if (kind === 'setup-link') {
         const purpose =
@@ -249,11 +254,21 @@ export class ClinicsService {
       throw new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
     }
     const person = await this.members.inClinic(phone.e164, id);
-    if (!person) throw new NotFoundException();
+    const { reason } = input;
+    // Which numbers a clinic knows is worth asking for: what found nobody is on the record too.
+    const refused = async (why: 'not_found' | 'member_deactivated' | 'mfa_not_enrolled') => {
+      const ids = person === null ? {} : { membershipId: person.membershipId };
+      const data = { clinicId: id, ...ids, reason, refused: why };
+      const targetId = person?.userId ?? id;
+      const action = { event: 'clinic.member_reset_refused', requestId, targetId, data } as const;
+      await this.#run(principal, action, () => Promise.resolve());
+      return why === 'not_found' ? new NotFoundException() : new ApiError(409, why);
+    };
+    if (!person) throw await refused('not_found');
     const { userId, membershipId } = person;
-    if (person.left) throw new ApiError(409, 'member_deactivated');
-    if (!(await this.members.mfaEnrolled(userId))) throw new ApiError(409, 'mfa_not_enrolled');
-    const data = { clinicId: id, membershipId, reason: input.reason };
+    if (person.left) throw await refused('member_deactivated');
+    if (!(await this.members.mfaEnrolled(userId))) throw await refused('mfa_not_enrolled');
+    const data = { clinicId: id, membershipId, reason };
     const action = { event: 'clinic.member_mfa_reset', requestId, targetId: userId, data } as const;
     await this.#run(principal, action, () =>
       this.owners.resetMfa(userId, { actorId: principal.userId, requestId }),

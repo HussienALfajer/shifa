@@ -87,6 +87,17 @@ describe('a pending co-owner next to a set-up owner (security review M1)', () =>
     );
   });
 
+  it('nothing acts on the invited one: 409 owner_account_exists, and no link', async () => {
+    const { created, coOwnerId } = await clinicWithCoOwner();
+    const before = await linkRows();
+    for (const action of ['setup-link', 'reset-mfa', 'end-sessions']) {
+      const invited = { ...created, ownerMembershipId: coOwnerId };
+      const res = await ownerAct(app, invited, action, admin.cookie);
+      expect([res.statusCode, errorCode(res)], action).toEqual([409, 'owner_account_exists']);
+    }
+    expect(await linkRows()).toEqual(before);
+  });
+
   it('reset MFA and end sessions act on the set-up owner (no 409)', async () => {
     const { created } = await clinicWithCoOwner();
     for (const action of ['reset-mfa', 'end-sessions']) {

@@ -196,4 +196,36 @@ describe('a member who lost their authenticator (A-01b criterion 3)', () => {
     expect([res.statusCode, errorCode(res)]).toEqual([409, 'member_deactivated']);
     expect(await mfaOf(m.phone)).toBe('pending');
   });
+
+  it('what was refused is on the record too, by ids and never the phone', async () => {
+    const [clinic, other] = [await world.clinic(), await world.clinic()];
+    const [m, bare] = [
+      await doctorOf(clinic),
+      await activeMember(world, clinic, [{ role: 'doctor', branchId: null }]),
+    ];
+    const nobody = world.phone();
+    expect((await reset(clinic, { phone: nobody, ...why })).statusCode).toBe(404);
+    expect((await reset(other, { phone: m.phone, ...why })).statusCode).toBe(404);
+    expect(errorCode(await reset(clinic, { phone: bare.phone, ...why }))).toBe('mfa_not_enrolled');
+    const all = await platformAuditRows();
+    const rows = all.filter(
+      (r) =>
+        r.event === 'clinic.member_reset_refused' &&
+        [clinic.clinicId, other.clinicId].includes(String(r.data['clinicId'])),
+    );
+    const at = ({ clinicId }: Clinic) => ({ targetId: clinicId, data: { clinicId, ...why } });
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => typeof r.actorId === 'string')).toBe(true);
+    expect(rows).toMatchObject([
+      { ...at(clinic), data: { refused: 'not_found' } },
+      { ...at(other), data: { refused: 'not_found' } },
+      {
+        targetId: bare.userId,
+        data: { ...why, membershipId: bare.membershipId, refused: 'mfa_not_enrolled' },
+      },
+    ]);
+    for (const phone of [nobody, m.phone, bare.phone]) {
+      expect(JSON.stringify(rows)).not.toContain(phone.slice(4));
+    }
+  });
 });
