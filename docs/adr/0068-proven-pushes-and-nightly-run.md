@@ -1,6 +1,6 @@
 # ADR-0068: A push to main does not repeat the checks its pull request already passed on the same tree, and a nightly run repeats them all
 
-Status: Accepted (owner, 2026-12-25) · Date: 2026-12-25 · Deciders: product owner (with Claude) · Amends: OD-34 ("every push to main runs everything") and OD-195 (three API shards; the slow benchmarks' times in full mode) in [open decisions](../open-decisions.md), [ADR-0033](0033-pre-pr-fast-verify-ci-full-gate.md) (what runs after the merge) and [ADR-0066](0066-ci-shards-and-docs-only-pushes.md) (the third way a push may run, and the parts)
+Status: Accepted (owner, 2026-12-25, [OD-301](../decisions/closed-a-09-on.md)) · Date: 2026-12-25 · Deciders: product owner (with Claude) · Amends: [OD-34](../decisions/closed-0-x.md) ("every push to main runs everything"), [OD-195](../decisions/closed-a-05-to-08.md) (three API shards; the slow benchmarks' times in full mode), [ADR-0033](0033-pre-pr-fast-verify-ci-full-gate.md) (what runs after the merge) and [ADR-0066](0066-ci-shards-and-docs-only-pushes.md) (the third way a push may run, and the parts)
 
 ## Context
 - Main accepts only squash merges of pull requests that are up to date with it. So the tree a merge puts on main is the tree its pull request tested: 200 of the last 200 merges. The push still ran everything again: 71 runs and 1,264 minutes of waiting in the week from 2026-12-19, 38 % of all runner minutes.

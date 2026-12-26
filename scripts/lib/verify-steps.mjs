@@ -201,6 +201,8 @@ function allSteps(mode, affected) {
       args: ['exec', 'biome', mode === 'fast' ? 'check' : 'ci', '.'],
     },
     { name: 'instructions', docs: true, cmd: 'node', args: ['scripts/check-instruction-size.mjs'] },
+    // Merged migrations, accepted ADRs and the research archive stay as they are.
+    { name: 'protected', docs: true, cmd: 'node', args: ['scripts/check-protected-files.mjs'] },
     {
       name: 'lint-root',
       docs: true,

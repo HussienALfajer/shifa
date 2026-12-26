@@ -8,11 +8,13 @@ Decisions: [ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md), [ADR-0066
 | Event | Runs | Mode |
 |---|---|---|
 | Pull request into main that changes only documents | `verify docs` | docs |
-| Any other pull request | every part; the Android build only when something that goes into it changed | full |
+| Any other pull request into main | every part; the Android build only when something that goes into it changed | full |
 | Push to main, documents only | `verify docs` | docs |
 | Push to main whose tree the pull request passed in full | `verify docs`; the Android build if the pull request left it out | proven |
 | Any other push to main (a CI change, any doubt) | every part | full |
 | Every night at 22:37 UTC, if main changed since the last green night; or by hand | everything three times in a row, with the speed targets | full |
+
+A pull request into another branch runs every part and always fails in `verify checks`: point it at main, then push.
 
 Documents are the files under `docs/`, except those that code reads (`scripts/lib/doc-inputs.mjs`).
 

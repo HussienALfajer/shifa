@@ -1,6 +1,6 @@
 # A-06-04b Invoices, discounts, numbering and void
 
-Status: Done (merged, #263) · Tier: T0 · Branch: `claude/adoring-cray-5ku6gq` (the cloud session's branch)
+Status: Done (#263, 2026-12-12) · Tier: T0 · Branch: `claude/adoring-cray-5ku6gq` (the cloud session's branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 11–14, 35–38, 33 (discount above limit, issued, voided) · Requirements: BIL-13 to BIL-17
 
 ## Goal

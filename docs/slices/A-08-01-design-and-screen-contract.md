@@ -1,6 +1,6 @@
 # A-08-01 Design slice: every A-08 screen, the print sheets and the screen-to-API contract
 
-Status: Done (2026-12-23) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-08-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#314, 2026-12-23) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-08-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), section "Screens" (all of it), criteria 1–37 as seen on screen · Requirements: CLN-01, CLN-03, CLN-12, CLN-16 to CLN-23, CLN-27, CLN-37, CLN-38, PLT-05, PLT-15, PLT-32, PLT-37, PLT-38, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, ADR-0056, OD-10, OD-80, OD-260 to OD-262
 
 First slice of A-08: nothing of A-08 is built before its drawings, contract and kept improvements are approved. No product code.

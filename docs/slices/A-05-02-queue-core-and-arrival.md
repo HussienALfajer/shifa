@@ -1,6 +1,6 @@
 # A-05-02 Queue core: today's queues, arrival, no-show and devices
 
-Status: Planned · Tier: T0 · Branch: `feat/A-05-02-queue-core-and-arrival`
+Status: Done (#229, 2026-12-01) · Tier: T0 · Branch: `feat/A-05-02-queue-core-and-arrival`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 1–4, 7, 13, 27 (device ids), 30 (arrival, no-show) · Requirements: SCH-17, SCH-18 (OD-165), SCH-27 · Decisions: ADR-0031, OD-165, OD-171
 
 After [A-05-01](A-05-01-design-and-screen-contract.md); first API slice. Contract: delivers the rows of the A-05 screen contract that name this slice, each proven by a contract test.

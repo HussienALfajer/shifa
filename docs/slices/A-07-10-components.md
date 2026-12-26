@@ -1,6 +1,6 @@
 # A-07-10 Components approved at A-07-01
 
-Status: Merged (#298) · Tier: T1 · Branch: `claude/project-thread-n7dtek` (the cloud session's branch)
+Status: Done (#298, 2026-12-23) · Tier: T1 · Branch: `claude/project-thread-n7dtek` (the cloud session's branch)
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), section "Screens" (Component), criterion 59 · Contract: [A-07-screen-contract](../specs/clinical/A-07-screen-contract.md), "Component sheets" and "Upload sheet" · Requirements: CLN-06, CLN-32 · Decisions: ADR-0039, ADR-0040, ADR-0041, ADR-0046, ADR-0048, OD-20, OD-40, OD-214
 
 ## Goal

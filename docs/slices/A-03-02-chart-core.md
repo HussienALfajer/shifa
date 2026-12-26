@@ -1,6 +1,6 @@
 # A-03-02 Chart core: registration, file number, edit, archive
 
-Status: Built, in review · Tier: T0 · Branch: `claude/jolly-hawking-4nj8kv` (the cloud session's branch; planned as `feat/A-03-02-chart-core`)
+Status: Done (#197, 2026-11-27) · Tier: T0 · Branch: `claude/jolly-hawking-4nj8kv` (the cloud session's branch; planned as `feat/A-03-02-chart-core`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 1–3, 12 (identity part), 13, 20 (created, edited, archived, restored); from A-03-01: criteria 22, 28, 32 · Requirements: CLN-01 (identity), CLN-39, CLN-44, PLT-07, PLT-08 (per-clinic chart) · Decisions: ADR-0006, ADR-0031, OD-136, OD-137, OD-143
 
 First API slice of A-03, after the design slice [A-03-01](A-03-01-design-and-screen-contract.md) (approved). Schema changes of A-03 are serialised: A-03-02 → 03 → 04 → 05 → 06 → 07 → 08.

@@ -1,6 +1,6 @@
 # A-11b-03 What the clinic shows the patient (API)
 
-Status: Built (2026-12-24) · Tier: T0 (patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-03-clinic-release` (a project thread uses its own)
+Status: Done (#346, 2026-12-25) · Tier: T0 (patient clinical data leaving the clinic, tenancy/RLS, migration, permissions) · Branch: `feat/A-11b-03-clinic-release` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 21–24, 53–56, 70 in the API · Requirements: PAT-25, CLN-20 · Decisions: ADR-0050, ADR-0062, ADR-0063, OD-276, OD-281
 Needs merged work only (A-07, A-08); runs beside A-09.
 
@@ -55,4 +55,4 @@ Built. No screen uses it yet (A-11b-06). Nothing is sent to anybody and nobody c
 ## Notes for the next session
 - **A-11b-04** sets `patientAppSince`, answers `account`, `openedAt` and `earlierOpenedAt`, sends `paper_ready` when a release becomes visible, and reads `patient_release` for the patient by the state `shown` and the version now; its policy also tests the document's `cancel_reason` and the attachment's `hidden_at`, not the state alone (security review). `nearDefault` and `selfCheckIn` are stored and unused until then.
 - **A-11b-06** draws from `GET /clinical/visits/:id/release`; the doctor sees each paper's `allowed`.
-- A paper or a summary of a doctor who left the clinic, or lost the right, can be taken back by nobody ([backlog](../backlog.md)): settle it before `patientAppSince` is set.
+- A paper or a summary of a doctor who left the clinic, or lost the right, can be taken back by nobody ([backlog](../backlog/README.md)): settle it before `patientAppSince` is set.

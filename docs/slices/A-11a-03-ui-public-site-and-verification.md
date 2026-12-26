@@ -1,6 +1,6 @@
 # A-11a-03 UI code 1: the public site, the page's settings and verification
 
-Status: Built (2026-12-24) · Tier: T0 (a public site, identity papers on screen) · Branch: `feat/A-11a-03-ui-public-site-and-verification` (a project thread uses its own)
+Status: Done (#349, 2026-12-25) · Tier: T0 (a public site, identity papers on screen) · Branch: `feat/A-11a-03-ui-public-site-and-verification` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), criteria 1–15, 30, 31, 42–52, 54–56, 61–64 on screen · Decisions: ADR-0010, ADR-0046, ADR-0047, OD-279
 Needs: A-11a-02. Runs beside A-09.
 
@@ -38,7 +38,7 @@ Journey `e2e/tests/public-site-a11.spec.ts`: papers → return → approve → a
 `reviewer`, `security-reviewer` and `critic` (2026-12-24).
 - **Blocking, fixed with tests:** a queue of another day was shown as today's; a doctor's printed link of a stopped clinic answered 404; an unsaved online rule undid a text saved meanwhile with another doctor.
 - **Security, fixed with tests:** Next's rewrite sent a `GET`'s body to the API without its length, so it was read as another visitor's request (request smuggling); the answer named the API's internal address; a server bound to a loopback name, or with an `http` address, now refuses to start.
-- **Launch gate, not this slice's:** the public limits are shared by every visitor behind a proxy ([backlog](../backlog.md)).
+- **Launch gate, not this slice's:** the public limits are shared by every visitor behind a proxy ([backlog](../backlog/README.md)).
 - **Look and words:** neutral wording, full addresses in the list before publishing, all-day hours, figures in line, the resent paper named.
 
 Not changed: see the backlog, "From slice A-11a-03".

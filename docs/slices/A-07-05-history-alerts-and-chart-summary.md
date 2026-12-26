@@ -1,6 +1,6 @@
 # A-07-05 History, alerts and the chart's clinical summary
 
-Status: Merged ([#300](https://github.com/HussienALfajer/shifa/pull/300)) · Tier: T0 · Branch: `feat/A-07-05-history-alerts-and-chart-summary`
+Status: Done (#300, 2026-12-23) · Tier: T0 · Branch: `feat/A-07-05-history-alerts-and-chart-summary`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 14–16, 28, 29 · Requirements: CLN-01 (alerts, problems, medications and visits cards), CLN-02, CLN-03 (visits; attachments in A-07-09), CLN-12, CLN-13 (source field) · Decisions: OD-106, OD-229
 
 ## Goal

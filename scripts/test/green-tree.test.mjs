@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -81,18 +81,41 @@ describe('green tree record (verify and the Stop hook)', () => {
     assert.notEqual(treeState(dir)?.fingerprint, before);
   });
 
-  // The slice file and the roadmap are updated after the last green run; that alone must not send
-  // the Stop hook into the same checks again (CI's `verify docs` reads them).
-  it('ignores the slice bookkeeping: slice files, roadmap, backlog, open decisions', () => {
+  // The slice file and its backlog file are written after the last green run; that alone must not
+  // send the Stop hook into the same checks again (CI's `verify docs` reads them).
+  const bookkeeping = [
+    'slices/x.md',
+    'backlog/from-A-01-01.md',
+    'decisions/closed-0-x.md',
+    'roadmap.md',
+    'open-decisions.md',
+    'release-blockers.md',
+  ];
+  const writeBookkeeping = (dir, text) => {
+    for (const f of bookkeeping) {
+      mkdirSync(join(dir, 'docs', f, '..'), { recursive: true });
+      writeFileSync(join(dir, 'docs', f), text);
+    }
+  };
+
+  it('ignores new bookkeeping: slices, backlog, decisions, roadmap, release blockers', () => {
     const dir = repoWithCodeChange();
     const before = treeState(dir)?.fingerprint;
-    mkdirSync(join(dir, 'docs', 'slices'), { recursive: true });
-    writeFileSync(join(dir, 'docs', 'slices', 'x.md'), 'Stopped at: done\n');
-    for (const f of ['roadmap.md', 'backlog.md', 'open-decisions.md']) {
-      writeFileSync(join(dir, 'docs', f), 'x\n');
-    }
+    writeBookkeeping(dir, 'x\n');
     assert.equal(treeState(dir)?.fingerprint, before);
     assert.match(treeState(dir)?.status ?? '', /docs\//);
+  });
+
+  it('ignores edits and deletions of committed bookkeeping', () => {
+    const dir = repoWithCodeChange();
+    const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+    writeBookkeeping(dir, 'x\n');
+    git('add', 'docs');
+    git('commit', '--quiet', '-m', 'docs');
+    const before = treeState(dir)?.fingerprint;
+    writeBookkeeping(dir, 'y\n');
+    rmSync(join(dir, 'docs', 'backlog', 'from-A-01-01.md'));
+    assert.equal(treeState(dir)?.fingerprint, before);
   });
 
   // Security review L3: other docs feed tests (logos, specs, design-system Markdown, CLAUDE.md).
@@ -101,6 +124,9 @@ describe('green tree record (verify and the Stop hook)', () => {
       ['apps', 'CLAUDE.md'],
       ['docs', 'brand.svg'],
       ['docs', 'specs.md'],
+      // A file only named like a bookkeeping folder or file is not one.
+      ['docs', 'backlog.md'],
+      ['docs', 'roadmap.md.bak'],
     ]) {
       const dir = repoWithCodeChange();
       const before = treeState(dir)?.fingerprint;

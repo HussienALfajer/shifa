@@ -1,6 +1,6 @@
 # Shifa documentation
 
-Status: Living · Last updated: 2026-11-17 · Owner: product owner
+Status: Living · Last updated: 2026-12-25 · Owner: product owner
 
 Map of the documentation. Each kind of information has exactly one home; link to it instead of repeating it.
 
@@ -8,14 +8,21 @@ Map of the documentation. Each kind of information has exactly one home; link to
 |---|---|
 | What Shifa is and for whom | [product/vision.md](product/vision.md) |
 | What Release 1 contains | [product/scope-release-1.md](product/scope-release-1.md) |
+| Design principles, from the decisions taken | [product/design-principles.md](product/design-principles.md) |
 | Arabic ↔ English terms | [product/glossary.md](product/glossary.md) |
-| Project status and phases | [roadmap.md](roadmap.md) |
+| Phases, what is next, what waits for the owner | [roadmap.md](roadmap.md) (each slice's status: `node scripts/roadmap-status.mjs`) |
 | Questions waiting for the owner | [open-decisions.md](open-decisions.md) |
-| Non-blocking follow-ups | [backlog.md](backlog.md) |
+| An answered question (`OD-NN`) | `git grep -n "\| OD-NN " docs/`; the rows are in `decisions/`, never read whole |
+| What must be true before a release | [release-blockers.md](release-blockers.md) |
+| Non-blocking follow-ups, by area | [backlog/README.md](backlog/README.md) |
+| History, not read by sessions | `archive/` |
 | Phase audits | [audits/](audits/) (latest: [0.4](audits/0.4-2026-11-23.md)) |
 | How we build (Claude Code workflow, tiers, definition of done) | [process/development-workflow.md](process/development-workflow.md) |
+| What a review looks for | [REVIEW.md](../REVIEW.md) |
+| `verify`: modes, parts, caches, journeys | [process/verify.md](process/verify.md) |
 | Set up the development machine (WSL2, `pnpm env:check`) | [process/wsl2-setup.md](process/wsl2-setup.md) |
 | Work in a Claude Code cloud session (what runs there, PRs without `gh`) | [process/cloud-sessions.md](process/cloud-sessions.md) |
+| The text pasted into the cloud Project | [process/project-instructions.md](process/project-instructions.md) |
 | Traces, logs, metrics and errors locally (`pnpm obs:*`, PLT-52 scrubbing) | [process/observability.md](process/observability.md) |
 | Backups, point-in-time restore and the restore drill (`pnpm backup:*`, PLT-51) | [process/backup-restore.md](process/backup-restore.md) |
 | Files of the clinics: Garage locally (`pnpm storage:*`), production keys, changing the root key | [process/file-storage.md](process/file-storage.md) |
@@ -33,6 +40,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | What must stay true whatever fails | [architecture/invariants.md](architecture/invariants.md) |
 | Design system | [architecture/design-system.md](architecture/design-system.md) |
 | Logo files and usage rules | [brand/logo.md](brand/logo.md) |
+| What we protect, from whom, accepted risks | [security/threat-model.md](security/threat-model.md) |
 | Architecture decisions | [adr/README.md](adr/README.md) |
 | Requirements per domain | [domain/](#domain-documents) below |
 | Legal, licensing, data handling, platform access | [compliance/](#compliance) below |
