@@ -11722,7 +11722,11 @@ export interface components {
             amount: components["schemas"]["AmountMinor"];
             /** Format: uuid */
             categoryId: string;
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note?: string;
             /** Format: uuid */
             photoFileId?: string;
@@ -11894,7 +11898,11 @@ export interface components {
         };
         FloatAdjustmentRequest: {
             amount: components["schemas"]["SignedAmountMinor"];
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note: string;
         };
         FollowUpAppointment: {
@@ -16529,7 +16537,11 @@ export interface components {
         };
         SafeDepositRequest: {
             amount: components["schemas"]["AmountMinor"];
+            /** Format: uuid */
+            commandId: string;
             currency: components["schemas"]["BillingCurrency"];
+            /** Format: date-time */
+            deviceTime: string;
             note?: string;
         };
         SafetyAllergy: {

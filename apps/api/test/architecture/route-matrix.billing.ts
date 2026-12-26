@@ -141,6 +141,7 @@ async function serviceOf(): Promise<{ id: string; version: number }> {
 }
 
 let branch: Promise<string> | undefined;
+const command = () => ({ commandId: randomUUID(), deviceTime: new Date().toISOString() });
 const branchOf = (ctx: Parameters<Sample>[0]) => {
   branch ??= ctx.bookingDoctor().then((d) => d.branchId);
   return branch;
@@ -222,15 +223,15 @@ export const BILLING_SAMPLES: Readonly<Record<string, Sample>> = {
   'POST /billing/sessions': () => ({ body: { branchId: randomUUID(), float: [] } }),
   'POST /billing/sessions/:id/expenses': () => ({
     url: `/billing/sessions/${randomUUID()}/expenses`,
-    body: { currency: 'SYP', amount: '100', categoryId: randomUUID() },
+    body: { ...command(), currency: 'SYP', amount: '100', categoryId: randomUUID() },
   }),
   'POST /billing/sessions/:id/safe-deposits': () => ({
     url: `/billing/sessions/${randomUUID()}/safe-deposits`,
-    body: { currency: 'SYP', amount: '100' },
+    body: { ...command(), currency: 'SYP', amount: '100' },
   }),
   'POST /billing/sessions/:id/float-adjustments': () => ({
     url: `/billing/sessions/${randomUUID()}/float-adjustments`,
-    body: { currency: 'SYP', amount: '-100', note: 'مصفوفة الصلاحيات' },
+    body: { ...command(), currency: 'SYP', amount: '-100', note: 'مصفوفة الصلاحيات' },
   }),
   'POST /billing/sessions/:id/count': () => ({
     url: `/billing/sessions/${randomUUID()}/count`,

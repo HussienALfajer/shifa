@@ -2,7 +2,7 @@
 // the device saw and settled with what is really there at sync. In every case the drawer's cash and
 // the change given stay as they were, and the receipt balances: tenders − change = applied + credit
 // gained. No database: the upload itself is test/offline/billing-credit.test.ts.
-import { computePayment, type Currency, type RateTable } from '@shifa/money';
+import { type Currency, computePayment, type RateTable } from '@shifa/money';
 import { describe, expect, it } from 'vitest';
 import { atRealDue, withRealCredit } from '../../src/modules/billing/payments-offline.ts';
 

@@ -13,8 +13,8 @@ import {
   NEW_PHONE,
   WALKER_ID,
   WALKER_NAME,
-  walkInApi,
   type WalkInBench,
+  walkInApi,
 } from './a05w-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';

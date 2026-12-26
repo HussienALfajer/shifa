@@ -10,6 +10,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { type SQL, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dayPlus } from '../billing/credit-support.ts';
+import { commandOf } from '../billing/invoices-support.ts';
 import {
   issuedFor,
   type PaymentWorld,
@@ -107,7 +108,7 @@ beforeAll(async () => {
   const spent = await post(
     app,
     `/billing/sessions/${w.session.id}/expenses`,
-    { currency: 'SYP', amount: '1000', categoryId: category?.id },
+    { ...commandOf(w), currency: 'SYP', amount: '1000', categoryId: category?.id },
     w.desk.cookie,
   );
   const expenseId = spent.json<{ movement: { id: string } }>().movement.id;
