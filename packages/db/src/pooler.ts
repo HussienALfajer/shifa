@@ -71,15 +71,16 @@ const IDLE_LIMIT = `select setting::bigint > 0 as set from pg_settings
 
 /** Throws a PoolerSettingsError naming every setting that is not as ADR-0030 requires. */
 export async function assertPoolerSettings({ consoleUrl, databaseUrls }: PoolerCheck) {
+  // Before the console: it lists what a `*` entry gives a database only once a client came for it.
+  const limited = await Promise.all(
+    databaseUrls.map((url) => ask(url, async (query) => (await query(IDLE_LIMIT))[0]?.['set'])),
+  );
   const wrong = await ask(consoleUrl, async (show) =>
     wrongSettings(
       await show('SHOW CONFIG'),
       await show('SHOW DATABASES'),
       await show('SHOW USERS'),
     ),
-  );
-  const limited = await Promise.all(
-    databaseUrls.map((url) => ask(url, async (query) => (await query(IDLE_LIMIT))[0]?.['set'])),
   );
   if (limited.some((set) => set !== true)) {
     wrong.push('idle_in_transaction_session_timeout must be set on the database');

@@ -25,6 +25,10 @@
 		?X-Content-Type-Options nosniff
 		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 	}
+	# The matchers read the path decoded and cleaned, the API gets it as it was sent. No address of
+	# the API holds a dot segment, or an encoded dot or slash: those would read as two paths.
+	@disguised vars_regexp {http.request.orig_uri} (?i)^[^?]*(?:%2e|%2f|%5c|/\.\.?(?:[/?]|$))
+	respond @disguised 404
 	reverse_proxy {$EDGE_API}
 }
 

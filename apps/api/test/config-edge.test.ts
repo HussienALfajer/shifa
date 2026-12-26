@@ -5,7 +5,8 @@ import { loadTrustedProxies } from '../src/config/edge.ts';
 import { ConfigError, loadConfig } from '../src/config/env.ts';
 import { loadPoolerConfig } from '../src/config/pooler.ts';
 
-const DEPLOYED = ['staging', 'production', 'prod', ' Production '];
+// A name nobody foresaw is a deployment too: the rules fail closed.
+const DEPLOYED = ['staging', 'production', 'prod', ' Production ', 'live', 'pilot-1'];
 const at = (user: string, place = 'pooler.internal:6432', database = 'shifa') =>
   `postgres://${user}:synthetic-secret@${place}/${database}`;
 const DATABASES = {

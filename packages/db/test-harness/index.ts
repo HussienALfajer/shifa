@@ -308,8 +308,8 @@ export async function rawPoolerConsole(text: string): Promise<string | undefined
 }
 
 export interface OwnPooler {
-  /** Guarded URL of `role` on POOLING_DATABASE through this PgBouncer. */
-  url(role: HarnessRole): string;
+  /** Guarded URL of `role` through this PgBouncer, on POOLING_DATABASE unless `database` says. */
+  url(role: HarnessRole, database?: string): string;
   /** Guarded URL of its read-only console. */
   consoleUrl: string;
   reload(options: PoolerOptions): Promise<void>;
@@ -325,7 +325,8 @@ export async function startOwnPooler(options: PoolerOptions): Promise<OwnPooler>
   // In the place of the reset variant, so that the guard admits its address like theirs.
   const own = { ...info(), resetPooler: started.address };
   return {
-    url: (role) => urlFor(own, role, POOLING_DATABASE, { via: 'reset-pooler' }),
+    url: (role, database = POOLING_DATABASE) =>
+      urlFor(own, role, database, { via: 'reset-pooler' }),
     consoleUrl: poolerStatsUrl(own, 'reset-pooler'),
     reload: (next) => started.reload(next),
   };

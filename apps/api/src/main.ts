@@ -177,6 +177,13 @@ async function main(): Promise<void> {
   });
   state.server = app.getHttpServer();
   if (config.testRoutes) logger.warn('NODE_ENV=test: test-only routes are registered');
+  // Said aloud, because a deployment without DEPLOYMENT_ENVIRONMENT starts like this too.
+  if (config.trustedProxies.length === 0 || config.pooler === undefined) {
+    logger.warn(
+      { proxies: config.trustedProxies.length, poolerChecked: config.pooler !== undefined },
+      'not set up as a deployment (docs/process/edge.md)',
+    );
+  }
   app.enableShutdownHooks([...SIGNALS], { useProcessExit: true });
   for (const signal of SIGNALS) {
     process.once(signal, () => {

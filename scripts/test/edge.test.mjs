@@ -192,7 +192,7 @@ describe('the edge', { skip }, () => {
     assert.equal(await reached('/api/api/x'), '/api/x');
     assert.equal(await reached('/api'), '/');
     assert.equal(await reached('/api/'), '/');
-    assert.equal(await reached('/api/files/a%2Fb'), '/files/a%2Fb');
+    assert.equal(await reached('/api/files/a%20b?at=%2F..%2Fc'), '/files/a%20b?at=%2F..%2Fc');
     for (const path of ['/apix', '/apix/auth/session', '/API/auth/session', '/x/api/auth']) {
       const answer = await ask(CLINIC, path);
       assert.equal(answer.seen, undefined, path);
@@ -222,6 +222,21 @@ describe('the edge', { skip }, () => {
         const answer = await ask(host, at);
         assert.equal(answer.status, 404, `${host}${at}`);
         assert.equal(answer.seen, undefined, `${host}${at}`);
+      }
+    }
+    // Cleaned, these are another path; sent on as they are, the API would read a webhook in them.
+    for (const path of [
+      '/webhooks/whatsapp/%2e%2e%2f%2e%2e',
+      '/webhooks/whatsapp/..%2f..%2fzz',
+      '/webhooks/whatsapp/platform%2f..%2f..%2f..%2fzz',
+      '/%77ebhooks/whatsapp/..%5C..',
+      '/webhooks/whatsapp/../../zz',
+    ]) {
+      for (const [host, at] of [
+        [CLINIC, `/api${path}`],
+        [APP, path],
+      ]) {
+        assert.equal((await ask(host, at, {}, Buffer.from('{}'))).seen, undefined, `${host}${at}`);
       }
     }
     // A patient's own answers are another route that ends in the same word.

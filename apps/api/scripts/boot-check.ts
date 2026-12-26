@@ -8,8 +8,8 @@
 //      and log lines arrive over OTLP/HTTP), and once with SENTRY_DSN on a stub GlitchTip and
 //      NODE_ENV=test (GET /_test/fail sends one scrubbed error event),
 //   3. runs it again with the owner's URL and expects a non-zero exit (createDb refuses owners),
-//   4. runs it as a production deployment behind PgBouncer: ready with ADR-0030's settings, refused
-//      without them,
+//   4. runs it as a production deployment behind PgBouncer: ready with ADR-0030's settings, counting
+//      two visitors of a trusted proxy apart; refused without those settings,
 //   5. checks that no database password or identity secret ever appeared in the app's output.
 // Every start also gets the identity keys (A-01-02): shifa_auth and shifa_platform URLs from the
 // harness and throwaway secrets.
@@ -32,6 +32,8 @@ import {
   withTimeout,
 } from './api-process.ts';
 
+/** Above the public queue page's misses for one address (public-limit.ts). */
+const MAX_MISSES = 40;
 const EXPORT_WARNING = 'telemetry export failed';
 /** The exporters retry with backoff before reporting a failure: wait up to this long for it. */
 const COLLECTOR_DOWN_WAIT_MS = 30_000;
@@ -226,6 +228,30 @@ async function checkAppRole(url: string, telemetry: 'off' | 'collector down'): P
 }
 
 /**
+ * API_TRUSTED_PROXIES reaches the running API: this script stands where the edge does. One visitor
+ * uses up the misses of the public queue page, and another is still answered.
+ */
+async function checkVisitors(port: number): Promise<void> {
+  const miss = async (visitor: string) => {
+    const res = await fetch(`http://127.0.0.1:${String(port)}/public/queue/no-such-ticket`, {
+      headers: { 'x-forwarded-for': visitor },
+    });
+    return res.status;
+  };
+  let first = 0;
+  for (let tries = 0; tries < MAX_MISSES && first !== 429; tries += 1) {
+    first = await miss('203.0.113.7');
+  }
+  const second = await miss('198.51.100.9');
+  if (first !== 429 || second !== 404) {
+    throw new BootCheckError(
+      `visitors behind the proxy are not told apart: ${String(first)}, then ${String(second)}`,
+    );
+  }
+  say('production: two visitors behind the proxy counted apart');
+}
+
+/**
  * As deployed (ADR-0030, docs/process/edge.md): with DEPLOYMENT_ENVIRONMENT=production the built API
  * starts through a PgBouncer set up as ADR-0030 says, and through one that does not reset every
  * transaction it refuses, saying which setting is wrong.
@@ -256,6 +282,7 @@ async function checkBehindPooler(harness: HarnessContainer): Promise<string> {
   try {
     await waitReady(port, app);
     say('production: ready behind PgBouncer');
+    await checkVisitors(port);
     app.child.kill('SIGTERM');
     await withTimeout(app.exited, EXIT_TIMEOUT_MS, 'no exit after SIGTERM');
     const { code } = await withTimeout(

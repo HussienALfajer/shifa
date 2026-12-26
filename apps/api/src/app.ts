@@ -88,7 +88,7 @@ export async function createApp({
   bookingWebUrl,
   whatsapp,
   patientApp,
-  trustedProxies = [],
+  trustedProxies,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -114,7 +114,7 @@ export async function createApp({
   /** The patient app's versions, where it is and when it went live (A-11b-04). */
   patientApp?: PatientAppConfig | undefined;
   /** Addresses and ranges of the reverse proxy and booking-web (docs/process/edge.md). */
-  trustedProxies?: readonly string[] | undefined;
+  trustedProxies: readonly string[];
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {

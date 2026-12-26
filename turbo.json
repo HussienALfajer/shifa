@@ -45,6 +45,7 @@
         "DOCKER_TLS_VERIFY",
         "TESTCONTAINERS_*",
         "RYUK_CONTAINER_IMAGE",
+        "PLAYWRIGHT_BROWSERS_PATH",
         "HOME",
         "USERPROFILE"
       ]

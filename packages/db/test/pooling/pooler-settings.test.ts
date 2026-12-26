@@ -38,7 +38,7 @@ const setIdleLimit = (on: boolean) =>
 const check = (consoleUrl = pooler.consoleUrl) =>
   assertPoolerSettings({
     consoleUrl,
-    databaseUrls: (['app', 'auth', 'platform', 'patient'] as const).map(pooler.url),
+    databaseUrls: (['app', 'auth', 'platform', 'patient'] as const).map((role) => pooler.url(role)),
   });
 
 /** The refusal's words, or null when the check passes. */
@@ -101,6 +101,34 @@ describe('assertPoolerSettings()', () => {
   it('refuses a database entry with a mode of its own', async () => {
     await reloaded({ ...RIGHT, wrong: { entry: ' pool_mode=session' } }, /pool_mode of its own/);
     await reloaded(RIGHT, null);
+  });
+
+  it('refuses a user with a mode of its own', async () => {
+    const own = await startOwnPooler({
+      ...RIGHT,
+      wrong: { users: 'shifa_app = pool_mode=session' },
+    });
+    const checked = { consoleUrl: own.consoleUrl, databaseUrls: [own.url('app')] };
+    await expect(assertPoolerSettings(checked)).rejects.toThrow(/pool_mode of its own/);
+  });
+
+  it('refuses an entry that forces a user', async () => {
+    const own = await startOwnPooler({ ...RIGHT, wrong: { entry: forcedUser('auth') } });
+    const checked = { consoleUrl: own.consoleUrl, databaseUrls: [own.url('app')] };
+    await expect(assertPoolerSettings(checked)).rejects.toThrow(/may force a user/);
+  });
+
+  // PgBouncer lists nothing of a `*` entry until a client comes for a database by it.
+  it('refuses what a `*` entry would give, the first time anybody asks', async () => {
+    const other = await ensureWorkerDatabase();
+    for (const [others, says] of [
+      [' pool_mode=session', /pool_mode of its own/],
+      [forcedUser('auth'), /may force a user/],
+    ] as const) {
+      const own = await startOwnPooler({ ...RIGHT, wrong: { others } });
+      const checked = { consoleUrl: own.consoleUrl, databaseUrls: [own.url('app', other)] };
+      await expect(assertPoolerSettings(checked)).rejects.toThrow(says);
+    }
   });
 
   it('never says the address or a password', async () => {

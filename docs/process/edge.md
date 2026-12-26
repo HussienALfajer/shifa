@@ -15,6 +15,7 @@ What stands between the internet and the services of a deployed Shifa. It names 
 | The public site and every name under it | booking-web, which lets through what [public site](public-site.md) lists. |
 | The patient app's address | The API, without a prefix. |
 | `/health*`, `/webhooks*`, `/_test*` of the API, however written | 404, from every address. |
+| An address of the API with a dot segment, or an encoded dot or slash | 404: the edge and the API would read it as two different paths. |
 
 The files under `/assets/` are kept by browsers for a year (their names change with their content), everything else is asked for again.
 
@@ -61,6 +62,7 @@ Every transaction also says which role runs it and on which server connection. A
 ## Settings
 | Name | Where | Value |
 |---|---|---|
+| `DEPLOYMENT_ENVIRONMENT` | API, booking-web | `staging` or `production`. **Everything this page calls required hangs on it:** without it the API takes itself for a development machine, and says at its start "not set up as a deployment". Any name but `development`, `local`, `test` and `ci` counts as a deployment. |
 | `API_TRUSTED_PROXIES` | API | Addresses or ranges of the edge and booking-web, separated by commas. |
 | `PGBOUNCER_STATS_URL` | API | `postgres://<stats login>:<password>@<pgbouncer>:<port>/pgbouncer`. |
 | `EDGE_CLINIC_SITE`, `EDGE_ADMIN_SITE`, `EDGE_APP_SITE` | Edge | The address of clinic web, of admin web, and the one the patient app calls. |

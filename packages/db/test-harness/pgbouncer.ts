@@ -34,10 +34,15 @@ export interface PoolerOptions {
   extraUsers?: readonly (readonly [user: string, secret: string])[];
   /**
    * What a wrong deployment would say, for the start-up check and the reload tests (their own
-   * PgBouncer only): settings written after the right ones, and the end of the pooling database's
-   * entry (` user=…`, ` pool_mode=…`).
+   * PgBouncer only): settings written after the right ones, the end of the pooling database's entry
+   * and of the entry of every other (` user=…`, ` pool_mode=…`), and what is said of one user.
    */
-  wrong?: { settings?: Readonly<Record<string, string>>; entry?: string };
+  wrong?: {
+    settings?: Readonly<Record<string, string>>;
+    entry?: string;
+    others?: string;
+    users?: string;
+  };
 }
 
 /**
@@ -48,7 +53,10 @@ export function pgbouncerIni({ resetAlways = false, wrong = {} }: PoolerOptions 
   const server = `host=${POSTGRES_ALIAS} port=5432`;
   return `[databases]
 ${POOLING_DATABASE} = ${server} dbname=${POOLING_DATABASE} pool_size=1${wrong.entry ?? ''}
-* = ${server}
+* = ${server}${wrong.others ?? ''}
+
+[users]
+${wrong.users ?? ''}
 
 [pgbouncer]
 listen_addr = 0.0.0.0

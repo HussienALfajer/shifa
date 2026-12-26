@@ -101,11 +101,11 @@ const KNOWN_KEYS = new Set([
  */
 const NODE_ENV = 'NODE_ENV';
 
-/** DEPLOYMENT_ENVIRONMENT values of real deployments. */
-const DEPLOYED: ReadonlySet<string> = new Set(['staging', 'production', 'prod']);
+/** DEPLOYMENT_ENVIRONMENT values of no deployment; with any other (`live`), all of its rules hold. */
+const NOT_DEPLOYED: ReadonlySet<string> = new Set(['', 'development', 'local', 'test', 'ci']);
 
 export const isDeployed = (env: Readonly<Record<string, string | undefined>>): boolean =>
-  DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
+  !NOT_DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
 
 export const httpUrl = (value: string, check: (url: URL) => boolean = () => true) => {
   try {
@@ -270,14 +270,14 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const testRoutes = env[NODE_ENV] === 'test';
   // The test-only routes (a public failing route) must never reach a deployed environment.
-  if (testRoutes && DEPLOYED.has(parsed.data.DEPLOYMENT_ENVIRONMENT)) {
+  if (testRoutes && isDeployed(env)) {
     throw new ConfigError(
       'NODE_ENV=test is refused with DEPLOYMENT_ENVIRONMENT staging/production',
     );
   }
   // Deployed, a printed poster must lead to the real site over https.
   const bookingWebUrl = parsed.data.BOOKING_WEB_URL;
-  if (DEPLOYED.has(parsed.data.DEPLOYMENT_ENVIRONMENT) && !bookingWebUrl?.startsWith('https://')) {
+  if (isDeployed(env) && !bookingWebUrl?.startsWith('https://')) {
     throw new ConfigError('missing or invalid configuration: BOOKING_WEB_URL');
   }
   return {
