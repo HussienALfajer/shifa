@@ -14,6 +14,8 @@ enum OfflineConflictCode {
   outsideArrivalWindow('outside_arrival_window'),
   @JsonValue('invalid_transition')
   invalidTransition('invalid_transition'),
+  @JsonValue('visit_written')
+  visitWritten('visit_written'),
   @JsonValue('already_called')
   alreadyCalled('already_called'),
   @JsonValue('nobody_waiting')

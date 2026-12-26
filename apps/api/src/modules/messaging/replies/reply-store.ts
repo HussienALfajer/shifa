@@ -12,7 +12,7 @@ import {
   type NoticeKindKey,
   type Tx,
 } from '@shifa/db';
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lte } from 'drizzle-orm';
 import { ApiError } from '../../../platform/errors.ts';
 import { signal } from '../../realtime/index.ts';
 import { memberOfUser } from '../../scheduling/index.ts';
@@ -87,6 +87,8 @@ export async function closeReplies(
     handledBy: string | null;
     now: Date;
     kinds?: readonly MessageReplyKind[];
+    /** Only those written by then. */
+    until?: Date;
   },
 ): Promise<void> {
   const closed = await tx
@@ -97,6 +99,7 @@ export async function closeReplies(
         eq(messageReply.appointmentId, of.appointmentId),
         isNull(messageReply.outcome),
         of.kinds === undefined ? undefined : inArray(messageReply.kind, [...of.kinds]),
+        of.until === undefined ? undefined : lte(messageReply.at, of.until),
       ),
     )
     .returning({ branchId: messageReply.branchId });
@@ -104,8 +107,8 @@ export async function closeReplies(
 }
 
 /**
- * The appointment changed by a member (`userId`) or by the system: nothing is left to decide. The
- * caller holds the appointment's row.
+ * The appointment changed by a member (`userId`) or by the system: nothing is left to decide, of
+ * what the patient wrote before `until`. The caller holds the appointment's row.
  */
 export async function settleReplies(
   tx: Tx,
@@ -115,6 +118,7 @@ export async function settleReplies(
     outcome: MessageReplyOutcome;
     userId: string | null;
     now: Date;
+    until?: Date;
   },
 ): Promise<void> {
   const { userId, ...rest } = of;

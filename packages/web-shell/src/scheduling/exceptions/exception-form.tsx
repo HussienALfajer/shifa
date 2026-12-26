@@ -146,6 +146,8 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
   const extra = draft.kind === 'extra';
   const closure = draft.kind === 'closure';
   const timed = extra || (leave && draft.span === 'part');
+  // Its past days say who was absent on them, so the server refuses another first day.
+  const started = editing !== null && editing.from < ctx.today;
   const err = (f: DraftField) => {
     const reason = fields.get(f);
     if (!reason) return undefined;
@@ -226,6 +228,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 label={text('span')}
                 orientation="horizontal"
                 value={draft.span}
+                disabled={started}
                 onValueChange={(v) => {
                   change({
                     span: v === 'part' ? 'part' : 'days',
@@ -252,7 +255,8 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 label={timed ? text('day') : text('fromDate')}
                 min={ctx.today}
                 value={draft.from}
-                disabled={draft.emergency}
+                disabled={draft.emergency || started}
+                hint={started ? text(closure ? 'startedHintClosure' : 'startedHint') : undefined}
                 error={err('from')}
                 onValueChange={(v) => {
                   if (v !== null) change({ from: v, to: draft.to < v ? v : draft.to });
@@ -262,7 +266,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 <DatePicker
                   label={text('toDate')}
                   hint={text('toDateHint')}
-                  min={draft.from}
+                  min={draft.from < ctx.today ? ctx.today : draft.from}
                   value={draft.to}
                   error={err('to')}
                   onValueChange={(v) => {
@@ -369,6 +373,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
               waiting={problems.size > 0 || preview.isPending}
               impact={impact}
               extra={extra}
+              editing={editing !== null}
               timeZone={ctx.timeZone}
             />
           </section>

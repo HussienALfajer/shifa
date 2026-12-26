@@ -11,6 +11,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { activeMember, type Clinic, get, type TeamWorld, teamWorld } from '../team/support.ts';
+import { archiveField, editField } from './fields-support.ts';
 import { merged, previewed } from './merge-support.ts';
 import {
   archive,
@@ -167,6 +168,53 @@ describe('the merge (criteria 4, 8, 34)', () => {
     expect(valueOf(result, employer.key)).toBe('معمل');
     expect(await storedValues(other.id)).toEqual([]);
     expect(await storedValues(keep.id)).toHaveLength(2);
+  });
+
+  it('the preview names every clinic field whose value the merge deletes, with both values', async () => {
+    const insurer = await fieldOf(world.app, owner, 'text', { sensitive: true });
+    const alike = await fieldOf(world.app, owner, 'text');
+    const { keep, other } = await pair(
+      { fields: { [insurer.key]: 'الأولى', [alike.key]: 'نفسها' } },
+      { fields: { [insurer.key]: 'الثانية', [alike.key]: 'نفسها' } },
+    );
+    const preview = await previewed(world, owner, keep.id, other.id);
+    expect(preview.fieldsDropped).toMatchObject([
+      {
+        keep: { key: insurer.key, label: insurer.label, value: 'الأولى' },
+        other: { key: insurer.key, value: 'الثانية' },
+      },
+    ]);
+    expect(preview.fieldsDroppedHidden).toBe(0);
+    // The values were read, a sensitive one among them (criterion 18).
+    const reads = (await patientAudit(clinic)).filter(
+      (r) => r.event === 'patient.chart_viewed' && r.targetId === other.id,
+    );
+    expect(reads.at(-1)?.data).toMatchObject({ sensitiveIncluded: true });
+    // The other way round, the other value is the one that goes.
+    const swapped = await previewed(world, owner, keep.id, other.id, other.id);
+    expect(swapped.fieldsDropped).toMatchObject([
+      { keep: { value: 'الثانية' }, other: { value: 'الأولى' } },
+    ]);
+  });
+
+  it('counts, without naming them, the values of fields the member may not see', async () => {
+    const hidden = await fieldOf(world.app, owner, 'text');
+    const retired = await fieldOf(world.app, owner, 'text');
+    const { keep, other } = await pair(
+      { fields: { [hidden.key]: 'أ', [retired.key]: 'ب' } },
+      { fields: { [hidden.key]: 'ج', [retired.key]: 'د' } },
+    );
+    expect((await archiveField(world.app, owner, retired.key)).statusCode).toBe(200);
+    const narrowed = await editField(world.app, owner, hidden.key, {
+      expectedUpdatedAt: hidden.updatedAt,
+      viewRoles: ['receptionist'],
+      editRoles: ['receptionist'],
+    });
+    expect(narrowed.statusCode, narrowed.body).toBe(200);
+    const preview = await previewed(world, owner, keep.id, other.id);
+    expect(preview.fieldsDropped).toEqual([]);
+    expect(preview.fieldsDroppedHidden).toBe(2);
+    expect(JSON.stringify(preview)).not.toContain(hidden.key);
   });
 
   it('joins the treating doctors without duplicates', async () => {

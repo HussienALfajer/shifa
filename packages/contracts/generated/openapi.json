@@ -10030,6 +10030,11 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
+          },
+          "pressedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
           }
         },
         "required": [
@@ -13521,6 +13526,7 @@
           "invalid_transition",
           "not_today",
           "outside_arrival_window",
+          "visit_written",
           "device_mismatch",
           "device_required",
           "label_taken",
@@ -18623,6 +18629,21 @@
         ],
         "type": "object"
       },
+      "MergeDroppedField": {
+        "properties": {
+          "keep": {
+            "$ref": "#/components/schemas/PatientChartField"
+          },
+          "other": {
+            "$ref": "#/components/schemas/PatientChartField"
+          }
+        },
+        "required": [
+          "keep",
+          "other"
+        ],
+        "type": "object"
+      },
       "MergeField": {
         "enum": [
           "givenName",
@@ -20967,6 +20988,9 @@
           "overbooked": {
             "type": "boolean"
           },
+          "past": {
+            "type": "boolean"
+          },
           "patient": {
             "$ref": "#/components/schemas/NeedsMovingPatient"
           },
@@ -21040,6 +21064,7 @@
           "cause",
           "causeDetail",
           "causeAt",
+          "past",
           "nearest"
         ],
         "type": "object"
@@ -21833,6 +21858,10 @@
               }
             ]
           },
+          "arrived": {
+            "const": true,
+            "type": "boolean"
+          },
           "branchId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -22171,6 +22200,7 @@
           "not_today",
           "outside_arrival_window",
           "invalid_transition",
+          "visit_written",
           "already_called",
           "nobody_waiting",
           "nobody_in_room",
@@ -22277,15 +22307,11 @@
       },
       "OfflineDoctorDay": {
         "properties": {
-          "card": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/QueueCard"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/QueueCard"
+            },
+            "type": "array"
           },
           "counters": {
             "items": {
@@ -22295,7 +22321,7 @@
           }
         },
         "required": [
-          "card",
+          "cards",
           "counters"
         ],
         "type": "object"
@@ -26344,6 +26370,17 @@
           "familyPhone": {
             "type": "string"
           },
+          "fieldsDropped": {
+            "items": {
+              "$ref": "#/components/schemas/MergeDroppedField"
+            },
+            "type": "array"
+          },
+          "fieldsDroppedHidden": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "fieldsFilled": {
             "items": {
               "$ref": "#/components/schemas/MergeFilledField"
@@ -26368,6 +26405,8 @@
           "differences",
           "sameCount",
           "fieldsFilled",
+          "fieldsDropped",
+          "fieldsDroppedHidden",
           "doctorsJoined",
           "familyPhone",
           "clinicalCounts",
@@ -45065,6 +45104,15 @@
             },
             "maxItems": 20,
             "type": "array"
+          },
+          "treatingDoctorsBefore": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
           }
         },
         "required": [
@@ -49780,7 +49828,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Mark a booked or confirmed appointment of today as a no-show",
+        "summary": "Mark a booked, confirmed or waiting appointment of today as a no-show",
         "x-permission": "queue.manage"
       }
     },

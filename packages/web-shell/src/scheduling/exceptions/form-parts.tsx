@@ -11,11 +11,14 @@ export function ImpactNote({
   waiting,
   impact,
   extra,
+  editing,
   timeZone,
 }: {
   waiting: boolean;
   impact: ExceptionPreview | undefined;
   extra: boolean;
+  /** The count is of what the edit adds; those the item already touches are listed elsewhere. */
+  editing: boolean;
   timeZone: string;
 }) {
   const text = useSchedulingText();
@@ -23,7 +26,11 @@ export function ImpactNote({
   if (!impact) return <Callout tone="warning">{text('impactFailed')}</Callout>;
   if (impact.affectedCount === 0) {
     return (
-      <Callout tone="success" icon="check-circle" title={text('impactNone')}>
+      <Callout
+        tone="success"
+        icon="check-circle"
+        title={text(editing ? 'impactNoneEdit' : 'impactNone')}
+      >
         {extra ? text('impactExtra') : text('impactNoneText')}
       </Callout>
     );

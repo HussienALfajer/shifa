@@ -127,7 +127,10 @@ export const OfflineSnapshot = z
     now: Stamp,
     /** The device bound to the session (`POST /devices`), null before one is registered. */
     deviceId: z.uuid().nullable(),
-    /** The card of each doctor reached, as `GET /queue/today` answers them. */
+    /**
+     * The card of every shift of today of each doctor reached, a doctor's in order (`GET
+     * /queue/today` answers one a doctor): the device shows the shift of its own clock.
+     */
     cards: z.array(QueueCard),
     appointments: z.array(OfflineAppointment),
     patients: z.array(OfflinePatient),
@@ -155,15 +158,15 @@ export const OfflineSnapshotQuery = z
 export const OfflineChangeOp = z.enum(['upsert', 'delete']).meta({ id: 'OfflineChangeOp' });
 export type OfflineChangeOp = z.infer<typeof OfflineChangeOp>;
 
-/** A doctor's part of the snapshot: their card (null: none today) and their occurrences' counters. */
+/** A doctor's part of the snapshot: the cards and the counters of their shifts of today. */
 export const OfflineDoctorDay = z
-  .object({ card: QueueCard.nullable(), counters: z.array(OfflineCounter) })
+  .object({ cards: z.array(QueueCard), counters: z.array(OfflineCounter) })
   .meta({ id: 'OfflineDoctorDay' });
 export type OfflineDoctorDay = z.infer<typeof OfflineDoctorDay>;
 
 /*
  * One changed entity: `upsert` with `data` as a fresh snapshot shows it, or `delete` (`data`
- * null). `doctor` (id: the member) replaces the doctor's card and counters; `appointment` and
+ * null). `doctor` (id: the member) replaces the doctor's cards and counters; `appointment` and
  * `patient` (id: theirs) replace or remove the row.
  */
 export const OfflineDoctorChange = z

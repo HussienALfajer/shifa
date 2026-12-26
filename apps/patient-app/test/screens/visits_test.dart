@@ -136,6 +136,22 @@ void main() {
       expect(find.textContaining('راجع وقته ثم أكّد'), findsOneWidget);
       expect(find.text('أكّد الحضور'), findsOneWidget);
     });
+
+    testWidgets('without a connection says later when it was pressed', (
+      tester,
+    ) async {
+      final app = visitsApp();
+      app.api.answers['POST $salmaPath/confirm'] = refused('stale');
+      await app.pump(tester, at: Routes.appointment(salmaNext));
+      await line(tester, app, on: false);
+      final pressed = app.disk.clock.now();
+      await press(tester, 'أكّد الحضور');
+      app.disk.clock.advanceBy(const Duration(hours: 3));
+      await line(tester, app, on: true);
+      final sent = app.api.sent('POST', '$salmaPath/confirm')['pressedAt'];
+      expect(DateTime.parse(sent! as String).isUtc, isTrue);
+      expect(DateTime.parse(sent as String), pressed.toUtc());
+    });
   });
 
   group('cancelling', () {

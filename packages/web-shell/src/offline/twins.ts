@@ -61,7 +61,14 @@ export function makeTwins(db: OfflineDb, local: LocalDay) {
     }),
     reopen: (card: Card, id: string) => entryTwin('reopen', card, id),
     back: (card: Card, id: string) => entryTwin('back_to_waiting', card, id),
-    noShow: (card: Card, id: string) => entryTwin('no_show', card, id),
+    /** `arrived`: the patient shown waiting has left (the server refuses it otherwise). */
+    noShow: (card: Card, id: string) =>
+      entryTwin(
+        'no_show',
+        card,
+        id,
+        entryIn(card, id)?.status === 'waiting' ? { arrived: true } : {},
+      ),
     emergency: (card: Card, id: string, reason: Schemas['EmergencyReason']) =>
       entryTwin('emergency', card, id, { reason }),
     move: (card: Card, id: string, to: Schemas['QueueMoveTo']) =>
@@ -82,10 +89,15 @@ export function makeTwins(db: OfflineDb, local: LocalDay) {
       view: { number: null },
     }),
     /** «حضر» (or the undo of a no-show) with the number and token minted for its ticket. */
-    arrive: (card: Card, id: string) => async (): Promise<Twin> => {
+    arrive: (pressed: Card, id: string) => async (): Promise<Twin> => {
+      // From the search the patient may be of the doctor's other shift: its own queue numbers it.
+      const queueId = local.entries.get(id)?.queueId;
+      const card = local.cards.find((c) => c.queueId === queueId) ?? pressed;
       const entry = entryIn(card, id) ?? local.entries.get(id)?.entry;
+      // Marked a no-show while waiting: undone, the ticket in the patient's hand holds.
+      const holds = Boolean(entry?.arrivedAt) && entry?.ticketNumber !== null;
       const minted =
-        card.occurrence.mode === 'slot' ? await mintTicket(db, card.queueId) : undefined;
+        card.occurrence.mode === 'slot' && !holds ? await mintTicket(db, card.queueId) : undefined;
       return {
         type: entry?.status === 'no_show' ? 'undo_no_show' : 'arrive',
         payload: {

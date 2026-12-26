@@ -380,6 +380,9 @@ describe('the allergy check of the device', () => {
   it('says what it could not compare, as the server does', () => {
     const check = deviceCheck(allergic('بنسلين'), summary);
     expect(check(freeLine('شراب محلي'))).toMatchObject({ state: 'unchecked', cause: 'free_text' });
+    // One known name does not hide the word beside it (audit PAT-01).
+    const partly = deviceCheck(allergic('بنسلين وزعتر بري'), summary);
+    expect(partly(drugLine(PARACETAMOL)).cause).toBe('unknown_agent');
     const hidden = deviceCheck(allergic('بنسلين'), { ...summary, namesOnly: true });
     expect(hidden(drugLine(PARACETAMOL)).cause).toBe('list_hidden');
     const unrecorded = deviceCheck([], { ...summary, allergyState: 'not_recorded' });

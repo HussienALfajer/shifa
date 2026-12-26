@@ -195,8 +195,9 @@ describe('with other parts of the platform', () => {
     expect((await sessionRow(id))?.patientId).toBe(keep);
     await sent(app, doctor.cookie, id, photo.bytes);
     expect((await commitOf(app, doctor.cookie, id)).statusCode).toBe(200);
-    const res = await startOf(app, doctor.cookie, { ...photo, patientId: other });
-    expect([res.statusCode, errorOf(res).code]).toEqual([409, 'patient_merged']);
+    // One that waited on a device and starts after the merge, too (audit PAT-08).
+    const late = await started(app, doctor.cookie, { ...photo, patientId: other });
+    expect((await sessionRow(late))?.patientId).toBe(keep);
   });
 
   it('an upload never waits for a chart a merge holds, so the two cannot block each other', async () => {

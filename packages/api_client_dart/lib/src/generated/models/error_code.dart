@@ -201,6 +201,8 @@ enum ErrorCode {
   notToday('not_today'),
   @JsonValue('outside_arrival_window')
   outsideArrivalWindow('outside_arrival_window'),
+  @JsonValue('visit_written')
+  visitWritten('visit_written'),
   @JsonValue('device_mismatch')
   deviceMismatch('device_mismatch'),
   @JsonValue('device_required')

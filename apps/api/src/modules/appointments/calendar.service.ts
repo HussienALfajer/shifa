@@ -98,7 +98,7 @@ export class CalendarService {
     if (reach === null) return null;
     const me = reach === 'own' ? await memberOfUser(frame.tx, frame.who.scope.userId) : null;
     if (reach === 'own' && me === null) return 0;
-    return (await this.moving.entries(frame.tx, { branchId: frame.branchId, memberId: me })).length;
+    return (await this.moving.listed(frame.tx, { branchId: frame.branchId, memberId: me })).length;
   }
 
   /** The doctors' active appointments of the branch on `dates`, with their cards. */

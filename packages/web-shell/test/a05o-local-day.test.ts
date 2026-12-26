@@ -327,6 +327,32 @@ describe('the other moves offline', () => {
     expect(c.counts.noShow).toBe(2);
   });
 
+  it('a patient who left while waiting goes to the exits, and the undo gives the place back', () => {
+    const gone = queued('no_show', { appointmentId: E_FIRST, arrived: true });
+    const day = localDay(stored(), [gone], NOW);
+    const c = card(day);
+    expect(waitingIds(c)).toEqual([E_SECOND]);
+    expect(c.counts).toMatchObject({ waiting: 1, noShow: 2 });
+    // Who has not arrived is counted as before.
+    expect(c.notArrivedCount).toBe(card(localDay(stored(), [], NOW)).notArrivedCount);
+    const was = must(
+      card(localDay(stored(), [], NOW)).waiting.find((e) => e.appointmentId === E_FIRST),
+      'first',
+    );
+    const undone = card(
+      localDay(stored(), [gone, queued('undo_no_show', { appointmentId: E_FIRST })], NOW),
+    );
+    expect(waitingIds(undone)).toEqual([E_FIRST, E_SECOND]);
+    expect(undone.waiting[0]).toMatchObject({
+      ticketNumber: was.ticketNumber,
+      arrivedAt: was.arrivedAt,
+      noShowBy: null,
+    });
+    // Without the word that they were waiting, the server refuses it: so does the device.
+    const unknown = localDay(stored(), [queued('no_show', { appointmentId: E_FIRST })], NOW);
+    expect(waitingIds(card(unknown))).toContain(E_FIRST);
+  });
+
   it('a delay is drawn and shifts the expected times by its minutes', () => {
     const base = stored();
     base.cards = [{ ...must(base.cards[0], 'card'), delay: null }, must(base.cards[1], 'card')];

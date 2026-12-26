@@ -55,7 +55,7 @@ export interface StoreMeta {
   snapshotAt: number;
   /** The device bound when the snapshot was taken. */
   deviceId: string | null;
-  /** The earliest end of a card's occurrence after the snapshot: a fresh one is due then. */
+  /** The earliest automatic no-show of a shift after the snapshot: a fresh one is due then. */
   nextSnapshotAt: string | null;
   /** The server's `now` of the last answered pull and when it came (ms): the offline clock. */
   pulledNow: string;
@@ -174,11 +174,14 @@ export async function writeMeta(db: OfflineDb, patch: Partial<StoreMeta>): Promi
   await tx.done;
 }
 
-/** The first end of an occurrence still ahead at the snapshot (the next shift's card is due). */
+/**
+ * The first automatic no-show of a shift still ahead at the snapshot: the server closes the
+ * shift's absences and turns the doctor's card to the next one then (its end + 1 h).
+ */
 function nextEnd(snapshot: OfflineSnapshot): string | null {
   const now = Date.parse(snapshot.now);
   const ends = snapshot.cards
-    .map((c) => c.occurrence.end)
+    .map((c) => c.autoNoShowAt)
     .filter((end) => Date.parse(end) > now)
     .sort();
   return ends[0] ?? null;
@@ -259,7 +262,7 @@ export async function applyChanges(
       if (change.op === 'delete' || change.data === null) await rows.delete(change.id);
       else await rows.put(phoneTail(change.data as StoredPatient));
     } else {
-      // A doctor's card and counters replace the doctor's (the member's id).
+      // A doctor's cards (one a shift) and counters replace the doctor's (the member's id).
       const cards = tx.objectStore('cards');
       for (const card of await cards.getAll()) {
         if (card.doctor.memberId === change.id) await cards.delete(card.queueId);
@@ -269,7 +272,7 @@ export async function applyChanges(
         if (counter.memberId === change.id) await counters.delete(counter.queueId);
       }
       const day = change.op === 'delete' ? null : (change.data as Schemas['OfflineDoctorDay']);
-      if (day?.card) await cards.put(day.card);
+      for (const card of day?.cards ?? []) await cards.put(card);
       for (const counter of day?.counters ?? []) await counters.put(counter);
     }
   }

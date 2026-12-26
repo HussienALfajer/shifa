@@ -32,7 +32,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { clinicRoles } from '../appointments/index.ts';
-import { clinicalChart, holdChart } from '../patients/index.ts';
+import { holdKeptChart } from '../patients/index.ts';
 import { ClinicStorage } from './clinic-storage.ts';
 import { type Inspected, inspect, sniff } from './inspect.ts';
 import { printImage, signingImage } from './print-image.ts';
@@ -136,7 +136,7 @@ export class UploadsService {
       expiresAt: new Date(now.getTime() + FILE_RULES.uploadHours * 3_600_000),
     };
     await this.tenants.run(scope, async (tx) => {
-      if (patientId) await openChart(tx, scope, principal, patientId);
+      const chartId = patientId && (await openChart(tx, scope, principal, patientId));
       await lockStarts(tx, scope.tenantId);
       const wait = await startsBlocked(tx, scope.userId, size, now);
       if (wait !== null) {
@@ -144,10 +144,10 @@ export class UploadsService {
         error.retryAfterSeconds = wait;
         throw error;
       }
-      if (patientId && (await attachmentsToday(tx, patientId, now)) >= FILE_RULES.dailyLimit) {
+      if (chartId && (await attachmentsToday(tx, chartId, now)) >= FILE_RULES.dailyLimit) {
         throw refuse(429, 'attachments_daily_limit', { dailyLimit: FILE_RULES.dailyLimit });
       }
-      await insertUpload(tx, row);
+      await insertUpload(tx, { ...row, patientId: chartId });
     });
     this.cleaner.nudge(scope);
     return uploadView(row);
@@ -346,18 +346,17 @@ async function reencoded(bytes: Buffer, { thumbnail }: Inspected): Promise<Kept 
   return image && { ...image, mime: 'image/png', pages: null, thumbnail };
 }
 
-/** The chart an attachment is for: one the member sees, neither archived nor merged. */
+/** The chart an attachment is for: one the member sees, or the one it was merged into; not archived. */
 async function openChart(
   tx: Tx,
   scope: RequestScope,
   principal: Principal,
   id: string,
-): Promise<void> {
-  await holdChart(tx, id);
-  const chart = await clinicalChart(tx, scope, clinicRoles(principal), id);
+): Promise<string> {
+  const chart = await holdKeptChart(tx, scope, clinicRoles(principal), id);
   if (!chart) throw new NotFoundException();
-  if (chart.state === 'merged') throw new ApiError(409, 'patient_merged');
   if (chart.state === 'archived') throw new ApiError(409, 'patient_archived');
+  return chart.id;
 }
 
 const mismatch = (row: UploadRow) => refuse(409, 'offset_mismatch', { offset: row.received });

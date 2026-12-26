@@ -8,17 +8,18 @@
 // from the table of allowed moves (lifecycle.ts), in that order. A reschedule keeps the id: the row
 // is updated in place through the booking's placement, so the exclusion constraints free the old
 // range and check the new one in one statement; a queue move takes the next number of its new
-// occurrence (the old one is never given again). Each change writes one history row and one
-// audit row (codes, ids and instants only).
+// occurrence (the old one is never given again), and another type in its own shift keeps it. Each
+// change writes one history row and one audit row (codes, ids and instants only).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  AppointmentAllowed,
-  AppointmentDetail,
-  CancelAppointmentRequest,
-  CancelledAppointment,
-  ConfirmAppointmentRequest,
-  FreedPlace,
-  RescheduleAppointmentRequest,
+import {
+  type AppointmentAllowed,
+  type AppointmentDetail,
+  type CancelAppointmentRequest,
+  type CancelledAppointment,
+  type ConfirmAppointmentRequest,
+  type FreedPlace,
+  type RescheduleAppointmentRequest,
+  timeOf,
 } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
@@ -104,6 +105,15 @@ function freedBy(row: AppointmentRow, now: Date): FreedPlace | null {
     minutes: Math.round((row.endsAt.getTime() - row.startsAt.getTime()) / 60_000),
   };
 }
+
+/** A queue booking sent back to the doctor and shift it is in already (audit SCH-07). */
+const inOwnShift = (row: AppointmentRow, input: RescheduleAppointmentRequest): boolean =>
+  input.queue !== null &&
+  input.roomId === null &&
+  input.doctorId === row.memberId &&
+  input.queue.date === row.queueDate &&
+  row.queueShiftStart !== null &&
+  input.queue.shiftId === timeOf(row.queueShiftStart);
 
 /** A change once the row is locked and its checks passed: what it writes. */
 type Plan = (tx: Tx, row: AppointmentRow) => Promise<AppointmentRow>;
@@ -285,6 +295,10 @@ export class LifecycleService {
     };
     const write = (into: Tx, placed: Placed) =>
       applyChange(into, scope, row.id, this.#moved(row, input, placed), requestId);
+    // Its own shift again is no move: the number the patient was told stays theirs (criterion 34).
+    if (inOwnShift(row, input)) {
+      return applyChange(tx, scope, row.id, this.#retyped(row, input.typeId), requestId);
+    }
     const moved =
       input.start !== null
         ? await placeSlot(place, new Date(input.start), write)
@@ -322,6 +336,22 @@ export class LifecycleService {
       kind: 'rescheduled',
       event: 'appointment.rescheduled',
       data,
+    };
+  }
+
+  /** Another type in the same queue shift: number, expected time and confirmation stay. */
+  #retyped(row: AppointmentRow, typeId: string): Change {
+    return {
+      set: { typeId },
+      kind: 'rescheduled',
+      event: 'appointment.rescheduled',
+      data: {
+        from: row.startsAt.toISOString(),
+        overbooked: row.overbooked,
+        fromQueueNumber: row.queueNumber,
+        queueNumber: row.queueNumber,
+        ...(typeId === row.typeId ? {} : { typeId }),
+      },
     };
   }
 

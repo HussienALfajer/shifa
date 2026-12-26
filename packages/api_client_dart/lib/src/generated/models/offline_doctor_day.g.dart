@@ -8,13 +8,13 @@ part of 'offline_doctor_day.dart';
 
 OfflineDoctorDay _$OfflineDoctorDayFromJson(Map<String, dynamic> json) =>
     OfflineDoctorDay(
-      card: json['card'] == null
-          ? null
-          : QueueCard.fromJson(json['card'] as Map<String, dynamic>),
+      cards: (json['cards'] as List<dynamic>)
+          .map((e) => QueueCard.fromJson(e as Map<String, dynamic>))
+          .toList(),
       counters: (json['counters'] as List<dynamic>)
           .map((e) => OfflineCounter.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
 
 Map<String, dynamic> _$OfflineDoctorDayToJson(OfflineDoctorDay instance) =>
-    <String, dynamic>{'card': instance.card, 'counters': instance.counters};
+    <String, dynamic>{'cards': instance.cards, 'counters': instance.counters};

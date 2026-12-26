@@ -22,6 +22,7 @@ const _$OfflineConflictCodeEnumMap = {
   OfflineConflictCode.notToday: 'not_today',
   OfflineConflictCode.outsideArrivalWindow: 'outside_arrival_window',
   OfflineConflictCode.invalidTransition: 'invalid_transition',
+  OfflineConflictCode.visitWritten: 'visit_written',
   OfflineConflictCode.alreadyCalled: 'already_called',
   OfflineConflictCode.nobodyWaiting: 'nobody_waiting',
   OfflineConflictCode.nobodyInRoom: 'nobody_in_room',

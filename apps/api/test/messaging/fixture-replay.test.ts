@@ -15,7 +15,7 @@ import {
   scannedNow,
   warningOf,
 } from '../../src/modules/messaging/gateway-events.ts';
-import { isOptIn, isOptOut } from '../../src/modules/messaging/keywords.ts';
+import { answerOf, isOptIn, isOptOut } from '../../src/modules/messaging/keywords.ts';
 import {
   ackPayload,
   cappingBlock,
@@ -54,6 +54,43 @@ const fixtures = readdirSync(DIR)
 
 const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
 const read = (body: unknown): GatewayEvent | null => readEvent(Buffer.from(JSON.stringify(body)));
+
+/** Past linear by this much is not noise, on a busy machine either. */
+const FAR_PAST_LINEAR = 10;
+
+/** The time of one call, the fastest of a few samples of 2 ms or more. */
+function costOf(run: () => unknown): number {
+  let best = Infinity;
+  for (let sample = 0; sample < 5; sample += 1) {
+    const from = performance.now();
+    for (let calls = 1; ; calls += 1) {
+      run();
+      const spent = performance.now() - from;
+      if (spent < 2) continue;
+      best = Math.min(best, spent / calls);
+      break;
+    }
+  }
+  return best;
+}
+
+/**
+ * How far the cost grows past linear between two lengths, against the short one in the same run and
+ * never the clock: 1 is linear. The length doubles, and the first growth far past it is returned.
+ */
+function growthPastLinear(
+  of: (length: number) => () => unknown,
+  shortest: number,
+  longest: number,
+): number {
+  let worst = 0;
+  for (let length = shortest; length < longest && worst <= FAR_PAST_LINEAR; ) {
+    length = Math.min(length * 2, longest);
+    const ratio = costOf(of(length)) / costOf(of(shortest));
+    worst = Math.max(worst, ratio / (length / shortest));
+  }
+  return worst;
+}
 
 /** The fake's payload with the facts of a real one. */
 function twinPayload(real: Body): Payload {
@@ -214,6 +251,16 @@ describe('what a body may not do', () => {
     }
   });
 
+  it('keeps the beginning of a long text, and that is no word', () => {
+    const start = 'إيقاف ';
+    const { payload } = inboundPayload({ from: '1@lid', body: start + '👍'.repeat(30_000) }, 0);
+    const event = read(body('message', payload));
+    const text = event?.kind === 'inbound' ? (event.text ?? '') : '';
+    expect(text.startsWith(start)).toBe(true);
+    expect(text.length).toBe(1_000);
+    expect([isOptOut(text), isOptIn(text), answerOf(text)]).toEqual([false, false, null]);
+  });
+
   it('takes no tick for a message of someone else’s', () => {
     expect(read(body('message.ack', ackPayload('false_1@lid_ABCDEF', 3)))?.kind).toBe('ignored');
   });
@@ -262,6 +309,71 @@ describe('the two words (criterion 16)', () => {
     }
     for (const word of ['إيقاف الموعد', 'لا توقف', 'stopped', '', 'أريد إيقاف الرسائل']) {
       expect(isOptOut(word), word).toBe(false);
+    }
+  });
+
+  // Audit PUB-04 (OD-314): what is written around the word.
+  type Written = (word: string) => string;
+  const marked = (marks: readonly string[]): Written[] =>
+    marks.flatMap((mark) => [(word) => `${word}${mark}`, (word) => `${mark} ${word}`]);
+  const plain: Written[] = [
+    ...marked(['.', '!', '…', '۔']),
+    (word) => `«${word}»`,
+    (word) => `"${word}"`,
+    (word) => `“${word}”.`,
+  ];
+  const doubtful: Written[] = [
+    ...marked(['؟', '?', '،', '❌', '👎🏽', '❤️']),
+    (word) => `*${word}*`,
+    (word) => `(${word}) `,
+    (word) => `~${word}~`,
+  ];
+
+  it('stops at the word with any mark around it, never inside a sentence', () => {
+    for (const write of [...plain, ...doubtful]) {
+      for (const word of ['إيقاف', 'ايقاف', 'stop', 'STOP']) {
+        expect(isOptOut(write(word)), write(word)).toBe(true);
+      }
+      // Neither is read as the other.
+      expect(isOptIn(write('إيقاف')), write('إيقاف')).toBe(false);
+      expect(isOptOut(write('اشتراك')), write('اشتراك')).toBe(false);
+    }
+    for (const said of [
+      'هل «إيقاف» توقف الرسائل؟',
+      'لا أريد إيقاف.',
+      'إيقاف، شكراً',
+      "don't stop!",
+      'stop. sorry',
+      '.',
+      '«»',
+    ]) {
+      expect(isOptOut(said), said).toBe(false);
+    }
+  });
+
+  it('starts again only at the word itself: a question or a cross is no consent', () => {
+    for (const write of plain) {
+      expect(isOptIn(write('اشتراك')), write('اشتراك')).toBe(true);
+    }
+    for (const write of doubtful) {
+      expect(isOptIn(write('اشتراك')), write('اشتراك')).toBe(false);
+    }
+    expect(isOptIn('ما معنى «اشتراك»؟')).toBe(false);
+  });
+
+  // Whoever writes to the clinic's number chooses the text, and one process serves every clinic.
+  it('costs no more for a long message, whatever it is made of', () => {
+    for (const [name, unit] of [
+      ['emoji', '👍'],
+      ['spaces', ' '],
+      ['combining marks', '\u0316\u0301'],
+    ] as const) {
+      const long = (length: number) => `a${unit.repeat(length / unit.length)}a`;
+      const words = (length: number) => {
+        const text = long(length);
+        return () => [isOptOut(text), isOptIn(text), answerOf(text)];
+      };
+      expect(growthPastLinear(words, 1_000, 60_000), name).toBeLessThan(FAR_PAST_LINEAR);
     }
   });
 

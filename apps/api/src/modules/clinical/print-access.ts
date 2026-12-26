@@ -3,6 +3,7 @@
 // it through the chart or among today's papers of their active branch («مرضاي فقط» applies to both). Without
 // the key: 403. With it: 404 for anything else, so a paper's existence is not told. Never support.
 import { NotFoundException } from '@nestjs/common';
+import { DOCUMENT_PRINT_RULES } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -56,6 +57,41 @@ async function amongToday(
   const { start, end } = dayBounds(todayIn(zone, clock), zone);
   if (issuedAt < start || issuedAt >= end) return false;
   return (await seen(tx, who, branchId, [row])).length === 1;
+}
+
+/**
+ * A paper the desk still asks for (criterion 56): of the member's active branch, out without
+ * «ملغاة» and cancelled since `takeBackFrom`, whatever day it was issued. Not a paper to print:
+ * that stays with today's (OD-261).
+ */
+async function toTakeBack(
+  tx: Tx,
+  who: ClinicalWho,
+  clock: Clock,
+  row: DocumentRow,
+  unmarked: boolean,
+): Promise<boolean> {
+  if (!unmarked || who.scope.branchId !== row.branchId || !mayPrintIn(who, row.branchId)) {
+    return false;
+  }
+  if (row.cancelledAt === null || row.cancelledAt < takeBackFrom(clock)) return false;
+  return (await seen(tx, who, row.branchId, [row])).length === 1;
+}
+
+/** Papers cancelled before this are no longer asked for. */
+export const takeBackFrom = (clock: Clock): Date =>
+  new Date(clock.now().getTime() - DOCUMENT_PRINT_RULES.takeBackDays * 24 * 3_600_000);
+
+/** `row` for a member who says its paper is back: one to take back, or one they print. */
+export async function recoverable(
+  tx: Tx,
+  who: ClinicalWho,
+  clock: Clock,
+  row: DocumentRow | undefined,
+  unmarked: boolean,
+): Promise<DocumentRow> {
+  if (row && (await toTakeBack(tx, who, clock, row, unmarked))) return row;
+  return printable(tx, who, clock, row);
 }
 
 /** `row` for a member who prints it; 403 or 404 otherwise. */

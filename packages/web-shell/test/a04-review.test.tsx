@@ -3,6 +3,7 @@
 // support session works in the clinic's first branch and is offered no write; «موعد جديد للمريض»
 // only for a member who books; no WhatsApp or call without a phone.
 import { afterEach, describe, expect, it } from 'vitest';
+import { withOwnNumber } from '../src/appointments/book/model.ts';
 import { must } from './a03-support.ts';
 import { buttonIn, radioNamed, textOf } from './a04-book-support.tsx';
 import { asked, calendarApi, DAY } from './a04-calendar-support.ts';
@@ -21,6 +22,7 @@ import {
   detail,
   PATIENT,
   queueCard,
+  queueTime,
   SLOT_DOCTOR,
 } from './a04-support.ts';
 import { movingItem, needsMoving } from './a04-views.ts';
@@ -28,6 +30,25 @@ import { click, flush } from './render.tsx';
 import { json } from './support.ts';
 
 afterEach(closePage);
+
+describe('audit SCH-07: another type in the same queue shift', () => {
+  it('offers the booking’s own number, though the shift is full, and the next one elsewhere', () => {
+    const [day] = queueTime(30, 30).days;
+    const card = queueCard(5);
+    const own = withOwnNumber(day, card, card.doctor.memberId, 'Asia/Damascus');
+    expect(own?.queues).toMatchObject([
+      { nextNumber: 13, nextExpectedAt: card.queue?.expectedAt, taken: 29, capacity: 30 },
+    ]);
+    for (const [moving, doctorId] of [
+      [null, card.doctor.memberId],
+      [card, SLOT_DOCTOR.memberId],
+      [{ ...card, start: '2026-12-04T14:00:00.000Z' }, card.doctor.memberId],
+      [{ ...card, queue: null }, card.doctor.memberId],
+    ] as const) {
+      expect(withOwnNumber(day, moving, doctorId, 'Asia/Damascus')).toEqual(day);
+    }
+  });
+});
 
 const PAGE = '/appointments/needs-moving';
 const LIST = '/api/scheduling/needs-moving';

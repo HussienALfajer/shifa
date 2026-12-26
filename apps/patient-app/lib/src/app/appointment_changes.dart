@@ -231,6 +231,7 @@ Future<PendingOutcome> _send(Ref ref, Change change, PendingWrite write) async {
         id,
         commandId: write.commandId,
         updatedAt: updatedAt,
+        pressedAt: write.createdAt,
       ),
       Change.cancel => repository.cancel(
         id,

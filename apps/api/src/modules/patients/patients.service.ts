@@ -180,7 +180,13 @@ export class PatientsService {
         const doctors =
           input.treatingDoctorIds === undefined
             ? { added: [], removed: [] }
-            : await setTreatingDoctors(tx, scope, id, input.treatingDoctorIds);
+            : await setTreatingDoctors(
+                tx,
+                scope,
+                id,
+                input.treatingDoctorIds,
+                input.treatingDoctorsBefore,
+              );
         const doctorsChanged = doctors.added.length + doctors.removed.length > 0;
         if (changed.length === 0 && written.length === 0 && !doctorsChanged) {
           return this.#read(tx, scope, current, reader, requestId);

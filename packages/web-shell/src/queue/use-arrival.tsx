@@ -12,6 +12,7 @@ import { type QueueResult, type QueueTicket, queueWrites } from './data.ts';
 import { TicketDialog } from './dialogs.tsx';
 import { type Printing, PrintSheet } from './print-sheet.tsx';
 import { type QueueText, useQueueText } from './text.ts';
+import { visitWrittenWords } from './use-board.ts';
 
 function refusalWords(text: QueueText, result: QueueResult<unknown>): string {
   if (result.kind === 'noAnswer') return text('noAnswer');
@@ -34,7 +35,7 @@ function refusalWords(text: QueueText, result: QueueResult<unknown>): string {
 
 export interface Arrival {
   arrive: (appointmentId: string, name: string) => void;
-  noShow: (appointmentId: string) => Promise<boolean>;
+  noShow: (appointmentId: string, name: string) => Promise<boolean>;
   reopen: (appointmentId: string) => void;
   reprint: (appointmentId: string) => void;
   busy: string | null;
@@ -55,7 +56,11 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
   // A second press while the first is out sends nothing (a double click is one arrival).
   const pending = useRef(new Set<string>());
 
-  async function send<T>(id: string, write: () => Promise<QueueResult<T>>): Promise<T | null> {
+  async function send<T>(
+    id: string,
+    write: () => Promise<QueueResult<T>>,
+    name = '',
+  ): Promise<T | null> {
     if (pending.current.has(id)) return null;
     pending.current.add(id);
     setBusy(id);
@@ -70,7 +75,11 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
     setBusy(null);
     if (result.kind !== 'noAnswer') onDone();
     if (result.kind === 'ok') return result.value;
-    toast.show({ title: refusalWords(text, result), type: 'error' });
+    const words =
+      result.kind === 'refused' && result.code === 'visit_written'
+        ? visitWrittenWords(text, name)
+        : { title: refusalWords(text, result) };
+    toast.show({ ...words, type: 'error' });
     return null;
   }
 
@@ -81,7 +90,7 @@ export function useArrival(timeZone: string, onDone: () => void): Arrival {
         if (answer) setTicket({ name, ticket: answer.ticket });
       });
     },
-    noShow: async (id) => (await send(id, () => writes.noShow(id))) !== null,
+    noShow: async (id, name) => (await send(id, () => writes.noShow(id), name)) !== null,
     reopen: (id) => {
       void send(id, () => writes.reopen(id));
     },

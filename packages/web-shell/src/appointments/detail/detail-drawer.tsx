@@ -20,6 +20,8 @@ export interface AppointmentDrawerProps {
   id: string;
   /** The branch's zone, from the answer that listed the appointment. */
   zone?: string | undefined;
+  /** Its time went by under a leave or a closure: no absence of the patient. */
+  missedByClinic?: boolean | undefined;
   onClose: () => void;
 }
 
@@ -33,6 +35,7 @@ export function AppointmentDrawer({
   branchId,
   id,
   zone = DEFAULT_ZONE,
+  missedByClinic = false,
   onClose,
 }: AppointmentDrawerProps) {
   const text = useAppointmentText();
@@ -90,6 +93,7 @@ export function AppointmentDrawer({
       <DetailBody
         d={detail.data}
         zone={zone}
+        missedByClinic={missedByClinic}
         tenantId={tenantId}
         onReload={() => void detail.refetch()}
         onMove={(d) => {

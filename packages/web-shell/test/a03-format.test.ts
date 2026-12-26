@@ -2,7 +2,9 @@
 // answer"): the age from `birthDate` and the Damascus day (years, or months under 2), the phone in
 // its national form, and a typed search term's shape (criterion 21).
 import { describe, expect, it } from 'vitest';
+import { draftOf, updateBody } from '../src/patients/form/draft.ts';
 import { ageOf, damascusDay, nationalPhone, termProblem } from '../src/patients/format.ts';
+import { chart, ID } from './a03-support.ts';
 
 describe('A-03 client formats', () => {
   it('works out the age in years, or months under 2', () => {
@@ -24,6 +26,17 @@ describe('A-03 client formats', () => {
     expect(nationalPhone('+963210001234')).toBe('021 000 1234');
     expect(nationalPhone('+905320012345')).toBe('+90 532 001 23 45');
     expect(nationalPhone('+12025550100')).toBe('+12025550100');
+  });
+
+  it('sends a changed list of doctors with the one the form was filled from (audit PAT-07)', () => {
+    const held = chart();
+    const draft = draftOf(held);
+    expect(updateBody(draft, held, [], null, false)).toEqual({ expectedUpdatedAt: held.updatedAt });
+    expect(updateBody({ ...draft, doctors: [ID(51)] }, held, [], null, false)).toEqual({
+      expectedUpdatedAt: held.updatedAt,
+      treatingDoctorIds: [ID(51)],
+      treatingDoctorsBefore: [ID(51), ID(52)],
+    });
   });
 
   it('sends a name of two letters, a number from one digit', () => {

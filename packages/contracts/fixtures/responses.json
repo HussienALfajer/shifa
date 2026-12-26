@@ -4623,6 +4623,31 @@
         ],
         "sameCount": 6,
         "fieldsFilled": [{ "key": "cf_1", "label": "طريقة الدفع" }],
+        "fieldsDropped": [
+          {
+            "keep": {
+              "key": "cf_2",
+              "label": "رقم التأمين",
+              "section": "التأمين",
+              "order": 0,
+              "type": "text",
+              "value": "A-11",
+              "sensitive": false,
+              "options": []
+            },
+            "other": {
+              "key": "cf_2",
+              "label": "رقم التأمين",
+              "section": "التأمين",
+              "order": 0,
+              "type": "text",
+              "value": "B-22",
+              "sensitive": false,
+              "options": []
+            }
+          }
+        ],
+        "fieldsDroppedHidden": 1,
         "doctorsJoined": [{ "name": "د. هالة" }],
         "familyPhone": "+963930012345",
         "clinicalCounts": {
@@ -5911,6 +5936,7 @@
             "cause": "doctor_leave",
             "causeDetail": null,
             "causeAt": "2026-11-30T10:00:00.000Z",
+            "past": false,
             "nearest": { "start": "2026-12-10T07:00:00.000Z", "roomId": null }
           }
         ]
@@ -6022,7 +6048,7 @@
             "id": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
             "op": "upsert",
             "data": {
-              "card": null,
+              "cards": [],
               "counters": [
                 {
                   "queueId": "6e7f8091-a2b3-5c4d-8e5f-60718293a4b5",
@@ -7153,6 +7179,16 @@
       "name": "empty drafts deleted",
       "schema": "DeletedVisits",
       "body": { "deleted": 2 }
+    },
+    {
+      "name": "error visit_written",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "visit_written",
+          "message": "The doctor has written in this patient’s visit; they were here"
+        }
+      }
     },
     {
       "name": "error visit_not_signed",

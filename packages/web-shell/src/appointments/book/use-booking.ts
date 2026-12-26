@@ -36,6 +36,7 @@ import {
   presetType,
   slotsOf,
   typesOf,
+  withOwnNumber,
 } from './model.ts';
 
 export const DEFAULT_ZONE = 'Asia/Damascus';
@@ -110,7 +111,7 @@ export function useBooking(props: BookAppointmentProps) {
       : null,
   );
   const zone = free.data?.timeZone ?? DEFAULT_ZONE;
-  const day = dayOf(free.data, date);
+  const day = withOwnNumber(dayOf(free.data, date), moving, doctorId, zone);
   const slots = slotsOf(day, zone, gone);
 
   // A start given by the caller (a pressed band) is picked once it is offered.

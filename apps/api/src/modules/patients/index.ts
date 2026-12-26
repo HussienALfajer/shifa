@@ -42,6 +42,7 @@ export {
   clinicalChart,
   fileNumbersOf,
   holdChart,
+  holdKeptChart,
   leadsToChart,
 } from './clinical-head.ts';
 export { rolesInScope } from './fields/fields.controller.ts';

@@ -1,5 +1,6 @@
 // «أوراق اليوم» and «ورقة وصفة فارغة» (spec A-08 criteria 26, 27, 55, 56; OD-261; slice A-08-04): the
-// papers issued today in the active branch, for members with `clinical.documents.print`. The list
+// papers issued today in the active branch, and those of earlier days still to be taken back, for
+// members with `clinical.documents.print`. The list
 // says who, what kind, which number and when: the content of a document is never read for it, only
 // the name and the file number printed. «مرضاي فقط» narrows it for a doctor, as it does the queue.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -13,7 +14,7 @@ import {
   type TodayState,
 } from '@shifa/contracts';
 import { clinicalDocument, type Tx } from '@shifa/db';
-import { and, desc, eq, gte, lt, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lt, type SQL, sql } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -27,9 +28,12 @@ import { lockDocument, type Printed, printedOf, recoverDocument } from './docume
 import { branchZone, DocumentPictures, logoOn } from './document-paper.ts';
 import { numberOf } from './documents-store.ts';
 import { auditRx, type RxActor } from './prescription-writes.ts';
-import { printable, seen } from './print-access.ts';
+import { recoverable, seen, takeBackFrom } from './print-access.ts';
 import { type ClinicalWho, mayPrintIn, mayWrite } from './visit-access.ts';
 import { heldCommand, keepCommand } from './visit-store.ts';
+
+/** How old a paper asked back may be: it bounds the read, nobody holds an older one to use it. */
+const OLDEST_MS = 365 * 24 * 3_600_000;
 
 /** What the list reads of a document: nothing of what it says. */
 const LISTED = {
@@ -128,13 +132,16 @@ export class TodaysPapersService {
           lt(clinicalDocument.issuedAt, end),
         ),
       );
-      const today = await seen(tx, who, branchId, issued);
+      const papers = await seen(tx, who, branchId, [
+        ...issued,
+        ...(await this.#stillOut(tx, branchId, start)),
+      ]);
       const names = await namesByMember(
         tx,
-        today.map((r) => r.doctorMemberId),
+        papers.map((r) => r.doctorMemberId),
       );
       const matches = matcher(query);
-      const found = today.filter(
+      const found = papers.filter(
         (r) => (doctorId === null || r.doctorMemberId === doctorId) && matches(r),
       );
       const printed = await printedOf(
@@ -161,6 +168,28 @@ export class TodaysPapersService {
     });
   }
 
+  /**
+   * Papers of earlier days that a cancel since left outside (criterion 56; audit PAT-06): printed,
+   * cancelled in the last `takeBackDays` and not said to be back.
+   */
+  async #stillOut(tx: Tx, branchId: string, before: Date): Promise<Listed[]> {
+    const cancelled = await listed(
+      tx,
+      and(
+        eq(clinicalDocument.branchId, branchId),
+        gte(clinicalDocument.issuedAt, new Date(before.getTime() - OLDEST_MS)),
+        lt(clinicalDocument.issuedAt, before),
+        gte(clinicalDocument.cancelledAt, takeBackFrom(this.clock)),
+        isNull(clinicalDocument.recoveredAt),
+      ),
+    );
+    const printed = await printedOf(
+      tx,
+      cancelled.map((r) => r.id),
+    );
+    return cancelled.filter((r) => printed.get(r.id)?.unmarked === true);
+  }
+
   /** «استُردّت»: the paper of a document cancelled after it was printed is back; said once. */
   recovered(
     who: ClinicalWho,
@@ -171,7 +200,9 @@ export class TodaysPapersService {
     const { tenantId, userId } = who.scope;
     return this.tenants.run(who.scope, async (tx) => {
       const command = await heldCommand(tx, tenantId, commandId);
-      const row = await printable(tx, who, this.clock, await lockDocument(tx, id));
+      const held = await lockDocument(tx, id);
+      const printed = (await printedOf(tx, [id])).get(id);
+      const row = await recoverable(tx, who, this.clock, held, printed?.unmarked === true);
       if (command) {
         const same =
           command.kind === 'document_recover' &&
@@ -179,7 +210,6 @@ export class TodaysPapersService {
           command.userId === userId;
         if (!same) throw new ApiError(409, 'command_id_taken');
       }
-      const printed = (await printedOf(tx, [id])).get(id);
       if (row.state !== 'cancelled' || !printed?.unmarked) throw new ApiError(409, 'not_cancelled');
       if (row.recoveredAt === null) {
         const actor: RxActor = { tenantId, userId, requestId, at: this.clock.now() };

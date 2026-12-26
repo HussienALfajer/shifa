@@ -335,9 +335,10 @@ describe('the allergy check', () => {
     expect(none.safety.allergyState).toBe('none_known');
     expect(none.lines.map((l) => l.safety.cause)).toEqual([null, 'free_text', 'no_group']);
 
-    await allergic(patientId, 'مادة غريبة');
+    // The penicillin in it is known; the word beside it is not (audit PAT-01).
+    await allergic(patientId, 'بنسلين وزعتر بري');
     const unknown = (await pageOf(w, doctor.cookie, draft.id)).prescription;
-    expect(unknown.safety.agentsUnknown).toEqual(['مادة غريبة']);
+    expect(unknown.safety.agentsUnknown).toEqual(['بنسلين وزعتر بري']);
     expect(unknown.lines[0]?.safety).toMatchObject({ state: 'unchecked', cause: 'unknown_agent' });
   });
 

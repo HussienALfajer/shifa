@@ -6,19 +6,13 @@
 import { visitNoteTemplate } from '@shifa/clinical-templates';
 import { type Tx, visit } from '@shifa/db';
 import type { AppointmentRow } from '../appointments/index.ts';
-import { hasVisitServices } from '../billing/index.ts';
 import { joinTreatingDoctor } from '../patients/index.ts';
 import { visitSignal } from '../realtime/index.ts';
-import { diagnosesOf } from './diagnoses-store.ts';
-import { plannedFollowUpOf } from './follow-up-plans.ts';
-import { hasFollowUp } from './follow-ups.ts';
-import { prescriptionsOf } from './prescription-store.ts';
+import { isWritten } from './left-visits.ts';
 import {
   auditVisit,
   type ClinicalActor,
-  isUnwritten,
   lockVisit,
-  sectionsOf,
   touchVisit,
   type VisitRow,
   visitOfAppointment,
@@ -109,13 +103,7 @@ export async function openVisitForAppointment(
   if (follows(found)) return found;
   const held = await lockVisit(tx, found.id);
   if (!held) throw new Error('a visit gone while moving it');
-  if (follows(held) || held.state !== 'draft') return held;
-  if (!isUnwritten(await sectionsOf(tx, held.id))) return held;
-  if ((await diagnosesOf(tx, held.id)).length > 0) return held;
-  if (await hasVisitServices(tx, held)) return held;
-  if (await hasFollowUp(tx, held.id)) return held;
-  if (await plannedFollowUpOf(tx, held.id)) return held;
-  if ((await prescriptionsOf(tx, held.id)).length > 0) return held;
+  if (follows(held) || (await isWritten(tx, held))) return held;
   const moved = await touchVisit(tx, actor, held.id, {
     doctorMemberId: appointment.memberId,
     branchId: appointment.branchId,

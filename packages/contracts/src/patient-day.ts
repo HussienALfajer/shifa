@@ -59,9 +59,17 @@ export const patientHome = defineContract({
   responses: { 200: PatientHome },
 });
 
-/** `expectedUpdatedAt`: of the appointment, or as the reminder brought it. */
+/**
+ * `expectedUpdatedAt`: of the appointment, or as the reminder brought it. `pressedAt`: when the patient
+ * pressed it, by the phone's clock; a phone without internet sends it later, and a cancellation
+ * they asked the clinic for after it stays open.
+ */
 export const ConfirmMyAppointment = z
-  .strictObject({ commandId: z.uuid(), expectedUpdatedAt: Stamp })
+  .strictObject({
+    commandId: z.uuid(),
+    expectedUpdatedAt: Stamp,
+    pressedAt: Stamp.optional(),
+  })
   .meta({ id: 'ConfirmMyAppointment' });
 export type ConfirmMyAppointment = z.infer<typeof ConfirmMyAppointment>;
 
