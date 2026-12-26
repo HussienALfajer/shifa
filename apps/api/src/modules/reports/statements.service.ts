@@ -34,6 +34,7 @@ import {
   buildMonth,
   type Ledger,
   ledgerOf,
+  settlements,
   startOf,
   waitingStatements,
 } from './statement-build.ts';
@@ -222,11 +223,13 @@ export class StatementsService {
     return this.reads.asked(who.scope, false, async (tx) => {
       const l = await openLedger(tx, who, this.clock);
       const r = await readerOf(tx, who);
-      const months = Map.groupBy(await waitingStatements(tx, l.scope.today), (w) => w.month);
+      const all = await waitingStatements(tx, l.scope.today);
+      const behind = await settlements(tx, l, [...new Set(all.map((w) => w.memberId))]);
+      const months = Map.groupBy(all, (w) => w.month);
       const items: StatementHead[] = [];
       for (const [month, waiting] of [...months].sort(([a], [b]) => (a < b ? -1 : 1))) {
         const members = waiting.map((w) => w.memberId);
-        const heads = await headsOf(tx, l, r, await buildMonth(tx, l, month, members));
+        const heads = await headsOf(tx, l, r, await buildMonth(tx, l, month, members, behind));
         items.push(...heads.sort((a, b) => byName.compare(a.name, b.name)));
       }
       return { items };

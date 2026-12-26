@@ -21,6 +21,7 @@ import {
 } from '../billing/payments-support.ts';
 import { addBundle, applied, bundle, partsWith } from '../clinical/bundles-support.ts';
 import { openOf as openVisit, visited } from '../clinical/support.ts';
+import { homeOf as clinicHomeOf, waitingStatements } from '../home/support.ts';
 import { at, DAY, slotAt } from '../queue/support.ts';
 import { post, put } from '../scheduling/support.ts';
 import { SPEED_LIMITS } from '../speed-limits.ts';
@@ -306,4 +307,12 @@ describe('a year of 45,000 visits', () => {
     expect(took).toHaveLength(14);
     if (SPEED_LIMITS) expect(took.filter(([name, ms]) => ms >= limitOf(name))).toEqual([]);
   }, 180_000);
+
+  it('answers the clinic’s home, asked each minute, and the statements it counts', async () => {
+    const home = await best('GET /home', () => clinicHomeOf(owner.app, owner.cookie));
+    const list = await best('waiting statements', () => waitingStatements(owner.app, owner.cookie));
+    process.stdout.write(`the clinic’s home of a year: ${times.slice(-2).join(', ')}\n`);
+    expect((await clinicHomeOf(owner.app, owner.cookie)).failed).toEqual([]);
+    if (SPEED_LIMITS) expect([home < LIMIT_MS, list < REVENUE_LIMIT_MS]).toEqual([true, true]);
+  }, 120_000);
 });

@@ -34,7 +34,7 @@ import {
   QUEUE_EXCEPTIONS,
   QUEUE_OWNED,
 } from './table-access.queue.ts';
-import { REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
+import { HOME_EXCEPTIONS, REPORTS_EXCEPTIONS, REPORTS_OWNED } from './table-access.reports.ts';
 
 const SRC = join(import.meta.dirname, '..', '..', 'src');
 
@@ -226,10 +226,7 @@ const EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     membership: 'read: who started or deleted an export; whether they still belong to the clinic',
     roleAssignment: 'read: an export ends when its starter is no longer an owner (A-12-04)',
   },
-  home: {
-    branch:
-      'read: the branches a member covers, their names and zones, for the page’s lines and days (A-13 criteria 9, 23)',
-  },
+  home: HOME_EXCEPTIONS,
   places: {
     branch:
       'read: the archived places a branch of the clinic still holds stay offered to it (A-02 criterion 15)',

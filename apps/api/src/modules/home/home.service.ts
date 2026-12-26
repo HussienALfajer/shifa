@@ -11,6 +11,7 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError, errorClass } from '../../platform/errors.ts';
 import { NeedsMovingService } from '../appointments/index.ts';
 import { FollowUpRemindersService, TasksService } from '../messaging/index.ts';
+import { MemberLimit } from '../patients/index.ts';
 import { type DayFigures, QueueFigures } from '../queue/index.ts';
 import { PLAIN } from '../reports/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, todayIn } from '../scheduling/index.ts';
@@ -31,6 +32,9 @@ import { type Place, type Reader, rolesIn, type Who } from './home-reader.ts';
 import { setupOf } from './home-setup.ts';
 import { type Lists, waitingOf } from './home-waiting.ts';
 
+/** A page asks once a minute, and again on return: this is only for what is no page. */
+const READS = { max: 60, windowMs: 60_000 };
+
 const PARTS: readonly HomePart[] = ['mine', 'queue', 'billing', 'waiting', 'branches', 'setup'];
 
 /** `null`: it could not be read. */
@@ -40,6 +44,7 @@ type Part = <T>(name: HomePart, read: (tx: Tx) => Promise<T>) => Promise<T | nul
 export class HomeService {
   readonly #log = new Logger('Home');
   readonly #lists: Lists;
+  readonly #reads: MemberLimit;
 
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
@@ -49,10 +54,12 @@ export class HomeService {
     @Inject(TasksService) tasks: TasksService,
     @Inject(FollowUpRemindersService) followUps: FollowUpRemindersService,
   ) {
+    this.#reads = new MemberLimit(READS, clock);
     this.#lists = { moving, tasks, followUps };
   }
 
   async read(who: Who, asked: string | undefined, requestId: string): Promise<Home> {
+    if (!this.#reads.take(who.scope)) throw new ApiError(429, 'rate_limited');
     const reader = await this.tenants.run(who.scope, (tx) => this.#reader(tx, who, asked));
     const failed = new Set<HomePart>();
     await this.#sweep(reader, requestId, failed);

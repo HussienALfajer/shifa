@@ -176,5 +176,5 @@ export const homeRead = defineContract({
   // Without `branchId`: the session's branch, or every branch the member covers.
   // 403 `branch_not_held` for a branch the member does not cover, an archived or unknown one too.
   request: { query: HomeQuery },
-  responses: { 200: Home, 403: ErrorEnvelope },
+  responses: { 200: Home, 403: ErrorEnvelope, 429: ErrorEnvelope },
 });

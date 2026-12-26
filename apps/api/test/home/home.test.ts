@@ -281,3 +281,14 @@ describe('a member with no role left', () => {
     expect((await askHome(w.app, m.cookie)).statusCode).toBe(403);
   });
 });
+
+describe('a member who asks without end', () => {
+  it('is stopped after 60 reads a minute, and nobody else is', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 61; i += 1) {
+      statuses.push((await askHome(w.app, w.assistant.cookie, main)).statusCode);
+    }
+    expect(statuses.at(-1)).toBe(429);
+    expect((await askHome(w.app, w.desk.cookie, main)).statusCode).toBe(200);
+  });
+});

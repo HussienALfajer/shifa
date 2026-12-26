@@ -10,8 +10,8 @@ import {
   issued,
   type PaymentWorld,
   paid,
-  payOf,
   paymentWorld,
+  payOf,
 } from '../billing/payments-support.ts';
 import { registered } from '../queue/support.ts';
 import { countedOn, issuedOn, homeOf as reportsHomeOf } from '../reports/reports-support.ts';

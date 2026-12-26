@@ -10,7 +10,7 @@ import type { FollowUpRemindersService, TasksService } from '../messaging/index.
 import { waitingRequests } from '../online-booking/index.ts';
 import { overdueInstallments, waitingStatements } from '../reports/index.ts';
 import { DEFAULT_TIME_ZONE, instantOf, todayIn } from '../scheduling/index.ts';
-import { type Place, type Reader, where, whereEver } from './home-reader.ts';
+import { listed, type Place, type Reader, where } from './home-reader.ts';
 
 export interface Lists {
   moving: NeedsMovingService;
@@ -61,14 +61,25 @@ const NONE: Found = { count: 0, oldest: null };
 
 type Item = (tx: Tx, r: Reader, lists: Lists) => Promise<Found>;
 
+/** The nearest to come; when none is, the last one missed (as each branch's list begins). */
+export function nearestOf(dates: readonly Date[], now: Date): Date | null {
+  const times = dates.map((d) => d.getTime());
+  const ahead = times.filter((t) => t > now.getTime());
+  if (ahead.length > 0) return new Date(Math.min(...ahead));
+  return times.length === 0 ? null : new Date(Math.max(...times));
+}
+
 const moving =
   (places: (r: Reader) => Place[]): Item =>
-  (tx, r, lists) =>
-    over(places(r), async ({ id }) => {
-      // The nearest first.
+  async (tx, r, lists) => {
+    const dates: Date[] = [];
+    const found = await over(places(r), async ({ id }) => {
       const entries = await lists.moving.entriesIn(tx, r.who, id);
-      return { count: entries.length, oldest: entries[0]?.row.startsAt ?? null };
+      dates.push(...entries.map((e) => e.row.startsAt));
+      return { count: entries.length, oldest: null };
     });
+    return { ...found, oldest: nearestOf(dates, r.now) };
+  };
 
 const movers = (r: Reader) =>
   where(r, ['receptionist', 'assistant', 'owner'], 'appointments.manage');
@@ -100,7 +111,7 @@ const ITEMS: Readonly<Record<HomeItemKey, Item>> = {
     return where(r, ['doctor'], 'appointments.manage').filter((p) => !whole.has(p.id));
   }),
   drawers: async (tx, r) => {
-    const places = whereEver(r, ['accountant', 'owner'], 'billing.cash.approve');
+    const places = listed(r, ['accountant', 'owner'], 'billing.cash.approve');
     const rows = await awaitingSessions(
       tx,
       places.map((p) => p.id),
@@ -134,7 +145,7 @@ const ITEMS: Readonly<Record<HomeItemKey, Item>> = {
       return { count: rows.length, oldest: earliest(rows.map((f) => startOf(f.dueOn, timeZone))) };
     }),
   overdue: async (tx, r) => {
-    const places = whereEver(r, ['accountant', 'owner'], 'billing.view');
+    const places = listed(r, ['accountant', 'owner'], 'billing.view');
     if (places.length === 0) return NONE;
     const zones = new Map(places.map((p) => [p.id, p.timeZone]));
     const parts = await overdueInstallments(tx, r.who, [...zones.keys()], r.clock);

@@ -7,6 +7,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq, min } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { at, DAY } from '../queue/support.ts';
+import { reportOf } from '../reports/reports-support.ts';
 import { LAST, PREV } from '../reports/statements-support.ts';
 import { post } from '../scheduling/support.ts';
 import { addBranch, errorCode } from '../team/support.ts';
@@ -219,6 +220,21 @@ describe('«كل الفروع» (criteria 9, 23)', () => {
       const res = await askHome(w.app, cookie, branchId);
       expect([res.statusCode, errorCode(res)]).toEqual([403, 'branch_not_held']);
     }
+  });
+
+  it('a list of every branch is counted wherever its key is held', async () => {
+    const choice = { tenantId: w.day.clinic.clinicId, branchId: null };
+    ok(await post(w.app, '/me/switch', choice, w.accounts.cookie));
+    const all = await home(w.accounts.cookie);
+    const listed = await reportOf({ app: w.app, cookie: w.accounts.cookie }, 'installments', {
+      basis: 'overdue',
+    });
+    // Accounts in the second branch alone, and the debt is in the main one.
+    expect(listed.groups).toHaveLength(1);
+    expect(itemOf(all, 'overdue')).toMatchObject({
+      count: 1,
+      branches: [{ branchId: main, count: 1 }],
+    });
   });
 
   it('a role held in one branch chooses there alone', async () => {

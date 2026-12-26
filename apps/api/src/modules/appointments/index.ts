@@ -57,6 +57,7 @@ export {
   namesByUser,
   type Writer,
 } from './lifecycle-store.ts';
+export { NeedsMovingService } from './needs-moving.service.ts';
 export { onlineCounts, onlineFigures, onlineUpcoming } from './online-counts.ts';
 export { feeView, similarByChart, similarSeen } from './online-detail.ts';
 export {
@@ -67,7 +68,6 @@ export {
   onlineTaken,
   withoutTaken,
 } from './online-holds.ts';
-export { NeedsMovingService } from './needs-moving.service.ts';
 export { patientMarks } from './patient-answers.ts';
 export { type Place, type Placed, placeQueue, placeSlot, takeTurns } from './placement.ts';
 export {

@@ -67040,6 +67040,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "The signed-in member’s home: the day’s figures and what waits for them, as counts",

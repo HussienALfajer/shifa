@@ -66,6 +66,12 @@ const admits = (who: Who, id: string, roles: readonly HomeRole[], key?: Permissi
 export const where = (r: Reader, roles: readonly HomeRole[], key?: PermissionKey): Place[] =>
   r.places.filter((p) => admits(r.who, p.id, roles, key));
 
-/** The same with the archived ones, for a list that keeps them. */
-export const whereEver = (r: Reader, roles: readonly HomeRole[], key?: PermissionKey): Place[] =>
-  [...r.places, ...r.archived].filter((p) => admits(r.who, p.id, roles, key));
+/**
+ * The branches of a list that shows the reader every branch at once, archived ones too: the role
+ * admits the item in one of them, and the list then follows the key alone, wherever they hold it.
+ */
+export function listed(r: Reader, roles: readonly HomeRole[], key: PermissionKey): Place[] {
+  const all = [...r.places, ...r.archived];
+  if (!all.some((p) => admits(r.who, p.id, roles, key))) return [];
+  return all.filter((p) => r.who.permissions.holdsIn(r.who.principal, key, p.id));
+}

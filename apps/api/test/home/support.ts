@@ -158,6 +158,8 @@ export interface HomeWorld extends PaymentWorld {
   twoRoles: Member;
   /** A doctor of the main branch who is reception in the second. */
   both: Member;
+  /** Reception everywhere and accounts in the second branch. */
+  accounts: Member;
   /** An assistant, whose role a test takes away. */
   leaver: Member;
 }
@@ -319,6 +321,10 @@ export async function homeWorld(seed: number): Promise<HomeWorld> {
     { role: 'doctor', branchId },
     { role: 'receptionist', branchId: second },
   );
+  const accounts = await withRoles(
+    { role: 'receptionist', branchId: null },
+    { role: 'accountant', branchId: second },
+  );
   const leaver = await withRoles({ role: 'assistant', branchId });
 
   // The money: a debt and a draft of today, an instalment past its day, two ended months.
@@ -415,7 +421,7 @@ export async function homeWorld(seed: number): Promise<HomeWorld> {
 
   await rateOfYesterday(clinic.clinicId, 'SYP');
   await rateFrom(clinic.clinicId, 'TRY', '41', dayPlus(-1), { branchId: second });
-  return { ...w, app, deskOfSecond, secondDoctor, twoRoles, both, leaver };
+  return { ...w, app, deskOfSecond, secondDoctor, twoRoles, both, accounts, leaver };
 }
 
 /** The person's sessions are in `branchId`, or in «كل الفروع». */
