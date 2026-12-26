@@ -1,12 +1,14 @@
 // The merge of two charts of one person (spec A-03 criteria 8, 34, 35; slice A-03-08; OD-139;
 // contract rows of `A03Merge`). The owner picks the chart to keep (the older one by default), then
 // for each differing identity field the value to keep; empty custom fields are filled from the
-// other chart and treating doctors are joined. The other chart becomes merged: read-only, never
+// other chart, a differing one keeps the kept chart's value (the preview says which are deleted),
+// and treating doctors are joined. The other chart becomes merged: read-only, never
 // deleted, and its number leads to the kept one. Paths and queries carry chart ids only.
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { PatientCard } from './patient-card.ts';
+import { PatientChartField } from './patient-fields.ts';
 import { PatientChart, PatientIdParams } from './patients.ts';
 
 /**
@@ -67,6 +69,12 @@ export const MergeFilledField = z
   .object({ key: z.string(), label: z.string() })
   .meta({ id: 'MergeFilledField' });
 
+/** A custom field both charts fill differently: the merge keeps `keep` and deletes `other`. */
+export const MergeDroppedField = z
+  .object({ keep: PatientChartField, other: PatientChartField })
+  .meta({ id: 'MergeDroppedField' });
+export type MergeDroppedField = z.infer<typeof MergeDroppedField>;
+
 /** A treating doctor of the other chart only, who joins the kept chart. */
 export const MergeJoinedDoctor = z.object({ name: z.string() }).meta({ id: 'MergeJoinedDoctor' });
 
@@ -106,6 +114,10 @@ export const PatientMergePreview = z
     sameCount: z.int().min(0),
     /** Custom fields the member may view that the kept chart has empty and the other fills. */
     fieldsFilled: z.array(MergeFilledField),
+    /** Custom fields the member may view whose value on the other chart is deleted for good. */
+    fieldsDropped: z.array(MergeDroppedField),
+    /** How many more values go, of fields archived or that the member may not view: never named. */
+    fieldsDroppedHidden: z.int().min(0),
     doctorsJoined: z.array(MergeJoinedDoctor),
     /** The kept chart's contact phone (E.164): the family it stays in by default. */
     familyPhone: z.string(),

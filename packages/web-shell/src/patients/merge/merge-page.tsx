@@ -30,6 +30,7 @@ import { holds, patientsKey, type SearchResult } from '../data.ts';
 import { nationalPhone } from '../format.ts';
 import { ageText, SEX_WORD, usePatientText } from '../text.ts';
 import { MergeCompare } from './merge-compare.tsx';
+import { mergeQuestion } from './merge-dropped.tsx';
 import { MergePick } from './merge-pick.tsx';
 import type { MergeField, MergePreview, MergeSide } from './merge-text.ts';
 
@@ -320,10 +321,7 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
                   other: data.other.fileNumber,
                   keep: data.keep.fileNumber,
                 })}
-                description={text('mergeAskText', {
-                  other: data.other.fileNumber,
-                  keep: data.keep.fileNumber,
-                })}
+                description={mergeQuestion(text, data)}
               >
                 <AlertDialogCancel>{text('back')}</AlertDialogCancel>
                 <AlertDialogAction
