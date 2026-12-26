@@ -203,9 +203,12 @@ export function ListView({
     { header: text('colType'), weight: 1 },
     { header: text('colArrival'), weight: 1.1 },
   ];
-  const confirmed = cards.filter((c) => c.status === 'confirmed').length;
   const extra = cards.filter((c) => c.overbooked).length;
   const queues = day.doctors.flatMap((d) => d.queues.map((q) => ({ q, doctor: d })));
+  // Both kinds of booking: by time and by a queue's number.
+  const confirmed = [...cards, ...queues.flatMap(({ q }) => q.numbers)].filter(
+    (c) => c.status === 'confirmed',
+  ).length;
   const total = cards.length + queues.reduce((n, { q }) => n + q.numbers.length, 0);
   const open = (id: string, event: { preventDefault: () => void }) => {
     event.preventDefault();
