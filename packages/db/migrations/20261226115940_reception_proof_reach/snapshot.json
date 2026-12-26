@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "bc887f03-25a5-489f-8406-42e40dcede80",
+  "id": "146f6618-bcbb-4598-bc74-bfd2dc76e045",
   "prevIds": [
     "1cdbde77-81eb-4d27-95d4-708c2632c75c"
   ],
@@ -73,6 +73,24 @@
         "s|col|public.patient_account.refused_at",
         "n|col|public.patient_account.refused_at",
         "e|col|public.patient_account.refused_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "refused_in"
+      ],
+      "writes": [
+        "s|col|public.patient_account.refused_in",
+        "n|col|public.patient_account.refused_in",
+        "e|col|public.patient_account.refused_in"
       ],
       "reads": [
         "n|tbl|public.patient_account",
@@ -291,6 +309,22 @@
         "notNull": false,
         "dimensions": 0,
         "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "refused_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
         "generated": null,
         "identity": null,
         "entityType": "columns"

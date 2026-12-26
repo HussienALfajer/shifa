@@ -65,6 +65,7 @@ import {
 } from './sign-in-step.ts';
 import {
   mustWait,
+  paperOf,
   type SignInRow,
   signInNow,
   startWait,
@@ -148,21 +149,24 @@ export class PatientSignIns {
     if (until <= this.clock.now()) return overStep(proof, signIn);
     const opened = await this.authDb.withAuth(async (tx) => {
       const account = await this.#account(tx, signIn.phoneE164);
-      const waited = await this.#waited(tx, { ...own, account, device });
-      if (waited !== undefined) return waited;
+      const paper = account && claim ? await this.#identified(tx, account, claim) : null;
+      const of = { ...own, claim: paper ?? claim, account, device };
       const asked = account && (await askedOf(tx, account.id));
-      if (account && asked && !(await this.#identified(tx, account, claim))) {
-        const identity = claim ? this.identityClaims.stateOf(claim) : null;
+      // Also after a wait that its holder refused: this one begins by the paper, not by a member's word.
+      if (paper?.isNew) return this.#enter(tx, { ...of, as: 'holder' }, asked !== null);
+      const waited = await this.#waited(tx, of);
+      if (waited !== undefined) return waited;
+      if (account && asked && !paper) {
         return stepOf(signIn, {
           state: 'verified',
           expiresAt: until,
           next: 'birth_year',
           birthYearOf: asked.of,
           attemptsLeft: PATIENT_RULES.yearTries - account.yearMisses,
-          identity: identity === 'agreed' || identity === 'used' ? null : identity,
+          identity: this.#identityOf(claim),
         });
       }
-      return this.#enter(tx, { ...own, account, as: 'holder', device }, asked !== null);
+      return this.#enter(tx, { ...of, as: 'holder' }, asked !== null);
     });
     // Another read of this device used it a moment ago.
     return opened ? this.#told(opened) : overStep(proof, signIn);
@@ -180,13 +184,14 @@ export class PatientSignIns {
 
   /** Opens the account, or starts its wait. Null when the proof was used meanwhile. */
   async #enter(tx: Tx, of: Entering, names: boolean): Promise<SignInStep | null> {
-    const { proof, signIn, account, device, as } = of;
+    const { proof, signIn, account, as } = of;
     if (!account || !(await mustWait(tx, this.sessions, { proof, account, names }))) {
       return this.#openAs(tx, of);
     }
     const now = this.clock.now();
-    const { requestId } = device;
-    const by = { proof, claimId: signIn.claimId, account, as, now, requestId };
+    const { requestId } = of.device;
+    const paperIn = paperOf(of.claim, account);
+    const by = { proof, claimId: signIn.claimId, account, paperIn, as, now, requestId };
     const { state, opensAt } = await startWait(tx, this.audit, by);
     const step = await this.#waited(tx, of);
     if (!step || state !== 'waiting') return step ?? null;
@@ -200,7 +205,9 @@ export class PatientSignIns {
     const row = proof.provenIn === null ? undefined : await signInNow(tx, proof.id);
     const waits = row ? waitsOf(row) : null;
     if (!waits) return undefined;
-    const { state, opensAt } = await waitStands(tx, waits, account, this.clock.now());
+    const paperIn = account && paperOf(of.claim, account);
+    const now = this.clock.now();
+    const { state, opensAt } = await waitStands(tx, { ...waits, paperIn }, account, now);
     if (state === 'expired') return overStep(proof, signIn);
     if (state === 'open') return this.#openAs(tx, { ...of, as: waits.as });
     return stepOf(signIn, {
@@ -208,6 +215,7 @@ export class PatientSignIns {
       expiresAt: waitsUntil(waits),
       next: state,
       opensAt: state === 'waiting' && opensAt ? opensAt.toISOString() : null,
+      identity: state === 'stopped' ? this.#identityOf(of.claim) : null,
     });
   }
 
@@ -271,16 +279,20 @@ export class PatientSignIns {
     return receptionCode(made);
   }
 
-  /** After three wrong years: a code reception answers from an identity paper. */
+  /** After three wrong years, or a wait its holder refused: a code reception answers from a paper. */
   async identityClaim(id: string, device: SignInDevice): Promise<ReceptionCode> {
     const own = await this.#own(id, device);
     this.#assertGoesOn(own);
-    const { signIn, proof } = own;
+    const { signIn, proof, claim } = own;
+    const waits = waitsOf(signIn);
     const closed = await this.authDb.withAuth(async (tx) => {
       const account = await this.#account(tx, signIn.phoneE164);
-      return account !== null && account.yearMisses >= PATIENT_RULES.yearTries;
+      if (account === null) return false;
+      if (waits === null) return account.yearMisses >= PATIENT_RULES.yearTries;
+      const stood = { ...waits, paperIn: paperOf(claim, account) };
+      return (await waitStands(tx, stood, account, this.clock.now())).state === 'stopped';
     });
-    if (!closed || waitsOf(signIn)) throw new ApiError(409, 'conflict');
+    if (!closed) throw new ApiError(409, 'conflict');
     return receptionCode(
       await this.identityClaims.create({ purpose: 'sign_in', proofId: proof.id }, signIn.phoneE164),
     );
@@ -313,10 +325,23 @@ export class PatientSignIns {
     return null;
   }
 
-  /** An identity paper agreed with this very account: the claim is used up here. */
-  async #identified(tx: Tx, account: AccountRow, claim: IdentityClaimRow | null): Promise<boolean> {
-    if (claim?.state !== 'agreed' || claim.subjectId !== account.id) return false;
-    return this.identityClaims.use(tx, claim.id);
+  /**
+   * The claim whose paper agreed with this very account, used up here; `isNew` when it was not before,
+   * by another request of this device either.
+   */
+  async #identified(
+    tx: Tx,
+    account: AccountRow,
+    claim: IdentityClaimRow,
+  ): Promise<(IdentityClaimRow & { isNew: boolean }) | null> {
+    if (claim.state !== 'agreed' || claim.subjectId !== account.id) return null;
+    return { ...claim, state: 'used', isNew: await this.identityClaims.use(tx, claim.id) };
+  }
+
+  /** What reception's word on a paper waits for; null when none does. */
+  #identityOf(claim: IdentityClaimRow | null): SignInStep['identity'] {
+    const state = claim ? this.identityClaims.stateOf(claim) : null;
+    return state === 'agreed' || state === 'used' ? null : state;
   }
 
   /** False when it was used already. */

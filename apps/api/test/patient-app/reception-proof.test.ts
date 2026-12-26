@@ -3,154 +3,32 @@
 // that is there already nor takes its number: that account's phones are told, and it waits a day. The
 // phone's own message proves it everywhere, as before.
 import { createHmac, randomUUID } from 'node:crypto';
-import {
-  AccountRecovery,
-  AccountRecoveryRead,
-  InboxList,
-  PatientSignIn,
-  PhoneClaim,
-  PhoneProof,
-  ReceptionCode,
-} from '@shifa/contracts';
+import { AccountRecovery, AccountRecoveryRead, InboxList } from '@shifa/contracts';
 import { patientAccount, patientSession, patientSignIn } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ChartHashKey } from '../../src/modules/identity/index.ts';
-import { sessionCookie, signIn as staffSignIn } from '../identity/support.ts';
-import { call, linkPlatform, type MessagingWorld, messagingWorld } from '../messaging/support.ts';
 import { Browser } from '../online-booking/support.ts';
-import { registered } from '../patients/support.ts';
-import { activeMember, type Clinic } from '../team/support.ts';
-import { writesTo } from '../verification/support.ts';
-import { type FakePush, reachable, startFakePush } from './push.ts';
-import { App, auditOf, db, LAILA, linkRows, ok, said, type Who } from './support.ts';
+import {
+  byReception,
+  byWhatsApp,
+  chartAt,
+  closeDesks,
+  HOUR,
+  here,
+  holderOf,
+  pass,
+  push,
+  showPaper,
+  startDesks,
+  there,
+  w,
+} from './signing-in.ts';
+import { type App, auditOf, db, linkRows, ok, said } from './support.ts';
 
-const HOUR = 3_600_000;
-let push: FakePush;
-let w: MessagingWorld;
+beforeAll(() => startDesks(2028_01_19), 180_000);
+afterAll(closeDesks);
 
-/** A clinic and its reception, signed in again when hours have passed. */
-interface Desk {
-  clinic: Clinic;
-  phone: string;
-  cookie: string;
-}
-let here: Desk;
-let there: Desk;
-
-async function newDesk(): Promise<Desk> {
-  const clinic = await w.clinic();
-  const member = await activeMember(w, clinic, [{ role: 'receptionist', branchId: null }]);
-  return { clinic, phone: member.phone, cookie: member.cookie };
-}
-beforeAll(async () => {
-  push = await startFakePush();
-  w = await messagingWorld(2028_01_19, push.options);
-  await linkPlatform(w);
-  here = await newDesk();
-  there = await newDesk();
-}, 180_000);
-afterAll(async () => {
-  await w.close();
-  await push.close();
-});
-
-const pass = async (hours: number) => {
-  w.clock.advanceBy(hours * HOUR);
-  for (const desk of [here, there]) {
-    desk.cookie = sessionCookie(await staffSignIn(w.app, desk.phone));
-  }
-};
-const chartAt = (desk: Desk, phone: string, who: Who = LAILA) =>
-  registered(w, desk.cookie, {
-    contactPhone: phone,
-    givenName: who.given,
-    fatherName: who.father,
-    familyName: who.family,
-    birthDate: '1984-05-05',
-    sex: 'female',
-  });
-
-/** A sign-in under way on a new phone. */
-class SigningIn {
-  readonly browser = new Browser(w.app, 'app');
-  readonly phone: string;
-  id = '';
-
-  constructor(phone: string) {
-    this.phone = phone;
-  }
-
-  async start(): Promise<{ phrase: string; code: string | null }> {
-    const body = { phone: this.phone, privacyVersion: 1, client: 'app' };
-    const proof = PhoneProof.parse(ok(await this.browser.call('POST', '/patient/sign-in', body)));
-    this.id = proof.id;
-    return proof;
-  }
-
-  async read(): Promise<PatientSignIn> {
-    return this.#took(await this.browser.call('GET', `/patient/sign-in/${this.id}`));
-  }
-
-  async say(body: { year: number } | { newHolder: true }): Promise<PatientSignIn> {
-    return this.#took(await this.sayRaw(body));
-  }
-
-  sayRaw(body: { year: number } | { newHolder: true }) {
-    return this.browser.call('POST', `/patient/sign-in/${this.id}/birth-year`, body);
-  }
-
-  async code(of: 'claim' | 'identity-claim'): Promise<string> {
-    const res = await this.browser.call('POST', `/patient/sign-in/${this.id}/${of}`);
-    return ReceptionCode.parse(ok(res)).code;
-  }
-
-  async app(): Promise<App> {
-    const [row] = await db()
-      .select({ id: patientAccount.id })
-      .from(patientAccount)
-      .where(eq(patientAccount.phoneE164, this.phone));
-    if (!row) throw new Error('no account');
-    return new App({ accountId: row.id, phone: this.phone, browser: this.browser });
-  }
-
-  #took(res: Awaited<ReturnType<Browser['call']>>): PatientSignIn {
-    const read = PatientSignIn.parse(ok(res));
-    this.browser.token = read.token ?? this.browser.token;
-    return read;
-  }
-}
-
-const claimOf = async (desk: Desk, code: string) => {
-  const res = await call(w.app, 'POST', '/patients/phone-claims/find', desk.cookie, { code });
-  return PhoneClaim.parse(ok(res)).claimId;
-};
-/** The phone proven by its own message. */
-async function byWhatsApp(phone: string): Promise<SigningIn> {
-  const signing = new SigningIn(phone);
-  const { phrase, code } = await signing.start();
-  await writesTo(w, phone, `${phrase} ${code ?? ''}`);
-  return signing;
-}
-/** The phone confirmed at `desk`. */
-async function byReception(desk: Desk, phone: string): Promise<SigningIn> {
-  const signing = new SigningIn(phone);
-  await signing.start();
-  const claimId = await claimOf(desk, await signing.code('claim'));
-  const body = { commandId: randomUUID(), personPresent: true };
-  ok(await call(w.app, 'POST', `/patients/phone-claims/${claimId}/confirm`, desk.cookie, body));
-  return signing;
-}
-/** An account with its holder, open on a phone that push reaches, last used two hours ago. */
-async function holderOf(phone = w.phone()): Promise<{ app: App; token: string }> {
-  const signing = await byWhatsApp(phone);
-  expect((await signing.read()).next).toBe('open');
-  const app = await signing.app();
-  await app.self();
-  const token = await reachable(app);
-  await pass(2);
-  return { app, token };
-}
 const accountById = async (id: string) => {
   const [row] = await db().select().from(patientAccount).where(eq(patientAccount.id, id));
   return row;
@@ -371,10 +249,7 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     const { app } = await holderOf();
     const signing = await byReception(here, app.phone);
     for (let i = 0; i < 3; i += 1) await signing.sayRaw({ year: 1990 });
-    const claimId = await claimOf(here, await signing.code('identity-claim'));
-    const paper = { commandId: randomUUID(), ...LAILA, birthYear: 1984, idSeen: true };
-    const url = `/patients/identity-claims/${claimId}/confirm`;
-    ok(await call(w.app, 'POST', url, here.cookie, paper));
+    await showPaper(here, await signing.code('identity-claim'));
     expect(await signing.read()).toMatchObject({ next: 'waiting', token: null });
     await pass(24);
     expect((await signing.read()).next).toBe('open');
@@ -409,11 +284,7 @@ describe('an account that comes back by an identity paper (A-11b criteria 3, 74;
     const { id, code } = AccountRecovery.parse(
       await fresh.call('POST', '/patient/account/recovery', asked),
     );
-    const claimId = await claimOf(here, code);
-    const paper = { commandId: randomUUID(), ...LAILA, birthYear: 1984, idSeen: true };
-    ok(
-      await call(w.app, 'POST', `/patients/identity-claims/${claimId}/confirm`, here.cookie, paper),
-    );
+    await showPaper(here, code);
     const read = async () =>
       AccountRecoveryRead.parse(await fresh.call('GET', `/patient/account/recovery/${id}`));
     expect((await read()).state).toBe('waiting');

@@ -25,8 +25,8 @@ import {
   AccountPushes,
   type AccountRow,
   accountOfNumber,
-  askByWord,
   askedOf,
+  askFor,
   forgetMisses,
   isErased,
   isRightYear,
@@ -177,7 +177,7 @@ export class WebDeletions {
       .update(patientAccountProof)
       .set({ waitsSince: now, accountId: account.id })
       .where(eq(patientAccountProof.proofId, ask.proofId));
-    const wait = await askByWord(tx, { proof, account, now });
+    const wait = await askFor(tx, { proof, account, now });
     const state = wait.state === 'stopped' ? 'stopped' : 'waiting';
     const data = { state, clinicId: proof.provenIn, claimId: ask.claimId } as const;
     await this.audit.record(

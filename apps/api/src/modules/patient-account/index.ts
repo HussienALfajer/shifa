@@ -50,4 +50,4 @@ export { heldUntil } from './recovery-wait.ts';
 export { CLEAR_PATIENT_COOKIE, PATIENT_COOKIE } from './session-cookie.ts';
 export { PatientSignIns } from './sign-in.service.ts';
 export { receptionCode, type SignInDevice, type SignInStep } from './sign-in-step.ts';
-export { askByWord, mustWait, waitStands } from './sign-in-wait.ts';
+export { askFor, mustWait, waitStands } from './sign-in-wait.ts';

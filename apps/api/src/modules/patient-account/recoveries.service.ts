@@ -36,7 +36,7 @@ import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
-import { noteAsked, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
+import { beginAsking, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
 import { receptionCode } from './sign-in-step.ts';
 
 @Injectable()
@@ -121,11 +121,10 @@ export class Recoveries {
   async agreed(claim: IdentityClaimRow): Promise<void> {
     const { subjectId } = claim;
     if (claim.purpose !== 'recovery' || subjectId === null) return;
-    const { opensAt } = await this.authDb.withAuth(async (tx) => {
-      await noteAsked(tx, subjectId, this.clock.now());
-      return recoveryWait(tx, claim, this.clock.now());
-    });
-    if (opensAt === null) return;
+    const { state, opensAt } = await this.authDb.withAuth((tx) =>
+      beginAsking(tx, claim, this.clock.now()),
+    );
+    if (state === 'stopped' || opensAt === null) return;
     this.pushes.asked(subjectId, 'opening_asked', { sourceId: claim.id, opensAt });
   }
 
