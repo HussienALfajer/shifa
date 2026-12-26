@@ -98,9 +98,11 @@ export async function joinOnlineChart(
     commandId: string;
     now: Date;
     requestId: string;
+    /** The key that links know a number by. */
+    key: Buffer;
   },
 ): Promise<void> {
-  const { online, existing, now, requestId } = of;
+  const { online, existing, now, requestId, key } = of;
   const { tenantId, userId: actorId } = scope;
   const merge = {
     tenantId,
@@ -115,7 +117,7 @@ export async function joinOnlineChart(
   await moveMessages(tx, merge);
   await moveHistory(tx, merge);
   const actor = { scope, requestId, now };
-  await endLinksOfOther(tx, actor, { online, existing });
+  await endLinksOfOther(tx, actor, { online, existing, key });
   await settleMergedLinks(tx, actor, { keep: existing, other: online, merged: existing });
   await moveLinks(tx, actor, { from: online.id, to: existing.id });
   await moveSharing(tx, merge);

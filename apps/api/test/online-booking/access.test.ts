@@ -223,6 +223,38 @@ describe('the chart a booking made (criterion 40)', () => {
     expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
   });
 
+  it.each([
+    { say: 'ends where the kept chart has not the account’s number', n: 15, time: '11:10' },
+    {
+      say: 'stays where the kept chart has it as a second number',
+      n: 16,
+      time: '11:20',
+      has: true,
+    },
+  ])('joined after the account’s number became a second one: the link $say', async (of) => {
+    const p = await w.patient();
+    const contactPhone = w.world.phone();
+    const secondPhone = p.phone;
+    const { old, chart } = await twins(p, of.time, of.n, {
+      contactPhone,
+      ...(of.has ? { secondPhone } : {}),
+    });
+    const { updatedAt: expectedUpdatedAt } = ok(
+      await get(w.app, `/patients/${chart}`, w.owner),
+    ) as { updatedAt: string };
+    const change = {
+      expectedUpdatedAt,
+      contactPhone,
+      secondPhone,
+      acknowledgedCandidateIds: [old.id],
+    };
+    ok(await patch(w.app, `/patients/${chart}`, change, w.owner));
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toHaveLength(of.has ? 1 : 0);
+  });
+
   it('booked with a phone that another clinic’s reception confirmed: joined, the link ends', async () => {
     const elsewhere = randomUUID();
     const p = await signedIn(w, w.browser(), w.world.phone(), elsewhere);

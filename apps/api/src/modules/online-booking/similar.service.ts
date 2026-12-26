@@ -15,6 +15,7 @@ import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { cardsOf, withDeadlockRetry } from '../appointments/index.ts';
+import { ChartHashKey } from '../identity/index.ts';
 import {
   chartPair,
   chartViewRow,
@@ -38,6 +39,7 @@ export class SimilarPatients {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
   ) {}
 
   async similar(member: Member, patientId: string, requestId: string): Promise<SimilarCharts> {
@@ -105,6 +107,7 @@ export class SimilarPatients {
         commandId,
         now: this.clock.now(),
         requestId,
+        key: this.hashKey.key,
       });
       return this.#joined(
         tx,
