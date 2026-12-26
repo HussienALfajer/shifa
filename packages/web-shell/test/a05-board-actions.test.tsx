@@ -251,6 +251,7 @@ describe('arrival and no-show', () => {
     await openBoard(bench);
     await choose(cardOf(SAMER.name), `إجراءات ${SECOND_NAME}`, 'لم يحضر');
     expect(dialog().textContent).toContain(`تسجيل ${SECOND_NAME} «لم يحضر»؟`);
+    expect(dialog().textContent).toContain('سُجّل الحضور، ثم كانت المغادرة قبل الدور.');
     await click(buttonNamed(dialog(), 'لم يحضر'));
     await flush(80);
     expect(bodiesOf(bench.api, `/appointments/${E_SECOND}/no-show`)).toHaveLength(1);
@@ -266,7 +267,9 @@ describe('arrival and no-show', () => {
     await choose(cardOf(SAMER.name), `إجراءات ${SECOND_NAME}`, 'لم يحضر');
     await click(buttonNamed(dialog(), 'لم يحضر'));
     await flush(120);
-    expect(toasts()).toContain('نادِ المريض من جديد ثم أنهِ زيارته');
+    expect(toasts()).toContain(`كتب الطبيب في زيارة ${SECOND_NAME}`);
+    // The call ends the visit of whoever is in the room, and may be for one who has left.
+    expect(toasts()).toContain(`ولو بعد المغادرة. حين تفرغ الغرفة: «نادِ ${SECOND_NAME} الآن»`);
     expect(reads()).toBeGreaterThan(before);
   });
 });

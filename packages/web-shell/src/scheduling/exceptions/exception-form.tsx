@@ -226,6 +226,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 label={text('span')}
                 orientation="horizontal"
                 value={draft.span}
+                disabled={started}
                 onValueChange={(v) => {
                   change({
                     span: v === 'part' ? 'part' : 'days',
@@ -253,7 +254,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 min={ctx.today}
                 value={draft.from}
                 disabled={draft.emergency || started}
-                hint={started ? text('startedHint') : undefined}
+                hint={started ? text(closure ? 'startedHintClosure' : 'startedHint') : undefined}
                 error={err('from')}
                 onValueChange={(v) => {
                   if (v !== null) change({ from: v, to: draft.to < v ? v : draft.to });
@@ -263,7 +264,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
                 <DatePicker
                   label={text('toDate')}
                   hint={text('toDateHint')}
-                  min={draft.from}
+                  min={draft.from < ctx.today ? ctx.today : draft.from}
                   value={draft.to}
                   error={err('to')}
                   onValueChange={(v) => {
@@ -370,6 +371,7 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
               waiting={problems.size > 0 || preview.isPending}
               impact={impact}
               extra={extra}
+              editing={editing !== null}
               timeZone={ctx.timeZone}
             />
           </section>

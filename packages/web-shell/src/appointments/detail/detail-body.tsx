@@ -37,6 +37,7 @@ const ARRIVED = new Set<AppointmentDetail['status']>(['waiting', 'in_room', 'don
 export function DetailBody({
   d,
   zone,
+  missedByClinic,
   tenantId,
   onReload,
   onMove,
@@ -46,6 +47,8 @@ export function DetailBody({
 }: {
   d: AppointmentDetail;
   zone: string;
+  /** Its time went by under a leave or a closure: no absence of the patient. */
+  missedByClinic: boolean;
   tenantId: string;
   onReload: () => void;
   onMove: (d: AppointmentDetail) => void;
@@ -158,7 +161,7 @@ export function DetailBody({
       {d.reply === null && <DetailNotices d={d} zone={zone} />}
       {past && (
         <Callout tone="info" icon="clock" title={text('pastAppointmentTitle')}>
-          {text('pastDetailText')}
+          {text(missedByClinic ? 'pastMissedText' : 'pastDetailText')}
         </Callout>
       )}
       <div className="flex flex-col gap-3">

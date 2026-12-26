@@ -305,7 +305,9 @@ describe('the detail', () => {
     await flush(40);
     await click(buttonIn(drawer(), 'تأكيد: لم يحضر'));
     await flush(120);
-    expect(document.body.textContent).toContain('نادِ المريض من جديد ثم أنهِ زيارته');
+    const said = document.body.textContent;
+    expect(said).toContain(`كتب الطبيب في زيارة ${PATIENT.displayName}`);
+    expect(said).toContain(`حين تفرغ الغرفة: «نادِ ${PATIENT.displayName} الآن»`);
   });
 
   it('a waiting patient: the number, the place and expected time, the reprint and the history', async () => {
@@ -362,6 +364,7 @@ describe('the detail', () => {
     const root = await openDetail(bench, card.id);
     await click(buttonIn(root, 'لم يحضر'));
     await flush(40);
+    expect(drawer().textContent).toContain('سُجّل الحضور، ثم كانت المغادرة قبل الدور.');
     await click(buttonIn(drawer(), 'تأكيد: لم يحضر'));
     await flush(120);
     expect(bench.api.calls).toContain(`POST /api/appointments/${card.id}/no-show`);

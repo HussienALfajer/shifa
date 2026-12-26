@@ -104,8 +104,8 @@ export function useBoard(
       queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
         ?.version ?? 0);
 
-  /** The common answer to a refusal; true when it was handled. */
-  const refused = <T>(queueId: string, result: QueueResult<T>): boolean => {
+  /** The common answer to a refusal; true when it was handled. `name`: whose row was pressed. */
+  const refused = <T>(queueId: string, result: QueueResult<T>, name = ''): boolean => {
     if (result.kind === 'ok') return false;
     if (result.kind === 'noAnswer') {
       toast.show({ title: text('noAnswer'), type: 'error' });
@@ -128,7 +128,7 @@ export function useBoard(
         break;
       case 'visit_written':
         void refetch();
-        toast.show({ title: text('visitWritten'), type: 'warning' });
+        toast.show({ ...visitWrittenWords(text, name), type: 'warning', duration: Infinity });
         break;
       case 'not_self_recorded':
         void refetch();
@@ -179,12 +179,13 @@ export function useBoard(
   async function run<T extends { card: QueueCard }>(
     queueId: string,
     send: () => Promise<QueueResult<T>>,
+    name?: string,
   ): Promise<T | null> {
     hold(queueId, true);
     notice(queueId, null);
     const result = await send();
     hold(queueId, false);
-    if (refused(queueId, result) || result.kind !== 'ok') return null;
+    if (refused(queueId, result, name) || result.kind !== 'ok') return null;
     draw(result.value.card);
     return result.value;
   }
@@ -199,8 +200,9 @@ export function useBoard(
     online: (env: Envelope) => Promise<QueueResult<T>>,
     twin: TwinSource | null,
     onQueued?: (view: CommandView, attempted: boolean) => void,
+    name?: string,
   ): Promise<T | null> {
-    if (!offline.queue || twin === null) return run(queueId, () => online(command()));
+    if (!offline.queue || twin === null) return run(queueId, () => online(command()), name);
     hold(queueId, true);
     notice(queueId, null);
     const result = await sendOrQueue(offline.queue, online, twin, { number: null }).catch(
@@ -214,7 +216,7 @@ export function useBoard(
       else toast.show({ title: text('queuedOffline') });
       return null;
     }
-    if (refused(queueId, result) || result.kind !== 'ok') return null;
+    if (refused(queueId, result, name) || result.kind !== 'ok') return null;
     draw(result.value.card);
     return result.value;
   }
@@ -270,6 +272,12 @@ function moved(summary: Summary, old: QueueCard, now: QueueCard): Summary {
     noShow: by(summary.noShow, old.counts.noShow, now.counts.noShow),
   };
 }
+
+/** Why «لم يحضر» is refused, and the one way to close the visit. */
+export const visitWrittenWords = (text: QueueText, name: string) => ({
+  title: text('visitWritten', { name }),
+  description: text('visitWrittenNext', { name }),
+});
 
 function racedWords(text: QueueText, call: QueueCall | null): string {
   if (!call) return text('stale');

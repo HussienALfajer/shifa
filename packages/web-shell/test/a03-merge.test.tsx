@@ -209,6 +209,7 @@ describe('merge (A03Merge)', () => {
     const text = textOf(page);
     expect(text).toContain('قيم تُحذف نهائيًا من الملف 1077');
     expect(text).toContain('رقم التأمين');
+    expect(text).toContain('تلزم كتابتها في الملف 1043 قبل الدمج، فتحلّ محل قيمته الحالية.');
     expect(text).toContain('تبقى «قديم-11» · تُحذف «جديد-22»');
     expect(text).toContain('قيمة حقل واحد لا يظهر لك');
     expect(text).not.toContain('لا يُحذف شيء');

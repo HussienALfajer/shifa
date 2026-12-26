@@ -181,7 +181,8 @@ export function NeedsMovingPage() {
                     },
                   ]
                 : []),
-              ...(belowDesktop && phoned(item)
+              // The first step for one whose time went by, at every width.
+              ...((belowDesktop || item.past) && phoned(item)
                 ? [
                     {
                       icon: 'phone' as const,
@@ -327,6 +328,7 @@ export function NeedsMovingPage() {
           branchId={open.item.branchId}
           id={open.item.id}
           zone={zone}
+          missedByClinic={open.item.past}
           onClose={() => {
             setOpen(null);
             refresh();
