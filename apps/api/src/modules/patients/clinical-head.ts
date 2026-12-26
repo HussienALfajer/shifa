@@ -48,6 +48,27 @@ export async function leadsToChart(tx: Tx, id: string, keptId: string): Promise<
   return false;
 }
 
+/**
+ * The chart a write that waited goes to (audit PAT-08): the one it names, or the one kept by the
+ * merges since; every chart passed is held, the named one first. A chart merged away is never
+ * merged again, so a merge that holds the kept one waits for nothing held here.
+ */
+export async function holdKeptChart(
+  tx: Tx,
+  scope: { tenantId: string; userId: string },
+  roles: readonly string[],
+  id: string,
+): Promise<ClinicalChart | null> {
+  let next: string | undefined = id;
+  let chart: ClinicalChart | null = null;
+  while (next !== undefined) {
+    await holdChart(tx, next);
+    chart = await clinicalChart(tx, scope, roles, next);
+    next = chart?.mergedInto?.id;
+  }
+  return chart;
+}
+
 /** The file numbers of these charts, to name where a merge brought something from (gap 17). */
 export async function fileNumbersOf(
   tx: Tx,

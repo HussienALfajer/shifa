@@ -27,7 +27,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { namesByUser } from '../appointments/index.ts';
 import { type FileBytes, StoredFiles } from '../files/index.ts';
 import { ClinicalHashKey } from '../identity/index.ts';
-import { type ClinicalChart, holdChart } from '../patients/index.ts';
+import type { ClinicalChart } from '../patients/index.ts';
 import { attachmentSignal } from '../realtime/index.ts';
 import { DEFAULT_TIME_ZONE, memberOfUser, todayIn } from '../scheduling/index.ts';
 import { namedVisit, visitInRoom, visitsToAttach } from './attach-visits.ts';
@@ -37,6 +37,7 @@ import {
   assertActive,
   assertReaches,
   attachmentChart,
+  heldAttachmentChart,
   keptAttachmentChart,
   mayAttach,
   mayCorrect,
@@ -157,8 +158,8 @@ export class AttachmentsService {
         const seen = await this.#seen(tx, who, await findAttachment(tx, command.targetId));
         return this.#asItIs(tx, who, seen, requestId);
       }
-      await holdChart(tx, patientId);
-      const chart = await attachmentChart(tx, who, patientId);
+      // A file that waited on a device goes on for the kept chart, as its upload does.
+      const chart = await heldAttachmentChart(tx, who, patientId);
       assertActive(chart);
       const me = await memberOfUser(tx, userId);
       if (me === null || !mayAttach(who, chart)) throw new ApiError(403, 'forbidden');

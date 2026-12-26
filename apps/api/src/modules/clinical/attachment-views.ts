@@ -23,6 +23,7 @@ import {
   chartsTreatedBy,
   clinicalChart,
   fileNumbersOf,
+  holdKeptChart,
 } from '../patients/index.ts';
 import { memberOfUser } from '../scheduling/index.ts';
 import type { AttachmentRow } from './attachments-store.ts';
@@ -81,6 +82,18 @@ export async function keptAttachmentChart(
 ): Promise<ClinicalChart> {
   let chart = await attachmentChart(tx, who, id);
   while (chart.mergedInto) chart = await attachmentChart(tx, who, chart.mergedInto.id);
+  return chart;
+}
+
+/** The same for a write: held to the end of the transaction. */
+export async function heldAttachmentChart(
+  tx: Tx,
+  who: ClinicalWho,
+  id: string,
+): Promise<ClinicalChart> {
+  assertReaches(who);
+  const chart = await holdKeptChart(tx, who.scope, clinicRoles(who.principal), id);
+  if (!chart) throw new NotFoundException();
   return chart;
 }
 
