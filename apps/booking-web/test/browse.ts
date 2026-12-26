@@ -4,8 +4,8 @@
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve, sep } from 'node:path';
-import { type Browser, type BrowserContext, chromium, type Page } from 'playwright';
-import { expect } from 'vitest';
+import { type Browser, type BrowserContext, chromium, type Page, type Request } from 'playwright';
+import { expect, onTestFailed } from 'vitest';
 import { type FakeApi, startFakeApi } from './fake-api.ts';
 import { newWorld, type World } from './fake-patient.ts';
 import { type Site, startSite } from './serve.ts';
@@ -40,6 +40,26 @@ export interface Visiting {
   world?: (world: World) => void;
 }
 
+/**
+ * What broke on the way, printed when the test fails: a page that says «تعذّر فتح الصفحة» does not say
+ * whether the browser dropped the request (`net::ERR_…`) or the site answered 502.
+ */
+function nameTheCause(context: BrowserContext): void {
+  const broken: string[] = [];
+  const note = (request: Request, what: string) => {
+    broken.push(`${new Date().toISOString()} ${request.method()} ${request.url()}: ${what}`);
+  };
+  context.on('requestfailed', (r) => {
+    note(r, r.failure()?.errorText ?? 'failed');
+  });
+  context.on('response', (r) => {
+    if (r.status() >= 500) note(r.request(), String(r.status()));
+  });
+  onTestFailed(() => {
+    process.stderr.write(`Requests that broke:\n${broken.join('\n') || 'none'}\n`);
+  });
+}
+
 export async function startBrowsing(): Promise<Browsed> {
   const api = await startFakeApi();
   const site: Site = await startSite(api.url, 'http://localhost');
@@ -57,6 +77,7 @@ export async function startBrowsing(): Promise<Browsed> {
     });
     open.push(context);
     context.setDefaultTimeout(20_000);
+    nameTheCause(context);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

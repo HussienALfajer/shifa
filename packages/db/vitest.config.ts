@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { TEST_LIMITS } from '../../tooling/vitest/limits.ts';
 import { dbTestProject } from './vitest.db.config.ts';
 
 // Unit tests of the harness itself need no Docker; everything else runs against PostgreSQL.
@@ -14,7 +15,7 @@ const unit = [
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'unit', include: unit } },
+      { test: { ...TEST_LIMITS, name: 'unit', include: unit } },
       dbTestProject({ name: 'db', exclude: unit }),
     ],
   },

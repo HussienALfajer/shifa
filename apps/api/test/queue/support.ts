@@ -19,6 +19,7 @@ import { FixedClock } from '@shifa/testing';
 import { and, asc, eq, like } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { damascusDay } from '../../src/modules/usage/index.ts';
 import {
   booked,
   chartId,
@@ -88,6 +89,11 @@ export const at = (date: string, time: string): string =>
 /** Today in the test branch's zone. */
 export const DAY = new Date(START.getTime() + OFFSET * 3_600_000).toISOString().slice(0, 10);
 export const NEXT_DAY = addDays(DAY, 1);
+/**
+ * Today in Damascus as the run starts, by which the product counts what belongs to no branch: an
+ * age, a doctor's statement month. From 18:00 to 21:00 UTC it is the day before DAY.
+ */
+export const DAMASCUS_DAY = damascusDay(START);
 
 export interface Member {
   cookie: string;

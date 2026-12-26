@@ -6,7 +6,7 @@ import { FoundChartList } from '@shifa/contracts';
 import { chartLinkAttempt } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DAY } from '../queue/support.ts';
+import { DAMASCUS_DAY } from '../queue/support.ts';
 import { post } from '../scheduling/support.ts';
 import {
   type AppWorld,
@@ -33,7 +33,7 @@ afterAll(async () => {
   await w.app.app.close();
 });
 
-const year = Number(DAY.slice(0, 4));
+const year = Number(DAMASCUS_DAY.slice(0, 4));
 const born = (age: number) => `${String(year - age)}-01-01`;
 const SAMI = { ...LAILA, given: 'سامي' };
 

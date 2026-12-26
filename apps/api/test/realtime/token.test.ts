@@ -218,5 +218,5 @@ describe('Centrifugo and the token', () => {
     } finally {
       client.close();
     }
-  }, 20_000);
+  });
 });
