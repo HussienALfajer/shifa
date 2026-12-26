@@ -383,6 +383,22 @@ describe('after the count', () => {
     expect(rows(root)[2]?.textContent).toContain('أُعيد 730.00 ل.س');
   });
 
+  it('says whose the rounding was, before the count and after it', async () => {
+    const usd = (minor: string) => ({ currency: 'USD' as const, minor });
+    for (const [state, minor, words] of [
+      [session, '9', 'فروق التقريب اليوم: 0.09 دولار لصالح العيادة.'],
+      [session, '-9', 'فروق التقريب اليوم: \u2066-0.09\u2069 دولار على العيادة.'],
+      [session, '0', 'فروق التقريب اليوم: 0.00 دولار.'],
+      [closed, '9', 'فروق التقريب: 0.09 دولار لصالح العيادة.'],
+      [closed, '-9', 'فروق التقريب: \u2066-0.09\u2069 دولار على العيادة.'],
+    ] as const) {
+      const shown = mine({ session: state({ roundingTotal: usd(minor) }) });
+      const root = await openPage(drawerApi(shown), DRAWER);
+      expect(root.textContent).toContain(words);
+      await closePage();
+    }
+  });
+
   it('closed: who approved, the Z report and a new drawer', async () => {
     const api = drawerApi(mine({ session: closed(), movements: FULL_MOVES }));
     api.answers['/api/billing/sessions'] = () => json(201, session({ id: SESSION_ID }));

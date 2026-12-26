@@ -188,7 +188,8 @@ export function zReport(extra: Partial<ZReport> = {}): ZReport {
       note: 'باقٍ أُعطي مرتين',
       currencies: ['TRY'],
     },
-    roundingTotal: m('SYP', '1240'),
+    // Below zero: what the cash units gave away (above it, what they kept).
+    roundingTotal: m('SYP', '-1240'),
     nonCash: m('SYP', '222625'),
     receiptCount: 23,
     ratesFooter: RATES,

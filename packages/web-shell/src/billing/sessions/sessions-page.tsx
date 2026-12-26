@@ -29,7 +29,7 @@ import { DrawerProblem } from '../drawer/drawer-problem.tsx';
 import type { BillingFailure } from '../errors.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
-import { amountText } from '../invoice/view.ts';
+import { amountText, roundingSide } from '../invoice/view.ts';
 import { useBillingPrint } from '../print/use-print.tsx';
 import { useBillingText } from '../text.ts';
 import { DayCards } from './day-cards.tsx';
@@ -280,6 +280,7 @@ function SessionsBody({
                 ? text('sessionsDayNone')
                 : text('sessionsDayNote', {
                     rounding: amountText(text, d.roundingTotal),
+                    side: roundingSide(d.roundingTotal),
                     nonCash: amountText(text, d.nonCash),
                   })}
             </p>

@@ -234,6 +234,58 @@ describe('the Z report (criterion 25)', () => {
     expect(lines).toContain('عدد الإيصالات: 23');
   });
 
+  it('adds up when change went out in another currency, and with an expected below zero', () => {
+    const z = zReport();
+    const [syp, usd] = z.perCurrency;
+    const zero = { currency: 'SYP' as const, minor: '0' };
+    const none = {
+      ...must(syp),
+      float: zero,
+      sales: zero,
+      refunds: zero,
+      expenses: zero,
+      safeDeposits: zero,
+      difference: zero,
+    };
+    const minor = (value: string) => ({ currency: 'SYP' as const, minor: value });
+    const rowsOf = (first: typeof none) => {
+      const lines = read(zDoc(text, { ...z, perCurrency: [first, must(usd)] }).lines);
+      return must(lines.find((l) => l.startsWith(' | ل.س'))).split('\n');
+    };
+    // The float 5,000.00 less the change 450.00 is 4,550.00.
+    const change = rowsOf({
+      ...none,
+      float: minor('500000'),
+      sales: minor('-45000'),
+      expected: minor('455000'),
+      counted: minor('455000'),
+    });
+    // The minus stays on its number's left inside the right-to-left table.
+    expect(change).toContain('المبيعات | \u2066-450.00\u2069 | 230.00');
+    expect(change).toContain('المتوقع | 4,550.00 | 70.00');
+    const below = rowsOf({
+      ...none,
+      sales: minor('-45000'),
+      floatAdjustments: minor('-5000'),
+      expected: minor('-50000'),
+      counted: zero,
+      difference: minor('50000'),
+    });
+    expect(below).toContain('تعديل الافتتاحي | \u2066-50.00\u2069 | 0.00');
+    expect(below).toContain('المتوقع | \u2066-500.00\u2069 | 70.00');
+    expect(below).toContain('الفرق | زائد 500.00 | 0.00');
+  });
+
+  it('says whose the rounding was: kept by the clinic, given by it, or none', () => {
+    const line = (value: string) =>
+      read(zDoc(text, zReport({ roundingTotal: { currency: 'SYP', minor: value } })).lines).find(
+        (l) => l.startsWith('فروق التقريب'),
+      );
+    expect(line('1240')).toBe('فروق التقريب: 12.40 ل.س لصالح العيادة');
+    expect(line('-1240')).toBe('فروق التقريب: 12.40 ل.س على العيادة');
+    expect(line('0')).toBe('فروق التقريب: 0.00 ل.س');
+  });
+
   it('A4, and a count awaiting approval says so', () => {
     const doc = zDoc(
       text,
