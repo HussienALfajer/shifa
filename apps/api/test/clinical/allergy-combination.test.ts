@@ -15,6 +15,8 @@ const DRUGS = [
   ['Aspirin + Clopidogrel', 'antiplatelets'],
   ['Ibuprofen + Paracetamol', 'paracetamol'],
   ['Betamethasone + Gentamicin', 'topical-steroids'],
+  // No listed medicine is named after neomycin.
+  ['Betamethasone + Neomycin', 'topical-steroids'],
 ] as const;
 
 let w: DayWorld;
@@ -53,6 +55,7 @@ describe('a clinic’s own combination on the server', () => {
     item(await addItemOf(w, doctor.cookie, patientId, { type: 'allergy', flagged: false, agent }));
     const lines = own.map((id) => line('', { drug: { source: 'clinic', id } }));
     const draft = await draftOf(w, doctor.cookie, visitId, lines);
-    expect(draft.lines.map((l) => l.safety.state)).toEqual(wanted);
+    expect(draft.lines.map((l) => l.safety.state)).toEqual([...wanted, 'unchecked']);
+    expect(draft.lines.at(-1)?.safety.cause).toBe('no_group');
   });
 });

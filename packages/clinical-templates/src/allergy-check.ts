@@ -13,6 +13,7 @@ import {
   phraseOf,
   placesOf,
   typedPhrase,
+  unknownPart,
 } from './allergy-words.ts';
 import type { DrugGroup } from './drugs/groups.ts';
 
@@ -77,6 +78,8 @@ interface Listed {
   readonly names: readonly Phrase[];
   readonly trades: readonly Phrase[];
   readonly parts: readonly Phrase[];
+  /** The parts of a combination; one substance has none. */
+  readonly pieces: readonly Phrase[];
   readonly group: string;
 }
 
@@ -87,6 +90,8 @@ interface Understood {
   readonly names: readonly Phrase[];
   /** And what the listed drugs it names are called, in the other language too. */
   readonly called: readonly Phrase[];
+  /** Drugs of other groups that may share with it. */
+  readonly kin: readonly Phrase[];
   readonly agentIds: ReadonlySet<string>;
   /** Its own drug group or groups. */
   readonly groups: ReadonlySet<string>;
@@ -102,8 +107,12 @@ interface Compared {
   /** Also all that the listed drugs it names are called, a trade name's substances among them. */
   readonly called: readonly Phrase[];
   readonly keys: readonly string[];
+  /** Drugs of other groups that may share with its family. */
+  readonly kin: readonly Phrase[];
   /** Its names are of no listed drug. */
   readonly unlisted: boolean;
+  /** One of its substances is in no list: it was compared by its own word alone. */
+  readonly partly: boolean;
 }
 
 export interface AllergyChecker {
@@ -128,12 +137,16 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     id,
     phrases: phrases([nameAr, nameEn].flatMap(aliasesOf)),
   }));
-  const listed: readonly Listed[] = tables.drugs.map((d) => ({
-    names: phrases([d.nameAr, d.nameLatin].flatMap(aliasesOf)),
-    trades: phrases(d.tradeNames),
-    parts: phrases([...partsOf(d.nameAr), ...partsOf(d.nameLatin)]),
-    group: d.group,
-  }));
+  const listed: readonly Listed[] = tables.drugs.map((d) => {
+    const parts = phrases([...partsOf(d.nameAr), ...partsOf(d.nameLatin)]);
+    return {
+      names: phrases([d.nameAr, d.nameLatin].flatMap(aliasesOf)),
+      trades: phrases(d.tradeNames),
+      parts,
+      pieces: d.nameLatin.includes('+') ? parts : [],
+      group: d.group,
+    };
+  });
   const groups = new Map(tables.groups.map((g) => [g.key, g]));
   const groupNames = tables.groups.map((g) => ({
     key: g.key,
@@ -144,8 +157,9 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
   const grouped = new Set(
     namesOnly ? [] : tables.groups.filter((g) => WHOLE_GROUPS.has(g.key)).flatMap((g) => g.agents),
   );
-  const relatedTo = new Map(Object.entries(RELATED_DRUGS).map(([key, n]) => [key, phrases(n)]));
+  const families = Object.entries(RELATED_DRUGS).map(([key, n]) => ({ key, drugs: phrases(n) }));
   const kinds = RELATED_SUBSTANCES.map(phrases);
+  const hasUnknownPart = unknownPart(fold);
 
   const isAround = aroundWords(fold);
   const familyAt = familyWords(fold);
@@ -192,7 +206,9 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     const typedKeys = typed.map((g) => g.key);
     // The name of a wider family than its group is left over: it reaches what nobody compared.
     const wholes = typed.filter((g) => g.whole).flatMap((g) => g.phrases);
-    const inGroups = new Set([...named.groups, ...typedKeys]);
+    // As a drug is, by all it is called: «فيتامين د3» in it is cholecalciferol.
+    const byNames = named.names.flatMap((n) => [...drugsNamed(n).groups]);
+    const inGroups = new Set([...named.groups, ...byNames, ...typedKeys]);
     // Also a piece of a drug's name, such as one substance of two: its group is not known.
     const left = leftOver(
       own,
@@ -201,10 +217,13 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
       [...found.filter((a) => grouped.has(a.id)).flatMap((a) => a.phrases), ...wholes],
     );
     const names = [own, ...agentNames, ...named.parts, ...left];
+    const called = [...names, ...named.names];
+    const kind = kinds.filter((k) => holdsAny(called, k)).flat();
     return {
       own,
       names,
-      called: [...names, ...named.names],
+      called,
+      kin: [...kinOf([...inGroups], agentIds), ...kind],
       agentIds,
       groups: inGroups,
       named: new Set(typedKeys),
@@ -214,11 +233,15 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
 
   /** The agents that are medicines of each group: naproxen is of ibuprofen's. */
   const membersOf = new Map<string, Set<string>>();
-  if (!namesOnly) {
-    for (const agent of agents) {
-      const of = new Set(agent.phrases.flatMap((p) => [...drugsNamed(p).groups]));
-      for (const key of of) membersOf.set(key, (membersOf.get(key) ?? new Set()).add(agent.id));
-    }
+  /** By their English names alone: «ميتيمازول» is read as metamizole. */
+  const surelyOf = new Map<string, Set<string>>();
+  const join = (to: Map<string, Set<string>>, id: string, names: readonly Phrase[]) => {
+    for (const key of names.flatMap((p) => [...drugsNamed(p).groups]))
+      to.set(key, (to.get(key) ?? new Set()).add(id));
+  };
+  for (const { id, nameEn } of namesOnly ? [] : tables.agents) {
+    join(membersOf, id, agents.find((a) => a.id === id)?.phrases ?? []);
+    join(surelyOf, id, phrases(aliasesOf(nameEn)));
   }
 
   function byGroup(key: string, agent: Understood): 'match' | 'related' | null {
@@ -236,41 +259,59 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     for (const g of agent.groups) {
       for (const id of [...(groups.get(g)?.agents ?? []), ...(membersOf.get(g) ?? [])]) of.add(id);
     }
-    return group.related.some((id) => of.has(id)) ? 'related' : null;
+    if (group.related.some((id) => of.has(id))) return 'related';
+    // And the other way: mesalazine's group names aspirin, so an allergy to it warns of aspirin.
+    const ids = new Set([...group.agents, ...(surelyOf.get(key) ?? [])]);
+    const back = [...agent.groups].flatMap((g) => groups.get(g)?.related ?? []);
+    return back.some((id) => ids.has(id)) ? 'related' : null;
   }
 
   const holdsAny = (names: readonly Phrase[], of: readonly Phrase[]) =>
     names.some((n) => of.some((p) => holds(n, p)));
 
-  /** The drug may share with the agent from another group (RELATED_DRUGS, RELATED_SUBSTANCES). */
-  function byFamily({ called, keys, unlisted }: Compared, agent: Understood): boolean {
-    const ofAgent = tables.groups.filter(
-      (g) => agent.groups.has(g.key) || g.agents.some((id) => agent.agentIds.has(id)),
+  /** The drugs that may share with the families, by group or agent, of these groups and agents. */
+  const kinOf = (inGroups: readonly string[], ids: ReadonlySet<string>): Phrase[] =>
+    families.flatMap(({ key, drugs }) =>
+      ids.has(key) ||
+      groups.get(key)?.agents.some((id) => ids.has(id)) ||
+      inGroups.some((g) => g === key || groups.get(g)?.agents.includes(key))
+        ? drugs
+        : [],
     );
-    const related = [
-      ...[...ofAgent.map((g) => g.key), ...agent.agentIds].flatMap(
-        (key) => relatedTo.get(key) ?? [],
-      ),
-      ...kinds.filter((kind) => holdsAny(agent.called, kind)).flat(),
-    ];
-    if (related.length === 0) return false;
-    if (holdsAny(called, related)) return true;
+
+  /**
+   * The drug may share with the agent from another group (RELATED_DRUGS, RELATED_SUBSTANCES). Both
+   * tables are read both ways here, so neither can warn one way only.
+   */
+  function byFamily({ called, keys, kin, unlisted }: Compared, agent: Understood): boolean {
+    if (holdsAny(called, agent.kin) || holdsAny(agent.called, kin)) return true;
     // Known by its group alone, it may be one of them.
-    return unlisted && listed.some((d) => keys.includes(d.group) && holdsAny(d.names, related));
+    return unlisted && listed.some((d) => keys.includes(d.group) && holdsAny(d.names, agent.kin));
   }
 
   function compared(drug: CheckedDrug): Compared {
-    const names = phrases(drug.names.flatMap(aliasesOf));
-    if (namesOnly) return { names, called: names, keys: [], unlisted: false };
+    const typed = drug.names.flatMap(aliasesOf);
+    // «أموكسيسيلين وكلاريثروميسين»: a clinic's own name is typed too.
+    const names = typed.map((n) => typedPhrase(fold, n));
+    if (namesOnly)
+      return { names, called: names, keys: [], kin: [], unlisted: false, partly: false };
     const named = names.map(drugsNamed);
     // The groups its names say count beside its own: a clinic files a combination under one. They
     // only ever warn: without a group of its own it is never called clear.
     const guessed = named.flatMap((n) => [...n.groups]);
+    const keys = [...new Set([...(drug.group === null ? [] : [drug.group]), ...guessed])];
+    const known = named.flatMap((n) => n.names);
+    // One substance of a listed combination is known by the group of that combination.
+    const pieces = listed.flatMap((d) => (keys.includes(d.group) ? d.pieces : []));
+    const called = [...names, ...known, ...named.flatMap((n) => n.parts)];
+    const ids = new Set(agents.filter((a) => holdsAny(called, a.phrases)).map((a) => a.id));
     return {
       names,
-      called: [...names, ...named.flatMap((n) => [...n.names, ...n.parts])],
-      keys: [...new Set([...(drug.group === null ? [] : [drug.group]), ...guessed])],
+      called,
+      keys,
+      kin: kinOf(keys, ids),
       unlisted: guessed.length === 0,
+      partly: typed.some((n) => hasUnknownPart(n, known, pieces)),
     };
   }
 
@@ -312,7 +353,10 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
             ? 'allergy_not_recorded'
             : namesOnly
               ? 'list_hidden'
-              : drug.group === null || !groups.has(drug.group)
+              : drug.group === null ||
+                  !groups.has(drug.group) ||
+                  // A substance of it has none.
+                  (of.partly && allergies.length > 0)
                 ? 'no_group'
                 : allergies.some((a) => !understood(a.agent).known)
                   ? 'unknown_agent'

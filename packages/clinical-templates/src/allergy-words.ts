@@ -94,6 +94,58 @@ export function familyWords(fold: Fold): (own: Phrase, names: readonly Phrase[])
   };
 }
 
+/**
+ * What stands between two substances of a drug's name: «+», «/», «مع», «و» alone or before a word. A
+ * hyphen only between two long words: «Solu-Medrol» is one name.
+ */
+const BETWEEN =
+  /[+/&,،]|(?<!\p{L})(?:و|مع|and|with)(?!\p{L})|(?<=\s)(?=و\p{L}{3})|(?<=\p{L}{6})\s*-\s*(?=\p{L}{6})/iu;
+
+/** A strength, a form or a salt: none is a substance of its own. */
+const FORMS = [
+  'unit units iu meq dose doses hour day sodium hydrochloride hcl',
+  'cream ointment gel emulgel lotion drop drops eye ear nasal oral spray inhaler nebuliser solution',
+  'suspension suppository sachet effervescent chewable sublingual vaginal shampoo mouthwash forte',
+  'extra retard sr xr er cr mr adult adults child children infant infants',
+  'وحدة جرعة ساعة صوديوم هيدروكلوريد كريم مرهم جل هلام غسول قطرة قطرات عينية أذنية أنفية فموية',
+  'بخاخ محلول معلق تحميلة تحاميل كيس أكياس فوار مضغ شامبو غسولات فورت أطفال رضع كبار للأطفال للكبار',
+].join(' ');
+
+/** «كلافولانيك» of «حمض الكلافولانيك», «Clavulanate» of «Clavulanic acid»: a long word begins alike. */
+function beginsAlike(a: Phrase, b: Phrase): boolean {
+  const stems = (p: Phrase) => p.flat().flatMap((k) => (k.length < 5 ? [] : [k.slice(0, 5)]));
+  const ofB = new Set(stems(b));
+  return stems(a).some((stem) => ofB.has(stem));
+}
+
+/**
+ * Tells whether a drug's name, one of several substances, has a part that stands in none of `names`
+ * and is no piece of `pieces`, those of the listed combinations it was compared as. A name of one
+ * substance, whatever strength, form or salt is beside it, has none.
+ */
+export function unknownPart(
+  fold: Fold,
+): (name: string, names: readonly Phrase[], pieces: readonly Phrase[]) => boolean {
+  const forms = new Set(phraseOf(fold, FORMS).flat());
+  const around = aroundWords(fold);
+  const says = (word: Word) => !around(word) && !word.some((key) => forms.has(key));
+  return (name, names, pieces) => {
+    const parts = name.split(BETWEEN).map((part) => typedPhrase(fold, part));
+    if (parts.filter((part) => part.some(says)).length < 2) return false;
+    const whole = parts.flat();
+    const taken = new Set(
+      names.flatMap((n) => placesOf(whole, n).flatMap((at) => n.map((_, i) => at + i))),
+    );
+    let start = 0;
+    return parts.some((part) => {
+      const from = start;
+      start += part.length;
+      if (!part.some(says) || part.some((_, i) => taken.has(from + i))) return false;
+      return !pieces.some((piece) => holds(part, piece) || beginsAlike(part, piece));
+    });
+  };
+}
+
 /** Tells the words that say nothing of the agent, a strength such as «625» among them. */
 export function aroundWords(fold: Fold): (word: Word) => boolean {
   const known = new Set(phraseOf(fold, AROUND).flat());

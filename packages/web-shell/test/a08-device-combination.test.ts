@@ -29,6 +29,8 @@ describe('a clinic’s own combination on the device', () => {
     ['Aspirin + Clopidogrel', 'antiplatelets', { ساليسيلات: 'match', Ibuprofen: 'related' }],
     ['Ibuprofen + Paracetamol', 'paracetamol', { Aspirin: 'related', Naproxen: 'related' }],
     ['Betamethasone + Gentamicin', 'topical-steroids', { أمينوغليكوزيدات: 'match' }],
+    // No listed medicine is named after neomycin.
+    ['Betamethasone + Neomycin', 'topical-steroids', { أمينوغليكوزيدات: 'unchecked' }],
   ])('%s (%s)', (nameLatin, group, wanted) => {
     const own = drug(AID(902), { source: 'clinic', nameLatin, nameAr: null, group });
     const found = Object.keys(wanted).map((agent) => [
