@@ -1,6 +1,6 @@
 # A-06-06 Receipts, mixed payments, change, rounding and allocation
 
-Status: Built (in review) · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
+Status: Done (#267, 2026-12-13) · Tier: T0 · Branch: `feat/A-06-06-receipts-and-mixed-payments` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 15–17, 21, 30, 39–41, 47 (receipt print data), 8 (override applied to a payment), 33 (override audited) · Requirements: BIL-18, BIL-19, BIL-23, BIL-29, BIL-32, BIL-33
 
 ## Goal

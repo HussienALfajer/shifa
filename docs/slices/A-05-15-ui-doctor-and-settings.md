@@ -1,6 +1,6 @@
 # A-05-15 UI code 2b: «دوري», «إعدادات الدور» and «الشاشات»
 
-Status: In review · Tier: T1 · Branch: `feat/A-05-15-ui-doctor-and-settings`
+Status: Done (#246, 2026-12-06) · Tier: T1 · Branch: `feat/A-05-15-ui-doctor-and-settings`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens «دوري», «إعدادات الدور», «الشاشات»; criteria 10, 29, 43–45 on screen
 
 After A-05-03, A-05-04, A-05-06 and A-05-10; may run beside A-05-12. Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).

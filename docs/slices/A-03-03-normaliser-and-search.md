@@ -1,6 +1,6 @@
 # A-03-03 Name normaliser and patient search
 
-Status: Built, in review · Tier: T0 · Branch: `claude/focused-hamilton-fpulsm` (the cloud session's branch; planned as `feat/A-03-03-normaliser-and-search`)
+Status: Done (#201, 2026-11-27) · Tier: T0 · Branch: `claude/focused-hamilton-fpulsm` (the cloud session's branch; planned as `feat/A-03-03-normaliser-and-search`)
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 4–6; from A-03-01: criteria 21, 24 · Requirements: CLN-40 · Decisions: ADR-0030, ADR-0034, OD-40, OD-42, OD-145
 
 Second API slice of A-03, after A-03-02. Three checkpoints: normaliser, search, benchmark and ADR.

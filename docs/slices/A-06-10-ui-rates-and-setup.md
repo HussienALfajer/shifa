@@ -1,6 +1,6 @@
 # A-06-10 UI code 1: rates and the owner's billing setup
 
-Status: In review · Tier: T1 · Branch: `feat/A-06-10-ui-rates-and-setup` (a cloud session builds on its own `claude/…` branch)
+Status: Done (#273, 2026-12-14) · Tier: T1 · Branch: `feat/A-06-10-ui-rates-and-setup` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 1–8, 10, 29, 32, 34, 50–53 on screen; improvements 1, 2, 3 (toast), 19, 20 · Requirements: BIL-02 to BIL-09, BIL-12, BIL-31, BIL-32, SCH-05
 
 After A-06-02, A-06-03, A-06-04a, A-06-04b, A-06-05, A-06-07 (the routes these screens read) and A-06-09 (RateCard, icons), all merged. May run beside A-06-08's review; A-06-11a starts after it (it reuses the billing data layer and i18n namespace built here).

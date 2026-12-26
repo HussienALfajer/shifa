@@ -1,6 +1,6 @@
 # A-07-16 UI code 6: the offline draft and the sign-out warning
 
-Status: Merged ([#312](https://github.com/HussienALfajer/shifa/pull/312)) · Tier: T0 (patient data on the device) · Branch: the thread's
+Status: Done (#312, 2026-12-23) · Tier: T0 (patient data on the device) · Branch: the thread's
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 27, 39, 43, 50, 55, 56, 58 · Requirements: CLN-32, CLN-37 · Decisions: [ADR-0057](../adr/0057-device-key-for-what-waits-offline.md), OD-254, ADR-0031, OD-17
 
 Split from [A-07-15](A-07-15-ui-offline-draft-and-settings.md) on 2026-12-23: the settings screens depend on no parallel slice, while this part extends the chart (A-07-13) and the device's upload queue (A-07-14).

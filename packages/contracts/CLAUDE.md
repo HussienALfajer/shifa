@@ -5,9 +5,9 @@ Named Zod 4 schemas, route contracts, the error envelope and the error-code cata
 ## Layout
 - `src/define.ts` `defineContract({ operationId, method, path, request: { params?, query?, body? | binary? }, responses, produces? })` (raw bytes in and out: A-07-08) and the `RequestParams/Query/Body<C>`, `ResponseBody<C, S>` helpers.
 - `src/errors.ts` `ErrorCode`, `ErrorEnvelope` (`{ error: { code, message, details? } }`), `ValidationIssue`, `STATUS_ERRORS`, `envelopeFor()`.
-- `src/<context>.ts` schemas and contracts per bounded context (`health.ts` today); export from `src/index.ts`.
+- `src/<context>.ts` schemas and contracts per bounded context; export from `src/index.ts`.
 - `src/lint.ts` the unnamed-schema lint, used by `test/named-schemas.test.ts` and the API generator.
-- `generated/openapi.json` is generated: never edit it (a hook refuses). After any route or schema change run `node scripts/check-drift.mjs --full --fix` and commit it with the regenerated clients (`packages/api-client-ts`, `packages/api_client_dart`).
+- `generated/openapi.json` is generated: never edit it. After any route or schema change run `node scripts/check-drift.mjs --full --fix` and commit it with the regenerated clients (`packages/api-client-ts`, `packages/api_client_dart`).
 - `src/name-key.ts` is the patient name-search key (ADR-0052); `vectors/name-search-vectors.json` is its contract with the Dart port (`packages/shifa_name_key`): edit the vectors first, then both ports, and raise `NAME_KEY_VERSION`.
 - `fixtures/responses.json` holds example response bodies (valid and invalid) that both clients' tests check against the document; add a case when a response schema is added. Synthetic values only.
 

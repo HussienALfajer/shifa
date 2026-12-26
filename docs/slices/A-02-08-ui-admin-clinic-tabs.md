@@ -1,6 +1,6 @@
 # A-02-08 UI code 1: admin web clinic page tabs and clinics list
 
-Status: Done (2026-11-27; PR opened) · Tier: T1 · Branch: `feat/A-02-08-ui-admin-clinic-tabs`
+Status: Done (#193, 2026-11-27) · Tier: T1 · Branch: `feat/A-02-08-ui-admin-clinic-tabs`
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) screens "Clinic page" (الاشتراك والحدود، الإعدادات، دخول الدعم، الاستخدام) and "Clinics list"; criteria 1, 3, 9, 11, 17 as seen by the super admin · Requirements: PLT-13, PLT-14, PLT-16, PLT-24 · Decisions: ADR-0040, ADR-0046, ADR-0047 · From A-02-01: criteria 19–21
 
 After A-02-02 to A-02-07 (merged). Drawings, contract rows and missing components approved in [A-02-01](A-02-01-design-and-screen-contract.md) checkpoint 1.

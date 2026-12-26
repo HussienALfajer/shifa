@@ -1,6 +1,6 @@
 # A-12-02 The nine reports (API)
 
-Status: Done (2026-12-24) · Tier: T0 (money, tenancy/RLS, permissions, migration) · Branch: `feat/A-12-02-reports` (a project thread uses its own)
+Status: Done (#333, 2026-12-24) · Tier: T0 (money, tenancy/RLS, permissions, migration) · Branch: `feat/A-12-02-reports` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), criteria 1–15, 23–26, 42 (no chart read), 44, 48 (expenses' side), 51, 52, 55–57 · Requirements: BIL-36 to BIL-38, PLT-46 (view rights) · Decisions: ADR-0018, ADR-0047, ADR-0055, OD-09, OD-189, OD-264
 Needs: nothing unmerged.
 
@@ -44,7 +44,7 @@ Every row of the [contract](../specs/reporting/A-12-screen-contract.md) owned by
 **Criterion 7 is met by every report but one.** A year of 45,000 visits, invoices of two lines and receipts in two currencies, on the build container (4 cores) beside other tests, better of two: revenue 4.2 s (about 3 s when idle, 8 s before the work on its speed), its rows 2.4 s, the home 1.7 s, appointments 0.65 s, rounding 0.49 s, receivables 0.37 s, new patients 0.34 s, installments 0.26 s, follow-ups 0.23 s, expenses 0.11 s, sessions 0.07 s. Revenue is above the 2 s target; it is measured again on the clinic's server before the pilot (`docs/backlog.md`). It was made about 30 % faster on 2026-12-25, with the same figures (times in the backlog).
 
 ## Review
-`reviewer` and `security-reviewer` ran on the first version; every finding below is fixed with a test, except those named in the [backlog](../backlog.md) («Reports: small follow-ups»).
+`reviewer` and `security-reviewer` ran on the first version; every finding below is fixed with a test, except those named in the [backlog](../backlog/README.md) («Reports: small follow-ups»).
 - Blocking: a period in the year 9999 looped for ever; change in the receipt's own currency lowered what was collected and showed a false exchange gain; an offline receipt counted on its upload day.
 - Also: missing allocations could hide as rounding (now a gap past 5 minor units); names and phones ignored «مرضاي فقط»; no limit on reads or on long reports at once; debts opened by `reports.finance` alone; paid installments without a rate were not listed.
 

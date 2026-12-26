@@ -1,6 +1,6 @@
 # A-08-04 Print engine, stored PDF, prints and the reception list
 
-Status: Done (2026-12-24) · Tier: T0 · Branch: `feat/A-08-04-printing-and-reception-list` (a project thread uses its own)
+Status: Done (#319, 2026-12-24) · Tier: T0 · Branch: `feat/A-08-04-printing-and-reception-list` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 22–27, 29, 32, 34–36, 43, 44, 50, 52, 55, 56 · Requirements: CLN-19, CLN-22, PLT-38, CLN-03, CLN-27 · Decisions: ADR-0058, ADR-0021, ADR-0034, ADR-0054, OD-20, OD-245, OD-261, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).

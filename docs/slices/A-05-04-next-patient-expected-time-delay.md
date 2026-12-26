@@ -1,6 +1,6 @@
 # A-05-04 Next patient, calls, expected time and delay
 
-Status: In review · Tier: T0 · Branch: `feat/A-05-04-next-patient-expected-time-delay` (built on `claude/dreamy-turing-75l59p`)
+Status: Done (#232, 2026-12-02) · Tier: T0 · Branch: `feat/A-05-04-next-patient-expected-time-delay` (built on `claude/dreamy-turing-75l59p`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 2 (room moves), 9–12, 30 (call, done, delay) · Requirements: SCH-22, SCH-24, SCH-25 (recorded and shown) · Decisions: OD-169, OD-173
 
 After [A-05-03](A-05-03-order-walk-ins-and-settings.md) (serialised schema).

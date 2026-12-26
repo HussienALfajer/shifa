@@ -1,6 +1,6 @@
 # A-09-02 The WhatsApp gateway, the clinic's number and phone verification (API)
 
-Status: Built (2026-12-24) · Tier: T0 (authentication, tenancy/RLS, signed webhook, migration, permissions) · Branch: `feat/A-09-02-whatsapp-gateway-and-verification` (a project thread uses its own)
+Status: Done (#334, 2026-12-24) · Tier: T0 (authentication, tenancy/RLS, signed webhook, migration, permissions) · Branch: `feat/A-09-02-whatsapp-gateway-and-verification` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 13–16, 18, 19 (gateway, health), 24–32, 34, 42, 44–46, 48, 49, 57, 58 · Requirements: MSG-07 to MSG-14, MSG-17 to MSG-22, MSG-24, MSG-32, PLT-16, PLT-17 · Decisions: ADR-0016, ADR-0036, ADR-0060, ADR-0061, OD-12, OD-45, OD-46, OD-76, OD-88, OD-91, OD-267, OD-269, OD-280
 
 ## Goal

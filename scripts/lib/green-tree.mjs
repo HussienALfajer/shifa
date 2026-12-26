@@ -28,9 +28,18 @@ const git = (args, root) => gitRaw(args, root).toString('utf8');
 // `verify fast` again (CI's `verify docs` reads it). Other docs can be test inputs (docs/brand/logo,
 // specs read by packages/ui tests, the design-system Markdown, CLAUDE.md for the instructions
 // step), so they stay in the fingerprint (security review L3).
-const BOOKKEEPING = ['docs/roadmap.md', 'docs/backlog.md', 'docs/open-decisions.md'];
-export const isDocPath = (path) => path.startsWith('docs/slices/') || BOOKKEEPING.includes(path);
-const DOC_PATHSPEC = [':(exclude)docs/slices/', ...BOOKKEEPING.map((p) => `:(exclude)${p}`)];
+// A path ending in `/` is a whole folder.
+const BOOKKEEPING = [
+  'docs/slices/',
+  'docs/backlog/',
+  'docs/decisions/',
+  'docs/roadmap.md',
+  'docs/open-decisions.md',
+  'docs/release-blockers.md',
+];
+export const isDocPath = (path) =>
+  BOOKKEEPING.some((p) => (p.endsWith('/') ? path.startsWith(p) : path === p));
+const DOC_PATHSPEC = BOOKKEEPING.map((p) => `:(exclude)${p}`);
 
 /**
  * sha256 of HEAD, the base fast verify compares against (lib/base-ref.mjs), the code lines of

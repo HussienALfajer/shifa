@@ -1,19 +1,15 @@
 ---
 name: audit-phase
-description: End-of-phase audit with parallel read-only reviewers before the next phase starts.
-argument-hint: "<phase id, e.g. 0.2 or A>"
-disable-model-invocation: true
+description: Audit a finished phase or spec with one read-only reviewer per module, before the next one starts. Use only when the owner asks for an audit or /run-phase reaches it, never on your own idea: it is long and costly. Not for reviewing one slice (the reviewer agents).
+argument-hint: "<phase or spec id, e.g. A or B-01>"
 ---
 
-Audit phase $ARGUMENTS.
+Audit: $ARGUMENTS
 
-1. Read `docs/roadmap.md` (the phase's exit criteria and slice list) and the merged slice files.
-2. Run `pnpm verify:full` through the `checker` agent.
-3. Start read-only reviewers in parallel (at most 4), each with one dimension and the list of merged PRs:
-   - tenant isolation and permissions (`security-reviewer`);
-   - patient data, audit and logging (`security-reviewer`);
-   - correctness against the specs (`reviewer`);
-   - instruction files, docs and roadmap drift (`reviewer`): stale statements, rules repeated instead of enforced.
-4. Verify each finding yourself. Blocking ones become fix slices; others go to `docs/backlog.md`.
-5. Write `docs/audits/<phase>-<date>.md`: exit criteria with evidence, findings and their disposition.
-6. Report to the owner in Arabic and ask for the walkthrough of the real app before the next phase starts.
+**Goal.** Problems that lie between slices are found and fixed before a clinic meets them.
+
+1. Read the exit criteria in `docs/roadmap.md`, the specs, `docs/architecture/invariants.md`, `REVIEW.md` and the threat model it names. Take the latest `verify (full)` result of CI on `main`; run `pnpm verify:full` only when that commit has none.
+2. Split the code by module, for phase A: identity and team, patients, scheduling and queue, billing, clinical and documents, messaging and voice, public site and patient app, reports and export. One read-only `reviewer` per module, plus one `security-reviewer` for tenant isolation and one for patient data across all modules; at most four at once. Each reads the code on `main`, the spec and the invariants, not the slices' history.
+3. A second, fresh agent tries to refute each blocking, high or medium finding: reproduce it or drop it. What survives becomes a fix PR, blocking ones first, one PR per module; the rest goes to `docs/backlog/`.
+4. Write `docs/audits/<id>-<date>.md`: each exit criterion with its evidence, each finding with what was done about it, and what was not checked.
+5. Last, make an Arabic interactive page of the main journeys, one per role (reception, doctor, owner, patient, administration): what to press, what should happen, a box to tick and a place for a note. Give the owner the link with the report. The walkthrough is his acceptance of the phase.

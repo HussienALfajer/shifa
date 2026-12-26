@@ -1,4 +1,4 @@
-// Sandbox policy gate (0.2-09a security review). Every PR auto-merges on green CI (ADR-0028), so
+// Sandbox policy gate (0.2-09a security review). PRs auto-merge on green CI (ADR-0028), so
 // this test is what stops a later PR from quietly widening the sandbox. Changing the allowlist or
 // adding a key means editing this file, with the reason in the commit.
 import assert from 'node:assert/strict';

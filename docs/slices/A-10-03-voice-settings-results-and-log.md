@@ -1,6 +1,6 @@
 # A-10-03 Voice settings, call results and the call log (API)
 
-Status: Done (2026-12-24) · Tier: T0 (tenancy/RLS, migration, device-token routes) · Branch: `feat/A-10-03-voice-settings-results-and-log` (built in a project thread, on its own branch)
+Status: Done (#335, 2026-12-24) · Tier: T0 (tenancy/RLS, migration, device-token routes) · Branch: `feat/A-10-03-voice-settings-results-and-log` (built in a project thread, on its own branch)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), criteria 2–6, 20–28, 30–33, 36, 40–42 · Requirements: VOX-15, VOX-24, VOX-25, VOX-27, VOX-29 · Decisions: ADR-0015, ADR-0059, OD-264, OD-270
 Needs: A-10-02.
 
@@ -55,7 +55,7 @@ Rollback: delete the three `queue.voice` rows of `plan_feature` first (lift FORC
 
 - `verify` (2026-12-24, after merging A-12-02 and A-09-02): every step passed; its type check ran out of memory in the cloud session, so typecheck, lint and tests ran again one package at a time: 49 of 49 tasks, API 3,014, db 1,212 and web shell 2,222 tests. The browser journeys run in CI.
 - Reviews (`reviewer`, `security-reviewer`): nothing blocking. Fixed, with tests: a default stored as a choice by a save; a closed window still «on»; a doctor could mute the branch or answer for the window; the offline voice went stale; the audit row said how many were sent, not what changed; a sound test in silent time had no test. Fixed without one: the day's calls were read over the branch's whole history; 50 signals from one report; a screen's new selection made it look silent.
-- Deferred to [backlog](../backlog.md): a screen whose sound flaps signals the board each time.
+- Deferred to [backlog](../backlog/README.md): a screen whose sound flaps signals the board each time.
 
 ### Locked test changes
 None were locked (built in a project thread). `screen-state.test.ts` expected five calls after six within a minute; the read now returns all six (contract, "Existing API"). The queue's lists moved to companion files for the 400-line rule (`table-access.queue.ts`, `openapi.paths.screens.ts`).
