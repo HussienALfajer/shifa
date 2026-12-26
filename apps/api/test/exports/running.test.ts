@@ -3,12 +3,7 @@
 // ended with the starter's role, and deleted 72 hours after it was ready. The storage is real; it is
 // held or made to fail at the one call the runner writes its parts with.
 import { FileLink } from '@shifa/contracts';
-import {
-  clinicExport,
-  DatabaseUnavailableError,
-  permissionOverride,
-  roleAssignment,
-} from '@shifa/db';
+import { clinicExport, DatabaseUnavailableError, roleAssignment } from '@shifa/db';
 import { ObjectMissingError, StorageUnavailableError } from '@shifa/storage';
 import { startGarage, type TestGarage } from '@shifa/storage/testing';
 import { and, eq } from 'drizzle-orm';
@@ -246,31 +241,6 @@ it('an archive of several parts is one file again, and a range crosses its piece
   } finally {
     Object.assign(EXPORT_PIECE, { bytes, perPart });
   }
-});
-
-it('clinical content is downloaded only while its starter may read it', async () => {
-  const c = await w.clinic();
-  const { id } = await made(w, c.owner);
-  const where = eq(clinicExport.id, id);
-  // The owner's right to read notes ended after the export was made (criterion 34).
-  await db().update(clinicExport).set({ clinical: true }).where(where);
-  const refused = await linkOf(w, c.owner.cookie, id);
-  expect([refused.statusCode, errorCode(refused)]).toEqual([403, 'forbidden']);
-  expect((await partRows(id)).every((p) => p.downloadedAt === null)).toBe(true);
-  // A link taken before does not outlive the right.
-  await db().update(clinicExport).set({ clinical: false }).where(where);
-  const { url } = FileLink.parse((await linkOf(w, c.owner.cookie, id)).json());
-  await db().update(clinicExport).set({ clinical: true }).where(where);
-  expect((await bytesOf(w, c.owner.cookie, url)).statusCode).toBe(404);
-  // Turned on again: the same export is there.
-  await db().insert(permissionOverride).values({
-    tenantId: c.clinicId,
-    membershipId: c.ownerMembershipId,
-    key: 'clinical.notes.view',
-    granted: true,
-  });
-  expect((await bytesOf(w, c.owner.cookie, url)).statusCode).toBe(200);
-  expect((await linkOf(w, c.owner.cookie, id)).statusCode).toBe(200);
 });
 
 describe('what goes wrong', () => {

@@ -332,9 +332,13 @@ export class ExportsService {
     return this.permissions.holds(principal, 'clinical.notes.view');
   }
 
-  /** An archive with clinical content is opened only while its starter may read notes. */
+  /**
+   * An archive with clinical content is opened only while its starter may read notes: in any branch,
+   * for the archive is the clinic's, and the session's branch may have changed since (or be none, as
+   * in a suspended clinic).
+   */
   #mayRead(row: ExportRow, principal: Principal): boolean {
-    return !row.clinical || this.#clinical(principal);
+    return !row.clinical || this.permissions.holdsSomewhere(principal, 'clinical.notes.view');
   }
 
   /** Before anything is counted: the storage is there and answers. */
