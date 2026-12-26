@@ -222,7 +222,7 @@ describe('the window that speaks', () => {
     expect(w.speaker.played).toHaveLength(1);
     // Every clip came from this browser: the window asked the network for nothing.
     expect(w.api.calls).toEqual([]);
-  }, 20_000);
+  });
 
   it('keeps its results until the server can take them', async () => {
     const taken: string[] = [];
@@ -265,7 +265,7 @@ describe('the window that speaks', () => {
       expect(taken).toEqual([callId(13)]);
       expect(w.store.reports.size).toBe(0);
     });
-  }, 20_000);
+  });
 
   it('only showing, it asks for the press at once: the first call offline would be lost', async () => {
     const w = await open();
@@ -284,7 +284,7 @@ describe('the window that speaks', () => {
     await until(() => {
       expect(w.speaker.played.at(-1)?.keys).toContain('n.14');
     });
-  }, 20_000);
+  });
 
   it.each([false, true])(
     'sounds a test the reception asks for (offline: %s)',

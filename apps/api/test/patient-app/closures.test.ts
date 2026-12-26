@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { history, historyOf } from '../clinical/history-support.ts';
 import {
   booked,
-  DAY,
+  DAMASCUS_DAY,
   NEXT_DAY,
   type OnlineWorld,
   onlineWorld,
@@ -43,7 +43,7 @@ afterAll(async () => {
 });
 
 const SAMI = { ...LAILA, given: 'سامي' };
-const year = Number(DAY.slice(0, 4));
+const year = Number(DAMASCUS_DAY.slice(0, 4));
 const born = (age: number, day = '01-01') => `${String(year - age)}-${day}`;
 const codeOf = async (app: App) =>
   ConsentCode.parse(
@@ -73,10 +73,10 @@ async function allowed() {
 
 describe('the eighteenth birthday (criterion 11)', () => {
   it('closes a parent’s view that very day, whatever the account says', async () => {
-    // By the chart 18 today; the account says a year that agrees.
+    // By the chart 18 today, in Damascus; the account says a year that agrees.
     const app = await w.phoneApp();
     await app.self();
-    const soon = born(18, DAY.slice(5));
+    const soon = born(18, DAMASCUS_DAY.slice(5));
     await w.chart({ phone: app.phone, who: SAMI, birthDate: soon, sex: 'male' });
     const person = await app.add('child', soon);
     const link = await app.linkNamed('سامي', person.id, year - 18);

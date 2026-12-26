@@ -119,7 +119,7 @@ describe('a sign-out the server did not hear', () => {
     await click(button(shown.container, 'دخول'));
     await flush(700);
     expect(shown.router.state.location.pathname).toBe('/');
-  }, 10_000);
+  });
 
   it('is not forgotten because a support session answered', async () => {
     const api = await leaveUnheard();

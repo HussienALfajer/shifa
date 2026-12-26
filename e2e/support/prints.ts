@@ -4,17 +4,15 @@
 // last one at its paper's width and, when `E2E_SHOTS` names a folder, keeps a raster image of the
 // paper as the printer driver would receive it. Synthetic data only, as on every screen here.
 import { mkdirSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
+import { pictureFolder } from '../../scripts/lib/picture-folder.mjs';
 
 declare global {
   interface Window {
     __shifaPrints?: string[];
   }
 }
-
-const REPO = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
 /**
  * From now on, each print in this tab is kept, not sent to a printer, after a reload too: a real
@@ -73,10 +71,7 @@ export async function paperShot(
 ): Promise<void> {
   const folder = process.env['E2E_SHOTS'];
   if (!folder) return;
-  const dir = resolve(folder);
-  if (dir === REPO || dir.startsWith(`${REPO}${sep}`)) {
-    throw new Error('E2E_SHOTS must name a folder outside the repository');
-  }
+  const dir = pictureFolder(folder);
   mkdirSync(dir, { recursive: true });
   await page.evaluate((width) => {
     const html = window.__shifaPrints?.at(-1) ?? '';

@@ -43,6 +43,11 @@ Every row of the [contract](../specs/patient-app/A-11a-screen-contract.md) owned
 - A waiting request counts as a booked follow-up until it is answered.
 - Changes to the contract are in its rows: `updatedAt` in place of `version` on appointments, requests and the chart; `attemptsLeft`, `clinicPhone`, `bookingLimit`; `appointment_id_taken`; the nearest times with `queue_full`.
 
+- Since 2026-12-26 a member's change that ends an asked move, and the acceptance of one, take the turn of the time (`takeTurns`, [A-04-04](A-04-04-booking.md)) before they free it. A booking of that very time held the turn and waited for the row being freed, while the change waited for the turn: a deadlock, ended by the database after a second and tried again. The order is account, appointment row, holds, turn.
+
+## Locked test changes
+- «Fifty for one time» and «twenty numbers at once» (2026-12-26, flaky-tests) moved from `booking.test.ts` to `many-at-once.test.ts` and accept 503 `service_unavailable` beside the answers they asked for: both send more at once than the pool of ten, and OD-243 ends the wait for a connection after 5 s. Fifty: still 1 booked and 1 row, no other answer than 409 `slot_taken` or 503, and each 503 asked again answers 409. Twenty: at least ten are booked at once, numbered without a gap; the others book when they ask again, and the numbers are 1 to 20.
+
 ## Rollback
 Turn the code back first: the older API never reads the new tables and columns. The migrations only add, except that they widen checks and enums (sources, actors, reasons), so older code cannot show rows that patients made: before going back, stop online booking and let no online booking stand. Do not drop the tables; a later migration removes them if the feature is given up.
 

@@ -4,7 +4,7 @@
 // screen readers. Each call has an id and is shown once; the frame breathes, never under reduced
 // motion.
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectAxeClean, renderDir, tokenColor } from '../../test/support/index.ts';
 import { CallFlash, type TvCall } from './call-flash.tsx';
 
@@ -29,6 +29,9 @@ function Screen({ duration, onDone }: { duration: number | null; onDone: (id: st
 
 describe.each(DIRS)('CallFlash in %s', (dir) => {
   const rtl = dir === 'rtl';
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('shows the number and where to go as an alert, on the brand colour', async () => {
     const screen = await renderDir(<CallFlash call={CALL} />, { dir });
@@ -63,13 +66,18 @@ describe.each(DIRS)('CallFlash in %s', (dir) => {
   });
 
   it('ends after its duration and reports the call; the same call is never shown twice', async () => {
+    // The flash's own clock is the test's: a slow machine cannot end the call before it is seen.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const onDone = vi.fn();
     const screen = await renderDir(<Screen duration={60} onDone={onDone} />, { dir });
     expect(flash()).not.toBeNull();
+    vi.advanceTimersByTime(60);
+    expect(onDone).toHaveBeenCalledWith('c1');
+    vi.useRealTimers();
+    // Reported first, off the page a moment later (`call-flash.review.test.tsx`).
     await vi.waitFor(() => {
-      expect(onDone).toHaveBeenCalledWith('c1');
+      expect(flash()).toBeNull();
     });
-    expect(flash()).toBeNull();
     // The same call again (a reconnect replays it): reported at once, never shown.
     setCall({ ...CALL });
     await vi.waitFor(() => {
