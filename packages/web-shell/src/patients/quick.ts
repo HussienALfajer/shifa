@@ -80,5 +80,7 @@ export function quickPatient(
     age: quickAge(q.age ?? 0),
     // The charts the member can see: their ids are what "register anyway" acknowledges.
     acknowledgedCandidateIds: acknowledged,
+    // The clinic's required fields are not on this form: completed on the chart (audit PAT-03).
+    quick: true,
   };
 }

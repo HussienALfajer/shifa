@@ -131,6 +131,8 @@ describe('the booking’s quick registration', () => {
     const bench = bookApi();
     await bookQuick(bench, person('female').given, '1');
     expect(sent(bench)[0]?.['age']).toEqual({ value: 12, unit: 'months' });
+    // The clinic's required fields are not on this form (audit PAT-03).
+    expect(sent(bench)[0]?.['quick']).toBe(true);
   });
 
   it('says a digit in the name at the name, not at the phone, and sends nothing', async () => {

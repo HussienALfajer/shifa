@@ -98,6 +98,8 @@ export async function registerChart(
    * candidates are returned for the owner's flags (A-05-09, OD-179).
    */
   duplicates: 'refuse' | 'flag' = 'refuse',
+  /** A short registration: required custom fields wait for the full form (audit PAT-03). */
+  quick = input.quick === true,
 ): Promise<Registered> {
   const contactPhone = phoneAt(input.contactPhone, 'body.contactPhone');
   const secondPhone = optionalPhone(input.secondPhone, 'body.secondPhone') ?? null;
@@ -121,7 +123,8 @@ export async function registerChart(
   };
   await purgeExpired(tx, scope.tenantId, now, requestId);
   const fields = await loadFields(tx, now);
-  const values = await planFieldValues(tx, access.roles, null, fields, input.fields);
+  const missing = quick ? 'defer' : 'refuse';
+  const values = await planFieldValues(tx, access.roles, null, fields, input.fields, missing);
   const relation = await relationOn(tx, scope.tenantId, contactPhone, input.id, {
     requested: input.relation,
     samePhone: false,
@@ -209,7 +212,17 @@ export async function walkInChart(
 ): Promise<RegisteredRef> {
   let id: string;
   if ('newPatient' in chart) {
-    const done = await registerChart(tx, scope, access, chart.newPatient, now, requestId, hashKey);
+    const done = await registerChart(
+      tx,
+      scope,
+      access,
+      chart.newPatient,
+      now,
+      requestId,
+      hashKey,
+      'refuse',
+      true,
+    );
     if (done.created) return { id: done.row.id, fileNumber: done.row.fileNumber };
     // The same registration made before: the chart as it is now (security review N2).
     id = done.row.id;
