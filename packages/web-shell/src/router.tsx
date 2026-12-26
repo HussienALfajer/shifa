@@ -19,16 +19,18 @@ import { anyOwed, isOwed } from './owed-sign-out.ts';
 import { type AdminPages, adminRoutes } from './router-admin.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
+  askSessionAgain,
   closeOfflineStores,
+  closePersonStores,
   fetchSession,
   type SessionState,
   sessionQuery,
   sessionQueryKey,
   signOut,
-  signOutCount,
   takeOwnRotation,
 } from './session.ts';
-import { onOtherTabSignOut } from './tabs.ts';
+import { HeardSwitch } from './switcher/now-in.tsx';
+import { onOtherTabSignOut, onOtherTabSwitch } from './tabs.ts';
 import { IdleBoundary } from './use-idle.tsx';
 
 export type { ShellApp } from './guard.ts';
@@ -186,6 +188,7 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     // The idle limit runs here, once for every page (security review L1).
     component: () => (
       <IdleBoundary>
+        {app === 'clinic' && <HeardSwitch />}
         <Outlet />
       </IdleBoundary>
     ),
@@ -346,17 +349,21 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in' || leftUnheardHere(tabReason)) return;
     otherTab = tabReason;
-    const asked = signOutCount();
-    void fetchSession(shell)
-      .then((state) => {
-        if (state.kind === 'signed-in' && signOutCount() === asked) {
-          queryClient.setQueryData(sessionQueryKey, state);
-        }
-      })
+    void askSessionAgain(shell, queryClient)
       .catch(() => leftUnheardHere(tabReason))
       .finally(() => {
         otherTab = undefined;
       });
+  });
+  // Another tab changed the clinic or the branch: the session, and with it every write, is there
+  // already. Unanswered, the session's own query asks again, with its retries.
+  const offSwitch = onOtherTabSwitch(() => {
+    const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+    if (known?.kind === 'signed-in') {
+      void askSessionAgain(shell, queryClient).catch(() =>
+        queryClient.invalidateQueries({ queryKey: sessionQueryKey }),
+      );
+    }
   });
   // Another person, session or clinic behind the same page (a switch or a sign-in in another
   // tab): nothing cached for the previous one may stay on screen (security review M1).
@@ -386,6 +393,10 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     // stays theirs, and the MFA page shows the recovery codes before it goes on (A-01-07).
     if (!changed || rotated) return;
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
+    // Another person: the former one never signs out here, so their offline stores go now.
+    if (previous?.kind === 'signed-in' && previous.session.userId !== userId) {
+      void closePersonStores(previous.session.userId);
+    }
     // A support tab whose cookie now answers as someone else's clinic session (a shared browser
     // profile): the support reading ended; it never carries on as that person (A-02-10 security
     // review M1; the server-side refusal is in docs/release-blockers.md).
@@ -405,6 +416,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
   const dispose = () => {
     offEnded();
     offTabs();
+    offSwitch();
     offCache();
   };
   return { router, dispose };

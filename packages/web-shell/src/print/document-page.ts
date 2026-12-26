@@ -127,5 +127,8 @@ export async function printHtml(
   }
 }
 
-export const printDocument = async (page: PageData, images: PageImages | null): Promise<void> =>
-  printHtml(paperHtml(page, images));
+export const printDocument = async (
+  page: PageData,
+  images: PageImages | null,
+  stillHere?: () => boolean,
+): Promise<void> => printHtml(paperHtml(page, images), stillHere);

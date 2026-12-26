@@ -9,10 +9,17 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteStore, openStore, pendingCommands } from '../src/offline/store.ts';
+import { person } from './a03-support.ts';
+import { chooseOption } from './a04-book-support.tsx';
+import { invoice } from './a06-invoice-support.ts';
 import {
+  at,
   BILLING,
   buttonNamed,
   closePage,
+  DOCTOR,
+  hasButton,
+  ID,
   must,
   openPage,
   PATIENT_A,
@@ -20,6 +27,7 @@ import {
   TRY_RATE,
 } from './a06-support.ts';
 import {
+  APPOINTMENT_A,
   atFixtureTime,
   type CashBench,
   CONSULT,
@@ -27,11 +35,14 @@ import {
   DOCTOR_ID,
   INVOICE_ID,
   KEY,
+  offlineBilling,
+  offlineSnapshot,
   PATIENT_ID,
   SESSION_ID,
   until,
 } from './a06o-support.ts';
-import { click, flush, type } from './render.tsx';
+import { click, field, flush, type } from './render.tsx';
+import { json } from './support.ts';
 
 const printed: string[] = [];
 const restore: (() => void)[] = [];
@@ -75,8 +86,9 @@ afterEach(async () => {
 });
 
 /** «الحسابات» opened online (the device takes today), then the internet drops. */
-async function offlineHome(): Promise<CashBench> {
+async function offlineHome(snapshot = offlineSnapshot()): Promise<CashBench> {
   const bench = cashBench();
+  bench.api.answers['/api/offline/snapshot'] = () => json(200, snapshot);
   await openPage(bench.api, BILLING);
   await until(() => bench.api.calls.includes('GET /api/offline/snapshot'), 'the snapshot');
   await flush(150);
@@ -99,8 +111,10 @@ const newInvoice = () => must(document.querySelector<HTMLElement>('[data-testid=
 const drawer = () => must(document.querySelector<HTMLElement>('[data-testid="invoice-drawer"]'));
 const payDialog = () => must(document.querySelector<HTMLElement>('[data-testid="pay-dialog"]'));
 
-async function pickPatient(name: string) {
-  const input = must(newInvoice().querySelector<HTMLInputElement>('[role="combobox"]'));
+const pickPatient = (name: string) =>
+  pickIn(must(newInvoice().querySelector<HTMLInputElement>('[role="combobox"]')), name);
+
+async function pickIn(input: HTMLInputElement, name: string) {
   input.focus();
   await type(input, name.split(' ')[0] ?? name);
   await flush(50);
@@ -111,10 +125,16 @@ async function pickPatient(name: string) {
   await flush(50);
 }
 
-async function openNewInvoice() {
+const OTHER_DOCTOR = { memberId: ID(35), name: `د. ${person('female').display}` };
+const twoDoctors = (extra: Parameters<typeof offlineSnapshot>[0] = {}) =>
+  offlineSnapshot({ doctors: [{ memberId: DOCTOR_ID, name: DOCTOR }, OTHER_DOCTOR], ...extra });
+
+/** With the visit's doctor, unless another is chosen. */
+async function openNewInvoice(doctor?: string) {
   await click(buttonNamed(home(), 'فاتورة جديدة'));
   await flush(50);
   await pickPatient(PATIENT_A);
+  if (doctor !== undefined) await chooseOption(newInvoice(), 'الطبيب', doctor);
   await click(buttonNamed(newInvoice(), 'فتح الفاتورة'));
   await flush(100);
 }
@@ -186,6 +206,97 @@ describe('an offline sale', () => {
       receive: TRY_RATE.receive,
       give: TRY_RATE.give,
     });
+  });
+
+  it('opens the invoice the server already issued for the visit, not a second', async () => {
+    const issued = invoice({ appointmentId: APPOINTMENT_A });
+    await offlineHome(offlineSnapshot({ billing: offlineBilling({ openInvoices: [issued] }) }));
+    await openNewInvoice();
+    expect(drawer().textContent).toContain('فاتورة 2026-000184');
+    expect(drawer().textContent).toContain('لهذا الموعد فاتورة صادرة');
+    expect(hasButton(drawer(), 'إصدار دون دفع')).toBe(false);
+  });
+
+  it('opens the invoice issued here for the visit, not a second', async () => {
+    await offlineHome();
+    await openNewInvoice();
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    // Just issued here: nothing to explain.
+    expect(drawer().textContent).not.toContain('لهذا الموعد فاتورة صادرة');
+    await click(buttonNamed(drawer(), 'إغلاق'));
+    await until(() => document.querySelector('[data-testid="invoice-drawer"]') === null, 'closed');
+    await openNewInvoice();
+    expect(drawer().textContent).toContain('فاتورة مؤقتة 12');
+    expect(await queued()).toHaveLength(1);
+  });
+
+  it('for another doctor, takes no visit of the patient’s along: theirs is not that doctor’s', async () => {
+    await offlineHome(twoDoctors());
+    await openNewInvoice(OTHER_DOCTOR.name);
+    // Nor the visit's type, whose service would be the first line.
+    expect(drawer().textContent).toContain('لا خدمات بعد');
+    await pickIn(field(drawer(), 'أضف خدمة'), 'تصوير شعاعي');
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    const [issue] = await queued();
+    expect(issue?.payload).toMatchObject({
+      doctorMemberId: OTHER_DOCTOR.memberId,
+      appointmentId: null,
+    });
+    // The visit itself is still to be charged.
+    await click(buttonNamed(drawer(), 'إغلاق'));
+    await until(() => document.querySelector('[data-testid="invoice-drawer"]') === null, 'closed');
+    await openNewInvoice();
+    expect(drawer().textContent).toContain('فاتورة جديدة');
+    expect(drawer().textContent).not.toContain('لهذا الموعد فاتورة صادرة');
+  });
+
+  it('with two visits in a day, charges the one of the chosen doctor, once', async () => {
+    const issued = invoice({ appointmentId: APPOINTMENT_A });
+    const visits = offlineSnapshot().appointments;
+    const later = {
+      ...must(visits[0]),
+      id: ID(59),
+      memberId: OTHER_DOCTOR.memberId,
+      startsAt: at('11:00'),
+      endsAt: at('11:15'),
+    };
+    await offlineHome(
+      twoDoctors({
+        appointments: [...visits, later],
+        billing: offlineBilling({ openInvoices: [issued] }),
+      }),
+    );
+    await openNewInvoice(DOCTOR);
+    expect(drawer().textContent).toContain('فاتورة 2026-000184');
+    expect(drawer().textContent).toContain('لهذا الموعد فاتورة صادرة');
+    await click(buttonNamed(drawer(), 'إغلاق'));
+    await until(() => document.querySelector('[data-testid="invoice-drawer"]') === null, 'closed');
+    // The later visit, the other doctor's, is offered first and has none yet.
+    await openNewInvoice();
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    const [issue] = await queued();
+    expect(issue?.payload).toMatchObject({
+      doctorMemberId: OTHER_DOCTOR.memberId,
+      appointmentId: later.id,
+    });
+  });
+
+  it('refuses a discount above the invoice, says so, and keeps the draft as it was', async () => {
+    await offlineHome();
+    await openNewInvoice();
+    await click(buttonNamed(drawer(), 'إضافة خصم'));
+    await type(field(drawer(), 'الخصم'), '1600');
+    await click(buttonNamed(drawer(), 'تطبيق'));
+    await flush(50);
+    expect(field(drawer(), 'الخصم').getAttribute('aria-invalid')).toBe('true');
+    expect(drawer().textContent).toContain('الخصم أكبر من مجموع الفاتورة. المطلوب مبلغ أقل.');
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    const [issue] = await queued();
+    expect(issue?.payload).not.toHaveProperty('discount');
   });
 
   it('takes the payment at the last synced rates and prints «إيصال مؤقت 7» «دون اتصال»', async () => {

@@ -16,7 +16,7 @@ import {
   settingsApi,
   textOf,
 } from './a04s-support.ts';
-import { click, flush, type Rendered } from './render.tsx';
+import { click, field, flush, type Rendered, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
 let shown: Rendered | undefined;
@@ -35,6 +35,15 @@ const button = (root: ParentNode, words: string) =>
   );
 const form = () =>
   must(document.querySelector<HTMLElement>('[data-testid="exception-form"]'), 'form');
+async function pickReason(option: string) {
+  await click(field(form(), 'السبب'));
+  await flush(30);
+  const found = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (o) => o.textContent.trim() === option,
+  );
+  await click(must(found, option));
+  await flush(40);
+}
 const notice = (kind: string) => document.querySelector(`[data-notice="${kind}"]`);
 const list = (items: unknown[], total = items.length) =>
   json(200, { timeZone: 'Asia/Damascus', items, total });
@@ -159,6 +168,22 @@ describe('adding (A04Exceptions: addLeave, partLeave, addExtra, extraInLeave, ad
     await flush(40);
     expect(textOf(form())).toContain('عطل رسمية قادمة');
     expect(textOf(form())).toContain('كل الأطباء');
+  });
+
+  it('a closure’s «أخرى» in words asks for the affected bookings once, not at every letter', async () => {
+    const api = settingsApi('owner');
+    const PREVIEW = '/api/scheduling/exceptions/preview';
+    api.answers[PREVIEW] = () => json(200, { affectedCount: 0, items: [], inactive: false });
+    shown = await open(api, PAGE);
+    await click(button(shown.container, 'إغلاق الفرع'));
+    await flush(40);
+    await pickReason('أخرى');
+    const before = api.bodies[PREVIEW]?.length ?? 0;
+    for (const words of ['ص', 'صي', 'صيانة', 'صيانة المولّدة']) {
+      await type(field(form(), 'السبب بكلماتك'), words);
+      await flush(20);
+    }
+    expect(api.bodies[PREVIEW]).toHaveLength(before + 1);
   });
 
   it('an extra shift in a leave: the preview’s `inactive` warns «تُحفظ ولا يُحجز فيها»', async () => {

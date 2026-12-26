@@ -2,10 +2,7 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · `drift-migrations.mjs` reads the local `main` before `origin/main`, so a stale `main` can hide an older migration slipped under a merged one, and CI skips the rule. Use `lib/base-ref.mjs` and fetch `main` in CI. · **now** · 0.2-07a
-- **medium** · Seven leak tests run in the db project, so pg spans are never recorded or searched: mfa-link, team-corrections, appointments, appointments-lifecycle, calendar, field-values, release. Add them to `telemetry` in apps/api/vitest.config.ts. · **now** · A-03-02
 - **low** · A bare `npx <name>` of a package outside the lockfile downloads and runs it in Claude's shell. Set `"env": { "npm_config_yes": "false" }` in `.claude/settings.json`. · **now** · 0.4-03
-- **low** · team-branches.spec.ts waits the default 5 s for the toast «أنت الآن في …» and missed it once under the full journeys' load; give both waits a longer timeout. · **now** · A-04-07
 - **low** · packages/db/CLAUDE.md and /db-migration do not say that an owner data migration on appointment, patient or queue_* must disable user triggers (deferred change triggers need the tenant context at COMMIT) and that devices then resnapshot. · **now** · A-05-08
 - **medium** · The next slow parts of a CI run are the three API shards and `verify ui`; the journeys' shards are uneven (the slowest takes twice the fastest). Add API shards, split `ui`, rebalance the journeys. · When a CI run passes 15 minutes again, or with ADR-0068 · ADR-0066
 - **low** · A data migration that updates every `patient` row must skip merged ones, because `patient_merge_guard` refuses any update of them. `/db-migration` does not say so. · When the first backfill of `patient` is planned · A-03-08
@@ -28,4 +25,4 @@ Status: Living · One line per item: severity · what · when · source. Rules: 
 - **low** · Type-aware ESLint (80 to 90 s) and typecheck (40 to 66 s) of web-shell, ui and api run on every affected verify, with no ESLint cache and no incremental tsc. · When verify is next sped up · 0.2-10
 - **low** · Page tests of web-shell wait a fixed time (flush(150), and flush(40) in a04s-hours.test.tsx), so some fail on a busy machine. Give openPage() and until() one wait for a condition. · When a web-shell page test next fails under load · A-06-13
 - **low** · PhoneLock.kt, PaperPages.kt and SharedPapers.kt of the patient app (the file's lock, PDF pages, sharing) have no test of their own; Dart tests use a stand-in. · When one of these files is next touched · A-11b-06
-- **low** · Journey (1) of clinic-web-a05-doctor.spec.ts fails when the toast and its screen-reader announcer hold «نُودي الرقم …» at the same moment (strict mode, two elements; seen once locally). Look for the toast's title only. · **now** · run-shifa
+- **low** · `.claude/hooks/guard-edits.mjs` reads local `main` before `origin/main`, so with an old local `main` an ADR accepted since then still counts as proposed and may be edited (a new migration is safe: it falls back to `origin/main` when local `main` lacks the file). Refuse when either copy is accepted. · When the hook is next touched · fix/backlog-now

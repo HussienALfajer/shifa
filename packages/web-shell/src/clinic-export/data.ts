@@ -132,7 +132,21 @@ export interface StartAsk {
 export type StartProblem =
   | { kind: 'password' | 'code'; attemptsLeft: number | null }
   | { kind: 'lock'; code: string; until: number; response: Response }
-  | { kind: 'running' | 'today' | 'mfa' | 'busy' | 'storage' | 'offline' | 'archive' | 'refused' };
+  | {
+      kind:
+        | 'running'
+        | 'today'
+        | 'mfa'
+        | 'busy'
+        | 'storage'
+        | 'offline'
+        | 'archive'
+        | 'easy'
+        | 'refused';
+    };
+
+/** The server refused the archive's password from its list of common ones. */
+const EASY = 'archive_password_easy';
 
 export type Started = { ok: true; job: ExportJob } | { ok: false; problem: StartProblem };
 
@@ -140,7 +154,7 @@ const no = (problem: StartProblem): Started => ({ ok: false, problem });
 
 /** Why nothing started, from the answer's status, code and figures. */
 function startProblem(error: unknown, response: Response): StartProblem {
-  const { code, figures } = refusalOf(error, response.status);
+  const { code, reason, figures } = refusalOf(error, response.status);
   const left = figures['attemptsLeft'];
   const attemptsLeft = typeof left === 'number' ? left : null;
   if (code === 'invalid_credentials') return { kind: 'password', attemptsLeft };
@@ -154,7 +168,7 @@ function startProblem(error: unknown, response: Response): StartProblem {
     const end = typeof until === 'string' ? Date.parse(until) : Number.NaN;
     return Number.isFinite(end) ? { kind: 'lock', code, until: end, response } : { kind: 'busy' };
   }
-  if (response.status === 400) return { kind: 'archive' };
+  if (response.status === 400) return { kind: reason === EASY ? 'easy' : 'archive' };
   // No answer of ours: it may have begun, and the same command is safe to send again.
   return { kind: response.status >= 500 ? 'offline' : 'refused' };
 }
@@ -168,7 +182,14 @@ export async function startExport(api: Api, body: StartAsk): Promise<Started> {
   }
 }
 
-export type RestartProblem = 'storage' | 'offline' | 'late' | 'running' | 'forbidden' | 'refused';
+export type RestartProblem =
+  | 'storage'
+  | 'offline'
+  | 'late'
+  | 'running'
+  | 'forbidden'
+  | 'easy'
+  | 'refused';
 
 export async function restartExport(
   api: Api,
@@ -181,7 +202,8 @@ export async function restartExport(
       body: { archivePassword },
     });
     if (data) return { ok: true, job: data };
-    const { code } = refusalOf(error, response.status);
+    const { code, reason } = refusalOf(error, response.status);
+    if (reason === EASY) return { ok: false, problem: 'easy' };
     if (code === 'storage_unavailable') return { ok: false, problem: 'storage' };
     if (code === 'export_running') return { ok: false, problem: 'running' };
     if (response.status === 403) return { ok: false, problem: 'forbidden' };

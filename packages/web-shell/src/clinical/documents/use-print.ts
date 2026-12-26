@@ -66,7 +66,7 @@ export function usePrintDocument(): Printing {
       command.current = null;
       onGiven(result.value);
       try {
-        await printDocument(result.value.page, result.value.images);
+        await printDocument(result.value.page, result.value.images, here);
       } catch {
         setProblem('printUnopenedText');
       }

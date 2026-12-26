@@ -283,6 +283,7 @@
   "nCancelledClinic": "ألغته العيادة. للسؤال اتصل بها.",
   "nByClinicTitle": "نقلت العيادة موعدك.",
   "nByClinicBody": "إن لم يناسبك الوقت الجديد فانقله أو ألغه.",
+  "nByClinicFrom": "موعدك السابق: {when}.",
   "nByClinicNumber": "إن لم يناسبك الدور الجديد فألغه.",
   "nMovedTitle": "نُقل موعدك.",
   "nMovedBody": "وصل التغيير إلى العيادة. الموعد القديم {when} لم يعد لك.",

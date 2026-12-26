@@ -15,7 +15,6 @@ import { useBillingText } from '../text.ts';
 
 interface Visit {
   patientId: string;
-  appointmentId: string;
   memberId: string;
   label: string;
   description: string;
@@ -28,19 +27,25 @@ function stateOf(text: BillingText, status: string, startsAt: string, zone: stri
   return text('newInvoiceBooked', { time: timeIn(startsAt, zone) });
 }
 
-/** Today's patients, one row each (their latest visit), never a cancelled or missed visit. */
-function visitsOf(text: BillingText, day: LocalDay, zone: string): Visit[] {
-  const byPatient = new Map<string, Visit>();
-  const visits = [...day.appointments]
+/** The day's visits in their order, without a cancelled or missed one. */
+const keptOf = (day: LocalDay) =>
+  [...day.appointments]
     .filter((a) => a.status !== 'cancelled' && a.status !== 'no_show')
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  for (const a of visits) {
+
+/** The patient's latest visit with this doctor: another doctor's is never charged by the invoice. */
+const visitWith = (day: LocalDay, patientId: string, memberId: string) =>
+  keptOf(day).findLast((a) => a.patientId === patientId && a.memberId === memberId);
+
+/** Today's patients, one row each (their latest visit). */
+function visitsOf(text: BillingText, day: LocalDay, zone: string): Visit[] {
+  const byPatient = new Map<string, Visit>();
+  for (const a of keptOf(day)) {
     const patient = day.patients.get(a.patientId);
     if (!patient) continue;
     const doctor = day.doctors.find((d) => d.memberId === a.memberId)?.name ?? '';
     byPatient.set(a.patientId, {
       patientId: a.patientId,
-      appointmentId: a.id,
       memberId: a.memberId,
       label: patient.displayName,
       description: text('newInvoicePatientItem', {
@@ -125,13 +130,14 @@ export function NewInvoiceDialog({
             <Button
               disabled={visit === undefined || doctor === null}
               onClick={() => {
-                if (visit === undefined || doctor === null) return;
+                if (day === null || visit === undefined || doctor === null) return;
+                const theirs = visitWith(day, visit.patientId, doctor);
                 onOpen({
                   kind: 'open',
                   patientId: visit.patientId,
                   branchId,
                   doctorMemberId: doctor,
-                  ...(doctor === visit.memberId ? { appointmentId: visit.appointmentId } : {}),
+                  ...(theirs === undefined ? {} : { appointmentId: theirs.id }),
                 });
               }}
             >

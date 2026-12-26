@@ -3,7 +3,7 @@
 // the branch's time zone with Western digits («نسخة · 10:58» on a reprint, «مؤقت» offline, «~»
 // before the expected time). `printTicket()` prints it from its own page (an iframe) sized to the
 // roll (`@page` 80 or 58 mm wide, as long as the ticket), in Vazirmatn, then removes the page.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { printTicket, ticketView } from '../src/tickets/ticket-print.tsx';
 import { ticket } from './a05t-support.tsx';
 
@@ -78,6 +78,16 @@ describe('printTicket', () => {
     });
     const length = Number(/size: 80mm (\d+)mm/.exec(css)?.[1]);
     expect(length).toBeGreaterThanOrEqual(60);
+  });
+
+  it('prints nothing when who asked has left while the ticket was laid out', async () => {
+    const print = vi.fn();
+    let here = true;
+    const printing = printTicket(ticket(), TZ, { print, stillHere: () => here });
+    here = false;
+    await printing;
+    expect(print).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('iframe')).toHaveLength(0);
   });
 
   it('removes the page even when printing throws', async () => {

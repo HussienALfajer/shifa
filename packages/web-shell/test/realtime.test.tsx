@@ -169,6 +169,29 @@ describe('the realtime client', () => {
     expect(live.at(-1)).toBe(false);
   });
 
+  it('reads once more when first connected: what changed since the first read was told to nobody', async () => {
+    queryClient.setQueryData(KEY, 'read before the connection');
+    await mount(() => Promise.resolve(token()));
+    expect(invalidated).toEqual([]);
+    await emit('connected');
+    expect(invalidated).toEqual([KEY]);
+    // A reconnection is told by its own recovery.
+    await emit('connecting');
+    await emit('connected');
+    expect(invalidated).toHaveLength(1);
+  });
+
+  it('reads again after a first read still on its way at the connection', async () => {
+    const wait = Promise.withResolvers<string>();
+    const reading = queryClient.query({ queryKey: KEY, queryFn: () => wait.promise });
+    await mount(() => Promise.resolve(token()));
+    await emit('connected');
+    wait.resolve('what was true before');
+    await run(() => undefined);
+    await reading;
+    expect(invalidated).toEqual([KEY, KEY]);
+  });
+
   it('invalidates on a newer version and ignores an older or equal one', async () => {
     await mount(() => Promise.resolve(token()));
     await emit('connected');

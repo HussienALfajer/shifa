@@ -11,7 +11,8 @@ import { spawnSync } from 'node:child_process';
 /** The environment variable verify sets for its steps, so each one uses the same base. */
 export const BASE_ENV = 'SHIFA_VERIFY_BASE';
 
-const CANDIDATES = ['refs/remotes/origin/main', 'refs/heads/main'];
+/** Where main may be; the local one can be behind. */
+export const MAIN_REFS = ['refs/remotes/origin/main', 'refs/heads/main'];
 
 function git(root, args, timeout = 30_000) {
   // Never a credential prompt: the Stop hook runs this unattended.
@@ -59,7 +60,7 @@ export function resolveBase(root, { env = process.env } = {}) {
   }
   /** @type {string[]} */
   const bases = [];
-  for (const ref of CANDIDATES) {
+  for (const ref of MAIN_REFS) {
     const commit = git(root, [
       'rev-parse',
       '--verify',

@@ -1,9 +1,9 @@
 // The archive's password (slice A-12-06; spec A-12 criteria 33, 34; improvement 7): the contract's
 // rule said before anything is sent, and one suggested from the browser's secure source. It lives in
 // the dialog's state only: in no request before the start, no storage, no log, no query's cache.
-import { CLINIC_EXPORT_RULES } from '@shifa/contracts';
+import { CLINIC_EXPORT_RULES, easyArchivePassword } from '@shifa/contracts';
 
-export type PasswordProblem = 'short' | 'long' | 'letters';
+export type PasswordProblem = 'short' | 'long' | 'letters' | 'easy';
 
 const { passwordMin, passwordMax } = CLINIC_EXPORT_RULES;
 
@@ -11,8 +11,13 @@ export function passwordProblem(password: string): PasswordProblem | null {
   // The letters first: twelve Arabic letters are long enough and still refused.
   if (!/^[\x20-\x7e]*$/.test(password)) return 'letters';
   if (password.length < passwordMin) return 'short';
-  return password.length > passwordMax ? 'long' : null;
+  if (password.length > passwordMax) return 'long';
+  return easyArchivePassword(password) ? 'easy' : null;
 }
+
+/** Said while it is typed; what more signs may still mend waits until the field is left. */
+export const saidAtOnce = (problem: PasswordProblem): boolean =>
+  problem === 'letters' || problem === 'long';
 
 /** 64 words that are easy to read, say and type: 6 bits each. */
 const WORDS = [

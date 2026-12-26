@@ -17,6 +17,7 @@ import {
   openBoard,
   pressKey,
   radioWith,
+  readAgain,
   toastRegion,
   toasts,
 } from './a05-board-bench.tsx';
@@ -111,6 +112,17 @@ describe('«التالي»', () => {
     await flush(80);
     expect(root.textContent).toContain('نُودي الرقم 13 من جهاز آخر (استقبال-2) قبل لحظة');
     expect(cardOf(SAMER.name).textContent).toContain('التالي: 14');
+    // Read again as it is, it stays; once the card moves on, «قبل لحظة» is no longer true.
+    const read = async (version: number) => {
+      const cards = [{ ...called, version }];
+      bench.day.answer = () => json(200, today({ cards }));
+      await readAgain();
+      await flush(80);
+    };
+    await read(called.version);
+    expect(root.textContent).toContain('قبل لحظة');
+    await read(called.version + 1);
+    expect(root.textContent).not.toContain('قبل لحظة');
   });
 
   it('ends the visit without a call when nobody waits («إنهاء الحالي»)', async () => {

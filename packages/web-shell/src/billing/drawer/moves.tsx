@@ -8,18 +8,26 @@ import { useState } from 'react';
 import { timeIn } from '../format.ts';
 import { useBillingText } from '../text.ts';
 import type { SessionMovement } from './drawer-data.ts';
-import { moveAmount, moveKind } from './drawer-view.ts';
+import { moveAmount, moveFigure, moveKind } from './drawer-view.ts';
 import { PhotoLater, PhotoViewer } from './photo-dialogs.tsx';
 
-// The API's ref is a receipt or invoice number, but a sale may carry the receipt's id: a raw id
-// means nothing at the counter, so it reads «—» until the API sends the number.
-const RAW_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CELL = 'border-b border-border-default px-2 py-2 text-start align-top md:px-3';
 
-function shownRef(ref: string | null | undefined): string {
-  return ref === null || ref === undefined || RAW_ID.test(ref) ? '—' : ref;
+/** «قُبض 1,500.00 ل.س»: on a phone the line may break after the verb, never before the currency. */
+function Amount({ move }: { move: SessionMovement }) {
+  const text = useBillingText();
+  const words = moveAmount(text, move);
+  const figure = moveFigure(text, move);
+  const at = figure === null ? -1 : words.indexOf(figure);
+  if (figure === null || at < 0) return <bdi>{words}</bdi>;
+  return (
+    <bdi>
+      {words.slice(0, at)}
+      <span className="whitespace-nowrap">{figure}</span>
+      {words.slice(at + figure.length)}
+    </bdi>
+  );
 }
-
-const CELL = 'border-b border-border-default px-3 py-2 text-start align-top';
 
 function PhotoButton({
   move,
@@ -117,7 +125,7 @@ export function Moves({
                 <tr className="text-caption text-text-muted">
                   <th className={CELL}>{text('drawerColAt')}</th>
                   <th className={CELL}>{text('drawerColKind')}</th>
-                  <th className={CELL}>{text('drawerColRef')}</th>
+                  <th className={`${CELL} hidden md:table-cell`}>{text('drawerColRef')}</th>
                   <th className={CELL}>{text('drawerColAmount')}</th>
                 </tr>
               </thead>
@@ -135,13 +143,19 @@ export function Moves({
                           offline={offline}
                           onChanged={onChanged}
                         />
+                        {/* Four columns are wider than a phone: the number goes under its movement. */}
+                        {m.ref !== null && (
+                          <span className="w-full text-caption text-text-muted tabular-nums md:hidden">
+                            <bdi>{m.ref}</bdi>
+                          </span>
+                        )}
                       </div>
                     </td>
-                    <td className={`${CELL} tabular-nums`}>
-                      <bdi>{shownRef(m.ref)}</bdi>
+                    <td className={`${CELL} hidden whitespace-nowrap tabular-nums md:table-cell`}>
+                      <bdi>{m.ref ?? '—'}</bdi>
                     </td>
                     <td className={`${CELL} tabular-nums`}>
-                      <bdi>{moveAmount(text, m)}</bdi>
+                      <Amount move={m} />
                     </td>
                   </tr>
                 ))}
