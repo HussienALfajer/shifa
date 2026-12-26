@@ -9,7 +9,8 @@ export async function forgetDay(tx: Tx, appointmentId: string, startsAt: unknown
   if (!(startsAt instanceof Date)) return;
   await tx
     .update(queueEntry)
-    .set({ arrivalUndoneAt: null, updatedAt: sql`now()` })
+    // Its number too: it was of the queue the appointment left.
+    .set({ arrivalUndoneAt: null, ticketNumber: null, updatedAt: sql`now()` })
     .where(and(eq(queueEntry.appointmentId, appointmentId), isNotNull(queueEntry.arrivalUndoneAt)));
   await tx
     .update(turnAlert)
