@@ -36,12 +36,31 @@ function howWords(text: ClinicAppText, chart: PatientChart, link: AppLink): stri
 }
 
 /**
- * The patient's own account has a number that the chart has not (ADR-0069). It may be somebody else's, so
- * no way leads from here to writing that number into the chart: reception asks for a paper first.
+ * The patient's own account, or the parent's that a child's chart is linked to, has a number that the
+ * chart has not (ADR-0069). It may be somebody else's, so no way leads from here to writing that number
+ * into the chart: reception asks for a paper first.
  */
 export function OtherPhone({ chart, link }: { chart: PatientChart; link: AppLink }) {
   const text = useClinicAppText();
   const phone = latin(nationalPhone(chart.contactPhone));
+  const { sex } = chart;
+  const isOwn = link.relation === 'self';
+  const intro =
+    link.file === 'open'
+      ? text('otherPhoneTextOpen')
+      : isOwn
+        ? text('otherPhoneText', { sex })
+        : text('otherPhoneTextChild');
+  const last = link.allowed.includes('record_consent')
+    ? 'otherPhoneThen'
+    : link.allowed.includes('stop_file')
+      ? 'otherPhoneElseStop'
+      : 'otherPhoneElseEnd';
+  const steps = [
+    isOwn ? text('otherPhoneAsk', { sex }) : text('otherPhoneAskChild'),
+    text('otherPhoneFix'),
+    text(last),
+  ];
   return (
     <Callout
       tone="warning"
@@ -53,7 +72,12 @@ export function OtherPhone({ chart, link }: { chart: PatientChart; link: AppLink
       }
       data-testid="other-phone"
     >
-      {text('otherPhoneText', { sex: chart.sex })}
+      {intro}
+      <ol className="m-0 flex list-decimal flex-col gap-1 ps-5">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
     </Callout>
   );
 }
@@ -101,12 +125,12 @@ export function LinkRow({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {link.phoneChangedAt !== null && (
+        {link.phoneChangedAt !== null && !link.otherPhone && (
           <Badge tone="warning" icon="phone">
             {text('phoneChangedBadge')}
           </Badge>
         )}
-        {link.otherPhone && !seesFile && (
+        {link.otherPhone && (
           <Badge tone="warning" icon="phone">
             {text('otherPhoneBadge')}
           </Badge>
@@ -115,7 +139,13 @@ export function LinkRow({
           {text(seesFile ? 'seesFile' : 'seesAppointments')}
         </Badge>
         {link.allowed.includes('record_consent') && (
-          <Button variant="primary" size="sm" startIcon="check" {...press('consent', consent)}>
+          <Button
+            // Not the first thing to do while the number is another.
+            variant={link.otherPhone ? 'secondary' : 'primary'}
+            size="sm"
+            startIcon="check"
+            {...press('consent', consent)}
+          >
             {consent}
           </Button>
         )}

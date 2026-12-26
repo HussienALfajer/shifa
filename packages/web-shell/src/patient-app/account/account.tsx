@@ -118,7 +118,10 @@ function Changes({
   const { sex } = chart;
   const moved = card.items.flatMap((l) => (l.phoneChangedAt === null ? [] : [l.phoneChangedAt]));
   const last = moved.sort().at(-1);
-  const others = card.items.filter((l) => l.otherPhone && l.file !== 'open');
+  // The one whose number is offered below is warned of there.
+  const isOffered = (l: AppLink) =>
+    card.provenPhone !== null && l.why === 'holder' && l.phoneChangedAt === null;
+  const others = card.items.filter((l) => l.otherPhone && !isOffered(l));
   return (
     <>
       {others.map((link) => (
