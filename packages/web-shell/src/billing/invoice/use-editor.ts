@@ -25,6 +25,11 @@ export type Problem =
   | { kind: 'stale'; by: string | null }
   | { kind: 'aboveLimit'; limitPct: string }
   | { kind: 'reasonRequired' }
+  /**
+   * More than what it is taken off, or above 100 % (400 `discount_value`): said at the invoice's
+   * discount field when that is what was sent, else (a line's discount, a line removed) in the note.
+   */
+  | { kind: 'discountTooLarge'; atField: boolean }
   | { kind: 'empty' }
   | { kind: 'notDraft' }
   | { kind: 'currencyLocked'; reason: string }
@@ -36,7 +41,7 @@ export type Problem =
   | { kind: 'failed' };
 
 /** The refusal of a draft or issue write as the drawer draws it. */
-export function problemOf(f: BillingFailure): Problem {
+export function problemOf(f: BillingFailure, atField = false): Problem {
   if (f.kind === 'offline') return { kind: 'offline' };
   switch (f.code) {
     case 'stale':
@@ -58,6 +63,7 @@ export function problemOf(f: BillingFailure): Problem {
       return { kind: 'device' };
     case 'validation_failed':
       if (f.reason === 'reason_required') return { kind: 'reasonRequired' };
+      if (f.reason === 'discount_value') return { kind: 'discountTooLarge', atField };
       return { kind: 'failed' };
     default:
       return { kind: 'failed' };
@@ -92,6 +98,7 @@ export function useInvoiceEditor(tenantId: string, invoice: Invoice | undefined)
   async function run(
     what: string,
     send: () => Promise<{ ok: true; data: Invoice } | { ok: false; failure: BillingFailure }>,
+    discountSent = false,
   ): Promise<Invoice | null> {
     setBusy(what);
     const outcome = await send();
@@ -108,7 +115,7 @@ export function useInvoiceEditor(tenantId: string, invoice: Invoice | undefined)
       setProblem({ kind: 'stale', by: fresh.state === 'draft' ? null : fresh.issuedByName });
       return null;
     }
-    setProblem(problemOf(outcome.failure));
+    setProblem(problemOf(outcome.failure, discountSent));
     return null;
   }
 
@@ -121,13 +128,16 @@ export function useInvoiceEditor(tenantId: string, invoice: Invoice | undefined)
     /** `PUT /billing/invoices/:id` with the lines and discount changed as asked. */
     save: (change: DraftChange) => {
       if (!invoice) return Promise.resolve(null);
-      return run('save', () =>
-        writes.save(invoice, {
-          lines: change.lines ?? linesInput(invoice),
-          discount: change.discount === undefined ? discountInput(invoice) : change.discount,
-          discountReasonCode:
-            change.reasonCode === undefined ? invoice.discountReasonCode : change.reasonCode,
-        }),
+      return run(
+        'save',
+        () =>
+          writes.save(invoice, {
+            lines: change.lines ?? linesInput(invoice),
+            discount: change.discount === undefined ? discountInput(invoice) : change.discount,
+            discountReasonCode:
+              change.reasonCode === undefined ? invoice.discountReasonCode : change.reasonCode,
+          }),
+        change.discount !== undefined,
       );
     },
     currency: (currency: WireCurrency) => {

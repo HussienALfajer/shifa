@@ -20,10 +20,11 @@ import {
   TenantDb,
 } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
+import { RequestValidationError } from '../../platform/contract/validation.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { RequestMeta } from '../../platform/request-meta.ts';
 import { ExportStorage } from '../files/index.ts';
-import { IdentityProof } from '../identity/index.ts';
+import { IdentityProof, isCommonPassword } from '../identity/index.ts';
 import { auditExport } from './export-audit.ts';
 import { ExportCleaner } from './export-cleaner.ts';
 import { ExportJob } from './export-job.ts';
@@ -68,6 +69,14 @@ export interface PartBytes {
   readonly range: { from: number; to: number } | null;
 }
 
+/** The page's own rule cannot hold the list of common passwords: the server's answer says it. */
+function notCommon(archivePassword: string): void {
+  if (!isCommonPassword(archivePassword)) return;
+  throw new RequestValidationError([
+    { path: 'body.archivePassword', code: 'custom', reason: 'archive_password_easy' },
+  ]);
+}
+
 @Injectable()
 export class ExportsService {
   constructor(
@@ -109,6 +118,7 @@ export class ExportsService {
     body: ClinicExportStart,
     meta: RequestMeta,
   ): Promise<ExportJobView> {
+    notCommon(body.archivePassword);
     const { userId, tenantId } = scope;
     const { commandId, withFiles } = body;
     const before = await this.tenants.run(scope, async (tx) => {
@@ -165,6 +175,7 @@ export class ExportsService {
     archivePassword: string,
     meta: RequestMeta,
   ): Promise<ExportJobView> {
+    notCommon(archivePassword);
     const { scope } = caller;
     const { userId, tenantId } = scope;
     await this.tenants.run(scope, async (tx) => this.#stoppedOf(await findExport(tx, id), caller));

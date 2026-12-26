@@ -61,6 +61,10 @@ export async function closeBoard(): Promise<void> {
 
 export const routerOf = () => must(current, 'board').router;
 
+/** GET /queue/today asked again, as after a signal. */
+export const readAgain = () =>
+  must(current, 'board').queryClient.invalidateQueries({ queryKey: ['clinic', TENANT, 'queue'] });
+
 /** The card of a doctor (its region is named «دور <doctor>»). */
 export function cardOf(doctor: string): HTMLElement {
   return must(

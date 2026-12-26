@@ -95,12 +95,13 @@ describe('A-01-07 checkpoint 4 review', () => {
     });
     let answer = expiry(15 * 60_000);
     const tracker = createIdleTracker({
+      sessionId: 'mine',
       expiry: expiry(60 * 60_000),
       now: () => now,
       refresh: () => Promise.resolve(answer),
       post: () => undefined,
     });
-    tracker.receive({ type: 'session', ...expiry(30 * 60_000) });
+    tracker.receive({ type: 'session', sessionId: 'mine', ...expiry(30 * 60_000) });
     expect(tracker.expiry().idleExpiresAt).toBe(60 * 60_000);
     tracker.answer(expiry(20 * 60_000));
     expect(tracker.expiry().idleExpiresAt).toBe(20 * 60_000);

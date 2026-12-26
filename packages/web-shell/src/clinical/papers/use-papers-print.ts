@@ -86,7 +86,7 @@ export function usePapersPrint(tenantId: string, branchId: string | null): Paper
       // printer's window did not open.
       setSent((held) => ({ ...held, ...now }));
       try {
-        await printHtml(papersHtml([first, ...rest]));
+        await printHtml(papersHtml([first, ...rest]), here);
       } catch {
         setProblem('printUnopenedText');
       }

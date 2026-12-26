@@ -226,6 +226,53 @@ describe('the header switcher', () => {
     expect(trigger()?.textContent).toContain(`${CLINIC_A} · ${B_SECOND.name}`);
   });
 
+  it('a switch tells the other tabs, and a tab that hears one leaves the previous clinic at once', async () => {
+    const fake = api();
+    switchAnswers(fake);
+    const r = await open(fake);
+    const other = new BroadcastChannel('shifa-session');
+    const heard: unknown[] = [];
+    other.addEventListener('message', (event) => heard.push(event.data));
+    await click(item(await openMenu(), B_SECOND.name));
+    await until(() => heard.length > 0);
+    expect(heard).toContainEqual(expect.objectContaining({ type: 'switched' }));
+    await until(() => trigger()?.textContent.includes(B_SECOND.name) === true);
+
+    // Now the other tab goes to the second clinic; this one was never focused.
+    await r.router.navigate({ to: '/account' });
+    r.queryClient.setQueryData(['clinic', ID(1), 'patients'], 'of the first clinic');
+    const roles = [role('doctor', ID(2), B_FURQAN.id)];
+    fake.session = { ...OWNER, tenantId: ID(2), branchId: B_FURQAN.id, roles };
+    other.postMessage({ type: 'switched', from: 'another tab' });
+    await until(() => trigger()?.textContent.includes(CLINIC_B) === true);
+    other.close();
+    expect(trigger()?.textContent).toContain(`${CLINIC_B} · ${B_FURQAN.name}`);
+    expect(r.router.state.location.pathname).toBe('/');
+    expect(r.queryClient.getQueryData(['clinic', ID(1), 'patients'])).toBeUndefined();
+    // It says why it moved, as the tab that switched does.
+    await until(() => document.body.textContent.includes(`أنت الآن في ${CLINIC_B}`));
+    expect(document.body.textContent).toContain(`أنت الآن في ${CLINIC_B}`);
+  });
+
+  it('a tab that hears a switch and gets no answer asks again by itself', async () => {
+    const fake = api();
+    await open(fake);
+    const roles = [role('doctor', ID(2), B_FURQAN.id)];
+    fake.session = { ...OWNER, tenantId: ID(2), branchId: B_FURQAN.id, roles };
+    let lost = 0;
+    fake.answers['/api/auth/session'] = () => {
+      lost += 1;
+      Reflect.deleteProperty(fake.answers, '/api/auth/session');
+      throw new TypeError('network');
+    };
+    const other = new BroadcastChannel('shifa-session');
+    other.postMessage({ type: 'switched', from: 'another tab' });
+    await until(() => trigger()?.textContent.includes(CLINIC_B) === true);
+    other.close();
+    expect(lost).toBe(1);
+    expect(trigger()?.textContent).toContain(CLINIC_B);
+  });
+
   it('a clinic where the person holds roles in two branches asks for the branch inside the menu', async () => {
     const fake = api();
     switchAnswers(fake);

@@ -2,8 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · Signing in to a second patient account on one browser replaces the cookie but leaves the first account's session alive for its thirty days. End it at the sign-in (sign-in.service.ts). · **now** · A-11a-04
-- **medium** · On the web, an appointment that the clinic moved does not say its old time. The API sends movedByClinic.from since A-11b-04 and the app shows it; read it in booking-web (my-one.tsx, standing.ts). · **now** · A-11a-05
 - **medium** · `ShifaTextField` has no copy and paste toolbar or selection handles, so a patient cannot paste or correct text by touch in the app's forms. Draw one in Arabic and add it. · Before the patient app is published · 0.4-08
 - **medium** · The patient app's key store (store_key.dart, flutter_secure_storage) has no on-device test, and iOS will need first_unlock_this_device and the store excluded from backups. · The real-phone run before the store release (Android); when an iOS build is added · 0.3-S1e
 - **medium** · owner question · Links to the clinic's page open in the browser, not the patient app: the site must serve /.well-known/assetlinks.json with the applicationId and the signing key's fingerprint, which wait for OD-285. · When OD-285 is settled, before the app is distributed · A-11b-05
@@ -17,3 +15,4 @@ Status: Living · One line per item: severity · what · when · source. Rules: 
 - **low** · With two clinics of the same name, one of them not answering, a paper that the other took back stays in the patient's list until it is opened: unavailable names clinics without an id. · When patient-papers.ts is next changed · A-11b-06
 - **low** · «احجز المراجعة» on a paper opens the search instead of that doctor's booking; the paper needs the doctor's address and slug. · When patient-papers.ts is next changed · A-11b-06
 - **low** · The patient's list of papers does not say when a paper was cancelled, nor since when a clinic sees the health answers; both are drawn. · When patient-papers.ts is next changed · A-11b-06
+- **low** · A booking page left open in one tab keeps the first account's persons at the steps «لمن» and «المراجعة» after another account signs in in a second tab, until a request is refused: `use-booking.ts` reads the session at the start and after a proof only. The server books nothing for the wrong account. Read it again when the page is shown or focused, and go back to «لمن» when the person is gone. · When use-booking.ts is next touched · fix/backlog-now

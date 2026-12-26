@@ -123,7 +123,7 @@ export const SessionMovement = z
     amount: Money.optional(),
     /** A transfer or wallet line: outside the drawer's cash (A-06-06). */
     nonCash: z.boolean(),
-    /** The receipt behind a sale or refund (A-06-06), or null. */
+    /** The number of the receipt behind a sale, a refund or their change (`2026-000012`), or null. */
     ref: z.string().nullable(),
     /** An expense's category, or null. */
     categoryId: z.uuid().nullable(),

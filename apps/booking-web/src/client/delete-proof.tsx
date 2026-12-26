@@ -47,7 +47,7 @@ export function DeleteCode({ deletion, said }: StepProps) {
               <b className="font-semibold">{text('scanTitle')}</b>
               {text('scanBody')}
             </p>
-            <QrCode value={link} label={text('qrLabel')} className="size-(--shifa-width-48)" />
+            <QrCode value={link} label={text('qrLabel')} />
           </div>
         )}
         <span className={CAPTION}>
@@ -160,11 +160,7 @@ export function DeleteClaim({ deletion: { claim, hideClaim } }: StepProps) {
     <>
       <Title>{text('delClaimTitle')}</Title>
       <Card>
-        <QrCode
-          value={claim.qr}
-          label={text('delClaimQr')}
-          className="mx-auto size-(--shifa-width-48)"
-        />
+        <QrCode value={claim.qr} label={text('delClaimQr')} className="mx-auto" />
         <p className="m-0">
           {text('delClaimCode', {
             code: codeWords(claim.code),

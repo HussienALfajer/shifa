@@ -60,7 +60,9 @@ function useScope(place: BillingPlace, scope: Scope) {
   const today = todayIn(zone);
   const date = scope.date !== null && scope.date <= today ? scope.date : today;
   const branchName = place.branches.find((b) => b.id === branchId)?.name ?? place.branchName;
-  return { branchId, branchName, zone, today, date, ready: context.data !== undefined };
+  /** The viewer's own drawer not yet closed in the branch: never theirs to approve. */
+  const ownId = context.data?.session?.id ?? null;
+  return { branchId, branchName, zone, today, date, ownId, ready: context.data !== undefined };
 }
 
 export function BillingSessionsPage() {
@@ -165,8 +167,17 @@ function SessionsBody({
   const actionOf = (session: Session): RecordListItem['action'] => {
     if (readOnly) return undefined;
     const name = cashierOf(text, session);
+    const details: RecordListItem['action'] = {
+      label: text('sessionsDetails'),
+      variant: 'secondary',
+      onClick: () => {
+        setOpen({ kind: 'details', session });
+      },
+    };
     switch (session.state) {
       case 'awaiting_approval':
+        // Never approved by its own cashier, still theirs to read.
+        if (session.id === s.ownId) return details;
         return {
           label: text('sessionsReview'),
           variant: 'primary',
@@ -189,13 +200,7 @@ function SessionsBody({
         };
       case 'open':
       case 'counting':
-        return {
-          label: text('sessionsDetails'),
-          variant: 'secondary',
-          onClick: () => {
-            setOpen({ kind: 'details', session });
-          },
-        };
+        return details;
     }
   };
 
@@ -232,7 +237,12 @@ function SessionsBody({
       id: session.id,
       title: cashierOf(text, session),
       avatarName: cashierOf(text, session),
-      details: detailsOf(text, session, zone, s.today),
+      details: [
+        ...detailsOf(text, session, zone, s.today),
+        ...(session.state === 'awaiting_approval' && session.id === s.ownId
+          ? [{ text: text('sessionsOwnAwaiting') }]
+          : []),
+      ],
       cells: [
         { text: resultOf(text, session) },
         { text: text('sessionsReceipts', { count: session.receiptCount }), kind: 'muted' },

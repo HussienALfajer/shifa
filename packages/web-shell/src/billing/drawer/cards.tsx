@@ -6,10 +6,17 @@ import { useBillingText } from '../text.ts';
 import type { SessionCurrency } from './drawer-data.ts';
 import { cardOf } from './drawer-view.ts';
 
-export function CurrencyCards({ list }: { list: readonly SessionCurrency[] }) {
+export function CurrencyCards({
+  list,
+  inDialog = false,
+}: {
+  list: readonly SessionCurrency[];
+  /** Two a row: three leave no room for an amount in a dialog's width. */
+  inDialog?: boolean;
+}) {
   const text = useBillingText();
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className={inDialog ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4 md:grid-cols-3'}>
       {list.map((c) => {
         const card = cardOf(text, c);
         return (

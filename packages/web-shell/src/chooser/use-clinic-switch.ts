@@ -14,6 +14,7 @@ import { useDevice } from '../clinical/device/provider.tsx';
 import { useClinicalText } from '../clinical/text.ts';
 import { useShell } from '../providers.tsx';
 import { fetchSession, sessionQueryKey, useSession } from '../session.ts';
+import { announceSwitch } from '../tabs.ts';
 
 /** How long the words being typed may take to be saved before the switch. */
 const SETTLE_MS = 3000;
@@ -86,6 +87,7 @@ export function useClinicSwitch({
           : { tenantId: choice.tenantId, branchId: choice.branchId };
       const { data, error, response } = await shell.api.POST('/me/switch', { body });
       if (data) {
+        announceSwitch();
         const next = await fetchSession(shell);
         queryClient.setQueryData(sessionQueryKey, next);
         onSwitched?.(choice.tenantId, choice.branchId);

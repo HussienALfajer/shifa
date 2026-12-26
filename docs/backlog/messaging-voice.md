@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · Rooms named «غرفة 1» or «عيادة 3» get no suggested voice phrase, because the phrases say «الغرفة» and «العيادة»: ignore a leading «ال» in matchKey (voice-rules.ts). · **now** · A-10-03
 - **low** · owner question · Stopping all sending keeps only the last reason; the audit says a stop happened, not why. Decide whether a history is needed. · When the super admin messaging page is used for real · A-09-02
 - **low** · Where the WhatsApp gateway writes ban codes 463 and 475 in an ERROR ack was never seen for real; `refusalCode()` looks for its phrase anywhere. · When a real 463 or 475 is captured · 0.3-S5c
 - **low** · SILMA's image builds transformers-stream-generator from an sdist with unhashed setuptools despite --require-hashes (spikes/s6-voice/silma/lock.sh). · When the SILMA image is next rebuilt to make a voice pack · 0.3-S6a

@@ -17,6 +17,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import {
   type Command,
+  type Invoice,
   invoiceKey,
   invoiceWrites,
   newCommand,
@@ -84,7 +85,8 @@ export function Opening({
 }: {
   tenantId: string;
   target: Extract<InvoiceTarget, { kind: 'open' }>;
-  onOpened: (id: string) => void;
+  /** The draft, or the invoice the appointment already has. */
+  onOpened: (inv: Invoice) => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
@@ -107,7 +109,7 @@ export function Opening({
     const outcome = await invoiceWrites(shell.api).open(body, command.current);
     if (outcome.ok) {
       queryClient.setQueryData(invoiceKey(tenantId, outcome.data.id), outcome.data);
-      onOpened(outcome.data.id);
+      onOpened(outcome.data);
       return;
     }
     // A lost answer keeps the command, so the retry finds the draft it may have made.

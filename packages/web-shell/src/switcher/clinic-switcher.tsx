@@ -26,7 +26,6 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-  useToast,
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -38,6 +37,7 @@ import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switc
 import { useExportText } from '../clinic-export/text.ts';
 import type { SessionView } from '../session.ts';
 import { useText } from '../text.ts';
+import { useBranchName, useNowIn } from './now-in.tsx';
 
 /** The radio value of «كل الفروع» (no branch chosen, a tenant-wide role). */
 const ALL = 'all';
@@ -74,7 +74,8 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const text = useText();
   const exportText = useExportText();
   const phone = useIsPhone();
-  const toast = useToast();
+  const nowIn = useNowIn();
+  const branchName = useBranchName();
   const navigate = useNavigate();
   const clinics = useMyClinics(session);
   const [open, setOpen] = useState(false);
@@ -86,17 +87,6 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const invitations = (clinics.data?.invitations ?? []).filter((i) => !i.expired);
   const here = list.find((c) => c.tenantId === session.tenantId);
 
-  /**
-   * The branch a session in `c` works in, in words: none for a solo clinic (PLT-03), whose
-   * sessions still carry its one branch's id (review finding 2); «كل الفروع» for a tenant-wide
-   * role with none chosen; the one branch a person holds when the server chose it for them.
-   */
-  const branchName = (c: MyClinic, id: string | null): string => {
-    if (c.solo) return '';
-    if (id !== null) return c.branches.find((b) => b.id === id)?.name ?? '';
-    if (c.tenantWide) return text('switcherAllBranches');
-    return c.branches.length === 1 ? (c.branches[0]?.name ?? '') : '';
-  };
   const flow = useClinicSwitch({
     reload: () => void clinics.refetch(),
     askBranch: setStep,
@@ -106,13 +96,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
     onSwitched: (tenantId, branchId) => {
       setOpen(false);
       const to = list.find((c) => c.tenantId === tenantId);
-      if (!to) return;
-      const branch = exportsOnly(to) ? '' : branchName(to, branchId);
-      toast.show({
-        type: 'success',
-        title: text('switcherNowIn', { clinic: to.name }),
-        ...(branch === '' ? {} : { description: branch }),
-      });
+      if (to) nowIn(to, branchId);
     },
   });
 

@@ -113,6 +113,15 @@ const telemetry = [
   'test/telemetry/ticket-redaction.test.ts',
   // A-09-02: phone numbers, messages, codes, QR values and the gateway's keys.
   'test/telemetry/messaging-leak.test.ts',
+  // Setup links, second factors, team corrections, bookings, the calendar, custom field values and
+  // a visit's summary, with query spans recorded: a leak test always belongs in this list.
+  'test/telemetry/mfa-link-leak.test.ts',
+  'test/telemetry/team-corrections-leak.test.ts',
+  'test/telemetry/appointments-leak.test.ts',
+  'test/telemetry/appointments-lifecycle-leak.test.ts',
+  'test/telemetry/calendar-leak.test.ts',
+  'test/telemetry/field-values-leak.test.ts',
+  'test/telemetry/release-leak.test.ts',
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on

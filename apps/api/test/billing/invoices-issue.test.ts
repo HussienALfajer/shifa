@@ -159,6 +159,19 @@ describe('POST /billing/invoices/:id/void', () => {
     const fresh = parsed(await openOf(w, { appointmentId, patientId }), 201);
     expect(fresh.id).not.toBe(invoice.id);
   });
+
+  it('answers an appointment’s issued or paid invoice instead of a second draft', async () => {
+    const { invoice, appointmentId, patientId } = await openedFor(w, '11:10');
+    const issued = parsed(await issueOf(w, invoice));
+    const again = parsed(await openOf(w, { appointmentId, patientId }), 201);
+    expect(again).toMatchObject({ id: invoice.id, state: 'issued', version: issued.version });
+    await markPaid(invoice.id, { paidMinor: 50_000n });
+    const paid = parsed(await openOf(w, { appointmentId, patientId }), 201);
+    expect(paid).toMatchObject({ id: invoice.id, state: 'partly_paid' });
+    // Without the appointment (from the chart) another charge still gets its own draft.
+    const other = parsed(await openOf(w, { patientId }), 201);
+    expect(other).toMatchObject({ state: 'draft', appointmentId: null });
+  });
 });
 
 describe('PUT /billing/invoices/:id/lines/:lineId/lab-cost (gap 61)', () => {

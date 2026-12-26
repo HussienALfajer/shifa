@@ -166,6 +166,9 @@ describe('a process that ends', () => {
     });
     const before = await rowOf(id);
     const { runId } = before;
+    const common = await restartOf(w, c.owner, id, 'manchesterunited');
+    expect(common.statusCode).toBe(400);
+    expect(common.body).toContain('archive_password_easy');
     vi.restoreAllMocks();
     // Clinical content the starter may read no more; and a notice another owner put away.
     const where = eq(clinicExport.id, id);

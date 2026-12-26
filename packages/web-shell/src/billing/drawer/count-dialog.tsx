@@ -108,7 +108,7 @@ export function CountDialog({
             time: timeIn(result.countedAt ?? new Date().toISOString(), context.timeZone),
           })}
           closeLabel={text('drawerDialogClose')}
-          className="w-(--shifa-size-command-wide)"
+          className="w-(--shifa-size-command)"
         >
           <div className="flex flex-col gap-4">
             {above.length > 0 ? (
@@ -123,7 +123,7 @@ export function CountDialog({
                 {text('resultClosedText')}
               </Callout>
             )}
-            <CurrencyCards list={result.perCurrency} />
+            <CurrencyCards list={result.perCurrency} inDialog />
             <DialogActions>
               <Button variant="primary" onClick={close}>
                 {text('resultDone')}
@@ -146,19 +146,20 @@ export function CountDialog({
         title={text('countTitle')}
         description={text('countSub')}
         closeLabel={text('drawerDialogClose')}
-        className="w-(--shifa-size-command-wide)"
+        className="w-(--shifa-size-command)"
       >
         <div className="flex flex-col gap-4">
           <Callout tone="info" title={text('countHintTitle')}>
             {text('countHintText')}
           </Callout>
           {failure !== null && <DrawerProblem failure={failure} />}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {currencies.map((c) => (
               <NumberInput
                 key={c}
                 label={text(CURRENCY_NAME[c])}
                 unit={text(CURRENCY_SYMBOL[c])}
+                steppers={false}
                 min={0}
                 disabled={byNotes(c)}
                 hint={byNotes(c) ? text('countFromNotes') : undefined}
@@ -184,7 +185,7 @@ export function CountDialog({
                   }}
                 />
               )}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {notesOf(shown).map((n) => (
                   <NumberInput
                     key={`${shown}:${n}`}

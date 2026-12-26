@@ -30,6 +30,12 @@ import { at, ID, NOW } from './a12-reporting-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, type FakeApi, json } from './support.ts';
 
+/** The server's list holds more than the page's own rule knows. */
+const EASY_REFUSED = () =>
+  errorAnswer(400, 'validation_failed', {
+    details: [{ path: 'body.archivePassword', code: 'custom', reason: 'archive_password_easy' }],
+  });
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(NOW) });
 });
@@ -174,6 +180,15 @@ describe('the start', () => {
     await type(passwords(), 'jasmine');
     await type(repeat(), 'jasmine');
     expect(next().disabled).toBe(true);
+    // Long enough and still the first a guesser tries (A-12-04).
+    await type(passwords(), '111111111111');
+    await type(repeat(), '111111111111');
+    await act(async () => {
+      passwords().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(dialog().textContent).toContain('سهلة التخمين');
+    expect(next().disabled).toBe(true);
     await type(passwords(), 'jasmine-2026-aleppo');
     await type(repeat(), 'jasmine-2026-alepo!');
     expect(dialog().textContent).toContain('لا تطابق الكلمة الأولى');
@@ -285,6 +300,25 @@ describe('the start', () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it('a password the server knows from its list is said, and another may be chosen', async () => {
+    const api = exportApi();
+    const page = api.answers[EXPORT_API] as (b: unknown, u: URL) => Response;
+    api.answers[EXPORT_API] = (body, url) =>
+      body === undefined ? page(body, url) : EASY_REFUSED();
+    await toCode(api);
+    await type(code(), '111111');
+    await click(go());
+    await flush(100);
+    // Back where it can be put right, said of the field itself.
+    const refused = passwords();
+    expect(refused.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(refused);
+    expect(dialog().textContent).toContain('سهلة التخمين');
+    expect(buttonNamed(dialog(), 'التالي').disabled).toBe(true);
+    await type(refused, 'olive press, spring 27');
+    expect(dialog().textContent).not.toContain('سهلة التخمين');
+  });
+
   it('a double press starts one', async () => {
     const api = exportApi();
     await toCode(api);
@@ -342,10 +376,12 @@ describe('an export', () => {
       () => errorAnswer(403, 'forbidden'),
       () => errorAnswer(409, 'export_running'),
       () => errorAnswer(500, 'internal'),
+      EASY_REFUSED,
     ];
     api.answers[`${EXPORT_API}/${JOB_ID}/restart`] = () => (answers.shift() as () => Response)();
     await type(field(document.body, 'كلمة مرور الأرشيف'), 'jasmine-2026-aleppo');
-    for (const words of ['بعد تغيّر صلاحياته', 'تصدير آخر يعمل الآن', 'لم يصل الرد']) {
+    const said = ['بعد تغيّر صلاحياته', 'تصدير آخر يعمل الآن', 'لم يصل الرد', 'سهلة التخمين'];
+    for (const words of said) {
       await click(buttonNamed(document, 'ابدأ من جديد'));
       await flush(100);
       expect(card()).toContain(words);

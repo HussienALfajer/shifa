@@ -20,7 +20,9 @@ import {
   queueCard,
   SLOT_DOCTOR,
   slotCard,
+  TENANT,
 } from './a04-support.ts';
+import { MY_CLINICS } from './a04s-support.ts';
 import { click, flush } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
@@ -192,12 +194,18 @@ describe('cancel', () => {
 describe('WhatsApp and the call (improvements 14, 15; OD-158)', () => {
   it('shows the message, then opens WhatsApp with the patient’s phone, no opener', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    const root = await openDetail(detailApi());
+    const bench = detailApi();
+    const [mine] = MY_CLINICS.clinics;
+    bench.api.answers['/api/me/clinics'] = () =>
+      json(200, { clinics: [{ ...mine, tenantId: TENANT }], invitations: [] });
+    const root = await openDetail(bench);
     await click(buttonIn(root, 'إرسال عبر واتساب'));
     const text = textOf(drawer());
     expect(text).toContain('رسالة التذكير والتأكيد');
     expect(text).toContain(PATIENT.displayName);
     expect(text).toContain(CLINIC_PHONE);
+    // The number is unknown to the reader: the clinic says who writes.
+    expect(text).toContain(`معكم ${must(mine).name}.`);
     await click(buttonIn(drawer(), 'فتح واتساب'));
     const [url, target, features] = open.mock.calls[0] ?? [];
     expect(String(url)).toContain(PHONE.replace('+', ''));
