@@ -26,6 +26,8 @@ const config: NextConfig = {
     '@shifa/tokens',
     '@shifa/ui',
   ],
+  // `next dev` writes no AGENTS.md of its own into the repository; ours are the CLAUDE.md files.
+  agentRules: false,
   poweredByHeader: false,
   reactStrictMode: true,
   // `pnpm typecheck` checks the types with the repository's settings.
@@ -33,7 +35,7 @@ const config: NextConfig = {
   images: { unoptimized: true },
   // No request of a patient is longer (src/lib/patient-api.ts): the rest is cut off, never
   // read into memory.
-  experimental: { inlineCss: true, proxyClientMaxBodySize: '16kb' },
+  experimental: { inlineCss: true, proxyClientMaxBodySize: '16kb', agentUpgrade: false },
 };
 
 export default config;

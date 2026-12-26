@@ -20,22 +20,35 @@ const SECRETS = [
 ];
 const REPO = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
-async function shot(page: Page, name: string, mask: Locator[]): Promise<void> {
-  const folder = process.env['E2E_SHOTS'];
-  if (!folder) return;
-  // Never inside the repository, which is public (security review L2).
+/**
+ * A picture of the page as `<folder>/<name>.png` with every known secret masked; its path. Never
+ * inside the repository, which is public (security review L2). Also `pnpm app:shot`'s.
+ */
+export async function picture(
+  page: Page,
+  folder: string,
+  name: string,
+  mask: Locator[] = [],
+): Promise<string> {
   const dir = resolve(folder);
   if (dir === REPO || dir.startsWith(`${REPO}${sep}`)) {
-    throw new Error('E2E_SHOTS must name a folder outside the repository');
+    throw new Error('pictures go to a folder outside the repository');
   }
   mkdirSync(dir, { recursive: true });
   const always = SECRETS.map((selector) => page.locator(selector));
+  const path = join(dir, `${name}.png`);
   await page.screenshot({
-    path: join(dir, `${name}.png`),
+    path,
     fullPage: true,
     animations: 'disabled',
     mask: [...always, ...mask],
   });
+  return path;
+}
+
+async function shot(page: Page, name: string, mask: Locator[]): Promise<void> {
+  const folder = process.env['E2E_SHOTS'];
+  if (folder) await picture(page, folder, name, mask);
 }
 
 /** The waiting-room screen is dark whatever the device says; the picture comes first, a call passes. */
