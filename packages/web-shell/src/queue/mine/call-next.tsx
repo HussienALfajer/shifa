@@ -1,6 +1,7 @@
 // «التالي» of a doctor's own queue (slice A-05-15; moved here in A-07-11 so «دوري» and the open visit
 // press the same one): names the number it calls, with «تراجع» for 8 s (I8), and asks once when the
-// patient entered under a minute ago (I20).
+// patient entered under a minute ago (I20). The answer is about the patients the question named: when
+// somebody else is in the room or first by then, nothing is sent and the doctor is told.
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
@@ -27,6 +28,12 @@ interface Quick {
   card: QueueCard;
   seconds: number;
 }
+
+/** Whether «التالي» still ends the same visit and calls the same patient. */
+const isSameAsk = (a: QueueCard, b: QueueCard) =>
+  a.queueId === b.queueId &&
+  a.inRoom?.appointmentId === b.inRoom?.appointmentId &&
+  a.waiting[0]?.appointmentId === b.waiting[0]?.appointmentId;
 
 export function useCallNext({
   board,
@@ -70,7 +77,11 @@ export function useCallNext({
       onConfirm={() => {
         setQuick(null);
         // The card held now: a live update while the question was open moved its version.
-        call(queryClient.getQueryData<MineRead>(queryKey)?.mine.card ?? quick.card);
+        const held = queryClient.getQueryData<MineRead>(queryKey)?.mine.card ?? quick.card;
+        // The server refuses an older version only after a call, not after a reopened visit or a
+        // new order: what the question said is compared here.
+        if (isSameAsk(held, quick.card)) call(held);
+        else board.toast.show({ title: words('stale'), type: 'warning' });
       }}
     />
   );
