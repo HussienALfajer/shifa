@@ -5,6 +5,7 @@
 // في لمحة» with the other branch hatched; the seven days; the save bar. States: loading, error,
 // not set (templates), edited, sameDay, branchOverlap, affected, saved, scheduled, temporary,
 // offline, stale, support read only.
+
 import {
   Avatar,
   Badge,
@@ -22,6 +23,7 @@ import {
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import { type Schedule, type ScheduleDoctor, scheduleKey, useSchedule } from '../data.ts';
 import { longDate, shortDate, todayIn, WEEKDAYS } from '../format.ts';
@@ -106,6 +108,7 @@ function Editor({
   const [draft, setDraft] = useState<WeekDraft>(start);
   const [base, setBase] = useState(() => fingerprint(draft));
   const dirty = fingerprint(draft) !== base;
+  useUnsaved({ unsaved: () => dirty && !readOnly });
   const unset = !schedule.current && !schedule.pending && !schedule.temporary;
   const [started, setStarted] = useState(!unset);
   const [copyFailed, setCopyFailed] = useState(false);

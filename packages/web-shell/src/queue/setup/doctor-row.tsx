@@ -3,9 +3,11 @@
 // example of the order under it (I18), the default room or «بلا غرفة» (G17), and «حفظ» once
 // something changed. A rule saved applies from the doctor's next occurrence (G16), shown while it
 // waits; the room applies at once. Read only in a support session.
+
 import { Avatar, Button, NumberInput, SegmentedControl, Select } from '@shifa/ui';
 import { useState } from 'react';
 import { wallClock } from '../../appointments/time.ts';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useSchedulingText, WEEKDAY_WORD } from '../../scheduling/text.ts';
 import { orderExample, weekSpan } from './order-example.ts';
 import { type DoctorSetting, SETUP_LIMITS, type WalkInRule } from './setup-data.ts';
@@ -75,6 +77,7 @@ export function DoctorRow({
     draft.walkInRule !== saved.walkInRule ||
     (draft.walkInRule === 'every_n' && draft.n !== saved.n) ||
     draft.defaultRoomId !== saved.defaultRoomId;
+  useUnsaved({ unsaved: () => dirty && !readOnly });
   const example = orderExample(draft.walkInRule, draft.n);
   const pending = doctor.pending;
   return (

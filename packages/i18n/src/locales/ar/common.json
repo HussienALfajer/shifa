@@ -442,6 +442,7 @@
   "branchLeftReport": "بقي التقرير في {branch}",
   "branchLeftReportThere": "بقي التقرير في فرعه",
   "branchLeftReportSaved": "مسودته محفوظة، وتجدها في ملف المريض.",
+  "branchLeftSavedThere": "كل ما كتبته محفوظ. عد إلى ذلك الفرع للمتابعة.",
   "branchLeftReturn": "عد إلى ذلك الفرع للمتابعة.",
   "branchNoticeClose": "إغلاق التنبيه",
   "pageChart": "ملف المريض",

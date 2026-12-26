@@ -167,7 +167,7 @@ test('(3) an open visit stays in its branch, and what was typed is saved', async
   await field.fill(COMPLAINT);
   await switchTo(member, SECOND);
   await expect(member.getByText(`بقيت الزيارة في ${main}`)).toBeVisible();
-  await expect(member.getByText('هي محفوظة، وتجدها في «بانتظار التوقيع».')).toBeVisible();
+  await expect(member.getByText('كل ما كتبته محفوظ. عد إلى ذلك الفرع للمتابعة.')).toBeVisible();
   await expect(member).toHaveURL(`${urls().clinic}/`);
   await lookAtAll(member, 'visit-left');
   await switchTo(member, main);

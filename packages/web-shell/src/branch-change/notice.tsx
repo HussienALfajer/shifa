@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveClinic, useSignedIn } from '../account/data.ts';
 import { listOf, ROLE_TEXT } from '../chooser/chooser-text.ts';
+import { writesNotes } from '../clinical/data.ts';
 import { useText } from '../text.ts';
 import { type ClinicPath, type RecordKind, routeOf } from './clinic-routes.ts';
 
@@ -81,7 +82,10 @@ export function BranchChangeNotice() {
     const words = LEFT[now.record];
     const branch = branchName(now.branchId);
     title = branch === undefined ? text(words.there) : text(words.in, { branch });
-    body = text(now.saved ? words.saved : 'branchLeftReturn');
+    // The list that holds it opens to who writes notes here too.
+    const reachable = writesNotes(session);
+    const saved = reachable ? words.saved : 'branchLeftSavedThere';
+    body = text(now.saved ? saved : 'branchLeftReturn');
   }
   return (
     <div role="status" className="flex items-start gap-2">

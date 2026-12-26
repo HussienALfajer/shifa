@@ -2,8 +2,8 @@
 // 26): each built route has a row with a page name that exists, stays where the page is open in the new
 // branch and goes home where it is not or shows a record of the branch that was left.
 import { createI18n } from '@shifa/i18n/runtime';
-import { createMemoryHistory } from '@tanstack/react-router';
 import { QueryClient } from '@tanstack/react-query';
+import { createMemoryHistory } from '@tanstack/react-router';
 import { describe, expect, it } from 'vitest';
 import {
   afterBranchChange,
@@ -79,6 +79,104 @@ describe('the table of the clinic’s pages', () => {
     expect(staying(as('owner'))).toEqual(
       expect.arrayContaining(['/settings', '/team', '/branches', '/settings/whatsapp']),
     );
+  });
+});
+
+/** The key that opens each page. */
+const KEYS: [ClinicPath, string][] = [
+  ['/patients', 'patients.view'],
+  ['/patients/verify-phone', 'patients.phone.verify'],
+  ['/patients/$id', 'patients.view'],
+  ['/patients/$id/merge', 'patients.merge'],
+  ['/patients/$id/reads', 'patients.read_log.view'],
+  ['/visits/unsigned', 'clinical.setup.manage'],
+  ['/appointments', 'appointments.view'],
+  ['/appointments/needs-moving', 'appointments.manage'],
+  ['/appointments/requests', 'booking.requests.decide'],
+  ['/queue', 'queue.view'],
+  ['/queue/calls', 'queue.view'],
+  ['/queue/offline', 'queue.view'],
+  ['/messages', 'messages.send'],
+  ['/messages/follow-ups', 'messages.send'],
+  ['/papers', 'clinical.documents.print'],
+  ['/billing', 'billing.view'],
+  ['/reports', 'reports.finance'],
+  ['/reports/$key', 'reports.activity'],
+  ['/reports/files', 'reports.export'],
+  ['/reports/statements', 'commissions.view'],
+  ['/reports/statements/$memberId/$month', 'commissions.view'],
+  ['/settings/patient-fields', 'patients.fields.manage'],
+  ['/settings/queue', 'queue.setup.manage'],
+  ['/settings/screens', 'queue.setup.manage'],
+  ['/settings/screens/add', 'queue.setup.manage'],
+  ['/settings/voice', 'queue.setup.manage'],
+  ['/settings/clinical', 'clinical.setup.manage'],
+  ['/settings/print', 'clinic.settings.manage'],
+  ['/settings/patient-app', 'clinic.settings.manage'],
+  ['/settings/public-page', 'public.page.manage'],
+  ['/settings/poster', 'public.page.manage'],
+  ['/settings/online-booking', 'booking.online.manage'],
+  ['/settings/whatsapp/poster', 'messages.view'],
+  ['/settings/messages', 'messages.setup.manage'],
+  ['/settings/scheduling/hours', 'schedules.manage'],
+  ['/settings/scheduling/exceptions', 'schedules.manage'],
+  ['/settings/scheduling/types', 'scheduling.setup.manage'],
+  ['/settings/scheduling/rooms', 'scheduling.setup.manage'],
+];
+/** Pages that ask for `billing.view` and a key of their own. */
+const BILLING: [ClinicPath, string][] = [
+  ['/billing/rates', 'billing.rates.manage'],
+  ['/billing/settings', 'billing.setup.manage'],
+  ['/billing/services', 'billing.setup.manage'],
+  ['/billing/commission', 'billing.setup.manage'],
+  ['/billing/drawer', 'billing.cash.session'],
+  ['/billing/sessions', 'billing.cash.approve'],
+];
+/** A doctor's own pages, with the keys they need beside the role. */
+const DOCTORS: [ClinicPath, string[]][] = [
+  ['/queue/mine', ['queue.call']],
+  ['/reports/mine', ['commissions.own']],
+  ['/reports/mine/$month', ['commissions.own']],
+  ['/account/verification', []],
+  ['/account/public-profile', []],
+];
+const WRITERS: ClinicPath[] = [
+  '/account/phrases',
+  '/account/templates',
+  '/account/print',
+  '/patients/$id/reports/new',
+];
+
+describe('who stays on a page', () => {
+  const stays = (path: ClinicPath, session: SessionView) =>
+    afterBranchChange(path, {}, session).to === 'stay';
+
+  it.each(KEYS)('%s stays with %s, and not without it', (path, key) => {
+    expect(stays(path, as('receptionist', key))).toBe(true);
+    expect(stays(path, as('receptionist'))).toBe(false);
+  });
+
+  it.each(BILLING)('%s stays with billing.view and %s, and with neither alone', (path, key) => {
+    expect(stays(path, as('accountant', 'billing.view', key))).toBe(true);
+    expect(stays(path, as('accountant', key))).toBe(false);
+    expect(stays(path, as('accountant', 'billing.view'))).toBe(false);
+  });
+
+  it.each(DOCTORS)('%s stays for a doctor alone', (path, keys) => {
+    expect(stays(path, as('doctor', ...keys))).toBe(true);
+    expect(stays(path, as('receptionist', ...keys))).toBe(false);
+  });
+
+  it.each(WRITERS)('%s stays for who writes notes', (path) => {
+    expect(stays(path, as('doctor', 'clinical.notes.view', 'clinical.notes.write'))).toBe(true);
+    expect(stays(path, as('doctor', 'clinical.notes.view'))).toBe(false);
+  });
+
+  it('a doctor’s own hours stay for who manages only their own', () => {
+    for (const path of ['/account/hours', '/account/leave'] as const) {
+      expect(stays(path, as('doctor', 'schedules.manage_own')), path).toBe(true);
+      expect(stays(path, as('receptionist')), path).toBe(false);
+    }
   });
 });
 

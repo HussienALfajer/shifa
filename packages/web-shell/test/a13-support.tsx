@@ -163,6 +163,7 @@ const PROBES: Partial<ShellPages> = {
   reportsOne: Probe,
   myStatement: Probe,
   queueScreenAdd: Probe,
+  clinicExport: Probe,
 };
 
 export async function until(check: () => boolean, what = 'what was waited for'): Promise<void> {

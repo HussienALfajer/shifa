@@ -4,8 +4,10 @@
 // the id chosen once per form (a retry after a lost answer reuses it, criterion 3) or `PATCH
 // /patients/:id` with the changes and `expectedUpdatedAt` (criterion 28). Each refusal shows where
 // its row says; offline never saves (spec, "Offline").
+
 import { Button, Callout, Checkbox } from '@shifa/ui';
 import { type ReactNode, useEffect, useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { errorFacts } from '../../client.ts';
 import { useShell } from '../../providers.tsx';
 import type { Candidate, FormField, PatientChart, TreatingDoctor } from '../data.ts';
@@ -102,6 +104,7 @@ export function PatientForm({
   const { shell } = useShell();
   const online = useOnline();
   const [draft, setDraft] = useState(start);
+  useUnsaved({ unsaved: () => JSON.stringify(draft) !== JSON.stringify(start) });
   const [id, setId] = useState(() => crypto.randomUUID());
   const [problems, setProblems] = useState<Problems>({});
   const [notice, setNotice] = useState<Notice | null>(null);

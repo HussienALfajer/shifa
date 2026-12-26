@@ -32,10 +32,10 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { type MyClinic, useMyClinics } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
-import { exportsOnly } from '../chooser/chooser-cards.tsx';
-import { lastActive, listOf, ROLE_TEXT } from '../chooser/chooser-text.ts';
 import { AskSwitch } from '../branch-change/ask-switch.tsx';
 import { wouldLose } from '../branch-change/unsaved.ts';
+import { exportsOnly } from '../chooser/chooser-cards.tsx';
+import { lastActive, listOf, ROLE_TEXT } from '../chooser/chooser-text.ts';
 import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switch.ts';
 import { useExportText } from '../clinic-export/text.ts';
 import type { SessionView } from '../session.ts';
@@ -117,7 +117,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
       refocus = true;
       setOpen(false);
       const to = list.find((c) => c.tenantId === tenantId);
-      if (to) nowIn(to, branchId);
+      if (to) nowIn(to, branchId, tenantId === session.tenantId);
     },
   });
 
@@ -217,11 +217,15 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
         <span ref={button} className="contents">
           <MenuTrigger
             variant="ghost"
+            className="min-w-0"
             size={phone ? 'sm' : 'md'}
             aria-label={text('switcherLabel', { place })}
             data-testid="clinic-switcher"
           >
-            {phone ? here.name : label}
+            {/* A phone has room for one name: the branch, which is what changes (drawing `A13Branch`). */}
+            <span className="block truncate">
+              {phone && current !== '' ? current : phone ? here.name : label}
+            </span>
           </MenuTrigger>
         </span>
         <MenuContent title={text('switcherTitle')} closeLabel={text('switcherClose')}>

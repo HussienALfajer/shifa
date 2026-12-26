@@ -26,7 +26,7 @@ import {
   holdPairingLink,
   keepReturn,
 } from './branch-change/return.ts';
-import { forgetReturn } from './branch-change/return-kept.ts';
+import { causeOfEnd, forgetReturn } from './branch-change/return-kept.ts';
 import type { ShellClient } from './client.ts';
 import { decideRoute, owesMfa, type RouteKind, type ShellApp } from './guard.ts';
 import { anyOwed, isOwed } from './owed-sign-out.ts';
@@ -196,7 +196,8 @@ function guard(kind: RouteKind) {
       forgetHeldInvitation();
     }
     if (outcome.action === 'stay') {
-      if (context.app !== 'clinic' || kind !== 'signed-in' || state.kind !== 'signed-in') return;
+      if (context.app !== 'clinic' || state.kind !== 'signed-in') return;
+      if (kind !== 'signed-in' && kind !== 'export') return;
       // Back to the page an idle sign-out took them from (A-13 criterion 16).
       const back = followReturn(state.session, location.pathname);
       if (back === null) return;
@@ -366,7 +367,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind !== 'signed-in') return;
     const why = reason ?? otherTab ?? code;
-    leavePage(why);
+    leavePage(causeOfEnd(reason, otherTab));
     forget();
     // A support grant that ended: the page that says how, never sign-in (A-02-10).
     if (reason === 'support_ended' && app === 'clinic') {
@@ -449,6 +450,8 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
       });
       return;
     }
+    // Another clinic or person: what was said of the last one is not true here.
+    setBranchNotice(null);
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
     // Another person: the former one never signs out here, so their offline stores go now.
     if (previous?.kind === 'signed-in' && previous.session.userId !== userId) {

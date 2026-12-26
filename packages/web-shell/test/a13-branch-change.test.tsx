@@ -3,14 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   AZAZ,
   branchApi,
-  CLINIC,
   clearProbe,
   ID,
   inBranch,
   movedElsewhere,
   named,
-  openAt,
   OTHER_CLINIC,
+  openAt,
   PATIENT,
   pathOf,
   pick,
@@ -57,7 +56,7 @@ describe('a change of branch from the header', () => {
     );
     // «رجوع» does not lead back to the old branch's page.
     expect(shown.router.history.length).toBe(history);
-    expect(text()).toContain(`أنت الآن في ${CLINIC}`);
+    expect(text()).toContain(`أنت الآن في ${AZAZ.name}`);
     expect(switches(api)).toHaveLength(1);
   });
 
@@ -120,6 +119,32 @@ describe('a change of branch from the header', () => {
     expect(text()).not.toContain('بقيت الزيارة');
   });
 
+  it('says nothing of the last clinic after a change of clinic', async () => {
+    shown = await openAt(branchApi(), `/visits/${ID(40)}`);
+    await until(drawnFor(SHAHBA.id));
+    await pick(AZAZ.name);
+    await until(() => text().includes('بقيت الزيارة'), 'the notice');
+    await pick(OTHER_CLINIC);
+    await until(isIn({ name: OTHER_CLINIC }));
+    await flush(50);
+    expect(text()).not.toContain('بقيت الزيارة');
+  });
+
+  it('names the list that holds a saved visit to who writes notes in the new branch', async () => {
+    probe.draft = true;
+    const keys = ['patients.view', 'clinical.notes.view', 'clinical.notes.write'];
+    shown = await openAt(
+      branchApi((branchId, tenantId) => ({
+        ...inBranch(branchId, 'doctor', keys),
+        roles: [{ role: 'doctor', tenantId, branchId: null }],
+      })),
+      `/visits/${ID(40)}`,
+    );
+    await until(drawnFor(SHAHBA.id));
+    await pick(AZAZ.name);
+    await until(() => text().includes('وتجدها في «بانتظار التوقيع»'), 'the notice');
+  });
+
   it('a draft that is saved stays behind, and the home page says where it is', async () => {
     probe.draft = true;
     probe.settle = () => Promise.resolve(true);
@@ -129,7 +154,8 @@ describe('a change of branch from the header', () => {
     await type(typedField(), 'دواء');
     await pick(AZAZ.name);
     await until(() => text().includes('بقيت الوصفة في فرع الشهباء'), 'the notice');
-    expect(text()).toContain('مسودتها محفوظة، وتجدها في زيارتها.');
+    // The visit does not open to who writes no notes here, so the way back is said instead.
+    expect(text()).toContain('كل ما كتبته محفوظ. عد إلى ذلك الفرع للمتابعة.');
     expect(question()).toBeNull();
     expect(switches(api)).toHaveLength(1);
   });
@@ -222,7 +248,7 @@ describe('a second tab', () => {
     if (now) await movedElsewhere(api, { ...now, branchId: AZAZ.id });
     await until(drawnFor(AZAZ.id));
     expect(pathOf(shown)).toBe('/queue');
-    await until(() => text().includes(`أنت الآن في ${CLINIC}`), 'where it is');
+    await until(() => text().includes(`أنت الآن في ${AZAZ.name}`), 'where it is');
   });
 
   it('goes home when something was typed in it, so nothing is saved in the wrong branch', async () => {

@@ -2,8 +2,9 @@
 // A-13 criteria 16 to 18; OD-329).
 import type { SessionView } from '@shifa/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readKept, RETURN_WITHIN_MS } from '../src/branch-change/return.ts';
+import { RETURN_WITHIN_MS, readKept } from '../src/branch-change/return.ts';
 import { sessionQueryKey } from '../src/session.ts';
+import { announceSignOut } from '../src/tabs.ts';
 import {
   AZAZ,
   branchApi,
@@ -19,7 +20,7 @@ import {
   until,
 } from './a13-support.tsx';
 import { click, flush, type Rendered } from './render.tsx';
-import { fakeApi, SESSION } from './support.ts';
+import { errorAnswer, fakeApi, SESSION } from './support.ts';
 
 const KEY = 'shifa:return';
 let shown: Rendered | undefined;
@@ -62,8 +63,9 @@ async function signedInAgain(r: Rendered, session: SessionView): Promise<Api> {
 const PAGE = `/patients/${PATIENT}`;
 
 /** The idle limit ended the session on `path`. */
-async function idleOn(path: string) {
+async function idleOn(path: string, ...keys: string[]) {
   const api = branchApi();
+  if (api.session) api.session.permissions = [...api.session.permissions, ...keys];
   const session = must(api.session);
   shown = await openAt(api, path);
   await until(() => switcher() !== null);
@@ -95,7 +97,12 @@ describe('the return after an automatic sign-out', () => {
     expect(pathOf(back)).toBe('/');
   });
 
-  it('comes from the tab’s own timer too', async () => {
+  // Another tab may have ended the session first: the server then names another reason, or none.
+  it.each<[string, (() => Response) | null]>([
+    ['', null],
+    [', answered 401 ended', () => errorAnswer(401, 'session_expired', { reason: 'ended' })],
+    [', answered 401 without a reason', () => errorAnswer(401, 'unauthorized')],
+  ])('comes from the tab’s own timer too%s', async (_, answer) => {
     vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-26T10:00:00Z') });
     const api = branchApi();
     const session = must(api.session);
@@ -105,6 +112,11 @@ describe('the return after an automatic sign-out', () => {
       absoluteExpiresAt: new Date(Date.now() + 12 * 3_600_000).toISOString(),
     };
     shown = await openAt(api, '/queue');
+    if (answer)
+      api.answers['/api/auth/sign-out'] = () => {
+        api.session = null;
+        return answer();
+      };
     await vi.advanceTimersByTimeAsync(16 * 60_000);
     await flush(20);
     const r = shown;
@@ -158,6 +170,27 @@ describe('the return after an automatic sign-out', () => {
     expect(kept()).toBeNull();
   });
 
+  it('is used up on the export page too, whose guard is its own', async () => {
+    const { r, session } = await idleOn('/settings/export', 'clinic.export');
+    await signedInAgain(r, session);
+    await until(() => pathOf(page()) === '/settings/export', 'the page');
+    expect(kept()).toBeNull();
+    await page().router.navigate({ to: '/' });
+    await flush(50);
+    expect(pathOf(page())).toBe('/');
+  });
+
+  it('is kept in a second tab, whose session another one had ended', async () => {
+    const api = branchApi();
+    shown = await openAt(api, '/queue');
+    await until(() => switcher() !== null);
+    // The server names the idle limit once; a later request hears only that the session ended.
+    api.endSession('session_expired', 'ended');
+    announceSignOut('idle');
+    await until(() => pathOf(page()) === '/sign-in', 'sign-in');
+    expect(kept()).toContain('"/queue"');
+  });
+
   it('is not kept from the home page', async () => {
     await idleOn('/');
     expect(kept()).toBeNull();
@@ -175,8 +208,19 @@ describe('the return after an automatic sign-out', () => {
     expect(kept()).toBeNull();
   });
 
-  it('is not kept after «خروج»', async () => {
+  it.each<[string, (() => Response) | null]>([
+    ['', null],
+    [
+      ', even when the idle limit was reached meanwhile',
+      () => errorAnswer(401, 'session_expired', { reason: 'idle' }),
+    ],
+  ])('is not kept after «خروج»%s', async (_, answer) => {
     const api = branchApi();
+    if (answer)
+      api.answers['/api/auth/sign-out'] = () => {
+        api.session = null;
+        return answer();
+      };
     shown = await openAt(api, '/queue');
     await until(() => switcher() !== null);
     await click(named('خروج'));
@@ -192,10 +236,10 @@ describe('the return after an automatic sign-out', () => {
       support: { grantId: ID(70), clinicName: 'عيادة', endsAt: '2030-01-01T00:00:00.000Z' },
     } as unknown as SessionView;
     shown = await openAt(api, '/queue');
-    await flush(50);
+    await until(() => shownProbe() !== null);
     api.endSession('session_expired', 'idle');
-    await shown.queryClient.refetchQueries({ queryKey: ['me'] });
-    await flush(50);
+    await shown.queryClient.refetchQueries({ queryKey: sessionQueryKey });
+    await until(() => pathOf(page()) === '/sign-in', 'sign-in');
     expect(kept()).toBeNull();
   });
 });
