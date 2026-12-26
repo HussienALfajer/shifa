@@ -134,13 +134,13 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     await one.say({ year: 1984 });
     await two.say({ year: 1984 });
     await w.settled();
-    // As the push wakes both phones: the receipt, the line it is about, and who it is of.
+    // As the push wakes both phones: the receipt, the line it is about, and what is on the screen.
     for (const { app, token } of [idle, used]) {
       app.browser.isByItself = true;
       const messageIds = push.to(token).map((m) => m.data.messageId);
       ok(await app.raw('POST', '/patient/devices/receipts', { messageIds }));
       ok(await app.raw('GET', '/patient/inbox'));
-      ok(await app.raw('GET', '/patient/persons'));
+      ok(await app.raw('GET', '/patient/home'));
       app.browser.isByItself = false;
     }
     expect((await one.read()).next).toBe('waiting');
@@ -151,6 +151,17 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     await pass(24);
     expect((await one.read()).next).toBe('open');
     expect((await two.read()).next).toBe('stopped');
+  });
+
+  it('only what the app does by itself may say so: anything else is a use', async () => {
+    const { app } = await holderOf();
+    const signing = await byReception(here, app.phone);
+    await signing.say({ year: 1984 });
+    app.browser.isByItself = true;
+    ok(await app.raw('GET', '/patient/inbox'));
+    expect((await signing.read()).next).toBe('waiting');
+    ok(await app.raw('GET', '/patient/persons'));
+    expect((await signing.read()).next).toBe('stopped');
   });
 
   it('refused once, a reception’s word opens nothing for four weeks, and tells nobody', async () => {

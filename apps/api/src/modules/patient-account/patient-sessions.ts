@@ -10,6 +10,13 @@ import {
   PATIENT_APP_VERSION,
   PATIENT_OWN_WORK_HEADER,
   PATIENT_RULES,
+  patientAppointment,
+  patientAppointments,
+  patientAppointmentTurn,
+  patientDeviceSave,
+  patientHome,
+  patientInbox,
+  patientPushReceipts,
 } from '@shifa/contracts';
 import {
   type AuthDb,
@@ -63,6 +70,23 @@ export interface SessionClient {
   token?: string;
 }
 
+/**
+ * What the app asks while nobody touches it (`byItself` in the app): that a push arrived, its line, the
+ * appointment, its turn and the lists on the screen read again, and a new push address. On any other
+ * route the header says nothing.
+ */
+const OWN_WORK: ReadonlySet<string> = new Set(
+  [
+    patientPushReceipts,
+    patientDeviceSave,
+    patientInbox,
+    patientHome,
+    patientAppointments,
+    patientAppointment,
+    patientAppointmentTurn,
+  ].map(({ method, path }) => `${method} ${path}`),
+);
+
 /** Of a new session, one of the two: the browser's Set-Cookie line, or the app's token. */
 export interface OpenedSession {
   id: string;
@@ -96,7 +120,9 @@ export class PatientSessions implements PatientPort {
     // What the app does by itself is no use of the account: a push that says somebody asks for it would
     // refuse them, though its holder saw nothing (ADR-0069). The phone's own word is enough for that:
     // only who holds the session sends it, and all it does is that a request refuses nobody.
-    const byItself = request.headers[PATIENT_OWN_WORK_HEADER] === '1';
+    const byItself =
+      request.headers[PATIENT_OWN_WORK_HEADER] === '1' &&
+      OWN_WORK.has(`${request.method} ${request.routeOptions.url ?? ''}`);
     const patient = await this.#read({ client: 'app', secret }, byItself);
     // One that is known no more went with its account, or ended long ago.
     if (patient === null || patient === 'ended') throw new ApiError(401, 'session_ended');
