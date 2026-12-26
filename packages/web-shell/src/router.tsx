@@ -21,6 +21,7 @@ import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   askSessionAgain,
   closeOfflineStores,
+  closePersonStores,
   fetchSession,
   type SessionState,
   sessionQuery,
@@ -28,6 +29,7 @@ import {
   signOut,
   takeOwnRotation,
 } from './session.ts';
+import { HeardSwitch } from './switcher/now-in.tsx';
 import { onOtherTabSignOut, onOtherTabSwitch } from './tabs.ts';
 import { IdleBoundary } from './use-idle.tsx';
 
@@ -186,6 +188,7 @@ export function buildRouteTree(app: ShellApp, pages: ShellPages) {
     // The idle limit runs here, once for every page (security review L1).
     component: () => (
       <IdleBoundary>
+        {app === 'clinic' && <HeardSwitch />}
         <Outlet />
       </IdleBoundary>
     ),
@@ -353,11 +356,13 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
       });
   });
   // Another tab changed the clinic or the branch: the session, and with it every write, is there
-  // already. Unanswered, the next focus asks again (watchFocus).
+  // already. Unanswered, the session's own query asks again, with its retries.
   const offSwitch = onOtherTabSwitch(() => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind === 'signed-in') {
-      void askSessionAgain(shell, queryClient).catch(() => undefined);
+      void askSessionAgain(shell, queryClient).catch(() =>
+        queryClient.invalidateQueries({ queryKey: sessionQueryKey }),
+      );
     }
   });
   // Another person, session or clinic behind the same page (a switch or a sign-in in another
@@ -388,6 +393,10 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     // stays theirs, and the MFA page shows the recovery codes before it goes on (A-01-07).
     if (!changed || rotated) return;
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
+    // Another person: the former one never signs out here, so their offline stores go now.
+    if (previous?.kind === 'signed-in' && previous.session.userId !== userId) {
+      void closePersonStores(previous.session.userId);
+    }
     // A support tab whose cookie now answers as someone else's clinic session (a shared browser
     // profile): the support reading ended; it never carries on as that person (A-02-10 security
     // review M1; the server-side refusal is in docs/release-blockers.md).

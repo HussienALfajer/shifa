@@ -249,6 +249,28 @@ describe('the header switcher', () => {
     expect(trigger()?.textContent).toContain(`${CLINIC_B} · ${B_FURQAN.name}`);
     expect(r.router.state.location.pathname).toBe('/');
     expect(r.queryClient.getQueryData(['clinic', ID(1), 'patients'])).toBeUndefined();
+    // It says why it moved, as the tab that switched does.
+    await until(() => document.body.textContent.includes(`أنت الآن في ${CLINIC_B}`));
+    expect(document.body.textContent).toContain(`أنت الآن في ${CLINIC_B}`);
+  });
+
+  it('a tab that hears a switch and gets no answer asks again by itself', async () => {
+    const fake = api();
+    await open(fake);
+    const roles = [role('doctor', ID(2), B_FURQAN.id)];
+    fake.session = { ...OWNER, tenantId: ID(2), branchId: B_FURQAN.id, roles };
+    let lost = 0;
+    fake.answers['/api/auth/session'] = () => {
+      lost += 1;
+      Reflect.deleteProperty(fake.answers, '/api/auth/session');
+      throw new TypeError('network');
+    };
+    const other = new BroadcastChannel('shifa-session');
+    other.postMessage({ type: 'switched', from: 'another tab' });
+    await until(() => trigger()?.textContent.includes(CLINIC_B) === true);
+    other.close();
+    expect(lost).toBe(1);
+    expect(trigger()?.textContent).toContain(CLINIC_B);
   });
 
   it('a clinic where the person holds roles in two branches asks for the branch inside the menu', async () => {

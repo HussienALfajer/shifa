@@ -4,12 +4,20 @@
 // closes it; «خروج الآن» signs out; at the limit the page signs out with `reason=idle` (or
 // `absolute` when the 12-hour limit came first, which no idle dialog can extend). A sign-out in
 // one tab sends the others to sign-in, after they asked the server themselves.
+import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deleteStore, enqueue, openStore, storeName } from '../src/offline/store.ts';
 import { sessionQueryKey } from '../src/session.ts';
+import { commandOf } from './a05o-support.ts';
 import { button, click, flush, type Rendered, renderShell } from './render.tsx';
 import { type FakeApi, fakeApi, SESSION } from './support.ts';
 
 const CHANNEL = 'shifa-session';
+/** Whoever signs in next in the same browser. */
+const NEXT = {
+  sessionId: '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0d98',
+  userId: '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0d99',
+};
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 
 let shown: Rendered | undefined;
@@ -180,11 +188,7 @@ describe('sign-out across tabs', () => {
     shown = await renderShell('clinic', fake, '/account');
     const r = shown;
     r.queryClient.setQueryData(['clinic', 'patients'], 'the first person’s');
-    const next = {
-      ...SESSION,
-      sessionId: '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0d98',
-      userId: '0b6f4c1e-4a43-4f0e-9f61-3c3b1f6f0d99',
-    };
+    const next = { ...SESSION, ...NEXT };
     fake.session = next;
     const reads = () => fake.calls.filter((c) => c === 'GET /api/auth/session').length;
     const before = reads();
@@ -210,6 +214,52 @@ describe('sign-out across tabs', () => {
     other.close();
     expect(reads()).toBe(asked);
     expect(fake.calls).not.toContain('POST /api/auth/sign-out');
+  });
+
+  it('the former person’s offline store goes from the disk with them; one with changes to send stays', async () => {
+    const where = { tenantId: 'c1', userId: SESSION.userId };
+    const empty = { ...where, branchId: 'b1' };
+    const waits = { ...where, branchId: 'b2' };
+    (await openStore(empty)).close();
+    const db = await openStore(waits);
+    await enqueue(db, commandOf('arrive', { appointmentId: crypto.randomUUID() }), {
+      number: null,
+    });
+    db.close();
+    const stores = async () => (await indexedDB.databases()).map((d) => d.name);
+    expect(await stores()).toEqual(expect.arrayContaining([storeName(empty), storeName(waits)]));
+    const fake = fakeApi(SESSION);
+    shown = await renderShell('clinic', fake, '/account');
+    fake.session = { ...SESSION, ...NEXT };
+    const other = new BroadcastChannel(CHANNEL);
+    other.postMessage({
+      type: 'session',
+      sessionId: NEXT.sessionId,
+      idleExpiresAt: Date.parse(SESSION.idleExpiresAt),
+      absoluteExpiresAt: Date.parse(SESSION.absoluteExpiresAt),
+    });
+    for (let i = 0; i < 50 && (await stores()).includes(storeName(empty)); i += 1) await flush(20);
+    other.close();
+    expect(await stores()).not.toContain(storeName(empty));
+    expect(await stores()).toContain(storeName(waits));
+    await deleteStore(waits);
+  });
+
+  it('an activity that finds the next person’s session gives the old one no new limit', async () => {
+    const fake = fakeApi(SESSION);
+    shown = await renderShell('clinic', fake, '/account');
+    const later = { ...SESSION, ...NEXT, idleExpiresAt: at(50 * 60_000) };
+    fake.session = later;
+    const other = new BroadcastChannel(CHANNEL);
+    const heard: unknown[] = [];
+    other.addEventListener('message', (event) => heard.push(event.data));
+    globalThis.dispatchEvent(new Event('pointerdown'));
+    const r = shown;
+    for (let i = 0; i < 50 && r.router.state.location.pathname !== '/'; i += 1) await flush(20);
+    await flush(100);
+    other.close();
+    expect(r.router.state.location.pathname).toBe('/');
+    expect(heard).not.toContainEqual(expect.objectContaining({ sessionId: SESSION.sessionId }));
   });
 
   it('a message while this session is still valid changes nothing', async () => {

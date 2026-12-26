@@ -149,6 +149,8 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         if (next.kind !== 'signed-in' || signOutCount() !== asked) return null;
         offset = clockOffset(next.session, Date.now());
         queryClient.setQueryData(sessionQueryKey, next);
+        // Another session answers in this browser now: its limits are not this one's.
+        if (next.session.sessionId !== start.sessionId) return null;
         return expiryOf(next.session);
       },
       post: (message) => channel?.postMessage(message),
