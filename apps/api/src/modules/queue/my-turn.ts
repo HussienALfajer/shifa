@@ -209,9 +209,10 @@ async function stateNow(
   }
   if (status !== 'booked' && status !== 'confirmed' && status !== 'waiting') return STATES[status];
   const { memberId, branchId } = row;
-  const shifts = await occurrencesOn(tx, tenantId, memberId, branchId, zone, o.date);
+  const occurrences = await occurrencesOn(tx, tenantId, memberId, branchId, zone, o.date);
+  const shifts = occurrences.flatMap((s) => s.hours);
   const planned = await shiftsOf(tx, memberId, branchId, zone, [o.date], true);
-  const isListed = shifts.some((s) => s.queueId === o.queueId);
+  const isListed = occurrences.some((s) => s.queueId === o.queueId);
   return turnHours(row, { shifts, planned, isListed }, now).off ?? STATES[status];
 }
 

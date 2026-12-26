@@ -87,12 +87,10 @@ export {
   noShowCounts,
   type OccurrenceItem,
   occurrenceItems,
-  occurrenceOfAppointment,
   occurrencesById,
   type QueueEntryRow,
   type QueueOccurrenceRow,
   queueItemOf,
-  type ShiftOccurrence,
 } from './queue-facts.ts';
 export {
   arrivalPlace,
@@ -115,6 +113,13 @@ export {
   type Waiting,
   waitingOrder,
 } from './queue-rules.ts';
+export {
+  keptQueues,
+  occurrenceOfAppointment,
+  type ShiftHours,
+  type ShiftOccurrence,
+  shiftOccurrences,
+} from './queue-shifts.ts';
 export {
   type QueueActor,
   type QueueStatusChange,

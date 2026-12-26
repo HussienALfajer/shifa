@@ -27,12 +27,14 @@ import {
 import {
   type AppointmentRow,
   activeInQueue,
+  occurrenceKey,
   overbookedIn,
   roomBusy,
   takeNumber,
 } from './appointment-store.ts';
 import { isDoubleBooking } from './db-errors.ts';
 import { expectedAt, slotShiftAt } from './free-time.ts';
+import { keptQueues } from './queue-shifts.ts';
 
 const MINUTE = 60_000;
 
@@ -185,13 +187,18 @@ export async function placeQueue(
   // An overbook holds the doctor's lock before the counter, as every overbook does.
   if (p.overbook) await lockDoctor(tx, p.tenantId, p.doctorId);
   const capacity = shift.capacity ?? 0;
+  // Hours changed while somebody is in the queue go on with its numbers (audit C-1).
+  const { startMinute, date } = shift;
+  const kept = await keptQueues(tx, { memberId: p.doctorId, branchId: p.branchId }, [
+    { ...shift, shiftStart: startMinute },
+  ]);
   const number = await takeNumber(
     tx,
     p.tenantId,
     p.doctorId,
     p.branchId,
-    shift.date,
-    shift.startMinute,
+    date,
+    kept.get(occurrenceKey(date, startMinute))?.shiftStart ?? startMinute,
   );
   // The counter row is held now: the count sees every booking of the occurrence that committed.
   const active = await activeInQueue(

@@ -253,19 +253,23 @@ function cardOf(
   const exits = rows.filter((r) => r.status === 'no_show').map(of);
   const inRoom = rows.find((r) => r.status === 'in_room');
   const now = day.now.getTime();
+  // In a leave inside the shift the card says when the doctor is back, as before a shift.
+  const isThere = o.hours.some((h) => h.start <= day.now && day.now < h.end);
+  const back = isThere ? undefined : o.hours.find((h) => h.start > day.now);
+  const start = (back ?? o).start.getTime();
   return {
     queueId: o.queueId,
     doctor,
     occurrence: {
       date: o.date,
-      start: o.start.toISOString(),
+      start: new Date(start).toISOString(),
       end: o.end.toISOString(),
       mode: o.mode,
       capacity: o.mode === 'queue' ? o.capacity : null,
       taken: rows.filter((r) => (entries.get(r.id)?.ticketNumber ?? null) !== null).length,
     },
     room: null,
-    state: now < o.start.getTime() ? 'before' : now < o.end.getTime() ? 'live' : 'ended',
+    state: now < start ? 'before' : now < o.end.getTime() ? 'live' : 'ended',
     delay: null,
     inRoom: inRoom ? of(inRoom) : null,
     waiting,

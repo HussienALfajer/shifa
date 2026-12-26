@@ -252,15 +252,8 @@ async function numbersNow(
   facts: FreeTimeFacts,
   offer: Offer,
 ): Promise<NumberNow> {
-  const keyOf = (s: ResolvedShift) => ({
-    memberId,
-    branchId,
-    date: s.date,
-    shiftStart: s.startMinute,
-  });
   const queues = facts.shifts.filter((s) => s.mode === 'queue' && s.date === offer.today);
-  const inRoom = await numbersInRoom(tx, tenantId, queues.map(keyOf));
-  return (shift) => inRoom(keyOf(shift));
+  return numbersInRoom(tx, tenantId, { memberId, branchId }, queues);
 }
 
 /** When the doctors at work now have all finished, joined shifts as one; null when closed. */

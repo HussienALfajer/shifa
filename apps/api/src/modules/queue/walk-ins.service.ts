@@ -30,6 +30,7 @@ import {
   isIdTaken,
   lockAppointment,
   type QueueActor,
+  type ShiftHours,
   takeNumber,
   writeQueueNote,
 } from '../appointments/index.ts';
@@ -51,7 +52,16 @@ import { bumpOccurrence, claimCommand, sessionDevice, writeArrival } from './que
 import { buildTicket, mintTicket } from './tickets.ts';
 import { walkInPlace } from './walk-in-place.ts';
 
-const isLive = (o: DayOccurrence, now: Date) => o.start <= now && now < o.end;
+/** The first occurrence whose hours answer to `test`, with those hours. */
+function hoursIn(list: readonly DayOccurrence[], test: (h: ShiftHours) => boolean) {
+  for (const o of list) {
+    const hours = o.hours.find(test);
+    if (hours) return { o, hours };
+  }
+  return undefined;
+}
+
+const liveAt = (now: Date) => (h: ShiftHours) => h.start <= now && now < h.end;
 
 @Injectable()
 export class WalkInsService {
@@ -73,15 +83,16 @@ export class WalkInsService {
       const doctors: QueueWalkInDoctor[] = [];
       for (const d of await this.#doctors(tx, branchId, reach)) {
         const list = await occurrencesOn(tx, who.scope.tenantId, d.memberId, branchId, zone, today);
-        const o =
-          list.find((x) => isLive(x, now)) ?? list.find((x) => now < x.start) ?? list.at(-1);
+        const live = hoursIn(list, liveAt(now));
+        // The next shift, or the doctor's return from a leave inside this one.
+        const next = live ? undefined : hoursIn(list, (h) => now < h.start);
+        const o = (live ?? next)?.o ?? list.at(-1);
         if (!o) continue;
         const place = await walkInPlace(tx, o, now);
         const shown = reach.visible ? await reach.visible(place.after) : null;
         const charts = await queueCharts(tx, place.after);
         const timing = await walkInTiming(tx, o, now, place.after.length);
-        const available = isLive(o, now);
-        const before = !available && now < o.start;
+        const available = live !== undefined;
         doctors.push({
           memberId: d.memberId,
           name: d.name,
@@ -89,8 +100,8 @@ export class WalkInsService {
           room: timing.room,
           mode: o.mode,
           available,
-          reason: available ? null : before ? 'before_shift' : 'ended',
-          startsAt: before ? o.start.toISOString() : null,
+          reason: available ? null : next ? 'before_shift' : 'ended',
+          startsAt: next?.hours.start.toISOString() ?? null,
           ahead: place.after.length,
           // Only while a walk-in can be added (the shift is live).
           expectedAt: available ? timing.expectedAt : null,
@@ -179,8 +190,12 @@ export class WalkInsService {
       zone,
       today,
     );
-    const o = list.find((x) => isLive(x, at));
-    if (!o) throw new ApiError(409, 'no_shift_now');
+    // A device offline did not hear of a leave since: who got a ticket in it keeps the place.
+    const inLeave = dayAt && list.find((x) => x.start <= at && at < x.end);
+    const back = inLeave && hoursIn([inLeave], (h) => at < h.start);
+    const live = hoursIn(list, liveAt(at)) ?? back;
+    if (!live) throw new ApiError(409, 'no_shift_now');
+    const { o, hours } = live;
     const type = await bookingType(tx, body.typeId, body.doctorMemberId, body.branchId);
     if (!type?.offered) {
       throw new RequestValidationError([
@@ -216,16 +231,16 @@ export class WalkInsService {
         memberId: o.memberId,
         branchId: o.branchId,
         typeId: type.id,
-        startsAt: number === null ? at : o.start,
-        endsAt: number === null ? ends : o.end,
-        bufferUntil: number === null ? ends : o.end,
+        startsAt: number === null ? at : hours.start,
+        endsAt: number === null ? ends : hours.end,
+        bufferUntil: number === null ? ends : hours.end,
         status: 'waiting',
         source: 'walk_in',
         ...(number === null
           ? {}
           : {
               queueDate: o.date,
-              queueShiftStart: o.shiftStart,
+              queueShiftStart: hours.shiftStart,
               queueNumber: number,
               queueExpectedAt: now,
             }),

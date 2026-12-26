@@ -14,12 +14,12 @@ import {
   type QueueEntryRow,
   type QueueOccurrenceRow,
   type ShiftOccurrence,
+  shiftOccurrences,
 } from '../appointments/index.ts';
 import {
   appointmentBranch,
   branchDoctors,
   dayBounds,
-  shiftsOf,
   todayIn,
   wallClockOf,
 } from '../scheduling/index.ts';
@@ -66,7 +66,7 @@ export function withQueueId(
   };
 }
 
-/** The doctor's occurrences in the branch on `date`. */
+/** The doctor's occurrences in the branch on `date`: one for each queue. */
 export async function occurrencesOn(
   tx: Tx,
   tenantId: string,
@@ -75,17 +75,8 @@ export async function occurrencesOn(
   zone: string,
   date: string,
 ): Promise<DayOccurrence[]> {
-  const shifts = await shiftsOf(tx, memberId, branchId, zone, [date]);
-  return shifts.map((s) =>
-    withQueueId(tenantId, memberId, branchId, {
-      date: s.date,
-      shiftStart: s.startMinute,
-      start: s.start,
-      end: s.end,
-      mode: s.mode,
-      capacity: s.capacity,
-    }),
-  );
+  const shifts = await shiftOccurrences(tx, { memberId, branchId }, zone, date);
+  return shifts.map((s) => withQueueId(tenantId, memberId, branchId, s));
 }
 
 /** The branch's zone, or 404 for a branch the clinic does not hold. */
@@ -215,6 +206,7 @@ function storedOccurrence(
     end: o.endsAt,
     mode: row.queueNumber === null ? 'slot' : 'queue',
     capacity: null,
+    hours: [],
   };
 }
 

@@ -28,9 +28,10 @@ export class StoppedTurns implements TurnsPort {
     for (const { branchId, memberId } of await this.#doctors(tx, scope, now)) {
       const day = await loadDay(tx, tenantId, branchId, ALL, now, memberId);
       const { zone, today } = day;
-      const shifts = await occurrencesOn(tx, tenantId, memberId, branchId, zone, today);
+      const occurrences = await occurrencesOn(tx, tenantId, memberId, branchId, zone, today);
+      const shifts = occurrences.flatMap((o) => o.hours);
       const planned = await shiftsOf(tx, memberId, branchId, zone, [today], true);
-      const listed = new Set(shifts.map((s) => s.queueId));
+      const listed = new Set(occurrences.map((o) => o.queueId));
       for (const row of day.rows) {
         const queueId = day.queueOf.get(row.id);
         if (queueId === undefined || isWaiting(row)) continue;
