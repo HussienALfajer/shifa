@@ -26,7 +26,7 @@ import {
   withPool,
 } from './context.ts';
 import { fixtureId, insertTenantRow } from './fixtures.ts';
-import { POOLING_DATABASE } from './pgbouncer.ts';
+import { POOLING_DATABASE, type PoolerOptions, startPooler } from './pgbouncer.ts';
 import { openRawSession, type RawSession } from './sessions.ts';
 
 export * from './fixtures.ts';
@@ -305,6 +305,36 @@ export async function rawPoolerConsole(text: string): Promise<string | undefined
       return err instanceof Error ? err.message : String(err);
     }
   });
+}
+
+export interface OwnPooler {
+  /** Guarded URL of `role` on POOLING_DATABASE through this PgBouncer. */
+  url(role: HarnessRole): string;
+  /** Guarded URL of its read-only console. */
+  consoleUrl: string;
+  reload(options: PoolerOptions): Promise<void>;
+}
+
+/**
+ * A PgBouncer of this file's own in front of the harness PostgreSQL, for tests that change its
+ * configuration while it runs; stopped after the file.
+ */
+export async function startOwnPooler(options: PoolerOptions): Promise<OwnPooler> {
+  const started = await startPooler(info(), options);
+  closers.push(() => started.stop());
+  // In the place of the reset variant, so that the guard admits its address like theirs.
+  const own = { ...info(), resetPooler: started.address };
+  return {
+    url: (role) => urlFor(own, role, POOLING_DATABASE, { via: 'reset-pooler' }),
+    consoleUrl: poolerStatsUrl(own, 'reset-pooler'),
+    reload: (next) => started.reload(next),
+  };
+}
+
+/** The name and password of a harness role, for a PgBouncer entry that forces a user on everyone. */
+export function forcedUser(role: 'auth' | 'platform'): string {
+  const url = new URL(urlFor(info(), role, 'postgres'));
+  return ` user=${url.username} password=${url.password}`;
 }
 
 const SHOW_COMMANDS = new Set(['CONFIG', 'DATABASES', 'POOLS', 'SERVERS', 'CLIENTS'] as const);

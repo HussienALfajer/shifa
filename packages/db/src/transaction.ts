@@ -1,5 +1,5 @@
 // One transaction on one checked-out connection, reachable only while the callback runs.
-import { DrizzleQueryError, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { DrizzleQueryError, type SQL, type SQLWrapper, sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient, QueryConfig, QueryResult, QueryResultRow } from 'pg';
 import { namedFailure } from './limits.ts';
@@ -95,29 +95,39 @@ const FACTORY: Record<ApplicationRole, string> = {
   shifa_patient: 'createPatientDb()',
 };
 
-const verified = new WeakMap<PoolClient, ApplicationRole>();
+/** The server connections each pool's role was found safe on. */
+const verified = new WeakMap<Pool, Set<string>>();
+/** Above what a pool meets in a day; then they are asked again. */
+const MAX_VERIFIED = 1000;
 
 /**
  * Each pool connects as exactly its own role. FORCE RLS does not bind superusers, BYPASSRLS
  * roles or table owners: refuse them, and any role that is a member of another role (SET ROLE
- * could reach the owner or a superuser).
+ * could reach the owner or a superuser). `setup` (contextSetup()) says in every transaction who
+ * runs it and on which server connection; the rest is asked once per server connection, never per
+ * client connection: behind PgBouncer one client's transactions run on many, and after a reload
+ * they can be another server's (ADR-0030).
  */
-async function assertApplicationRole(client: PoolClient, role: ApplicationRole): Promise<void> {
-  if (verified.get(client) === role) return;
-  const { rows } = await client.query<{ unsafe: boolean }>(
-    `SELECT r.rolname <> $1 OR r.rolsuper OR r.rolbypassrls
-            OR EXISTS (SELECT 1 FROM pg_class c WHERE c.relowner = r.oid)
-            OR EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = r.oid) AS unsafe
-       FROM pg_roles r WHERE r.rolname = current_user`,
-    [role],
-  );
-  if (rows[0]?.unsafe !== false) {
-    throw new Error(
-      `${FACTORY[role]} must connect as the application role ${role}: this role is another ` +
-        'one, superuser, bypasses RLS, owns tables or is a member of another role',
-    );
+async function setUpAs(pool: Pool, role: ApplicationRole, tx: Tx, setup: SQL): Promise<void> {
+  const [at] = (await tx.execute<{ acting_role: string; backend: string }>(setup)).rows;
+  const known = verified.get(pool) ?? new Set<string>();
+  if (at?.acting_role === role) {
+    if (known.has(at.backend)) return;
+    const { rows } = await tx.execute<{ safe: boolean }>(sql`
+      select not (r.rolsuper or r.rolbypassrls
+                  or exists (select 1 from pg_class c where c.relowner = r.oid)
+                  or exists (select 1 from pg_auth_members m where m.member = r.oid)) as safe
+        from pg_roles r where r.rolname = current_user`);
+    if (rows[0]?.safe === true) {
+      if (known.size >= MAX_VERIFIED) known.clear();
+      verified.set(pool, known.add(at.backend));
+      return;
+    }
   }
-  verified.set(client, role);
+  throw new Error(
+    `${FACTORY[role]} must connect as the application role ${role}: this role is another ` +
+      'one, superuser, bypasses RLS, owns tables or is a member of another role',
+  );
 }
 
 /**
@@ -155,13 +165,13 @@ export async function runScoped<T>(
     observer,
   );
   try {
-    await assertApplicationRole(client, role);
     const db = drizzle({ client: scoped as unknown as PoolClient, paramsInErrors: false });
     return await withoutQueryParams(() =>
       db.transaction(
-        async (tx) => {
-          await tx.execute(setup);
-          return fn(tx as unknown as Tx);
+        async (handle) => {
+          const tx = handle as unknown as Tx;
+          await setUpAs(pool, role, tx, setup);
+          return fn(tx);
         },
         readOnly || snapshot
           ? {

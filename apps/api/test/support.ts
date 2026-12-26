@@ -184,6 +184,7 @@ export async function buildTestApp({
   whatsapp,
   patientAppSince,
   patientApp,
+  trustedProxies,
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -232,6 +233,8 @@ export async function buildTestApp({
   patientAppSince?: string;
   /** What else the patient app is told of itself (A-11b-04). */
   patientApp?: Partial<PatientAppConfig>;
+  /** Whose X-Forwarded-For is believed (docs/process/edge.md); unset: nobody's. */
+  trustedProxies?: readonly string[];
 }): Promise<TestApp> {
   const logs = captureLogs();
   const logger = createLogger({
@@ -279,7 +282,9 @@ export async function buildTestApp({
       .useValue(mergeGrants(PRODUCTION_GRANTS, grants));
   }
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(logger));
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(
+    createAdapter(logger, trustedProxies),
+  );
   const registered: RegisteredRoute[] = [];
   app
     .getHttpAdapter()

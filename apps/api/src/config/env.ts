@@ -47,6 +47,8 @@ export class ConfigError extends Error {
 const KNOWN_KEYS = new Set([
   'API_PORT',
   'API_HOST',
+  'API_TRUSTED_PROXIES',
+  'PGBOUNCER_STATS_URL',
   'DATABASE_URL',
   'LOG_LEVEL',
   'OTEL_EXPORTER_OTLP_ENDPOINT',
@@ -101,6 +103,9 @@ const NODE_ENV = 'NODE_ENV';
 
 /** DEPLOYMENT_ENVIRONMENT values of real deployments. */
 const DEPLOYED: ReadonlySet<string> = new Set(['staging', 'production', 'prod']);
+
+export const isDeployed = (env: Readonly<Record<string, string | undefined>>): boolean =>
+  DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
 
 export const httpUrl = (value: string, check: (url: URL) => boolean = () => true) => {
   try {
@@ -314,8 +319,7 @@ export function loadIdentityConfig(
   // Deployed, setup links must reach the real clinic web app over https (review 6), never the
   // local development default.
   const clinicWebUrl = parsed.data.CLINIC_WEB_URL;
-  const deployed = DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
-  if (deployed && !clinicWebUrl?.startsWith('https://')) {
+  if (isDeployed(env) && !clinicWebUrl?.startsWith('https://')) {
     throw new ConfigError('missing or invalid configuration: CLINIC_WEB_URL');
   }
   return {

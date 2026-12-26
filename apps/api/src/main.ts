@@ -1,5 +1,6 @@
 // Process entry point (bootstrap only): config, logger, database, app, signals.
 import {
+  assertPoolerSettings,
   chartForeignKeys,
   createAuthDb,
   createDb,
@@ -11,6 +12,7 @@ import {
   user,
 } from '@shifa/db';
 import { createApp } from './app.ts';
+import { loadTrustedProxies } from './config/edge.ts';
 import {
   ConfigError,
   loadConfig,
@@ -20,6 +22,7 @@ import {
 } from './config/env.ts';
 import { loadPatientAppConfig } from './config/patient-app.ts';
 import { loadPdfConfig } from './config/pdf.ts';
+import { loadPoolerConfig } from './config/pooler.ts';
 import { loadPushConfig } from './config/push.ts';
 import { loadWhatsAppConfig } from './config/whatsapp.ts';
 import {
@@ -58,6 +61,8 @@ function readConfig() {
       whatsapp: loadWhatsAppConfig(process.env),
       push: loadPushConfig(process.env),
       patientApp: loadPatientAppConfig(process.env),
+      trustedProxies: loadTrustedProxies(process.env),
+      pooler: loadPoolerConfig(process.env),
     };
   } catch (err) {
     // Before the logger exists. ConfigError messages name keys only, never values.
@@ -116,6 +121,8 @@ async function main(): Promise<void> {
   });
   // Fail fast: each factory refuses any role but its own (owner, superuser, BYPASSRLS) on first use.
   try {
+    // ADR-0030: before any clinic's transaction, that nothing of one can reach the next.
+    if (config.pooler) await assertPoolerSettings(config.pooler);
     await db.ping();
     await authDb.withAuth((tx) => tx.select({ id: user.id }).from(user).limit(1));
     await patientDb.withAccount(NOBODY, (tx) =>
@@ -165,6 +172,7 @@ async function main(): Promise<void> {
     whatsapp: { config: config.whatsapp, health: true, engine: true, push: config.push },
     // A-11b-04: from its day on, papers appear in the patient app by themselves.
     patientApp: config.patientApp,
+    trustedProxies: config.trustedProxies,
     testRoutes: config.testRoutes,
   });
   state.server = app.getHttpServer();

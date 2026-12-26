@@ -22,18 +22,22 @@ import {
   requestIdFor,
 } from './platform/logging.ts';
 import { registerRequestGuard } from './platform/request-guard.ts';
+import { trustNeighbours } from './platform/trusted-proxies.ts';
 import { registerTelemetryHooks } from './telemetry/http.ts';
 
 /** 1 MB: no endpoint in Release 1 takes more in JSON; a file comes in chunks below it (A-07-08). */
 export const BODY_LIMIT_BYTES = 1024 * 1024;
 export const REQUEST_TIMEOUT_MS = 30_000;
 
-export function createAdapter(logger: Logger): FastifyAdapter {
+export function createAdapter(
+  logger: Logger,
+  trustedProxies: readonly string[] = [],
+): FastifyAdapter {
   return new FastifyAdapter({
     loggerInstance: logger,
     bodyLimit: BODY_LIMIT_BYTES,
-    // Off until deployment fixes the proxy chain; otherwise X-Forwarded-For is client-controlled.
-    trustProxy: false,
+    // Off without a named proxy: X-Forwarded-For is then whatever the client wrote.
+    trustProxy: trustNeighbours(trustedProxies),
     requestIdHeader: false,
     genReqId: requestIdFor,
     // Fastify's default 0 means no limit: a client trickling a body could hold a socket forever.
@@ -84,6 +88,7 @@ export async function createApp({
   bookingWebUrl,
   whatsapp,
   patientApp,
+  trustedProxies = [],
   testRoutes = false,
 }: {
   db: ShifaDb;
@@ -108,6 +113,8 @@ export async function createApp({
   whatsapp?: WhatsAppOptions | undefined;
   /** The patient app's versions, where it is and when it went live (A-11b-04). */
   patientApp?: PatientAppConfig | undefined;
+  /** Addresses and ranges of the reverse proxy and booking-web (docs/process/edge.md). */
+  trustedProxies?: readonly string[] | undefined;
   /** NODE_ENV=test only (config.testRoutes): registers platform/test-support.ts. */
   testRoutes?: boolean;
 }): Promise<NestFastifyApplication> {
@@ -128,7 +135,7 @@ export async function createApp({
       patientApp,
       testRoutes,
     }),
-    createAdapter(logger),
+    createAdapter(logger, trustedProxies),
     // From the first line on, so errors while Nest builds providers also go through pino.
     { logger: new NestPinoLogger(logger) },
   );

@@ -2,12 +2,7 @@
 // mode with a server pool small enough that server connections are reused all the time. Config
 // and userlist are built here per run and copied into the container: nothing is written to disk
 // on the host, and nothing here is logged.
-import {
-  GenericContainer,
-  type StartedNetwork,
-  type StartedTestContainer,
-  Wait,
-} from 'testcontainers';
+import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { type HarnessInfo, POOLER_STATS_USER } from './context.ts';
 import type { ContainerAddress } from './guard.ts';
 import { PGBOUNCER_IMAGE } from './image.ts';
@@ -37,16 +32,22 @@ export interface PoolerOptions {
    * its own throw-away container (the RLS bench's BYPASSRLS role, 0.3-S2c). Never a harness role.
    */
   extraUsers?: readonly (readonly [user: string, secret: string])[];
+  /**
+   * What a wrong deployment would say, for the start-up check and the reload tests (their own
+   * PgBouncer only): settings written after the right ones, and the end of the pooling database's
+   * entry (` user=…`, ` pool_mode=…`).
+   */
+  wrong?: { settings?: Readonly<Record<string, string>>; entry?: string };
 }
 
 /**
  * pgbouncer.ini for the harness. Without `resetAlways`, `server_reset_query` stays at its default
  * (`DISCARD ALL`), unused in transaction mode.
  */
-export function pgbouncerIni({ resetAlways = false }: PoolerOptions = {}): string {
+export function pgbouncerIni({ resetAlways = false, wrong = {} }: PoolerOptions = {}): string {
   const server = `host=${POSTGRES_ALIAS} port=5432`;
   return `[databases]
-${POOLING_DATABASE} = ${server} dbname=${POOLING_DATABASE} pool_size=1
+${POOLING_DATABASE} = ${server} dbname=${POOLING_DATABASE} pool_size=1${wrong.entry ?? ''}
 * = ${server}
 
 [pgbouncer]
@@ -62,7 +63,9 @@ default_pool_size = 2
 min_pool_size = 0
 reserve_pool_size = 0
 max_prepared_statements = 200
-${resetAlways ? RESET_ALWAYS : ''}`;
+${resetAlways ? RESET_ALWAYS : ''}${Object.entries(wrong.settings ?? {})
+  .map(([key, value]) => `${key} = ${value}\n`)
+  .join('')}`;
 }
 
 /** `"user" "secret"` lines; every value is checked so none can break out of its quotes. */
@@ -81,18 +84,20 @@ export function pgbouncerUserlist(
 
 export interface StartedPooler {
   address: ContainerAddress;
+  /** Writes the config anew and has the running PgBouncer read it, as an operator's reload does. */
+  reload(options: PoolerOptions): Promise<void>;
   stop(): Promise<void>;
 }
 
 /**
- * Starts PgBouncer on `network` once roles exist; the caller stores the address in `info.pooler`
- * (or `info.resetPooler` for the `resetAlways` variant).
+ * Starts PgBouncer on the containers' own network once roles exist; the caller stores the address
+ * in `info.pooler` (or `info.resetPooler` for the `resetAlways` variant).
  */
 export async function startPooler(
-  network: StartedNetwork,
   info: HarnessInfo,
   options: PoolerOptions = {},
 ): Promise<StartedPooler> {
+  if (info.network === undefined) throw new Error('the harness containers have not started');
   // The random per-run passwords, not PostgreSQL's SCRAM secrets: applyRolesSql() re-sets the
   // passwords, which re-salts the stored secret, and a copied secret would then stop matching.
   // PgBouncer runs SCRAM with the client and, separately, with PostgreSQL. The owner is listed
@@ -119,7 +124,7 @@ export async function startPooler(
     ...(options.extraUsers ?? []),
   ]);
   const container: StartedTestContainer = await new GenericContainer(PGBOUNCER_IMAGE)
-    .withNetwork(network)
+    .withNetworkMode(info.network)
     // Only the binary is used: no entrypoint script, no image-specific environment variables.
     .withEntrypoint(['pgbouncer'])
     .withCommand([INI])
@@ -133,6 +138,12 @@ export async function startPooler(
     .start();
   return {
     address: { host: container.getHost(), port: container.getMappedPort(LISTEN_PORT) },
+    reload: async (next) => {
+      await container.copyContentToContainer([
+        { content: pgbouncerIni(next), target: INI, mode: 0o644 },
+      ]);
+      await container.exec(['kill', '-HUP', '1']);
+    },
     stop: async () => {
       await container.stop();
     },
