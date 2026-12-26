@@ -10,7 +10,10 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { decideProven } from './lib/ci-proven.mjs';
 import { githubApi } from './lib/github-api.mjs';
-import { nightlyNeeded, syncIssue } from './lib/main-health.mjs';
+
+// The issue's code has no part in the proof, so `proven` never loads it. Every module that is loaded
+// for `proven` must be one of the DECIDERS of lib/ci-proven.mjs.
+const mainHealth = () => import('./lib/main-health.mjs');
 
 const { env } = process;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
@@ -41,6 +44,7 @@ const commands = {
     output({ mode, android: app });
   },
   async nightly() {
+    const { nightlyNeeded } = await mainHealth();
     const needed = await nightlyNeeded({
       api: connect(),
       event: env.GITHUB_EVENT_NAME,
@@ -49,7 +53,13 @@ const commands = {
     output({ run: String(needed) });
   },
   async 'main-issue'() {
-    process.stdout.write(`${await syncIssue(connect())}\n`);
+    const { syncIssue } = await mainHealth();
+    // Of the event only two numbers are read. The checkout is main's newest commit, also when this
+    // job is run again later (GITHUB_SHA would still be the old one).
+    const { workflow_run: run } = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
+    const woken = { id: Number(run.id), attempt: Number(run.run_attempt) };
+    const head = git('rev-parse', 'HEAD').trim();
+    process.stdout.write(`${await syncIssue(connect(), { head, woken })}\n`);
   },
 };
 

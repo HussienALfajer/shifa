@@ -163,6 +163,7 @@ describe('a push that runs everything', () => {
           'scripts/ci.mjs',
           'scripts/lib/ci-proven.mjs',
           'scripts/lib/github-api.mjs',
+          'scripts/lib/main-health.mjs',
           'scripts/lib/verify-steps.mjs',
         ].map((file) => [file, (w) => w.commit.changed.push(file)]),
       ),

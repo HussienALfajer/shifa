@@ -21,11 +21,16 @@ Why the trees are equal: a pull request run tests the merge of the head with the
 
 **Any doubt runs everything:** a missing field, an API error, an answer that stays late. The required check `verify (full)` accepts a proof only on a push, in full mode, from a `proof` job that succeeded.
 
-**It cannot be forged from a pull request.** The proof reads GitHub's record of commits, pull requests, runs and jobs, never a check, a status, an artifact or a file that a pull request can write. A pull request could weaken `ci.yml` itself, but main would then run that weakened file too: review guards that, before and after this decision. Only `proof` may read runs and pull requests (`actions: read`, `pull-requests: read`); it needs no `checks: read`.
+**What a pull request can do to it.** The proof reads GitHub's record of commits, pull requests, runs and jobs, never a check, a status, an artifact or a file that a pull request can write. That record is worth what the run behind it was, so the run must start clean:
+- No job of a pull request restores a cache. A pull request can save entries in its own cache scope and remove the step that did so in a later commit; a run that restored them would have tested more than its tree. The pub cache was the only one in use. `dart` and `android` now download the packages, checked against the hashes of `pubspec.lock`: 13 to 17 s instead of 2 to 7.
+- Code of the tree itself can still cheat: a pull request can weaken a test or a script. Main would run that same code, so review guards that, before and after this decision. A change to `ci.yml` always runs in full.
+- Whoever can push a branch here can also push a workflow with more rights. It could delete a red run and leave an older green one of the same commit; it could not write a result. That person is trusted, as before.
+
+Only `proof` may read runs and pull requests (`actions: read`, `pull-requests: read`); it needs no `checks: read`.
 
 **2. Nightly run.** `nightly.yml` calls `ci.yml` three times in a row at 22:37 UTC, or by hand. It is skipped when main has not changed since the last green night. All parts are repeated, not only `node`, `api`, `web-shell` and `e2e`: the browser tests of `packages/ui` had flakes too, and one workflow called three times needs no second list of jobs. At that hour the clinic's day is already the next one while the UTC date is not, which caused three red runs.
 
-**3. One issue.** `main-health.yml` keeps one issue with the label `main-red`: opened when a push or a night fails, rewritten while it lasts, closed when both are green. It reads the state afresh each time and one run works at a time, so there is no second issue. A docs-only push does not clear a red part. It alone holds `issues: write`, runs main's own code and takes nothing from the run that woke it.
+**3. One issue.** `main-health.yml` keeps one issue with the label `main-red`: opened when a push or a night fails, rewritten while it lasts, closed when both are green. It reads the state afresh each time and one run works at a time, so there is no second issue. A docs-only push does not clear a red part, a red night clears nothing of another night, and the issue stays open while a failed run is being run again. It alone holds `issues: write`, runs main's own code and takes from the run that woke it only its number and attempt. A run counts only when its commit is on main, and the names of jobs are cut to plain characters: forks and tags can be called main too.
 
 **4. Shorter pull requests.** The API runs in five shards, dealt out by time instead of by a hash of the path (`apps/api/vitest.sequencer.ts`). The screenshots leave `ui` for `ui-shots`.
 

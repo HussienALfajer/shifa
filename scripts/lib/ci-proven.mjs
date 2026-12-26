@@ -14,17 +14,20 @@
 // Nothing is assumed about B: the tests ran on the whole tree of M, whatever was red before it.
 //
 // It reads GitHub's own record (commits, pull requests, runs and jobs), never a file, an artifact, a
-// status or a check that a pull request could write. A pull request can still weaken ci.yml itself;
-// the push would run that same weakened file, so this adds no way around review. A change to the
-// workflows or to this decision is never proven all the same: its push-only parts have not run yet.
+// status or a check that a pull request could write. The record is worth what the run behind it was:
+// a pull request can save caches that its own later runs restore, so no job of a pull request
+// restores one (ci-verify-jobs.test.mjs), and what a run tested is its tree and nothing left over.
+// A pull request can still weaken a test or ci.yml itself; the push would run that same weakened
+// file, so this adds no way around review. A change to the workflows or to this decision is never
+// proven all the same: its push-only parts have not run yet.
 import { API_SHARDS, E2E_SHARDS, WEB_SHELL_SHARDS } from './verify-steps.mjs';
 
 const WORKFLOW = '.github/workflows/ci.yml';
 const SHA = /^[0-9a-f]{40}$/;
 const ZERO = /^0+$/;
-/** Files whose change always runs everything on main. */
-const DECIDERS =
-  /^(\.github\/|scripts\/ci\.mjs$|scripts\/lib\/(ci-proven|github-api|verify-steps)\.mjs$)/;
+/** Files whose change always runs everything on main: the workflows and all that scripts/ci.mjs loads. */
+export const DECIDERS =
+  /^(\.github\/|scripts\/ci\.mjs$|scripts\/lib\/(ci-proven|github-api|main-health|verify-steps)\.mjs$)/;
 
 /** @param {string} name @param {number} shards */
 const sharded = (name, shards) =>

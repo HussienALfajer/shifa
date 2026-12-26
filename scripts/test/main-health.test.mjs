@@ -2,10 +2,20 @@
 // whether the nightly run is needed. GitHub is played by an object that keeps runs and issues.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { issueBody, LABEL, nightlyNeeded, openFailures, syncIssue } from '../lib/main-health.mjs';
+import {
+  issueBody,
+  LABEL,
+  nightlyNeeded,
+  openFailures,
+  plain,
+  syncIssue as sync,
+} from '../lib/main-health.mjs';
 
 const BOT = { login: 'github-actions[bot]' };
-const SHA = 'a'.repeat(40);
+/** main's newest commit, an older one, one that is not on main and one without common history. */
+const [SHA, OLDER, ELSEWHERE, ORPHAN] = ['a', 'b', 'c', 'd'].map((digit) => digit.repeat(40));
+const COMPARED = { [SHA]: 'identical', [OLDER]: 'ahead', [ELSEWHERE]: 'diverged' };
+const syncIssue = (api, options) => sync(api, { head: SHA, wait: async () => {}, ...options });
 const jobs = (results) =>
   Object.entries(results).map(([name, conclusion]) => ({ name, conclusion }));
 const GREEN = {
@@ -18,12 +28,11 @@ const DOCS = { 'verify proof': 'skipped', 'verify checks': 'success', 'verify (f
 /** Runs of both workflows (newest last, as they happen) and the issues, over the API's paths. */
 function github({ pushes = [], nights = [], issues = [], labels = [] } = {}) {
   const runs = { 'ci.yml': pushes, 'nightly.yml': nights };
-  let id = 0;
   const jobsOf = new Map();
   const listed = (file) =>
     runs[file]
       .map(([conclusion, results, more = {}], i) => {
-        id += 1;
+        const id = (file === 'ci.yml' ? 1000 : 2000) + i + 1;
         jobsOf.set(String(id), jobs(results));
         return {
           id,
@@ -32,6 +41,7 @@ function github({ pushes = [], nights = [], issues = [], labels = [] } = {}) {
           head_sha: SHA,
           head_branch: 'main',
           event: file === 'ci.yml' ? 'push' : 'schedule',
+          run_attempt: 1,
           status: 'completed',
           conclusion,
           ...more,
@@ -41,8 +51,20 @@ function github({ pushes = [], nights = [], issues = [], labels = [] } = {}) {
   const sent = [];
   const api = {
     async get(path) {
-      const file = /^\/actions\/workflows\/([\w.]+)\/runs\?branch=main&status=completed/.exec(path);
-      if (file) return { workflow_runs: listed(file[1]) };
+      // As GitHub: the filters first, then the newest of what is left.
+      const asked =
+        /^\/actions\/workflows\/([\w.]+)\/runs\?branch=main&event=(\w+)&per_page=(\d+)$/.exec(path);
+      if (asked) {
+        const [, file, event, most] = asked;
+        const found = listed(file).filter((run) => run.event === event);
+        return { workflow_runs: found.slice(0, Number(most)) };
+      }
+      const compared = /^\/compare\/(\w+)\.\.\.(\w+)\?per_page=1&page=2$/.exec(path);
+      if (compared) {
+        assert.equal(compared[2], SHA);
+        if (COMPARED[compared[1]]) return { status: COMPARED[compared[1]] };
+        throw Object.assign(new Error('404'), { status: 404 });
+      }
       if (path === `/labels/${LABEL}`) {
         if (labels.includes(LABEL)) return { name: LABEL };
         throw Object.assign(new Error('404'), { status: 404 });
@@ -80,7 +102,9 @@ describe('what is still red', () => {
     conclusion,
     jobs: jobs(results),
   });
-  const names = (...runs) => openFailures(runs, /^verify proof$/).map((f) => f.job);
+  const source = { settles: /^verify proof$/ };
+  const names = (...runs) => openFailures(runs, source).map((f) => f.job);
+  const nights = (...runs) => openFailures(runs, { ...source, whole: true }).map((f) => f.job);
   const RED = {
     ...GREEN,
     'verify api (1/5)': 'failure',
@@ -108,10 +132,9 @@ describe('what is still red', () => {
 
   it('keeps an older failure that no later run passed, and names the newest of each', () => {
     const other = { 'verify proof': 'success', 'verify e2e (1/8)': 'failure' };
-    const found = openFailures(
-      [run('failure', RED, 3), run('failure', { ...RED, ...other }, 2)],
-      /x/,
-    );
+    const found = openFailures([run('failure', RED, 3), run('failure', { ...RED, ...other }, 2)], {
+      settles: /x/,
+    });
     assert.deepEqual(
       found.map((f) => [f.job, f.run]),
       [
@@ -126,6 +149,22 @@ describe('what is still red', () => {
     assert.deepEqual(names(run('failure', { 'verify dart': 'timed_out' })), ['verify dart']);
     assert.deepEqual(names(run('failure', { 'verify (full)': 'failure' })), ['verify (full)']);
     assert.match(names(run('startup_failure', {}))[0], /the run itself/);
+  });
+
+  it('of a night is not cleared by what passed in another red night, only by a green one', () => {
+    const other = { 'verify api (1/5)': 'success', 'verify dart': 'failure' };
+    const both = ['verify dart', 'verify api (1/5)'];
+    assert.deepEqual(nights(run('failure', other), run('failure', RED)), both);
+    assert.deepEqual(names(run('failure', other), run('failure', RED)), ['verify dart']);
+    assert.deepEqual(nights(run('success', GREEN), run('failure', other)), []);
+  });
+
+  it('is not a night that was replaced while it waited, which has no jobs', () => {
+    assert.deepEqual(nights(run('cancelled', {}), run('success', GREEN)), []);
+    assert.deepEqual(nights(run('cancelled', {}), run('failure', RED)), ['verify api (1/5)']);
+    // One that was stopped at work is red, and so is a push that nothing ran for.
+    assert.deepEqual(nights(run('cancelled', { a: 'cancelled' })), ['a']);
+    assert.match(names(run('cancelled', {}))[0], /the run itself/);
   });
 });
 
@@ -176,13 +215,11 @@ describe('the issue about main', () => {
 
   it('writes nothing when nothing changed', async () => {
     const g = github({ pushes: [RED] });
-    // One listing only, so that the run keeps its number.
+    const url = 'https://example.invalid/runs/1001';
     const body = issueBody([
       {
         title: 'Pushes to main',
-        failures: [
-          { job: 'verify api (1/5)', run: 1, url: 'https://example.invalid/runs/1', sha: SHA },
-        ],
+        failures: [{ job: 'verify api (1/5)', run: 1001, url, sha: SHA }],
       },
       { title: 'Nightly', failures: [] },
     ]);
@@ -207,8 +244,142 @@ describe('the issue about main', () => {
   });
 
   it('ignores the runs of pull requests, whatever their branch is called', async () => {
+    const flood = Array.from({ length: 60 }, () => ['success', GREEN, { event: 'pull_request' }]);
     const g = github({ pushes: [[...RED, { event: 'pull_request' }]] });
     assert.equal(await syncIssue(g.api), 'main is green');
+    // Nor can they push the runs that count off the list, in either workflow.
+    const night = ['failure', { 'repeat 1 / verify dart': 'failure' }];
+    const f = github({ pushes: [RED, ...flood], nights: [night, ...flood] });
+    assert.match(await syncIssue(f.api), /opened #1/);
+    assert.match(f.issues[0].body, /verify api \(1\/5\)[^]*verify dart/);
+    // By hand and by the clock are two requests, put in one order.
+    f.pushes.push(['success', GREEN]);
+    f.nights.push([
+      'success',
+      { 'repeat 1 / verify (full)': 'success' },
+      { event: 'workflow_dispatch' },
+    ]);
+    assert.equal(await syncIssue(f.api), 'closed #1');
+  });
+
+  it('counts a run only when its commit is on main: a tag may be called main too', async () => {
+    for (const sha of [ELSEWHERE, ORPHAN]) {
+      const g = github({
+        pushes: [
+          ['success', GREEN],
+          [...RED, { head_sha: sha }],
+        ],
+      });
+      assert.equal(await syncIssue(g.api), 'main is green', sha);
+      const hidden = github({ pushes: [RED, ['success', GREEN, { head_sha: sha }]] });
+      assert.match(await syncIssue(hidden.api), /opened #1/, sha);
+    }
+    const older = github({ pushes: [[...RED, { head_sha: OLDER }]] });
+    assert.match(await syncIssue(older.api), /opened #1/);
+  });
+
+  it('writes nothing when it cannot tell which commits are on main', async () => {
+    const g = github({ pushes: [RED] });
+    const get = async (path) => {
+      if (path.startsWith('/compare/')) throw Object.assign(new Error('502'), { status: 502 });
+      return g.api.get(path);
+    };
+    await assert.rejects(syncIssue({ ...g.api, get }), /502/);
+    await assert.rejects(syncIssue(g.api, { head: undefined }), /newest commit/);
+    assert.deepEqual(g.sent, []);
+  });
+
+  it('stays open while the red run is being run again, and follows its new result', async () => {
+    const again = { status: 'in_progress', run_attempt: 2 };
+    for (const kind of ['pushes', 'nights']) {
+      const [red, green] =
+        kind === 'pushes'
+          ? [RED, ['success', GREEN]]
+          : [
+              ['failure', { 'repeat 1 / verify dart': 'failure' }],
+              ['success', { 'repeat 1 / verify (full)': 'success' }],
+            ];
+      const g = github({ [kind]: [green, red] });
+      await syncIssue(g.api);
+      const { body } = g.issues[0];
+      g[kind][1] = [null, {}, again];
+      assert.match(await syncIssue(g.api), /being run again: #1 stays open/);
+      assert.deepEqual([open(g).length, g.issues[0].body], [1, body]);
+      g[kind][1] = [...green, { run_attempt: 2 }];
+      assert.equal(await syncIssue(g.api), 'closed #1');
+    }
+    // Red elsewhere: the text says that this one is not counted yet.
+    const g = github({
+      pushes: [
+        ['success', GREEN],
+        [null, {}, again],
+      ],
+      nights: [['failure', { a: 'failure' }]],
+    });
+    await syncIssue(g.api);
+    assert.match(g.issues[0].body, /\[run 1002\]\(\S+\) is being run again/);
+    // One that is older than a green push, or that runs for the first time, holds nothing.
+    for (const pushes of [
+      [
+        [null, {}, again],
+        ['success', GREEN],
+      ],
+      [
+        ['success', GREEN],
+        [null, {}, { status: 'queued' }],
+      ],
+    ]) {
+      const issue = { number: 9, state: 'open', user: BOT, labels: [LABEL], body: 'x' };
+      assert.equal(await syncIssue(github({ pushes, issues: [issue] }).api), 'closed #9');
+    }
+  });
+
+  it('waits a little for the run that woke it, and writes nothing from an old list', async () => {
+    const late = (appears, result = RED) => {
+      const g = github({ pushes: [['success', GREEN]] });
+      let waits = 0;
+      const wait = async () => {
+        waits += 1;
+        if (waits === appears) g.pushes[1] = result;
+      };
+      return { g, wait, waited: () => waits };
+    };
+    const woken = { id: 1002, attempt: 1 };
+    const l = late(2);
+    assert.match(await syncIssue(l.g.api, { woken, wait: l.wait }), /opened #1/);
+    assert.equal(l.waited(), 2);
+    const never = late(0);
+    await assert.rejects(syncIssue(never.g.api, { woken, wait: never.wait }), /1002 is not in/);
+    assert.deepEqual([never.waited(), never.g.sent], [3, []]);
+    // Listed, but still as it was before the end that woke this.
+    for (const stale of [
+      [null, {}, { status: 'in_progress' }],
+      [...RED, { run_attempt: 1 }],
+    ]) {
+      const g = github({ pushes: [['success', GREEN], stale] });
+      await assert.rejects(
+        syncIssue(g.api, { woken: { id: 1002, attempt: 2 } }),
+        /not in the list/,
+      );
+    }
+    // Run again since: no need to wait.
+    const g = github({
+      pushes: [
+        ['success', GREEN],
+        [null, {}, { status: 'queued', run_attempt: 2 }],
+      ],
+    });
+    assert.equal(await syncIssue(g.api, { woken }), 'main is green');
+  });
+
+  it('shows a job’s name as plain text only', () => {
+    assert.equal(plain('verify api (1/5)'), 'verify api (1/5)');
+    assert.equal(plain('a`b @team <img> [x](http://e) #1\n- c|d'), 'ab team img x(http//e) 1- cd');
+    assert.equal(plain('x'.repeat(500)).length, 80);
+    assert.equal(plain('`@#`'), 'a job without a plain name');
+    const job = 'repeat 1 / `@team` ![](https://example.invalid)\n### x';
+    const body = issueBody([{ title: 'T', failures: [{ job, run: 5, url: 'u', sha: SHA }] }]);
+    assert.doesNotMatch(body, /@team|!\[|\n### x/);
   });
 
   it('says in which repeats a job failed', () => {
@@ -237,6 +408,23 @@ describe('the nightly run', () => {
       true,
     );
     assert.equal(await needed([['cancelled', {}]]), true);
+  });
+
+  it('asks for nights only, whatever else runs on a branch called main', async () => {
+    const fork = ['success', {}, { event: 'pull_request' }];
+    assert.equal(await needed([['failure', {}], fork]), true);
+    assert.equal(await needed([['success', {}], ...Array(60).fill(fork)]), false);
+    assert.equal(await needed([['success', {}, { event: 'workflow_dispatch' }]]), false);
+    // The newest of both kinds, and only a finished one.
+    const byHand = ['failure', {}, { event: 'workflow_dispatch' }];
+    assert.equal(await needed([['success', {}], byHand]), true);
+    assert.equal(
+      await needed([
+        ['success', {}],
+        [null, {}, { status: 'in_progress' }],
+      ]),
+      false,
+    );
   });
 
   it('always runs by hand and when GitHub does not answer', async () => {

@@ -294,6 +294,27 @@ describe('ci.yml caches (OD-30)', () => {
     }
   });
 
+  // A pull request writes its own cache scope, so what it restores may come from code that is no
+  // longer in it, and its run would prove more than its tree (ADR-0068).
+  it('restores nothing on a pull request, and then downloads the packages checked', () => {
+    const restores = Object.entries(ci.jobs).flatMap(([id, job]) =>
+      (job.steps ?? []).flatMap((step, i) =>
+        /actions\/cache/.test(step.uses ?? '') ? [{ id, step, next: job.steps[i + 1] }] : [],
+      ),
+    );
+    const outside = restores.filter(({ id }) => id !== 'caches'); // that job runs on pushes only
+    assert.deepEqual(
+      outside.map(({ id }) => id),
+      ['dart', 'android'],
+    );
+    for (const { id, step, next } of outside) {
+      assert.equal(step.if, "github.event_name != 'pull_request'", id);
+      assert.equal(next.name, 'Fetch pub packages', id);
+      assert.equal(next.if, `steps.${step.id}.outputs.cache-hit != 'true'`, id);
+      assert.match(next.run, /pub get --enforce-lockfile$/, id);
+    }
+  });
+
   it('no workflow caches a Flutter SDK or uses a Flutter/Dart setup action (OD-35)', () => {
     const dir = join(root, '.github', 'workflows');
     for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {

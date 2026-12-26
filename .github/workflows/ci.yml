@@ -687,8 +687,12 @@ jobs:
       # entry (for an unmerged lockfile, the next Flutter version, or after forcing an eviction),
       # and because a restore extracts with `tar -P` such an entry could also write outside
       # ~/.pub-cache, i.e. run code in the dart job, until its key changes.
+      # Never on a pull request: it can save an entry under this key in its own cache scope, drop the
+      # step that did so in a later commit, and have the run that proves the merge restore it
+      # (ADR-0068). The verified download costs about 10 s more.
       - name: Restore pub cache
         id: pub-cache
+        if: github.event_name != 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
@@ -782,8 +786,12 @@ jobs:
       # entry (for an unmerged lockfile, the next Flutter version, or after forcing an eviction),
       # and because a restore extracts with `tar -P` such an entry could also write outside
       # ~/.pub-cache, i.e. run code in the dart job, until its key changes.
+      # Never on a pull request: it can save an entry under this key in its own cache scope, drop the
+      # step that did so in a later commit, and have the run that proves the merge restore it
+      # (ADR-0068). The verified download costs about 10 s more.
       - name: Restore pub cache
         id: pub-cache
+        if: github.event_name != 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache

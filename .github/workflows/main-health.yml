@@ -5,8 +5,9 @@
 name: Main health
 
 on:
-  # Safe use of this trigger: it runs main's own copy of this file and of the script, takes no
-  # artifact, cache, name or title from the run that woke it, and ignores pull requests.
+  # Safe use of this trigger: it runs main's own copy of this file and of the script, takes from the
+  # run that woke it only its number and attempt (no artifact, cache, name or title), and ignores
+  # pull requests.
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main's own code on facts from the API only
     workflows: [CI, Nightly]
     types: [completed]
@@ -16,8 +17,9 @@ permissions: {}
 
 concurrency:
   # One at a time, so two failures cannot open two issues. A waiting run may be replaced by a newer
-  # one: each reads the whole state again.
-  group: main-health
+  # one: each reads the whole state again. A pull request of a fork whose branch is called main wakes
+  # this too, to do nothing: it gets a group of its own, or it could replace a waiting run that counts.
+  group: main-health${{ github.event.workflow_run.event == 'pull_request' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:

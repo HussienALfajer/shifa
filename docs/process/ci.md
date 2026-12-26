@@ -28,7 +28,7 @@ One issue with the label `main-red` is open for as long as main is red. `main-he
 
 **How to read it.** Each line is a job that failed and that no later run has passed, with a link to the run and the commit.
 - **Pushes to main:** a full or proven push that is green clears it. A docs-only push clears only what it ran.
-- **Nightly:** only the next green nightly run clears it. After the fix is merged, start one by hand (Actions, Nightly, Run workflow) or wait for the night.
+- **Nightly:** only a green nightly run clears it; a red one clears nothing of another night. After the fix is merged, start one by hand (Actions, Nightly, Run workflow) or wait for the night.
 
 | In the nightly part | It probably means |
 |---|---|
@@ -43,5 +43,6 @@ A job near its time limit needs more shards or a faster file, never a higher lim
 
 ## What to know
 - GitHub stops scheduled workflows in a public repository after 60 days without activity, and may start them late. If no nightly run appears for a week in which main changed, start one by hand.
-- Nothing here runs again by itself after a failure. "Re-run failed jobs" on a push or a nightly run also updates the issue.
+- Nothing here runs again by itself after a failure. "Re-run failed jobs" on a push or a nightly run also updates the issue, which stays open until that run has ended.
+- A red `Main health` run means that the issue may be out of date: run it again.
 - To hold the reports and the search to their times on your machine, run their test files as usual: only CI turns the limits off.

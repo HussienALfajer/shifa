@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
-import { APP_JOB, PROOF_JOBS } from '../lib/ci-proven.mjs';
+import { APP_JOB, DECIDERS, PROOF_JOBS } from '../lib/ci-proven.mjs';
 import { SOURCES } from '../lib/main-health.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -113,7 +113,13 @@ describe('main-health.yml', () => {
     assert.deepEqual(health.on.workflow_run.types, ['completed']);
     assert.deepEqual(health.on.workflow_run.branches, ['main']);
     assert.equal(issue.if, "github.event.workflow_run.event != 'pull_request'");
-    assert.deepEqual(health.concurrency, { group: 'main-health', 'cancel-in-progress': false });
+    // A pull request's wake-up may not replace a waiting run that counts: it has its own group.
+    const own =
+      "${{ github.event.workflow_run.event == 'pull_request' && format('-{0}', github.run_id) || '' }}";
+    assert.deepEqual(health.concurrency, {
+      group: `main-health${own}`,
+      'cancel-in-progress': false,
+    });
   });
 
   it('writes issues, and runs main’s own script on nothing from the run that woke it', () => {
@@ -150,6 +156,25 @@ describe('scripts/ci.mjs', () => {
     for (const args of [[], ['x'], ['proven', 'x'], ['toString']]) {
       assert.equal(run(args).status, 2, args.join(' '));
     }
+  });
+
+  it('decides `proven` with code whose change always runs everything', () => {
+    /** What a module loads at its start, and what that loads. */
+    const loads = (file, found = new Set()) => {
+      if (found.has(file)) return found;
+      found.add(file);
+      const text = readFileSync(join(root, file), 'utf8');
+      for (const [, from] of text.matchAll(/^(?:import|export)\b[^;]*?from '(\.[^']+)';/gm)) {
+        loads(posix.join(posix.dirname(file), from), found);
+      }
+      return found;
+    };
+    const loaded = [...loads('scripts/ci.mjs')];
+    assert.ok(loaded.includes('scripts/lib/ci-proven.mjs'), 'the walk finds imports');
+    for (const file of loaded) assert.match(file, DECIDERS);
+    // The issue's code is loaded by its own commands only, and is one of them all the same.
+    assert.ok(!loaded.includes('scripts/lib/main-health.mjs'));
+    assert.match('scripts/lib/main-health.mjs', DECIDERS);
   });
 
   it('prints no answer when it cannot ask, so the workflows run everything', () => {
