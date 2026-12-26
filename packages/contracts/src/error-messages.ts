@@ -271,6 +271,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   no_own_chart: 'There is no open chart of one’s own to agree for',
   attempt_gone: 'The failed tries were cleared or the chart was linked',
   is_minor: 'The patient is under 18',
+  other_phone: 'The account has another number than the chart',
   not_active: 'The appointment is over or waits for the clinic',
   too_early: 'Self check-in is not open yet',
   nothing_today: 'There is no appointment here today',

@@ -102,6 +102,25 @@ describe('who follows the chart', () => {
     expect(form()).toBeTruthy();
   });
 
+  it('warns of an account on another number, and records no consent for it', async () => {
+    const closed = link({
+      file: 'closed',
+      why: null,
+      phoneTail: '781',
+      otherPhone: true,
+      allowed: ['record_consent', 'end'],
+    });
+    await openWith(linksOf([closed]), reception(), ADULT);
+    const warned = (of: Element) => textOf(of).replaceAll('\u00a0', ' ');
+    expect(warned(card())).toContain('رقم هذا الحساب ينتهي بـ');
+    expect(warned(card())).toContain('اطلب هويتها');
+    expect(textOf(card())).not.toContain('غيّر الرقم في الملف');
+    await click(labelled('سجّل موافقة'));
+    expect(warned(dialog())).toContain('فصحّح الرقم في الملف أولًا');
+    expect(dialog().querySelectorAll('[role="checkbox"]')).toHaveLength(0);
+    expect(send('سجّل الموافقة').disabled).toBe(true);
+  });
+
   it('marks a phone changed after the link, a merge and a child of age', async () => {
     await openWith(
       account({

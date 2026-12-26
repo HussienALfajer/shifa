@@ -41,6 +41,11 @@ export const AppLink = z
     consent: AppLinkConsent.nullable(),
     /** The chart's phone changed after the link: whose it is should be asked. */
     phoneChangedAt: Stamp.nullable(),
+    /**
+     * The patient's own account has a number that the chart has not (ADR-0069): no consent is recorded
+     * until reception saw who they are and corrected the chart (409 `other_phone`).
+     */
+    otherPhone: z.boolean(),
     version,
     allowed: z.array(AppLinkAct),
   })
@@ -64,7 +69,7 @@ export const AppLinkCard = z
   .object({
     items: z.array(AppLink),
     attempt: AppLinkAttempt.nullable(),
-    /** The number the patient's own account has now, when it is not the chart's. */
+    /** The number the patient's own account has now, when it is not the chart's and the file is open. */
     provenPhone: z.string().nullable(),
     /** The file number of a chart merged into this one, whose links came with it. */
     mergedFrom: z.int().min(1).nullable(),
@@ -156,7 +161,7 @@ export const patientAppLinkConsent = defineContract({
   path: '/patients/:id/app-links/:linkId/consent',
   summary: 'The adult is here and agrees: the file of this clinic opens (audited)',
   request: { params: ChartAppLinkParams, body: RecordAppConsent },
-  // 409 `is_minor`, `stale`.
+  // 409 `is_minor`, `other_phone`, `stale`.
   responses: changed,
 });
 

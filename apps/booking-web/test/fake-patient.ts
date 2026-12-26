@@ -146,6 +146,7 @@ export const sessionOf = (world: World): PatientSession => ({
   fileViewers: 0,
   sharedClinics: 0,
   devices: 1,
+  inOneClinic: false,
 });
 
 export function appointment(place: PlaceOf, more: Partial<MyAppointment> = {}): MyAppointment {

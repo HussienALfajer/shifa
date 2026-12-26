@@ -608,6 +608,13 @@ class AppWordsAr extends AppWords {
   String get patientAppChartsNone => 'لا ملف على هذا الرقم';
 
   @override
+  String get patientAppChartsNoneHere => 'لا ملف على رقمك في هذه العيادة';
+
+  @override
+  String get patientAppChartsNoneHereText =>
+      'أكدت عيادة رقمك، فنبحث عندها وحدها. لنبحث في كل العيادات سجّل الخروج، ثم ادخل برسالة واتساب.';
+
+  @override
   String get patientAppChartsNoneText =>
       'ربما سجّلت العيادة رقمًا آخر لك. يصححه الاستقبال، وتستطيع الحجز الآن دون ملف.';
 
@@ -1674,6 +1681,10 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppHomeOffTurnOn => 'شغّل الإشعارات';
+
+  @override
+  String get patientAppHomeOneClinic =>
+      'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. لترى كل عياداتك سجّل الخروج، ثم ادخل برسالة واتساب.';
 
   @override
   String patientAppHomePapers({required num count}) {

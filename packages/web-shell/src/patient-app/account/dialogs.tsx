@@ -16,12 +16,13 @@ import type {
   EndReason,
   PersonRelation,
 } from './data.ts';
-import { holderOf } from './link-row.tsx';
+import { holderOf, OtherPhone } from './link-row.tsx';
 
 const REFUSED = {
   changed: 'changedText',
   gone: 'attemptGone',
   minor: 'minorNoConsent',
+  phone: 'otherPhoneNoConsent',
   lost: 'lost',
   refused: 'refused',
 } as const satisfies Record<AccountRefusal, string>;
@@ -70,23 +71,29 @@ export function ConsentDialog({ link, ...ask }: AskProps & { link: AppLink }) {
       description={text('consentText', { sex, holder })}
       send={text('consentSend')}
       busy={writes.busy}
-      disabled={!both}
+      disabled={!both || link.otherPhone}
       problem={problem}
       onSend={() => void run(() => writes.consent(link))}
       onClose={onClose}
     >
-      <Callout tone="info" title={text('consentReadTitle', { sex })}>
-        {text('consentRead', { holder })}
-      </Callout>
-      <div className="flex flex-col gap-1">
-        <Checkbox checked={present} disabled={writes.busy} onCheckedChange={setPresent}>
-          {text('consentPresent', { sex })}
-        </Checkbox>
-        <Checkbox checked={agreed} disabled={writes.busy} onCheckedChange={setAgreed}>
-          {text('consentAgreed', { sex })}
-        </Checkbox>
-      </div>
-      {!both && <Muted>{text('consentBoth')}</Muted>}
+      {link.otherPhone ? (
+        <OtherPhone chart={chart} link={link} />
+      ) : (
+        <>
+          <Callout tone="info" title={text('consentReadTitle', { sex })}>
+            {text('consentRead', { holder })}
+          </Callout>
+          <div className="flex flex-col gap-1">
+            <Checkbox checked={present} disabled={writes.busy} onCheckedChange={setPresent}>
+              {text('consentPresent', { sex })}
+            </Checkbox>
+            <Checkbox checked={agreed} disabled={writes.busy} onCheckedChange={setAgreed}>
+              {text('consentAgreed', { sex })}
+            </Checkbox>
+          </div>
+          {!both && <Muted>{text('consentBoth')}</Muted>}
+        </>
+      )}
     </AskDialog>
   );
 }

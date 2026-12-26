@@ -17,6 +17,7 @@ PatientSession _$PatientSessionFromJson(Map<String, dynamic> json) =>
       expiresAt: DateTime.parse(json['expiresAt'] as String),
       family: (json['family'] as num).toInt(),
       fileViewers: (json['fileViewers'] as num).toInt(),
+      inOneClinic: json['inOneClinic'] as bool,
       persons: (json['persons'] as List<dynamic>)
           .map((e) => Person.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -33,6 +34,7 @@ Map<String, dynamic> _$PatientSessionToJson(PatientSession instance) =>
       'expiresAt': instance.expiresAt.toIso8601String(),
       'family': instance.family,
       'fileViewers': instance.fileViewers,
+      'inOneClinic': instance.inOneClinic,
       'persons': instance.persons,
       'phoneMasked': instance.phoneMasked,
       'sharedClinics': instance.sharedClinics,

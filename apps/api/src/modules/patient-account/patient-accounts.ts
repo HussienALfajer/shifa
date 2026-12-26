@@ -72,6 +72,7 @@ export class PatientAccounts {
       currentVersion: PRIVACY_TEXT.version,
       expiresAt: patient.expiresAt.toISOString(),
       deletesOn: patient.deletesOn?.toISOString() ?? null,
+      inOneClinic: patient.provenIn !== null,
     }));
   }
 

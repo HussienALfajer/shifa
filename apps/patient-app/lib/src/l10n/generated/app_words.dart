@@ -916,6 +916,18 @@ abstract class AppWords {
   /// **'لا ملف على هذا الرقم'**
   String get patientAppChartsNone;
 
+  /// patientApp.chartsNoneHere
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملف على رقمك في هذه العيادة'**
+  String get patientAppChartsNoneHere;
+
+  /// patientApp.chartsNoneHereText
+  ///
+  /// In ar, this message translates to:
+  /// **'أكدت عيادة رقمك، فنبحث عندها وحدها. لنبحث في كل العيادات سجّل الخروج، ثم ادخل برسالة واتساب.'**
+  String get patientAppChartsNoneHereText;
+
   /// patientApp.chartsNoneText
   ///
   /// In ar, this message translates to:
@@ -2320,6 +2332,12 @@ abstract class AppWords {
   /// In ar, this message translates to:
   /// **'شغّل الإشعارات'**
   String get patientAppHomeOffTurnOn;
+
+  /// patientApp.homeOneClinic
+  ///
+  /// In ar, this message translates to:
+  /// **'أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. لترى كل عياداتك سجّل الخروج، ثم ادخل برسالة واتساب.'**
+  String get patientAppHomeOneClinic;
 
   /// patientApp.homePapers
   ///

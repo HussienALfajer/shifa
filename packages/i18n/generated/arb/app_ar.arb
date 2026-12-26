@@ -734,6 +734,14 @@
   "@patientAppChartsNone": {
     "description": "patientApp.chartsNone"
   },
+  "patientAppChartsNoneHere": "لا ملف على رقمك في هذه العيادة",
+  "@patientAppChartsNoneHere": {
+    "description": "patientApp.chartsNoneHere"
+  },
+  "patientAppChartsNoneHereText": "أكدت عيادة رقمك، فنبحث عندها وحدها. لنبحث في كل العيادات سجّل الخروج، ثم ادخل برسالة واتساب.",
+  "@patientAppChartsNoneHereText": {
+    "description": "patientApp.chartsNoneHereText"
+  },
   "patientAppChartsNoneText": "ربما سجّلت العيادة رقمًا آخر لك. يصححه الاستقبال، وتستطيع الحجز الآن دون ملف.",
   "@patientAppChartsNoneText": {
     "description": "patientApp.chartsNoneText"
@@ -1993,6 +2001,10 @@
   "patientAppHomeOffTurnOn": "شغّل الإشعارات",
   "@patientAppHomeOffTurnOn": {
     "description": "patientApp.homeOffTurnOn"
+  },
+  "patientAppHomeOneClinic": "أكدت عيادة رقمك، فترى هنا ما يخصها وحدها. لترى كل عياداتك سجّل الخروج، ثم ادخل برسالة واتساب.",
+  "@patientAppHomeOneClinic": {
+    "description": "patientApp.homeOneClinic"
   },
   "patientAppHomePapers": "{count, plural, zero {{count} ورقة جديدة من العيادة} one {ورقة جديدة من العيادة} two {ورقتان جديدتان من العيادة} few {{count} أوراق جديدة من العيادة} many {{count} ورقة جديدة من العيادة} other {{count} ورقة جديدة من العيادة}}",
   "@patientAppHomePapers": {

@@ -527,6 +527,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.noOwnChart: 'no_own_chart',
   ErrorCode.attemptGone: 'attempt_gone',
   ErrorCode.isMinor: 'is_minor',
+  ErrorCode.otherPhone: 'other_phone',
   ErrorCode.notActive: 'not_active',
   ErrorCode.tooEarly: 'too_early',
   ErrorCode.nothingToday: 'nothing_today',

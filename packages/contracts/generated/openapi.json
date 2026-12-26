@@ -1550,6 +1550,9 @@
           "linkedBy": {
             "$ref": "#/components/schemas/AppLinkedBy"
           },
+          "otherPhone": {
+            "type": "boolean"
+          },
           "phoneChangedAt": {
             "anyOf": [
               {
@@ -1603,6 +1606,7 @@
           "why",
           "consent",
           "phoneChangedAt",
+          "otherPhone",
           "version",
           "allowed"
         ],
@@ -13704,6 +13708,7 @@
           "no_own_chart",
           "attempt_gone",
           "is_minor",
+          "other_phone",
           "not_active",
           "too_early",
           "nothing_today",
@@ -27025,6 +27030,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "inOneClinic": {
+            "type": "boolean"
+          },
           "persons": {
             "items": {
               "$ref": "#/components/schemas/Person"
@@ -27050,7 +27058,8 @@
           "family",
           "fileViewers",
           "sharedClinics",
-          "devices"
+          "devices",
+          "inOneClinic"
         ],
         "type": "object"
       },

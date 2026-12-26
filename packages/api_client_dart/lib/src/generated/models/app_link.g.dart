@@ -17,6 +17,7 @@ AppLink _$AppLinkFromJson(Map<String, dynamic> json) => AppLink(
   holderName: json['holderName'] as String?,
   id: json['id'] as String,
   linkedBy: AppLinkedBy.fromJson(json['linkedBy'] as Map<String, dynamic>),
+  otherPhone: json['otherPhone'] as bool,
   phoneChangedAt: json['phoneChangedAt'] == null
       ? null
       : DateTime.parse(json['phoneChangedAt'] as String),
@@ -34,6 +35,7 @@ Map<String, dynamic> _$AppLinkToJson(AppLink instance) => <String, dynamic>{
   'holderName': instance.holderName,
   'id': instance.id,
   'linkedBy': instance.linkedBy,
+  'otherPhone': instance.otherPhone,
   'phoneChangedAt': instance.phoneChangedAt?.toIso8601String(),
   'phoneTail': instance.phoneTail,
   'relation': instance.relation,

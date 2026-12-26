@@ -22,7 +22,7 @@ import {
   useAppLinks,
 } from './data.ts';
 import { ConsentDialog, EndDialog, LinkDialog, StopDialog } from './dialogs.tsx';
-import { type Asked, holderOf, LinkRow } from './link-row.tsx';
+import { type Asked, holderOf, LinkRow, OtherPhone } from './link-row.tsx';
 
 type Asking = { kind: Asked; link: AppLink } | { kind: 'link'; attempt: AppLinkAttempt };
 interface Said {
@@ -118,8 +118,12 @@ function Changes({
   const { sex } = chart;
   const moved = card.items.flatMap((l) => (l.phoneChangedAt === null ? [] : [l.phoneChangedAt]));
   const last = moved.sort().at(-1);
+  const others = card.items.filter((l) => l.otherPhone && l.file !== 'open');
   return (
     <>
+      {others.map((link) => (
+        <OtherPhone key={link.id} chart={chart} link={link} />
+      ))}
       {card.provenPhone !== null && (
         <Callout
           tone="info"
@@ -185,6 +189,7 @@ const CHANGED = {
   changed: 'changedText',
   gone: 'attemptGone',
   minor: 'minorNoConsent',
+  phone: 'otherPhoneNoConsent',
   lost: 'lost',
   refused: 'refused',
 } as const satisfies Record<AccountRefusal, string>;

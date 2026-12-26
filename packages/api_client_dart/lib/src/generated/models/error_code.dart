@@ -575,6 +575,8 @@ enum ErrorCode {
   attemptGone('attempt_gone'),
   @JsonValue('is_minor')
   isMinor('is_minor'),
+  @JsonValue('other_phone')
+  otherPhone('other_phone'),
   @JsonValue('not_active')
   notActive('not_active'),
   @JsonValue('too_early')

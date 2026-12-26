@@ -116,7 +116,10 @@ export const PatientSignIn = z
     /** Only with `birth_year`; `attemptsLeft` 0: only a new holder or reception. */
     birthYearOf: BirthYearOf.nullable(),
     attemptsLeft: z.int().min(0).nullable(),
-    /** Reception's word after three wrong years (A-11b-04); null while none was asked for. */
+    /**
+     * Reception's word on a paper, after three wrong years (A-11b-04) or with `stopped` (ADR-0069); null
+     * while none was asked for.
+     */
     identity: SignInIdentity.nullable(),
     /** With `restore`: when the account goes. */
     deletesOn: Stamp.nullable(),
@@ -160,6 +163,8 @@ export const PatientSession = z
     fileViewers: z.int().min(0),
     sharedClinics: z.int().min(0),
     devices: z.int().min(0),
+    /** A clinic's reception confirmed the phone: only what is of that clinic shows (ADR-0069). */
+    inOneClinic: z.boolean(),
   })
   .meta({ id: 'PatientSession' });
 export type PatientSession = z.infer<typeof PatientSession>;
