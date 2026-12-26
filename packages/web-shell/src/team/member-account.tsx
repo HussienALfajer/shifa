@@ -3,10 +3,11 @@
 // «إصدار رابط جديد», the earlier stops; active: «رابط لكلمة مرور جديدة», the password cleared and
 // sessions ended; another owner's goes through the super admin), «إلغاء الدعوة» or «إيقاف
 // الحساب», and «إعادة التفعيل»; each confirmed. Nothing on oneself (A-01-12: the server refuses
-// `self_action` too). The last owner's deactivation is disabled with the reason. A refusal the confirmation cannot fix closes it and is named in the
-// drawer; `last_owner` and a lost answer stay in the confirmation. A-02-10: a deactivated doctor
-// is not reactivated at a full doctors' limit (the Callout, the button disabled; a 409
-// `limit_reached` stays in the confirmation); a support session draws every action disabled.
+// `self_action` too). The last owner's deactivation is disabled with the reason. A refusal the
+// confirmation cannot fix closes it and is named in the drawer; `last_owner` and a lost answer stay
+// in the confirmation. A-02-10: a deactivated doctor is not reactivated at a full
+// doctors' limit (the Callout, the button disabled; a 409 `limit_reached` stays in the
+// confirmation); a support session draws every action disabled.
 import type { CommonKey } from '@shifa/i18n';
 import {
   AlertDialog,
