@@ -54,7 +54,7 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 - Before a PR: the changed tests by path, then `pnpm verify` (fast), once. Also `pnpm verify:full` when the change touches the build or boot check, the database test harness, the drift generators, CI or `verify` itself ([ADR-0033](../adr/0033-pre-pr-fast-verify-ci-full-gate.md)); `pnpm verify:e2e` when it adds or changes a journey. A docs-only change is checked by CI (`verify docs`).
 - **Red then green on the same commit is a bug until its cause is proven**: the rule is in `/build-slice`. No retries in Playwright or Vitest.
 - Critical paths (booking, queue, payment, signing a note) have a journey against the real backend; clinical and money calculations have table-driven tests with examples from the domain docs.
-- Modes, parts, caches, journeys: [verify.md](verify.md). CI and a red main: [ci.md](ci.md).
+- How `verify` works: [verify.md](verify.md). CI, a red main: [ci.md](ci.md).
 
 ## 6. Pull requests
 
