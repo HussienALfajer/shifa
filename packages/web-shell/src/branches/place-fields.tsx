@@ -8,6 +8,7 @@ import type { Schemas } from '@shifa/api-client-ts';
 import { Badge, Combobox, type ComboboxItem, Icon } from '@shifa/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useSignedIn } from '../account/data.ts';
+import { LoadFailed } from '../account/load-failed.tsx';
 import { useShell } from '../providers.tsx';
 import { useText } from '../text.ts';
 
@@ -102,7 +103,7 @@ export function PlaceFields({
   areaError?: string | undefined;
 }) {
   const text = useText();
-  const { data: cities = [] } = useClinicPlaces();
+  const { data: cities = [], isError, refetch } = useClinicPlaces();
   const archivedLabel = (p: Place) => text('placeArchivedOption', { name: p.name });
   const heldCity = held.city ?? null;
   const heldArea = held.area ?? null;
@@ -112,6 +113,11 @@ export function PlaceFields({
   const keptArea = heldArea?.archived && heldArea.id === areaId ? heldArea : null;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {isError && (
+        <div className="sm:col-span-2">
+          <LoadFailed retry={refetch} />
+        </div>
+      )}
       <Combobox
         label={text('placeCity')}
         hint={text('branchOptional')}
