@@ -6,6 +6,7 @@
 import type { AllergenItem } from './allergens.ts';
 import {
   aroundWords,
+  familyWords,
   holds,
   type Phrase,
   phraseOf,
@@ -124,9 +125,13 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
   const groupNames = tables.groups.map((g) => ({
     key: g.key,
     phrases: phrases([g.nameAr, g.nameEn]),
+    stands: g.agents.length > 0,
   }));
+  /** With names alone compared, no agent stands for a group. */
+  const grouped = new Set(namesOnly ? [] : tables.groups.flatMap((g) => g.agents));
 
   const isAround = aroundWords(fold);
+  const familyAt = familyWords(fold);
 
   /** The listed drugs a text names in full, and all it is then called. */
   function drugsNamed(own: Phrase) {
@@ -139,11 +144,15 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     };
   }
 
-  /** The runs of words that stand in none of `names` and are not only words around a name. */
-  function leftOver(own: Phrase, names: readonly Phrase[]): Phrase[] {
-    const taken = new Set(
-      names.flatMap((name) => placesOf(own, name).flatMap((at) => name.map((_, i) => at + i))),
-    );
+  /**
+   * The runs of words that stand in none of `names`, are not only words around a name and do not
+   * widen one of `families`.
+   */
+  function leftOver(own: Phrase, names: readonly Phrase[], families: readonly Phrase[]): Phrase[] {
+    const taken = new Set([
+      ...names.flatMap((name) => placesOf(own, name).flatMap((at) => name.map((_, i) => at + i))),
+      ...familyAt(own, families),
+    ]);
     const runs: Phrase[] = [];
     let run: Phrase = [];
     own.forEach((word, at) => {
@@ -166,7 +175,14 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     const typedKeys = typed.map((g) => g.key);
     const inGroups = new Set([...named.groups, ...typedKeys]);
     // Also a piece of a drug's name, such as one substance of two: its group is not known.
-    const left = leftOver(own, [...agentNames, ...named.names, ...typed.flatMap((g) => g.phrases)]);
+    const left = leftOver(
+      own,
+      [...agentNames, ...named.names, ...typed.flatMap((g) => g.phrases)],
+      // Agents that a whole drug group stands for, and those groups by their names.
+      [...found.filter((a) => grouped.has(a.id)), ...typed.filter((g) => g.stands)].flatMap(
+        (a) => a.phrases,
+      ),
+    );
     return {
       own,
       names: [own, ...agentNames, ...named.parts, ...left],

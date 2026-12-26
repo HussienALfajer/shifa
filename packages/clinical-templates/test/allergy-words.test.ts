@@ -84,6 +84,56 @@ describe('a word nobody understood is never called clear', () => {
   });
 });
 
+// «ومشتقاته», «مجموعة» and their like widen an allergy to its drug group, which is compared anyway;
+// beside anything whose group is not known they reach what nobody compared.
+describe('a word for the family of an agent', () => {
+  const PENICILLIN = [
+    'بنسلين ومشتقاته',
+    'البنسلين و مشتقاته',
+    'مشتقات البنسلين',
+    'حساسية من مشتقات البنسلين',
+    'مجموعة البنسلين',
+    'عائلة البنسلين',
+    'بنسلين ومجموعته',
+    'مجموعة البنسلينات',
+  ];
+
+  it.each(PENICILLIN)('%s: its group is met, another drug is clear', (agent) => {
+    expect(found('Amoxicillin', agent).state).toBe('match');
+    expect(found('Cefalexin', agent).state).toBe('related');
+    expect(found('Paracetamol', agent).state).toBe('clear');
+    expect(checker.knows(agent)).toBe(true);
+  });
+
+  it.each(['مركبات السلفا', 'السلفا ومركباتها', 'مشتقات البنسلين ومشتقات السلفا'])(
+    '%s',
+    (agent) => {
+      expect(found(COTRIMOXAZOLE, agent).state).toBe('match');
+      expect(found('Paracetamol', agent).state).toBe('clear');
+    },
+  );
+
+  it.each([
+    'مشتقات',
+    'مشتقات البيض',
+    'مشتقات البيض والبنسلين',
+    'بنسلين وبيض ومشتقاته',
+    // A drug of the list, whose family stands in several groups.
+    'هيدروكورتيزون ومشتقاته',
+    'بنسلين ومشتقات أخرى',
+    'بنسلين ومجموعة أدوية',
+    'مجموعة أدوية البنسلين',
+    'مشتقات زعتر',
+    'بنسلين مشتقات',
+  ])('%s: still unchecked', (agent) => {
+    expect(found('Paracetamol', agent)).toMatchObject({
+      state: 'unchecked',
+      cause: 'unknown_agent',
+    });
+    expect(checker.knows(agent)).toBe(false);
+  });
+});
+
 describe('a text understood whole stays clear', () => {
   it.each([
     ['Paracetamol', 'بنسلين وسلفا'],

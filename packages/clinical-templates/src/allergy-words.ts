@@ -54,7 +54,8 @@ export const holds = (whole: Phrase, part: Phrase) => placesOf(whole, part).leng
 
 /**
  * Words that say how the allergy is, never what it is to. Only words that cannot widen it belong
- * here: not «كل», «أدوية», «مشتقات», «أخرى» or «إلا», which reach agents nobody compared.
+ * here: not «كل», «أدوية», «أخرى» or «إلا», which reach agents nobody compared (`familyWords` reads
+ * «مشتقات»).
  */
 const AROUND = [
   'و أو من ومن على وعلى ضد تجاه مع ومع عند عنده عندها لديه لديها',
@@ -65,6 +66,33 @@ const AROUND = [
   'allergy allergic allergies to the and or severe moderate mild known rash itching hives',
   'tablet tablets capsule capsules syrup injection mg mcg g ml',
 ].join(' ');
+
+/** «مشتقات البنسلين»: the family of the name after it. */
+const FAMILY_OF = 'مشتقات مركبات مجموعة عائلة';
+/** «البنسلين ومشتقاته»: of the name before it. */
+const ITS_FAMILY = 'مشتقاته مشتقاتها مركباته مركباتها مجموعته مجموعتها عائلته عائلتها';
+
+/**
+ * Finds the words that widen a name to its family. They are understood only right beside one of the
+ * `names` given, those compared as a whole drug group: of any other («مشتقات البيض») they reach what
+ * nobody compared.
+ */
+export function familyWords(fold: Fold): (own: Phrase, names: readonly Phrase[]) => number[] {
+  const before = new Set(phraseOf(fold, FAMILY_OF).flat());
+  const after = new Set(phraseOf(fold, ITS_FAMILY).flat());
+  return (own, names) => {
+    const beside = names.flatMap((name) =>
+      placesOf(own, name).flatMap((at) => {
+        const next = at + name.length;
+        return [
+          { at: at - 1, words: before },
+          { at: own[next]?.includes('و') ? next + 1 : next, words: after },
+        ];
+      }),
+    );
+    return beside.flatMap(({ at, words }) => (own[at]?.some((k) => words.has(k)) ? [at] : []));
+  };
+}
 
 /** Tells the words that say nothing of the agent, a strength such as «625» among them. */
 export function aroundWords(fold: Fold): (word: Word) => boolean {
