@@ -92,12 +92,12 @@ extension OfflineChangeDataSealedDeserializer on OfflineChangeDataSealed {
 class OfflineChangeDataSealedOfflineDoctorDay extends OfflineChangeDataSealed
     implements OfflineDoctorDay {
   @override
-  final QueueCard? card;
+  final List<QueueCard> cards;
   @override
   final List<OfflineCounter> counters;
 
   const OfflineChangeDataSealedOfflineDoctorDay({
-    required this.card,
+    required this.cards,
     required this.counters,
   });
 

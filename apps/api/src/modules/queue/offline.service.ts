@@ -9,7 +9,7 @@
 //   device's billing mark (a write in the snapshot meeting the device's sync would fail 40001).
 // * The changes after a cursor: 410 `cursor_too_old` for a cursor of another day or branch, below
 //   the pruned number or above the counter; else the changed rows up to the counter, turned into
-//   what a fresh snapshot shows of each entity they touch: a doctor's card and counters (an
+//   what a fresh snapshot shows of each entity they touch: a doctor's cards and counters (an
 //   appointment, its occurrence, its room or its chart's no-show count changed), an appointment,
 //   a chart of today's (an appointment moving out of today also deletes its chart when no other
 //   appointment of today holds it). An entity gone from today, or out of the member's reach, is
@@ -368,11 +368,11 @@ async function changeSet(
     const [kind = '', id = ''] = key.split(':');
     if (kind === 'doctor' && reach.reach === 'own' && id !== reach.me) continue;
     if (kind === 'doctor') {
-      const card = built.cards.find((c) => c.doctor.memberId === id) ?? null;
+      const cards = built.cards.filter((c) => c.doctor.memberId === id);
       const counters = built.counters.filter((c) => c.memberId === id);
       out.push(
-        card || counters.length > 0
-          ? { entity: 'doctor', id, op: 'upsert', data: { card, counters } }
+        cards.length + counters.length > 0
+          ? { entity: 'doctor', id, op: 'upsert', data: { cards, counters } }
           : { entity: 'doctor', id, op: 'delete', data: null },
       );
     } else if (kind === 'appointment') {

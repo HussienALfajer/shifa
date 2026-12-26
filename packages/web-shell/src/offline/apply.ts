@@ -114,7 +114,9 @@ function walkIn(state: DayState, c: OfflineCommand, p: Payload) {
   const made = ms(c.deviceTime);
   const cards = [...state.cards.values()].filter((x) => x.doctor.memberId === p.doctorMemberId);
   const card =
-    cards.find((x) => made >= ms(x.occurrence.start) && made < ms(x.occurrence.end)) ?? cards[0];
+    cards.find((x) => made >= ms(x.occurrence.start) && made < ms(x.occurrence.end)) ??
+    cards.filter((x) => made >= ms(x.occurrence.start)).at(-1) ??
+    cards[0];
   const known = state.patients.get(p.patientRef);
   const patient = state.registered.get(p.patientRef) ?? (known ? patientOf(known) : undefined);
   if (!card || !patient) return;

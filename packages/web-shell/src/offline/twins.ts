@@ -89,13 +89,16 @@ export function makeTwins(db: OfflineDb, local: LocalDay) {
       view: { number: null },
     }),
     /** «حضر» (or the undo of a no-show) with the number and token minted for its ticket. */
-    arrive: (card: Card, id: string) => async (): Promise<Twin> => {
+    arrive: (pressed: Card, id: string) => async (): Promise<Twin> => {
+      // From the search the patient may be of the doctor's other shift: its own queue numbers it.
+      const queueId = local.entries.get(id)?.queueId;
+      const card = local.cards.find((c) => c.queueId === queueId) ?? pressed;
       const entry = entryIn(card, id) ?? local.entries.get(id)?.entry;
+      // Marked a no-show while waiting: undone, the ticket in the patient's hand holds.
+      const holds = Boolean(entry?.arrivedAt) && entry?.ticketNumber !== null;
       const minted =
         card.occurrence.mode === 'slot' && !holds ? await mintTicket(db, card.queueId) : undefined;
       return {
-      // Marked a no-show while waiting: undone, the ticket in the patient's hand holds.
-      const holds = Boolean(entry?.arrivedAt) && entry?.ticketNumber !== null;
         type: entry?.status === 'no_show' ? 'undo_no_show' : 'arrive',
         payload: {
           appointmentId: id,

@@ -62,7 +62,7 @@ export interface Store {
 
 export function storeOf(snap: OfflineSnapshotBody): Store {
   return {
-    cards: new Map(snap.cards.map((c) => [c.doctor.memberId, c])),
+    cards: new Map(snap.cards.map((c) => [c.queueId, c])),
     counters: new Map(snap.counters.map((c) => [c.queueId, c])),
     appointments: new Map(snap.appointments.map((a) => [a.id, a])),
     patients: new Map(snap.patients.map((p) => [p.id, p])),
@@ -76,9 +76,12 @@ export function apply(store: Store, changes: OfflineChangesBody['changes']): Sto
       for (const [id, counter] of store.counters) {
         if ((counter as { memberId: string }).memberId === change.id) store.counters.delete(id);
       }
-      store.cards.delete(change.id);
+      for (const [id, card] of store.cards) {
+        const { doctor } = card as { doctor: { memberId: string } };
+        if (doctor.memberId === change.id) store.cards.delete(id);
+      }
       if (change.op === 'upsert' && change.data) {
-        if (change.data.card) store.cards.set(change.id, change.data.card);
+        for (const card of change.data.cards) store.cards.set(card.queueId, card);
         for (const c of change.data.counters) store.counters.set(c.queueId, c);
       }
     } else if (change.entity === 'appointment' || change.entity === 'patient') {

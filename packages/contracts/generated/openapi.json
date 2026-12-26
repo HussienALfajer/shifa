@@ -18579,6 +18579,21 @@
         ],
         "type": "object"
       },
+      "MergeDroppedField": {
+        "properties": {
+          "keep": {
+            "$ref": "#/components/schemas/PatientChartField"
+          },
+          "other": {
+            "$ref": "#/components/schemas/PatientChartField"
+          }
+        },
+        "required": [
+          "keep",
+          "other"
+        ],
+        "type": "object"
+      },
       "MergeField": {
         "enum": [
           "givenName",
@@ -20923,6 +20938,9 @@
           "overbooked": {
             "type": "boolean"
           },
+          "past": {
+            "type": "boolean"
+          },
           "patient": {
             "$ref": "#/components/schemas/NeedsMovingPatient"
           },
@@ -20996,6 +21014,7 @@
           "cause",
           "causeDetail",
           "causeAt",
+          "past",
           "nearest"
         ],
         "type": "object"
@@ -21789,6 +21808,10 @@
               }
             ]
           },
+          "arrived": {
+            "const": true,
+            "type": "boolean"
+          },
           "branchId": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -22233,15 +22256,11 @@
       },
       "OfflineDoctorDay": {
         "properties": {
-          "card": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/QueueCard"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/QueueCard"
+            },
+            "type": "array"
           },
           "counters": {
             "items": {
@@ -22251,7 +22270,7 @@
           }
         },
         "required": [
-          "card",
+          "cards",
           "counters"
         ],
         "type": "object"
@@ -26283,6 +26302,17 @@
           "familyPhone": {
             "type": "string"
           },
+          "fieldsDropped": {
+            "items": {
+              "$ref": "#/components/schemas/MergeDroppedField"
+            },
+            "type": "array"
+          },
+          "fieldsDroppedHidden": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "fieldsFilled": {
             "items": {
               "$ref": "#/components/schemas/MergeFilledField"
@@ -26307,6 +26337,8 @@
           "differences",
           "sameCount",
           "fieldsFilled",
+          "fieldsDropped",
+          "fieldsDroppedHidden",
           "doctorsJoined",
           "familyPhone",
           "clinicalCounts",
@@ -44984,6 +45016,15 @@
               "type": "string"
             },
             "maxItems": 20,
+            "type": "array"
+          },
+          "treatingDoctorsBefore": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
             "type": "array"
           }
         },

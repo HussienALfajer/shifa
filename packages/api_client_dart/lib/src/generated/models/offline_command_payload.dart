@@ -21,8 +21,9 @@ part 'offline_command_payload.g.dart';
 @JsonSerializable()
 class OfflineCommandPayload {
   const OfflineCommandPayload({
-    this.lines,
+    this.invoiceRefs,
     this.appointmentId,
+    this.arrived,
     this.branchId,
     this.changeCurrencies,
     this.currency,
@@ -32,8 +33,8 @@ class OfflineCommandPayload {
     this.doneAppointmentId,
     this.dueSeen,
     this.invoiceRef,
-    this.invoiceRefs,
     this.afterAppointmentId,
+    this.lines,
     this.minutes,
     this.note,
     this.patient,
@@ -44,8 +45,8 @@ class OfflineCommandPayload {
     this.provisionalTicketNumber,
     this.provisionalToken,
     this.queueId,
-    this.ratesSeen,
     this.useCredit,
+    this.reason,
     this.reasonCode,
     this.receiptRef,
     this.refundLines,
@@ -57,7 +58,7 @@ class OfflineCommandPayload {
     this.tenders,
     this.to,
     this.typeId,
-    this.reason,
+    this.ratesSeen,
   });
 
   factory OfflineCommandPayload.fromJson(Map<String, Object?> json) =>
@@ -67,6 +68,8 @@ class OfflineCommandPayload {
   final String? afterAppointmentId;
   @JsonKey(includeIfNull: false)
   final String? appointmentId;
+  @JsonKey(includeIfNull: false)
+  final bool? arrived;
   @JsonKey(includeIfNull: false)
   final String? branchId;
   @JsonKey(includeIfNull: false)

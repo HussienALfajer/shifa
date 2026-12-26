@@ -22,7 +22,7 @@ export function searchLocal(local: LocalDay, text: string): QueueResult<SearchRe
   const term = text.trim();
   const digits = /^\d+$/.test(term) ? term : null;
   const asked = words(term);
-  const doctors = new Map(local.day.cards.map((c) => [c.queueId, c.doctor]));
+  const doctors = new Map(local.cards.map((c) => [c.queueId, c.doctor]));
   const items: SearchResult['items'] = [];
   for (const { entry, queueId } of local.entries.values()) {
     const doctor = queueId ? doctors.get(queueId) : undefined;

@@ -12697,6 +12697,10 @@ export interface components {
             otherEstimated?: boolean;
             otherValue: string | null;
         };
+        MergeDroppedField: {
+            keep: components["schemas"]["PatientChartField"];
+            other: components["schemas"]["PatientChartField"];
+        };
         /** @enum {string} */
         MergeField: "givenName" | "fatherName" | "familyName" | "motherName" | "contactPhone" | "secondPhone" | "sex" | "birthDate" | "previousFileNumber";
         MergeFilledField: {
@@ -13165,6 +13169,7 @@ export interface components {
             id: string;
             nearest: components["schemas"]["NearestFree"] | null;
             overbooked: boolean;
+            past: boolean;
             patient: components["schemas"]["NeedsMovingPatient"];
             queue: components["schemas"]["AppointmentQueue"] | null;
             reply: components["schemas"]["AppointmentReply"] | null;
@@ -13330,6 +13335,8 @@ export interface components {
             /** Format: uuid */
             afterAppointmentId?: string;
             appointmentId?: string | null;
+            /** @constant */
+            arrived?: true;
             /** Format: uuid */
             branchId?: string;
             changeCurrencies?: components["schemas"]["BillingCurrency"][];
@@ -13429,7 +13436,7 @@ export interface components {
         };
         OfflineCursor: string;
         OfflineDoctorDay: {
-            card: components["schemas"]["QueueCard"] | null;
+            cards: components["schemas"]["QueueCard"][];
             counters: components["schemas"]["OfflineCounter"][];
         };
         OfflineDoctorSetting: {
@@ -14236,6 +14243,8 @@ export interface components {
             doctorsJoined: components["schemas"]["MergeJoinedDoctor"][];
             expectedUpdatedAt: components["schemas"]["MergeStamps"];
             familyPhone: string;
+            fieldsDropped: components["schemas"]["MergeDroppedField"][];
+            fieldsDroppedHidden: number;
             fieldsFilled: components["schemas"]["MergeFilledField"][];
             keep: components["schemas"]["MergePreviewCard"];
             other: components["schemas"]["MergePreviewCard"];
@@ -18010,6 +18019,7 @@ export interface components {
             secondPhone?: string | null;
             sex?: components["schemas"]["Sex"];
             treatingDoctorIds?: string[];
+            treatingDoctorsBefore?: string[];
         };
         UpdateQueueBranchSettingsRequest: {
             expectedUpdatedAt: string | null;

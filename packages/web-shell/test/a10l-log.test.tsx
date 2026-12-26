@@ -60,7 +60,7 @@ describe('a line of the log', () => {
 
 describe('offline', () => {
   const card = samerCard();
-  const local = { day: { cards: [card] }, entries: new Map() } as unknown as LocalDay;
+  const local = { cards: [card], entries: new Map() } as unknown as LocalDay;
   const command = (n: number, type: string, payload: object, sent: boolean) =>
     ({
       command: {

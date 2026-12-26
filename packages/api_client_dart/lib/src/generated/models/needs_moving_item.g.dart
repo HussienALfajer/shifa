@@ -27,6 +27,7 @@ NeedsMovingItem _$NeedsMovingItemFromJson(
       ? null
       : NearestFree.fromJson(json['nearest'] as Map<String, dynamic>),
   overbooked: json['overbooked'] as bool,
+  past: json['past'] as bool,
   patient: NeedsMovingPatient.fromJson(json['patient'] as Map<String, dynamic>),
   queue: json['queue'] == null
       ? null
@@ -55,6 +56,7 @@ Map<String, dynamic> _$NeedsMovingItemToJson(NeedsMovingItem instance) =>
       'id': instance.id,
       'nearest': instance.nearest,
       'overbooked': instance.overbooked,
+      'past': instance.past,
       'patient': instance.patient,
       'queue': instance.queue,
       'reply': instance.reply,
