@@ -3,6 +3,8 @@
 name: CI
 
 on:
+  # Not `edited`: a run for each edit of a title would cancel the running checks, and jobs skipped by a
+  # condition count as passed for the required checks (ADR-0066).
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
@@ -16,17 +18,19 @@ env:
   FLUTTER_SHA256: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A group per commit on main: GitHub cancels a waiting run when a newer one joins its group, and a
+  # docs-only push must not replace the full run of the push before it (ADR-0066).
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   # Never cancel runs on main: every merged commit must get a completed verify and secret scan.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # verify runs as parallel jobs (OD-34). `checks` runs the repository-level steps (`verify docs`:
-  # format, instructions, root lint, script tests, file length); `node`, `dart`, `build` and `ui`
-  # run `verify full --part <name>`. Together they run every step of `verify full`
-  # (scripts/test/verify-parts.test.mjs and ci-verify-jobs.test.mjs check the split). On pushes
-  # to main, `caches` saves the pub cache first. Pull requests that change only docs/
-  # run `checks` alone; every push to main runs everything. `verify docs` still executes
+  # format, instructions, root lint, script tests, file length); `node`, `dart`, `build`, `ui` and
+  # the sharded `api`, `web-shell` and `e2e` run `verify full --part <name>`. Together they run
+  # every step of `verify full` (scripts/test/verify-parts.test.mjs and ci-verify-jobs.test.mjs
+  # check the split). On pushes to main, `caches` saves the pub cache first. Pull requests and
+  # pushes that change only documents run `checks` alone (ADR-0066). `verify docs` still executes
   # repository code (script tests, ESLint configs), so a docs-only pull request is not "no code
   # ran" and gets the same review. No job restores a Turborepo cache: a cached task result is an
   # unverifiable "passed" that code on main could plant for a future tree (OD-34).
@@ -42,26 +46,44 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Two commits: the PR merge commit and its first parent (the base), to list the change.
+          # Two commits: the checked-out commit and its first parent, to list the change.
           fetch-depth: 2
           persist-credentials: false
       - name: Choose verify mode
         id: scope
         env:
           EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
           mode=full
           android=true
-          if [ "$EVENT" = pull_request ]; then
+          # HEAD^1..HEAD is the whole change of a pull request into main (its merge commit and the
+          # base), and of a push only when the first parent is where main was before it: one squash
+          # merge. Any other push (several commits, a rewritten or new branch) runs everything, and
+          # so does a pull request into another branch: that branch's code comes with it when it is
+          # pointed at main later, which starts no new run.
+          known=false
+          if [ "$EVENT" = pull_request ] && [ "$BASE_REF" = main ]; then
+            known=true
+          elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] &&
+            [ "$(git rev-parse --verify --quiet 'HEAD^1')" = "$PUSH_BEFORE" ]; then
+            known=true
+          fi
+          if [ "$known" = true ]; then
             # --no-renames lists both sides of a move, so moving a file out of docs/ is code.
             # quotePath=false keeps non-ASCII (Arabic) names unquoted; control characters stay
             # quoted, start with `"` and so force full.
             changed="$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)"
-            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/'; then
+            # Code reads some documents (logos, two files that tests parse): those are code. The
+            # list repeats DOC_INPUTS of lib/doc-inputs.mjs: this job runs no repository file.
+            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/' &&
+              ! printf '%s\n' "$changed" | grep -qE '^docs/(brand/|slices/0\.4-04-rtl-gate-components\.md$|specs/design-system/0\.4-design-system-foundations\.md$)'; then
               mode=docs
             fi
-            # The Android build of the patient app takes minutes and needs what goes into it.
-            if ! printf '%s\n' "$changed" | grep -qE '^"?(apps/patient-app/|packages/(shifa_ui|api_client_dart)/|pubspec\.|\.fvmrc|\.github/workflows/ci\.yml|scripts[/](check-ap|lib/apk))'; then
+            # The Android build of the patient app takes minutes and needs what goes into it; a
+            # push that is not docs-only always builds it.
+            if [ "$EVENT" = pull_request ] && ! printf '%s\n' "$changed" | grep -qE '^"?(apps/patient-app/|packages/(shifa_ui|api_client_dart)/|pubspec\.|\.fvmrc|\.github/workflows/ci\.yml|scripts[/](check-ap|lib/apk))'; then
               android=false
             fi
             # Printed between stop-commands markers with a random token, so no file name can act
@@ -78,12 +100,14 @@ jobs:
 
   # Saves the pub cache on pushes to main, before any job of the run executes repository or
   # dependency code: every job that does (checks, node, build, dart) needs this one and starts
-  # only after it succeeded (OD-30). Skipped on pull requests, which only restore. The Flutter SDK
-  # is not cached (OD-35); this job installs it only to fill the pub cache.
+  # only after it succeeded (OD-30). Skipped on pull requests, which only restore. It runs on a
+  # docs-only push too: `checks` still executes repository code, the lookup takes seconds, and an
+  # evicted cache is filled again. The Flutter SDK is not cached (OD-35); this job installs it only
+  # to fill the pub cache.
   caches:
     name: CI caches
     needs: scope
-    if: github.event_name == 'push' && needs.scope.outputs.mode == 'full'
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -155,6 +179,43 @@ jobs:
         with:
           path: ~/.pub-cache
           key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      # Runs of two commits can overlap: the save above then only warns that the other run holds the
+      # key, and the entry appears when that run's upload ends. So look twice with a wait after each
+      # miss, then once more; that last look fails on a miss. All look up the same exact key.
+      - name: Look for the saved pub cache (1)
+        id: saved-1
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          lookup-only: true
+      - name: Wait for another run's save (1)
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true'
+        run: sleep 20
+      - name: Look for the saved pub cache (2)
+        id: saved-2
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ci-pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          lookup-only: true
+      - name: Wait for another run's save (2)
+        if: >-
+          github.event_name == 'push' &&
+          steps.pub-cache.outputs.cache-hit != 'true' &&
+          steps.saved-1.outputs.cache-hit != 'true' &&
+          steps.saved-2.outputs.cache-hit != 'true'
+        run: sleep 40
       - name: Check pub cache was saved
         if: >-
           github.event_name == 'push' &&
@@ -293,6 +354,46 @@ jobs:
         if: failure()
         run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
 
+  # @shifa/web-shell's suite in two shards (ADR-0066, WEB_SHELL_SHARDS in
+  # scripts/lib/verify-steps.mjs), as the API's: inside `node` it kept that job at 15-19 minutes and
+  # its page tests sometimes failed beside twenty other packages. happy-dom only: no browser and
+  # no Docker. Shard 1 also runs the package's typecheck and lint.
+  web-shell:
+    name: verify web-shell (${{ matrix.shard }}/2)
+    needs: [scope, caches]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.mode == 'full' &&
+      (needs.caches.result == 'success' || (github.event_name != 'push' && needs.caches.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No `cache: pnpm`: setup-node saves the store after the job, once dependencies and tests
+      # have run, which breaks the cache rule (see the caches job); a clean install takes about 2 s.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Lockfile must match; minimumReleaseAge in pnpm-workspace.yaml refuses packages younger than 24 h.
+      - run: pnpm install --frozen-lockfile
+      - name: verify full --part web-shell
+        env:
+          PART: web-shell-${{ matrix.shard }}
+        run: node scripts/verify.mjs full --part "$PART"
+      - name: Show verify logs
+        if: failure()
+        run: if [ -d .verify/logs ]; then tail -n 200 .verify/logs/*.log; fi
+
   build:
     name: verify build and boot
     needs: [scope, caches]
@@ -384,18 +485,25 @@ jobs:
   # The end-to-end journeys (slice A-01-06): the build, then Playwright's Chromium against the
   # built API on a harness database and both built apps. No secrets: the harness makes its own
   # throwaway passwords. Chromium comes from Playwright's CDN as in the ui job (backlog S-2).
+  # Eight shards of whole spec files, each with a build and a backend of its own (ADR-0066, E2E_SHARDS
+  # in scripts/lib/verify-steps.mjs): one job took 25-30 minutes. Inside a shard the files still run
+  # one after another, because they share that backend's platform state.
   e2e:
-    name: verify e2e
+    name: verify e2e (${{ matrix.shard }}/8)
     needs: [scope, caches]
     if: >-
       ${{ !cancelled() && needs.scope.result == 'success' &&
       needs.scope.outputs.mode == 'full' &&
       (needs.caches.result == 'success' || (github.event_name != 'push' && needs.caches.result == 'skipped')) }}
     runs-on: ubuntu-24.04
-    # The serial journeys take 16 to 23 minutes; 25 cut a run off with nothing to read.
-    timeout-minutes: 35
+    # A shard should take 6 to 12 minutes. One near this limit needs more shards, not more time.
+    timeout-minutes: 20
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     # Traces of failed journeys hold the synthetic setup tokens and cookies of a backend that dies
     # with the job: an accepted exception to "never write them to a file" (e2e/CLAUDE.md).
     env:
@@ -425,13 +533,16 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter @shifa/e2e exec playwright install --with-deps chromium
       - name: verify full --part e2e
-        run: node scripts/verify.mjs full --part e2e
+        env:
+          PART: e2e-${{ matrix.shard }}
+        run: node scripts/verify.mjs full --part "$PART"
       # Traces are kept for failed journeys only (retain-on-failure); synthetic data only.
       - name: Upload traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-traces
+          # Artifact names are unique in a run: two failed shards must not lose one's traces.
+          name: e2e-traces-${{ matrix.shard }}
           path: e2e/test-results/
           retention-days: 7
           if-no-files-found: ignore
@@ -643,11 +754,12 @@ jobs:
         run: if [ -f "$RUNNER_TEMP/emulator.log" ]; then tail -n 100 "$RUNNER_TEMP/emulator.log"; fi
 
   # The required check on main keeps its name. It passes only when every part passed, or, for a
-  # docs-only pull request (mode docs), when `checks` passed and the other parts were skipped.
-  # A cancelled, failed or wrongly skipped part fails it.
+  # docs-only pull request or push (mode docs), when `checks` passed and the other parts were
+  # skipped. A cancelled, failed or wrongly skipped part fails it; a sharded part (a matrix job)
+  # succeeds only when every shard did.
   verify:
     name: verify (full)
-    needs: [scope, caches, checks, node, api, build, dart, ui, e2e, android]
+    needs: [scope, caches, checks, node, api, web-shell, build, dart, ui, e2e, android]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -662,6 +774,7 @@ jobs:
           CHECKS: ${{ needs.checks.result }}
           NODE: ${{ needs.node.result }}
           API: ${{ needs.api.result }}
+          WEB_SHELL: ${{ needs.web-shell.result }}
           BUILD: ${{ needs.build.result }}
           DART: ${{ needs.dart.result }}
           UI: ${{ needs.ui.result }}
@@ -669,7 +782,7 @@ jobs:
           ANDROID_WANTED: ${{ needs.scope.outputs.android }}
           ANDROID: ${{ needs.android.result }}
         run: |
-          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE api=$API build=$BUILD dart=$DART ui=$UI e2e=$E2E android=$ANDROID ($ANDROID_WANTED)"
+          echo "event=$EVENT mode=$MODE scope=$SCOPE caches=$CACHES checks=$CHECKS node=$NODE api=$API web-shell=$WEB_SHELL build=$BUILD dart=$DART ui=$UI e2e=$E2E android=$ANDROID ($ANDROID_WANTED)"
           if [ "$SCOPE" != success ] || [ "$CHECKS" != success ]; then
             echo "::error::verify scope or checks did not succeed"
             exit 1
@@ -685,7 +798,7 @@ jobs:
             docs) want=skipped ;;
             *) echo "::error::unknown verify mode"; exit 1 ;;
           esac
-          for result in "$NODE" "$API" "$BUILD" "$DART" "$UI" "$E2E"; do
+          for result in "$NODE" "$API" "$WEB_SHELL" "$BUILD" "$DART" "$UI" "$E2E"; do
             if [ "$result" != "$want" ]; then
               echo "::error::a verify part ended '$result', expected '$want' in $MODE mode"
               exit 1
