@@ -60,7 +60,9 @@ function useScope(place: BillingPlace, scope: Scope) {
   const today = todayIn(zone);
   const date = scope.date !== null && scope.date <= today ? scope.date : today;
   const branchName = place.branches.find((b) => b.id === branchId)?.name ?? place.branchName;
-  return { branchId, branchName, zone, today, date, ready: context.data !== undefined };
+  /** The viewer's own drawer not yet closed in the branch: never theirs to approve. */
+  const ownId = context.data?.session?.id ?? null;
+  return { branchId, branchName, zone, today, date, ownId, ready: context.data !== undefined };
 }
 
 export function BillingSessionsPage() {
@@ -167,6 +169,7 @@ function SessionsBody({
     const name = cashierOf(text, session);
     switch (session.state) {
       case 'awaiting_approval':
+        if (session.id === s.ownId) return undefined;
         return {
           label: text('sessionsReview'),
           variant: 'primary',
