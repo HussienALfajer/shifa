@@ -129,7 +129,7 @@ export function Moves({
                         />
                       </div>
                     </td>
-                    <td className={`${CELL} tabular-nums`}>
+                    <td className={`${CELL} whitespace-nowrap tabular-nums`}>
                       <bdi>{m.ref ?? '—'}</bdi>
                     </td>
                     <td className={`${CELL} tabular-nums`}>

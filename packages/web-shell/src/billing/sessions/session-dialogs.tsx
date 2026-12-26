@@ -70,7 +70,7 @@ export function ApproveDialog({ session, zone, onDecided, onStale, onClose }: Ap
       >
         <div className="flex flex-col gap-4">
           {failure !== null && <DrawerProblem failure={failure} />}
-          <CurrencyCards list={session.perCurrency} />
+          <CurrencyCards list={session.perCurrency} inDialog />
           <Textarea
             label={text('approveNote')}
             hint={text('approveNoteHint')}
@@ -117,7 +117,7 @@ export function DetailsDialog({
         closeLabel={text('drawerDialogClose')}
         className="w-(--shifa-size-command)"
       >
-        <CurrencyCards list={session.perCurrency} />
+        <CurrencyCards list={session.perCurrency} inDialog />
       </DialogContent>
     </Dialog>
   );

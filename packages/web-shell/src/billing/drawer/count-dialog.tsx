@@ -123,7 +123,7 @@ export function CountDialog({
                 {text('resultClosedText')}
               </Callout>
             )}
-            <CurrencyCards list={result.perCurrency} />
+            <CurrencyCards list={result.perCurrency} inDialog />
             <DialogActions>
               <Button variant="primary" onClick={close}>
                 {text('resultDone')}
@@ -153,7 +153,7 @@ export function CountDialog({
             {text('countHintText')}
           </Callout>
           {failure !== null && <DrawerProblem failure={failure} />}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {currencies.map((c) => (
               <NumberInput
                 key={c}
@@ -184,7 +184,7 @@ export function CountDialog({
                   }}
                 />
               )}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {notesOf(shown).map((n) => (
                   <NumberInput
                     key={`${shown}:${n}`}
