@@ -174,7 +174,7 @@ Where the pages differ from the drawings, because the API has no such data or a 
 | Suggested password (improvement 7) | none | | made in the browser from its secure random source; never sent before the start | | | A-12-06 |
 | Progress (`wait`, `run`) | `GET /clinic/exports/:id` (new) | | `state`, `place`, `step`, `progressPct`; read again every 5 s while the page is open | 410 `deleted` | `clinic.export` | A-12-04 |
 | Stopped (`stop`) | `POST /clinic/exports/:id/restart` (new) | `archivePassword` | `running`, from the beginning; not counted towards the day | 409 `not_stopped`; 403 `not_starter` | the starter | A-12-04 |
-| Ready (`ready`, `other`) | `POST /clinic/exports/:id/parts/:n/link` (new) | | a 5-minute link that accepts ranges; one audit row per part | 410 `expired`; 403 `not_starter` (gap 14) → another owner sees the log line and may delete | the starter | A-12-04 |
+| Ready (`ready`, `other`) | `POST /clinic/exports/:id/parts/:n/link` (new) | | a 5-minute link that accepts ranges; one audit row per part | 410 `expired`; 403 `not_starter` (gap 14) → another owner sees the log line and may delete; 403 `forbidden`: clinical content its starter may read no more | the starter | A-12-04 |
 | Delete, cancel (`gone`) | `DELETE /clinic/exports/:id` (new) | | `deleted` | | any owner with `clinic.export` | A-12-04 |
 | Failed (`fail`) | the read | | `failed` after three tries; «ابدأ من جديد» is the start; not counted towards the day | | | A-12-04 |
 | Suspended clinic (`susp`, `suspReady`) | the routes above only | | `GET /auth/session` says `suspended` and `exportAllowed`; the shell shows this page alone | every other tenant route 403 `clinic_suspended` as today | an owner | A-12-04 |

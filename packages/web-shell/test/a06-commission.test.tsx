@@ -154,20 +154,82 @@ describe('a new rule', () => {
     expect(bodiesOf(api, RULES)).toEqual([]);
   });
 
-  it('puts a date before the month’s start under the date', async () => {
+  it('starts a new one this month, and may date it back to the joining day (OD-318)', async () => {
     const api = setupApi();
+    const root = await openPage(api, COMMISSION);
+    await openDoctor(root, SAMER.name);
+    expect(form().textContent).toContain('تبدأ من يوم انضمامه أو بعده.');
+    // The rule in force, unchanged from this month: nothing to save.
+    expect(buttonNamed(form(), 'حفظ القاعدة').disabled).toBe(true);
+    // The first rule was dated too late: the same percentage from an earlier day corrects it.
+    await typeTime(form(), 'يسري من', '10012026');
+    expect(form().textContent).toContain(
+      'تسري 40 بالمئة حتى 31/05/2026، ثم القاعدة التالية: 35 بالمئة.',
+    );
+    await click(buttonNamed(form(), 'حفظ القاعدة'));
+    await flush(60);
+    expect(bodiesOf(api, RULES).at(-1)).toEqual({
+      memberId: SAMER.memberId,
+      pct: '40',
+      effectiveFrom: '2026-01-10',
+      lab: 'off',
+    });
+  });
+
+  it('a first rule starts after the last approved month, and says which it is (OD-318)', async () => {
+    const api = setupApi();
+    const doctor = { ...YAZAN, approvedThrough: '2026-11', earliestFrom: '2026-12-01' };
     api.answers[`/api${RULES}`] = (body) =>
-      body === undefined
-        ? json(200, { doctors: [SAMER, BASEL, HALA, YAZAN] })
-        : errorAnswer(400, 'validation_failed', {
-            details: [{ path: 'body.effectiveFrom', code: 'custom', reason: 'before_month_start' }],
-          });
+      body === undefined ? json(200, { doctors: [doctor] }) : json(201, doctor);
+    await openPage(api, COMMISSION);
+    expect(form().textContent).toContain(
+      'كشف تشرين الثاني 2026 معتمد. تبدأ القاعدة من 01/12/2026 أو بعده.',
+    );
+    await type(field(form(), 'النسبة من المقبوض'), '45');
+    await click(buttonNamed(form(), 'حفظ القاعدة'));
+    await flush(60);
+    expect(bodiesOf(api, RULES).at(-1)).toMatchObject({ effectiveFrom: '2026-12-01' });
+  });
+
+  it('puts a date the server refuses under the date, with the month approved meanwhile', async () => {
+    const api = setupApi();
+    let doctors = [SAMER, BASEL, HALA, YAZAN];
+    api.answers[`/api${RULES}`] = (body) => {
+      if (body === undefined) return json(200, { doctors });
+      doctors = doctors.map((d) => ({
+        ...d,
+        approvedThrough: '2026-11',
+        earliestFrom: '2026-12-01',
+      }));
+      return errorAnswer(400, 'validation_failed', {
+        details: [{ path: 'body.effectiveFrom', code: 'custom', reason: 'before_month_start' }],
+      });
+    };
     const root = await openPage(api, COMMISSION);
     await openDoctor(root, SAMER.name);
     await type(field(form(), 'النسبة من المقبوض'), '45');
     await click(buttonNamed(form(), 'حفظ القاعدة'));
     await flush(60);
-    expect(form().textContent).toContain('لا تسري قاعدة قبل بداية هذا الشهر');
+    expect(form().textContent).toContain(
+      'اعتُمد كشف تشرين الثاني 2026، فلا تغيّره قاعدة. أول يوم ممكن للقاعدة: 01/12/2026.',
+    );
+    // What was typed stays.
+    expect(field(form(), 'النسبة من المقبوض').value).toBe('45');
+  });
+
+  it('says the joining day when nothing is approved', async () => {
+    const api = setupApi();
+    api.answers[`/api${RULES}`] = (body) =>
+      body === undefined
+        ? json(200, { doctors: [SAMER] })
+        : errorAnswer(400, 'validation_failed', {
+            details: [{ path: 'body.effectiveFrom', code: 'custom', reason: 'before_month_start' }],
+          });
+    await openPage(api, COMMISSION);
+    await type(field(form(), 'النسبة من المقبوض'), '45');
+    await click(buttonNamed(form(), 'حفظ القاعدة'));
+    await flush(60);
+    expect(form().textContent).toContain('لا تسري قاعدة قبل يوم انضمامه (10/01/2026).');
   });
 });
 

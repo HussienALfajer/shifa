@@ -2,11 +2,11 @@
 // A-06-01 gaps 59–62; slice A-06-07; contract rows «عمولة الأطباء»): the owner's list of doctors
 // with their rules, and a new rule for one doctor. Rules are append-only, one per member and date:
 // a percentage 0–100 (400 `pct_range`), the lab cost off, in full or by a percentage given only
-// then (400 `lab_pct_range`); a first rule from the day the doctor joined, a later one from the
-// first day of the current month in the clinic's zone (400 `before_month_start`); a date already
-// used answers 400 `rule_date_taken`. An unknown member is 404; a member without a doctor role
-// 400 `not_a_doctor`. Audited `billing.commission_rule_set` (the member, the rule's id, date and
-// lab mode).
+// then (400 `lab_pct_range`); from the day the doctor joined and after the last month whose
+// statement is approved (400 `before_month_start`; OD-318), under the lock an approval takes too;
+// a date already used answers 400 `rule_date_taken`. An unknown member is 404; a member without a
+// doctor role 400 `not_a_doctor`. Audited `billing.commission_rule_set` (the member, the rule's
+// id, date and lab mode).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { CommissionDoctor, CommissionRuleRequest, CommissionRules } from '@shifa/contracts';
 import { auditEvent, commissionRule } from '@shifa/db';
@@ -19,6 +19,7 @@ import {
   COMMISSION_ZONE,
   doctorRows,
   doctorsView,
+  earliestRuleDay,
   memberExists,
   rulesOf,
 } from './commission-store.ts';
@@ -68,8 +69,10 @@ export class BillingCommissionService {
       );
       const today = todayIn(COMMISSION_ZONE, this.clock);
       const rules = await rulesOf(tx, [body.memberId]);
-      const from = rules.length === 0 ? doctor.joinedAt : `${today.slice(0, 7)}-01`;
-      if (body.effectiveFrom < from) throw invalid('body.effectiveFrom', 'before_month_start');
+      // An approved month keeps the rules it was approved with; the ones after it may be corrected.
+      if (body.effectiveFrom < (await earliestRuleDay(tx, doctor))) {
+        throw invalid('body.effectiveFrom', 'before_month_start');
+      }
       if (rules.some((r) => r.effectiveFrom === body.effectiveFrom)) {
         throw invalid('body.effectiveFrom', 'rule_date_taken');
       }

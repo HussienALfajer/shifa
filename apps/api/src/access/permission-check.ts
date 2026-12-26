@@ -97,6 +97,17 @@ export class PermissionCheck {
   }
 
   /**
+   * Whether `principal` holds `key` anywhere in its active clinic: clinic-wide or in a branch one of
+   * its roles names, whatever its active branch (A-12: a clinic's export belongs to no branch).
+   */
+  holdsSomewhere(principal: Principal, key: PermissionKey): boolean {
+    return (
+      this.holds(principal, key) ||
+      principal.roles.some((r) => r.branchId !== null && this.holdsIn(principal, key, r.branchId))
+    );
+  }
+
+  /**
    * Whether a sensitive `key` that `principal` holds in `branchId` comes only from the doctor
    * role's default there (no other role grants it, no member switch turned it on): A-04-04's
    * overbook of a doctor's own calendar.

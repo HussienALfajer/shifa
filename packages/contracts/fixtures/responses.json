@@ -6591,6 +6591,8 @@
                 "at": "2026-01-04T08:00:00.000Z"
               }
             ],
+            "approvedThrough": "2026-11",
+            "earliestFrom": "2026-12-01",
             "collectedSinceJoin": []
           },
           {
@@ -6601,6 +6603,8 @@
             "joinedAt": "2026-12-01",
             "current": null,
             "history": [],
+            "approvedThrough": null,
+            "earliestFrom": "2026-12-01",
             "collectedSinceJoin": [
               {
                 "currency": "SYP",

@@ -2,9 +2,9 @@
 // `ruleDenied`; A-06-01 gaps 59–62): `GET /billing/commission-rules` lists every member holding a
 // doctor role with the day they joined, the rule in force, the history and, for a doctor with no
 // rule, what was collected on their lines since they joined net of refunds; `POST` adds a rule
-// (append-only, one per member and date): `pct_range`, `lab_pct_range`, `before_month_start` (a
-// first rule from `joinedAt`), `not_a_doctor`, `rule_date_taken`; audited; denied without
-// `billing.setup.manage`.
+// (append-only, one per member and date): `pct_range`, `lab_pct_range`, `before_month_start` (before
+// `joinedAt` or inside a month whose statement is approved, OD-318), `not_a_doctor`,
+// `rule_date_taken`; audited; denied without `billing.setup.manage`.
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -12,6 +12,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // the queue tests' moving zone (which is already tomorrow after about 18:00 UTC).
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIME_ZONE }).format(new Date());
 
+import {
+  approve,
+  joinedIn,
+  LAST,
+  PREV,
+  statement,
+  statementOf,
+  worked,
+} from '../reports/statements-support.ts';
 import {
   auditOf,
   creditError,
@@ -146,6 +155,53 @@ describe('POST /billing/commission-rules', () => {
       (r) => r.targetId === w.doctor.membershipId,
     );
     expect(rows).toHaveLength(2);
+  });
+
+  it('corrects a wrong first rule for the months not approved yet (OD-318)', async () => {
+    const d = await w.day.doctor();
+    await joinedIn(d, PREV);
+    await worked(w, '09:00', {
+      doctor: d,
+      lines: [{ serviceId: w.services.implant }],
+      paid: [{ on: `${LAST}-05`, amount: '3000', currency: 'USD' }],
+    });
+    const rule = { memberId: d.membershipId, lab: 'off' };
+    // Entered from the middle of the month by mistake: what came before it has no share.
+    ruleBody(await ruleOf(w, { ...rule, pct: '40', effectiveFrom: `${LAST}-16` }));
+    expect((await statementOf(w, d, LAST)).share).toEqual(money('USD', '0'));
+    const right = await ruleOf(w, { ...rule, pct: '40', effectiveFrom: `${PREV}-01` });
+    expect(ruleBody(right).history.map((r) => r.effectiveFrom)).toEqual([
+      `${LAST}-16`,
+      `${PREV}-01`,
+    ]);
+    expect((await statementOf(w, d, LAST)).share).toEqual(money('USD', '1200'));
+    // The percentage too, from any later day of those months.
+    ruleBody(await ruleOf(w, { ...rule, pct: '30', effectiveFrom: `${LAST}-01` }));
+    expect((await statementOf(w, d, LAST)).share).toEqual(money('USD', '900'));
+    expect(await doctorOf(d.membershipId)).toMatchObject({
+      earliestFrom: `${PREV}-01`,
+      approvedThrough: null,
+    });
+    const early = await ruleOf(w, { ...rule, pct: '30', effectiveFrom: dayPlus(`${PREV}-01`, -1) });
+    expect([early.statusCode, creditReason(early)]).toEqual([400, 'before_month_start']);
+  });
+
+  it('takes no rule into an approved month, a first one neither (OD-318)', async () => {
+    const d = await w.day.doctor();
+    await joinedIn(d, PREV);
+    statement(await approve(w, d, PREV, '0', { acceptNoRule: true }));
+    const rule = { memberId: d.membershipId, pct: '40', lab: 'off' };
+    for (const effectiveFrom of [`${PREV}-01`, dayPlus(`${LAST}-01`, -1)]) {
+      const res = await ruleOf(w, { ...rule, effectiveFrom });
+      expect([res.statusCode, creditReason(res)]).toEqual([400, 'before_month_start']);
+    }
+    expect(await doctorOf(d.membershipId)).toMatchObject({
+      history: [],
+      earliestFrom: `${LAST}-01`,
+      approvedThrough: PREV,
+    });
+    const first = ruleBody(await ruleOf(w, { ...rule, effectiveFrom: `${LAST}-01` }));
+    expect(first.current?.effectiveFrom).toBe(`${LAST}-01`);
   });
 
   it('checks the percentages and the member', async () => {

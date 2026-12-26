@@ -4,7 +4,9 @@
 // audit row) and «فتح فاتورة جديدة بنفس البنود» on by default; the invoice is voided with the
 // version it was read at, and the new draft opens in the drawer. With payments (or a 409
 // `has_payments`) it asks to refund them or keep them as credit first, through the refund dialog,
-// then offers the void again on the invoice as it now is. Without `billing.void` it says who can.
+// then offers the void again on the invoice as it now is. A 409 `voided` reads the invoice again:
+// after a void whose answer was lost it goes on to the new draft like the answer would have;
+// otherwise it says that it is voided already. Without `billing.void` it says who can.
 // Online only: offline (A-06-13) the drawer already refuses every write.
 import {
   Button,
@@ -17,10 +19,11 @@ import {
   Textarea,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
 import { accountWrites, settleInvoices, type VoidReasonCode } from '../account-data.ts';
 import { type AccountProblem, AccountProblemNote, accountProblemOf } from '../account-problem.tsx';
+import { sendBilling } from '../errors.ts';
 import { staleInvoice } from '../invoice/use-editor.ts';
 import { amountText } from '../invoice/view.ts';
 import { type Invoice, invoiceKey } from '../invoice-data.ts';
@@ -65,6 +68,8 @@ export function VoidDialog({
   const [problem, setProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [refunding, setRefunding] = useState<RefundTo | null>(null);
+  /** A void was sent and no answer came: it may have been kept. */
+  const unanswered = useRef(false);
   const hasPaid = inv.totals.paid.minor !== '0' || problem?.kind === 'has_payments';
   const paid =
     problem?.kind === 'has_payments' && problem.amount !== null ? problem.amount : inv.totals.paid;
@@ -87,6 +92,14 @@ export function VoidDialog({
     );
   }
 
+  /** The invoice as the server has it now, or null when that cannot be read. */
+  const readAgain = async (): Promise<Invoice | null> => {
+    const read = await sendBilling(() =>
+      shell.api.GET('/billing/invoices/{id}', { params: { path: { id: inv.id } } }),
+    );
+    return read.ok ? read.data : null;
+  };
+
   const send = async () => {
     setBusy(true);
     const outcome = await accountWrites(shell.api).void(inv, {
@@ -94,7 +107,18 @@ export function VoidDialog({
       ...(note.trim() === '' ? {} : { note: note.trim() }),
       reopenWithLines: reopen,
     });
+    const failure = outcome.ok ? null : outcome.failure;
+    if (failure?.kind === 'offline') unanswered.current = true;
+    const already =
+      failure?.kind === 'refused' && failure.code === 'voided' ? await readAgain() : null;
     setBusy(false);
+    if (already !== null) {
+      settleInvoices(queryClient, tenantId, [already]);
+      if (unanswered.current) {
+        onVoided(already.voided?.replacedById ?? null);
+        return;
+      }
+    }
     if (outcome.ok) {
       const next = outcome.data.replacement;
       settleInvoices(

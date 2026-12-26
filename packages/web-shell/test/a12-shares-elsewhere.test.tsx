@@ -14,14 +14,17 @@ import { zReport } from './a06-print-support.ts';
 
 const i18n = createI18n();
 const text: BillingText = (key, values) => i18n.t(key, { ns: 'billing', ...values });
-const PAID = { currency: 'USD' as const, minor: '-4000' };
+/** A session's sum as the API sends it: what doctors were paid, less what a reversal gave back. */
+const PAID = { currency: 'USD' as const, minor: '4000' };
+const GIVEN_BACK = { ...PAID, minor: '-4000' };
+const BACK_LABEL = 'عكس دفعة حصة طبيب';
 
-const zRow = (doc: PrintDoc) => {
+const zRow = (doc: PrintDoc, label = 'حصة طبيب') => {
   const table = must(
     doc.lines.find((l) => l.kind === 'table'),
     'table',
   );
-  return table.rows.find((r) => r.cells[0] === 'حصة طبيب')?.cells;
+  return table.rows.find((r) => r.cells[0] === label)?.cells;
 };
 
 describe('a doctor’s payout from a drawer', () => {
@@ -36,10 +39,20 @@ describe('a doctor’s payout from a drawer', () => {
     ]);
   });
 
+  it('given back from an earlier drawer says so on its currency’s card', () => {
+    const cards = BLIND.map((c) =>
+      cardOf(text, c.currency === 'USD' ? { ...c, doctorPayouts: GIVEN_BACK } : c),
+    );
+    expect(cards.at(-1)?.rows.filter((r) => r.label.includes('حصة طبيب'))).toEqual([
+      { label: BACK_LABEL, value: '40.00' },
+    ]);
+  });
+
   it('is a movement of its own, and so is its reversal', () => {
+    // A movement is signed by the drawer: paid out is below zero.
     const move = { ...must(BLIND_MOVES[0], 'move'), kind: 'doctor_payout' as const };
-    const out = { ...move, currency: 'USD' as const, amount: PAID };
-    const back = { ...out, amount: { ...PAID, minor: '4000' } };
+    const out = { ...move, currency: 'USD' as const, amount: { ...PAID, minor: '-4000' } };
+    const back = { ...out, amount: PAID };
     expect([moveKind(text, out, new Map()), moveAmount(text, out)]).toEqual([
       'حصة طبيب',
       '40.00 دولار',
@@ -57,6 +70,23 @@ describe('a doctor’s payout from a drawer', () => {
       ),
     };
     expect(zRow(zDoc(text, paid))).toEqual(['حصة طبيب', '0.00', '40.00', '0.00']);
+    expect(zRow(zDoc(text, paid), BACK_LABEL)).toBeUndefined();
+  });
+
+  it('given back is a line of its own there, beside what was paid in another currency', () => {
+    const z = zReport();
+    const doc = zDoc(text, {
+      ...z,
+      perCurrency: z.perCurrency.map((c) => {
+        if (c.currency === 'USD') return { ...c, doctorPayouts: GIVEN_BACK };
+        if (c.currency === 'TRY') {
+          return { ...c, doctorPayouts: { currency: 'TRY' as const, minor: '90000' } };
+        }
+        return c;
+      }),
+    });
+    expect(zRow(doc)).toEqual(['حصة طبيب', '0.00', '0.00', '900.00']);
+    expect(zRow(doc, BACK_LABEL)).toEqual([BACK_LABEL, '0.00', '40.00', '0.00']);
   });
 });
 

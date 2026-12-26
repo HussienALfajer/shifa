@@ -10,13 +10,20 @@ import type { ExportJob, ExportPart } from './data.ts';
 import { forgetOthers, keptShare, type PartEnd, readPart } from './download.ts';
 import { PROGRAMS, sizeText, useExportText, whenText } from './text.ts';
 
-type Trouble = Exclude<PartEnd['kind'], 'whole' | 'stopped'>;
-const TROUBLE: Record<Trouble, { title?: ClinicExportKey; text: ClinicExportKey }> = {
+type Trouble = Exclude<PartEnd['kind'], 'whole' | 'stopped' | 'forbidden'> | 'clinical';
+interface Said {
+  title?: ClinicExportKey;
+  text: ClinicExportKey;
+}
+const TROUBLE: Record<Trouble, Said> = {
   cut: { title: 'cutTitle', text: 'cutText' },
   storage: { title: 'storageTitle', text: 'storageText' },
   gone: { text: 'partGone' },
+  clinical: { text: 'partClinical' },
   refused: { text: 'partRefused' },
 };
+/** In a suspended clinic «الفريق» does not open. */
+const CLINICAL_SUSPENDED: Said = { text: 'partClinicalSuspended' };
 
 const percent = (share: number) => String(Math.floor(share * 100));
 
@@ -57,9 +64,11 @@ function usePartDownload(owner: string, job: ExportJob, onChange: () => Promise<
       running.current = null;
       setNow(null);
       if (end.kind === 'whole') saveBlob(end.blob, part.name);
+      else if (end.kind === 'forbidden') setTrouble(job.clinical ? 'clinical' : 'refused');
       else if (end.kind !== 'stopped') setTrouble(end.kind);
-      // The first link to a part is written down («نُزّل»), and a part that is gone leaves the page.
-      if (end.kind === 'whole' || end.kind === 'gone' || part.downloadedAt === null)
+      // The first link to a part is written down («نُزّل»), a part that is gone leaves the page, and
+      // so does the page of whoever may export no more.
+      if (['whole', 'gone', 'forbidden'].includes(end.kind) || part.downloadedAt === null)
         await onChange();
     },
   };
@@ -89,17 +98,20 @@ export function PartList({
   owner,
   job,
   online,
+  exportOnly,
   onChange,
 }: {
   owner: string;
   job: ExportJob;
   online: boolean;
+  exportOnly: boolean;
   onChange: () => Promise<void>;
 }) {
   const text = useExportText();
   const { now, trouble, start, stop } = usePartDownload(owner, job, onChange);
   const may = job.allowed.includes('download');
-  const said = trouble === null ? null : TROUBLE[trouble];
+  const words = trouble === null ? null : TROUBLE[trouble];
+  const said = trouble === 'clinical' && exportOnly ? CLINICAL_SUSPENDED : words;
   const all = String(job.parts.length);
   return (
     <div className="flex flex-col gap-3">
