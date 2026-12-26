@@ -2976,7 +2976,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppOpensUsedText =>
-      'استُعمل الحساب على هاتف آخر. إن كان حسابك فأثبت رقمك من واتساب، وإن لم تكن أنت من استعمله فأخبر الاستقبال.';
+      'استُعمل الحساب على هاتف آخر، فلا يُفتح هنا بتأكيد الاستقبال لرقمك وحده قبل أربعة أسابيع. إن كان حسابك فأثبت رقمك من واتساب، أو أرِ الاستقبال هويتك. وإن أريتها في عيادة من قبل وتوقف الفتح، فأرها في عيادة أخرى.';
 
   @override
   String get patientAppOpensUsedTitle => 'توقف فتح الحساب';
@@ -3318,7 +3318,7 @@ class AppWordsAr extends AppWords {
 
   @override
   String get patientAppRecoverUsedText =>
-      'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.';
+      'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأرِ هويتك في عيادة أخرى، فالعيادة نفسها لا تنقله بها قبل أربعة أسابيع.';
 
   @override
   String get patientAppRecoverUsedTitle => 'توقف النقل';

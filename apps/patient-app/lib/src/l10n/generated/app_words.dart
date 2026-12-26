@@ -3903,7 +3903,7 @@ abstract class AppWords {
   /// patientApp.opensUsedText
   ///
   /// In ar, this message translates to:
-  /// **'استُعمل الحساب على هاتف آخر. إن كان حسابك فأثبت رقمك من واتساب، وإن لم تكن أنت من استعمله فأخبر الاستقبال.'**
+  /// **'استُعمل الحساب على هاتف آخر، فلا يُفتح هنا بتأكيد الاستقبال لرقمك وحده قبل أربعة أسابيع. إن كان حسابك فأثبت رقمك من واتساب، أو أرِ الاستقبال هويتك. وإن أريتها في عيادة من قبل وتوقف الفتح، فأرها في عيادة أخرى.'**
   String get patientAppOpensUsedText;
 
   /// patientApp.opensUsedTitle
@@ -4390,7 +4390,7 @@ abstract class AppWords {
   /// patientApp.recoverUsedText
   ///
   /// In ar, this message translates to:
-  /// **'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأخبر الاستقبال.'**
+  /// **'استُعمل حسابك القديم على هاتف آخر. إن لم تكن أنت من استعمله فأرِ هويتك في عيادة أخرى، فالعيادة نفسها لا تنقله بها قبل أربعة أسابيع.'**
   String get patientAppRecoverUsedText;
 
   /// patientApp.recoverUsedTitle

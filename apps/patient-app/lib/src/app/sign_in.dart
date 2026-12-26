@@ -133,6 +133,9 @@ class SignIn extends Notifier<SignInState> {
   /// When the server last said that the account does not open yet.
   DateTime? _askedAt;
 
+  /// Whether a paper is shown after a wait that was refused.
+  bool _refused = false;
+
   AccountRepository get _repository => ref.read(accountRepositoryProvider);
   DateTime get _now => ref.read(nowProvider)();
   PatientStore? get _store => ref.read(appGateProvider).store;
@@ -380,6 +383,8 @@ class SignIn extends Notifier<SignInState> {
     switch (answer.stage) {
       case SignInStage.waiting:
         await _opening(answer.opensAt);
+      case SignInStage.stopped when answer.identity != null:
+        state = state.at(SignInStep.identity, identity: answer.identity);
       case SignInStage.stopped:
         await _notOpening(IdentityCheck.stopped);
       case null when state.step == SignInStep.opening:
@@ -469,9 +474,11 @@ class SignIn extends Notifier<SignInState> {
   void askNewNumber() => state = state.at(SignInStep.newNumber);
 
   /// Back to where the holder is asked for.
-  void backToHolder() => state = state.at(
-    state.attemptsLeft == 0 ? SignInStep.reception : SignInStep.birthYear,
-  );
+  void backToHolder() => state = _refused && state.step == SignInStep.identity
+      ? state.at(SignInStep.opening, identity: IdentityCheck.stopped)
+      : state.at(
+          state.attemptsLeft == 0 ? SignInStep.reception : SignInStep.birthYear,
+        );
 
   /// Starts an empty account on this number.
   Future<void> beginAnew() async {
@@ -486,6 +493,9 @@ class SignIn extends Notifier<SignInState> {
 
   /// A code reception answers from an identity paper.
   Future<void> toIdentity() async {
+    if (state.step != SignInStep.identity) {
+      _refused = state.step == SignInStep.opening;
+    }
     try {
       final counter = await _repository.claimIdentity(state.code!.id);
       if (!ref.mounted) return;

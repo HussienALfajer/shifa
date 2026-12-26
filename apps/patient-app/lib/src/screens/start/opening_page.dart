@@ -28,6 +28,7 @@ class OpeningPage extends ConsumerWidget {
     required this.check,
     required this.said,
     required this.onAgain,
+    this.onPaper,
     this.fallback = Routes.home,
     this.onBack,
     super.key,
@@ -44,6 +45,10 @@ class OpeningPage extends ConsumerWidget {
 
   /// Starts over.
   final VoidCallback onAgain;
+
+  /// Shows reception a paper, once it was stopped; null where there is no
+  /// such way.
+  final VoidCallback? onPaper;
 
   /// The screen before, when there is none.
   final String fallback;
@@ -62,6 +67,8 @@ class OpeningPage extends ConsumerWidget {
       foot: [
         if (check != IdentityCheck.waiting)
           MainButton(words.patientAppRetry, onAgain),
+        if (check == IdentityCheck.stopped && onPaper != null)
+          MainButton.light(words.patientAppShowReceptionCode, onPaper),
       ],
       children: [
         switch (check) {

@@ -151,6 +151,43 @@ void main() {
       expect(find.text('أعطني الرمز'), findsOneWidget);
     });
 
+    testWidgets('an identity paper goes on after a refusal', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      void stopped({String? identity}) => app.api.answers[readPath] = (
+        200,
+        signInRead(state: 'verified', next: 'stopped', identity: identity),
+      );
+      stopped();
+      app.disk.clock.advanceBy(const Duration(minutes: 1));
+      await poll(tester);
+      expect(find.textContaining('قبل أربعة أسابيع'), findsOneWidget);
+
+      stopped(identity: 'waiting');
+      await press(tester, 'أظهر رمز الاستقبال');
+      await poll(tester);
+      expect(find.text('أرِ الاستقبال هويتك وهذا الرمز'), findsOneWidget);
+      // Back is to what was said, not to a birth year.
+      await tester.tap(find.bySemanticsLabel('رجوع'));
+      await tester.pumpAndSettle();
+      expect(find.text('توقف فتح الحساب'), findsOneWidget);
+      await press(tester, 'أظهر رمز الاستقبال');
+      stopped(identity: 'expired');
+      await poll(tester);
+      expect(find.text('رمز جديد'), findsOneWidget);
+      app.api.answers[readPath] = (
+        200,
+        signInRead(
+          state: 'verified',
+          next: 'waiting',
+          opensAt: '2026-12-16T08:00:00.000Z',
+        ),
+      );
+      await poll(tester);
+      expect(find.textContaining('يُفتح الحساب هنا'), findsOneWidget);
+    });
+
     testWidgets('a day that passed unused says so', (tester) async {
       final app = atReception();
       await app.pump(tester, at: Routes.startPrivacy);

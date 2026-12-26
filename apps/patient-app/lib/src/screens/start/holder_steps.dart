@@ -164,12 +164,17 @@ class _IdentityStepState extends ConsumerState<IdentityStep> with Pressing {
 
 /// «يُفتح الحساب هنا غدًا»: reception alone confirmed a number that has an
 /// account.
-class OpeningStep extends ConsumerWidget {
+class OpeningStep extends ConsumerStatefulWidget {
   /// While a day passes.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OpeningStep> createState() => _OpeningStepState();
+}
+
+class _OpeningStepState extends ConsumerState<OpeningStep> with Pressing {
+  @override
+  Widget build(BuildContext context) {
     final words = context.words;
     final signIn = ref.read(signInProvider.notifier);
     final state = ref.watch(signInProvider);
@@ -187,6 +192,7 @@ class OpeningStep extends ConsumerWidget {
       ),
       onBack: signIn.anotherPhone,
       onAgain: signIn.anotherPhone,
+      onPaper: busy ? null : () => press(signIn.toIdentity),
     );
   }
 }
