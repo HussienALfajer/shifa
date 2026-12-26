@@ -61,24 +61,29 @@ const NONE: Found = { count: 0, oldest: null };
 
 type Item = (tx: Tx, r: Reader, lists: Lists) => Promise<Found>;
 
-/** The nearest to come; when none is, the last one missed (as each branch's list begins). */
-export function nearestOf(dates: readonly Date[], now: Date): Date | null {
-  const times = dates.map((d) => d.getTime());
-  const ahead = times.filter((t) => t > now.getTime());
+/**
+ * The nearest to come; when none is, the last one missed (as each branch's list begins). `past` is
+ * the list's own word: a number in a shift that has begun is still to come.
+ */
+export function nearestOf(entries: readonly { at: Date; past: boolean }[]): Date | null {
+  const times = (past: boolean) =>
+    entries.filter((e) => e.past === past).map((e) => e.at.getTime());
+  const ahead = times(false);
   if (ahead.length > 0) return new Date(Math.min(...ahead));
-  return times.length === 0 ? null : new Date(Math.max(...times));
+  const missed = times(true);
+  return missed.length === 0 ? null : new Date(Math.max(...missed));
 }
 
 const moving =
   (places: (r: Reader) => Place[]): Item =>
   async (tx, r, lists) => {
-    const dates: Date[] = [];
+    const dates: { at: Date; past: boolean }[] = [];
     const found = await over(places(r), async ({ id }) => {
       const entries = await lists.moving.entriesIn(tx, r.who, id);
-      dates.push(...entries.map((e) => e.row.startsAt));
+      dates.push(...entries.map((e) => ({ at: e.row.startsAt, past: e.past })));
       return { count: entries.length, oldest: null };
     });
-    return { ...found, oldest: nearestOf(dates, r.now) };
+    return { ...found, oldest: nearestOf(dates) };
   };
 
 const movers = (r: Reader) =>

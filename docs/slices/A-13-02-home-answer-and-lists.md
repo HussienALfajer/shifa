@@ -40,3 +40,4 @@ The tests were written before the code and never run then. Corrected on the firs
 - Demo clinic (`pnpm app:up`): `GET /home` answered 200 for owner, doctor, reception and accountant in 98 to 273 ms, each with something waiting.
 - A year of 45,000 visits (`year-speed.test.ts`): `GET /home` 0.8 s with no statement approved, its worst case.
 - Reviews of `6cf2cd60`: security, one low (no limit per member), fixed; correctness, nothing blocking, all fixed except what `docs/backlog/from-A-13-02.md` keeps.
+- Second look at the fixes, `df8c1979`: security, nothing; correctness, one (a number in a shift that has begun was dated as missed), fixed after it with its test.
