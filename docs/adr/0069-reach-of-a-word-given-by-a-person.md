@@ -55,7 +55,7 @@ The audit of Phase A found two places where a person's word stands for a proof a
 − A session opened by a member's word counts as a use, so it can refuse a return by a paper.
 − Two charts of different people joined by mistake lose the account's link when one was made online; it is linked again at reception.
 − The super admin has to trust that the caller is the person; the text on the page asks for a check first.
-− Nullable columns alone, on `patient_sign_in`, `phone_proof`, `patient_session`, `patient_account`, `patient_account_proof` and `online_booking`.
+− New columns alone, nullable or with an empty default, on `patient_sign_in`, `phone_proof`, `patient_session`, `patient_account`, `patient_account_proof` and `online_booking`.
 − Rows from before are not bounded: a session opened by a member's word before this change keeps its reach until it ends. Nothing is in production, so there is none; a deployment with such sessions would end them once.
 
 ## Alternatives considered
