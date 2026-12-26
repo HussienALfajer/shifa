@@ -3,7 +3,6 @@
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
 - **medium** · Idle messages between tabs name no session: a stale tab of an ended session takes the next person's limits, keeps its patient data on screen and may later sign them out. Put `sessionId` in `IdleMessage` and ignore others. · **now** · A-01-07
-- **medium** · The clinic's audit row `member.phone_changed` stores `linkPurpose`, which tells whether that phone already has a Shifa account, and the clinic export now hands it out. Drop the field in `member-corrections.ts`. · **now** · A-01-12
 - **low** · When `GET /clinic/places` fails, the branch dialog's city and area lists are empty and say nothing was found, with no error or retry (`place-fields.tsx`). · **now** · A-02-10
 - **medium** · An idle refresh of `GET /auth/session` running beside a TOTP enrolment or password change can sign the person out or clear the page, and the recovery codes shown once are lost. Hold refreshes while a rotating request is in flight. · When the idle hook or the My account security dialogs are next touched · A-01-10
 - **medium** · Lapsed staff sessions stay in `session` with no audit row for their end, and `auth_throttle` keeps a row per phone or IP ever tried. Add a sweep. · Within the first months of real use, or when the identity module is next touched · A-01-02

@@ -97,7 +97,8 @@ describe('a pending member’s phone (OD-103)', () => {
     expect(detail.json()).toMatchObject({ phone, linkExpiresAt: link.expiresAt });
 
     const rows = await rowsOf(waiting.membershipId, 'member.phone_changed');
-    expect(rows.map((r) => r.data)).toEqual([{ linkPurpose: 'member_setup' }]);
+    // The same row for a phone with an account (below): the clinic, and its export, cannot tell.
+    expect(rows.map((r) => r.data)).toEqual([{}]);
     const text = JSON.stringify(await tenantAuditRows(clinic.clinicId));
     expect(text).not.toContain(phone);
     expect(text).not.toContain(phone.slice(4));
@@ -117,7 +118,7 @@ describe('a pending member’s phone (OD-103)', () => {
     const accepted = await post(world.app, '/invitations/accept', { token }, cookie);
     expect(accepted.statusCode, accepted.body).toBe(204);
     const rows = await rowsOf(waiting.membershipId, 'member.phone_changed');
-    expect(rows.map((r) => r.data)).toEqual([{ linkPurpose: 'invitation' }]);
+    expect(rows.map((r) => r.data)).toEqual([{}]);
   });
 
   it('the same phone again: a new link, the earlier one stops', async () => {
