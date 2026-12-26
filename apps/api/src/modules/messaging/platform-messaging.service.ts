@@ -149,19 +149,21 @@ export class PlatformMessagingAdmin {
           status: 'scanning',
           statusAt: now,
           scanStartedAt: now,
-          removalOwed: false,
+          // Until the start has removed any earlier session, that one's events are not ours.
+          removalOwed: true,
           updatedAt: now,
         })
         .where(eq(platformWhatsapp.id, row.id));
     });
-    if (!(await gateway.startFresh('platform', PLATFORM_SESSION))) {
-      await this.number.change((row) =>
-        row.status === 'scanning'
-          ? { status: 'not_linked', statusAt: this.clock.now(), removalOwed: true }
-          : null,
-      );
-      throw new ApiError(503, 'gateway_down');
-    }
+    const fresh = await gateway.startFresh('platform', PLATFORM_SESSION);
+    await this.number.change((row) => {
+      if (row.status !== 'scanning' || row.statusAt.getTime() !== now.getTime()) return null;
+      const statusAt = this.clock.now();
+      return fresh
+        ? { statusAt, removalOwed: false }
+        : { status: 'not_linked', statusAt, removalOwed: true };
+    });
+    if (!fresh) throw new ApiError(503, 'gateway_down');
     return this.view(principal, requestId);
   }
 
