@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · Offline, a discount above 100 % or above the line's amount is accepted and gives a negative total; the sync then rejects the invoice and its payment. Check discountFits in priced() (billing/offline/invoice.ts). · **now** · A-06-13
 - **low** · On a slow line a second edit of an invoice's lines or discount before the first is saved meets a false «stale» warning: disable these controls while the editor is busy. · **now** · A-06-11a
 - **low** · «الصناديق» offers «مراجعة وموافقة» on the viewer's own drawer, which the server then refuses (403 own_session): hide it when the session's cashier is the viewer. · **now** · A-06-12
 - **medium** · No packages/db test proves that invoice_guard and invoice_line_guard refuse changes to an issued invoice's totals, currency, number or lines, and no test merges charts that hold invoices. · When invoice_guard or invoice_line_guard is next replaced by a migration · A-06-04b

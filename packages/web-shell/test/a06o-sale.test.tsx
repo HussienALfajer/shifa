@@ -31,7 +31,7 @@ import {
   SESSION_ID,
   until,
 } from './a06o-support.ts';
-import { click, flush, type } from './render.tsx';
+import { click, field, flush, type } from './render.tsx';
 
 const printed: string[] = [];
 const restore: (() => void)[] = [];
@@ -186,6 +186,20 @@ describe('an offline sale', () => {
       receive: TRY_RATE.receive,
       give: TRY_RATE.give,
     });
+  });
+
+  it('refuses a discount above the invoice, says so, and keeps the draft as it was', async () => {
+    await offlineHome();
+    await openNewInvoice();
+    await click(buttonNamed(drawer(), 'إضافة خصم'));
+    await type(field(drawer(), 'الخصم'), '1600');
+    await click(buttonNamed(drawer(), 'تطبيق'));
+    await flush(50);
+    expect(drawer().querySelector('[data-kind="failed"]')).not.toBeNull();
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    const [issue] = await queued();
+    expect(issue?.payload).not.toHaveProperty('discount');
   });
 
   it('takes the payment at the last synced rates and prints «إيصال مؤقت 7» «دون اتصال»', async () => {

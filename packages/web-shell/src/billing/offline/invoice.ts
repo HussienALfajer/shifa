@@ -11,6 +11,7 @@ import {
   baseTotalOf,
   type Currency,
   type Discount,
+  discountFits,
   discountShare,
   equivalentsOf,
   isCurrency,
@@ -146,6 +147,11 @@ export function draftFor(target: DraftTarget, local: LocalBilling): Invoice {
 const discountOf = (d: Schemas['DiscountInput'] | null | undefined): Discount | null =>
   d ? { kind: d.kind, value: d.value } : null;
 
+/** A discount above 100 %, or above what it is taken off (the server's 400 `discount_value`). */
+export class DiscountError extends Error {
+  override name = 'DiscountError';
+}
+
 export interface DraftEdit {
   lines?: InvoiceLineInput[];
   discount?: Schemas['DiscountInput'] | null;
@@ -156,7 +162,8 @@ export interface DraftEdit {
 /**
  * The draft with its lines, discount or currency changed, priced as the server prices it. A line
  * already on the draft keeps its price (criterion 51); a new one takes today's stored price.
- * Throws `NoRateError` when a currency met has no rate as synced.
+ * Throws `NoRateError` when a currency met has no rate as synced, and `DiscountError` when a
+ * discount is more than what it is taken off: the server would refuse the invoice and its payment.
  */
 export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invoice {
   const currency = edit.currency ?? inv.currency;
@@ -171,6 +178,9 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
     const unit = held?.unitPrice ?? service?.price;
     if (!unit || !isCurrency(unit.currency)) continue;
     const discount = discountOf(input.discount);
+    if (discount && !discountFits(discount, BigInt(unit.minor) * BigInt(input.quantity))) {
+      throw new DiscountError();
+    }
     const a = lineAmounts(
       {
         unitCurrency: unit.currency,
@@ -202,8 +212,20 @@ export function priced(inv: Invoice, edit: DraftEdit, local: LocalBilling): Invo
       addedByMemberId: held?.addedByMemberId ?? null,
     });
   }
-  const discount =
-    edit.discount === undefined ? discountOf(inv.discount) : discountOf(edit.discount);
+  let discount = edit.discount === undefined ? discountOf(inv.discount) : discountOf(edit.discount);
+  if (edit.discount === undefined && discount?.kind === 'amount' && currency !== inv.currency) {
+    // An amount held in the old currency follows the invoice to the new one, as on the server.
+    const held = {
+      unitCurrency: inv.currency,
+      unitPriceMinor: BigInt(discount.value),
+      quantity: 1,
+      discount: null,
+    };
+    const moved = lineAmounts(held, currency, base, rates).total;
+    discount = { kind: 'amount', value: moved.toString() };
+  }
+  const afterLines = amounts.reduce((sum, a) => sum + a.total, 0n);
+  if (discount && !discountFits(discount, afterLines)) throw new DiscountError();
   const totals = totalsOf(amounts, discount);
   const baseTotal = baseTotalOf(base, rates, currency, totals.total);
   const eq = equivalentsOf(
