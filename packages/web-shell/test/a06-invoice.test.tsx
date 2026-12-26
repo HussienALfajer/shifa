@@ -90,6 +90,38 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     expect(text()).toContain('فاتورة 2026-000184');
   });
 
+  it('takes one edit at a time: no second before the first is saved (a false «stale»)', async () => {
+    const api = invoiceApi();
+    const service = {
+      id: ID(54),
+      name: 'تصوير شعاعي',
+      code: null,
+      currency: 'USD',
+      price: { currency: 'USD', minor: '500' },
+      priceSource: 'branch',
+      appointmentTypeIds: [],
+    };
+    api.answers['/api/billing/services/frequent'] = () => json(200, { items: [service] });
+    const wait = Promise.withResolvers<undefined>();
+    api.answers[`/api/billing/invoices/${DRAFT_ID}`] = async (body) => {
+      if (body === undefined) return json(200, draft());
+      await wait.promise;
+      return json(200, draft({ version: 4 }));
+    };
+    await openFromDueList(api, null);
+    const chip = () => buttonNamed(drawer(), 'تصوير شعاعي · 5.00 دولار');
+    await click(chip());
+    await click(chip());
+    expect(bodiesOf(api, `/billing/invoices/${DRAFT_ID}`)).toHaveLength(1);
+    expect(chip().disabled).toBe(true);
+    expect(buttonNamed(drawer(), 'خيارات السطر 1').disabled).toBe(true);
+    expect(buttonNamed(drawer(), 'تغيير العملة').disabled).toBe(true);
+    wait.resolve(undefined);
+    await flush(50);
+    expect(chip().disabled).toBe(false);
+    expect(drawer().querySelector('[data-kind="stale"]')).toBeNull();
+  });
+
   it('refuses to issue an empty draft', async () => {
     const api = invoiceApi();
     api.answers[`/api/billing/invoices/${DRAFT_ID}`] = () => json(200, draft({ lines: [] }));

@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · On a slow line a second edit of an invoice's lines or discount before the first is saved meets a false «stale» warning: disable these controls while the editor is busy. · **now** · A-06-11a
 - **medium** · No packages/db test proves that invoice_guard and invoice_line_guard refuse changes to an issued invoice's totals, currency, number or lines, and no test merges charts that hold invoices. · When invoice_guard or invoice_line_guard is next replaced by a migration · A-06-04b
 - **medium** · «إعادة العدّ» requires a note from the approver, then throws it away: recount() ignores its body, so the cashier never sees why the count came back. Add a sent_back_note. · With the OD-199 change (a count after a send-back) · A-06-05
 - **medium** · owner question · The queue card has no «فاتورة» button and visits that ended leave the board, so reception opens an invoice from the appointment or the chart only (OD-219: draw it, approve it, build it). · When the queue card is next drawn, or a pilot clinic asks · A-06-11a

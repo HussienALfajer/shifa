@@ -50,6 +50,8 @@ export function InvoiceLines({
 }) {
   const text = useBillingText();
   const [edit, setEdit] = useState<Edit>(null);
+  // A second edit before the first is saved would carry its old version: a false «stale».
+  const busy = editor.busy !== null;
   const lines = linesInput(inv);
   const add = (serviceId: string, source: 'price_list' | 'frequent') => {
     void editor.save({ lines: [...lines, { serviceId, quantity: 1, source }] });
@@ -132,6 +134,7 @@ export function InvoiceLines({
                       variant="ghost"
                       icon="dots"
                       size="sm"
+                      disabled={busy}
                       aria-label={text('invLineMenu', { n: i + 1 })}
                     />
                     <MenuContent title={line.name} closeLabel={text('invClose')}>
@@ -154,6 +157,7 @@ export function InvoiceLines({
               {edit?.lineId === line.id && edit.kind === 'discount' && (
                 <LineDiscount
                   line={line}
+                  busy={busy}
                   onApply={(discount) => {
                     setEdit(null);
                     replace(line.id, { discount: discount ?? null });
@@ -167,6 +171,7 @@ export function InvoiceLines({
                 <LabCost
                   inv={inv}
                   line={line}
+                  busy={busy}
                   onApply={(amount) => {
                     setEdit(null);
                     if (inv.state === 'draft') replace(line.id, { labCost: amount });
@@ -187,6 +192,7 @@ export function InvoiceLines({
             label={text('invAddService')}
             placeholder={text('invAddServiceHint')}
             emptyMessage={text('invAddServiceNone')}
+            disabled={busy}
             value={null}
             items={services.map((s) => ({
               value: s.id,
@@ -215,6 +221,7 @@ export function InvoiceLines({
                     key={s.id}
                     variant="secondary"
                     size="sm"
+                    disabled={busy}
                     onClick={() => {
                       add(s.id, 'frequent');
                     }}
@@ -233,10 +240,12 @@ export function InvoiceLines({
 
 function LineDiscount({
   line,
+  busy,
   onApply,
   onCancel,
 }: {
   line: InvoiceLine;
+  busy: boolean;
   onApply: (discount: InvoiceLineInput['discount']) => void;
   onCancel: () => void;
 }) {
@@ -270,7 +279,7 @@ function LineDiscount({
       <Button
         variant="secondary"
         size="sm"
-        disabled={minor === null && pct === null}
+        disabled={busy || (minor === null && pct === null)}
         onClick={() => {
           onApply(
             minor !== null
@@ -287,6 +296,7 @@ function LineDiscount({
         <Button
           variant="ghost"
           size="sm"
+          disabled={busy}
           onClick={() => {
             onApply(null);
           }}
@@ -304,11 +314,13 @@ function LineDiscount({
 function LabCost({
   inv,
   line,
+  busy,
   onApply,
   onCancel,
 }: {
   inv: Invoice;
   line: InvoiceLine;
+  busy: boolean;
   onApply: (amount: string | null) => void;
   onCancel: () => void;
 }) {
@@ -329,7 +341,7 @@ function LabCost({
       <Button
         variant="secondary"
         size="sm"
-        disabled={minor === null}
+        disabled={busy || minor === null}
         onClick={() => {
           onApply(minor === null ? null : minor.toString());
         }}
@@ -340,6 +352,7 @@ function LabCost({
         <Button
           variant="ghost"
           size="sm"
+          disabled={busy}
           onClick={() => {
             onApply(null);
           }}

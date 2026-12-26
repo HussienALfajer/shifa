@@ -78,6 +78,8 @@ export function CurrencyAndDiscount({
         : null;
   const over = typedPct !== null && dec(typedPct).greaterThan(dec(limitPct));
   const refused = editor.problem?.kind === 'aboveLimit';
+  // As in `lines.tsx`: one edit at a time, or the second meets a false «stale».
+  const busy = editor.busy !== null;
   const lockText = lockWords(inv, editable);
 
   const apply = () => {
@@ -106,7 +108,7 @@ export function CurrencyAndDiscount({
               if (isCurrency(c)) void editor.currency(c);
             }}
           >
-            <MenuTrigger variant="ghost" size="sm">
+            <MenuTrigger variant="ghost" size="sm" disabled={busy}>
               {text('invChangeCurrency')}
             </MenuTrigger>
             <MenuContent title={text('invChangeCurrency')} closeLabel={text('invClose')}>
@@ -196,7 +198,7 @@ export function CurrencyAndDiscount({
             <Button
               variant="secondary"
               size="sm"
-              disabled={typedPct === null || (over && aboveLimit && reason === null)}
+              disabled={busy || typedPct === null || (over && aboveLimit && reason === null)}
               onClick={apply}
             >
               {text('invApply')}
@@ -205,6 +207,7 @@ export function CurrencyAndDiscount({
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={busy}
                 onClick={() => {
                   setValue(null);
                   void editor.save({ discount: null, reasonCode: null });
