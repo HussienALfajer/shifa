@@ -198,7 +198,7 @@ class Booking extends Notifier<BookingState> {
   }
 
   /// Before anything new begins: whether what was sent without an answer was
-  /// booked after all, which is then the end of the booking. Throws while
+  /// booked after all and stands, which then ends the booking. Throws while
   /// nobody can say. True too when there is nobody left to go on.
   Future<bool> _stands() async {
     final sent = _sent;
@@ -249,7 +249,9 @@ class Booking extends Notifier<BookingState> {
     } on Object {
       if (gone()) return;
       _over = hold;
-      state = state.but(
+      // As it was sent, whatever was chosen since: the review, the person and
+      // the time that are tried again belong together.
+      state = (_sent.as ?? state).but(
         step: BookStep.review,
         stop: const FailedStop(unknown: true),
         free: true,
@@ -364,7 +366,12 @@ class Booking extends Notifier<BookingState> {
         shareHealth: share,
       );
       if (!ref.mounted || !identical(_sent, sent)) return;
-      await _done(now, booked);
+      if (booked.stands) return await _done(now, booked);
+      // The answer of an earlier try, called off or declined since: its id
+      // and its hold are used.
+      sent.renew();
+      state = state.but(step: from);
+      await over();
     } on Object catch (thrown) {
       // The screen that asked is gone by now, so all is told through the
       // state.

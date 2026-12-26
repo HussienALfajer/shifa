@@ -19,14 +19,18 @@ class SentBooking {
     as = null;
   }
 
-  /// The appointment when it was booked after all, null when it was not.
-  /// Throws while nobody can say. The id stays: should the first try still
-  /// arrive, the next one meets it.
+  /// The appointment when it was booked after all and still stands, null when
+  /// not. Throws while nobody can say. The id stays when nothing has it:
+  /// should the first try still arrive, the next one meets it. One that was
+  /// called off, declined or is over has used it.
   Future<Appointment?> find(AppointmentsRepository appointments) async {
     final sent = as;
     if (sent == null) return null;
     try {
-      return Appointment.fromJson(await appointments.one(id));
+      final booked = Appointment.fromJson(await appointments.one(id));
+      if (booked.stands) return booked;
+      if (identical(as, sent)) renew();
+      return null;
     } on RefusedError catch (error) {
       if (error.status != 404) rethrow;
       if (identical(as, sent)) as = null;
@@ -43,6 +47,7 @@ class SentBooking {
     required AppointmentsRepository appointments,
   }) async {
     final sent = as;
+    final tried = id;
     switch (error) {
       // Nothing was asked of the server: as before this try.
       case OfflineError(unsent: true) || TooOldError() || SessionError():
@@ -64,7 +69,7 @@ class SentBooking {
         // The id is somebody else's.
         if (taken) renew();
         // It may be busy with it still: asked for again before a new hold.
-        as = failed ? sent : null;
+        as = failed && id == tried ? sent : null;
         return (booked: null, known: true);
     }
   }

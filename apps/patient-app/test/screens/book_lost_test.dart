@@ -34,10 +34,10 @@ extension on TestApp {
 
   int get holds => asked(this, 'POST', holdsPath);
 
-  /// The clinic has what was sent last.
-  void stands() => api.answers[sentPath] = (
+  /// The clinic has what was sent last, in [state].
+  void stands({String state = 'confirmed'}) => api.answers[sentPath] = (
     200,
-    {'nearest': const <Json>[], ...appointment(id: sentIds.last)},
+    {'nearest': const <Json>[], ...appointment(id: sentIds.last, state: state)},
   );
 }
 
@@ -130,6 +130,26 @@ void main() {
     expect(find.text('احجز الوقت مجددًا'), findsOneWidget);
   });
 
+  testWidgets('is tried again as it was sent, not for another chosen since', (
+    tester,
+  ) async {
+    final app = await _lost(tester);
+    app.steps.back();
+    await TestApp.settleScreen(tester);
+    await press(tester, 'ريم');
+    expect(app.booking.personId, reem);
+    app.api.lost.add('GET ${app.sentPath}');
+    await _holdEnds(tester, app);
+    expect(find.text(_unknown), findsOneWidget);
+    app.api.lost.clear();
+    app.api.answers[holdsPath] = (201, hold(minutes: 11));
+    await press(tester, _again);
+    await press(tester, 'احجز الوقت مجددًا');
+    expect(find.text('سلمى خالد العمر'), findsOneWidget);
+    await press(tester, 'ثبّت الموعد');
+    expect(app.api.sent('POST', bookPath)['personId'], salma);
+  });
+
   testWidgets('is asked for before another time is held', (tester) async {
     final app = await _lost(tester);
     app.stands();
@@ -153,6 +173,50 @@ void main() {
     expect(app.booking.step, BookStep.done);
     expect(app.booking.booked!.id, app.sentIds.single);
     expect(app.holds, 1);
+  });
+
+  for (final state in ['cancelled', 'declined', 'unanswered', 'past']) {
+    testWidgets('that is $state by now does not end the next booking', (
+      tester,
+    ) async {
+      final app = await _lost(tester);
+      final first = app.sentIds.single;
+      app.stands(state: state);
+      await tester.runAsync(app.steps.leave);
+      goTo(tester, samerPage);
+      await TestApp.settleScreen(tester);
+      await tap(['24', '10:15'])(tester, app);
+      expect(app.booking.step, BookStep.type);
+      expect(app.booking.booked, isNull);
+      expect(app.holds, 2);
+      app.api.lost.clear();
+      await tap(['متابعة', 'سلمى', 'متابعة', 'ثبّت الموعد'])(tester, app);
+      expect(app.booking.step, BookStep.done);
+      expect(app.sentIds.last, isNot(first), reason: 'its id is used');
+    });
+  }
+
+  testWidgets('that waits for the clinic is found all the same', (
+    tester,
+  ) async {
+    final app = await _lost(tester);
+    app.stands(state: 'waiting_approval');
+    await _holdEnds(tester, app);
+    expect(app.booking.step, BookStep.done);
+    expect(find.text('ثبّت الموعد'), findsNothing);
+  });
+
+  testWidgets('that the clinic declined is not said to be booked by a retry', (
+    tester,
+  ) async {
+    final app = await _lost(tester);
+    app.api.lost.clear();
+    app.api.answers[bookPath] = (201, appointment(state: 'declined'));
+    app.api.answers['$holdsPath/$holdId'] = (200, hold(state: 'ended'));
+    await press(tester, _again);
+    expect(app.booking.step, BookStep.review);
+    expect(app.booking.booked, isNull);
+    expect(find.text('انتهى حجز الوقت'), findsOneWidget);
   });
 
   testWidgets('is asked for when the next try is refused', (tester) async {

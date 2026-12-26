@@ -413,6 +413,10 @@ class Appointment {
   /// Papers of its visit in «ملفي».
   final int papers;
 
+  /// Whether it is still to come: booked, or waiting for the clinic.
+  bool get stands =>
+      state == AppointmentState.booked || state == AppointmentState.waiting;
+
   /// Whether [act] is offered now.
   bool can(AppointmentAct act) => allowed.contains(act);
 }
