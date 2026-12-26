@@ -98,7 +98,10 @@ Doctor, settings, screens, TV, public page
 - A walk-in for a doctor with no shift now is refused (409 `no_shift_now`); an extra shift (A-04) is the way.
 - A walk-in in a slot shift holds no calendar time; it enters the queue by the rule (OD-174). A booked patient arriving after a walk-in with an earlier time goes behind it: the walk-in keeps the place its ticket showed (OD-175).
 - A cancelled appointment leaves the queue; its number is not reused (A-04 criterion 34).
-- An offline command synced after midnight applies to its day; a no-show already set by the system is undone by an offline arrival with a visible conflict line.
+- An offline command synced after midnight applies to its day, by the device's time corrected with the difference between its clock and the server's. A queue change more than 36 hours old is a readable conflict (`not_today`); a chart registered and money taken or given are accepted up to 7 days (recommended, waiting for the owner: the days a device keeps what it could not send), then refused and still shown with the patient, the cash and its day (audit SCH-02).
+- One malformed offline command is refused alone; the commands around it are applied (audit PAT-02).
+- A sync the next morning keeps its answers for review: they are not cleared with yesterday's rows, and refused money stays until it is reviewed (audit SCH-01).
+- A no-show already set by the system is undone by an offline arrival with a visible conflict line.
 - Two offline devices calling «التالي» for one doctor: applied in upload order; the second returns a conflict if its patient was already called.
 - Clock skew of a device: order comes from the server; device time is shown only in history.
 
