@@ -253,20 +253,15 @@ async function apply(tx: Tx, of: PatientAnswer, asked: Asked): Promise<After> {
 }
 
 async function confirm(tx: Tx, of: PatientAnswer, { row }: Asked): Promise<After> {
-  const [request] = await tx
+  const [waits] = await tx
     .select({ at: messageReply.at })
     .from(messageReply)
-    .where(
-      and(
-        eq(messageReply.appointmentId, row.id),
-        eq(messageReply.kind, 'cancel_request'),
-        isNull(messageReply.outcome),
-      ),
-    )
+    .where(and(eq(messageReply.appointmentId, row.id), isNull(messageReply.outcome)))
     .orderBy(desc(messageReply.at))
     .limit(1);
-  // Delivered after the newer «إلغاء»: the last word stands.
-  if (request && request.at > of.sentAt) return null;
+  // Delivered after a newer word that waits for a person, a cancellation or one we could not read:
+  // the last word stands.
+  if (waits && waits.at > of.sentAt) return null;
   const { tenantId, requestId, now } = of;
   await closeReplies(tx, {
     tenantId,

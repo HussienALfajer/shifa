@@ -110,16 +110,16 @@ describe('changing one’s mind again and again', () => {
 });
 
 // The API was away when they wrote, and hears it hours later (second sweep of the audit of phase A, M-2).
-describe('an «إلغاء» heard late', () => {
+describe('a word heard hours after it was written', () => {
   const now = () => w.clock.now().getTime();
 
   /** Delivered now, written at `at`. */
-  async function heard(p: Reminded, at: number, replyTo?: string) {
+  async function heard(p: Reminded, at: number, replyTo?: string, body = 'إلغاء') {
     const sent = await w.clinics.inbound(
       w.linked.session,
       {
         from: chatOf(p.phone),
-        body: 'إلغاء',
+        body,
         timestamp: Math.floor(at / 1000),
         ...(replyTo === undefined ? {} : { replyTo }),
       },
@@ -164,6 +164,18 @@ describe('an «إلغاء» heard late', () => {
         data: { channel: 'app', actor: 'patient' },
       });
   }
+
+  it('«تأكيد» confirms nothing over a newer answer that waits for a person', async () => {
+    const p = await one('13:00');
+    const written = now();
+    await later(w, HOUR);
+    await says(w, p.phone, 'لن أستطيع القدوم');
+    expect(await repliesOf(p.card.id)).toEqual([['unclear', null]]);
+    await later(w, HOUR);
+    await heard(p, written, undefined, 'تأكيد');
+    expect(await statusOf(p)).toBe('booked');
+    expect(await repliesOf(p.card.id)).toEqual([['unclear', null]]);
+  });
 
   it('asks a person to cancel, when nothing was decided since', async () => {
     const p = await one('13:00');

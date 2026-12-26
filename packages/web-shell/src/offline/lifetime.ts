@@ -178,6 +178,21 @@ export async function dropLeftStores(userId: string | null, at = Date.now()): Pr
   );
 }
 
+async function dropStore(
+  name: string,
+  at: number,
+  unseen?: (row: StoredResult) => boolean,
+): Promise<void> {
+  const db = (await openDB(name)) as unknown as OfflineDb;
+  let waits: boolean;
+  try {
+    waits = await trimToOutbox(db, at, unseen);
+  } finally {
+    db.close();
+  }
+  if (!waits) await deleteDB(name);
+}
+
 async function dropStores(
   goes: (name: string) => boolean,
   at: number,
@@ -186,13 +201,7 @@ async function dropStores(
   if (typeof indexedDB.databases !== 'function') return;
   for (const { name } of await indexedDB.databases()) {
     if (!name?.startsWith(STORE_PREFIX) || !goes(name)) continue;
-    const db = (await openDB(name)) as unknown as OfflineDb;
-    let waits: boolean;
-    try {
-      waits = await trimToOutbox(db, at, unseen);
-    } finally {
-      db.close();
-    }
-    if (!waits) await deleteDB(name);
+    // One that fails does not keep the others.
+    await dropStore(name, at, unseen).catch(() => undefined);
   }
 }

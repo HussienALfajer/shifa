@@ -118,7 +118,7 @@ test('(1) the owner is refused at 1 of 1 doctors; an override raises it; the doc
   // The super admin raises the doctors' limit on admin web.
   await admin.goto(`${urls().admin}/clinics/${clinic.id}`);
   await admin.getByRole('tab', { name: 'الاشتراك والحدود', exact: true }).click();
-  const doctors = admin.locator('[data-row]', { hasText: 'limits.practitioners' });
+  const doctors = admin.locator('[data-row="limits.practitioners"]');
   await doctors.getByRole('button', { name: 'تجاوز' }).click();
   const override = admin.getByRole('dialog', { name: 'تجاوز حد الأطباء' });
   await override.getByLabel('القيمة', { exact: true }).fill('2');

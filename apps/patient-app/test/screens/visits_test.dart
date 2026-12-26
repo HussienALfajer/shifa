@@ -169,17 +169,6 @@ void main() {
       expect(find.text('احجز موعدًا آخر'), findsOneWidget);
     });
 
-    testWidgets('past its limit stays, and says to call', (tester) async {
-      final app = visitsApp();
-      app.api.answers['POST $salmaPath/cancel'] = refused('too_late');
-      await app.pump(tester, at: Routes.appointment(salmaNext));
-      await cancelSalma(tester);
-      expect(find.text('لم يُلغَ الموعد'), findsOneWidget);
-      expect(find.text('اتصل بالعيادة'), findsOneWidget);
-      await press(tester, 'فهمت');
-      expect(find.text('لم يُلغَ الموعد'), findsNothing);
-    });
-
     testWidgets('without a connection waits, and goes when it is back', (
       tester,
     ) async {

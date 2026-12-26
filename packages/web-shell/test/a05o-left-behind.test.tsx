@@ -24,8 +24,8 @@ import {
 import { AID } from './a04-support.ts';
 import { E_BOOKED } from './a05-board-support.ts';
 import { applied, commandOf, KEY, OTHER_CLINIC, snapshot } from './a05o-support.ts';
-import { flush, renderShell } from './render.tsx';
-import { type FakeApi, fakeApi, SESSION } from './support.ts';
+import { button, click, field, flush, renderShell, type } from './render.tsx';
+import { type FakeApi, fakeApi, json, SESSION } from './support.ts';
 
 const COLLEAGUE: StoreKey = { ...KEY, userId: AID(77) };
 let unmount: (() => Promise<void>) | undefined;
@@ -118,6 +118,38 @@ describe('the day a closed browser left behind', () => {
     await left(KEY);
     await open(fakeApi({ ...SESSION, tenantId: KEY.tenantId, branchId: KEY.branchId }));
     expect(await names()).toEqual([storeName(KEY)]);
+  });
+
+  it('goes when somebody new sets up their account by a link, where no session is read', async () => {
+    await left(COLLEAGUE, 1);
+    const api = fakeApi(null);
+    const session = { ...SESSION, tenantId: KEY.tenantId, branchId: KEY.branchId };
+    api.answers['/api/auth/setup-link/view'] = () =>
+      json(200, {
+        clinicName: 'عيادة تجريبية',
+        personName: 'موظف جديد',
+        role: 'receptionist',
+        phoneMasked: '••• 123',
+        purpose: 'member_setup',
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      });
+    api.answers['/api/auth/setup-link/consume'] = () => {
+      api.session = session;
+      return json(200, session);
+    };
+    const shown = await renderShell('clinic', api, `/setup#${'a'.repeat(43)}`);
+    ({ unmount } = shown);
+    await flush(150);
+    expect(await names()).toHaveLength(1);
+    await type(field(shown.container, 'كلمة مرور جديدة'), 'كلمة-مرور-تجريبية-طويلة');
+    await type(field(shown.container, 'أعد كتابة كلمة المرور'), 'كلمة-مرور-تجريبية-طويلة');
+    await click(button(shown.container, 'حفظ والدخول'));
+    await flush(150);
+    // What the colleague had not sent waits for them, without the day around it.
+    expect(await names()).toEqual([storeName(COLLEAGUE)]);
+    const db = await openStore(COLLEAGUE);
+    expect(await readStored(db)).toBeNull();
+    db.close();
   });
 
   it('stays while the server does not answer: nobody said the session is over', async () => {

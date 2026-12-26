@@ -296,6 +296,17 @@ describe('a push that waited behind others (audit L-2)', () => {
     expect(textsTo(w, p.phone)).toHaveLength(1);
   });
 
+  it('leaves a phone alone that may hear of its own bookings only by now (ADR-0069)', async () => {
+    const p = await withApp();
+    await slotFor(w, p.id, 5, '11:00');
+    const [device] = accounts.get(p.id) ?? [];
+    if (!device) throw new Error('no device');
+    await held(() => Promise.resolve(accounts.set(p.id, [{ ...device, only: [] }])));
+    expect(pushesOf(p)).toHaveLength(0);
+    await w.drain();
+    expect(textsTo(w, p.phone)).toHaveLength(1);
+  });
+
   it('does not follow the next channel, once its own two minutes are over', async () => {
     const p = await withApp();
     await slotFor(w, p.id, 5, '11:30');

@@ -1,5 +1,5 @@
-// Appointments of a suspended clinic, before the app has read that it is one
-// (spec A-11a criterion 24): every change is refused, and the app says to call.
+// What only a phone call changes (spec A-11a criterion 24): past the limit, and
+// of a suspended clinic before the app has read that it is one.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/routes.dart';
 
@@ -10,6 +10,17 @@ import '../support/visit_steps.dart';
 
 void main() {
   setUpAll(loadShifaFonts);
+
+  testWidgets('cancelling past the limit says to call', (tester) async {
+    final app = visitsApp();
+    app.api.answers['POST $salmaPath/cancel'] = refused('too_late');
+    await app.pump(tester, at: Routes.appointment(salmaNext));
+    await cancelSalma(tester);
+    expect(find.text('لم يُلغَ الموعد'), findsOneWidget);
+    expect(find.text('اتصل بالعيادة'), findsOneWidget);
+    await press(tester, 'فهمت');
+    expect(find.text('لم يُلغَ الموعد'), findsNothing);
+  });
 
   testWidgets('cancelling says to call', (tester) async {
     final app = visitsApp();
