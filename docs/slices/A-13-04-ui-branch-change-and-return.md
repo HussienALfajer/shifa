@@ -22,7 +22,7 @@ Claude's, all reversible:
 - «ابقَ في …» stands first and is the main button, with the focus; the drawing has it last. `AlertDialog` puts the safe answer first everywhere.
 - The question's text says «ما غيّرته في «…» وأنت في …», because Arabic prefixes cannot be joined to a branch's name. The role is said as «دورك في هذا الفرع: …» for the same reason.
 - Whoever worked in one branch and is in «كل الفروع» after signing in again goes home: criterion 16 asks for the same branch.
-- On a phone the header names the branch, not the clinic, and the toast after a change of branch says «أنت الآن في فرع …»: both as `A13Branch` draws them.
+- On a phone the header names the branch, as `A13Branch` draws it, but the clinic to who works in several: every clinic has a «الفرع الرئيسي» (found by the second look). The toast after a change of branch says «أنت الآن في فرع …», as drawn.
 - A saved draft is said to be in «بانتظار التوقيع», its visit or the chart only to who writes notes in the new branch too; the others read «عد إلى ذلك الفرع للمتابعة», for the list does not open to them. The drawing has the first sentence alone.
 - The dialog keeps its warning mark, as every `AlertDialog`; the drawing has none.
 - Asked about also where there was no question at leaving: working hours, the queue's settings, the patient form. Short dialogs (a booking, a payment, a member, a branch) cannot be open while the header is pressed; a change from another tab closes them, as before.
@@ -39,5 +39,7 @@ Of d2f9edd0: `reviewer`, `security-reviewer`, `critic`. Nothing written or shown
 - with two tabs, the one that heard «ended» after the other's idle sign-out lost its page;
 - the notice outlived a change of clinic;
 - the pages without a leave question above; the notice's words; the phone header and the toast; a support-session test that proved nothing, and the table of pages tested by one key each.
+
+The second look (`security-reviewer`, 10023970) found the fixes sound, and the phone header above.
 
 Left: the dialog's look in dark mode (`docs/backlog/ui.md`); the notice's place above the title comes with the new home page (A-13-03).

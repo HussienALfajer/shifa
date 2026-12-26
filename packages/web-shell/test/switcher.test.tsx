@@ -354,7 +354,19 @@ describe('the header switcher', () => {
     expect(trigger()?.textContent.trim()).toBe(CLINIC_A);
   });
 
-  it('on a phone: the branch alone on the button (drawing A13Branch), the same rows in a bottom sheet', async () => {
+  it('on a phone: the branch alone on the button for who has one clinic (drawing A13Branch)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    await open(api([ownerClinic]));
+    await until(() => trigger() !== null);
+    expect(trigger()?.textContent.trim()).toBe('كل الفروع');
+  });
+
+  it('on a phone: the clinic alone on the button for who has several, the same rows in a bottom sheet', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('max-width'),
       media: query,
@@ -363,7 +375,7 @@ describe('the header switcher', () => {
     }));
     await open(api());
     await until(() => trigger() !== null);
-    expect(trigger()?.textContent.trim()).toBe('كل الفروع');
+    expect(trigger()?.textContent.trim()).toBe(CLINIC_A);
     const m = await openMenu();
     expect(m.getAttribute('data-presentation')).toBe('sheet');
     // The drawn title names the menu (owner, 2026-11-24: no heading inside a menu).

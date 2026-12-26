@@ -217,14 +217,15 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
         <span ref={button} className="contents">
           <MenuTrigger
             variant="ghost"
-            className="min-w-0"
+            className={phone ? 'min-w-0 px-2' : 'min-w-0'}
             size={phone ? 'sm' : 'md'}
             aria-label={text('switcherLabel', { place })}
             data-testid="clinic-switcher"
           >
-            {/* A phone has room for one name: the branch, which is what changes (drawing `A13Branch`). */}
+            {/* A phone has room for one name: the branch, which is what changes (drawing `A13Branch`), or the
+                clinic for who works in several: every clinic has a «الفرع الرئيسي». */}
             <span className="block truncate">
-              {phone && current !== '' ? current : phone ? here.name : label}
+              {phone && current !== '' && list.length === 1 ? current : phone ? here.name : label}
             </span>
           </MenuTrigger>
         </span>
