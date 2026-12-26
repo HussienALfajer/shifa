@@ -11,6 +11,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cancel, detail } from '../appointments/lifecycle-support.ts';
 import { visitOf } from '../billing/invoices-support.ts';
+import { setKey } from '../billing/payments-support.ts';
 import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
 import { chartInput } from '../patients/support.ts';
 import { activeMember, eventsOf, registerOf } from '../queue/support.ts';
@@ -40,6 +41,7 @@ beforeAll(async () => {
     const m = await activeMember(w.day.world, w.day.clinic, [
       { role: 'receptionist', branchId: null },
     ]);
+    await setKey(w, m, 'billing.refund', true);
     desks.push({ phone: m.phone, desk: await deskFor(w, m.cookie) });
   }
   for (const time of ['09:00', '09:10']) visits.push(await visitOf(w, time));
