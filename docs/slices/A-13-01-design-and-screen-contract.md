@@ -1,6 +1,6 @@
 # A-13-01 Design slice: the clinic's home page and the branch change
 
-Status: Done (#NN, 2026-12-26) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge · Branch: `claude/clinic-homepage-by-role-umppjl`
+Status: Done (#375, 2026-12-26) · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge · Branch: `claude/clinic-homepage-by-role-umppjl`
 Spec: [A-13](../specs/platform/A-13-clinic-home.md), section "Screens" (all of it) · Requirements: PLT-03, PLT-04, PLT-42, PLT-43, PLT-45, SCH-31, SCH-33 · Decisions: ADR-0047, ADR-0053, OD-326 to OD-329
 
 ## Goal
@@ -44,7 +44,7 @@ By Claude, each undone by an edit of the drawing: the waiting figure is alone on
 - `reviewer` on the contract against the code: 12 findings, all fixed in it (whose branch line shows what, the filters of «الأقساط», rates across branches, support sessions, where the background mark holds, the setup steps, dates per item).
 
 ## The owner's answer (2026-12-26)
-Everything approved: the drawings, the eleven gap answers and the three improvements; they are criteria 20–33 of the spec. Of the build he chose two slices instead of the three proposed: [A-13-02](A-13-02-home-answer-and-lists.md) (API), then [A-13-03](A-13-03-ui-home-and-branch-change.md) (all of the web, in two parts).
+Everything approved: the drawings, the eleven gap answers and the three improvements; they are criteria 20–33 of the spec. For the build the owner chose two slices instead of the three proposed: [A-13-02](A-13-02-home-answer-and-lists.md) (API), then [A-13-03](A-13-03-ui-home-and-branch-change.md) (all of the web, in two parts).
 
 ## Stopped at
 Done.
