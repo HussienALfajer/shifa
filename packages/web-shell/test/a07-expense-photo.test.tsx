@@ -89,8 +89,8 @@ describe('with the expense', () => {
     await flush(60);
     expect(bodiesOf(api, EXPENSES)).toEqual([
       {
-        commandId: expect.any(String),
-        deviceTime: expect.any(String),
+        commandId: expect.any(String) as string,
+        deviceTime: expect.any(String) as string,
         currency: 'SYP',
         amount: '150000',
         categoryId: STATIONERY,

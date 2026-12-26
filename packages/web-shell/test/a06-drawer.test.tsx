@@ -8,10 +8,11 @@ import { chooseOption } from './a04-book-support.tsx';
 import {
   awaiting,
   BLIND_MOVES,
-  CATEGORIES,
+  COMMAND,
   COUNTED,
   closed,
   DRAWER,
+  drawerApi,
   FULL_MOVES,
   mine,
   SESSION_ID,
@@ -25,7 +26,6 @@ import {
   buttonNamed,
   CASHIER,
   closePage,
-  context,
   DOCTOR,
   hasButton,
   must,
@@ -39,26 +39,10 @@ import { errorAnswer, json } from './support.ts';
 
 afterEach(closePage);
 
-function drawerApi(answer = mine(), role: 'receptionist' | 'owner' = 'receptionist') {
-  const api = billingApi(role);
-  api.answers['/api/billing/sessions/mine'] = () => json(200, answer);
-  api.answers['/api/billing/context'] = (_b, url) =>
-    json(
-      200,
-      context(url.searchParams.get('branchId') ?? SHAHBA, {
-        expenseCategories: CATEGORIES,
-        session: answer.session ? { id: answer.session.id, state: 'open' } : null,
-      }),
-    );
-  return api;
-}
-
 const cards = (root: ParentNode) => [
   ...root.querySelectorAll<HTMLElement>('[data-slot="drawer-card"]'),
 ];
 const dialog = () => one('[role="dialog"]');
-/** What every cash write carries, so a retry is the same write (audit BIL-3). */
-const COMMAND = { commandId: expect.any(String), deviceTime: expect.any(String) };
 const rows = (root: ParentNode) => [
   ...root.querySelectorAll<HTMLElement>('[data-slot="drawer-moves"] tbody tr'),
 ];
@@ -164,65 +148,6 @@ describe('open, blind before the count (OD-197)', () => {
     await flush(60);
     expect(bodiesOf(api, `/billing/sessions/${SESSION_ID}/expenses`)).toEqual([
       { ...COMMAND, currency: 'SYP', amount: '150000', categoryId: STATIONERY, note: 'ورق طابعة' },
-    ]);
-    expect(root.querySelector('[role="dialog"]')).toBeNull();
-  });
-
-  it('sends the same expense again after a lost answer, also from the dialog opened again', async () => {
-    const api = drawerApi();
-    let calls = 0;
-    api.answers[`/api/billing/sessions/${SESSION_ID}/expenses`] = () => {
-      calls += 1;
-      return calls < 3
-        ? new Response('', { status: 502 })
-        : json(201, { session: session(), movement: BLIND_MOVES[1] });
-    };
-    const root = await openPage(api, DRAWER);
-    await click(buttonNamed(root, 'مصروف'));
-    await type(field(dialog(), 'المبلغ'), '1500');
-    await chooseOption(dialog(), 'الفئة', 'قرطاسية');
-    await click(buttonNamed(dialog(), 'حفظ المصروف'));
-    await flush(60);
-    expect(one('[data-kind="offline"]').textContent).toContain('لن يُسجَّل مرتين');
-    expect(field(dialog(), 'المبلغ').disabled).toBe(true);
-    await click(buttonNamed(dialog(), 'إعادة المحاولة'));
-    await flush(60);
-    await click(buttonNamed(dialog(), 'إلغاء'));
-    await flush(60);
-    await click(buttonNamed(root, 'مصروف'));
-    expect(field(dialog(), 'المبلغ').value).toBe('1,500');
-    await click(buttonNamed(dialog(), 'إعادة المحاولة'));
-    await flush(60);
-    expect(root.querySelector('[role="dialog"]')).toBeNull();
-    const sent = bodiesOf(api, `/billing/sessions/${SESSION_ID}/expenses`);
-    expect(sent).toHaveLength(3);
-    expect(sent[1]).toEqual(sent[0]);
-    expect(sent[2]).toEqual(sent[0]);
-    // Answered: the next expense is another one.
-    await click(buttonNamed(root, 'مصروف'));
-    expect(field(dialog(), 'المبلغ').value).toBe('');
-  });
-
-  it('sends only the unanswered currencies of a safe deposit again, each as it was sent', async () => {
-    const api = drawerApi();
-    let calls = 0;
-    api.answers[`/api/billing/sessions/${SESSION_ID}/safe-deposits`] = () => {
-      calls += 1;
-      return calls === 2 ? new Response('', { status: 502 }) : json(201, session());
-    };
-    const root = await openPage(api, DRAWER);
-    await click(buttonNamed(root, 'إيداع في الخزنة'));
-    await type(field(dialog(), 'ليرة سورية جديدة'), '10000');
-    await type(field(dialog(), 'دولار أمريكي'), '200');
-    await click(buttonNamed(dialog(), 'حفظ الإيداع'));
-    await flush(60);
-    await click(buttonNamed(dialog(), 'إعادة المحاولة'));
-    await flush(60);
-    const sent = bodiesOf(api, `/billing/sessions/${SESSION_ID}/safe-deposits`);
-    expect(sent).toEqual([
-      { ...COMMAND, currency: 'SYP', amount: '1000000' },
-      { ...COMMAND, currency: 'USD', amount: '20000' },
-      sent[1],
     ]);
     expect(root.querySelector('[role="dialog"]')).toBeNull();
   });

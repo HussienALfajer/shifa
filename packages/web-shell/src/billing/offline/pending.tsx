@@ -3,7 +3,6 @@
 // connection, and each billing change waiting named as drawn («فاتورة مؤقتة 12: name»; the name is
 // the invoice the device showed with it, kept in the outbox entry's view).
 import type { OutboxEntry, StoredResult } from '../../offline/store.ts';
-import type { WireMoney } from '../format.ts';
 import { amountText } from '../invoice/view.ts';
 import type { BillingText } from '../text.ts';
 import { useBillingText } from '../text.ts';
@@ -30,10 +29,7 @@ export function refusedBilling(text: BillingText, s: StoredResult, again: boolea
   const shown = s.view.billing?.invoices[0] ?? null;
   const { tenders, refundLines } = s.command.payload;
   const sum = (lines: readonly { currency: string; amount: string }[]) =>
-    lines
-      .map((l) => ({ currency: l.currency, minor: l.amount }) as WireMoney)
-      .map((m) => amountText(text, m))
-      .join(' و');
+    lines.map((l) => amountText(text, { currency: l.currency, minor: l.amount })).join(' و');
   const moved =
     tenders && tenders.length > 0
       ? text('syncPaid', { amount: sum(tenders) })
