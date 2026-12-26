@@ -3,6 +3,7 @@
 // times, the queue occurrences, the rooms offered for the picked start, the overbook count, and
 // what each refusal of the save does to the form. Pure, so the twenty states are tested on data.
 import type {
+  AppointmentCard,
   AppointmentType,
   BookingDoctor,
   FreeTime,
@@ -76,6 +77,35 @@ export function slotsOf(
     });
   }
   return [...out.values()].sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/**
+ * The day for a booking being moved: in the queue shift it is in already it keeps its number and
+ * its place there (audit SCH-07), so that shift offers those and not the next ones.
+ */
+export function withOwnNumber(
+  day: FreeTimeDay | undefined,
+  moving: AppointmentCard | null,
+  doctorId: string | null,
+  zone: string,
+): FreeTimeDay | undefined {
+  const own = moving?.queue;
+  if (!day || !own || moving.doctor.memberId !== doctorId) return day;
+  const date = dayIn(moving.start, zone);
+  const shiftId = wallClock(own.shiftStart, zone);
+  return {
+    ...day,
+    queues: day.queues.map((q) =>
+      q.date === date && q.shiftId === shiftId
+        ? {
+            ...q,
+            nextNumber: own.number,
+            nextExpectedAt: own.expectedAt,
+            taken: Math.min(q.taken, q.capacity - 1),
+          }
+        : q,
+    ),
+  };
 }
 
 export const isFull = (q: QueueOccurrence) => q.taken >= q.capacity;
