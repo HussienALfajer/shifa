@@ -30,7 +30,14 @@ import {
   viewsFor,
   type Who,
 } from './session-access.ts';
-import { expectedIn, factsOf, money, sessionPastDay, zoneOf } from './sessions-store.ts';
+import {
+  afterCount,
+  expectedIn,
+  factsOf,
+  money,
+  sessionPastDay,
+  zoneOf,
+} from './sessions-store.ts';
 import { saveSession } from './sessions-writes.ts';
 import { billingValues, enabledByBranch } from './settings-store.ts';
 
@@ -128,13 +135,14 @@ export class BillingSessionDayService {
           : await tx
               .select({ currency: cashMovement.currency, total: sum(cashMovement.amountMinor) })
               .from(cashMovement)
+              .innerJoin(cashSession, eq(cashSession.id, cashMovement.sessionId))
               .where(
                 and(
                   inArray(
                     cashMovement.sessionId,
                     rows.map((r) => r.id),
                   ),
-                  eq(cashMovement.late, true),
+                  afterCount(),
                 ),
               )
               .groupBy(cashMovement.currency);

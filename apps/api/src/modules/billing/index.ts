@@ -49,6 +49,7 @@ export {
   UNIT_SERIES,
 } from './rate-series.ts';
 export { receiptNumber } from './receipts-store.ts';
+export { afterCount } from './sessions-store.ts';
 export { billingValues } from './settings-store.ts';
 export { type ShownPrice, shownPrices } from './shown-prices.ts';
 export { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';

@@ -65,6 +65,15 @@ export async function heldSession(
 const RECEIVE = { from: 'receive', to: 'receive' } as const;
 
 /**
+ * When a receipt and its movements are written: now, and a late one always after the count it came
+ * after, so a second count tells which rows were already in the drawer (audit BIL-9).
+ */
+export function writtenAt(session: SessionRow | null, late: boolean, now: Date): Date {
+  const counted = late ? (session?.countedAt ?? null) : null;
+  return counted !== null && counted >= now ? new Date(counted.getTime() + 1) : now;
+}
+
+/**
  * The device's result with the credit that is really there (audit BIL-4, BIL-5). It was worked out
  * with the credit the device asked for, which is what decided the change it gave; credit spent
  * elsewhere meanwhile, or too small for a minor unit of `currency`, only settles that much less,
