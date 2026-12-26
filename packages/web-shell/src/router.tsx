@@ -388,7 +388,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
     // A support tab whose cookie now answers as someone else's clinic session (a shared browser
     // profile): the support reading ended; it never carries on as that person (A-02-10 security
-    // review M1; the server-side refusal is in docs/backlog.md).
+    // review M1; the server-side refusal is in docs/release-blockers.md).
     if (
       app === 'clinic' &&
       previous?.kind === 'signed-in' &&

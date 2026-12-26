@@ -1,6 +1,6 @@
 # A-08-05 Medical reports and plan bundles
 
-Status: Done (2026-12-24) · Tier: T0 · Branch: `feat/A-08-05-reports-and-bundles` (a project thread uses its own)
+Status: Done (#320, 2026-12-24) · Tier: T0 · Branch: `feat/A-08-05-reports-and-bundles` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 17–22, 33, 45–48, 50, 35, 36 · Requirements: CLN-21, CLN-22, PLT-15, PLT-32, CLN-23 · Decisions: ADR-0009, OD-144, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).
@@ -61,7 +61,7 @@ Built (2026-12-24). No screen shows the new routes yet: A-08-07.
 - Isolation suite: passes with the three new tables; a doctor of another clinic gets 404 on every report and bundle route.
 - Paper: goldens of the three reports on one and two A4 pages. No screens in this slice.
 - Tests were written beside the code, not locked before it; no locked test was changed.
-- Reviewer findings fixed: a draft was reachable without «عرض الملاحظات»; a bundle's taper lost its second step; the open draft ignored the branch; half a surrogate pair answered 500; the read's audit row did not name the visit; the bundle list had no limit; the same advice was added twice; the other-clinic tests used an owner. Deferred to the [backlog](../backlog.md): two.
+- Reviewer findings fixed: a draft was reachable without «عرض الملاحظات»; a bundle's taper lost its second step; the open draft ignored the branch; half a surrogate pair answered 500; the read's audit row did not name the visit; the bundle list had no limit; the same advice was added twice; the other-clinic tests used an owner. Deferred to the [backlog](../backlog/README.md): two.
 
 ## Notes for the next session
 - A-08-07, reports: draw the live preview with `documentHtml` on `page` with `report.answers` changed as the doctor types; the fields, their order, lengths and which are required come from `@shifa/clinical-templates/report`, the same definitions the API checks. `missing[]` says what is still needed; a choice (one section at least) lists all of its fields.

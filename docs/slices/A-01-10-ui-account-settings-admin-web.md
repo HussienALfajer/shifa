@@ -1,6 +1,6 @@
 # A-01-10 UI batch 2: My account, automatic sign-out and admin-web clinics
 
-Status: Done 2026-11-25, accepted by the owner (checkpoint 1 approved 2026-11-24; checkpoint 2 merged #153; re-enrolment drawing approved 2026-11-24; checkpoint 3 merged #155; checkpoint 4 built 2026-11-24) · Tier: T1 · Branch: `feat/A-01-10-ui-account-settings-admin-web`
+Status: Done (#153, #155, #156, 2026-11-24; accepted 2026-11-25 by the owner) · Tier: T1 · Branch: `feat/A-01-10-ui-account-settings-admin-web`
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) screens "My account", "Clinic settings · automatic sign-out", "Clinics list", "Create clinic", "Clinic detail"; criteria 3, 4, 9, 10, 10a, 10b, 12a, 13 as seen by the user; verification rows "Flows" and "Screens" · Requirements: PLT-01, PLT-10, PLT-19, PLT-48 · Decisions: ADR-0040, ADR-0042, ADR-0046, OD-79, OD-80, OD-94
 
 After [A-01-07](A-01-07-ui-sign-in-screens.md) and [A-01-09](A-01-09-account-api-gaps.md) (merged). Split from the first A-01-07 plan in the 2026-11-24 re-plan.

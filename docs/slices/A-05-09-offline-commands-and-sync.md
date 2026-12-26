@@ -1,6 +1,6 @@
 # A-05-09 Offline commands: one endpoint, replay, remaps and conflicts
 
-Status: Planned (refined and approved by the owner 2026-12-04) · Tier: T0 (offline sync, patient data, audit, migration) · Branch: `feat/A-05-09-offline-commands-and-sync`
+Status: Done (#242, 2026-12-04; refined and approved by the owner 2026-12-04) · Tier: T0 (offline sync, patient data, audit, migration) · Branch: `feat/A-05-09-offline-commands-and-sync`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 22 (server side), 23–25, 27, 30 (offline batch), 41 and 42 (server side) · Requirements: SCH-31 to SCH-34 · Decisions: ADR-0031, ADR-0032, OD-170 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows "Sync", "After sync", the **offline command table**, "«مراجع بدون موعد» Offline"
 
 After [A-05-08](A-05-08-change-counter-and-offline-pull.md) (merged, #239); the server half of offline reception on the spike S1 command handler's model ([result](../spikes/s1-offline-sync.md)). The device half (IndexedDB, outbox, banner) is A-05-13 and «بعد المزامنة» is A-05-16. Refined (2026-12-04) against the code A-05-02 to A-05-08 built: one slice in **two parts, each ending at a green, committed checkpoint** (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the device binding, the stored results and the patient registration path with care.

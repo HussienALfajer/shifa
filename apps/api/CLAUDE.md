@@ -1,36 +1,23 @@
 # @shifa/api
 
-NestJS 12 on Fastify, one modular monolith (ADR-0003).
+NestJS 12 on Fastify, one modular monolith (ADR-0003). The rules for its code (access, tenant data, contracts, errors, logging) are in `.claude/rules/api.md`; a new route: `/add-endpoint`.
 
 ## Layout
-- `src/main.ts` boots.
-- `src/app.ts` adapter (body limit 1 MB, request timeout 30 s, `trustProxy` off, request ids, routing errors → envelope), global filter, hooks. Tests use the same `createAdapter()` + `configureApp()`.
-- `src/config/env.ts` Zod config (`.env.example`): `DATABASE_URL`, `API_*`, `LOG_LEVEL`, `OTEL_*`, `SENTRY_*`, `BOOKING_WEB_URL`; `whatsapp.ts`: `WHATSAPP_*`; `loadIdentityConfig()`: `DATABASE_URL_AUTH|PLATFORM`, `BETTER_AUTH_SECRET`, `AUTH_HMAC_KEY`, `CLINIC_WEB_URL`. Errors name keys.
-- `src/platform/` database module (`SHIFA_DB` token, pool closed at shutdown), logging, errors.
-- `src/modules/<context>/` others import only its `index.ts`. `src/platform/` and `src/access/` never import a module (lint `shifa/module-boundaries`; silencing it fails a test).
+- `src/main.ts` boots; `src/app.ts` holds the adapter (body limit 1 MB, timeout 30 s, `trustProxy` off), the global filter and hooks. Tests use the same `createAdapter()` and `configureApp()`.
+- `src/config/env.ts`: every setting, listed in `.env.example`. An error names the key, never its value.
+- `src/access/`: permission catalogue, roles and grants, the access annotations and `AccessGuard`.
+- `src/platform/`: what modules share (database, contracts, errors, logging, the request guard); `src/telemetry/`: allowlists in `scrub.ts`, errors through `reportError()`.
+- `src/modules/<context>/`: one folder per bounded context.
 
-## Access (fail-closed)
-- `src/access/`: permission catalogue (`permissions.ts`, sensitive flag; unknown keys stop the start), roles, grants, `Principal`/`PrincipalSchema` (AuthPort contract), `isGranted()` (grants ± sensitive overrides), `mfaBlock()`; the five annotations, `@BeforeMfa`.
-- Scope binding: handlers take `@CurrentScope()` and reach tenant data only via `TenantDb.run(scope, fn)`; `linkScope()` only for link-bound routes. `test/architecture/table-access.test.ts`: each module's tables.
-- Modules: `identity`, `platform`, `team`, `branches`, `entitlements`, `settings`, `support`, `places`, `announcements`, `usage`, `patients`, `scheduling`, `appointments`, `queue`, `realtime`, `billing`, `clinical`, `clinical-lists`, `files`, `print`, `reports`, `messaging`, `voice`, `verification`, `public-page`, `patient-account`, `patient-app`, `online-booking`, `exports`. Suspended: 403, save `@OpenWhenSuspended()` (exports).
-- `AccessGuard`: not one annotation → 500 (`AccessCheck` stops the start first); anonymous → 401 (`session_expired` when lapsed); MFA gate or missing key → 403. Denials log route template and handler only.
-- Identity (ADR-0044): Better Auth via `auth.api.*` on `createAuthDb()`; sessions use the injected `CLOCK`. Request metadata only via `@ClientRequest()`; `platform/request-guard.ts` refuses cross-site or non-JSON unsafe requests.
-- Tests: `test/access/probe.ts` has test keys, grants and a header `AuthPort` (`buildTestApp({ auth, grants, permissions })`); `test/architecture/route-matrix.expected.ts` is the reviewed route × role matrix.
+## Traps
+- The app stops at the start, on purpose, on a handler without exactly one access annotation, an unknown permission key, a missing or mismatched contract, an unnamed schema, an undeclared path parameter, `@Req`, `@RawBody`, `@Version` or a duplicate operationId. Fix the route, never the check.
+- Order of answers: anonymous → 401 (`session_expired` when it lapsed); the MFA gate or a missing key → 403; then validation → 400 `validation_failed` with `details: [{ path, code }]`.
+- A suspended clinic gets 403 everywhere except on routes with `@OpenWhenSuspended()` (exports).
+- Identity (ADR-0044): Better Auth through `auth.api.*` on `createAuthDb()`; sessions use the injected `CLOCK`. `platform/request-guard.ts` refuses cross-site and non-JSON unsafe requests.
+- Which tables a module may read is pinned in `test/architecture/table-access.test.ts`.
+- Decorators need metadata, which Node's type stripping drops: tsdown bundles `src/` and `@shifa/*`, and npm packages stay external, so each must be in this package's `dependencies` (hence `pg`).
 
-## Contracts (ADR-0013)
-- `src/platform/contract/`: `@Contract(c)`; `ContractCheck` stops the start on a missing or mismatched contract, unnamed schema, undeclared path parameter, `@Body`/`@Query` without schema, `@Req`/`@RawBody`/unknown own decorators, `@Version`, duplicate operationId; `ContractValidationInterceptor` (after the guard) → 400 `validation_failed` with `details: [{ path, code }]`.
-- `openapi.ts` builds the OpenAPI 3.1 document (components by id, an `x-*` access note per route); `scripts/generate-openapi.ts` writes `packages/contracts/generated/openapi.json` via the `openapi` drift check.
-- Test-only routes: `testContract()` (`test/support.ts`).
-
-## Logging and errors
-- Log through pino (`request.log` in a request). Lines carry the route template, never the URL; never bodies, query strings, headers or patient data; log record IDs.
-- Throw Nest `HttpException`s; the global filter answers `{ error: { code, message } }` with a fixed message per status (catalogue in `@shifa/contracts`). Anything else becomes 500 `internal_error`.
-- Log errors with `describeError(err)`: database errors keep `sqlstate`, `constraint`, `table`, `column` only.
-- Telemetry (PLT-52): `scrub.ts` allowlists; errors via `reportError()`.
-
-## Commands
-- `pnpm --filter @shifa/api test` (Docker for the `db` project), `build` (tsdown → `dist/main.js`), `boot-check` (after `build`; also in `verify:full`).
-- Locally: `pnpm start`.
-
-## Build
-Decorators need metadata (no Node type stripping), so tsdown bundles `src/` and `@shifa/*`; npm packages stay external and must be in this package's `dependencies` (hence `pg`).
+## Tests
+- `pnpm --filter @shifa/api test` (Docker for the `db` project); `build`, then `boot-check` (also in `verify:full`). Locally: `pnpm start`.
+- `test/access/probe.ts` has test keys, grants and a header `AuthPort` (`buildTestApp({ auth, grants, permissions })`). A test-only route takes `testContract()` (`test/support.ts`).
+- `test/architecture/route-matrix.expected.ts` is the reviewed route × role matrix.

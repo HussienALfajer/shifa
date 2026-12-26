@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { judge, measure, parseNumstatZ, WARN_LINES } from '../lib/pr-size.mjs';
+import {
+  judge,
+  largeSliceFiles,
+  measure,
+  parseNumstatZ,
+  SLICE_FILE_BYTES,
+  WARN_LINES,
+} from '../lib/pr-size.mjs';
+
+describe('largeSliceFiles', () => {
+  it('names only new slice files above the size, never the template or other files', () => {
+    const big = SLICE_FILE_BYTES + 1;
+    const found = largeSliceFiles([
+      { path: 'docs/slices/B-01-02-a.md', bytes: big },
+      { path: 'docs/slices/B-01-03-b.md', bytes: SLICE_FILE_BYTES },
+      { path: 'docs/slices/_template.md', bytes: big },
+      { path: 'docs/specs/dental/B-01.md', bytes: big },
+    ]);
+    assert.equal(found.length, 1);
+    assert.match(found[0], /^docs\/slices\/B-01-02-a\.md is 10241 bytes/);
+  });
+});
 
 describe('parseNumstatZ', () => {
   it('reads plain, binary and renamed records', () => {
@@ -47,8 +68,8 @@ describe('measure', () => {
 });
 
 describe('judge', () => {
-  it('budgets about 4,000 hand-written lines (ADR-0032)', () => {
-    assert.equal(WARN_LINES, 4000);
+  it('budgets 8,000 hand-written lines (ADR-0067)', () => {
+    assert.equal(WARN_LINES, 8000);
   });
 
   it('passes at the budget', () => {

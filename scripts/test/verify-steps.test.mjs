@@ -143,6 +143,7 @@ describe('verifySteps', () => {
     assert.deepEqual(names('docs'), [
       'format',
       'instructions',
+      'protected',
       'lint-root',
       'scripts-test',
       'file-length',

@@ -1,6 +1,6 @@
 # A-09-01 Design slice: every messaging and verification screen and the screen-to-API contract
 
-Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-09-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#328, 2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-09-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), section "Screens" (all of it), criteria 1–32 as seen on screen · Requirements: MSG-01 to MSG-05, MSG-07 to MSG-22, MSG-24, MSG-32, PLT-16, PLT-17, SCH-25 · Decisions: ADR-0036, ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0060, OD-264 to OD-269
 
 First slice of A-09: nothing of A-09 is built before its drawings, contract and kept improvements are approved. No product code.

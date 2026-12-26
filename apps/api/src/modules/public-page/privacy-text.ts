@@ -1,6 +1,6 @@
 // The privacy text patients read (spec A-11a criterion 30, gap 23; ADR-0063). It says what this
 // platform really does; a change of what is kept or who sees it is a new version with its line in
-// `changes`. Lawyers have not read it yet: docs/backlog.md holds that before the first clinic.
+// `changes`. Lawyers have not read it yet: docs/release-blockers.md holds that.
 import type { PrivacyText } from '@shifa/contracts';
 
 export const PRIVACY_TEXT: PrivacyText = {

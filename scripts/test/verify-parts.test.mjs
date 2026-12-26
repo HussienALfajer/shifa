@@ -48,6 +48,7 @@ describe('verify parts', () => {
       'docs:format',
       'docs:instructions',
       'docs:lint-root',
+      'docs:protected',
       'docs:scripts-test',
       // The shards themselves (every one once): verify-e2e.test.mjs.
       ...Array.from({ length: 8 }, (_, i) => [`e2e-${i + 1}:build`, `e2e-${i + 1}:e2e`]).flat(),

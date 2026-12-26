@@ -1,6 +1,6 @@
 # A-05-14 UI code 1b: walk-ins and arrival in A-04's views
 
-Status: In review · Tier: T1 · Branch: `claude/modest-galileo-lyuvuw` (the cloud session's branch)
+Status: Done (#244, 2026-12-04) · Tier: T1 · Branch: `claude/modest-galileo-lyuvuw` (the cloud session's branch)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) screens «مراجع بدون موعد» and arrival; criteria 2–7, 13, 38, 39 on screen
 
 After A-05-11 (it opens from the board). Split from the original slice at A-05-01 checkpoint 3 (owner 2026-12-01: sixteen slices, each within the PR budget).

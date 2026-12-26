@@ -1,6 +1,6 @@
 # A-06-11a UI code 2a: the invoice drawer and the payment dialog
 
-Status: In review · Tier: T0 · Branch: `feat/A-06-11a-ui-invoice-and-payment` (a cloud session builds on its own `claude/…` branch)
+Status: Done (#282, 2026-12-15) · Tier: T0 · Branch: `feat/A-06-11a-ui-invoice-and-payment` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 7, 8, 10–18 (deposit on a draft, credit), 21, 35–42 on screen; improvements 5–10; the payment dialog uses `@shifa/money` with the server authoritative · Requirements: BIL-13 to BIL-23
 
 After A-06-02 to A-06-08 (the routes), A-06-09 (TenderRow, icons) and A-06-10 (the billing data layer, errors, frame and `billing` i18n namespace in `packages/web-shell/src/billing/`), all merged. A-06-11b starts after it (its dialogs open from this drawer's footer).

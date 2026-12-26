@@ -1,6 +1,6 @@
 # A-09-04 Reception's list, patients' replies, message state and notices (API)
 
-Status: Built (2026-12-24) · Tier: T0 (patient data, tenancy/RLS, migration, permissions) · Branch: `feat/A-09-04-reception-tasks-replies-and-notices` (a project thread uses its own)
+Status: Done (#347, 2026-12-24) · Tier: T0 (patient data, tenancy/RLS, migration, permissions) · Branch: `feat/A-09-04-reception-tasks-replies-and-notices` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 9, 12, 17, 18, 20–23, 36, 37, 39–41, 43, 53–56 · Requirements: MSG-04, MSG-16, SCH-25 · Decisions: ADR-0036, ADR-0060, OD-158, OD-266, OD-287, OD-288
 Needs: A-09-03.
 

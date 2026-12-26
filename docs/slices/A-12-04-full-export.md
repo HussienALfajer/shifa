@@ -1,6 +1,6 @@
 # A-12-04 The full clinic export (API)
 
-Status: Done (2026-12-24) · Tier: T0 (patient data leaving the system, tenancy/RLS, migration) · Branch: `feat/A-12-04-full-export` (a project thread uses its own)
+Status: Done (#344, 2026-12-24) · Tier: T0 (patient data leaving the system, tenancy/RLS, migration) · Branch: `feat/A-12-04-full-export` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), criteria 31–42, 59, 60 · Requirements: PLT-46, PLT-49 · Decisions: ADR-0054, ADR-0062, OD-264, OD-273, OD-274
 Needs: A-12-03 (schema order; its tables are exported too).
 
@@ -53,7 +53,7 @@ By hand (2026-12-24, synthetic data): an archive split in two opened, tested «E
 - Blocking (security): a stopped export could be begun again at any later time with an open session alone, and the other owners were not told.
 - Also: the clinical right is asked again at a restart; «المقبوضات» tells credit from money received; one begun again counts on its new day; a run whose lease is over cannot revive; a file named as a formula is none in `files/index.csv`; more names count as secrets.
 
-The rest is in the [backlog](../backlog.md) («The full export: small follow-ups»).
+The rest is in the [backlog](../backlog/README.md) («The full export: small follow-ups»).
 
 ## Stopped at
 Done.

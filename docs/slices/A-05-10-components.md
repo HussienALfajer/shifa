@@ -1,6 +1,6 @@
 # A-05-10 Components for the reception day
 
-Status: In review · Tier: T1 · Branch: `feat/A-05-10-components`
+Status: Done (#228, 2026-12-01) · Tier: T1 · Branch: `feat/A-05-10-components`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) (the components its screens need) · Decisions: ADR-0039, ADR-0040, ADR-0046, ADR-0047, ADR-0048
 
 On the A-04-06 model: the components the owner approves at [A-05-01](A-05-01-design-and-screen-contract.md), built in one PR in its own worktree beside the API slices once A-05-01 is merged (only `packages/ui` and the design system). The list and the estimate are fixed at A-05-01 checkpoint 3.

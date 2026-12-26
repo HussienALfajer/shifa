@@ -1,26 +1,20 @@
 ---
 name: slice-plan
-description: Turn an approved spec into one or more slice files with a layered, test-first plan. Use in plan mode in a fresh session after /spec.
+description: Turn an approved spec into slice files with a layered, test-first plan, or re-plan after the drawings are approved. Use after /spec and at the end of /design-slice. Not for a small fix or a docs change, which need no slice.
 argument-hint: "<spec path>"
-disable-model-invocation: true
 ---
 
 Plan slices for the approved spec: $ARGUMENTS
 
-1. Read the spec, its domain doc and ADRs, `docs/roadmap.md` and the code the change touches.
-2. Split the work so each slice is one session and one PR of about 4,000 hand-written lines or fewer (ADR-0032); the plan lists the work in order and names no build checkpoints (ADR-0055; a design slice keeps its owner approvals). Split by sub-feature, not only by backend/frontend. Schema and API-contract changes are serialised.
-3. Give each slice a risk tier from `docs/process/development-workflow.md` §2 (T0 auth/RLS/patient data/audit/money/migrations/permissions/infra; T1 domain/contracts; T2 UI polish/docs/tests).
-4. For each slice copy `docs/slices/_template.md` to `docs/slices/<phase>-<nn>-<kebab-title>.md` and fill in:
-   - goal, tier, branch `<type>/<phase>-<nn>-<name>`, spec link and requirement IDs;
-   - the plan by layer: contracts → database (RLS, expand/migrate/contract) → API → web → Flutter → end-to-end;
-   - for UI (ADR-0047, ADR-0046, OD-80) the order is design slice → API slices → UI code slices:
-     - **Design slice**, first, no product code: every screen of the spec drawn as a working prototype the owner tests in Play (interactive artboards, flow from screen to screen, every state in the spec reachable), Arabic RTL, light and dark, synthetic names from `@shifa/testing` only; the Shifa Design System throughout (README read first, Shifa Guide rules kept: real components, tokens for every colour, space, radius, shadow and size, its type styles, no literal values, checked before showing); a large set approved at several checkpoints. Its analysis: the screen-to-API contract table (each screen and state → route, request and response fields, every error and status and what the screen does, permission), anything unprofessional in the existing API, spec gaps, research first (the repository's `docs/research/` and Claude's own thorough research, cited), then every spec gap answered and every improvement Claude recommends drawn at once, each with what it adds, its source and its estimated lines, for the owner to keep, drop or change on the drawing, one screen at a time (ADR-0053; kept ones added to the spec), missing components on their own sheet with every state and on their screens. After approval, re-estimate the plan; the owner sees the final slice count before any build.
-     - **API slices** name the contract rows they deliver and prove each with a contract test.
-     - **UI code slices**, last, split by the budget: each checks the drawings and the contract against the built API (a mismatch is fixed in the API, never in the client), builds the approved missing components with `/ui-component` and syncs them, then the screens; screenshots against the real backend compared with the drawings.
-     - Component slices keep ADR-0040: a "sheet and owner approval" checkpoint first, the design-system sync last;
-   - the tests written first, mapped to acceptance criteria;
-   - the hand-written line estimate.
-5. Add the slices to the phase table in `docs/roadmap.md` with status `Planned`.
-6. For T0 slices, ask for a second session to critique the plan before building.
+**Goal.** The owner sees a short list of slices, each a part he can accept, and any session can build one from its file alone.
 
-Show the owner the slice list (in Arabic) and wait for approval.
+1. Read the spec, its domain doc and ADRs, the slice files this spec already has, and the code the change touches.
+2. **Cut by feature part**, not only by backend and frontend: usually 5,000 to 8,000 hand-written lines. Above 8,000 the plan names the parts, and each reviewer runs once per part. Schema and API-contract changes never run in parallel.
+3. **Order for a feature with UI:** the design slice (`/design-slice`), then API slices, then UI slices. Before the drawings are approved, plan the design slice fully and the rest as estimates.
+   - An API slice names the contract rows it delivers and proves each with a contract test.
+   - A UI slice names its screens and the missing components it builds first.
+   - A slice of components only starts with the sheet the owner approves (ADR-0040).
+4. **One file per slice** from `docs/slices/_template.md`, named `<phase>-<nn>-<title>.md`: goal, tier (workflow §2; say so when the PR will wait for the owner), branch, spec and requirement IDs, the work by layer, the tests written first with the criterion each proves, the line estimate. List the work in order, without build checkpoints. Aim under 10 KB; what outlives the slice belongs in the spec.
+5. For a T0 slice, a fresh agent critiques the plan before it is built.
+
+Show the owner the list in Arabic: what he gets from each slice, the order, the total. Wait for approval. Inside `/run-phase` the list has no card of its own: the owner approves it on the last drawings card, or on the spec card when there is no UI.

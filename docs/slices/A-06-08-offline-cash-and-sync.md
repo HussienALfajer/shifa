@@ -1,6 +1,6 @@
 # A-06-08 Offline cash on A-05's outbox
 
-Status: In review · Tier: T0 · Branch: `feat/A-06-08-offline-cash-and-sync`
+Status: Done (#271, 2026-12-14) · Tier: T0 · Branch: `feat/A-06-08-offline-cash-and-sync`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28, 48 and the edge case of two devices paying one invoice; criterion 49 (a session past its day) for offline receipts · Requirements: SCH-31
 
 ## Goal

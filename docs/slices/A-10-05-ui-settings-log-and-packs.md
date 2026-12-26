@@ -1,6 +1,6 @@
 # A-10-05 UI code 2: «الصوت», «سجل النداءات» and «حزم الصوت»
 
-Status: Done (2026-12-24) · Tier: T1 · Branch: `feat/A-10-05-ui-settings-log-and-packs` (built in a project thread, on its own branch)
+Status: Done (#350, 2026-12-25) · Tier: T1 · Branch: `feat/A-10-05-ui-settings-log-and-packs` (built in a project thread, on its own branch)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), criteria 9–11, 24–30, 34–39, 42–45 on screen · Requirements: VOX-06, VOX-10, VOX-15, VOX-25, VOX-27 · Decisions: ADR-0046, ADR-0047, ADR-0059, OD-272
 Needs: A-10-03 and part 1 of A-10-04 (components).
 

@@ -39,14 +39,46 @@ const GENERATED = [
   /(^|\/)migrations\/meta\/[^/]+\.json$/i,
 ];
 
-/** True when an Edit only rewrites the ADR's `Status:` line (e.g. "Superseded by ADR-0030"). */
+/**
+ * True when an ADR's body is fixed: every status but Proposed (accepted, superseded, or none that
+ * can be read). Only the first Status line counts; a body may quote another one.
+ */
+export const isSettledAdr = (text) =>
+  !/^Status:\s*Proposed\b/i.test(/^Status:.*$/m.exec(text)?.[0] ?? '');
+
+/**
+ * True when an Edit only rewrites the ADR's `Status:` line (e.g. "Superseded by ADR-0030").
+ * Back to Proposed does not count: it would open the body again.
+ */
 export function isStatusLineEdit(oldString, newString) {
   const statusOnly = (s) =>
     typeof s === 'string' &&
     s.trim() !== '' &&
     s.trim().split('\n').length === 1 &&
     /^Status:/.test(s.trim());
-  return statusOnly(oldString) && statusOnly(newString);
+  return statusOnly(oldString) && statusOnly(newString) && isSettledAdr(newString.trim());
+}
+
+/**
+ * The files that never change once merged: the research archive, accepted ADRs beyond their
+ * Status line, and migrations. The edit hook applies it to one edit, and
+ * scripts/check-protected-files.mjs to a whole change, in CI too. Generated files are not here:
+ * a pull request commits them after their generator ran, and the drift check covers them.
+ * @param {string} repoPath
+ * @param {{ onMain: boolean, acceptedOnMain?: boolean, statusLineOnly?: boolean }} ctx
+ * @returns {string | null}
+ */
+export function checkKept(repoPath, { onMain, acceptedOnMain = false, statusLineOnly = false }) {
+  if (/^docs\/research\/archive\//i.test(repoPath)) {
+    return 'docs/research/archive/ is read-only evidence; cite it, do not edit it.';
+  }
+  if (onMain && acceptedOnMain && /^docs\/adr\/\d{4}-.*\.md$/i.test(repoPath) && !statusLineOnly) {
+    return `${repoPath} is an accepted ADR; only its Status line may change (e.g. "Superseded by ADR-NNNN", never back to Proposed). Write a new ADR for the change.`;
+  }
+  if (onMain && /(^|\/)migrations\/.+\.(sql|ts)$/i.test(repoPath)) {
+    return `${repoPath} is a merged migration; add a new migration instead (expand → migrate → contract).`;
+  }
+  return null;
 }
 
 /**
@@ -54,7 +86,7 @@ export function isStatusLineEdit(oldString, newString) {
  * @param {string} repoPath normalised path relative to the repo root
  * @param {{
  *   onMain: boolean,            // the file exists on main (merged work is protected, branch work is not)
- *   acceptedOnMain?: boolean,   // for ADRs: the copy on main says "Status: Accepted"
+ *   acceptedOnMain?: boolean,   // for ADRs: the copy on main is settled (isSettledAdr)
  *   statusLineOnly?: boolean,   // the edit only changes an ADR's Status line
  *   lockedTests: string[],
  * }} ctx
@@ -67,15 +99,8 @@ export function checkEdit(
   if (GENERATED.some((re) => re.test(repoPath))) {
     return `${repoPath} is generated; change its source and re-run the generator instead.`;
   }
-  if (/^docs\/research\/archive\//i.test(repoPath)) {
-    return 'docs/research/archive/ is read-only evidence; cite it, do not edit it.';
-  }
-  if (onMain && acceptedOnMain && /^docs\/adr\/\d{4}-.*\.md$/i.test(repoPath) && !statusLineOnly) {
-    return `${repoPath} is an accepted ADR; only its Status line may change (e.g. "Superseded by ADR-NNNN"). Write a new ADR for the change.`;
-  }
-  if (onMain && /(^|\/)migrations\/.+\.(sql|ts)$/i.test(repoPath)) {
-    return `${repoPath} is a merged migration; add a new migration instead (expand → migrate → contract).`;
-  }
+  const kept = checkKept(repoPath, { onMain, acceptedOnMain, statusLineOnly });
+  if (kept) return kept;
   if (lockedTests.some((t) => t.toLowerCase() === repoPath.toLowerCase())) {
     return `${repoPath} is a locked test for the current slice; make the implementation pass it. If the test itself is wrong (lint only, or wrong behaviour), follow /build-slice step 2 (OD-148): unlock it, make the smallest change, relock it and record it in the slice file; do not ask the owner.`;
   }

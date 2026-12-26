@@ -1,6 +1,6 @@
 # A-06-07 Deposits, credit, installments, refunds, balance and commission rules
 
-Status: In review · Tier: T0 · Branch: `feat/A-06-07-deposits-installments-refunds-commission` (a cloud session builds on its own `claude/…` branch)
+Status: Done (#269, 2026-12-13) · Tier: T0 · Branch: `feat/A-06-07-deposits-installments-refunds-commission` (a cloud session builds on its own `claude/…` branch)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 18–20, 29, 43–45, 53, 13 (void with payments), 31 and 47 (refund, deposit and part-payment print data), 33 (refund and plan edits audited) · Requirements: BIL-20 to BIL-22, BIL-32, BIL-35
 
 ## Goal

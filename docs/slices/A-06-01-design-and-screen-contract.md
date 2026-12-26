@@ -1,6 +1,6 @@
 # A-06-01 Design slice: every A-06 screen and the screen-to-API contract
 
-Status: In review · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-06-01-design-and-screen-contract`
+Status: Done (#254, 2026-12-11) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-06-01-design-and-screen-contract`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), section "Screens" (all of it), criteria 1–33 as seen on screen · Requirements: BIL-01 to BIL-33, BIL-35, BIL-36 (daily close), SCH-05, SCH-31, PLT-03 · Decisions: ADR-0018, ADR-0031, ADR-0040, ADR-0046, ADR-0047, ADR-0049, ADR-0053, OD-08, OD-09, OD-29, OD-80, OD-170, OD-186 to OD-190
 
 First slice of A-06 (ADR-0047, ADR-0053): nothing of A-06 is built before its drawings, contract and kept improvements are approved. No product code.

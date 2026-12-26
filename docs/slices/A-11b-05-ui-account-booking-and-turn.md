@@ -1,6 +1,6 @@
 # A-11b-05 UI code 1: account, booking and the live turn
 
-Status: Built (2026-12-25) · Tier: T0 (authentication and patient data on screen) · Branch: `feat/A-11b-05-ui-account-booking-and-turn` (a project thread uses its own)
+Status: Done (#355, 2026-12-25) · Tier: T0 (authentication and patient data on screen) · Branch: `feat/A-11b-05-ui-account-booking-and-turn` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 1–11, 13–20, 27–31, 33, 34, 36–40, 42–47, 51, 52, 57–60, 62, 63, 71–75 on screen · Decisions: ADR-0038, ADR-0046, ADR-0047, OD-281
 Needs: A-11b-02 and A-11b-04.
 

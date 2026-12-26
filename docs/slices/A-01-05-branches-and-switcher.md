@@ -1,6 +1,6 @@
 # A-01-05 Branches and the clinic switcher
 
-Status: PR open · Tier: T0 · Branch: `claude/optimistic-hypatia-y2abbh` (cloud session)
+Status: Done (#136, 2026-11-24) · Tier: T0 · Branch: `claude/optimistic-hypatia-y2abbh` (cloud session)
 Spec: [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) criteria 4 (archived branch), 9–11, 12 (branch and switch events), 13 (HEAD before GET) · Requirements: PLT-03, PLT-04, PLT-05, PLT-47 · Decisions: OD-76, OD-89, OD-90
 
 After [A-01-04](A-01-04-members-roles-toggles-scope.md) (merged). Last backend slice of A-01. Re-planned on 2026-11-23 against the merged A-01-01 to A-01-04 code: it now carries the backlog blocker "Membership binding on INSERT" (A-01-01 security review L4, A-01-04 security review L2), so it has a migration, and it extends `apps/api/test/architecture/table-access.test.ts` with branch ownership and a write rule.

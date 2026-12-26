@@ -5,7 +5,7 @@
 // day; one invoice in twenty stays partly owed. The first run of each report warms the caches; the
 // time asserted is the better of two. The revenue report is near the target on the build machine and
 // above it on a slow runner; it is measured again on the clinic's server before the pilot
-// (docs/backlog.md): here it only has to stay clear of the database's 8 s limit.
+// (docs/release-blockers.md): here it only has to stay clear of the database's 8 s limit.
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { type SQL, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

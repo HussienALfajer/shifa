@@ -1,6 +1,6 @@
 # A-12-05 UI code 1: «التقارير», the report page and «ملفاتي»
 
-Status: Done 2026-12-24 · Tier: T0 (money and patient data on screen) · Branch: `feat/A-12-05-ui-reports-and-files` (a project thread uses its own)
+Status: Done (#341, 2026-12-24) · Tier: T0 (money and patient data on screen) · Branch: `feat/A-12-05-ui-reports-and-files` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), criteria 1–15, 23–30, 43, 44, 48, 51, 52, 55–57, 62 on screen · Requirements: BIL-36 to BIL-38 · Decisions: ADR-0046, ADR-0047, ADR-0055, OD-264
 Needs: A-12-02 and A-12-03.
 

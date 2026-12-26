@@ -1,6 +1,6 @@
 # ADR-0052: Patient name search on a token table
 
-Status: Accepted (the design is the owner's, OD-42 and OD-145, 2026-11-27; written and built in A-03-03, text pending owner confirmation in its PR) · Date: 2026-11-27 · Deciders: product owner (with Claude) · Amends: [ADR-0034](0034-arabic-output-and-name-search.md) (name-search normaliser and search index)
+Status: Accepted (the design is the owner's, OD-42 and OD-145, 2026-11-27; written and built in A-03-03; the text accepted (delegated, OD-303, 2026-12-25)) · Date: 2026-11-27 · Deciders: product owner (with Claude) · Amends: [ADR-0034](0034-arabic-output-and-name-search.md) (name-search normaliser and search index)
 
 ## Context
 [ADR-0034](0034-arabic-output-and-name-search.md) chose an application-written name key ranked by `pg_trgm` on a `(tenant_id, name_key gin_trgm_ops)` index, and left open whether that index can serve a search under RLS (OD-42): PostgreSQL does not use it there, because the trigram operator is not `LEAKPROOF` and may not run in an index scan ahead of the tenant policy (spike S3: 7.7 ms at 1,000 patients per clinic, 271 ms by sequential scan at 50,000). The owner refused both the `LEAKPROOF` flag (a superuser change that a restore or an extension update loses) and an extra search service (OD-42, closed 2026-11-27), and asked for a token table under the same RLS (spec [A-03](../specs/patients/A-03-patients.md) criterion 5). Spike S3's review also left gaps in the normaliser (OD-145, closed 2026-11-27).

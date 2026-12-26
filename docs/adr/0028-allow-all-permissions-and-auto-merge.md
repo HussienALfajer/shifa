@@ -1,6 +1,6 @@
 # ADR-0028: Allow all Claude Code permissions, including secret files; auto-merge every PR
 
-Status: Accepted · Date: 2026-11-08 · Deciders: product owner (with Claude)
+Status: Accepted; "every PR gets auto-merge" amended by [ADR-0067](0067-real-gates-larger-slices-and-one-card-approval.md) (some changes wait for the owner's click) · Date: 2026-11-08 · Deciders: product owner (with Claude)
 Supersedes: the secret-file rules of [ADR-0027](0027-owner-chooses-permission-mode.md) and of the Safety rule in [ADR-0025](0025-development-methodology-claude-code.md); the owner-only merge column of `docs/process/development-workflow.md` §2.
 
 ## Context
