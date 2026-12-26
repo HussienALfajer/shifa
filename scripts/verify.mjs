@@ -5,9 +5,10 @@
 //          journeys unless `--e2e` (pnpm verify:e2e, OD-195); CI always runs them.
 //   full — everything, no affected filter, plus build and the API boot check; before a PR and in CI.
 //   docs — only the steps that read docs and repository scripts (no Flutter, no packages); CI uses
-//          it for pull requests that change nothing outside docs/, and as one job of every run.
-//   full --part node|dart|build — one slice of full for a parallel CI job (lib/verify-steps.mjs
-//          PARTS); `docs` plus the three parts cover every full step. A part never records the
+//          it for pull requests and pushes to main that change nothing outside docs/, and as one
+//          job of every run.
+//   full --part node|dart|build|… — one slice of full for a parallel CI job (lib/verify-steps.mjs
+//          PARTS); `docs` plus all the parts cover every full step. A part never records the
 //          tree as green.
 // Steps run in parallel where they do not conflict (lib/verify-steps.mjs lists the steps and
 // why some wait for others). Prints a short summary in the declared step order; full output of
