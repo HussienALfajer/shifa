@@ -16,7 +16,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | What must be true before a release | [release-blockers.md](release-blockers.md) |
 | Non-blocking follow-ups, by area | [backlog/README.md](backlog/README.md) |
 | History, not read by sessions | `archive/` |
-| Phase audits | [audits/](audits/) (latest: [0.4](audits/0.4-2026-11-23.md)) |
+| Phase audits | [audits/](audits/) (latest: [A](audits/A-2026-12-26.md)) |
 | How we build (Claude Code workflow, tiers, definition of done) | [process/development-workflow.md](process/development-workflow.md) |
 | What a review looks for | [REVIEW.md](../REVIEW.md) |
 | `verify`: modes, parts, caches, journeys | [process/verify.md](process/verify.md) |
