@@ -3,7 +3,6 @@
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
 - **medium** · `drift-migrations.mjs` reads the local `main` before `origin/main`, so a stale `main` can hide an older migration slipped under a merged one, and CI skips the rule. Use `lib/base-ref.mjs` and fetch `main` in CI. · **now** · 0.2-07a
-- **medium** · Seven leak tests run in the db project, so pg spans are never recorded or searched: mfa-link, team-corrections, appointments, appointments-lifecycle, calendar, field-values, release. Add them to `telemetry` in apps/api/vitest.config.ts. · **now** · A-03-02
 - **medium** · patient-field-pattern-cost.test.ts asserts under 200 ms of wall time and fails when verify runs beside other work. Compare with a baseline run in the same test, or count program steps. · **now** · A-04-03
 - **low** · A bare `npx <name>` of a package outside the lockfile downloads and runs it in Claude's shell. Set `"env": { "npm_config_yes": "false" }` in `.claude/settings.json`. · **now** · 0.4-03
 - **low** · team-branches.spec.ts waits the default 5 s for the toast «أنت الآن في …» and missed it once under the full journeys' load; give both waits a longer timeout. · **now** · A-04-07
