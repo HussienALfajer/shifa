@@ -1,7 +1,7 @@
 // `pnpm app:*` (docs/process/run-the-app.md): what the command line asks for, the fixed ports and who
 // holds them, where a picture is taken, and what an earlier run left: removed by its own ids only.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -9,6 +9,7 @@ import {
   addressOf,
   busyMessage,
   busyPorts,
+  otherCheckout,
   PORTS,
   parseArgs,
   parseRecord,
@@ -19,6 +20,7 @@ import {
   UsageError,
 } from '../lib/app.mjs';
 import { ask, channelPath, serve, stateFolder } from '../lib/app-channel.mjs';
+import { pictureFolder } from '../lib/picture-folder.mjs';
 
 const refused = (args, said) =>
   assert.throws(
@@ -31,7 +33,8 @@ describe('the arguments of pnpm app:*', () => {
   it('reads each command', () => {
     assert.deepEqual(parseArgs(['up']), { do: 'up', shift: 0 });
     assert.deepEqual(parseArgs(['up', '--shift', '100']), { do: 'up', shift: 100 });
-    assert.deepEqual(parseArgs(['down']), { do: 'down' });
+    assert.deepEqual(parseArgs(['down']), { do: 'down', other: false });
+    assert.deepEqual(parseArgs(['down', '--other']), { do: 'down', other: true });
     assert.deepEqual(parseArgs(['code', 'owner']), { do: 'code', role: 'owner' });
     assert.deepEqual(parseArgs(['whatsapp', '+963930005627', 'two', 'words']), {
       do: 'whatsapp',
@@ -164,13 +167,57 @@ describe('what an earlier run left', () => {
         return { code: 1, stdout: '', stderr: 'Error: No such container' };
       },
     };
-    assert.equal(await removeLeftovers({ containers: [ID], networks: [NET] }, io), true);
+    const left = await removeLeftovers({ containers: [ID], networks: [NET] }, io);
+    assert.deepEqual(left, { removed: 0, remain: 0 });
     assert.deepEqual(calls, [`docker rm --force --volumes ${ID}`, `docker network rm ${NET}`]);
   });
 
-  it('says when something stayed', async () => {
-    const io = { run: async () => ({ code: 1, stdout: '', stderr: 'permission denied' }) };
-    assert.equal(await removeLeftovers({ containers: [ID], networks: [] }, io), false);
+  it('counts what had stayed and what could not be removed', async () => {
+    const answers = [
+      { code: 0, stdout: ID, stderr: '' },
+      // Docker's own answer to `rm --force` of an id that is gone.
+      { code: 0, stdout: '', stderr: 'Error response from daemon: No such container' },
+      { code: 1, stdout: '', stderr: 'Cannot connect to the Docker daemon' },
+    ];
+    const io = { run: async () => answers.shift() };
+    assert.deepEqual(await removeLeftovers({ containers: [ID, ID], networks: [NET] }, io), {
+      removed: 1,
+      remain: 1,
+    });
+  });
+});
+
+describe('whose stack is running', () => {
+  it('names the other checkout, and no one for its own or for none', () => {
+    const at = (root, mine, platform) => otherCheckout({ root }, mine, platform);
+    assert.equal(at('D:\\shifa\\', 'd:/Shifa', 'win32'), null);
+    assert.equal(at('/src/shifa/', '/src/shifa', 'linux'), null);
+    assert.equal(at('/src/Shifa/', '/src/shifa', 'linux'), '/src/Shifa/');
+    const other = 'D:\\shifa\\.claude\\worktrees\\x\\';
+    assert.equal(at(other, 'D:\\shifa', 'win32'), other);
+    assert.equal(otherCheckout(null, 'D:\\shifa'), null);
+  });
+});
+
+describe('the folder of the pictures', () => {
+  const base = mkdtempSync(join(tmpdir(), 'shifa-shots-'));
+  after(() => rmSync(base, { recursive: true, force: true }));
+
+  it('is refused inside any checkout: a main one, a worktree, and this one in any spelling', () => {
+    mkdirSync(join(base, 'main', '.git'), { recursive: true });
+    mkdirSync(join(base, 'tree'));
+    writeFileSync(join(base, 'tree', '.git'), 'gitdir: elsewhere');
+    const here = join(import.meta.dirname, '..', '..');
+    const inside = [join(base, 'main'), join(base, 'main', 'a', 'b'), join(base, 'tree', 'a')];
+    if (process.platform === 'win32') inside.push(join(here, 'x').toLowerCase());
+    for (const folder of [...inside, here, join(here, 'docs', 'x')]) {
+      assert.throws(() => pictureFolder(folder), /outside the repository/, folder);
+    }
+  });
+
+  it('is any other folder, there already or not', () => {
+    assert.equal(pictureFolder(join(base, 'shots', 'today')), join(base, 'shots', 'today'));
+    assert.equal(pictureFolder(base), base);
   });
 });
 

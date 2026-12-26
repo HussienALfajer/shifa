@@ -8,9 +8,9 @@ One command starts everything with demo data: the clinic web system, the super a
 |---|---|
 | `pnpm app:up` | Starts it (two to three minutes, over a minute more the first time) and prints the addresses, the accounts and their password. Run again, it only prints them again. |
 | `pnpm app:code <role>` | The authenticator's code for the second step of signing in: `admin`, `owner`, `doctor`, `reception`, `accountant` or `owner-2`. A code works once. |
-| `pnpm app:shot <app> [<path>] --as <role>` | A picture of one page of `clinic`, `admin` or `booking` (no path: its home page), in `~/.shifa/app/shots` or `--out <folder>`; `--dark`, `--phone`. Never inside the repository. |
+| `pnpm app:shot <app> [<path>] --as <role>` | A picture of one page of `clinic`, `admin` or `booking` (no path: its home page), in `~/.shifa/app/shots` or `--out <folder>`; `--dark`, `--phone`. Never inside a repository. |
 | `pnpm app:whatsapp <phone> <words>` | What a patient writes to the platform on WhatsApp, to sign in to the patient app or to «مواعيدي» on the booking site. |
-| `pnpm app:down` | Stops it and deletes its data. It touches nothing it did not start. |
+| `pnpm app:down` | Stops it and deletes its data. It touches nothing it did not start, and refuses when the app was started from another checkout (`--other` stops that one too). |
 
 ## Where things are
 | Address | What |
@@ -37,7 +37,8 @@ On this computer, with an emulator or a phone by USB: the steps are in `.claude/
 |---|---|
 | Docker does not answer | Start Docker Desktop, wait until it is running, try again |
 | A port is used by another program | Close that program, or `pnpm app:up --shift 100` (all ports + 100; the preview and the patient app expect the usual ones) |
-| Already running from another folder | `pnpm app:down`, then `pnpm app:up` here |
+| Running from another folder, not from this checkout | One runs per computer, and it may be in use. Use it from that folder, or `pnpm app:down --other`, then `pnpm app:up` here |
+| Some containers could not be removed | Check that Docker is running, then `pnpm app:down` again |
 | The start failed | The end of the log is printed; all of it is in `~/.shifa/app/up.log` |
 
 ## What it is not
@@ -46,4 +47,4 @@ On this computer, with an emulator or a phone by USB: the steps are in `.claude/
 - Its database, services and servers take about 2 GB of memory while it runs.
 
 ## How it works
-`e2e/scripts/stack.ts` starts the services for both this and the end-to-end journeys; the demo comes from `seed-demo.ts` through the real API. The process that holds it runs apart from the terminal and answers `pnpm app:*` over a local pipe. The authenticators' keys and the sessions stay in its memory; `~/.shifa/app/run.json` holds only the ids of its containers, by which `app:down` removes them if it was killed.
+`e2e/scripts/stack.ts` starts the services for both this and the end-to-end journeys; the demo comes from `seed-demo.ts` through the real API. The process that holds it runs apart from the terminal and answers `pnpm app:*` over a local pipe. The authenticators' keys and the sessions stay in its memory; `~/.shifa/app/run.json` holds only the ids of its containers and networks. `app:down` removes by them whatever did not stop by itself, also after a crash, and deletes the file last.

@@ -19,7 +19,7 @@ export const DESKTOP = { width: 1440, height: 900 };
 
 export const USAGE = [
   'pnpm app:up [--shift <n>]     start the whole product with demo data (ports + n)',
-  'pnpm app:down                 stop what app:up started, and nothing else',
+  'pnpm app:down [--other]       stop what app:up started, and nothing else',
   `pnpm app:code <role>          the authenticator's code now (${ROLES.join(', ')})`,
   `pnpm app:shot <${APPS.join('|')}> [<path>] [--as <role>] [--dark] [--phone] [--out <folder>]`,
   'pnpm app:whatsapp <phone> <words>   write to the platform on WhatsApp as a patient',
@@ -85,6 +85,12 @@ function shotOf(argv) {
   };
 }
 
+function downOf(argv) {
+  const { flags, rest } = split(argv, { other: false });
+  if (rest.length > 0) refuse(`unknown argument ${rest[0]}`);
+  return { do: 'down', other: flags.other === true };
+}
+
 /** What the command line asks for, or a UsageError that says what is wrong. */
 export function parseArgs([command, ...argv]) {
   switch (command) {
@@ -96,7 +102,7 @@ export function parseArgs([command, ...argv]) {
       return { do: 'up', shift };
     }
     case 'down':
-      return argv.length === 0 ? { do: 'down' } : refuse(`unknown argument ${argv[0]}`);
+      return downOf(argv);
     case 'code':
       return { do: 'code', role: roleOf(argv[0]) };
     case 'shot':
@@ -110,6 +116,15 @@ export function parseArgs([command, ...argv]) {
     default:
       return refuse(command === undefined ? 'nothing asked' : `unknown command ${command}`);
   }
+}
+
+/** The checkout the running stack belongs to when it is not `root`; null when it is. */
+export function otherCheckout(now, root, platform = process.platform) {
+  const same = (path) => {
+    const plain = path.replaceAll('\\', '/').replace(/\/+$/, '');
+    return platform === 'win32' ? plain.toLowerCase() : plain;
+  };
+  return !now?.root || same(now.root) === same(root) ? null : now.root;
 }
 
 export const portsWith = (shift) =>
@@ -194,17 +209,23 @@ export function parseRecord(text) {
 }
 
 /**
- * Removes the containers and networks of a stack that ended without stopping them, by the ids it
- * recorded: those gone already are no error, and nothing else is looked for. False: some remain.
+ * Removes the containers and networks a stack that has ended did not stop itself, by the ids it
+ * recorded: those gone already are no error, and nothing else is looked for. How many were there
+ * still, and how many are there even now.
  */
 export async function removeLeftovers(record, io) {
-  const remove = async (kind, id) => {
-    const args = kind === 'container' ? ['rm', '--force', '--volumes', id] : ['network', 'rm', id];
+  const removals = [
+    ...record.containers.map((id) => ['rm', '--force', '--volumes', id]),
+    ...record.networks.map((id) => ['network', 'rm', id]),
+  ];
+  let removed = 0;
+  let remain = 0;
+  for (const args of removals) {
     const { code, stderr } = await io.run('docker', args, { capture: true, captureErr: true });
-    return code === 0 || /no such|not found/i.test(stderr ?? '');
-  };
-  let clean = true;
-  for (const id of record.containers) clean = (await remove('container', id)) && clean;
-  for (const id of record.networks) clean = (await remove('network', id)) && clean;
-  return clean;
+    // `rm --force` succeeds for an id that is gone and says so.
+    if (/no such|not found/i.test(stderr ?? '')) continue;
+    if (code === 0) removed += 1;
+    else remain += 1;
+  }
+  return { removed, remain };
 }

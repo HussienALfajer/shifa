@@ -1,10 +1,11 @@
 // The process behind `pnpm app:up` (scripts/app.mjs, docs/process/run-the-app.md): the stack of
 // stack.ts with the dev servers on fixed ports, every port on 127.0.0.1, and the demo of
 // seed-demo.ts. scripts/app.mjs starts it apart from the terminal; it runs until `pnpm app:down`
-// asks it to stop, and then stops what it started. It writes its containers' ids to a file, so
-// they can be removed if it is killed; accounts' keys and sessions never leave its memory but to a
+// asks it to stop, and then stops what it started. It writes its containers' ids to a file and
+// leaves it there: scripts/app.mjs removes by those ids what stayed, then the file; accounts' keys and sessions never leave its memory but to a
 // `pnpm app:*` command that asks over its channel.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -115,7 +116,25 @@ async function answer(request: Request): Promise<unknown> {
   }
 }
 
+/**
+ * The status the clinic's page answers. Its address goes in the Host header, which `fetch` would
+ * drop: on Linux a name under `.localhost` may lead nowhere outside a browser.
+ */
+const bookingPage = (port: string) =>
+  new Promise<number | undefined>((resolve, reject) => {
+    const headers = { host: `${DEMO_ADDRESS}.localhost:${port}` };
+    get({ host: '127.0.0.1', port, headers }, (page) => {
+      page.resume();
+      page.once('end', () => {
+        resolve(page.statusCode);
+      });
+    }).once('error', reject);
+  });
+
 async function start(): Promise<void> {
+  // No reaper: test runs share one, and it clears nothing while anyone is connected to it, so a
+  // stack that stays up for hours would keep what crashed runs left. The recorded ids do its work.
+  process.env['TESTCONTAINERS_RYUK_DISABLED'] = 'true';
   keepContainersLocal({
     container: (id) => {
       containers.push(id);
@@ -155,9 +174,8 @@ async function start(): Promise<void> {
   // Drawn once here, so the first person to open the page does not wait for its compiling.
   step('opening the booking page once');
   const { port } = new URL(stack.run.site);
-  await fetch(`http://${DEMO_ADDRESS}.localhost:${port}/`).then((page) => {
-    if (page.status !== 200) say(`the booking page answered ${String(page.status)}`);
-  });
+  const status = await bookingPage(port).catch((err: unknown) => String(err));
+  if (status !== 200) say(`the booking page answered ${String(status)}`);
   run = stack.run;
   step('ready');
 }
@@ -185,7 +203,6 @@ await Promise.race([
   starting.catch(() => undefined),
   new Promise((resolve) => setTimeout(resolve, 60_000)),
 ]);
-rmSync(record, { force: true });
 settle();
 say('stopped');
 // `up` reads why it failed before the channel closes.

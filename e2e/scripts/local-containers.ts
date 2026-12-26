@@ -8,7 +8,6 @@ import { GenericContainer, Network, type StartedNetwork } from 'testcontainers';
 /** What is used of a container that is not started yet (testcontainers 12). */
 interface Unstarted {
   hostConfig: { PortBindings?: Record<string, { HostPort?: string; HostIp?: string }[]> };
-  isReaper(): boolean;
   containerCreated?(id: string): Promise<void>;
   startContainer: (this: Unstarted, client: unknown) => Promise<unknown>;
 }
@@ -20,7 +19,7 @@ export interface Seen {
 
 /**
  * Binds every container this process starts to the loopback and tells `seen` its id before it
- * runs. Not the reaper's: it may serve other test runs of this computer, and leaves by itself.
+ * runs. There is no reaper among them: dev-stack.ts turns it off.
  */
 export function keepContainersLocal(seen: Seen): void {
   const container = GenericContainer.prototype as unknown as Unstarted;
@@ -34,7 +33,7 @@ export function keepContainersLocal(seen: Seen): void {
     }
     const created = this.containerCreated?.bind(this);
     this.containerCreated = async (id) => {
-      if (!this.isReaper()) seen.container(id);
+      seen.container(id);
       await created?.(id);
     };
     return start.call(this, client);

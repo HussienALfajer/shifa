@@ -9,9 +9,9 @@ Needs Docker and Playwright's Chromium. Owner's page: `docs/process/run-the-app.
 2. `pnpm app:shot <clinic|admin|booking> [<path>] --as <role> [--dark] [--phone] [--out <folder>]`, then Read the picture it names. Roles: admin, owner, doctor, reception, accountant, owner-2. No path is the home page; in Git Bash leave out its first slash (`queue/mine`). A line `in the page:` is an error to look into.
 3. Web changes reload by themselves. After a change to the API or a migration: `app:down`, then `app:up` (new data).
 4. To click through: the preview `shifa-clinic-web` (port 5173), or any browser. Second step: `pnpm app:code <role>`.
-5. `pnpm app:down` when done, unless the owner is using it.
+5. `pnpm app:down` when done, unless the owner is using it. One stack per computer: "running from" another checkout means all of these refuse; `app:down --other` only when nobody uses it.
 
-Synthetic data only; pictures stay outside the repository.
+Synthetic data only; pictures stay outside any repository.
 
 ## Patient app (local computer only: cloud containers have no KVM)
 In `apps/patient-app`, without `--shift`:

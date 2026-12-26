@@ -11,6 +11,7 @@ import {
   addressOf,
   busyMessage,
   busyPorts,
+  otherCheckout,
   parseArgs,
   parseRecord,
   portsWith,
@@ -78,7 +79,7 @@ async function untilReady(child) {
       say(`the start failed${now?.failed ? `: ${now.failed}` : ''}; the end of ${log}:`);
       print(logEnd());
       // pnpm ends what a failed command left behind: the stack stops its services first.
-      await untilGone();
+      if ((await untilGone()) === null) await cleanLeftovers();
       return null;
     }
     await io.sleep(500);
@@ -87,26 +88,36 @@ async function untilReady(child) {
   return null;
 }
 
-/** What a killed stack left; true when nothing is left. */
+/**
+ * After a stack has ended, however it did: removes by id what it did not stop itself, and only
+ * then the record of those ids. True when nothing is left.
+ */
 async function cleanLeftovers() {
   const left = parseRecord(io.readFile(record));
   if (left === null) return true;
-  if (left.containers.length + left.networks.length > 0) {
-    say('removing the containers of an earlier run that did not end by itself');
-    if (!(await removeLeftovers(left, io))) {
-      say(`some could not be removed; their ids are in ${record}`);
-      return false;
-    }
+  const { removed, remain } = await removeLeftovers(left, io);
+  if (removed > 0) say(`removed ${removed} of its containers and networks that had stayed`);
+  if (remain > 0) {
+    say(`${remain} of its containers and networks could not be removed. Is Docker running? Then`);
+    say(`run pnpm app:down again; their ids are in ${record}`);
+    return false;
   }
   rmSync(record, { force: true });
   return true;
 }
 
+/** One stack runs per computer: what it shows and holds is another checkout's, so nothing is done. */
+function refuseOther(now) {
+  const other = otherCheckout(now, root);
+  if (other === null) return;
+  throw new UsageError(
+    `the app is running from ${other}, not from this checkout. Use it there, or stop it with\n` +
+      'pnpm app:down --other (it may be in use) and start this one with pnpm app:up',
+  );
+}
+
 async function alreadyRunning(now) {
-  if (now.root && join(now.root) !== join(root, '/')) {
-    say(`already running from ${now.root}, not from this checkout; stop it with pnpm app:down`);
-    return 1;
-  }
+  refuseOther(now);
   say(now.ready ? 'already running' : 'already starting');
   const ready = await untilReady(null);
   if (!ready) return 1;
@@ -174,9 +185,9 @@ async function up({ shift }) {
   return 0;
 }
 
-async function down() {
+async function down({ other }) {
+  if (!other) refuseOther(await ask(channel, { do: 'state' }));
   const stopped = await ask(channel, { do: 'stop' });
-  // The process has let go of everything; its record is the proof, and the rest if there is one.
   if (!(await cleanLeftovers())) return 1;
   say(stopped ? 'stopped' : 'not running');
   return 0;
@@ -184,6 +195,7 @@ async function down() {
 
 const running = async () => {
   const now = await ask(channel, { do: 'state' });
+  refuseOther(now);
   if (now?.ready) return now.ready;
   throw new UsageError(now ? 'still starting: wait for pnpm app:up' : 'not running: pnpm app:up');
 };
@@ -208,7 +220,7 @@ async function main(request) {
     case 'up':
       return up(request);
     case 'down':
-      return down();
+      return down(request);
     case 'shot':
       return shot(request);
     case 'code': {

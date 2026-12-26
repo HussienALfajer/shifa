@@ -22,6 +22,6 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 
 ## Commands
 - `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium).
-- `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s light and dark screens, for comparing with the drawings.
+- `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s light and dark screens, for comparing with the drawings. CI uploads them where anyone can read them: mask a new secret in `support/look.ts`.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `test-results/`.
 - The apps by hand on the real backend: `/run-shifa` (`pnpm app:up`; it alone prints its throwaway password and codes).
