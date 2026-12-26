@@ -11,7 +11,9 @@ for (const problem of problems) print(problem);
 for (const note of excepted) print(`exception: ${note}`);
 // verify.mjs shows this line beside the step even when it passes.
 if (excepted.length) {
-  print(`verify-note: ${excepted.length} exception(s), waits for the owner: ${excepted.join('; ')}`);
+  print(
+    `verify-note: ${excepted.length} exception(s), waits for the owner: ${excepted.join('; ')}`,
+  );
 }
 print(
   checked === null
