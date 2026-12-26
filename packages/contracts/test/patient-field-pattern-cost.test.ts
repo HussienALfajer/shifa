@@ -2,8 +2,10 @@
 // memory to keep or seconds to match. Repeat counts above the longest value (200) and compiled
 // programs above the cap are refused; the worst accepted pattern matches a 200-character value
 // quickly.
+import { RE2JS } from 're2js';
 import { describe, expect, it } from 'vitest';
 import { checkPatientFieldPattern, checkPatientFieldValue } from '../src/patient-fields.ts';
+import { costAgainst } from './cost.ts';
 
 const NONE = { minLength: null, maxLength: null, min: null, max: null } as const;
 
@@ -32,18 +34,37 @@ describe('the cost of a custom pattern (security review H1)', () => {
     }
   });
 
-  it('matches the worst accepted pattern against a 200-character value quickly', () => {
-    const rules = {
-      type: 'text' as const,
-      required: false,
-      validation: {
-        ...NONE,
-        pattern: { preset: 'custom' as const, expression: '[\\p{Arabic} ]{1,200}' },
+  // The same value matched by a tiny program: what a check costs on this machine, right now.
+  const VALUE = `${'ب'.repeat(199)}x`;
+  const check = (expression: string) => () =>
+    checkPatientFieldValue(
+      {
+        type: 'text',
+        required: false,
+        validation: { ...NONE, pattern: { preset: 'custom', expression } },
+        options: [],
       },
-      options: [],
-    };
-    const started = performance.now();
-    for (let i = 0; i < 20; i += 1) checkPatientFieldValue(rules, `${'ب'.repeat(199)}x`);
-    expect(performance.now() - started).toBeLessThan(200);
+      VALUE,
+    );
+  const small = check('[\\p{Arabic} ]+');
+  /** Measured: about 1 and 2 for the accepted ones, thousands for a program past the cap. */
+  const TIMES_SMALL = 20;
+
+  it('matches the worst accepted patterns against a 200-character value about as fast as a small one', () => {
+    for (const [expression, answer] of [
+      ['[\\p{Arabic} ]{1,200}', 'invalid_format'],
+      [`(${'.?'.repeat(20)}){22}`, null],
+    ] as const) {
+      expect(checkPatientFieldPattern(expression), expression).toBe(true);
+      expect(check(expression)(), expression).toBe(answer);
+      expect(costAgainst(small, check(expression)), expression).toBeLessThan(TIMES_SMALL);
+    }
+  });
+
+  it('would catch a program past the cap, were it accepted', () => {
+    const expression = `(${'.?'.repeat(42)}){100}`;
+    expect(checkPatientFieldPattern(expression)).toBe(false);
+    const huge = RE2JS.compile(expression);
+    expect(costAgainst(small, () => huge.matches(VALUE))).toBeGreaterThan(5 * TIMES_SMALL);
   });
 });

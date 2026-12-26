@@ -23,14 +23,14 @@ import {
   paid,
   payOf,
 } from '../billing/payments-support.ts';
-import { at, DAY, type Member } from '../queue/support.ts';
+import { at, DAMASCUS_DAY, type Member } from '../queue/support.ts';
 import { get, post, put } from '../scheduling/support.ts';
 import { issuedOn, receivedOn, rewritten } from './reports-support.ts';
 
-/** The month before last, and the last one: both over. */
-export const LAST = shiftMonth(DAY.slice(0, 7), -1);
-export const PREV = shiftMonth(DAY.slice(0, 7), -2);
-export const NOW = DAY.slice(0, 7);
+/** The month a statement is open in (Damascus counts it), and the two before it: both over. */
+export const NOW = DAMASCUS_DAY.slice(0, 7);
+export const LAST = shiftMonth(NOW, -1);
+export const PREV = shiftMonth(NOW, -2);
 
 const db = () => superuserDb(workerDatabaseName());
 export const usd = (minor: string) => ({ currency: 'USD', minor });

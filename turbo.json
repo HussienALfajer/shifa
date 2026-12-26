@@ -29,6 +29,7 @@
       "env": ["SHIFA_SKIP_SLOW_TESTS"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/vitest/**",
         "$TURBO_ROOT$/scripts/lib/lock.mjs",
         "$TURBO_ROOT$/scripts/lib/font-rename.mjs",
         "$TURBO_ROOT$/scripts/lib/fonts.mjs",

@@ -113,7 +113,7 @@ No money (the type's service price is A-06). Tenant scoping: room, type, schedul
 | 4, 5, 6, 7 | API tests: several shifts a day, `shift_overlap` across branches, effective date, each exception kind and precedence, who may edit (route matrix) |
 | 8, 9 | Unit tests of the free-time function (multi-shift days, exceptions, buffers, room intersection, past starts, step); API tests of queue occurrences and expected times |
 | 10, 11 | API tests: booking each mode, automatic room, note limit, treating doctor added; replayed create returns the stored appointment |
-| 12 | Concurrency test: 50 parallel bookings of one slot → exactly 1 created, 49 × 409 `slot_taken`; the same for one room across two doctors and for one doctor across two branches; `outside_hours` |
+| 12 | Concurrency test: 50 parallel bookings of one slot → exactly 1 created; the others 409 `slot_taken`, or a retryable 503 `service_unavailable` when more come at once than the database's connections serve in time (OD-243), which becomes 409 `slot_taken` when asked again; as many as the connections hold → 1 created, every other 409 at once; the same for one room across two doctors and for one doctor across two branches; `outside_hours` |
 | 13 | Concurrency test: two receptionists × 30 bookings of one queue occurrence → numbers 1–30 without duplicates or gaps, the 31st `shift_full`; a cancelled number is not reused |
 | 14 | API tests: overbook by an owner, a doctor, a receptionist with and without the switch; flag, number after the last, audit row |
 | 15, 17 | API tests: each status change and reason, reschedule frees the old time, 409 `stale` |

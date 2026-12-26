@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import { TEST_LIMITS } from '../../tooling/vitest/limits.ts';
 
 // Three projects (slice 0.4-03):
 // - node: unit tests, run by `verify` fast (`pnpm test`);
@@ -71,6 +72,7 @@ export default defineConfig({
     projects: [
       {
         test: {
+          ...TEST_LIMITS,
           name: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
           environment: 'node',
@@ -80,6 +82,7 @@ export default defineConfig({
         plugins: [react(), tailwindcss()],
         optimizeDeps,
         test: {
+          ...TEST_LIMITS,
           name: 'browser',
           include: ['test/**/*.test.tsx', 'src/**/*.test.tsx'],
           setupFiles: ['./test/setup.ts'],
@@ -91,6 +94,7 @@ export default defineConfig({
         plugins: [tailwindcss(), storybookTest({ configDir: '.storybook' })],
         optimizeDeps,
         test: {
+          ...TEST_LIMITS,
           name: 'storybook',
           browser: chromium(),
         },

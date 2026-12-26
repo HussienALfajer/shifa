@@ -1,5 +1,6 @@
 import { dbTestProject } from '@shifa/db/vitest.db.config';
 import { defineConfig } from 'vitest/config';
+import { TEST_LIMITS } from '../../tooling/vitest/limits.ts';
 import { BalancedSequencer } from './vitest.sequencer.ts';
 
 // Tests that never reach PostgreSQL run without Docker; the rest use the @shifa/db harness.
@@ -115,7 +116,7 @@ const telemetry = [
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on
-// purpose (criterion 6): on a loaded runner that outlasts the harness's 20 s default. Hooks get
+// purpose (criterion 6): on a loaded runner that outlasts the shared 30 s limit. Hooks get
 // the same: the route matrix signs in every caller for every route in its `beforeAll` (about 20 s
 // alone, past 60 s in CI beside the other files).
 const IDENTITY_TEST_TIMEOUT_MS = 90_000;
@@ -147,7 +148,7 @@ export default defineConfig({
   test: {
     sequence: { sequencer: BalancedSequencer },
     projects: [
-      { test: { name: 'unit', include: unit } },
+      { test: { ...TEST_LIMITS, name: 'unit', include: unit } },
       db,
       {
         ...telemetryProject,

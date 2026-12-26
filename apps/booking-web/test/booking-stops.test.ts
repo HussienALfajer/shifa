@@ -161,6 +161,17 @@ describe('a lost line', () => {
     await reads(page, 'تم الحجز');
   });
 
+  it('opens all the same when the network changed under its first read', async () => {
+    const { page } = await site.visit(CHOSEN);
+    let cut = 0;
+    await page.route('**/api/patient/session', (route) =>
+      ++cut === 1 ? route.abort('internetdisconnected') : route.continue(),
+    );
+    await page.reload();
+    await reads(page, `احجز عند ${DOCTOR}`);
+    expect(cut).toBe(2);
+  });
+
   it('says the page could not be opened, and tries again', async () => {
     const { page, world } = await site.visit(CHOSEN, { world: (w) => (w.down = true) });
     await reads(page, 'تعذّر فتح الصفحة');
