@@ -200,12 +200,15 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
                 touched();
               }}
             />
-            {/* The rule for the date stays in sight: the field's own hint gives way to the date. */}
-            <p className="m-0 -mt-2 text-caption text-text-muted">
-              {approved === null
-                ? text('ruleFromJoin')
-                : text('ruleFromApproved', { month: monthText(approved), date: dayText(min) })}
-            </p>
+            {/* The rule for the date stays in sight: the field's own hint gives way to the date. An
+                error of the field says the rule itself. */}
+            {errorOf('from') === undefined && (
+              <p className="m-0 -mt-2 text-caption text-text-muted">
+                {approved === null
+                  ? text('ruleFromJoin')
+                  : text('ruleFromApproved', { month: monthText(approved), date: dayText(min) })}
+              </p>
+            )}
             <RadioGroup
               label={text('ruleLab')}
               value={lab}

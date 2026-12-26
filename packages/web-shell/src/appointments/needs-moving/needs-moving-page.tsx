@@ -260,6 +260,9 @@ export function NeedsMovingPage() {
       {items.some((i) => i.past && i.status !== 'waiting') && (
         <Callout tone="warning">{text('nmPastNote')}</Callout>
       )}
+      {items.some((i) => i.status === 'waiting') && (
+        <Callout tone="warning">{text('nmWaitingNote')}</Callout>
+      )}
       {moved && (
         <Callout
           tone="success"

@@ -5,10 +5,11 @@
 // version it was read at, and the new draft opens in the drawer. With payments (or a 409
 // `has_payments`) it asks to refund them or keep them as credit first, through the refund dialog,
 // then offers the void again on the invoice as it now is. What is left below a cash unit (after
-// «كله بالليرة») cannot go back in cash: only the credit is offered, with the reason. A 409
-// `voided` reads the invoice again:
-// after a void whose answer was lost it goes on to the new draft like the answer would have;
-// otherwise it says that it is voided already. Without `billing.void` it says who can.
+// «كله بالليرة») cannot go back in cash: only the credit is offered, with the reason. Opened from
+// the refund of a service not given, it starts with that reason and without a new draft. A 409
+// `voided` reads the invoice again: after a void whose answer was lost it goes on to the new draft
+// like the answer would have; otherwise it says that it is voided already. Without `billing.void`
+// it says who can.
 // Online only: offline (A-06-13) the drawer already refuses every write.
 import {
   Button,
@@ -23,6 +24,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
+import { useText } from '../../text.ts';
 import { accountWrites, settleInvoices, type VoidReasonCode } from '../account-data.ts';
 import { type AccountProblem, AccountProblemNote, accountProblemOf } from '../account-problem.tsx';
 import { QUIET } from '../data.ts';
@@ -73,6 +75,7 @@ export function VoidDialog({
   allowed,
   refundAllowed,
   canCharge,
+  notProvided = false,
   onVoided,
   onClose,
 }: {
@@ -83,16 +86,19 @@ export function VoidDialog({
   refundAllowed: boolean;
   /** `billing.charge`: the server opens a new draft only for a member who may charge. */
   canCharge: boolean;
+  /** Opened from a refund of a service not given: that is the reason, and no new draft is opened. */
+  notProvided?: boolean;
   /** The voided invoice, and the new draft when one was opened. */
   onVoided: (replacementId: string | null) => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
+  const shellText = useText();
   const { shell } = useShell();
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState<VoidReasonCode>('wrong_service');
-  const [note, setNote] = useState('');
-  const [reopen, setReopen] = useState(canCharge);
+  const [reason, setReason] = useState<VoidReasonCode>(notProvided ? 'other' : 'wrong_service');
+  const [note, setNote] = useState(notProvided ? text('refundReasonNotProvided') : '');
+  const [reopen, setReopen] = useState(canCharge && !notProvided);
   const [problem, setProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [refunding, setRefunding] = useState<RefundTo | null>(null);
@@ -238,7 +244,7 @@ export function VoidDialog({
           )}
           <DialogActions>
             <Button variant="ghost" onClick={onClose}>
-              {text('invCancel')}
+              {shellText('back')}
             </Button>
             {allowed && hasPaid ? (
               <>

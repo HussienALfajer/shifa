@@ -230,6 +230,8 @@ describe('a new rule', () => {
     await click(buttonNamed(form(), 'حفظ القاعدة'));
     await flush(60);
     expect(form().textContent).toContain('لا تسري قاعدة قبل يوم انضمامه (10/01/2026).');
+    // The error says it: the caption under the field does not say it again.
+    expect(form().textContent).not.toContain('تبدأ من يوم انضمامه أو بعده.');
   });
 });
 

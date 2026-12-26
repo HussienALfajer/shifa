@@ -193,11 +193,13 @@ export function MovementsCard({ tenantId, patientId }: { tenantId: string; patie
                       <bdi>{when(m.at)}</bdi>
                     </td>
                     <td className={CELL}>{text(MOVE_WORD[m.kind])}</td>
-                    <td className={`${CELL} tabular-nums`}>
+                    <td className={`${CELL} whitespace-nowrap tabular-nums`}>
                       {opens && (m.kind === 'invoice' || m.kind === 'void') && m.number !== null ? (
                         <Button
                           size="sm"
                           variant="ghost"
+                          // Its padding goes out of the cell: the number stands under the others.
+                          className="-ms-3 in-data-[density=compact]:-ms-2"
                           aria-label={text('moveOpenInvoice', { number: m.number })}
                           onClick={() => {
                             setOpen(m.ref);

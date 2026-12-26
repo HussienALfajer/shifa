@@ -16,7 +16,7 @@ import {
   refundPreview,
 } from './a06-account-support.ts';
 import { INVOICE_ID, invoice } from './a06-invoice-support.ts';
-import { bodiesOf, buttonNamed, closePage, ID, must } from './a06-support.ts';
+import { bodiesOf, buttonNamed, closePage, hasButton, ID, must } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
@@ -284,7 +284,9 @@ describe('voiding an unpaid invoice (voidUnpaid, criterion 13, gap 26)', () => {
     await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
     await flush(150);
     expect(voiding().textContent).toContain('الفاتورة ملغاة');
-    await click(buttonNamed(voiding(), 'إلغاء'));
+    // «إلغاء» beside «إلغاء الفاتورة» would read as the void itself (critic 2026-12-26).
+    expect(hasButton(voiding(), 'إلغاء')).toBe(false);
+    await click(buttonNamed(voiding(), 'رجوع'));
     await flush(50);
     expect(document.querySelector('[data-slot="invoice-voided"]')).not.toBeNull();
   });

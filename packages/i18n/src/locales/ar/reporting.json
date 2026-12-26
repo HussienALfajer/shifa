@@ -72,7 +72,7 @@
   "periodReversed": "«إلى» قبل «من». اختر يومًا بعده.",
   "periodTooLong": "أطول مدة {n} يومًا. قصّر المدة.",
   "periodMissing": "اختر اليومين ليُحسب التقرير.",
-  "summary": "من {from} إلى {to}، مقارنةً بـ{than} ({thanFrom} – {thanTo}).",
+  "summary": "من {from} إلى {to}، مقارنةً ب{than} ({thanFrom} – {thanTo}).",
   "summaryPlain": "من {from} إلى {to}.",
   "summaryNow": "حتى الآن، {day} الساعة {time}. لا مدة لهذا التقرير.",
   "summaryOverdueNow": "كل ما تأخر حتى الآن، {day} الساعة {time}.",

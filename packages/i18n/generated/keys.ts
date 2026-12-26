@@ -236,6 +236,7 @@ export type AppointmentsKey =
   | 'nmSubDoctor'
   | 'nmTellWhatsapp'
   | 'nmTitle'
+  | 'nmWaitingNote'
   | 'noAnswerText'
   | 'noAnswerTitle'
   | 'noHours'

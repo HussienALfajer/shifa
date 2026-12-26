@@ -164,6 +164,9 @@ describe('«الحركات» (improvement 15)', () => {
     const open = must(must(newest).querySelector<HTMLElement>('button'));
     expect(open.textContent).toBe('2026-000190');
     expect(open.getAttribute('aria-label')).toBe('فتح الفاتورة 2026-000190');
+    // In one line, its text on the edge of the receipts' numbers (critic 2026-12-26).
+    expect(must(open.closest('td')).className).toContain('whitespace-nowrap');
+    expect(open.className).toContain('-ms-3');
     await click(open);
     await flush(150);
     expect(api.requested).toContain(paid);

@@ -17,4 +17,8 @@ it('names no previous close to a cashier who never closed one', async () => {
   expect(dialog).toContain('عُدّ الدرج وأدخل ما فيه');
   expect(dialog).toContain('أول صندوق لك');
   expect(dialog).not.toContain('إغلاقك السابق');
+  // The fields show 0, not nothing, and 0 is taken.
+  expect(dialog).toContain('اترك صفرًا لعملة لا نقد منها');
+  expect(dialog).not.toContain('الحقل الفارغ');
+  expect(buttonNamed(one('[role="dialog"]'), 'فتح الصندوق').disabled).toBe(false);
 });

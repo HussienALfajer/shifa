@@ -43,6 +43,8 @@ describe('the list (reception)', () => {
     expect(text).toContain('إجازة الطبيب · أُضيف 30/11');
     expect(text).toContain(`أُرشفت الغرفة: ${ROOM_1.name} · أُضيف 30/11`);
     expect(text).toContain('لا وقت قريب: نقل');
+    // Nobody waits: nothing is said of it.
+    expect(text).not.toContain('سُجّل حضوره');
     expect(text).toMatch(/نقل إلى الخميس 03\/12 · 10:00/);
     expect(listReads(api)[0]).toBe(`${LIST}?branchId=${BRANCH}`);
   });
@@ -127,6 +129,7 @@ describe('the list (reception)', () => {
       json(200, detail(item, { allowed: { ...ALLOW_NONE, noShow: true } }));
     const root = await openPage(api, PAGE);
     expect(textOf(root)).toContain('في الانتظار');
+    expect(textOf(root)).toContain('سُجّل حضوره، فلا يُنقل موعده ولا يُلغى');
     expect(textOf(root)).toContain('إجازة الطبيب · أُضيف 30/11');
     const labels = [...root.querySelectorAll('main button')].map(
       (b) => b.getAttribute('aria-label') ?? b.textContent.trim(),

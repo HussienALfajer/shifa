@@ -33,6 +33,14 @@ const field = (currency: string) =>
   );
 const ALL_SYP = 'كله بالليرة: 2,210.00 ل.س';
 const syp = (minor: string) => ({ currency: 'SYP' as const, minor });
+const voids = (api: Parameters<typeof bodiesOf>[0]) =>
+  bodiesOf(api, `/billing/invoices/${INVOICE_ID}/void`);
+/** What a void records when the refund's note led to it. */
+const NOT_PROVIDED = expect.objectContaining({
+  reasonCode: 'other',
+  note: 'خدمة لم تُقدَّم',
+  reopenWithLines: false,
+}) as unknown;
 
 async function openRefund(api = accountApi('accountant', paidInvoice())) {
   await openInvoice(api);
@@ -61,6 +69,19 @@ describe('after everything paid was given back for a service not given', () => {
     await flush(80);
     expect(document.querySelector('[data-testid="refund-saved"]')).toBeNull();
     expect(voiding().textContent).toContain('سبب الإلغاء');
+  });
+
+  it('voids for the reason of the refund, with no new draft of a service not given', async () => {
+    const api = await openRefund();
+    await click(buttonNamed(refund(), 'استرداد'));
+    await flush(50);
+    await click(buttonNamed(must(stands()), 'إلغاء الفاتورة'));
+    await flush(80);
+    expect(voiding().textContent).toContain('سبب آخر');
+    expect(voiding().textContent).not.toContain('خدمة خاطئة');
+    await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
+    await flush(80);
+    expect(voids(api)).toEqual([NOT_PROVIDED]);
   });
 
   it('says it without the way there to whoever may not void', async () => {
@@ -170,7 +191,8 @@ describe('what is left is below a cash unit', () => {
     await flush(80);
     await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
     await flush(80);
-    expect(bodiesOf(api, `/billing/invoices/${INVOICE_ID}/void`)).toHaveLength(1);
+    // Why it is voided is kept through the credit step.
+    expect(voids(api)).toEqual([NOT_PROVIDED]);
     expect(document.querySelector('[data-testid="void-dialog"]')).toBeNull();
   });
 

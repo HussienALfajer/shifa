@@ -230,7 +230,7 @@ function InvoiceBody({
   const canPay = ctx?.session?.state === 'open';
   const payable = inv.state === 'issued' || inv.state === 'partly_paid';
   const [paying, setPaying] = useState<PayMode | null>(null);
-  const [acting, setActing] = useState<MoreAction | null>(null);
+  const [acting, setActing] = useState<MoreAction | 'voidNotProvided' | null>(null);
   // Offline only a refund works from «المزيد»; the void is shown disabled, «الإلغاء يحتاج اتصالًا»
   // (`A06Invoice` offline), a plan and the A5 print are left out.
   const more = moreActions(inv, accountAccess(session)).filter(
@@ -372,7 +372,7 @@ function InvoiceBody({
           onVoid={
             accountAccess(session).void && !device.active
               ? () => {
-                  setActing('void');
+                  setActing('voidNotProvided');
                 }
               : undefined
           }
@@ -381,10 +381,11 @@ function InvoiceBody({
           }}
         />
       )}
-      {acting === 'void' && (
+      {(acting === 'void' || acting === 'voidNotProvided') && (
         <VoidDialog
           tenantId={tenantId}
           inv={inv}
+          notProvided={acting === 'voidNotProvided'}
           allowed={accountAccess(session).void}
           refundAllowed={accountAccess(session).refund}
           canCharge={access.charge}
