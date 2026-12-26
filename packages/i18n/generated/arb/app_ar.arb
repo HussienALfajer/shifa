@@ -471,6 +471,14 @@
   "@patientAppBookTypeAsk": {
     "description": "patientApp.bookTypeAsk"
   },
+  "patientAppBookUnknownText": "لا نعرف إن ثُبّت الموعد. أعد المحاولة: لن يُحجز مرتين.",
+  "@patientAppBookUnknownText": {
+    "description": "patientApp.bookUnknownText"
+  },
+  "patientAppBookUnknownTitle": "لم يصل الرد",
+  "@patientAppBookUnknownTitle": {
+    "description": "patientApp.bookUnknownTitle"
+  },
   "patientAppBookedAt": "{doctor} · {place}",
   "@patientAppBookedAt": {
     "description": "patientApp.bookedAt",

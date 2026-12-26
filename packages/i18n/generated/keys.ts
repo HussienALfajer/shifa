@@ -5990,6 +5990,8 @@ export type PatientAppKey =
   | 'bookTimeAgain'
   | 'bookTitle'
   | 'bookTypeAsk'
+  | 'bookUnknownText'
+  | 'bookUnknownTitle'
   | 'bookedAt'
   | 'bookedNumber'
   | 'bookedNumberLook'

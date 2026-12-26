@@ -139,13 +139,17 @@ final class BusyStop extends BookStop {
   const new();
 }
 
-/// It was not booked, or the answer was lost; the time is still held.
+/// It was not booked, and the time is still held; or nobody can say yet.
 final class FailedStop extends BookStop {
-  /// Whether the request never left the phone ([unsent]).
-  const new({this.unsent = false});
+  /// Whether the request never left the phone ([unsent]), or whether it may
+  /// be booked all the same ([unknown]).
+  const new({this.unsent = false, this.unknown = false});
 
   /// The server cannot have booked it.
   final bool unsent;
+
+  /// The answer was lost, of this try or of one before it.
+  final bool unknown;
 }
 
 /// The privacy text changed meanwhile: it is agreed to first.
