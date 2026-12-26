@@ -31,6 +31,7 @@ import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ClinicLimits } from '../entitlements/index.ts';
 import { MemberAccounts, type NewMemberLink } from '../identity/index.ts';
+import { MemberConnections } from '../realtime/index.ts';
 import { archiveLeftSchedules } from '../scheduling/index.ts';
 import { recordGauges } from '../usage/index.ts';
 import { rename } from './member-corrections.ts';
@@ -71,6 +72,7 @@ export class TeamService {
     @Inject(MemberAccounts) private readonly accounts: MemberAccounts,
     @Inject(PERMISSION_CATALOGUE) private readonly catalogue: PermissionCatalogue,
     @Inject(ClinicLimits) private readonly limits: ClinicLimits,
+    @Inject(MemberConnections) private readonly connections: MemberConnections,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -145,13 +147,14 @@ export class TeamService {
     });
   }
 
-  update(
+  async update(
     scope: RequestScope,
     id: string,
     input: UpdateMemberRequest,
     requestId: string,
   ): Promise<MemberDetail> {
-    return this.tenants.run(scope, async (tx) => {
+    const { detail, left } = await this.tenants.run(scope, async (tx) => {
+      let left = false;
       // The owners' lock before any row lock, as deactivate takes them (security review N3).
       if (input.roles) await lockOwners(tx);
       const gainsDoctor = input.roles?.some((r) => r.role === 'doctor') === true;
@@ -181,19 +184,22 @@ export class TeamService {
         await archiveLeftSchedules(tx, scope, row.id, requestId, this.clock.now());
         // No role left, or only roles in archived branches: the member can work nowhere here;
         // their sessions here end (criterion 4), as archiving would have (security review N1).
-        if (!live) await this.#endSessions(row, scope, requestId);
+        left = !live;
+        if (left) await this.#endSessions(row, scope, requestId);
       }
       for (const { key, granted } of input.permissions ?? []) {
         // The key is in the catalogue and sensitive (checked above).
         const change = { memberId: row.id, key: key as PermissionKey, granted };
         await setMemberSwitch(tx, scope, change, requestId);
       }
-      return this.#detail(tx, scope, row);
+      return { detail: await this.#detail(tx, scope, row), left };
     });
+    if (left) await this.connections.end([id]);
+    return detail;
   }
 
-  deactivate(scope: RequestScope, id: string, requestId: string): Promise<MemberDetail> {
-    return this.tenants.run(scope, async (tx) => {
+  async deactivate(scope: RequestScope, id: string, requestId: string): Promise<MemberDetail> {
+    const detail = await this.tenants.run(scope, async (tx) => {
       await lockOwners(tx);
       const row = await this.#member(tx, id);
       refuseSelf(scope, row);
@@ -209,6 +215,8 @@ export class TeamService {
       await this.#endSessions(row, scope, requestId);
       return this.#detail(tx, scope, changed);
     });
+    await this.connections.end([id]);
+    return detail;
   }
 
   reactivate(scope: RequestScope, id: string, requestId: string): Promise<MemberDetail> {

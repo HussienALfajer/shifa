@@ -2,6 +2,7 @@
 
 export { addAppNews } from './app-news.ts';
 export type { RealtimeConfig } from './config.ts';
+export { MemberConnections } from './member-connections.ts';
 export { CentrifugoPublisher, discardPublisher, type Publisher } from './publisher.ts';
 export { RealtimeModule, type RealtimeOptions } from './realtime.module.ts';
 export { type RelayOptions, RelayService, type RelayStats } from './relay.service.ts';
