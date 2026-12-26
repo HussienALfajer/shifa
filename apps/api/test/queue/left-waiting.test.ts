@@ -9,7 +9,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { detail } from '../appointments/lifecycle-support.ts';
-import { back } from './left-support.ts';
+import { back, callsAnother, sendsAway } from './left-support.ts';
 import { publicOf, publicStatus, tokenOf } from './public-support.ts';
 import {
   arrived,
@@ -99,7 +99,9 @@ describe('a row left waiting on a finished day', () => {
     const { id } = await queueBooking(w, other.membershipId);
     await moveTo(w, '14:10');
     await arrived(w, id);
-    await today(w);
+    const next = await queueBooking(w, other.membershipId);
+    await callsAnother(w, other, next.id);
+    await sendsAway(w, next.id);
     expect((await statusOf(id)).status).toBe('waiting');
     // Yesterday's: a device without internet since then may still say it was called.
     await back(id, 1);

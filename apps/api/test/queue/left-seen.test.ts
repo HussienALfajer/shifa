@@ -1,9 +1,10 @@
 // «لم يحضر» blames nobody who was seen (spec A-05 criteria 2, 4; audit SCH-04): by hand it is refused
-// once the doctor has written in the visit, and closes a visit in which nothing was; the close of a
-// finished day leaves whoever has a visit with anything in it, whose doctor or branch was away, and
-// whose doctor was still working when the day ended.
+// once the doctor has written in the visit, and leaves a visit in which nothing was as it is (a note
+// may still wait on the doctor's device); the close of a finished day
+// leaves whoever has a visit with anything in it, whose doctor or branch was away, and whose doctor
+// called nobody after them, never finished somebody or was still working when the day ended.
 import { AppointmentDetail } from '@shifa/contracts';
-import { queueEntry, scheduleException, visit } from '@shifa/db';
+import { queueCall, queueEntry, scheduleException, visit } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -24,7 +25,7 @@ import {
 import { recordOf } from '../clinical/vitals-support.ts';
 import { cmd, deviceOf, one } from '../offline/commands-support.ts';
 import { backOf, callEntryOf, called, nextOf } from './call-support.ts';
-import { back } from './left-support.ts';
+import { back, callsAnother, sendsAway } from './left-support.ts';
 import {
   arrived,
   at,
@@ -48,7 +49,7 @@ const others: Member[] = [];
 beforeAll(async () => {
   w = await dayWorld(2028_02_08);
   doctor = await w.doctor();
-  for (let i = 0; i < 7; i += 1) others.push(await w.doctor());
+  for (let i = 0; i < 10; i += 1) others.push(await w.doctor());
   await moveTo(w, '08:50');
 }, 240_000);
 
@@ -99,25 +100,25 @@ describe('«لم يحضر» by hand on a patient who was called', () => {
     expect(await statusOf(seen.appointmentId)).toBe('done');
   });
 
-  it('closes a visit in which nothing was written; a new call opens another', async () => {
+  it('leaves a visit in which nothing was written; a new call finds it again', async () => {
     const gone = await sentBack(doctor, '09:10');
     moved(await left(gone.appointmentId));
-    const [first] = await visitsOf(w.clinic.clinicId, gone.appointmentId);
-    expect(first).toMatchObject({ state: 'draft', discardedBy: w.desk.userId });
-    expect(first?.discardedAt).not.toBeNull();
-    const audit = await clinicalAudit(w.clinic.clinicId, 'clinical.visit_discarded');
-    expect(audit.map((a) => [a.targetId, a.actorId, a.data])).toEqual([
-      [
-        gone.visitId,
-        w.desk.userId,
-        { patientId: gone.patientId, appointmentId: gone.appointmentId },
-      ],
-    ]);
     // The wrong row was pressed.
     await arrived(w, gone.appointmentId);
     await callIn(doctor, gone.appointmentId);
     const visits = await visitsOf(w.clinic.clinicId, gone.appointmentId);
-    expect(visits.map((v) => v.discardedAt === null)).toEqual([false, true]);
+    expect(visits.map((v) => [v.id, v.discardedAt])).toEqual([[gone.visitId, null]]);
+    called(await nextOf(w, w.desk.cookie, (await queueOf(w, doctor)).queueId));
+  });
+
+  it('loses no note that still waited on the doctor’s device', async () => {
+    const gone = await sentBack(doctor, '09:30');
+    moved(await left(gone.appointmentId));
+    // The device is connected again.
+    await wrote(doctor)(gone.visitId);
+    const [row] = await visitsOf(w.clinic.clinicId, gone.appointmentId);
+    expect(row).toMatchObject({ id: gone.visitId, state: 'draft', discardedAt: null });
+    expect(await statusOf(gone.appointmentId)).toBe('no_show');
   });
 
   it('keeps a visit that holds the vitals alone: they were taken of the patient', async () => {
@@ -135,9 +136,15 @@ describe('«لم يحضر» by hand on a patient who was called', () => {
 describe('the close of a finished day', () => {
   it('closes only those nothing speaks for', async () => {
     const cases: Record<string, { id: string; closes: boolean }> = {};
-    const waits = async (by: Member) => {
-      const { id } = await slotAt(w, by.membershipId, '10:00');
+    const book = async (by: Member, time: string) => (await slotAt(w, by.membershipId, time)).id;
+    /** Checked in, and the queue called another after them unless `calls` is false. */
+    const waits = async (by: Member, calls = true) => {
+      const id = await book(by, '10:00');
       await arrived(w, id);
+      if (!calls) return id;
+      const next = await book(by, '10:20');
+      await callsAnother(w, by, next);
+      await sendsAway(w, next);
       return id;
     };
     const written = await sentBack(other(0), '10:00', wrote(other(0)));
@@ -158,10 +165,18 @@ describe('the close of a finished day', () => {
     cases['the doctor was away'] = { id: away, closes: false };
 
     // After midnight nobody can be called: a doctor who was still working then saw them uncalled.
-    const late = await sentBack(other(5), '10:10');
     const uncalled = await waits(other(5));
     cases['the doctor worked past the day'] = { id: uncalled, closes: false };
-    moved(await left(late.appointmentId));
+
+    // Reception marks «حضر» and the doctor works on paper: nothing says who was seen.
+    cases['the queue called nobody'] = { id: await waits(other(7), false), closes: false };
+
+    // The doctor stopped pressing «التالي» with somebody in the room, long before midnight.
+    const unpressed = await waits(other(8));
+    cases['somebody is still in the room'] = { id: unpressed, closes: false };
+    await callsAnother(w, other(8), await book(other(8), '10:30'));
+
+    cases['the queue went on without them'] = { id: await waits(other(9)), closes: true };
 
     // And one written of on the chart, for want of a call.
     const chart = await waits(doctor);
@@ -186,10 +201,14 @@ describe('the close of a finished day', () => {
         createdBy: w.desk.userId,
         updatedBy: w.desk.userId,
       });
+    const [lateEntry] = await db()
+      .select()
+      .from(queueEntry)
+      .where(eq(queueEntry.appointmentId, uncalled));
     await db()
-      .update(queueEntry)
-      .set({ calledAt: new Date(at(day, '23:20')) })
-      .where(eq(queueEntry.appointmentId, late.appointmentId));
+      .update(queueCall)
+      .set({ at: new Date(at(day, '23:20')) })
+      .where(eq(queueCall.queueId, lateEntry?.queueId ?? ''));
 
     await today(w);
     const found: Record<string, string> = {};
@@ -199,11 +218,10 @@ describe('the close of a finished day', () => {
       wanted[name] = closes ? 'no_show' : 'waiting';
     }
     expect(found).toEqual(wanted);
-    // The empty visit went with it, by nobody.
+    // The empty visit stays for its doctor: to write in, or to delete.
     const [empty] = await visitsOf(w.clinic.clinicId, absent.appointmentId);
-    expect(empty?.discardedAt).not.toBeNull();
-    const audit = await clinicalAudit(w.clinic.clinicId, 'clinical.visit_discarded');
-    expect(audit.find((a) => a.targetId === absent.visitId)).toMatchObject({ actorId: null });
+    expect(empty).toMatchObject({ state: 'draft', discardedAt: null });
+    expect(await clinicalAudit(w.clinic.clinicId, 'clinical.visit_discarded')).toEqual([]);
   }, 60_000);
 
   // A device without internet sends what it did until midnight: 36 hours from there.
@@ -211,6 +229,9 @@ describe('the close of a finished day', () => {
     const by = other(6);
     const { id } = await slotAt(w, by.membershipId, '10:30');
     await arrived(w, id);
+    const next = await slotAt(w, by.membershipId, '10:40');
+    await callsAnother(w, by, next.id);
+    await sendsAway(w, next.id);
     await back(id, 2);
     await moveTo(w, '11:50');
     // The shift ended 46 hours ago, its day 35.

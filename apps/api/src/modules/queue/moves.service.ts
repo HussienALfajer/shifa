@@ -4,7 +4,7 @@
 // write does (command.ts: reach 403/404, device 403 `device_mismatch`, the command id kept), then
 // the move table (409 `invalid_transition` with the status) and the day (409 `not_today`,
 // `outside_arrival_window`) and, for a no-show, the visit of a patient who was called (409
-// `visit_written` once its doctor wrote in it; an empty one goes), and writes the occurrence's
+// `visit_written` once its doctor wrote in it; an empty one stays), and writes the occurrence's
 // version, the entry, the appointment's status with one history row (device and its time) and one
 // audit row (ids, numbers and keys).
 // An arrival fixes its place (A-05-03): a queue number that passed while the patient was absent
@@ -34,7 +34,7 @@ import {
   withDeadlockRetry,
   writeQueueStatus,
 } from '../appointments/index.ts';
-import { leaveVisit, wasSeen } from '../clinical/index.ts';
+import { seenAmong, visitWritten } from '../clinical/index.ts';
 import { TicketLinks } from '../identity/index.ts';
 import type { Who } from './access.ts';
 import { undoArrival, writeArrived } from './arrivals.ts';
@@ -151,11 +151,12 @@ export class QueueMovesService {
         await lockOccurrence(tx, due.occurrence.queueId);
         const row = await lockDue(tx, due.id);
         if (row?.status !== due.status) continue;
+        if (await visitWritten(tx, row.id)) continue;
         if (row.status === 'waiting') {
-          const entry = (await entriesByAppointment(tx, [row.id])).get(row.id);
-          if (await wasSeen(tx, row, entry?.arrivedAt ?? null)) continue;
+          // Again, now that nothing of theirs can change.
+          const arrivedAt = (await entriesByAppointment(tx, [row.id])).get(row.id)?.arrivedAt;
+          if (!arrivedAt || (await seenAmong(tx, [{ ...row, arrivedAt }])).size > 0) continue;
         }
-        if (!(await leaveVisit(tx, actor, row.id))) continue;
         await this.#write(tx, actor, row, 'no_show', due.occurrence);
       }
     });
@@ -195,7 +196,7 @@ export class QueueMovesService {
         now: opened.dayNow,
       });
       if (refusal) throw new ApiError(409, refusal);
-      if (move === 'no_show' && !(await leaveVisit(tx, actor, row.id))) {
+      if (move === 'no_show' && (await visitWritten(tx, row.id))) {
         throw new ApiError(409, 'visit_written');
       }
       await this.#write(tx, actor, row, move, occurrence);
