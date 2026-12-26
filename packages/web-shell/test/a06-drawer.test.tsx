@@ -19,6 +19,7 @@ import {
   session,
 } from './a06-drawer-support.ts';
 import {
+  ACCOUNTANT,
   at,
   billingApi,
   bodiesOf,
@@ -369,7 +370,7 @@ describe('after the count', () => {
     api.answers['/api/billing/sessions'] = () => json(201, session({ id: SESSION_ID }));
     const root = await openPage(api, DRAWER);
     const subtitle = root.querySelector('h1')?.nextElementSibling?.textContent ?? '';
-    expect(subtitle).toContain('08:32 حتى 17:52');
+    expect(subtitle).toContain(`08:32 حتى 17:52 · الموافقة: ${ACCOUNTANT}`);
     expect(root.textContent).toContain('مغلق');
     expect(hasButton(root, 'طباعة تقرير Z')).toBe(true);
     expect(hasButton(root, 'تقرير Z بحجم A4')).toBe(true);
