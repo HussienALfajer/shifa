@@ -17,7 +17,7 @@ What `apps/clinic-web` and `apps/admin-web` share: the client, session, routing 
 - The service worker holds the app shell only (ADR-0010): it never answers `/api` and never stores a response at runtime.
 
 ## Secrets and patient data
-- Never put a setup token, a TOTP key or URI, a recovery code, a WhatsApp link QR, a proof code, a patient's phone, an export's password or parts, or a file link in a URL, storage, the query cache or a log: component state only. The setup token comes from the fragment, is removed at once and is sent in bodies only.
+- Never put a setup token, a TOTP key or URI, a recovery code, a WhatsApp link QR, a proof code, a phone being proven or linked, an export's password or parts, or a file link in a URL, storage, the query cache or a log: component state only. The setup token comes from the fragment, is removed at once and is sent in bodies only.
 - Search terms for patients stay in hook state only.
 - A chart read is audited: read it once per opening (`clinical/chart/data.ts`), never again to refresh; the same for comparing charts in `online-requests/`.
 - What waits on a device is encrypted, its key in memory only (ADR-0057, `clinical/device/`). A verification paper is never kept.

@@ -29,7 +29,7 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
   2. a change to the permission model;
   3. a change to branch protection or workflow permissions;
   4. an exception to the protected files, or a change that weakens that check or shortens this list ([verify.md](verify.md));
-  5. before the first real patient or the first production credential, and from then on: sign-in, money and clinic isolation.
+  5. starting just before the first real patient or production credential (not yet): sign-in, money and clinic isolation.
 
 ## 3. The slice loop
 

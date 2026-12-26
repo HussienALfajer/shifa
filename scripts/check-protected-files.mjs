@@ -8,7 +8,11 @@ const { problems, checked, excepted } = checkProtectedFiles(join(import.meta.dir
 // A file name cannot start a line of its own, so it cannot act as a CI workflow command.
 const print = (line) => process.stdout.write(`${line.replace(/\p{Cc}/gu, '?')}\n`);
 for (const problem of problems) print(problem);
-for (const note of excepted) print(`EXCEPTION, waits for the owner: ${note}`);
+for (const note of excepted) print(`exception: ${note}`);
+// verify.mjs shows this line beside the step even when it passes.
+if (excepted.length) {
+  print(`verify-note: ${excepted.length} exception(s), waits for the owner: ${excepted.join('; ')}`);
+}
 print(
   checked === null
     ? 'protected files: not compared (no main here); CI compares them'

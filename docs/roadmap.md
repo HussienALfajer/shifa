@@ -33,7 +33,7 @@ All rows are in [open decisions](open-decisions.md).
 
 - **Blocks the first deployment:** OD-01 (hosting and the data law), OD-03 (legal entity and accounts).
 - **Blocks the launch:** OD-02 (Ministry of Health), OD-13 (how long records are kept), a lawyer for the privacy text, OD-285 (the app's identity and key).
-- **Blocks real use:** OD-199 (the count after a send-back), the pharmacist for the drug list (OD-10) and the advisors (OD-17).
+- **Blocks real use:** OD-199 (the count after a send-back), OD-304 (a second factor for all staff), the pharmacist for the drug list (OD-10) and the advisors (OD-17).
 - **Built, to confirm:** support access (OD-124, OD-125, OD-127, OD-128, OD-245, ADR-0050), counts across clinics (OD-129, ADR-0051), sign-in codes and super admins (ADR-0045), file encryption (ADR-0054), what waits on a device (ADR-0057), issued documents (ADR-0058).
 - **Rules built one way until answered:** OD-133, OD-147, OD-159, OD-160, OD-191, OD-192, OD-193, OD-203.
 - **Later:** OD-04 (licences, phase C), OD-12 (WhatsApp limits, from the pilot), OD-18 (imaging hardware, phase D), OD-21 (the repository's licence).
