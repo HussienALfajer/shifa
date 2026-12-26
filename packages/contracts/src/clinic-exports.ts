@@ -134,12 +134,14 @@ const GUESSED = /password|passw0rd|admin|welcome|letmein|iloveyou|shifa/g;
 
 /**
  * A guess at the archive is cheap and nobody counts them (1,000 rounds, on the guesser's machine), so
- * length alone protects nothing: numbers alone, or fewer than six different signs once the repeats,
- * the keyboard runs and the best-known words are left out, is easy.
+ * length alone protects nothing: numbers alone, or fewer than six different signs once the number at
+ * the end (a name and a year), the repeats, the keyboard runs and the best-known words are left out,
+ * is easy. The server refuses its list of common passwords too.
  */
 export function easyArchivePassword(password: string): boolean {
   if (!/[a-z]/i.test(password)) return true;
-  const rest = Array.from(password.toLowerCase().replace(GUESSED, ''));
+  const words = password.toLowerCase().replace(/[^a-z0-9]?\d+$/, '');
+  const rest = Array.from(words.replace(GUESSED, ''));
   const own = rest.filter((sign, i) => {
     const before = rest[i - 1];
     if (before === undefined) return true;

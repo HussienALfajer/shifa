@@ -120,6 +120,7 @@ const RESTART: Record<RestartProblem, ClinicExportKey> = {
   late: 'stoppedLate',
   running: 'restartRunning',
   forbidden: 'restartForbidden',
+  easy: 'passwordEasyServer',
   refused: 'restartFailed',
 };
 

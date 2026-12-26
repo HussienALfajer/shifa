@@ -44,6 +44,7 @@ const SAID: Record<Said, ClinicExportKey> = {
   storage: 'startStorage',
   offline: 'failOffline',
   archive: 'failOther',
+  easy: 'passwordEasyServer',
   refused: 'failOther',
 };
 const LOCKS = {

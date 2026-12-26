@@ -17,6 +17,9 @@ describe('the archive’s password', () => {
     ['a keyboard run', 'qwertyuiop12'],
     ['two runs in turn', '1q2w3e4r5t6y'],
     ['a best-known word', 'Password12345'],
+    ['a city and a year', 'aleppo202611'],
+    ['a city, a sign and a year', 'aleppo-202611'],
+    ['a name and a year', 'mohammad1990'],
   ])('refuses %s', (_, password) => {
     expect(reasons(password)).toEqual(['archive_password_easy']);
   });

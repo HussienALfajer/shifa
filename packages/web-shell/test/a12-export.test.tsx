@@ -30,6 +30,12 @@ import { at, ID, NOW } from './a12-reporting-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, type FakeApi, json } from './support.ts';
 
+/** The server's list holds more than the page's own rule knows. */
+const EASY_REFUSED = () =>
+  errorAnswer(400, 'validation_failed', {
+    details: [{ path: 'body.archivePassword', code: 'custom', reason: 'archive_password_easy' }],
+  });
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(NOW) });
 });
@@ -294,6 +300,20 @@ describe('the start', () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it('a password the server knows from its list is said, and another may be chosen', async () => {
+    const api = exportApi();
+    const page = api.answers[EXPORT_API] as (b: unknown, u: URL) => Response;
+    api.answers[EXPORT_API] = (body, url) =>
+      body === undefined ? page(body, url) : EASY_REFUSED();
+    await toCode(api);
+    await type(code(), '111111');
+    await click(go());
+    await flush(100);
+    expect(one('[data-kind="easy"]', dialog()).textContent).toContain('سهلة التخمين');
+    await click(buttonNamed(dialog(), 'السابق'));
+    expect(passwords()).toBeTruthy();
+  });
+
   it('a double press starts one', async () => {
     const api = exportApi();
     await toCode(api);
@@ -351,10 +371,12 @@ describe('an export', () => {
       () => errorAnswer(403, 'forbidden'),
       () => errorAnswer(409, 'export_running'),
       () => errorAnswer(500, 'internal'),
+      EASY_REFUSED,
     ];
     api.answers[`${EXPORT_API}/${JOB_ID}/restart`] = () => (answers.shift() as () => Response)();
     await type(field(document.body, 'كلمة مرور الأرشيف'), 'jasmine-2026-aleppo');
-    for (const words of ['بعد تغيّر صلاحياته', 'تصدير آخر يعمل الآن', 'لم يصل الرد']) {
+    const said = ['بعد تغيّر صلاحياته', 'تصدير آخر يعمل الآن', 'لم يصل الرد', 'سهلة التخمين'];
+    for (const words of said) {
       await click(buttonNamed(document, 'ابدأ من جديد'));
       await flush(100);
       expect(card()).toContain(words);
