@@ -53,6 +53,8 @@ describe('ci.yml verify jobs', () => {
         SHIFA_SKIP_SPEED_LIMITS:
           "${{ (github.event_name == 'pull_request' || github.event_name == 'push') && '1' || '0' }}",
       },
+      // The journeys' pictures (ci-e2e-job.test.mjs).
+      e2e: { E2E_SHOTS: '${{ runner.temp }}/screens' },
     };
     const seen = ['build', 'dart', 'node', 'ui', 'ui-shots'];
     for (const [id, shards] of Object.entries(SHARDED)) {

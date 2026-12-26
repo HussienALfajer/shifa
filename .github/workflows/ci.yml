@@ -614,7 +614,20 @@ jobs:
       - name: verify full --part e2e
         env:
           PART: e2e-${{ matrix.shard }}
+          # Outside the checkout: `look()` refuses a folder inside one.
+          E2E_SHOTS: ${{ runner.temp }}/screens
         run: node scripts/verify.mjs full --part "$PART"
+      # The screens the journeys look at, light and dark, to compare with the approved drawings
+      # (docs/process/ui-screenshots.md). Anyone can read them: synthetic people on a backend that
+      # dies with the job, and secrets are masked (e2e/support/look.ts).
+      - name: Upload screens
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-screens-${{ matrix.shard }}
+          path: ${{ runner.temp }}/screens/
+          retention-days: 7
+          if-no-files-found: ignore
       # Traces are kept for failed journeys only (retain-on-failure); synthetic data only.
       - name: Upload traces
         if: failure()

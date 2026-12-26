@@ -20,6 +20,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | How we build (Claude Code workflow, tiers, definition of done) | [process/development-workflow.md](process/development-workflow.md) |
 | What a review looks for | [REVIEW.md](../REVIEW.md) |
 | `verify`: modes, parts, caches, journeys | [process/verify.md](process/verify.md) |
+| Start the whole product and look at it (`pnpm app:up`, demo data, accounts, screenshots) | [process/run-the-app.md](process/run-the-app.md) |
 | Set up the development machine (WSL2, `pnpm env:check`) | [process/wsl2-setup.md](process/wsl2-setup.md) |
 | Work in a Claude Code cloud session (what runs there, PRs without `gh`) | [process/cloud-sessions.md](process/cloud-sessions.md) |
 | The text pasted into the cloud Project | [process/project-instructions.md](process/project-instructions.md) |
