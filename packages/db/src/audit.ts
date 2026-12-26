@@ -13,6 +13,8 @@ export const PLATFORM_EVENTS = [
   'owner.sessions_ended',
   // A-01-11: a pending owner's phone corrected (OD-99)
   'owner.phone_changed',
+  // A member's TOTP that no owner may reset (A-01b criterion 3): the person is the target
+  'clinic.member_mfa_reset',
   'platform.admin_created',
   // The seed command again, for a super admin who never set a password, and with --reset-existing
   // for one who is locked out (the password, TOTP and sessions gone)

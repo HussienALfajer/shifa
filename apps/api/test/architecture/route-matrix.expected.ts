@@ -11,6 +11,7 @@ import type { Role } from '../../src/access/roles.ts';
 import { A04_BOOKING_SAMPLES, type BookingDoctor } from './route-matrix.appointments.ts';
 import { CLINIC_SAMPLES } from './route-matrix.clinic-samples.ts';
 import { MESSAGING_CREDENTIAL_ROUTES } from './route-matrix.messaging.ts';
+import { PEOPLE_SAMPLES } from './route-matrix.people.ts';
 import { PUBLIC_ADDRESS_ROUTES } from './route-matrix.public.ts';
 import { CLINIC_ROWS } from './route-matrix.rows.ts';
 import {
@@ -202,15 +203,7 @@ export const SAMPLE_REQUESTS: Readonly<Record<string, Sample>> = {
     url: `/platform/clinics/${ctx.clinicId}`,
     body: { status: 'active' },
   }),
-  'POST /platform/clinics/:id/owner/setup-link': (ctx) => ({
-    url: `/platform/clinics/${ctx.clinicId}/owner/setup-link`,
-  }),
-  'POST /platform/clinics/:id/owner/reset-mfa': async (ctx) => ({
-    url: `/platform/clinics/${await ctx.ownedClinicId()}/owner/reset-mfa`,
-  }),
-  'POST /platform/clinics/:id/owner/end-sessions': async (ctx) => ({
-    url: `/platform/clinics/${await ctx.ownedClinicId()}/owner/end-sessions`,
-  }),
+  ...PEOPLE_SAMPLES,
   'PATCH /platform/clinics/:id/owner': (ctx) => ({
     url: `/platform/clinics/${ctx.clinicId}/owner`,
     body: { phone: ctx.nextPhone() },
@@ -402,6 +395,8 @@ export const EXPECTED_MATRIX: Matrix = {
   'POST /platform/clinics/:id/owner/setup-link': platformAdmin,
   'POST /platform/clinics/:id/owner/reset-mfa': platformAdmin,
   'POST /platform/clinics/:id/owner/end-sessions': platformAdmin,
+  // A member whose account no owner may reset (A-01b criterion 3, ADR-0069)
+  'POST /platform/clinics/:id/members/reset-mfa': platformAdmin,
   // A-01-11: a pending owner's phone corrected (OD-99)
   'PATCH /platform/clinics/:id/owner': platformAdmin,
   // A-02-02: a clinic's entitlements, overrides, their history and the type preview

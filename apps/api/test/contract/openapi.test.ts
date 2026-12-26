@@ -369,6 +369,7 @@ describe('OpenAPI document', () => {
         '/platform/clinics',
         '/platform/clinics/{id}',
         '/platform/clinics/{id}/entitlements',
+        '/platform/clinics/{id}/members/reset-mfa',
         '/platform/clinics/{id}/overrides/{key}',
         '/platform/clinics/{id}/overrides/{key}/history',
         '/platform/clinics/{id}/owner',

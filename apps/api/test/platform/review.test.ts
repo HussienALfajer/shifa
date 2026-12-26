@@ -21,6 +21,7 @@ import {
   CLINIC_WEB_URL,
   createClinicViaApi,
   errorCode,
+  ownerAct,
   platformApp,
   platformAuditRows,
   post,
@@ -116,12 +117,7 @@ describe('owner actions on the auth path (criterion 13)', () => {
     const created = await createClinicViaApi(app, admin.cookie, phone(4));
     await setUpOwner(app, clock, created.linkUrl);
     for (const action of ['end-sessions', 'reset-mfa', 'setup-link']) {
-      await post(
-        app,
-        `/platform/clinics/${created.clinicId}/owner/${action}`,
-        undefined,
-        admin.cookie,
-      );
+      await ownerAct(app, created, action, admin.cookie);
     }
     const rows = (await platformAuditRows()).filter((r) => r.actorId === admin.userId);
     const events = rows.map((r) => r.event);
@@ -155,12 +151,7 @@ describe('seed run that stopped half-way (review 5)', () => {
     // An owner whose password was reset has a membership: never taken over.
     const created = await createClinicViaApi(app, admin.cookie, phone(6));
     await setUpOwner(app, clock, created.linkUrl);
-    await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/setup-link`,
-      undefined,
-      admin.cookie,
-    );
+    await ownerAct(app, created, 'setup-link', admin.cookie);
     expect(await su().select().from(account).where(isNull(account.password))).not.toHaveLength(0);
     await expect(seed(phone(6))).rejects.toThrow(/already exists/);
   });

@@ -37,6 +37,14 @@ async function sharedIn(tx: Tx, userId: string, tenantId: string): Promise<boole
   return rows.some((r) => r.tenantId !== tenantId);
 }
 
+/** A person with an account and their membership of one clinic. */
+export interface ClinicPerson {
+  userId: string;
+  membershipId: string;
+  /** The clinic deactivated them. */
+  left: boolean;
+}
+
 export interface NewMemberLink {
   tokenHash: string;
   expiresAt: Date;
@@ -65,6 +73,28 @@ export class MemberAccounts {
 
   hasAccount(phoneE164: string): Promise<boolean> {
     return this.authDb.withAuth(async (tx) => (await userIdByPhone(tx, phoneE164)) !== null);
+  }
+
+  /**
+   * Who works, or worked, in `tenantId` with this phone, for a super admin's help (ADR-0069): read on
+   * the auth path, since the platform's own policies show owners only. Null for nobody, for somebody
+   * of other clinics, for one who was invited and has not accepted, and for a super admin.
+   */
+  async inClinic(phoneE164: string, tenantId: string): Promise<ClinicPerson | null> {
+    const userId = await this.authDb.withAuth((tx) => userIdByPhone(tx, phoneE164));
+    if (userId === null) return null;
+    return this.authDb.withUser(userId, async (tx) => {
+      const [admin] = await tx
+        .select({ id: platformAdmin.userId })
+        .from(platformAdmin)
+        .where(eq(platformAdmin.userId, userId));
+      if (admin) return null;
+      const [row] = await tx
+        .select({ membershipId: membership.id, status: membership.status })
+        .from(membership)
+        .where(and(eq(membership.userId, userId), eq(membership.tenantId, tenantId)));
+      return row ? { userId, membershipId: row.membershipId, left: row.status !== 'active' } : null;
+    });
   }
 
   /** The phone of the person's own account (A-09-02: an owner's trial message goes there alone). */

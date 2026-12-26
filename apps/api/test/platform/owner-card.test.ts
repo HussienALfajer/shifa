@@ -13,6 +13,7 @@ import type { TestApp } from '../support.ts';
 import {
   createClinicViaApi,
   errorCode,
+  ownerAct,
   platformApp,
   platformAuditRows,
   post,
@@ -117,12 +118,7 @@ describe('owner card (criterion 13)', () => {
     const created = await createClinicViaApi(app, admin.cookie, phone(5));
     // Within the super admin's 15 min idle limit.
     clock.advanceBy(60_000);
-    const reissued = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/setup-link`,
-      undefined,
-      admin.cookie,
-    );
+    const reissued = await ownerAct(app, created, 'setup-link', admin.cookie);
     expect(reissued.statusCode).toBe(200);
     const next = reissued.json<{ url: string; expiresAt: string }>();
     expect(next.expiresAt).not.toBe(created.expiresAt);
@@ -139,12 +135,7 @@ describe('no-op owner actions (A-01-11 gap 6)', () => {
     ['end-sessions', 'owner.sessions_ended'],
   ])('%s on a pending owner → 409 owner_setup_pending, no audit row', async (action, event) => {
     const created = await createClinicViaApi(app, admin.cookie, phone(6));
-    const res = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/${action}`,
-      undefined,
-      admin.cookie,
-    );
+    const res = await ownerAct(app, created, action, admin.cookie);
     expect(res.statusCode).toBe(409);
     expect(errorCode(res)).toBe('owner_setup_pending');
     expect((await platformAuditRows()).filter((r) => r.event === event)).toEqual([]);
@@ -152,12 +143,7 @@ describe('no-op owner actions (A-01-11 gap 6)', () => {
 
   it('a new setup link for a pending owner still works', async () => {
     const created = await createClinicViaApi(app, admin.cookie, phone(7));
-    const res = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/setup-link`,
-      undefined,
-      admin.cookie,
-    );
+    const res = await ownerAct(app, created, 'setup-link', admin.cookie);
     expect(res.statusCode).toBe(200);
   });
 });

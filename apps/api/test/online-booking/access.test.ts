@@ -168,8 +168,18 @@ describe('the chart a booking made (criterion 40)', () => {
   });
 
   it.each([
-    { say: 'another phone', n: 10, time: '10:20', other: () => ({ contactPhone: w.world.phone() }) },
-    { say: 'a birth year two years off', n: 11, time: '10:30', other: () => ({ birthDate: '1989-03-03' }) },
+    {
+      say: 'another phone',
+      n: 10,
+      time: '10:20',
+      other: () => ({ contactPhone: w.world.phone() }),
+    },
+    {
+      say: 'a birth year two years off',
+      n: 11,
+      time: '10:30',
+      other: () => ({ birthDate: '1989-03-03' }),
+    },
   ])('joined to a chart of $say: the account is not linked to it', async ({ n, time, other }) => {
     const p = await w.patient();
     const { old, mine, chart } = await twins(p, time, n, other());

@@ -12,10 +12,10 @@ import {
   createClinicViaApi,
   errorCode,
   linkRows,
+  ownerAct,
   patch,
   platformApp,
   platformAuditRows,
-  post,
   resetDatabase,
   setUpOwner,
   signedInAdmin,
@@ -90,12 +90,7 @@ describe('a pending co-owner next to a set-up owner (security review M1)', () =>
   it('reset MFA and end sessions act on the set-up owner (no 409)', async () => {
     const { created } = await clinicWithCoOwner();
     for (const action of ['reset-mfa', 'end-sessions']) {
-      const res = await post(
-        app,
-        `/platform/clinics/${created.clinicId}/owner/${action}`,
-        undefined,
-        admin.cookie,
-      );
+      const res = await ownerAct(app, created, action, admin.cookie);
       expect(res.statusCode, `${action} ${res.body}`).toBe(204);
     }
   });

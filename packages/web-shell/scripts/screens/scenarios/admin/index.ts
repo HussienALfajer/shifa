@@ -4,6 +4,7 @@ import { A02_ADMIN_SHEETS } from './a02.ts';
 import { adminMfaChallenge, adminMfaEnrol, adminSetupLink, adminSignIn } from './auth.ts';
 import { clinicSheet, linkShownSheet, ownerCardSheet, phoneDialogSheet } from './clinic.ts';
 import { clinicsSheet, createClinicSheet } from './clinics.ts';
+import { memberHelpSheet } from './member-help.ts';
 import { adminOtherSheet } from './other.ts';
 import { TAB_SHEETS } from './tabs.ts';
 
@@ -17,6 +18,7 @@ export const ADMIN_SHEETS: Sheet[] = [
   clinicSheet,
   ownerCardSheet,
   phoneDialogSheet,
+  memberHelpSheet,
   linkShownSheet,
   ...TAB_SHEETS,
   ...A02_ADMIN_SHEETS,

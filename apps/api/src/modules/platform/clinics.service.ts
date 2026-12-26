@@ -1,8 +1,8 @@
 // The super-admin clinic work (A-01a criteria 2, 3, 13): every call is one withPlatformAdmin()
 // transaction on the shifa_platform pool with its audit row (lists and views too: support
-// access is sensitive). Super admins see a clinic's own fields and its owner card (name,
-// status), never clinic data: the platform role holds no SELECT on clinic tables beyond owner
-// memberships and roles. Owner actions on the person (sessions, MFA, password) run on the auth
+// access is sensitive). Super admins see a clinic's own fields and its owners' cards (name,
+// status; `clinic-owners.ts`), never clinic data: the platform role holds no SELECT on clinic
+// tables beyond owner memberships and roles. Owner actions on the person (sessions, MFA, password) run on the auth
 // path inside the platform transaction: a failure there leaves no platform row and no new link;
 // the auth step commits with its own audit row, so it stays recorded even if the platform
 // commit fails afterwards (two pools, no shared transaction). A-01-11: the owner card's masked
@@ -14,9 +14,10 @@ import {
   type ClinicDetail,
   type ClinicList,
   type CreateClinicRequest,
-  maskPhone,
+  type MemberMfaResetRequest,
   matchesWordStart,
   normalisePhone,
+  type OwnerActionRequest,
   type OwnerPhoneRequest,
   type SetupLinkIssued,
   type UpdateClinicRequest,
@@ -27,7 +28,6 @@ import {
   createClinic,
   issueOwnerLink,
   membership,
-  ownerLinkExpiry,
   type PlatformAction,
   type PlatformDb,
   type PlatformTx,
@@ -40,8 +40,9 @@ import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { EntitlementsAdmin } from '../entitlements/index.ts';
-import { OwnerAccounts } from '../identity/index.ts';
+import { MemberAccounts, OwnerAccounts } from '../identity/index.ts';
 import { clinicActivity } from '../usage/index.ts';
+import { clinicDetail, ownerRows } from './clinic-owners.ts';
 import { PLATFORM_DB } from './tokens.ts';
 
 export type OwnerAction = 'setup-link' | 'reset-mfa' | 'end-sessions';
@@ -57,6 +58,7 @@ export class ClinicsService {
   constructor(
     @Inject(PLATFORM_DB) private readonly platformDb: PlatformDb,
     @Inject(OwnerAccounts) private readonly owners: OwnerAccounts,
+    @Inject(MemberAccounts) private readonly members: MemberAccounts,
     @Inject(EntitlementsAdmin) private readonly entitlements: EntitlementsAdmin,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -84,7 +86,7 @@ export class ClinicsService {
       const activity = await clinicActivity(tx, this.clock.now());
       return {
         clinics: found.map((r) => {
-          const owner = ownerOf(owners.filter((o) => o.tenantId === r.id));
+          const owner = owners.find((o) => o.tenantId === r.id);
           return {
             ...r,
             ownerName: owner?.name ?? null,
@@ -188,19 +190,23 @@ export class ClinicsService {
     });
   }
 
-  /** New setup link, MFA reset or sessions ended for the clinic's owner; each ends sessions. */
+  /** New setup link, MFA reset or sessions ended for the owner named; each ends their sessions. */
   ownerAction(
     principal: Principal,
     id: string,
     kind: OwnerAction,
+    { membershipId, reason }: OwnerActionRequest,
     requestId: string,
   ): Promise<SetupLinkIssued | undefined> {
     // The clinic in `data`: the target is the person, who may own several (security review L5).
-    const action = { event: OWNER_EVENTS[kind], requestId, data: { clinicId: id } } as const;
+    const data = { clinicId: id, reason };
+    const action = { event: OWNER_EVENTS[kind], requestId, data } as const;
     const by = { actorId: principal.userId, requestId };
     return this.#run(principal, action, async (tx, audit) => {
-      const owner = ownerOf(await ownerRows(tx, id));
+      const owner = (await ownerRows(tx, id)).find((o) => o.id === membershipId);
       if (!owner) throw new NotFoundException();
+      // They may own or work in other clinics: this one has no say over their account any more.
+      if (owner.status === 'deactivated') throw new ApiError(409, 'member_deactivated');
       audit.setTarget(owner.userId ?? owner.id);
       if (kind === 'setup-link') {
         const purpose =
@@ -225,6 +231,33 @@ export class ClinicsService {
       else await this.owners.endSessions(owner.userId, by);
       return undefined;
     });
+  }
+
+  /**
+   * A member's TOTP and sessions gone (A-01b criterion 3): the way back for one whose account is in
+   * several clinics, which no owner may reset. The account is looked up before the platform
+   * transaction, on the auth path; the phone enters no audit row, log or error.
+   */
+  async resetMemberMfa(
+    principal: Principal,
+    id: string,
+    input: MemberMfaResetRequest,
+    requestId: string,
+  ): Promise<void> {
+    const phone = normalisePhone(input.phone);
+    if (!phone.ok) {
+      throw new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
+    }
+    const person = await this.members.inClinic(phone.e164, id);
+    if (!person) throw new NotFoundException();
+    const { userId, membershipId } = person;
+    if (person.left) throw new ApiError(409, 'member_deactivated');
+    if (!(await this.members.mfaEnrolled(userId))) throw new ApiError(409, 'mfa_not_enrolled');
+    const data = { clinicId: id, membershipId, reason: input.reason };
+    const action = { event: 'clinic.member_mfa_reset', requestId, targetId: userId, data } as const;
+    await this.#run(principal, action, () =>
+      this.owners.resetMfa(userId, { actorId: principal.userId, requestId }),
+    );
   }
 
   /**
@@ -254,7 +287,7 @@ export class ClinicsService {
       // Every owner membership: the edit is for a clinic whose only owner has no account yet. A
       // pending co-owner the set-up owner invited is never "the owner" (security review M1).
       const all = await ownerRows(tx, id);
-      const owner = ownerOf(all);
+      const [owner] = all;
       if (!owner) throw new NotFoundException();
       audit.setTarget(owner.id);
       if (owner.userId || all.length > 1) throw new ApiError(409, 'owner_account_exists');
@@ -319,60 +352,4 @@ async function updateClinic(
     .where(eq(tenant.id, id))
     .returning({ id: tenant.id });
   if (changed.length === 0) throw new NotFoundException();
-}
-
-/** Owner memberships (all shifa_platform can see), of one clinic or of every clinic. */
-function ownerRows(tx: PlatformTx, tenantId?: string) {
-  return tx
-    .select({
-      id: membership.id,
-      tenantId: membership.tenantId,
-      userId: membership.userId,
-      name: membership.displayName,
-      status: membership.status,
-      phone: membership.phoneE164,
-    })
-    .from(membership)
-    .where(tenantId ? eq(membership.tenantId, tenantId) : undefined);
-}
-
-/**
- * The clinic's owner for its card and the support actions. A clinic can also hold co-owners the
- * owner invited (pending until they accept): the owner with an account comes first, then the
- * lowest id, so every call names the same person (security review M1).
- */
-function ownerOf<T extends { id: string; userId: string | null }>(rows: T[]): T | undefined {
-  return [...rows].sort(
-    (a, b) => Number(a.userId === null) - Number(b.userId === null) || a.id.localeCompare(b.id),
-  )[0];
-}
-
-/** The clinic's own fields and its owner card; 404 when there is no such clinic. */
-async function clinicDetail(tx: PlatformTx, id: string): Promise<ClinicDetail> {
-  const [clinic] = await tx.select().from(tenant).where(eq(tenant.id, id));
-  if (!clinic) throw new NotFoundException();
-  const owner = ownerOf(await ownerRows(tx, id));
-  const linkExpiresAt = owner
-    ? await ownerLinkExpiry(tx, { tenantId: id, membershipId: owner.id })
-    : null;
-  return {
-    id: clinic.id,
-    name: clinic.name,
-    type: clinic.type,
-    status: clinic.status,
-    subscriptionEnd: clinic.subscriptionEnd,
-    ownerName: owner?.name ?? null,
-    ownerStatus: owner?.status ?? null,
-    createdAt: clinic.createdAt.toISOString(),
-    owner: owner
-      ? {
-          membershipId: owner.id,
-          name: owner.name,
-          status: owner.status,
-          // Masked here: the full phone never leaves the platform path (A-01-11).
-          phoneMasked: maskPhone(owner.phone),
-          linkExpiresAt: linkExpiresAt?.toISOString() ?? null,
-        }
-      : null,
-  };
 }

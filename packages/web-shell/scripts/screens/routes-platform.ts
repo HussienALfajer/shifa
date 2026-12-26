@@ -8,7 +8,16 @@ import { fail, ok, type Reply, type Request, type RouteTable } from './server.ts
 import type { World } from './state.ts';
 import { at, id, masked, SETUP_TOKEN } from './world.ts';
 import { signIns7d, tabsOf } from './world-a02-tabs.ts';
-import { ACTIVE_OWNER, ADMIN_PHONE, type PlatformClinic } from './world-admin.ts';
+import {
+  ACTIVE_OWNER,
+  ADMIN_PHONE,
+  LEFT_MEMBER_PHONE,
+  PLAIN_MEMBER_PHONE,
+  type PlatformClinic,
+  SHARED_MEMBER_PHONE,
+} from './world-admin.ts';
+
+type ClinicOwner = ClinicDetail['owners'][number];
 
 const field = (body: unknown, name: string): unknown =>
   (body as Record<string, unknown> | undefined)?.[name];
@@ -76,11 +85,27 @@ function clinicAction(run: (p: PlatformClinic, world: World, request: Request) =
     });
 }
 
+/** The owner an action names by membership (ADR-0069); a deactivated one is refused. */
+function named(p: PlatformClinic, body: unknown, run: (owner: ClinicOwner) => Reply): Reply {
+  const owner = p.clinic.owners.find((o) => o.membershipId === text(body, 'membershipId'));
+  if (!owner) return fail(404, 'not_found');
+  return owner.status === 'deactivated' ? fail(409, 'member_deactivated') : run(owner);
+}
+
 /** The owner actions of an owner with an account; 409 for one not set up (A-01-11). */
-function accountAction(p: PlatformClinic): Reply {
-  if (!p.clinic.owner) return fail(404, 'not_found');
-  if (!ownerHasAccount(p)) return fail(409, 'owner_setup_pending');
-  return ok(undefined, 204);
+const accountAction = (p: PlatformClinic, _world: World, { body }: Request): Reply =>
+  named(p, body, (owner) =>
+    owner.status === 'pending' ? fail(409, 'owner_setup_pending') : ok(undefined, 204),
+  );
+
+/** A member's second factor reset by their phone (A-01b criterion 3). */
+function memberReset(_p: PlatformClinic, _world: World, { body }: Request): Reply {
+  const read = normalisePhone(text(body, 'phone'));
+  if (!read.ok) return phoneIssue('body.phone');
+  if (read.e164 === SHARED_MEMBER_PHONE) return ok(undefined, 204);
+  if (read.e164 === LEFT_MEMBER_PHONE) return fail(409, 'member_deactivated');
+  if (read.e164 === PLAIN_MEMBER_PHONE) return fail(409, 'mfa_not_enrolled');
+  return fail(404, 'not_found');
 }
 
 let serial = 60;
@@ -93,6 +118,13 @@ function create({ body }: Request, world: World): Reply {
   const issued = link(world, read.e164);
   const end = field(body, 'subscriptionEnd');
   const owner = text(body, 'ownerName');
+  const card: ClinicOwner = {
+    membershipId: id(serial + 10),
+    name: owner,
+    status: 'pending',
+    phoneMasked: masked(read.e164),
+    linkExpiresAt: issued.expiresAt,
+  };
   const clinic: ClinicDetail = {
     id: id(serial),
     name: text(body, 'name'),
@@ -102,13 +134,8 @@ function create({ body }: Request, world: World): Reply {
     ownerName: owner,
     ownerStatus: 'pending',
     createdAt: new Date().toISOString(),
-    owner: {
-      membershipId: id(serial + 10),
-      name: owner,
-      status: 'pending',
-      phoneMasked: masked(read.e164),
-      linkExpiresAt: issued.expiresAt,
-    },
+    owner: card,
+    owners: [card],
   };
   world.platform.unshift({ clinic, ownerPhone: read.e164 });
   return ok({ clinic, ownerLink: issued }, 201);
@@ -153,16 +180,19 @@ export const platformRoutes: RouteTable = {
     owner.linkExpiresAt = issued.expiresAt;
     return ok(issued);
   }),
-  'POST /platform/clinics/:id/owner/setup-link': clinicAction((p, world) => {
-    const owner = p.clinic.owner;
-    if (!owner || p.ownerPhone === null) return fail(404, 'not_found');
-    // The earlier link stops; a set-up owner's password is cleared, their membership stays.
-    // An invitation when the owner has no account but their phone has one (as the API).
-    const fresh = link(world, p.ownerPhone);
-    const issued = ownerHasAccount(p) ? { ...fresh, purpose: 'owner_setup' as const } : fresh;
-    owner.linkExpiresAt = issued.expiresAt;
-    return ok(issued);
-  }),
+  'POST /platform/clinics/:id/owner/setup-link': clinicAction((p, world, { body }) =>
+    named(p, body, (owner) => {
+      if (p.ownerPhone === null) return fail(404, 'not_found');
+      // The earlier link stops; a set-up owner's password is cleared, their membership stays.
+      // An invitation when the owner has no account but their phone has one (as the API).
+      const fresh = link(world, p.ownerPhone);
+      const set = owner.status !== 'pending';
+      const issued = set ? { ...fresh, purpose: 'owner_setup' as const } : fresh;
+      owner.linkExpiresAt = issued.expiresAt;
+      return ok(issued);
+    }),
+  ),
+  'POST /platform/clinics/:id/members/reset-mfa': clinicAction(memberReset),
   'POST /platform/clinics/:id/owner/reset-mfa': clinicAction(accountAction),
   'POST /platform/clinics/:id/owner/end-sessions': clinicAction(accountAction),
 };

@@ -73,6 +73,14 @@
         ],
         "type": "object"
       },
+      "AccountHelpReason": {
+        "enum": [
+          "lost_access",
+          "suspected_misuse",
+          "other"
+        ],
+        "type": "string"
+      },
       "AccountPerson": {
         "properties": {
           "appointments": {
@@ -7849,6 +7857,12 @@
               }
             ]
           },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicOwner"
+            },
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/ClinicStatus"
           },
@@ -7876,7 +7890,8 @@
           "ownerName",
           "ownerStatus",
           "createdAt",
-          "owner"
+          "owner",
+          "owners"
         ],
         "type": "object"
       },
@@ -18365,6 +18380,23 @@
         ],
         "type": "object"
       },
+      "MemberMfaResetRequest": {
+        "properties": {
+          "phone": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AccountHelpReason"
+          }
+        },
+        "required": [
+          "phone",
+          "reason"
+        ],
+        "type": "object"
+      },
       "MemberPermission": {
         "properties": {
           "granted": {
@@ -23910,6 +23942,23 @@
         "required": [
           "amount",
           "equivalents"
+        ],
+        "type": "object"
+      },
+      "OwnerActionRequest": {
+        "properties": {
+          "membershipId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AccountHelpReason"
+          }
+        },
+        "required": [
+          "membershipId",
+          "reason"
         ],
         "type": "object"
       },
@@ -80740,6 +80789,90 @@
         "x-platform-admin": true
       }
     },
+    "/platform/clinics/{id}/members/reset-mfa": {
+      "post": {
+        "operationId": "platformMemberResetMfa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberMfaResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Reset a member’s TOTP by their phone (ends all their sessions)",
+        "x-platform-admin": true
+      }
+    },
     "/platform/clinics/{id}/messaging": {
       "get": {
         "operationId": "clinicMessaging",
@@ -81259,6 +81392,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No content"
@@ -81314,7 +81457,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "End every session of the owner",
+        "summary": "End every session of an owner",
         "x-platform-admin": true
       }
     },
@@ -81333,6 +81476,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No content"
@@ -81388,7 +81541,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Reset the owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)",
+        "summary": "Reset an owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)",
         "x-platform-admin": true
       }
     },
@@ -81407,6 +81560,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -81457,9 +81620,19 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
           }
         },
-        "summary": "Issue a new setup link to the owner (ends the owner’s sessions)",
+        "summary": "Issue a new setup link to an owner (ends the owner’s sessions)",
         "x-platform-admin": true
       }
     },

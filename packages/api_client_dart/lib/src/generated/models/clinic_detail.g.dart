@@ -18,6 +18,9 @@ ClinicDetail _$ClinicDetailFromJson(Map<String, dynamic> json) => ClinicDetail(
     _$MembershipStatusEnumMap,
     json['ownerStatus'],
   ),
+  owners: (json['owners'] as List<dynamic>)
+      .map((e) => ClinicOwner.fromJson(e as Map<String, dynamic>))
+      .toList(),
   status: $enumDecode(_$ClinicStatusEnumMap, json['status']),
   subscriptionEnd: json['subscriptionEnd'] as String?,
   type: $enumDecode(_$ClinicTypeEnumMap, json['type']),
@@ -31,6 +34,7 @@ Map<String, dynamic> _$ClinicDetailToJson(ClinicDetail instance) =>
       'owner': instance.owner,
       'ownerName': instance.ownerName,
       'ownerStatus': instance.ownerStatus,
+      'owners': instance.owners,
       'status': instance.status,
       'subscriptionEnd': instance.subscriptionEnd,
       'type': instance.type,

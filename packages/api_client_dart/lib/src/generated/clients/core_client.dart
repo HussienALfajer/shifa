@@ -261,6 +261,7 @@ import '../models/member_added.dart';
 import '../models/member_detail.dart';
 import '../models/member_link_issued.dart';
 import '../models/member_list.dart';
+import '../models/member_mfa_reset_request.dart';
 import '../models/member_phone_request.dart';
 import '../models/message_history.dart';
 import '../models/message_sent_again.dart';
@@ -310,6 +311,7 @@ import '../models/opened_support_grant.dart';
 import '../models/opt_in_poster.dart';
 import '../models/order_phrases_request.dart';
 import '../models/override_history.dart';
+import '../models/owner_action_request.dart';
 import '../models/owner_phone_request.dart';
 import '../models/pair_queue_screen.dart';
 import '../models/paper_detail.dart';
@@ -3115,6 +3117,13 @@ abstract class CoreClient {
     @Path('id') required String id,
   });
 
+  /// Reset a member’s TOTP by their phone (ends all their sessions)
+  @POST('/platform/clinics/{id}/members/reset-mfa')
+  Future<void> platformMemberResetMfa({
+    @Path('id') required String id,
+    @Body() required MemberMfaResetRequest body,
+  });
+
   /// A clinic’s messaging health: states and counts, no number
   @GET('/platform/clinics/{id}/messaging')
   Future<ClinicMessaging> clinicMessaging({@Path('id') required String id});
@@ -3155,18 +3164,25 @@ abstract class CoreClient {
     @Body() required OwnerPhoneRequest body,
   });
 
-  /// End every session of the owner
+  /// End every session of an owner
   @POST('/platform/clinics/{id}/owner/end-sessions')
-  Future<void> platformOwnerEndSessions({@Path('id') required String id});
+  Future<void> platformOwnerEndSessions({
+    @Path('id') required String id,
+    @Body() required OwnerActionRequest body,
+  });
 
-  /// Reset the owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)
+  /// Reset an owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)
   @POST('/platform/clinics/{id}/owner/reset-mfa')
-  Future<void> platformOwnerResetMfa({@Path('id') required String id});
+  Future<void> platformOwnerResetMfa({
+    @Path('id') required String id,
+    @Body() required OwnerActionRequest body,
+  });
 
-  /// Issue a new setup link to the owner (ends the owner’s sessions)
+  /// Issue a new setup link to an owner (ends the owner’s sessions)
   @POST('/platform/clinics/{id}/owner/setup-link')
   Future<SetupLinkIssued> platformOwnerSetupLink({
     @Path('id') required String id,
+    @Body() required OwnerActionRequest body,
   });
 
   /// The clinic’s public address

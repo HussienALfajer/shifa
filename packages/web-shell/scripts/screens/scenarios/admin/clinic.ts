@@ -7,6 +7,7 @@ import { local } from '../../world.ts';
 import {
   ACTIVE_CLINIC,
   ACTIVE_OWNER,
+  addSecondOwner,
   EXPIRED_CLINIC,
   FREE_OWNER,
   NO_OWNER_CLINIC,
@@ -26,7 +27,7 @@ const PATCH = 'PATCH /platform/clinics/:id';
  * moves on, then the action is refused, so the card read again agrees with the refusal.
  */
 const ownerBecame =
-  (status: 'pending' | 'active', code: string): Answer =>
+  (status: 'pending' | 'active' | 'deactivated', code: string): Answer =>
   (request, world) => {
     const p = world.platform.find((x) => x.clinic.id === request.id);
     if (p?.clinic.owner) {
@@ -103,7 +104,7 @@ export const ownerCardSheet: Sheet = {
   title: 'بطاقة المالك',
   route: '/clinics/:id',
   note: 'The owner card: an owner who has set up (masked phone), a pending owner with the link’s expiry, an expired link, no owner; each support action asked first (a new setup link, worded for a pending or a set-up owner; reset the second factor; end the sessions), being done, done, refused because the owner has not set up, a server error and a lost answer, and the new link shown once.',
-  code: ['admin/owner-card.tsx'],
+  code: ['admin/owner-card.tsx', 'admin/help-reason.tsx'],
   unshown: {
     owner_account_exists:
       'Answered when a pending owner’s phone is corrected after they set up: shown on the PhoneDialog sheet («AccountExists»).',
@@ -123,6 +124,23 @@ export const ownerCardSheet: Sheet = {
           owner.ownerStatus = 'deactivated';
         }
       },
+    }),
+    page(ACTIVE_CLINIC, {
+      id: 'TwoOwners',
+      title: 'عيادة لها مالكان: بطاقة لكلٍّ',
+      world: (w) => {
+        addSecondOwner(w.platform);
+      },
+    }),
+    page(ACTIVE_CLINIC, {
+      id: 'DeactivatedMeanwhile',
+      title: 'عطّلته العيادة أثناء ذلك',
+      answers: { [RESET]: ownerBecame('deactivated', 'member_deactivated') },
+      steps: [
+        ask('ownerResetMfa'),
+        confirm('ownerResetMfaAction'),
+        { until: 'ownerDeactivatedTitle' },
+      ],
     }),
     page(PENDING_CLINIC, {
       id: 'NewLinkAskPending',

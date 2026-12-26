@@ -6381,6 +6381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/clinics/{id}/members/reset-mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset a member’s TOTP by their phone (ends all their sessions) */
+        post: operations["platformMemberResetMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/clinics/{id}/messaging": {
         parameters: {
             query?: never;
@@ -6476,7 +6493,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** End every session of the owner */
+        /** End every session of an owner */
         post: operations["platformOwnerEndSessions"];
         delete?: never;
         options?: never;
@@ -6493,7 +6510,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reset the owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions) */
+        /** Reset an owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions) */
         post: operations["platformOwnerResetMfa"];
         delete?: never;
         options?: never;
@@ -6510,7 +6527,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Issue a new setup link to the owner (ends the owner’s sessions) */
+        /** Issue a new setup link to an owner (ends the owner’s sessions) */
         post: operations["platformOwnerSetupLink"];
         delete?: never;
         options?: never;
@@ -9040,6 +9057,8 @@ export interface components {
             deletesOn: string;
             kept: number;
         };
+        /** @enum {string} */
+        AccountHelpReason: "lost_access" | "suspected_misuse" | "other";
         AccountPerson: {
             appointments: number;
             birthDate: string;
@@ -10583,6 +10602,7 @@ export interface components {
             owner: components["schemas"]["ClinicOwner"] | null;
             ownerName: string | null;
             ownerStatus: components["schemas"]["MembershipStatus"] | null;
+            owners: components["schemas"]["ClinicOwner"][];
             status: components["schemas"]["ClinicStatus"];
             subscriptionEnd: string | null;
             type: components["schemas"]["ClinicType"];
@@ -12653,6 +12673,10 @@ export interface components {
         MemberList: {
             members: components["schemas"]["MemberSummary"][];
         };
+        MemberMfaResetRequest: {
+            phone: string;
+            reason: components["schemas"]["AccountHelpReason"];
+        };
         MemberPermission: {
             granted: boolean;
             key: components["schemas"]["PermissionKeyName"];
@@ -13801,6 +13825,11 @@ export interface components {
         OwedAmount: {
             amount: components["schemas"]["Money"];
             equivalents: components["schemas"]["Equivalents"];
+        };
+        OwnerActionRequest: {
+            /** Format: uuid */
+            membershipId: string;
+            reason: components["schemas"]["AccountHelpReason"];
         };
         OwnerPhoneRequest: {
             phone: string;
@@ -44787,6 +44816,75 @@ export interface operations {
             };
         };
     };
+    platformMemberResetMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberMfaResetRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicMessaging: {
         parameters: {
             query?: never;
@@ -45177,7 +45275,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerActionRequest"];
+            };
+        };
         responses: {
             /** @description No content */
             204: {
@@ -45242,7 +45344,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerActionRequest"];
+            };
+        };
         responses: {
             /** @description No content */
             204: {
@@ -45307,7 +45413,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerActionRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -45347,6 +45457,15 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

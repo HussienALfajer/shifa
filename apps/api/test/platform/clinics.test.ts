@@ -40,6 +40,7 @@ import {
   createClinicViaApi,
   errorCode,
   linkRows,
+  ownerAct,
   patch,
   platformApp,
   platformAuditRows,
@@ -220,12 +221,7 @@ describe('owner support actions (criterion 13)', () => {
     ['end-sessions', 'owner.sessions_ended'],
   ])('%s ends every session of the owner and writes one audit row', async (action, event) => {
     const { created, owner, ownerId } = await setUpClinic(7);
-    const res = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/${action}`,
-      undefined,
-      admin.cookie,
-    );
+    const res = await ownerAct(app, created, action, admin.cookie);
     expect(res.statusCode).toBeLessThan(300);
     expect(await sessionRows(ownerId)).toHaveLength(0);
     expect((await get(app, '/auth/session', owner.cookie)).statusCode).toBe(401);
@@ -235,12 +231,7 @@ describe('owner support actions (criterion 13)', () => {
 
   it('after an MFA reset the owner enrols again at the next sign-in', async () => {
     const { created } = await setUpClinic(8);
-    await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/reset-mfa`,
-      undefined,
-      admin.cookie,
-    );
+    await ownerAct(app, created, 'reset-mfa', admin.cookie);
     clock.advanceBy(STEP_MS);
     const cookie = sessionCookie(await signIn(app, phone(8), PASSWORD));
     expect((await get(app, '/auth/session', cookie)).json()).toMatchObject({ mfa: 'none' });
@@ -268,6 +259,7 @@ describe('owner support actions (criterion 13)', () => {
         'type',
         'ownerName',
         'ownerStatus',
+        'owners',
       ].sort(),
     );
   });

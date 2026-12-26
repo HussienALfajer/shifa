@@ -2448,7 +2448,16 @@
             "status": "pending",
             "phoneMasked": "+963 ••• ••• 123",
             "linkExpiresAt": "2026-11-26T08:00:00.000Z"
-          }
+          },
+          "owners": [
+            {
+              "membershipId": "3e9a5d7b-9f4a-4a0d-8e3b-5c7f8d9eab1c",
+              "name": "مالك تجريبي",
+              "status": "pending",
+              "phoneMasked": "+963 ••• ••• 123",
+              "linkExpiresAt": "2026-11-26T08:00:00.000Z"
+            }
+          ]
         },
         "ownerLink": {
           "url": "https://clinic.shifa.invalid/setup#AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",

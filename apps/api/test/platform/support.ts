@@ -197,6 +197,20 @@ export async function createClinicViaApi(
   };
 }
 
+/** A super admin's action on the owner the clinic was created with. */
+export const ownerAct = (
+  app: TestApp,
+  { clinicId, ownerMembershipId }: Pick<CreatedClinic, 'clinicId' | 'ownerMembershipId'>,
+  action: string,
+  cookie: string,
+) =>
+  post(
+    app,
+    `/platform/clinics/${clinicId}/owner/${action}`,
+    { membershipId: ownerMembershipId, reason: 'lost_access' },
+    cookie,
+  );
+
 /** The clinic's owner, through the link, a password and TOTP. */
 export async function setUpOwner(
   app: TestApp,

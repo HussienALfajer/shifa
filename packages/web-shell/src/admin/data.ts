@@ -10,6 +10,8 @@ import { useShell } from '../providers.tsx';
 
 export type ClinicSummary = Schemas['ClinicSummary'];
 export type ClinicDetail = Schemas['ClinicDetail'];
+export type ClinicOwner = ClinicDetail['owners'][number];
+export type HelpReason = Schemas['AccountHelpReason'];
 export type ClinicType = ClinicSummary['type'];
 export type ClinicStatus = ClinicSummary['status'];
 export type SetupLink = Schemas['SetupLinkIssued'];
