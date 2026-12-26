@@ -187,6 +187,7 @@ describe('approval (criterion 24)', () => {
     const root = await openPage(api, SESSIONS);
     expect(rowOf(root, CASHIER).textContent).toContain('بانتظار الموافقة');
     expect(hasButton(root, 'مراجعة وموافقة')).toBe(false);
+    expect(rowOf(root, CASHIER).textContent).toContain('صندوقك يوافق عليه شخص آخر');
     // It is still theirs to read.
     await click(buttonNamed(rowOf(root, CASHIER), 'التفاصيل'));
     expect(dialog().textContent).toContain(CASHIER);

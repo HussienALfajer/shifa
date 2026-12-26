@@ -237,7 +237,12 @@ function SessionsBody({
       id: session.id,
       title: cashierOf(text, session),
       avatarName: cashierOf(text, session),
-      details: detailsOf(text, session, zone, s.today),
+      details: [
+        ...detailsOf(text, session, zone, s.today),
+        ...(session.state === 'awaiting_approval' && session.id === s.ownId
+          ? [{ text: text('sessionsOwnAwaiting') }]
+          : []),
+      ],
       cells: [
         { text: resultOf(text, session) },
         { text: text('sessionsReceipts', { count: session.receiptCount }), kind: 'muted' },

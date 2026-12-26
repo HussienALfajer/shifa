@@ -159,6 +159,7 @@ export function CountDialog({
                 key={c}
                 label={text(CURRENCY_NAME[c])}
                 unit={text(CURRENCY_SYMBOL[c])}
+                steppers={false}
                 min={0}
                 disabled={byNotes(c)}
                 hint={byNotes(c) ? text('countFromNotes') : undefined}

@@ -8,10 +8,26 @@ import { useState } from 'react';
 import { timeIn } from '../format.ts';
 import { useBillingText } from '../text.ts';
 import type { SessionMovement } from './drawer-data.ts';
-import { moveAmount, moveKind } from './drawer-view.ts';
+import { moveAmount, moveFigure, moveKind } from './drawer-view.ts';
 import { PhotoLater, PhotoViewer } from './photo-dialogs.tsx';
 
-const CELL = 'border-b border-border-default px-3 py-2 text-start align-top';
+const CELL = 'border-b border-border-default px-2 py-2 text-start align-top md:px-3';
+
+/** «قُبض 1,500.00 ل.س»: on a phone the line may break after the verb, never before the currency. */
+function Amount({ move }: { move: SessionMovement }) {
+  const text = useBillingText();
+  const words = moveAmount(text, move);
+  const figure = moveFigure(text, move);
+  const at = figure === null ? -1 : words.indexOf(figure);
+  if (figure === null || at < 0) return <bdi>{words}</bdi>;
+  return (
+    <bdi>
+      {words.slice(0, at)}
+      <span className="whitespace-nowrap">{figure}</span>
+      {words.slice(at + figure.length)}
+    </bdi>
+  );
+}
 
 function PhotoButton({
   move,
@@ -133,7 +149,7 @@ export function Moves({
                       <bdi>{m.ref ?? '—'}</bdi>
                     </td>
                     <td className={`${CELL} tabular-nums`}>
-                      <bdi>{moveAmount(text, m)}</bdi>
+                      <Amount move={m} />
                     </td>
                   </tr>
                 ))}
