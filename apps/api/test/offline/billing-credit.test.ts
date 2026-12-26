@@ -18,7 +18,7 @@ import {
 let w: CashWorld;
 
 beforeAll(async () => {
-  w = await cashWorld(2026_12_261);
+  w = await cashWorld(2026_12_262);
 }, 300_000);
 
 afterAll(async () => {

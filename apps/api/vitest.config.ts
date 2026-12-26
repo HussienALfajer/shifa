@@ -60,6 +60,7 @@ const unit = [
   'test/billing/session-rules.test.ts',
   'test/billing/credit-shares.test.ts',
   'test/billing/offline-credit.test.ts',
+  'test/billing/refunds-use.test.ts',
   'test/clinical/age.test.ts',
   'test/clinical/diagnosis-search.test.ts',
   'test/clinical/plan-words.test.ts',

@@ -71,13 +71,15 @@ async function paidNet(
   return cap;
 }
 
-/** What earlier refunds gave back: out lines, credit and the remainder they kept. */
+/** What earlier refunds used: out lines, credit, the unit's remainder and the rates' move. */
 async function refundedBy(tx: Tx, refunds: readonly ReceiptRow[]): Promise<Cap> {
   const cap: Cap = { base: 0n, perCurrency: new Map() };
   const ids = refunds.map((r) => r.id);
   if (ids.length === 0) return cap;
   const lines = await tx.select().from(receiptLine).where(inArray(receiptLine.receiptId, ids));
-  for (const r of refunds) cap.base += (r.toCreditMinor ?? 0n) + (r.roundingBaseMinor ?? 0n);
+  for (const r of refunds) {
+    cap.base += (r.toCreditMinor ?? 0n) + (r.roundingBaseMinor ?? 0n) + (r.exchangeBaseMinor ?? 0n);
+  }
   for (const l of lines) {
     cap.base += l.baseEquivalentMinor;
     add(cap.perCurrency, l.currency, l.amountMinor);
