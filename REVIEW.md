@@ -11,7 +11,7 @@ What every review of Shifa looks for. `reviewer` and `security-reviewer` read th
   - an allergy or interaction shown as clear when it was not checked;
   - a migration that destroys data, or an offline write lost or applied twice.
 - **High, medium**: real harm that is narrower, rarer or can be undone.
-- **Low, nit**: at most 3 in total. No praise, no summary of the diff.
+- **Low, nit**: at most 3 in total; say how many more there are. No praise, no summary of the diff.
 
 ## A finding
 `file:line`, the scenario that fails (inputs, then the wrong result), and the fix. Confirm it yourself first: read the whole code path, or run one targeted test. If it does not survive, leave it out. "No findings" is a good answer.

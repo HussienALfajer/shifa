@@ -4,14 +4,14 @@
 import { join } from 'node:path';
 import { checkProtectedFiles } from './lib/protected-files.mjs';
 
-const { problems, checked } = checkProtectedFiles(join(import.meta.dirname, '..'));
-for (const problem of problems) {
-  // A file name cannot start a line of its own, so it cannot act as a CI workflow command.
-  process.stdout.write(`${problem.replace(/\p{Cc}/gu, '?')}\n`);
-}
-process.stdout.write(
+const { problems, checked, excepted } = checkProtectedFiles(join(import.meta.dirname, '..'));
+// A file name cannot start a line of its own, so it cannot act as a CI workflow command.
+const print = (line) => process.stdout.write(`${line.replace(/\p{Cc}/gu, '?')}\n`);
+for (const problem of problems) print(problem);
+for (const note of excepted) print(`EXCEPTION, waits for the owner: ${note}`);
+print(
   checked === null
-    ? 'protected files: not compared (no main here); CI compares them\n'
-    : `protected files: ${checked} changed file(s) of main checked, ${problems.length} refused\n`,
+    ? 'protected files: not compared (no main here); CI compares them'
+    : `protected files: ${checked} changed file(s) of main checked, ${problems.length} refused, ${excepted.length} excepted`,
 );
 process.exitCode = problems.length ? 1 : 0;

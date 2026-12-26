@@ -77,7 +77,8 @@ describe('a branch against main', () => {
     // Generated files are the drift check's.
     put(root, SNAPSHOT, '{ "v": 2 }\n');
     commit(root, 'work');
-    assert.deepEqual(checkProtectedFiles(root, LOCAL), { problems: [], checked: 4 });
+    const passed = { problems: [], checked: 4, excepted: [] };
+    assert.deepEqual(checkProtectedFiles(root, LOCAL), passed);
   });
 
   it('refuses a changed, a deleted and a moved merged migration', () => {
@@ -156,6 +157,10 @@ describe('a branch against main', () => {
     // The other protected file is still refused.
     assert.match(found(listed), /merged migration/);
     assert.doesNotMatch(found(listed), /read-only/);
+    // A used exception is reported.
+    assert.deepEqual(checkProtectedFiles(root, LOCAL, listed).excepted, [
+      `D ${ARCHIVE}: a private note`,
+    ]);
     // Exact paths only, and never without a reason.
     assert.match(found([{ path: 'docs/research/archive/a', reason: 'folder' }]), /read-only/);
     assert.match(found([{ path: ARCHIVE, reason: ' ' }]), /read-only/);
@@ -171,7 +176,11 @@ describe('a branch against main', () => {
 });
 
 describe('the CI checkouts', () => {
-  const PR = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'pull_request' };
+  const PR = {
+    GITHUB_ACTIONS: 'true',
+    GITHUB_EVENT_NAME: 'pull_request',
+    GITHUB_BASE_REF: 'main',
+  };
   const PUSH = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push' };
   /** Like actions/checkout: only `ref` at the given depth, detached, without a main branch. */
   const checkout = (from, ref, depth) => {
@@ -205,6 +214,11 @@ describe('the CI checkouts', () => {
     const { problems: found, checked } = checkProtectedFiles(checkout(merged(), 'main', 2), PR);
     assert.equal(checked, 2);
     assert.match(found.join('\n'), /merged migration/);
+  });
+
+  it('fails on a pull request into another branch, which could be pointed at main later', () => {
+    const env = { ...PR, GITHUB_BASE_REF: 'feat/other' };
+    assert.match(problems(checkout(merged(), 'main', 2), env).join(), /into main only/);
   });
 
   it('a push to main: the squash commit', () => {

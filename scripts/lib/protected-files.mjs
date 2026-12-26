@@ -31,15 +31,26 @@ const withoutStatus = (text) => text.replaceAll('\r\n', '\n').replace(/^Status:.
  * @param {{ before: (path: string) => string, after: (path: string) => string | null }} read
  *   `before`: the text on main; `after`: the text now, null when the file is gone
  * @param {{ path: string, reason: string }[]} [exceptions]
+ * @param {(note: string) => void} [onExcepted] told of each exception that was used
  * @returns {string[]} one reason per protected file
  */
-export function protectedProblems(changes, { before, after }, exceptions = EXCEPTIONS) {
+export function protectedProblems(
+  changes,
+  { before, after },
+  exceptions = EXCEPTIONS,
+  onExcepted = () => {},
+) {
   const listedOnMain = exceptions.length ? before(THIS_FILE) : '';
-  const excepted = new Set(
-    exceptions.filter((e) => e.reason?.trim() && !listedOnMain.includes(e.path)).map((e) => e.path),
+  const excepted = new Map(
+    exceptions
+      .filter((e) => e.reason?.trim() && !listedOnMain.includes(e.path))
+      .map((e) => [e.path, e.reason]),
   );
   return changes.flatMap(({ status, path }) => {
-    if (excepted.has(path)) return [];
+    if (excepted.has(path)) {
+      onExcepted(`${status} ${path}: ${excepted.get(path)}`);
+      return [];
+    }
     // Only an ADR's text matters; the other rules go by the path.
     const base = path.startsWith('docs/adr/') ? before(path) : '';
     const now = base && status === 'M' ? after(path) : null;
@@ -68,8 +79,15 @@ export function protectedBase(root, env = process.env) {
     git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])?.trim() || null;
   const base = commit('HEAD^1');
   if (!base) return { base: null, error: 'HEAD has no parent here; check out with fetch-depth: 2' };
-  if (env.GITHUB_EVENT_NAME === 'pull_request' && !commit('HEAD^2')) {
-    return { base: null, error: 'HEAD is not the pull request merge commit' };
+  if (env.GITHUB_EVENT_NAME === 'pull_request') {
+    if (!commit('HEAD^2')) {
+      return { base: null, error: 'HEAD is not the pull request merge commit' };
+    }
+    // Pointing the pull request at main later starts no new run, so a green result here would
+    // count there without a comparison with main.
+    if (env.GITHUB_BASE_REF !== 'main') {
+      return { base: null, error: 'a pull request into main only; retarget it, then push' };
+    }
   }
   return { base };
 }
@@ -91,18 +109,21 @@ export function changedSince(root, base) {
  * @param {string} root
  * @param {NodeJS.ProcessEnv} [env]
  * @param {{ path: string, reason: string }[]} [exceptions]
- * @returns {{ problems: string[], checked: number | null }} `checked` null: nothing to compare with
+ * @returns {{ problems: string[], checked: number | null, excepted: string[] }} `checked` null:
+ *   nothing to compare with
  */
 export function checkProtectedFiles(root, env = process.env, exceptions = EXCEPTIONS) {
+  const excepted = [];
   const { base, error } = protectedBase(root, env);
-  if (error) return { problems: [error], checked: null };
-  if (!base) return { problems: [], checked: null };
+  if (error) return { problems: [error], checked: null, excepted };
+  if (!base) return { problems: [], checked: null, excepted };
   const changes = changedSince(root, base);
-  if (!changes) return { problems: [`git could not compare with ${base}`], checked: null };
+  if (!changes)
+    return { problems: [`git could not compare with ${base}`], checked: null, excepted };
   const read = {
     before: (path) => git(root, ['show', `${base}:${path}`]) ?? '',
     after: (path) => readFileSync(join(root, path), 'utf8'),
   };
-  const problems = protectedProblems(changes, read, exceptions);
-  return { problems, checked: changes.length };
+  const problems = protectedProblems(changes, read, exceptions, (note) => excepted.push(note));
+  return { problems, checked: changes.length, excepted };
 }

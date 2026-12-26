@@ -14,6 +14,8 @@ Needs the owner: OD-01 (hosting and the law), OD-03 (legal entity) in [open deci
 - **Database roles and secrets.** `shifa_auth`, `shifa_platform` and `shifa_patient` with their own secrets, in PgBouncer's user list and the API's addresses; `TEMPORARY` really revoked. Sources: A-01-01, 0.3-S2b.
 - **Backups of production.** The scripts know the local stack only: needed are an off-site second repository with its own freshness check, a scripted switch to a new primary, a restore drill that checks all four roles, and Garage's backup without `exports/`. Sources: 0.2-09c, A-01-01, A-12-04.
 - **Centrifugo and Valkey closed off.** Centrifugo's API, `/metrics` and `/health` on an internal port; Valkey with a password on an isolated network. Source: A-05-05, [realtime](process/realtime.md).
+- **Gateway, file storage and PDF service as their notes say:** no published ports, the host's firewall limits the gateway, the proxy never forwards `/webhooks/`; the gateway's databases only in encrypted backups (whoever has one can act as the number); the API with its own storage token; no route out for the PDF service. Sources: the "Production notes" of the [gateway](process/whatsapp-gateway.md), [file storage](process/file-storage.md) and the [PDF service](process/pdf-service.md).
+- **Owner: where open security findings live** once real clinics depend on the system. Today this public repository lists them (this page, the backlog), which is acceptable only while nothing is deployed.
 - **The deploy runbook.** Migrate, then start only the new build: an older one refuses to start against a newer chart table. Part of `/release` (OD-74). Source: A-03-08.
 - **Load and failure rehearsal on staging,** with PgBouncer, TLS, telemetry, a deploy under load, a full disk and a power cut. Measure there the yearly revenue report (2 s), the public queue page and «مواعيد تحتاج نقلاً». Sources: [failure rehearsal](process/failure-rehearsal.md), A-12-02, A-05-07, A-04-05.
 - **Two independent audits** of the whole product; each defence of the [threat model](security/threat-model.md) is tested on the staging copy. Source: [workflow §12](process/development-workflow.md).
@@ -25,6 +27,7 @@ Needs the owner: OD-01 (hosting and the law), OD-03 (legal entity) in [open deci
 
 ## Before the first real patient
 
+- **Written confirmation of the WhatsApp gateway's licence** (ADR-0036). Source: [WhatsApp gateway](process/whatsapp-gateway.md).
 - **Owner: clinical review.** A pharmacist reads the drug list and its groups (OD-10; the list stays hidden until then), an advisor the adult vital ranges (OD-17, OD-247). Sources: A-08-03, A-07-03.
 - **Owner: the count after a send-back** (OD-199): after «إعادة العدّ» the cashier knows the expected balance and can type it, with no approver. Source: A-06-12.
 - **Reception devices cannot be revoked,** so a stolen computer keeps its offline access; a member can also register any number of devices. Source: A-05-02.

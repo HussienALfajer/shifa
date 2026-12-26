@@ -19,8 +19,8 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 | Tier | A change to | Review before the PR | Effort |
 |---|---|---|---|
 | T0 | authentication or sessions; RLS or tenant context; the database guards of clinical or money records; permission keys; public unauthenticated routes; patient data stored on a device; a destructive migration; branch protection or workflow permissions; a gate or a protection made weaker | `reviewer` and `security-reviewer` | high |
-| T1 | anything else with behaviour: services, contracts, additive migrations, screens on an existing API; CI and `verify` steps, hooks, review agents and the rules they enforce | `reviewer` | medium |
-| T2 | copy, docs, styling, other internal tooling, added tests | none; CI | medium or low |
+| T1 | anything else with behaviour: services, contracts, additive migrations, screens on an existing API; CI and `verify` steps, hooks, review agents and the rules they enforce; `CLAUDE.md`, `REVIEW.md`, this section and the [Project instructions](project-instructions.md) | `reviewer` | medium |
+| T2 | copy, other docs, styling, other internal tooling, added tests | none; CI | medium or low |
 
 - **Second look (T0).** When a blocking, high or medium finding was fixed, the same reviewer looks at the fix commits only (`git diff <reviewed sha>..HEAD`), two rounds at most. The slice file records both shas.
 - **Visible work**, whatever the tier, passes the `critic` agent before the owner first sees it, two rounds at most ([ADR-0056](../adr/0056-checking-effort-critic-and-opus-5-6.md)).
@@ -28,8 +28,8 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
   1. a migration that deletes or rewrites data;
   2. a change to the permission model;
   3. a change to branch protection or workflow permissions;
-  4. an exception to the protected files ([verify.md](verify.md));
-  5. from the first real patient or production credential on: sign-in, money and clinic isolation.
+  4. an exception to the protected files, or a change that weakens that check or shortens this list ([verify.md](verify.md));
+  5. before the first real patient or the first production credential, and from then on: sign-in, money and clinic isolation.
 
 ## 3. The slice loop
 

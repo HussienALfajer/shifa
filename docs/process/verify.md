@@ -23,11 +23,11 @@ Purpose: the internals of `pnpm verify`, for work on the checks themselves or wh
 
 ## Protected files
 
-`scripts/check-protected-files.mjs` fails when the change against main modifies or deletes a merged migration, a file of `docs/research/archive/`, or an accepted ADR beyond its `Status:` line. The edit hook refuses the same edits earlier, but not in Project threads. In CI it compares with the first parent of HEAD, so its job checks out two commits.
+`scripts/check-protected-files.mjs` fails when the change against main modifies or deletes a merged migration, a file of `docs/research/archive/`, or an accepted ADR beyond its `Status:` line. The edit hook refuses the same edits earlier, but not in Project threads. In CI it compares with the first parent of HEAD, so its job checks out two commits, and it fails on a pull request into any branch but `main`: pointing that one at `main` later would start no new run.
 
 An ADR is fixed in every status but `Proposed`, and never goes back to it.
 
-**A legitimate exception** (a secret or private note in the archive, a revert) is one entry in `EXCEPTIONS` of `scripts/lib/protected-files.mjs`: the exact path and the reason, in the same pull request as the change. It counts only in the pull request that adds it, which waits for the owner ([workflow §2](development-workflow.md)). Git history keeps what was removed: a leaked secret is replaced first.
+**A legitimate exception** (a secret or private note in the archive, a revert) is one entry in `EXCEPTIONS` of `scripts/lib/protected-files.mjs`: the exact path and the reason, in the same pull request as the change. The check prints each exception it used. It counts only in the pull request that adds it, which waits for the owner ([workflow §2](development-workflow.md)). Git history keeps what was removed: a leaked secret is replaced first.
 
 ## Drift
 

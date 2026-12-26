@@ -19,10 +19,10 @@ An audit of the way of working on 2026-12-25 compared the written rules with wha
 | Tier | What it covers | Gate |
 |---|---|---|
 | T0 | Authentication and sessions; RLS and tenant context; the database guards of clinical and money records; permission keys; public unauthenticated routes; patient data stored on a device; destructive migrations; branch protection and workflow permissions; a gate or a protection made weaker | `reviewer` + `security-reviewer`, full CI, auto-merge |
-| T1 | Everything else with behaviour; CI and `verify` steps, hooks, review agents and the rules they enforce; a screen on an existing API is at most T1, unless it stores patient data on the device or opens a public route | `reviewer`, full CI, auto-merge |
-| T2 | Copy, docs, styling, other internal tooling, added tests | CI only, auto-merge |
+| T1 | Everything else with behaviour; CI and `verify` steps, hooks, review agents and the rules they enforce; `CLAUDE.md`, `REVIEW.md`, workflow §2 and the Project instructions; a screen on an existing API is at most T1, unless it stores patient data on the device or opens a public route | `reviewer`, full CI, auto-merge |
+| T2 | Copy, other docs, styling, other internal tooling, added tests | CI only, auto-merge |
 
-**What waits for the owner's click.** A pull request with one of these is opened without auto-merge, with a five-line risk summary in Arabic: a migration that deletes or rewrites data; a change to the permission model; a change to branch protection or workflow permissions; an exception to the protected files. Before the first real patient or the first production credential, changes to sign-in, money and clinic isolation join the list.
+**What waits for the owner's click.** A pull request with one of these is opened without auto-merge, with a five-line risk summary in Arabic: a migration that deletes or rewrites data; a change to the permission model; a change to branch protection or workflow permissions; an exception to the protected files, or a change that weakens that check or shortens this list. Before the first real patient or the first production credential, changes to sign-in, money and clinic isolation join the list.
 
 **Second look.** When a blocking, high or medium finding is fixed in a T0 slice, the same reviewer looks at the fix commits only, two rounds at most. The slice file records "Reviewed at `<sha>`, fixes reviewed at `<sha>`". If the second look finds nothing in 15 slices, it is dropped.
 
