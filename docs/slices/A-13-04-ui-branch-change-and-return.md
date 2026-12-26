@@ -1,6 +1,6 @@
 # A-13-04 Clinic web: the page after a branch change and after an idle sign-out
 
-Status: In review · Tier: T0 (return after sign-in, writes in the right branch) · PR: auto-merge · Branch: `claude/project-thread-dqwavi`
+Status: Done (#378, 2026-12-26) · Tier: T0 (return after sign-in, writes in the right branch) · PR: auto-merge · Branch: `claude/project-thread-dqwavi`
 Spec: [A-13](../specs/platform/A-13-clinic-home.md), criteria 10–13, 16–18 and 26 on screen · Requirements: PLT-03, PLT-04, PLT-42 · Decisions: ADR-0040, ADR-0057, OD-180, OD-328, OD-329
 Needs: nothing. It was part 2 of [A-13-03](A-13-03-ui-home-and-branch-change.md), taken out on 2026-12-26 so that it is built beside A-13-02: A-13 has three slices after its drawings, not two. The owner was told.
 
