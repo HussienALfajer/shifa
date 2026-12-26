@@ -1,6 +1,6 @@
 # A-11b-02 The patient app's shell and components
 
-Status: Done (2026-12-24) · Tier: T1 (no patient data, no route of ours) · Branch: `feat/A-11b-02-app-shell-and-components` (a project thread uses its own)
+Status: Done (#343, 2026-12-24) · Tier: T1 (no patient data, no route of ours) · Branch: `feat/A-11b-02-app-shell-and-components` (a project thread uses its own)
 Spec: [A-11b](../specs/patient-app/A-11b-patient-app.md), criteria 31–34 as far as they need no server, 36, 42, 57 (the old app) · Requirements: PAT-01 to PAT-08 · Decisions: ADR-0012, ADR-0013, ADR-0040, ADR-0065, OD-281, OD-285, OD-286
 Needs merged work only; runs beside A-09.
 

@@ -1,6 +1,6 @@
 # A-07-13 UI code 3: the chart's clinical summary, timeline and history editors
 
-Status: Merged ([#307](https://github.com/HussienALfajer/shifa/pull/307)) · Tier: T1 · Branch: `feat/A-07-13-ui-chart-history-timeline`
+Status: Done (#307, 2026-12-23) · Tier: T1 · Branch: `feat/A-07-13-ui-chart-history-timeline`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), screens chart summary cards, timeline, history editor; criteria 14–16 on screen · Requirements: CLN-01, CLN-02, CLN-03, CLN-12, CLN-13 · Decisions: OD-106, OD-229
 
 ## Goal

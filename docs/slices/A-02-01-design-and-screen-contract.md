@@ -1,6 +1,6 @@
 # A-02-01 Design slice: every A-02 screen and the screen-to-API contract
 
-Status: Done (checkpoints 1, 2 and 3 approved by the owner 2026-11-27) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-02-01-design-and-screen-contract`
+Status: Done (#182, 2026-11-26; checkpoints 1, 2 and 3 approved by the owner 2026-11-27) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-02-01-design-and-screen-contract`
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md), section "Screens" (all of it), criteria 1–18 as seen on screen · Requirements: PLT-13 to PLT-25, PLT-29, PLT-46, PLT-47 · Decisions: ADR-0040, ADR-0046, ADR-0047, OD-80, OD-117
 
 First slice of A-02 (ADR-0047): nothing of A-02 is built before its drawings, contract and improvements are approved.

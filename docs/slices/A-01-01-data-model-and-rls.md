@@ -1,6 +1,6 @@
 # A-01-01 Data model and RLS
 
-Status: PR open (reviews done, findings fixed) · Tier: T0 · Branch: `feat/A-01-01-data-model-and-rls` (built on the cloud session branch `claude/gracious-gauss-azbrab`, [cloud sessions](../process/cloud-sessions.md) §4)
+Status: Done (#131, 2026-11-23) · Tier: T0 · Branch: `feat/A-01-01-data-model-and-rls` (built on the cloud session branch `claude/gracious-gauss-azbrab`, [cloud sessions](../process/cloud-sessions.md) §4)
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) criteria 1, 2 (database part), 14 (table and append-only); [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) criteria 1, 13 (policy coverage) · Requirements: PLT-01, PLT-02, PLT-03, PLT-47 · Decisions: ADR-0004, ADR-0005, ADR-0006, ADR-0030; OD-82 (closed 2026-11-23: two roles)
 
 First of eight A-01 slices (plan approved by the owner 2026-11-23, second-session critique waived: see roadmap). Schema changes are serialised: no other A-01 slice starts its migration before this one merges.

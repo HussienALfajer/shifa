@@ -1,6 +1,6 @@
 # A-10-04 UI code 1: the screen that speaks, and what reception sees
 
-Status: Done (2026-12-24) · Tier: T0 (offline reception, device token) · Branch: `feat/A-10-04-ui-speaking-screen-and-queue` (a project thread uses its own)
+Status: Done (#338, #345, 2026-12-24) · Tier: T0 (offline reception, device token) · Branch: `feat/A-10-04-ui-speaking-screen-and-queue` (a project thread uses its own)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), criteria 3–6, 12–23, 31–33, 40, 41 on screen · Requirements: VOX-11 to VOX-20, VOX-24, VOX-25 · Decisions: ADR-0046, ADR-0047, ADR-0059
 Needs: A-10-03. A-10-05 can start once part 1 is merged, or takes the components from this branch.
 

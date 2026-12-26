@@ -1,6 +1,6 @@
 # A-06-12 UI code 3: «صندوقي», «الصناديق», receipts and the Z report
 
-Status: In review · Tier: T1 · Branch: `claude/cool-ramanujan-n1exzn` (cloud session; the planned `feat/A-06-12-ui-drawer-close-and-prints` is not used)
+Status: Done (#284, 2026-12-15) · Tier: T1 · Branch: `claude/cool-ramanujan-n1exzn` (cloud session; the planned `feat/A-06-12-ui-drawer-close-and-prints` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 22–26, 31 on screen · Requirements: BIL-24 to BIL-30, BIL-36 (daily close)
 
 ## Goal

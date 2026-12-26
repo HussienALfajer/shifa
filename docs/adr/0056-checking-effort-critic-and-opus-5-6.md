@@ -1,6 +1,6 @@
 # ADR-0056: Checking effort matches the change, visible work gets a fresh critic, and sessions run on Opus 5.6
 
-Status: Accepted (by Claude under the owner's delegation, 2026-12-22, OD-240; pending owner confirmation) · Date: 2026-12-22 · Deciders: product owner (with Claude) · Amends: [ADR-0055](0055-slice-built-straight-through-checks-at-the-end.md) (extends "checks once at the end" to work outside `/build-slice`) and the model named in [ADR-0025](0025-development-methodology-claude-code.md)
+Status: Accepted (by Claude under the owner's delegation, 2026-12-22, OD-240; accepted (delegated, OD-303, 2026-12-25)) · Date: 2026-12-22 · Deciders: product owner (with Claude) · Amends: [ADR-0055](0055-slice-built-straight-through-checks-at-the-end.md) (extends "checks once at the end" to work outside `/build-slice`) and the model named in [ADR-0025](0025-development-methodology-claude-code.md)
 
 ## Context
 On 2026-12-22 the owner asked that Anthropic's guidance for Opus 5.6 and for Claude Code be applied to how Shifa is built, with reversible decisions taken without asking. Three points of that guidance were not yet covered here:

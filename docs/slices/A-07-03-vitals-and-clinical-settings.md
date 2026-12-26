@@ -1,6 +1,6 @@
 # A-07-03 Vitals, reference ranges and clinical settings
 
-Status: In review · Tier: T0 · Branch: `claude/project-thread-yxmcue`
+Status: Done (#297, 2026-12-23) · Tier: T0 · Branch: `claude/project-thread-yxmcue`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 2 (open on first vitals), 8–10, 21 (the setting only), 28, 29 · Requirements: CLN-06, CLN-32, CLN-37 · Decisions: OD-214, OD-233, OD-247
 
 ## Goal

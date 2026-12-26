@@ -1,8 +1,23 @@
 // Pure logic for the PR size budget (docs/process/development-workflow.md §6).
 // Counts hand-written changed lines (added + deleted); generated and binary files are excluded.
 
-// Raised from 1,000 by the owner on 2026-11-15 (ADR-0032).
-export const WARN_LINES = 4000;
+// The owner's slice size (ADR-0067): above it the plan names parts, each reviewed on its own.
+export const WARN_LINES = 8000;
+
+/** A new slice file above this is a sign that lasting facts went into it (docs/slices/README.md). */
+export const SLICE_FILE_BYTES = 10 * 1024;
+
+/**
+ * Advisory: one warning per new slice file above SLICE_FILE_BYTES.
+ * @param {{ path: string, bytes: number }[]} added files the pull request adds
+ */
+export const largeSliceFiles = (added) =>
+  added
+    .filter((f) => /^docs\/slices\/[^_][^/]*\.md$/.test(f.path) && f.bytes > SLICE_FILE_BYTES)
+    .map(
+      (f) =>
+        `${f.path} is ${f.bytes} bytes (aim under ${SLICE_FILE_BYTES}); move lasting facts to the spec, its screen contract or an ADR.`,
+    );
 
 /** Paths that are always generated, in addition to files marked linguist-generated. */
 const ALWAYS_GENERATED = [/(^|\/)pnpm-lock\.yaml$/, /(^|\/)pubspec\.lock$/];
@@ -65,7 +80,7 @@ export function judge(counted) {
   if (counted > WARN_LINES) {
     return {
       level: 'warn',
-      message: `PR changes ${counted} hand-written lines (budget ${WARN_LINES}); consider splitting the slice.`,
+      message: `PR changes ${counted} hand-written lines (budget ${WARN_LINES}); review it part by part, or split it.`,
     };
   }
   return {

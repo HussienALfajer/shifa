@@ -1,6 +1,6 @@
 # ADR-0032: Slice and PR size budget raised to about 4,000 hand-written lines
 
-Status: Accepted (owner, 2026-11-15) · Date: 2026-11-15 · Deciders: product owner (with Claude) · Amends: [ADR-0025](0025-development-methodology-claude-code.md) (the "≈1,000 hand-written lines cap" of the per-slice loop)
+Status: Superseded by [ADR-0067](0067-real-gates-larger-slices-and-one-card-approval.md) (accepted by the owner, 2026-11-15) · Date: 2026-11-15 · Deciders: product owner (with Claude) · Amends: [ADR-0025](0025-development-methodology-claude-code.md) (the "≈1,000 hand-written lines cap" of the per-slice loop)
 
 ## Context
 ADR-0025 caps a slice and its PR at about 1,000 hand-written lines, and `scripts/check-pr-size.mjs` warns above that (the hard limit was removed on 2026-11-09). Several slices already ran over it by owner choice (0.2-05, 0.2-09b3, 0.2-09c), and planning spike 0.3-S1 at that size produced six dependent slices for one throwaway spike. The owner prefers fewer, larger slices.

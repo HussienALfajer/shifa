@@ -1,6 +1,6 @@
 # A-04-02 Branch time zone, rooms and appointment types
 
-Status: Planned · Tier: T0 · Branch: `feat/A-04-02-zone-rooms-types`
+Status: Done (#214, 2026-11-30) · Tier: T0 · Branch: `feat/A-04-02-zone-rooms-types`
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) criteria 1, 2, 3, 20 (type, room and zone events) · Requirements: PLT-04, SCH-05 (without the price link, A-06), SCH-06, PLT-47 · Decisions: ADR-0004, ADR-0014, ADR-0031, OD-62, OD-150
 
 First API slice of A-04, after the design slice [A-04-01](A-04-01-design-and-screen-contract.md) is approved. Schema changes of A-04 are serialised: A-04-02 → 03 → 04 → 05.

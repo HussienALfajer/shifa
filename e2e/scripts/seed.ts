@@ -1,8 +1,11 @@
-// The journeys' people (slice A-01-06): the super admin through seedSuperAdmin() and two clinics
-// with their owners through createClinic(), on the platform path like the real commands; a second
-// super admin for the entry-path journeys (A-01-07), who creates their clinics through the API, a
-// third for A-01-10 and a fourth for the team journeys (A-01-08). Names
-// and phones come from @shifa/testing only. The one-time tokens stay in memory.
+// The journeys' people: super admins through seedSuperAdmin() and clinics with their owners through
+// createClinic(), on the platform path like the real commands. Names and phones come from
+// @shifa/testing only. The one-time tokens stay in memory.
+//
+// This file is the list of who belongs to which journey: every journey has its own clinic and, when
+// it needs one, its own super admin; the comment above each says whose it is. The seed draws in
+// order, so a new clinic goes at the end of the list of clinics and a new super admin after the
+// last one: added earlier, it changes the phone of everybody after it.
 import { createAuthDb, createClinic, createPlatformDb } from '@shifa/db';
 import { createRandom, fullName, generatePersonName, generatePhone } from '@shifa/testing';
 import { newLinkToken } from '../../apps/api/src/modules/identity/links.ts';
@@ -26,6 +29,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
   const authDb = createAuthDb(urls.auth);
   const platformDb = createPlatformDb(urls.platform);
   try {
+    // smoke.spec.ts's super admin, who also creates every clinic below.
     const adminPhone = generatePhone(random, 'SY');
     const admin = await seedSuperAdmin({
       authDb,
@@ -106,7 +110,8 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       clinicWebUrl: urls.clinicWebUrl,
     });
     const clinics: Seeded['clinics'] = [];
-    // A-01-07 checkpoint 5: the third clinic's owner walks the screens by keyboard; the fourth's
+    // The first two clinics are smoke.spec.ts's.
+    // The third clinic's owner walks the screens by keyboard (keyboard-axe.spec.ts); the fourth's
     // link checks the browser history and the used-link page (refusals.spec.ts); the fifth's owner
     // registers, finds, archives and restores charts (A-03-09, clinic-web-a03.spec.ts); the
     // sixth's owner merges, turns "my patients only" on for a doctor and manages the patient

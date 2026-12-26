@@ -1,6 +1,6 @@
 # A-12-01 Design slice: every report, statement and export screen, and the screen-to-API contract
 
-Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-12-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#329, 2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-12-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-12](../specs/reporting/A-12-reports-and-export.md), section "Screens" (all of it), criteria 1–42 as seen on screen · Requirements: BIL-34, BIL-36 to BIL-38, PLT-46, PLT-49 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0062, OD-08, OD-09, OD-264, OD-273 to OD-275
 
 First slice of A-12: nothing of A-12 is built before its drawings, contract and kept improvements are approved. No product code.

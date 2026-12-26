@@ -1,6 +1,6 @@
 # A-07-11 UI code 1: the visit, note, signing and addenda
 
-Status: Merged ([#305](https://github.com/HussienALfajer/shifa/pull/305)) · Tier: T0 (clinical record integrity) · Branch: `feat/A-07-11-ui-visit-note-sign-addenda`
+Status: Done (#305, 2026-12-23) · Tier: T0 (clinical record integrity) · Branch: `feat/A-07-11-ui-visit-note-sign-addenda`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), screens «الزيارة», «ملحق», «عباراتي»; criteria 1–7, 19, 20, 29 on screen · Requirements: CLN-04, CLN-05, CLN-08, CLN-24 to CLN-26 · Decisions: ADR-0046, ADR-0047
 
 ## Goal

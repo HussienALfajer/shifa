@@ -1,6 +1,6 @@
 # A-11a-02 Doctor verification, the public page and the online rules (API)
 
-Status: Done (2026-12-24) · Tier: T0 (public reads, identity papers, tenancy/RLS, migration, permissions) · Branch: `feat/A-11a-02-verification-page-and-rules` (a project thread uses its own)
+Status: Done (#336, 2026-12-24) · Tier: T0 (public reads, identity papers, tenancy/RLS, migration, permissions) · Branch: `feat/A-11a-02-verification-page-and-rules` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), criteria 1–11, 13–15, 30, 31, 42–52, 54–56, 61, 63, 64 in the API · Requirements: PLT-08, PLT-11, PLT-12, PLT-39, SCH-10, PAT-16, PAT-31 · Decisions: ADR-0010, ADR-0054, ADR-0062, ADR-0063, OD-15, OD-279
 Needs merged work only; runs beside A-09.
 
@@ -32,7 +32,7 @@ All by Claude (delegated).
 - **The public reads** use one new narrow lookup, from an address to a clinic and its state, and `publicScope()`, a read of that clinic with no member behind it.
 - **An approval needs 3 hours** whatever notice the clinic set (gap 26); a queue shift ignores the notice.
 - **The end of a licence** warns from 30 days before and never delists a doctor by itself.
-- **The privacy text** is version 1, in the code; its legal review is in the [backlog](../backlog.md).
+- **The privacy text** is version 1, in the code; its legal review is in the [backlog](../backlog/README.md).
 
 ## Database
 Migrations `20261224152409_a11_public_directory` and `20261224152412_a11_public_directory_policies`, expand only: five clinic tables (FORCE RLS), six global ones with policies of their own (ADR-0063), new columns on `branch` and `appointment_type`, the entitlement `public.booking` on in every plan.
@@ -61,7 +61,7 @@ Files are in `apps/api/test/`.
   - an impossible date answered 500; ordinary sentences and «2010-2015» were refused as links or numbers; a photo too large answered another code than the contract's; two branches with their own prices showed the list's; «معاينة أولاد» read as a first visit;
   - the warning of a licence number used twice missed the approved number while a change waited;
   - a stranger's reads now run in read-only transactions; more names of our own servers are reserved.
-- Left for the release ([backlog](../backlog.md)): the public limits behind the reverse proxy.
+- Left for the release ([backlog](../backlog/README.md)): the public limits behind the reverse proxy.
 
 ### Locked test changes
 None were locked (built in a project thread): no earlier assertion was removed. Three paths moved to `openapi.paths.screens.ts` for the 400-line rule.

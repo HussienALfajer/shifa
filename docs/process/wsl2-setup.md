@@ -1,9 +1,9 @@
 # WSL2 development setup
 
-Status: Accepted (spec 0.2-09a) · Last updated: 2026-11-23 · Owner: product owner
+Status: Accepted (spec 0.2-09a) · Last updated: 2026-12-25 · Owner: product owner
 Sources: [spec 0.2-09a](../specs/foundation/0.2-09a-wsl2-move.md), ADR-0023, ADR-0025, ADR-0027, ADR-0028
 
-Purpose: the one guide to set up the primary development environment, Ubuntu 26.04 LTS in WSL2, with Node 24, pnpm 12, FVM Flutter, Docker and the Claude Code sandbox. Linux matches CI, and the Claude Code sandbox (filesystem and network isolation) only runs there. The Windows checkout (`D:\shifa`) stays supported as a fallback without the sandbox. Run every command in a plain Ubuntu terminal unless a step says PowerShell; do the setup outside a Claude session, since the sandbox allowlist does not cover installers.
+Purpose: the one guide to set up sandboxed development on the owner's machine. Most work runs in cloud Project threads ([cloud sessions](cloud-sessions.md)); use this machine for the Android emulator, real phones, Windows-only checks and work without the cloud. The environment is Ubuntu 26.04 LTS in WSL2, with Node 24, pnpm 12, FVM Flutter, Docker and the Claude Code sandbox. Linux matches CI, and the Claude Code sandbox (filesystem and network isolation) only runs there. The Windows checkout (`D:\shifa`) works too, without the sandbox. Run every command in a plain Ubuntu terminal unless a step says PowerShell; do the setup outside a Claude session, since the sandbox allowlist does not cover installers.
 
 When you finish, `pnpm env:check` prints `ok` on every line. Each `fail` it can print has a fix in [Troubleshooting](#troubleshooting).
 

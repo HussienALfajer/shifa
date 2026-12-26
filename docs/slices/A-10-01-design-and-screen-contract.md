@@ -1,6 +1,6 @@
 # A-10-01 Design slice: every voice-calling screen and the screen-to-API contract
 
-Status: Done (2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-10-01-design-and-screen-contract` (a project thread uses its own)
+Status: Done (#327, 2026-12-24) · Tier: T1 (it fixes the API contract; no product code) · Branch: `docs/A-10-01-design-and-screen-contract` (a project thread uses its own)
 Spec: [A-10](../specs/scheduling/A-10-voice-calling.md), section "Screens" (all of it), criteria 1–29 as seen on screen · Requirements: VOX-01, VOX-02, VOX-05, VOX-06, VOX-09 to VOX-20, VOX-24, VOX-25, VOX-27, VOX-29 · Decisions: ADR-0040, ADR-0046, ADR-0047, ADR-0053, ADR-0056, ADR-0059, OD-264, OD-270 to OD-272
 
 First slice of A-10: nothing of A-10 is built before its drawings, contract and kept improvements are approved. No product code.

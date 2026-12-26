@@ -1,6 +1,6 @@
 // The strip above every page of the other owners when one of them starts a full export (slice
 // A-12-06; improvement 5; spec A-12 criterion 35), until each puts it away for themselves. A-09's
-// inbox is to say it too (docs/backlog.md).
+// inbox is to say it too (docs/backlog/reports-export.md).
 import { Button, PageBanner } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useSignedIn } from '../account/data.ts';

@@ -1,6 +1,6 @@
 # A-06-04a Price list, branch prices and the appointment type's service
 
-Status: In review (#261) · Tier: T0 · Branch: `feat/A-06-04a-price-list`
+Status: Done (#261, 2026-12-12) · Tier: T0 · Branch: `feat/A-06-04a-price-list`
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 10, 51, 33 (settings changed) · Requirements: BIL-12, SCH-05, PLT-03 (branch prices)
 
 ## Goal

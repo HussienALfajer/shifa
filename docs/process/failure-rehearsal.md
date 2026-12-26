@@ -44,7 +44,7 @@ The first run found a fault no test had: an outage during the session lookup, wh
 A pilot of ten clinics with eight devices each, polling every 15 s, is about 5 requests a second.
 
 ## What it does not show
-- Production hardware, a real network, PgBouncer in front or TLS: the staging run waits for OD-01 and OD-03 ([backlog](../backlog.md)).
+- Production hardware, a real network, PgBouncer in front or TLS: the staging run waits for OD-01 and OD-03 ([release blockers](../release-blockers.md)).
 - A power cut of PostgreSQL (the container runs with `fsync=off`), a full disk, a deploy under load.
 - The browser: its side is covered by the web-shell tests and the offline journeys.
 - A chart with years of visits (OD-244).

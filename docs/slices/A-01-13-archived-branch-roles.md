@@ -1,6 +1,6 @@
 # A-01-13 Roles held in an archived branch
 
-Status: Built (in the A-01-08 checkpoint 4 branch, its own commit) · Tier: T0 · Branch: `feat/A-01-08-checkpoint-4`
+Status: Done (#163, 2026-11-25; in the A-01-08 checkpoint 4 branch, its own commit) · Tier: T0 · Branch: `feat/A-01-08-checkpoint-4`
 Spec: [A-01b](../specs/platform/A-01b-team-roles-branches-switcher.md) criteria 3, 9 · Requirements: PLT-04, PLT-05 · Decisions: OD-105, OD-107
 
 Found by the A-01-08 checkpoint 3 review (B2). Built first in the A-01-08 checkpoint 4 session (owner, 2026-11-25).

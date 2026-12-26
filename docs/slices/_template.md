@@ -1,30 +1,31 @@
 # <Phase>-<nn> <Slice title>
 
-Status: Planned | In progress | In review | Done · Tier: T0 | T1 | T2 · Branch: `<type>/<phase>-<nn>-<name>`
+Status: Planned | In progress | In review | Done (#<pr>, <date>) · Tier: T0 | T1 | T2 · PR: auto-merge | waits for the owner · Branch: `<type>/<phase>-<nn>-<name>`
 Spec: `docs/specs/<area>/<id>-<name>.md` · Requirements: <IDs, e.g. SCH-07, SCH-08>
 
+<!-- Keep this file under 10 KB: CI warns about a larger new one. What outlives the slice goes
+to the spec, the screen contract (`docs/specs/<area>/<id>-screen-contract.md`) or an ADR. -->
+
 ## Goal
-One or two sentences: what the user can do after this slice.
+One or two sentences: what the owner or a clinic can do after this slice.
 
 ## Plan
-1. Contracts — named schemas / endpoints touched.
-2. Database — tables, RLS policies, migration (expand / migrate / contract).
-3. API — modules and services.
-4. Web — screens and components.
-5. Flutter — screens.
-6. End-to-end — journeys, including one real-backend smoke test if the path is critical.
+The work by layer, in order (contracts, database, API, web, Flutter, journeys), naming the criteria and contract rows it delivers. A design slice: screens, checkpoints, sources.
 
-Tests written first: <list>.
-Estimated hand-written lines: <n> (budget ~4,000).
+Tests written first: <each with the criterion it proves>.
+Estimated hand-written lines: <n>. Parts, when above 8,000: <part 1; part 2>.
+
+## Decisions
+Decisions Claude took in this slice that can be undone: <what, why, how to reverse>. Questions for the owner go to `docs/open-decisions.md`, not here.
+
+## Locked test changes
+<test, change, reason (OD-148)>, or none.
 
 ## Stopped at
-<one line, updated when a session ends or the slice is done>
+<one line, updated when a session ends early; "Done" at the end>
 
 ## Evidence
-- `verify` (full): <summary line>
-- Isolation suite: <summary line>
-- Screenshots / recordings: <paths>
-- Reviewer findings fixed: <list>; deferred to backlog: <list>
-
-## Notes for the next session
-<only what is needed to resume>
+- `verify`: <summary line> · tests by path: <n passed>
+- Reviewed at `<sha>`, fixes reviewed at `<sha>` (second look: T0 only) · findings fixed: <list>; left: `docs/backlog/from-<slice-id>.md`
+- Screens compared with <drawing>: <differences explained>
+- Not checked: <list>

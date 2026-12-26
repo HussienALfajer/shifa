@@ -1,6 +1,6 @@
 # A-08-02 Drug lists, clinic drugs, branding and the doctor's images
 
-Status: Done · Tier: T0 · Branch: `claude/project-thread-fhtkh1`
+Status: Done (#316, 2026-12-23) · Tier: T0 · Branch: `claude/project-thread-fhtkh1`
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 1–4, 28–31, 51, 53, 54, 57, 58, 35, 36 · Requirements: CLN-16, CLN-37, PLT-15, PLT-05, PLT-37, PLT-38 · Decisions: OD-10, ADR-0034, A-07 criteria 60, 61, OD-261, OD-262, ADR-0054, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).

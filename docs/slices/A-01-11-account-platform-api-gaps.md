@@ -1,6 +1,6 @@
 # A-01-11 Account and platform API gaps: TOTP re-enrolment, pending owner's phone, owner card fields
 
-Status: Built, in review (approved by the owner 2026-11-24 with OD-101 and the error code `owner_account_exists`; second-session critique waived by starting `/build-slice`, as for A-01-09) · Tier: T0 · Branch: `claude/dreamy-goldberg-xe9hg4` (the cloud session's branch; planned `feat/A-01-11-account-platform-api-gaps`)
+Status: Done (#152, 2026-11-24; approved by the owner 2026-11-24 with OD-101 and the error code `owner_account_exists`; second-session critique waived by starting `/build-slice`, as for A-01-09) · Tier: T0 · Branch: `claude/dreamy-goldberg-xe9hg4` (the cloud session's branch; planned `feat/A-01-11-account-platform-api-gaps`)
 Spec: [A-01a](../specs/platform/A-01a-clinic-owner-sign-in.md) criteria 3, 11, 12, 13, 14 and the screens "My account" and "Clinic detail" (criteria to add or change: Plan 0 of this slice) · Requirements: PLT-01, PLT-10, PLT-19, PLT-47 · Decisions: ADR-0046, OD-93, OD-98, OD-99, OD-100
 
 After the approved drawings of [A-01-10](A-01-10-ui-account-settings-admin-web.md) checkpoint 1 (2026-11-24). Before A-01-10 checkpoint 2. It changes contracts, the auth path and the platform path: T0, with `reviewer` and `security-reviewer`.

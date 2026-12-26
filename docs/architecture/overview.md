@@ -1,6 +1,6 @@
 # Architecture overview
 
-Status: Draft · Last updated: 2026-11-08 · Owner: product owner
+Status: Living · Last updated: 2026-12-25 · Owner: product owner
 Sources: RN-05, RN-06, RN-14, RN-15, RN-16, RN-17, RN-19
 
 The shape of the system in one page: surfaces, backend contexts, data and tenancy, cross-cutting concerns and the technology per layer. Each choice is recorded in an [ADR](../adr/README.md); this page links them and does not repeat their reasoning. Requirements live in the [domain docs](../domain/).
@@ -101,13 +101,13 @@ One deployable NestJS application with strict module boundaries, enforced by lin
 | Voice | Voice packs generated server-side outside Syria, cached on displays, played locally | 0020 |
 | Files, cache, PDFs, search | Garage, Valkey, Gotenberg, Postgres search with Arabic normalisation | 0021 |
 | Design system | DTCG tokens → CSS/Tailwind and Dart; UI SDK components (Base UI fallback); Flutter design system from the same tokens | 0011, 0039, [design-system](design-system.md) |
-| Web apps and the API origin | One origin per app: each web app reaches the API at its own `/api`, which a proxy maps to the API with the prefix removed (`/api/auth/session` → `/auth/session`), so the `__Host-` session cookie and the request guard's same-origin rule hold without CORS. Dev and preview servers do it with Vite's proxy (`@shifa/web-shell/vite`, slice A-01-06); the production proxy follows the same rule (`/release`). A second origin needs the origin allowlist first (backlog) | 0010, 0044 |
-| Security | Audit of every record read; deny rules and hooks in development; no real patient data in dev | 0023 |
+| Web apps and the API origin | One origin per app: each web app reaches the API at its own `/api`, which a proxy maps to the API with the prefix removed (`/api/auth/session` → `/auth/session`), so the `__Host-` session cookie and the request guard's same-origin rule hold without CORS. Dev and preview servers do it with Vite's proxy (`@shifa/web-shell/vite`, slice A-01-06); the production proxy follows the same rule. A second origin needs the origin allowlist first (backlog) | 0010, 0044 |
+| Security | Audit of every record read; in development, checks in CI (isolation, permission matrix, protected files, secret scan) backed by local hooks, no deny rules; no real patient data in dev | 0023, 0028 |
 | Licensed content | PROMs and AO/OTA gated per tenant licence | 0024 |
 
 ## Environments and deployment
 
-- Environments: local (WSL2), CI, staging (synthetic data only), production.
+- Environments: development (cloud Project threads; WSL2 and Windows locally), CI, staging (synthetic data only), production.
 - Docker Compose deployed with Kamal; fully portable so the primary can move into Syria if the law requires it ([ADR-0022](../adr/README.md), OD-01).
 - Backups: pgBackRest point-in-time recovery to a second provider, plus object storage and Orthanc storage backups; quarterly restore drills.
 - Observability: OpenTelemetry → Grafana stack; GlitchTip for errors; secrets in Infisical.

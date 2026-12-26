@@ -1,6 +1,6 @@
 # A-08-03 Prescription drafts, the allergy check, issue, cancel and replace
 
-Status: Done · Tier: T0 · Branch: `feat/A-08-03-prescriptions` (a project thread uses its own)
+Status: Done (#317, 2026-12-24) · Tier: T0 · Branch: `feat/A-08-03-prescriptions` (a project thread uses its own)
 Spec: [A-08](../specs/clinical/A-08-prescriptions-reports-printing.md), criteria 5–16, 21, 30, 37–42, 45, 49, 50, 35, 36 · Requirements: CLN-16, CLN-17, CLN-18, CLN-12, CLN-20 · Decisions: OD-10, OD-260, OD-262, OD-264
 
 One session and one pull request, built part by part in this order: each part is its own commits, its tests pass before the next one starts, and the reviewers read the diff part by part (OD-264).
