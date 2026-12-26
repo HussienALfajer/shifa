@@ -36,5 +36,5 @@ Criterion 12 (largest paint ≤ 2.5 s on a slow phone) is measured in the journe
 
 ## Before the first clinic publishes
 1. **DNS and certificate:** a wildcard name and certificate for `*.<site>`.
-2. **The visitor's address.** The API counts its public limits by network. Behind this server and a proxy every visitor has one address, so all share one limit. Turning `trustProxy` on is not enough by itself: the outermost proxy must first **overwrite** `x-forwarded-for`, or a visitor writes their own. See the launch gates in the [backlog](../backlog.md).
+2. **The visitor's address.** The API counts its public limits by network. Behind this server and a proxy every visitor has one address, so all share one limit. Turning `trustProxy` on is not enough by itself: the outermost proxy must first **overwrite** `x-forwarded-for`, or a visitor writes their own. See the [release blockers](../release-blockers.md).
 3. The privacy text's legal review and the [map file](map-tiles.md).

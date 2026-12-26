@@ -1,6 +1,6 @@
 # A-06-13 UI code 4: offline cash and after sync
 
-Status: Done, merged 2026-12-15 ([#285](https://github.com/HussienALfajer/shifa/pull/285)) (refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
+Status: Done (#285, 2026-12-15; refined 2026-12-15; OD-223 to OD-225) · Tier: T0 (money offline, a device store, an offline outbox) · Branch: `claude/focused-darwin-9twjse` (cloud session; the planned `feat/A-06-13-ui-offline-cash` is not used)
 Spec: [A-06](../specs/billing/A-06-billing-three-currencies.md), criteria 27, 28 on screen · Requirements: SCH-31
 
 ## Goal

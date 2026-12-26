@@ -32,26 +32,57 @@
 /**
  * CI splits `verify full` into parallel jobs (OD-34). Together with the `docs` mode (the
  * repository-level steps) the parts cover every full step:
- *   node  — Turborepo typecheck/lint/test of every package outside the pub workspace;
- *   dart  — pub-get, drift and Turborepo typecheck/lint/test of the pub workspace packages;
- *   build — build, the API boot check and the public site's image (Docker);
- *   ui    — the browser checks of packages/ui: component tests, the Storybook test run (axe),
- *           the Storybook build and the screenshot comparison in the pinned image (Docker);
- *   e2e   — the build again (its own job), then the Playwright journeys against the built API,
- *           a harness database and the built apps (slice A-01-06; Docker and Chromium).
+ *   node        — Turborepo typecheck/lint/test of every package outside the pub workspace but
+ *                 the two below;
+ *   api-i       — one Vitest shard of `@shifa/api`; `api-1` adds its typecheck and lint;
+ *   web-shell-i — the same for `@shifa/web-shell`;
+ *   dart        — pub-get, drift and Turborepo typecheck/lint/test of the pub workspace packages;
+ *   build       — build, the API boot check and the public site's image (Docker);
+ *   ui          — the browser checks of packages/ui: component tests, the Storybook test run
+ *                 (axe), the Storybook build and the screenshot comparison in the pinned image
+ *                 (Docker);
+ *   e2e-i       — the build again (its own job), then one shard of the Playwright journeys against
+ *                 the built API, a harness database and the built apps (slice A-01-06; Docker and
+ *                 Chromium).
+ * Without a part, `verify full` runs each suite whole. The matrices of ci.yml repeat the numbers
+ * of shards (scripts/test/ci-verify-jobs.test.mjs compares them).
  */
-export const API_PACKAGE = '@shifa/api';
+
+/** OD-195: `@shifa/api`'s suite kept `verify node packages` at 14–23 minutes. */
+export const API_SHARDS = 3;
+
+/** ADR-0066: then `@shifa/web-shell`'s suite (2,950 tests) kept it at 15–19 minutes. */
+export const WEB_SHELL_SHARDS = 2;
 
 /**
- * `@shifa/api`'s Vitest suite (~1,900 tests, 9 min on four cores) is split into this many CI jobs
- * (OD-195): before, it kept `verify node packages` at 14–23 minutes, the whole run's critical path.
- * Parts `api-1` … `api-<n>` each run one shard (`vitest run --shard=i/n`); `api-1` also runs the
- * package's typecheck and lint. `node` runs every other package outside the pub workspace.
+ * ADR-0066: the journeys took 25–30 minutes in one job. About 4 minutes of each shard are its
+ * setup and build. Playwright shards whole spec files (`fullyParallel` is false), each shard with
+ * a backend of its own, so a spec file must not need another one.
  */
-export const API_SHARDS = 3;
-const API_PARTS = Array.from({ length: API_SHARDS }, (_, i) => `api-${i + 1}`);
+export const E2E_SHARDS = 8;
 
-export const PARTS = Object.freeze(['node', 'dart', 'build', 'ui', 'e2e', ...API_PARTS]);
+/** @param {string} name @param {number} shards */
+const partsOf = (name, shards) => Array.from({ length: shards }, (_, i) => `${name}-${i + 1}`);
+
+/** The packages whose Vitest suite runs as shards in parts of their own, outside `node`. */
+const VITEST_SPLITS = [
+  { name: 'api', package: '@shifa/api', parts: partsOf('api', API_SHARDS) },
+  {
+    name: 'web-shell',
+    package: '@shifa/web-shell',
+    parts: partsOf('web-shell', WEB_SHELL_SHARDS),
+  },
+];
+const E2E_PARTS = partsOf('e2e', E2E_SHARDS);
+
+export const PARTS = Object.freeze([
+  'node',
+  'dart',
+  'build',
+  'ui',
+  ...VITEST_SPLITS.flatMap((split) => split.parts),
+  ...E2E_PARTS,
+]);
 
 /** The steps of the `ui` part, in order (full mode only; fast mode runs no browser). */
 const UI_STEPS = ['ui-browser', 'ui-storybook', 'ui-storybook-build', 'ui-screenshots'];
@@ -75,56 +106,74 @@ export function verifySteps(mode, { affected = [], part, dartPackages = [], e2e 
   const byName = Object.fromEntries(steps.map((s) => [s.name, s]));
   const turbo = byName['typecheck+lint+test'];
   if (part === 'build') return [byName.build, byName.boot, byName['site-image']];
-  if (part === 'e2e') return [byName.build, byName.e2e];
+  if (E2E_PARTS.includes(part)) {
+    const shard = `--shard=${E2E_PARTS.indexOf(part) + 1}/${E2E_SHARDS}`;
+    return [byName.build, { ...byName.e2e, args: [...byName.e2e.args, shard] }];
+  }
   if (part === 'ui') return UI_STEPS.map((name) => byName[name]);
   if (part === 'node') {
-    // No pub-get here: no task outside the pub workspace runs Dart. The API is the api parts'.
+    // No pub-get here: no task outside the pub workspace runs Dart. The split packages have parts
+    // of their own.
     const nodeTurbo = {
       ...turbo,
       args: [
         ...turbo.args,
         ...dartPackages.map((p) => `--filter=!${p}`),
-        `--filter=!${API_PACKAGE}`,
+        ...VITEST_SPLITS.map((split) => `--filter=!${split.package}`),
       ],
     };
     delete nodeTurbo.requires;
     return [nodeTurbo];
   }
-  if (API_PARTS.includes(part)) {
-    const shard = API_PARTS.indexOf(part) + 1;
-    /** @type {Step[]} */
-    const steps = [
-      {
-        name: 'api-test',
-        cmd: 'pnpm',
-        args: ['--filter', API_PACKAGE, 'exec', 'vitest', 'run', `--shard=${shard}/${API_SHARDS}`],
-      },
-    ];
-    if (shard === 1) {
-      // Not Turborepo's test task: a Vitest shard is not a task Turborepo knows, and the API's
-      // typecheck and lint run beside it here, forced like every full Turborepo run.
-      steps.unshift({
-        name: 'api-typecheck+lint',
-        cmd: 'pnpm',
-        args: [
-          'exec',
-          'turbo',
-          'run',
-          'typecheck',
-          'lint',
-          '--output-logs=errors-only',
-          '--force',
-          `--filter=${API_PACKAGE}`,
-        ],
-      });
-    }
-    return steps;
-  }
+  const split = VITEST_SPLITS.find((s) => s.parts.includes(part));
+  if (split) return vitestShard(split, split.parts.indexOf(part) + 1);
   const dartTurbo = {
     ...turbo,
     args: [...turbo.args, ...dartPackages.map((p) => `--filter=${p}`)],
   };
   return [byName['pub-get'], byName.drift, dartTurbo];
+}
+
+/**
+ * One shard of a package's Vitest suite; the first also runs the package's typecheck and lint.
+ * @param {{ name: string, package: string, parts: string[] }} split
+ * @param {number} shard counted from 1
+ * @returns {Step[]}
+ */
+function vitestShard(split, shard) {
+  /** @type {Step} */
+  const test = {
+    name: `${split.name}-test`,
+    cmd: 'pnpm',
+    args: [
+      '--filter',
+      split.package,
+      'exec',
+      'vitest',
+      'run',
+      `--shard=${shard}/${split.parts.length}`,
+    ],
+  };
+  if (shard !== 1) return [test];
+  // Not Turborepo's test task: a Vitest shard is not a task Turborepo knows, and the package's
+  // typecheck and lint run beside it here, forced like every full Turborepo run.
+  return [
+    {
+      name: `${split.name}-typecheck+lint`,
+      cmd: 'pnpm',
+      args: [
+        'exec',
+        'turbo',
+        'run',
+        'typecheck',
+        'lint',
+        '--output-logs=errors-only',
+        '--force',
+        `--filter=${split.package}`,
+      ],
+    },
+    test,
+  ];
 }
 
 /**
@@ -142,6 +191,8 @@ function allSteps(mode, affected) {
       args: ['exec', 'biome', mode === 'fast' ? 'check' : 'ci', '.'],
     },
     { name: 'instructions', docs: true, cmd: 'node', args: ['scripts/check-instruction-size.mjs'] },
+    // Merged migrations, accepted ADRs and the research archive stay as they are.
+    { name: 'protected', docs: true, cmd: 'node', args: ['scripts/check-protected-files.mjs'] },
     {
       name: 'lint-root',
       docs: true,

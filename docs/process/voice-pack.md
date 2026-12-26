@@ -28,4 +28,4 @@ Applied by `packages/voice-pack/src/check.ts` both when a pack is made and when 
 - `packages/db/sql/roles.sql` creates `shifa_voice` (NOLOGIN), which owns the function that tells the screens. Run it before the A-10-02 migrations.
 - The proxy must let `PUT /platform/voice-packs/uploads/*` through with a body of 1 MB.
 - `GET /voice/clips/:sha256` is public and never changes: the proxy may cache it. Screens stop a clip by their play list, which is never cached.
-- Its limit counts per network address: the API must see the real one behind the proxy ([backlog](../backlog.md), a release blocker with the QR page's).
+- Its limit counts per network address: the API must see the real one behind the proxy ([release blockers](../release-blockers.md), with the QR page's).

@@ -1,6 +1,6 @@
 # A-05-05 Realtime: Centrifugo, signals after commit, staff channels
 
-Status: In review (built 2026-12-02) · Tier: T0 (infrastructure, tenancy) · Branch: `feat/A-05-05-realtime-centrifugo`
+Status: Done (#234, 2026-12-02) · Tier: T0 (infrastructure, tenancy) · Branch: `feat/A-05-05-realtime-centrifugo`
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 19 (transport), 20 · Requirements: SCH-29 (transport) · Decisions: ADR-0015, ADR-0032, OD-167 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «الدور اليوم» Live updates, «دوري» Live updates, Realtime (Staff token, Staff signal; the screen signal's transport)
 
 After [A-05-04](A-05-04-next-patient-expected-time-delay.md) (merged; it publishes every queue change). First realtime in the product. Refined (2026-12-02) against the code A-05-02 to A-05-04 built: one slice in **two parts, each ending at a green, committed checkpoint**, within the ~4,000-line budget (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the relay's cross-tenant claim (step 2) with care.

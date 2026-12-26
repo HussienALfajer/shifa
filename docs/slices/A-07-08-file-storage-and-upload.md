@@ -1,6 +1,6 @@
 # A-07-08 File storage: per-tenant encrypted bucket and resumable upload
 
-Status: Merged ([#303](https://github.com/HussienALfajer/shifa/pull/303)) · Tier: T0 (infrastructure, patient files) · Branch: `feat/A-07-08-file-storage-and-upload`
+Status: Done (#303, 2026-12-23) · Tier: T0 (infrastructure, patient files) · Branch: `feat/A-07-08-file-storage-and-upload`
 Spec: [A-07](../specs/clinical/A-07-visit-and-clinical-record.md), criteria 23, 24 (and the upload limits of "Money, abuse and privacy") · Requirements: CLN-14, CLN-15 · Decisions: ADR-0021, ADR-0035, OD-231, OD-237; new ADR-0054 (the encryption mechanism)
 
 ## Goal

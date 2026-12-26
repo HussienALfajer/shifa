@@ -1,6 +1,6 @@
 # A-04-06 Components for scheduling
 
-Status: Done · Tier: T1 · Branch: `feat/A-04-06-components` (built in a cloud session on its assigned branch, `claude/build-slice-a-04-06-docs-aoum28`, `docs/process/cloud-sessions.md` §4)
+Status: Done (#215, 2026-11-30) · Tier: T1 · Branch: `feat/A-04-06-components` (built in a cloud session on its assigned branch, `claude/build-slice-a-04-06-docs-aoum28`, `docs/process/cloud-sessions.md` §4)
 Spec: [A-04](../specs/scheduling/A-04-appointments.md) (the components its screens need) · Decisions: ADR-0039, ADR-0040, ADR-0046, ADR-0047, ADR-0048
 
 On the A-03-12 model: the components the owner approves at [A-04-01](A-04-01-design-and-screen-contract.md) are built ahead of the UI code slices, in one PR. It touches only `packages/ui` and the design system, no schema and no API contract, so it may run in its own worktree beside the API slices once A-04-01 is merged. The list and the estimate are fixed at A-04-01 checkpoint 3.

@@ -1,6 +1,6 @@
 # A-05-06 Waiting-room screens: pairing, device tokens and the screen read
 
-Status: In review (built 2026-12-02) · Tier: T0 (device tokens, a public read) · Branch: `feat/A-05-06-waiting-room-screens` (built on the cloud session's branch `ccr-d297e86b-x8vscl`)
+Status: Done (#235, 2026-12-02) · Tier: T0 (device tokens, a public read) · Branch: `feat/A-05-06-waiting-room-screens` (built on the cloud session's branch `ccr-d297e86b-x8vscl`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 17, 19, 29 (branch and screens), 30 (paired, revoked) · Requirements: SCH-29, VOX-14, VOX-19, VOX-20, VOX-24 visual parts · Decisions: ADR-0015, OD-167
 
 After [A-05-05](A-05-05-realtime-centrifugo.md).

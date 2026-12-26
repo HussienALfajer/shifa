@@ -1,6 +1,6 @@
 # A-02-03 Limits enforced, feature flags and capabilities
 
-Status: Built, in review · Tier: T0 · Branch: `claude/zen-heisenberg-xkeqjf` (cloud session; planned as `feat/A-02-03-limits-flags-capabilities`)
+Status: Done (#185, 2026-11-27) · Tier: T0 · Branch: `claude/zen-heisenberg-xkeqjf` (cloud session; planned as `feat/A-02-03-limits-flags-capabilities`)
 Spec: [A-02](../specs/platform/A-02-settings-entitlements-console.md) criteria 4–7, 18 (flag events) · Requirements: PLT-13, PLT-20, PLT-25, PLT-29 · Decisions: ADR-0007, OD-110, OD-114 · From A-02-01: criteria 4, 5, 7 (amended)
 
 After [A-02-02](A-02-02-entitlements-and-overrides.md) (merged).

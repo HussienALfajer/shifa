@@ -1,6 +1,6 @@
 # A-09-06 UI code 2: reception's messages, the bell, the chart, and the full journeys
 
-Status: Done (2026-12-25) · Tier: T0 (patient data) · Branch: `feat/A-09-06-ui-reception-and-chart` (a project thread uses its own)
+Status: Done (#352, 2026-12-25) · Tier: T0 (patient data) · Branch: `feat/A-09-06-ui-reception-and-chart` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 7–9, 12, 15–17, 20–23, 28, 36–44, 47, 52–56 on screen, "Offline" · Decisions: ADR-0046, ADR-0047, OD-158, OD-266, OD-268
 Needs: A-09-04, and part 1 of A-09-05.
 

@@ -1,6 +1,6 @@
 # A-11a-04 The patient's account and the booking engine (API)
 
-Status: Built (2026-12-25) · Tier: T0 (authentication, public writes, tenancy/RLS, patient data, migration, permissions) · Branch: `feat/A-11a-04-booking-engine` (a project thread uses its own)
+Status: Done (#353, 2026-12-25) · Tier: T0 (authentication, public writes, tenancy/RLS, patient data, migration, permissions) · Branch: `feat/A-11a-04-booking-engine` (a project thread uses its own)
 Spec: [A-11a](../specs/patient-app/A-11a-doctor-verification-and-online-booking.md), criteria 16–29, 32–34, 36–41, 45, 52, 53, 59–61, 64, 65 in the API · Requirements: SCH-12, SCH-13, SCH-17, PAT-15, PAT-19, PAT-22, PAT-32, PAT-34, MSG-04 · Decisions: ADR-0016, ADR-0036, ADR-0063, OD-266, OD-279, OD-289 to OD-292
 Needs: A-11a-02 and A-09-02 to A-09-04.
 
@@ -49,7 +49,7 @@ Turn the code back first: the older API never reads the new tables and columns. 
 ## Evidence
 - Slice tests (`apps/api/test/online-booking/`): `holds`, `booking`, `changes`, `requests`, `sign-in`, `access`, `reviewed`: 64 passed. Fifty at once for one time: one booked, 49 answered `slot_taken`. On the web one device holds the time, so there one confirmation at most races the 25 of reception. Twenty numbers at once: 1 to 20.
 - As in A-09-04 the tests' list came first and the tests after the code.
-- `reviewer`: 2 blocking findings (a person lost when two devices book first at once; a no-show hidden from the clinic) and 9 more, all fixed. `security-reviewer`: none high, 4 medium, all fixed; of 5 low, 3 fixed and 2 in the [backlog](../backlog.md) (links in the audit; tasks for a patient's own cancellation). Their cases are in `reviewed.test.ts`. A second look at the fixes found nothing blocking; its three points (a corrected phone lifted «لا يحجز عبر الإنترنت», holds of a device that then signs in, holds asked for at once) are fixed too.
+- `reviewer`: 2 blocking findings (a person lost when two devices book first at once; a no-show hidden from the clinic) and 9 more, all fixed. `security-reviewer`: none high, 4 medium, all fixed; of 5 low, 3 fixed and 2 in the [backlog](../backlog/README.md) (links in the audit; tasks for a patient's own cancellation). Their cases are in `reviewed.test.ts`. A second look at the fixes found nothing blocking; its three points (a corrected phone lifted «لا يحجز عبر الإنترنت», holds of a device that then signs in, holds asked for at once) are fixed too.
 - `verify` on the final tree before main was taken in: every step green, 3,534 of the API's 3,536 tests at first; the two that failed (an answer that now has `holds`; the licence job looking at the very start, now a minute later) pass. Build and boot check green. After A-09-06 was merged in, its bell, tasks and history got words for the kinds added here.
 
 ## Notes for the next session

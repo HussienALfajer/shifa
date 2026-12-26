@@ -1,6 +1,6 @@
 # A-09-05 UI code 1: components, the owner's WhatsApp, sign-in and admin
 
-Status: Done (2026-12-24) · Tier: T0 (authentication screens) · Branch: `feat/A-09-05-ui-owner-sign-in-and-admin` (a project thread uses its own)
+Status: Done (#342, #348, 2026-12-25) · Tier: T0 (authentication screens) · Branch: `feat/A-09-05-ui-owner-sign-in-and-admin` (a project thread uses its own)
 Spec: [A-09](../specs/messaging/A-09-messaging-and-verification.md), criteria 5, 6, 13, 14, 24–27, 29–35, 45, 46, 48–51, 57, 58 on screen · Decisions: ADR-0046, ADR-0047, OD-267
 Needs: A-09-03. Can run beside A-09-04.
 

@@ -1,6 +1,6 @@
 # A-05-07 Tickets and the public QR status read
 
-Status: In review (built 2026-12-02/03) · Tier: T0 (a public route, tokens) · Branch: `claude/trusting-curie-di84ix` (the cloud session's branch; planned as `feat/A-05-07-tickets-and-qr-page`)
+Status: Done (#237, 2026-12-03) · Tier: T0 (a public route, tokens) · Branch: `claude/trusting-curie-di84ix` (the cloud session's branch; planned as `feat/A-05-07-tickets-and-qr-page`)
 Spec: [A-05](../specs/scheduling/A-05-queue-and-reception-day.md) criteria 14 (data), 15 (reprint), 16, 40 and 46 (server side) · Requirements: SCH-28 · Decisions: OD-166, OD-168, OD-178, ADR-0032 · Contract: [screen contract](../specs/scheduling/A-05-screen-contract.md) rows «حضر» (`ticket`), «مراجع بدون موعد» Add (`ticket`), Reprint a ticket, Public QR page «Your turn»
 
 After [A-05-06](A-05-06-waiting-room-screens.md) (branch ticket settings are A-05-03's). The printed page and the public page are drawn in A-05-01 and built in A-05-12. Refined (2026-12-02) against the code A-05-02 to A-05-06 built: one slice in **two parts, each ending at a green, committed checkpoint**, within the budget (ADR-0032). The second-session critique of A-05's T0 plans was waived by the owner (roadmap, A-05); the security reviewer reads the token, the lookup function and the public route with care.

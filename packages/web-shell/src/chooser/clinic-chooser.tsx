@@ -199,7 +199,7 @@ function Chooser({ userId }: { userId: string }) {
   if (choosing) {
     const branches = choosing.branches.filter((b) => !flow.gone.has(b.id));
     // `MyBranch` carries no roles: the clinic's one role is true of every branch, several are not
-    // (review finding 4; per-branch roles are an API gap in docs/backlog.md).
+    // (review finding 4; the API does not send per-branch roles, and nobody has needed them).
     const [only, ...more] = choosing.roles;
     const roles = only !== undefined && more.length === 0 ? text(ROLE_TEXT[only]) : undefined;
     return (

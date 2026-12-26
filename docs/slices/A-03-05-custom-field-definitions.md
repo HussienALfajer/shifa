@@ -1,6 +1,6 @@
 # A-03-05 Custom field definitions and their limit
 
-Status: Done (PR open) · Tier: T0 · Branch: `feat/A-03-05-custom-field-definitions`
+Status: Done (#203, 2026-11-28) · Tier: T0 · Branch: `feat/A-03-05-custom-field-definitions`
 Spec: [A-03](../specs/patients/A-03-patients.md) criteria 14, 15, 17 (definitions, archive, restore, purge), 20 (field events); from A-03-01: criteria 37, 38, 39 · Requirements: PLT-13, PLT-30 to PLT-36 (definitions; print stored) · Decisions: ADR-0008, OD-144
 
 Fourth API slice of A-03, after A-03-04.
