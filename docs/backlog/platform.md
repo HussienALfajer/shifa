@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · Switching clinic is not told to the other open tabs, which go on showing, and may write to, another clinic until they get focus. Announce it on TAB_CHANNEL, as sign-out is. · **now** · A-09-05
 - **medium** · No test checks that every side-role SELECT on a tenant table has a restrictive policy; and OwnerAccounts.displayNames() answers any user's name, not super admins' only. · When a side role gets its next grant on a tenant table · A-02-02
 - **medium** · owner question · If a version of the vital ranges is hidden because of an error, enabling a newer one brings the hidden one back for clinics that follow it (OD-247's rule). Owner: should a withdrawn version stay off? · Before a second version of the vital ranges is published · A-07-15
 - **medium** · Saving billing, queue or messaging settings does not name the clinic: after a switch in another tab the save lands in the other clinic, where a small expectVersion may match. Send clinicId, as clinical-settings does. · When each settings contract is next changed, before one person owns two live clinics · A-07-15

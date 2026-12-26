@@ -123,7 +123,9 @@ test('(1) arrival to done; each press reaches the second browser within 2 s', as
   await card(owner)
     .getByRole('button', { name: `التالي: ${String(first.ticketNumber)}` })
     .click();
-  await expect(owner.getByText(/^نُودي الرقم \d+ إلى /)).toBeVisible();
+  // The Toast itself: for a moment its screen-reader copy, outside this region, holds the same words.
+  const toasts = owner.getByRole('region', { name: 'الإشعارات', exact: true });
+  await expect(toasts.getByText(/^نُودي الرقم \d+ إلى /)).toBeVisible();
   await expect(owner.getByTestId('queue-summary')).toContainText('في الغرف 1');
   await expect(card(desk).getByRole('button', { name: /^إعادة نداء \d+$/ })).toBeVisible({
     timeout: LIVE_MS,

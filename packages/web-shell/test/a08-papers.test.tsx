@@ -187,6 +187,20 @@ describe('the papers', () => {
     await flush(200);
     expect(paperTray.papers).toHaveLength(0);
   });
+
+  it('prints nothing when its member signs out while the paper is laid out', async () => {
+    paperTray.ready = false;
+    const bench = await open(papersBench([RX]));
+    await press(named('اطبع', 'وصفة', RX));
+    await flush(100);
+    expect(prints(bench, RX)).toHaveLength(1);
+    await press('خروج');
+    await flush(100);
+    expect(bench.api.calls).toContain('POST /api/auth/sign-out');
+    paperTray.ready = true;
+    await flush(200);
+    expect(paperTray.papers).toHaveLength(0);
+  });
 });
 
 describe('cancelled after it was printed', () => {

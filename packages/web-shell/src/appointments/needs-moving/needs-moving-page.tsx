@@ -8,7 +8,7 @@ import { Button, Callout, EmptyState, RecordList, Select, useToast } from '@shif
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
-import { useSignedIn } from '../../account/data.ts';
+import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { useBelowDesktop } from '../../auth/media.ts';
 import { isSupport } from '../../guard.ts';
 import { holds } from '../../patients/data.ts';
@@ -34,6 +34,7 @@ type Open = { kind: 'move' | 'detail'; item: NeedsMovingItem } | null;
 export function NeedsMovingPage() {
   const text = useAppointmentText();
   const session = useSignedIn();
+  const clinic = useActiveClinic(session);
   const { shell } = useShell();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -73,6 +74,7 @@ export function NeedsMovingPage() {
         : wallClock(at, zone);
     return whatsappMessage((key, facts) => text(key, { ...facts }), {
       name: item.patient.displayName,
+      clinic: clinic?.name ?? text('waClinic'),
       weekday: weekdayWord(text, date),
       date: fullDate(date),
       time,

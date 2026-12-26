@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · The full export's archive password is checked for length and signs only, so «111111111111» protects a clinic's whole record. Refuse easy ones (few distinct characters, or the existing `common-passwords.json`) in the contract and dialog. · **now** · A-12-04
 - **medium** · The yearly revenue report takes about 1.55 s idle on 4 cores against a 2 s target, and a second-year clinic reads about twice the documents (not measured). Measure on the clinic's real server; above 2 s, keep daily totals. · When the pilot server exists, before launch · A-12-02
 - **medium** · owner question · A patient's request for their data (data handling §4) can be met only by exporting the whole clinic: «تصدير ملف المريض» (a PDF and the files) is not drawn or built. · When a clinic or a patient first asks for one file · A-12 spec
 - **medium** · The notice that the whole clinic was exported stands on the home page only; owners do not get it in the inbox. Add it to NoticeKind. · When staff notices are next touched · A-12-06

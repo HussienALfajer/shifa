@@ -168,7 +168,7 @@ export function printer(ready = true) {
     configurable: true,
     get(this: HTMLIFrameElement) {
       const doc = globalThis.document.implementation.createHTMLDocument('');
-      if (ready) doc.documentElement.dataset['ready'] = 'true';
+      if (tray.ready) doc.documentElement.dataset['ready'] = 'true';
       return {
         document: doc,
         focus: vi.fn(),
@@ -181,6 +181,8 @@ export function printer(ready = true) {
   });
   const tray = {
     papers,
+    /** The paper is laid out. */
+    ready,
     /** The browser refuses to open the printer's window. */
     shut: false,
     restore: () => {

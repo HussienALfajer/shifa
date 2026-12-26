@@ -230,9 +230,11 @@ export const ValidationIssueReason = z
     'unknown_group_by',
     'promise_in_past',
     // the password of a full export's archive (A-12-04): under 12 characters; a sign that is not of
-    // the keyboard's Latin letters, numbers and marks, which 7-Zip on Windows reads as another
+    // the keyboard's Latin letters, numbers and marks, which 7-Zip on Windows reads as another; one
+    // that is easy to guess
     'archive_password_short',
     'archive_password_letters',
+    'archive_password_easy',
     // wordings of patients' messages (A-09-03): a required placeholder left out; a link; over 500
     // characters; braces around a word that is no placeholder of the event
     'placeholder_missing',

@@ -78,6 +78,13 @@ export function CurrencyAndDiscount({
         : null;
   const over = typedPct !== null && dec(typedPct).greaterThan(dec(limitPct));
   const refused = editor.problem?.kind === 'aboveLimit';
+  // Said of the discount that was sent, until another is typed.
+  const [sent, setSent] = useState<string | null>(null);
+  const typed = `${kind} ${String(value)}`;
+  const tooLarge =
+    editor.problem?.kind === 'discountTooLarge' && editor.problem.atField && sent === typed;
+  // As in `lines.tsx`: one edit at a time, or the second meets a false «stale».
+  const busy = editor.busy !== null;
   const lockText = lockWords(inv, editable);
 
   const apply = () => {
@@ -87,6 +94,7 @@ export function CurrencyAndDiscount({
         : kind === 'percent' && typedPct !== null
           ? { kind: 'percent' as const, value: typedPct }
           : null;
+    setSent(typed);
     void editor.save({ discount, reasonCode: over ? reason : null });
   };
 
@@ -106,7 +114,7 @@ export function CurrencyAndDiscount({
               if (isCurrency(c)) void editor.currency(c);
             }}
           >
-            <MenuTrigger variant="ghost" size="sm">
+            <MenuTrigger variant="ghost" size="sm" disabled={busy}>
               {text('invChangeCurrency')}
             </MenuTrigger>
             <MenuContent title={text('invChangeCurrency')} closeLabel={text('invClose')}>
@@ -126,6 +134,7 @@ export function CurrencyAndDiscount({
             variant="ghost"
             size="sm"
             startIcon="plus"
+            disabled={busy}
             onClick={() => {
               setOpen(true);
             }}
@@ -163,16 +172,18 @@ export function CurrencyAndDiscount({
               value={value}
               onValueChange={setValue}
               hint={
-                typedPct === null || refused
+                typedPct === null || refused || tooLarge
                   ? undefined
                   : over
                     ? text('invDiscountOverHint', { limit: limitPct })
                     : text('invDiscountWithin', { pct: typedPct, limit: limitPct })
               }
               error={
-                refused || (over && !aboveLimit)
-                  ? text('invDiscountAboveLimit', { limit: limitPct })
-                  : undefined
+                tooLarge
+                  ? text('invDiscountAboveTotal')
+                  : refused || (over && !aboveLimit)
+                    ? text('invDiscountAboveLimit', { limit: limitPct })
+                    : undefined
               }
             />
           </div>
@@ -196,7 +207,7 @@ export function CurrencyAndDiscount({
             <Button
               variant="secondary"
               size="sm"
-              disabled={typedPct === null || (over && aboveLimit && reason === null)}
+              disabled={busy || typedPct === null || (over && aboveLimit && reason === null)}
               onClick={apply}
             >
               {text('invApply')}
@@ -205,6 +216,7 @@ export function CurrencyAndDiscount({
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={busy}
                 onClick={() => {
                   setValue(null);
                   void editor.save({ discount: null, reasonCode: null });

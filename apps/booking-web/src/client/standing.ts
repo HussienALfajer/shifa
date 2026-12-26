@@ -3,7 +3,8 @@
 // is said over it. The reasons are the four a clinic may give (spec A-11a criterion 39).
 import type { MyAppointment, MyTurn } from '@shifa/contracts';
 import type { BadgeProps, CalloutProps, IconName } from '@shifa/ui/booking';
-import { fullWhen, text, untilWhen, whenOf } from './when.ts';
+import { dateIn } from '../lib/time.ts';
+import { dayOf, fullWhen, text, untilWhen, whenOf } from './when.ts';
 
 export interface Standing {
   tone: NonNullable<BadgeProps['tone']>;
@@ -110,6 +111,15 @@ const isLate = ({ allowed }: MyAppointment, turn: MyTurn | null): boolean =>
   !allowed.includes('cancel') &&
   (turn === null || turn.state === 'before_arrival');
 
+/** «موعدك السابق: …», as the clinic had it before its move; a number has a day, its hour was a guess. */
+function oldTime({ movedByClinic, queue, branch }: MyAppointment): string[] {
+  if (movedByClinic === null) return [];
+  const zone = branch.timeZone;
+  const { from } = movedByClinic;
+  const when = queue === null ? fullWhen(zone, from) : dayOf(zone, dateIn(zone, new Date(from)));
+  return [text('nByClinicFrom', { when })];
+}
+
 /** `movedFrom`: the time it had until its patient moved it a moment ago. */
 export function noticeOf(
   of: MyAppointment,
@@ -177,7 +187,12 @@ function aheadNotice(
   if (of.state === 'moved_by_clinic') {
     const body =
       of.queue !== null ? 'nByClinicNumber' : isLate(of, turn) ? 'nLateBody' : 'nByClinicBody';
-    return { tone: 'warning', icon: 'calendar', title: text('nByClinicTitle'), body: text(body) };
+    return {
+      tone: 'warning',
+      icon: 'calendar',
+      title: text('nByClinicTitle'),
+      body: [...oldTime(of), text(body)].join(' '),
+    };
   }
   if (isLate(of, turn)) {
     return { tone: 'info', icon: 'phone', title: text('nLateTitle'), body: text('nLateBody') };

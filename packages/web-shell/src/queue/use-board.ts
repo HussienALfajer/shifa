@@ -26,7 +26,7 @@ import {
 } from './data.ts';
 import { type QueueText, useQueueText } from './text.ts';
 
-/** A sentence shown above a card until the next press on it. */
+/** A sentence shown above a card until the next press on it, or until a newer card lands. */
 export type Notices = Record<string, string>;
 
 export interface BoardHooks {
@@ -58,20 +58,14 @@ export function useBoard(
   const writes = useMemo(() => queueWrites(shell.api), [shell.api]);
   const key = todayKey(tenantId, branchId);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
-  const [notices, setNotices] = useState<Notices>({});
+  /** Each with the version of the card it was said about. */
+  const [said, setSaid] = useState<Record<string, { words: string; version: number }>>({});
   const offline = useOffline();
   // The offline twins exist once the store holds today (else every write is online only).
   const twins = useMemo(
     () => (offline.db && offline.local ? makeTwins(offline.db, offline.local) : null),
     [offline.db, offline.local],
   );
-
-  const notice = (queueId: string, words: string | null) => {
-    setNotices((all) => {
-      const rest = Object.fromEntries(Object.entries(all).filter(([id]) => id !== queueId));
-      return words === null ? rest : { ...rest, [queueId]: words };
-    });
-  };
 
   /**
    * Puts a card the server answered into the day held, at once, with the day's summary moved by
@@ -103,6 +97,20 @@ export function useBoard(
     ((queueId: string) =>
       queryClient.getQueryData<TodayRead>(key)?.day.cards.find((c) => c.queueId === queueId)
         ?.version ?? 0);
+
+  const notice = (queueId: string, words: string | null) => {
+    const version = versionOf(queueId);
+    setSaid((all) => {
+      const rest = Object.fromEntries(Object.entries(all).filter(([id]) => id !== queueId));
+      return words === null ? rest : { ...rest, [queueId]: { words, version } };
+    });
+  };
+  // «نُودي الرقم 13 … قبل لحظة» is untrue of a card that moved on since.
+  const notices: Notices = Object.fromEntries(
+    Object.entries(said)
+      .filter(([id, { version }]) => versionOf(id) <= version)
+      .map(([id, { words }]) => [id, words]),
+  );
 
   /** The common answer to a refusal; true when it was handled. `name`: whose row was pressed. */
   const refused = <T>(queueId: string, result: QueueResult<T>, name = ''): boolean => {

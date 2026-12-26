@@ -2,11 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · The appointment WhatsApp message (waMessage) names no clinic or branch: the patient reads «نذكّركم بموعدكم … مع د. …» from an unknown number. Add the clinic's name, which useActiveClinic() already holds. · **now** · A-04-07
-- **medium** · A paired TV that boots without network shows a blank dark frame until its first read succeeds. Show «غير متصل» when `failed` and no state yet (Device in waiting/tv/tv-app.tsx). · **now** · A-05-12
-- **medium** · What changes between a page's first read and its live connection is told to nobody, so the queue board can stay old until the next signal: refetch queue queries when realtime first connects. · **now** · A-11a-04
-- **low** · exception-form.tsx asks the server for the impact preview on every letter typed in a closure's «أخرى» reason, so the affected-bookings list reloads while typing. Leave reasonText out of the query key. · **now** · A-04-08
-- **low** · A card's notice («نُودي الرقم 13 من جهاز آخر قبل لحظة») stays until the next press on that card, so it soon says something untrue. Clear it when a newer version of the card lands. · **now** · A-05-11
 - **medium** · «مواعيد تحتاج نقلاً» rechecks every future booking on each list, count and schedule, exception or room write, and works out `nearest` over 31 days for the first items. Bound the horizon and measure it. · At the staging load rehearsal before the pilot · A-04-05
 - **medium** · After midnight, «حضر» for a shift that ended at 23:30 answers not_today, though arrival should stay open to its end + 1 h, and the board no longer shows that shift. · Before a clinic with a shift ending after 23:00 (Ramadan evenings) · A-05-02
 - **medium** · A chart merge that moves today's appointments and an edit of today's shifts or leave send no queue signal, so open boards stay old until another write (they poll only while the socket is down). · When schedule and exception writes or the merge are next touched · A-05-05
@@ -45,4 +40,4 @@ Status: Living · One line per item: severity · what · when · source. Rules: 
 - **low** · Commands queued under a revoked device are sent and recorded under the next device the member binds, which weakens revocation as a control. · When device revocation is built · A-05-16
 - **low** · The appointments list says «مؤكدة: 0» while a queue booking shows «مؤكد»: list-view.tsx counts the timed bookings only (`confirmed`). Count the queues' numbers too. · **now** · run-shifa
 - **low** · «دوري» shows an all-day shift as 00:00–00:00 while the board shows 00:00–24:00 (queue/mine/mine-page.tsx). Use the board's `endClock` from queue/view.ts. · **now** · run-shifa
-- **medium** · A TV unpaired while its live connection is still being made keeps showing the queue for up to 60 s: revoking only cuts a connected socket, and the first connection reads nothing new (waiting/tv/screen-source.ts). Read once on the first connection too. It failed journey (3) of clinic-web-a05-doctor.spec.ts once on a loaded machine. · **now** · run-shifa
+- **medium** · On a phone (390 px) «مواعيد تحتاج نقلاً» cannot be used well: a row's four icon buttons and «نقل إلى …» do not wrap, so the name breaks to one word a line, an icon lies over the date and the button is cut at the edge (needs-moving-page.tsx, the row of RecordList). Give the actions their own line below 768 px. · **now** · backlog-now

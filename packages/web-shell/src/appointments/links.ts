@@ -34,6 +34,8 @@ export function openOutside(url: string): void {
 
 export interface WhatsAppFacts {
   name: string;
+  /** Who writes: the reader does not know the number. */
+  clinic: string;
   weekday: string;
   date: string;
   /** `10:15`, or «الرقم 13 · ~18:36» for a queue booking. */

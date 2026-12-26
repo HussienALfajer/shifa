@@ -50,7 +50,7 @@ export function useBillingPrint() {
       if (doc === null) return false;
       // Whoever sits here now is not who asked: nothing opens over their page.
       if (!here()) return true;
-      await printDoc(doc);
+      await printDoc(doc, { stillHere: here });
       return true;
     } catch {
       return false;

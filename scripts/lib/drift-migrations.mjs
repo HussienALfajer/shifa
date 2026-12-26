@@ -8,6 +8,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MAIN_REFS } from './base-ref.mjs';
 
 const FOLDER = /^(\d{14})_[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const REQUIRED = ['migration.sql', 'snapshot.json'];
@@ -49,21 +50,29 @@ export function folderProblems(dir, { mainFolders }) {
   return problems;
 }
 
-/** Folder names under `rel` on `main` (or `origin/main`); null when neither ref exists (CI). */
-function gitMainFolders(root, rel) {
-  for (const ref of ['main', 'origin/main']) {
+/**
+ * Folder names under `rel` on main: of `origin/main` and the local `main` together, since a local
+ * `main` can be days behind; null when neither exists. A checkout in CI is shallow and has no other
+ * main: there it is HEAD's first parent, and a checkout without one fails, never passes unchecked.
+ * @param {string} root
+ * @param {string} rel
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string[] | null}
+ */
+export function gitMainFolders(root, rel, env = process.env) {
+  const inCi = env.GITHUB_ACTIONS === 'true';
+  const lists = (inCi ? ['HEAD^1'] : MAIN_REFS).flatMap((ref) => {
     const res = spawnSync('git', ['ls-tree', '--name-only', ref, '--', `${rel}/`], {
       cwd: root,
       encoding: 'utf8',
     });
-    if (res.status === 0) {
-      return res.stdout
-        .split('\n')
-        .filter(Boolean)
-        .map((p) => p.slice(rel.length + 1));
-    }
+    return res.status === 0 ? [res.stdout.split('\n').filter(Boolean)] : [];
+  });
+  if (lists.length === 0) {
+    if (inCi) throw new Error('HEAD has no parent here; check out with fetch-depth: 2');
+    return null;
   }
-  return null;
+  return [...new Set(lists.flat())].map((p) => p.slice(rel.length + 1));
 }
 
 function drizzleKit(dbAbs, args) {
