@@ -2200,6 +2200,16 @@
       }
     },
     {
+      "name": "error owner_link_platform",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "owner_link_platform",
+          "message": "An owner’s new password goes through the platform"
+        }
+      }
+    },
+    {
       "name": "own profile",
       "schema": "MyProfile",
       "body": {

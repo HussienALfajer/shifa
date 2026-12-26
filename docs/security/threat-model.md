@@ -49,7 +49,7 @@ What we protect, from whom, and what we do not defend against. Reviewers read it
 | Security-relevant (T0) changes merge without a human reading them, and a pull request brings its own copy of CI's checks; only the short list of workflow §2 waits for the owner | ADR-0067 |
 | The repository is public | ADR-0026 |
 
-An unanswered question is not an accepted risk: OD-128, OD-133, OD-147, OD-159, OD-199 and OD-203 are open in [open decisions](../open-decisions.md), and so is OD-304 (a second factor for all staff).
+An unanswered question is not an accepted risk: OD-128, OD-133, OD-147, OD-159, OD-199 and OD-203 are open in [open decisions](../open-decisions.md). A second factor for all staff is approved as a setting of each clinic and not built yet (OD-304).
 
 ## Using it
 - A change that adds an attacker, a public route, a stored secret, a copy of patient data on a device or an outside service updates this page in the same pull request.

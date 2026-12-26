@@ -27,7 +27,7 @@ Needs the owner: OD-01 (hosting and the law), OD-03 (legal entity) in [open deci
 
 ## Before the first real patient
 
-- **Owner: a second factor for all staff or not** (OD-304).
+- **A second factor for all staff,** as a setting of each clinic: off at first, recommended to every owner at setup (OD-304, approved 2026-12-26). A drawing first.
 - **A patient's «إيقاف» or «إلغاء» can still be lost** when the API is away for more than about nine hours, or the clinics' gateway restarts while it is: the gateway keeps what it could not deliver in memory only. Closing it needs reading the gateway's message history after an outage. Source: second sweep of the audit of phase A (M-2), [WhatsApp gateway](process/whatsapp-gateway.md).
 - **Written confirmation of the WhatsApp gateway's licence** (ADR-0036). Source: [WhatsApp gateway](process/whatsapp-gateway.md).
 - **Owner: clinical review.** A pharmacist reads the drug list and its groups (OD-10; the list stays hidden until then), an advisor the adult vital ranges (OD-17, OD-247). Sources: A-08-03, A-07-03.
