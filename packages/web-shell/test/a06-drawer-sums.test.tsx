@@ -73,10 +73,11 @@ describe('the rounding on «صندوقي»', () => {
     const usd = (minor: string) => ({ currency: 'USD' as const, minor });
     for (const [state, minor, words] of [
       [session, '9', 'فروق التقريب اليوم: 0.09 دولار لصالح العيادة.'],
-      [session, '-9', 'فروق التقريب اليوم: \u2066-0.09\u2069 دولار على العيادة.'],
+      // The words carry the side, as on paper: a minus beside them would say it twice.
+      [session, '-9', 'فروق التقريب اليوم: 0.09 دولار على العيادة.'],
       [session, '0', 'فروق التقريب اليوم: 0.00 دولار.'],
       [closed, '9', 'فروق التقريب: 0.09 دولار لصالح العيادة.'],
-      [closed, '-9', 'فروق التقريب: \u2066-0.09\u2069 دولار على العيادة.'],
+      [closed, '-9', 'فروق التقريب: 0.09 دولار على العيادة.'],
     ] as const) {
       const shown = mine({ session: state({ roundingTotal: usd(minor) }) });
       const root = await openPage(drawerApi(shown), DRAWER);

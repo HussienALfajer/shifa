@@ -6,7 +6,7 @@
 // minus is printed as it is, or the paper does not add up: sales below zero are change given in a
 // currency that took nothing, and a payout below zero is one given back, on its own line.
 import { formatPrice, timeIn, type WireMoney } from '../format.ts';
-import { amountText, figureText, roundingSide } from '../invoice/view.ts';
+import { amountText, figureText, roundingOf } from '../invoice/view.ts';
 import { type BillingText, CURRENCY_SHORT, CURRENCY_SYMBOL, SESSION_STATE } from '../text.ts';
 import { abs, isZero, type PrintDoc, RULE, ratesLine, stamp, type ZReport } from './print-docs.ts';
 
@@ -29,6 +29,7 @@ export function zDoc(text: BillingText, z: ZReport): PrintDoc {
           ),
         ]
       : [];
+  const { rounding, side } = roundingOf(text, z.roundingTotal);
   const end = z.closedAt ?? z.countedAt;
   return {
     width: z.width === 'a4' ? 'a4' : 80,
@@ -96,10 +97,7 @@ export function zDoc(text: BillingText, z: ZReport): PrintDoc {
       {
         kind: 'row',
         label: text('prtZRounding'),
-        value: text('prtZRoundingValue', {
-          amount: amountText(text, abs(z.roundingTotal)),
-          side: roundingSide(z.roundingTotal),
-        }),
+        value: text('prtZRoundingValue', { amount: rounding, side }),
       },
       { kind: 'row', label: text('prtZNonCash'), value: amountText(text, z.nonCash) },
       { kind: 'row', label: text('prtZReceipts'), value: String(z.receiptCount) },

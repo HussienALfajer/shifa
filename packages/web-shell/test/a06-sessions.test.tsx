@@ -143,8 +143,8 @@ describe('the branch day', () => {
     const root = await openPage(sessionsApi(shown), SESSIONS);
     const [syp, tryCard] = dayCards(root);
     expect(syp?.textContent).toContain('نقد متأخر، خارج العدّ1,300.00');
-    // The minus on its number's left inside the Arabic line, as in the reports.
-    expect(root.textContent).toContain('فروق التقريب اليوم: \u2066-0.03\u2069 دولار على العيادة ·');
+    // The words carry the side, as on the printed Z report: no minus beside them.
+    expect(root.textContent).toContain('فروق التقريب اليوم: 0.03 دولار على العيادة ·');
     // Even, yet it waits: no difference is named, and only the currency the cash came in.
     expect(syp?.textContent).toContain('بانتظار الموافقة');
     expect(syp?.textContent).not.toContain('فرق بانتظار الموافقة');
