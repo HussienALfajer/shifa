@@ -12,7 +12,10 @@ import {
   PatientFieldType,
   UpdatePatientFieldRequest,
 } from '../src/patient-fields.ts';
-import { growthPastLinear } from './cost.ts';
+import { FAR_PAST_LINEAR, growthPastLinear } from './cost.ts';
+
+/** Up to the longest value a text field takes. */
+const LENGTHS = { shortest: 10, longest: 200 };
 
 const NONE = {
   minLength: null,
@@ -161,15 +164,14 @@ describe('custom expressions (criterion 39, spec gap 18)', () => {
       validation: { ...NONE, pattern: { preset: 'custom', expression: '(a+)+$' } },
     });
     const check = (length: number) => checkPatientFieldValue(custom, `${'a'.repeat(length - 1)}b`);
-    // Sixteen times the length: at most a few times past linear, never the square or worse.
-    expect(growthPastLinear(check, 4)).toBeLessThan(4);
+    expect(growthPastLinear(check, LENGTHS)).toBeLessThan(FAR_PAST_LINEAR);
     expect(check(191)).toBe('invalid_format');
   });
 
   it('would catch a backtracking engine: the same expression, run by the browser’s', () => {
     const backtracking = /^(a+)+$/;
     const check = (length: number) => backtracking.test(`${'a'.repeat(length - 1)}b`);
-    expect(growthPastLinear(check, 4)).toBeGreaterThan(20);
+    expect(growthPastLinear(check, LENGTHS)).toBeGreaterThan(5 * FAR_PAST_LINEAR);
   });
 });
 

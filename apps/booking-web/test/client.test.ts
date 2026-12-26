@@ -48,6 +48,25 @@ describe('a line that breaks', () => {
     expect(fetched).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps to its patience when the line breaks at the end of it', async () => {
+    const breaksAt = 24_800;
+    fetched.mockImplementation((_, init) =>
+      init?.signal?.aborted
+        ? Promise.reject(new DOMException('aborted', 'AbortError'))
+        : new Promise((_resolve, reject) => {
+            setTimeout(() => {
+              reject(new TypeError('Failed to fetch'));
+            }, breaksAt);
+          }),
+    );
+    const settled = vi.fn();
+    void call('GET', '/patient/session').then(settled);
+    await vi.advanceTimersByTimeAsync(24_999);
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(settled).toHaveBeenCalledWith({ kind: 'lost' });
+  });
+
   it.each(['POST', 'DELETE'])('never sends a change again (%s)', async (method) => {
     fetched.mockImplementation(broken);
     expect(await answerOf(method)).toEqual({ kind: 'lost' });

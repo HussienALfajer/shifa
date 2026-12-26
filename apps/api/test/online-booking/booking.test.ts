@@ -1,11 +1,10 @@
 // Booking what is held (spec A-11a criteria 16, 20, 21, 23, 25, 26, 34, 52, 65; slice A-11a-04): the
-// summary, a replay by the client's id, whose chart it goes on, the limits, and fifty at once for
-// one time.
+// summary, a replay by the client's id, whose chart it goes on and the limits; fifty at once for one
+// time are in `many-at-once.test.ts`.
 import { randomUUID } from 'node:crypto';
 import { BookedAppointment, BookingReview, PatientChart } from '@shifa/contracts';
 import {
   appointment,
-  bookingHold,
   chartLink,
   notice,
   onlineBooking,
@@ -30,9 +29,7 @@ import {
   DAY,
   evening,
   held,
-  holdOf,
   listOf,
-  NEXT_DAY,
   type OnlineWorld,
   ok,
   onlineWorld,
@@ -386,56 +383,5 @@ describe('the limits (criterion 25)', () => {
     const no = answers.find((r) => r.statusCode === 409);
     if (!no) throw new Error('both booked');
     expect(refused(no)).toMatchObject(reached('account', null));
-  });
-});
-
-describe('many at once', () => {
-  it('fifty for one time, by the web and by reception: one is booked', async () => {
-    await db().delete(bookingHold);
-    const patients = await Promise.all(Array.from({ length: 25 }, () => w.patient()));
-    const charts: string[] = [];
-    for (let i = 0; i < 25; i += 1) charts.push(await chartId(w.world, w.clinic));
-    const online = patients.map(async (p) => {
-      const hold = await holdOf(w, p.browser, slot('12:50', NEXT_DAY));
-      return hold.statusCode === 201 || hold.statusCode === 200
-        ? confirmOf(p, confirmBody(hold.json<{ id: string }>().id))
-        : hold;
-    });
-    const desk = charts.map((id) => deskBooks(id, at(NEXT_DAY, '12:50')));
-    const all = await Promise.all([...online, ...desk]);
-    const answers = all.map((r) => (r.statusCode === 201 ? 'booked' : said(r).join(' ')));
-    // More at once than the pools hold: on a slow machine some wait past the limit for a connection
-    // and hear that the server is busy (OD-243). Any other answer fails, and is named.
-    const refusals = ['409 slot_taken', '503 service_unavailable'];
-    expect(answers.filter((a) => !refusals.includes(a))).toEqual(['booked']);
-    const rows = await db()
-      .select()
-      .from(appointment)
-      .where(eq(appointment.startsAt, new Date(at(NEXT_DAY, '12:50'))));
-    expect(rows).toHaveLength(1);
-  });
-
-  it('twenty numbers at once are twenty numbers', async () => {
-    const date = day(3);
-    const patients = await Promise.all(Array.from({ length: 20 }, () => w.patient()));
-    const answers = await Promise.all(
-      patients.map(async (p) => {
-        const hold = await holdOf(w, p.browser, evening(date));
-        return hold.statusCode >= 300
-          ? hold
-          : confirmOf(p, confirmBody(hold.json<{ id: string }>().id));
-      }),
-    );
-    // A doctor's online bookings go one at a time, and these are twice what the pool holds: on a
-    // slow machine some hear that the server is busy (OD-243), and nothing of theirs is booked.
-    const busy = patients.filter((_, i) => answers[i]?.statusCode === 503);
-    const made = answers
-      .filter((r) => r.statusCode !== 503)
-      .map((r) => BookedAppointment.parse(ok(r)));
-    const numbers = made.map((m) => m.queue?.number ?? 0).sort((a, b) => a - b);
-    expect(numbers).toEqual(Array.from({ length: 20 - busy.length }, (_, i) => i + 1));
-    // They book after the others, and take the numbers that follow: none was lost or given twice.
-    for (const p of busy) numbers.push((await booked(w, p, evening(date))).queue?.number ?? 0);
-    expect(numbers).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
   });
 });

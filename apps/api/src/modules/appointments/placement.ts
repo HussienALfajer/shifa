@@ -91,14 +91,23 @@ async function withinCap(p: Place, shift: ResolvedShift, lock = true): Promise<v
  * transaction. The exclusion constraints alone keep a time from being given twice, but writes of
  * one time that meet inside their check wait for each other: three at once deadlocked seven times
  * and took 5 s, a full pool answered 503 to the losers. In turn, the next one reads the row that
- * won and is refused at once. Doctor before room, always, so two bookings never cross.
+ * won and is refused at once.
+ *
+ * Whoever frees a time and then writes another (a move that ends the move asked for) takes the
+ * turns of both before the first of the two writes: a booking that has the turn and reads the row
+ * being freed waits for its transaction. The order is always the account, the appointment's row,
+ * the online holds, then the turn: doctors before rooms, each in the order of their ids.
  */
-async function takeTurn(tx: Tx, p: Place, roomId: string | null): Promise<void> {
-  const keys = [`doctor:${p.doctorId}`, ...(roomId === null ? [] : [`room:${roomId}`])];
-  for (const key of keys) {
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtextextended(${`booking:${p.tenantId}:${key}`}, 0))`,
-    );
+export async function takeTurns(
+  tx: Tx,
+  tenantId: string,
+  of: { doctors: readonly string[]; rooms: readonly (string | null)[] },
+): Promise<void> {
+  const inOrder = (kind: string, ids: readonly string[]) =>
+    [...new Set(ids)].sort().map((id) => `booking:${tenantId}:${kind}:${id}`);
+  const rooms = of.rooms.filter((id) => id !== null);
+  for (const key of [...inOrder('doctor', of.doctors), ...inOrder('room', rooms)]) {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
   }
 }
 
@@ -138,7 +147,7 @@ export async function placeSlot(p: Place, start: Date, write: Write): Promise<Ap
   // No usable room at all: not even an overbook can place it.
   if (p.needsRoom && type.roomIds.length === 0) throw new ApiError(409, 'slot_taken');
   const writeInTurn = async (into: Tx) => {
-    await takeTurn(into, p, roomId);
+    await takeTurns(into, p.tenantId, { doctors: [p.doctorId], rooms: [roomId] });
     return write(into, placed(roomId, false));
   };
   if (!p.overbook) {

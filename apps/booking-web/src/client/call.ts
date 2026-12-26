@@ -55,6 +55,18 @@ async function once<T>(path: string, init: RequestInit): Promise<Answer<T>> {
   return { kind: 'refused', status: response.status, error };
 }
 
+/** `PAUSE`, or less when patience runs out meanwhile. */
+const pause = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => {
+    const over = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', over);
+      resolve();
+    };
+    const timer = setTimeout(over, PAUSE);
+    signal.addEventListener('abort', over);
+  });
+
 /**
  * A read whose line broke is asked once more after a moment, within the same patience: a phone that
  * goes from Wi-Fi to its mobile network drops what was being asked. A request that changes something
@@ -79,7 +91,8 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
       return await once<T>(path, init);
     } catch (broken) {
       if (method !== 'GET' || signal.aborted) throw broken;
-      await new Promise((resolve) => setTimeout(resolve, PAUSE));
+      await pause(signal);
+      // Out of patience: a fetch already aborted sends nothing, and throws.
       return await once<T>(path, init);
     }
   } catch {

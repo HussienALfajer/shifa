@@ -8,12 +8,12 @@
 import { randomUUID } from 'node:crypto';
 import { appointment } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
-import { sql } from 'drizzle-orm';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { addBranchViaApi, createRoom, openBranchLimit } from '../scheduling/support.ts';
 import { activeMember, type Clinic, type TeamWorld, teamWorld } from '../team/support.ts';
+import { atOnce, deadlocks } from './at-once.ts';
 import {
   ahead,
   appointmentsOf,
@@ -71,32 +71,6 @@ function tally(all: LightMyRequestResponse[]): Record<string, number> {
 
 /** The connections of the API's pool (`packages/db/src/pool.ts`): as many bookings run at once. */
 const POOL = 10;
-const db = () => superuserDb(workerDatabaseName());
-const numberOf = async (query: ReturnType<typeof sql>): Promise<number> =>
-  Number((await db().execute(query)).rows[0]?.['n']);
-
-/**
- * Starts `send` with every write of an appointment held back, and lets them go together when all
- * `count` wait, or after a second: a slow machine then has most of the lock's 3 s left to answer.
- */
-async function atOnce(
-  count: number,
-  send: () => Promise<LightMyRequestResponse[]>,
-): Promise<LightMyRequestResponse[]> {
-  const sent = await db().transaction(async (tx) => {
-    await tx.execute(sql`lock table appointment in share row exclusive mode`);
-    const answers = send();
-    for (const until = performance.now() + 1_000; performance.now() < until; ) {
-      const held = await numberOf(sql`
-        select count(distinct l.pid)::int as n from pg_locks l
-        join pg_database d on d.oid = l.database
-        where not l.granted and d.datname = current_database()`);
-      if (held === count) break;
-    }
-    return { answers };
-  });
-  return sent.answers;
-}
 
 describe('one slot, many hands', () => {
   const bookings = (count: number, doctorId: string, start: string) =>
@@ -114,11 +88,6 @@ describe('one slot, many hands', () => {
     Promise.all(all.map(({ desk, body }) => book(world.app, desk, body)));
   const storedOf = async (doctorId: string) =>
     (await appointmentsOf(clinic.clinicId)).filter((r) => r.memberId === doctorId);
-  /** A deadlock lasts a second, after which its connection reports it as the transaction ends. */
-  const deadlocks = () =>
-    numberOf(
-      sql`select deadlocks::int as n from pg_stat_database where datname = current_database()`,
-    );
 
   it('as many as the pool holds, in one instant: 1 created, every other 409 slot_taken', async () => {
     const doctorId = await newDoctor();
