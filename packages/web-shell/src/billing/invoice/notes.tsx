@@ -1,0 +1,86 @@
+// The invoice drawer's notes above its lines (slice A-06-11a; drawing `A06Invoice`): why an edit was
+// not saved, and that the appointment had its invoice already.
+import { Button, Callout } from '@shifa/ui';
+import { useNavigate } from '@tanstack/react-router';
+import type { SessionView } from '../../session.ts';
+import { useBillingText } from '../text.ts';
+import type { Problem } from './use-editor.ts';
+
+const PROBLEM_WORDS = {
+  stale: ['invStaleTitle', 'invStaleText'],
+  aboveLimit: [null, 'invDiscountAboveLimit'],
+  reasonRequired: [null, 'invDiscountReasonNeeded'],
+  discountTooLarge: [null, 'invDiscountTooLarge'],
+  empty: [null, 'invEmpty'],
+  notDraft: ['invNotDraftTitle', 'invNotDraftText'],
+  currencyLocked: [null, 'invCurrencyLockedText'],
+  noRate: ['invNoRateTitle', 'invNoRateText'],
+  ownLine: [null, 'invOwnLine'],
+  device: ['invDeviceTitle', 'invDeviceText'],
+  offline: ['invOfflineTitle', 'invOfflineText'],
+  failed: [null, 'invFailed'],
+} as const;
+
+export function ProblemNote({ problem, onDone }: { problem: Problem; onDone: () => void }) {
+  const text = useBillingText();
+  // The discount field says these itself (gap 10).
+  if (problem.kind === 'aboveLimit' || problem.kind === 'reasonRequired') return null;
+  const [title, body] = PROBLEM_WORDS[problem.kind];
+  const stale = problem.kind === 'stale';
+  return (
+    <Callout
+      tone={stale || problem.kind === 'noRate' ? 'warning' : 'danger'}
+      {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}
+      data-kind={problem.kind}
+      title={title === null ? undefined : text(title)}
+      action={
+        stale ? (
+          <Button size="sm" variant="secondary" onClick={onDone}>
+            {text('invShowCurrent')}
+          </Button>
+        ) : undefined
+      }
+    >
+      {text(body, stale ? { by: problem.by ?? 'none' } : {})}
+    </Callout>
+  );
+}
+
+/** Why no new invoice opened, and where an extra service gets its own. */
+export function HasIssuedNote({
+  session,
+  patientId,
+  offline,
+  onClose,
+}: {
+  session: SessionView;
+  patientId: string;
+  offline: boolean;
+  onClose: () => void;
+}) {
+  const text = useBillingText();
+  const navigate = useNavigate();
+  return (
+    <Callout
+      tone="info"
+      data-kind="hasIssued"
+      title={text('invHasIssuedTitle')}
+      action={
+        !offline && session.permissions.includes('patients.view') ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              onClose();
+              void navigate({ to: '/patients/$id', params: { id: patientId } });
+            }}
+          >
+            {text('invOpenChart')}
+          </Button>
+        ) : undefined
+      }
+    >
+      {text(offline ? 'invHasIssuedOffline' : 'invHasIssuedText')}
+    </Callout>
+  );
+}

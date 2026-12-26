@@ -2,7 +2,7 @@
 // wide Drawer over the appointment, the chart or «بانتظار الدفع اليوم». Opened for a patient it
 // opens the draft first (`opening.tsx`); opened for an invoice it reads it. Every edit saves at once; a change on another device is
 // drawn at once with who made it (improvement 7). Paying opens the payment dialog over it.
-import { Badge, Button, Callout } from '@shifa/ui';
+import { Badge, Callout } from '@shifa/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { SessionView } from '../../session.ts';
 import { accountAccess } from '../account-data.ts';
@@ -17,7 +17,7 @@ import {
   useInvoice,
   useInvoiceSignal,
 } from '../invoice-data.ts';
-import { draftFor, draftTarget, ratesTime } from '../offline/invoice.ts';
+import { draftFor, draftTarget, invoiceOfAppointment, ratesTime } from '../offline/invoice.ts';
 import { useDeviceEditor } from '../offline/use-device-editor.ts';
 import { PayDialog } from '../pay/dialog.tsx';
 import { PlanDialog } from '../plan/plan-dialog.tsx';
@@ -28,9 +28,10 @@ import { VoidDialog } from '../void/void-dialog.tsx';
 import { blocksIssue, CurrencyAndDiscount } from './discount.tsx';
 import { InvoiceFooter, type MoreAction, type PayMode } from './footer.tsx';
 import { InvoiceLines } from './lines.tsx';
+import { HasIssuedNote, ProblemNote } from './notes.tsx';
 import { Frame, type InvoiceTarget, Loading, Opening } from './opening.tsx';
 import { InvoiceNotices, InvoicePayments, InvoiceTotals, VoidBox } from './totals.tsx';
-import { type InvoiceEditor, type Problem, useInvoiceEditor } from './use-editor.ts';
+import { type InvoiceEditor, useInvoiceEditor } from './use-editor.ts';
 import { STATE_TONE, titleOf } from './view.ts';
 
 export type { InvoiceTarget } from './opening.tsx';
@@ -44,10 +45,16 @@ export interface InvoiceDrawerProps {
 
 export function InvoiceDrawer({ tenantId, session, target, onClose }: InvoiceDrawerProps) {
   const device = useDeviceBilling();
-  const [id, setId] = useState<string | null>(target.kind === 'read' ? target.invoiceId : null);
-  const [payFirst, setPayFirst] = useState(target.kind === 'read' && target.pay === true);
   // Chosen once: a draft begun on the device stays the device's when the connection returns.
   const [onDevice] = useState(device.active);
+  // Asked for a draft, answered with the invoice its appointment already has: said in the drawer.
+  const [hadId, setHadId] = useState<string | null>(() =>
+    onDevice && target.kind === 'open'
+      ? (invoiceOfAppointment(target.appointmentId, device.local)?.id ?? null)
+      : null,
+  );
+  const [id, setId] = useState<string | null>(target.kind === 'read' ? target.invoiceId : hadId);
+  const [payFirst, setPayFirst] = useState(target.kind === 'read' && target.pay === true);
   if (id === null && target.kind === 'open') {
     // Offline on the reception device the draft is the drawer's own until issued (A-06-13).
     if (onDevice) {
@@ -64,7 +71,17 @@ export function InvoiceDrawer({ tenantId, session, target, onClose }: InvoiceDra
         />
       );
     }
-    return <Opening tenantId={tenantId} target={target} onOpened={setId} onClose={onClose} />;
+    return (
+      <Opening
+        tenantId={tenantId}
+        target={target}
+        onOpened={(inv) => {
+          if (inv.state !== 'draft') setHadId(inv.id);
+          setId(inv.id);
+        }}
+        onClose={onClose}
+      />
+    );
   }
   return (
     <Loaded
@@ -73,6 +90,7 @@ export function InvoiceDrawer({ tenantId, session, target, onClose }: InvoiceDra
       session={session}
       id={id ?? ''}
       payFirst={payFirst}
+      had={id !== null && id === hadId}
       onOpen={setId}
       onClose={onClose}
     />
@@ -130,6 +148,7 @@ function Loaded({
   session,
   id,
   payFirst,
+  had,
   onOpen,
   onClose,
 }: {
@@ -137,6 +156,8 @@ function Loaded({
   session: SessionView;
   id: string;
   payFirst: boolean;
+  /** A new invoice was asked for, and this is the one the appointment already had. */
+  had: boolean;
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
@@ -166,6 +187,7 @@ function Loaded({
       session={session}
       inv={inv}
       payFirst={payFirst}
+      had={had}
       onOpen={onOpen}
       onClose={onClose}
     />
@@ -177,6 +199,7 @@ function InvoiceBody({
   session,
   inv,
   payFirst,
+  had = false,
   deviceEditor,
   onIssued,
   onOpen,
@@ -186,6 +209,7 @@ function InvoiceBody({
   session: SessionView;
   inv: Invoice;
   payFirst: boolean;
+  had?: boolean;
   /** A draft on the device offline: its own editor, and where the issued invoice goes. */
   deviceEditor?: InvoiceEditor;
   onIssued?: (inv: Invoice, pay: boolean) => void;
@@ -246,6 +270,14 @@ function InvoiceBody({
     >
       {editor.problem !== null && (
         <ProblemNote problem={editor.problem} onDone={editor.clearProblem} />
+      )}
+      {had && (
+        <HasIssuedNote
+          session={session}
+          patientId={inv.patient.id}
+          offline={device.active}
+          onClose={onClose}
+        />
       )}
       {access.support && <Callout tone="info">{text('invSupportReadOnly')}</Callout>}
       {provisional && (
@@ -388,44 +420,4 @@ function moreActions(inv: Invoice, access: ReturnType<typeof accountAccess>): Mo
   if (access.charge || access.void) out.push('void');
   out.push('print');
   return out;
-}
-
-const PROBLEM_WORDS = {
-  stale: ['invStaleTitle', 'invStaleText'],
-  aboveLimit: [null, 'invDiscountAboveLimit'],
-  reasonRequired: [null, 'invDiscountReasonNeeded'],
-  discountTooLarge: [null, 'invDiscountTooLarge'],
-  empty: [null, 'invEmpty'],
-  notDraft: ['invNotDraftTitle', 'invNotDraftText'],
-  currencyLocked: [null, 'invCurrencyLockedText'],
-  noRate: ['invNoRateTitle', 'invNoRateText'],
-  ownLine: [null, 'invOwnLine'],
-  device: ['invDeviceTitle', 'invDeviceText'],
-  offline: ['invOfflineTitle', 'invOfflineText'],
-  failed: [null, 'invFailed'],
-} as const;
-
-function ProblemNote({ problem, onDone }: { problem: Problem; onDone: () => void }) {
-  const text = useBillingText();
-  // The discount field says these itself (gap 10).
-  if (problem.kind === 'aboveLimit' || problem.kind === 'reasonRequired') return null;
-  const [title, body] = PROBLEM_WORDS[problem.kind];
-  const stale = problem.kind === 'stale';
-  return (
-    <Callout
-      tone={stale || problem.kind === 'noRate' ? 'warning' : 'danger'}
-      {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}
-      data-kind={problem.kind}
-      title={title === null ? undefined : text(title)}
-      action={
-        stale ? (
-          <Button size="sm" variant="secondary" onClick={onDone}>
-            {text('invShowCurrent')}
-          </Button>
-        ) : undefined
-      }
-    >
-      {text(body, stale ? { by: problem.by ?? 'none' } : {})}
-    </Callout>
-  );
 }

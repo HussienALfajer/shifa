@@ -91,6 +91,22 @@ export function draftTarget(
   };
 }
 
+/**
+ * The invoice the appointment already has on this device, from the snapshot or issued here offline,
+ * the newest first: opened again instead of a second one that would charge the visit twice, as the
+ * server does online. The snapshot holds open invoices only; one paid before it is not known here.
+ */
+export function invoiceOfAppointment(
+  appointmentId: string | undefined,
+  local: Pick<LocalBilling, 'invoices'> | null,
+): Invoice | null {
+  if (appointmentId === undefined) return null;
+  const its = (local?.invoices ?? []).filter(
+    (inv) => inv.appointmentId === appointmentId && inv.state !== 'draft' && inv.state !== 'voided',
+  );
+  return its.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+}
+
 /** A fresh draft in Syrian pounds where the branch takes them, else in its base currency. */
 export function draftFor(target: DraftTarget, local: LocalBilling): Invoice {
   const currency = local.context.enabled.includes('SYP') ? 'SYP' : local.context.base;

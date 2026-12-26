@@ -9,10 +9,12 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteStore, openStore, pendingCommands } from '../src/offline/store.ts';
+import { invoice } from './a06-invoice-support.ts';
 import {
   BILLING,
   buttonNamed,
   closePage,
+  hasButton,
   must,
   openPage,
   PATIENT_A,
@@ -20,6 +22,7 @@ import {
   TRY_RATE,
 } from './a06-support.ts';
 import {
+  APPOINTMENT_A,
   atFixtureTime,
   type CashBench,
   CONSULT,
@@ -27,11 +30,14 @@ import {
   DOCTOR_ID,
   INVOICE_ID,
   KEY,
+  offlineBilling,
+  offlineSnapshot,
   PATIENT_ID,
   SESSION_ID,
   until,
 } from './a06o-support.ts';
 import { click, field, flush, type } from './render.tsx';
+import { json } from './support.ts';
 
 const printed: string[] = [];
 const restore: (() => void)[] = [];
@@ -75,8 +81,9 @@ afterEach(async () => {
 });
 
 /** «الحسابات» opened online (the device takes today), then the internet drops. */
-async function offlineHome(): Promise<CashBench> {
+async function offlineHome(snapshot = offlineSnapshot()): Promise<CashBench> {
   const bench = cashBench();
+  bench.api.answers['/api/offline/snapshot'] = () => json(200, snapshot);
   await openPage(bench.api, BILLING);
   await until(() => bench.api.calls.includes('GET /api/offline/snapshot'), 'the snapshot');
   await flush(150);
@@ -186,6 +193,29 @@ describe('an offline sale', () => {
       receive: TRY_RATE.receive,
       give: TRY_RATE.give,
     });
+  });
+
+  it('opens the invoice the server already issued for the visit, not a second', async () => {
+    const issued = invoice({ appointmentId: APPOINTMENT_A });
+    await offlineHome(offlineSnapshot({ billing: offlineBilling({ openInvoices: [issued] }) }));
+    await openNewInvoice();
+    expect(drawer().textContent).toContain('فاتورة 2026-000184');
+    expect(drawer().textContent).toContain('لهذا الموعد فاتورة صادرة');
+    expect(hasButton(drawer(), 'إصدار دون دفع')).toBe(false);
+  });
+
+  it('opens the invoice issued here for the visit, not a second', async () => {
+    await offlineHome();
+    await openNewInvoice();
+    await click(buttonNamed(drawer(), 'إصدار دون دفع'));
+    await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
+    // Just issued here: nothing to explain.
+    expect(drawer().textContent).not.toContain('لهذا الموعد فاتورة صادرة');
+    await click(buttonNamed(drawer(), 'إغلاق'));
+    await until(() => document.querySelector('[data-testid="invoice-drawer"]') === null, 'closed');
+    await openNewInvoice();
+    expect(drawer().textContent).toContain('فاتورة مؤقتة 12');
+    expect(await queued()).toHaveLength(1);
   });
 
   it('refuses a discount above the invoice, says so, and keeps the draft as it was', async () => {

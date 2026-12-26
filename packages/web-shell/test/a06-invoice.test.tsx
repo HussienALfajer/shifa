@@ -6,6 +6,13 @@
 // may open it.
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  closePage as closeDetail,
+  detailApi,
+  routerOf as detailRouter,
+  openDetail,
+} from './a04-detail-support.tsx';
+import { a04Session } from './a04-support.ts';
+import {
   DRAFT_ID,
   draft,
   drawer,
@@ -19,6 +26,7 @@ import { click, field, flush, type } from './render.tsx';
 import { json } from './support.ts';
 
 afterEach(closePage);
+afterEach(closeDetail);
 
 const text = () => drawer().textContent;
 
@@ -33,6 +41,31 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     expect(text()).toContain('145.25');
     expect(text()).toContain('2,226.25');
     expect(text()).toContain('بأسعار الساعة 09:05');
+  });
+
+  it('answered with the invoice the appointment already has, says so and where an extra service goes', async () => {
+    const bench = detailApi();
+    const paid = invoice({ state: 'paid' });
+    bench.api.session = a04Session('reception', ['billing.view', 'billing.charge']);
+    const billing = invoiceApi('receptionist', { inv: paid });
+    for (const [path, answer] of Object.entries(billing.answers)) {
+      if (path.startsWith('/api/billing')) bench.api.answers[path] = answer;
+    }
+    bench.api.answers['/api/billing/invoices'] = () => json(200, paid);
+    await click(buttonNamed(await openDetail(bench), 'فاتورة'));
+    await flush(150);
+    expect(bodiesOf(bench.api, '/billing/invoices')).toHaveLength(1);
+    const note = drawer().querySelector('[data-kind="hasIssued"]');
+    expect(note?.textContent).toContain('لهذا الموعد فاتورة صادرة');
+    expect(note?.textContent).toContain('فاتورة جديدة تُفتح من ملف المريض');
+    await click(buttonNamed(drawer(), 'فتح ملف المريض'));
+    await flush(50);
+    expect(detailRouter().state.location.pathname).toBe(`/patients/${paid.patient.id}`);
+  });
+
+  it('opened by its number, an invoice explains nothing', async () => {
+    await openFromDueList(invoiceApi(), '2026-000181');
+    expect(drawer().querySelector('[data-kind="hasIssued"]')).toBeNull();
   });
 
   it('issues a draft without payment, with a command id and the version it saw', async () => {
