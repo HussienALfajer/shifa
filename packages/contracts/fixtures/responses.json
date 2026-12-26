@@ -527,6 +527,16 @@
       "body": { "error": { "code": "phone_in_use", "message": "Another account has it" } }
     },
     {
+      "name": "error phone_unproven",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "phone_unproven", "message": "Sign in by message first" } }
+    },
+    {
+      "name": "error other_phone",
+      "schema": "ErrorEnvelope",
+      "body": { "error": { "code": "other_phone", "message": "Not the chart's number" } }
+    },
+    {
       "name": "error proof_needed",
       "schema": "ErrorEnvelope",
       "body": { "error": { "code": "proof_needed", "message": "Prove the number first" } }
