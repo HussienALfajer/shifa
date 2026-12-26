@@ -64,10 +64,11 @@ export const patientAccount = pgTable(
     earlierIds: uuid('earlier_ids').array().notNull().default(sql`'{}'::uuid[]`),
     /**
      * ADR-0069: when somebody last asked for it by a member's word or a paper, so that its next use is
-     * written at once; when its holder's use last refused that; and the clinics whose reading of a
-     * paper was refused so.
+     * written at once, and the clinics that read the papers that wait; when its holder's use last
+     * refused that, and the clinics whose reading of a paper was refused so.
      */
     askedAt: at('asked_at'),
+    askedIn: uuid('asked_in').array().notNull().default(sql`'{}'::uuid[]`),
     refusedAt: at('refused_at'),
     refusedIn: uuid('refused_in').array().notNull().default(sql`'{}'::uuid[]`),
     createdAt: createdAt(),

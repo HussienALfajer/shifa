@@ -7,7 +7,6 @@
 // phone itself still does, and a paper that another clinic reads.
 import { patientAccount, patientSession, type Tx } from '@shifa/db';
 import { and, eq, gt } from 'drizzle-orm';
-import { clinicsThatAgreed } from '../identity/index.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -36,18 +35,25 @@ export interface AskedOnce {
 /** The end of a wait that began `since`. */
 export const heldUntil = (since: Date): Date => new Date(since.getTime() + HELD_FOR);
 
-/**
- * Somebody asked for the account at `now`: its next use is written at once (`PatientSessions`) and
- * refuses them. Null once it opened: nobody waits any more.
- */
-export const noteAsked = (tx: Tx, accountId: string, now: Date | null) =>
-  tx.update(patientAccount).set({ askedAt: now }).where(eq(patientAccount.id, accountId));
+/** What an account keeps while nobody waits for it, or not any more: it opened. */
+export const NOBODY_ASKS: { askedAt: Date | null; askedIn: string[] } = {
+  askedAt: null,
+  askedIn: [],
+};
+
+/** It opened: a use after this refuses nothing. */
+export const askedNoMore = (tx: Tx, accountId: string) =>
+  tx.update(patientAccount).set(NOBODY_ASKS).where(eq(patientAccount.id, accountId));
 
 /** Its holder has it: whoever asked in the last days is refused, and the same way for a while. */
 export async function refuseAsked(tx: Tx, accountId: string, now: Date): Promise<void> {
   const since = new Date(now.getTime() - HELD_FOR);
   const [asked] = await tx
-    .select({ refusedAt: patientAccount.refusedAt, refusedIn: patientAccount.refusedIn })
+    .select({
+      askedIn: patientAccount.askedIn,
+      refusedAt: patientAccount.refusedAt,
+      refusedIn: patientAccount.refusedIn,
+    })
     .from(patientAccount)
     .where(and(eq(patientAccount.id, accountId), gt(patientAccount.askedAt, since)))
     .for('update');
@@ -55,28 +61,32 @@ export async function refuseAsked(tx: Tx, accountId: string, now: Date): Promise
   const { refusedAt } = asked;
   const before =
     refusedAt !== null && refusedAt.getTime() > now.getTime() - REFUSED_FOR ? asked.refusedIn : [];
-  const refusedIn = [...new Set([...before, ...(await clinicsThatAgreed(tx, accountId, since))])];
   await tx
     .update(patientAccount)
-    .set({ refusedAt: now, refusedIn })
+    .set({ refusedAt: now, refusedIn: [...new Set([...before, ...asked.askedIn])] })
     .where(eq(patientAccount.id, accountId));
 }
 
 /**
- * Notes that `asked` began now, and how it stands. One that a refusal stops before it begins waits for
- * nothing: the holder's next use refuses nothing new.
+ * Notes that `asked` began now, and how it stands: the account's next use is written at once
+ * (`PatientSessions`) and refuses it, with whatever else still waits. One that a refusal stops before
+ * it begins waits for nothing: the holder's next use refuses nothing new.
  */
 export async function beginAsking(tx: Tx, asked: AskedOnce, now: Date): Promise<RecoveryWait> {
-  const { subjectId } = asked;
+  const { subjectId, decidedIn } = asked;
   if (subjectId === null) throw new Error('a claim nobody agreed to');
-  const [before] = await tx
-    .select({ askedAt: patientAccount.askedAt })
+  const note = (of: typeof NOBODY_ASKS) =>
+    tx.update(patientAccount).set(of).where(eq(patientAccount.id, subjectId));
+  const [before = NOBODY_ASKS] = await tx
+    .select({ askedAt: patientAccount.askedAt, askedIn: patientAccount.askedIn })
     .from(patientAccount)
     .where(eq(patientAccount.id, subjectId))
     .for('update');
-  await noteAsked(tx, subjectId, now);
+  const waits = before.askedAt !== null && heldUntil(before.askedAt) > now ? before.askedIn : [];
+  const askedIn = [...new Set([...waits, ...(decidedIn === null ? [] : [decidedIn])])];
+  await note({ askedAt: now, askedIn });
   const wait = await recoveryWait(tx, asked, now);
-  if (wait.state === 'stopped') await noteAsked(tx, subjectId, before?.askedAt ?? null);
+  if (wait.state === 'stopped') await note(before);
   return wait;
 }
 

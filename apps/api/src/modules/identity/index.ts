@@ -6,7 +6,7 @@ export { ClinicalHashKey } from './clinical-hash-key.ts';
 export { type DoctorClinic, DoctorClinics } from './doctor-clinics.ts';
 export { IdentityModule, type IdentityModuleOptions } from './identity.module.ts';
 export { IdentityAudit } from './identity-audit.ts';
-export { clinicsThatAgreed, type IdentityClaimRow, IdentityClaims } from './identity-claims.ts';
+export { type IdentityClaimRow, IdentityClaims } from './identity-claims.ts';
 export { IdentityProof } from './identity-proof.ts';
 export { DEFAULT_CLINIC_WEB_URL } from './links.ts';
 export { MemberAccounts, type NewMemberLink } from './member-accounts.service.ts';

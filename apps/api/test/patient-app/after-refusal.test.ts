@@ -84,20 +84,65 @@ describe('after a member’s word was refused', () => {
   });
 });
 
+/** An empty account on a new number, to ask for another from. */
+const asking = async () => {
+  const signing = await byWhatsApp(w.phone());
+  await signing.read();
+  return signing.app();
+};
+/** Asks for the account of `oldPhone` by the paper that `desk` reads; how it stands, read again. */
+const askAt = async (from: App, oldPhone: string, desk: Desk) => {
+  const asked = await from.call('POST', '/patient/account/recovery', { oldPhone });
+  const { id, code } = AccountRecovery.parse(asked);
+  await showPaper(desk, code);
+  return async () =>
+    AccountRecoveryRead.parse(await from.call('GET', `/patient/account/recovery/${id}`));
+};
+
+describe('which clinic a refusal is remembered of', () => {
+  it('not the one whose paper had opened the account before', async () => {
+    const { signing } = await refusedAt(here);
+    const byPaper = async (at: Desk, of: typeof signing) => {
+      await showPaper(at, await of.code('identity-claim'));
+      return (await of.read()).next;
+    };
+    const again = async (at: Desk) => {
+      const other = await byReception(at, signing.phone);
+      await other.say({ year: 1984 });
+      return other;
+    };
+    expect(await byPaper(here, signing)).toBe('waiting');
+    await pass(24);
+    expect((await signing.read()).next).toBe('open');
+    const elsewhere = await again(there);
+    expect(await byPaper(there, elsewhere)).toBe('waiting');
+    await pass(1);
+    await used(await signing.app());
+    expect((await elsewhere.read()).next).toBe('stopped');
+    await pass(1);
+    expect(await byPaper(there, await again(there))).toBe('stopped');
+    expect(await byPaper(here, await again(here))).toBe('waiting');
+  });
+
+  it('but the one whose paper still waited when another asked', async () => {
+    const { app } = await holderOf();
+    const read = await askAt(await asking(), app.phone, here);
+    await pass(1);
+    await (await byReception(there, app.phone)).say({ year: 1984 });
+    await pass(1);
+    await used(app);
+    expect((await read()).state).toBe('stopped');
+    await pass(1);
+    expect((await (await askAt(await asking(), app.phone, here))()).state).toBe('stopped');
+  });
+});
+
 describe('an older account asked for on another number (OD-306)', () => {
   it('a refused paper stands four weeks in its clinic there too', async () => {
     const { app } = await holderOf();
-    const asking = async () => {
-      const signing = await byWhatsApp(w.phone());
-      await signing.read();
-      return signing.app();
-    };
     const recovery = async (from: App, desk: Desk) => {
-      const asked = await from.call('POST', '/patient/account/recovery', { oldPhone: app.phone });
-      const { id, code } = AccountRecovery.parse(asked);
-      await showPaper(desk, code);
-      return async () =>
-        AccountRecoveryRead.parse(await from.call('GET', `/patient/account/recovery/${id}`)).state;
+      const read = await askAt(from, app.phone, desk);
+      return async () => (await read()).state;
     };
     const fresh = await asking();
     const first = await recovery(fresh, here);

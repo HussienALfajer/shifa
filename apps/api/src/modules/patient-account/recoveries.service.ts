@@ -36,7 +36,7 @@ import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
-import { beginAsking, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
+import { beginAsking, NOBODY_ASKS, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
 import { receptionCode } from './sign-in-step.ts';
 
 @Injectable()
@@ -164,7 +164,7 @@ export class Recoveries {
           phoneE164: asking.phone,
           retiredAt: null,
           yearMisses: 0,
-          askedAt: null,
+          ...NOBODY_ASKS,
           earlierIds: [
             ...new Set(
               [...subject.earlierIds, ...holder.earlierIds].filter((i) => i !== subjectId),

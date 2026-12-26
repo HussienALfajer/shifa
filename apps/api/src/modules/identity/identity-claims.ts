@@ -8,7 +8,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PATIENT_APP_RULES } from '@shifa/contracts';
 import { type AuthDb, patientAccount, patientIdentityClaim, type Tx } from '@shifa/db';
-import { and, asc, eq, gt, gte, lt, sql, sum } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, sql, sum } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { IdentityAudit } from './identity-audit.ts';
@@ -234,17 +234,6 @@ export class IdentityClaims {
       .returning({ id: patientIdentityClaim.id });
     return used.length > 0;
   }
-}
-
-/** The clinics that read a paper of the account's since then, and it agreed. */
-export async function clinicsThatAgreed(tx: Tx, accountId: string, since: Date): Promise<string[]> {
-  const rows = await tx
-    .selectDistinct({ decidedIn: patientIdentityClaim.decidedIn })
-    .from(patientIdentityClaim)
-    .where(
-      and(eq(patientIdentityClaim.subjectId, accountId), gt(patientIdentityClaim.decidedAt, since)),
-    );
-  return rows.flatMap(({ decidedIn }) => (decidedIn === null ? [] : [decidedIn]));
 }
 
 const lockSubject = (tx: Tx, subjectKey: string) =>

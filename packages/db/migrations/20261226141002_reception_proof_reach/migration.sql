@@ -8,6 +8,7 @@
 ALTER TABLE "phone_proof" ADD COLUMN "proven_in" uuid;--> statement-breakpoint
 ALTER TABLE "online_booking" ADD COLUMN "session_id" uuid;--> statement-breakpoint
 ALTER TABLE "patient_account" ADD COLUMN "asked_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "patient_account" ADD COLUMN "asked_in" uuid[] DEFAULT '{}'::uuid[] NOT NULL;--> statement-breakpoint
 ALTER TABLE "patient_account" ADD COLUMN "refused_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "patient_account" ADD COLUMN "refused_in" uuid[] DEFAULT '{}'::uuid[] NOT NULL;--> statement-breakpoint
 ALTER TABLE "patient_session" ADD COLUMN "proven_in" uuid;--> statement-breakpoint
@@ -19,6 +20,6 @@ ALTER TABLE "phone_proof" ADD CONSTRAINT "phone_proof_proven_in_check" CHECK ("p
 ALTER TABLE "patient_sign_in" ADD CONSTRAINT "patient_sign_in_waits_check" CHECK (num_nulls("waits_since", "waits_for", "waits_as") in (0, 3)
         and ("waits_as" is null or "waits_as" in ('holder', 'new_holder')));--> statement-breakpoint
 ALTER TABLE "patient_account_proof" ADD CONSTRAINT "patient_account_proof_waits_check" CHECK ("waits_since" is null or "account_id" is not null);--> statement-breakpoint
-GRANT UPDATE (asked_at, refused_at, refused_in) ON "patient_account" TO shifa_auth;--> statement-breakpoint
+GRANT UPDATE (asked_at, asked_in, refused_at, refused_in) ON "patient_account" TO shifa_auth;--> statement-breakpoint
 GRANT UPDATE (waits_since, waits_for, waits_as) ON "patient_sign_in" TO shifa_auth;--> statement-breakpoint
 GRANT UPDATE (account_id, waits_since) ON "patient_account_proof" TO shifa_auth;

@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "146f6618-bcbb-4598-bc74-bfd2dc76e045",
+  "id": "34377997-cd2e-4327-8a7f-18f1a013bb27",
   "prevIds": [
     "1cdbde77-81eb-4d27-95d4-708c2632c75c"
   ],
@@ -55,6 +55,24 @@
         "s|col|public.patient_account.asked_at",
         "n|col|public.patient_account.asked_at",
         "e|col|public.patient_account.asked_at"
+      ],
+      "reads": [
+        "n|tbl|public.patient_account",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "patient_account",
+        "asked_in"
+      ],
+      "writes": [
+        "s|col|public.patient_account.asked_in",
+        "n|col|public.patient_account.asked_in",
+        "e|col|public.patient_account.asked_in"
       ],
       "reads": [
         "n|tbl|public.patient_account",
@@ -293,6 +311,22 @@
         "notNull": false,
         "dimensions": 0,
         "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "patient_account",
+        "name": "asked_in",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
         "generated": null,
         "identity": null,
         "entityType": "columns"

@@ -111,7 +111,7 @@ const COLUMNS: readonly [role: string, table: string, priv: Priv, columns: strin
     'deletion_asked_at deletes_on deletion_command_id earlier_ids',
   ],
   // ADR-0069: what a reception alone confirmed waits, and the holder's use refuses it
-  ['shifa_auth', 'patient_account', 'UPDATE', 'asked_at refused_at refused_in'],
+  ['shifa_auth', 'patient_account', 'UPDATE', 'asked_at asked_in refused_at refused_in'],
   ['shifa_auth', 'patient_sign_in', 'UPDATE', 'claim_id waits_since waits_for waits_as'],
   ['shifa_auth', 'patient_session', 'UPDATE', 'expires_at last_used_at ended_at'],
   ['shifa_auth', 'patient_device', 'UPDATE', 'push_token'],

@@ -54,7 +54,7 @@ import {
 } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions, type SessionCredential } from './patient-sessions.ts';
-import { noteAsked } from './recovery-wait.ts';
+import { askedNoMore } from './recovery-wait.ts';
 import {
   nextOf,
   overStep,
@@ -223,8 +223,7 @@ export class PatientSignIns {
   async #openAs(tx: Tx, of: Entering): Promise<SignInStep | null> {
     const { account, as, device } = of;
     if (!(await useProof(tx, of.proof, this.clock.now()))) return null;
-    // Nobody waits for it any more: a use after this refuses nothing.
-    if (account && of.proof.provenIn !== null) await noteAsked(tx, account.id, null);
+    if (account && of.proof.provenIn !== null) await askedNoMore(tx, account.id);
     if (!account || as === 'holder') return this.#open(tx, of);
     await loseNumber(tx, this.sessions, account.id, this.clock.now());
     await this.audit.record(
