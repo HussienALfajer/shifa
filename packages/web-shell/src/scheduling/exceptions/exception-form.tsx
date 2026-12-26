@@ -79,9 +79,11 @@ export function ExceptionForm({ ctx, start, editing, onClose, onSaved, onReload 
   };
   const problems = checkDraft(draft);
   const body = createBody(draft, ctx.branchId);
-  // An edit previews against the stored item (its own route); an add with the create body.
+  // An edit previews against the stored item (its own route); an add with the create body. The words
+  // of «أخرى» change nothing in the answer: typing them asks nothing again.
+  const asked = { ...body, reasonText: null };
   const preview = useQuery({
-    queryKey: [...schedulingKey(ctx.tenantId), 'exception-preview', editing?.id ?? null, body],
+    queryKey: [...schedulingKey(ctx.tenantId), 'exception-preview', editing?.id ?? null, asked],
     queryFn: async () => {
       const { data } = editing
         ? await shell.api.POST('/scheduling/exceptions/{id}/preview', {
