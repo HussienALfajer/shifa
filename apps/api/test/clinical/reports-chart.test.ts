@@ -11,6 +11,7 @@ import { registered } from '../patients/support.ts';
 import { fieldOf } from '../patients/values-support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { addBranch } from '../team/support.ts';
+import { addOf, diagnosed, endedIn, typed } from './diagnoses-support.ts';
 import { addItemOf, item } from './history-support.ts';
 import { documentOf, visitFor } from './prescriptions-support.ts';
 import {
@@ -82,6 +83,17 @@ it('prints the clinic’s fields marked for it that its doctor may view, never a
   const next = report(await saveReport(w, doctor.cookie, draft.id, 1, ENOUGH.medical_report));
   const { id } = issuedReport(await issueReport(w, doctor.cookie, draft.id, next.version));
   expect((await documentOf(w, doctor.cookie, id)).page.customFields).toEqual(printed);
+});
+
+it('offers no diagnosis that ended in the visit (audit C-3; OD-320)', async () => {
+  const { visitId, patientId } = await visitFor(w, doctor);
+  diagnosed(await addOf(w, doctor.cookie, visitId, typed('التهاب بلعوم')));
+  await endedIn(w, doctor.cookie, visitId, 'فقر دم');
+  for (const kind of ['referral', 'medical_report']) {
+    const { prefill } = report(await begin(patientId, { kind, visitId }));
+    expect(prefill.diagnoses).toEqual(['التهاب بلعوم']);
+    expect(prefill.diagnosesText).toBe('التهاب بلعوم');
+  }
 });
 
 it('a merged chart takes the drafts and the papers of the other (criterion 50)', async () => {

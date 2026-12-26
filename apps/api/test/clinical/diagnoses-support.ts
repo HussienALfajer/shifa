@@ -100,6 +100,13 @@ export const typed = (text: string, extra: Body = {}) => ({ kind: 'free_text', t
 export const changeOf = (w: DayWorld, cookie: string, visitId: string, id: string, body: Body) =>
   patch(w.world.app, `/clinical/visits/${visitId}/diagnoses/${id}`, body, cookie);
 
+/** A free-text diagnosis of the visit that «انتهى في هذه الزيارة». */
+export async function endedIn(w: DayWorld, cookie: string, visitId: string, text: string) {
+  const { id, version } = diagnosed(await addOf(w, cookie, visitId, typed(text)));
+  const body = { expectVersion: version, status: 'resolved' };
+  return diagnosed(await changeOf(w, cookie, visitId, id, body));
+}
+
 export const removeOf = (
   w: DayWorld,
   cookie: string,

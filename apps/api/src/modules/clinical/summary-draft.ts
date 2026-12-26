@@ -1,11 +1,11 @@
 // «ملخص الزيارة» as it is prepared for the doctor to correct (spec A-11b criterion 22; slice A-11b-03):
-// the signed visit's diagnoses as they are printed, its plan, and the follow-up booked from it, or
+// the signed visit's current diagnoses as they are printed, its plan, and the follow-up booked from it, or
 // the one the doctor meant (A-09-03) when no booking stands. Nothing else of the note is read, and nothing is kept.
 import { daysInWords } from '@shifa/clinical-templates/report';
 import type { VisitSummaryDraft } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import { wallClockOf } from '../scheduling/index.ts';
-import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
+import { currentDiagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { printedDiagnosis } from './document-page.ts';
 import { branchZone } from './document-paper.ts';
@@ -37,7 +37,7 @@ export async function summaryDraft(
   visit: VisitRow,
 ): Promise<VisitSummaryDraft> {
   const zone = await branchZone(tx, visit.branchId);
-  const diagnoses = await diagnosesOf(tx, visit.id);
+  const diagnoses = await currentDiagnosesOf(tx, visit.id);
   const plan = (await sectionsOf(tx, visit.id)).get(PLAN);
   const booked = await followUpOf(tx, visit, zone);
   const stands = booked !== null && !['cancelled', 'no_show'].includes(booked.appointment.state);

@@ -18,7 +18,7 @@ import type {
 import { clinicalDocument, membership, type Tx } from '@shifa/db';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { fileOf } from './alerts.ts';
-import { activeProblems, diagnosesOf } from './diagnoses-store.ts';
+import { activeProblems, currentDiagnosesOf } from './diagnoses-store.ts';
 import { type DiagnosisLists, namedOf, squashed } from './diagnosis-list.ts';
 import { printedDiagnosis } from './document-page.ts';
 import { numberOf } from './documents-store.ts';
@@ -50,7 +50,7 @@ export async function prefillOf(
   const revisions = new Map(history.map((h) => [h.id, h.revisions]));
   const file = fileOf(lists, history);
   const found =
-    visit === null ? await activeProblems(tx, chartId) : await diagnosesOf(tx, visit.id);
+    visit === null ? await activeProblems(tx, chartId) : await currentDiagnosesOf(tx, visit.id);
   const diagnoses = found.map((d) => printedDiagnosis({ ...d, ...namedOf(lists, d) }));
   const medications = file.medications.map(({ name, dose }) =>
     dose === null ? name : `${name}، ${dose}`,

@@ -47,7 +47,7 @@ The day (PAT-20 to PAT-23, SCH-19, VOX-26)
 
 «ملفي الطبي» (PAT-25 to PAT-27, CLN-20; OD-276)
 21. **By itself:** a prescription, sick leave, medical report or referral appears when issued. The doctor can untick «يظهر في تطبيق المريض» at issue or later. The owner can turn a kind off for the clinic.
-22. **By the doctor's press only:** the visit summary and each attachment. The summary is prepared from the diagnoses, plan and follow-up of a signed visit; the doctor edits it (≤ 1,000 characters) and sees it as the patient will. The note itself is never shown.
+22. **By the doctor's press only:** the visit summary and each attachment. The summary is prepared from the diagnoses (without those that ended in the visit, OD-320), plan and follow-up of a signed visit; the doctor edits it (≤ 1,000 characters) and sees it as the patient will. The note itself is never shown.
 23. What was shown can be withdrawn; the app removes it at its next contact, and the doctor is told whether it had been opened. A cancelled document stays, marked «ملغاة», with its replacement first.
 24. Documents issued before the clinic began using the app appear only if the doctor shows them.
 25. A document opens as the stored PDF of A-08, checked by its hash. A prescription has a full-screen view for the pharmacy. «مشاركة» uses the phone's share sheet after saying that the paper leaves the app.
