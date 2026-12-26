@@ -12,7 +12,15 @@ export interface Cap {
   base: bigint;
   /** In the order the currencies were first paid. */
   perCurrency: Map<Currency, bigint>;
+  /**
+   * `perCurrency` alone says what is left. Not so when credit was part of it, when change or an
+   * earlier refund went out in a currency that was not paid, or when a refund that named no
+   * receipt lowered `base`: the amounts are then more than what may go back.
+   */
+  exact: boolean;
 }
+
+export const emptyCap = (): Cap => ({ base: 0n, perCurrency: new Map(), exact: true });
 
 type ReceiptRow = typeof receipt.$inferSelect;
 
@@ -53,9 +61,10 @@ async function paidNet(
   invoiceId: string | null,
 ): Promise<Cap> {
   const ids = receipts.map((r) => r.id);
-  const cap: Cap = { base: 0n, perCurrency: new Map() };
+  const cap = emptyCap();
   if (ids.length === 0) return cap;
   const lines = await tx.select().from(receiptLine).where(inArray(receiptLine.receiptId, ids));
+  cap.exact = !lines.some((l) => l.credit) && !receipts.some((r) => (r.toCreditMinor ?? 0n) > 0n);
   const shares = invoiceId === null ? null : await sharesOf(tx, invoiceId, ids);
   for (const r of receipts) {
     const share = shares?.get(r.id) ?? { num: 1n, den: 1n };
@@ -73,9 +82,10 @@ async function paidNet(
 
 /** What earlier refunds used: out lines, credit, the unit's remainder and the rates' move. */
 async function refundedBy(tx: Tx, refunds: readonly ReceiptRow[]): Promise<Cap> {
-  const cap: Cap = { base: 0n, perCurrency: new Map() };
+  const cap = emptyCap();
   const ids = refunds.map((r) => r.id);
   if (ids.length === 0) return cap;
+  cap.exact = !refunds.some((r) => (r.toCreditMinor ?? 0n) > 0n);
   const lines = await tx.select().from(receiptLine).where(inArray(receiptLine.receiptId, ids));
   for (const r of refunds) {
     cap.base += (r.toCreditMinor ?? 0n) + (r.roundingBaseMinor ?? 0n) + (r.exchangeBaseMinor ?? 0n);
@@ -89,12 +99,15 @@ async function refundedBy(tx: Tx, refunds: readonly ReceiptRow[]): Promise<Cap> 
 
 function less(paid: Cap, given: Cap, also = 0n): Cap {
   const perCurrency = new Map<Currency, bigint>();
+  let exact = paid.exact && given.exact && also === 0n;
   for (const [c, v] of paid.perCurrency) {
     const left = v - (given.perCurrency.get(c) ?? 0n);
     if (left > 0n) perCurrency.set(c, left);
+    if (left < 0n) exact = false;
   }
+  if ([...given.perCurrency.keys()].some((c) => !paid.perCurrency.has(c))) exact = false;
   const base = paid.base - given.base - also;
-  return { base: base > 0n ? base : 0n, perCurrency };
+  return { base: base > 0n ? base : 0n, perCurrency, exact };
 }
 
 /** Receipts that paid `invoiceId` (payments and deposits) and the refunds made from it. */
@@ -136,5 +149,5 @@ export async function receiptCap(tx: Tx, row: ReceiptRow, invoiceId: string | nu
   const cap = less(await paidNet(tx, [row], invoiceId), await refundedBy(tx, refunds));
   if (invoiceId === null) return cap;
   const whole = await invoiceCap(tx, invoiceId);
-  return cap.base > whole.base ? { ...cap, base: whole.base } : cap;
+  return cap.base > whole.base ? { ...cap, base: whole.base, exact: false } : cap;
 }

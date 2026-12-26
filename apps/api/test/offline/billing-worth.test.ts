@@ -4,6 +4,7 @@
 // session awaits approval is in the drawer when it is counted again, so that count shows no
 // difference and the day does not add it a second time.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { refunded, refundOf } from '../billing/credit-support.ts';
 import { issued, paid, payOf } from '../billing/payments-support.ts';
 import { DAY } from '../queue/support.ts';
 import { get, post } from '../scheduling/support.ts';
@@ -77,6 +78,37 @@ describe('a full refund given offline (BIL-1)', () => {
     const again = await giveBack(receipt.id, 2);
     expect(again.outcome).toBe('conflict');
     expect(again.conflict?.code).toBe('refund_exceeds_paid');
+  });
+
+  it('is refused above what is left after a refund that named the invoice only', async () => {
+    const { invoice, receipt } = await visitPaid('10:00');
+    const lines = [{ currency: 'SYP', amount: '100000' }];
+    refunded(await refundOf(w, { invoiceId: invoice.id, lines }, w.owner));
+    const r = await giveBack(receipt.id, 4);
+    expect(r.outcome).toBe('conflict');
+    expect(r.conflict?.code).toBe('refund_exceeds_paid');
+  });
+
+  it('is refused above what was paid net of the change given in another currency', async () => {
+    const { invoice } = await issued(w, '10:10', [{ serviceId: w.services.visit }]);
+    // 20 USD for 1,500.00 SYP: the change went back in SYP.
+    const tenders = [{ currency: 'USD', amount: '2000' }];
+    const { receipt } = paid(
+      await payOf(w, { invoiceIds: [invoice.id], tenders, changeCurrencies: ['SYP'] }),
+    );
+    const refund = refundCmd(
+      w,
+      {
+        receiptRef: receipt.id,
+        refundLines: [{ currency: 'USD', amount: '2000' }],
+        sessionId: owner.session.id,
+        provisionalNumber: 5,
+      },
+      owner.snap,
+    );
+    const r = await oneFrom(w, owner, refund);
+    expect(r.outcome).toBe('conflict');
+    expect(r.conflict?.code).toBe('refund_exceeds_paid');
   });
 
   it('is taken after the pound rose', async () => {

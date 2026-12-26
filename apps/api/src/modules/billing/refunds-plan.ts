@@ -44,7 +44,7 @@ import { invalid } from './invoices-writes.ts';
 import { OfflineRejection } from './offline-rejection.ts';
 import { type HeldSnapshot, heldSession } from './payments-offline.ts';
 import { openSessionFor } from './payments-plan.ts';
-import { type Cap, invoiceCap, receiptCap } from './refunds-cap.ts';
+import { type Cap, emptyCap, invoiceCap, receiptCap } from './refunds-cap.ts';
 import { keptParts, offlineUse } from './refunds-use.ts';
 import type { SessionRow } from './sessions-store.ts';
 import { billingValues } from './settings-store.ts';
@@ -206,15 +206,12 @@ export async function refundPlan(
   let cap: Cap;
   if (fromReceipt) cap = await receiptCap(tx, fromReceipt, invoice?.id ?? null);
   else if (whole) cap = whole;
-  else cap = { base: 0n, perCurrency: new Map() };
+  else cap = emptyCap();
   if (!invoice) {
     // The credit is spent: hold it as a payment spending credit does (one spender at a time).
     if (lock) await lockCredit(tx, who.scope.tenantId, patientId);
     const balance = await creditBalance(tx, [patientId]);
-    cap = {
-      base: cap.base > 0n && cap.base < balance ? cap.base : balance,
-      perCurrency: new Map(),
-    };
+    cap = { ...emptyCap(), base: cap.base > 0n && cap.base < balance ? cap.base : balance };
   }
   const table = giveTable(m);
   const values = await billingValues(tx, who.scope.tenantId);

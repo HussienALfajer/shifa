@@ -15,7 +15,8 @@ const sumOf = (lines: readonly Given[]) => lines.reduce((s, l) => s + l.amount, 
  * What an offline refund uses of `cap` (base minor units), or null when there is nothing left for
  * it. The cash is already in the patient's hand, so its worth at the give rate, which is above
  * what was paid as soon as the rates are split or moved, never refuses it: it is taken when each
- * currency is within what was paid in it and not yet given back, or when it is all in the
+ * currency is within what was paid in it and not yet given back (when the cap knows that by
+ * currency alone, `exact`), or when it is all in the
  * invoice's currency (as the device offers it) and within what the invoice has paid. It uses at
  * most the cap, and all of it when all that was paid goes back.
  */
@@ -33,8 +34,9 @@ export function offlineUse(input: {
   const given = new Map<Currency, bigint>();
   for (const l of lines) given.set(l.currency, (given.get(l.currency) ?? 0n) + l.amount);
   const paid = [...cap.perCurrency];
-  const within = [...given].every(([c, amount]) => amount <= (cap.perCurrency.get(c) ?? 0n));
-  const all = paid.length > 0 && paid.every(([c, amount]) => given.get(c) === amount);
+  const within =
+    cap.exact && [...given].every(([c, amount]) => amount <= (cap.perCurrency.get(c) ?? 0n));
+  const all = within && paid.every(([c, amount]) => given.get(c) === amount);
   // The part of what the invoice has paid that this cap stands for, raised to a minor unit.
   const own =
     invoice && whole > 0n && lines.every((l) => l.currency === invoice.currency)
