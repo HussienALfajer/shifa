@@ -190,6 +190,35 @@ export async function openLink(tx: Tx, actor: LinkActor, of: NewLink): Promise<L
   return link;
 }
 
+/**
+ * Booked with a number this clinic has no proof of (ADR-0069), and nobody agreed to it since: it shows
+ * its own bookings, and reaches no older chart.
+ */
+export const isUnproven = (link: LinkRow): boolean =>
+  link.linkedBy === 'self' && link.phoneHmac === null && link.consentAt === null;
+
+/**
+ * The number of an unproven link is proven now, and the year agreed as for a chart that was found: it
+ * opens as that one would, unless the chart was closed to the account or to its number.
+ */
+export async function proveLink(
+  tx: Tx,
+  actor: LinkActor,
+  link: LinkRow,
+  of: { phoneHmac: string; why: LinkWhy | null; commandId: string },
+): Promise<LinkRow> {
+  const { phoneHmac, commandId } = of;
+  const others = (await lastLinksOfChart(tx, link.patientId)).filter((l) => l.id !== link.id);
+  const closedAt = isClosedTo(others, { accountId: link.accountId, phoneHmac });
+  const why = closedAt === null ? of.why : null;
+  const [row] = await tx
+    .update(chartLink)
+    .set({ phoneHmac, fileClosedAt: closedAt })
+    .where(and(eq(chartLink.id, link.id), isNull(chartLink.endedAt)))
+    .returning();
+  return setFile(tx, actor, row ?? link, { why, commandId, because: 'proven' });
+}
+
 /** Closes or opens the file of an open link; `null` closes it. */
 export async function setFile(
   tx: Tx,
@@ -201,7 +230,15 @@ export async function setFile(
     closed?: boolean;
     consent?: { way: ConsentWay; from?: string; by?: string };
     commandId?: string;
-    because: 'stopped' | 'consent' | 'adult' | 'renamed' | 'corrected' | 'merged' | 'recovered';
+    because:
+      | 'stopped'
+      | 'consent'
+      | 'proven'
+      | 'adult'
+      | 'renamed'
+      | 'corrected'
+      | 'merged'
+      | 'recovered';
   },
 ): Promise<LinkRow> {
   const { why, consent, because } = to;

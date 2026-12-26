@@ -7,6 +7,7 @@ export {
   endLink,
   isClosure,
   isMinor,
+  isUnproven,
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
@@ -14,6 +15,7 @@ export {
   openLink,
   opensAs,
   openWhy,
+  proveLink,
   setFile,
 } from './account-links.ts';
 export { type AppChart, appCharts, chartForLinks, chartsOfPhone } from './app-charts.ts';

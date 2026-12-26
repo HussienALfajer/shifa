@@ -227,4 +227,26 @@ describe('a phone that one reception confirmed (ADR-0069)', () => {
       .where(and(eq(chartLink.accountId, patient.accountId), isNull(chartLink.endedAt)));
     expect(links).toEqual([{ why: null, access: 'appointments' }]);
   });
+
+  it('a child booked there: the file opens once the phone writes itself and the year agrees', async () => {
+    const phone = w.world.phone();
+    const patient = await signedIn(w, new Browser(w.app, 'app'), phone, near.clinicId);
+    const child = await new App(patient).add('child', '2020-02-02');
+    const booker = { booker: 'سعاد التجريبي' };
+    await booked(w, patient, slot('12:30'), { personId: child.id }, booker);
+    const app = await w.phoneApp(phone);
+    const [found, ...more] = await app.found();
+    expect([found?.state, more]).toEqual(['free', []]);
+    if (!found) throw new Error('not found');
+    // As any other chart on the number: a wrong year opens nothing.
+    expect(said(await app.linkRaw(found, child.id, 2015))).toEqual([409, 'no_match']);
+    const [before] = (await app.person(child.id)).links;
+    expect(before).toMatchObject({ file: 'needs_consent', why: null });
+    const command = randomUUID();
+    for (let i = 0; i < 2; i += 1) {
+      const link = ok(await app.linkRaw(found, child.id, 2020, command));
+      expect(link).toMatchObject({ id: before?.id, file: 'open', why: 'child' });
+    }
+    expect((await app.found())[0]?.state).toBe('linked');
+  });
 });

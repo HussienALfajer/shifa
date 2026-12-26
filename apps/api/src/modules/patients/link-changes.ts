@@ -10,6 +10,7 @@ import {
   isClosedTo,
   isClosure,
   isMinor,
+  isUnproven,
   type LinkActor,
   type LinkRow,
   lastLinksOfChart,
@@ -130,9 +131,7 @@ export async function settleMergedLinks(
   for (const chart of [keep, other]) {
     const there = were[chart === keep ? other.id : keep.id] ?? [];
     for (const link of await linksOfChart(tx, chart.id, true)) {
-      if (link.linkedBy === 'self' && link.phoneHmac === null && link.consentAt === null) {
-        // Booked with a number this clinic has no proof of (ADR-0069), and nobody agreed to it since:
-        // it reaches no older chart.
+      if (isUnproven(link)) {
         await endLink(tx, actor, link);
       } else if (link.access === 'file') {
         if (sameWhole(chart, merged, link.why)) open.push({ link, there });
