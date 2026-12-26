@@ -272,12 +272,13 @@ export class BillingInvoicesService {
       if (lines.length === 0) throw new ApiError(409, 'empty_invoice');
       const m = await moneyOf(tx, scope.tenantId, row.branchId, this.clock);
       // Issue keeps the snapshot the draft was saved with (review N1), checked against today's
-      // limit as saved; only a base changed since the save takes a new base total.
+      // limit as saved; a base changed since the save takes a new base total, and so does a draft
+      // saved before its currency had a rate: it has no base total to keep (audit BIL-7).
       await assertApproved(tx, who, row, dec(row.discountPct));
       const values = await billingValues(tx, scope.tenantId);
       const base = baseTotalOf(m.base, m.rates, row.currency, row.totalMinor);
       const rebased =
-        row.baseCurrency === values.base
+        row.baseCurrency === values.base && row.baseTotalMinor !== null
           ? {}
           : {
               baseCurrency: m.base,
