@@ -2,6 +2,7 @@
 // "Offline: what works, pending"): what the device can do for billing offline and what needs the
 // connection, and each billing change waiting named as drawn («فاتورة مؤقتة 12: name»; the name is
 // the invoice the device showed with it, kept in the outbox entry's view).
+import { shownInvoice } from '../../offline/after-sync-billing.ts';
 import type { OutboxEntry, StoredResult } from '../../offline/store.ts';
 import { amountText } from '../invoice/view.ts';
 import type { BillingText } from '../text.ts';
@@ -21,12 +22,24 @@ export function BillingNeeds() {
 }
 
 /**
+ * The patient the device showed with a change; a row of an earlier day («مراجع · ملف 10288») also
+ * says the file number, since the day's list no longer helps to find them.
+ */
+export function shownPatient(text: BillingText, s: StoredResult): string {
+  const patient = shownInvoice(s)?.patient;
+  if (!patient) return text('syncPatientUnknown');
+  return s.view.brief
+    ? text('prtPatientValue', { name: patient.displayName, file: patient.fileNumber })
+    : patient.displayName;
+}
+
+/**
  * A billing change the server refused (audit BIL-2): the patient the device showed with it, the
  * cash that moved («قُبض», «أُعيد») or the invoice's total, and that it must be recorded again
  * (`again`), so money in the drawer is never a bare «دفعة».
  */
 export function refusedBilling(text: BillingText, s: StoredResult, again: boolean) {
-  const shown = s.view.billing?.invoices[0] ?? null;
+  const shown = shownInvoice(s);
   const { tenders, refundLines } = s.command.payload;
   const sum = (lines: readonly { currency: string; amount: string }[]) =>
     lines.map((l) => amountText(text, { currency: l.currency, minor: l.amount })).join(' و');
@@ -39,7 +52,7 @@ export function refusedBilling(text: BillingText, s: StoredResult, again: boolea
           ? amountText(text, shown.totals.total)
           : null;
   return {
-    name: shown?.patient.displayName ?? text('syncPatientUnknown'),
+    name: shownPatient(text, s),
     lines: [moved, again ? text('syncUnrecorded') : null].filter((l) => l !== null),
   };
 }

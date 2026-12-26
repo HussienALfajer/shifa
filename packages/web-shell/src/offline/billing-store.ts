@@ -20,6 +20,12 @@ export interface StoredBilling extends StoredBillingBlock {
   invoices: StoredInvoice[];
 }
 
+/** What the review names of an invoice: all that a cut row keeps of it (`cutMoney`). */
+export interface InvoiceBrief extends Pick<StoredInvoice, 'number' | 'provisionalNumber'> {
+  patient: Pick<StoredInvoice['patient'], 'displayName' | 'fileNumber'>;
+  totals: Pick<StoredInvoice['totals'], 'total'>;
+}
+
 /** What a billing command's outbox entry shows: the invoices and receipt the device worked out. */
 export interface BillingView {
   invoices: StoredInvoice[];

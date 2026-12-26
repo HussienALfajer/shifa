@@ -26,6 +26,7 @@ import { cashUnits, wireMinor } from '../pay/amounts.ts';
 import { useBillingPrint } from '../print/use-print.tsx';
 import { RefundDialog } from '../refund/refund-dialog.tsx';
 import { type BillingText, useBillingText } from '../text.ts';
+import { shownPatient } from './pending.tsx';
 
 type Key = Parameters<BillingText>[0];
 
@@ -55,8 +56,7 @@ const FINAL: Record<BillingRow['what'], Key> = {
   refund: 'syncFinalRefund',
 };
 
-const nameOf = (text: BillingText, row: BillingRow) =>
-  row.invoice?.patient.displayName ?? text('syncPatientUnknown');
+const nameOf = (text: BillingText, row: BillingRow) => shownPatient(text, row.stored);
 
 export function BillingAfterSync({
   rows,
@@ -106,7 +106,7 @@ export function BillingAfterSync({
     [text(WHAT[row.what], { number: row.provisional ?? '' }), nameOf(text, row)].join(' · ');
 
   const finalItem = (row: Extract<BillingRow, { kind: 'final' }>): RecordListItem => {
-    const inv = row.invoice;
+    const inv = row.stored.view.billing?.invoices[0] ?? null;
     const receipt = row.stored.view.billing?.receipt ?? null;
     const paidIn = receipt?.lines.filter((l) => l.direction === 'in') ?? [];
     const detail =

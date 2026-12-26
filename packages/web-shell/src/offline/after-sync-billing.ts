@@ -12,6 +12,7 @@
 // * `info`: a rate entered during the outage (`rate_superseded`, gap 39), a service stopped.
 // A billing rejection stays with A-05's refused rows (`after-sync.ts`).
 import type { Schemas } from '@shifa/api-client-ts';
+import type { InvoiceBrief } from './billing-store.ts';
 import type { OfflineCommand, StoredResult } from './store.ts';
 
 export const BILLING_COMMANDS: ReadonlySet<OfflineCommand['type']> = new Set([
@@ -34,7 +35,7 @@ interface Base {
   /** The number the device minted. */
   provisional: number | null;
   /** The invoice the device showed with the change (its patient, its number). */
-  invoice: Schemas['Invoice'] | null;
+  invoice: InvoiceBrief | null;
   /** The server's invoice and receipt, for the reprint and the credit refund. */
   invoiceId: string | null;
   receiptId: string | null;
@@ -69,7 +70,7 @@ function invoiceNamed(command: OfflineCommand): string | null {
 
 function rowsOf(s: StoredResult): BillingRow[] {
   const r = s.result;
-  const shown = s.view.billing?.invoices[0] ?? null;
+  const shown = shownInvoice(s);
   const base = (kind: BillingReviewKind): Base => ({
     key: `${s.commandId}:${kind}`,
     kind,
@@ -126,6 +127,40 @@ export const unsettledMoney = (s: StoredResult): boolean =>
       (row) => row.kind === 'billing_conflict' && !(s.reviewed ?? []).includes(row.kind),
     ));
 
+/**
+ * What is kept of refused money once its day or its member's session is over: the patient's name and
+ * file number, the numbers and the amounts, never the invoice, the receipt or the command's text
+ * (security review S6). The rates it saw go too: they were news for that day only.
+ */
+export function cutMoney(s: StoredResult): StoredResult {
+  const shown = shownInvoice(s);
+  const { invoiceRefs, invoiceRef, receiptRef, provisionalNumber, tenders, refundLines } =
+    s.command.payload;
+  const payload = {
+    ...(invoiceRefs ? { invoiceRefs } : {}),
+    ...(invoiceRef ? { invoiceRef } : {}),
+    ...(receiptRef ? { receiptRef } : {}),
+    ...(provisionalNumber === undefined ? {} : { provisionalNumber }),
+    ...(tenders ? { tenders } : {}),
+    ...(refundLines ? { refundLines } : {}),
+  };
+  const brief = shown && {
+    number: shown.number,
+    provisionalNumber: shown.provisionalNumber,
+    patient: { displayName: shown.patient.displayName, fileNumber: shown.patient.fileNumber },
+    totals: { total: shown.totals.total },
+  };
+  return {
+    ...s,
+    command: { ...s.command, payload },
+    view: { number: s.view.number, ...(brief ? { brief } : {}) },
+  };
+}
+
+/** The invoice the device showed with the change, whole on its day or what a cut row kept. */
+export const shownInvoice = (s: Pick<StoredResult, 'view'>): InvoiceBrief | null =>
+  s.view.billing?.invoices[0] ?? s.view.brief ?? null;
+
 /** A command priced with a rate the branch no longer holds as current. */
 function sawOlder(s: StoredResult, current: ReadonlySet<string> | null): boolean {
   if (current === null) return false;
@@ -168,7 +203,7 @@ export function billingRows(
     stored: first,
     what: whatOf(first.command.type),
     provisional: Number(first.view.number) || null,
-    invoice: first.view.billing?.invoices[0] ?? null,
+    invoice: shownInvoice(first),
     invoiceId: first.result.created?.invoiceId ?? invoiceNamed(first.command),
     receiptId: first.result.created?.receiptId ?? null,
     others: newer.slice(1).map((s) => s.commandId),

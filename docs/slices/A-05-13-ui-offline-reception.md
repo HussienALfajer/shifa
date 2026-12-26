@@ -56,7 +56,7 @@ Estimated hand-written lines: ~3,150 (part 1 ~1,600: device ~150, device require
 - **A lost online answer becomes an offline command with the same id**: A-05-09's `replayed` makes it safe whichever way the first request went.
 - **The offline order is the device's guess**: the card's answer carries no raw order inputs (anchors, placed-after), so the device places by a small rule and the server's order replaces it at sync; remaps and conflicts say what changed. Sharing the server's `orderQueue()` would need those inputs in the snapshot (a contract change) for little gain.
 - **One database per clinic × branch × member**: a shared reception PC never shows one member's outbox to another, and a branch switch never mixes days.
-- **No extra encryption of IndexedDB**: a key held by the same browser profile protects nothing the profile does not already; the protection is the short lifetime (today, deleted at sign-out and on the next day) and the browser profile's own OS account. Told to the owner.
+- **No extra encryption of IndexedDB**: a key held by the same browser profile protects nothing the profile does not already; the protection is the short lifetime (today, deleted at sign-out and on the next day) and the browser profile's own OS account. Told to the owner. Since the audit of 2026-12-26 two things outlive the day: unsent changes, and money the server refused, which waits up to 7 days for review as a cut row (name, file number, numbers, amounts), never the invoice.
 - **Code in the shell, not the app**: the board is in `@shifa/web-shell`; the spike's code is not imported.
 
 ## Owner's answers (2026-12-04)

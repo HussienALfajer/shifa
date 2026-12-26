@@ -54,7 +54,7 @@ Estimated hand-written lines: ~2,750 (part 1 ~1,250: `created` with its tests ~1
 - **The reprint after a remap is the API's** (`copy: true`, «نسخة» with the time): the server's number, the same token as the online ticket; never built on the device once synced.
 - **«بعد المزامنة» lives on «العمل دون اتصال»**, not a new route: the drawing's states are sections of one page, and the banner already links there.
 - **A sign-out the person did not choose keeps pending commands**, as A-05-13 built for a 401: only a sign-out the person confirmed deletes unsent changes.
-- **The results stay on the device until reviewed or the next branch day** (since the audit of 2026-12-26, SCH-01: results that landed on the new day stay, and refused money stays until reviewed, for at most `keepDays`): the spec's data rule (today only) wins over an unreviewed row; the server's audit row of the batch keeps the counts.
+- **The results stay on the device until reviewed or the next branch day** (since the audit of 2026-12-26, SCH-01: results that landed on the new day stay, and refused money stays until reviewed, for at most `keepDays`, cut to a name, a file number, numbers and amounts once its day or its member's session is over): the spec's data rule (today only) wins over an unreviewed row; the server's audit row of the batch keeps the counts.
 - **`callId` stays in the backlog**: a collision needs the same number called twice in one millisecond; adding it changes `QueueCard` for no visible gain now.
 
 ## Owner's answers (2026-12-06)

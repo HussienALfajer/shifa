@@ -18,9 +18,9 @@ What we protect, from whom, and what we do not defend against. Reviewers read it
 |---|---|---|
 | Curious member of staff | Opens charts or reports outside their role | Permission matrix on the server, "my patients only", read audit the owner sees |
 | Somebody with a staff member's password (reused or phished) | Signs in from anywhere and reads what that role may read | Lock after failed attempts, session list, ended sessions; a second factor is required of owners and the super admin only |
-| Dishonest cashier | Hides a shortage, voids after taking cash | Blind count, approval of differences, voids with a reason, no DELETE privilege |
+| Dishonest cashier | Hides a shortage, voids after taking cash, dates cash to another drawer through the offline sync | Blind count, approval of differences and of every count with cash synced late, limits on the session, rate and age an offline command may name, voids with a reason, no DELETE privilege |
 | Another clinic's member, owner included | Reads or changes rows by id | FORCE RLS, `withTenant()`, isolation suite |
-| Somebody at a shared or stolen clinic computer or tablet | Uses the open session, copies the browser profile | Idle limit, MFA for owners, device list, offline rows under a key held in memory only (ADR-0057) |
+| Somebody at a shared or stolen clinic computer or tablet | Uses the open session, copies the browser profile | Idle limit, MFA for owners, device list, unsent clinical text under a key held in memory only (ADR-0057). Reception's offline day is not encrypted: it is deleted at sign-out and on the next day, except unsent changes and money the server refused (name, file number and amounts, 7 days at most) |
 | Holder of a stolen patient phone | Opens the family's files | App lock, encrypted store, ending the device's session |
 | New owner of a recycled phone number | Signs in as the earlier owner, receives their messages | Recovery phrase (ADR-0061), links ended by the clinic, consent per link |
 | Relative who shares a phone | Reads an adult's file | The adult's own agreement (OD-277) |

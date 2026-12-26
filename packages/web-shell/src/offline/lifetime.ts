@@ -1,7 +1,7 @@
 // The lifetime of the device's stores (slice A-05-13; split from `store.ts` in A-05-16; spec A-05
 // "Data and privacy": today and this branch only, deleted at sign-out). A store with pending
-// commands is kept, trimmed to its outbox, until its member signs in again and sends them; a
-// sign-out the person confirmed with «الخروج وحذفها» deletes it whatever it holds (A-05-16). The
+// commands, or cash the server refused and nobody reviewed, is kept, trimmed to them, until its
+// member signs in again (the refused cash a week at most); a sign-out the person confirmed with «الخروج وحذفها» deletes it whatever it holds (A-05-16). The
 // sign-out warning counts the rows of «بعد المزامنة» not yet reviewed (OD-185).
 import { deleteDB, openDB } from 'idb';
 import {
@@ -17,15 +17,18 @@ import {
 } from './store.ts';
 
 /**
- * At sign-out: the store is deleted unless commands are pending; a kept one is trimmed to its
- * outbox. With `discard` it is deleted whatever it holds.
+ * At sign-out: the store is deleted unless commands are pending or refused money waits for review;
+ * a kept one is trimmed to them. With `discard` it is deleted whatever it holds.
  */
-export async function closeForSignOut(key: StoreKey, discard = false): Promise<'deleted' | 'kept'> {
+export async function closeForSignOut(
+  key: StoreKey,
+  discard = false,
+  at = Date.now(),
+): Promise<'deleted' | 'kept'> {
   const db = await openStore(key);
-  const pending = discard ? 0 : await outboxCount(db);
-  if (pending > 0) await trimToOutbox(db);
+  const waits = !discard && (await trimToOutbox(db, at));
   db.close();
-  if (pending > 0) return 'kept';
+  if (waits) return 'kept';
   await deleteStore(key);
   return 'deleted';
 }
@@ -140,23 +143,22 @@ export async function closeStoresOf(
 }
 
 /**
- * The stores of another person, clinic or branch on this browser: deleted when their outbox is
- * empty; one with pending commands is trimmed to its outbox and waits for its own member to sign
- * in and send them.
+ * The stores of another person, clinic or branch on this browser: deleted when nothing waits in
+ * them; one with pending commands or refused money is trimmed to them and waits for its own member
+ * to sign in, send and review them (nobody else on this browser is shown them).
  */
-export async function dropOtherStores(current: StoreKey): Promise<void> {
+export async function dropOtherStores(current: StoreKey, at = Date.now()): Promise<void> {
   if (typeof indexedDB.databases !== 'function') return;
   const mine = storeName(current);
   for (const { name } of await indexedDB.databases()) {
     if (!name?.startsWith(STORE_PREFIX) || name === mine) continue;
     const db = (await openDB(name)) as unknown as OfflineDb;
-    let empty: boolean;
+    let waits: boolean;
     try {
-      empty = !db.objectStoreNames.contains('outbox') || (await db.count('outbox')) === 0;
-      if (!empty) await trimToOutbox(db);
+      waits = await trimToOutbox(db, at);
     } finally {
       db.close();
     }
-    if (empty) await deleteDB(name);
+    if (!waits) await deleteDB(name);
   }
 }
