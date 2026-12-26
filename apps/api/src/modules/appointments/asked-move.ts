@@ -7,6 +7,7 @@ import { NO_PERSON } from '../../access/index.ts';
 import { signal } from '../realtime/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
 import { applyChange, cancelColumns, type Writer } from './lifecycle-store.ts';
+import { takeTurns } from './placement.ts';
 
 /** The move that waits for `originalId`, held until the transaction ends. */
 export async function lockAskedMove(
@@ -19,6 +20,22 @@ export async function lockAskedMove(
     .where(and(eq(appointment.moveOfId, originalId), eq(appointment.status, 'booked')))
     .for('update');
   return row;
+}
+
+/**
+ * Before a member's change ends the move that waits for `originalId`: the turn of its time, and of
+ * the doctor the appointment goes to, so no booking waits for this change while this one waits for
+ * its turn.
+ */
+export async function turnToEndMove(
+  tx: Tx,
+  tenantId: string,
+  { originalId, toDoctor }: { originalId: string; toDoctor: string | undefined },
+): Promise<void> {
+  const asked = await lockAskedMove(tx, originalId);
+  if (!asked) return;
+  const doctors = [asked.memberId, ...(toDoctor === undefined ? [] : [toDoctor])];
+  await takeTurns(tx, tenantId, { doctors, rooms: [asked.roomId] });
 }
 
 /** Ends the move that waits for `originalId`, which the caller holds. The asked row, or null. */

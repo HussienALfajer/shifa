@@ -88,7 +88,7 @@ describe('a migration', () => {
       const cause = (error as { cause?: unknown }).cause ?? error;
       expect(cause).toMatchObject({ code: '55P03' });
     });
-  }, 20_000);
+  });
 });
 
 describe('a database that stops answering', () => {

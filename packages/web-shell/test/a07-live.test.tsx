@@ -188,7 +188,7 @@ describe('an open visit is read again', () => {
     expect(reads).toBe(0);
     await wait(5000);
     expect(reads).toBe(1);
-  }, 10_000);
+  });
 
   it('signed: only at a version that is not on the screen', async () => {
     await mount(signedVisit());

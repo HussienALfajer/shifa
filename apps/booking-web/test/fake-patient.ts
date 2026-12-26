@@ -263,6 +263,9 @@ const ROUTES: Record<string, Route> = {
   },
   'POST /patient/sign-in': (world) => {
     world.proofs += 1;
+    // As the server does: a message refused or too late before says nothing of the new one.
+    // `verified` was set for this one: it arrives at once.
+    if (world.signIn.state !== 'verified') world.signIn.state = 'waiting';
     const proof: PhoneProof = {
       id: uuid(world.proofs),
       code: '482915',

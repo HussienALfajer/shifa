@@ -52,7 +52,9 @@ describe('ci.yml verify jobs', () => {
       const shard = Array.from({ length: shards }, (_, i) => i + 1);
       assert.deepEqual(job.strategy, { 'fail-fast': false, matrix: { shard } }, id);
       const step = stepNamed(id, `verify full --part ${id}`);
-      assert.deepEqual(step.env, { PART: `${id}-\${{ matrix.shard }}` }, id);
+      // The journeys' pictures (ci-e2e-job.test.mjs) are the one thing more that a part is told.
+      const more = id === 'e2e' ? { E2E_SHOTS: '${{ runner.temp }}/screens' } : {};
+      assert.deepEqual(step.env, { PART: `${id}-\${{ matrix.shard }}`, ...more }, id);
       assert.equal(job.name, `verify ${id} (\${{ matrix.shard }}/${shards})`);
       assert.deepEqual(job.permissions, { contents: 'read' }, id);
       seen.push(...shard.map((n) => `${id}-${n}`));
@@ -290,6 +292,13 @@ describe('ci.yml caches (OD-30)', () => {
     }
     assert.equal(ci.jobs.android.env.SHIFA_ANDROID_DEBUG_SIGNED, '1');
     assert.match(stepNamed('android', 'Build the APKs').run, /--split-per-abi/);
+    // The one thing tried twice is the download from Maven (429), before the build and apart from it.
+    const names = ci.jobs.android.steps.map((s) => s.name);
+    assert.equal(names.indexOf('Build the APKs') - names.indexOf('Fetch the Android libraries'), 1);
+    const fetch = stepNamed('android', 'Fetch the Android libraries').run;
+    assert.deepEqual(fetch.match(/:app:\w+/g), [':app:checkReleaseAarMetadata']);
+    const again = runs(ci.jobs.android).filter((r) => /\bsleep 60\b/.test(r));
+    assert.deepEqual(again, [fetch]);
     assert.ok(!/secrets\./.test(JSON.stringify(ci.jobs.android)), 'no signing key in CI');
   });
 

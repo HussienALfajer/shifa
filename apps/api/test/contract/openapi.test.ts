@@ -94,7 +94,7 @@ beforeAll(async () => {
   production = await buildTestApp({ db: offlineDb() });
   doc = buildOpenApiDocument(probes.app);
   prod = buildOpenApiDocument(production.app);
-}, 60_000);
+});
 
 afterAll(async () => {
   await probes.app.close();
@@ -255,7 +255,6 @@ describe('OpenAPI document', () => {
     expect(sensitive.responses['403']).toBeDefined();
   });
 
-  // Builds a second app and its whole document: past 5 s on a busy CI runner as routes grow.
   it('serialises byte-stably with sorted keys and a trailing newline', async () => {
     const again = await buildTestApp({ db: offlineDb() });
     try {
@@ -268,7 +267,7 @@ describe('OpenAPI document', () => {
     } finally {
       await again.app.close();
     }
-  }, 30_000);
+  });
 
   it('the production document lists only production routes', () => {
     expect(Object.keys(prod.paths).sort()).toEqual(

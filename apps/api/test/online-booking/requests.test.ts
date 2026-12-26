@@ -13,6 +13,9 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RequestSweep } from '../../src/modules/online-booking/request-sweep.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
+import { atOnce, deadlocks } from '../appointments/at-once.ts';
+import { reschedule } from '../appointments/lifecycle-support.ts';
+import { book, bookingBody, chartId } from '../appointments/support.ts';
 import { db, get, online, post } from '../public-page/support.ts';
 import { arriveOf, command, moveTo, slotAt } from '../queue/support.ts';
 import {
@@ -41,6 +44,8 @@ import {
 let w: OnlineWorld;
 beforeAll(async () => {
   w = await onlineWorld(1107, { approval: true });
+  // The tests sweep themselves and count: the app's own run, every 30 s, would end some before.
+  await w.app.app.get(RequestSweep).beforeApplicationShutdown();
 });
 afterAll(async () => {
   await w.app.app.close();
@@ -234,6 +239,45 @@ describe('a move that waits (criteria 37, 38)', () => {
     });
     await held(w, w.browser(), slot('10:00', day(2)));
   });
+
+  it.each([
+    ['accepted', 6],
+    ['moved there by reception', 7],
+  ] as const)(
+    'its time, wanted by a booking at that instant, is the appointment’s: %s',
+    async (how, ahead) => {
+      const { membershipId: doctorId } = w.dentist;
+      const where = { doctorId, branchId: w.clinic.branchId, typeId: w.typeId };
+      const other = await chartId(w.world, w.clinic);
+      const before = await deadlocks();
+      for (const [from, to] of [
+        ['09:00', '11:00'],
+        ['09:30', '11:30'],
+        ['10:00', '12:00'],
+      ] as const) {
+        const start = at(day(ahead), to);
+        const p = await w.patient();
+        const first = await accepted(p, from, day(ahead));
+        const { id } = await asked(p, first, start);
+        const request = await requestOf(id);
+        const { updatedAt } = await mineOf(p, first.id);
+        const input = { ...where, start, expectedUpdatedAt: updatedAt };
+        const answers = await atOnce(2, () =>
+          Promise.all([
+            how === 'accepted'
+              ? answerOf(w, request, 'accept')
+              : reschedule(w.app, w.desk.cookie, first.id, input),
+            book(w.app, w.desk.cookie, bookingBody({ patientId: other, ...where, start })),
+          ]),
+        );
+        expect(answers.map((r) => r.statusCode)).toEqual([200, 409]);
+        expect(answers.slice(1).map(said)).toEqual([[409, 'slot_taken']]);
+        expect((await mineOf(p, first.id)).startsAt).toBe(start);
+      }
+      // Neither waited for the other until the database ended one of them.
+      expect((await deadlocks()) - before).toBe(0);
+    },
+  );
 
   it('declined, the appointment stays as it was and says why', async () => {
     const p = await w.patient();
