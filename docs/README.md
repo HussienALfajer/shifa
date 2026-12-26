@@ -27,6 +27,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | The patient app's release: the owner's key, the build, the store listing, what Play asks | [process/patient-app-release.md](process/patient-app-release.md) |
 | The map of the public page: its file, how it is made and renewed | [process/map-tiles.md](process/map-tiles.md) |
 | Load and failure rehearsal, kill switches | [process/failure-rehearsal.md](process/failure-rehearsal.md) |
+| CI: what runs when, what to do on red, the nightly run and its issue | [process/ci.md](process/ci.md) |
 | UI browser checks: component tests, Storybook with axe, screenshots (`pnpm ui:screenshots`); the design-system sync (`pnpm design-system:build`) | [process/ui-screenshots.md](process/ui-screenshots.md) |
 | System shape and technology | [architecture/overview.md](architecture/overview.md) |
 | What must stay true whatever fails | [architecture/invariants.md](architecture/invariants.md) |

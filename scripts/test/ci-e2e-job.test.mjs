@@ -43,7 +43,11 @@ describe('ci.yml verify e2e', () => {
       /actions\/upload-artifact@[0-9a-f]{40}/.test(s.uses ?? ''),
     );
     assert.equal(upload?.if, 'failure()');
-    assert.equal(upload.with.name, 'e2e-traces-${{ matrix.shard }}');
+    // The suffix is the nightly run's repeat; a pull request and a push have none (ADR-0068).
+    assert.equal(
+      upload.with.name,
+      "e2e-traces-${{ matrix.shard }}${{ inputs.repeat && format('-{0}', inputs.repeat) || '' }}",
+    );
     assert.equal(upload.with.path, 'e2e/test-results/');
     assert.equal(upload.with['retention-days'], 7);
   });

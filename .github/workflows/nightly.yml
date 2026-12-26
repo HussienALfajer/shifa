@@ -1,0 +1,65 @@
+# The whole of CI on main, three times each night, so that unstable tests and slow answers show up
+# here and not in somebody's pull request (ADR-0068). It calls ci.yml, so the jobs exist once.
+# Skipped when main has not changed since the last green night. main-health.yml reads the result and
+# keeps one issue about it. How to read it: docs/process/ci.md.
+# Third-party actions are pinned to full commit SHAs (tag in the trailing comment).
+name: Nightly
+
+on:
+  schedule:
+    # 22:37 UTC is 01:37 in Aleppo: the clinic's day is already the next one while the UTC date is not,
+    # which pull requests, tested in the daytime, do not meet.
+    - cron: "37 22 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  needed:
+    name: nightly needed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # the checkout
+      actions: read # the last nightly run
+    outputs:
+      run: ${{ steps.needed.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Has main changed since the last green night?
+        id: needed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci.mjs nightly
+
+  repeat:
+    name: repeat ${{ matrix.repeat }}
+    needs: needed
+    # Only a clear "false" skips the night; a failed answer runs it.
+    if: ${{ !cancelled() && needs.needed.outputs.run != 'false' }}
+    # The most any job of ci.yml asks for (its `proof`, which a nightly run skips); each job there
+    # still gets only what it names itself.
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      # One after another: three at once would take the runners of every open pull request, and the
+      # repeats share ci.yml's concurrency group.
+      max-parallel: 1
+      matrix:
+        repeat: [1, 2, 3]
+    uses: ./.github/workflows/ci.yml
+    with:
+      repeat: ${{ matrix.repeat }}

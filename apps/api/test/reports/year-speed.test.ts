@@ -5,7 +5,8 @@
 // day; one invoice in twenty stays partly owed. The first run of each report warms the caches; the
 // time asserted is the better of two. The revenue report is near the target on the build machine and
 // above it on a slow runner; it is measured again on the clinic's server before the pilot
-// (docs/backlog.md): here it only has to stay clear of the database's 8 s limit.
+// (docs/backlog.md): here it only has to stay clear of the database's 8 s limit. The pull-request
+// gate asks every report too, but only the nightly run holds them to the times (ADR-0068).
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { type SQL, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -21,6 +22,7 @@ import { addBundle, applied, bundle, partsWith } from '../clinical/bundles-suppo
 import { openOf as openVisit, visited } from '../clinical/support.ts';
 import { at, DAY, slotAt } from '../queue/support.ts';
 import { post, put } from '../scheduling/support.ts';
+import { SPEED_LIMITS } from '../speed-limits.ts';
 import { type Asked, figures, homeOf, reportOf, rewritten, rowsOf } from './reports-support.ts';
 
 const VISITS = 45_000;
@@ -268,7 +270,7 @@ describe('a year of 45,000 visits', () => {
     expect(reconciliation).toMatchObject({ ok: true });
   }, 60_000);
 
-  it('answers each report within 2 s', async () => {
+  it(`answers each report${SPEED_LIMITS ? ' within 2 s' : ''}`, async () => {
     const took: [string, number][] = [];
     const time = async (name: string, run: () => Promise<unknown>) =>
       took.push([name, await best(name, run)]);
@@ -300,6 +302,7 @@ describe('a year of 45,000 visits', () => {
     // The rows of revenue and the home's card of it read the same events.
     const limitOf = (name: string) =>
       name.includes('revenue') || name === 'the home' ? REVENUE_LIMIT_MS : LIMIT_MS;
-    expect(took.filter(([name, ms]) => ms >= limitOf(name))).toEqual([]);
+    expect(took).toHaveLength(14);
+    if (SPEED_LIMITS) expect(took.filter(([name, ms]) => ms >= limitOf(name))).toEqual([]);
   }, 180_000);
 });

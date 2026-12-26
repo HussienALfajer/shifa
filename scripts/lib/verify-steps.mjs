@@ -38,9 +38,8 @@
  *   web-shell-i — the same for `@shifa/web-shell`;
  *   dart        — pub-get, drift and Turborepo typecheck/lint/test of the pub workspace packages;
  *   build       — build, the API boot check and the public site's image (Docker);
- *   ui          — the browser checks of packages/ui: component tests, the Storybook test run
- *                 (axe), the Storybook build and the screenshot comparison in the pinned image
- *                 (Docker);
+ *   ui          — packages/ui in a browser: component tests and the Storybook test run (axe);
+ *   ui-shots    — its Storybook build and the screenshot comparison in the pinned image (Docker);
  *   e2e-i       — the build again (its own job), then one shard of the Playwright journeys against
  *                 the built API, a harness database and the built apps (slice A-01-06; Docker and
  *                 Chromium).
@@ -48,8 +47,11 @@
  * of shards (scripts/test/ci-verify-jobs.test.mjs compares them).
  */
 
-/** OD-195: `@shifa/api`'s suite kept `verify node packages` at 14–23 minutes. */
-export const API_SHARDS = 3;
+/**
+ * OD-195: `@shifa/api`'s suite kept `verify node packages` at 14–23 minutes. Five since ADR-0068: the
+ * slowest of three took up to 14.5. apps/api/vitest.sequencer.ts evens the shards out.
+ */
+export const API_SHARDS = 5;
 
 /** ADR-0066: then `@shifa/web-shell`'s suite (2,950 tests) kept it at 15–19 minutes. */
 export const WEB_SHELL_SHARDS = 2;
@@ -80,12 +82,20 @@ export const PARTS = Object.freeze([
   'dart',
   'build',
   'ui',
+  'ui-shots',
   ...VITEST_SPLITS.flatMap((split) => split.parts),
   ...E2E_PARTS,
 ]);
 
-/** The steps of the `ui` part, in order (full mode only; fast mode runs no browser). */
-const UI_STEPS = ['ui-browser', 'ui-storybook', 'ui-storybook-build', 'ui-screenshots'];
+/**
+ * The steps of the two ui parts, in order (full mode only; fast mode runs no browser). Apart since
+ * ADR-0068: the screenshots alone took 434 of 628 seconds.
+ * @type {Record<string, string[]>}
+ */
+const UI_PARTS = {
+  ui: ['ui-browser', 'ui-storybook'],
+  'ui-shots': ['ui-storybook-build', 'ui-screenshots'],
+};
 
 /**
  * @param {'fast' | 'full' | 'docs'} mode
@@ -110,7 +120,7 @@ export function verifySteps(mode, { affected = [], part, dartPackages = [], e2e 
     const shard = `--shard=${E2E_PARTS.indexOf(part) + 1}/${E2E_SHARDS}`;
     return [byName.build, { ...byName.e2e, args: [...byName.e2e.args, shard] }];
   }
-  if (part === 'ui') return UI_STEPS.map((name) => byName[name]);
+  if (part in UI_PARTS) return UI_PARTS[part].map((name) => byName[name]);
   if (part === 'node') {
     // No pub-get here: no task outside the pub workspace runs Dart. The split packages have parts
     // of their own.
