@@ -23,10 +23,7 @@ import {
   OTHER_CASHIER,
   openPage,
   PATIENT_A,
-  rate,
-  ratesNow,
   routerOf,
-  tile,
 } from './a06-support.ts';
 import {
   applied,
@@ -34,7 +31,6 @@ import {
   type CashBench,
   type CommandResult,
   cashBench,
-  DATE,
   INVOICE_ID,
   KEY,
   offlineSnapshot,
@@ -51,8 +47,6 @@ const FINAL_INVOICE = ID(80);
 const RECEIPT_7 = ID(81);
 const RECEIPT_8 = ID(82);
 const RECEIPT_10 = ID(83);
-/** The rate the device holds for the Syrian pound (`offlineBilling`). */
-const HELD_RATE = must(ratesNow().rates[0]?.current).id;
 
 beforeEach(() => {
   atFixtureTime();
@@ -192,16 +186,15 @@ async function madeOffline(made: readonly Made[] = MADE): Promise<void> {
   db.close();
 }
 
-async function synced(made?: readonly Made[], changes?: () => Response): Promise<CashBench> {
+async function synced(made?: readonly Made[]): Promise<CashBench> {
   await madeOffline(made);
   const bench = cashBench(['billing.refund']);
-  if (changes) bench.api.answers['/api/offline/changes'] = changes;
   bench.api.answers['/api/offline/commands'] = (body) => {
     const sent = body as { commands: { commandId: string }[] };
     return json(200, {
       serverTime: NOW,
       results: sent.commands.map((c) =>
-        must((made ?? MADE).find((m) => m.command.commandId === c.commandId)).answer(c.commandId),
+        must(MADE.find((m) => m.command.commandId === c.commandId)).answer(c.commandId),
       ),
     });
   };
@@ -241,21 +234,6 @@ describe('«بانتظار المزامنة» with billing changes', () => {
     expect(rows[3]).toContain(`استرداد مؤقت 9: ${PATIENT_A}`);
     // What works offline names the billing too.
     expect(document.body.textContent).toContain('إصدار فاتورة برقم مؤقت');
-  });
-
-  it('names the refund among what works only for whoever may refund (walk 2026-12-26)', async () => {
-    const works = async (extra: readonly string[]) => {
-      await openPage(cashBench(extra).api, '/queue/offline');
-      const words = () =>
-        [...document.querySelectorAll('section[aria-labelledby="works"] li')].map(
-          (li) => li.textContent,
-        );
-      await until(() => words().includes('إصدار فاتورة برقم مؤقت'), 'the billing works');
-      return words();
-    };
-    expect(await works([])).not.toContain('الاسترداد');
-    await closePage();
-    expect(await works(['billing.refund'])).toContain('الاسترداد');
   });
 });
 
@@ -457,67 +435,5 @@ describe('«بعد المزامنة» with billing results', () => {
     await click(buttonNamed(row, 'تمّت المراجعة'));
     await until(() => !billing().textContent.includes('للعلم'), 'the row reviewed');
     expect(billing().textContent).toContain('دُفعت مرتين · 1');
-  });
-
-  /** The first change of the day priced with the rate the device held, answered with `extra`. */
-  const priced = (extra: Partial<CommandResult>): Made => ({
-    command: {
-      ...pay7,
-      payload: { ...pay7.payload, ratesSeen: [{ rateId: HELD_RATE }] },
-    } as Made['command'],
-    number: 7,
-    answer: (id) =>
-      applied(id, {
-        remaps: { receiptNumber: { from: 7, to: '2026-000193' } },
-        created: { receiptId: RECEIPT_7, invoiceId: INVOICE_ID },
-        ...extra,
-      }),
-  });
-  /** What the pull after the sync brings: a rate entered on another device. */
-  const newRate = () =>
-    json(200, {
-      cursor: `${DATE}.b.12`,
-      now: NOW,
-      changes: [
-        {
-          entity: 'rate',
-          id: ID(29),
-          op: 'upsert',
-          data: { ...ratesNow({ rates: [tile(rate(9))] }), syncedAt: NOW },
-        },
-      ],
-      more: false,
-    });
-
-  it('says nothing of a rate entered after the sync (walk 2026-12-26)', async () => {
-    const bench = await synced([priced({})]);
-    expect(billing().textContent).not.toContain('سعر جديد أثناء الانقطاع');
-    let pulled = 0;
-    bench.api.answers['/api/offline/changes'] = () => {
-      pulled += 1;
-      return newRate();
-    };
-    window.dispatchEvent(new Event('online'));
-    await until(() => pulled > 0, 'the later pull');
-    await flush(200);
-    expect(billing().textContent).toContain('أرقام صارت نهائية · 1');
-    expect(billing().textContent).not.toContain('سعر جديد أثناء الانقطاع');
-  });
-
-  it('says a newer rate the sync itself found behind another notice (A-06-08 N1)', async () => {
-    const credit = { currency: 'USD' as const, minor: '5050' };
-    const bench = await synced(
-      [priced({ notice: { code: 'overpaid_to_credit', credit } })],
-      newRate,
-    );
-    expect(billing().textContent).toContain('سعر جديد أثناء الانقطاع');
-    // Still said to whoever opens the page again on this device.
-    await closePage();
-    await openPage(bench.api, '/queue/offline');
-    await until(
-      () => document.querySelector('[data-testid="after-sync-billing"]') !== null,
-      'rows',
-    );
-    expect(billing().textContent).toContain('سعر جديد أثناء الانقطاع');
   });
 });

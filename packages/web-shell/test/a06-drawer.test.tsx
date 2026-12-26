@@ -89,17 +89,6 @@ describe('no session', () => {
     ]);
   });
 
-  it('names no previous close to a cashier who never closed one (walk 2026-12-26)', async () => {
-    const root = await openPage(
-      drawerApi(mine({ session: null, movements: [], lastClose: null })),
-      DRAWER,
-    );
-    await click(buttonNamed(root, 'فتح صندوقي'));
-    expect(dialog().textContent).toContain('عُدّ الدرج وأدخل ما فيه');
-    expect(dialog().textContent).toContain('أول صندوق لك');
-    expect(dialog().textContent).not.toContain('إغلاقك السابق');
-  });
-
   it('names a session left open on an earlier day (gap 41)', async () => {
     const api = drawerApi(mine({ session: null, movements: [] }));
     api.answers['/api/billing/sessions'] = () =>

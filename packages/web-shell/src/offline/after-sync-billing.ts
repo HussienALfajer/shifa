@@ -180,9 +180,7 @@ export function billingRows(results: readonly StoredResult[]): BillingRow[] {
     ),
   );
   const newer = ordered.filter(
-    (s) =>
-      open(s, 'info') &&
-      (s.result.notice?.code === 'rate_superseded' || s.newerRate === true),
+    (s) => open(s, 'info') && (s.result.notice?.code === 'rate_superseded' || s.newerRate === true),
   );
   const first = newer[0];
   if (first === undefined) return rows;
