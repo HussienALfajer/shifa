@@ -82,19 +82,26 @@ const settled = (run, settles) =>
 /** A newer run took its place in the concurrency group before it started. */
 const replaced = (run) => run.conclusion === 'cancelled' && run.jobs.length === 0;
 
+const PAGE = 50;
+
 /**
- * The runs of one workflow that say they are on main, newest first, finished or not.
+ * The runs of one workflow that say they are on main, newest first, finished or not. `cut` is the
+ * oldest run of each event whose page was full: older ones exist and are not in the list, and
+ * `since` is the run from which the list has them all.
  * @param {import('./github-api.mjs').GithubApi} api @param {typeof SOURCES[number]} source
  */
 async function runsOf(api, source) {
-  const found = [];
+  const runs = [];
+  const cut = {};
   for (const event of source.events) {
-    const { workflow_runs: runs } = await api.get(
-      `/actions/workflows/${source.workflow}/runs?branch=main&event=${event}&per_page=50`,
+    const { workflow_runs: page } = await api.get(
+      `/actions/workflows/${source.workflow}/runs?branch=main&event=${event}&per_page=${PAGE}`,
     );
-    found.push(...runs.filter((run) => run.event === event && run.head_branch === 'main'));
+    if (page.length >= PAGE) cut[event] = Math.min(...page.map((run) => run.run_number));
+    runs.push(...page.filter((run) => run.event === event && run.head_branch === 'main'));
   }
-  return found.sort((a, b) => b.run_number - a.run_number);
+  runs.sort((a, b) => b.run_number - a.run_number);
+  return { runs, cut, since: Math.max(0, ...Object.values(cut)) };
 }
 
 /**
@@ -121,15 +128,17 @@ function onMain(api, head) {
 
 /**
  * What one workflow says of main: its open failures, and the runs being run again. GitHub takes such
- * a run off the finished ones, so its old failure is not seen, and it is no pass either.
- * @param {{ api: import('./github-api.mjs').GithubApi, source: typeof SOURCES[number], runs: any[],
- *   isMain: (sha: string) => Promise<boolean> }} input
+ * a run off the finished ones, so its old failure is not seen, and it is no pass either. `enough`:
+ * false when the list ended before it could answer, filled by runs that do not count.
+ * @param {{ api: import('./github-api.mjs').GithubApi, source: typeof SOURCES[number],
+ *   list: Awaited<ReturnType<typeof runsOf>>, isMain: (sha: string) => Promise<boolean> }} input
  */
-async function standing({ api, source, runs, isMain }) {
+async function standing({ api, source, list: { runs, since }, isMain }) {
   const finished = [];
   const again = [];
+  let enough = since === 0;
   for (const run of runs) {
-    if (finished.length === RUNS) break;
+    if (run.run_number < since) break; // runs between this one and the last may be missing
     const { id, html_url: url, head_sha: sha, conclusion } = run;
     const done = run.status === 'completed';
     if (!done && !(run.run_attempt > 1)) continue; // its first result is still to come
@@ -140,9 +149,13 @@ async function standing({ api, source, runs, isMain }) {
     }
     const jobs = await api.list(`/actions/runs/${id}/jobs?filter=latest`, 'jobs');
     finished.push({ id, url, sha, conclusion, jobs });
-    if (settled({ conclusion, jobs }, source.settles)) break; // nothing older counts
+    // Nothing older counts.
+    if (settled({ conclusion, jobs }, source.settles) || finished.length === RUNS) {
+      enough = true;
+      break;
+    }
   }
-  return { title: source.title, failures: openFailures(finished, source), again };
+  return { title: source.title, failures: openFailures(finished, source), again, enough };
 }
 
 /** The name of a job as text that can mean nothing else in Markdown. @param {string} name */
@@ -197,11 +210,21 @@ async function listsWith(api, { woken, tries, wait }) {
   for (let attempt = 1; ; attempt += 1) {
     const lists = [];
     for (const source of SOURCES) lists.push(await runsOf(api, source));
-    if (!woken || lists.flat().some(seen)) return lists;
-    // Nothing is written from a list that is known to be old.
-    if (attempt >= tries) throw new Error(`run ${woken.id} is not in the list; run this again`);
+    if (!woken || lists.some(({ runs }) => runs.some(seen))) return lists;
+    if (attempt >= tries) {
+      if (await tooOld(api, woken.id, lists)) return lists;
+      // Nothing is written from a list that is known to be old.
+      throw new Error(`run ${woken.id} is not in the list; run this again`);
+    }
     await wait();
   }
+}
+
+/** Whether a run is missing only because it is older than a full page: an old one, run again. */
+async function tooOld(api, id, lists) {
+  const run = await api.get(`/actions/runs/${id}`);
+  const i = SOURCES.findIndex(({ workflow }) => run.path === `.github/workflows/${workflow}`);
+  return run.run_number < lists[i]?.cut[run.event];
 }
 
 /**
@@ -218,9 +241,12 @@ export async function syncIssue(api, { head, woken, tries = 4, wait = fiveSecond
   const isMain = onMain(api, head);
   const groups = [];
   for (const [i, source] of SOURCES.entries()) {
-    groups.push(await standing({ api, source, runs: lists[i], isMain }));
+    groups.push(await standing({ api, source, list: lists[i], isMain }));
   }
   const red = groups.some((group) => group.failures.length > 0);
+  const unknown = groups.find((group) => !group.enough);
+  // A failure that was found is reported all the same; "green" needs the whole answer.
+  if (!red && unknown) throw new Error(`${unknown.title}: too few runs on main in a full list`);
   // Only a maintainer or this job can set the label, and only its own issues are touched.
   const open = (await api.list(`/issues?state=open&labels=${LABEL}`))
     .filter((issue) => !issue.pull_request && issue.user?.login === BOT)
@@ -282,7 +308,8 @@ async function ensureLabel(api) {
 export async function nightlyNeeded({ api, event, sha }) {
   if (event !== 'schedule') return true;
   try {
-    const last = (await runsOf(api, NIGHTLY)).find((run) => run.status === 'completed');
+    const { runs, since } = await runsOf(api, NIGHTLY);
+    const last = runs.find((run) => run.status === 'completed' && run.run_number >= since);
     return !(last?.conclusion === 'success' && last.head_sha === sha);
   } catch {
     return true;

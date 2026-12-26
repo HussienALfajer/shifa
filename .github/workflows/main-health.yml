@@ -17,16 +17,16 @@ permissions: {}
 
 concurrency:
   # One at a time, so two failures cannot open two issues. A waiting run may be replaced by a newer
-  # one: each reads the whole state again. A pull request of a fork whose branch is called main wakes
-  # this too, to do nothing: it gets a group of its own, or it could replace a waiting run that counts.
-  group: main-health${{ github.event.workflow_run.event == 'pull_request' && format('-{0}', github.run_id) || '' }}
+  # one: each reads the whole state again. Any other event (a pull request of a fork whose branch is
+  # called main) wakes this to do nothing: in a group of its own it cannot replace a waiting run.
+  group: main-health${{ !contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event) && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
   issue:
     name: main health issue
-    # A pull request from a fork may come from a branch called main.
-    if: github.event.workflow_run.event != 'pull_request'
+    # The events of SOURCES in scripts/lib/main-health.mjs, and no other.
+    if: contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

@@ -59,6 +59,13 @@ function github({ pushes = [], nights = [], issues = [], labels = [] } = {}) {
         const found = listed(file).filter((run) => run.event === event);
         return { workflow_runs: found.slice(0, Number(most)) };
       }
+      const one = /^\/actions\/runs\/(\d+)$/.exec(path);
+      if (one) {
+        const file = one[1].startsWith('1') ? 'ci.yml' : 'nightly.yml';
+        const run = listed(file).find((r) => String(r.id) === one[1]);
+        if (run) return { ...run, path: `.github/workflows/${file}` };
+        throw Object.assign(new Error('404'), { status: 404 });
+      }
       const compared = /^\/compare\/(\w+)\.\.\.(\w+)\?per_page=1&page=2$/.exec(path);
       if (compared) {
         assert.equal(compared[2], SHA);
@@ -348,8 +355,12 @@ describe('the issue about main', () => {
     const l = late(2);
     assert.match(await syncIssue(l.g.api, { woken, wait: l.wait }), /opened #1/);
     assert.equal(l.waited(), 2);
+    // Asked for by its number GitHub knows it, and it is new: the list is behind.
     const never = late(0);
-    await assert.rejects(syncIssue(never.g.api, { woken, wait: never.wait }), /1002 is not in/);
+    const known = { path: '.github/workflows/ci.yml', event: 'push', run_number: 2 };
+    const get = async (path) => (path === '/actions/runs/1002' ? known : never.g.api.get(path));
+    const api = { ...never.g.api, get };
+    await assert.rejects(syncIssue(api, { woken, wait: never.wait }), /1002 is not in/);
     assert.deepEqual([never.waited(), never.g.sent], [3, []]);
     // Listed, but still as it was before the end that woke this.
     for (const stale of [
@@ -370,6 +381,46 @@ describe('the issue about main', () => {
       ],
     });
     assert.equal(await syncIssue(g.api, { woken }), 'main is green');
+  });
+
+  it('goes on without the run that woke it when that one is older than a full page', async () => {
+    const old = { id: 1002, attempt: 2 };
+    const pushes = [RED, [...RED, { run_attempt: 2 }], ...Array(50).fill(['success', GREEN])];
+    assert.equal(await syncIssue(github({ pushes }).api, { woken: old }), 'main is green');
+    // The same run is not excused by a page with room for it, nor by the page of another workflow.
+    const night = { id: 2002, attempt: 2 };
+    const nights = [
+      ['success', {}],
+      ['success', {}],
+    ];
+    await assert.rejects(syncIssue(github({ pushes, nights }).api, { woken: night }), /not in the/);
+    // One that GitHub does not know.
+    await assert.rejects(
+      syncIssue(github({ pushes }).api, { woken: { id: 1999, attempt: 1 } }),
+      /404/,
+    );
+  });
+
+  it('does not call main green when runs that do not count fill the list', async () => {
+    const tag = ['success', GREEN, { head_sha: ELSEWHERE }];
+    const issue = () => ({ number: 7, state: 'open', user: BOT, labels: [LABEL], body: 'x' });
+    const full = github({ pushes: [RED, ...Array(50).fill(tag)], issues: [issue()] });
+    await assert.rejects(syncIssue(full.api), /Pushes to main: too few runs/);
+    assert.deepEqual(full.sent, []);
+    // Runs by hand of such a tag hide those of the clock that are older than the page.
+    const byHand = ['success', {}, { event: 'workflow_dispatch', head_sha: ELSEWHERE }];
+    const red = ['failure', { 'repeat 1 / verify dart': 'failure' }];
+    const hidden = [...red, { event: 'workflow_dispatch' }];
+    const green = ['success', { 'repeat 1 / verify (full)': 'success' }];
+    const nights = [green, hidden, ...Array(50).fill(byHand)];
+    await assert.rejects(syncIssue(github({ nights }).api), /Nightly: too few runs/);
+    // A failure that was found is reported; a settling run or enough finished ones is an answer.
+    const found = github({ pushes: [RED], nights });
+    assert.match(await syncIssue(found.api), /opened #1/);
+    const settledRun = github({ pushes: [RED, ['success', GREEN], ...Array(49).fill(tag)] });
+    assert.equal(await syncIssue(settledRun.api), 'main is green');
+    const many = github({ pushes: Array(60).fill(['success', DOCS]) });
+    assert.equal(await syncIssue(many.api), 'main is green');
   });
 
   it('shows a job’s name as plain text only', () => {
@@ -415,6 +466,9 @@ describe('the nightly run', () => {
     assert.equal(await needed([['failure', {}], fork]), true);
     assert.equal(await needed([['success', {}], ...Array(60).fill(fork)]), false);
     assert.equal(await needed([['success', {}, { event: 'workflow_dispatch' }]]), false);
+    // A green night is no answer when newer ones may be missing from the list.
+    const running = [null, {}, { event: 'workflow_dispatch', status: 'in_progress' }];
+    assert.equal(await needed([['success', {}], ...Array(50).fill(running)]), true);
     // The newest of both kinds, and only a finished one.
     const byHand = ['failure', {}, { event: 'workflow_dispatch' }];
     assert.equal(await needed([['success', {}], byHand]), true);

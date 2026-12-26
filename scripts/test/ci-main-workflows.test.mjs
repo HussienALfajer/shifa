@@ -112,12 +112,13 @@ describe('main-health.yml', () => {
     assert.deepEqual(Object.keys(health.on), ['workflow_run']);
     assert.deepEqual(health.on.workflow_run.types, ['completed']);
     assert.deepEqual(health.on.workflow_run.branches, ['main']);
-    assert.equal(issue.if, "github.event.workflow_run.event != 'pull_request'");
-    // A pull request's wake-up may not replace a waiting run that counts: it has its own group.
-    const own =
-      "${{ github.event.workflow_run.event == 'pull_request' && format('-{0}', github.run_id) || '' }}";
+    // Only the events that the script reads. Any other may not replace a waiting run that counts,
+    // so it has a group of its own.
+    const events = SOURCES.flatMap((source) => source.events);
+    const counts = `contains(fromJSON('${JSON.stringify(events)}'), github.event.workflow_run.event)`;
+    assert.equal(issue.if, counts);
     assert.deepEqual(health.concurrency, {
-      group: `main-health${own}`,
+      group: `main-health\${{ !${counts} && format('-{0}', github.run_id) || '' }}`,
       'cancel-in-progress': false,
     });
   });
