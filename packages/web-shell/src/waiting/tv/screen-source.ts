@@ -165,11 +165,10 @@ export function useDeviceScreen({
         live = true;
         clearTimeout(down);
         setConnection('live');
-        // After a drop, read what was missed; the first connection follows the first read.
-        if (wasLive) {
-          void read();
-          setVoiceKey((n) => n + 1);
-        } else schedule();
+        // What was missed meanwhile, on the first connection too: a call after the first read, or
+        // the screen unpaired, which cuts a connected socket only. The clips were read just now.
+        void read();
+        if (wasLive) setVoiceKey((n) => n + 1);
         wasLive = true;
       });
       client.on('connecting', goDown);

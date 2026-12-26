@@ -4,8 +4,9 @@
 // with the corner badge when a read fails, scales to its window and shifts a few pixels every few
 // minutes against burn-in (I25).
 import { describe, expect, it } from 'vitest';
+import { TV_TOKEN_KEY } from '../src/waiting/tv/tv-app.tsx';
 import { advance, error, fakeFetch, json, screenState, settle, text } from './a05t-support.tsx';
-import { columns, RT, RT_TOKEN, STATE, useTvHarness } from './a05t-tv-support.tsx';
+import { CODES, columns, RT, RT_TOKEN, STATE, useTvHarness } from './a05t-tv-support.tsx';
 
 const tv = useTvHarness();
 
@@ -42,6 +43,24 @@ describe('TV: connection', () => {
     expect(reads.at(-1)?.url).toContain('live=true');
     expect(reads.length).toBeGreaterThanOrEqual(2);
     expect(reads.length).toBeLessThanOrEqual(3);
+  });
+
+  it('unpaired while its socket was being made, it leaves the queue once connected', async () => {
+    tv.paired();
+    let unpaired = false;
+    fakeFetch({
+      [STATE]: () => (unpaired ? error(401, 'screen_revoked') : json(200, screenState())),
+      [RT]: () => json(200, RT_TOKEN),
+      [CODES]: () => error(503, 'unavailable'),
+    });
+    const root = await tv.open();
+    expect(columns(root)).toHaveLength(4);
+    // The server cuts a connected socket only: this one hears nothing of it.
+    unpaired = true;
+    tv.clients()[0]?.emit('connected');
+    await settle();
+    expect(columns(root)).toHaveLength(0);
+    expect(localStorage.getItem(TV_TOKEN_KEY)).toBeNull();
   });
 
   it('a socket that drops falls back to polling', async () => {

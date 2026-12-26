@@ -233,14 +233,18 @@ describe('TV: calls', () => {
     let state = screenState();
     const api = fakeFetch({ [STATE]: () => json(200, state), [RT]: () => json(200, RT_TOKEN) });
     const root = await tv.open();
+    const reads = () => api.calls.filter((c) => c.url.startsWith('/api/screen/state')).length;
     tv.clients()[0]?.emit('connected');
+    await settle();
+    // The first read, and one more once connected.
+    expect(reads()).toBe(2);
     state = screenState({
       now: '2026-12-02T07:40:05.000Z',
       lastCalls: [call(CALL_B, 15, 'العيادة 2', '2026-12-02T07:40:04.000Z'), ...state.lastCalls],
     });
     tv.clients()[0]?.emit('publication', { data: { kind: 'call', callId: CALL_B } });
     await settle();
-    expect(api.calls.filter((c) => c.url.startsWith('/api/screen/state')).length).toBe(2);
+    expect(reads()).toBe(3);
     expect(text(flash(root))).toContain('15');
     expect(text(flash(root))).toContain('العيادة 2');
     await advance(8_000);
