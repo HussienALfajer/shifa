@@ -49,7 +49,7 @@ Medical reports (CLN-21, CLN-22)
     - sick leave: start day, number of days (1–365, end day computed inclusive), optional employer, optional reason;
     - medical report: addressed to, history, findings, diagnoses, recommendation, taken from the visit sections the doctor picks;
     - referral: to whom, reason, summary, current medications, allergies.
-    The diagnosis is printed on a sick leave only when the doctor ticks it (off by default). A sick leave starting before its issue day warns the doctor; the issue date is always the real one and printed. Recommended, waiting for the owner (OD-320): a diagnosis marked «انتهى في هذه الزيارة» is not offered as a current one.
+    The diagnosis is printed on a sick leave only when the doctor ticks it (off by default). A sick leave starting before its issue day warns the doctor; the issue date is always the real one and printed. The owner, 2026-12-26 (OD-320): a diagnosis marked «انتهى في هذه الزيارة» is not offered as a current one.
 21. Issuing gives a number per clinic, type and year (`2026-000123`), never reused, two issues at once getting two numbers, and freezes the content with the template and layout versions. Cancelling needs a reason; the document stays readable, marked «ملغى». «إصدار بديل» creates a new number that prints «بديل عن رقم …».
 22. Every issued prescription and report is kept as a PDF, encrypted as A-07's files (ADR-0054), with its SHA-256. If the PDF service is down, issuing and browser printing still work, the PDF is made later from the frozen content, and the screen says «النسخة المحفوظة قيد الإنشاء». Later changes of chart, branding or template never change an issued document.
 
@@ -93,7 +93,7 @@ Amendments from the drawings (A-08-01, approved by the owner 2026-12-23; "ف" an
 53. **Signature images**: removing one acts at once after a question, and the default returns to the hand space (ف14). The server crops the photo and drops the paper's colour, the doctor may use the original, and a faint one is warned about (16).
 54. **Clinic drugs** (ف15) sit in the owner's settings and the doctor's account, one list; a doctor edits and archives only what they added. A new one that is already in Shifa's list is said, not refused (17); one that equals an archived drug offers to restore it.
 55. **«أوراق اليوم»** shows patient, file number, type, number, doctor, time and state, never the content or a preview (ف17). A patient's papers can be printed together (18).
-56. **A document cancelled after it was printed** appears first to reception as «استردّ الورقة من المريض» (ف16) until someone marks it «استُردّت» (20), whatever day it was issued: a paper of an earlier day is listed with its date, may be marked, and is not printed there. It is asked for during 30 days after the cancel (recommended, waiting for the owner, OD-315; `DOCUMENT_PRINT_RULES.takeBackDays`).
+56. **A document cancelled after it was printed** appears first to reception as «استردّ الورقة من المريض» (ف16) until someone marks it «استُردّت» (20), whatever day it was issued: a paper of an earlier day is listed with its date, may be marked, and is not printed there. It is asked for during 30 days after the cancel (the owner, 2026-12-26, OD-315; `DOCUMENT_PRINT_RULES.takeBackDays`).
 57. **A list's review** records the reviewer's profession, pharmacist or doctor (ف18). The super admin searches a version and filters it by group and by «يحتاج وصفة خاصة» (19).
 58. **Hiding the drug list** hides Shifa's templates with it, and they cannot be enabled before it (ف19).
 

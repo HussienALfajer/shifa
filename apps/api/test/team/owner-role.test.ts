@@ -1,8 +1,10 @@
 // OD-97 (A-01-09 security review M1): an owner cannot remove another owner's owner role, so a
 // co-owner cannot demote an owner, reset their TOTP and take the account over through a new
 // link. The owner themselves still may give it up (while another owner stays).
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { testClock } from '../identity/support.ts';
+import { PASSWORD, signIn, testClock } from '../identity/support.ts';
 import { enrolTotp } from '../platform/support.ts';
 import {
   activeMember,
@@ -14,6 +16,7 @@ import {
   post,
   type TeamWorld,
   teamWorld,
+  tokenOf,
   useMemberLink,
 } from './support.ts';
 
@@ -58,21 +61,67 @@ describe('another owner’s owner role (OD-97)', () => {
     expect(errorCode(reset)).toBe('owner_mfa_platform');
   });
 
-  // Their only way back while the super admin's link reaches one owner per clinic (backlog: identity).
-  it('a co-owner’s link brings back an owner who lost the password, who still owes the TOTP', async () => {
+  it('a co-owner gets no password link for them (409 owner_link_platform); nothing changes', async () => {
     const b = await coOwner();
     const url = `/team/members/${b.membershipId}/setup-link`;
     const res = await post(world.app, url, {}, clinic.owner.cookie);
-    expect(res.statusCode, res.body).toBe(200);
-    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(401);
-    const cookie = await useMemberLink(world.app, res.json<{ url: string }>().url);
-    // The password alone opens nothing: whoever made the link does not hold the second factor.
-    expect((await get(world.app, '/auth/session', cookie)).json()).toMatchObject({
-      mfa: 'pending',
+    expect(res.statusCode).toBe(409);
+    expect(errorCode(res)).toBe('owner_link_platform');
+    // Their session and their password stand.
+    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(200);
+    expect((await signIn(world.app, b.phone, PASSWORD)).statusCode).toBe(200);
+  });
+
+  it('a link issued before its holder became an owner opens nothing', async () => {
+    const m = await activeMember(world, clinic, [{ role: 'doctor', branchId: null }]);
+    const url = `/team/members/${m.membershipId}/setup-link`;
+    const issued = await post(world.app, url, {}, clinic.owner.cookie);
+    expect(issued.statusCode, issued.body).toBe(200);
+    expect((await setRoles(m.membershipId, clinic.owner.cookie, 'owner')).statusCode).toBe(200);
+    const used = await post(world.app, '/auth/setup-link/consume', {
+      token: tokenOf(issued.json<{ url: string }>().url),
+      password: 'other calm window 77',
     });
-    const team = await get(world.app, '/team/members', cookie);
-    expect(team.statusCode).toBe(403);
-    expect(errorCode(team)).toBe('mfa_challenge_required');
+    expect(used.statusCode).toBe(404);
+    expect(errorCode(used)).toBe('link_invalid');
+  });
+
+  it('a new link asked for while a co-owner sets up their account is refused', async () => {
+    const b = await addMember(world.app, clinic.owner.cookie, {
+      phone: world.phone(),
+      roles: [{ role: 'owner', branchId: null }],
+    });
+    let asked: ReturnType<typeof post> | undefined;
+    let cookie = '';
+    // The owners' lock is held here, so the request has read "no account yet" and waits.
+    await superuserDb(workerDatabaseName()).transaction(async (tx) => {
+      const key = `shifa.owners:${clinic.clinicId}`;
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
+      asked = post(
+        world.app,
+        `/team/members/${b.membershipId}/setup-link`,
+        {},
+        clinic.owner.cookie,
+      );
+      void asked.then(() => undefined);
+      await expect
+        .poll(
+          async () => {
+            const waiting = await superuserDb(workerDatabaseName()).execute(
+              sql`select 1 from pg_locks where locktype = 'advisory' and not granted and database = (select oid from pg_database where datname = current_database())`,
+            );
+            return waiting.rows.length;
+          },
+          { timeout: 10_000 },
+        )
+        .toBeGreaterThan(0);
+      cookie = await useMemberLink(world.app, b.linkUrl);
+    });
+    const res = await asked;
+    expect(res?.statusCode).toBe(409);
+    expect(res && errorCode(res)).toBe('owner_link_platform');
+    // The owner's session stands.
+    expect((await get(world.app, '/auth/session', cookie)).statusCode).toBe(200);
   });
 
   it('an owner who has not set up their account yet still gets a new link', async () => {

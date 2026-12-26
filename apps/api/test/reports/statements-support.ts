@@ -35,12 +35,15 @@ export const PREV = shiftMonth(NOW, -2);
 const db = () => superuserDb(workerDatabaseName());
 export const usd = (minor: string) => ({ currency: 'USD', minor });
 
-/** The doctor joined on the first of `month`. */
+/**
+ * The doctor joined on the first of `month`, at noon in Damascus, whose days commissions count: at
+ * 08:00 in the test branch's zone it was still the day before there in a run started at 18:xx UTC.
+ */
 export const joinedIn = (m: Member, month: string) =>
   rewritten((tx) =>
     tx
       .update(membership)
-      .set({ createdAt: new Date(at(`${month}-01`, '08:00')) })
+      .set({ createdAt: new Date(`${month}-01T12:00:00+03:00`) })
       .where(eq(membership.id, m.membershipId)),
   );
 

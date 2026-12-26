@@ -65,6 +65,13 @@ function refuseSelf(scope: RequestScope, row: MembershipRow): void {
   if (row.userId !== null && row.userId === scope.userId) throw new ApiError(409, 'self_action');
 }
 
+/** An owner's password is not another owner's to reset (OD-97's reason); one still pending has none. */
+async function refuseOwnersAccount(tx: Tx, row: MembershipRow): Promise<void> {
+  if (row.userId !== null && (await holdsOwnerRole(tx, row.id))) {
+    throw new ApiError(409, 'owner_link_platform');
+  }
+}
+
 @Injectable()
 export class TeamService {
   constructor(
@@ -239,14 +246,19 @@ export class TeamService {
    * Staff recovery (criterion 3, OD-86): a pending member gets a new link (the earlier one
    * stops); a member with an account gets a link that resets the password, which ends every
    * session, but only when the account works in this clinic alone. A shared account: its
-   * sessions here end and 409 `account_shared` (the super admin resets it).
+   * sessions here end and 409 `account_shared` (the super admin resets it). Another owner's
+   * account: 409 `owner_link_platform`, as their TOTP.
    */
   async newLink(scope: RequestScope, id: string, requestId: string): Promise<MemberLinkIssued> {
-    const row = await this.tenants.run(scope, (tx) => this.#member(tx, id));
-    refuseSelf(scope, row);
-    // A deactivated member's link could never be used (the database binds pending members
-    // only): reactivate first.
-    if (row.status === 'deactivated') throw new ApiError(409, 'member_deactivated');
+    const row = await this.tenants.run(scope, async (tx) => {
+      const found = await this.#member(tx, id);
+      refuseSelf(scope, found);
+      // A deactivated member's link could never be used (the database binds pending members
+      // only): reactivate first.
+      if (found.status === 'deactivated') throw new ApiError(409, 'member_deactivated');
+      await refuseOwnersAccount(tx, found);
+      return found;
+    });
     const by = { actorId: scope.userId, requestId };
     if (row.userId && (await this.accounts.isShared(row.userId, scope.tenantId))) {
       await this.accounts.endSessionsInClinic(row.userId, scope.tenantId, by);
@@ -320,8 +332,17 @@ export class TeamService {
   ): Promise<MemberLinkIssued> {
     const by = { actorId: scope.userId, requestId };
     return this.tenants.run(scope, async (tx) => {
+      // Under the owners' lock: a promotion since the first read is seen, as in resetMfa.
+      await lockOwners(tx);
       await limitMemberLinks(tx, scope);
+      // Waits for a use of the earlier link, then reads the member again: an account set up or a
+      // phone corrected meanwhile makes `purpose` stale (security review of OD-324).
       await replaceLinks(tx, row.id);
+      const now = await this.#member(tx, row.id);
+      await refuseOwnersAccount(tx, now);
+      if (now.userId !== row.userId || now.phoneE164 !== row.phoneE164) {
+        throw new ApiError(409, 'conflict');
+      }
       await tx.insert(setupLink).values({
         tenantId: scope.tenantId,
         membershipId: row.id,
