@@ -3,7 +3,7 @@
 // of the family outside the group is `related` or `unchecked`, never `clear`. Asked of every group.
 import { describe, expect, it } from 'vitest';
 import { type AllergyTables, allergyChecker } from '../src/allergy-check.ts';
-import { RELATED_DRUGS, WHOLE_GROUPS } from '../src/allergy-families.ts';
+import { RELATED_DRUGS, RELATED_SUBSTANCES, WHOLE_GROUPS } from '../src/allergy-families.ts';
 import { ALLERGENS_2026_1, DRUGS_2026_1 } from '../src/index.ts';
 
 const fold = (text: string) =>
@@ -59,7 +59,7 @@ const REACHES: readonly (readonly [names: readonly string[], drugs: readonly str
       'باكتريم',
       'Sulfasalazine',
     ],
-    SULFONAMIDES_ELSEWHERE,
+    [...SULFONAMIDES_ELSEWHERE, 'Sulfasalazine', 'Silver sulfadiazine'],
   ],
   [
     [
@@ -208,6 +208,17 @@ describe('the drugs kept as related to a family', () => {
         expect([key, name, found.length > 0]).toEqual([key, name, true]);
         expect(found.map((d) => d.group)).not.toContain(key);
       }
+    }
+  });
+
+  it('and the substances of one kind are of the list, in more than one group', () => {
+    for (const kind of RELATED_SUBSTANCES) {
+      const groups = kind.map((name) => drugs.find((d) => d.nameLatin === name)?.group);
+      expect([kind, groups.includes(undefined), new Set(groups).size > 1]).toEqual([
+        kind,
+        false,
+        true,
+      ]);
     }
   });
 

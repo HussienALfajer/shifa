@@ -4,7 +4,7 @@
 // safe: `clear` is «compared, nothing found», and what was not compared says why. Interactions and
 // dose limits are not looked at anywhere here.
 import type { AllergenItem } from './allergens.ts';
-import { RELATED_DRUGS, WHOLE_GROUPS } from './allergy-families.ts';
+import { RELATED_DRUGS, RELATED_SUBSTANCES, WHOLE_GROUPS } from './allergy-families.ts';
 import {
   aroundWords,
   familyWords,
@@ -85,6 +85,8 @@ interface Understood {
   readonly own: Phrase;
   /** Every name of it. */
   readonly names: readonly Phrase[];
+  /** And what the listed drugs it names are called, in the other language too. */
+  readonly called: readonly Phrase[];
   readonly agentIds: ReadonlySet<string>;
   /** Its own drug group or groups. */
   readonly groups: ReadonlySet<string>;
@@ -143,6 +145,7 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     namesOnly ? [] : tables.groups.filter((g) => WHOLE_GROUPS.has(g.key)).flatMap((g) => g.agents),
   );
   const relatedTo = new Map(Object.entries(RELATED_DRUGS).map(([key, n]) => [key, phrases(n)]));
+  const kinds = RELATED_SUBSTANCES.map(phrases);
 
   const isAround = aroundWords(fold);
   const familyAt = familyWords(fold);
@@ -197,9 +200,11 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
       // Whole groups by their names, and the agents they stand for.
       [...found.filter((a) => grouped.has(a.id)).flatMap((a) => a.phrases), ...wholes],
     );
+    const names = [own, ...agentNames, ...named.parts, ...left];
     return {
       own,
-      names: [own, ...agentNames, ...named.parts, ...left],
+      names,
+      called: [...names, ...named.names],
       agentIds,
       groups: inGroups,
       named: new Set(typedKeys),
@@ -220,6 +225,9 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     const group = groups.get(key);
     if (!group) return null;
     if (group.agents.some((id) => agent.agentIds.has(id))) return 'match';
+    // Two groups that one agent stands for: sulfasalazine and co-trimoxazole are both sulfonamides.
+    const agentsOf = [...agent.groups].flatMap((g) => groups.get(g)?.agents ?? []);
+    if (group.agents.some((id) => agentsOf.includes(id))) return 'match';
     // The group by its name, or a medicine of one that is itself an agent; of a looser group, another
     // medicine may share: it is never called clear.
     if (agent.named.has(key)) return 'match';
@@ -234,14 +242,17 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
   const holdsAny = (names: readonly Phrase[], of: readonly Phrase[]) =>
     names.some((n) => of.some((p) => holds(n, p)));
 
-  /** The drug is one that may share with the agent's family from another group (RELATED_DRUGS). */
+  /** The drug may share with the agent from another group (RELATED_DRUGS, RELATED_SUBSTANCES). */
   function byFamily({ called, keys, unlisted }: Compared, agent: Understood): boolean {
     const ofAgent = tables.groups.filter(
       (g) => agent.groups.has(g.key) || g.agents.some((id) => agent.agentIds.has(id)),
     );
-    const related = [...ofAgent.map((g) => g.key), ...agent.agentIds].flatMap(
-      (key) => relatedTo.get(key) ?? [],
-    );
+    const related = [
+      ...[...ofAgent.map((g) => g.key), ...agent.agentIds].flatMap(
+        (key) => relatedTo.get(key) ?? [],
+      ),
+      ...kinds.filter((kind) => holdsAny(agent.called, kind)).flat(),
+    ];
     if (related.length === 0) return false;
     if (holdsAny(called, related)) return true;
     // Known by its group alone, it may be one of them.
@@ -252,12 +263,13 @@ export function allergyCheckers(tables: AllergyTables): () => AllergyChecker {
     const names = phrases(drug.names.flatMap(aliasesOf));
     if (namesOnly) return { names, called: names, keys: [], unlisted: false };
     const named = names.map(drugsNamed);
-    // Without a group of its own, one its name says is used to warn, never to call it clear.
+    // The groups its names say count beside its own: a clinic files a combination under one. They
+    // only ever warn: without a group of its own it is never called clear.
     const guessed = named.flatMap((n) => [...n.groups]);
     return {
       names,
       called: [...names, ...named.flatMap((n) => [...n.names, ...n.parts])],
-      keys: drug.group === null ? guessed : [drug.group],
+      keys: [...new Set([...(drug.group === null ? [] : [drug.group]), ...guessed])],
       unlisted: guessed.length === 0,
     };
   }

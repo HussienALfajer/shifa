@@ -46,3 +46,30 @@ export const RELATED_DRUGS: Readonly<Record<string, readonly string[]>> = {
   iodine: ['Amiodarone'],
   'iodinated-contrast': ['Amiodarone', 'Povidone-iodine'],
 };
+
+/**
+ * Substances of one kind, by their Latin names, that the list keeps in different groups by use: an
+ * allergy to one warns of the others as `related`, both ways. A whole group is not named: ondansetron
+ * stands beside dimenhydrinate and shares nothing with diphenhydramine.
+ */
+export const RELATED_SUBSTANCES: readonly (readonly string[])[] = [
+  // Dimenhydrinate is a salt of diphenhydramine.
+  ['Diphenhydramine', 'Dimenhydrinate'],
+  // Sulfasalazine is split into mesalazine.
+  ['Sulfasalazine', 'Mesalazine'],
+  // Taken, inhaled or put on the skin.
+  [
+    'Betamethasone',
+    'Dexamethasone',
+    'Hydrocortisone',
+    'Methylprednisolone',
+    'Prednisolone',
+    'Beclometasone',
+    'Budesonide',
+    'Fluticasone',
+    'Mometasone',
+    'Clobetasol',
+  ],
+  // Tablets and eye drops.
+  ['Atenolol', 'Bisoprolol', 'Carvedilol', 'Metoprolol', 'Nebivolol', 'Propranolol', 'Timolol'],
+];
