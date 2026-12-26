@@ -97,7 +97,13 @@ export function TimeStep({ b }: { b: Booking }) {
           }}
         />
         {queueOnly ? (
-          <Select label={text('room')} items={[]} disabled hint={text('roomQueueHint')} />
+          <Select
+            label={text('room')}
+            items={[]}
+            value={null}
+            disabled
+            hint={text('roomQueueHint')}
+          />
         ) : (
           rooms.length > 0 && (
             <Select

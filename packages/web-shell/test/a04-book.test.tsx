@@ -11,6 +11,7 @@ import {
   bookApi,
   buttonIn,
   CREATE,
+  chooseOption,
   closeBook,
   lastFreeTimeQuery,
   openBook,
@@ -29,6 +30,7 @@ import {
   queueCard,
   queueTime,
   SLOT_DOCTOR,
+  TYPES,
 } from './a04-support.ts';
 import { patientCard } from './a04-views.ts';
 import { click, flush, type as typeInto } from './render.tsx';
@@ -156,6 +158,21 @@ describe('«موعد جديد» by queue number', () => {
     });
     expect(textOf(root)).toContain('حُجز الرقم 13');
     expect(textOf(root)).toContain('متوقَّع نحو 18:36');
+  });
+
+  // Walk of 2026-12-26: the room field kept the first doctor's room, as typing folds it.
+  it('from a doctor with rooms to a queue: the room field is empty, not «غرفه … (اختيرت تلقاييا)»', async () => {
+    const bench = bookApi();
+    // A visit both doctors offer: the type, and with it the room field, stays through the change.
+    bench.api.answers['/api/scheduling/appointment-types'] = () =>
+      json(200, { ...TYPES, items: TYPES.items.map((t) => ({ ...t, doctorIds: null })) });
+    const root = await openBook(bench);
+    await pickTime(root, '10:30');
+    expect(control(root, 'الغرفة').textContent).toContain('(اختيرت تلقائيًا)');
+    bench.free.answer = () => json(200, queueTime());
+    await chooseOption(root, 'الطبيب', QUEUE_DOCTOR.name);
+    expect(textOf(root)).toContain('لا يحتاج الدور غرفة');
+    expect(control(root, 'الغرفة').textContent.trim()).toBe('');
   });
 
   it('a full shift is «ممتلئ» and cannot be chosen without overbook', async () => {
