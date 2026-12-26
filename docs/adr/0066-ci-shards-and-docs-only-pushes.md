@@ -1,6 +1,6 @@
 # ADR-0066: CI runs the journeys and the web shell's tests in shards, and a docs-only push runs the docs checks
 
-Status: Accepted (owner, 2026-12-25) · Date: 2026-12-25 · Deciders: product owner (with Claude) · Amends: OD-34 (CI in parallel jobs; "every push to main runs everything") and OD-195 (only `@shifa/api` was sharded) in [open decisions](../open-decisions.md) · Relates to: [ADR-0033](0033-pre-pr-fast-verify-ci-full-gate.md) (CI is the full gate)
+Status: Accepted (owner, 2026-12-25) · Amended by ADR-0068 · Date: 2026-12-25 · Deciders: product owner (with Claude) · Amends: OD-34 (CI in parallel jobs; "every push to main runs everything") and OD-195 (only `@shifa/api` was sharded) in [open decisions](../open-decisions.md) · Relates to: [ADR-0033](0033-pre-pr-fast-verify-ci-full-gate.md) (CI is the full gate)
 
 ## Context
 A full pull request run went from about 14 minutes (median, 2026-12-23) to 25 (2026-12-25; 30 at the 90th percentile). Two jobs caused it:
