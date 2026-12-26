@@ -6,7 +6,6 @@ import type {
   BookedAppointment,
   BookingReview,
   Hold,
-  MyAppointment,
   MyAppointmentDetail,
   PatientSession,
   PatientSignIn,
@@ -18,19 +17,14 @@ import { bookHref, isInApp } from '../lib/links.ts';
 import { beginning } from './beginning.ts';
 import { type Answer, call, deviceTime, newId, type Refusal } from './call.ts';
 import { clearDraft, type Draft, isSamePick, type Pick, type Step, saveDraft } from './draft.ts';
-import { usePhase } from './phase.ts';
+import { isLive, usePhase } from './phase.ts';
 import { type Stop, stopOf, type Trouble, troubleOf } from './refusals.ts';
 import type { Shop } from './shop.ts';
+import { stands } from './standing.ts';
 import { blankWho, savedOf, whomOf } from './who.ts';
 
-const isLive = (hold: Hold | null): hold is Hold =>
-  hold?.state === 'held' && deviceTime(hold.until) > Date.now();
 const isOpen = (proof: PhoneProof | null): boolean =>
   proof !== null && deviceTime(proof.expiresAt) > Date.now();
-
-/** Still to come, or waits for the clinic's answer: the others are over and say nothing of a next one. */
-const stands = ({ state }: MyAppointment): boolean =>
-  state === 'confirmed' || state === 'moved_by_clinic' || state === 'waiting_approval';
 
 /** `closed`: nobody is signed in to ask, so the question waits for the sign-in. */
 type Outcome = 'booked' | 'not' | 'unknown' | 'closed';

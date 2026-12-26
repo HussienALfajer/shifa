@@ -268,7 +268,7 @@ export async function stillToPush(
     live.map((r) => r.patientId),
   );
   const accounts = await ports.app.devices(tx, chartPhones(charts), now);
-  const linked = new Set(heardBy(accounts, row.patientId, row.event).map((d) => d.id));
+  const linked = new Set(heardBy(accounts, row).map((d) => d.id));
   const still = devices.filter((d) => linked.has(d.id));
   const goes = still.length > 0;
   if (!goes) await tx.delete(messageAttempt).where(eq(messageAttempt.id, attemptId));

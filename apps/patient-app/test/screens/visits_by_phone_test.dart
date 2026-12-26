@@ -11,6 +11,15 @@ import '../support/visit_steps.dart';
 void main() {
   setUpAll(loadShifaFonts);
 
+  testWidgets('cancelling says to call', (tester) async {
+    final app = visitsApp();
+    app.api.answers['POST $salmaPath/cancel'] = refused('call_clinic');
+    await app.pump(tester, at: Routes.appointment(salmaNext));
+    await cancelSalma(tester);
+    expect(find.text('لم يُلغَ الموعد'), findsOneWidget);
+    expect(find.text('للتغيير اتصل بالعيادة'), findsOneWidget);
+  });
+
   testWidgets('confirming says to call, not to confirm again', (tester) async {
     final app = visitsApp();
     app.api.answers['POST $salmaPath/confirm'] = refused('call_clinic');

@@ -1,23 +1,11 @@
 // Slice A-11a-05, part 2: «مواعيدي» on a phone (spec A-11a criteria 24, 27, 28, 36 to 39, 53, 59, 64;
 // drawing `A11My`), on the built site against the stand-in API.
 import type { MyAppointment, MyTurn } from '@shifa/contracts';
-import type { Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Browsed, look, reads, startBrowsing, words } from './browse.ts';
-import { PLACE } from './fake-api.ts';
-import {
-  appointment,
-  at,
-  CHILD,
-  dateOf,
-  HOLDER,
-  inMinutes,
-  NEAREST,
-  sessionOf,
-  uuid,
-  type World,
-} from './fake-patient.ts';
+import { at, CHILD, dateOf, HOLDER, inMinutes, NEAREST, sessionOf, uuid } from './fake-patient.ts';
 import { turnOf } from './fake-turn.ts';
+import { asked, mine, of, press } from './steps.ts';
 
 let site: Browsed;
 beforeAll(async () => {
@@ -25,17 +13,6 @@ beforeAll(async () => {
 });
 afterAll(() => site.close());
 
-const press = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: typeof name === 'string' }).click();
-const asked = (world: World, line: string) => world.asked.filter((a) => a.line === line);
-const of = (more: Partial<MyAppointment> = {}) => appointment(PLACE, more);
-const mine =
-  (...appointments: MyAppointment[]) =>
-  (world: World) => {
-    world.persons = [HOLDER, CHILD];
-    world.session = sessionOf(world);
-    world.appointments = appointments;
-  };
 const ONE = `/my#${uuid(100)}`;
 const today = (number: number | null): Partial<MyAppointment> => ({
   startsAt: at(0, '23:50'),

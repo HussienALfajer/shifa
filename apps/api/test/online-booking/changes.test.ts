@@ -6,6 +6,7 @@ import { MyAppointment, MyTurn } from '@shifa/contracts';
 import { appointment, notice, tenant } from '@shifa/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { wholeAccount } from '../../src/access/index.ts';
 import { MyChanges } from '../../src/modules/online-booking/index.ts';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { db, get, online, post } from '../public-page/support.ts';
@@ -157,7 +158,7 @@ describe('a cancellation (criterion 24)', () => {
       expect(mine(await cancelOf(p, done, commandId)).state).toBe('cancelled');
       // An account that ends takes its appointments along, whatever became of the clinic.
       const change = {
-        patient: { accountId: p.accountId },
+        patient: wholeAccount(p.accountId),
         id: first.id,
         source: 'web' as const,
         requestId: randomUUID(),

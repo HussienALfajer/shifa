@@ -2,8 +2,9 @@
 import type { Sheet } from '../../scenario.ts';
 import { A02_ADMIN_SHEETS } from './a02.ts';
 import { adminMfaChallenge, adminMfaEnrol, adminSetupLink, adminSignIn } from './auth.ts';
-import { clinicSheet, linkShownSheet, ownerCardSheet, phoneDialogSheet } from './clinic.ts';
+import { clinicSheet, ownerCardSheet, phoneDialogSheet } from './clinic.ts';
 import { clinicsSheet, createClinicSheet } from './clinics.ts';
+import { linkShownSheet } from './link-shown.ts';
 import { memberHelpSheet } from './member-help.ts';
 import { adminOtherSheet } from './other.ts';
 import { TAB_SHEETS } from './tabs.ts';

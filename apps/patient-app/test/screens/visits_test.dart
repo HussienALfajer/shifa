@@ -180,17 +180,6 @@ void main() {
       expect(find.text('لم يُلغَ الموعد'), findsNothing);
     });
 
-    testWidgets('of a clinic that takes no change from here says to call', (
-      tester,
-    ) async {
-      final app = visitsApp();
-      app.api.answers['POST $salmaPath/cancel'] = refused('call_clinic');
-      await app.pump(tester, at: Routes.appointment(salmaNext));
-      await cancelSalma(tester);
-      expect(find.text('لم يُلغَ الموعد'), findsOneWidget);
-      expect(find.text('للتغيير اتصل بالعيادة'), findsOneWidget);
-    });
-
     testWidgets('without a connection waits, and goes when it is back', (
       tester,
     ) async {
