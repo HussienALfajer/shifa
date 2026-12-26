@@ -287,7 +287,12 @@ void main() {
     await app.pump(tester, at: Routes.phone);
     await type(tester, 'الرقم الجديد', '0930000456');
     await press(tester, 'أعطني الرمز');
-    expect(find.textContaining('ثم ادخل برسالة واتساب'), findsOneWidget);
+    // Only who has WhatsApp is sent out: the others would wait a day again.
+    expect(
+      find.textContaining('إن كان واتساب يعمل على رقمك فسجّل الخروج'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('وإلا فلا تسجّل الخروج'), findsOneWidget);
   });
 
   group('deleting the account', () {
