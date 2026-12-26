@@ -25,6 +25,7 @@ const nameOf = (sex: 'male' | 'female') => {
 
 const FACTS = {
   name: nameOf('female'),
+  clinic: 'عيادة تجريبية',
   weekday: 'الخميس',
   date: '03/12/2026',
   time: '10:15',
@@ -36,10 +37,10 @@ afterEach(() => {
 });
 
 describe('the message', () => {
-  it('names the patient, the day, the time and the doctor, and the branch phone when it has one', () => {
+  it('names the patient, the clinic, the day, the time and the doctor, and the branch phone when it has one', () => {
     const plain = whatsappMessage(text, { ...FACTS, clinicPhone: null });
     expect(plain).toBe(
-      `مرحبًا ${FACTS.name}، نذكّركم بموعدكم يوم الخميس 03/12/2026 في 10:15 مع ${FACTS.doctor}.`,
+      `مرحبًا ${FACTS.name}، معكم ${FACTS.clinic}. نذكّركم بموعدكم يوم الخميس 03/12/2026 في 10:15 مع ${FACTS.doctor}.`,
     );
     const withPhone = whatsappMessage(text, { ...FACTS, clinicPhone: '021 222 3344' });
     expect(withPhone).toContain('للتواصل مع العيادة: 021 222 3344');

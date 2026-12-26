@@ -4,6 +4,7 @@
 // apart, never logged), «نقل», and cancel with one of four reasons (no free text).
 import { Button, Radio, RadioGroup, SegmentedControl } from '@shifa/ui';
 import { useState } from 'react';
+import { useActiveClinic, useSignedIn } from '../../account/data.ts';
 import { nationalPhone } from '../../patients/format.ts';
 import { useShell } from '../../providers.tsx';
 import {
@@ -33,6 +34,7 @@ export function DetailActions({
 }) {
   const text = useAppointmentText();
   const { shell } = useShell();
+  const clinic = useActiveClinic(useSignedIn());
   const [mode, setMode] = useState<'actions' | 'cancel' | 'whatsapp'>('actions');
   const [channel, setChannel] = useState<ConfirmChannel>('phone');
   const [reason, setReason] = useState<CancelReason>('patient_request');
@@ -96,6 +98,7 @@ export function DetailActions({
     const date = dayIn(d.start, zone);
     const message = whatsappMessage((key, facts) => text(key, { ...facts }), {
       name: d.patient.displayName,
+      clinic: clinic?.name ?? text('waClinic'),
       weekday: weekdayWord(text, date),
       date: fullDate(date),
       time: d.queue

@@ -389,6 +389,7 @@ export type AppointmentsKey =
   | 'viewList'
   | 'viewMonth'
   | 'viewWeek'
+  | 'waClinic'
   | 'waMessage'
   | 'waMessagePhone'
   | 'waNote'
