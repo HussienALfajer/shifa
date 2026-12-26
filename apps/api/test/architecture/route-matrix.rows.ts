@@ -54,6 +54,9 @@ const deskWrite: MatrixRow = {
   doctor: 404,
 };
 export const CLINIC_ROWS: Matrix = {
+  // A-13-02: the home page (clinic.capabilities.view, every clinic role); what is in it, by role and
+  // key, is test/home/
+  'GET /home': clinicMember,
   // A-06: billing (route-matrix.billing.ts)
   ...BILLING_ROWS,
   // A-07: visits and the clinical record (route-matrix.clinical.ts)

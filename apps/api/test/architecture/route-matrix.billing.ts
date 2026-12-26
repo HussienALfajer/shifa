@@ -95,6 +95,8 @@ export const BILLING_ROWS: Matrix = {
   'POST /billing/sessions/:id/approve': notFoundFor(rateManagers),
   'POST /billing/sessions/:id/recount': notFoundFor(rateManagers),
   'GET /billing/sessions': rateManagers,
+  // A-13-02: what waits for a decision, of any day
+  'GET /billing/sessions/waiting': rateManagers,
   'POST /billing/sessions/:id/remind': notFoundFor(rateManagers),
   'GET /billing/sessions/:id/z-report': notFoundFor(billingViewers),
   // A-07-09: an expense's photo, for the same readers

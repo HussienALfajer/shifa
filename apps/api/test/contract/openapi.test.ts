@@ -390,6 +390,7 @@ describe('OpenAPI document', () => {
         ...SCREEN_DEVICE_PATHS,
         ...VOICE_PACK_PATHS,
         ...TEAM_PATHS,
+        '/home',
         ...REPORT_PATHS,
         ...MESSAGING_PATHS,
         ...PUBLIC_PAGE_PATHS,
