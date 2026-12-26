@@ -118,7 +118,6 @@ export const SHELL_KEYS = [
   'aboutLicence',
   'adminWebTitle',
   'adminWebBody',
-  'signedInAs',
   'signOut',
   'mfaStateNone',
   'mfaStatePending',

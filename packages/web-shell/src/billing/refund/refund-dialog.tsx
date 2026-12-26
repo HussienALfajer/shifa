@@ -46,6 +46,7 @@ export function RefundDialog({
   fromCredit,
   onRefunded,
   onSaved,
+  onVoid,
   onClose,
 }: {
   tenantId: string;
@@ -63,6 +64,8 @@ export function RefundDialog({
   onRefunded?: (result: RefundResult) => void;
   /** Told that the refund is recorded, while the dialog shows its receipt. */
   onSaved?: () => void;
+  /** Opens the invoice's void, for whoever may; the saved state leads there when it still stands. */
+  onVoid?: (() => void) | undefined;
   onClose: () => void;
 }) {
   const text = useBillingText();
@@ -94,6 +97,8 @@ export function RefundDialog({
           <Saved
             result={r.saved}
             printFailed={receiptPrint.printFailed}
+            stands={r.stands}
+            onVoid={onVoid}
             onPrint={() => void receiptPrint.print()}
             onClose={onClose}
           />
@@ -258,11 +263,15 @@ function Body({
 function Saved({
   result,
   printFailed,
+  stands,
+  onVoid,
   onPrint,
   onClose,
 }: {
   result: RefundResult;
   printFailed: boolean;
+  stands: boolean;
+  onVoid: (() => void) | undefined;
   onPrint: () => void;
   onClose: () => void;
 }) {
@@ -285,6 +294,21 @@ function Saved({
             </li>
           ))}
         </ul>
+      )}
+      {stands && (
+        <Callout
+          tone="info"
+          data-kind="refund-stands"
+          action={
+            onVoid === undefined ? undefined : (
+              <Button size="sm" variant="secondary" onClick={onVoid}>
+                {text('voidMenu')}
+              </Button>
+            )
+          }
+        >
+          {text('refundStands')}
+        </Callout>
       )}
       {printFailed && (
         <Callout tone="danger" data-kind="print-failed">

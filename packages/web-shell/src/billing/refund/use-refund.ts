@@ -75,6 +75,8 @@ export function useRefund(
   const [previewProblem, setPreviewProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<RefundResult | null>(null);
+  // «كله بالليرة» gives the whole back, but less than a cash unit may stay on the invoice.
+  const [allSyp, setAllSyp] = useState(false);
 
   const sent = Object.entries(lines).flatMap(([currency, minor]) =>
     isCurrency(currency) && typeof minor === 'bigint' && minor > 0n
@@ -202,18 +204,21 @@ export function useRefund(
     setTo: (next: RefundTo) => {
       setTo(next);
       setTouched(false);
+      setAllSyp(false);
       setLines({});
       setPreview(null);
     },
     lines,
     setLine: (currency: Currency, minor: bigint | null) => {
       setTouched(true);
+      setAllSyp(false);
       setLines((all) => ({ ...all, [currency]: minor }));
     },
     /** «كله بالليرة» (gap 24): the whole refund in SYP at the give rate. */
     takeSyp: () => {
       if (preview?.sypOffer === undefined || preview.sypOffer === null) return;
       setTouched(true);
+      setAllSyp(true);
       setLines({ SYP: wireMinor(preview.sypOffer.minor) });
     },
     preview,
@@ -222,6 +227,15 @@ export function useRefund(
     locked: kept !== null,
     busy,
     saved,
+    /**
+     * All that was paid went back because the service was not given: the invoice still stands, and
+     * what it asks for is owed again until it is voided.
+     */
+    stands:
+      saved?.receipt.reasonCode === 'not_provided' &&
+      saved.invoice !== null &&
+      saved.invoice.state !== 'voided' &&
+      (allSyp || saved.invoice.totals.paid.minor === '0'),
     lost: problem?.kind === 'offline',
     canRefund:
       opts.allowed &&

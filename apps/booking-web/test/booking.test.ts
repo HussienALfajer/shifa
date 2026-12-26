@@ -4,7 +4,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Browsed, look, reads, startBrowsing, words } from './browse.ts';
 import { at, CHILD, dateOf, HOLDER, sessionOf, uuid } from './fake-patient.ts';
-import { asked, CHOSEN, DOCTOR, fillMe, known, press, TYPE, toCode, toReview } from './steps.ts';
+import {
+  asked,
+  CHOSEN,
+  DOCTOR,
+  fillMe,
+  known,
+  press,
+  TYPE,
+  toCode,
+  toPhone,
+  toReview,
+} from './steps.ts';
 
 let site: Browsed;
 beforeAll(async () => {
@@ -92,6 +103,23 @@ describe('the four steps', () => {
     await page.reload();
     await reads(page, 'مؤكد', 'انقل الموعد');
     expect(asked(world, 'POST /patient/bookings')).toHaveLength(1);
+  });
+
+  // Walk of 2026-12-26: the error came between the press and its release, and moved the box away.
+  it('takes the first press on the consent after a phone that is not whole', async () => {
+    const { page } = await site.visit(CHOSEN);
+    await toPhone(page);
+    await page.getByLabel('رقم الهاتف الذي عليه واتساب').fill('0930');
+    const consent = page.getByRole('checkbox', { name: 'أوافق على سياسة الخصوصية' });
+    const box = await consent.boundingBox();
+    if (box === null) throw new Error('no consent box');
+    await page.mouse.move(box.x + box.width / 2, box.y + 3);
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    expect((await consent.boundingBox())?.y, 'the box under the finger').toBe(box.y);
+    await page.mouse.up();
+    await expect.poll(() => consent.isChecked()).toBe(true);
+    await reads(page, 'رقم غير مكتمل.');
   });
 
   it('says what is missing beside each field, and takes the focus to the first', async () => {

@@ -43,6 +43,13 @@ export function wallClock(instant: string | number | Date, timeZone: string): st
   return `${pad(p.hour)}:${pad(p.minute)}`;
 }
 
+/**
+ * An expected time as `HH:mm`, or nothing once it has passed: an estimate is never an hour behind
+ * (as the booking site says it, `numberWhen()`). The number is what the patient follows then.
+ */
+export const etaClock = (instant: string, timeZone: string): string | undefined =>
+  Date.parse(instant) < Date.now() ? undefined : wallClock(instant, timeZone);
+
 /** The zone's date of an instant, `YYYY-MM-DD`. */
 export function dayIn(instant: string | number | Date, timeZone: string): string {
   const p = partsIn(instant, timeZone);

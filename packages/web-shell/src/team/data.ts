@@ -76,6 +76,10 @@ export const PERMISSION_WORD: Record<string, CommonKey> = {
   'reports.export': 'permReportsExport',
   'commissions.pay': 'permCommissionsPay',
   'commissions.own_live': 'permCommissionsOwnLive',
+  'appointments.overbook': 'permAppointmentsOverbook',
+  'messages.setup.manage': 'permMessagesSetupManage',
+  'patients.phone.verify': 'permPatientsPhoneVerify',
+  'patients.app_links.manage': 'permPatientsAppLinksManage',
 };
 
 export const NAME_MAX = 200;

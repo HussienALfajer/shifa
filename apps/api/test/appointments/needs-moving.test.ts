@@ -5,7 +5,10 @@
 // (`movedToNeedsMoving`), a removal how many came back (`returnedFromNeedsMoving`). The counts by
 // cause and by doctor are before the filters; `nearest` is a free start of the same doctor and
 // type, null when there is none. A doctor sees their own; the accountant nothing (403).
-import { NeedsMoving } from '@shifa/contracts';
+import { type AppointmentStatus, NeedsMoving } from '@shifa/contracts';
+import { appointment } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testClock } from '../identity/support.ts';
 import { addException, closure, leave, removeException } from '../scheduling/exception-support.ts';
@@ -89,6 +92,30 @@ describe('causes', () => {
     expect(res.statusCode, res.body).toBe(200);
     expect(res.json<{ returnedFromNeedsMoving: number }>().returnedFromNeedsMoving).toBe(1);
     expect((await list(d.membershipId)).items).toEqual([]);
+  });
+
+  it('a leave of a running day lists only whoever still has to be seen (walk 2026-12-26)', async () => {
+    const d = await newDoctor();
+    const now = async (time: string, status: AppointmentStatus) => {
+      const card = await bookAt(d.membershipId, time);
+      if (status !== 'booked') {
+        await superuserDb(workerDatabaseName())
+          .update(appointment)
+          .set({ status, ...(status === 'confirmed' ? { confirmedChannel: 'phone' } : {}) })
+          .where(eq(appointment.id, card.id));
+      }
+      return card.id;
+    };
+    const coming = await now('09:00', 'booked');
+    const confirmed = await now('10:00', 'confirmed');
+    const waiting = await now('11:00', 'waiting');
+    await now('09:30', 'in_room');
+    await now('10:30', 'done');
+    await now('11:30', 'no_show');
+    const added = await addException(world.app, owner, leave(clinic.branchId, d.membershipId, day));
+    expect(added).toMatchObject({ movedToNeedsMoving: 3, affectedCount: 3 });
+    const { items } = await list(d.membershipId);
+    expect(items.map((i) => i.id)).toEqual([coming, confirmed, waiting]);
   });
 
   it('a closure lists every booking of the branch that day with its reason', async () => {

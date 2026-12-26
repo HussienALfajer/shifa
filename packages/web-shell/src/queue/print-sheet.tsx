@@ -12,6 +12,7 @@ import { wallClock } from '../appointments/time.ts';
 import type { OfflineMark, PrintTicket } from '../offline/ticket.ts';
 import type { QueueList } from './data.ts';
 import { STATUS_WORD, useQueueText } from './text.ts';
+import { endClock } from './view.ts';
 
 export type Printing =
   | { kind: 'list'; list: QueueList; offline?: OfflineMark }
@@ -37,7 +38,7 @@ function ListSheet({ list, offline }: { list: QueueList; offline?: OfflineMark |
       <p className="m-0 text-data">
         {text('printShift', {
           start: wallClock(list.occurrence.start, zone),
-          end: wallClock(list.occurrence.end, zone),
+          end: endClock(list.occurrence.end, zone),
         })}
       </p>
       {offline && (

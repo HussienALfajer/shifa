@@ -225,7 +225,7 @@ export const isEnded = (card: QueueCard) =>
   card.state === 'ended' && card.inRoom === null && card.waiting.length === 0;
 
 /** A shift's end: the next midnight reads `24:00`, as the working hours write it. */
-const endClock = (end: string, zone: string) => {
+export const endClock = (end: string, zone: string) => {
   const clock = wallClock(end, zone);
   return clock === '00:00' ? '24:00' : clock;
 };

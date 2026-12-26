@@ -368,6 +368,14 @@ function InvoiceBody({
           tenantId={tenantId}
           inv={inv}
           allowed={accountAccess(session).refund}
+          // The void needs the connection (criterion 27).
+          onVoid={
+            accountAccess(session).void && !device.active
+              ? () => {
+                  setActing('void');
+                }
+              : undefined
+          }
           onClose={() => {
             setActing(null);
           }}

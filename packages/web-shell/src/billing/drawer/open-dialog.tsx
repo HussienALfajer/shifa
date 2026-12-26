@@ -80,7 +80,7 @@ export function OpenDialog({
       >
         <div className="flex flex-col gap-4">
           <Callout tone="info" title={text('openHintTitle')}>
-            {text('openHintText')}
+            {text(last.length > 0 ? 'openHintText' : 'openHintFirst')}
           </Callout>
           {failure !== null && <DrawerProblem failure={failure} />}
           {currencies.map((c) => {

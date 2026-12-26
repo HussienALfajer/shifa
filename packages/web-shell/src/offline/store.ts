@@ -100,6 +100,8 @@ export interface StoredResult {
   at: number;
   /** The rows of «بعد المزامنة» marked «تمّت المراجعة» (A-05-16): kept until the next day. */
   reviewed?: string[];
+  /** Its command saw a rate the pull after the sync no longer held (`judgeRates`). */
+  newerRate?: boolean;
 }
 
 interface Schema extends DBSchema {

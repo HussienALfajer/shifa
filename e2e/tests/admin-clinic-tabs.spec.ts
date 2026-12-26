@@ -59,7 +59,7 @@ const clinic = { name: 'مجمع التبويبات الطبي', id: '', ownerTo
 const owner = { phone: generatePhone(random, 'SY'), name: person() };
 let admin: Page;
 
-const row = (page: Page, key: string) => page.locator('[data-row]', { hasText: key });
+const row = (page: Page, key: string) => page.locator(`[data-row="${key}"]`);
 async function openTab(page: Page, name: string) {
   await page.getByRole('tab', { name, exact: true }).click();
 }
