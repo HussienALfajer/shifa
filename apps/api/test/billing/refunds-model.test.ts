@@ -147,6 +147,8 @@ const most = (a: bigint, b: bigint) => (a > b ? a : b);
 class Sequence {
   readonly invoices: Invoice[];
   readonly receipts: Paid[] = [];
+  /** Offline refunds in the invoice's currency that lowered it by exactly their cash. */
+  exactly = 0;
 
   constructor() {
     const currency = pick(ALL);
@@ -204,12 +206,23 @@ class Sequence {
     if (made === null) return false;
     const { used, paidDrop: drop } = made;
     expect(used >= 0n && used <= whole.base && drop >= 0n && drop <= inv.paid).toBe(true);
+    if (lines.every((l) => l.currency === inv.currency)) {
+      // In the invoice's currency it owes again exactly what was handed back; the last of the cash,
+      // which the change's rounding left a little under or over what was due, settles all of it.
+      const back = lines.reduce((sum, l) => sum + l.amount, 0n);
+      const [last, ...more] = cap.perCurrency;
+      const allCash =
+        cap.exact && more.length === 0 && last?.[0] === inv.currency && last[1] === back;
+      if (allCash) expect(drop).toBe(own);
+      else if (back <= own) expect(drop).toBe(back);
+      if (!allCash && back <= own) this.exactly += 1;
+    }
     inv.paid -= drop;
     inv.backs.push({ lines, used, drop, receipt });
     return true;
   }
 
-  /** An online refund in a currency nobody paid in: by its worth, within the cap. */
+  /** An online refund: by its worth, within the cap, in whatever currency. */
   online(at: number, currency: Currency, amount: bigint): void {
     const { inv, whole } = this.read(at, null);
     const used = toMinor(worth(ratesNow(), currency, amount));
@@ -236,6 +249,7 @@ describe('property: refunds given offline against what was really paid', () => {
     rounded: 0,
     shared: 0,
     mixed: 0,
+    exactly: 0,
   };
 
   it('never gives back more than was paid, never refuses a right one, and closes to zero', () => {
@@ -322,11 +336,64 @@ describe('property: refunds given offline against what was really paid', () => {
           expect(count(s.give(at, [{ currency, amount: 1n + next(FLOOR[currency]) }]))).toBe(false);
         }
       }
+      seen.exactly += s.exactly;
     }
     // The hard payments were really among them.
     expect(seen.rounded).toBeGreaterThan(300);
     expect(seen.shared).toBeGreaterThan(1_000);
     expect(seen.mixed).toBeGreaterThan(300);
+    expect(seen.exactly).toBeGreaterThan(5_000);
     expect(seen.taken).toBeGreaterThan(10_000);
+  });
+
+  // What is built today, for the owner (OD-309), not what is right: a part refunded ONLINE in the
+  // invoice's currency lowers the invoice by its worth now (`dropShare`), not by what was handed
+  // back. After the pound fell, the invoice still counts as paid what already went back, and the
+  // offline refund of all of it gives it a second time. Answered as recommended, `over` is 0.
+  it('today: after an online part refund and a fallen rate, more can go back than was paid', () => {
+    // 1,500.00 paid at 130; 750.00 back online at 256: 2.93 of 11.54 dollars, so 380.85 of it.
+    const table = { base: 'USD', rates: { SYP: { receive: '256', give: '256' } } } as const;
+    const mine = (amount: bigint) => ({ currency: 'SYP' as const, amount });
+    const used = toMinor(worth(table, 'SYP', 75_000n));
+    const paidMinor = 150_000n - dropShare(150_000n, used, 1_154n);
+    expect(paidMinor).toBe(111_915n);
+    const cap: Cap = {
+      base: 1_154n - used,
+      perCurrency: new Map([['SYP', 75_000n]]),
+      exact: true,
+      credit: false,
+    };
+    const made = offlineUse({
+      cap,
+      whole: cap.base,
+      own: paidMinor,
+      invoice: { currency: 'SYP', paidMinor },
+      lines: [mine(paidMinor)],
+      total: toMinor(worth(table, 'SYP', paidMinor)),
+      worth: (g) => worth(table, g.currency, g.amount),
+    });
+    // 750.00 and 1,119.15 back for 1,500.00.
+    expect(made).toEqual({ used: cap.base, paidDrop: paidMinor });
+
+    let [over, within] = [0, 0];
+    for (let i = 0; i < 1_000; i += 1) {
+      const s = new Sequence();
+      for (const [at, inv] of s.invoices.entries()) {
+        const { receipts, applied } = s.of(at);
+        const first = capOf(receipts, at, []);
+        if (first.base === 0n) continue;
+        s.online(at, inv.currency, next(inv.paid) + 1n);
+        if (inv.backs.length === 0 || inv.paid === 0n) continue;
+        expect(s.give(at, [{ currency: inv.currency, amount: inv.paid }])).toBe(true);
+        // The base cap still closes to zero, and nothing is taken after it.
+        expect(inv.paid).toBe(0n);
+        expect(inv.backs.reduce((sum, b) => sum + b.used, 0n)).toBe(first.base);
+        expect(s.give(at, [{ currency: inv.currency, amount: 1n }])).toBe(false);
+        if (backIn(inv, inv.currency) > applied) over += 1;
+        else within += 1;
+      }
+    }
+    expect(over).toBeGreaterThan(100);
+    expect(within).toBeGreaterThan(100);
   });
 });
