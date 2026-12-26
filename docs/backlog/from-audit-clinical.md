@@ -2,7 +2,7 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **medium** · A waiting row that the 36-hour close leaves open (OD-312: a leave or closure, something in a visit, a doctor still working at midnight) stays «في الانتظار» for good: only the calendar of its day shows it, no move is allowed on another day, and the patient app shows the patient as in the clinic. · Before the pilot, when the owner answers OD-312 · audit SCH-04
+- **medium** · A waiting row that the 36-hour close leaves open (OD-312: a leave or closure, something in a visit, a doctor still working at midnight) stays «في الانتظار» for good: only the calendar of its day shows it, no move is allowed on another day, and the patient app keeps it among the upcoming ones. Build the two parts proposed in OD-312 once the owner answers; the second needs a drawing. · Before the pilot · audit SCH-04
 - **medium** · The follow-ups report counts a booking that passed under a leave or a closure as missed by the patient. · When the reports are next touched, before the pilot · audit SCH-06
 - **low** · owner question · A booking that passed under a leave or a closure leaves «مواعيد تحتاج نقلاً» after 30 days and stays «محجوز» for good (LOOK_BACK_MS in appointments/absence.ts). · With OD-313 · audit SCH-06
 - **low** · owner question · A leave entered by mistake cannot be removed after its day, so the patients who missed that day are never recorded as absent. · With OD-313 · audit SCH-06
