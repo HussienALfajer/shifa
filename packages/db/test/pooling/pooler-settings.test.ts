@@ -165,7 +165,7 @@ describe('the role check after a reload', () => {
   const isRefused = (work: () => Promise<void>) =>
     work().then(
       () => false,
-      (err: unknown) => /application role/.test(String(err)),
+      (err: unknown) => String(err).includes('application role'),
     );
   const RIGHT_PLACE = `shifa_app@${POOLING_DATABASE}`;
 
