@@ -45,6 +45,7 @@ Each run has its own containers, and the guard admits only those. Up to three ru
 - `e2e/` (`@shifa/e2e`) drives Chromium against the built API on a harness database and the built web apps, with synthetic people. By hand: `pnpm exec turbo run build --filter=@shifa/e2e...`, then `pnpm --filter @shifa/e2e e2e`.
 - Plain `pnpm verify` leaves them to CI: they take minutes and compete with the database tests for the machine.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `e2e/test-results/`; CI uploads it. It holds the tokens and cookies of a throwaway backend, an accepted exception.
+- `E2E_SHOTS=<folder outside any repository>` keeps a picture of every screen the journeys look at; CI uploads them as `e2e-screens-<shard>`, for 7 days ([comparing them with the drawings](ui-screenshots.md#screens-against-the-drawings)).
 
 ## Spikes
 

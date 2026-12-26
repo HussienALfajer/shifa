@@ -4,6 +4,7 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 
 ## Layout
 - `support/global-setup.ts` starts `scripts/backend.ts` with plain Node (Playwright's loader cannot) and hands the URLs and seed to the workers by their environment; closing its stdin stops it. Its READY line carries URLs and tokens: stdout stays a pipe.
+- `scripts/stack.ts` starts the services, the API and the apps, for `backend.ts` and for `pnpm app:up` (`dev-stack.ts`): change the start-up only there.
 - `scripts/seed.ts` makes the super admins, clinics and owners, and says in its comments which journey each belongs to.
 - `support/` holds what journeys share; look there before writing a helper: API calls from the page (`page.ts`), entry steps (`screens.ts`), the clock, axe, prints, phones, the patient app's requests.
 - Clinic web is on `localhost`, admin web on `127.0.0.1`: the two never share a cookie.
@@ -21,6 +22,6 @@ Playwright journeys against the real backend: the built API on a `@shifa/db` har
 
 ## Commands
 - `pnpm exec turbo run build --filter=@shifa/e2e...` then `pnpm --filter @shifa/e2e e2e` (Docker; Chromium).
-- `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s light and dark screens, for comparing with the drawings.
+- `E2E_SHOTS=<folder outside the repo; refused inside>` keeps `look()`'s light and dark screens, for comparing with the drawings. CI uploads them where anyone can read them: mask a new secret in `support/look.ts`.
 - `E2E_TRACE=1` keeps a trace of each failed journey in `test-results/`.
-- The apps by hand on the real backend: `/run-shifa`.
+- The apps by hand on the real backend: `/run-shifa` (`pnpm app:up`; it alone prints its throwaway password and codes).

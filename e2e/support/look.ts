@@ -2,11 +2,12 @@
 // and dark, and, when `E2E_SHOTS` names a folder, a screenshot of each for the owner's comparison
 // with the approved drawings. Secrets on screen (a one-time link, a TOTP key, recovery codes) are
 // masked in every screenshot: `mask` names them, and the known places are always added. Nothing
-// is written without `E2E_SHOTS`; CI does not set it.
+// is written without `E2E_SHOTS`; CI sets it and keeps the pictures for a week (ci.yml, `e2e`),
+// where anyone can read them: a new place that shows a secret is added here.
 import { mkdirSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import { pictureFolder } from '../../scripts/lib/picture-folder.mjs';
 import { expectPageAxeClean } from './axe.ts';
 
 // By component slot, so a reworded label or another page's CopyField stays masked (security
@@ -17,25 +18,41 @@ const SECRETS = [
   '[data-slot="code-list"]',
   '[data-slot="code-list-print"]',
   'bdi[translate="no"]',
+  // The code a person types, a waiting screen's pairing code, the code sent by WhatsApp and its
+  // message, and a password made visible.
+  '[data-slot="otp-slot"]',
+  '[data-slot="pairing-digits"]',
+  '[data-testid="proof-code"]',
+  '[data-testid="proof-by-hand"]',
+  'input[type="text"][autocomplete$="-password"]',
 ];
-const REPO = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
-async function shot(page: Page, name: string, mask: Locator[]): Promise<void> {
-  const folder = process.env['E2E_SHOTS'];
-  if (!folder) return;
-  // Never inside the repository, which is public (security review L2).
-  const dir = resolve(folder);
-  if (dir === REPO || dir.startsWith(`${REPO}${sep}`)) {
-    throw new Error('E2E_SHOTS must name a folder outside the repository');
-  }
+/**
+ * A picture of the page as `<folder>/<name>.png` with every known secret masked; its path. Never
+ * inside a repository (picture-folder.mjs). Also `pnpm app:shot`'s.
+ */
+export async function picture(
+  page: Page,
+  folder: string,
+  name: string,
+  mask: Locator[] = [],
+): Promise<string> {
+  const dir = pictureFolder(folder);
   mkdirSync(dir, { recursive: true });
   const always = SECRETS.map((selector) => page.locator(selector));
+  const path = join(dir, `${name}.png`);
   await page.screenshot({
-    path: join(dir, `${name}.png`),
+    path,
     fullPage: true,
     animations: 'disabled',
     mask: [...always, ...mask],
   });
+  return path;
+}
+
+async function shot(page: Page, name: string, mask: Locator[]): Promise<void> {
+  const folder = process.env['E2E_SHOTS'];
+  if (folder) await picture(page, folder, name, mask);
 }
 
 /** The waiting-room screen is dark whatever the device says; the picture comes first, a call passes. */
