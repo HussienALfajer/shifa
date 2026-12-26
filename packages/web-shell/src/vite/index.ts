@@ -9,8 +9,10 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { build, type ProxyOptions, type UserConfig } from 'vite';
+import { SECURITY_HEADERS } from './security-headers.ts';
 import { shellServiceWorker } from './service-worker.ts';
 
+export { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './security-headers.ts';
 export { precacheList, serviceWorkerSource, shellServiceWorker } from './service-worker.ts';
 
 /** Where the API listens when nothing says otherwise (apps/api `API_PORT` default). */
@@ -67,7 +69,8 @@ export function shellViteConfig({ port, mode, apiUrl, realtimeUrl }: ShellViteOp
       ),
     },
     server: { port, strictPort: true, host: '127.0.0.1', proxy },
-    preview: { port, strictPort: true, host: '127.0.0.1', proxy },
+    // As the edge sends them. Not on the dev server, whose reloading needs inline scripts.
+    preview: { port, strictPort: true, host: '127.0.0.1', proxy, headers: SECURITY_HEADERS },
     build: { sourcemap: false },
   };
 }

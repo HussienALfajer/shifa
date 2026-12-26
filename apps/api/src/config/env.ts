@@ -47,6 +47,8 @@ export class ConfigError extends Error {
 const KNOWN_KEYS = new Set([
   'API_PORT',
   'API_HOST',
+  'API_TRUSTED_PROXIES',
+  'PGBOUNCER_STATS_URL',
   'DATABASE_URL',
   'LOG_LEVEL',
   'OTEL_EXPORTER_OTLP_ENDPOINT',
@@ -99,8 +101,11 @@ const KNOWN_KEYS = new Set([
  */
 const NODE_ENV = 'NODE_ENV';
 
-/** DEPLOYMENT_ENVIRONMENT values of real deployments. */
-const DEPLOYED: ReadonlySet<string> = new Set(['staging', 'production', 'prod']);
+/** DEPLOYMENT_ENVIRONMENT values of no deployment; with any other (`live`), all of its rules hold. */
+const NOT_DEPLOYED: ReadonlySet<string> = new Set(['', 'development', 'local', 'test', 'ci']);
+
+export const isDeployed = (env: Readonly<Record<string, string | undefined>>): boolean =>
+  !NOT_DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
 
 export const httpUrl = (value: string, check: (url: URL) => boolean = () => true) => {
   try {
@@ -265,14 +270,14 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const testRoutes = env[NODE_ENV] === 'test';
   // The test-only routes (a public failing route) must never reach a deployed environment.
-  if (testRoutes && DEPLOYED.has(parsed.data.DEPLOYMENT_ENVIRONMENT)) {
+  if (testRoutes && isDeployed(env)) {
     throw new ConfigError(
       'NODE_ENV=test is refused with DEPLOYMENT_ENVIRONMENT staging/production',
     );
   }
   // Deployed, a printed poster must lead to the real site over https.
   const bookingWebUrl = parsed.data.BOOKING_WEB_URL;
-  if (DEPLOYED.has(parsed.data.DEPLOYMENT_ENVIRONMENT) && !bookingWebUrl?.startsWith('https://')) {
+  if (isDeployed(env) && !bookingWebUrl?.startsWith('https://')) {
     throw new ConfigError('missing or invalid configuration: BOOKING_WEB_URL');
   }
   return {
@@ -314,8 +319,7 @@ export function loadIdentityConfig(
   // Deployed, setup links must reach the real clinic web app over https (review 6), never the
   // local development default.
   const clinicWebUrl = parsed.data.CLINIC_WEB_URL;
-  const deployed = DEPLOYED.has((env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase());
-  if (deployed && !clinicWebUrl?.startsWith('https://')) {
+  if (isDeployed(env) && !clinicWebUrl?.startsWith('https://')) {
     throw new ConfigError('missing or invalid configuration: CLINIC_WEB_URL');
   }
   return {

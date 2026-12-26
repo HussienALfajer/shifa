@@ -77,6 +77,8 @@ describe('seed:super-admin arguments', () => {
     expect(() => parseSeedArgs(argv, 'production')).toThrow(/allow-production/);
     expect(parseSeedArgs([...argv, '--allow-production'], 'production').phone).toBe(FIRST);
     expect(() => parseSeedArgs(argv, undefined, 'staging')).toThrow(/allow-production/);
+    expect(() => parseSeedArgs(argv, undefined, 'live')).toThrow(/allow-production/);
+    expect(parseSeedArgs(argv, undefined, 'development').phone).toBe(FIRST);
   });
 });
 

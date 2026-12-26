@@ -20,9 +20,13 @@ const origin = (name: string, value: string): string => {
   return value;
 };
 
+/** The API's rule (`isDeployed()` of its `config/env.ts`): any other name is a deployment. */
+const NOT_DEPLOYED = ['', 'development', 'local', 'test', 'ci'];
+
 /** Both keys have a default on a developer's computer only: a server names its own. */
 export function readEnv(env: Readonly<Record<string, string | undefined>>): SiteEnv {
-  const deployed = ['staging', 'production'].includes(env['DEPLOYMENT_ENVIRONMENT'] ?? '');
+  const place = (env['DEPLOYMENT_ENVIRONMENT'] ?? '').trim().toLowerCase();
+  const deployed = !NOT_DEPLOYED.includes(place);
   const read = (name: string, local: string) => origin(name, env[name] ?? (deployed ? '' : local));
   const site = read('BOOKING_WEB_URL', 'http://localhost:5175');
   // Browsers keep a permanent redirect: one to http:// would stay after the value is corrected.

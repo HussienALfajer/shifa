@@ -23,7 +23,7 @@ Read when the server starts, so one image serves every environment.
 |---|---|
 | `BOOKING_WEB_URL` | The site's own origin; clinics are names under it. The API reads the same key for the addresses it shows. Locally `http://localhost:5175`. |
 | `SHIFA_API_URL` | The API as this server reaches it. Locally `http://127.0.0.1:3000`. |
-| `DEPLOYMENT_ENVIRONMENT` | `staging` or `production`: both addresses must then be named, and the site's must be `https`. |
+| `DEPLOYMENT_ENVIRONMENT` | `staging` or `production` (any name but `development`, `local`, `test` and `ci` counts as a deployment): both addresses must then be named, and the site's must be `https`. |
 | `HOSTNAME` | `0.0.0.0` in the image. The server refuses to start on a loopback name: Next would take its own rewrites for another server's and ask itself forever. |
 
 ## Run it
@@ -36,5 +36,5 @@ Criterion 12 (largest paint ≤ 2.5 s on a slow phone) is measured in the journe
 
 ## Before the first clinic publishes
 1. **DNS and certificate:** a wildcard name and certificate for `*.<site>`.
-2. **The visitor's address.** The API counts its public limits by network. Behind this server and a proxy every visitor has one address, so all share one limit. Turning `trustProxy` on is not enough by itself: the outermost proxy must first **overwrite** `x-forwarded-for`, or a visitor writes their own. See the [release blockers](../release-blockers.md).
+2. **The visitor's address.** The API counts its public limits by network. The [edge](edge.md) writes `x-forwarded-for` anew, this server hands it on as it came, and the API believes it from the two only (`API_TRUSTED_PROXIES`). So this server is reached through the edge alone: past it, a visitor writes their own address.
 3. The privacy text's legal review and the [map file](map-tiles.md).

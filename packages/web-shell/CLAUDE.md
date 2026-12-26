@@ -30,4 +30,4 @@ What `apps/clinic-web` and `apps/admin-web` share: the client, session, routing 
 
 ## Tests
 - The shell in happy-dom: `test/render.tsx`, with the fake API's `answers` and `bodies` in `test/support.ts`; the idle timer with a fake clock.
-- `src/vite/`: `shellViteConfig()` (the `/api` proxy, the `production` export condition) and `buildForCheck()`.
+- `src/vite/`: `shellViteConfig()` (the `/api` proxy, the `production` export condition), `buildForCheck()` and `security-headers.ts`, the policy of both apps: what it forbids (inline scripts, other origins) fails in the journeys and behind the edge, not on the dev server (`docs/process/edge.md`).

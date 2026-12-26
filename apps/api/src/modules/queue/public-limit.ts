@@ -4,7 +4,7 @@
 // seconds left in the window. Fixed windows counted in memory per API process: a read must stay
 // cheap, and a database counter would put a write on every patient's 20-second refresh. Keys are
 // an HMAC of the network under a key made at start (no address is kept), and the map is bounded
-// (fixed-windows.ts). The reverse proxy's limit stands in front (production note).
+// (fixed-windows.ts).
 import { createHmac, randomBytes } from 'node:crypto';
 import { FixedWindows } from '../../platform/fixed-windows.ts';
 import { networkOf } from '../identity/index.ts';

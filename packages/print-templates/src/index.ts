@@ -2,7 +2,7 @@
 export { documentHtml, documentsHtml, type PrintedPage } from './document.ts';
 export { FONT_FILES, type FontFile, fontCss } from './fonts.ts';
 export { type PagePoster, pagePosterHtml } from './page-poster.ts';
-export { READY_EXPRESSION } from './pages-script.ts';
+export { PAGES_SCRIPT_HASH, READY_EXPRESSION } from './pages-script.ts';
 export { type PageOptions, withSpacesNamed } from './parts.ts';
 export { posterHtml } from './poster.ts';
 export { reportHtml } from './report-page.ts';

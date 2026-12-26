@@ -70,7 +70,8 @@ export const markRefund = (receiptId: string): SQL => {
 
 /**
  * One statement setting every `app.*` setting for this transaction ('' = unset), and the
- * transaction's time limits (`limits.ts`).
+ * transaction's time limits (`limits.ts`). It answers whose transaction this is (`acting_role`) and
+ * which server connection it runs on (`backend`), for the role check of `runScoped()`.
  */
 export function contextSetup(s: AppSettings): SQL {
   return sql`select set_config('app.tenant_id', ${s.tenantId ?? ''}, true),
@@ -85,5 +86,8 @@ export function contextSetup(s: AppSettings): SQL {
                     set_config('lock_timeout', ${String(LOCK_TIMEOUT_MS)}, true),
                     set_config('statement_timeout', ${String(STATEMENT_TIMEOUT_MS)}, true),
                     set_config('idle_in_transaction_session_timeout',
-                               ${String(IDLE_IN_TRANSACTION_MS)}, true)`;
+                               ${String(IDLE_IN_TRANSACTION_MS)}, true),
+                    current_user::text as acting_role,
+                    concat_ws('/', pg_backend_pid(), pg_postmaster_start_time(),
+                              current_database()) as backend`;
 }

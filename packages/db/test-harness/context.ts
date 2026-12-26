@@ -6,6 +6,8 @@ import { assertTestTarget, type ContainerAddress, type HarnessAddress } from './
 
 /** `pooler` (PgBouncer in front of PostgreSQL, 0.3-S2a) is set once PgBouncer has started. */
 export interface HarnessInfo extends HarnessAddress {
+  /** Name of the private Docker network of these containers, once they run. */
+  network?: string;
   superuserPassword: string;
   ownerPassword: string;
   appPassword: string;

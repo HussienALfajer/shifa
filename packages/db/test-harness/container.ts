@@ -22,6 +22,7 @@ import { POSTGRES_IMAGE, RYUK_IMAGE } from './image.ts';
 import { POOLING_DATABASE, POSTGRES_ALIAS, startPooler } from './pgbouncer.ts';
 
 export { acquireAllDbTestSlots, acquireDbTestLock } from './guard.ts';
+export { POOLING_DATABASE } from './pgbouncer.ts';
 export type { HarnessInfo, HarnessRole, Via };
 
 /** The migrated database every harness user starts from. */
@@ -64,8 +65,8 @@ export interface HarnessContainer {
     database: string,
     options?: { via?: Via },
   ): string;
-  /** Guarded URL of the shared PgBouncer's read-only console (SHOW only). */
-  poolerConsoleUrl(): string;
+  /** Guarded URL of a PgBouncer's read-only console (SHOW only); the shared one by default. */
+  poolerConsoleUrl(via?: Exclude<Via, 'direct'>): string;
   stop(): Promise<void>;
 }
 
@@ -101,6 +102,7 @@ export async function startHarnessContainer(
     const info: HarnessInfo = {
       host: container.getHost(),
       port: container.getPort(),
+      network: network.getName(),
       superuserPassword,
       ownerPassword: secret(),
       appPassword: secret(),
@@ -116,14 +118,18 @@ export async function startHarnessContainer(
     await migrate(urlFor(info, 'owner', TEMPLATE_DATABASE));
     // The pool-of-1 database exists before PgBouncer routes to it. Shared by every file that
     // uses it and never truncated by setup.ts: those tests clean up after themselves.
-    await withPool(urlFor(info, 'superuser', 'postgres'), (pool) =>
-      cloneTemplate(pool, POOLING_DATABASE),
-    );
+    // With the idle limit a deployment sets on its database (ADR-0030), for the API's boot check.
+    await withPool(urlFor(info, 'superuser', 'postgres'), async (pool) => {
+      await cloneTemplate(pool, POOLING_DATABASE);
+      await pool.query(
+        `ALTER DATABASE ${POOLING_DATABASE} SET idle_in_transaction_session_timeout = '30s'`,
+      );
+    });
     // The shared pooler, and a variant with `server_reset_query_always = 1` that only the
     // session-leftover tests use (0.3-S2b). Both are started before either address is published.
     const [pooler, resetPooler] = await Promise.allSettled([
-      startPooler(network, info, { extraUsers: options.poolerUsers ?? [] }),
-      startPooler(network, info, { resetAlways: true }),
+      startPooler(info, { extraUsers: options.poolerUsers ?? [] }),
+      startPooler(info, { resetAlways: true }),
     ]);
     for (const started of [pooler, resetPooler]) {
       if (started.status === 'fulfilled') stops.push(() => started.value.stop());
@@ -136,7 +142,7 @@ export async function startHarnessContainer(
       info,
       url: (role, database = TEMPLATE_DATABASE, via) => urlFor(info, role, database, via),
       loginUrl: (login, database, via) => urlForLogin(info, login, database, via),
-      poolerConsoleUrl: () => poolerStatsUrl(info),
+      poolerConsoleUrl: (via) => poolerStatsUrl(info, via),
       stop: stopAll,
     };
   } catch (err) {

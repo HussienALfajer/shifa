@@ -8,13 +8,20 @@
 //      and log lines arrive over OTLP/HTTP), and once with SENTRY_DSN on a stub GlitchTip and
 //      NODE_ENV=test (GET /_test/fail sends one scrubbed error event),
 //   3. runs it again with the owner's URL and expects a non-zero exit (createDb refuses owners),
-//   4. checks that no database password or identity secret ever appeared in the app's output.
+//   4. runs it as a production deployment behind PgBouncer: ready with ADR-0030's settings, counting
+//      two visitors of a trusted proxy apart; refused without those settings,
+//   5. checks that no database password or identity secret ever appeared in the app's output.
 // Every start also gets the identity keys (A-01-02): shifa_auth and shifa_platform URLs from the
 // harness and throwaway secrets.
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
-import { acquireDbTestLock, startHarnessContainer } from '@shifa/db/harness';
+import {
+  acquireDbTestLock,
+  type HarnessContainer,
+  POOLING_DATABASE,
+  startHarnessContainer,
+} from '@shifa/db/harness';
 import {
   freePort,
   INSTRUMENT,
@@ -25,6 +32,8 @@ import {
   withTimeout,
 } from './api-process.ts';
 
+/** Above the public queue page's misses for one address (public-limit.ts). */
+const MAX_MISSES = 40;
 const EXPORT_WARNING = 'telemetry export failed';
 /** The exporters retry with backoff before reporting a failure: wait up to this long for it. */
 const COLLECTOR_DOWN_WAIT_MS = 30_000;
@@ -218,6 +227,82 @@ async function checkAppRole(url: string, telemetry: 'off' | 'collector down'): P
   }
 }
 
+/**
+ * API_TRUSTED_PROXIES reaches the running API: this script stands where the edge does. One visitor
+ * uses up the misses of the public queue page, and another is still answered.
+ */
+async function checkVisitors(port: number): Promise<void> {
+  const miss = async (visitor: string) => {
+    const res = await fetch(`http://127.0.0.1:${String(port)}/public/queue/no-such-ticket`, {
+      headers: { 'x-forwarded-for': visitor },
+    });
+    return res.status;
+  };
+  let first = 0;
+  for (let tries = 0; tries < MAX_MISSES && first !== 429; tries += 1) {
+    first = await miss('203.0.113.7');
+  }
+  const second = await miss('198.51.100.9');
+  if (first !== 429 || second !== 404) {
+    throw new BootCheckError(
+      `visitors behind the proxy are not told apart: ${String(first)}, then ${String(second)}`,
+    );
+  }
+  say('production: two visitors behind the proxy counted apart');
+}
+
+/**
+ * As deployed (ADR-0030, docs/process/edge.md): with DEPLOYMENT_ENVIRONMENT=production the built API
+ * starts through a PgBouncer set up as ADR-0030 says, and through one that does not reset every
+ * transaction it refuses, saying which setting is wrong.
+ */
+async function checkBehindPooler(harness: HarnessContainer): Promise<string> {
+  const through = (via: 'pooler' | 'reset-pooler') => {
+    const url = (role: 'app' | 'auth' | 'platform' | 'patient') =>
+      harness.url(role, POOLING_DATABASE, { via });
+    return {
+      app: url('app'),
+      extra: {
+        DEPLOYMENT_ENVIRONMENT: 'production',
+        DATABASE_URL_AUTH: url('auth'),
+        DATABASE_URL_PLATFORM: url('platform'),
+        DATABASE_URL_PATIENT: url('patient'),
+        PGBOUNCER_STATS_URL: harness.poolerConsoleUrl(via),
+        API_TRUSTED_PROXIES: '127.0.0.1',
+        CLINIC_WEB_URL: 'https://clinic.invalid',
+        BOOKING_WEB_URL: 'https://booking.invalid',
+      },
+    };
+  };
+  const right = through('reset-pooler');
+  const port = await freePort();
+  const app = startApi(right.app, port, right.extra);
+  const wrong = through('pooler');
+  const refused = startApi(wrong.app, await freePort(), wrong.extra);
+  try {
+    await waitReady(port, app);
+    say('production: ready behind PgBouncer');
+    await checkVisitors(port);
+    app.child.kill('SIGTERM');
+    await withTimeout(app.exited, EXIT_TIMEOUT_MS, 'no exit after SIGTERM');
+    const { code } = await withTimeout(
+      refused.exited,
+      READY_TIMEOUT_MS,
+      'PgBouncer without its reset: API kept running',
+    );
+    if (code === 0 || !refused.output().includes('server_reset_query_always must be 1')) {
+      throw new BootCheckError('PgBouncer without its reset: not refused by the start-up check');
+    }
+    say(`production: PgBouncer without its reset refused (exit ${String(code)})`);
+    return `${app.output()}\n${refused.output()}`;
+  } catch (err) {
+    app.child.kill('SIGKILL');
+    refused.child.kill('SIGKILL');
+    process.stdout.write(`${app.output()}\n${refused.output()}`);
+    throw err;
+  }
+}
+
 async function checkOwnerRefused(url: string): Promise<string> {
   const app = startApi(url, await freePort());
   try {
@@ -260,6 +345,7 @@ async function main(): Promise<void> {
         await checkCollectorUp(harness.url('app')),
         await checkErrorReporting(harness.url('app')),
         await checkOwnerRefused(harness.url('owner')),
+        await checkBehindPooler(harness),
       ].join('\n');
       const passwords = [
         harness.info.appPassword,
@@ -268,6 +354,7 @@ async function main(): Promise<void> {
         harness.info.authPassword,
         harness.info.platformPassword,
         harness.info.patientPassword,
+        harness.info.poolerStatsPassword,
       ];
       if (passwords.some((pw) => output.includes(pw))) {
         throw new BootCheckError('a database password appeared in the API output');

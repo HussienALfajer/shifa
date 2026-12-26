@@ -48,6 +48,9 @@ describe('readEnv', () => {
     expect(readEnv({})).toEqual({ site: 'http://localhost:5175', api: 'http://127.0.0.1:3000' });
     const deployed = { DEPLOYMENT_ENVIRONMENT: 'production' };
     expect(() => readEnv(deployed)).toThrow('BOOKING_WEB_URL');
+    // A name nobody foresaw is a server's, as for the API.
+    expect(() => readEnv({ DEPLOYMENT_ENVIRONMENT: 'live' })).toThrow('BOOKING_WEB_URL');
+    expect(readEnv({ DEPLOYMENT_ENVIRONMENT: 'development' })).toEqual(readEnv({}));
     expect(() => readEnv({ ...deployed, BOOKING_WEB_URL: SITE })).toThrow('SHIFA_API_URL');
     expect(() => readEnv({ BOOKING_WEB_URL: `${SITE}/x` })).toThrow('BOOKING_WEB_URL');
     const plainHttp = { BOOKING_WEB_URL: 'http://shifa.invalid', SHIFA_API_URL: 'http://api:3000' };

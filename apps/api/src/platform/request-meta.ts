@@ -1,5 +1,5 @@
 // What a handler may know about the request beyond its validated params, query and body: the
-// generated request id, the socket address (trustProxy is off), the user agent and cookies, and a
+// generated request id, the visitor's address (trusted-proxies.ts), the user agent and cookies, and a
 // way to set a cookie on the reply. One parameter decorator, so handlers never take `@Req()`; the
 // contract check knows it (routes.ts) and refuses every other own decorator.
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
@@ -9,7 +9,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 export interface RequestMeta {
   /** The id the API generated for this request (never the client's). */
   requestId: string;
-  /** Socket address; X-Forwarded-For is ignored until the reverse proxy exists. */
+  /** What a trusted proxy says it saw, else the socket's address (docs/process/edge.md). */
   ip: string;
   userAgent: string | undefined;
   /**

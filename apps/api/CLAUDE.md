@@ -3,7 +3,7 @@
 NestJS 12 on Fastify, one modular monolith (ADR-0003). The rules for its code (access, tenant data, contracts, errors, logging) are in `.claude/rules/api.md`; a new route: `/add-endpoint`.
 
 ## Layout
-- `src/main.ts` boots; `src/app.ts` holds the adapter (body limit 1 MB, timeout 30 s, `trustProxy` off), the global filter and hooks. Tests use the same `createAdapter()` and `configureApp()`.
+- `src/main.ts` boots; `src/app.ts` holds the adapter (body limit 1 MB, timeout 30 s, X-Forwarded-For believed only from `API_TRUSTED_PROXIES`: `docs/process/edge.md`), the global filter and hooks. Tests use the same `createAdapter()` and `configureApp()`.
 - `src/config/env.ts`: every setting, listed in `.env.example`. An error names the key, never its value.
 - `src/access/`: permission catalogue, roles and grants, the access annotations and `AccessGuard`.
 - `src/platform/`: what modules share (database, contracts, errors, logging, the request guard); `src/telemetry/`: allowlists in `scrub.ts`, errors through `reportError()`.
