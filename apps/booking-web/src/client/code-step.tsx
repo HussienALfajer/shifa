@@ -211,7 +211,7 @@ function CodeToSend({ proof, zone, waiting }: ProvingProps) {
             <b className="font-semibold">{text('scanTitle')}</b>
             {text('scanBody')}
           </p>
-          <QrCode value={link} label={text('qrLabel')} className="size-(--shifa-width-48)" />
+          <QrCode value={link} label={text('qrLabel')} />
           <LinkButton href={link} icon="share">
             {text('whatsAppHere')}
           </LinkButton>

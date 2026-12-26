@@ -53,6 +53,7 @@ const SPACING = [
   '16',
 ];
 const spacingOptions = [{ spacing: SPACING }];
+const tokenOptions = [{ spacing: SPACING, tokens: ['--shifa-width-60'] }];
 const uiOptions = [{ uiRoot }];
 
 const bad = (code, messageId, count = 1, extra = {}) => ({
@@ -200,6 +201,11 @@ describe('no-hardcoded-design-values', () => {
         },
         // Hex strings outside class names and styles (a contrast test) are not design values.
         { code: "export const e = contrastRatio('#000000', '#FFFFFF');", options: spacingOptions },
+        // A token that exists; a name built at run time is not one to look up.
+        {
+          code: "export const e2 = (tone) => <div className={cn('md:w-(--shifa-width-60)', `bg-(--shifa-${tone}-bg)`)} style={{ width: 'calc(var(--shifa-width-60) * 2)' }} />;",
+          options: tokenOptions,
+        },
       ],
       invalid: [
         // Spacing steps that are not tokens.
@@ -244,6 +250,19 @@ describe('no-hardcoded-design-values', () => {
           'hardcodedLength',
           3,
           { options: spacingOptions },
+        ),
+        // Names no token has: the browser would drop the width without a word.
+        bad(
+          "export const l = cn('md:w-(--shifa-width-32)', 'basis-[var(--shifa-width-40)]');",
+          'unknownToken',
+          2,
+          { options: tokenOptions },
+        ),
+        bad(
+          "export const m = <div style={{ width: 'calc(var(--shifa-width-60) + var(--shifa-width-72, 0px))' }} />;",
+          'unknownToken',
+          1,
+          { options: tokenOptions },
         ),
       ],
     });

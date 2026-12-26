@@ -6,7 +6,7 @@ import type { BranchService } from '@shifa/contracts';
 import { INVOICE_RULES } from '@shifa/contracts';
 import { invoice, type Tx } from '@shifa/db';
 import { type Currency, dec } from '@shifa/money';
-import { and, eq, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, notInArray, or, type SQL } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { Discount } from './invoice-rules.ts';
@@ -52,6 +52,23 @@ export async function openDraftOf(
     .orderBy(invoice.createdAt, invoice.id)
     .limit(1)
     .for('update');
+  return row;
+}
+
+/** The appointment's newest invoice that stands (issued, partly paid or paid; never a voided one). */
+export async function standingInvoiceOf(
+  tx: Tx,
+  appointmentId: string | null,
+): Promise<InvoiceRow | undefined> {
+  if (appointmentId === null) return undefined;
+  const [row] = await tx
+    .select()
+    .from(invoice)
+    .where(
+      and(eq(invoice.appointmentId, appointmentId), notInArray(invoice.state, ['draft', 'voided'])),
+    )
+    .orderBy(desc(invoice.createdAt), desc(invoice.id))
+    .limit(1);
   return row;
 }
 

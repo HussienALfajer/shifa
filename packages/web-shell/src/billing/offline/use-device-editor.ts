@@ -11,7 +11,7 @@ import { mintInvoice } from '../../offline/billing-store.ts';
 import { queueBilling, useDeviceBilling } from '../device.ts';
 import type { DraftChange, InvoiceEditor, Problem } from '../invoice/use-editor.ts';
 import type { Invoice } from '../invoice-data.ts';
-import { issuedOf, issuePayload, NoRateError, priced, shareOf } from './invoice.ts';
+import { DiscountError, issuedOf, issuePayload, NoRateError, priced, shareOf } from './invoice.ts';
 
 export function useDeviceEditor(
   initial: Invoice | null,
@@ -40,8 +40,11 @@ export function useDeviceEditor(
       setProblem(null);
       return Promise.resolve(next);
     } catch (err) {
-      if (!(err instanceof NoRateError)) throw err;
-      setProblem({ kind: 'noRate' });
+      if (err instanceof NoRateError) setProblem({ kind: 'noRate' });
+      // Drawn as the server's own refusal of it (400 `discount_value`).
+      else if (err instanceof DiscountError) {
+        setProblem({ kind: 'discountTooLarge', atField: change.discount !== undefined });
+      } else throw err;
       return Promise.resolve(null);
     }
   };

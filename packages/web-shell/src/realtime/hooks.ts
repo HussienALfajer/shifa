@@ -39,8 +39,9 @@ export interface RefetchOptions {
 }
 
 /**
- * Invalidates `queryKey` on a queue signal newer than the version known for its occurrence; every
- * queue query after a failed recovery; and `queryKey` every 15 s while offline for 5 s.
+ * Invalidates `queryKey` on a queue signal newer than the version known for its occurrence, and once
+ * when first connected; every queue query after a failed recovery; and `queryKey` every 15 s while
+ * offline for 5 s.
  */
 export function useRefetchOnSignal(queryKey: QueryKey, { versionOf }: RefetchOptions = {}): void {
   const queryClient = useQueryClient();
@@ -66,6 +67,21 @@ export function useRefetchOnSignal(queryKey: QueryKey, { versionOf }: RefetchOpt
       });
     },
   );
+
+  // What changed between the first read and the first connection was told to nobody here: read once
+  // more (a read still on its way may answer what was true before it). A hook drawn while live has
+  // missed nothing, a reconnection is told by its recovery.
+  const connected = useRef(live);
+  useEffect(() => {
+    if (!live || connected.current) return;
+    connected.current = true;
+    const held = queryClient.getQueryCache().findAll({ queryKey: key.current });
+    if (held.length === 0) return;
+    const again = () => queryClient.invalidateQueries({ queryKey: key.current });
+    const first = held.some((q) => q.state.data === undefined && q.state.fetchStatus !== 'idle');
+    const read = again();
+    if (first) void read.then(again);
+  }, [live, queryClient]);
 
   useEffect(() => {
     if (live) return;

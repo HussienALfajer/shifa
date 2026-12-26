@@ -92,7 +92,7 @@ function DoctorList({
 }) {
   const text = useSchedulingText();
   return (
-    <div className="flex w-full flex-col gap-2 lg:w-(--shifa-width-72) lg:shrink-0">
+    <div className="flex w-full flex-col gap-2 lg:w-(--shifa-width-80) lg:shrink-0">
       {/* A row per doctor (avatar, name, days and hours, the state's badge); the chosen one is
           current. The link stays on the page: it only chooses whose week is open. */}
       <RecordList

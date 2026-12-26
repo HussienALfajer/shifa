@@ -138,6 +138,30 @@ describe.each(DIRS)('Dialog gate in %s', (dir) => {
     }
   });
 
+  it('keeps 16 px from the top and the bottom when it is taller than a phone', async () => {
+    await page.viewport(390, 600);
+    try {
+      const screen = await renderDir(
+        <Dialog defaultOpen>
+          <DialogContent title={TITLE}>
+            <div style={{ height: 1200, flexShrink: 0 }} />
+          </DialogContent>
+        </Dialog>,
+        { dir },
+      );
+      const panel = screen.getByRole('dialog').element();
+      const edges = () => {
+        const box = panel.getBoundingClientRect();
+        return [box.top, document.documentElement.clientHeight - box.bottom].map(Math.round);
+      };
+      await poll(edges, 'the margins').toEqual([16, 16]);
+      expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+      await screen.unmount();
+    } finally {
+      await page.viewport(1280, 800);
+    }
+  });
+
   it('is clean under axe while open, light and dark', async () => {
     for (const theme of ['light', 'dark'] as const) {
       const screen = await renderDir(<CancelDialog />, { dir, theme });

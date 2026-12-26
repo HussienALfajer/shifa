@@ -1187,6 +1187,8 @@
   "placeAreaNotInCity": "ليست هذه المنطقة في المدينة المختارة.",
   "placeUnknown": "لم يعد هذا المكان موجودًا. اختر غيره.",
   "placeClear": "مسح",
+  "placesFailedTitle": "تعذّر تحميل المدن",
+  "placesFailedText": "لم نصل إلى الخادم. يمكن حفظ الفرع الآن وتحديد المدينة لاحقًا.",
   "navNeedsMoving": "تحتاج نقلاً",
   "navAppointments": "المواعيد",
   "navQueue": "الدور اليوم",

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -12,8 +14,9 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { parse } from 'yaml';
 import { runDrift } from '../lib/drift.mjs';
-import { folderProblems, migrationsCheck } from '../lib/drift-migrations.mjs';
+import { folderProblems, gitMainFolders, migrationsCheck } from '../lib/drift-migrations.mjs';
 
 const repo = join(import.meta.dirname, '..', '..');
 const realDb = join(repo, 'packages', 'db');
@@ -66,6 +69,75 @@ describe('folderProblems', () => {
     const problems = folderProblems(dir, { mainFolders: main });
     assert.equal(problems.length, 1);
     assert.match(problems[0], /20261109090000_mine.*20261110000000_merged/);
+  });
+});
+
+describe('gitMainFolders', () => {
+  const REL = 'packages/db/migrations';
+  const LOCAL = {};
+  const CI = { GITHUB_ACTIONS: 'true' };
+  const OLD = '20261108032219_baseline';
+  const MERGED = '20261110000000_merged';
+  const MINE = '20261109090000_mine';
+  let root;
+
+  const git = (...args) => {
+    const r = spawnSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.test',
+        '-c',
+        'commit.gpgsign=false',
+        ...args,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const add = (name) => {
+    mkdirSync(join(root, REL, name), { recursive: true });
+    for (const file of both) writeFileSync(join(root, REL, name, file), '{}');
+    git('add', '-A');
+    git('commit', '--quiet', '-m', name);
+  };
+
+  // The local main is one migration behind origin/main; the branch slipped an older one under it.
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), 'drift-main-'));
+    git('init', '--quiet', '-b', 'main');
+    add(OLD);
+    git('switch', '--quiet', '-c', 'merged');
+    add(MERGED);
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git('switch', '--quiet', '-c', 'mine');
+    add(MINE);
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it('knows a migration only origin/main has, so one slipped under it is refused', () => {
+    const mainFolders = gitMainFolders(root, REL, LOCAL);
+    assert.deepEqual([...mainFolders].sort(), [OLD, MERGED]);
+    const problems = folderProblems(join(root, REL), { mainFolders });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], new RegExp(`${MINE}.*${MERGED}`));
+  });
+
+  it("reads HEAD's first parent in CI, and fails there without one", () => {
+    assert.deepEqual([...gitMainFolders(root, REL, CI)].sort(), [OLD, MERGED]);
+    git('switch', '--quiet', 'main');
+    assert.throws(() => gitMainFolders(root, REL, CI), /fetch-depth: 2/);
+    git('switch', '--quiet', 'mine');
+  });
+
+  it('ci.yml checks out two commits in the jobs that run it', () => {
+    const { jobs } = parse(readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8'));
+    for (const job of ['dart', 'node']) {
+      const step = jobs[job].steps.find((s) => /^actions\/checkout@/.test(s.uses ?? ''));
+      assert.equal(step.with['fetch-depth'], 2, job);
+    }
   });
 });
 

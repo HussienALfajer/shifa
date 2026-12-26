@@ -21,11 +21,10 @@ import {
   patientAccount,
   patientConsent,
   patientSignIn,
-  phoneProof,
   type SignInWaitsAs,
   type Tx,
 } from '@shifa/db';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -51,6 +50,7 @@ import {
   isRightYear,
   loseNumber,
   missedYear,
+  useProof,
 } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions, type SessionCredential } from './patient-sessions.ts';
@@ -222,7 +222,7 @@ export class PatientSignIns {
   /** Uses the proof up and opens the account, or a new one that takes its number. */
   async #openAs(tx: Tx, of: Entering): Promise<SignInStep | null> {
     const { account, as, device } = of;
-    if (!(await this.#use(tx, of.proof))) return null;
+    if (!(await useProof(tx, of.proof, this.clock.now()))) return null;
     // Nobody waits for it any more: a use after this refuses nothing.
     if (account && of.proof.provenIn !== null) await noteAsked(tx, account.id, null);
     if (!account || as === 'holder') return this.#open(tx, of);
@@ -344,16 +344,6 @@ export class PatientSignIns {
     return state === 'agreed' || state === 'used' ? null : state;
   }
 
-  /** False when it was used already. */
-  async #use(tx: Tx, proof: ProofRow): Promise<boolean> {
-    const used = await tx
-      .update(phoneProof)
-      .set({ usedAt: this.clock.now() })
-      .where(and(eq(phoneProof.id, proof.id), isNull(phoneProof.usedAt)))
-      .returning({ id: phoneProof.id });
-    return used.length > 0;
-  }
-
   async #open(
     tx: Tx,
     of: Own & {
@@ -364,6 +354,7 @@ export class PatientSignIns {
     },
   ): Promise<SignInStep> {
     const { proof, signIn, account, before, device } = of;
+    const { requestId } = device;
     const now = this.clock.now();
     let accountId = account?.id;
     if (account) {
@@ -386,6 +377,9 @@ export class PatientSignIns {
       .insert(patientConsent)
       .values({ accountId, version: signIn.privacyVersion, at: now })
       .onConflictDoNothing();
+    if (signIn.client === 'web') {
+      await this.sessions.endReplaced(tx, device.session, accountId, requestId);
+    }
     const { provenIn } = proof;
     const again = this.proofs.sessionToken(proof.id, device.proofCookie);
     const { id, cookie, token } = await this.sessions.open(tx, accountId, {
@@ -399,7 +393,7 @@ export class PatientSignIns {
     const data = { newAccount: account === null, clinicId: provenIn, claimId };
     await this.audit.record(
       { event: 'auth.patient_signed_in', data },
-      { actorId: null, targetId: accountId, requestId: device.requestId },
+      { actorId: null, targetId: accountId, requestId },
       tx,
     );
     return stepOf(signIn, {

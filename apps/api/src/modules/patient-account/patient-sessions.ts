@@ -306,6 +306,37 @@ export class PatientSessions implements PatientPort {
     for (const { id } of rows) await this.endOne(tx, accountId, id);
   }
 
+  /**
+   * Another account is opened in this browser: its cookie is about to be replaced, so the session
+   * that cookie holds ends here, and nothing else of that account. The app's token is no cookie.
+   */
+  async endReplaced(
+    tx: Tx,
+    held: SessionCredential,
+    openedAccountId: string,
+    requestId: string,
+  ): Promise<void> {
+    const tokenHash = held.client === 'web' ? tokenHashOf(held.secret) : null;
+    if (tokenHash === null) return;
+    const [row] = await tx
+      .select({ id: patientSession.id, accountId: patientSession.accountId })
+      .from(patientSession)
+      .where(
+        and(
+          eq(patientSession.tokenHash, tokenHash),
+          eq(patientSession.client, 'web'),
+          ne(patientSession.accountId, openedAccountId),
+          gt(patientSession.expiresAt, this.clock.now()),
+        ),
+      );
+    if (!row || !(await this.endOne(tx, row.accountId, row.id))) return;
+    await this.audit.record(
+      { event: 'auth.patient_signed_out' },
+      { actorId: null, targetId: row.accountId, requestId },
+      tx,
+    );
+  }
+
   /** Ends every session of an account, but `except`. */
   async endAll(tx: Tx, accountId: string, except?: string): Promise<void> {
     await tx

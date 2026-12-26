@@ -27,6 +27,7 @@ import { CURRENCIES, type Currency } from '@shifa/money';
 import { and, asc, count, desc, eq, inArray, ne, sum } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { photosOf } from './expense-photos.ts';
+import { receiptNumber } from './receipts-store.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
 
 export type SessionRow = typeof cashSession.$inferSelect;
@@ -369,28 +370,44 @@ export async function movementViews(
   sessionId: string,
   mode: ViewMode,
 ): Promise<SessionMovement[]> {
-  const rows = await tx
-    .select()
+  const found = await tx
+    .select({
+      row: cashMovement,
+      receipt: { number: receipt.number, numberYear: receipt.numberYear },
+    })
     .from(cashMovement)
+    .leftJoin(
+      receipt,
+      and(eq(receipt.tenantId, cashMovement.tenantId), eq(receipt.id, cashMovement.receiptId)),
+    )
     .where(eq(cashMovement.sessionId, sessionId))
     // In the order written (uuidv7 ids follow the database's time, whatever the clock says).
     .orderBy(asc(cashMovement.id));
+  const rows = found.map((f) => f.row);
   const { users } = await namesOf(tx, [], [...new Set(rows.map((r) => r.createdBy))]);
   const expenses = rows.filter((r) => r.kind === 'expense');
   const photos = await photosOf(
     tx,
     expenses.map((r) => r.id),
   );
-  return rows.map((r) =>
-    movementView(r, mode, users.get(r.createdBy) ?? null, photos.get(r.id) ?? null),
+  return found.map(({ row: r, receipt: of }) =>
+    movementView(
+      r,
+      mode,
+      users.get(r.createdBy) ?? null,
+      photos.get(r.id) ?? null,
+      of && receiptNumber(of),
+    ),
   );
 }
 
+/** One movement; `ref` is the number of its receipt, null for one that has none. */
 export function movementView(
   r: typeof cashMovement.$inferSelect,
   mode: ViewMode,
   byName: string | null,
   photoFileId: string | null,
+  ref: string | null = null,
 ): SessionMovement {
   const hidden = mode === 'blind' && (r.kind === 'sale' || r.kind === 'refund');
   return {
@@ -400,7 +417,7 @@ export function movementView(
     currency: r.currency,
     ...(hidden ? {} : { amount: money(r.currency, r.amountMinor) }),
     nonCash: r.nonCash,
-    ref: r.receiptId,
+    ref,
     categoryId: r.expenseCategoryId,
     note: r.note,
     byName,

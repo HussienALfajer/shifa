@@ -56,7 +56,7 @@ function PeriodRow({
       )}
     >
       <TimeInput
-        className="col-span-3 md:w-(--shifa-width-32) md:shrink-0"
+        className="col-span-3 md:w-(--shifa-width-37-5) md:shrink-0"
         label={text('from')}
         value={period.from}
         disabled={locked}
@@ -65,7 +65,7 @@ function PeriodRow({
         }}
       />
       <TimeInput
-        className="col-span-3 md:w-(--shifa-width-32) md:shrink-0"
+        className="col-span-3 md:w-(--shifa-width-37-5) md:shrink-0"
         label={text('to')}
         value={period.to}
         disabled={locked}

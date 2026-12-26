@@ -97,7 +97,8 @@ export class MemberCorrections {
         expiresAt: link.expiresAt,
         invitedPhone: purpose === 'invitation' ? phone.e164 : null,
       });
-      await audit(tx, scope, 'member.phone_changed', row.id, requestId, { linkPurpose: purpose });
+      // Never the link's purpose: it tells the clinic whether that phone has a Shifa account.
+      await audit(tx, scope, 'member.phone_changed', row.id, requestId);
       return link.issued;
     });
   }

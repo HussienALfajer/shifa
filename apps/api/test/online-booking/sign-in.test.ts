@@ -98,6 +98,28 @@ describe('a first sign-in (criteria 18, 19)', () => {
     expect((await other.call('GET', '/patient/session')).statusCode).toBe(401);
   });
 
+  it('to a second account in one browser ends the first one’s session there, and only that', async () => {
+    const [first, second] = [w.phone(), w.phone()];
+    const [b, elsewhere] = [browser(), browser()];
+    await read(b, await proven(b, first));
+    await read(elsewhere, await proven(elsewhere, first));
+    const replaced = browser();
+    for (const [name, value] of b.jar) replaced.jar.set(name, value);
+    // Asking, and the proof itself, end nothing: the cookie still stands.
+    const id = await proven(b, second);
+    ok(await replaced.call('GET', '/patient/session'));
+    expect((await read(b, id)).next).toBe('open');
+    ok(await b.call('GET', '/patient/session'));
+    expect((await replaced.call('GET', '/patient/session')).statusCode).toBe(401);
+    // The first account's other browser stays signed in.
+    ok(await elsewhere.call('GET', '/patient/session'));
+    // The same account again in this browser: its sessions are left as they are.
+    const kept = browser();
+    for (const [name, value] of b.jar) kept.jar.set(name, value);
+    await read(b, await proven(b, second));
+    ok(await kept.call('GET', '/patient/session'));
+  });
+
   it('refuses what is no phone and an old privacy text, and says nothing of the number', async () => {
     const b = browser();
     expect((await start(b, '123')).statusCode).toBe(400);

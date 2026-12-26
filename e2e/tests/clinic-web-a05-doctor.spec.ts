@@ -107,7 +107,9 @@ test('(1) «التالي» from «دوري» reaches «الدور اليوم» w
   await look(doctor, 'a05-my-queue');
 
   await doctor.getByRole('button', { name: `التالي: ${number}` }).click();
-  await expect(doctor.getByText(new RegExp(`^نُودي الرقم ${number}`))).toBeVisible();
+  // The Toast itself: for a moment its screen-reader copy, outside this region, holds the same words.
+  const toasts = doctor.getByRole('region', { name: 'الإشعارات', exact: true });
+  await expect(toasts.getByText(new RegExp(`^نُودي الرقم ${number}`))).toBeVisible();
   await expect(doctor.getByTestId('my-queue-now')).toContainText(first.patient.displayName);
   await expect(card(owner).getByRole('button', { name: `إعادة نداء ${number}` })).toBeVisible({
     timeout: LIVE_MS,

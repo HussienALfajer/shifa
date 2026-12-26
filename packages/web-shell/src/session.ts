@@ -126,6 +126,19 @@ export function signOutCount(): number {
   return signOuts;
 }
 
+/**
+ * Asks the server whose session this tab holds now, because another tab said that it changed: the
+ * answer goes into the cache, where the router drops what was the previous session's; a 401 goes
+ * through the client's session-ended rule. Rejects when no answer came.
+ */
+export async function askSessionAgain(shell: ShellClient, queryClient: QueryClient): Promise<void> {
+  const asked = signOutCount();
+  const state = await fetchSession(shell);
+  if (state.kind === 'signed-in' && signOutCount() === asked) {
+    queryClient.setQueryData(sessionQueryKey, state);
+  }
+}
+
 /** True when the cached session is a support session (its sign-out ends the grant). */
 export function cachedSupport(queryClient: QueryClient): boolean {
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
@@ -133,22 +146,31 @@ export function cachedSupport(queryClient: QueryClient): boolean {
 }
 
 /**
- * Deletes the signed-in person's offline stores with nothing pending (A-05-13). Loaded on demand:
- * admin web never holds one. Never throws.
+ * Deletes a person's offline stores with nothing pending (A-05-13), for whoever's session it was:
+ * the one signed in, or the one another person's sign-in replaced. Loaded on demand: admin web
+ * never holds one. Never throws.
  */
-export async function closeOfflineStores(queryClient: QueryClient, discard = false): Promise<void> {
-  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
-  if (known?.kind !== 'signed-in') return;
+export async function closePersonStores(
+  userId: string,
+  discardIn?: { tenantId: string; branchId: string | null },
+): Promise<void> {
   try {
     const { closeStoresOf } = await import('./offline/lifetime.ts');
-    const { tenantId, branchId } = known.session;
-    await closeStoresOf(
-      known.session.userId,
-      discard && tenantId ? { tenantId, branchId: branchId ?? null } : undefined,
-    );
+    await closeStoresOf(userId, discardIn);
   } catch {
     // Storage blocked or the module unavailable: nothing to delete.
   }
+}
+
+/** The signed-in person's stores, as they leave. Never throws. */
+export async function closeOfflineStores(queryClient: QueryClient, discard = false): Promise<void> {
+  const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+  if (known?.kind !== 'signed-in') return;
+  const { userId, tenantId, branchId } = known.session;
+  await closePersonStores(
+    userId,
+    discard && tenantId ? { tenantId, branchId: branchId ?? null } : undefined,
+  );
 }
 
 /**

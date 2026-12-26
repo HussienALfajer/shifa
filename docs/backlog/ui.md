@@ -2,9 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · On a phone a tall Dialog touches the top and bottom edges: max-h-full ignores its 16 px inset (packages/ui/src/dialog/dialog.tsx). Take the inset off the maximum height. · **now** · A-07-14
-- **low** · --shifa-width-32, -40 and -72 are used in working hours, voice periods, statements and message rows but no token defines them, so those widths are ignored. Use defined widths, and make a check refuse unknown ones. · **now** · A-11a-03
-- **low** · «وافق {by}» in billing.json (drawerSubApproved) fits a man only; write «الموافقة: {by}». · **now** · A-12-06
 - **medium** · Generated CSS holds resolved colours, so a clinic brand colour set at runtime does not reach the buttons. Emit `var()` references and add light and comfortable blocks. · When clinic brand colours (PLT-41) are built · 0.4-01
 - **medium** · owner question · The compact AlertChip shows «بنسلين» with an icon and a colour only, so an allergy and a medicine the patient takes look alike. Show the owner one that keeps the word «حساسية». · When a compact AlertChip is first placed on a screen · A-07-10
 - **medium** · On a phone a toast covers the visit's «توقيع» and «التالي» until it closes, and an error toast stays until pressed. Keep the toast region clear of a sticky bottom bar. · When Toast or a sticky bottom bar is next touched · A-07-11
@@ -17,3 +14,5 @@ Status: Living · One line per item: severity · what · when · source. Rules: 
 - **low** · owner question · On a phone, tabs that run past the edge give no sign that there are more («عباراتي», «ملف المريض»). Draw a fade or arrows for TabList. · When Tabs are next drawn · A-07-11
 - **high** · owner question · The clinic's home page is still a placeholder («تُرسم الشاشة الرئيسية في شريحة لاحقة», with the raw account id): `HomePage` in packages/web-shell/src/pages.tsx. It needs a drawing the owner approves, then the code. · Before the first clinic · run-shifa
 - **low** · On a phone (390 px) a long clinic name in clinic web's header wraps to three lines and is cut (switcher/clinic-switcher.tsx). Keep it on one line that ends in an ellipsis. · When the header or the switcher is next touched · run-shifa
+- **low** · `rounded-card` stands in twelve places (the drawer's currency cards, an appointment's message, a merge's columns, CalendarGrid) but the theme has no `--radius-card`, so those corners are square. Use `rounded-surface`, and let `no-hardcoded-design-values` refuse a radius the theme does not define. · When one of these screens is next touched · backlog-now
+- **low** · On a phone (390 px) OtpInput's six boxes (48 px each) are wider than a dialog's inside, so the last one passes its padding (the full export, step 2). Let the boxes shrink. · When OtpInput or a dialog that asks for a code is next touched · backlog-now

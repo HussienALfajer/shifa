@@ -2,8 +2,8 @@
 // 74), for the sign-in and for the deletion on the web: one opening of a number at a time, the birth
 // year of whom the account names, its wrong answers, and the number leaving the account.
 import { PATIENT_RULES } from '@shifa/contracts';
-import { patientAccount, patientPerson, type Tx } from '@shifa/db';
-import { eq, sql } from 'drizzle-orm';
+import { patientAccount, patientPerson, phoneProof, type Tx } from '@shifa/db';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { PatientReach } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import type { IdentityAudit, IdentityClaimRow, ProofRow } from '../identity/index.ts';
@@ -33,6 +33,16 @@ export const lockNumber = (tx: Tx, phoneE164: string) =>
   tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended('shifa.patient:' || ${phoneE164}, 0))`,
   );
+
+/** Uses the proof up; false when it was used already. */
+export async function useProof(tx: Tx, proof: ProofRow, now: Date): Promise<boolean> {
+  const used = await tx
+    .update(phoneProof)
+    .set({ usedAt: now })
+    .where(and(eq(phoneProof.id, proof.id), isNull(phoneProof.usedAt)))
+    .returning({ id: phoneProof.id });
+  return used.length > 0;
+}
 
 /** The number's account, held until the transaction ends. */
 export async function accountOfNumber(tx: Tx, phoneE164: string): Promise<AccountRow | null> {

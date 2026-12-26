@@ -50,6 +50,7 @@ function harness(initial = expiry(15)) {
   let refreshes = 0;
   let next: SessionExpiry | null = null;
   const tracker = createIdleTracker({
+    sessionId: 'mine',
     expiry: initial,
     now: () => clock.now,
     refresh: () => {
@@ -116,6 +117,7 @@ describe('createIdleTracker', () => {
     await flush();
     h.tracker.receive({
       type: 'session',
+      sessionId: 'mine',
       idleExpiresAt: T0 + 35 * MIN,
       absoluteExpiresAt: T0 + 50 * MIN,
     });
@@ -131,7 +133,12 @@ describe('createIdleTracker', () => {
     h.tracker.activity();
     await flush();
     expect(h.sent).toEqual([
-      { type: 'session', idleExpiresAt: T0 + 20 * MIN, absoluteExpiresAt: T0 + 12 * 60 * MIN },
+      {
+        type: 'session',
+        sessionId: 'mine',
+        idleExpiresAt: T0 + 20 * MIN,
+        absoluteExpiresAt: T0 + 12 * 60 * MIN,
+      },
     ]);
 
     const other = harness();
@@ -143,8 +150,21 @@ describe('createIdleTracker', () => {
 
   it('ignores a message with an earlier idle limit', () => {
     const h = harness(expiry(20));
-    h.tracker.receive({ type: 'session', idleExpiresAt: T0 + MIN, absoluteExpiresAt: T0 + MIN });
+    h.tracker.receive({
+      type: 'session',
+      sessionId: 'mine',
+      idleExpiresAt: T0 + MIN,
+      absoluteExpiresAt: T0 + MIN,
+    });
     expect(h.tracker.expiry().idleExpiresAt).toBe(T0 + 20 * MIN);
+  });
+
+  it('takes nothing from another session, or from a message that names none', () => {
+    const h = harness(expiry(15));
+    const later = { idleExpiresAt: T0 + 40 * MIN, absoluteExpiresAt: T0 + 60 * MIN };
+    h.tracker.receive({ type: 'session', sessionId: 'the next person’s', ...later });
+    h.tracker.receive({ type: 'session', ...later });
+    expect(h.tracker.expiry().idleExpiresAt).toBe(T0 + 15 * MIN);
   });
 
   it('reports a refresh that found no session as expired', async () => {

@@ -6,7 +6,7 @@
 // `place_archived` are field errors.
 import { afterEach, describe, expect, it } from 'vitest';
 import { must } from './a02-admin-support.ts';
-import { ALEPPO, AZAZ, KALLASEH, SHAHBA, withA02 } from './a02c-support.ts';
+import { ALEPPO, AZAZ, KALLASEH, PLACES_PATH, SHAHBA, withA02 } from './a02c-support.ts';
 import {
   BRANCHES_PATH,
   branchesApi,
@@ -79,6 +79,23 @@ describe('branch dialog: city and area', () => {
     await flush(40);
     expect(combo('المنطقة').disabled).toBe(true);
     expect(dialog().textContent).toContain('اختر المدينة أولًا');
+  });
+
+  it('says when the cities could not be read, and reads them again', async () => {
+    const api = await open();
+    const places = must(api.answers[PLACES_PATH]);
+    api.answers[PLACES_PATH] = () => errorAnswer(500, 'internal');
+    await click(button(must(shown?.container), 'إضافة فرع'));
+    await flush(40);
+    expect(dialog().textContent).toContain('تعذّر تحميل المدن');
+    expect(dialog().textContent).toContain('يمكن حفظ الفرع الآن وتحديد المدينة لاحقًا');
+    expect(combo('المدينة').disabled).toBe(true);
+    api.answers[PLACES_PATH] = places;
+    await click(button(dialog(), 'إعادة المحاولة'));
+    await flush(40);
+    expect(dialog().textContent).not.toContain('تعذّر تحميل المدن');
+    await pick('المدينة', 'حل', 'حلب');
+    expect(combo('المدينة').value).toBe('حلب');
   });
 
   it('sends the chosen city and area with a new branch', async () => {

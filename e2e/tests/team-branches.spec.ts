@@ -41,6 +41,8 @@ const person = () =>
 test.describe.configure({ mode: 'serial' });
 // Each journey waits at most one 30-second TOTP step per fresh code.
 test.setTimeout(150_000);
+/** The wait for «أنت الآن في …»: the new clinic's page loads first, slowly under every journey's load. */
+const SWITCHED = { timeout: 15_000 };
 
 const contexts: BrowserContext[] = [];
 async function personPage(browser: Browser, phone = false): Promise<Page> {
@@ -288,7 +290,7 @@ test('(3) the doctor switches clinic, then branch, from the header; the phone’
   await expect(menu.getByText('لك دور في فرعين أو أكثر هناك.', { exact: false })).toBeVisible();
   await look(doctorPage, 'switcher-branch-step');
   await menu.getByRole('menuitemradio', { name: SECOND }).click();
-  await expect(doctorPage.getByText(`أنت الآن في ${clinicA.name}`)).toBeVisible();
+  await expect(doctorPage.getByText(`أنت الآن في ${clinicA.name}`)).toBeVisible(SWITCHED);
   await expect(doctorPage).toHaveURL(`${base}/`);
   expect(await sessionOf(doctorPage)).toMatchObject({
     tenantId: clinicA.id,
@@ -322,7 +324,7 @@ test('(3) the doctor switches clinic, then branch, from the header; the phone’
   await look(phone, 'switcher-sheet-phone');
   await sheet.getByRole('menuitemradio', { name: new RegExp(clinicA.name) }).click();
   await sheet.getByRole('menuitemradio', { name: clinicA.main.name }).click();
-  await expect(phone.getByText(`أنت الآن في ${clinicA.name}`)).toBeVisible();
+  await expect(phone.getByText(`أنت الآن في ${clinicA.name}`)).toBeVisible(SWITCHED);
   expect(await sessionOf(phone)).toMatchObject({
     tenantId: clinicA.id,
     branchId: clinicA.main.id,
