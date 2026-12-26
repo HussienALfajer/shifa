@@ -16,6 +16,7 @@ import {
   RadioGroup,
   RecordList,
 } from '@shifa/ui';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   type QuickErrors,
@@ -145,11 +146,13 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
   const text = useAppointmentText();
   const patientText = usePatientText();
   const { shell } = useShell();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState<QuickFields>(EMPTY);
   const [id] = useState(newAppointmentId);
   const [tried, setTried] = useState(false);
   /** The server's 400: the fields it named, or none this form shows. */
   const [refused, setRefused] = useState<QuickErrors | null>(null);
+  const [failed, setFailed] = useState<'quickNoAnswer' | 'quickFailed' | 'quickTaken' | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [ack, setAck] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -170,6 +173,7 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
     if (quickMissing(draft) || Object.keys(quickErrors(draft)).length > 0) return;
     setBusy(true);
     setRefused(null);
+    setFailed(null);
     try {
       const { data, error, response } = await shell.api.POST('/patients', {
         body: quickPatient(
@@ -185,8 +189,11 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
       const body = (error as { error?: Schemas['ErrorBody'] } | undefined)?.error;
       if (body?.code === 'possible_duplicate') setCandidates(body.candidates ?? []);
       else if (response.status === 400) setRefused(quickErrorsOf(body?.details ?? []));
+      // A lost answer had saved it, and what was typed since is another chart to the server.
+      else setFailed(body?.code === 'patient_id_taken' ? 'quickTaken' : 'quickFailed');
     } catch {
-      // No answer: the button stays to send again with the same id.
+      // The button stays to send again with the same id.
+      setFailed('quickNoAnswer');
     } finally {
       setBusy(false);
     }
@@ -296,11 +303,37 @@ export function QuickRegister({ onChoose }: { onChoose: (patient: BookPatient) =
       )}
       {refused !== null && Object.keys(refused).length === 0 && (
         <div className="sm:col-span-2">
-          <Callout tone="danger">{text('quickRefused')}</Callout>
+          <Callout
+            tone="danger"
+            action={
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void navigate({ to: '/patients' })}
+              >
+                {text('quickOpenPatients')}
+              </Button>
+            }
+          >
+            {text('quickRefused')}
+          </Callout>
+        </div>
+      )}
+      {failed !== null && (
+        <div className="sm:col-span-2">
+          <Callout tone={failed === 'quickFailed' ? 'danger' : 'warning'} data-kind={failed}>
+            {text(failed)}
+          </Callout>
         </div>
       )}
       <div className="flex justify-end sm:col-span-2">
-        <Button variant="primary" loading={busy} onClick={() => void register()}>
+        {/* Refused as it is: the same again is refused again, until a field changes. */}
+        <Button
+          variant="primary"
+          loading={busy}
+          disabled={refused !== null}
+          onClick={() => void register()}
+        >
           {text('quickSave')}
         </Button>
       </div>

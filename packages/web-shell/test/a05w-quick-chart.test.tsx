@@ -65,7 +65,7 @@ describe('«مراجع بدون موعد»: a new chart', () => {
     const bench = walkInApi();
     await quickForm(bench, { given: 'سامر 2' });
     expect(drawer().textContent).toContain('حروف عربية أو لاتينية فقط');
-    expect(drawer().textContent).toContain('صحّح الحقول المعلّمة');
+    expect(drawer().textContent).toContain('يلزم تصحيح الحقول المعلَّمة');
     expect(save().disabled).toBe(true);
   });
 
@@ -157,5 +157,39 @@ describe('the booking’s quick registration', () => {
     expect(sent(bench)).toHaveLength(1);
     expect(textOf(root)).toContain('حروف عربية أو لاتينية فقط');
     expect(textOf(root)).not.toContain('رقم غير كامل');
+  });
+
+  it('a 400 of what it does not show: the way to «المرضى», and no second press as it is', async () => {
+    const bench = bookApi();
+    bench.api.answers['/api/patients'] = () =>
+      errorAnswer(400, 'validation_failed', {
+        details: [{ path: 'body.fields.x', code: 'custom' }],
+      });
+    const root = await bookQuick(bench, person('female').given, '28');
+    expect(textOf(root)).toContain('بيانات لا تظهر هنا');
+    expect(buttonIn(root, 'فتح المرضى').disabled).toBe(false);
+    expect(buttonIn(root, 'تسجيل واختيار').disabled).toBe(true);
+    await type(control(root, 'العمر بالسنوات'), '29');
+    expect(buttonIn(root, 'تسجيل واختيار').disabled).toBe(false);
+    expect(textOf(root)).not.toContain('بيانات لا تظهر هنا');
+  });
+
+  it('says that no answer came, or that the server failed, and sends the same chart again', async () => {
+    const bench = bookApi();
+    bench.api.answers['/api/patients'] = () => Promise.reject(new TypeError('network'));
+    const root = await bookQuick(bench, person('female').given, '28');
+    expect(textOf(root)).toContain('ربما حُفظ الملف وانقطع الرد');
+    bench.api.answers['/api/patients'] = () => errorAnswer(500, 'internal_error');
+    await click(buttonIn(root, 'تسجيل واختيار'));
+    await flush(60);
+    expect(textOf(root)).toContain('تعذّر حفظ الملف على الخادم');
+    expect(textOf(root)).not.toContain('انقطع الرد');
+    // Saved by the lost answer, then changed here: never a second chart.
+    bench.api.answers['/api/patients'] = () => errorAnswer(409, 'patient_id_taken');
+    await type(control(root, 'العمر بالسنوات'), '29');
+    await click(buttonIn(root, 'تسجيل واختيار'));
+    await flush(60);
+    expect(textOf(root)).toContain('حُفظ الملف في المحاولة السابقة');
+    expect(new Set(sent(bench).map((b) => b['id'])).size).toBe(1);
   });
 });
