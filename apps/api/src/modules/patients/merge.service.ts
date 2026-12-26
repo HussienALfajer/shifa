@@ -38,11 +38,12 @@ import { relationOn } from './family.ts';
 import { fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
 import { holds } from './fields/field-values.ts';
-import { settleMergedLinks } from './link-changes.ts';
+import { endLinksOfOther, settleMergedLinks } from './link-changes.ts';
 import { differencesOf, mergedIdentity, previewCards } from './merge.ts';
 import { clinicalCountsOf } from './merge-clinical.ts';
 import { runMergeSteps } from './merge-steps.ts';
 import { namesChanged, writeNameKey } from './name-keys.ts';
+import { onlineChartOf } from './online-join.ts';
 import { chartViewRow, writeChartView } from './reads.ts';
 
 const notActive = () => new ApiError(409, 'patient_not_active');
@@ -139,7 +140,15 @@ export class PatientMergeService {
         .filter((id) => !keptDoctors.has(id))
         .sort();
       const merged = { ...keep, ...identity };
-      await settleMergedLinks(tx, { scope, requestId, now: at }, { keep, other, merged });
+      const actor = { scope, requestId, now: at };
+      for (const [online, existing] of [
+        [keep, other],
+        [other, keep],
+      ] as const) {
+        const isOnline = (await onlineChartOf(tx, online.id)) !== undefined;
+        if (isOnline) await endLinksOfOther(tx, actor, { online, existing });
+      }
+      await settleMergedLinks(tx, actor, { keep, other, merged });
       await runMergeSteps(tx, {
         tenantId: scope.tenantId,
         keepId: keep.id,

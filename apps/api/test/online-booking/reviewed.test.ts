@@ -277,6 +277,16 @@ describe('whose chart a booking made is (criteria 20, 40)', () => {
     expect(await linksOf(q)).toEqual([[strange.chart, false]]);
   });
 
+  it('nor does it when the chart the booking made is the one kept, or gives its number', async () => {
+    const [p, q] = [await w.patient(), await w.patient()];
+    const one = await twins(p, w.world.phone(), 5, '10:40');
+    await merged(w.world, w.owner, one.chart, one.old);
+    expect(await linksOf(p)).toEqual([[one.chart, false]]);
+    const two = await twins(q, w.world.phone(), 6, '10:50');
+    await merged(w.world, w.owner, two.old, two.chart, { contactPhone: 'other' });
+    expect(await linksOf(q)).toEqual([[two.chart, false]]);
+  });
+
   it('is marked on the calendar, the queue and the chart for who answers requests (A-11a-05)', async () => {
     const p = await w.patient();
     const { chart, old } = await twins(p, p.phone, 4, '10:30', DAY);

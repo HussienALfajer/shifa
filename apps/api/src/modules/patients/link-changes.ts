@@ -130,8 +130,9 @@ export async function settleMergedLinks(
   for (const chart of [keep, other]) {
     const there = were[chart === keep ? other.id : keep.id] ?? [];
     for (const link of await linksOfChart(tx, chart.id, true)) {
-      if (link.linkedBy === 'self' && link.phoneHmac === null) {
-        // Booked with a number this clinic has no proof of (ADR-0069): it reaches no older chart.
+      if (link.linkedBy === 'self' && link.phoneHmac === null && link.consentAt === null) {
+        // Booked with a number this clinic has no proof of (ADR-0069), and nobody agreed to it since:
+        // it reaches no older chart.
         await endLink(tx, actor, link);
       } else if (link.access === 'file') {
         if (sameWhole(chart, merged, link.why)) open.push({ link, there });
@@ -153,9 +154,10 @@ export async function settleMergedLinks(
 }
 
 /**
- * Before the bookings of a chart that an online booking made join `existing`: an account goes on to
- * that chart only where its number and birth year are the chart's (A-11b criterion 8). A merge may
- * narrow a file to the appointments; here even those would be somebody else's.
+ * Before the bookings of a chart that an online booking made join `existing`, or the two are merged: an
+ * account goes on to that chart only where its number and birth year are the chart's (A-11b criterion
+ * 8), whichever of the two stays. Two charts of the clinic's own may narrow a file to the
+ * appointments; here even those would be somebody else's.
  */
 export async function endLinksOfOther(
   tx: Tx,

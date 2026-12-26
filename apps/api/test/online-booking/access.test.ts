@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '../../src/modules/scheduling/index.ts';
 import { booked as deskBooked } from '../appointments/support.ts';
+import { cardOf, deskDo } from '../patient-app/support.ts';
 import { registered } from '../patients/support.ts';
 import { clinicPage, db, get, patch, post } from '../public-page/support.ts';
 import { arrived } from '../queue/support.ts';
@@ -216,6 +217,24 @@ describe('the chart a booking made (criterion 40)', () => {
     const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
     expect(links.filter((l) => l.endedAt === null)).toEqual([]);
     expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
+  });
+
+  it('and stays where this clinic’s reception agreed to it since', async () => {
+    const p = await signedIn(w, w.browser(), w.world.phone(), randomUUID());
+    const { old, chart } = await twins(p, '10:50', 13);
+    const [item] = (await cardOf(w, chart)).items;
+    ok(
+      await deskDo(w, chart, `/${item?.id ?? ''}/consent`, {
+        present: true,
+        agreed: true,
+        expectVersion: item?.version,
+      }),
+    );
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    // Still with no number this clinic has a proof of: the consent alone keeps it.
+    expect(links).toMatchObject([{ endedAt: null, access: 'file', phoneHmac: null }]);
   });
 
   it('kept: they are two people, and nobody is asked again', async () => {
