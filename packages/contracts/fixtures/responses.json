@@ -7091,6 +7091,16 @@
       "body": { "deleted": 2 }
     },
     {
+      "name": "error visit_written",
+      "schema": "ErrorEnvelope",
+      "body": {
+        "error": {
+          "code": "visit_written",
+          "message": "The doctor has written in this patient’s visit; they were here"
+        }
+      }
+    },
+    {
       "name": "error visit_not_signed",
       "schema": "ErrorEnvelope",
       "body": {
