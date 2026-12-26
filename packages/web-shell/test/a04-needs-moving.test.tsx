@@ -117,6 +117,25 @@ describe('the list (reception)', () => {
     await flush(120);
     expect(api.calls).toContain(`GET /api/appointments/${item.id}`);
   });
+
+  // The lifecycle refuses a move or a cancel of somebody who checked in (409 conflict).
+  it('a patient waiting now says so and leads to the detail, with no move or cancel', async () => {
+    const api = movingApi();
+    const item = movingItem(1, { status: 'waiting' });
+    api.answers[LIST] = () => json(200, needsMoving({ items: [item] }));
+    api.answers[`/api/appointments/${item.id}`] = () =>
+      json(200, detail(item, { allowed: { ...ALLOW_NONE, noShow: true } }));
+    const root = await openPage(api, PAGE);
+    expect(textOf(root)).toContain('في الانتظار');
+    expect(textOf(root)).toContain('إجازة الطبيب · أُضيف 30/11');
+    const labels = [...root.querySelectorAll('main button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent.trim(),
+    );
+    expect(labels.filter((l) => /^(نقل|إلغاء|لا وقت قريب)/.test(l))).toEqual([]);
+    await click(buttonIn(root, 'تفاصيل الموعد'));
+    await flush(120);
+    expect(api.calls).toContain(`GET /api/appointments/${item.id}`);
+  });
 });
 
 describe('an appointment whose time went by under a leave (audit SCH-06)', () => {

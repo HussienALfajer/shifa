@@ -3,7 +3,8 @@
 // cause and when it was added; the filters by cause and by doctor with their counts (improvement
 // 17), «نقل إلى …» to the nearest free time after a question (improvement 19), «نقل» (the booking
 // Drawer), WhatsApp and the call per row (improvements 18, 20) and «إلغاء» (the detail's cancel);
-// a doctor sees only their own. Nothing is cancelled by itself (OD-152).
+// a doctor sees only their own. Nothing is cancelled by itself (OD-152). A patient already waiting
+// can be neither moved nor cancelled: the row says «في الانتظار» and opens the detail (OD-323).
 import { Button, Callout, EmptyState, RecordList, Select, useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -24,6 +25,7 @@ import {
 } from '../data.ts';
 import { AppointmentDrawer } from '../detail/detail-drawer.tsx';
 import { hasWhatsAppApp, openOutside, telUrl, whatsappMessage, whatsappUrl } from '../links.ts';
+import { statusLook } from '../status.ts';
 import { CAUSE_WORD, useAppointmentText, weekdayWord, zoneWord } from '../text.ts';
 import { dayIn, fullDate, wallClock } from '../time.ts';
 import { NearestQuestion } from './nearest-question.tsx';
@@ -149,18 +151,25 @@ export function NeedsMovingPage() {
         footer={items.length > 0 ? text('nmFoot') : undefined}
         items={items.map((item) => {
           const name = item.patient.displayName;
+          // Checked in: the lifecycle refuses a move and a cancel, so the row leads to the detail.
+          const here = item.status === 'waiting';
+          const movable = !item.past && !here;
           return {
             id: item.id,
             title: name,
             avatarName: name,
             details: [
-              ...(item.past ? [{ badge: text('nmPast'), tone: 'neutral' as const }] : []),
+              ...(here
+                ? [{ badge: text(statusLook('waiting').word), tone: statusLook('waiting').tone }]
+                : item.past
+                  ? [{ badge: text('nmPast'), tone: 'neutral' as const }]
+                  : []),
               { badge: causeLine(text, item, zone), tone: 'warning' as const },
             ],
             cells: [{ text: whenOf(text, item, zone) }, { text: item.doctor.name }],
             tools: [
               // One whose time went by is only cancelled: its action, below.
-              ...(writes && !item.past
+              ...(writes && movable
                 ? [
                     {
                       icon: 'calendar' as const,
@@ -172,7 +181,7 @@ export function NeedsMovingPage() {
                   ]
                 : []),
               // WhatsApp and the call only with a phone (the contract: hidden without one).
-              ...(phoned(item) && !item.past
+              ...(phoned(item) && movable
                 ? [
                     {
                       icon: 'share' as const,
@@ -195,7 +204,7 @@ export function NeedsMovingPage() {
                     },
                   ]
                 : []),
-              ...(writes && !item.past
+              ...(writes && movable
                 ? [
                     {
                       icon: 'x-circle' as const,
@@ -210,23 +219,26 @@ export function NeedsMovingPage() {
             ...(!writes
               ? {}
               : {
-                  action: item.nearest
-                    ? {
-                        label: text('nmMoveNearest', {
-                          when: nearestWhen(text, item.nearest.start, zone),
-                        }),
-                        variant: 'secondary' as const,
-                        onClick: () => {
-                          setAsking(item);
+                  action:
+                    item.nearest && movable
+                      ? {
+                          label: text('nmMoveNearest', {
+                            when: nearestWhen(text, item.nearest.start, zone),
+                          }),
+                          variant: 'secondary' as const,
+                          onClick: () => {
+                            setAsking(item);
+                          },
+                        }
+                      : {
+                          label: text(
+                            here ? 'detailTitle' : item.past ? 'cancelAppointment' : 'nmNoNearest',
+                          ),
+                          variant: 'secondary' as const,
+                          onClick: () => {
+                            setOpen({ kind: movable ? 'move' : 'detail', item });
+                          },
                         },
-                      }
-                    : {
-                        label: text(item.past ? 'cancelAppointment' : 'nmNoNearest'),
-                        variant: 'secondary' as const,
-                        onClick: () => {
-                          setOpen({ kind: item.past ? 'detail' : 'move', item });
-                        },
-                      },
                 }),
           };
         })}
@@ -245,7 +257,9 @@ export function NeedsMovingPage() {
       }
     >
       <Callout tone="info">{text('nmNote')}</Callout>
-      {items.some((i) => i.past) && <Callout tone="warning">{text('nmPastNote')}</Callout>}
+      {items.some((i) => i.past && i.status !== 'waiting') && (
+        <Callout tone="warning">{text('nmPastNote')}</Callout>
+      )}
       {moved && (
         <Callout
           tone="success"
@@ -330,7 +344,7 @@ export function NeedsMovingPage() {
           branchId={open.item.branchId}
           id={open.item.id}
           zone={zone}
-          missedByClinic={open.item.past}
+          missedByClinic={open.item.past && open.item.status !== 'waiting'}
           onClose={() => {
             setOpen(null);
             refresh();
