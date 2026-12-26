@@ -182,12 +182,22 @@ async function sessionOf(
   branchId: string,
   lock: boolean,
   offline: OfflineRefund | undefined,
+  invoice: InvoiceRow | null,
 ): Promise<SessionRow | null> {
   if (body.to !== 'cash') return null;
   if (!offline) return openSessionFor(ctx.tx, ctx.who, branchId, m.zone, ctx.clock, lock);
   const { sessionId } = offline;
   if (sessionId === undefined) throw new OfflineRejection('no_session');
-  return heldSession(ctx.tx, ctx.who, branchId, { ...offline, sessionId });
+  return heldSession(
+    ctx.tx,
+    ctx.who,
+    branchId,
+    { ...offline, sessionId },
+    {
+      rates: m.rates,
+      invoices: invoice ? [invoice] : [],
+    },
+  );
 }
 
 export async function refundPlan(
@@ -203,7 +213,7 @@ export async function refundPlan(
   }
   const today = await moneyOf(tx, who.scope.tenantId, branchId, ctx.clock);
   const m = offline ? await offline.money(today, branchId) : today;
-  const session = await sessionOf(ctx, body, m, branchId, lock, offline);
+  const session = await sessionOf(ctx, body, m, branchId, lock, offline, invoice);
   const memberId = session?.memberId ?? (await memberOfUser(tx, who.scope.userId));
   if (memberId === null) throw new ApiError(403, 'forbidden');
   const whole = invoice ? await invoiceCap(tx, invoice.id) : null;

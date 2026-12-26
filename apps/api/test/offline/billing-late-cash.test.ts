@@ -6,7 +6,7 @@
 import { type OfflineRateSeen, SessionDay } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditOf } from '../billing/credit-support.ts';
-import { issued, openSession, setKey } from '../billing/payments-support.ts';
+import { issued, issuedFor, openSession, setKey } from '../billing/payments-support.ts';
 import { activeMember, registered } from '../queue/support.ts';
 import { get, post } from '../scheduling/support.ts';
 import {
@@ -16,6 +16,7 @@ import {
   deskAgain,
   deskFor,
   freshId,
+  invoiceRow,
   oneFrom,
   payCmd,
   refundCmd,
@@ -132,6 +133,22 @@ async function ratesInForce(): Promise<OfflineRateSeen[]> {
   );
 }
 
+/** An invoice of 1,500.00 SYP opened online now, for a chart of the day. */
+async function invoiceNow(): Promise<string> {
+  const { patientId } = await invoiceRow(invoices[0] ?? '');
+  const issue = { serviceId: w.services.visit };
+  const again = { ...w, desk: { ...w.desk, cookie: accounts.cookie } };
+  return (await issuedFor(again, patientId, [issue])).id;
+}
+
+/** A pound rate entered now, as a device that was given it would name it. */
+async function rateEnteredNow(): Promise<OfflineRateSeen[]> {
+  const rate = { currency: 'SYP', scope: 'clinic', receive: '132', give: '130' };
+  const made = await post(w.day.world.app, '/billing/rates', rate, accounts.cookie);
+  expect(made.statusCode, made.body).toBe(201);
+  return ratesInForce();
+}
+
 const refusals = () => auditOf(w.day.clinic.clinicId, 'billing.offline_refused');
 
 describe('a rate replaced during the outage', () => {
@@ -194,6 +211,8 @@ describe('a count that includes late cash', () => {
 describe('cash named to a session that ended before', () => {
   it('is refused when it was taken long after the end, and the log keeps the amount', async () => {
     const held = deskOf(1);
+    // Open for five minutes after the invoices were, so cash can be taken in between.
+    w.day.clock.advanceBy(5 * 60_000);
     expect(await count(held, FLOAT)).toBe('closed');
     const first = dateNow();
     w.day.cookies.clear();
@@ -217,6 +236,20 @@ describe('cash named to a session that ended before', () => {
     // Sent again after a lost answer: said once.
     expect((await oneFrom(w, desk, command)).rejected?.code).toBe('no_session');
     expect(await logged()).toHaveLength(1);
+
+    // Said to be taken while the drawer was open, but before the invoice it pays was opened online,
+    // or before the rate it names was entered: not the true time, so not that drawer's cash.
+    const early = pay(desk, nextInvoice(), 60 * HOUR + 60_000);
+    const later = { invoiceRefs: [await invoiceNow()], dueSeen: VISIT.toString() };
+    const wrong = await oneFrom(w, desk, { ...early, payload: { ...early.payload, ...later } });
+    expect(wrong.rejected?.code).toBe('no_session');
+    const seen = { ratesSeen: await rateEnteredNow() };
+    const dear = await oneFrom(w, desk, {
+      ...early,
+      commandId: freshId(),
+      payload: { ...early.payload, ...seen },
+    });
+    expect(dear.rejected?.code).toBe('no_session');
 
     // Taken while the drawer was open, on a device offline over the weekend: kept, and shown to
     // accounts on the day it arrived as well as on the drawer's own day.

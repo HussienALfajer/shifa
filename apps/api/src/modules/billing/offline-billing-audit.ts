@@ -1,7 +1,8 @@
 // What the clinic's log keeps of offline cash (security review of the offline fixes, S4, S5):
 // * `billing.offline_refused`: a billing command that saved nothing (rejected, or a conflict), with
-//   its type, code, device and the cash it named per currency. The device keeps such a row a week
-//   at most; the log is how accounts still learn of cash that moved and is recorded nowhere;
+//   its type, code, device and the cash it named per currency. The device keeps such a row about a
+//   week; this one stays, of cash that moved and is recorded nowhere. Nothing reads it yet
+//   (docs/backlog/billing.md);
 // * `billing.rate_superseded`: a receipt or an invoice worked out with a rate no longer in force,
 //   with that rate's id and the id of the one in its place.
 // Ids, codes and amounts only: never a name, a number of a patient or an invoice line's text.

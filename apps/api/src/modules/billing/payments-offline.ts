@@ -8,7 +8,7 @@
 //   now (another device paid, the invoice was voided) becomes the patient's credit in the base
 //   currency.
 import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
-import type { Tx } from '@shifa/db';
+import { exchangeRate, type Tx } from '@shifa/db';
 import {
   type Currency,
   convert,
@@ -17,9 +17,10 @@ import {
   type RateTable,
   toMinor,
 } from '@shifa/money';
+import { inArray, max } from 'drizzle-orm';
 import { memberOfUser } from '../scheduling/index.ts';
 import type { Who } from './invoice-access.ts';
-import type { BranchMoney } from './invoices-store.ts';
+import type { BranchMoney, InvoiceRow } from './invoices-store.ts';
 import { OfflineRejection } from './offline-rejection.ts';
 import { lockSession, type SessionRow } from './sessions-store.ts';
 
@@ -41,19 +42,41 @@ export interface OfflinePlan {
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }
 
+/** What the command names that the device can only have had from the server. */
+interface Named {
+  rates: BranchMoney['rates'];
+  invoices: readonly InvoiceRow[];
+}
+
+/** Whether something the command names did not exist yet at `takenAt`: that is not the true time. */
+async function tooEarly(tx: Tx, { rates, invoices }: Named, takenAt: Date): Promise<boolean> {
+  // An invoice made on a device was there before the server had it.
+  if (invoices.some((i) => i.provisionalDeviceId === null && i.createdAt > takenAt)) return true;
+  const ids = Object.values(rates).flatMap((r) => (r.id ? [r.id] : []));
+  if (ids.length === 0) return false;
+  const [last] = await tx
+    .select({ at: max(exchangeRate.createdAt) })
+    .from(exchangeRate)
+    .where(inArray(exchangeRate.id, ids));
+  const at = last?.at ?? null;
+  return at !== null && at > takenAt;
+}
+
 /**
  * The member's own session in the branch that the device held, locked; rejected `no_session`.
  * A session that is not open any more takes the command (as late rows) only when it is the one the
  * device's last snapshot gave it, or it was counted or closed after that snapshot: never an old
  * session a device names that it could not have held. Nor does an ended session take cash that
  * moved long after its end (`queueMaxAgeHours`): that cash is not that drawer's (security review
- * S2). Cash of a weekend offline, taken while the session was open, is not touched by it.
+ * S2), nor cash said to have moved before a rate or an online invoice it names was there
+ * (`tooEarly`). Cash of a weekend offline, taken while the session was open, is not touched by it.
  */
 export async function heldSession(
   tx: Tx,
   who: Who,
   branchId: string,
   { sessionId, snapshot, takenAt }: Pick<OfflinePlan, 'sessionId' | 'snapshot' | 'takenAt'>,
+  named: Named,
 ): Promise<SessionRow> {
   const me = await memberOfUser(tx, who.scope.userId);
   const row = await lockSession(tx, sessionId);
@@ -67,6 +90,7 @@ export async function heldSession(
   if (!held || after > OFFLINE_COMMAND_RULES.queueMaxAgeHours * 3_600_000) {
     throw new OfflineRejection('no_session');
   }
+  if (await tooEarly(tx, named, takenAt)) throw new OfflineRejection('no_session');
   return row;
 }
 

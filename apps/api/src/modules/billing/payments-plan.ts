@@ -254,7 +254,7 @@ export async function paymentPlan(
   const today = await moneyOf(tx, who.scope.tenantId, branchId, clock);
   const m = offline ? await offline.money(today, branchId) : today;
   const session = offline
-    ? await heldSession(tx, who, branchId, offline)
+    ? await heldSession(tx, who, branchId, offline, { rates: m.rates, invoices: rows })
     : await openSessionFor(tx, who, branchId, m.zone, clock, options.lock);
   const cur = first?.currency ?? m.base;
   await currenciesOn(tx, req, m, session.id);
