@@ -4,6 +4,7 @@
 // for a decision; what cannot be compared is said, never «safe».
 import { afterEach, describe, expect, it } from 'vitest';
 import { must } from './a03-support.ts';
+import { AID } from './a04-support.ts';
 import { at } from './a05-board-support.ts';
 import {
   bodiesOf,
@@ -16,6 +17,7 @@ import {
   one,
 } from './a05d-support.ts';
 import { until } from './a06o-support.ts';
+import { diagnosis, GASTRITIS, ofList, PHARYNX } from './a07-diagnosis-support.ts';
 import { callsTo, choose, VISIT_API } from './a07-visit-support.ts';
 import {
   ADVICE,
@@ -90,6 +92,17 @@ describe('the page', () => {
     await click(buttonNamed(lineAt(2), 'احذف Amoxicillin'));
     expect(bar()).not.toContain('ينتظر قرارك');
     expect(buttonNamed(part('bar'), 'معاينة وإصدار').disabled).toBe(false);
+  });
+
+  // OD-320: issuing does not offer it either.
+  it('names as today’s diagnosis none that ended in the visit', async () => {
+    const server = rxServer();
+    const current = diagnosis(ofList(PHARYNX));
+    const ended = diagnosis(ofList(GASTRITIS), { id: AID(764), status: 'resolved' });
+    server.api.answers[VISIT_API] = () => json(200, rxVisit({ diagnoses: [current, ended] }));
+    await open(server);
+    expect(part('from-file').textContent).toContain(PHARYNX.nameAr);
+    expect(part('from-file').textContent).not.toContain(GASTRITIS.nameAr);
   });
 
   it('is for reading when the draft is another doctor’s', async () => {
