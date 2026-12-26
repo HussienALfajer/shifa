@@ -14,7 +14,17 @@ import '../support/answers.dart';
 import '../support/app.dart';
 import '../support/shots.dart';
 import 'start_pictures_test.dart'
-    show asking, chartId, linking, newAccount, poll, proving, readPath, toCode;
+    show
+        asking,
+        atReception,
+        chartId,
+        linking,
+        newAccount,
+        poll,
+        proving,
+        readPath,
+        toCode,
+        toWait;
 
 extension on TestApp {
   SessionState get session => container.read(sessionProvider);
@@ -91,6 +101,120 @@ void main() {
       expect(find.text('تم. أهلًا بك'), findsOneWidget);
       await press(tester, 'متابعة');
       expect(find.byType(ShifaTabBar), findsOneWidget);
+    });
+
+    testWidgets('an account that is there opens a day after reception', (
+      tester,
+    ) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      expect(
+        find.textContaining('يُفتح الحساب هنا غدًا الساعة'),
+        findsOneWidget,
+      );
+      // Until when it stays there to be fetched, and how not to stop it.
+      expect(find.textContaining('وقبل يوم الثلاثاء'), findsOneWidget);
+      expect(find.textContaining('على الهاتف القديم قبل ذلك'), findsOneWidget);
+      expect(app.session, SessionState.guest);
+
+      app.disk.clock.advanceBy(const Duration(hours: 25));
+      final later = TestApp(disk: app.disk..restart())
+        ..api.answers.addAll(app.api.answers);
+      await later.pump(tester, at: Routes.home);
+      expect(find.textContaining('يُفتح الحساب هنا'), findsOneWidget);
+      later.api.answers[readPath] = (
+        200,
+        signInRead(state: 'verified', next: 'open', token: testToken),
+      );
+      later.api.answers[personsPath] = (200, familyList());
+      later.api.answers[sessionPath] = (200, accountSession());
+      await poll(tester);
+      expect(later.session, SessionState.open);
+      expect(find.byType(ShifaTabBar), findsOneWidget);
+    });
+
+    testWidgets('who has WhatsApp need not wait the day', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      await press(tester, 'افتحه الآن برسالة واتساب');
+      expect(find.text('أعطني الرمز'), findsOneWidget);
+      // Pressing it gives up nothing: the day goes on after a restart.
+      final later = TestApp(disk: app.disk..restart())
+        ..api.answers.addAll(app.api.answers);
+      await later.pump(tester, at: Routes.home);
+      expect(find.textContaining('يُفتح الحساب هنا'), findsOneWidget);
+    });
+
+    testWidgets('an account used meanwhile does not open here', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      app.api.answers[readPath] = (
+        200,
+        signInRead(state: 'verified', next: 'stopped'),
+      );
+      // Not asked every few seconds for a whole day.
+      await poll(tester);
+      expect(find.text('توقف فتح الحساب'), findsNothing);
+      app.disk.clock.advanceBy(const Duration(minutes: 1));
+      await poll(tester);
+      expect(find.text('توقف فتح الحساب'), findsOneWidget);
+      expect(app.session, SessionState.guest);
+      final kept = await tester.runAsync(
+        () => app.container.read(storeProvider).meta('sign_in'),
+      );
+      expect(kept, isEmpty);
+      await press(tester, 'أثبت رقمك من واتساب');
+      expect(find.text('أعطني الرمز'), findsOneWidget);
+    });
+
+    testWidgets('an identity paper goes on after a refusal', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      void stopped({String? identity}) => app.api.answers[readPath] = (
+        200,
+        signInRead(state: 'verified', next: 'stopped', identity: identity),
+      );
+      stopped();
+      app.disk.clock.advanceBy(const Duration(minutes: 1));
+      await poll(tester);
+      expect(find.textContaining('قبل أربعة أسابيع'), findsOneWidget);
+
+      stopped(identity: 'waiting');
+      await press(tester, 'أظهر رمز الاستقبال');
+      await poll(tester);
+      expect(find.text('أرِ الاستقبال هويتك وهذا الرمز'), findsOneWidget);
+      // Back is to what was said, not to a birth year.
+      await tester.tap(find.bySemanticsLabel('رجوع'));
+      await tester.pumpAndSettle();
+      expect(find.text('توقف فتح الحساب'), findsOneWidget);
+      await press(tester, 'أظهر رمز الاستقبال');
+      stopped(identity: 'expired');
+      await poll(tester);
+      expect(find.text('رمز جديد'), findsOneWidget);
+      app.api.answers[readPath] = (
+        200,
+        signInRead(
+          state: 'verified',
+          next: 'waiting',
+          opensAt: '2026-12-16T08:00:00.000Z',
+        ),
+      );
+      await poll(tester);
+      expect(find.textContaining('يُفتح الحساب هنا'), findsOneWidget);
+    });
+
+    testWidgets('a day that passed unused says so', (tester) async {
+      final app = atReception();
+      await app.pump(tester, at: Routes.startPrivacy);
+      await toWait(tester, app);
+      app.api.answers[readPath] = (200, signInRead(state: 'expired'));
+      app.disk.clock.advanceBy(const Duration(hours: 30));
+      await poll(tester);
+      expect(find.text('انتهت المدة'), findsOneWidget);
     });
 
     testWidgets('a third wrong year leaves only reception', (tester) async {

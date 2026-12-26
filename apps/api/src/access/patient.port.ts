@@ -7,9 +7,35 @@ import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { ModuleRef } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
 
-/** The account behind a patient's session: ids only, never the phone. */
-export interface PatientPrincipal {
+/**
+ * Whose clinics are read, and which of them (ADR-0069). A phone that proved itself reaches them all;
+ * one that a clinic's reception confirmed reaches that clinic's, and what its own session booked
+ * elsewhere. Every read of an account's clinics takes this and not the account alone. What closes
+ * access (a person removed, a file that agrees no more, the account erased) is the account's: it
+ * takes `wholeAccount`, and reaches every clinic whoever asks.
+ */
+export interface PatientReach {
   readonly accountId: string;
+  /** Null: of no session, as when the account itself is worked on. */
+  readonly sessionId: string | null;
+  /** The clinic whose reception confirmed the phone; null when the phone proved itself. */
+  readonly provenIn: string | null;
+}
+
+/** For the account's own upkeep and for the system; never for what a session is shown. */
+export const wholeAccount = (accountId: string): PatientReach => ({
+  accountId,
+  sessionId: null,
+  provenIn: null,
+});
+
+export const isInReach = (
+  { provenIn }: Pick<PatientReach, 'provenIn'>,
+  clinicId: string,
+): boolean => provenIn === null || provenIn === clinicId;
+
+/** The account behind a patient's session: ids only, never the phone. */
+export interface PatientPrincipal extends PatientReach {
   readonly sessionId: string;
   readonly expiresAt: Date;
   /** Of the session, never of what the request says: a cookie is `web`, the app's token `app`. */

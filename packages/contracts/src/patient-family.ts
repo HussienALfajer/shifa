@@ -227,7 +227,8 @@ export const patientConsentCodeType = defineContract({
   path: '/patient/persons/:id/consent',
   summary: 'Type the code an adult read out: their own charts link to this person and open',
   request: { params: PersonParams, body: TypeConsentCode },
-  // 409 `code_invalid`: wrong, ended, used and another person's alike; 429 after five in an hour.
+  // 409 `code_invalid`: wrong, ended, used and another person's alike; `phone_unproven`: a clinic
+  // alone confirmed this phone (ADR-0069); 429 after five in an hour.
   responses: { 200: AccountPerson, 404: ErrorEnvelope, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 
@@ -237,7 +238,7 @@ export const patientConsentCodeGive = defineContract({
   path: '/patient/consents/codes',
   summary: 'A code that lets one relative see my file; a new one ends the one before',
   request: { body: ConsentCodeRequest },
-  // 409 `no_own_chart`: no open chart of one's own, or under 18.
+  // 409 `no_own_chart`: no open chart of one's own, or under 18; `phone_unproven` as above.
   responses: { 201: ConsentCode, 409: ErrorEnvelope, 429: ErrorEnvelope },
 });
 

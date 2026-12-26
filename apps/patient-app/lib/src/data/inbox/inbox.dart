@@ -64,7 +64,13 @@ enum InboxEvent {
   chartPhone('chart_phone_changed'),
 
   /// The account was opened on another phone.
-  newDevice('new_device');
+  newDevice('new_device'),
+
+  /// A new phone asks for the account, which opens to it at `startsAt`.
+  openingAsked('opening_asked'),
+
+  /// Its deletion was asked for: it may begin at `startsAt`, or has begun.
+  deletionAsked('deletion_asked');
 
   new(this.key);
 

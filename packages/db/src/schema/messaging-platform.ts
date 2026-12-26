@@ -93,6 +93,8 @@ export const phoneProof = pgTable(
     userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
     expiresAt: at('expires_at').notNull(),
     verifiedAt: at('verified_at'),
+    /** The clinic whose reception confirmed the phone (phone_claim); null: the phone itself wrote. */
+    provenIn: uuid('proven_in'),
     /** Its one use (a password set). */
     usedAt: at('used_at'),
     createdAt: createdAt(),
@@ -113,6 +115,7 @@ export const phoneProof = pgTable(
       'phone_proof_verified_check',
       sql`(${t.state} = 'verified') = (${t.verifiedAt} is not null) and (${t.usedAt} is null or ${t.verifiedAt} is not null)`,
     ),
+    check('phone_proof_proven_in_check', sql`${t.provenIn} is null or ${t.verifiedAt} is not null`),
   ],
 );
 
@@ -127,7 +130,10 @@ export const phoneClaim = pgTable(
     verifiedAt: at('verified_at'),
     /** The reception's command that verified it: repeating it answers the same. */
     commandId: uuid('command_id'),
-    /** The clinic and member that saw the person: this proof opens nothing in another clinic. */
+    /**
+     * The clinic and member that saw the person. A patient's proof and session keep the clinic
+     * (`proven_in`): they reach that clinic's charts alone, and no account that is there at once.
+     */
     verifiedIn: uuid('verified_in'),
     verifiedBy: uuid('verified_by'),
     createdAt: createdAt(),

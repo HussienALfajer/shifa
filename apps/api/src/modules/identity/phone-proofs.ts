@@ -202,6 +202,12 @@ export class PhoneProofs {
     return secret === null ? null : this.#keys.of('device', secret);
   }
 
+  /** What a session that the proof opens on that device is known by; the same whenever it is asked. */
+  sessionToken(proofId: string, cookie: string | undefined): string | undefined {
+    const secret = deviceSecretOf(cookie);
+    return secret === null ? undefined : this.#keys.sessionOf(proofId, secret);
+  }
+
   /** The same, with the cookie to set: a device seen for the first time gets one. */
   device(cookie: string | undefined): { hmac: string; cookie: string } {
     const secret = deviceSecretOf(cookie) ?? newDeviceSecret();
@@ -242,6 +248,7 @@ export class PhoneProofs {
   /**
    * A patient's proof whose phone reception may confirm too, where no message arrives (A-11b-04):
    * once a claim of the same number is verified the proof is, and while one waits the proof does.
+   * The proof keeps the clinic (`provenIn`), which bounds what it opens (ADR-0069).
    */
   async withClaim(row: ProofRow, claimId: string | null, requestId: string): Promise<ProofRow> {
     if (claimId === null || row.state === 'verified') return row;
@@ -253,7 +260,7 @@ export class PhoneProofs {
       }
       const [proven] = await tx
         .update(phoneProof)
-        .set({ state: 'verified', verifiedAt: claim.verifiedAt })
+        .set({ state: 'verified', verifiedAt: claim.verifiedAt, provenIn: claim.verifiedIn })
         .where(and(eq(phoneProof.id, row.id), ne(phoneProof.state, 'verified')))
         .returning();
       if (!proven) {

@@ -26,7 +26,7 @@ import { linkScope, withScope } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { createPerson, setPassword, userIdByPhone } from './accounts.ts';
+import { createPerson, forgetPhoneProof, setPassword, userIdByPhone } from './accounts.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { ADMIN_SETUP_IDENTIFIER, linkTokenHash } from './links.ts';
 import { checkPasswordRules, passwordError } from './password-rules.ts';
@@ -185,6 +185,9 @@ export class SetupLinksService {
             .from(membership)
             .where(eq(membership.userId, userId));
           if (clinics.some((c) => c.tenantId !== found.tenantId)) throw linkInvalid();
+          // Whoever used the link holds the account now, perhaps not the phone. Here and not only
+          // when it is issued: the phone may have been proven again in between (OD-91).
+          await forgetPhoneProof(tx, userId, now);
         }
         await setPassword(tx, userId, hash, now);
         await tx.delete(session).where(eq(session.userId, userId));

@@ -63,6 +63,22 @@ final Json salmaReminder = inboxLine(
   target: ('appointment', salmaNext),
 );
 
+/// Asked for at a reception: the account on a new phone, and its deletion that
+/// waits, then has begun.
+final Json openingLine = inboxLine(
+  11,
+  'opening_asked',
+  person: null,
+  subject: {'startsAt': '2026-12-24T08:14:00.000Z'},
+);
+final Json deletionLine = inboxLine(
+  12,
+  'deletion_asked',
+  person: null,
+  subject: {'startsAt': '2026-12-24T08:14:00.000Z'},
+);
+final Json deletedLine = inboxLine(13, 'deletion_asked', person: null);
+
 /// The lines of the drawing.
 List<Json> inboxLines({bool read = false}) => [
   inboxLine(
@@ -175,6 +191,7 @@ TestApp settingsApp({
   String? last = '2026-12-22T15:00:00.000Z',
   int upcoming = 4,
   int cancellable = 3,
+  bool inOneClinic = false,
   Json? home,
 }) {
   final lines = inbox ?? inboxLines();
@@ -194,7 +211,12 @@ TestApp settingsApp({
       '$phoneChangePath/$proofId': (200, phoneMove()),
       'GET $deletionPath': (
         200,
-        {'upcoming': upcoming, 'cancellable': cancellable, 'days': 14},
+        {
+          'upcoming': upcoming,
+          'cancellable': cancellable,
+          'days': 14,
+          'inOneClinic': inOneClinic,
+        },
       ),
       '$deletionPath/proof': (201, wednesdayProof()),
       '$deletionPath/proof/$proofId': (

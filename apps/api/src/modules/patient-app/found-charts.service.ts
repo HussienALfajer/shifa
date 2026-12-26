@@ -20,7 +20,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, eq, sql } from 'drizzle-orm';
-import type { PatientPrincipal } from '../../access/index.ts';
+import { isInReach, type PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ChartHashKey } from '../identity/index.ts';
@@ -32,11 +32,14 @@ import {
   chartsOfPhone,
   damascusToday,
   holdChart,
+  isUnproven,
   type LinkActor,
+  type LinkRow,
   linkPhoneKey,
   linksOfChart,
   openLink,
   opensAs,
+  proveLink,
   sameYear,
 } from '../patients/index.ts';
 import { clinicFace, PublicSiteLimiter, PublishedCopies } from '../public-page/index.ts';
@@ -68,8 +71,9 @@ export class FoundCharts {
     @Inject(Families) private readonly families: Families,
   ) {}
 
-  async list({ accountId }: PatientPrincipal): Promise<FoundChartList> {
-    const { phone, clinicIds } = await this.#mine(accountId);
+  async list(patient: PatientPrincipal): Promise<FoundChartList> {
+    const { accountId } = patient;
+    const { phone, clinicIds } = await this.#mine(patient);
     const { books, unavailable } = await this.links.each(clinicIds, (clinicId) =>
       this.#foundIn(accountId, clinicId, phone),
     );
@@ -82,13 +86,14 @@ export class FoundCharts {
 
   /** 409 `no_match` with the tries left, then `reception_needed`; neither says what differed. */
   async link(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     id: string,
     body: LinkFoundChart,
     requestId: string,
   ): Promise<ChartLink> {
+    const { accountId } = patient;
     this.#limits.take('holds', accountId, this.clock.now());
-    const { phone, clinicIds, persons } = await this.#mine(accountId);
+    const { phone, clinicIds, persons } = await this.#mine(patient);
     const person = persons.find((p) => p.id === body.personId);
     if (!person) throw new NotFoundException();
     for (const clinicId of clinicIds) {
@@ -115,11 +120,12 @@ export class FoundCharts {
     throw new NotFoundException();
   }
 
-  #mine(accountId: string) {
-    return this.db.withAccount(accountId, async (tx) => ({
-      phone: await phoneIn(tx, accountId),
+  /** A number that a reception confirmed finds the charts of that clinic alone (A-09 criterion 44). */
+  #mine(patient: PatientPrincipal) {
+    return this.db.withAccount(patient.accountId, async (tx) => ({
+      phone: await phoneIn(tx, patient.accountId),
       persons: await personsIn(tx),
-      clinicIds: await chartsOnMyPhone(tx),
+      clinicIds: (await chartsOnMyPhone(tx)).filter((id) => isInReach(patient, id)),
     }));
   }
 
@@ -129,7 +135,8 @@ export class FoundCharts {
       const { clinic, unavailable } = await clinicFace(tx, published);
       const items: FoundChart[] = [];
       for (const chart of unavailable ? [] : await chartsOfPhone(tx, phone)) {
-        const mine = (await linksOfChart(tx, chart.id)).some((l) => l.accountId === accountId);
+        const link = (await linksOfChart(tx, chart.id)).find((l) => l.accountId === accountId);
+        const mine = link !== undefined && !waitsForProof(link);
         const misses = await this.#misses(tx, chart.id, phone);
         const triesLeft = Math.max(0, FAMILY_RULES.matchTries - misses);
         items.push({
@@ -167,7 +174,8 @@ export class FoundCharts {
     if (chart?.state !== 'active' || !isTheirs) return 'gone';
     const attempt = await this.#attempt(tx, patientId, phone);
     const mine = (await linksOfChart(tx, patientId, true)).find((l) => l.accountId === accountId);
-    if (mine) return mine.personId === person.id ? { linkId: mine.id } : 'taken';
+    if (mine && mine.personId !== person.id) return 'taken';
+    if (mine && !waitsForProof(mine)) return { linkId: mine.id };
     const refused = { clinicPhone: clinic.phone };
     const misses = attempt?.misses ?? 0;
     const who = { accountId, personId: person.id, phoneTail: phone.slice(-3), at: actor.now };
@@ -182,16 +190,13 @@ export class FoundCharts {
     const differs = differenceOf(person, chart, body.birthYear);
     if (differs === null) {
       if (attempt) await tx.delete(chartLinkAttempt).where(eq(chartLinkAttempt.id, attempt.id));
-      const link = await openLink(tx, actor, {
-        accountId,
-        personId: person.id,
-        patientId,
-        phoneHmac,
-        relation: person.relation,
-        why: opensAs(person, chart, damascusToday(this.clock)),
-        how: 'match',
-        commandId: body.commandId,
-      });
+      const { commandId } = body;
+      const why = opensAs(person, chart, damascusToday(this.clock));
+      const { relation } = person;
+      const by = { accountId, personId: person.id, patientId, relation, how: 'match' } as const;
+      const link = mine
+        ? await proveLink(tx, actor, mine, { phoneHmac, why, commandId })
+        : await openLink(tx, actor, { ...by, phoneHmac, why, commandId });
       return { linkId: link.id };
     }
     const next = { ...who, misses: misses + 1, mismatch: differs };
@@ -257,6 +262,9 @@ export class FoundCharts {
       .digest('base64url');
   }
 }
+
+/** Linked by a booking on another clinic's word: offered as one not linked, until its year is said. */
+const waitsForProof = (link: LinkRow): boolean => isUnproven(link) && link.fileClosedAt === null;
 
 /** What keeps the chart from being this person's, for the reception alone. */
 function differenceOf(person: PersonRow, chart: AppChart, typedYear: number): LinkMismatch | null {

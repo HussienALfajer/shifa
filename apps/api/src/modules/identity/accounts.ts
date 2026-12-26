@@ -50,6 +50,18 @@ export async function setPassword(tx: Tx, userId: string, hash: string, now: Dat
   });
 }
 
+/**
+ * The phone counts as unproven until its owner writes from it again: a clinic's owner gave the
+ * account a new way in, and a proof made before that says nothing of who holds the account now
+ * (OD-91). A verified phone answers other clinics' invitations.
+ */
+export async function forgetPhoneProof(tx: Tx, userId: string, now: Date): Promise<void> {
+  await tx
+    .update(user)
+    .set({ phoneNumberVerified: false, phoneVerifiedAt: null, updatedAt: now })
+    .where(eq(user.id, userId));
+}
+
 /** Removes the password: sign-in fails until a new setup link is used (owner reset). */
 export async function clearPassword(tx: Tx, userId: string, now: Date): Promise<void> {
   await tx

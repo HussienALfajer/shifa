@@ -44,6 +44,8 @@ async function openWith(answer: unknown, api = reception(), who = chart()) {
   return api;
 }
 const card = () => must(document.querySelector<HTMLElement>('[data-testid="app-account"]'));
+const warned = (of: Element) => textOf(of).replaceAll('\u00a0', ' ');
+const otherPhone = () => must(document.querySelector('[data-testid="other-phone"]'));
 const labelled = (words: string) =>
   must(card().querySelector<HTMLButtonElement>(`button[aria-label^="${words}"]`), words);
 const send = (name: string) => buttonNamed(dialog(), name);
@@ -96,10 +98,64 @@ describe('who follows the chart', () => {
 
   it('says the number the holder proved, and opens the form to change the chart’s', async () => {
     await openWith(account({ items: [SELF], provenPhone: SECOND_PHONE }));
-    expect(textOf(card()).replaceAll('\u00a0', ' ')).toContain(national(SECOND_PHONE));
+    expect(warned(card())).toContain(national(SECOND_PHONE));
+    // It may be somebody else's account: the paper comes before the number.
+    expect(textOf(card())).toContain('قبل أن تغيّر الرقم');
     await click(buttonNamed(card(), 'غيّر الرقم في الملف'));
     await flush(60);
     expect(form()).toBeTruthy();
+  });
+
+  it('warns of an account on another number, and records no consent for it', async () => {
+    const closed = link({
+      file: 'closed',
+      why: null,
+      phoneTail: '781',
+      otherPhone: true,
+      allowed: ['record_consent', 'end'],
+    });
+    await openWith(linksOf([closed]), reception(), ADULT);
+    expect(warned(card())).toContain('رقم هذا الحساب ينتهي بـ');
+    const steps = [...otherPhone().querySelectorAll('ol > li')].map(textOf);
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toContain('اطلب هوية صاحبة الملف');
+    expect(steps[1]).toContain('«تعديل» أعلى الصفحة');
+    expect(steps[2]).toContain('ثم سجّل الموافقة');
+    expect(textOf(card())).not.toContain('غيّر الرقم في الملف');
+    // The steps come first, not this button.
+    expect(labelled('سجّل موافقة').className).not.toContain('button-primary');
+    await click(labelled('سجّل موافقة'));
+    expect(warned(dialog())).toContain('صحّح رقم الملف');
+    expect(dialog().querySelectorAll('[role="checkbox"]')).toHaveLength(0);
+    expect(send('سجّل الموافقة').disabled).toBe(true);
+  });
+
+  it('warns a parent’s account in a parent’s words', async () => {
+    const parent = link({
+      relation: 'child',
+      file: 'closed',
+      why: null,
+      phoneTail: '781',
+      otherPhone: true,
+      allowed: ['record_consent', 'end'],
+    });
+    await openWith(linksOf([parent]));
+    expect(textOf(otherPhone())).toContain('لغير أحد الوالدين');
+    expect(textOf(otherPhone())).toContain('اسأله عن صلته بالمريض');
+    expect(textOf(otherPhone())).not.toContain('صاحب الملف');
+  });
+
+  it('warns while the file is open too, and says to stop it', async () => {
+    const open = link({
+      phoneTail: '781',
+      otherPhone: true,
+      phoneChangedAt: '2026-12-20T09:00:00.000Z',
+      allowed: ['stop_file', 'end'],
+    });
+    await openWith(linksOf([open]), reception(), ADULT);
+    expect(textOf(otherPhone())).toContain('يرى هذا الحساب الملف الطبي الآن');
+    expect(textOf(otherPhone())).toContain('فأوقف رؤية الملف');
+    expect(textOf(card())).toContain('رقمه غير رقم الملف');
   });
 
   it('marks a phone changed after the link, a merge and a child of age', async () => {

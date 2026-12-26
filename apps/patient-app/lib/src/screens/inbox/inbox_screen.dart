@@ -198,7 +198,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> with Pressing {
     InboxEvent.paper => ShifaGlyphs.document,
     InboxEvent.access => ShifaGlyphs.eye,
     InboxEvent.chartPhone => ShifaGlyphs.phone,
-    InboxEvent.newDevice => ShifaGlyphs.device,
+    InboxEvent.newDevice || InboxEvent.openingAsked => ShifaGlyphs.device,
+    InboxEvent.deletionAsked => ShifaGlyphs.hourglass,
     _ => ShifaGlyphs.calendar,
   };
 }

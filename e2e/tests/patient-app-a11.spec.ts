@@ -3,14 +3,16 @@
 // clinic web; the patient's phone asks the API as the Flutter app does (support/app.ts). In order:
 // (1) a prescription is issued, reaches the phone, is opened there and then hidden; (2) the visit's
 // summary is sent, read and taken back; (3) a father agrees at reception that his son reads his file,
-// and it ends; (4) the son deletes the account on the web, without WhatsApp. No answer to the phone
-// ever holds the note's text. Every screen looked at is axe clean.
+// and it ends; (4) somebody asks on the web for the account to be deleted, by a clinic's word alone: the
+// son's phone hears and refuses it, then he deletes it by his own message. No answer to the phone ever
+// holds the note's text. Every screen looked at is axe clean.
 import { createHash } from 'node:crypto';
 import { type BrowserContext, devices, expect, type Page, test } from '@playwright/test';
 import type {
   AccountPerson,
   ChartLink,
   FoundChartList,
+  InboxList,
   PaperDetail,
   PaperList,
   PatientChart,
@@ -24,6 +26,7 @@ import { linkPlatform } from '../scripts/seed-a11.ts';
 import { AppPhone, commandId } from '../support/app.ts';
 import { look } from '../support/look.ts';
 import { consumeSetupLink, expectCall, registerDevice } from '../support/page.ts';
+import { PLATFORM, writes } from '../support/phone.ts';
 import { seeded, urls } from '../support/run.ts';
 import { nextCode } from '../support/totp.ts';
 
@@ -315,7 +318,7 @@ test('(3) a father agrees at reception that his son reads his file, and it ends'
   expect(app.heard(NOTE)).toBe(false);
 });
 
-test('(4) the account is deleted on the web without WhatsApp, and the clinic keeps its charts', async ({
+test('(4) a deletion by a clinic’s word is refused by the phone, whose own word deletes; the clinic keeps its charts', async ({
   browser,
 }) => {
   const context = await browser.newContext(HANDSET);
@@ -345,6 +348,26 @@ test('(4) the account is deleted on the web without WhatsApp, and the clinic kee
   await page.getByRole('button', { name: 'تابع' }).click();
   await expect(page.getByText('تأكيد الحذف').first()).toBeVisible();
   await look(page, 'a11b-delete-confirm');
+  await page.getByRole('button', { name: 'احذف حسابي' }).click();
+  // The clinic's word deletes nothing at once: the account's phone is told, and its use refuses it.
+  await expect(page.getByText('طلب الحذف ينتظر').first()).toBeVisible();
+  await look(page, 'a11b-delete-held');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(PHONE.slice(-6));
+  const inbox = await app.call<InboxList>(200, 'GET', '/patient/inbox');
+  expect(inbox.items.map((item) => item.event)).toContain('deletion_asked');
+  await page.reload();
+  await expect(page.getByText('توقف طلب الحذف').first()).toBeVisible();
+  await look(page, 'a11b-delete-refused');
+
+  // The phone's own message does.
+  await page.getByRole('button', { name: 'أثبت الرقم من واتساب' }).click();
+  await page.getByLabel('رقم الهاتف').fill(PHONE.replace('+963', '0'));
+  await page.getByRole('button', { name: 'تابع' }).click();
+  const link = await page.getByRole('link', { name: 'افتح واتساب وأرسل' }).getAttribute('href');
+  await writes(PLATFORM, PHONE, new URL(link ?? '').searchParams.get('text') ?? '');
+  await expect(page.getByText('سؤال أخير قبل الحذف').first()).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel('سنة ميلادك').fill('1988');
+  await page.getByRole('button', { name: 'تابع' }).click();
   await page.getByRole('button', { name: 'احذف حسابي' }).click();
   await expect(page.getByText('بدأ الحذف').first()).toBeVisible();
   await expect(page.getByText(/^يُحذف حسابك يوم/)).toBeVisible();

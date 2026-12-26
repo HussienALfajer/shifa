@@ -106,7 +106,9 @@ export const EXPORT_DECISIONS: Readonly<Record<TableName, ExportDecision>> = {
     },
   }),
   // What patients booked online: the ids of their account name no row of this archive
-  online_booking: exported({ omit: { account_id: ACCOUNT_ID, person_id: ACCOUNT_ID } }),
+  online_booking: exported({
+    omit: { account_id: ACCOUNT_ID, person_id: ACCOUNT_ID, session_id: ACCOUNT_ID },
+  }),
   chart_link: exported({
     omit: {
       account_id: ACCOUNT_ID,

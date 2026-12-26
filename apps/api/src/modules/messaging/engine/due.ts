@@ -96,7 +96,7 @@ export async function lookAt(
       tasks.push({ row, reason: lateReason(refusal) });
       continue;
     }
-    const of = ports.pushOn ? heardBy(accounts, row.patientId, row.event) : [];
+    const of = ports.pushOn ? heardBy(accounts, row) : [];
     const zone = zones.get(row.branchId) ?? 'UTC';
     const push = of.length > 0 && !tried.has(`push:${row.id}`);
     // Nothing leaves in the quiet hours; what a member must do shows at once.

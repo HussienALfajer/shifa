@@ -32,6 +32,10 @@ export const InboxEvent = z
     'access_changed',
     'chart_phone_changed',
     'new_device',
+    // Asked for at a reception, and not done yet: `startsAt` says when, and using the account refuses
+    // it (ADR-0069). A deletion without it has begun: a sign-in keeps the account.
+    'opening_asked',
+    'deletion_asked',
   ])
   .meta({ id: 'InboxEvent' });
 export type InboxEvent = z.infer<typeof InboxEvent>;

@@ -64,6 +64,9 @@ describe('setup link (review)', () => {
     await click(button(r.container, 'حفظ والمتابعة إلى التحقق'));
     await flush(20);
     expect(text(r)).toContain('لهذا الرقم حساب من قبل');
+    // Signing in alone shows nothing of this clinic: only a new link is an invitation.
+    expect(text(r)).toContain('اطلب رابطاً جديداً ممن أرسله إليك، ولو كنت تعرف كلمة مرورك');
+    expect(text(r)).not.toContain('إن نسيت كلمة المرور');
     await click(button(r.container, 'دخول'));
     expect(r.router.state.location.pathname).toBe('/sign-in');
   });

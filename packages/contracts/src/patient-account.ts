@@ -94,8 +94,12 @@ export type PatientSignInRequest = z.infer<typeof PatientSignInRequest>;
 /**
  * `open`: the session is open on this device. `birth_year`: nothing is, until it is answered.
  * `restore`: it is open, and answers nothing but restoring the account, which is being deleted.
+ * `waiting`: a reception alone confirmed the number of an account that is there; it opens at
+ * `opensAt`, unless it is used elsewhere until then: `stopped` (ADR-0069).
  */
-export const SignInNext = z.enum(['open', 'birth_year', 'restore']).meta({ id: 'SignInNext' });
+export const SignInNext = z
+  .enum(['open', 'birth_year', 'restore', 'waiting', 'stopped'])
+  .meta({ id: 'SignInNext' });
 /** `stopped`: three names and years did not agree; not before tomorrow. */
 export const SignInIdentity = z
   .enum(['waiting', 'expired', 'stopped'])
@@ -112,10 +116,15 @@ export const PatientSignIn = z
     /** Only with `birth_year`; `attemptsLeft` 0: only a new holder or reception. */
     birthYearOf: BirthYearOf.nullable(),
     attemptsLeft: z.int().min(0).nullable(),
-    /** Reception's word after three wrong years (A-11b-04); null while none was asked for. */
+    /**
+     * Reception's word on a paper, after three wrong years (A-11b-04) or with `stopped` (ADR-0069); null
+     * while none was asked for.
+     */
     identity: SignInIdentity.nullable(),
     /** With `restore`: when the account goes. */
     deletesOn: Stamp.nullable(),
+    /** With `waiting`: when this device can open the account; it has a day from then. */
+    opensAt: Stamp.nullable(),
     /** The app's session, once, in the answer that opened it; null for a browser. */
     token: z.string().nullable(),
     /** The time that waits; null without one. */
@@ -154,6 +163,8 @@ export const PatientSession = z
     fileViewers: z.int().min(0),
     sharedClinics: z.int().min(0),
     devices: z.int().min(0),
+    /** A clinic's reception confirmed the phone: only what is of that clinic shows (ADR-0069). */
+    inOneClinic: z.boolean(),
   })
   .meta({ id: 'PatientSession' });
 export type PatientSession = z.infer<typeof PatientSession>;

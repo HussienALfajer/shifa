@@ -279,6 +279,22 @@ void main() {
     });
   });
 
+  testWidgets('a phone that a clinic alone confirmed is told how to go on', (
+    tester,
+  ) async {
+    final app = settingsApp();
+    app.api.answers['POST $phoneChangePath'] = refused('phone_unproven');
+    await app.pump(tester, at: Routes.phone);
+    await type(tester, 'الرقم الجديد', '0930000456');
+    await press(tester, 'أعطني الرمز');
+    // Only who has WhatsApp is sent out: the others would wait a day again.
+    expect(
+      find.textContaining('إن كان واتساب يعمل على رقمك فسجّل الخروج'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('وإلا فلا تسجّل الخروج'), findsOneWidget);
+  });
+
   group('deleting the account', () {
     Future<TestApp> proven(WidgetTester tester, {int upcoming = 4}) async {
       final app = settingsApp(upcoming: upcoming);
@@ -320,6 +336,15 @@ void main() {
       await proven(tester, upcoming: 0);
       await press(tester, 'أكّد برمز واتساب واحذف');
       expect(find.text('أثبت رقم هاتفك'), findsOneWidget);
+    });
+
+    testWidgets('says that it counts one clinic’s appointments alone', (
+      tester,
+    ) async {
+      final app = settingsApp(inOneClinic: true);
+      await app.pump(tester, at: Routes.delete);
+      await press(tester, 'متابعة');
+      expect(find.textContaining('في غيرها تبقى محجوزة'), findsOneWidget);
     });
 
     testWidgets('a proof that is too old is made anew', (tester) async {

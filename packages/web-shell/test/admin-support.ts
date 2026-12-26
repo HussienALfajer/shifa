@@ -104,20 +104,21 @@ export const LINK = {
   expiresAt: new Date(Date.now() + 72 * 3_600_000).toISOString(),
 };
 
+/** The membership id of a clinic's (first) owner. */
+export const ownerMid = (clinicId: string) => `${clinicId.slice(0, -2)}99`;
+
 export function detailOf(c: Summary, linkExpiresAt: string | null = null) {
-  return {
-    ...c,
-    owner:
-      c.ownerName === null || c.ownerStatus === null
-        ? null
-        : {
-            membershipId: `${c.id.slice(0, -2)}99`,
-            name: c.ownerName,
-            status: c.ownerStatus,
-            phoneMasked: MASKED,
-            linkExpiresAt: c.ownerStatus === 'pending' ? linkExpiresAt : null,
-          },
-  };
+  const owner =
+    c.ownerName === null || c.ownerStatus === null
+      ? null
+      : {
+          membershipId: ownerMid(c.id),
+          name: c.ownerName,
+          status: c.ownerStatus,
+          phoneMasked: MASKED,
+          linkExpiresAt: c.ownerStatus === 'pending' ? linkExpiresAt : null,
+        };
+  return { ...c, owner, owners: owner === null ? [] : [owner] };
 }
 
 /** The fake API of a signed-in super admin with these clinics; search filters by name. */

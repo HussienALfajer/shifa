@@ -34,12 +34,12 @@ TestApp restarted(TestApp app) =>
       ..api.answers.addAll(newAccount().api.answers);
 
 void main() {
-  testWidgets('opens at once when no other phone has it', (tester) async {
+  testWidgets('opens at once when it lost its number', (tester) async {
     final app = recovering(recoveryRead('waiting'));
     await app.pump(tester, at: Routes.recover);
     await toRecovery(tester, app);
     expect(app.api.sent('POST', recoveryPath), {'oldPhone': '+963930000456'});
-    expect(find.textContaining('أو بعد يوم'), findsOneWidget);
+    expect(find.textContaining('بعد يوم، أو حالًا'), findsOneWidget);
     opened(app);
     await poll(tester);
     expect(app.container.read(sessionProvider), SessionState.open);
@@ -53,6 +53,8 @@ void main() {
     await app.pump(tester, at: Routes.recover);
     await toRecovery(tester, app);
     expect(find.textContaining('يُفتح حسابك هنا'), findsOneWidget);
+    // Its number is lost: no message from WhatsApp can open it.
+    expect(find.text('افتحه الآن برسالة واتساب'), findsNothing);
 
     app.disk.clock.advanceBy(const Duration(hours: 25));
     final later = restarted(app);
@@ -80,7 +82,7 @@ void main() {
     app.disk.clock.advanceBy(const Duration(minutes: 1));
     await poll(tester);
     expect(find.text('توقف النقل'), findsOneWidget);
-    await press(tester, 'أعد المحاولة');
+    await press(tester, 'ابدأ من جديد');
     expect(find.text('أظهر رمز الاستقبال'), findsOneWidget);
   });
 

@@ -134,7 +134,9 @@ async function withApp(silent = false, wrote = true): Promise<Person & { device:
   const p = await person(w, wrote);
   const device = `device-${p.id}`;
   const token = `token-${p.id}`;
-  accounts.set(p.id, [{ id: device, accountId: p.id, token, silent, hearsPrivate: true }]);
+  accounts.set(p.id, [
+    { id: device, accountId: p.id, token, silent, hearsPrivate: true, only: null },
+  ]);
   return { ...p, device };
 }
 /** The app says that the phone of `phoneE164` has the message. */

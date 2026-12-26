@@ -73,6 +73,14 @@
         ],
         "type": "object"
       },
+      "AccountHelpReason": {
+        "enum": [
+          "lost_access",
+          "suspected_misuse",
+          "other"
+        ],
+        "type": "string"
+      },
       "AccountPerson": {
         "properties": {
           "appointments": {
@@ -1542,6 +1550,9 @@
           "linkedBy": {
             "$ref": "#/components/schemas/AppLinkedBy"
           },
+          "otherPhone": {
+            "type": "boolean"
+          },
           "phoneChangedAt": {
             "anyOf": [
               {
@@ -1595,6 +1606,7 @@
           "why",
           "consent",
           "phoneChangedAt",
+          "otherPhone",
           "version",
           "allowed"
         ],
@@ -7849,6 +7861,12 @@
               }
             ]
           },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicOwner"
+            },
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/ClinicStatus"
           },
@@ -7876,7 +7894,8 @@
           "ownerName",
           "ownerStatus",
           "createdAt",
-          "owner"
+          "owner",
+          "owners"
         ],
         "type": "object"
       },
@@ -11350,6 +11369,9 @@
             "minimum": 1,
             "type": "integer"
           },
+          "inOneClinic": {
+            "type": "boolean"
+          },
           "upcoming": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -11359,7 +11381,8 @@
         "required": [
           "upcoming",
           "cancellable",
-          "days"
+          "days",
+          "inOneClinic"
         ],
         "type": "object"
       },
@@ -13702,6 +13725,7 @@
           "claim_stopped",
           "phone_in_use",
           "proof_needed",
+          "phone_unproven",
           "family_full",
           "is_holder",
           "no_match",
@@ -13709,6 +13733,7 @@
           "no_own_chart",
           "attempt_gone",
           "is_minor",
+          "other_phone",
           "not_active",
           "too_early",
           "nothing_today",
@@ -16188,7 +16213,9 @@
           "paper_ready",
           "access_changed",
           "chart_phone_changed",
-          "new_device"
+          "new_device",
+          "opening_asked",
+          "deletion_asked"
         ],
         "type": "string"
       },
@@ -18411,6 +18438,23 @@
         },
         "required": [
           "members"
+        ],
+        "type": "object"
+      },
+      "MemberMfaResetRequest": {
+        "properties": {
+          "phone": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AccountHelpReason"
+          }
+        },
+        "required": [
+          "phone",
+          "reason"
         ],
         "type": "object"
       },
@@ -23991,6 +24035,23 @@
         ],
         "type": "object"
       },
+      "OwnerActionRequest": {
+        "properties": {
+          "membershipId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AccountHelpReason"
+          }
+        },
+        "required": [
+          "membershipId",
+          "reason"
+        ],
+        "type": "object"
+      },
       "OwnerPhoneRequest": {
         "properties": {
           "phone": {
@@ -27060,6 +27121,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "inOneClinic": {
+            "type": "boolean"
+          },
           "persons": {
             "items": {
               "$ref": "#/components/schemas/Person"
@@ -27085,7 +27149,8 @@
           "family",
           "fileViewers",
           "sharedClinics",
-          "devices"
+          "devices",
+          "inOneClinic"
         ],
         "type": "object"
       },
@@ -27160,6 +27225,18 @@
               }
             ]
           },
+          "opensAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
             "$ref": "#/components/schemas/PhoneProofState"
           },
@@ -27178,6 +27255,7 @@
           "attemptsLeft",
           "identity",
           "deletesOn",
+          "opensAt",
           "token",
           "hold"
         ],
@@ -41505,7 +41583,9 @@
         "enum": [
           "open",
           "birth_year",
-          "restore"
+          "restore",
+          "waiting",
+          "stopped"
         ],
         "type": "string"
       },
@@ -48440,6 +48520,18 @@
               }
             ]
           },
+          "opensAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "plan": {
             "anyOf": [
               {
@@ -48460,6 +48552,7 @@
           "next",
           "birthYearOf",
           "attemptsLeft",
+          "opensAt",
           "plan",
           "deletion"
         ],
@@ -48503,6 +48596,8 @@
           "reception",
           "appointments",
           "confirm",
+          "waiting",
+          "stopped",
           "no_account",
           "done"
         ],
@@ -75605,6 +75700,16 @@
             },
             "description": "Forbidden"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -75786,6 +75891,16 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "410": {
             "content": {
@@ -80874,6 +80989,90 @@
         "x-platform-admin": true
       }
     },
+    "/platform/clinics/{id}/members/reset-mfa": {
+      "post": {
+        "operationId": "platformMemberResetMfa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberMfaResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Reset a member’s TOTP by their phone (ends all their sessions)",
+        "x-platform-admin": true
+      }
+    },
     "/platform/clinics/{id}/messaging": {
       "get": {
         "operationId": "clinicMessaging",
@@ -81393,6 +81592,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No content"
@@ -81448,7 +81657,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "End every session of the owner",
+        "summary": "End every session of an owner",
         "x-platform-admin": true
       }
     },
@@ -81467,6 +81676,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No content"
@@ -81522,7 +81741,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Reset the owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)",
+        "summary": "Reset an owner’s TOTP: enrol again at next sign-in (ends the owner’s sessions)",
         "x-platform-admin": true
       }
     },
@@ -81541,6 +81760,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -81591,9 +81820,19 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
           }
         },
-        "summary": "Issue a new setup link to the owner (ends the owner’s sessions)",
+        "summary": "Issue a new setup link to an owner (ends the owner’s sessions)",
         "x-platform-admin": true
       }
     },
@@ -85287,7 +85526,7 @@
             "description": "Gone"
           }
         },
-        "summary": "Delete the account in 14 days; the same command answers the same",
+        "summary": "Delete the account in 14 days, or start its wait; the same command answers the same",
         "x-public": true
       }
     },

@@ -4,13 +4,13 @@
 // in one transaction. A number whose account already books for somebody asks a birth year first, and
 // until it is answered no answer holds a name: numbers are given to other people after a while. Three
 // wrong years, counted on the account whichever proof they came with, leave the new holder's way and
-// reception, which compares an identity paper. Reception may prove the phone too, where no message
-// arrives; that alone never opens an account closed by wrong years.
+// reception, which compares an identity paper. Reception may confirm the phone too, where no message
+// arrives: that reaches the charts of its own clinic, and an account that is there only after a day's
+// wait (`sign-in-wait.ts`, ADR-0069).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   normalisePhone,
   PATIENT_RULES,
-  type PatientSignIn,
   type PatientSignInRequest,
   type PhoneProof,
   type ReceptionCode,
@@ -21,10 +21,10 @@ import {
   patientAccount,
   patientConsent,
   patientSignIn,
-  phoneProof,
+  type SignInWaitsAs,
   type Tx,
 } from '@shifa/db';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
@@ -50,43 +50,50 @@ import {
   isRightYear,
   loseNumber,
   missedYear,
+  useProof,
 } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions, type SessionCredential } from './patient-sessions.ts';
+import { askedNoMore } from './recovery-wait.ts';
+import {
+  nextOf,
+  overStep,
+  receptionCode,
+  type SignInDevice,
+  type SignInStep,
+  stepOf,
+} from './sign-in-step.ts';
+import {
+  mustWait,
+  paperOf,
+  type SignInRow,
+  signInNow,
+  startWait,
+  waitStands,
+  waitsOf,
+  waitsUntil,
+} from './sign-in-wait.ts';
 
 const PURPOSE = 'patient_sign_in';
+/** How long after its opening the device that proved the number is given its session again. */
+const SAID_AGAIN = 5 * 60_000;
 
-/** The answer without its hold, which online booking adds. */
-export interface SignInStep extends Omit<PatientSignIn, 'hold'> {
-  holdId: string | null;
-  /** Set when this call opened the account in a browser: the session's cookie. */
-  cookie: string | null;
-  /** The account it opened, with the cookie; never in an answer. */
-  accountId: string | null;
-  /** Its session, when the account was there before: its other phones hear of it. */
-  joined: string | null;
-}
-
-/** What a request to go on with a sign-in carries. */
-export interface SignInDevice {
-  requestId: string;
-  proofCookie: string | undefined;
-  session: SessionCredential;
-}
-
-type SignInRow = typeof patientSignIn.$inferSelect;
 interface Own {
   proof: ProofRow;
   signIn: SignInRow;
   claim: IdentityClaimRow | null;
 }
+type Entering = Own & {
+  account: AccountRow | null;
+  as: SignInWaitsAs;
+  device: SignInDevice;
+};
 
-/** A code for reception, as its screen shows it: the QR holds the code itself. */
-export const receptionCode = (made: { code: string; expiresAt: Date }): ReceptionCode => ({
-  code: made.code,
-  qr: made.code,
-  expiresAt: made.expiresAt.toISOString(),
-});
+/** Until when a proven one goes on. */
+function untilOf({ proof, signIn, claim }: Own): Date {
+  const waits = waitsOf(signIn);
+  return waits ? waitsUntil(waits) : goesOnUntil(proof, claim);
+}
 
 const expired = () => new ApiError(410, 'proof_expired');
 
@@ -135,62 +142,115 @@ export class PatientSignIns {
     const { proof, signIn, claim } = own;
     if (proof.state !== 'verified') {
       const state = this.proofs.stateOf(proof);
-      return this.#step(signIn, { state, expiresAt: proof.expiresAt });
+      return stepOf(signIn, { state, expiresAt: proof.expiresAt });
     }
     if (proof.usedAt !== null) return this.#after(proof, signIn, device);
-    const until = goesOnUntil(proof, claim);
-    if (until <= this.clock.now()) return this.#over(proof, signIn);
+    const until = untilOf(own);
+    if (until <= this.clock.now()) return overStep(proof, signIn);
     const opened = await this.authDb.withAuth(async (tx) => {
       const account = await this.#account(tx, signIn.phoneE164);
+      const paper = account && claim ? await this.#identified(tx, account, claim) : null;
+      const of = { ...own, claim: paper ?? claim, account, device };
       const asked = account && (await askedOf(tx, account.id));
-      if (account && asked && !(await this.#identified(tx, account, claim))) {
-        const identity = claim ? this.identityClaims.stateOf(claim) : null;
-        return this.#step(signIn, {
+      // Also after a wait that its holder refused: this one begins by the paper, not by a member's word.
+      if (paper?.isNew) return this.#enter(tx, { ...of, as: 'holder' }, asked !== null);
+      const waited = await this.#waited(tx, of);
+      if (waited !== undefined) return waited;
+      if (account && asked && !paper) {
+        return stepOf(signIn, {
           state: 'verified',
           expiresAt: until,
           next: 'birth_year',
           birthYearOf: asked.of,
           attemptsLeft: PATIENT_RULES.yearTries - account.yearMisses,
-          identity: identity === 'agreed' || identity === 'used' ? null : identity,
+          identity: this.#identityOf(claim),
         });
       }
-      if (!(await this.#use(tx, proof))) return null;
-      return this.#open(tx, { ...own, account, device });
+      return this.#enter(tx, { ...of, as: 'holder' }, asked !== null);
     });
     // Another read of this device used it a moment ago.
-    return opened ? this.#told(opened) : this.#over(proof, signIn);
+    return opened ? this.#told(opened) : overStep(proof, signIn);
   }
 
   /** After the commit. */
   #told(step: SignInStep): SignInStep {
-    if (step.accountId && step.joined) this.pushes.newDevice(step.accountId, step.joined);
+    if (step.tell) {
+      const { accountId, sourceId, opensAt } = step.tell;
+      if (opensAt === null) this.pushes.newDevice(accountId, sourceId);
+      else this.pushes.asked(accountId, 'opening_asked', { sourceId, opensAt });
+    }
     return step;
+  }
+
+  /** Opens the account, or starts its wait. Null when the proof was used meanwhile. */
+  async #enter(tx: Tx, of: Entering, names: boolean): Promise<SignInStep | null> {
+    const { proof, signIn, account, as } = of;
+    if (!account || !(await mustWait(tx, this.sessions, { proof, account, names }))) {
+      return this.#openAs(tx, of);
+    }
+    const now = this.clock.now();
+    const { requestId } = of.device;
+    const paperIn = paperOf(of.claim, account);
+    const by = { proof, claimId: signIn.claimId, account, paperIn, as, now, requestId };
+    const { state, opensAt } = await startWait(tx, this.audit, by);
+    const step = await this.#waited(tx, of);
+    if (!step || state !== 'waiting') return step ?? null;
+    return { ...step, tell: { accountId: account.id, sourceId: proof.id, opensAt } };
+  }
+
+  /** How its wait stands, opened when that is over; undefined when it does not wait. */
+  async #waited(tx: Tx, of: Omit<Entering, 'as'>): Promise<SignInStep | null | undefined> {
+    const { proof, signIn, account } = of;
+    // Read under the number's lock: another request of this device may have started it.
+    const row = proof.provenIn === null ? undefined : await signInNow(tx, proof.id);
+    const waits = row ? waitsOf(row) : null;
+    if (!waits) return undefined;
+    const paperIn = account && paperOf(of.claim, account);
+    const now = this.clock.now();
+    const { state, opensAt } = await waitStands(tx, { ...waits, paperIn }, account, now);
+    if (state === 'expired') return overStep(proof, signIn);
+    if (state === 'open') return this.#openAs(tx, { ...of, as: waits.as });
+    return stepOf(signIn, {
+      state: 'verified',
+      expiresAt: waitsUntil(waits),
+      next: state,
+      opensAt: state === 'waiting' && opensAt ? opensAt.toISOString() : null,
+      identity: state === 'stopped' ? this.#identityOf(of.claim) : null,
+    });
+  }
+
+  /** Uses the proof up and opens the account, or a new one that takes its number. */
+  async #openAs(tx: Tx, of: Entering): Promise<SignInStep | null> {
+    const { account, as, device } = of;
+    if (!(await useProof(tx, of.proof, this.clock.now()))) return null;
+    if (account && of.proof.provenIn !== null) await askedNoMore(tx, account.id);
+    if (!account || as === 'holder') return this.#open(tx, of);
+    await loseNumber(tx, this.sessions, account.id, this.clock.now());
+    await this.audit.record(
+      { event: 'auth.patient_new_holder' },
+      { actorId: null, targetId: account.id, requestId: device.requestId },
+      tx,
+    );
+    return this.#open(tx, { ...of, account: null, before: account });
   }
 
   async birthYear(id: string, input: SignInBirthYear, device: SignInDevice): Promise<SignInStep> {
     const own = await this.#own(id, device);
-    const { proof, signIn } = own;
     const { requestId } = device;
     this.#assertGoesOn(own);
     const answer = await this.authDb.withAuth(async (tx): Promise<SignInStep | number | null> => {
-      const account = await this.#account(tx, signIn.phoneE164);
+      const account = await this.#account(tx, own.signIn.phoneE164);
+      // Said already: the same wait goes on, whatever is said now.
+      const waited = await this.#waited(tx, { ...own, account, device });
+      if (waited !== undefined) return waited;
       const asked = account && (await askedOf(tx, account.id));
       if (account && asked && input.newHolder !== true) {
         if (!isRightYear(account, asked, input.year ?? 0)) {
           return missedYear(tx, this.audit, account, requestId);
         }
       }
-      if (!(await this.#use(tx, proof))) return null;
-      if (account && input.newHolder === true) {
-        await loseNumber(tx, this.sessions, account.id, this.clock.now());
-        await this.audit.record(
-          { event: 'auth.patient_new_holder' },
-          { actorId: null, targetId: account.id, requestId },
-          tx,
-        );
-        return this.#open(tx, { ...own, account: null, before: account, device });
-      }
-      return this.#open(tx, { ...own, account, device });
+      const as = input.newHolder === true ? 'new_holder' : 'holder';
+      return this.#enter(tx, { ...own, account, as, device }, asked !== null);
     });
     if (answer === null) throw expired();
     // Thrown after the commit: the miss is counted.
@@ -218,14 +278,18 @@ export class PatientSignIns {
     return receptionCode(made);
   }
 
-  /** After three wrong years: a code reception answers from an identity paper. */
+  /** After three wrong years, or a wait its holder refused: a code reception answers from a paper. */
   async identityClaim(id: string, device: SignInDevice): Promise<ReceptionCode> {
     const own = await this.#own(id, device);
     this.#assertGoesOn(own);
-    const { signIn, proof } = own;
+    const { signIn, proof, claim } = own;
+    const waits = waitsOf(signIn);
     const closed = await this.authDb.withAuth(async (tx) => {
       const account = await this.#account(tx, signIn.phoneE164);
-      return account !== null && account.yearMisses >= PATIENT_RULES.yearTries;
+      if (account === null) return false;
+      if (waits === null) return account.yearMisses >= PATIENT_RULES.yearTries;
+      const stood = { ...waits, paperIn: paperOf(claim, account) };
+      return (await waitStands(tx, stood, account, this.clock.now())).state === 'stopped';
     });
     if (!closed) throw new ApiError(409, 'conflict');
     return receptionCode(
@@ -233,12 +297,9 @@ export class PatientSignIns {
     );
   }
 
-  #assertGoesOn({ proof, claim }: Own): void {
-    if (
-      proof.state !== 'verified' ||
-      proof.usedAt !== null ||
-      goesOnUntil(proof, claim) <= this.clock.now()
-    ) {
+  #assertGoesOn(own: Own): void {
+    const { state, usedAt } = own.proof;
+    if (state !== 'verified' || usedAt !== null || untilOf(own) <= this.clock.now()) {
       throw expired();
     }
   }
@@ -247,10 +308,7 @@ export class PatientSignIns {
     const found = await this.proofs.find(id, PURPOSE, device.proofCookie);
     if (!found) throw new NotFoundException();
     const [signIn, claim] = await this.authDb.withAuth(async (tx) => {
-      const [row] = await tx
-        .select()
-        .from(patientSignIn)
-        .where(eq(patientSignIn.proofId, found.id));
+      const row = await signInNow(tx, found.id);
       return [row, await this.identityClaims.latest(tx, { proofId: found.id })] as const;
     });
     if (!signIn) throw new NotFoundException();
@@ -266,20 +324,23 @@ export class PatientSignIns {
     return null;
   }
 
-  /** An identity paper agreed with this very account: the claim is used up here. */
-  async #identified(tx: Tx, account: AccountRow, claim: IdentityClaimRow | null): Promise<boolean> {
-    if (claim?.state !== 'agreed' || claim.subjectId !== account.id) return false;
-    return this.identityClaims.use(tx, claim.id);
+  /**
+   * The claim whose paper agreed with this very account, used up here; `isNew` when it was not before,
+   * by another request of this device either.
+   */
+  async #identified(
+    tx: Tx,
+    account: AccountRow,
+    claim: IdentityClaimRow,
+  ): Promise<(IdentityClaimRow & { isNew: boolean }) | null> {
+    if (claim.state !== 'agreed' || claim.subjectId !== account.id) return null;
+    return { ...claim, state: 'used', isNew: await this.identityClaims.use(tx, claim.id) };
   }
 
-  /** False when it was used already. */
-  async #use(tx: Tx, proof: ProofRow): Promise<boolean> {
-    const used = await tx
-      .update(phoneProof)
-      .set({ usedAt: this.clock.now() })
-      .where(and(eq(phoneProof.id, proof.id), isNull(phoneProof.usedAt)))
-      .returning({ id: phoneProof.id });
-    return used.length > 0;
+  /** What reception's word on a paper waits for; null when none does. */
+  #identityOf(claim: IdentityClaimRow | null): SignInStep['identity'] {
+    const state = claim ? this.identityClaims.stateOf(claim) : null;
+    return state === 'agreed' || state === 'used' ? null : state;
   }
 
   async #open(
@@ -295,7 +356,10 @@ export class PatientSignIns {
     const { requestId } = device;
     const now = this.clock.now();
     let accountId = account?.id;
-    if (account) await forgetMisses(tx, account);
+    if (account) {
+      await forgetMisses(tx, account);
+      if (proof.provenIn === null) await this.sessions.phoneSpoke(tx, account.id);
+    }
     if (accountId === undefined) {
       const [made] = await tx
         .insert(patientAccount)
@@ -315,31 +379,43 @@ export class PatientSignIns {
     if (signIn.client === 'web') {
       await this.sessions.endReplaced(tx, device.session, accountId, requestId);
     }
+    const { provenIn } = proof;
+    const again = this.proofs.sessionToken(proof.id, device.proofCookie);
     const { id, cookie, token } = await this.sessions.open(tx, accountId, {
       client: signIn.client,
+      provenIn,
       model: signIn.deviceModel,
       appVersion: signIn.appVersion,
+      ...(again === undefined ? {} : { token: again }),
     });
+    const claimId = provenIn === null ? null : signIn.claimId;
+    const data = { newAccount: account === null, clinicId: provenIn, claimId };
     await this.audit.record(
-      { event: 'auth.patient_signed_in', data: { newAccount: account === null } },
+      { event: 'auth.patient_signed_in', data },
       { actorId: null, targetId: accountId, requestId },
       tx,
     );
-    return this.#step(signIn, {
+    return stepOf(signIn, {
       state: 'verified',
       expiresAt: usableUntil(proof),
       ...nextOf(account?.deletesOn ?? null),
       cookie,
       token,
       accountId,
-      joined: account ? id : null,
+      tell: account ? { accountId, sourceId: id, opensAt: null } : null,
     });
   }
 
-  /** After its use: open while this device still holds a session of that number's account. */
+  /**
+   * After its use: open while this device still holds a session of that number's account. When the
+   * answer that opened it was lost, the same phone gets the same token again for some minutes.
+   */
   async #after(proof: ProofRow, signIn: SignInRow, device: SignInDevice): Promise<SignInStep> {
-    const patient = await this.sessions.find(device.session);
-    if (!patient) return this.#over(proof, signIn);
+    const token = await this.#lost(proof, signIn, device);
+    const session: SessionCredential =
+      token === null ? device.session : { client: 'app', secret: token };
+    const patient = await this.sessions.find(session);
+    if (!patient) return overStep(proof, signIn);
     const [own] = await this.authDb.withAuth((tx) =>
       tx
         .select({ id: patientAccount.id })
@@ -352,41 +428,27 @@ export class PatientSignIns {
         ),
     );
     return own
-      ? this.#step(signIn, {
+      ? stepOf(signIn, {
           state: 'verified',
           expiresAt: usableUntil(proof),
           ...nextOf(patient.deletesOn),
+          token,
         })
-      : this.#over(proof, signIn);
+      : overStep(proof, signIn);
   }
 
-  #over(proof: ProofRow, signIn: SignInRow): SignInStep {
-    return this.#step(signIn, { state: 'expired', expiresAt: usableUntil(proof) });
-  }
-
-  #step(
-    signIn: SignInRow,
-    of: Pick<SignInStep, 'state'> &
-      Partial<Omit<SignInStep, 'state' | 'expiresAt' | 'holdId'>> & { expiresAt: Date },
-  ): SignInStep {
-    return {
-      next: null,
-      birthYearOf: null,
-      attemptsLeft: null,
-      identity: null,
-      deletesOn: null,
-      token: null,
-      cookie: null,
-      accountId: null,
-      joined: null,
-      ...of,
-      expiresAt: of.expiresAt.toISOString(),
-      holdId: signIn.holdId,
-    };
+  /**
+   * The token the proof opened a moment ago, for a phone that comes back without one. Never in a
+   * browser, where a used proof opens nothing: its cookie could be carried elsewhere.
+   */
+  async #lost(
+    proof: ProofRow,
+    { client }: SignInRow,
+    { proofCookie, session }: SignInDevice,
+  ): Promise<string | null> {
+    const until = (proof.usedAt?.getTime() ?? 0) + SAID_AGAIN;
+    if (client !== 'app' || until <= this.clock.now().getTime()) return null;
+    if (await this.sessions.find(session)) return null;
+    return this.proofs.sessionToken(proof.id, proofCookie) ?? null;
   }
 }
-
-const nextOf = (deletesOn: Date | null): Pick<SignInStep, 'next' | 'deletesOn'> =>
-  deletesOn === null
-    ? { next: 'open', deletesOn: null }
-    : { next: 'restore', deletesOn: deletesOn.toISOString() };

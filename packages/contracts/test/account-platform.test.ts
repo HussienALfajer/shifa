@@ -12,9 +12,11 @@ import {
   clinicUpdateSettings,
   ErrorCode,
   platformCreateClinic,
+  platformMemberResetMfa,
   platformOwnerEndSessions,
   platformOwnerPhone,
   platformOwnerResetMfa,
+  platformOwnerSetupLink,
   platformUpdateClinic,
   RecoveryCodes,
   SetupLinkIssued,
@@ -70,11 +72,12 @@ describe('self re-enrolment of TOTP (OD-98)', () => {
 
 describe('owner card and clinics list (A-01a 3, 13)', () => {
   it('ClinicDetail.owner carries the masked phone and the open link’s expiry', () => {
-    const detail = {
-      ...summary,
-      ownerStatus: 'pending',
-      owner: { ...owner, phoneMasked: '+963 ••• ••• 123', linkExpiresAt: NOW },
-    };
+    const card = { ...owner, phoneMasked: '+963 ••• ••• 123', linkExpiresAt: NOW };
+    const detail = { ...summary, ownerStatus: 'pending', owner: card, owners: [card] };
+    // Every owner of the clinic, not the first alone (ADR-0069).
+    const second = { ...card, membershipId: UUID, status: 'active' };
+    expect(ClinicDetail.parse({ ...detail, owners: [card, second] }).owners).toHaveLength(2);
+    expect(() => ClinicDetail.parse({ ...summary, ownerStatus: 'pending', owner: card })).toThrow();
     expect(ClinicDetail.parse(detail).owner).toMatchObject({
       phoneMasked: '+963 ••• ••• 123',
       linkExpiresAt: NOW,
@@ -121,8 +124,23 @@ describe('pending owner’s phone (OD-99)', () => {
 
 describe('declared statuses (A-01-11 1f, 1g)', () => {
   it('reset MFA and end sessions declare 409 (owner without an account)', () => {
-    expect(statuses(platformOwnerResetMfa)).toEqual(['204', '401', '404', '409']);
-    expect(statuses(platformOwnerEndSessions)).toEqual(['204', '401', '404', '409']);
+    for (const c of [platformOwnerResetMfa, platformOwnerEndSessions, platformMemberResetMfa]) {
+      expect(statuses(c)).toEqual(['204', '400', '401', '404', '409']);
+    }
+  });
+
+  it('a super admin’s help names one person and a reason, never free text (ADR-0069)', () => {
+    const named = { membershipId: UUID, reason: 'lost_access' };
+    for (const c of [platformOwnerSetupLink, platformOwnerResetMfa, platformOwnerEndSessions]) {
+      expect(c.request.body.parse(named)).toEqual(named);
+      expect(() => c.request.body.parse({ membershipId: UUID })).toThrow();
+      expect(() => c.request.body.parse({ reason: 'other' })).toThrow();
+    }
+    const { body } = platformMemberResetMfa.request;
+    expect(body.parse({ phone: '0980 039 822', reason: 'other' })).toMatchObject({
+      reason: 'other',
+    });
+    expect(() => body.parse({ phone: '0980 039 822', reason: 'because' })).toThrow();
   });
 
   it('400 on clinic creation and edit; 400, 403 and 409 (A-02-04 lock) on the clinic settings', () => {

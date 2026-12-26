@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/appointment_changes.dart';
 import 'package:patient_app/src/app/appointments.dart';
 import 'package:patient_app/src/app/connection_state.dart';
@@ -60,6 +61,8 @@ class HomeScreen extends ConsumerWidget {
           for (final today in home.turns)
             TodayCard(today, old: old, key: ValueKey(today.appointment.id)),
           ..._next(context, ref, home),
+          if (ref.watch(accountProvider).value?.inOneClinic ?? false)
+            Say.quiet(words.patientAppHomeOneClinic),
           if (home.papers.isNotEmpty) _papers(context, ref, home),
           ..._ways(context, home, offline: offline),
         ],

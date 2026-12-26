@@ -33,7 +33,10 @@ class SignInScreen extends ConsumerWidget {
       if (now == SignInStep.done) context.go(ref.read(afterSignInProvider));
     });
     final waits = switch (step) {
-      SignInStep.code || SignInStep.counter || SignInStep.identity => true,
+      SignInStep.code ||
+      SignInStep.counter ||
+      SignInStep.identity ||
+      SignInStep.opening => true,
       _ => false,
     };
     final screen = switch (step) {
@@ -45,6 +48,7 @@ class SignInScreen extends ConsumerWidget {
       SignInStep.reception => const ReceptionStep(),
       SignInStep.newNumber => const NewNumberStep(),
       SignInStep.identity => const IdentityStep(),
+      SignInStep.opening => const OpeningStep(),
       SignInStep.done => const SizedBox.expand(),
     };
     if (!waits) return screen;

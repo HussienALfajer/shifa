@@ -48,15 +48,15 @@ export class Papers {
   ) {}
 
   async list(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     { personId, cursor }: { personId?: string | undefined; cursor?: string | undefined },
   ): Promise<PaperList> {
     const after = pageEndOf(cursor);
     if (after === undefined) {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
-    const { books, unavailable } = await this.links.all(accountId);
-    const { papers, unread } = await this.over(accountId, books);
+    const { books, unavailable } = await this.links.all(patient);
+    const { papers, unread } = await this.over(patient.accountId, books);
     const links = books.flatMap((b) => b.links);
     const isOpen = (id: string) => links.some((l) => l.row.personId === id && l.why !== null);
     const asked = (id: string) => personId === undefined || id === personId;
@@ -119,8 +119,9 @@ export class Papers {
     });
   }
 
-  async one({ accountId }: PatientPrincipal, id: string, requestId: string): Promise<PaperDetail> {
-    const paper = await this.#find(accountId, id, requestId);
+  async one(patient: PatientPrincipal, id: string, requestId: string): Promise<PaperDetail> {
+    const { accountId } = patient;
+    const paper = await this.#find(patient, id, requestId);
     const { clinicId, phone } = paper.book;
     const now = this.clock.now();
     const { scope } = patientActor(clinicId, now, requestId);
@@ -133,11 +134,12 @@ export class Papers {
   }
 
   async file(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     id: string,
     requestId: string,
   ): Promise<{ bytes: Buffer; mime: string }> {
-    const paper = await this.#find(accountId, id, requestId);
+    const { accountId } = patient;
+    const paper = await this.#find(patient, id, requestId);
     if (paper.head.kind === 'summary') throw new NotFoundException();
     const { clinicId } = paper.book;
     const { scope } = patientActor(clinicId, this.clock.now(), requestId);
@@ -152,8 +154,9 @@ export class Papers {
   }
 
   /** 410 `withdrawn` for what the clinic took back; 404 for all else that is not shown to them. */
-  async #find(accountId: string, id: string, requestId: string): Promise<MyPaper> {
-    for (const clinicId of await this.places.clinics(accountId)) {
+  async #find(patient: PatientPrincipal, id: string, requestId: string): Promise<MyPaper> {
+    const { accountId } = patient;
+    for (const clinicId of await this.places.clinics(patient)) {
       const [release] = await this.db.withAccountIn(accountId, clinicId, (tx) =>
         tx
           .select({ state: patientRelease.state })

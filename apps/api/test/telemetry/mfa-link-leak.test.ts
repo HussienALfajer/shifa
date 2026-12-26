@@ -112,7 +112,8 @@ beforeAll(async () => {
     },
     admin.cookie,
   );
-  const clinic = created.json['clinic'] as { id: string };
+  const clinic = created.json['clinic'] as { id: string; owner: { membershipId: string } };
+  const asked = { membershipId: clinic.owner.membershipId, reason: 'lost_access' };
   const link = created.json['ownerLink'] as { url: string };
   const token = tokenOf(link.url);
   secrets.push(token);
@@ -165,12 +166,17 @@ beforeAll(async () => {
   const reissued = await send(
     'POST',
     `/platform/clinics/${clinic.id}/owner/setup-link`,
-    undefined,
+    asked,
     admin.cookie,
   );
   secrets.push(tokenOf(String(reissued.json['url'])));
-  await send('POST', `/platform/clinics/${clinic.id}/owner/reset-mfa`, undefined, admin.cookie);
-  await send('POST', `/platform/clinics/${clinic.id}/owner/end-sessions`, undefined, admin.cookie);
+  await send('POST', `/platform/clinics/${clinic.id}/owner/reset-mfa`, asked, admin.cookie);
+  await send('POST', `/platform/clinics/${clinic.id}/owner/end-sessions`, asked, admin.cookie);
+  // A member's TOTP by their phone: somebody of the clinic, and nobody (ADR-0069).
+  for (const phone of [OWNER_PHONE, CORRECTED_PHONE]) {
+    const body = { phone, reason: 'lost_access' };
+    await send('POST', `/platform/clinics/${clinic.id}/members/reset-mfa`, body, admin.cookie);
+  }
   // A-01-11 (OD-99): a pending owner's phone corrected; refused for the set-up owner, an
   // invalid phone, then the change and its new link; the owner card with the masked phone.
   const second = await send(

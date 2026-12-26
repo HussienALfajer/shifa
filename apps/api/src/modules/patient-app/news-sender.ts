@@ -28,7 +28,7 @@ import { AppPapers } from '../clinical/index.ts';
 import { AccountPushes, type InboxLine } from '../patient-account/index.ts';
 import { damascusToday } from '../patients/index.ts';
 import { myTurn } from '../queue/index.ts';
-import { type Follower, followersOf, readersOf } from './followers.ts';
+import { type Follower, followersOf, heardBy, readersOf } from './followers.ts';
 import { type Later, type NewsIn, queuesMoved, timesToLeave } from './turn-news.ts';
 
 /** Turns on the timer; without it only `run()` sends (tests). */
@@ -173,9 +173,10 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
     };
     const later: Later[] = [];
     for (const follower of followers) {
-      const devices = reach.get(follower.accountId)?.devices;
+      const account = reach.get(follower.accountId);
       // An account that is being deleted hears nothing.
-      if (!devices) continue;
+      if (!account) continue;
+      const devices = heardBy(account.devices, row.tenantId, follower.sessionId);
       if (event === 'turn_over') {
         later.push(() => {
           this.pushes.hint(devices, event, about);
@@ -204,7 +205,8 @@ export class NewsSender implements OnApplicationBootstrap, BeforeApplicationShut
     if (!own) return null;
     const { accountId, personId } = own;
     const target = { kind: 'person' as const, id: personId };
-    return { followers: [{ accountId, personId }], line: { subject: null, target } };
+    const follower = { accountId, personId, sessionId: null };
+    return { followers: [follower], line: { subject: null, target } };
   }
 
   async #own(tx: Tx, { accountId }: NewsRow, { patientId }: typeof chartLink.$inferSelect) {

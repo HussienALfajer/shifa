@@ -83,25 +83,45 @@ export class AccountPushes {
    * hear of it, after the answer; once for `sourceId`.
    */
   newDevice(accountId: string, sessionId: string, sourceId = sessionId): void {
-    this.background.run(`app-${accountId}`, () => this.#newDevice(accountId, sessionId, sourceId));
+    this.background.run(`app-${accountId}`, async () => {
+      const devices = await this.devicesOf(accountId);
+      const others = devices.filter((d) => d.id !== sessionId);
+      await this.#ofAccount(others, accountId, 'new_device', { sourceId, opensAt: null });
+    });
   }
 
-  async #newDevice(accountId: string, sessionId: string, sourceId: string): Promise<void> {
-    const event = 'new_device';
-    const messageId = await this.line(accountId, {
-      sourceId,
-      event,
-      personId: null,
-      clinic: null,
-      subject: null,
-      target: null,
+  /**
+   * Somebody asks to open the account, or to delete it, and waits until `opensAt`: its phones hear of
+   * it, and any use of it until then refuses (ADR-0069). A deletion without that has begun: `devices`
+   * are the phones as they were before their sessions ended.
+   */
+  asked(
+    accountId: string,
+    event: 'opening_asked' | 'deletion_asked',
+    of: { sourceId: string; opensAt: Date | null; devices?: readonly AccountDevice[] },
+  ): void {
+    this.background.run(`app-${accountId}`, async () => {
+      const devices = of.devices ?? (await this.devicesOf(accountId));
+      await this.#ofAccount(devices, accountId, event, of);
     });
-    const devices = (await this.reach([accountId])).get(accountId)?.devices ?? [];
-    this.tell(
-      devices.filter((d) => d.id !== sessionId),
-      messageId,
-      event,
-      { subject: event, endsAt: new Date(this.clock.now().getTime() + 7 * DAY) },
-    );
+  }
+
+  async devicesOf(accountId: string): Promise<AccountDevice[]> {
+    return (await this.reach([accountId])).get(accountId)?.devices ?? [];
+  }
+
+  /** Of the account itself, whichever clinic: the line, then its phones. */
+  async #ofAccount(
+    devices: readonly AccountDevice[],
+    accountId: string,
+    event: 'new_device' | 'opening_asked' | 'deletion_asked',
+    { sourceId, opensAt }: { sourceId: string; opensAt: Date | null },
+  ): Promise<void> {
+    const subject = opensAt && { startsAt: opensAt.toISOString() };
+    const line = { sourceId, event, personId: null, clinic: null, subject, target: null };
+    const messageId = await this.line(accountId, line);
+    const endsAt = opensAt ?? new Date(this.clock.now().getTime() + 7 * DAY);
+    const hasBegun = event === 'deletion_asked' && opensAt === null;
+    this.tell(devices, messageId, event, { subject: event, endsAt, hasBegun });
   }
 }

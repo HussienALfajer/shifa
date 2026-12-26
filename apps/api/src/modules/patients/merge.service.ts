@@ -23,6 +23,7 @@ import { type RequestScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
+import { ChartHashKey } from '../identity/index.ts';
 import { audit } from './chart-input.ts';
 import {
   type ChartReader,
@@ -39,11 +40,12 @@ import { relationOn } from './family.ts';
 import { fieldsDroppedBy, fieldsFilledBy } from './fields/field-merge.ts';
 import { loadFields } from './fields/field-store.ts';
 import { holds } from './fields/field-values.ts';
-import { settleMergedLinks } from './link-changes.ts';
+import { endLinksOfOther, settleMergedLinks } from './link-changes.ts';
 import { differencesOf, mergedIdentity, previewCards } from './merge.ts';
 import { clinicalCountsOf } from './merge-clinical.ts';
 import { runMergeSteps } from './merge-steps.ts';
 import { namesChanged, writeNameKey } from './name-keys.ts';
+import { onlineChartOf } from './online-join.ts';
 import { chartViewRow, writeChartView } from './reads.ts';
 
 const notActive = () => new ApiError(409, 'patient_not_active');
@@ -54,6 +56,7 @@ export class PatientMergeService {
   constructor(
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ChartHashKey) private readonly hashKey: ChartHashKey,
   ) {}
 
   /** Criteria 8, 34: both charts, the differing fields, what is filled and joined. */
@@ -147,7 +150,16 @@ export class PatientMergeService {
         .filter((id) => !keptDoctors.has(id))
         .sort();
       const merged = { ...keep, ...identity };
-      await settleMergedLinks(tx, { scope, requestId, now: at }, { keep, other, merged });
+      const actor = { scope, requestId, now: at };
+      for (const [online, existing] of [
+        [keep, other],
+        [other, keep],
+      ] as const) {
+        const isOnline = (await onlineChartOf(tx, online.id)) !== undefined;
+        const { key } = this.hashKey;
+        if (isOnline) await endLinksOfOther(tx, actor, { online, existing, key });
+      }
+      await settleMergedLinks(tx, actor, { keep, other, merged });
       await runMergeSteps(tx, {
         tenantId: scope.tenantId,
         keepId: keep.id,

@@ -43,6 +43,7 @@ import {
   Recoveries,
 } from '../patient-account/index.ts';
 import { AccountViews } from './account-view.service.ts';
+import { Families } from './families.service.ts';
 
 @Controller('patient')
 export class PatientAccountController {
@@ -51,6 +52,7 @@ export class PatientAccountController {
     @Inject(PatientAccounts) private readonly accounts: PatientAccounts,
     @Inject(AccountViews) private readonly views: AccountViews,
     @Inject(Recoveries) private readonly recoveries: Recoveries,
+    @Inject(Families) private readonly families: Families,
   ) {}
 
   @PatientOnly()
@@ -119,7 +121,13 @@ export class PatientAccountController {
     @Param() params: RequestParams<typeof patientRecoveryRead>,
     @ClientRequest() request: RequestMeta,
   ): Promise<AccountRecoveryRead> {
-    const { read, cookie } = await this.recoveries.read(patient, params.id, request.requestId);
+    const { requestId } = request;
+    const { read, cookie } = await this.recoveries.read(
+      patient,
+      params.id,
+      requestId,
+      (accountId, clinicId) => this.families.closeElsewhere(accountId, clinicId, requestId),
+    );
     if (cookie !== null) request.setCookie(cookie);
     return read;
   }

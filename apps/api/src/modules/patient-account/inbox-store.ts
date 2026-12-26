@@ -12,7 +12,8 @@ import {
   patientInbox,
   patientSession,
 } from '@shifa/db';
-import { and, count, eq, gt, inArray, isNull, lte } from 'drizzle-orm';
+import { and, count, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import type { PatientReach } from '../../access/index.ts';
 import { inboxLineId } from '../messaging/index.ts';
 
 const DAY = 86_400_000;
@@ -58,18 +59,36 @@ export async function writeLine(
   return id;
 }
 
-export const unreadLines = (db: PatientDb, accountId: string, now: Date): Promise<number> =>
-  db.withAccount(accountId, async (tx) => {
+/** A session's reach, with the appointments it booked itself outside its clinic. */
+export interface LineReach extends PatientReach {
+  readonly bookedElsewhere: readonly string[];
+}
+
+/** The lines in reach: the account's own, a clinic's that the session reads, and of its own bookings. */
+export const linesIn = ({ provenIn, bookedElsewhere: own }: LineReach) =>
+  provenIn === null
+    ? undefined
+    : or(
+        isNull(patientInbox.clinicId),
+        eq(patientInbox.clinicId, provenIn),
+        own.length === 0 ? undefined : inArray(sql`${patientInbox.target}->>'id'`, [...own]),
+      );
+
+export const unreadLines = (db: PatientDb, reach: LineReach, now: Date): Promise<number> =>
+  db.withAccount(reach.accountId, async (tx) => {
+    const { readAt, at } = patientInbox;
     const [row] = await tx
       .select({ n: count() })
       .from(patientInbox)
-      .where(and(isNull(patientInbox.readAt), gt(patientInbox.at, inboxSince(now))));
+      .where(and(isNull(readAt), gt(at, inboxSince(now)), linesIn(reach)));
     return row?.n ?? 0;
   });
 
 export interface AccountDevice {
   id: string;
   accountId: string;
+  /** The clinic whose reception confirmed it; null: it proved its number itself. */
+  provenIn: string | null;
   token: string;
   /** It may show nothing: no permission, the channel off, or not seen for a week. */
   silent: boolean;
@@ -103,7 +122,11 @@ export async function reachOf(
       .from(patientAccount)
       .where(and(inArray(patientAccount.id, ids), isNull(patientAccount.deletesOn))),
     await tx
-      .select({ device: patientDevice, lastUsedAt: patientSession.lastUsedAt })
+      .select({
+        device: patientDevice,
+        provenIn: patientSession.provenIn,
+        lastUsedAt: patientSession.lastUsedAt,
+      })
       .from(patientDevice)
       .innerJoin(patientSession, eq(patientSession.id, patientDevice.id))
       .where(
@@ -118,7 +141,7 @@ export async function reachOf(
   const reach = new Map<string, AccountReach>(
     accounts.map(({ id, ...account }) => [id, { ...account, devices: [] }]),
   );
-  for (const { device, lastUsedAt } of devices) {
+  for (const { device, provenIn, lastUsedAt } of devices) {
     const { id, accountId, pushToken: token, liveTurn, leaveNow } = device;
     if (token === null) continue;
     const seen = Math.max(
@@ -127,7 +150,8 @@ export async function reachOf(
       device.lastReceiptAt?.getTime() ?? 0,
     );
     const silent = !isShown(device) || seen < since;
-    reach.get(accountId)?.devices.push({ id, accountId, token, silent, liveTurn, leaveNow });
+    const known = { id, accountId, provenIn, token, silent, liveTurn, leaveNow };
+    reach.get(accountId)?.devices.push(known);
   }
   return reach;
 }

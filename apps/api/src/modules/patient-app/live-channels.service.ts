@@ -23,13 +23,14 @@ export class LiveChannels {
     @Inject(TurnChannels) private readonly channels: TurnChannels,
   ) {}
 
-  async token({ accountId }: PatientPrincipal): Promise<PatientRealtimeToken> {
+  async token(patient: PatientPrincipal): Promise<PatientRealtimeToken> {
+    const { accountId } = patient;
     this.channels.assertOn();
     const now = this.clock.now();
     const { books } = await this.links.each(
-      await this.places.clinics(accountId),
+      await this.places.visited(patient),
       async (tenantId) => {
-        const places = await this.places.ahead(accountId, tenantId, { now });
+        const places = await this.places.ahead(patient, tenantId, { now });
         const ids = places.map((p) => p.id);
         const queues = await this.links.run(tenantId, 'patient-live', async (tx) => {
           const today = (await todaysOf(tx, accountId, ids, now)).filter(

@@ -154,6 +154,31 @@ extension NoticeWords on AppWords {
         patientAppNoticeDevice,
         [patientAppNoticeDeviceText],
       ),
+      InboxEvent.openingAsked => (
+        patientAppNoticeOpening,
+        [
+          // Who reads the push has not opened the app; who reads the inbox has,
+          // and that stopped what was asked.
+          if (at != null)
+            if (push)
+              patientAppNoticeOpeningText(when: dated(at))
+            else
+              patientAppNoticeOpeningRead(when: dated(at)),
+        ],
+      ),
+      InboxEvent.deletionAsked when at != null => (
+        patientAppNoticeDeletion,
+        [
+          if (push)
+            patientAppNoticeDeletionText(when: dated(at))
+          else
+            patientAppNoticeDeletionRead(when: dated(at)),
+        ],
+      ),
+      InboxEvent.deletionAsked => (
+        patientAppNoticeDeletionOn,
+        [patientAppNoticeDeletionOnText],
+      ),
     };
     return (
       title: title,
@@ -164,9 +189,12 @@ extension NoticeWords on AppWords {
     );
   }
 
-  /// Not beside the two that are about the account itself.
+  /// Not beside those that are about the account itself.
   static String? _clinic(InboxLine line) => switch (line.event) {
-    InboxEvent.access || InboxEvent.newDevice => null,
+    InboxEvent.access ||
+    InboxEvent.newDevice ||
+    InboxEvent.openingAsked ||
+    InboxEvent.deletionAsked => null,
     _ => line.clinic,
   };
 }

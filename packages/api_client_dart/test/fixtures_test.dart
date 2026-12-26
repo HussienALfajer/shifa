@@ -296,6 +296,7 @@ final _decoders = <String, Object Function(_Json)>{
   'PersonHealth': (json) => PersonHealth.fromJson(json).toJson(),
   'InboxList': (json) => InboxList.fromJson(json).toJson(),
   'AccountRecoveryRead': (json) => AccountRecoveryRead.fromJson(json).toJson(),
+  'WebDeletion': (json) => WebDeletion.fromJson(json).toJson(),
   // A-12-02
   'Report': (json) => Report.fromJson(json).toJson(),
   'ReportRows': (json) => ReportRows.fromJson(json).toJson(),

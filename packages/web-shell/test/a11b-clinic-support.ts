@@ -25,6 +25,7 @@ export const link = (extra: Partial<AppLink> = {}): AppLink => ({
   why: 'holder',
   consent: null,
   phoneChangedAt: null,
+  otherPhone: false,
   version: 1,
   allowed: ['end'],
   ...extra,

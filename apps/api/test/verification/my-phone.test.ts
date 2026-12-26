@@ -5,8 +5,16 @@ import { auditEvent, setupLink } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
 import { call, linkPlatform, type MessagingWorld, messagingWorld } from '../messaging/support.ts';
-import { activeMember, addMember, type Clinic, errorCode, membershipRow } from '../team/support.ts';
+import {
+  activeMember,
+  addMember,
+  type Clinic,
+  errorCode,
+  membershipRow,
+  tokenOf,
+} from '../team/support.ts';
 import { started, startMyPhone, startReset, writesTo } from './support.ts';
 
 let w: MessagingWorld;
@@ -134,6 +142,66 @@ describe('invitations of my phone', () => {
       expect((await answer(other, id, how)).statusCode).toBe(404);
     }
     expect((await membershipRow(id))[0]?.userId).toBeNull();
+  });
+
+  describe('after the clinic of a member reset their account (OD-91)', () => {
+    const PASSWORD_OF_LINK = 'copper lantern field 58';
+    const newLink = async (m: Member) => {
+      const url = `/team/members/${m.membershipId}/setup-link`;
+      const res = await call(w.app, 'POST', url, home.owner.cookie);
+      if (res.statusCode !== 200) throw new Error(`new link: ${res.body}`);
+      return res.json<{ url: string }>().url;
+    };
+    /** Whoever holds the link chooses the password, and is signed in with it. */
+    const signedInByLink = async (url: string) =>
+      sessionCookie(
+        await call(w.app, 'POST', '/auth/setup-link/consume', undefined, {
+          token: tokenOf(url),
+          password: PASSWORD_OF_LINK,
+        }),
+      );
+    const refusesBoth = async (m: Member, id: string) => {
+      for (const how of ['accept', 'decline'] as const) {
+        const res = await answer(m, id, how);
+        expect([res.statusCode, errorCode(res)], how).toEqual([409, 'phone_unverified']);
+      }
+      expect((await membershipRow(id))[0]).toMatchObject({ userId: null, status: 'pending' });
+      expect((await clinicsOf(m)).invitations).toMatchObject([{ id, canAnswer: false }]);
+      expect((await profile(m)).phoneVerifiedAt).toBeNull();
+    };
+    // A clinic's plan holds ten doctors.
+    beforeAll(async () => {
+      home = await w.clinic();
+    });
+
+    it('wait until the phone is proven again', async () => {
+      const m = await member();
+      await verify(m);
+      const id = await invite(m.phone);
+      const byLink = { ...m, cookie: await signedInByLink(await newLink(m)) };
+      await refusesBoth(byLink, id);
+      await verify(byLink);
+      expect((await answer(byLink, id, 'accept')).statusCode).toBe(200);
+    });
+
+    it('also when the phone was proven between the link and its use', async () => {
+      const m = await member();
+      const id = await invite(m.phone);
+      const url = await newLink(m);
+      const reset = started(await startReset(w, m.phone));
+      await writesTo(w, m.phone, reset.text);
+      const done = await call(
+        w.app,
+        'POST',
+        `/auth/password-reset/${reset.id}/complete`,
+        reset.cookie,
+        { password: PASSWORD },
+      );
+      expect(done.statusCode, done.body).toBeLessThan(300);
+      const own = { ...m, cookie: sessionCookie(await signIn(w.app, m.phone, PASSWORD)) };
+      await verify(own);
+      await refusesBoth({ ...m, cookie: await signedInByLink(url) }, id);
+    });
   });
 
   it('are shown as over once their 72 hours passed, and answer 410', async () => {

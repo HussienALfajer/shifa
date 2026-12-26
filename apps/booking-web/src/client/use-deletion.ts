@@ -2,7 +2,9 @@
 // Deleting an account on the platform's own page, without the app (slice A-11b-06, spec A-11b criterion
 // 69; drawing `A11bDelete`). The number is proven first, by a WhatsApp message or at a reception, and
 // only then does the page say whether it has an account. The proof opens no session. The device keeps
-// it for an hour at most, so a browser closed for WhatsApp goes on from the same step.
+// it for an hour at most, so a browser closed for WhatsApp goes on from the same step. A number that a
+// reception alone confirmed waits a day (ADR-0069): then its id stays until the server's last moment,
+// without the number.
 import type {
   DeletionAppointments,
   PhoneProof,
@@ -17,6 +19,8 @@ import { type Trouble, troubleOf } from './refusals.ts';
 const KEY = 'shifa.deletion';
 const KEEP = 60 * 60_000;
 const POLL = 3000;
+/** While it waits a day. */
+const SELDOM = 60_000;
 
 interface Kept {
   phone: string;
@@ -26,6 +30,8 @@ interface Kept {
   /** The same through every retry of the deletion. */
   commandId: string;
   since: number;
+  /** Of one that waits a day: until when it can be confirmed. */
+  until?: number;
 }
 
 function readKept(): Kept | null {
@@ -33,7 +39,8 @@ function readKept(): Kept | null {
   if (!text) return null;
   try {
     const kept = JSON.parse(text) as Kept;
-    if (Date.now() - kept.since < KEEP && typeof kept.proof.id === 'string') return kept;
+    const until = kept.until ?? kept.since + KEEP;
+    if (Date.now() < until && typeof kept.proof.id === 'string') return kept;
   } catch {
     // Written by an older page: begin again.
   }
@@ -58,6 +65,8 @@ export type DeletionView =
   | 'birth'
   | 'stop'
   | 'appointments'
+  | 'held'
+  | 'refused'
   | 'failed'
   | 'done'
   | 'none';
@@ -85,6 +94,10 @@ function viewOf(
     case 'appointments':
     case 'confirm':
       return 'appointments';
+    case 'waiting':
+      return 'held';
+    case 'stopped':
+      return 'refused';
     case 'birth_year':
       return 'birth';
     case 'reception':
@@ -130,6 +143,7 @@ export function useDeletion() {
         ({
           birthYearOf: null,
           attemptsLeft: null,
+          opensAt: null,
           plan: null,
           deletion: null,
           expiresAt: new Date().toISOString(),
@@ -149,11 +163,16 @@ export function useDeletion() {
     if (next.next !== null && next.next !== 'reception') setClaim(null);
     // Nothing of a person is left on a computer others use.
     if (next.next === 'done' && kept !== null) save({ ...kept, phone: '' });
+    if (next.next === 'waiting' && kept !== null) {
+      save({ ...kept, phone: '', until: deviceTime(next.expiresAt) });
+    }
   };
 
   // Read every three seconds while something outside this page is waited for, and at once on return.
   const unproven = (read?.next ?? null) === null;
-  const waits = kept !== null && read?.state !== 'expired' && (unproven || claim !== null);
+  const isHeld = read?.next === 'waiting';
+  const waits =
+    kept !== null && read?.state !== 'expired' && (unproven || isHeld || claim !== null);
   const onRead = useEffectEvent((next: WebDeletion) => {
     take(next);
   });
@@ -180,7 +199,7 @@ export function useDeletion() {
       onTick();
     };
     void ask();
-    const timer = setInterval(() => void ask(), POLL);
+    const timer = setInterval(() => void ask(), isHeld ? SELDOM : POLL);
     const back = () => void ask();
     document.addEventListener('visibilitychange', back);
     return () => {
@@ -188,7 +207,7 @@ export function useDeletion() {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', back);
     };
-  }, [id, waits]);
+  }, [id, waits, isHeld]);
 
   const clear = () => {
     setTrouble(null);

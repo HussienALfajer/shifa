@@ -98,10 +98,16 @@ export const UNKNOWN_CLINIC = id(59);
 
 function clinic(
   n: string,
-  fields: Omit<ClinicDetail, 'id' | 'ownerName' | 'ownerStatus' | 'owner'>,
+  fields: Omit<ClinicDetail, 'id' | 'ownerName' | 'ownerStatus' | 'owner' | 'owners'>,
   owner: { full: string; phone: string } | null,
   ownerFields: { status: 'pending' | 'active' | 'deactivated'; linkExpiresAt: string | null },
 ): PlatformClinic {
+  const card = owner && {
+    membershipId: id(Number(n.slice(-2)) + 10),
+    name: owner.full,
+    phoneMasked: masked(owner.phone),
+    ...ownerFields,
+  };
   return {
     ownerPhone: owner?.phone ?? null,
     clinic: {
@@ -109,16 +115,27 @@ function clinic(
       ...fields,
       ownerName: owner?.full ?? null,
       ownerStatus: owner ? ownerFields.status : null,
-      owner: owner
-        ? {
-            membershipId: id(Number(n.slice(-2)) + 10),
-            name: owner.full,
-            phoneMasked: masked(owner.phone),
-            ...ownerFields,
-          }
-        : null,
+      // One card object in both places: an action that changes the owner changes both.
+      owner: card,
+      owners: card ? [card] : [],
     },
   };
+}
+
+/** A second owner of the active clinic, and a member who works in two clinics (ADR-0069). */
+export const SECOND_OWNER = { ...person('female'), phone: phone() };
+export const SHARED_MEMBER_PHONE = phone();
+export const LEFT_MEMBER_PHONE = phone();
+export const PLAIN_MEMBER_PHONE = phone();
+export function addSecondOwner(clinics: PlatformClinic[]): void {
+  const found = clinics.find((p) => p.clinic.id === ACTIVE_CLINIC)?.clinic;
+  found?.owners.push({
+    membershipId: id(77),
+    name: SECOND_OWNER.full,
+    status: 'active',
+    phoneMasked: masked(SECOND_OWNER.phone),
+    linkExpiresAt: null,
+  });
 }
 
 /** Six clinics, newest first: every type, status, end date and owner the list and card show. */

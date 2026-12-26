@@ -47,6 +47,21 @@ extension WhenWords on AppWords {
   /// «الخميس 24/12 · 10:15», without «غدًا».
   String exact(DateTime at) => '${weekday(at)} ${day(at)} · ${clock(at)}';
 
+  /// «يوم الخميس 24/12 الساعة 11:14», inside a sentence.
+  String dated(DateTime at) => patientAppNoticeWhen(
+    weekday: weekday(at),
+    date: day(at),
+    time: clock(at),
+  );
+
+  /// «غدًا الساعة 11:00», inside a sentence; [dated] on another day.
+  String said(DateTime at, DateTime now) => patientAppOpensWhen(
+    day: dayKey(at, now),
+    weekday: weekday(at),
+    date: day(at),
+    time: clock(at),
+  );
+
   /// «اليوم 11:14», «أمس 18:00», «الأحد 20/12 · 20:14»: of what was.
   String past(DateTime at, DateTime now) =>
       switch (clinicDayStart(now).difference(clinicDayStart(at)).inDays) {

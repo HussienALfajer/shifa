@@ -20,6 +20,7 @@ class ClinicDetail {
     required this.owner,
     required this.ownerName,
     required this.ownerStatus,
+    required this.owners,
     required this.status,
     required this.subscriptionEnd,
     required this.type,
@@ -37,6 +38,7 @@ class ClinicDetail {
   final String? ownerName;
   @JsonKey(includeIfNull: true)
   final MembershipStatus? ownerStatus;
+  final List<ClinicOwner> owners;
   final ClinicStatus status;
   @JsonKey(includeIfNull: true)
   final String? subscriptionEnd;

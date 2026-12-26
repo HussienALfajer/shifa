@@ -12,6 +12,7 @@ import {
   createClinicViaApi,
   enrolTotp,
   errorCode,
+  ownerAct,
   platformApp,
   platformAuditRows,
   post,
@@ -236,12 +237,7 @@ describe('a reset during a pending re-enrolment (criterion 13)', () => {
     const owner = await setUpOwner(app, clock, created.linkUrl);
     clock.advanceBy(2 * STEP_MS);
     await started(owner.cookie, owner.manualKey);
-    const reset = await post(
-      app,
-      `/platform/clinics/${created.clinicId}/owner/reset-mfa`,
-      undefined,
-      admin.cookie,
-    );
+    const reset = await ownerAct(app, created, 'reset-mfa', admin.cookie);
     expect(reset.statusCode, reset.body).toBe(204);
     const rows = await superuserDb(workerDatabaseName())
       .select({ id: twoFactor.id })

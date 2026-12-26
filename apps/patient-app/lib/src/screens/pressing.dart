@@ -10,6 +10,7 @@ String errorWords(AppWords words, AppError error) => switch (error) {
   OfflineError() => words.patientAppErrorOffline,
   TooManyError() => words.patientAppErrorTooMany,
   RefusedError(code: 'stale') => words.patientAppErrorStale,
+  RefusedError(code: 'phone_unproven') => words.patientAppErrorUnproven,
   ServerError(supportCode: final code?) =>
     '${words.patientAppErrorText} '
         '${words.patientAppErrorSupport(code: '\u2066$code\u2069')}',

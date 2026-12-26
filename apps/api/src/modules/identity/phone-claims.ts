@@ -99,9 +99,9 @@ export class PhoneClaims {
   }
 
   /**
-   * Reception confirmed: verified once, for the clinic that saw the person: it opens nothing in
-   * another clinic (A-11 reads `verified_in`). The same command of that clinic again answers the
-   * same; another one 409 `claim_used`.
+   * Reception confirmed: verified once, for the clinic that saw the person: the proof and the session
+   * it opens carry `verified_in`, and reach no other clinic's charts (ADR-0069). The same command of
+   * that clinic again answers the same; another one 409 `claim_used`.
    */
   confirm(
     claimId: string,

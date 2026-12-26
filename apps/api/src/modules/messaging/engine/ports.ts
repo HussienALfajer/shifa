@@ -78,18 +78,26 @@ export interface AppDevice {
   silent: boolean;
   /** It may hear of a follow-up or an installment: the chart's own number, or with its file open. */
   hearsPrivate: boolean;
+  /**
+   * The appointments it hears of alone, those its own session booked: the rest of this clinic is out of
+   * its reach (ADR-0069). Null: it hears of all.
+   */
+  only: readonly string[] | null;
 }
 
 /** What only the patient, or who sees their file, hears of. */
 export const PRIVATE_EVENTS: ReadonlySet<MessageEventKey> = new Set(['follow_up', 'installment']);
 
-/** The phones a message of `event` goes to, of those of its chart. */
+/** The phones a message goes to, of those of its chart. */
 export const heardBy = (
   accounts: ReadonlyMap<string, readonly AppDevice[]>,
-  patientId: string,
-  event: MessageEventKey,
+  of: { patientId: string; event: MessageEventKey; appointmentId: string | null },
 ): AppDevice[] =>
-  (accounts.get(patientId) ?? []).filter((d) => d.hearsPrivate || !PRIVATE_EVENTS.has(event));
+  (accounts.get(of.patientId) ?? []).filter(
+    ({ hearsPrivate, only }) =>
+      (hearsPrivate || !PRIVATE_EVENTS.has(of.event)) &&
+      (only === null || (of.appointmentId !== null && only.includes(of.appointmentId))),
+  );
 
 /** A chart and the phone its messages go to. */
 export interface AppChartPhone {

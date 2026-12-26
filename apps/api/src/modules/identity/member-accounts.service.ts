@@ -18,7 +18,7 @@ import {
 import { and, eq } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { clearPassword, userIdByPhone } from './accounts.ts';
+import { clearPassword, forgetPhoneProof, userIdByPhone } from './accounts.ts';
 import { IdentityAudit } from './identity-audit.ts';
 import { type ActionBy, OwnerAccounts } from './owner-accounts.service.ts';
 import { AUTH_DB } from './tokens.ts';
@@ -35,6 +35,14 @@ async function sharedIn(tx: Tx, userId: string, tenantId: string): Promise<boole
     .from(membership)
     .where(eq(membership.userId, userId));
   return rows.some((r) => r.tenantId !== tenantId);
+}
+
+/** A person with an account and their membership of one clinic. */
+export interface ClinicPerson {
+  userId: string;
+  membershipId: string;
+  /** The clinic deactivated them. */
+  left: boolean;
 }
 
 export interface NewMemberLink {
@@ -65,6 +73,28 @@ export class MemberAccounts {
 
   hasAccount(phoneE164: string): Promise<boolean> {
     return this.authDb.withAuth(async (tx) => (await userIdByPhone(tx, phoneE164)) !== null);
+  }
+
+  /**
+   * Who works, or worked, in `tenantId` with this phone, for a super admin's help (ADR-0069): read on
+   * the auth path, since the platform's own policies show owners only. Null for nobody, for somebody
+   * of other clinics, for one who was invited and has not accepted, and for a super admin.
+   */
+  async inClinic(phoneE164: string, tenantId: string): Promise<ClinicPerson | null> {
+    const userId = await this.authDb.withAuth((tx) => userIdByPhone(tx, phoneE164));
+    if (userId === null) return null;
+    return this.authDb.withUser(userId, async (tx) => {
+      const [admin] = await tx
+        .select({ id: platformAdmin.userId })
+        .from(platformAdmin)
+        .where(eq(platformAdmin.userId, userId));
+      if (admin) return null;
+      const [row] = await tx
+        .select({ membershipId: membership.id, status: membership.status })
+        .from(membership)
+        .where(and(eq(membership.userId, userId), eq(membership.tenantId, tenantId)));
+      return row ? { userId, membershipId: row.membershipId, left: row.status !== 'active' } : null;
+    });
   }
 
   /** The phone of the person's own account (A-09-02: an owner's trial message goes there alone). */
@@ -157,6 +187,7 @@ export class MemberAccounts {
     return this.authDb.withUser(userId, async (tx) => {
       if (await sharedIn(tx, userId, tenantId)) throw new ApiError(409, 'account_shared');
       await clearPassword(tx, userId, now);
+      await forgetPhoneProof(tx, userId, now);
       await tx.delete(session).where(eq(session.userId, userId));
       await this.audit.record(
         { event: 'auth.password_reset' },

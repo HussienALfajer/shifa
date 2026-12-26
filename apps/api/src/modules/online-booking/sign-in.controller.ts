@@ -112,6 +112,7 @@ export class SignInController {
       attemptsLeft: step.attemptsLeft,
       identity: step.identity,
       deletesOn: step.deletesOn,
+      opensAt: step.opensAt,
       token: step.token,
       hold: await this.holds.ofSignIn(holdId, device),
     };

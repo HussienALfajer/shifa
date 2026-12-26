@@ -1,7 +1,9 @@
 // `pnpm --filter @shifa/api seed:super-admin --phone <phone> --name <name> [--allow-production]`
 // (A-01a criterion 13): the only way to create a super admin. Reads the identity configuration
 // (DATABASE_URL_AUTH, DATABASE_URL_PLATFORM, CLINIC_WEB_URL) and prints the one-time setup link
-// once; the token is stored only as its hash. No route creates super admins.
+// once; the token is stored only as its hash. No route creates super admins. The same command gives a
+// new link to a super admin who never set a password; `--phone <phone> --reset-existing` removes the
+// password, the authenticator and every session of one who is locked out, and prints a new link.
 import { createAuthDb, createPlatformDb } from '@shifa/db';
 import { ConfigError, loadIdentityConfig } from '../src/config/env.ts';
 // The seed's own files, not the module's index: they carry no decorators, so Node runs them as
@@ -40,10 +42,16 @@ try {
     platformDb,
     phone: args.phone,
     name: args.name,
+    resetExisting: args.resetExisting,
     clinicWebUrl: config.clinicWebUrl ?? DEFAULT_CLINIC_WEB_URL,
   });
+  const did = {
+    created: 'Super admin created',
+    link_issued: 'The super admin had no password yet; the earlier link no longer works',
+    reset: 'Password, authenticator and sessions of the super admin removed',
+  }[seeded.done];
   process.stdout.write(
-    `Super admin created (${seeded.userId}). Setup link, valid until ` +
+    `${did} (${seeded.userId}). Setup link, valid until ` +
       `${seeded.expiresAt.toISOString()}, shown once:\n${seeded.setupUrl}\n`,
   );
 } catch (err) {

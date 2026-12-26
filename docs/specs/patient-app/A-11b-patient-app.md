@@ -18,16 +18,16 @@ Requirements: PAT-01 to PAT-14, PAT-18, PAT-20 to PAT-23, PAT-25 to PAT-27, PAT-
 
 ## Acceptance criteria
 Account (PAT-09, PAT-12, PAT-13)
-1. Sign-in proves a +963 or +90 phone by A-09's WhatsApp code or by the claim QR at reception. The privacy text is accepted first and its version kept; a new version asks again.
+1. Sign-in proves a +963 or +90 phone by A-09's WhatsApp code or by the claim QR at reception. Reception's word reaches that clinic's part of the account only, on every page, and what the session books itself (8), until the phone sends a code: it then gives and types no consent code and does not change the number (`phone_unproven`). It opens a new or an empty account at once; an account that names somebody, or is open on a phone, opens a day after the answer of criterion 3, for a day: its phones are told that a new phone asks and when it opens, and any use of it in the first day refuses (`stopped`), for four weeks, as when an account moves (ADR-0069, OD-296). What the app does by itself, such as drawing a push, is no use. The app keeps waiting through a restart; a WhatsApp code opens it at once. The privacy text is accepted first and its version kept; a new version asks again.
 2. A session is bound to its device, its token kept in the phone's keystore, and ends after 90 days without use. «أجهزتي» lists devices and ends any. A new device proves the phone again.
-3. **A number may pass to another person.** Signing in on a new device to an account that exists also asks the holder's birth year. After three wrong answers the account opens only at reception, or the person says «هذا الرقم جديد لي»: an empty account starts, and the old one loses the number and its links until its owner is identified at a clinic.
-4. A changed number is proven from the signed-in app. Clinics keep the contact phone they have until reception changes it; the chart shows that it differs.
+3. **A number may pass to another person.** Signing in on a new device to an account that exists also asks the holder's birth year. After three wrong answers the account opens only at reception, or the person says «هذا الرقم جديد لي»: an empty account starts, and the old one loses the number and its links until its owner is identified at a clinic. After reception's word alone, each of these answers waits its day first (1).
+4. A changed number is proven from the signed-in app, on a phone that proved its own (1). Clinics keep the contact phone they have until reception changes it; the chart shows that it differs.
 5. «قفل ملفي الطبي» asks for the phone's own lock or fingerprint before medical pages; it is offered once and stays optional. Medical pages are hidden in the app switcher.
 6. The account can be deleted in the app and on a public web page without the app. It asks what to do with coming appointments, signs out everywhere, can be undone for 14 days, then erases the account, family, self-reported data, inbox and devices. Clinics keep their charts, and the page says so.
 
 Family and links to charts (PAT-10, PAT-11, PLT-08; OD-277)
 7. One account holds the person and up to 10 family members, each with name, sex, birth date and relation. Every booking, appointment and file page names its person and can switch.
-8. Charts whose contact phone is the proven one are offered with the clinic's name and the given name only. The person picks who it is and enters the birth year, which must match (one year either way when the clinic estimated it). Nothing links by itself; three wrong answers send to reception. A link and its end are audited and shown in the chart.
+8. Charts whose contact phone is the proven one are offered with the clinic's name and the given name only. The person picks who it is and enters the birth year, which must match (one year either way when the clinic estimated it). Nothing links by itself; three wrong answers send to reception. After reception's word on the phone only that clinic's charts are offered; a booking in another clinic makes its own chart, whose link opens no file and ends when the clinic joins it to one it had, by a merge too, unless both name the same person or somebody agreed since. A link and its end are audited and shown in the chart.
 9. **A link opens appointments. The medical file opens** only when the chart is the holder's own (name, sex and birth year agree with the account) or a child under 18.
 10. **Another adult's file** opens after that adult agrees: in person at reception, where staff confirm «صاحب الملف حاضر ووافق», or from their own account. The adult can end it in either way at any time, at once.
 11. When a child turns 18 the file closes to the parent until the now adult agrees; the appointments stay. The app says it 30 days before.
@@ -102,12 +102,12 @@ From the design slice (gap answers 36–57, improvements 58–65, the clinic's s
 66. After three failed tries reception can link after seeing an identity paper, correct the birth year, or correct the phone; until linked it sees the last three digits only. A link made there still needs an adult's consent for the file.
 67. The waiting-room screen shows the check-in code in a column of its own; no number on the screen becomes smaller, and the code goes when the screen is offline.
 68. Reception can take back an arrival the patient recorded, until the call; the number stays.
-69. The deletion page works without WhatsApp through reception's code; the member who confirms is not told what it is for.
+69. The deletion page works without WhatsApp through reception's code; the member who confirms is not told what it is for. Such a deletion waits a day first, the account's phones told and any use refusing it, then is confirmed on the page again; it counts and cancels that clinic's appointments only, and says so (ADR-0069).
 70. A paper the doctor cancels because it was issued for the wrong patient is withdrawn from the app by itself; every other cancelled paper stays marked (narrows 23).
 71. A chart is offered to whoever proves its contact phone or its second phone; 8's birth year holds for both (widens 8).
 72. An adult's code links their own charts to the relative's account and opens them, also when the two phones differ (completes 10).
 73. The three tries of 8 are counted per chart and proven phone; a new account does not renew them (tightens 8).
-74. An account closed after three wrong birth years, or one that lost its number, comes back by identity: reception types the name and birth year from the paper, is told only whether they agree, and never sees the account (completes 3). A proven phone alone never opens it.
+74. An account closed after three wrong birth years, or one that lost its number, comes back by identity: reception types the name and birth year from the paper, is told only whether they agree, and never sees the account (completes 3). A proven phone alone never opens it. An account that still has its number comes back after a day, its phones told; the files of the other clinics close until each opens them again (ADR-0069).
 75. After reception takes back an arrival, only reception can record it again that day.
 
 ## Edge cases

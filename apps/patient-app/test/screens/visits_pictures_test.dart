@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
 
+import '../support/answers.dart';
 import '../support/app.dart';
 import '../support/booking_answers.dart';
 import '../support/doctor_answers.dart';
@@ -97,6 +98,13 @@ void main() => takeShots([
     'home-several',
     Routes.home,
     home(homeAnswer(coming: [salmaVisit(), ahmadVisit], total: 4)),
+  ),
+  Shot(
+    'home-oneClinic',
+    Routes.home,
+    () =>
+        visitsApp()
+          ..api.answers[sessionPath] = (200, accountSession(inOneClinic: true)),
   ),
   Shot('home-nothing', Routes.home, home(homeAnswer(unread: 0))),
   Shot(

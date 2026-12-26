@@ -14,6 +14,10 @@ enum WebDeletionNext {
   appointments('appointments'),
   @JsonValue('confirm')
   confirm('confirm'),
+  @JsonValue('waiting')
+  waiting('waiting'),
+  @JsonValue('stopped')
+  stopped('stopped'),
   @JsonValue('no_account')
   noAccount('no_account'),
   @JsonValue('done')

@@ -90,7 +90,7 @@ const paper = (id: string, given: string, birthYear: number) =>
   });
 
 describe('signing in (criteria 2, 3, 58)', () => {
-  it('gives the token once, to the phone that asked', async () => {
+  it('gives the token to the phone that asked, again only while its answer may be lost', async () => {
     const phone = w.phone();
     const b = phoneOf();
     const id = await proven(b, phone, '/patient/sign-in', signInBody(phone));
@@ -99,8 +99,11 @@ describe('signing in (criteria 2, 3, 58)', () => {
     expect(next).toBe('open');
     expect(token).toMatch(/^[\w-]{40,}$/);
     expect(b.jar.size).toBe(0);
-    expect((await signInRead(b, id)).token).toBeNull();
+    // The answer was lost: the very same session, and to nobody else.
+    expect(await signInRead(b, id)).toMatchObject({ next: 'open', token });
+    expect((await phoneOf().call('GET', `/patient/sign-in/${id}`)).statusCode).toBe(404);
     b.token = token ?? undefined;
+    expect((await signInRead(b, id)).token).toBeNull();
     const session = PatientSession.parse(ok(await b.call('GET', '/patient/session')));
     expect(session).toMatchObject({ deletesOn: null, family: 0, devices: 1 });
     expect(Date.parse(session.expiresAt) - w.clock.now().getTime()).toBe(90 * 86_400_000);
@@ -109,6 +112,19 @@ describe('signing in (criteria 2, 3, 58)', () => {
     for (const url of [`/patients/${randomUUID()}`, '/auth/session', '/settings/patient-app']) {
       expect((await b.call('GET', url)).statusCode, url).toBe(401);
     }
+    b.token = undefined;
+    w.clock.advanceBy(5 * 60_000);
+    expect(await signInRead(b, id)).toMatchObject({ state: 'expired', token: null });
+  });
+
+  it('gives no session again once it was signed out', async () => {
+    const phone = w.phone();
+    const b = phoneOf();
+    const id = await proven(b, phone, '/patient/sign-in', signInBody(phone));
+    b.token = (await signInRead(b, id)).token ?? undefined;
+    ok(await b.call('DELETE', '/patient/session'));
+    b.token = undefined;
+    expect(await signInRead(b, id)).toMatchObject({ state: 'expired', token: null });
   });
 
   it('tells the other phones of a new one', async () => {
@@ -190,7 +206,10 @@ describe('an account on a lost number (criteria 3, 74)', () => {
   it('comes back to the new number by an identity paper', async () => {
     const old = await signIn();
     const me = await old.self();
-    await old.call('DELETE', '/patient/session');
+    // Its number went to somebody new, so nobody can have it on a phone.
+    const next = phoneOf();
+    const taken = await proven(next, old.phone, '/patient/sign-in', signInBody(old.phone));
+    ok(await next.call('POST', `/patient/sign-in/${taken}/birth-year`, { newHolder: true }));
     const app = await signIn();
     const { id, code } = AccountRecovery.parse(ok(await askFor(app, old.phone)));
     expect(await recovery(app, id)).toMatchObject({ state: 'waiting', token: null });
@@ -216,12 +235,26 @@ describe('an account on a lost number (criteria 3, 74)', () => {
     const opensAt = new Date(w.clock.now().getTime() + 24 * HOUR).toISOString();
     expect(await recovery(app, id)).toMatchObject({ state: 'waiting', opensAt, token: null });
     await w.settled();
-    expect(push.to(token).map((m) => m.data.event)).toEqual(['new_device']);
+    expect(push.to(token).map((m) => m.data.event)).toEqual(['opening_asked']);
     w.clock.advanceBy(24 * HOUR);
     expect((await recovery(app, id)).state).toBe('done');
     expect((await old.raw('GET', '/patient/session')).statusCode).toBe(401);
     expect((await accountOf(app.phone)).id).toBe(old.accountId);
     await freshDesk();
+  });
+
+  it('waits as well when no phone has it open: its number is still its holder’s', async () => {
+    const old = await signIn();
+    await old.self();
+    await old.call('DELETE', '/patient/session');
+    const app = await signIn();
+    const { id, code } = AccountRecovery.parse(ok(await askFor(app, old.phone)));
+    await agreed(code);
+    const opensAt = new Date(w.clock.now().getTime() + 24 * HOUR).toISOString();
+    expect(await recovery(app, id)).toMatchObject({ state: 'waiting', opensAt, token: null });
+    // A sign-in by the number’s own message is its holder’s, and refuses the other.
+    await signIn(old.phone, 1984);
+    expect(await recovery(app, id)).toMatchObject({ state: 'stopped', token: null });
   });
 
   it('and stays with its holder when they use it that day, or when nobody comes for it', async () => {
@@ -332,7 +365,7 @@ describe('the deletion’s own message on the web (criteria 52, 69)', () => {
     expect(await read()).toMatchObject({
       state: 'verified',
       next: 'confirm',
-      plan: { upcoming: 0, cancellable: 0, days: 14 },
+      plan: { upcoming: 0, cancellable: 0, days: 14, inOneClinic: false },
     });
     // It opens no session.
     expect((await page.call('GET', '/patient/session')).statusCode).toBe(401);

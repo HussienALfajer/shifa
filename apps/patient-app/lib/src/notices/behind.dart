@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:patient_app/src/api/api_client.dart';
 import 'package:patient_app/src/api/notice_tray.dart';
 import 'package:patient_app/src/api/push.dart';
 import 'package:patient_app/src/app/app_gate.dart';
@@ -23,11 +24,14 @@ import 'package:patient_app/src/notices/open_app.dart';
 @pragma('vm:entry-point')
 Future<void> pushBehind(RemoteMessage message) async {
   final push = pushOf(message);
-  await _behind({
-    ...push.data,
-    'work': 'push',
-    'drawn': push.title == null ? 'no' : 'yes',
-  });
+  // All of it, the opening of the app too: nobody touched the phone.
+  await byItself(
+    () => _behind({
+      ...push.data,
+      'work': 'push',
+      'drawn': push.title == null ? 'no' : 'yes',
+    }),
+  );
 }
 
 /// A button of a notification was pressed.
