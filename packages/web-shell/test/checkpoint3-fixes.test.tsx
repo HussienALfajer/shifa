@@ -29,6 +29,14 @@ const alert = () => {
   if (!d) throw new Error('no dialog');
   return d;
 };
+/** An action of an owner needs a reason. */
+const because = async () => {
+  const label = [...alert().querySelectorAll('label')].find((l) =>
+    l.textContent.includes('سبب آخر'),
+  );
+  if (!label) throw new Error('no reason to choose');
+  await click(label);
+};
 
 describe('review fixes: moving TOTP', () => {
   it('1: «رجوع» while the confirm is with the server keeps the dialog; the codes then show', async () => {
@@ -101,12 +109,14 @@ describe('review fixes: admin web', () => {
     shown = await openAdmin(fake, `/clinics/${PENDING.id}`);
     await flush(40);
     await click(button(owner(), 'رابط إعداد جديد'));
+    await because();
     await click(button(alert(), 'إصدار رابط جديد'));
     await flush(40);
     await click(button(owner(), 'نسخ'));
     await flush(20);
     expect(button(owner(), 'نُسخ')).toBeTruthy();
     await click(button(owner(), 'رابط إعداد جديد'));
+    await because();
     await click(button(alert(), 'إصدار رابط جديد'));
     await flush(40);
     expect(button(owner(), 'نسخ')).toBeTruthy();
@@ -125,6 +135,7 @@ describe('review fixes: admin web', () => {
     shown = await openAdmin(fake, `/clinics/${ACTIVE.id}`);
     await flush(40);
     await click(button(owner(), 'إنهاء جلسات المالك'));
+    await because();
     await click(button(alert(), 'إنهاء الجلسات'));
     await flush(40);
     expect(text()).toContain('لم يُكمل المالك الإعداد بعد');
@@ -138,6 +149,7 @@ describe('review fixes: admin web', () => {
     await flush(40);
     const reads = fake.calls.filter((c) => c === `GET /api/platform/clinics/${ACTIVE.id}`).length;
     await click(button(owner(), 'رابط إعداد جديد'));
+    await because();
     await click(button(alert(), 'إصدار رابط جديد'));
     await flush(40);
     expect(alert().textContent).toContain('فلا نعرف إن تمّ ذلك');

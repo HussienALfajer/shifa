@@ -60,7 +60,8 @@ function MemberHelpDialog({
   const text = useText();
   const { shell } = useShell();
   const [phone, setPhone] = useState('');
-  const [reason, setReason] = useState<HelpReason>('lost_access');
+  const [reason, setReason] = useState<HelpReason | null>(null);
+  const [noReason, setNoReason] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -69,8 +70,9 @@ function MemberHelpDialog({
 
   async function send() {
     if (inFlight.current) return;
-    if (phone.trim() === '') {
-      setProblem('missing');
+    if (phone.trim() === '' || reason === null) {
+      setProblem(phone.trim() === '' ? 'missing' : null);
+      setNoReason(reason === null);
       return;
     }
     inFlight.current = true;
@@ -121,7 +123,11 @@ function MemberHelpDialog({
             }}
             error={underField === undefined ? undefined : text(underField)}
           />
-          <HelpReasonChoice value={reason} onChange={setReason} />
+          <HelpReasonChoice
+            value={reason}
+            missing={noReason && reason === null}
+            onChange={setReason}
+          />
           {note && (
             <Callout
               tone={note.tone}

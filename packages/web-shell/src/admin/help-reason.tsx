@@ -11,17 +11,23 @@ const REASONS = {
   other: 'helpReasonOther',
 } as const satisfies Record<HelpReason, CommonKey>;
 
+/** None is chosen at the start: a likely one would be sent, and kept, unread. */
 export function HelpReasonChoice({
   value,
+  missing,
   onChange,
 }: {
-  value: HelpReason;
+  value: HelpReason | null;
+  /** The action was asked for without one. */
+  missing: boolean;
   onChange: (reason: HelpReason) => void;
 }) {
   const text = useText();
   return (
     <RadioGroup
       label={text('helpReason')}
+      error={missing ? text('helpReasonMissing') : undefined}
+      required
       value={value}
       onValueChange={(v) => {
         onChange(v as HelpReason);

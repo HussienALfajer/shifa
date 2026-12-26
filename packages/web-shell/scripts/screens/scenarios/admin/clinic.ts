@@ -95,6 +95,8 @@ const ask = (key: 'ownerNewLink' | 'ownerResetMfa' | 'ownerEndSessions'): Step =
 const confirm = (
   key: 'ownerNewLinkAction' | 'ownerResetMfaAction' | 'ownerEndSessionsAction',
 ): Step => ({ press: key, within: '[role="alertdialog"]' });
+/** Nothing is sent without a reason. */
+const reason: Step = { check: 'فقد هاتفه أو كلمة مروره', within: '[role="alertdialog"]' };
 const SETUP_LINK = 'POST /platform/clinics/:id/owner/setup-link';
 const RESET = 'POST /platform/clinics/:id/owner/reset-mfa';
 const END = 'POST /platform/clinics/:id/owner/end-sessions';
@@ -103,7 +105,7 @@ export const ownerCardSheet: Sheet = {
   id: 'OwnerCard',
   title: 'بطاقة المالك',
   route: '/clinics/:id',
-  note: 'The owner card: an owner who has set up (masked phone), a pending owner with the link’s expiry, an expired link, no owner; each support action asked first (a new setup link, worded for a pending or a set-up owner; reset the second factor; end the sessions), being done, done, refused because the owner has not set up, a server error and a lost answer, and the new link shown once.',
+  note: 'The owner card: an owner who has set up (masked phone), a pending owner with the link’s expiry, an expired link, no owner; each support action asked first (a new setup link, worded for a pending or a set-up owner; reset the second factor; end the sessions; none is sent without a reason), being done, done, refused because the owner has not set up, a server error and a lost answer, and the new link shown once.',
   code: ['admin/owner-card.tsx', 'admin/help-reason.tsx'],
   unshown: {
     owner_account_exists:
@@ -138,6 +140,7 @@ export const ownerCardSheet: Sheet = {
       answers: { [RESET]: ownerBecame('deactivated', 'member_deactivated') },
       steps: [
         ask('ownerResetMfa'),
+        reason,
         confirm('ownerResetMfaAction'),
         { until: 'ownerDeactivatedTitle' },
       ],
@@ -159,26 +162,41 @@ export const ownerCardSheet: Sheet = {
       title: 'جارٍ إصدار الرابط',
       overlay: true,
       answers: { [SETUP_LINK]: 'hold' },
-      steps: [ask('ownerNewLink'), confirm('ownerNewLinkAction')],
+      steps: [ask('ownerNewLink'), reason, confirm('ownerNewLinkAction')],
     }),
     page(EXPIRED_CLINIC, {
       id: 'NewLink',
       title: 'الرابط الجديد مرة واحدة',
-      steps: [ask('ownerNewLink'), confirm('ownerNewLinkAction'), { until: 'linkNewTitle' }],
+      steps: [
+        ask('ownerNewLink'),
+        reason,
+        confirm('ownerNewLinkAction'),
+        { until: 'linkNewTitle' },
+      ],
     }),
     page(PENDING_CLINIC, {
       id: 'NewLinkServerError',
       title: 'الرابط الجديد: خطأ في الخادم',
       overlay: true,
       answers: { [SETUP_LINK]: [fail(500, 'internal_error')] },
-      steps: [ask('ownerNewLink'), confirm('ownerNewLinkAction'), { until: 'serverErrorText' }],
+      steps: [
+        ask('ownerNewLink'),
+        reason,
+        confirm('ownerNewLinkAction'),
+        { until: 'serverErrorText' },
+      ],
     }),
     page(PENDING_CLINIC, {
       id: 'NewLinkOffline',
       title: 'الرابط الجديد: لم يصل الرد',
       overlay: true,
       answers: { [SETUP_LINK]: ['offline'] },
-      steps: [ask('ownerNewLink'), confirm('ownerNewLinkAction'), { until: 'ownerActionUnknown' }],
+      steps: [
+        ask('ownerNewLink'),
+        reason,
+        confirm('ownerNewLinkAction'),
+        { until: 'ownerActionUnknown' },
+      ],
     }),
     page(ACTIVE_CLINIC, {
       id: 'ResetMfaAsk',
@@ -187,9 +205,20 @@ export const ownerCardSheet: Sheet = {
       steps: [ask('ownerResetMfa')],
     }),
     page(ACTIVE_CLINIC, {
+      id: 'ReasonMissing',
+      title: 'بلا سبب: لا يُرسل شيء',
+      overlay: true,
+      steps: [ask('ownerResetMfa'), confirm('ownerResetMfaAction'), { until: 'helpReasonMissing' }],
+    }),
+    page(ACTIVE_CLINIC, {
       id: 'ResetMfaDone',
       title: 'أُعيد ضبط التحقق بخطوتين',
-      steps: [ask('ownerResetMfa'), confirm('ownerResetMfaAction'), { until: 'ownerResetMfaDone' }],
+      steps: [
+        ask('ownerResetMfa'),
+        reason,
+        confirm('ownerResetMfaAction'),
+        { until: 'ownerResetMfaDone' },
+      ],
     }),
     page(ACTIVE_CLINIC, {
       id: 'ResetMfaNotSetUp',
@@ -198,6 +227,7 @@ export const ownerCardSheet: Sheet = {
       answers: { [RESET]: ownerBecame('pending', 'owner_setup_pending') },
       steps: [
         ask('ownerResetMfa'),
+        reason,
         confirm('ownerResetMfaAction'),
         { until: 'ownerNotSetUpTitle' },
       ],
@@ -213,13 +243,14 @@ export const ownerCardSheet: Sheet = {
       title: 'جارٍ إنهاء الجلسات',
       overlay: true,
       answers: { [END]: 'hold' },
-      steps: [ask('ownerEndSessions'), confirm('ownerEndSessionsAction')],
+      steps: [ask('ownerEndSessions'), reason, confirm('ownerEndSessionsAction')],
     }),
     page(ACTIVE_CLINIC, {
       id: 'EndSessionsDone',
       title: 'انتهت كل جلسات المالك',
       steps: [
         ask('ownerEndSessions'),
+        reason,
         confirm('ownerEndSessionsAction'),
         { until: 'ownerEndSessionsDone' },
       ],
@@ -231,6 +262,7 @@ export const ownerCardSheet: Sheet = {
       answers: { [END]: [fail(500, 'internal_error')] },
       steps: [
         ask('ownerEndSessions'),
+        reason,
         confirm('ownerEndSessionsAction'),
         { until: 'serverErrorText' },
       ],
@@ -305,6 +337,7 @@ export const phoneDialogSheet: Sheet = {
 
 const newLink: Step[] = [
   ask('ownerNewLink'),
+  reason,
   confirm('ownerNewLinkAction'),
   { until: 'linkNewTitle' },
 ];

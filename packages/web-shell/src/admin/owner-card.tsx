@@ -94,10 +94,19 @@ function OwnerCard({ clinic, owner }: { clinic: ClinicDetail; owner: ClinicOwner
   const [link, setLink] = useState<SetupLink | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [failure, setFailure] = useState<'network' | 'server' | null>(null);
-  const [reason, setReason] = useState<HelpReason>('lost_access');
-  const request = {
-    params: { path: { id: clinic.id } },
-    body: { membershipId: owner.membershipId, reason },
+  const [reason, setReason] = useState<HelpReason | null>(null);
+  const [noReason, setNoReason] = useState(false);
+  /** What an action sends; without a reason the dialog stays open and says so. */
+  const request = () => {
+    if (reason === null) {
+      setFailure(null);
+      setNoReason(true);
+      throw new Error('no reason chosen');
+    }
+    return {
+      params: { path: { id: clinic.id } },
+      body: { membershipId: owner.membershipId, reason },
+    };
   };
   const reread = () => queryClient.invalidateQueries({ queryKey: clinicKey(clinic.id) });
 
@@ -138,18 +147,20 @@ function OwnerCard({ clinic, owner }: { clinic: ClinicDetail; owner: ClinicOwner
   }
 
   async function newLink() {
+    const sent = request();
     const { data, error, response } = await attempt(() =>
-      shell.api.POST('/platform/clinics/{id}/owner/setup-link', request),
+      shell.api.POST('/platform/clinics/{id}/owner/setup-link', sent),
     );
     if (data) showLink(data);
     else if (!(await changedMeanwhile(error, response))) refusedBy(response);
   }
 
   async function ownerAction(kind: 'mfa' | 'sessions') {
+    const sent = request();
     const { error, response } = await attempt(() =>
       kind === 'mfa'
-        ? shell.api.POST('/platform/clinics/{id}/owner/reset-mfa', request)
-        : shell.api.POST('/platform/clinics/{id}/owner/end-sessions', request),
+        ? shell.api.POST('/platform/clinics/{id}/owner/reset-mfa', sent)
+        : shell.api.POST('/platform/clinics/{id}/owner/end-sessions', sent),
     );
     if (await changedMeanwhile(error, response)) return;
     if (!response.ok) refusedBy(response);
@@ -160,29 +171,32 @@ function OwnerCard({ clinic, owner }: { clinic: ClinicDetail; owner: ClinicOwner
     );
   }
 
-  /** Opens an action's question with the reason it usually has. */
+  /** Opens an action's question, its reason not chosen yet. */
   const askFor = (next: 'link' | 'mfa' | 'sessions') => {
-    setReason(next === 'sessions' ? 'suspected_misuse' : 'lost_access');
+    setReason(null);
+    setNoReason(false);
+    setFailure(null);
     setAsk(next);
   };
 
   const expires = owner.linkExpiresAt === null ? null : Date.parse(owner.linkExpiresAt);
   const status = STATUS[owner.status];
+  const { name } = owner;
   const confirm = {
     link: {
-      title: text('ownerNewLinkTitle'),
+      title: text('ownerNewLinkTitle', { name }),
       body: text(owner.status === 'pending' ? 'ownerNewLinkPending' : 'ownerNewLinkActive'),
       action: text('ownerNewLinkAction'),
       run: newLink,
     },
     mfa: {
-      title: text('ownerResetMfaTitle'),
+      title: text('ownerResetMfaTitle', { name }),
       body: text('ownerResetMfaText'),
       action: text('ownerResetMfaAction'),
       run: () => ownerAction('mfa'),
     },
     sessions: {
-      title: text('ownerEndSessionsTitle'),
+      title: text('ownerEndSessionsTitle', { name }),
       body: text('ownerEndSessionsText'),
       action: text('ownerEndSessionsAction'),
       run: () => ownerAction('sessions'),
@@ -296,11 +310,19 @@ function OwnerCard({ clinic, owner }: { clinic: ClinicDetail; owner: ClinicOwner
           {asked && (
             <AlertDialogContent tone="danger" title={asked.title} description={asked.body}>
               <div className="basis-full">
-                <HelpReasonChoice value={reason} onChange={setReason} />
+                <HelpReasonChoice
+                  value={reason}
+                  missing={noReason && reason === null}
+                  onChange={setReason}
+                />
               </div>
               <AlertDialogCancel>{text('back')}</AlertDialogCancel>
               <AlertDialogAction
-                errorText={text(failure === 'server' ? 'serverErrorText' : 'ownerActionUnknown')}
+                errorText={
+                  failure === null
+                    ? undefined
+                    : text(failure === 'server' ? 'serverErrorText' : 'ownerActionUnknown')
+                }
                 onAction={asked.run}
               >
                 {asked.action}

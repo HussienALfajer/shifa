@@ -261,7 +261,8 @@ test('(5) the super admin resets the owner’s MFA; the owner is signed out and 
   await expect(card).toContainText('أكمل الإعداد');
   await look(admin, 'admin-clinic-active');
   await card.getByRole('button', { name: 'إعادة ضبط التحقق بخطوتين' }).click();
-  const confirm = admin.getByRole('alertdialog', { name: 'إعادة ضبط التحقق بخطوتين للمالك؟' });
+  const confirm = admin.getByRole('alertdialog', { name: /إعادة ضبط التحقق بخطوتين لحساب/ });
+  await confirm.getByRole('radio', { name: 'فقد هاتفه أو كلمة مروره' }).click();
   await look(admin, 'admin-reset-mfa-confirm');
   await confirm.getByRole('button', { name: 'إعادة الضبط' }).click();
   await expect(card.getByText('أُعيد ضبط التحقق بخطوتين')).toBeVisible();

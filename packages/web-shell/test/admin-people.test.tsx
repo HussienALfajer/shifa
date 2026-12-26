@@ -69,7 +69,16 @@ describe('a clinic with several owners', () => {
     expect(cards()).toHaveLength(3);
     const second = () => cards()[1] ?? document.body;
     await click(button(second(), 'إعادة ضبط التحقق بخطوتين'));
+    expect(dialog().textContent).toContain('لحساب مالك ثانٍ');
+    // None is chosen at the start, and nothing is sent without one.
+    expect(dialog().querySelector('[role="radio"][aria-checked="true"]')).toBeNull();
+    await click(button(dialog(), 'إعادة الضبط'));
+    await flush(30);
+    expect(dialog().textContent).toContain('اختر سببًا');
+    expect(dialog().textContent).not.toContain('فلا نعرف إن تمّ ذلك');
+    expect(fake.bodies[`${base}/owner/reset-mfa`]).toBeUndefined();
     await pick('سبب آخر');
+    expect(dialog().textContent).not.toContain('اختر سببًا');
     await click(button(dialog(), 'إعادة الضبط'));
     await flush(30);
     expect(fake.bodies[`${base}/owner/reset-mfa`]).toEqual([
@@ -78,6 +87,9 @@ describe('a clinic with several owners', () => {
     expect(second().textContent).toContain('أُعيد ضبط التحقق بخطوتين');
     expect(cards()[0]?.textContent).not.toContain('أُعيد ضبط التحقق بخطوتين');
     await click(button(cards()[0] ?? document.body, 'رابط إعداد جديد'));
+    // Not the reason of the action before.
+    expect(dialog().querySelector('[role="radio"][aria-checked="true"]')).toBeNull();
+    await pick('فقد هاتفه أو كلمة مروره');
     await click(button(dialog(), 'إصدار رابط جديد'));
     await flush(30);
     expect(fake.bodies[`${base}/owner/setup-link`]).toEqual([
@@ -93,11 +105,12 @@ describe('a clinic with several owners', () => {
     expect(left?.querySelectorAll('button')).toHaveLength(0);
   });
 
-  it('ending sessions is asked as a suspected misuse; deactivated meanwhile says so', async () => {
+  it('ending the sessions of an owner deactivated meanwhile says so', async () => {
     const fake = threeOwners();
     fake.answers[`${base}/owner/end-sessions`] = () => errorAnswer(409, 'member_deactivated');
     await open(fake);
     await click(button(cards()[1] ?? document.body, 'إنهاء جلسات المالك'));
+    await pick('اشتباه بأن غيره يستعمل حسابه');
     await click(button(dialog(), 'إنهاء الجلسات'));
     await flush(30);
     expect(fake.bodies[`${base}/owner/end-sessions`]).toEqual([
@@ -123,8 +136,12 @@ describe('a member of several clinics', () => {
     await ask();
     await send();
     expect(dialog().textContent).toContain('اكتب هاتف العضو');
-    expect(fake.bodies[MEMBER]).toBeUndefined();
+    expect(dialog().textContent).toContain('اختر سببًا');
     await typeInto(field(dialog(), 'هاتف العضو'), ` ${OWNER_PHONE} `);
+    await send();
+    expect(dialog().textContent).toContain('اختر سببًا');
+    expect(fake.bodies[MEMBER]).toBeUndefined();
+    await pick('فقد هاتفه أو كلمة مروره');
     await send();
     expect(fake.bodies[MEMBER]).toEqual([{ phone: OWNER_PHONE, reason: 'lost_access' }]);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -149,6 +166,7 @@ describe('a member of several clinics', () => {
     await open(fake);
     await ask();
     await typeInto(field(dialog(), 'هاتف العضو'), OWNER_PHONE);
+    await pick('سبب آخر');
     await send();
     expect(dialog().textContent).toContain(words);
     expect(field(dialog(), 'هاتف العضو')).toHaveProperty('value', OWNER_PHONE);
@@ -160,6 +178,7 @@ describe('a member of several clinics', () => {
     await open(fake);
     await ask();
     await typeInto(field(dialog(), 'هاتف العضو'), OWNER_PHONE);
+    await pick('سبب آخر');
     await send();
     expect(dialog().textContent).toContain('فلا نعرف إن تمّ ذلك');
   });
