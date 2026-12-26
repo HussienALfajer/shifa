@@ -137,6 +137,19 @@ describe('infra/whatsapp/compose.yml', () => {
     assert.ok(!/superuser(?!,)|set -x/.test(role.replace(/^#.*$/gm, '')));
   });
 
+  it('tries a clinic’s events again for nine hours, while the API still hears a word', () => {
+    // The gateway waits 2 ** n times the delay before try n, and up to a fifth more.
+    const attempts = Number(/_RETRIES_ATTEMPTS: "(\d+)"/.exec(block('waha-clinics', '  '))?.[1]);
+    const seconds = Number(/_RETRIES_DELAY_SECONDS: "(\d+)"/.exec(compose)?.[1]);
+    assert.ok(compose.includes('WHATSAPP_HOOK_RETRIES_POLICY: exponential'));
+    const total = seconds * (2 ** (attempts + 1) - 2);
+    assert.ok(total >= 9 * 3600, `${total} seconds`);
+    // LATE_WORD_MS of webhook.service.ts: a later try would be refused.
+    assert.ok(total * 1.2 <= 12 * 3600, `${total * 1.2} seconds at most`);
+    // The platform's codes live ten minutes: it keeps the few tries of both.
+    assert.ok(!block('waha-platform', '  ').includes('RETRIES'));
+  });
+
   it('prints no QR and no password, downloads no media and logs no sender', () => {
     for (const line of [
       'WAHA_PRINT_QR: "False"',

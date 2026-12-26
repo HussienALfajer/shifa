@@ -55,3 +55,7 @@ export function answerOf(text: string): Answer | null {
   if (word === CONFIRM) return 'confirm';
   return word === CANCEL ? 'cancel' : null;
 }
+
+/** Any of the words above: what a clinic must hear even late. */
+export const isKnownWord = (text: string): boolean =>
+  isOptOut(text) || isOptIn(text) || answerOf(text) !== null;

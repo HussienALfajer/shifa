@@ -11,6 +11,7 @@ import {
   outboxCount,
   resultsOf,
   STORE_PREFIX,
+  type StoredResult,
   type StoreKey,
   storeName,
   trimToOutbox,
@@ -83,6 +84,15 @@ export interface Unreviewed {
   blocking: number;
 }
 
+/** Counts the `blocking` rows of some results. */
+async function blockingRows(): Promise<(results: readonly StoredResult[]) => number> {
+  const { reviewRows } = await import('./after-sync.ts');
+  const { billingRows } = await import('./after-sync-billing.ts');
+  return (results) =>
+    reviewRows(results).filter((r) => r.kind === 'conflict' || r.kind === 'rejected').length +
+    billingRows(results).filter((r) => r.kind === 'billing_conflict' || r.kind === 'twice').length;
+}
+
 /**
  * Counts them in the working branch's store (every branch's when `branchId` is null): «بعد
  * المزامنة» shows that store only, and the page drops another branch's store. Throws when
@@ -95,19 +105,16 @@ export async function unreviewedOf(
 ): Promise<Unreviewed> {
   const { reviewRows } = await import('./after-sync.ts');
   const { billingRows } = await import('./after-sync-billing.ts');
+  const blocking = await blockingRows();
   const found: Unreviewed = { rows: 0, blocking: 0 };
   for (const key of await storesOf(userId, tenantId, branchId)) {
     const db = await openStore(key);
     const results = await resultsOf(db);
     db.close();
-    const rows = reviewRows(results);
     // The billing rows count too (A-06-13, security review 4): a double payment or a refund the
     // server refused must not vanish at sign-out unseen.
-    const billing = billingRows(results);
-    found.rows += rows.length + billing.length;
-    found.blocking +=
-      rows.filter((r) => r.kind === 'conflict' || r.kind === 'rejected').length +
-      billing.filter((r) => r.kind === 'billing_conflict' || r.kind === 'twice').length;
+    found.rows += reviewRows(results).length + billingRows(results).length;
+    found.blocking += blocking(results);
   }
   return found;
 }
@@ -148,14 +155,41 @@ export async function closeStoresOf(
  * to sign in, send and review them (nobody else on this browser is shown them).
  */
 export async function dropOtherStores(current: StoreKey, at = Date.now()): Promise<void> {
-  if (typeof indexedDB.databases !== 'function') return;
   const mine = storeName(current);
+  await dropStores((name) => name !== mine, at);
+}
+
+/**
+ * The same for what a browser closed without «خروج» left (second sweep of the audit of phase A,
+ * S-1): the stores of everybody but `userId`, or every store when nobody is signed in (null). Then
+ * nobody chose to leave, and their own member may sign in next: what the server refused and they
+ * have not seen stays with the outbox until the day ends (OD-185).
+ */
+export async function dropLeftStores(userId: string | null, at = Date.now()): Promise<void> {
+  if (userId !== null) {
+    await dropStores((name) => !name.endsWith(`:${userId}`), at);
+    return;
+  }
+  const blocking = await blockingRows();
+  await dropStores(
+    () => true,
+    at,
+    (row) => blocking([row]) > 0,
+  );
+}
+
+async function dropStores(
+  goes: (name: string) => boolean,
+  at: number,
+  unseen?: (row: StoredResult) => boolean,
+): Promise<void> {
+  if (typeof indexedDB.databases !== 'function') return;
   for (const { name } of await indexedDB.databases()) {
-    if (!name?.startsWith(STORE_PREFIX) || name === mine) continue;
+    if (!name?.startsWith(STORE_PREFIX) || !goes(name)) continue;
     const db = (await openDB(name)) as unknown as OfflineDb;
     let waits: boolean;
     try {
-      waits = await trimToOutbox(db, at);
+      waits = await trimToOutbox(db, at, unseen);
     } finally {
       db.close();
     }

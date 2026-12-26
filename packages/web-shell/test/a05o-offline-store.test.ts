@@ -22,6 +22,7 @@ import {
   readStored,
   resultsOf,
   settle,
+  trimToOutbox,
 } from '../src/offline/store.ts';
 import { BRANCH } from './a04-support.ts';
 import { DIMA, E_BOOKED, E_FIRST, Q_SAMER, SAMER, samerCard } from './a05-board-support.ts';
@@ -178,6 +179,16 @@ describe('the changes', () => {
     bench.answers[CHANGES] = () => refusal(410, 'cursor_too_old');
     expect(await pull(api(), db, BRANCH, NOW)).toBe('snapshot');
     expect(paths()).toEqual([CHANGES, SNAPSHOT]);
+  });
+
+  it('take a fresh snapshot after the store was cut to what waits, the same day', async () => {
+    await enqueue(db, commandOf('arrive', { appointmentId: E_BOOKED }), { number: null });
+    expect(await trimToOutbox(db, NOW)).toBe(true);
+    // The changes alone would leave the member who signs in again an empty day.
+    bench.answers[CHANGES] = () => ok(changes([]));
+    expect(await pull(api(), db, BRANCH, NOW)).toBe('snapshot');
+    expect((await readStored(db))?.cards).toHaveLength(2);
+    expect(await outboxCount(db)).toBe(1);
   });
 
   it('take a fresh snapshot once a card’s occurrence has ended', async () => {

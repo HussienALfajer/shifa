@@ -3,7 +3,8 @@
 // person; anything unsure changes nothing and goes to a person. An answer that quotes one of our
 // messages is of that appointment. Another is of the phone's reminders without an answer: applied
 // when there is exactly one, unclear on each when there are several (a family's phone). After the
-// time, or once it was moved or cancelled, it is late. The text is used here and forgotten.
+// time, or once it was moved or cancelled, it is late; an «إلغاء» older than the last decision is
+// unclear. The text is used here and forgotten.
 import {
   appointment,
   type MessageEventKey,
@@ -287,10 +288,35 @@ const replyOf = (of: PatientAnswer, { row, reminder }: Pick<Asked, 'row' | 'remi
   at: of.sentAt,
 });
 
-/** «إلغاء»: the appointment stands until a person decides (OD-266). */
+/**
+ * Whether the appointment was confirmed, or a request to cancel it answered, after the patient wrote:
+ * a word may be heard hours late (audit M-2). One that still waits says the same as this one.
+ */
+async function decidedSince(tx: Tx, of: PatientAnswer, appointmentId: string): Promise<boolean> {
+  const written = new Date(of.sentAt.getTime() + SKEW_MS);
+  const requests = await tx
+    .select({ outcome: messageReply.outcome, handledAt: messageReply.handledAt })
+    .from(messageReply)
+    .where(
+      and(eq(messageReply.appointmentId, appointmentId), eq(messageReply.kind, 'cancel_request')),
+    );
+  if (requests.some((r) => r.outcome === null)) return false;
+  if (requests.some((r) => r.handledAt !== null && r.handledAt > written)) return true;
+  return of.answers.confirmedAfter(tx, appointmentId, written);
+}
+
+/**
+ * «إلغاء»: the appointment stands until a person decides (OD-266). One written before a later decision
+ * is unclear, so nobody cancels on it by one press; it is not dropped, as a «تأكيد» by WhatsApp is
+ * dated when we heard it and may be the older word.
+ */
 async function ask(tx: Tx, of: PatientAnswer, asked: Asked): Promise<null> {
   const { tenantId, now } = of;
   const { id: appointmentId } = asked.row;
+  if (await decidedSince(tx, of, appointmentId)) {
+    await unclear(tx, of, asked);
+    return null;
+  }
   // It says more than an unclear answer before it.
   const outcome = 'ended' as const;
   await closeReplies(tx, {

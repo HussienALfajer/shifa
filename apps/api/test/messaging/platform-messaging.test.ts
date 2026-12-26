@@ -195,6 +195,30 @@ describe('the platform’s own number', () => {
     expect(w.app.logs.text()).not.toContain(qr.value ?? '-');
   });
 
+  it('is not linked by the number before it, still working while it is forgotten (audit L-4)', async () => {
+    await linkPlatform(w);
+    // Unlinked while the gateway was away: it still holds the number when the next link starts.
+    w.platform.down = true;
+    await admin('DELETE', '/platform/messaging/link');
+    w.platform.down = false;
+    w.platform.beforeRemove = async (name) => {
+      w.clock.advanceBy(1000);
+      await w.platform.emitStatus(name);
+      w.clock.advanceBy(1000);
+    };
+    try {
+      const started = await admin('POST', '/platform/messaging/link', { commandId: randomUUID() });
+      expect(PlatformMessaging.parse(started.json()).number.state).toBe('scanning');
+    } finally {
+      w.platform.beforeRemove = null;
+    }
+    const qr = WhatsAppQr.parse((await admin('GET', '/platform/messaging/qr')).json());
+    expect(qr.value).toMatch(/^fake-qr-/);
+    await w.platform.scan(PLATFORM_SESSION, PLATFORM_NUMBER);
+    expect((await overview()).number.state).toBe('linked');
+    await admin('DELETE', '/platform/messaging/link');
+  });
+
   it('reads nothing of a session unlinked while its gateway was away, and removes it', async () => {
     await linkPlatform(w);
     w.platform.down = true;

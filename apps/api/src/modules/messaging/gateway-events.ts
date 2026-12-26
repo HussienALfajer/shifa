@@ -4,6 +4,9 @@
 // `<phone>@c.us`, so the two share only the message key.
 import { createHash } from 'node:crypto';
 
+/** What was made or written longer ago, or is further ahead, than this is not fresh. */
+export const FRESH_MS = 10 * 60_000;
+
 const record = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 

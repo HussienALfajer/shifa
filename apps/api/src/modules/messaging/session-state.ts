@@ -10,6 +10,8 @@ export interface SessionFacts {
   statusAt: Date;
   numberE164: string | null;
   linkedAt: Date | null;
+  /** While `scanning`: the gateway has not yet forgotten the number before it. */
+  removalOwed: boolean;
 }
 
 export interface StatusChange {
@@ -37,6 +39,8 @@ export function onStatus(
   event: Pick<StatusEvent, 'at' | 'status' | 'before' | 'me'>,
 ): StatusChange | null {
   if (event.at < row.statusAt || row.status === 'not_linked') return null;
+  // Still the session before it, of the old number: nobody has seen the new QR yet (audit L-4).
+  if (row.status === 'scanning' && row.removalOwed) return null;
   const to = (status: WhatsAppStatus): StatusChange | null =>
     row.status === status ? null : { status, statusAt: event.at };
   switch (event.status) {

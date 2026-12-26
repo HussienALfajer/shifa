@@ -199,17 +199,24 @@ export async function pushReceipt(
     )
     .returning({ id: messageAttempt.id });
   if (!attempt) return false;
+  const [row] = await tx.select().from(message).where(eq(message.id, messageId)).for('update');
+  if (!row || !(await receiptDecides(tx, row))) return true;
+  await closeTasks(tx, [row.id], now, { but: 'no_reply' });
   await tx
     .update(message)
-    .set({ state: 'delivered', channel: 'push', deliveredAt: now, updatedAt: now })
-    .where(
-      and(
-        eq(message.id, messageId),
-        eq(message.channel, 'push'),
-        inArray(message.state, ['waiting', 'sending']),
-      ),
-    );
+    .set({ state: 'delivered', channel: 'push', reason: null, deliveredAt: now, updatedAt: now })
+    .where(eq(message.id, row.id));
   return true;
+}
+
+/**
+ * Whether the app's word ends the message: it waits for a next channel, or for a member who has not
+ * dealt with it yet (audit L-3). What is leaving by WhatsApp, or left, has its own ticks.
+ */
+async function receiptDecides(tx: Tx, row: MessageRow): Promise<boolean> {
+  if (row.state === 'waiting') return true;
+  if (row.state === 'sending') return row.channel === 'push';
+  return (row.state === 'manual' || row.state === 'maybe') && (await isOurs(tx, row));
 }
 
 /**

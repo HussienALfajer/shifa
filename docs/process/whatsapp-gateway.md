@@ -27,9 +27,10 @@ Two WAHA containers: one holds the platform's number, which verifies phones; the
 
 ## When something is wrong
 1. **Health** is checked every 5 minutes per session. The clinic's page and the platform's attention list say `gateway_down`, `unlinked_by_phone` or `paused`.
-2. **`webhook refused`** in the API's log names the container and the check: `signature` (the two `.env` files differ), `time` (clocks more than 10 minutes apart), `session` (a session that is not this container's). A 404 without a line is a wrong `WHATSAPP_WEBHOOK_HOST`.
+2. **`webhook refused`** in the API's log names the container and the check: `signature` (the two `.env` files differ), `time` (clocks more than 10 minutes apart; after the API was away, also events too old to matter), `session` (a session that is not this container's). A 404 without a line is a wrong `WHATSAPP_WEBHOOK_HOST`.
 3. **A container restarted:** its sessions start again from its database. A lost database means every number is linked again; opt-ins are in Shifa's database and stay.
 4. **`member links limited`** names a clinic that made 30 member adds, links or phone edits in an hour; it is refused until the hour passes. Look at why: these can be used to learn which phones have an account.
+5. **The API was away:** the clinics' gateway sends each event again for about nine hours, at growing gaps, and the API still hears a word it knows («إيقاف», `اشتراك`, «إلغاء», «تأكيد») up to 12 hours old. So a word may be heard as long after the API is back as it was away; an «إيقاف» heard that late stops the messages without a confirmation. What was written during a longer outage, or before the gateway itself restarted, is lost.
 
 ## Production notes
 - **Network:** no published port and no `extra_hosts` (both are for development). A container needs the internet for WhatsApp, so the host's firewall limits what it reaches: WhatsApp and the API, nothing else of the host or its network. The API joins `api-platform` and `api-clinics`; each container reaches only its own database. The public proxy must not forward `/webhooks/`.

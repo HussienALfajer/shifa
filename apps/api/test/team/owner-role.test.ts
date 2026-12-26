@@ -6,6 +6,7 @@ import { testClock } from '../identity/support.ts';
 import { enrolTotp } from '../platform/support.ts';
 import {
   activeMember,
+  addMember,
   type Clinic,
   errorCode,
   get,
@@ -13,6 +14,7 @@ import {
   post,
   type TeamWorld,
   teamWorld,
+  useMemberLink,
 } from './support.ts';
 
 const clock = testClock();
@@ -54,6 +56,32 @@ describe('another owner’s owner role (OD-97)', () => {
       clinic.owner.cookie,
     );
     expect(errorCode(reset)).toBe('owner_mfa_platform');
+  });
+
+  // Their only way back while the super admin's link reaches one owner per clinic (backlog: identity).
+  it('a co-owner’s link brings back an owner who lost the password, who still owes the TOTP', async () => {
+    const b = await coOwner();
+    const url = `/team/members/${b.membershipId}/setup-link`;
+    const res = await post(world.app, url, {}, clinic.owner.cookie);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((await get(world.app, '/auth/session', b.cookie)).statusCode).toBe(401);
+    const cookie = await useMemberLink(world.app, res.json<{ url: string }>().url);
+    // The password alone opens nothing: whoever made the link does not hold the second factor.
+    expect((await get(world.app, '/auth/session', cookie)).json()).toMatchObject({
+      mfa: 'pending',
+    });
+    const team = await get(world.app, '/team/members', cookie);
+    expect(team.statusCode).toBe(403);
+    expect(errorCode(team)).toBe('mfa_challenge_required');
+  });
+
+  it('an owner who has not set up their account yet still gets a new link', async () => {
+    const added = await addMember(world.app, clinic.owner.cookie, {
+      phone: world.phone(),
+      roles: [{ role: 'owner', branchId: null }],
+    });
+    const url = `/team/members/${added.membershipId}/setup-link`;
+    expect((await post(world.app, url, {}, clinic.owner.cookie)).statusCode).toBe(200);
   });
 
   it('the owner may give up their own owner role while another owner stays', async () => {

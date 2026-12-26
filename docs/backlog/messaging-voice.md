@@ -3,6 +3,7 @@
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
 - **low** · owner question · Stopping all sending keeps only the last reason; the audit says a stop happened, not why. Decide whether a history is needed. · When the super admin messaging page is used for real · A-09-02
+- **low** · A patient who presses «تأكيد» in the app on an appointment already confirmed leaves no dated record, so an «إلغاء» written before it and heard late (after an outage) still opens a cancel request. Write the press down, and let `confirmedAfter()` read it. · When `my-answers.service.ts` is next touched · second sweep of the audit of phase A
 - **low** · Where the WhatsApp gateway writes ban codes 463 and 475 in an ERROR ack was never seen for real; `refusalCode()` looks for its phrase anywhere. · When a real 463 or 475 is captured · 0.3-S5c
 - **low** · SILMA's image builds transformers-stream-generator from an sdist with unhashed setuptools despite --require-hashes (spikes/s6-voice/silma/lock.sh). · When the SILMA image is next rebuilt to make a voice pack · 0.3-S6a
 - **low** · check-fixtures.ts lets structural fields (name, author, source, version, browser) hold any text without a digit run; a real name could pass into a public fixture. · Before another WhatsApp capture is committed · 0.3-S5c

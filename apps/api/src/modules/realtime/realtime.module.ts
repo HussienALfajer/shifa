@@ -21,6 +21,7 @@ import type { ShifaDb } from '@shifa/db';
 import { finalize, type Observable } from 'rxjs';
 import { SHIFA_DB } from '../../platform/database.module.ts';
 import { REALTIME_CONFIG, type RealtimeConfig } from './config.ts';
+import { MemberConnections } from './member-connections.ts';
 import { CentrifugoPublisher, discardPublisher } from './publisher.ts';
 import { RealtimeController } from './realtime.controller.ts';
 import { RelayService } from './relay.service.ts';
@@ -90,17 +91,19 @@ export class RealtimeModule {
       RelayLifecycle,
       RealtimeTokenService,
       ScreenChannels,
+      MemberConnections,
       TurnChannels,
       { provide: APP_INTERCEPTOR, useClass: RelayNudge },
     ];
     return {
       module: RealtimeModule,
-      // A-05-06: the queue module issues screen tokens and ends a revoked screen's connections.
+      // A-05-06: the queue module issues screen tokens and ends a revoked screen's connections; the
+      // team and branches modules end those of a member who can work there no more.
       global: true,
       imports: [flags],
       controllers: [RealtimeController],
       providers,
-      exports: [REALTIME_CONFIG, RELAY, ScreenChannels, TurnChannels],
+      exports: [REALTIME_CONFIG, RELAY, ScreenChannels, MemberConnections, TurnChannels],
     };
   }
 }

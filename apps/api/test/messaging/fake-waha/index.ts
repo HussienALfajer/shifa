@@ -69,6 +69,8 @@ export class FakeWaha {
   sendMode: SendMode = 'ok';
   /** Cuts every connection, as a stopped container does. */
   down = false;
+  /** What happens at the gateway just before it forgets a session. */
+  beforeRemove: ((name: string) => Promise<unknown>) | null = null;
   url = '';
   readonly #hung: (() => void)[] = [];
   readonly #app = Fastify({ logger: false });
@@ -258,8 +260,9 @@ export class FakeWaha {
       const s = this.#find(req.params.name, reply);
       return s ? reply.send(info(s)) : reply;
     });
-    app.delete<{ Params: { name: string } }>('/api/sessions/:name', (req, reply) => {
+    app.delete<{ Params: { name: string } }>('/api/sessions/:name', async (req, reply) => {
       this.#record('DELETE', '/api/sessions/:name', { session: req.params.name });
+      await this.beforeRemove?.(req.params.name);
       return this.sessions.delete(req.params.name)
         ? reply.code(200).send()
         : reply.code(404).send({ message: 'Session not found', statusCode: 404 });

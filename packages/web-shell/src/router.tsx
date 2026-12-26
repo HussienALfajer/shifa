@@ -22,6 +22,7 @@ import {
   askSessionAgain,
   closeOfflineStores,
   closePersonStores,
+  dropLeftBehind,
   fetchSession,
   type SessionState,
   sessionQuery,
@@ -123,7 +124,8 @@ async function leftUnheard(shell: ShellClient): Promise<SessionState> {
 }
 
 /** The session, asked again whenever the last answer was "signed out". */
-async function loadSession({ shell, queryClient }: ShellRouterContext): Promise<SessionState> {
+async function loadSession(context: ShellRouterContext): Promise<SessionState> {
+  const { app, shell, queryClient } = context;
   const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
   // Who signed in since is not who left.
   const another = known?.kind === 'signed-in' && !isOwed(known.session.sessionId);
@@ -134,6 +136,8 @@ async function loadSession({ shell, queryClient }: ShellRouterContext): Promise<
   // The cached answer when there is one (staleTime 'static': never refetched here), else a fetch.
   const state = await queryClient.query({ ...sessionQuery(shell), staleTime: 'static' });
   if (state.kind === 'signed-out') queryClient.removeQueries({ queryKey: sessionQueryKey });
+  // Not known before: this browser may have been closed on somebody's reception day (audit S-1).
+  if (app === 'clinic' && known === undefined) void dropLeftBehind(state);
   return state;
 }
 
