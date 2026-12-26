@@ -167,9 +167,17 @@ function SessionsBody({
   const actionOf = (session: Session): RecordListItem['action'] => {
     if (readOnly) return undefined;
     const name = cashierOf(text, session);
+    const details: RecordListItem['action'] = {
+      label: text('sessionsDetails'),
+      variant: 'secondary',
+      onClick: () => {
+        setOpen({ kind: 'details', session });
+      },
+    };
     switch (session.state) {
       case 'awaiting_approval':
-        if (session.id === s.ownId) return undefined;
+        // Never approved by its own cashier, still theirs to read.
+        if (session.id === s.ownId) return details;
         return {
           label: text('sessionsReview'),
           variant: 'primary',
@@ -192,13 +200,7 @@ function SessionsBody({
         };
       case 'open':
       case 'counting':
-        return {
-          label: text('sessionsDetails'),
-          variant: 'secondary',
-          onClick: () => {
-            setOpen({ kind: 'details', session });
-          },
-        };
+        return details;
     }
   };
 
