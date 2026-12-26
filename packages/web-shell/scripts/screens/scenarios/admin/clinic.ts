@@ -38,12 +38,13 @@ const ownerBecame =
   };
 const suspend: Step = { check: 'موقوفة' };
 const save: Step = { press: 'save' };
+const stop: Step = { press: 'clinicSuspendTitle', within: '[role="alertdialog"]' };
 
 export const clinicSheet: Sheet = {
   id: 'Clinic',
   title: 'صفحة العيادة',
   route: '/clinics/:id',
-  note: 'A clinic’s page: its name, type, creation date and status badge; the status and subscription card («حفظ» waits for a change, a warning when choosing «موقوفة», saving, saved, a server error that names the status still in force, a lost answer); loading, a failed read and an address with no clinic.',
+  note: 'A clinic’s page: its name, type, creation date and status badge; the status and subscription card («حفظ» waits for a change, a warning when choosing «موقوفة» and a question by the clinic’s name before it, saving, saved, a server error that names the status still in force, a lost answer); loading, a failed read and an address with no clinic.',
   code: ['admin/clinic-page.tsx', 'admin/data.ts', 'account/load-failed.tsx'],
   scenarios: [
     page(ACTIVE_CLINIC, { id: 'Active', title: 'عيادة فعّالة' }),
@@ -63,27 +64,34 @@ export const clinicSheet: Sheet = {
     page(UNKNOWN_CLINIC, { id: 'NotFound', title: 'لا عيادة بهذا العنوان' }),
     page(ACTIVE_CLINIC, { id: 'SuspendAsk', title: 'اختيار «موقوفة»: تحذير', steps: [suspend] }),
     page(ACTIVE_CLINIC, {
+      id: 'SuspendConfirm',
+      title: 'إيقاف العيادة: سؤال باسمها',
+      overlay: true,
+      steps: [suspend, save],
+    }),
+    page(ACTIVE_CLINIC, {
       id: 'Saving',
       title: 'جارٍ الحفظ',
+      overlay: true,
       answers: { [PATCH]: 'hold' },
-      steps: [suspend, save],
+      steps: [suspend, save, stop],
     }),
     page(ACTIVE_CLINIC, {
       id: 'Saved',
       title: 'حُفظت التغييرات',
-      steps: [suspend, save, { until: 'clinicSaved' }],
+      steps: [suspend, save, stop, { until: 'clinicSaved' }],
     }),
     page(ACTIVE_CLINIC, {
       id: 'SaveServerError',
       title: 'لم تُحفظ: خطأ في الخادم',
       answers: { [PATCH]: [fail(500, 'internal_error')] },
-      steps: [suspend, save, { until: 'clinicNotSavedTitle' }],
+      steps: [suspend, save, stop, { until: 'clinicNotSavedTitle' }],
     }),
     page(ACTIVE_CLINIC, {
       id: 'SaveOffline',
       title: 'لم يصل الرد: لا نعرف إن حُفظت',
       answers: { [PATCH]: ['offline'] },
-      steps: [suspend, save, { until: 'clinicNotSavedTitle' }],
+      steps: [suspend, save, stop, { until: 'clinicNotSavedTitle' }],
     }),
   ],
 };

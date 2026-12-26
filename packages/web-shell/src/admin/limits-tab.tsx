@@ -28,7 +28,6 @@ import { OverrideDialog } from './override-dialog.tsx';
 import { OverrideHistory } from './override-history.tsx';
 import {
   GridRow,
-  KeyCell,
   NoteCallout,
   TabCard,
   TabFailed,
@@ -170,7 +169,7 @@ export function LimitsTab({ clinic }: { clinic: ClinicDetail }) {
           </GridRow>
           {data.items.map((item) => (
             <GridRow key={item.key} columns={COLUMNS} rowKey={item.key}>
-              <KeyCell word={keyWord(text, item.key)} code={item.key} />
+              <span>{keyWord(text, item.key)}</span>
               <span className="tabular-nums">{shown(text, item.planValue)}</span>
               <OverrideCell item={item} />
               <strong className="font-semibold tabular-nums" data-effective>

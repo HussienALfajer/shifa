@@ -1,10 +1,14 @@
 // A clinic on admin web (slice A-01-10 checkpoint 3; prototype `Main`, approved 2026-11-24; A-01a
 // criteria 3, 13). GET /platform/clinics/:id: the clinic's own fields and its owner card, never
 // clinic data. Status and subscription end are edited here (PATCH, «حفظ» waits for a change, a
-// warning when choosing suspended, no connection names the status still in force). An unknown
-// clinic is the 404 page with the way back.
+// warning when choosing suspended and a question by the clinic's name before it, no connection
+// names the status still in force). An unknown clinic is the 404 page with the way back.
 import type { CommonKey } from '@shifa/i18n';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
   Badge,
   Button,
   Callout,
@@ -73,6 +77,9 @@ function SubscriptionCard({ clinic }: { clinic: ClinicDetail }) {
   const nextStatus = status ?? clinic.status;
   const nextEnd = end === undefined ? clinic.subscriptionEnd : end;
   const changed = nextStatus !== clinic.status || nextEnd !== clinic.subscriptionEnd;
+  // Closes the clinic for everyone at once: asked first.
+  const suspends = nextStatus === 'suspended' && clinic.status !== 'suspended';
+  const [asking, setAsking] = useState(false);
 
   async function save() {
     if (!changed || busy) return;
@@ -131,7 +138,7 @@ function SubscriptionCard({ clinic }: { clinic: ClinicDetail }) {
           </Radio>
         ))}
       </RadioGroup>
-      {nextStatus === 'suspended' && clinic.status !== 'suspended' && (
+      {suspends && (
         <Callout tone="warning" title={text('clinicSuspendTitle')}>
           {text('clinicSuspendText')}
         </Callout>
@@ -155,10 +162,28 @@ function SubscriptionCard({ clinic }: { clinic: ClinicDetail }) {
         </Callout>
       )}
       <div>
-        <Button variant="primary" disabled={!changed} loading={busy} onClick={() => void save()}>
+        <Button
+          variant="primary"
+          disabled={!changed}
+          loading={busy}
+          onClick={() => {
+            if (suspends) setAsking(true);
+            else void save();
+          }}
+        >
           {text('save')}
         </Button>
       </div>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent
+          tone="danger"
+          title={text('clinicSuspendAsk', { name: clinic.name })}
+          description={text('clinicSuspendCloses')}
+        >
+          <AlertDialogCancel>{text('back')}</AlertDialogCancel>
+          <AlertDialogAction onAction={save}>{text('clinicSuspendTitle')}</AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

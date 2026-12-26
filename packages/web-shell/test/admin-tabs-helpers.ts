@@ -47,10 +47,10 @@ export async function typeIn(el: HTMLInputElement | HTMLTextAreaElement, value: 
   });
 }
 
-/** The row (list row or grid row) that holds `needle`. */
+/** The row (list row or grid row) that holds `needle`, or whose key it is. */
 export function rowOf(needle: string): HTMLElement | null {
   for (const row of document.querySelectorAll<HTMLElement>('[role="row"], [data-row]')) {
-    if (row.textContent.includes(needle)) return row;
+    if (row.dataset['row'] === needle || row.textContent.includes(needle)) return row;
   }
   return null;
 }
