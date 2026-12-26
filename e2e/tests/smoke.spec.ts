@@ -13,7 +13,9 @@ test.describe.configure({ mode: 'serial' });
 
 test('(a) signed out, / on each app goes to /sign-in', async ({ page }) => {
   for (const base of [urls().clinic, urls().admin]) {
-    await page.goto(`${base}/`);
+    const answer = await page.goto(`${base}/`);
+    // The journeys run under the policy the apps have behind the edge (docs/process/edge.md).
+    expect(answer?.headers()['content-security-policy']).toContain("default-src 'none'");
     await expect(page).toHaveURL(`${base}/sign-in`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');

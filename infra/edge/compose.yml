@@ -1,0 +1,37 @@
+# The edge (docs/process/edge.md): the only container with ports open to the internet. Its settings
+# are addresses, never secrets, and none has a default: an empty one would answer for every name.
+# scripts/test/edge.test.mjs starts this file as it stands.
+name: shifa-edge
+
+services:
+  edge:
+    image: caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+    environment:
+      # Where people arrive: a name, or several separated by a comma and a space.
+      EDGE_CLINIC_SITE: ${EDGE_CLINIC_SITE:?the address of clinic web}
+      EDGE_ADMIN_SITE: ${EDGE_ADMIN_SITE:?the address of admin web}
+      EDGE_BOOKING_SITES: ${EDGE_BOOKING_SITES:?the public site and the names under it}
+      EDGE_APP_SITE: ${EDGE_APP_SITE:?the address the patient app calls}
+      # Where the services are, as this container reaches them: host:port.
+      EDGE_API: ${EDGE_API:?the API}
+      EDGE_BOOKING_WEB: ${EDGE_BOOKING_WEB:?booking-web}
+      EDGE_REALTIME: ${EDGE_REALTIME:?Centrifugo}
+    ports:
+      - ${EDGE_HTTP_PORT:-80}:80
+      - ${EDGE_HTTPS_PORT:-443}:443
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${EDGE_CLINIC_DIST:?the built files of clinic web}:/srv/clinic-web:ro
+      - ${EDGE_ADMIN_DIST:?the built files of admin web}:/srv/admin-web:ro
+      # The certificates and their keys.
+      - caddy-data:/data
+    read_only: true
+    tmpfs:
+      - /config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

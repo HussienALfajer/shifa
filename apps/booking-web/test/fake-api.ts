@@ -231,10 +231,15 @@ const PRIVACY = {
 
 export interface FakeApi {
   url: string;
-  /** Method, path and the headers the API would count by. */
   /** The one patient's device; a test begins with a new one. */
   world: World;
-  seen: { line: string; agent: string | undefined; cookie: string | undefined }[];
+  /** Method, path and the headers the API would count by (`from`: X-Forwarded-For). */
+  seen: {
+    line: string;
+    agent: string | undefined;
+    cookie: string | undefined;
+    from: string | undefined;
+  }[];
   close: () => Promise<unknown>;
 }
 
@@ -287,7 +292,8 @@ export async function startFakeApi(port = 0): Promise<FakeApi> {
     const { method = '', url = '', headers } = request;
     const { cookie } = headers;
     const line = `${method} ${url}`;
-    seen.push({ line, agent: headers['user-agent'], cookie });
+    const from = headers['x-forwarded-for'];
+    seen.push({ line, agent: headers['user-agent'], cookie, from: from?.toString() });
     void bodyOf(request).then((body) => {
       const patient = answerPatient(api.world, PLACE, { line, body, cookie });
       if (patient === 'lost') {

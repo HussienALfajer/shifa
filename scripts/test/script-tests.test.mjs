@@ -39,12 +39,15 @@ describe('selectScriptTests', () => {
 
   it('brings a Docker suite back when a file it covers changed', () => {
     const pick = (changed) => selectScriptTests(suites, { fast: true, changed }).left.sort();
-    assert.deepEqual(pick(['infra/observability/collector.yaml']), []);
+    assert.deepEqual(pick(['infra/observability/collector.yaml']), ['edge.test.mjs']);
+    assert.deepEqual(pick(['infra/observability/collector.yaml', 'infra/edge/Caddyfile']), []);
     assert.deepEqual(pick(['scripts/test/fixtures/obs/denied-keys.mjs']), [
+      'edge.test.mjs',
       'obs-collector-scrub.test.mjs',
       'obs-collector-validate.test.mjs',
     ]);
     assert.deepEqual(pick(['scripts/test/obs-collector-validate.test.mjs']), [
+      'edge.test.mjs',
       'obs-collector-run.test.mjs',
       'obs-collector-scrub.test.mjs',
     ]);

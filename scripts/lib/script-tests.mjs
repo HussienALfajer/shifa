@@ -15,6 +15,7 @@ import { resolveBase } from './base-ref.mjs';
  * @type {Readonly<Record<string, readonly string[]>>}
  */
 export const DOCKER_SUITES = Object.freeze({
+  'edge.test.mjs': ['infra/edge/'],
   'obs-collector-run.test.mjs': ['infra/observability/', 'scripts/test/fixtures/obs/'],
   'obs-collector-scrub.test.mjs': ['infra/observability/'],
   'obs-collector-validate.test.mjs': ['infra/observability/'],

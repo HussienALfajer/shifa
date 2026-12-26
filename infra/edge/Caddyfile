@@ -1,0 +1,99 @@
+# The one way in from the internet (docs/process/edge.md): certificates, the visitor's address, which
+# paths reach which service, and what browsers allow the two web apps. No host is written here: every
+# address comes from the environment (compose.yml), so the file is the same wherever it runs.
+#
+# X-Forwarded-For: Caddy writes it anew with the address it sees and drops what the visitor sent, as
+# long as `trusted_proxies` is not set. Nothing may stand in front of this server without that
+# setting (docs/process/edge.md, "A service in front").
+{
+	admin off
+	# There is no access log. An error's line would hold the request: its address (the tokens of a
+	# patient's turn page and of files are in it), its headers and the visitor's own address.
+	log {
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+
+(to_api) {
+	# Unless the route says better itself (a file's own policy).
+	header {
+		?X-Content-Type-Options nosniff
+		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+	}
+	reverse_proxy {$EDGE_API}
+}
+
+(realtime) {
+	# Centrifugo's own API, metrics and health stay inside.
+	@socket path_regexp ^/connection/websocket$
+	reverse_proxy @socket {$EDGE_REALTIME}
+}
+
+# A web app on its own origin, with the API under /api (docs/architecture/overview.md).
+(web_app) {
+	encode zstd gzip
+	route {
+		# Never public: the health of the service, the WhatsApp gateway's webhooks, the test routes.
+		@inside path_regexp (?i)^/api/+(?:health|webhooks|_test)(?:/|$)
+		respond @inside 404
+
+		# `/api` and what is under it; `/apix` is the app's.
+		@api path_regexp ^/api(?:/|$)
+		handle @api {
+			uri strip_prefix /api
+			import to_api
+		}
+
+		import realtime
+
+		# The words of packages/web-shell/src/vite/security-headers.ts, held together by its test.
+		header {
+			Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-4z2S+dMWhNpxYu1aLMWn0HSvTBilEXb0zKmDd2j+0qc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), serial=()"
+		}
+		root * {args[0]}
+		# Named by their content. One that is gone is a 404, never the page under a script's name.
+		handle /assets/* {
+			@there file
+			header @there Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			header Cache-Control "no-cache"
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}
+
+{$EDGE_CLINIC_SITE} {
+	import web_app /srv/clinic-web
+}
+
+{$EDGE_ADMIN_SITE} {
+	import web_app /srv/admin-web
+}
+
+# The clinics' public pages: the site's own name and every name under it. booking-web itself decides
+# what of the API they reach, sets its own headers, and hands X-Forwarded-For on as it came.
+{$EDGE_BOOKING_SITES} {
+	encode zstd gzip
+	reverse_proxy {$EDGE_BOOKING_WEB}
+}
+
+# The patient app calls the API without the prefix.
+{$EDGE_APP_SITE} {
+	route {
+		@inside path_regexp (?i)^/+(?:health|webhooks|_test)(?:/|$)
+		respond @inside 404
+		import realtime
+		import to_api
+	}
+}

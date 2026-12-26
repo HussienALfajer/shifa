@@ -320,6 +320,25 @@ describe('what reaches the API', () => {
     expect(api.seen).toEqual([]);
   });
 
+  // The edge wrote the header (docs/process/edge.md); the API believes its last entry when it comes
+  // from this server, so an address of ours added to it would become every visitor's.
+  it('says whose request it is exactly as the edge wrote it, on every way', async () => {
+    const headers = { 'x-forwarded-for': '203.0.113.7' };
+    const at = `yasmin.${SITE}`;
+    for (const [path, method] of [
+      ['/', 'GET'],
+      ['/dr-2', 'GET'],
+      ['/api/public/map/tiles/12/2470/1605', 'GET'],
+      ['/api/public/clinics/yasmin/visits', 'POST'],
+      ['/api/patient/session', 'GET'],
+    ] as const) {
+      api.seen.length = 0;
+      await get(at, path, { method, headers });
+      expect(api.seen.length, path).toBeGreaterThan(0);
+      expect(new Set(api.seen.map((s) => s.from)), path).toEqual(new Set(['203.0.113.7']));
+    }
+  });
+
   it('answers without the API’s address or cookies', async () => {
     const { headers } = await clinic('yasmin', '/api/public/map/tiles/12/2470/1605');
     expect(headers['set-cookie']).toBeUndefined();

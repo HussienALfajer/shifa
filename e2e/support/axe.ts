@@ -1,10 +1,11 @@
 // axe-core on a whole page of the real apps (slice A-01-07 checkpoint 5): the WCAG 2.2 A and AA
 // rules @shifa/ui's component tests use, plus the page-level rules a component cannot meet
 // alone (one h1, one main, headings in order, everything inside a landmark).
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { expect, type Page } from '@playwright/test';
 
-const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGE_RULES = ['page-has-heading-one', 'landmark-one-main', 'heading-order', 'region'];
 
@@ -41,7 +42,8 @@ export async function expectPageAxeClean(page: Page, what: string): Promise<void
     });
     await Promise.allSettled(ending.map((animation) => animation.finished));
   });
-  if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
+  // Not addScriptTag(): the pages' policy refuses an inline script, as it should.
+  if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(AXE);
   const violations = await page.evaluate(
     async ({ tags, rules }) => {
       const axe = (

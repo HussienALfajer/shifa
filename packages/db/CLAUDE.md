@@ -11,6 +11,7 @@ const rows = await db.withTenant({ tenantId, branchId, userId }, (tx) => tx.sele
 ```
 - Time limits: `src/limits.ts` (OD-243).
 - Four roles, four pools, each refusing any other role, superuser, BYPASSRLS, owner or role member: `createDb()` (`withTenant()`, `ping()`), `createAuthDb()` (`withAuth()`, `withUser(id)`, `withSetupLink(hashHex)`, `withUserLink(id, hashHex)`: invitations), `createPlatformDb()` (`withPlatformAdmin({ actorId, event, data?, … }, (tx, audit) => …)`: one null-tenant audit row per call, `data` allowlisted to short enum words). Platform helpers (`createClinic()`) take that `tx`. `createPatientDb()` (`withAccount(id)`, `withDevice(hmac)`: a patient's own rows).
+- Every transaction checks its role's name, and each server connection once in full; `assertPoolerSettings()` is the API's start-up check of PgBouncer (`docs/process/edge.md`).
 - A throw in the callback rolls back; never swallow database errors in it; `tx` dies with the callback. Raw SQL only as a `sql` template, one statement per `execute`.
 - Cross-clinic counts: integers-only SECURITY DEFINER functions (ADR-0051), in `COUNT_FUNCTIONS`, pinned in `test/privileges.test.ts`.
 - An owner migration editing FORCE RLS rows changes 0: `NO FORCE`, edit, check `ROW_COUNT`, `FORCE` again.
@@ -20,7 +21,7 @@ const rows = await db.withTenant({ tenantId, branchId, userId }, (tx) => tx.sele
 ## Tests
 - Docker must run. `pnpm --filter @shifa/db test` (or `pnpm verify`). One PostgreSQL + PgBouncer set per run; each worker clones `shifa_template` into `shifa_test_<pool id>`; each file starts truncated (plans kept), earlier files' test-only tables dropped.
 - `@shifa/db/testing` (test files only): `testDb()`, `testAuthDb()`, `testPlatformDb()`, `withoutTenant(db, fn)`, `ownerDb()` (test-only tables, catalogs), `rawAppDb()` (negative tests), `superuserDb(db?)` (roles, or rows no role may read), `resetTestDb()`, `createTestTenants(...ids)` (empties, then writes tenants), insert helpers (`fixtureId`, `syntheticPhones`, `insertUser`, `insertMembership`, …). Other packages: `dbTestProject()` from `@shifa/db/vitest.db.config`.
-- PgBouncer (transaction mode, pool 2): `pooledTestDb()`, `rawPooledAppDb()`, `pooledHarnessUrl()`; `showPooler()` read-only; a `'reset'` variant has `server_reset_query_always = 1`. `POOLING_DATABASE` (pool 1) is never truncated: take `holdPoolingDatabase()` first. Leak tests: `test/pooling/`.
+- PgBouncer (transaction mode, pool 2): `pooledTestDb()`, `rawPooledAppDb()`, `pooledHarnessUrl()`; `showPooler()` read-only; a `'reset'` variant has `server_reset_query_always = 1`; `startOwnPooler()` is one a test may reload. `POOLING_DATABASE` (pool 1) is never truncated: take `holdPoolingDatabase()` first. Leak tests: `test/pooling/`.
 - Shared handles live per file. Outside Vitest: `startHarnessContainer()` from `@shifa/db/harness` under `acquireDbTestLock()` (tests and `scripts/` only). The guard refuses hosts and databases the harness did not create.
 - Test-only tables: `create table if not exists` in the test, never in migrations or the classification.
 - `test/architecture/rls-presence.test.ts` (pristine clone `shifa_test_9997`) proves the table rules of `.claude/rules/db.md`, and that access classes match privileges.
