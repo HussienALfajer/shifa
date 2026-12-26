@@ -215,12 +215,15 @@ const DAY = 86_400_000;
 /** Bookings a number makes in a clinic in a day, those it cancelled included. */
 export const MADE_PER_DAY = 15;
 
-/** 409 `limit_reached` when the person or the number has as many bookings as they may. */
+/**
+ * 409 `limit_reached` when the person or the number has as many bookings as they may; `call_clinic` of a
+ * clinic that is out of the session's reach, as `assertDayFree`.
+ */
 export async function assertWithinLimits(
   tx: Tx,
   booker: Booker,
   patientId: string | null,
-  at: DayOf,
+  at: DayOf & { tenantId: string; branchId: string },
   now: Date,
 ): Promise<void> {
   const accountIds = [booker.accountId, ...booker.earlier];
@@ -236,6 +239,7 @@ export async function assertWithinLimits(
     ),
   );
   if (inClinic >= PATIENT_BOOKING_RULES.personInClinic) {
+    if (!isInReach(booker, at.tenantId)) throw await callClinic(tx, at.branchId);
     throw ApiError.online('limit_reached', { bookingLimit: { kind: 'clinic', own: null } });
   }
   const made = await tx.$count(

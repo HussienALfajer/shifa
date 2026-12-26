@@ -346,7 +346,14 @@ export class OnlineBookings {
     { held, choice, now }: { held: Held; choice: Taken; now: Date },
   ): Promise<void> {
     const { hold } = held;
-    const at = { memberId: hold.memberId, startsAt: choice.free.startsAt, zone: choice.zone };
+    const { memberId, branchId, clinicId: tenantId } = hold;
+    const at = {
+      tenantId,
+      branchId,
+      memberId,
+      startsAt: choice.free.startsAt,
+      zone: choice.zone,
+    };
     return assertWithinLimits(tx, who, patientId, at, now);
   }
 

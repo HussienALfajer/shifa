@@ -16,6 +16,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CheckInCodes } from '../../src/modules/identity/index.ts';
 import { Background, MessageEngine } from '../../src/modules/messaging/index.ts';
+import { addDays } from '../../src/modules/scheduling/index.ts';
 import { visitFor } from '../clinical/prescriptions-support.ts';
 import { APP_SINCE, released, sendRaw } from '../clinical/releases-support.ts';
 import { signedNow } from '../clinical/signing-support.ts';
@@ -133,6 +134,21 @@ describe('a phone that one reception confirmed (ADR-0069)', () => {
     expect(res.body).not.toContain('same_day');
     expect(res.body).not.toContain(theirs.id);
     expect(res.body).not.toContain(theirs.startsAt);
+  });
+
+  it('nor how many a person has there: past the clinic’s limit it says to call', async () => {
+    const { app, bounded, me } = await twoPhones();
+    for (const n of [8, 9, 10]) {
+      await booked(w, app, slot('11:00', addDays(DAY, n)), { personId: me.id });
+    }
+    const hold = await held(w, bounded.browser, slot('11:20', addDays(DAY, 11)));
+    const res = await confirmOf(bounded, confirmBody(hold.id, { personId: me.id }));
+    expect(said(res)).toEqual([409, 'call_clinic']);
+    expect(res.body).not.toContain('bookingLimit');
+    // The whole account is told as before.
+    const own = await held(w, app.browser, slot('11:30', addDays(DAY, 11)));
+    const told = await confirmOf(app, confirmBody(own.id, { personId: me.id }));
+    expect(said(told)).toEqual([409, 'limit_reached']);
   });
 
   it('who opened my file: that clinic’s lines alone', async () => {
