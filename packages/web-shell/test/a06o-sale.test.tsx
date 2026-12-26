@@ -195,7 +195,9 @@ describe('an offline sale', () => {
     await type(field(drawer(), 'الخصم'), '1600');
     await click(buttonNamed(drawer(), 'تطبيق'));
     await flush(50);
-    expect(drawer().querySelector('[data-kind="failed"]')).not.toBeNull();
+    expect(drawer().querySelector('[data-kind="discountTooLarge"]')?.textContent).toContain(
+      'الخصم أكبر من المبلغ الذي يُخصم منه',
+    );
     await click(buttonNamed(drawer(), 'إصدار دون دفع'));
     await until(() => drawer().textContent.includes('فاتورة مؤقتة 12'), 'the provisional invoice');
     const [issue] = await queued();

@@ -15,7 +15,7 @@ import {
   openFromDueList,
 } from './a06-invoice-support.ts';
 import { bodiesOf, buttonNamed, closePage, hasButton, ID, openPage } from './a06-support.ts';
-import { click, flush } from './render.tsx';
+import { click, field, flush, type } from './render.tsx';
 import { json } from './support.ts';
 
 afterEach(closePage);
@@ -120,6 +120,28 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     await flush(50);
     expect(chip().disabled).toBe(false);
     expect(drawer().querySelector('[data-kind="stale"]')).toBeNull();
+  });
+
+  it('says that a discount is more than what it is taken off, and what to do', async () => {
+    const api = invoiceApi();
+    api.answers[`/api/billing/invoices/${DRAFT_ID}`] = (body) =>
+      body === undefined
+        ? json(200, draft())
+        : json(400, {
+            error: {
+              code: 'validation_failed',
+              message: 'Error',
+              details: [{ path: 'body.discount.value', code: 'custom', reason: 'discount_value' }],
+            },
+          });
+    await openFromDueList(api, null);
+    await click(buttonNamed(drawer(), 'إضافة خصم'));
+    await type(field(drawer(), 'الخصم'), '100');
+    await click(buttonNamed(drawer(), 'تطبيق'));
+    await flush(50);
+    const note = drawer().querySelector('[data-kind="discountTooLarge"]');
+    expect(note?.textContent).toContain('الخصم أكبر من المبلغ الذي يُخصم منه');
+    expect(note?.textContent).toContain('يمكن تخفيض الخصم أو إزالته');
   });
 
   it('refuses to issue an empty draft', async () => {

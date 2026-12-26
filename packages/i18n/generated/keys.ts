@@ -750,6 +750,7 @@ export type BillingKey =
   | 'invDiscountReason'
   | 'invDiscountReasonNeeded'
   | 'invDiscountSaved'
+  | 'invDiscountTooLarge'
   | 'invDiscountTotal'
   | 'invDiscountWithin'
   | 'invEmpty'

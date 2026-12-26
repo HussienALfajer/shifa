@@ -394,6 +394,7 @@ const PROBLEM_WORDS = {
   stale: ['invStaleTitle', 'invStaleText'],
   aboveLimit: [null, 'invDiscountAboveLimit'],
   reasonRequired: [null, 'invDiscountReasonNeeded'],
+  discountTooLarge: [null, 'invDiscountTooLarge'],
   empty: [null, 'invEmpty'],
   notDraft: ['invNotDraftTitle', 'invNotDraftText'],
   currencyLocked: [null, 'invCurrencyLockedText'],

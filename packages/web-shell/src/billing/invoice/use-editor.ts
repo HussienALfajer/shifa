@@ -25,6 +25,8 @@ export type Problem =
   | { kind: 'stale'; by: string | null }
   | { kind: 'aboveLimit'; limitPct: string }
   | { kind: 'reasonRequired' }
+  /** More than what it is taken off, or above 100 % (400 `discount_value`). */
+  | { kind: 'discountTooLarge' }
   | { kind: 'empty' }
   | { kind: 'notDraft' }
   | { kind: 'currencyLocked'; reason: string }
@@ -58,6 +60,7 @@ export function problemOf(f: BillingFailure): Problem {
       return { kind: 'device' };
     case 'validation_failed':
       if (f.reason === 'reason_required') return { kind: 'reasonRequired' };
+      if (f.reason === 'discount_value') return { kind: 'discountTooLarge' };
       return { kind: 'failed' };
     default:
       return { kind: 'failed' };

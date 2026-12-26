@@ -488,6 +488,7 @@
   "invDiscountOverHint": "أعلى من حدّ الخصم {limit}٪: يلزم سبب.",
   "invDiscountWithin": "{pct}٪ من المجموع؛ الحد {limit}٪.",
   "invDiscountAboveLimit": "الخصم أعلى من الحد المسموح ({limit}٪). اطلبي من المحاسبة أو المالك.",
+  "invDiscountTooLarge": "لم يُحفظ التعديل: الخصم أكبر من المبلغ الذي يُخصم منه. يمكن تخفيض الخصم أو إزالته ثم المحاولة من جديد.",
   "invDiscountReason": "سبب الخصم",
   "invDiscountReasonNeeded": "اختاري سبب الخصم.",
   "invReasonHumanitarian": "حالة إنسانية",
