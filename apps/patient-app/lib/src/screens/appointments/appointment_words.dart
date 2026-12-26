@@ -117,6 +117,11 @@ extension AppointmentWords on AppWords {
     change,
     code,
   )) {
+    // Nothing changed, and confirming again cannot work.
+    (Change.confirm, 'call_clinic') => (
+      patientAppConfirmRefusedTitle,
+      patientAppUnavailableTitle,
+    ),
     (Change.confirm, _) => (
       patientAppConfirmRefusedTitle,
       patientAppConfirmRefusedStale,
