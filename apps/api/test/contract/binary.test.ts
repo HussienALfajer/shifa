@@ -93,7 +93,7 @@ describe('contracts of bytes', () => {
     } finally {
       await app.close();
     }
-  }, 30_000);
+  });
 
   it('the app refuses to start with two kinds of body, or a schema for bytes', async () => {
     const start = buildTestApp({ db: offlineDb(), controllers: [BytesController] });

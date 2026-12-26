@@ -9,6 +9,7 @@ import {
   publicText,
   publicTextProblem,
 } from '../src/index.ts';
+import { costAgainst } from './cost.ts';
 
 describe('publicTextProblem', () => {
   it.each([
@@ -36,15 +37,28 @@ describe('publicTextProblem', () => {
     expect(publicTextProblem(text)).toBe(problem);
   });
 
-  it('answers a megabyte of letters at once', () => {
-    const long = 'a'.repeat(1_000_000);
-    const start = performance.now();
+  /** How far twenty times the length costs past twenty times the time: 1 is linear, 20 its square. */
+  const growth = (check: (length: number) => unknown) =>
+    costAgainst(
+      () => check(1_000),
+      () => check(20_000),
+    ) / 20;
+  const letters = (length: number) => 'a'.repeat(length);
+  const spaces = (length: number) => `1${' '.repeat(length - 2)}1`;
+
+  it('reads a megabyte in time that grows with its length only', () => {
+    // Read whole, within a limit that lets it through: the patterns themselves are linear.
+    expect(growth((n) => publicTextProblem(letters(n), n))).toBeLessThan(4);
+    expect(growth((n) => publicTextProblem(spaces(n), n))).toBeLessThan(4);
+    const long = letters(1_000_000);
     expect(publicTextProblem(long)).toBe('too_long');
     expect(publicText(500).safeParse(long).success).toBe(false);
-    // Read whole, within a limit that lets it through: the patterns themselves are linear.
     expect(publicTextProblem(long, 1_000_000)).toBeNull();
-    expect(publicTextProblem(`1${' '.repeat(999_998)}1`, 1_000_000)).toBeNull();
-    expect(performance.now() - start).toBeLessThan(2000);
+    expect(publicTextProblem(spaces(1_000_000), 1_000_000)).toBeNull();
+  });
+
+  it('would catch a pattern that reads the text again from every place', () => {
+    expect(growth((n) => / +x/.test(spaces(n)))).toBeGreaterThan(8);
   });
 });
 

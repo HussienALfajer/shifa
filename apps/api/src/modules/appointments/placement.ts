@@ -12,6 +12,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { timeOf } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
+import { sql } from 'drizzle-orm';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import {
@@ -85,6 +86,22 @@ async function withinCap(p: Place, shift: ResolvedShift, lock = true): Promise<v
   if (used >= limit) throw new ApiError(409, 'overbook_limit');
 }
 
+/**
+ * The bookings of a doctor's time, and of a room's, written one at a time until the end of the
+ * transaction. The exclusion constraints alone keep a time from being given twice, but writes of
+ * one time that meet inside their check wait for each other: three at once deadlocked seven times
+ * and took 5 s, a full pool answered 503 to the losers. In turn, the next one reads the row that
+ * won and is refused at once. Doctor before room, always, so two bookings never cross.
+ */
+async function takeTurn(tx: Tx, p: Place, roomId: string | null): Promise<void> {
+  const keys = [`doctor:${p.doctorId}`, ...(roomId === null ? [] : [`room:${roomId}`])];
+  for (const key of keys) {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`booking:${p.tenantId}:${key}`}, 0))`,
+    );
+  }
+}
+
 const NO_QUEUE = {
   queueDate: null,
   queueShiftStart: null,
@@ -120,15 +137,20 @@ export async function placeSlot(p: Place, start: Date, write: Write): Promise<Ap
   const roomFound = roomId !== null || !p.needsRoom;
   // No usable room at all: not even an overbook can place it.
   if (p.needsRoom && type.roomIds.length === 0) throw new ApiError(409, 'slot_taken');
+  const writeInTurn = async (into: Tx) => {
+    await takeTurn(into, p, roomId);
+    return write(into, placed(roomId, false));
+  };
   if (!p.overbook) {
     if (!roomFound) throw new ApiError(409, 'slot_taken');
-    return write(tx, placed(roomId, false));
+    return writeInTurn(tx);
   }
   // An overbook is placed normally when it can (a savepoint keeps the transaction usable).
   if (roomFound) {
     try {
       // The savepoint runs on the same connection and transaction (as inTenantContext of @shifa/db).
-      return await tx.transaction((sp) => write(sp as unknown as Tx, placed(roomId, false)));
+      // Undone with it, the turn is given back before the doctor's own lock is asked for.
+      return await tx.transaction((sp) => writeInTurn(sp as unknown as Tx));
     } catch (err) {
       if (!isDoubleBooking(err)) throw err;
     }

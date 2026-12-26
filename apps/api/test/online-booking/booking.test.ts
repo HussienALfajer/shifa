@@ -26,6 +26,7 @@ import {
   bookedFor,
   confirmBody,
   confirmOf,
+  DAMASCUS_DAY,
   DAY,
   evening,
   held,
@@ -283,7 +284,7 @@ describe('whose chart it is (criteria 20, 26, 65)', () => {
     const { id } = await booked(w, p, slot('09:30', day(1)), { person });
     const chart = await chartOf((await rowOf(id)).patientId);
     expect(chart).toMatchObject({ birthDateEstimated: true });
-    expect(chart.birthDate.slice(0, 4)).toBe(String(Number(DAY.slice(0, 4)) - 30));
+    expect(chart.birthDate.slice(0, 4)).toBe(String(Number(DAMASCUS_DAY.slice(0, 4)) - 30));
   });
 
   it('«لا يحجز عبر الإنترنت»: asked to call, with the clinic’s number, and what is booked stays', async () => {
@@ -402,8 +403,11 @@ describe('many at once', () => {
     });
     const desk = charts.map((id) => deskBooks(id, at(NEXT_DAY, '12:50')));
     const all = await Promise.all([...online, ...desk]);
-    expect(all.filter((r) => r.statusCode === 201)).toHaveLength(1);
-    for (const r of all) if (r.statusCode !== 201) expect(said(r)).toEqual([409, 'slot_taken']);
+    const answers = all.map((r) => (r.statusCode === 201 ? 'booked' : said(r).join(' ')));
+    // More at once than the pools hold: on a slow machine some wait past the limit for a connection
+    // and hear that the server is busy (OD-243). Any other answer fails, and is named.
+    const refusals = ['409 slot_taken', '503 service_unavailable'];
+    expect(answers.filter((a) => !refusals.includes(a))).toEqual(['booked']);
     const rows = await db()
       .select()
       .from(appointment)
@@ -414,9 +418,24 @@ describe('many at once', () => {
   it('twenty numbers at once are twenty numbers', async () => {
     const date = day(3);
     const patients = await Promise.all(Array.from({ length: 20 }, () => w.patient()));
-    const made = await Promise.all(patients.map((p) => booked(w, p, evening(date))));
-    expect(made.map((m) => m.queue?.number ?? 0).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 20 }, (_, i) => i + 1),
+    const answers = await Promise.all(
+      patients.map(async (p) => {
+        const hold = await holdOf(w, p.browser, evening(date));
+        return hold.statusCode >= 300
+          ? hold
+          : confirmOf(p, confirmBody(hold.json<{ id: string }>().id));
+      }),
     );
+    // A doctor's online bookings go one at a time, and these are twice what the pool holds: on a
+    // slow machine some hear that the server is busy (OD-243), and nothing of theirs is booked.
+    const busy = patients.filter((_, i) => answers[i]?.statusCode === 503);
+    const made = answers
+      .filter((r) => r.statusCode !== 503)
+      .map((r) => BookedAppointment.parse(ok(r)));
+    const numbers = made.map((m) => m.queue?.number ?? 0).sort((a, b) => a - b);
+    expect(numbers).toEqual(Array.from({ length: 20 - busy.length }, (_, i) => i + 1));
+    // They book after the others, and take the numbers that follow: none was lost or given twice.
+    for (const p of busy) numbers.push((await booked(w, p, evening(date))).queue?.number ?? 0);
+    expect(numbers).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
   });
 });

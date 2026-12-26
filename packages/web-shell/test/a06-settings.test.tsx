@@ -5,7 +5,7 @@
 // save answer; the base currency, locked after the first posting or changed with a reason; the
 // accountant's denied page, the support session, offline, the error.
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chooseOption } from './a04-book-support.tsx';
 import { goOffline } from './a04s-support.ts';
 import {
@@ -33,10 +33,14 @@ import {
   SHAHBA,
   SHAHBA_NAME,
 } from './a06-support.ts';
+import { atFixtureTime } from './a06o-support.ts';
 import { click, field, flush, type } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
-afterEach(closePage);
+afterEach(async () => {
+  await closePage();
+  vi.useRealTimers();
+});
 
 const group = (root: ParentNode, label: string) =>
   must(root.querySelector<HTMLElement>(`[role="group"][aria-label="${label}"]`), label);
@@ -236,7 +240,9 @@ describe('saving', () => {
 
   it('names a drawer left from before today by the refusal ids, on the branch day', async () => {
     // Review N5: the names come by `sessionIds`, from the branch day asked on the branch's own
-    // today (its zone, not Damascus's), which also lists a drawer left from an earlier day.
+    // today (its zone, not Damascus's), which also lists a drawer left from an earlier day. The
+    // clock stands still, so the day asked for and the day expected are one day.
+    atFixtureTime();
     const api = setupApi();
     const zone = 'Pacific/Kiritimati';
     api.answers['/api/billing/context'] = (_b, url) =>
