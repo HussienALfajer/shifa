@@ -4,7 +4,7 @@
 // (credit spent as its own row), the earlier open balance with its branch, issuing without payment
 // (commandId and expectVersion), a change on another device drawn at once, no open drawer, and who
 // may open it.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   closePage as closeDetail,
   detailApi,
@@ -170,9 +170,18 @@ describe('the drawer from «بانتظار الدفع اليوم»', () => {
     await openFromDueList(api, null);
     await click(buttonNamed(drawer(), 'إضافة خصم'));
     await type(field(drawer(), 'الخصم'), '100');
+    const shown: Element[] = [];
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      shown.push(this);
+    });
     await click(buttonNamed(drawer(), 'تطبيق'));
     await flush(50);
+    spy.mockRestore();
     const note = drawer().querySelector('[data-kind="discountTooLarge"]');
+    // On a phone the button is a screen below the note.
+    expect(shown.some((e) => note !== null && e.contains(note))).toBe(true);
     expect(note?.textContent).toContain('الخصم أكبر من المبلغ الذي يُخصم منه');
     expect(note?.textContent).toContain('يمكن تخفيض الخصم أو إزالته');
   });

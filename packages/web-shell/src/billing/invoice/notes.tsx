@@ -2,6 +2,7 @@
 // not saved, and that the appointment had its invoice already.
 import { Button, Callout } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import type { SessionView } from '../../session.ts';
 import { useBillingText } from '../text.ts';
 import type { Problem } from './use-editor.ts';
@@ -23,26 +24,33 @@ const PROBLEM_WORDS = {
 
 export function ProblemNote({ problem, onDone }: { problem: Problem; onDone: () => void }) {
   const text = useBillingText();
+  // The button pressed may be a screen below the note (a discount on a phone).
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    place.current?.scrollIntoView({ block: 'nearest' });
+  }, [problem]);
   // The discount field says these itself (gap 10).
   if (problem.kind === 'aboveLimit' || problem.kind === 'reasonRequired') return null;
   const [title, body] = PROBLEM_WORDS[problem.kind];
   const stale = problem.kind === 'stale';
   return (
-    <Callout
-      tone={stale || problem.kind === 'noRate' ? 'warning' : 'danger'}
-      {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}
-      data-kind={problem.kind}
-      title={title === null ? undefined : text(title)}
-      action={
-        stale ? (
-          <Button size="sm" variant="secondary" onClick={onDone}>
-            {text('invShowCurrent')}
-          </Button>
-        ) : undefined
-      }
-    >
-      {text(body, stale ? { by: problem.by ?? 'none' } : {})}
-    </Callout>
+    <div ref={place}>
+      <Callout
+        tone={stale || problem.kind === 'noRate' ? 'warning' : 'danger'}
+        {...(problem.kind === 'offline' ? { icon: 'wifi-slash' as const } : {})}
+        data-kind={problem.kind}
+        title={title === null ? undefined : text(title)}
+        action={
+          stale ? (
+            <Button size="sm" variant="secondary" onClick={onDone}>
+              {text('invShowCurrent')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {text(body, stale ? { by: problem.by ?? 'none' } : {})}
+      </Callout>
+    </div>
   );
 }
 
