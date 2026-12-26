@@ -2,10 +2,13 @@
 // 16, 36, spec A-05 criterion 4; audit SCH-06): under the doctor's leave (a day or some hours) or a
 // closure of the branch they are no «لم يحضر» and stay in «مواعيد تحتاج نقلاً» until the reception
 // cancels them; a booking outside the leave is still swept, and one whose leave is removed too.
+import { scheduleException } from '@shifa/db';
+import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cancel, detail, ok } from '../appointments/lifecycle-support.ts';
 import { itemsOf, movingCount, needsMoving } from '../appointments/moving-support.ts';
-import { addException, closure, leave, removeException } from '../scheduling/exception-support.ts';
+import { addException, closure, leave } from '../scheduling/exception-support.ts';
 import {
   DAY,
   type DayWorld,
@@ -75,8 +78,13 @@ describe('a time that went by under a leave', () => {
     ok(await cancel(w.world.app, w.desk.cookie, number.id, body));
     expect((await listed(away)).map((i) => i.id)).toEqual([slot.id]);
 
-    // The leave was a mistake: the doctor was there, and the patient did not come.
-    await removeException(w.world.app, w.owner, part.id, part.updatedAt);
+    // The leave was a mistake and removed: the patient is the one who did not come. In the database,
+    // for the route refuses an ended leave, and at some hours this one has ended (the test branch's
+    // zone follows the hour the tests run, a leave ends by the default zone).
+    await superuserDb(workerDatabaseName())
+      .update(scheduleException)
+      .set({ removedAt: w.clock.now() })
+      .where(eq(scheduleException.id, part.id));
     await today(w);
     expect(await statusOf(inside.id)).toBe('no_show');
     expect(await listed(partly)).toEqual([]);
