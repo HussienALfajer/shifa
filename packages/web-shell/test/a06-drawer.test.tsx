@@ -146,6 +146,9 @@ describe('open, blind before the count (OD-197)', () => {
     expect(list[3]).toContain('مصروف · قرطاسية');
     expect(list[3]).toContain('1,500.00 ل.س');
     expect(list[4]).toContain('إلى الخزنة');
+    // «الرقم»: the receipt's number, and «—» where there is no receipt.
+    const refs = rows(root).map((r) => r.querySelectorAll('td')[2]?.textContent);
+    expect(refs).toEqual(['2026-000185', '2026-000185', '2026-000177', '—', '—']);
   });
 
   it('records an expense with its currency, category and note, without a photo', async () => {

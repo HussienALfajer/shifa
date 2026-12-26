@@ -11,14 +11,6 @@ import type { SessionMovement } from './drawer-data.ts';
 import { moveAmount, moveKind } from './drawer-view.ts';
 import { PhotoLater, PhotoViewer } from './photo-dialogs.tsx';
 
-// The API's ref is a receipt or invoice number, but a sale may carry the receipt's id: a raw id
-// means nothing at the counter, so it reads «—» until the API sends the number.
-const RAW_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function shownRef(ref: string | null | undefined): string {
-  return ref === null || ref === undefined || RAW_ID.test(ref) ? '—' : ref;
-}
-
 const CELL = 'border-b border-border-default px-3 py-2 text-start align-top';
 
 function PhotoButton({
@@ -138,7 +130,7 @@ export function Moves({
                       </div>
                     </td>
                     <td className={`${CELL} tabular-nums`}>
-                      <bdi>{shownRef(m.ref)}</bdi>
+                      <bdi>{m.ref ?? '—'}</bdi>
                     </td>
                     <td className={`${CELL} tabular-nums`}>
                       <bdi>{moveAmount(text, m)}</bdi>
