@@ -8941,6 +8941,7 @@ export type QueueKey =
   | 'rejectedDependsOnFailed'
   | 'rejectedDiscountAboveLimit'
   | 'rejectedForbidden'
+  | 'rejectedMoneyTaken'
   | 'rejectedNoSession'
   | 'rejectedNotFound'
   | 'rejectedRateUnknown'

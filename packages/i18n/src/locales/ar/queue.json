@@ -380,6 +380,7 @@
   "rejectedForbidden": "لا تملك صلاحية هذا التغيير",
   "rejectedNotFound": "لم يُعثر على الموعد أو الملف",
   "rejectedCommandIdTaken": "ربما حُفظ من قبل؛ تحقّق منه في الدور",
+  "rejectedMoneyTaken": "ربما حُفظ من قبل؛ تحقّق منه في فواتير المريض",
   "rejectedDependsOnFailed": "لم يُطبَّق لأن ما سبقه لم يُطبَّق ({change})",
   "rejectedTooOld": "أقدم من أن يُطبَّق",
   "rejectedServerError": "تعذّر تطبيقه على الخادم؛ أبلغ الدعم",

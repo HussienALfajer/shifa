@@ -158,7 +158,8 @@ export function CountDialog({
             {text('countHintText')}
           </Callout>
           {failure !== null && <DrawerProblem failure={failure} />}
-          <div className="grid grid-cols-3 gap-4">
+          {/* Three in a row leave no room for the digits on a phone. */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {currencies.map((c) => (
               <NumberInput
                 key={c}
@@ -189,7 +190,7 @@ export function CountDialog({
                   }}
                 />
               )}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
                 {notesOf(shown).map((n) => (
                   <NumberInput
                     key={`${shown}:${n}`}

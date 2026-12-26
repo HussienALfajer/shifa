@@ -385,6 +385,9 @@ function rejectedWords(
   rows: readonly ReviewRow[],
   text: QueueText,
 ): string {
+  if (row.code === 'command_id_taken' && BILLING_COMMANDS.has(row.stored.command.type)) {
+    return text('rejectedMoneyTaken');
+  }
   if (row.code !== 'depends_on_failed') return text(REJECTED_WORD[row.code]);
   const ref = row.stored.command.payload.patientRef;
   const before = rows.find((r) => r.stored.commandId === ref);

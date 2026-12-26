@@ -334,7 +334,7 @@ describe('«بعد المزامنة» with billing results', () => {
       const refused = (id: string): CommandResult => ({
         ...applied(id),
         outcome: 'rejected',
-        rejected: { code: 'too_old' },
+        rejected: { code: id === refund.commandId ? 'command_id_taken' : 'too_old' },
       });
       return json(200, {
         serverTime: NOW,
@@ -355,6 +355,9 @@ describe('«بعد المزامنة» with billing results', () => {
     expect(returned).toContain(`استرداد: ${PATIENT_A}`);
     expect(returned).toContain('400.00');
     expect(returned).toContain('الجهاز 18:30');
+    // Money that may be saved already: looked for among the invoices, not in the queue.
+    expect(returned).toContain('تحقّق منه في فواتير المريض');
+    expect(returned).not.toContain('سجّله من جديد');
   });
 
   it('keeps a row until «تمّت المراجعة»', async () => {

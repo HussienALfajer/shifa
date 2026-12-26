@@ -183,6 +183,8 @@ function Body({
               <strong className="flex-1 self-center text-data">{text(CURRENCY_NAME[c])}</strong>
               <NumberInput
                 label={text('refundGiven')}
+                // Or it runs out of the dialog on a phone.
+                className="min-w-0"
                 unit={text(CURRENCY_SYMBOL[c])}
                 min={0}
                 disabled={r.locked}
