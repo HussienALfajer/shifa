@@ -20,10 +20,10 @@ export class MyAnswers {
 
   confirm(
     change: MyChange,
-    { commandId, expectedUpdatedAt }: ConfirmMyAppointment,
+    { commandId, expectedUpdatedAt, pressedAt }: ConfirmMyAppointment,
   ): Promise<MyAppointment> {
     return this.changes.change(change, commandId, expectedUpdatedAt, (of) =>
-      this.#confirm(of, commandId),
+      this.#confirm(of, commandId, pressedAt),
     );
   }
 
@@ -36,16 +36,32 @@ export class MyAnswers {
     });
   }
 
-  async #confirm({ tx, scope, row, change, now }: Target, commandId: string): Promise<Changed> {
+  async #confirm(
+    { tx, scope, row, change, now }: Target,
+    commandId: string,
+    pressedAt: string | undefined,
+  ): Promise<Changed> {
     const active = row.status === 'booked' || row.status === 'confirmed';
     if (!active || isWaiting(row) || hasPassed(row, now)) {
       throw new ApiError(409, 'not_active');
     }
-    // An «إلغاء» they wrote before this is taken back by it: nobody cancels on it (audit PUB-03).
+    // An «إلغاء» they wrote before this is taken back by it: nobody cancels on it (audit PUB-03). One
+    // they wrote after they pressed stays: the phone may have had no internet until now.
     const { tenantId } = scope;
-    const reply = { tenantId, appointmentId: row.id, outcome: 'confirmed', userId: null } as const;
-    await settleReplies(tx, { ...reply, now });
-    if (row.status === 'confirmed') return [];
+    const confirmed = row.status === 'confirmed';
+    const pressed = pressedAt === undefined ? now : new Date(pressedAt);
+    // Without its time, one of a confirmed appointment may be the first sent again: it settles nothing.
+    if (!confirmed || pressedAt !== undefined) {
+      await settleReplies(tx, {
+        tenantId,
+        appointmentId: row.id,
+        outcome: 'confirmed',
+        userId: null,
+        now,
+        until: pressed < now ? pressed : now,
+      });
+    }
+    if (confirmed) return [];
     const written = await applyChange(
       tx,
       scope,

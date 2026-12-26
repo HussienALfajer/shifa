@@ -340,6 +340,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.invalidTransition: 'invalid_transition',
   ErrorCode.notToday: 'not_today',
   ErrorCode.outsideArrivalWindow: 'outside_arrival_window',
+  ErrorCode.visitWritten: 'visit_written',
   ErrorCode.deviceMismatch: 'device_mismatch',
   ErrorCode.deviceRequired: 'device_required',
   ErrorCode.labelTaken: 'label_taken',
