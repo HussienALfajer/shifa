@@ -49,6 +49,9 @@ export interface MovingEntry {
   past: boolean;
 }
 
+/** Still to be seen by the doctor: only these need another time. */
+const TO_BE_SEEN: ReadonlySet<string> = new Set(['booked', 'confirmed', 'waiting']);
+
 @Injectable()
 export class MovingService implements BookingsPort {
   constructor(@Inject(CLOCK) private readonly clock: Clock) {}
@@ -128,7 +131,10 @@ export class MovingService implements BookingsPort {
   /** Every future booking of the scope that needs moving, nearest first, with its cause. */
   async entries(tx: Tx, scope: MovingScope): Promise<MovingEntry[]> {
     // A-11a-04: a request is answered, not moved: declining it tells the patient to choose again.
-    const rows = (await this.#future(tx, scope)).filter((r) => !isWaiting(r));
+    // On a running day nobody is left to move among who is in the room, was seen or did not come.
+    const rows = (await this.#future(tx, scope)).filter(
+      (r) => !isWaiting(r) && TO_BE_SEEN.has(r.status),
+    );
     if (rows.length === 0) return [];
     const zones = await this.#zones(tx, rows, scope);
     const rooms = await roomStates(

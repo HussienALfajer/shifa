@@ -477,6 +477,8 @@
   "toAppointments": "إلى مواعيدي",
   "bookFailedTitle": "لم يُثبَّت الموعد",
   "bookFailedText": "المشكلة عندنا. الوقت ما زال محجوزًا لك، ولن يُحجز مرتين إن أعدت المحاولة.",
+  "bookUnknownTitle": "لم يصل الرد",
+  "bookUnknownText": "لا نعرف إن ثُبّت الموعد. أعد المحاولة: لن يُحجز مرتين.",
   "takenTitle": "حُجز {time} قبلك بلحظات",
   "takenNumberTitle": "أُخذ هذا الرقم قبلك بلحظات",
   "takenText": "اختر وقتًا آخر.",

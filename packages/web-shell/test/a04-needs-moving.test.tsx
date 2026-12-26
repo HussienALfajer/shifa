@@ -43,6 +43,8 @@ describe('the list (reception)', () => {
     expect(text).toContain('إجازة الطبيب · أُضيف 30/11');
     expect(text).toContain(`أُرشفت الغرفة: ${ROOM_1.name} · أُضيف 30/11`);
     expect(text).toContain('لا وقت قريب: نقل');
+    // Nobody waits: nothing is said of it.
+    expect(text).not.toContain('سُجّل حضوره');
     expect(text).toMatch(/نقل إلى الخميس 03\/12 · 10:00/);
     expect(listReads(api)[0]).toBe(`${LIST}?branchId=${BRANCH}`);
   });
@@ -114,6 +116,26 @@ describe('the list (reception)', () => {
     await click(buttonIn(root, `إبلاغ ${PATIENT.displayName} عبر واتساب`));
     expect(open.mock.calls[0]?.[2]).toBe('noopener,noreferrer');
     await click(buttonIn(root, `إلغاء موعد ${PATIENT.displayName}`));
+    await flush(120);
+    expect(api.calls).toContain(`GET /api/appointments/${item.id}`);
+  });
+
+  // The lifecycle refuses a move or a cancel of somebody who checked in (409 conflict).
+  it('a patient waiting now says so and leads to the detail, with no move or cancel', async () => {
+    const api = movingApi();
+    const item = movingItem(1, { status: 'waiting' });
+    api.answers[LIST] = () => json(200, needsMoving({ items: [item] }));
+    api.answers[`/api/appointments/${item.id}`] = () =>
+      json(200, detail(item, { allowed: { ...ALLOW_NONE, noShow: true } }));
+    const root = await openPage(api, PAGE);
+    expect(textOf(root)).toContain('في الانتظار');
+    expect(textOf(root)).toContain('سُجّل حضوره، فلا يُنقل موعده ولا يُلغى');
+    expect(textOf(root)).toContain('إجازة الطبيب · أُضيف 30/11');
+    const labels = [...root.querySelectorAll('main button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent.trim(),
+    );
+    expect(labels.filter((l) => /^(نقل|إلغاء|لا وقت قريب)/.test(l))).toEqual([]);
+    await click(buttonIn(root, 'تفاصيل الموعد'));
     await flush(120);
     expect(api.calls).toContain(`GET /api/appointments/${item.id}`);
   });

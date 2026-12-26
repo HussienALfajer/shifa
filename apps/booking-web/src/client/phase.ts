@@ -1,7 +1,11 @@
 'use client';
 // How a held time stands on the clock (slice A-11a-05): held, its last minute, over.
+import type { Hold } from '@shifa/contracts';
 import { useEffect, useState } from 'react';
 import { deviceTime } from './call.ts';
+
+export const isLive = (hold: Hold | null): hold is Hold =>
+  hold?.state === 'held' && deviceTime(hold.until) > Date.now();
 
 export type Phase = 'held' | 'soon' | 'ended';
 

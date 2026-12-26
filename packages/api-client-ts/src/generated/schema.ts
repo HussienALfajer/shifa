@@ -10942,9 +10942,11 @@ export interface components {
             next: string | null;
         };
         CommissionDoctor: {
+            approvedThrough: components["schemas"]["StatementMonth"] | null;
             branchNames: string[];
             collectedSinceJoin: components["schemas"]["Money"][];
             current: components["schemas"]["CommissionRule"] | null;
+            earliestFrom: string;
             history: components["schemas"]["CommissionRule"][];
             joinedAt: string;
             /** Format: uuid */

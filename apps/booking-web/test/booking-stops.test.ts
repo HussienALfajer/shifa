@@ -149,6 +149,30 @@ describe('a lost line', () => {
     expect(world.appointments).toHaveLength(1);
   });
 
+  it.each([
+    ['cancelled', 'reload'],
+    ['declined', 'press'],
+  ] as const)('announces no booking that is %s by now (%s)', async (state, way) => {
+    const { page, world } = await site.visit(CHOSEN, { world: known });
+    await toReview(page);
+    world.lose.add('POST /patient/bookings');
+    await press(page, 'أكّد الحجز');
+    await reads(page, 'لم يصل الرد.');
+    world.appointments = world.appointments.map((a) => ({ ...a, state }));
+    if (way === 'reload') await page.reload();
+    else await press(page, 'أعد المحاولة');
+    await reads(page, 'انتهى وقت الحجز', 'بياناتك محفوظة.');
+    expect(await words(page)).not.toContain('تم الحجز');
+    // The next one is a booking of its own.
+    await press(page, 'كل الأوقات');
+    await press(page, '09:15');
+    await press(page, 'متابعة');
+    await reads(page, 'راجع ثم أكّد', '09:15');
+    await press(page, 'أكّد الحجز');
+    await reads(page, 'تم الحجز');
+    expect(world.appointments.map((a) => a.state)).toEqual([state, 'confirmed']);
+  });
+
   it('keeps what was typed while there is no internet', async () => {
     const { page, context } = await site.visit(CHOSEN, { world: known });
     await toReview(page);

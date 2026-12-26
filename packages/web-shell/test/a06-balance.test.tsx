@@ -17,6 +17,7 @@ import {
   movementsCard,
   NEW_INVOICE,
   OLD_INVOICE,
+  paidInvoice,
 } from './a06-account-support.ts';
 import { bodiesOf, buttonNamed, closePage, hasButton, must, openPage } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
@@ -150,6 +151,37 @@ describe('«الحركات» (improvement 15)', () => {
     expect(rows).toHaveLength(3);
     expect(rows[0]?.textContent).toContain('فاتورة');
     expect(rows[1]?.textContent).toContain('إيصال');
+  });
+
+  it('opens an invoice from its number, paid or not (walk 2026-12-26)', async () => {
+    const api = chartApi('receptionist');
+    const paid = `/api/billing/invoices/${must(movements().items[0]).ref}`;
+    api.answers[paid] = () => json(200, paidInvoice());
+    await openChart(api);
+    const [newest, receipt] = movementsCard().querySelectorAll<HTMLElement>('tbody tr');
+    // A receipt is no invoice: its number stays text.
+    expect(must(receipt).querySelector('button')).toBeNull();
+    const open = must(must(newest).querySelector<HTMLElement>('button'));
+    expect(open.textContent).toBe('2026-000190');
+    expect(open.getAttribute('aria-label')).toBe('فتح الفاتورة 2026-000190');
+    // In one line, its text on the edge of the receipts' numbers (critic 2026-12-26).
+    expect(must(open.closest('td')).className).toContain('whitespace-nowrap');
+    expect(open.className).toContain('-ms-3');
+    await click(open);
+    await flush(150);
+    expect(api.requested).toContain(paid);
+    const drawer = must(document.querySelector('[data-testid="invoice-drawer"]'));
+    expect(drawer.textContent).toContain('2026-000185');
+  });
+
+  it('leaves the numbers as text for a doctor, who only reads', async () => {
+    const api = chartApi('receptionist');
+    if (api.session) {
+      api.session = { ...api.session, permissions: ['patients.view', 'billing.view'] };
+    }
+    await openChart(api);
+    expect(movementsCard().textContent).toContain('2026-000190');
+    expect(movementsCard().querySelector('tbody button')).toBeNull();
   });
 
   it('reads the next page with the cursor it was given', async () => {

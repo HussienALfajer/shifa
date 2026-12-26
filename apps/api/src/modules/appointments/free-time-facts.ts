@@ -17,6 +17,7 @@ import {
   roomBusy,
 } from './appointment-store.ts';
 import { type SlotStart, slotStarts } from './free-time.ts';
+import { keptQueues } from './queue-shifts.ts';
 
 /** What one computation needs besides the dates. */
 export interface FreeTimeContext {
@@ -78,6 +79,17 @@ export async function freeTimeFacts(
     free: s.free && (!needsRoom || s.freeRoomIds.length > 0),
   }));
   const counters = await lastNumbers(tx, doctorId, branchId, dates);
+  // Hours that go on in a queue somebody is in go on with its numbers (audit C-1).
+  const queues = shifts.filter((s) => s.mode === 'queue');
+  const kept = await keptQueues(
+    tx,
+    { memberId: doctorId, branchId },
+    zone,
+    queues.map((s) => ({ ...s, shiftStart: s.startMinute })),
+  );
+  for (const [key, queue] of kept) {
+    counters.set(key, counters.get(occurrenceKey(queue.queueDate, queue.shiftStart)) ?? 0);
+  }
   const places = await activeByOccurrence(tx, doctorId, branchId, dates);
   return { shifts, slots, counters, places };
 }

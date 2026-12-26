@@ -17,13 +17,12 @@ import { bookHref, isInApp } from '../lib/links.ts';
 import { beginning } from './beginning.ts';
 import { type Answer, call, deviceTime, newId, type Refusal } from './call.ts';
 import { clearDraft, type Draft, isSamePick, type Pick, type Step, saveDraft } from './draft.ts';
-import { usePhase } from './phase.ts';
+import { isLive, usePhase } from './phase.ts';
 import { type Stop, stopOf, type Trouble, troubleOf } from './refusals.ts';
 import type { Shop } from './shop.ts';
+import { stands } from './standing.ts';
 import { blankWho, savedOf, whomOf } from './who.ts';
 
-const isLive = (hold: Hold | null): hold is Hold =>
-  hold?.state === 'held' && deviceTime(hold.until) > Date.now();
 const isOpen = (proof: PhoneProof | null): boolean =>
   proof !== null && deviceTime(proof.expiresAt) > Date.now();
 
@@ -92,6 +91,11 @@ export function useBooking(shop: Shop) {
   const lookUp = async (id: string): Promise<Outcome> => {
     const answer = await call<MyAppointmentDetail>('GET', `/patient/appointments/${id}`);
     if (answer.kind === 'ok') {
+      if (!stands(answer.data)) {
+        // It was made and ended since; the next one is another booking.
+        update({ sent: false, id: newId() });
+        return 'not';
+      }
       finish({ ...answer.data, optIn: null, appLink: null });
       return 'booked';
     }
@@ -273,7 +277,13 @@ export function useBooking(shop: Shop) {
         privacyVersion: s?.currentVersion ?? version,
       });
       if (answer.kind === 'ok') {
-        finish(answer.data);
+        if (stands(answer.data)) {
+          finish(answer.data);
+          return;
+        }
+        // The first try's booking, ended since: its time is not held any more.
+        update({ sent: false, id: newId() });
+        await lose({ kind: 'ended', nearest: [] });
         return;
       }
       if (answer.kind === 'lost') {

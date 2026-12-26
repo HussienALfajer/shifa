@@ -299,7 +299,13 @@ export function JobCard({
         ))}
       {job.state === 'failed' && <p className="m-0 text-data leading-body">{text('failText')}</p>}
       {job.state === 'ready' && (
-        <PartList owner={owner} job={job} online={online} onChange={() => onDone()} />
+        <PartList
+          owner={owner}
+          job={job}
+          online={online}
+          exportOnly={exportOnly}
+          onChange={() => onDone()}
+        />
       )}
       <div className="flex flex-wrap gap-2">
         <End job={job} online={online} onDone={() => onDone()} />

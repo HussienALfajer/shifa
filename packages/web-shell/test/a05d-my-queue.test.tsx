@@ -10,6 +10,7 @@ import { OTHER_BRANCH } from './a04-support.ts';
 import { goOffline } from './a04s-support.ts';
 import {
   at,
+  type Card,
   call,
   FIRST,
   FIRST_NAME,
@@ -34,6 +35,7 @@ import {
   noDialog,
   one,
   openPage,
+  queriesOf,
   toasts,
 } from './a05d-support.ts';
 import { click, flush } from './render.tsx';
@@ -158,6 +160,43 @@ describe('«التالي»', () => {
     expect(bodiesOf(api, `/queue/${Q_SAMER}/next`)).toHaveLength(1);
   });
 
+  // Audit C-2: the answer is about the patients the question named, never about who came since.
+  const askedOf = async (since: Card) => {
+    const api = a05dApi('doctor');
+    const asked = samerCard({ inRoom: { ...IN_ROOM, inRoomSince: JUST_NOW } });
+    api.answers['/api/queue/mine'] = () => json(200, mine({ card: asked }));
+    api.answers[NEXT] = () => json(200, { card: called, call: call(13), done: IN_ROOM });
+    await openPage(api, MINE_PAGE);
+    await click(buttonNamed(document, 'التالي: 13'));
+    await flush(60);
+    api.answers['/api/queue/mine'] = () => json(200, mine({ card: since }));
+    await queriesOf().invalidateQueries({ queryKey: ['clinic'] });
+    await flush(60);
+    await click(buttonNamed(dialog(), 'التالي: 13'));
+    await flush(80);
+    return bodiesOf(api, `/queue/${Q_SAMER}/next`);
+  };
+
+  it('ends nobody else’s visit when reception called while the question was open', async () => {
+    expect(await askedOf(called)).toHaveLength(0);
+    expect(noDialog()).toBe(true);
+    expect(toasts()).toContain('تغيّر الدور قبل لحظة؛ هذا هو الترتيب الآن');
+    expect(one('[data-slot="my-queue-number"]').textContent).toBe('13');
+  });
+
+  it('calls nobody but the number it named', async () => {
+    const inRoom = { ...IN_ROOM, inRoomSince: JUST_NOW };
+    expect(await askedOf(samerCard({ version: 8, inRoom, waiting: [SECOND, FIRST] }))).toHaveLength(
+      0,
+    );
+  });
+
+  it('goes on with the version held now when only the rest of the card changed', async () => {
+    const inRoom = { ...IN_ROOM, inRoomSince: JUST_NOW };
+    const sent = await askedOf(samerCard({ version: 8, inRoom, waiting: [FIRST] }));
+    expect(sent).toMatchObject([{ expectVersion: 8 }]);
+  });
+
   it('names reception when both pressed at once (G5)', async () => {
     const api = a05dApi('doctor');
     api.answers[NEXT] = () => errorAnswer(409, 'already_called', { card: called, call: call(13) });
@@ -255,6 +294,30 @@ describe('no shift, ended, offline, error', () => {
     expect(page().textContent).toContain('17:00–21:00');
     expect(page().textContent).toContain('14');
     expect(hasButton(document, 'التالي')).toBe(false);
+  });
+
+  // Walk of 2026-12-26: «اليوم 00:00–00:00» for a shift the other pages write «00:00–24:00».
+  it('a shift that ends at midnight ends at 24:00, running or next', async () => {
+    const api = a05dApi('doctor');
+    const day = samerCard().occurrence;
+    api.answers['/api/queue/mine'] = () =>
+      json(
+        200,
+        mine({ card: samerCard({ occurrence: { ...day, start: at('00:00'), end: at('24:00') } }) }),
+      );
+    await openPage(api, MINE_PAGE);
+    expect(page().textContent).toContain('00:00–24:00');
+    await closePage();
+    api.answers['/api/queue/mine'] = () =>
+      json(
+        200,
+        mine({
+          card: null,
+          nextOccurrence: { start: at('17:00'), end: at('24:00'), mode: 'queue', bookedCount: 3 },
+        }),
+      );
+    await openPage(api, MINE_PAGE);
+    expect(page().textContent).toContain('17:00–24:00');
   });
 
   it('no shift today at all', async () => {

@@ -3,6 +3,7 @@
 // move; typing an Arabic letter finds a doctor by the given name (the «د.» title is not matched);
 // Enter chooses and focus returns to the field; Escape keeps the value; invalid and disabled say
 // so; axe is clean. Digits do not apply (n/a).
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { DOCTORS } from '../../test/fixtures.ts';
@@ -137,6 +138,30 @@ describe.each(DIRS)('Select gate in %s', (dir) => {
     expect(option.textContent).toContain('في إجازة');
     await userEvent.click(option, { force: true });
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('a value that left the list shows the placeholder, never its folded text', async () => {
+    function Host() {
+      const [items, setItems] = useState<SelectItem[]>([{ value: 'r', label: 'غرفة تلقائيًا' }]);
+      return (
+        <div className="w-64">
+          <Select label="الغرفة" items={items} value="r" placeholder="اختر الغرفة" />
+          <button
+            type="button"
+            onClick={() => {
+              setItems([]);
+            }}
+          >
+            أفرغ
+          </button>
+        </div>
+      );
+    }
+    const screen = await renderDir(<Host />, { dir });
+    const field = screen.getByRole('combobox', { name: 'الغرفة' }).element();
+    expect(field.textContent).toContain('غرفة تلقائيًا');
+    await userEvent.click(screen.getByRole('button', { name: 'أفرغ' }));
+    await poll(() => field.textContent, 'the trigger').toBe('اختر الغرفة');
   });
 
   it('invalid: the field is marked and its message is read with it', async () => {

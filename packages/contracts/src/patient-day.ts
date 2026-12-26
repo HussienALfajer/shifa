@@ -79,7 +79,7 @@ export const patientAppointmentConfirm = defineContract({
   path: '/patient/appointments/:id/confirm',
   summary: '«تأكيد»: the patient comes; a time they have not seen is never confirmed',
   request: { params: MyAppointmentParams, body: ConfirmMyAppointment },
-  // 409 `not_active`, `stale`.
+  // 409 `not_active`, `stale`, `call_clinic` while the clinic is suspended.
   responses: { 200: MyAppointment, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 
@@ -89,7 +89,7 @@ export const patientMoveWithdraw = defineContract({
   path: '/patient/appointments/:id/move',
   summary: 'Withdraw a move that waits for the clinic; the appointment keeps its time',
   request: { params: MyAppointmentParams },
-  // 409 `request_handled`: answered, or none waits.
+  // 409 `request_handled`: answered, or none waits; `call_clinic` while the clinic is suspended.
   responses: { 200: MyAppointment, 404: ErrorEnvelope, 409: ErrorEnvelope },
 });
 

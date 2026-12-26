@@ -10,7 +10,7 @@ import { cancelDirectly, memberWith } from '../appointments/support.ts';
 import { archive, registered } from '../patients/support.ts';
 import { DAY, type DayWorld, dayWorld, type Member } from '../queue/support.ts';
 import { put } from '../scheduling/support.ts';
-import { addOf, typed } from './diagnoses-support.ts';
+import { addOf, endedIn, typed } from './diagnoses-support.ts';
 import { okBody } from './drugs-support.ts';
 import { bookOf, followUpBody } from './extras-support.ts';
 import { type Body, refused, visitFor } from './prescriptions-support.ts';
@@ -108,6 +108,14 @@ describe('the draft (criterion 22)', () => {
     expect(drafted(await draftRaw(w, doctor.cookie, visitId)).followUp).toBe(
       `بعد يومين، يوم ${d}/${m}/${y}`,
     );
+  });
+
+  it('leaves out a diagnosis that ended in the visit (audit C-3; OD-320)', async () => {
+    const { visitId } = await visitFor(w, doctor);
+    okBody(await addOf(w, doctor.cookie, visitId, typed('التهاب بلعوم')));
+    await endedIn(w, doctor.cookie, visitId, 'فقر دم');
+    await signedNow(w, doctor.cookie, visitId);
+    expect(drafted(await draftRaw(w, doctor.cookie, visitId)).found).toBe('التهاب بلعوم');
   });
 
   it('is empty where the visit says nothing, and only of one’s own signed visit', async () => {

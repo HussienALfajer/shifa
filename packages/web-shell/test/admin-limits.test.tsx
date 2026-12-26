@@ -67,6 +67,9 @@ describe('Admin web: «الاشتراك والحدود»', () => {
     expect(fields?.textContent).toContain('لم يعد يُحتسب');
     expect(fields?.textContent).toContain('—');
     expect(fields?.querySelector('.line-through')).not.toBeNull();
+    // Words only: no key of the catalogue, no name of a slice (walk 2026-12-26).
+    expect(text()).not.toMatch(/limits\.|features?\.|A-\d\d/);
+    expect(text()).toContain('والحقول المخصّصة');
   });
 
   it('a failed load offers «إعادة المحاولة» and loads again', async () => {

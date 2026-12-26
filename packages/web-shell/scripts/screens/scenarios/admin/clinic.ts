@@ -1,12 +1,11 @@
 // A clinic on admin web (/clinics/:id, A-01-10 checkpoint 3): the page and its subscription card
-// (src/admin/clinic-page.tsx), the owner card and its support actions (owner-card.tsx), the
-// pending owner's phone fixed (phone-dialog.tsx) and the owner's link shown once (link-shown.tsx).
+// (src/admin/clinic-page.tsx), the owner card and its support actions (owner-card.tsx), and the
+// pending owner's phone fixed (phone-dialog.tsx).
 import type { Answer, Scenario, Sheet, Step } from '../../scenario.ts';
 import { fail } from '../../server.ts';
 import { local } from '../../world.ts';
 import {
   ACTIVE_CLINIC,
-  ACTIVE_OWNER,
   addSecondOwner,
   EXPIRED_CLINIC,
   FREE_OWNER,
@@ -39,12 +38,13 @@ const ownerBecame =
   };
 const suspend: Step = { check: 'موقوفة' };
 const save: Step = { press: 'save' };
+const stop: Step = { press: 'clinicSuspendTitle', within: '[role="alertdialog"]' };
 
 export const clinicSheet: Sheet = {
   id: 'Clinic',
   title: 'صفحة العيادة',
   route: '/clinics/:id',
-  note: 'A clinic’s page: its name, type, creation date and status badge; the status and subscription card («حفظ» waits for a change, a warning when choosing «موقوفة», saving, saved, a server error that names the status still in force, a lost answer); loading, a failed read and an address with no clinic.',
+  note: 'A clinic’s page: its name, type, creation date and status badge; the status and subscription card («حفظ» waits for a change, a warning when choosing «موقوفة» and a question by the clinic’s name before it, saving, saved, a server error that names the status still in force, a lost answer); loading, a failed read and an address with no clinic.',
   code: ['admin/clinic-page.tsx', 'admin/data.ts', 'account/load-failed.tsx'],
   scenarios: [
     page(ACTIVE_CLINIC, { id: 'Active', title: 'عيادة فعّالة' }),
@@ -64,27 +64,34 @@ export const clinicSheet: Sheet = {
     page(UNKNOWN_CLINIC, { id: 'NotFound', title: 'لا عيادة بهذا العنوان' }),
     page(ACTIVE_CLINIC, { id: 'SuspendAsk', title: 'اختيار «موقوفة»: تحذير', steps: [suspend] }),
     page(ACTIVE_CLINIC, {
+      id: 'SuspendConfirm',
+      title: 'إيقاف العيادة: سؤال باسمها',
+      overlay: true,
+      steps: [suspend, save],
+    }),
+    page(ACTIVE_CLINIC, {
       id: 'Saving',
       title: 'جارٍ الحفظ',
+      overlay: true,
       answers: { [PATCH]: 'hold' },
-      steps: [suspend, save],
+      steps: [suspend, save, stop],
     }),
     page(ACTIVE_CLINIC, {
       id: 'Saved',
       title: 'حُفظت التغييرات',
-      steps: [suspend, save, { until: 'clinicSaved' }],
+      steps: [suspend, save, stop, { until: 'clinicSaved' }],
     }),
     page(ACTIVE_CLINIC, {
       id: 'SaveServerError',
       title: 'لم تُحفظ: خطأ في الخادم',
       answers: { [PATCH]: [fail(500, 'internal_error')] },
-      steps: [suspend, save, { until: 'clinicNotSavedTitle' }],
+      steps: [suspend, save, stop, { until: 'clinicNotSavedTitle' }],
     }),
     page(ACTIVE_CLINIC, {
       id: 'SaveOffline',
       title: 'لم يصل الرد: لا نعرف إن حُفظت',
       answers: { [PATCH]: ['offline'] },
-      steps: [suspend, save, { until: 'clinicNotSavedTitle' }],
+      steps: [suspend, save, stop, { until: 'clinicNotSavedTitle' }],
     }),
   ],
 };
@@ -97,6 +104,13 @@ const confirm = (
 ): Step => ({ press: key, within: '[role="alertdialog"]' });
 /** Nothing is sent without a reason. */
 const reason: Step = { check: 'فقد هاتفه أو كلمة مروره', within: '[role="alertdialog"]' };
+/** Up to the new link, shown once (link-shown.ts). */
+export const newLink: Step[] = [
+  ask('ownerNewLink'),
+  reason,
+  confirm('ownerNewLinkAction'),
+  { until: 'linkNewTitle' },
+];
 const SETUP_LINK = 'POST /platform/clinics/:id/owner/setup-link';
 const RESET = 'POST /platform/clinics/:id/owner/reset-mfa';
 const END = 'POST /platform/clinics/:id/owner/end-sessions';
@@ -332,80 +346,5 @@ export const phoneDialogSheet: Sheet = {
       path: at(PENDING_CLINIC),
       steps: [fix, typed(FREE), send, { until: 'linkNewTitle' }],
     },
-  ],
-};
-
-const newLink: Step[] = [
-  ask('ownerNewLink'),
-  reason,
-  confirm('ownerNewLinkAction'),
-  { until: 'linkNewTitle' },
-];
-const linkState = (s: Omit<Scenario, 'path'>): Scenario => ({ path: at(EXPIRED_CLINIC), ...s });
-
-export const linkShownSheet: Sheet = {
-  id: 'LinkShown',
-  title: 'رابط المالك مرة واحدة',
-  route: '/clinics/:id',
-  note: 'The owner’s link, shown once: the copy field with copy and WhatsApp and the expiry, the QR code for an owner who is present; a setup link or an invitation (a phone with an account); copied (or refused by the browser); the question before leaving it uncopied, stayed or left.',
-  code: ['admin/link-shown.tsx'],
-  scenarios: [
-    linkState({ id: 'Setup', title: 'رابط إعداد', steps: newLink }),
-    {
-      id: 'Invitation',
-      title: 'رابط دعوة (للرقم حساب)',
-      path: at(PENDING_CLINIC),
-      steps: [
-        { press: 'ownerFixPhone' },
-        { fill: 'ownerFixPhoneField', value: local(ACTIVE_OWNER.phone) },
-        { press: 'ownerFixPhoneAction' },
-        { until: 'linkInvitation' },
-      ],
-    },
-    linkState({
-      id: 'Copied',
-      title: 'نُسخ الرابط',
-      clipboard: 'copied',
-      steps: [...newLink, { press: 'linkCopy' }, { until: 'linkCopied' }],
-    }),
-    linkState({
-      id: 'CopyRefused',
-      title: 'المتصفح رفض النسخ: انسخه بنفسك',
-      clipboard: 'refused',
-      steps: [...newLink, { press: 'linkCopy' }, { until: 'linkRefused' }],
-    }),
-    linkState({
-      id: 'LeaveAfterCopy',
-      title: 'المغادرة بعد النسخ: دون سؤال',
-      clipboard: 'copied',
-      steps: [
-        ...newLink,
-        { press: 'linkCopy' },
-        { until: 'linkCopied' },
-        { press: 'navClinics' },
-        { until: 'clinicsText' },
-      ],
-    }),
-    linkState({
-      id: 'LeaveAsk',
-      title: 'المغادرة قبل النسخ: سؤال',
-      overlay: true,
-      steps: [...newLink, { press: 'navClinics' }, { until: 'linkLeaveTitle' }],
-    }),
-    linkState({
-      id: 'Stayed',
-      title: 'البقاء: الرابط ما زال ظاهرًا',
-      steps: [...newLink, { press: 'navClinics' }, { press: 'linkLeaveStay' }, { wait: 600 }],
-    }),
-    linkState({
-      id: 'Left',
-      title: 'المغادرة دون نسخ: العيادات',
-      steps: [
-        ...newLink,
-        { press: 'navClinics' },
-        { press: 'linkLeaveGo' },
-        { until: 'clinicsText' },
-      ],
-    }),
   ],
 };

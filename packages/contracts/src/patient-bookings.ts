@@ -261,7 +261,7 @@ export const patientAppointmentCancel = defineContract({
   path: '/patient/appointments/:id/cancel',
   summary: 'Cancel until the deadline; a number until its check-in; a request while it waits',
   request: { params: MyAppointmentParams, body: CancelMyAppointmentRequest },
-  // 409 `too_late`, `already_called`, `stale`.
+  // 409 `too_late`, `already_called`, `stale`, `call_clinic` while the clinic is suspended.
   responses: { 200: MyAppointment, ...refused },
 });
 

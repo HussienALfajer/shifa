@@ -34,7 +34,7 @@ import { confirmMoments, useMoments } from '../heard.ts';
 import { useQueueText } from '../text.ts';
 import { useBoardAnswers } from '../use-answers.ts';
 import { useBoard } from '../use-board.ts';
-import { hoursOf, toldOf } from '../view.ts';
+import { endClock, hoursOf, toldOf } from '../view.ts';
 import { useCallNext } from './call-next.tsx';
 import { type MineRead, mineKey, mineStore, useQueueMine } from './mine-data.ts';
 import { CallHeard } from './mine-heard.tsx';
@@ -216,7 +216,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
             next
               ? text('noShiftNext', {
                   start: wallClock(next.start, zone),
-                  end: wallClock(next.end, zone),
+                  end: endClock(next.end, zone),
                   count: next.bookedCount,
                 })
               : text('noShiftTodayBody')
@@ -228,7 +228,7 @@ function MyQueueBody({ tenantId, branchId }: { tenantId: string; branchId: strin
     );
   }
 
-  const shift = `${wallClock(card.occurrence.start, zone)}–${wallClock(card.occurrence.end, zone)}`;
+  const shift = hoursOf(card, zone);
   const sub = card.room
     ? text('sub', { shift, room: card.room.name, now: wallClock(now, zone) })
     : text('subNoRoom', { shift, now: wallClock(now, zone) });

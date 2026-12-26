@@ -27,6 +27,7 @@ import { readBilling } from './billing-store.ts';
 import { dropOtherStores } from './lifetime.ts';
 import { type LocalBilling, localBilling } from './local-billing.ts';
 import { type LocalDay, localDay } from './local-day.ts';
+import { judgeRates } from './newer-rate.ts';
 import { type Queueing, retryDelay, upload } from './outbox.ts';
 import { pull } from './pull.ts';
 import {
@@ -286,6 +287,8 @@ function Enabled({
       const pulled = live.current.losses !== losses || browserOffline() ? 'noAnswer' : answered;
       if (pulled === 'noAnswer') goOffline();
       else goOnline();
+      const fresh = answered === 'snapshot' || answered === 'changes';
+      if (fresh && (await judgeRates(db))) setResultsVersion((v) => v + 1);
       await refresh();
       const left = live.current.pending;
       // Lost while the store was read: `goOffline()` set `offline`, which the answer before the

@@ -225,6 +225,8 @@ function doctor(n: number, extra: Partial<CommissionDoctor>): CommissionDoctor {
     joinedAt: '2026-01-10',
     current: null,
     history: [],
+    approvedThrough: null,
+    earliestFrom: extra.joinedAt ?? '2026-01-10',
     collectedSinceJoin: [],
     ...extra,
   };

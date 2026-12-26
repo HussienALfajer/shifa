@@ -84,7 +84,7 @@ describe('Admin web: a clinic', () => {
     expect(button(owner() ?? document.body, 'رابط إعداد جديد')).toBeTruthy();
   });
 
-  it('«حفظ» waits for a change; suspended warns; the change is sent', async () => {
+  it('«حفظ» waits for a change; suspended warns, then asks by name; the change is sent', async () => {
     const fake = adminApi();
     const r = await open(fake, ACTIVE.id);
     expect(button(r.container, 'حفظ').disabled).toBe(true);
@@ -92,11 +92,27 @@ describe('Admin web: a clinic', () => {
     expect(text()).toContain('لن يصل فريق العيادة إلى بياناتها');
     expect(button(r.container, 'حفظ').disabled).toBe(false);
     await click(button(r.container, 'حفظ'));
+    // Walk of 2026-12-26: the clinic closed at once. It is asked first, by name.
+    expect(alert().textContent).toContain(ACTIVE.name);
+    expect(alert().textContent).toContain('الحجز عبر الإنترنت');
+    expect(fake.bodies[base(ACTIVE.id)]).toBeUndefined();
+    await click(button(alert(), 'إيقاف العيادة'));
     await flush(30);
     expect(fake.bodies[base(ACTIVE.id)]).toEqual([
       { status: 'suspended', subscriptionEnd: ACTIVE.subscriptionEnd },
     ]);
     expect(text()).toContain('حُفظت التغييرات');
+  });
+
+  it('«رجوع» leaves the clinic running and the choice as it was', async () => {
+    const fake = adminApi();
+    const r = await open(fake, ACTIVE.id);
+    await pick(r.container, 'موقوفة');
+    await click(button(r.container, 'حفظ'));
+    await click(button(alert(), 'رجوع'));
+    await flush(30);
+    expect(fake.bodies[base(ACTIVE.id)]).toBeUndefined();
+    expect(button(r.container, 'حفظ').disabled).toBe(false);
   });
 
   it('no connection on save names what is still in force', async () => {

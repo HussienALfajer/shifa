@@ -16,7 +16,7 @@ import { useBillingContext, useMySession } from '../data.ts';
 import { useDeviceBilling } from '../device.ts';
 import { timeIn } from '../format.ts';
 import { BillingFrame, type BillingPlace } from '../frame.tsx';
-import { amountText } from '../invoice/view.ts';
+import { amountText, roundingOf } from '../invoice/view.ts';
 import { useBillingPrint, type ZWidth } from '../print/use-print.tsx';
 import { SESSION_STATE, useBillingText } from '../text.ts';
 import { CurrencyCards, LateNote } from './cards.tsx';
@@ -292,11 +292,9 @@ function DrawerBody({ place }: { place: BillingPlace }) {
               {counted(session) && session.nonCash
                 ? text('drawerNonCash', {
                     amount: amountText(text, session.nonCash),
-                    rounding: amountText(text, session.roundingTotal),
+                    ...roundingOf(text, session.roundingTotal),
                   })
-                : text('drawerBlindNote', {
-                    rounding: amountText(text, session.roundingTotal),
-                  })}
+                : text('drawerBlindNote', roundingOf(text, session.roundingTotal))}
             </p>
           </section>
           <Moves

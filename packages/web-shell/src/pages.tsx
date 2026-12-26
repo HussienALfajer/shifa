@@ -169,12 +169,11 @@ function SignOutButton() {
   );
 }
 
-/** Who is signed in and what the session still needs. The idle warning is the root's dialog. */
+/** What the session still needs, and the way out. The idle warning is the root's dialog. */
 function SessionSummary({ session }: { session: SessionView }) {
   const text = useText();
   return (
     <div data-testid="signed-in" className="flex flex-col gap-2">
-      <p>{text('signedInAs', { userId: session.userId })}</p>
       <p data-testid="mfa-state" data-mfa={session.mfa} data-required={String(session.mfaRequired)}>
         {text(MFA_TEXT[session.mfa])}
         {session.mfaRequired && session.mfa !== 'verified' ? ` ${text('mfaRequiredNote')}` : ''}

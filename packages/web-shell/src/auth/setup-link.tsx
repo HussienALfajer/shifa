@@ -15,7 +15,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { errorFacts } from '../client.ts';
 import { useShell } from '../providers.tsx';
-import { sessionQueryKey } from '../session.ts';
+import { dropLeftBehind, sessionQueryKey } from '../session.ts';
 import { useText } from '../text.ts';
 import { AuthLayout } from './auth-layout.tsx';
 import { clockTime, dayDate, fromNow } from './dates.ts';
@@ -226,7 +226,10 @@ function SetPassword({
           personName: view.personName,
           clinicName: view.clinicName,
         });
-        queryClient.setQueryData(sessionQueryKey, { kind: 'signed-in', session: data });
+        const state = { kind: 'signed-in', session: data } as const;
+        // No session was read on the way here: a colleague's day may still be on this computer.
+        if (!admin) void dropLeftBehind(state);
+        queryClient.setQueryData(sessionQueryKey, state);
         await navigate({ to: '/' });
         return;
       }

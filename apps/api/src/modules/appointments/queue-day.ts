@@ -8,8 +8,9 @@ import { todayIn } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
 import { isWaiting } from './approval.ts';
 import { queueRefusal } from './lifecycle.ts';
-import { entriesByAppointment, occurrenceOfAppointment } from './queue-facts.ts';
+import { entriesByAppointment } from './queue-facts.ts';
 import { dayRefusal, lateMinutes } from './queue-rules.ts';
+import { occurrenceOfAppointment } from './queue-shifts.ts';
 
 export interface QueueDay {
   arrive: boolean;

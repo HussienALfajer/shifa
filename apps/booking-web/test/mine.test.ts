@@ -1,23 +1,11 @@
 // Slice A-11a-05, part 2: «مواعيدي» on a phone (spec A-11a criteria 24, 27, 28, 36 to 39, 53, 59, 64;
 // drawing `A11My`), on the built site against the stand-in API.
 import type { MyAppointment, MyTurn } from '@shifa/contracts';
-import type { Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Browsed, look, reads, startBrowsing, words } from './browse.ts';
-import { PLACE } from './fake-api.ts';
-import {
-  appointment,
-  at,
-  CHILD,
-  dateOf,
-  HOLDER,
-  inMinutes,
-  NEAREST,
-  sessionOf,
-  uuid,
-  type World,
-} from './fake-patient.ts';
+import { at, CHILD, dateOf, HOLDER, inMinutes, NEAREST, sessionOf, uuid } from './fake-patient.ts';
 import { turnOf } from './fake-turn.ts';
+import { asked, mine, of, press } from './steps.ts';
 
 let site: Browsed;
 beforeAll(async () => {
@@ -25,17 +13,6 @@ beforeAll(async () => {
 });
 afterAll(() => site.close());
 
-const press = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: typeof name === 'string' }).click();
-const asked = (world: World, line: string) => world.asked.filter((a) => a.line === line);
-const of = (more: Partial<MyAppointment> = {}) => appointment(PLACE, more);
-const mine =
-  (...appointments: MyAppointment[]) =>
-  (world: World) => {
-    world.persons = [HOLDER, CHILD];
-    world.session = sessionOf(world);
-    world.appointments = appointments;
-  };
 const ONE = `/my#${uuid(100)}`;
 const today = (number: number | null): Partial<MyAppointment> => ({
   startsAt: at(0, '23:50'),
@@ -298,6 +275,15 @@ describe('one appointment', () => {
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'ألغِ الموعد' }).click();
     await expect.poll(() => dialog.innerText()).toContain('انتهت مهلة التغيير من هنا.');
+  });
+
+  it('says to call when the clinic takes no change from here', async () => {
+    const { page, world } = await site.visit(ONE, { world: mine(of()) });
+    await press(page, 'ألغِ الموعد');
+    world.refuse.set('POST /patient/appointments/:id/cancel', { status: 409, code: 'call_clinic' });
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'ألغِ الموعد' }).click();
+    await expect.poll(() => dialog.innerText()).toContain('اتصل بالعيادة.');
   });
 
   it('is not found on another account', async () => {

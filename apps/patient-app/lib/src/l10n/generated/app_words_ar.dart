@@ -417,6 +417,13 @@ class AppWordsAr extends AppWords {
   String get patientAppBookTypeAsk => 'ما نوع الموعد؟';
 
   @override
+  String get patientAppBookUnknownText =>
+      'لا نعرف إن ثُبّت الموعد. أعد المحاولة: لن يُحجز مرتين.';
+
+  @override
+  String get patientAppBookUnknownTitle => 'لم يصل الرد';
+
+  @override
   String patientAppBookedAt({required String doctor, required String place}) {
     return '$doctor · $place';
   }

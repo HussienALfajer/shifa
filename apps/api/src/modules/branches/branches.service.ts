@@ -35,6 +35,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { ClinicLimits } from '../entitlements/index.ts';
 import { MemberAccounts } from '../identity/index.ts';
 import { branchPlaces, nextBranchPlace } from '../places/index.ts';
+import { MemberConnections } from '../realtime/index.ts';
 import { recordGauges } from '../usage/index.ts';
 import { placeAdded, placeChanged, publicColumns, publicFields } from './public-place.ts';
 
@@ -48,6 +49,7 @@ export class BranchesService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(MemberAccounts) private readonly accounts: MemberAccounts,
     @Inject(ClinicLimits) private readonly limits: ClinicLimits,
+    @Inject(MemberConnections) private readonly connections: MemberConnections,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -204,7 +206,7 @@ export class BranchesService {
 
   async archive(scope: RequestScope, id: string, requestId: string): Promise<Branch> {
     const by = { actorId: scope.userId, requestId };
-    return this.tenants.run(scope, async (tx) => {
+    const { view, left } = await this.tenants.run(scope, async (tx) => {
       // Locks every active branch of the clinic: concurrent archives wait for this one.
       const active = await activeBranchIds(tx, { lock: true });
       const current = await find(tx, id);
@@ -231,8 +233,10 @@ export class BranchesService {
         if (member.userId)
           await this.accounts.endSessionsInClinic(member.userId, scope.tenantId, by);
       }
-      return branchView(tx, row);
+      return { view: await branchView(tx, row), left: stranded.map((member) => member.id) };
     });
+    await this.connections.end(left);
+    return view;
   }
 }
 

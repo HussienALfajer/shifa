@@ -1,9 +1,10 @@
 // The pull (slice A-05-13; contract rows "Keep today on the device" and "Changes since"): a
-// snapshot when the store is empty, holds another branch day, the server forgot the cursor (410
-// `cursor_too_old`) or a card's occurrence has ended (its next shift's card is due: backlog A-05-08
-// review 4); otherwise the changes since the cursor, asked again at once while `more`. Another
-// branch day is replaced only once the outbox is empty (yesterday's commands are sent first, to
-// their own day). The answer says what happened; nothing here throws on a failed request.
+// snapshot when the store is empty or was cut to what waits, holds another branch day, the server
+// forgot the cursor (410 `cursor_too_old`) or a card's occurrence has ended (its next shift's card
+// is due: backlog A-05-08 review 4); otherwise the changes since the cursor, asked again at once
+// while `more`. Another branch day is replaced only once the outbox is empty (yesterday's commands
+// are sent first, to their own day). The answer says what happened; nothing here throws on a failed
+// request.
 import { todayIn } from '../appointments/time.ts';
 import type { ShellClient } from '../client.ts';
 import { isOutage } from '../deadline.ts';
@@ -68,6 +69,8 @@ export async function pull(
   if (meta.nextSnapshotAt !== null && now >= Date.parse(meta.nextSnapshotAt)) {
     return snapshot(api, db, branchId);
   }
+  // Cut to what waits (`trimToOutbox`): the changes alone would leave the day empty.
+  if ((await db.count('settings')) === 0) return snapshot(api, db, branchId);
   let since = meta.cursor;
   for (;;) {
     const got = await answer(() =>

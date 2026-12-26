@@ -1,13 +1,12 @@
 // What the appointment's reads know of the queue (spec A-05 criteria 2, 7, 13, 39; slice A-05-02):
 // each chart's no-show count (counted from its appointments, so a merge, which moves the
 // appointments, moves the count), each appointment's queue entry, the occurrences they sit in,
-// how many wait before each waiting patient, the labels of devices, and the shift occurrence of an
-// appointment. The queue module writes the rows (queue/queue-store.ts); these are reads only, in
-// the caller's transaction (RLS).
+// how many wait before each waiting patient, and the labels of devices (which occurrence an
+// appointment is in: queue-shifts.ts). The queue module writes the rows (queue/queue-store.ts);
+// these are reads only, in the caller's transaction (RLS).
 import type { AppointmentStatus } from '@shifa/contracts';
 import { appointment, memberDevice, queueEntry, queueOccurrence, type Tx } from '@shifa/db';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
-import { shiftsOf, wallClockOf } from '../scheduling/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
 import {
   DEFAULT_RULE,
@@ -160,61 +159,4 @@ export async function deviceLabels(
     .from(memberDevice)
     .where(inArray(memberDevice.id, ids));
   return new Map(rows.map((r) => [r.id, r.label]));
-}
-
-/** A doctor's shift occurrence in a branch: its date, start minute, instants and mode. */
-export interface ShiftOccurrence {
-  date: string;
-  shiftStart: number;
-  start: Date;
-  end: Date;
-  mode: 'slot' | 'queue';
-  capacity: number | null;
-}
-
-/**
- * The occurrence an appointment belongs to: a queue booking's own (its date, shift start and
- * instants); a slot's, the doctor's shift that day holding its start (else the one before it,
- * else the slot itself, for a booking left outside the hours).
- */
-export async function occurrenceOfAppointment(
-  tx: Tx,
-  row: AppointmentRow,
-  zone: string,
-  shifts?: (date: string) => Promise<ShiftOccurrence[]>,
-): Promise<ShiftOccurrence> {
-  if (row.queueDate !== null && row.queueShiftStart !== null) {
-    return {
-      date: row.queueDate,
-      shiftStart: row.queueShiftStart,
-      start: row.startsAt,
-      end: row.endsAt,
-      mode: 'queue',
-      capacity: null,
-    };
-  }
-  const wall = wallClockOf(row.startsAt, zone);
-  const list = shifts
-    ? await shifts(wall.date)
-    : (await shiftsOf(tx, row.memberId, row.branchId, zone, [wall.date])).map((s) => ({
-        date: s.date,
-        shiftStart: s.startMinute,
-        start: s.start,
-        end: s.end,
-        mode: s.mode,
-        capacity: s.capacity,
-      }));
-  const at = row.startsAt.getTime();
-  const holding = list.find((s) => s.start.getTime() <= at && at < s.end.getTime());
-  const before = list.filter((s) => s.start.getTime() <= at).at(-1);
-  const found = holding ?? before;
-  if (found) return found;
-  return {
-    date: wall.date,
-    shiftStart: Number(wall.time.slice(0, 2)) * 60 + Number(wall.time.slice(3, 5)),
-    start: row.startsAt,
-    end: row.endsAt,
-    mode: 'slot',
-    capacity: null,
-  };
 }

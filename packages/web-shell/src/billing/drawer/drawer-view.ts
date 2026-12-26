@@ -67,10 +67,20 @@ export function cardOf(text: BillingText, c: SessionCurrency): CardView {
       ],
     };
   }
-  // Shown only once there is one: most drawers never pay a doctor (A-12-03).
+  // Shown only once there is one: most drawers never pay a doctor (A-12-03). Below zero is a payment
+  // of an earlier drawer given back into this one.
   const payouts = isEven(c.doctorPayouts)
     ? []
-    : [{ label: text('drawerDoctorPayouts'), value: formatPrice(positive(c.doctorPayouts)) }];
+    : [
+        {
+          label: text(
+            c.doctorPayouts.minor.startsWith('-')
+              ? 'moveKindDoctorPayoutBack'
+              : 'drawerDoctorPayouts',
+          ),
+          value: formatPrice(positive(c.doctorPayouts)),
+        },
+      ];
   if (c.expected !== undefined) {
     // The approver's view of an uncounted session (open, sent back, left open): amounts and the
     // expected balance now, nothing counted yet.

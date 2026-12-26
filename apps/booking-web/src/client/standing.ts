@@ -6,6 +6,10 @@ import type { BadgeProps, CalloutProps, IconName } from '@shifa/ui/booking';
 import { dateIn } from '../lib/time.ts';
 import { dayOf, fullWhen, text, untilWhen, whenOf } from './when.ts';
 
+/** Still to come, or waits for the clinic's answer: the others are over and say nothing of a next one. */
+export const stands = ({ state }: MyAppointment): boolean =>
+  state === 'confirmed' || state === 'moved_by_clinic' || state === 'waiting_approval';
+
 export interface Standing {
   tone: NonNullable<BadgeProps['tone']>;
   /** Only of a neutral one: a status tone carries its own. */

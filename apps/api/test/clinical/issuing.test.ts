@@ -20,7 +20,13 @@ import {
   sentImage,
 } from '../print/support.ts';
 import { type DayWorld, dayWorld, type Member } from '../queue/support.ts';
-import { addOf as addDiagnosis, diagnosed, enableList, typed } from './diagnoses-support.ts';
+import {
+  addOf as addDiagnosis,
+  diagnosed,
+  enableList,
+  endedIn,
+  typed,
+} from './diagnoses-support.ts';
 import { addOf, changeOf, drugBody, drugged } from './drugs-support.ts';
 import { addItemOf, changeItemOf, item, stateNoneOf } from './history-support.ts';
 import {
@@ -322,6 +328,22 @@ it('is limited for each member', async () => {
     expect((await press()).statusCode).toBe(404);
   }
   expect(refused(await press()).code).toBe('rate_limited');
+});
+
+describe('the diagnosis on a prescription (audit C-3; OD-320)', () => {
+  it('is none that ended in the visit', async () => {
+    const { cookie } = doctor;
+    const { visitId } = await visitFor(w, doctor);
+    await endedIn(w, cookie, visitId, 'فقر دم');
+    const { id } = await draftOf(w, cookie, visitId, [line(PARACETAMOL)]);
+    const choice = { signing: 'hand', diagnosis: true };
+    expect(previewed(await preview(id, choice)).diagnoses).toEqual([]);
+    diagnosed(await addDiagnosis(w, cookie, visitId, typed('التهاب بلعوم')));
+    expect(previewed(await preview(id, choice)).diagnoses).toEqual(['التهاب بلعوم']);
+    const head = issued(await issue(id, 2, choice));
+    const { page } = await documentOf(w, cookie, head.id);
+    expect(page.diagnosis).toBe('التهاب بلعوم');
+  });
 });
 
 describe('what a document freezes', () => {

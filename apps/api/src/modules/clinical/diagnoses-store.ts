@@ -34,6 +34,10 @@ export function diagnosesOf(tx: Tx, visitId: string): Promise<DiagnosisRow[]> {
     .orderBy(asc(visitDiagnosis.addedAt), asc(visitDiagnosis.id));
 }
 
+/** Those a paper or a summary gives as the patient's: never one that ended in the visit (OD-320). */
+export const currentDiagnosesOf = async (tx: Tx, visitId: string): Promise<DiagnosisRow[]> =>
+  (await diagnosesOf(tx, visitId)).filter((d) => d.status === 'active');
+
 export async function findDiagnosis(tx: Tx, id: string): Promise<DiagnosisRow | undefined> {
   const [row] = await tx.select().from(visitDiagnosis).where(eq(visitDiagnosis.id, id));
   return row;

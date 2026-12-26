@@ -36,6 +36,9 @@ class FakeApi implements HttpClientAdapter {
   /// No connection at all.
   bool offline = false;
 
+  /// Requests that arrive and whose answer is lost on the way: «POST /path».
+  final lost = <String>{};
+
   /// Holds every answer back until it completes.
   Completer<void>? hold;
 
@@ -62,6 +65,12 @@ class FakeApi implements HttpClientAdapter {
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'offline',
+      );
+    }
+    if (lost.contains('${options.method} ${options.uri.path}')) {
+      throw DioException.receiveTimeout(
+        timeout: Duration.zero,
+        requestOptions: options,
       );
     }
     final (status, body) =

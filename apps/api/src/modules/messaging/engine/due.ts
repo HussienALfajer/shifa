@@ -237,3 +237,44 @@ export async function stillToSend(
     .where(eq(message.id, id));
   return goes;
 }
+
+/**
+ * The same before a push, which waits behind the clinic's others (audit L-2): the phones of its
+ * claim that may still hear it. None when what it says changed or nobody is linked any more; it is
+ * then put back for the next look. One that waited past its two minutes has gone on to the next
+ * channel (`endLostSends`), and its try is over.
+ */
+export async function stillToPush(
+  tx: Tx,
+  { row: { id }, attemptId, devices }: Claimed & { channel: 'push' },
+  ports: Ports,
+  now: Date,
+): Promise<AppDevice[]> {
+  const [row] = await tx
+    .select()
+    .from(message)
+    .where(and(eq(message.id, id), eq(message.state, 'sending'), eq(message.channel, 'push')))
+    .for('update');
+  if (!row) {
+    await tx
+      .update(messageAttempt)
+      .set({ state: 'failed', reason: 'failed', failedAt: now })
+      .where(and(eq(messageAttempt.id, attemptId), eq(messageAttempt.state, 'waiting')));
+    return [];
+  }
+  const { live } = await sortTruth(tx, [row], ports);
+  const charts = await chartFacts(
+    tx,
+    live.map((r) => r.patientId),
+  );
+  const accounts = await ports.app.devices(tx, chartPhones(charts), now);
+  const linked = new Set(heardBy(accounts, row).map((d) => d.id));
+  const still = devices.filter((d) => linked.has(d.id));
+  const goes = still.length > 0;
+  if (!goes) await tx.delete(messageAttempt).where(eq(messageAttempt.id, attemptId));
+  await tx
+    .update(message)
+    .set(goes ? { updatedAt: now } : { state: 'waiting', channel: null, updatedAt: now })
+    .where(eq(message.id, id));
+  return still;
+}

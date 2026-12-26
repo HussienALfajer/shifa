@@ -123,6 +123,59 @@ describe('linking the clinic’s number', () => {
     expect((await stateOf(w, clinic)).phoneMasked).toBe('+963 ••• ••• 002');
   });
 
+  it('is not linked by the number before it, still working while it is forgotten (audit L-4)', async () => {
+    const clinic = await linkedClinic(w);
+    const old = structuredClone(w.clinics.session(clinic.session));
+    let at = 0;
+    // The phone's connection comes back between the owner's press and the gateway's removal.
+    w.clinics.beforeRemove = async (name) => {
+      w.clock.advanceBy(1000);
+      at = w.clock.now().getTime();
+      await w.clinics.emitStatus(name);
+      w.clock.advanceBy(1000);
+    };
+    try {
+      expect((await startLink(w, clinic, true)).state).toBe('scanning');
+    } finally {
+      w.clinics.beforeRemove = null;
+    }
+    // And its event arrives once more after the new QR is there.
+    const fresh = w.clinics.session(clinic.session);
+    w.clinics.sessions.set(clinic.session, old);
+    expect((await w.clinics.emitStatus(clinic.session, { at })).status).toBe(204);
+    w.clinics.sessions.set(clinic.session, fresh);
+    expect(await stateOf(w, clinic)).toMatchObject({ state: 'scanning', phoneMasked: null });
+    expect((await events(clinic.clinicId)).map((r) => r.event)).toEqual([
+      'whatsapp.linking_started',
+      'whatsapp.linked',
+      'whatsapp.linking_started',
+    ]);
+    await w.clinics.scan(clinic.session, OTHER_NUMBER);
+    expect(await stateOf(w, clinic)).toMatchObject({
+      state: 'linked',
+      phoneMasked: '+963 ••• ••• 002',
+    });
+  });
+
+  it('says that the QR is being prepared while the gateway forgets the number before', async () => {
+    const clinic = await linkedClinic(w);
+    const seen: unknown[] = [];
+    w.clinics.beforeRemove = async () => {
+      w.clinics.beforeRemove = null;
+      const qr = await call(w.app, 'GET', `${url}/qr`, clinic.owner.cookie);
+      seen.push(qr.statusCode, WhatsAppQr.parse(qr.json()).value);
+      seen.push(WhatsAppQr.parse(qr.json()).renewsAt !== null);
+      // The check of the sessions finds the old number working, and links nothing either.
+      w.clock.advanceBy(6 * MINUTE);
+      await w.health();
+    };
+    expect((await startLink(w, clinic, true)).state).toBe('scanning');
+    expect(seen).toEqual([200, null, true]);
+    // The five minutes of the QR begin with it.
+    const qr = await call(w.app, 'GET', `${url}/qr`, clinic.owner.cookie);
+    expect(WhatsAppQr.parse(qr.json()).value).toMatch(/^fake-qr-/);
+  });
+
   it('stops the QR after five minutes unscanned, and one tap starts again', async () => {
     const clinic = await w.clinic();
     await startLink(w, clinic);

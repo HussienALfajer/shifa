@@ -4,20 +4,24 @@
 // that shows no notifications; a device the service forgot; a service that is away.
 import { generateKeyPairSync } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import type { ShifaDb } from '@shifa/db';
+import { messageTask, type ShifaDb } from '@shifa/db';
 import { fixtureId } from '@shifa/db/testing';
+import { eq } from 'drizzle-orm';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { Background } from '../../src/modules/messaging/background.ts';
 import {
   type AppDevice,
   type InboxMessage,
   inboxLineId,
+  MessageEngine,
   type PatientAppPort,
   pushReceipt,
 } from '../../src/modules/messaging/index.ts';
 import { SHIFA_DB } from '../../src/platform/database.module.ts';
 import {
   attemptsOf,
+  change,
   type EngineWorld,
   engineWorld,
   later,
@@ -26,6 +30,8 @@ import {
   type Person,
   person,
   slotFor,
+  su,
+  tasksOf,
   textsTo,
   until,
 } from './engine-support.ts';
@@ -123,9 +129,9 @@ beforeEach(() => {
   mode = 'ok';
 });
 
-/** Someone with the app, who also wrote to the clinic. */
-async function withApp(silent = false): Promise<Person & { device: string }> {
-  const p = await person(w);
+/** Someone with the app, who also wrote to the clinic unless `wrote` is false. */
+async function withApp(silent = false, wrote = true): Promise<Person & { device: string }> {
+  const p = await person(w, wrote);
   const device = `device-${p.id}`;
   const token = `token-${p.id}`;
   accounts.set(p.id, [
@@ -133,6 +139,13 @@ async function withApp(silent = false): Promise<Person & { device: string }> {
   ]);
   return { ...p, device };
 }
+/** The app says that the phone of `phoneE164` has the message. */
+const received = (messageId: string, phoneE164: string) =>
+  w.app.app
+    .get<ShifaDb>(SHIFA_DB)
+    .withTenant({ tenantId: w.linked.clinicId, userId: fixtureId('app') }, (tx) =>
+      pushReceipt(tx, { messageId, phoneE164 }, w.clock.now()),
+    );
 const pushesOf = (p: Person) => pushed.filter((x) => x.message.token === `token-${p.id}`);
 
 describe('a person with the app', () => {
@@ -170,16 +183,10 @@ describe('a person with the app', () => {
     }
     expect(textsTo(w, p.phone)).toEqual([]);
 
-    const received = (phoneE164: string) =>
-      w.app.app
-        .get<ShifaDb>(SHIFA_DB)
-        .withTenant({ tenantId: w.linked.clinicId, userId: fixtureId('app') }, (tx) =>
-          pushReceipt(tx, { messageId: id, phoneE164 }, w.clock.now()),
-        );
     // A relative's phone has it: that stops nothing.
-    expect(await received('+963930000001')).toBe(false);
+    expect(await received(id, '+963930000001')).toBe(false);
     // The app of the chart's own number received it: WhatsApp is not needed.
-    expect(await received(p.phone)).toBe(true);
+    expect(await received(id, p.phone)).toBe(true);
     await later(w, 5 * MINUTE);
     await w.drain();
     expect(await messageOf(p.id, 'booked')).toMatchObject({ state: 'delivered', channel: 'push' });
@@ -257,5 +264,121 @@ describe('the push service', () => {
     for (const secret of [`token-${p.id}`, 'fake-access', 'PRIVATE KEY']) {
       expect(logs).not.toContain(secret);
     }
+  });
+});
+
+describe('a push that waited behind others (audit L-2)', () => {
+  /** What happens between the claim of a push and its turn. */
+  async function held(meanwhile: () => Promise<unknown>) {
+    const gate = Promise.withResolvers<undefined>();
+    w.app.app.get(Background).run(`push-${w.linked.clinicId}`, () => gate.promise);
+    await w.app.app.get(MessageEngine).run();
+    await meanwhile();
+    gate.resolve(undefined);
+    await w.settled();
+  }
+
+  it('does not say that a booking stands which was cancelled meanwhile', async () => {
+    const p = await withApp();
+    const card = await slotFor(w, p.id, 5, '11:10');
+    await held(() => change(w, card, { cancel: true }));
+    expect(pushesOf(p)).toHaveLength(0);
+    await w.round();
+    expect(await messageOf(p.id, 'booked')).toMatchObject({ state: 'dropped', reason: 'changed' });
+  });
+
+  it('leaves a phone that is no longer linked alone, and WhatsApp follows', async () => {
+    const p = await withApp();
+    await slotFor(w, p.id, 5, '11:20');
+    await held(() => Promise.resolve(accounts.delete(p.id)));
+    expect(pushesOf(p)).toHaveLength(0);
+    await w.drain();
+    expect(textsTo(w, p.phone)).toHaveLength(1);
+  });
+
+  it('leaves a phone alone that may hear of its own bookings only by now (ADR-0069)', async () => {
+    const p = await withApp();
+    await slotFor(w, p.id, 5, '11:00');
+    const [device] = accounts.get(p.id) ?? [];
+    if (!device) throw new Error('no device');
+    await held(() => Promise.resolve(accounts.set(p.id, [{ ...device, only: [] }])));
+    expect(pushesOf(p)).toHaveLength(0);
+    await w.drain();
+    expect(textsTo(w, p.phone)).toHaveLength(1);
+  });
+
+  it('does not follow the next channel, once its own two minutes are over', async () => {
+    const p = await withApp();
+    await slotFor(w, p.id, 5, '11:30');
+    await held(async () => {
+      w.clock.advanceBy(2 * MINUTE + 1000);
+      await w.app.app.get(MessageEngine).run();
+    });
+    expect(pushesOf(p)).toHaveLength(0);
+    await w.drain();
+    expect(textsTo(w, p.phone)).toHaveLength(1);
+    const { id } = await messageOf(p.id, 'booked');
+    const push = (await attemptsOf(id)).find((a) => a.channel === 'push');
+    expect(push).toMatchObject({ state: 'failed', reason: 'failed' });
+  });
+});
+
+describe('a receipt that comes late (audit L-3)', () => {
+  /** News of a moved booking whose push nobody confirmed, for a phone that never wrote here. */
+  async function asTask(time: string) {
+    const p = await withApp(false, false);
+    const card = await slotFor(w, p.id, 5, time);
+    await change(w, card, { start: w.at(6, time) });
+    await w.round();
+    await later(w, 3 * MINUTE);
+    await w.drain();
+    expect(await tasksOf(p.id)).toEqual([['moved', 'no_opt_in', 'open']]);
+    return { p, id: (await messageOf(p.id, 'moved')).id };
+  }
+
+  it('closes the task it had become: the phone has the message', async () => {
+    const { p, id } = await asTask('11:40');
+    expect(await received(id, '+963930000001')).toBe(false);
+    expect(await tasksOf(p.id)).toEqual([['moved', 'no_opt_in', 'open']]);
+    expect(await received(id, p.phone)).toBe(true);
+    expect(await tasksOf(p.id)).toEqual([['moved', 'no_opt_in', 'closed']]);
+    expect(await messageOf(p.id, 'moved')).toMatchObject({
+      state: 'delivered',
+      channel: 'push',
+      reason: null,
+    });
+  });
+
+  it('takes nothing from a member who already dealt with it', async () => {
+    const { p, id } = await asTask('11:50');
+    await su()
+      .update(messageTask)
+      .set({
+        state: 'done',
+        way: 'call',
+        handledBy: w.desk.membershipId,
+        handledAt: w.clock.now(),
+      })
+      .where(eq(messageTask.messageId, id));
+    const before = await messageOf(p.id, 'moved');
+    expect(await received(id, p.phone)).toBe(true);
+    expect(await tasksOf(p.id)).toEqual([['moved', 'no_opt_in', 'done']]);
+    expect(await messageOf(p.id, 'moved')).toEqual(before);
+  });
+
+  it('stops WhatsApp while the message waits for a gateway that is away', async () => {
+    const p = await withApp(true);
+    await slotFor(w, p.id, 5, '12:00');
+    await w.round();
+    w.clinics.down = true;
+    await w.round();
+    w.clinics.down = false;
+    const { id, state } = await messageOf(p.id, 'booked');
+    expect(state).toBe('waiting');
+    expect(await received(id, p.phone)).toBe(true);
+    await later(w, 6 * MINUTE);
+    await w.drain();
+    expect(await messageOf(p.id, 'booked')).toMatchObject({ state: 'delivered', channel: 'push' });
+    expect(textsTo(w, p.phone)).toEqual([]);
   });
 });

@@ -154,7 +154,7 @@ export class WhatsAppHealth {
     }
     const requestId = `health-${randomUUID()}`;
     const { at, event } = await this.#look(gateway, 'clinics', session);
-    if (this.#abandoned(row) && !isLinked(event)) {
+    if (this.#abandoned(row) && (row.removalOwed || !isLinked(event))) {
       await this.tenants.run(scope, async (tx) => {
         const now = await sessionRow(tx, { lock: true });
         if (now?.version !== row.version) return;
@@ -196,7 +196,7 @@ export class WhatsAppHealth {
       return;
     }
     const { at, event } = await this.#look(gateway, 'platform', PLATFORM_SESSION);
-    if (this.#abandoned(row) && !isLinked(event)) {
+    if (this.#abandoned(row) && (row.removalOwed || !isLinked(event))) {
       await this.number.change((now) =>
         now.status === row.status && now.statusAt.getTime() === row.statusAt.getTime()
           ? { status: 'not_linked', statusAt: this.clock.now(), removalOwed: true }
@@ -216,6 +216,10 @@ export class WhatsAppHealth {
     );
   }
 
+  /**
+   * A link nobody finished. With `removalOwed` its start was cut off (the API stopped in the middle):
+   * whatever the gateway works on is then not known to be the new number, so it is given up too.
+   */
   #abandoned(row: { status: string; scanStartedAt: Date | null }): boolean {
     if (row.status !== 'scanning' && row.status !== 'linking') return false;
     return this.clock.now().getTime() - (row.scanStartedAt?.getTime() ?? 0) > LINKING_MS;

@@ -6,6 +6,11 @@ import 'package:patient_app/src/api/app_error.dart';
 import 'package:patient_app/src/app/account.dart';
 import 'package:patient_app/src/app/app_gate.dart';
 import 'package:patient_app/src/app/appointment_changes.dart';
+import 'package:patient_app/src/app/appointments.dart';
+import 'package:patient_app/src/app/book_for.dart';
+import 'package:patient_app/src/app/booking_fitting.dart';
+import 'package:patient_app/src/app/booking_kept.dart';
+import 'package:patient_app/src/app/booking_sent.dart';
 import 'package:patient_app/src/app/booking_state.dart';
 import 'package:patient_app/src/app/doctors.dart';
 import 'package:patient_app/src/app/family.dart';
@@ -14,38 +19,21 @@ import 'package:patient_app/src/app/routes.dart';
 import 'package:patient_app/src/app/session.dart';
 import 'package:patient_app/src/app/sign_in.dart';
 import 'package:patient_app/src/app/start.dart';
-import 'package:patient_app/src/core/clinic_time.dart';
-import 'package:patient_app/src/core/ids.dart';
+import 'package:patient_app/src/data/appointments/appointment.dart';
+import 'package:patient_app/src/data/appointments/appointments_repository.dart';
 import 'package:patient_app/src/data/booking/booking_repository.dart';
 import 'package:patient_app/src/data/doctors/doctors_repository.dart';
 import 'package:patient_app/src/data/doctors/free_time.dart';
 import 'package:patient_app/src/data/doctors/pages.dart';
 import 'package:patient_app/src/data/store/patient_store.dart';
 
+export 'package:patient_app/src/app/book_for.dart';
 export 'package:patient_app/src/app/booking_state.dart';
 
 /// Holding a time and booking it.
 final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => BookingRepository(ref.watch(shifaApiProvider).core),
 );
-
-/// Whom the next booking is for, when «احجز له» was pressed; null for a
-/// choice.
-final bookForProvider = NotifierProvider<BookFor, String?>(BookFor.new);
-
-/// See [bookForProvider].
-class BookFor extends Notifier<String?> {
-  @override
-  String? build() {
-    ref.watch(sessionProvider);
-    return null;
-  }
-
-  /// The person [id], from now on.
-  void person(String? id) {
-    if (ref.mounted) state = id;
-  }
-}
 
 /// The booking under way.
 final bookingProvider = NotifierProvider<Booking, BookingState>(Booking.new);
@@ -60,11 +48,12 @@ class Booking extends Notifier<BookingState> {
   static const _holdFor = Duration(minutes: 5);
   static const _holdAtMost = Duration(minutes: 15);
 
-  /// Of the booking; the same across every retry, so that it is booked once.
-  String _id = newId();
+  SentBooking _sent = SentBooking();
 
   BookingRepository get _repository => ref.read(bookingRepositoryProvider);
   DoctorsRepository get _doctors => ref.read(doctorsRepositoryProvider);
+  AppointmentsRepository get _appointments =>
+      ref.read(appointmentsRepositoryProvider);
   DateTime get _now => ref.read(nowProvider)();
   PatientStore? get _store => ref.read(appGateProvider).store;
   bool get _signedIn => ref.read(sessionProvider) == SessionState.open;
@@ -72,6 +61,9 @@ class Booking extends Notifier<BookingState> {
   @override
   BookingState build() {
     ref.watch(sessionsEndedProvider);
+    // What the last account sent is not the next one's to ask about.
+    _sent = SentBooking();
+    _over = null;
     ref.listen(sessionProvider, (_, session) {
       if (session == SessionState.open && state.step == BookStep.signIn) {
         state = state.but(step: BookStep.who, personId: _whom);
@@ -86,11 +78,18 @@ class Booking extends Notifier<BookingState> {
   /// once, for the first kind of visit it has room for.
   Future<void> begin(DoctorPage page, {Pick? pick}) async {
     final at = doctorAt(page);
+    final before = _sent.as?.at;
+    if (before?.address == at.address && before?.slug == at.slug) {
+      if (await _stands()) return;
+    }
     final types = await _doctors.types(at);
     // Before it is held: this phone's own hold hides the time.
-    final fitting = pick == null ? null : await _fitting(at, types, pick);
+    final fitting = pick == null
+        ? null
+        : await typesFitting(_doctors, at, types, pick);
     if (!ref.mounted) return;
-    _id = newId();
+    _sent.renew();
+    _over = null;
     final first = fitting == null
         ? types.firstOrNull
         : types.where((type) => fitting.contains(type.id)).firstOrNull;
@@ -109,28 +108,6 @@ class Booking extends Notifier<BookingState> {
       return;
     }
     await _hold(pick, then: BookStep.type);
-  }
-
-  Future<Set<String>> _fitting(
-    DoctorAt at,
-    List<VisitType> types,
-    Pick pick,
-  ) async {
-    final from = switch (pick.shift) {
-      null => pick.at!,
-      final shift => clinicDayOf(shift.date),
-    };
-    bool has(FreeDay day) =>
-        day.times.contains(pick.at) ||
-        day.numbers.any((queue) => queue.shift == pick.shift && !queue.full);
-    final free = await Future.wait([
-      for (final type in types)
-        _doctors.freeTime(at, typeId: type.id, from: from, days: 1),
-    ]);
-    return {
-      for (final (i, one) in free.indexed)
-        if (one.days.any(has)) types[i].id,
-    };
   }
 
   /// Another kind of visit.
@@ -169,9 +146,11 @@ class Booking extends Notifier<BookingState> {
       state = state.but(step: next);
       return;
     }
+    if (await _stands()) return;
     try {
       final hold = await _repository.hold(state.at, typeId, pick);
       if (!ref.mounted) return;
+      _over = null;
       _heldType = typeId;
       _heldPick = pick;
       state = state.but(
@@ -218,17 +197,76 @@ class Booking extends Notifier<BookingState> {
     state = state.but(step: BookStep.time, free: true);
   }
 
-  /// The minutes are over: asks whether the time is still free.
+  /// Before anything new begins: whether what was sent without an answer was
+  /// booked after all and stands, which then ends the booking. Throws while
+  /// nobody can say. True too when there is nobody left to go on.
+  Future<bool> _stands() async {
+    final sent = _sent;
+    final as = sent.as;
+    if (as == null) return false;
+    final booked = await sent.find(_appointments);
+    if (!ref.mounted || !identical(_sent, sent)) return true;
+    if (booked == null) return false;
+    await _done(as, booked);
+    return true;
+  }
+
+  /// [sent] was booked: the end, as it was sent.
+  Future<void> _done(BookingState sent, Appointment booked) async {
+    _sent.renew();
+    _over = null;
+    state = sent.but(step: BookStep.done, booked: booked, free: true);
+    ref.read(bookForProvider.notifier).person(null);
+    // «مواعيدي» and «الرئيسية» show it.
+    ref.read(appointmentChangesProvider).readAgain();
+    await _forget();
+  }
+
+  /// The hold that ended while nobody could say whether it was booked.
+  HeldTime? _over;
+  bool _asking = false;
+
+  /// The minutes are over: asks whether it was booked, then whether the time
+  /// is still free.
   Future<void> over() async {
-    final hold = state.hold;
-    if (hold == null || state.step == BookStep.sending) return;
+    final hold = state.hold ?? _over;
+    if (hold == null || state.step == BookStep.sending || _asking) return;
+    _asking = true;
+    try {
+      await _askOver(hold);
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<void> _askOver(HeldTime hold) async {
+    bool gone() =>
+        !ref.mounted ||
+        (state.hold ?? _over) != hold ||
+        state.step == BookStep.sending;
+    try {
+      if (await _stands()) return;
+    } on Object {
+      if (gone()) return;
+      _over = hold;
+      // As it was sent, whatever was chosen since: the review, the person and
+      // the time that are tried again belong together.
+      state = (_sent.as ?? state).but(
+        step: BookStep.review,
+        stop: const FailedStop(unknown: true),
+        free: true,
+      );
+      return;
+    }
+    if (gone()) return;
     HeldTime? now;
     try {
       now = await _repository.held(hold.id);
     } on AppError {
       // Not known: it is chosen again.
     }
-    if (!ref.mounted || state.hold != hold) return;
+    if (gone()) return;
+    _over = null;
     if (now != null && now.held) {
       state = state.but(hold: now, endsAt: _endOf(now));
       return;
@@ -268,6 +306,8 @@ class Booking extends Notifier<BookingState> {
 
   /// To the review of what is about to be booked.
   Future<void> personChosen() async {
+    if (state.hold == null) return await over();
+    if (await _stands()) return;
     try {
       final review = await _repository.review(
         holdId: state.hold!.id,
@@ -287,7 +327,7 @@ class Booking extends Notifier<BookingState> {
 
   /// Books it, or first asks whether the clinic may see the health answers.
   Future<void> confirm() async {
-    if (!(state.review?.askShareHealth ?? false)) {
+    if (state.hold == null || !(state.review?.askShareHealth ?? false)) {
       await _book(null);
       return;
     }
@@ -306,13 +346,17 @@ class Booking extends Notifier<BookingState> {
   Future<void> _book(bool? share) async {
     _share = share;
     final from = state.step;
-    final hold = state.hold!;
+    final hold = state.hold;
+    // It ended while nobody could say whether it was booked: that comes first.
+    if (hold == null) return await over();
     final holder = ref.read(familyProvider).value?.holder;
     final account = ref.read(accountProvider).value;
-    state = state.but(step: BookStep.sending);
+    final sent = _sent;
+    final before = sent.as;
+    final now = sent.as = state = state.but(step: BookStep.sending);
     try {
       final booked = await _repository.book(
-        id: _id,
+        id: sent.id,
         holdId: hold.id,
         personId: state.personId!,
         booker: holder == null || holder.id == state.personId
@@ -321,18 +365,31 @@ class Booking extends Notifier<BookingState> {
         privacyVersion: account?.agreed ?? account?.current ?? 1,
         shareHealth: share,
       );
-      if (!ref.mounted) return;
-      state = state.but(step: BookStep.done, booked: booked, free: true);
-      ref.read(bookForProvider.notifier).person(null);
-      // «مواعيدي» and «الرئيسية» show it.
-      ref.read(appointmentChangesProvider).readAgain();
-      await _forget();
+      if (!ref.mounted || !identical(_sent, sent)) return;
+      if (booked.stands) return await _done(now, booked);
+      // The answer of an earlier try, called off or declined since: its id
+      // and its hold are used.
+      sent.renew();
+      state = state.but(step: from);
+      await over();
     } on Object catch (thrown) {
       // The screen that asked is gone by now, so all is told through the
       // state.
       final error = AppError.from(thrown);
-      if (!ref.mounted) return;
-      state = state.but(step: from);
+      if (!ref.mounted || !identical(_sent, sent)) return;
+      // This try or one before it may have booked it all the same.
+      final (:booked, :known) = await sent.after(
+        error,
+        before: before,
+        appointments: _appointments,
+      );
+      if (!ref.mounted || !identical(_sent, sent)) return;
+      if (booked != null) return await _done(now, booked);
+      state = state.but(
+        step: from,
+        stop: known ? null : const FailedStop(unknown: true),
+      );
+      if (!known) return;
       switch (error) {
         case RefusedError(code: 'privacy_changed'):
           state = state.but(stop: const PrivacyStop());
@@ -367,6 +424,9 @@ class Booking extends Notifier<BookingState> {
   Future<void> leave() async {
     final hold = state.hold;
     state = const BookingState();
+    _over = null;
+    // It may be booked all the same: the lists show it then.
+    if (_sent.as != null) ref.read(appointmentChangesProvider).readAgain();
     await _forget();
     if (hold == null) return;
     try {
@@ -379,25 +439,15 @@ class Booking extends Notifier<BookingState> {
   /// To the sign-in, with what was chosen kept: Android may stop the app
   /// while the patient is in WhatsApp.
   Future<void> toSignIn() async {
-    final BookingState(:at, :typeId, :pick, :hold, :endsAt) = state;
-    ref.read(signInProvider.notifier).begin(holdId: hold!.id);
-    ref.read(afterSignInProvider.notifier).goOnAt(Routes.book);
-    await _store?.setMeta(
-      _keptName,
-      jsonEncode({
-        'address': at.address,
-        'slug': at.slug,
-        'branch': at.branch,
-        'typeId': typeId,
-        'at': pick?.at?.toIso8601String(),
-        'date': pick?.shift?.date,
-        'shiftId': pick?.shift?.shiftId,
-        'number': pick?.number,
-        'expectedAt': pick?.expectedAt?.toIso8601String(),
-        'holdId': hold.id,
-        'endsAt': endsAt!.toUtc().toIso8601String(),
-      }),
+    final kept = KeptBooking(
+      at: state.at,
+      typeId: state.typeId,
+      pick: state.pick!,
+      holdId: state.hold!.id,
     );
+    ref.read(signInProvider.notifier).begin(holdId: kept.holdId);
+    ref.read(afterSignInProvider.notifier).goOnAt(Routes.book);
+    await _store?.setMeta(_keptName, jsonEncode(kept.toJson()));
   }
 
   Future<void> _forget() async => await _store?.setMeta(_keptName, '');
@@ -413,31 +463,16 @@ class Booking extends Notifier<BookingState> {
       return;
     }
     try {
-      final json = jsonDecode(kept) as Json;
-      DateTime? time(String name) => switch (json[name]) {
-        final String at => DateTime.parse(at),
-        _ => null,
-      };
-      final at = (
-        address: json['address']! as String,
-        slug: json['slug']! as String,
-        branch: json['branch'] as String?,
+      final KeptBooking(:at, :pick, :typeId, :holdId) = KeptBooking.fromJson(
+        jsonDecode(kept) as Json,
       );
-      final date = json['date'] as String?;
       final (page, types, hold) = await (
         _doctors.doctor(at),
         _doctors.types(at),
-        _repository.held(json['holdId']! as String),
+        _repository.held(holdId),
       ).wait;
       if (!ref.mounted) return;
-      final pick = date == null
-          ? Pick.time(time('at')!)
-          : Pick.number(
-              QueueShift(date, json['shiftId']! as String),
-              number: json['number'] as int?,
-              expectedAt: time('expectedAt'),
-            );
-      _heldType = json['typeId'] as String?;
+      _heldType = typeId;
       _heldPick = pick;
       final waiting = BookingState(
         step: _afterTime,

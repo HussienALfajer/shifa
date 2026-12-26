@@ -4,7 +4,7 @@
 import { Button, Callout, DescriptionList } from '@shifa/ui';
 import type { AppointmentCard, AppointmentSource } from '../data.ts';
 import { longDay, SOURCE_WORD, useAppointmentText } from '../text.ts';
-import { dayIn, wallClock } from '../time.ts';
+import { dayIn, etaClock, wallClock } from '../time.ts';
 
 export function SavedView({
   card,
@@ -24,6 +24,7 @@ export function SavedView({
   const text = useAppointmentText();
   const day = longDay(text, dayIn(card.start, zone));
   const q = card.queue;
+  const eta = q ? etaClock(q.expectedAt, zone) : undefined;
   return (
     <div className="flex flex-col gap-4">
       <Callout
@@ -40,10 +41,8 @@ export function SavedView({
         <b className="text-heading-md tabular-nums" dir="ltr">
           {q ? String(q.number) : `${wallClock(card.start, zone)}–${wallClock(card.end, zone)}`}
         </b>
-        {q && (
-          <span className="text-caption text-text-muted">
-            {text('savedEta', { time: wallClock(q.expectedAt, zone) })}
-          </span>
+        {eta !== undefined && (
+          <span className="text-caption text-text-muted">{text('savedEta', { time: eta })}</span>
         )}
       </div>
       <DescriptionList

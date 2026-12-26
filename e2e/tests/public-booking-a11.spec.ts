@@ -119,6 +119,15 @@ async function pickTime(page: Page, slug: string) {
   await expect(page.getByText('لمن الموعد؟').first()).toBeVisible();
 }
 
+/** A move's new time, on the next day: late in the evening the same day has too few left. */
+async function pickTomorrow(page: Page) {
+  await page.getByRole('radio').nth(1).click();
+  await page
+    .getByRole('button', { name: /^\d\d:\d\d$/ })
+    .nth(3)
+    .click();
+}
+
 async function details(page: Page, who: typeof STRANGER, sex: 'ذكر' | 'أنثى', age: string) {
   await types(page, 'الاسم الأول', who.given);
   await types(page, 'اسم الأب', who.father);
@@ -285,10 +294,7 @@ test('(3) the time moves, then is given up, and reception reads who did', async 
   if (!time) throw new Error('the booked time is not listed');
   await page.goto(at(`/my#${time.id}`));
   await page.getByRole('link', { name: 'انقل الموعد' }).click();
-  await page
-    .getByRole('button', { name: /^\d\d:\d\d$/ })
-    .nth(2)
-    .click();
+  await pickTomorrow(page);
   await look(page, 'a11-my-move');
   await press(page, /^انقله إلى/);
   await expect(page.getByText('نُقل موعدك.').first()).toBeVisible();
@@ -368,10 +374,7 @@ test('(5) their move is declined with a reason, and the old time stays', async (
   const page = known;
   const before = (await mine(page)).upcoming[0];
   await page.getByRole('link', { name: 'انقل الموعد' }).click();
-  await page
-    .getByRole('button', { name: /^\d\d:\d\d$/ })
-    .nth(3)
-    .click();
+  await pickTomorrow(page);
   await press(page, /^اطلب النقل/);
   await expect(page.getByText('طلب النقل ينتظر موافقة العيادة.').first()).toBeVisible();
 

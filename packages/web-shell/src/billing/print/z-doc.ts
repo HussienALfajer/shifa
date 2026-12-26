@@ -2,19 +2,34 @@
 // 80 mm or A4, a column per currency of the session, never netted (float, sales, refunds,
 // expenses, safe deposits, adjustments, expected, counted, the difference), who approved a
 // difference above the threshold and why, the rounding, cash outside the drawer and the receipts.
+// What the drawer gave out arrives above zero (refunds, expenses, the safe, doctors' payouts); a
+// minus is printed as it is, or the paper does not add up: sales below zero are change given in a
+// currency that took nothing, and a payout below zero is one given back, on its own line.
 import { formatPrice, timeIn, type WireMoney } from '../format.ts';
-import { amountText } from '../invoice/view.ts';
+import { amountText, figureText, roundingOf } from '../invoice/view.ts';
 import { type BillingText, CURRENCY_SHORT, CURRENCY_SYMBOL, SESSION_STATE } from '../text.ts';
 import { abs, isZero, type PrintDoc, RULE, ratesLine, stamp, type ZReport } from './print-docs.ts';
+
+const below = (m: WireMoney) => m.minor.startsWith('-') && !isZero(m);
 
 /** The Z report: the session per currency (criterion 25), who approved, rounding and non-cash. */
 export function zDoc(text: BillingText, z: ZReport): PrintDoc {
   const zone = z.timeZone;
   const cur = z.perCurrency;
-  const row = (label: string, pick: (c: (typeof cur)[number]) => WireMoney, strong = false) => ({
-    cells: [label, ...cur.map((c) => formatPrice(abs(pick(c))))],
-    strong,
+  const row = (label: string, pick: (c: (typeof cur)[number]) => WireMoney) => ({
+    cells: [label, ...cur.map((c) => figureText(pick(c)))],
+    strong: false,
   });
+  /** The payouts on one side of zero, the others at none; no line when all are. */
+  const payouts = (label: string, mine: (m: WireMoney) => boolean) =>
+    cur.some((c) => !isZero(c.doctorPayouts) && mine(c.doctorPayouts))
+      ? [
+          row(label, ({ doctorPayouts: m }) =>
+            mine(m) ? abs(m) : { currency: m.currency, minor: '0' },
+          ),
+        ]
+      : [];
+  const { rounding, side } = roundingOf(text, z.roundingTotal);
   const end = z.closedAt ?? z.countedAt;
   return {
     width: z.width === 'a4' ? 'a4' : 80,
@@ -58,18 +73,9 @@ export function zDoc(text: BillingText, z: ZReport): PrintDoc {
           row(text('drawerToSafe'), (c) => c.safeDeposits),
           ...(cur.every((c) => isZero(c.floatAdjustments))
             ? []
-            : [
-                {
-                  cells: [
-                    text('drawerAdjusted'),
-                    ...cur.map((c) => formatPrice(c.floatAdjustments)),
-                  ],
-                  strong: false,
-                },
-              ]),
-          ...(cur.every((c) => isZero(c.doctorPayouts))
-            ? []
-            : [row(text('drawerDoctorPayouts'), (c) => c.doctorPayouts)]),
+            : [row(text('drawerAdjusted'), (c) => c.floatAdjustments)]),
+          ...payouts(text('drawerDoctorPayouts'), (m) => !below(m)),
+          ...payouts(text('moveKindDoctorPayoutBack'), below),
           row(text('drawerExpected'), (c) => c.expected),
           row(text('drawerCounted'), (c) => c.counted),
           {
@@ -91,7 +97,7 @@ export function zDoc(text: BillingText, z: ZReport): PrintDoc {
       {
         kind: 'row',
         label: text('prtZRounding'),
-        value: text('prtZRoundingValue', { amount: amountText(text, abs(z.roundingTotal)) }),
+        value: text('prtZRoundingValue', { amount: rounding, side }),
       },
       { kind: 'row', label: text('prtZNonCash'), value: amountText(text, z.nonCash) },
       { kind: 'row', label: text('prtZReceipts'), value: String(z.receiptCount) },

@@ -12,7 +12,7 @@ import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type DayWorld, dayWorld, get } from '../queue/support.ts';
-import { activeMember, addBranch } from '../team/support.ts';
+import { activeMember, addBranch, patch, post } from '../team/support.ts';
 import { connectionToken, startCentrifugo, type TestCentrifugo, testClient } from './centrifugo.ts';
 import { ownChannel, staffChannel } from './support.ts';
 
@@ -194,6 +194,45 @@ describe('Centrifugo and the token', () => {
       expect(sub.state).not.toBe('subscribed');
     } finally {
       client.close();
+    }
+  });
+
+  it('ends the connections of a member who can work here no more, at once (A-01b criterion 4)', async () => {
+    const roles = [{ role: 'receptionist' as const, branchId: w.clinic.branchId }];
+    const url = (id: string) => `/team/members/${id}`;
+    const owner = w.clinic.owner.cookie;
+    const endings: [string, (id: string) => Promise<{ statusCode: number }>][] = [
+      ['deactivated', (id) => post(w.world.app, `${url(id)}/deactivate`, {}, owner)],
+      ['without a role', (id) => patch(w.world.app, url(id), { roles: [] }, owner)],
+    ];
+    const stays = await testClient(centrifugo.wsUrl, (await tokenOf(w.desk.cookie)).token);
+    try {
+      for (const [name, end] of endings) {
+        const member = await activeMember(w.world, w.clinic, roles);
+        const client = await testClient(centrifugo.wsUrl, (await tokenOf(member.cookie)).token);
+        try {
+          expect((await end(member.membershipId)).statusCode, name).toBe(200);
+          await expect
+            .poll(() => client.client.state, { timeout: 3000, message: name })
+            .toBe('disconnected');
+        } finally {
+          client.close();
+        }
+      }
+      // A branch archived under its only member (criterion 4) does the same.
+      const third = await addBranch(w.clinic.clinicId, 'فرع الأشرفية');
+      const last = await activeMember(w.world, w.clinic, [{ role: 'assistant', branchId: third }]);
+      const client = await testClient(centrifugo.wsUrl, (await tokenOf(last.cookie)).token);
+      try {
+        const res = await post(w.world.app, `/branches/${third}/archive`, {}, owner);
+        expect(res.statusCode, res.body).toBe(200);
+        await expect.poll(() => client.client.state, { timeout: 3000 }).toBe('disconnected');
+      } finally {
+        client.close();
+      }
+      expect(stays.client.state).toBe('connected');
+    } finally {
+      stays.close();
     }
   });
 

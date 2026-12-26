@@ -142,7 +142,7 @@ export class PublicTimes {
     }
     const facts = mergedFacts(each);
     if (!facts) return { next: null, days: [] };
-    const numberNow = await numbersNow(tx, scope, memberId, place.id, facts, offer);
+    const numberNow = await numbersNow(tx, scope, memberId, place, facts, offer);
     const times = { offer, facts, numberNow };
     const days: PublicFreeDay[] = [];
     for (const date of datesOf(offer)) {
@@ -179,7 +179,7 @@ export class PublicTimes {
       ...(date === undefined ? {} : { dates: [date] }),
       ...(apart === undefined ? {} : { apart }),
     });
-    const numberNow = await numbersNow(tx, scope, doctor.memberId, place.id, facts, offer);
+    const numberNow = await numbersNow(tx, scope, doctor.memberId, place, facts, offer);
     return { offer, facts, numberNow };
   }
 }
@@ -248,19 +248,12 @@ async function numbersNow(
   tx: Tx,
   { tenantId }: RequestScope,
   memberId: string,
-  branchId: string,
+  { id: branchId, timeZone }: Pick<CopyBranch, 'id' | 'timeZone'>,
   facts: FreeTimeFacts,
   offer: Offer,
 ): Promise<NumberNow> {
-  const keyOf = (s: ResolvedShift) => ({
-    memberId,
-    branchId,
-    date: s.date,
-    shiftStart: s.startMinute,
-  });
   const queues = facts.shifts.filter((s) => s.mode === 'queue' && s.date === offer.today);
-  const inRoom = await numbersInRoom(tx, tenantId, queues.map(keyOf));
-  return (shift) => inRoom(keyOf(shift));
+  return numbersInRoom(tx, tenantId, { memberId, branchId }, timeZone, queues);
 }
 
 /** When the doctors at work now have all finished, joined shifts as one; null when closed. */

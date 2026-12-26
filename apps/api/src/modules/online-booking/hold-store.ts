@@ -3,7 +3,7 @@
 // device's cookie. It names no person.
 import { HOLD_RULES } from '@shifa/contracts';
 import { bookingHold, type PatientDb, type Tx } from '@shifa/db';
-import { and, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
 import type { HoldRow } from '../appointments/index.ts';
 
 const MINUTE = 60_000;
@@ -24,6 +24,10 @@ export const isLive = (hold: HoldRow, now: Date): boolean =>
 /** The last moment a hold may reach. */
 export const lastOf = (hold: Pick<HoldRow, 'heldAt'>): Date =>
   new Date(hold.heldAt.getTime() + HOLD_RULES.totalMinutes * MINUTE);
+
+/** Until when it stands once `until` is asked for: no less than it has, never past its last moment. */
+const goOn = (hold: HoldRow, until: Date): Date =>
+  new Date(Math.max(hold.until.getTime(), Math.min(until.getTime(), lastOf(hold).getTime())));
 
 /** One hold of a doctor at a time, so two devices cannot hold one time; until the end of `tx`. */
 export async function lockHolds(tx: Tx, clinicId: string, memberId: string): Promise<void> {
@@ -69,16 +73,51 @@ export async function isCrowded(
   return held.length >= UNPROVEN_PER_DAY || own >= UNPROVEN_PER_NETWORK;
 }
 
-/** Writes the hold for its first minutes; the clinic's holds of days ago go. */
-export async function addHold(
-  tx: Tx,
-  now: Date,
-  of: Omit<typeof bookingHold.$inferInsert, 'heldAt' | 'until'>,
-): Promise<HoldRow> {
+type NewHold = Omit<typeof bookingHold.$inferInsert, 'heldAt' | 'until'>;
+
+/**
+ * What the device holds of the same place now: the time, or the queue, whose number may have moved
+ * since. None once it ended or was let go of: anybody could take the place then.
+ */
+async function standingHold(tx: Tx, now: Date, of: NewHold): Promise<HoldRow | undefined> {
+  const { queueDate, queueShiftStart } = of;
+  const place =
+    typeof queueDate === 'string' && typeof queueShiftStart === 'number'
+      ? [eq(bookingHold.queueDate, queueDate), eq(bookingHold.queueShiftStart, queueShiftStart)]
+      : [isNull(bookingHold.queueDate), eq(bookingHold.startsAt, of.startsAt)];
+  const [row] = await tx
+    .select()
+    .from(bookingHold)
+    .where(
+      and(
+        eq(bookingHold.deviceHmac, of.deviceHmac),
+        eq(bookingHold.memberId, of.memberId),
+        eq(bookingHold.branchId, of.branchId),
+        ...place,
+        isNull(bookingHold.releasedAt),
+        gt(bookingHold.until, now),
+      ),
+    )
+    .orderBy(asc(bookingHold.heldAt))
+    .limit(1);
+  return row;
+}
+
+/**
+ * Writes the hold for its first minutes; the clinic's holds of days ago go. A place the device holds
+ * already goes on from when it was first held: chosen again and again, it is not kept for ever.
+ */
+export async function addHold(tx: Tx, now: Date, of: NewHold): Promise<HoldRow> {
   await tx.delete(bookingHold).where(lt(bookingHold.until, new Date(now.getTime() - DAY)));
+  const before = await standingHold(tx, now, of);
+  const fresh = new Date(now.getTime() + HOLD_RULES.minutes * MINUTE);
   const [row] = await tx
     .insert(bookingHold)
-    .values({ ...of, heldAt: now, until: new Date(now.getTime() + HOLD_RULES.minutes * MINUTE) })
+    .values({
+      ...of,
+      heldAt: before?.heldAt ?? now,
+      until: before ? goOn(before, fresh) : fresh,
+    })
     .returning();
   if (!row) throw new Error('hold not written');
   return row;
@@ -129,9 +168,7 @@ export function prolongHold(
   until: Date,
   now: Date,
 ): Promise<HoldRow | undefined> {
-  const to = new Date(
-    Math.max(hold.until.getTime(), Math.min(until.getTime(), lastOf(hold).getTime())),
-  );
+  const to = goOn(hold, until);
   return db.withDevice(hold.deviceHmac, async (tx) => {
     const [row] = await tx
       .update(bookingHold)

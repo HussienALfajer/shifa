@@ -78,6 +78,9 @@ export async function bumpOccurrence(
       set: {
         version: sql`${queueOccurrence.version} + 1`,
         updatedAt: sql`now()`,
+        // Hours added to the shift since are its own too (`keptQueues` compares with them).
+        startsAt: sql`least(${queueOccurrence.startsAt}, excluded.starts_at)`,
+        endsAt: sql`greatest(${queueOccurrence.endsAt}, excluded.ends_at)`,
         // An occurrence written before A-05-03 freezes its rule at its next write.
         walkInRule: sql`coalesce(${queueOccurrence.walkInRule}, excluded.walk_in_rule)`,
         walkInN: sql`coalesce(${queueOccurrence.walkInN}, excluded.walk_in_n)`,

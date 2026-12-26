@@ -21,6 +21,15 @@ export interface ClinicFace {
   doctor: (memberId: string) => Doctor;
 }
 
+const isSuspended = (own: Pick<typeof tenant.$inferSelect, 'status'> | undefined): boolean =>
+  own?.status === 'suspended';
+
+/** `ClinicFace.unavailable` alone, for a change of an appointment. */
+export async function isUnavailable(tx: Tx): Promise<boolean> {
+  const [own] = await tx.select({ status: tenant.status }).from(tenant);
+  return isSuspended(own);
+}
+
 /** `found`: the clinic's page, or null for one without. Read in the clinic's transaction. */
 export async function clinicFace(tx: Tx, found: FoundClinic | null): Promise<ClinicFace> {
   const copy = found?.copy.state === 'published' ? found.copy : null;
@@ -34,7 +43,7 @@ export async function clinicFace(tx: Tx, found: FoundClinic | null): Promise<Cli
   // The phone patients call, else the one the clinic's messages carry.
   const phoneOf = (r: (typeof rows)[number]) => r.publicPhone ?? r.phone;
   return {
-    unavailable: own?.status === 'suspended',
+    unavailable: isSuspended(own),
     clinic: {
       name: copy?.name ?? own?.name ?? '',
       address: copy === null ? null : (found?.address ?? null),

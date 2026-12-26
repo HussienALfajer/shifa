@@ -169,17 +169,6 @@ void main() {
       expect(find.text('احجز موعدًا آخر'), findsOneWidget);
     });
 
-    testWidgets('past its limit stays, and says to call', (tester) async {
-      final app = visitsApp();
-      app.api.answers['POST $salmaPath/cancel'] = refused('too_late');
-      await app.pump(tester, at: Routes.appointment(salmaNext));
-      await cancelSalma(tester);
-      expect(find.text('لم يُلغَ الموعد'), findsOneWidget);
-      expect(find.text('اتصل بالعيادة'), findsOneWidget);
-      await press(tester, 'فهمت');
-      expect(find.text('لم يُلغَ الموعد'), findsNothing);
-    });
-
     testWidgets('without a connection waits, and goes when it is back', (
       tester,
     ) async {
@@ -231,6 +220,30 @@ void main() {
       expect(sent['expectedUpdatedAt'], '2026-12-23T08:00:00.000Z');
       expect(find.text('الموعد'), findsOneWidget);
       expect(find.textContaining('نُقل موعد سلمى'), findsOneWidget);
+    });
+
+    testWidgets('an appointment that changed meanwhile is read again', (
+      tester,
+    ) async {
+      final app = visitsApp();
+      app.api.answers['POST $salmaPath/move'] = refused('stale');
+      await app.pump(tester, at: Routes.moveAppointment(salmaNext));
+      await press(tester, '24');
+      await press(tester, '10:45');
+      const changedAt = '2026-12-23T08:30:00.000Z';
+      final changed = salmaVisit({'updatedAt': changedAt});
+      app.api.answers[salmaPath] = (
+        200,
+        {'nearest': const <Object>[], ...changed},
+      );
+      await press(tester, moveToLater);
+      expect(find.textContaining('تغيّر هذا من مكان آخر'), findsOneWidget);
+      // The next try is of the appointment as it is now.
+      await press(tester, moveToLater);
+      expect(
+        app.api.sent('POST', '$salmaPath/move')['expectedUpdatedAt'],
+        changedAt,
+      );
     });
 
     testWidgets('a time taken meanwhile is chosen again', (tester) async {

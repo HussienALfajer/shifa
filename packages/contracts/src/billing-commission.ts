@@ -3,9 +3,9 @@
 // commission rule per clinic. A rule is a percentage of collections from a date, with the lab cost
 // deducted off, in full or by a percentage. No preset: a doctor with no rule earns zero until one
 // exists, shown with what was collected on their lines since they joined. A rule starts on the
-// first day of the current month in the clinic's zone or later; a doctor's first rule may start
-// on the day they joined. Rules are never edited: a new one from a later date replaces it. The
-// statement itself is A-12's. `billing.setup.manage` (support: read).
+// day the doctor joined or later, and after the last month whose statement is approved, so a wrong
+// one can be corrected for the months still open (OD-318). Rules are never edited: from its date a
+// rule holds until the next one's. The statement itself is A-12's. `billing.setup.manage` (support: read).
 import { z } from 'zod';
 import { CommissionRule, LabMode } from './billing-commission-shapes.ts';
 import { RealDate } from './billing-dates.ts';
@@ -13,6 +13,7 @@ import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
 import { Money } from './money-shapes.ts';
 import { CalendarDate } from './patient-input.ts';
+import { StatementMonth } from './statement-shapes.ts';
 
 export * from './billing-commission-shapes.ts';
 
@@ -31,6 +32,10 @@ export const CommissionDoctor = z
     current: CommissionRule.nullable(),
     /** Newest first, future ones included. */
     history: z.array(CommissionRule),
+    /** The last month whose statement is approved, or null: no rule changes it any more. */
+    approvedThrough: StatementMonth.nullable(),
+    /** The first day a new rule may start on: joining, or the day after `approvedThrough`. */
+    earliestFrom: CalendarDate,
     /** With no rule in force: what was collected on the doctor's lines since joining, per currency. */
     collectedSinceJoin: z.array(Money),
   })

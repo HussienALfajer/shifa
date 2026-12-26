@@ -112,8 +112,8 @@ export class ClinicNumber {
         statusAt: now,
         scanStartedAt: now,
         linkedBy: scope.userId,
-        // The start removes any earlier session itself.
-        removalOwed: false,
+        // The start removes any earlier session itself; until it has, that one's events are not ours.
+        removalOwed: true,
       });
       await auditWhatsApp(tx, { ...scope, requestId }, 'whatsapp.linking_started', {
         riskVersion: input.riskVersion,
@@ -121,14 +121,20 @@ export class ClinicNumber {
       });
       return saved.version;
     });
-    if (started !== null && !(await gateway.startFresh('clinics', session))) {
-      await this.tenants.run(scope, async (tx) => {
-        const row = await locked(tx);
-        if (row.version !== started) return;
-        await saveSession(tx, row, { ...NOT_LINKED, statusAt: this.clock.now() });
-      });
-      throw new ApiError(503, 'gateway_down');
-    }
+    if (started === null) return this.read(scope, false);
+    const fresh = await gateway.startFresh('clinics', session);
+    await this.tenants.run(scope, async (tx) => {
+      const row = await locked(tx);
+      if (row.version !== started) return;
+      const now = this.clock.now();
+      if (!fresh) await saveSession(tx, row, { ...NOT_LINKED, statusAt: now });
+      // From now on the events are of this link: an older one is of the number before (audit L-4).
+      else {
+        const ready = { statusAt: now, scanStartedAt: now, removalOwed: false };
+        await saveSession(tx, row, ready, { told: false });
+      }
+    });
+    if (!fresh) throw new ApiError(503, 'gateway_down');
     return this.read(scope, false);
   }
 

@@ -152,6 +152,7 @@ export function cutMoney(s: StoredResult): StoredResult {
   };
   return {
     ...s,
+    newerRate: false,
     command: { ...s.command, payload },
     view: { number: s.view.number, ...(brief ? { brief } : {}) },
   };
@@ -161,25 +162,14 @@ export function cutMoney(s: StoredResult): StoredResult {
 export const shownInvoice = (s: Pick<StoredResult, 'view'>): InvoiceBrief | null =>
   s.view.billing?.invoices[0] ?? s.view.brief ?? null;
 
-/** A command priced with a rate the branch no longer holds as current. */
-function sawOlder(s: StoredResult, current: ReadonlySet<string> | null): boolean {
-  if (current === null) return false;
-  const seen = (s.command.payload as { ratesSeen?: { rateId: string }[] }).ratesSeen ?? [];
-  return seen.some((r) => !current.has(r.rateId));
-}
-
 /**
  * The billing rows not yet reviewed, in the order the changes were made. A result carries one
  * notice (the server's order: `overpaid_to_credit`, `allocated_oldest`, `rate_superseded` for a
  * payment; `rate_superseded`, `service_inactive` for an invoice), so a newer rate is also read
- * from the rates the commands saw against `currentRates` (the rate ids the device holds now):
- * «سعر جديد أثناء الانقطاع» is one row per sync (criterion 48; A-06-08 N1), standing for every
- * result it covers.
+ * from what the pull after the sync showed (`newerRate`, newer-rate.ts): «سعر جديد أثناء الانقطاع»
+ * is one row per sync (criterion 48; A-06-08 N1), standing for every result it covers.
  */
-export function billingRows(
-  results: readonly StoredResult[],
-  currentRates: ReadonlySet<string> | null = null,
-): BillingRow[] {
+export function billingRows(results: readonly StoredResult[]): BillingRow[] {
   const ordered = [...results]
     .filter((s) => BILLING_COMMANDS.has(s.command.type))
     .sort((a, b) => a.seq - b.seq);
@@ -190,8 +180,7 @@ export function billingRows(
     ),
   );
   const newer = ordered.filter(
-    (s) =>
-      open(s, 'info') && (s.result.notice?.code === 'rate_superseded' || sawOlder(s, currentRates)),
+    (s) => open(s, 'info') && (s.result.notice?.code === 'rate_superseded' || s.newerRate === true),
   );
   const first = newer[0];
   if (first === undefined) return rows;

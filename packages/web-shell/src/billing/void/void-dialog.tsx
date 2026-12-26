@@ -4,7 +4,12 @@
 // audit row) and «فتح فاتورة جديدة بنفس البنود» on by default; the invoice is voided with the
 // version it was read at, and the new draft opens in the drawer. With payments (or a 409
 // `has_payments`) it asks to refund them or keep them as credit first, through the refund dialog,
-// then offers the void again on the invoice as it now is. Without `billing.void` it says who can.
+// then offers the void again on the invoice as it now is. What is left below a cash unit (after
+// «كله بالليرة») cannot go back in cash: only the credit is offered, with the reason. Opened from
+// the refund of a service not given, it starts with that reason and without a new draft. A 409
+// `voided` reads the invoice again: after a void whose answer was lost it goes on to the new draft
+// like the answer would have; otherwise it says that it is voided already. Without `billing.void`
+// it says who can.
 // Online only: offline (A-06-13) the drawer already refuses every write.
 import {
   Button,
@@ -16,11 +21,14 @@ import {
   Select,
   Textarea,
 } from '@shifa/ui';
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
 import { useShell } from '../../providers.tsx';
+import { useText } from '../../text.ts';
 import { accountWrites, settleInvoices, type VoidReasonCode } from '../account-data.ts';
 import { type AccountProblem, AccountProblemNote, accountProblemOf } from '../account-problem.tsx';
+import { QUIET } from '../data.ts';
+import { sendBilling } from '../errors.ts';
 import { staleInvoice } from '../invoice/use-editor.ts';
 import { amountText } from '../invoice/view.ts';
 import { type Invoice, invoiceKey } from '../invoice-data.ts';
@@ -36,12 +44,38 @@ const REASONS = [
   ['other', 'invVoidOther'],
 ] as const;
 
+/**
+ * Whether nothing of what is left can go back in cash. The server's own preview says it
+ * (`refund_exceeds_paid` for a refund that names no lines: each currency's rest is below its cash
+ * unit). Another refusal (no open drawer) is not this one: the refund dialog explains it.
+ */
+function useCashRefusal(tenantId: string, inv: Invoice, enabled: boolean) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...invoiceKey(tenantId, inv.id), 'cash-refusal', inv.version],
+    queryFn: async (): Promise<boolean> => {
+      const outcome = await accountWrites(shell.api).refundPreview({
+        invoiceId: inv.id,
+        to: 'cash',
+      });
+      return (
+        !outcome.ok &&
+        outcome.failure.kind === 'refused' &&
+        outcome.failure.code === 'refund_exceeds_paid'
+      );
+    },
+    enabled,
+    ...QUIET,
+  });
+}
+
 export function VoidDialog({
   tenantId,
   inv,
   allowed,
   refundAllowed,
   canCharge,
+  notProvided = false,
   onVoided,
   onClose,
 }: {
@@ -52,22 +86,29 @@ export function VoidDialog({
   refundAllowed: boolean;
   /** `billing.charge`: the server opens a new draft only for a member who may charge. */
   canCharge: boolean;
+  /** Opened from a refund of a service not given: that is the reason, and no new draft is opened. */
+  notProvided?: boolean;
   /** The voided invoice, and the new draft when one was opened. */
   onVoided: (replacementId: string | null) => void;
   onClose: () => void;
 }) {
   const text = useBillingText();
+  const shellText = useText();
   const { shell } = useShell();
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState<VoidReasonCode>('wrong_service');
-  const [note, setNote] = useState('');
-  const [reopen, setReopen] = useState(canCharge);
+  const [reason, setReason] = useState<VoidReasonCode>(notProvided ? 'other' : 'wrong_service');
+  const [note, setNote] = useState(notProvided ? text('refundReasonNotProvided') : '');
+  const [reopen, setReopen] = useState(canCharge && !notProvided);
   const [problem, setProblem] = useState<AccountProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const [refunding, setRefunding] = useState<RefundTo | null>(null);
+  /** A void was sent and no answer came: it may have been kept. */
+  const unanswered = useRef(false);
   const hasPaid = inv.totals.paid.minor !== '0' || problem?.kind === 'has_payments';
   const paid =
     problem?.kind === 'has_payments' && problem.amount !== null ? problem.amount : inv.totals.paid;
+  const cash = useCashRefusal(tenantId, inv, allowed && refundAllowed && hasPaid);
+  const belowUnit = hasPaid && cash.data === true;
 
   if (refunding !== null) {
     return (
@@ -87,6 +128,14 @@ export function VoidDialog({
     );
   }
 
+  /** The invoice as the server has it now, or null when that cannot be read. */
+  const readAgain = async (): Promise<Invoice | null> => {
+    const read = await sendBilling(() =>
+      shell.api.GET('/billing/invoices/{id}', { params: { path: { id: inv.id } } }),
+    );
+    return read.ok ? read.data : null;
+  };
+
   const send = async () => {
     setBusy(true);
     const outcome = await accountWrites(shell.api).void(inv, {
@@ -94,7 +143,18 @@ export function VoidDialog({
       ...(note.trim() === '' ? {} : { note: note.trim() }),
       reopenWithLines: reopen,
     });
+    const failure = outcome.ok ? null : outcome.failure;
+    if (failure?.kind === 'offline') unanswered.current = true;
+    const already =
+      failure?.kind === 'refused' && failure.code === 'voided' ? await readAgain() : null;
     setBusy(false);
+    if (already !== null) {
+      settleInvoices(queryClient, tenantId, [already]);
+      if (unanswered.current) {
+        onVoided(already.voided?.replacedById ?? null);
+        return;
+      }
+    }
     if (outcome.ok) {
       const next = outcome.data.replacement;
       settleInvoices(
@@ -130,7 +190,9 @@ export function VoidDialog({
             </Callout>
           ) : hasPaid ? (
             <Callout tone="warning" data-kind="void-paid" title={text('voidHasPaymentsTitle')}>
-              {text('voidHasPaymentsText', { amount: amountText(text, paid) })}
+              {text(belowUnit ? 'voidBelowUnitText' : 'voidHasPaymentsText', {
+                amount: amountText(text, paid),
+              })}
             </Callout>
           ) : (
             <Callout tone="info" title={text('voidKeepsTitle')}>
@@ -182,26 +244,29 @@ export function VoidDialog({
           )}
           <DialogActions>
             <Button variant="ghost" onClick={onClose}>
-              {text('invCancel')}
+              {shellText('back')}
             </Button>
             {allowed && hasPaid ? (
               <>
                 <Button
-                  variant="secondary"
+                  variant={belowUnit ? 'primary' : 'secondary'}
                   onClick={() => {
                     setRefunding('credit');
                   }}
                 >
                   {text('voidCreditFirst')}
                 </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setRefunding('cash');
-                  }}
-                >
-                  {text('voidRefundFirst')}
-                </Button>
+                {!belowUnit && (
+                  <Button
+                    variant="primary"
+                    loading={cash.isLoading}
+                    onClick={() => {
+                      setRefunding('cash');
+                    }}
+                  >
+                    {text('voidRefundFirst')}
+                  </Button>
+                )}
               </>
             ) : (
               <Button variant="danger" disabled={!allowed || busy} onClick={() => void send()}>

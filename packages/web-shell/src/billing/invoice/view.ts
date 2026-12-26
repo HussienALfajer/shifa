@@ -9,11 +9,28 @@ import { formatPrice, formatRate, timeIn, type WireMoney } from '../format.ts';
 import type { Invoice, InvoiceLine } from '../invoice-data.ts';
 import { type BillingText, CURRENCY_SYMBOL, CURRENCY_UNIT } from '../text.ts';
 
-/** «1,500.00 ل.س»; a minus stays on its number's left inside Arabic words, as in the reports. */
-export function amountText(text: BillingText, m: WireMoney): string {
+/** «1,500.00»; a minus stays on its number's left inside Arabic words, as in the reports. */
+export function figureText(m: WireMoney): string {
   const figure = formatPrice(m);
-  const shown = figure.startsWith('-') ? isolated(figure) : figure;
-  return `${shown} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
+  return figure.startsWith('-') ? isolated(figure) : figure;
+}
+
+/** «1,500.00 ل.س». */
+export function amountText(text: BillingText, m: WireMoney): string {
+  return `${figureText(m)} ${text(CURRENCY_SYMBOL[m.currency as Currency])}`;
+}
+
+/**
+ * A rounding total and whose it is: the cash units kept it (above zero), gave it away, or neither.
+ * The words name the side, so the amount carries no minus, on screen as on paper.
+ */
+export function roundingOf(
+  text: BillingText,
+  total: WireMoney,
+): { rounding: string; side: 'clinic' | 'patients' | 'none' } {
+  const rounding = amountText(text, { ...total, minor: total.minor.replace(/^-/, '') });
+  if (/^-?0$/.test(total.minor)) return { rounding, side: 'none' };
+  return { rounding, side: total.minor.startsWith('-') ? 'patients' : 'clinic' };
 }
 
 /** The notes under a line's name: where it came from and whose price it is. */

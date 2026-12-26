@@ -1,8 +1,9 @@
 // The way through a booking the tests of its states share (slice A-11a-05).
+import type { MyAppointment } from '@shifa/contracts';
 import type { Page } from 'playwright';
 import { reads } from './browse.ts';
-import { NAMES } from './fake-api.ts';
-import { at, CHILD, HOLDER, sessionOf, TYPES, type World } from './fake-patient.ts';
+import { NAMES, PLACE } from './fake-api.ts';
+import { appointment, at, CHILD, HOLDER, sessionOf, TYPES, type World } from './fake-patient.ts';
 
 export const DOCTOR = `د. ${NAMES[1]}`;
 export const TYPE = TYPES[0]?.id ?? '';
@@ -14,6 +15,16 @@ export const known = (world: World) => {
   world.persons = [HOLDER, CHILD];
   world.session = sessionOf(world);
 };
+
+/** An appointment of «مواعيدي», and an account that has these. */
+export const of = (more: Partial<MyAppointment> = {}) => appointment(PLACE, more);
+export const mine =
+  (...appointments: MyAppointment[]) =>
+  (world: World) => {
+    world.persons = [HOLDER, CHILD];
+    world.session = sessionOf(world);
+    world.appointments = appointments;
+  };
 
 export async function fillMe(page: Page) {
   await press(page, 'لي');

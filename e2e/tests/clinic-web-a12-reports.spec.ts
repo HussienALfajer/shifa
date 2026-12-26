@@ -193,7 +193,7 @@ test('(1) one figure on the card, in the report and over its rows', async () => 
   await look(owner, 'a12-home');
   await card.click();
   await expect(owner.getByRole('heading', { name: 'الإيراد والتحصيل', level: 1 })).toBeVisible();
-  await expect(owner.getByTestId('report-summary')).toContainText('مقارنةً بـ');
+  await expect(owner.getByTestId('report-summary')).toContainText('مقارنةً ب');
   await expect(owner.getByTestId('reconciliation')).toContainText('الحساب متطابق');
   await look(owner, 'a12-revenue');
   await owner

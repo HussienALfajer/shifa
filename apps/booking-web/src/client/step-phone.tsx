@@ -3,7 +3,7 @@
 // and the way out of a browser inside another app, which WhatsApp does not come back to.
 import { normalisePhone } from '@shifa/contracts/phone';
 import { Button, Checkbox, Input } from '@shifa/ui/booking';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { browserLink } from '../lib/links.ts';
 import { ltr } from '../lib/ltr.ts';
 import { phoneWords } from '../lib/say.ts';
@@ -16,6 +16,40 @@ import { text } from './when.ts';
 export const isPhone = (typed: string): boolean => normalisePhone(typed).ok;
 const digits = (typed: string): number => typed.replace(/[^\d٠-٩۰-۹]/g, '').length;
 export const PHONE_EXAMPLE = '0930 012 345';
+
+/**
+ * Runs `then` once the press that took the focus away is over: an error shown between a press and
+ * its release moves what is under the finger, and the press is lost. With a mouse the focus goes
+ * while the button is down; with a finger after the release, just before the click: the timer lets
+ * the click come first.
+ */
+function useAfterPress(): (then: () => void) => void {
+  const down = useRef(false);
+  const waiting = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const press = () => {
+      down.current = true;
+    };
+    const release = () => {
+      down.current = false;
+      const then = waiting.current;
+      waiting.current = null;
+      if (then !== null) setTimeout(then, 0);
+    };
+    document.addEventListener('pointerdown', press, true);
+    document.addEventListener('pointerup', release, true);
+    document.addEventListener('pointercancel', release, true);
+    return () => {
+      document.removeEventListener('pointerdown', press, true);
+      document.removeEventListener('pointerup', release, true);
+      document.removeEventListener('pointercancel', release, true);
+    };
+  }, []);
+  return (then) => {
+    if (down.current) waiting.current = then;
+    else setTimeout(then, 0);
+  };
+}
 
 export function PhoneField({
   label,
@@ -31,6 +65,7 @@ export function PhoneField({
   onChange: (value: string) => void;
 }) {
   const [left, setLeft] = useState(false);
+  const afterPress = useAfterPress();
   const wrong = refused || (left && digits(value) > 0 && !isPhone(value));
   return (
     <Input
@@ -51,7 +86,9 @@ export function PhoneField({
             : text('phoneBad', { example: ltr(PHONE_EXAMPLE) })
       }
       onBlur={() => {
-        setLeft(true);
+        afterPress(() => {
+          setLeft(true);
+        });
       }}
       onValueChange={(next) => {
         setLeft(false);

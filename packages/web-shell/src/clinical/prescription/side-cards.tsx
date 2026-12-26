@@ -144,7 +144,10 @@ export function FromFileCard({ page, visit }: { page: PrescriptionPage; visit: V
   const clinical = useClinicalText();
   const { lastWeight, patient } = page;
   const { medications } = visit.summary;
-  const today = visit.diagnoses.map((d) => d.list?.nameAr ?? d.text ?? '');
+  // One that ended in the visit is not offered at issue either (OD-320).
+  const today = visit.diagnoses
+    .filter((d) => d.status === 'active')
+    .map((d) => d.list?.nameAr ?? d.text ?? '');
   return (
     <Panel data-testid="rx-from-file" title={text('fromFile')}>
       <dl className="m-0 flex flex-col">

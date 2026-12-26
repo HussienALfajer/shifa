@@ -174,3 +174,36 @@ describe('without a proven phone (criterion 25)', () => {
     expect(await db().$count(bookingHold)).toBe(UNPROVEN_PER_DAY + 2);
   });
 });
+
+// Last: the minutes that pass here end the staff's sessions.
+describe('chosen again while it stands (criteria 17, 33)', () => {
+  it.each([
+    ['a time', () => slot('12:50')],
+    ['a number', () => evening()],
+  ])('%s goes on: fifteen minutes in all', async (_, when) => {
+    await db().delete(bookingHold);
+    const mine = w.browser();
+    const from = w.clock.now().getTime();
+    const minutes = ({ until }: { until: string }) => (new Date(until).getTime() - from) / MINUTE;
+    expect(minutes(await held(w, mine, when()))).toBe(5);
+    w.clock.advanceBy(4 * MINUTE);
+    expect(minutes(await held(w, mine, when()))).toBe(9);
+    w.clock.advanceBy(4 * MINUTE);
+    const third = await held(w, mine, when());
+    expect(minutes(third)).toBe(13);
+    // What was given is not taken back by choosing it again.
+    ok(await mine.call('POST', `/public/holds/${third.id}/extend`));
+    const last = await held(w, mine, when());
+    expect(last).toMatchObject({ state: 'held', extendable: false });
+    expect(minutes(last)).toBe(15);
+    w.clock.advanceBy(7 * MINUTE);
+    // Its end is everybody's chance, and then it begins anew.
+    expect((await readHold(mine, last.id)).state).toBe('ended');
+    const again = await held(w, mine, when());
+    expect(minutes(again)).toBe(20);
+    // Let go of, it was free for others: it begins anew too.
+    w.clock.advanceBy(3 * MINUTE);
+    expect((await mine.call('DELETE', `/public/holds/${again.id}`)).statusCode).toBe(204);
+    expect(minutes(await held(w, mine, when()))).toBe(23);
+  });
+});

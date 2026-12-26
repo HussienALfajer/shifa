@@ -6,7 +6,7 @@ import type { Tx } from '@shifa/db';
 import type { Clock } from '../../platform/clock.ts';
 import type { StoredFiles } from '../files/index.ts';
 import type { Signer } from '../print/index.ts';
-import { diagnosesOf, diagnosisView } from './diagnoses-store.ts';
+import { currentDiagnosesOf, diagnosisView } from './diagnoses-store.ts';
 import type { DiagnosisLists } from './diagnosis-list.ts';
 import { paperFrame } from './document-issue.ts';
 import type { PrescriptionRow } from './prescription-store.ts';
@@ -42,7 +42,7 @@ export interface PageDeps {
 export interface Page {
   readonly frozen: Frozen;
   readonly signer: Signer;
-  /** The visit's diagnoses as they are printed when ticked. */
+  /** The visit's current diagnoses as they are printed when ticked. */
   readonly diagnoses: string[];
 }
 
@@ -62,7 +62,7 @@ export async function prescriptionPage(
     { tenantId, branchId: visit.branchId, doctorMemberId: visit.doctorMemberId, chart },
     { kind: 'prescription', signing },
   );
-  const diagnoses = (await diagnosesOf(tx, visit.id)).map((d) =>
+  const diagnoses = (await currentDiagnosesOf(tx, visit.id)).map((d) =>
     printedDiagnosis(diagnosisView(deps.lists, d)),
   );
   return {

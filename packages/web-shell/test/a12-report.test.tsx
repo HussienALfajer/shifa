@@ -74,7 +74,7 @@ describe('the figures', () => {
     // The doctors' paid shares stand beside, in no total.
     expect(page()).toContain('دُفع من حصص الأطباء في هذه المدة 777.00 دولار');
     expect(summary()).toBe(
-      'من 01/11/2026 إلى 30/11/2026، مقارنةً بـالشهر الذي قبله (01/10 – 31/10).',
+      'من 01/11/2026 إلى 30/11/2026، مقارنةً بالشهر الذي قبله (01/10 – 31/10).',
     );
   });
 

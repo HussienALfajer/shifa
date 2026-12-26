@@ -203,13 +203,16 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    return stop.unsent
-        ? Say(words.patientAppBookOfflineText)
-        : ShifaNotice(
-            tone: ShifaStatusTone.danger,
-            title: words.patientAppBookFailedTitle,
-            text: words.patientAppBookFailedText,
-          );
+    if (stop.unsent) return Say(words.patientAppBookOfflineText);
+    return ShifaNotice(
+      tone: ShifaStatusTone.danger,
+      title: stop.unknown
+          ? words.patientAppBookUnknownTitle
+          : words.patientAppBookFailedTitle,
+      text: stop.unknown
+          ? words.patientAppBookUnknownText
+          : words.patientAppBookFailedText,
+    );
   }
 }
 

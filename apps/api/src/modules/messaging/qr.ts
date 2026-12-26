@@ -16,7 +16,7 @@ export async function linkingQr(
   of: {
     container: WhatsAppContainer;
     session: string;
-    link: { status: WhatsAppStatus; scanStartedAt: Date | null } | null;
+    link: { status: WhatsAppStatus; scanStartedAt: Date | null; removalOwed: boolean } | null;
   },
   now: Date,
 ): Promise<WhatsAppQr> {
@@ -33,6 +33,8 @@ export async function linkingQr(
     throw new ApiError(409, 'scan_expired');
   }
   const renewsAt = new Date(now.getTime() + RENEW_MS).toISOString();
+  // The gateway is still forgetting the number before: its session has no QR for this link.
+  if (link.removalOwed) return { value: null, renewsAt };
   const qr = await gateway.qr(container, session);
   if (qr.kind === 'value') return { value: qr.value, renewsAt };
   const info = qr.kind === 'waiting' ? await gateway.info(container, session) : qr;

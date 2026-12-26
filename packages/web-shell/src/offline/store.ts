@@ -10,12 +10,14 @@
 // pull never loses a pending command. Lifetime: today and this branch only; deleted at sign-out
 // and when the person, clinic or branch changes, unless commands are still pending or cash the
 // server refused waits for review (cut to what names it, a week at most; a sign-out the person
-// chose warns first and deletes them once confirmed, A-05-16); a 401 keeps it.
+// chose warns first and deletes them once confirmed, A-05-16); so too at the next load of a browser
+// that was closed instead, when nobody or somebody else is signed in (`dropLeftStores`; with nobody
+// signed in, refusals nobody has seen stay until the day ends).
 import type { Schemas } from '@shifa/api-client-ts';
 import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { type DBSchema, deleteDB, type IDBPDatabase, openDB } from 'idb';
 import { todayIn } from '../appointments/time.ts';
-import { cutMoney, unsettledMoney } from './after-sync-billing.ts';
+import { BILLING_COMMANDS, cutMoney, unsettledMoney } from './after-sync-billing.ts';
 import {
   applyBillingChange,
   BILLING_ENTITIES,
@@ -98,6 +100,8 @@ export interface StoredResult {
   at: number;
   /** The rows of «بعد المزامنة» marked «تمّت المراجعة» (A-05-16): kept until the next day. */
   reviewed?: string[];
+  /** Its command saw a rate the pull after the sync no longer held (`judgeRates`). */
+  newerRate?: boolean;
 }
 
 interface Schema extends DBSchema {
@@ -218,6 +222,12 @@ const leftOf = (row: StoredResult, at: number): StoredResult | null =>
 function landedOn(row: StoredResult, snapshot: OfflineSnapshot, at: number): boolean {
   const landed = row.at + (Date.parse(snapshot.now) - at);
   return todayIn(snapshot.timeZone, landed) >= snapshot.date;
+}
+
+/** Whether the branch's day an answer landed on is not over at `at`, by the last pull's clock. */
+function landedToday(row: StoredResult, meta: StoreMeta, at: number): boolean {
+  const ahead = Date.parse(meta.pulledNow) - meta.pulledAt;
+  return todayIn(meta.timeZone, row.at + ahead) >= todayIn(meta.timeZone, at + ahead);
 }
 
 /** Replaces the server's rows with a snapshot (the outbox, results and minted numbers stay). */
@@ -447,20 +457,32 @@ export async function clearOutbox(db: OfflineDb): Promise<void> {
 /**
  * Keeps only what must wait for the store's own member to sign in again: the outbox (with the
  * numbers minted and the meta) and, cut, refused money not yet reviewed. Today's rows and the other
- * results go (security review M2); the next sign-in pulls the day again. Whether anything waits.
+ * results go (security review M2), but those that `unseen` names stay until the day they landed on
+ * ends; the next sign-in pulls the day again. Whether anything waits.
  */
-export async function trimToOutbox(db: OfflineDb, at = Date.now()): Promise<boolean> {
+export async function trimToOutbox(
+  db: OfflineDb,
+  at = Date.now(),
+  unseen: (row: StoredResult) => boolean = () => false,
+): Promise<boolean> {
   // A store from before an upgrade lacks the newer rows (review S1): clear what it has.
   const has = (name: (typeof SERVER_ROWS)[number] | 'results' | 'outbox') =>
     db.objectStoreNames.contains(name);
   const names = SERVER_ROWS.filter(has);
   const waits = (['results', 'outbox'] as const).filter(has);
   if (waits.length === 0) return false;
+  const meta = await readMeta(db);
+  const stays = (row: StoredResult): StoredResult | null => {
+    const left = leftOf(row, at);
+    if (left !== null || meta === undefined || !unseen(row)) return left;
+    if (!landedToday(row, meta, at)) return null;
+    return BILLING_COMMANDS.has(row.command.type) ? cutMoney(row) : row;
+  };
   const tx = db.transaction([...names, ...waits], 'readwrite');
   await Promise.all(names.map((name) => tx.objectStore(name).clear()));
   let left = 0;
   for (const row of has('results') ? await tx.objectStore('results').getAll() : []) {
-    const cut = leftOf(row, at);
+    const cut = stays(row);
     if (cut === null) await tx.objectStore('results').delete(row.commandId);
     else {
       await tx.objectStore('results').put(cut);

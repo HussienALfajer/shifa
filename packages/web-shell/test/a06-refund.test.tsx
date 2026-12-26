@@ -3,7 +3,8 @@
 // 20, 44; gaps 22–26; improvement 12): the cap in the tender currencies from the preview, a line
 // given back, to credit instead of cash, the drawer's shortfall with the SYP offer, a refund above
 // what was paid, no permission; a void with its reason and the new draft, a paid invoice refunded or
-// credited first, and no permission. Each write carries its command or version.
+// credited first, and no permission. Each write carries its command or version. From the refund to
+// the void, and what is left below a cash unit: a06-refund-void.test.tsx.
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   accountApi,
@@ -15,9 +16,9 @@ import {
   refundPreview,
 } from './a06-account-support.ts';
 import { INVOICE_ID, invoice } from './a06-invoice-support.ts';
-import { bodiesOf, buttonNamed, closePage, ID, must } from './a06-support.ts';
+import { bodiesOf, buttonNamed, closePage, hasButton, ID, must } from './a06-support.ts';
 import { click, flush, type } from './render.tsx';
-import { json } from './support.ts';
+import { errorAnswer, json } from './support.ts';
 
 afterEach(closePage);
 
@@ -234,6 +235,60 @@ describe('voiding an unpaid invoice (voidUnpaid, criterion 13, gap 26)', () => {
     await flush(150);
     const drawer = must(document.querySelector<HTMLElement>('[data-testid="invoice-drawer"]'));
     expect(drawer.textContent).toContain('فاتورة جديدة');
+  });
+
+  const voided = (byName: string, replacedById: string | null) =>
+    invoice({
+      state: 'voided',
+      voided: {
+        at: '2026-12-10T09:00:00.000Z',
+        byName,
+        reasonCode: 'wrong_service',
+        note: null,
+        replacedById,
+      },
+    });
+
+  it('opens the new draft when the answer of the void was lost and it is sent again', async () => {
+    const api = accountApi('accountant', invoice());
+    let sent = 0;
+    api.answers[`/api/billing/invoices/${INVOICE_ID}/void`] = () => {
+      sent += 1;
+      // The void was kept, then the answer was lost on the way.
+      api.answers[`/api/billing/invoices/${INVOICE_ID}`] = () => json(200, voided('أنا', ID(63)));
+      return sent === 1 ? json(502, {}) : errorAnswer(409, 'voided');
+    };
+    api.answers[`/api/billing/invoices/${ID(63)}`] = () =>
+      json(200, invoice({ id: ID(63), number: null, state: 'draft', version: 1 }));
+    await openInvoice(api);
+    await moreAction('إلغاء الفاتورة');
+    await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
+    await flush(80);
+    expect(voiding().querySelector('[role="alert"], [role="status"]')).not.toBeNull();
+    await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
+    await flush(150);
+    expect(sent).toBe(2);
+    expect(document.querySelector('[data-testid="void-dialog"]')).toBeNull();
+    const drawer = must(document.querySelector<HTMLElement>('[data-testid="invoice-drawer"]'));
+    expect(drawer.textContent).toContain('فاتورة جديدة');
+  });
+
+  it('says it is already voided when somebody else did it, and shows it so', async () => {
+    const api = accountApi('accountant', invoice());
+    api.answers[`/api/billing/invoices/${INVOICE_ID}/void`] = () => {
+      api.answers[`/api/billing/invoices/${INVOICE_ID}`] = () => json(200, voided('غيري', ID(63)));
+      return errorAnswer(409, 'voided');
+    };
+    await openInvoice(api);
+    await moreAction('إلغاء الفاتورة');
+    await click(buttonNamed(voiding(), 'إلغاء الفاتورة'));
+    await flush(150);
+    expect(voiding().textContent).toContain('الفاتورة ملغاة');
+    // «إلغاء» beside «إلغاء الفاتورة» would read as the void itself (critic 2026-12-26).
+    expect(hasButton(voiding(), 'إلغاء')).toBe(false);
+    await click(buttonNamed(voiding(), 'رجوع'));
+    await flush(50);
+    expect(document.querySelector('[data-slot="invoice-voided"]')).not.toBeNull();
   });
 
   it('shows reception why, with nothing to send (voidNoPerm)', async () => {

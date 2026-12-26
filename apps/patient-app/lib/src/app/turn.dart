@@ -46,7 +46,7 @@ class TurnNotifier extends CachedNotifier<Turn> {
 
   /// Whether [doc] was kept on the clinic's day of [now].
   static bool isToday(StoredDoc doc, DateTime now) =>
-      clinicDayKey(clinicTime(doc.savedAt)) == clinicDayKey(clinicTime(now));
+      clinicDayKey(doc.savedAt) == clinicDayKey(now);
 
   @override
   Turn read(Json json) => Turn.fromJson(json);

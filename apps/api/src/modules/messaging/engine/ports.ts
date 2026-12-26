@@ -52,6 +52,8 @@ export interface PatientAnswersPort {
     tx: Tx,
     of: { tenantId: string; appointmentId: string; requestId: string },
   ): Promise<(scope: RequestScope) => Promise<void>>;
+  /** Whether the patient or a member confirmed the booking after `at`. */
+  confirmedAfter(tx: Tx, appointmentId: string, at: Date): Promise<boolean>;
 }
 
 /** What the truth of a message is asked of outside this module. */

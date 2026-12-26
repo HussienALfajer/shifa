@@ -5,12 +5,13 @@
 // «أقرب وقت متاح», a full day with its next free date, the queue's next number, the room preset,
 // the overbook switch with its count, saving, saved (slot and queue) and offline. Errors and the
 // reschedule: a04-book-errors.test.tsx.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { control, must, person, phone } from './a03-support.ts';
 import {
   bookApi,
   buttonIn,
   CREATE,
+  chooseOption,
   closeBook,
   lastFreeTimeQuery,
   openBook,
@@ -29,6 +30,7 @@ import {
   queueCard,
   queueTime,
   SLOT_DOCTOR,
+  TYPES,
 } from './a04-support.ts';
 import { patientCard } from './a04-views.ts';
 import { click, flush, type as typeInto } from './render.tsx';
@@ -136,7 +138,35 @@ describe('«موعد جديد» with a time (slot)', () => {
 });
 
 describe('«موعد جديد» by queue number', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  /** The screen's clock on `DATE`, `HH:mm` UTC (three hours behind the branch). */
+  const clockAt = (time: string) =>
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(`${DATE}T${time}:00.000Z`));
+
+  // Walk of 2026-12-26: a number booked at 18:12 said «متوقَّع نحو 05:24».
+  it('an expected time that has passed is not said: not offered, in the foot, nor when saved', async () => {
+    clockAt('16:00');
+    const bench = bookApi();
+    bench.free.answer = () => json(200, queueTime());
+    bench.api.answers[CREATE] = () => json(201, queueCard(1));
+    const root = await openBook(bench, {
+      defaults: { doctorId: QUEUE_DOCTOR.memberId, date: DATE },
+    });
+    expect(textOf(root)).toContain('الرقم التالي');
+    await click(radioNamed(root, '17:00'));
+    expect(textOf(root)).toContain('الرقم 13');
+    expect(textOf(root)).not.toContain('18:36');
+    await click(buttonIn(root, 'حفظ الموعد'));
+    await flush(60);
+    expect(textOf(root)).toContain('حُجز الرقم 13');
+    expect(textOf(root)).not.toContain('18:36');
+    expect(textOf(root)).not.toContain('متوقَّع نحو');
+  });
+
   it('offers the next number with its expected time and saves the occurrence', async () => {
+    clockAt('08:00');
     const bench = bookApi();
     bench.free.answer = () => json(200, queueTime());
     bench.api.answers[CREATE] = () => json(201, queueCard(1));
@@ -156,6 +186,21 @@ describe('«موعد جديد» by queue number', () => {
     });
     expect(textOf(root)).toContain('حُجز الرقم 13');
     expect(textOf(root)).toContain('متوقَّع نحو 18:36');
+  });
+
+  // Walk of 2026-12-26: the room field kept the first doctor's room, as typing folds it.
+  it('from a doctor with rooms to a queue: the room field is empty, not «غرفه … (اختيرت تلقاييا)»', async () => {
+    const bench = bookApi();
+    // A visit both doctors offer: the type, and with it the room field, stays through the change.
+    bench.api.answers['/api/scheduling/appointment-types'] = () =>
+      json(200, { ...TYPES, items: TYPES.items.map((t) => ({ ...t, doctorIds: null })) });
+    const root = await openBook(bench);
+    await pickTime(root, '10:30');
+    expect(control(root, 'الغرفة').textContent).toContain('(اختيرت تلقائيًا)');
+    bench.free.answer = () => json(200, queueTime());
+    await chooseOption(root, 'الطبيب', QUEUE_DOCTOR.name);
+    expect(textOf(root)).toContain('لا يحتاج الدور غرفة');
+    expect(control(root, 'الغرفة').textContent.trim()).toBe('');
   });
 
   it('a full shift is «ممتلئ» and cannot be chosen without overbook', async () => {

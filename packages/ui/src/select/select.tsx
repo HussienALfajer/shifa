@@ -157,9 +157,11 @@ export function Select({
         >
           <SelectValue className="min-w-0 flex-1 truncate data-placeholder:text-text-muted">
             {(state) =>
+              // Never `state.label`: it is the folded text typing matches, kept for a value that
+              // has left the list.
               state.placeholder
                 ? (placeholder ?? '')
-                : (labels.get(String(state.value)) ?? state.label)
+                : (labels.get(String(state.value)) ?? placeholder ?? '')
             }
           </SelectValue>
           <Icon name="caret-down" />

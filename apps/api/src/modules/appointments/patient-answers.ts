@@ -5,7 +5,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppointmentHistoryEntry, AppointmentReply, ConfirmedVia } from '@shifa/contracts';
 import { appointment, appointmentEvent, auditEvent, type Tx } from '@shifa/db';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { RequestScope } from '../../access/index.ts';
 import { memberNames, type PatientAnswersPort, repliesOf, replyMarks } from '../messaging/index.ts';
 import type { AppointmentRow } from './appointment-store.ts';
@@ -49,6 +49,21 @@ export class PatientAnswers implements PatientAnswersPort {
       data,
     });
     return (scope: RequestScope) => this.today.changed(scope, [before, row]);
+  }
+
+  async confirmedAfter(tx: Tx, appointmentId: string, at: Date): Promise<boolean> {
+    const [found] = await tx
+      .select({ id: appointmentEvent.id })
+      .from(appointmentEvent)
+      .where(
+        and(
+          eq(appointmentEvent.appointmentId, appointmentId),
+          eq(appointmentEvent.kind, 'confirmed'),
+          gt(appointmentEvent.at, at),
+        ),
+      )
+      .limit(1);
+    return found !== undefined;
   }
 }
 

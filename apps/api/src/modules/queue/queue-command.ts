@@ -66,6 +66,7 @@ export async function findOccurrence(
         end: stored.endsAt,
         mode: 'slot',
         capacity: null,
+        hours: [],
       }
     );
   }

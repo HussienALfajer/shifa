@@ -233,6 +233,12 @@ void main() => takeShots([
     tap(toBooked),
   ),
   Shot(
+    'book-unknown',
+    samerPage,
+    () => doctorsApp()..api.lost.add('POST $bookPath'),
+    tap(toBooked),
+  ),
+  Shot(
     'book-taken',
     samerPage,
     () => withAnswers({
