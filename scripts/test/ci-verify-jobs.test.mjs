@@ -52,7 +52,9 @@ describe('ci.yml verify jobs', () => {
       const shard = Array.from({ length: shards }, (_, i) => i + 1);
       assert.deepEqual(job.strategy, { 'fail-fast': false, matrix: { shard } }, id);
       const step = stepNamed(id, `verify full --part ${id}`);
-      assert.deepEqual(step.env, { PART: `${id}-\${{ matrix.shard }}` }, id);
+      // The journeys' pictures (ci-e2e-job.test.mjs) are the one thing more that a part is told.
+      const more = id === 'e2e' ? { E2E_SHOTS: '${{ runner.temp }}/screens' } : {};
+      assert.deepEqual(step.env, { PART: `${id}-\${{ matrix.shard }}`, ...more }, id);
       assert.equal(job.name, `verify ${id} (\${{ matrix.shard }}/${shards})`);
       assert.deepEqual(job.permissions, { contents: 'read' }, id);
       seen.push(...shard.map((n) => `${id}-${n}`));

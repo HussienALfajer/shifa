@@ -100,11 +100,15 @@ export async function signInThroughScreen(
   await page.getByRole('button', { name: 'دخول', exact: true }).click();
 }
 
-/** The challenge after sign-in, answered with the next code of `key`. */
-export async function passChallenge(page: Page, key: string): Promise<void> {
+/** The challenge after sign-in, answered with the code `ask` gives once it is on screen. */
+export async function answerChallenge(page: Page, ask: () => Promise<string>): Promise<void> {
   await expect(page.getByRole('heading', { name: 'رمز التحقق' })).toBeVisible();
-  await page.locator('input[inputmode="numeric"]').fill(await nextCode(key));
+  await page.locator('input[inputmode="numeric"]').fill(await ask());
 }
+
+/** The challenge after sign-in, answered with the next code of `key`. */
+export const passChallenge = (page: Page, key: string): Promise<void> =>
+  answerChallenge(page, () => nextCode(key));
 
 /** «تسجيل الخروج» on the home placeholder; lands on sign-in with `reason=signed_out`. */
 export async function signOutFromHome(page: Page, base: string): Promise<void> {
