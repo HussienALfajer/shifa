@@ -9,8 +9,16 @@ import { must } from './a03-support.ts';
 import { buttonIn, chooseOption, radioNamed, textOf } from './a04-book-support.tsx';
 import { asked, calendarApi, DAY, MONTH, WEEK } from './a04-calendar-support.ts';
 import { closePage, openPage } from './a04-detail-support.tsx';
-import { BRANCH, DATE, OTHER_PATIENT, PATIENT, QUEUE_DOCTOR, SLOT_DOCTOR } from './a04-support.ts';
-import { BOOKED, calendarDay, slotDoctor } from './a04-views.ts';
+import {
+  AID,
+  BRANCH,
+  DATE,
+  OTHER_PATIENT,
+  PATIENT,
+  QUEUE_DOCTOR,
+  SLOT_DOCTOR,
+} from './a04-support.ts';
+import { BOOKED, calendarDay, queueDoctor, slotDoctor } from './a04-views.ts';
 import { click, flush } from './render.tsx';
 import { errorAnswer, json } from './support.ts';
 
@@ -40,6 +48,26 @@ describe('the list (reception’s default)', () => {
     expect(bar.textContent).toContain('4 مواعيد تحتاج نقلاً');
     expect(asked(bench.api, DAY)[0]).toBe(`branchId=${BRANCH}`);
     buttonIn(root, 'موعد جديد');
+  });
+
+  it('counts the confirmed among the bookings and the queues’ numbers', async () => {
+    // One of the three timed bookings is confirmed; of the queue's three numbers, two are.
+    const queued = queueDoctor();
+    const shift = must(queued.queues[0], 'queue');
+    const first = must(shift.numbers[0], 'number');
+    const number = (n: number, status: typeof first.status) => ({
+      ...first,
+      number: n,
+      appointmentId: AID(70 + n),
+      status,
+    });
+    queued.queues = [
+      { ...shift, numbers: [number(1, 'confirmed'), number(2, 'booked'), number(3, 'confirmed')] },
+    ];
+    const bench = calendarApi('reception', calendarDay({ doctors: [slotDoctor(), queued] }));
+    const text = textOf(await openPage(bench.api, PAGE));
+    expect(text).toContain('6 مواعيد');
+    expect(text).toContain('مؤكدة: 3');
   });
 
   it('a row opens the detail', async () => {
