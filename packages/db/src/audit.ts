@@ -327,6 +327,13 @@ export const TENANT_EVENTS = [
   // steers whose collections it counts in (the receipt is the target; the invoice line ids, the
   // first 20 of them, and how many); never a name or amount
   'billing.allocation_chosen',
+  // Audit of the offline cash (spec A-06 criterion 28): a billing command of a device that saved
+  // nothing (the command's id is the target; its type, outcome, code, device and the cash it named
+  // per currency, so accounts learn of money recorded nowhere), and a receipt or invoice worked
+  // out with a rate replaced meanwhile (it is the target; the rate ids, used and in force); never a
+  // name, a patient's id or an invoice line's text
+  'billing.offline_refused',
+  'billing.rate_superseded',
   // A-07-02 (spec A-07 criterion 28): a clinical read, one per answer carrying a visit, a chart's
   // clinical page (A-07-05) or an attachment (A-07-09); the chart is the target; data: the visit
   // or attachment id, role keys, branch and a support session's grant id. Then a visit opened

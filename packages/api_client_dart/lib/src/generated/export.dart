@@ -1289,6 +1289,7 @@ export 'models/session_end_reason.dart';
 export 'models/session_expense_result.dart';
 export 'models/session_float_input.dart';
 export 'models/session_last_close.dart';
+export 'models/session_late_cash.dart';
 export 'models/session_list.dart';
 export 'models/session_member.dart';
 export 'models/session_movement.dart';

@@ -329,6 +329,36 @@ describe('the blind count (criterion 24; improvement 16)', () => {
   });
 });
 
+describe('a second count with cash from the sync', () => {
+  it('says it went to accounts though every difference is within the limit', async () => {
+    const even = awaiting();
+    const late = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '0' },
+    };
+    even.perCurrency = even.perCurrency.map((c) => ({
+      ...c,
+      overThreshold: false,
+      ...(c.currency === 'SYP' ? { late } : {}),
+    }));
+    const api = drawerApi();
+    api.answers[`/api/billing/sessions/${SESSION_ID}/count`] = () => json(200, even);
+    const root = await openPage(api, DRAWER);
+    await click(buttonNamed(root, 'إغلاق الصندوق'));
+    await type(field(dialog(), 'ليرة سورية جديدة'), '6980');
+    await type(field(dialog(), 'ليرة تركية'), '2180');
+    await type(field(dialog(), 'دولار أمريكي'), '70');
+    await click(buttonNamed(dialog(), 'حفظ العدّ'));
+    await flush(60);
+    const result = dialog();
+    expect(result.textContent).toContain('حركات وصلت من المزامنة بعد عدّ سابق');
+    expect(result.textContent).toContain('أُرسل الإغلاق لموافقة المحاسبة');
+    expect(result.textContent).not.toContain('أُغلق الصندوق');
+    expect(result.textContent).toContain('قُبض بعد العدّ من المزامنة1,500.00');
+    expect(result.textContent).not.toContain('أُعيد بعد العدّ');
+  });
+});
+
 describe('after the count', () => {
   it('awaiting approval: the result per currency, no actions but printing the count', async () => {
     const root = await openPage(

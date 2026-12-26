@@ -40369,6 +40369,9 @@
           "floatAdjustments": {
             "$ref": "#/components/schemas/Money"
           },
+          "late": {
+            "$ref": "#/components/schemas/SessionLateCash"
+          },
           "overThreshold": {
             "type": "boolean"
           },
@@ -40557,6 +40560,21 @@
           "sessionId",
           "at",
           "counted"
+        ],
+        "type": "object"
+      },
+      "SessionLateCash": {
+        "properties": {
+          "given": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "taken": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "taken",
+          "given"
         ],
         "type": "object"
       },

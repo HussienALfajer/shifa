@@ -1,23 +1,24 @@
 // Accounts' side of cash sessions and the Z report (spec A-06 criteria 25, 26, 46, 49; slice
 // A-06-05; contract rows «الصناديق» The day, Left open, Remind the cashier; the Z report data):
 // * `day`: `billing.cash.approve` in the branch (404 otherwise, as if it did not exist); the
-//   sessions opened on the date (on today, also earlier ones left open or awaiting approval) and the day per currency,
-//   never netted: the counted sessions' expected, counted and difference, what the uncounted ones
-//   hold now, the safe deposits, and late cash the offline sync wrote after a count (A-06-08);
-//   a future date is refused;
+//   sessions opened on the date (on today, also earlier ones left open or awaiting approval) and
+//   the day per currency, never netted: the counted sessions' expected, counted and difference,
+//   what the uncounted ones hold now, the safe deposits, and late cash the offline sync wrote after
+//   a count (A-06-08), also that of an earlier session when it arrived on the date (that session is
+//   listed after the day's own); a future date is refused;
 // * `remind`: only a session past its day (409 `not_not_closed`), stored and signalled;
 // * `zReport`: the own session or one in a branch the reader approves in, once counted (409
 //   `not_closed` before), with the frozen figures, the approval and its currencies, and the rates
 //   in force.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { SessionDay, ZReport } from '@shifa/contracts';
-import { branch, cashMovement, cashSession, tenant } from '@shifa/db';
+import { branch, cashSession, tenant } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { and, asc, eq, inArray, lt, or, sum } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, or } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
-import { todayIn } from '../scheduling/index.ts';
+import { dayBounds, todayIn } from '../scheduling/index.ts';
 import { ratesFooter } from './invoice-actions.service.ts';
 import { moneyOf } from './invoices-store.ts';
 import { invalid } from './invoices-writes.ts';
@@ -30,14 +31,8 @@ import {
   viewsFor,
   type Who,
 } from './session-access.ts';
-import {
-  afterCount,
-  expectedIn,
-  factsOf,
-  money,
-  sessionPastDay,
-  zoneOf,
-} from './sessions-store.ts';
+import { lateOutside, sessionsReached } from './sessions-late.ts';
+import { expectedIn, factsOf, money, sessionPastDay, zoneOf } from './sessions-store.ts';
 import { saveSession } from './sessions-writes.ts';
 import { billingValues, enabledByBranch } from './settings-store.ts';
 
@@ -128,25 +123,24 @@ export class BillingSessionDayService {
           s.difference += c.differenceMinor ?? 0n;
         }
       }
-      // Cash the offline sync wrote after a count (A-06-08, OD-208), for review.
-      const late =
-        rows.length === 0
+      // Cash the offline sync wrote after a count (A-06-08, OD-208), for review: on the day's own
+      // sessions, and what arrived that day on an earlier one, whose other figures stay on its day.
+      const own = rows.map((r) => r.id);
+      const arrived = dayBounds(date, timeZone);
+      const reached = (await sessionsReached(tx, branchId, arrived)).filter(
+        (id) => !own.includes(id),
+      );
+      for (const late of [await lateOutside(tx, own), await lateOutside(tx, reached, arrived)]) {
+        for (const [currency, minor] of late) sumOf(currency).late += minor;
+      }
+      const earlier =
+        reached.length === 0
           ? []
           : await tx
-              .select({ currency: cashMovement.currency, total: sum(cashMovement.amountMinor) })
-              .from(cashMovement)
-              .innerJoin(cashSession, eq(cashSession.id, cashMovement.sessionId))
-              .where(
-                and(
-                  inArray(
-                    cashMovement.sessionId,
-                    rows.map((r) => r.id),
-                  ),
-                  afterCount(),
-                ),
-              )
-              .groupBy(cashMovement.currency);
-      for (const l of late) sumOf(l.currency).late += BigInt(l.total ?? '0');
+              .select()
+              .from(cashSession)
+              .where(inArray(cashSession.id, reached))
+              .orderBy(asc(cashSession.openedAt), asc(cashSession.id));
       const { base } = await billingValues(tx, who.scope.tenantId);
       return {
         branchId,
@@ -168,7 +162,7 @@ export class BillingSessionDayService {
         }),
         roundingTotal: money(base, rounding),
         nonCash: money('SYP', nonCash),
-        sessions: await viewsFor(tx, who, null, rows, this.clock),
+        sessions: await viewsFor(tx, who, null, [...rows, ...earlier], this.clock),
       };
     });
   }

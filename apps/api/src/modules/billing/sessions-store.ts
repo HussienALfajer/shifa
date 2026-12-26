@@ -24,10 +24,11 @@ import {
   type Tx,
 } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
-import { and, asc, count, desc, eq, gt, inArray, isNull, lte, ne, or, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNull, lte, ne, or, sum } from 'drizzle-orm';
 import type { Clock } from '../../platform/clock.ts';
 import { photosOf } from './expense-photos.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
+import { type LateCash, lateOf } from './sessions-late.ts';
 
 export type SessionRow = typeof cashSession.$inferSelect;
 export type CurrencyRow = typeof cashSessionCurrency.$inferSelect;
@@ -158,10 +159,6 @@ const inCount = (rows: typeof cashMovement | typeof receipt) =>
     isNull(cashSession.countedAt),
     lte(rows.createdAt, cashSession.countedAt),
   );
-
-/** The late rows outside the count: those written after it (joined to the session). */
-export const afterCount = () =>
-  and(eq(cashMovement.late, true), gt(cashMovement.createdAt, cashSession.countedAt));
 
 /** Each session's currencies and movement sums. */
 export async function factsOf(tx: Tx, ids: readonly string[]): Promise<Map<string, SessionFacts>> {
@@ -306,6 +303,10 @@ export async function sessionViews(
     tx,
     rows.map((r) => r.id),
   );
+  const late = await lateOf(
+    tx,
+    rows.map((r) => r.id),
+  );
   const names = await namesOf(
     tx,
     rows.map((r) => r.memberId),
@@ -336,7 +337,10 @@ export async function sessionViews(
       countedAt: row.countedAt?.toISOString() ?? null,
       state: stateOf(row, zones.get(row.branchId) ?? 'Asia/Damascus', ctx.clock),
       perCurrency: f.currencies.map((c) =>
-        currencyView(c, f.totals.get(c.currency) ?? zero(), expected.get(c.currency) ?? 0n, full),
+        currencyView(c, f.totals.get(c.currency) ?? zero(), expected.get(c.currency) ?? 0n, {
+          full,
+          late: late.get(row.id)?.get(c.currency),
+        }),
       ),
       ...(full ? { nonCash: money('SYP', f.nonCash) } : {}),
       roundingTotal: money(ctx.base, f.rounding),
@@ -355,7 +359,12 @@ export async function sessionViews(
   });
 }
 
-function currencyView(c: CurrencyRow, t: Totals, live: bigint, full: boolean): SessionCurrency {
+function currencyView(
+  c: CurrencyRow,
+  t: Totals,
+  live: bigint,
+  { full, late }: { full: boolean; late: LateCash | undefined },
+): SessionCurrency {
   const cur = c.currency;
   const counted = c.countedMinor;
   return {
@@ -375,6 +384,9 @@ function currencyView(c: CurrencyRow, t: Totals, live: bigint, full: boolean): S
           difference: money(cur, c.differenceMinor ?? 0n),
           overThreshold: c.overThreshold ?? false,
         }
+      : {}),
+    ...(full && late
+      ? { late: { taken: money(cur, late.taken), given: money(cur, late.given) } }
       : {}),
   };
 }

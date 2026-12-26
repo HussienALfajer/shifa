@@ -7,6 +7,7 @@
 //   receipt's; the credit it spent is what is still there, and what it applied above what is due
 //   now (another device paid, the invoice was voided) becomes the patient's credit in the base
 //   currency.
+import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import type { Tx } from '@shifa/db';
 import {
   type Currency,
@@ -22,16 +23,18 @@ import type { BranchMoney } from './invoices-store.ts';
 import { OfflineRejection } from './offline-rejection.ts';
 import { lockSession, type SessionRow } from './sessions-store.ts';
 
-/** The offline part of a payment plan. */
 /** The device's last snapshot as far as it still counts (offline-rates.ts `snapshotOf`). */
 export interface HeldSnapshot {
   at: Date;
   sessionId: string | null;
 }
 
+/** The offline part of a payment plan. */
 export interface OfflinePlan {
   sessionId: string;
   snapshot: HeldSnapshot;
+  /** When the cash moved: the command's time, by the server's clock. */
+  takenAt: Date;
   /** What the device saw due, in the oldest invoice's currency (a payment's; none for a deposit). */
   dueSeen?: bigint | undefined;
   /** The branch's money with the rates the device saw (checked) in place of today's. */
@@ -42,23 +45,28 @@ export interface OfflinePlan {
  * The member's own session in the branch that the device held, locked; rejected `no_session`.
  * A session that is not open any more takes the command (as late rows) only when it is the one the
  * device's last snapshot gave it, or it was counted or closed after that snapshot: never an old
- * session a device names that it could not have held.
+ * session a device names that it could not have held. Nor does an ended session take cash that
+ * moved long after its end (`queueMaxAgeHours`): that cash is not that drawer's (security review
+ * S2). Cash of a weekend offline, taken while the session was open, is not touched by it.
  */
 export async function heldSession(
   tx: Tx,
   who: Who,
   branchId: string,
-  sessionId: string,
-  snapshot: HeldSnapshot,
+  { sessionId, snapshot, takenAt }: Pick<OfflinePlan, 'sessionId' | 'snapshot' | 'takenAt'>,
 ): Promise<SessionRow> {
   const me = await memberOfUser(tx, who.scope.userId);
   const row = await lockSession(tx, sessionId);
   if (!row || me === null || row.memberId !== me || row.branchId !== branchId) {
     throw new OfflineRejection('no_session');
   }
-  if (row.state === 'open' || row.id === snapshot.sessionId) return row;
+  if (row.state === 'open') return row;
   const ended = row.countedAt ?? row.closedAt;
-  if (!ended || ended < snapshot.at) throw new OfflineRejection('no_session');
+  const held = row.id === snapshot.sessionId || (ended !== null && ended >= snapshot.at);
+  const after = ended === null ? 0 : takenAt.getTime() - ended.getTime();
+  if (!held || after > OFFLINE_COMMAND_RULES.queueMaxAgeHours * 3_600_000) {
+    throw new OfflineRejection('no_session');
+  }
   return row;
 }
 

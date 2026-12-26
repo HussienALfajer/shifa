@@ -46,6 +46,11 @@ export const SessionMember = z
   .object({ memberId: z.uuid(), name: z.string().nullable() })
   .meta({ id: 'SessionMember' });
 
+/** Late cash of one currency: taken (net of the change given) and given back, both positive. */
+export const SessionLateCash = z
+  .object({ taken: Money, given: Money })
+  .meta({ id: 'SessionLateCash' });
+
 /**
  * One currency of a session. `expected`, `difference` and `overThreshold` are present only for a
  * reader with `billing.cash.approve`, or for the session's own cashier once the count is saved
@@ -73,6 +78,11 @@ export const SessionCurrency = z
     difference: Money.optional(),
     /** The difference is above the clinic's threshold in this currency (criterion 24). */
     overThreshold: z.boolean().optional(),
+    /**
+     * Cash the offline sync brought after a count, whether a later count includes it or not:
+     * absent without any, and before the count for the own cashier.
+     */
+    late: SessionLateCash.optional(),
   })
   .meta({ id: 'SessionCurrency' });
 export type SessionCurrency = z.infer<typeof SessionCurrency>;
@@ -171,8 +181,9 @@ export const SessionDayCurrency = z
     closedCount: z.int().min(0),
     sessionCount: z.int().min(0),
     /**
-     * Cash the offline sync wrote on the day's sessions after their count (A-06-08, OD-208):
-     * outside the counted and expected amounts, a difference for review (signed, never netted).
+     * Cash the offline sync wrote after a count (A-06-08, OD-208), on the day's own sessions or
+     * arriving that day on an earlier one: outside the counted and expected amounts, a difference
+     * for review (signed). Each session says its own in `perCurrency[].late`.
      */
     late: Money,
   })
@@ -180,7 +191,8 @@ export const SessionDayCurrency = z
 
 /**
  * «الصناديق»: the branch day's sessions (opened that day; on today, also earlier ones left open)
- * with `expected`, and the day per currency.
+ * with `expected`, and the day per currency; then the earlier sessions that late cash reached that
+ * day, which count in `late` alone.
  */
 export const SessionDay = z
   .object({

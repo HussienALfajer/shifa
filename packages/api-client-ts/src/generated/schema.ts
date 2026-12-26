@@ -17055,6 +17055,7 @@ export interface components {
             expenses: components["schemas"]["Money"];
             float: components["schemas"]["Money"];
             floatAdjustments: components["schemas"]["Money"];
+            late?: components["schemas"]["SessionLateCash"];
             overThreshold?: boolean;
             refundCount?: number;
             refunds?: components["schemas"]["Money"];
@@ -17099,6 +17100,10 @@ export interface components {
             counted: components["schemas"]["Money"][];
             /** Format: uuid */
             sessionId: string;
+        };
+        SessionLateCash: {
+            given: components["schemas"]["Money"];
+            taken: components["schemas"]["Money"];
         };
         SessionList: {
             sessions: components["schemas"]["SessionSummary"][];

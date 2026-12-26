@@ -170,6 +170,8 @@ function defaultLines(cap: Cap, base: Currency, units: Record<Currency, bigint>,
 export interface OfflineRefund {
   sessionId?: string | undefined;
   snapshot: HeldSnapshot;
+  /** When the cash was given: the command's time, by the server's clock. */
+  takenAt: Date;
   money: (m: BranchMoney, branchId: string) => Promise<BranchMoney>;
 }
 
@@ -183,8 +185,9 @@ async function sessionOf(
 ): Promise<SessionRow | null> {
   if (body.to !== 'cash') return null;
   if (!offline) return openSessionFor(ctx.tx, ctx.who, branchId, m.zone, ctx.clock, lock);
-  if (offline.sessionId === undefined) throw new OfflineRejection('no_session');
-  return heldSession(ctx.tx, ctx.who, branchId, offline.sessionId, offline.snapshot);
+  const { sessionId } = offline;
+  if (sessionId === undefined) throw new OfflineRejection('no_session');
+  return heldSession(ctx.tx, ctx.who, branchId, { ...offline, sessionId });
 }
 
 export async function refundPlan(

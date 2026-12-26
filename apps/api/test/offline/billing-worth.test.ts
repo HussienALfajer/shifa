@@ -196,6 +196,11 @@ describe('a session counted again after a late sync (BIL-9)', () => {
     expect(back.statusCode).toBe(200);
     w.day.clock.advanceBy(1_000);
     expect((await count()).statusCode).toBe(200);
+    // Even, but it includes late cash: accounts look at it before it closes (security review S3).
+    expect((await sessionRow(id)).state).toBe('awaiting_approval');
+    const note = { note: 'دفعة وصلت بعد العد' };
+    const done = await post(app, `/billing/sessions/${id}/approve`, note, w.owner);
+    expect(done.statusCode).toBe(200);
     expect((await sessionRow(id)).state).toBe('closed');
     expect(await syp()).toEqual(['0', '0']);
   });

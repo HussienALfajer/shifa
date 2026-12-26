@@ -115,6 +115,44 @@ describe('the branch day', () => {
     expect(syp?.textContent).toContain('كلها مغلقة');
   });
 
+  it('says what the sync brought after a count, on the day’s card and on its session', async () => {
+    const late = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '20000' },
+    };
+    const even = { currency: 'SYP' as const, minor: '0' };
+    const [base] = day().sessions;
+    const earlier = {
+      ...must(base),
+      branchDay: '2026-11-29',
+      perCurrency: must(base).perCurrency.map((c) => ({
+        ...c,
+        overThreshold: false,
+        ...(c.currency === 'SYP' ? { difference: even, late } : {}),
+      })),
+    };
+    const shown = day({
+      day: day().day.map((c) =>
+        c.currency === 'SYP' ? { ...c, late: { currency: 'SYP' as const, minor: '130000' } } : c,
+      ),
+      sessions: [earlier],
+    });
+    const root = await openPage(sessionsApi(shown), SESSIONS);
+    const [syp, tryCard] = dayCards(root);
+    expect(syp?.textContent).toContain('بعد العدّ من المزامنة1,300.00');
+    // Even, yet it waits: no difference is named, and only the currency the cash came in.
+    expect(syp?.textContent).toContain('بانتظار الموافقة');
+    expect(syp?.textContent).not.toContain('فرق بانتظار الموافقة');
+    expect(tryCard?.textContent).not.toContain('بانتظار الموافقة');
+    const row = rowOf(root, CASHIER);
+    expect(row.textContent).toContain('بعد العدّ من المزامنة: قُبض 1,500.00 ل.س · أُعيد 200.00 ل.س');
+    // An earlier day's drawer in today's list says its day.
+    expect(row.textContent).toMatch(/29.*08:32 حتى 17:40/);
+    await click(buttonNamed(row, 'مراجعة وموافقة'));
+    expect(dialog().textContent).toContain('قُبض بعد العدّ من المزامنة1,500.00');
+    expect(dialog().textContent).toContain('أُعيد بعد العدّ من المزامنة200.00');
+  });
+
   it('says a day without sessions plainly', async () => {
     const root = await openPage(
       sessionsApi(day({ day: [], sessions: [], nonCash: { currency: 'SYP', minor: '0' } })),

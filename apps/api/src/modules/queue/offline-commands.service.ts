@@ -18,7 +18,8 @@
 //    backlog A-05-09 N5: one bad command never blocks the device's outbox).
 // An id an online write kept first (its answer lost, then queued offline) answers `replayed`.
 // One audit row per upload: `queue.offline_synced` with the device and counts only, written even
-// when the upload stops (for the commands it applied).
+// when the upload stops (for the commands it applied); and one per billing command that saved
+// nothing, with its code and cash (`billing.offline_refused`).
 import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   OFFLINE_COMMAND_RULES,
@@ -42,7 +43,7 @@ import {
   isUnavailable,
 } from '../../platform/errors.ts';
 import { isIdTaken, lastEventOf } from '../appointments/index.ts';
-import { heldBillingCommand, OfflineRejection } from '../billing/index.ts';
+import { auditRefused, heldBillingCommand, OfflineRejection } from '../billing/index.ts';
 import { isChartIdTaken } from '../patients/index.ts';
 import type { Who } from './access.ts';
 import { callById, lastCalls } from './call-store.ts';
@@ -162,9 +163,15 @@ export class OfflineCommandsService {
         const deviceTime = correctedTime(sent.deviceTime, offset, received);
         const command = { ...sent, deviceTime };
         answered.push(
-          await this.tenants.run(who.scope, (tx) =>
-            this.#one(tx, who, body.deviceId, command, requestId),
-          ),
+          await this.tenants.run(who.scope, async (tx) => {
+            const answer = await this.#one(tx, who, body.deviceId, command, requestId);
+            const { outcome, result } = answer.row;
+            if (!answer.again) {
+              const { deviceId } = body;
+              await auditRefused(tx, who.scope, { requestId, deviceId, command, outcome, result });
+            }
+            return answer;
+          }),
         );
       }
       stopped = false;

@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'billing_currency.dart';
 import 'money.dart';
+import 'session_late_cash.dart';
 
 part 'session_currency.g.dart';
 
@@ -21,6 +22,7 @@ class SessionCurrency {
     required this.safeDeposits,
     this.difference,
     this.expected,
+    this.lateValue,
     this.overThreshold,
     this.refundCount,
     this.refunds,
@@ -42,6 +44,10 @@ class SessionCurrency {
   final Money expenses;
   final Money float;
   final Money floatAdjustments;
+
+  /// The name has been replaced because it contains a keyword. Original name: `late`.
+  @JsonKey(includeIfNull: false, name: 'late')
+  final SessionLateCash? lateValue;
   @JsonKey(includeIfNull: false)
   final bool? overThreshold;
   @JsonKey(includeIfNull: false)

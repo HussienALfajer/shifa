@@ -16,7 +16,8 @@ import {
   type OfflineBillingResult,
   sessionConflict,
 } from './offline-billing-apply.ts';
-import { seenRates, snapshotOf } from './offline-rates.ts';
+import { auditReplacedRates } from './offline-billing-audit.ts';
+import { type ReplacedRate, seenRates, snapshotOf } from './offline-rates.ts';
 import { paymentPlan } from './payments-plan.ts';
 import { writePayment } from './payments-writes.ts';
 import { findReceipt, receiptNumber } from './receipts-store.ts';
@@ -38,8 +39,8 @@ export async function offlineReceive(
   p: ReceivePayload,
 ): Promise<OfflineBillingResult> {
   const { tx, who, clock } = ctx;
-  // Set by the rates check inside the plan.
-  const rates = { superseded: false };
+  // Filled by the rates check inside the plan.
+  const replaced: ReplacedRate[] = [];
   const snapshot = await snapshotOf(tx, ctx.deviceId, clock.now());
   const plan = await paymentPlan(
     { tx, who, clock },
@@ -57,6 +58,7 @@ export async function offlineReceive(
       offline: {
         sessionId: p.sessionId,
         snapshot,
+        takenAt: new Date(ctx.deviceTime),
         ...(p.kind === 'payment' ? { dueSeen: BigInt(p.dueSeen) } : {}),
         money: async (m, branchId) => {
           const seen = await seenRates(
@@ -64,7 +66,7 @@ export async function offlineReceive(
             { money: m, branchId, deviceId: ctx.deviceId, seen: p.ratesSeen },
             clock,
           );
-          rates.superseded = seen.superseded;
+          replaced.push(...seen.replaced);
           return seen.money;
         },
       },
@@ -84,6 +86,12 @@ export async function offlineReceive(
     },
     clock,
   );
+  await auditReplacedRates(tx, who.scope, {
+    requestId: ctx.requestId,
+    targetId: receiptId,
+    type: p.kind === 'payment' ? 'pay' : 'deposit',
+    replaced,
+  });
   await advanceCounter(ctx, 'receipt', p.provisionalNumber);
   const saved = await findReceipt(tx, receiptId);
   const voided = plan.rows.find((r) => r.state === 'voided');
@@ -119,7 +127,7 @@ export async function offlineReceive(
         ? { code: 'credit_gone', owed: { currency: plan.currency, minor: owed.toString() } }
         : replanned.length > 0
           ? { code: 'allocated_oldest' }
-          : rates.superseded
+          : replaced.length > 0
             ? { code: 'rate_superseded' }
             : null;
   return {

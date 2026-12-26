@@ -42,6 +42,7 @@ import {
   totalsSet,
   writeLines,
 } from './invoices-writes.ts';
+import { auditReplacedRates } from './offline-billing-audit.ts';
 import { seenRates, snapshotAtOf } from './offline-rates.ts';
 import { branchPricesOf, findService } from './services-store.ts';
 import { type SessionRow, sessionPastDay } from './sessions-store.ts';
@@ -304,11 +305,18 @@ export async function offlineIssue(
   });
   await signalInvoice(tx, saved);
   await advanceCounter(ctx, 'invoice', p.provisionalNumber);
-  const code = seen.superseded
-    ? 'rate_superseded'
-    : priced_.some((x) => x.inactive)
-      ? 'service_inactive'
-      : null;
+  await auditReplacedRates(tx, scope, {
+    requestId: ctx.requestId,
+    targetId: row.id,
+    type: 'issue_invoice',
+    replaced: seen.replaced,
+  });
+  const code =
+    seen.replaced.length > 0
+      ? 'rate_superseded'
+      : priced_.some((x) => x.inactive)
+        ? 'service_inactive'
+        : null;
   return {
     remaps: { invoiceNumber: { from: p.provisionalNumber, to: numberText(saved) ?? '' } },
     notice: code ? { code } : null,

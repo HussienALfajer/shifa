@@ -232,7 +232,7 @@ function SessionsBody({
       id: session.id,
       title: cashierOf(text, session),
       avatarName: cashierOf(text, session),
-      details: detailsOf(text, session, zone, s.today),
+      details: detailsOf(text, session, { zone, today: s.today, viewed: d.date }),
       cells: [
         { text: resultOf(text, session) },
         { text: text('sessionsReceipts', { count: session.receiptCount }), kind: 'muted' },
@@ -347,7 +347,7 @@ function SessionsBody({
       {open?.kind === 'details' && (
         <DetailsDialog
           session={open.session}
-          hours={hoursOf(text, open.session, s.zone, s.today)}
+          hours={hoursOf(text, open.session, { zone: s.zone, today: s.today, viewed: s.date })}
           onClose={() => {
             setOpen(null);
           }}

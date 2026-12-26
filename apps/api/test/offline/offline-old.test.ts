@@ -3,7 +3,6 @@
 // readable conflict `not_today`, never a refusal. The age is judged by the device's time corrected
 // with its measured offset from the server's (`sentAt`), so a slow or dead clock loses nothing. An
 // invoice whose appointment changed online meanwhile is issued without the link, not refused.
-import { randomUUID } from 'node:crypto';
 import { OFFLINE_COMMAND_RULES } from '@shifa/contracts';
 import { billingCommand } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
@@ -12,13 +11,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cancel, detail } from '../appointments/lifecycle-support.ts';
 import { visitOf } from '../billing/invoices-support.ts';
 import { setKey } from '../billing/payments-support.ts';
-import { PASSWORD, sessionCookie, signIn } from '../identity/support.ts';
 import { chartInput } from '../patients/support.ts';
-import { activeMember, eventsOf, registerOf } from '../queue/support.ts';
+import { activeMember, eventsOf } from '../queue/support.ts';
 import {
   type CashWorld,
   cashWorld,
   type Desk,
+  deskAgain,
   deskFor,
   invoiceRow,
   issueCmd,
@@ -97,15 +96,7 @@ function evening(desk: Desk, n: number) {
 async function again(i: number): Promise<Desk> {
   const held = desks[i];
   if (!held) throw new Error('no desk');
-  const res = await signIn(w.day.world.app, held.phone, PASSWORD);
-  if (res.statusCode !== 200) throw new Error(`sign-in: ${String(res.statusCode)} ${res.body}`);
-  const cookie = sessionCookie(res);
-  const bound = await registerOf(w.day.world.app, cookie, {
-    label: `desk-${randomUUID().slice(0, 8)}`,
-    deviceId: held.desk.deviceId,
-  });
-  if (bound.statusCode >= 300) throw new Error(`device: ${bound.body}`);
-  return { ...held.desk, cookie };
+  return deskAgain(w, held.phone, held.desk);
 }
 
 const outcomes = (rows: readonly { outcome: string }[]) => rows.map((r) => r.outcome);
