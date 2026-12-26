@@ -2,7 +2,6 @@
 
 Status: Living · One line per item: severity · what · when · source. Rules: [README](README.md)
 
-- **low** · On a phone a tall Dialog touches the top and bottom edges: max-h-full ignores its 16 px inset (packages/ui/src/dialog/dialog.tsx). Take the inset off the maximum height. · **now** · A-07-14
 - **low** · --shifa-width-32, -40 and -72 are used in working hours, voice periods, statements and message rows but no token defines them, so those widths are ignored. Use defined widths, and make a check refuse unknown ones. · **now** · A-11a-03
 - **low** · «وافق {by}» in billing.json (drawerSubApproved) fits a man only; write «الموافقة: {by}». · **now** · A-12-06
 - **medium** · Generated CSS holds resolved colours, so a clinic brand colour set at runtime does not reach the buttons. Emit `var()` references and add light and comfortable blocks. · When clinic brand colours (PLT-41) are built · 0.4-01

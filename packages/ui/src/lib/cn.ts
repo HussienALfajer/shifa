@@ -5,6 +5,8 @@ import { extendTailwindMerge } from 'tailwind-merge';
 import { THEME_NAMES } from './theme-names.ts';
 
 const merge = extendTailwindMerge({
+  // A centred modal's `max-h-room` (`styles/variants.css`) gives way to a caller's `max-h-none`.
+  extend: { classGroups: { 'max-h': [{ 'max-h': ['room'] }] } },
   override: {
     theme: {
       spacing: [...THEME_NAMES.spacing],
