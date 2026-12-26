@@ -61,7 +61,7 @@ describe('ci.yml verify e2e', () => {
     const upload = uploadOf('Upload screens');
     assert.equal(upload?.if, '${{ !cancelled() }}');
     assert.deepEqual(upload.with, {
-      name: 'e2e-screens-${{ matrix.shard }}',
+      name: "e2e-screens-${{ matrix.shard }}${{ inputs.repeat && format('-{0}', inputs.repeat) || '' }}",
       path: '${{ runner.temp }}/screens/',
       'retention-days': 7,
       'if-no-files-found': 'ignore',

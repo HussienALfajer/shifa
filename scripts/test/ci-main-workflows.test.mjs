@@ -94,6 +94,13 @@ describe('nightly.yml', () => {
     assert.deepEqual(needed.permissions, { contents: 'read', actions: 'read' });
     assert.deepEqual(commands(needed), ['node scripts/ci.mjs nightly']);
     assert.deepEqual(Object.keys(ci.on.workflow_call.inputs), ['repeat']);
+    // The repeats are one run, where a second artifact of the same name fails its job.
+    const uploads = Object.values(ci.jobs)
+      .flatMap((job) => job.steps ?? [])
+      .filter((s) => /^actions\/upload-artifact@/.test(s.uses ?? ''));
+    assert.ok(uploads.length >= 3);
+    const suffix = "${{ inputs.repeat && format('-{0}', inputs.repeat) || '' }}";
+    for (const s of uploads) assert.ok(s.with.name.endsWith(suffix), s.name);
   });
 
   it('gives the jobs the names that main-health reads', () => {
