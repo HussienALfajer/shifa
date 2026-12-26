@@ -14,7 +14,9 @@ class ExpenseRequest {
   const ExpenseRequest({
     required this.amount,
     required this.categoryId,
+    required this.commandId,
     required this.currency,
+    required this.deviceTime,
     this.note,
     this.photoFileId,
   });
@@ -24,7 +26,9 @@ class ExpenseRequest {
 
   final AmountMinor amount;
   final String categoryId;
+  final String commandId;
   final BillingCurrency currency;
+  final DateTime deviceTime;
   @JsonKey(includeIfNull: false)
   final String? note;
   @JsonKey(includeIfNull: false)

@@ -13,7 +13,9 @@ part 'float_adjustment_request.g.dart';
 class FloatAdjustmentRequest {
   const FloatAdjustmentRequest({
     required this.amount,
+    required this.commandId,
     required this.currency,
+    required this.deviceTime,
     required this.note,
   });
 
@@ -21,7 +23,9 @@ class FloatAdjustmentRequest {
       _$FloatAdjustmentRequestFromJson(json);
 
   final SignedAmountMinor amount;
+  final String commandId;
   final BillingCurrency currency;
+  final DateTime deviceTime;
   final String note;
 
   Map<String, Object?> toJson() => _$FloatAdjustmentRequestToJson(this);
