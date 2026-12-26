@@ -9,11 +9,20 @@ const OPT_IN = foldText(OPT_IN_KEYWORD);
 const CONFIRM = foldText('تأكيد');
 const CANCEL = foldText('إلغاء');
 
+/**
+ * The word a message is, without the quotes or punctuation around it: our own texts show the words
+ * in «», and a phone's keyboard adds a full stop (audit PUB-04). Of a sentence, the sentence.
+ */
+const wordOf = (text: string): string =>
+  foldText(text)
+    .replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, '')
+    .trim();
+
 /** «إيقاف», «ايقاف» or STOP, alone. */
-export const isOptOut = (text: string): boolean => OPT_OUT.has(foldText(text));
+export const isOptOut = (text: string): boolean => OPT_OUT.has(wordOf(text));
 
 /** «اشتراك», alone: the word of the opt-in link, and the only way back after an opt-out. */
-export const isOptIn = (text: string): boolean => foldText(text) === OPT_IN;
+export const isOptIn = (text: string): boolean => wordOf(text) === OPT_IN;
 
 export type Answer = 'confirm' | 'cancel';
 
@@ -22,9 +31,7 @@ export type Answer = 'confirm' | 'cancel';
  * own text or a full stop around it. Anything more is for a person to read.
  */
 export function answerOf(text: string): Answer | null {
-  const word = foldText(text)
-    .replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, '')
-    .trim();
+  const word = wordOf(text);
   if (word === CONFIRM) return 'confirm';
   return word === CANCEL ? 'cancel' : null;
 }

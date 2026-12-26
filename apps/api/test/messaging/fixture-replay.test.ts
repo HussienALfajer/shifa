@@ -265,6 +265,42 @@ describe('the two words (criterion 16)', () => {
     }
   });
 
+  // Audit PUB-04; recommended, waiting for the owner.
+  it('reads both words with punctuation or quotes around them, never inside a sentence', () => {
+    const around = ['.', '!', '؟', '…', '،'].flatMap((mark) => [
+      (word: string) => `${word}${mark}`,
+      (word: string) => `${mark} ${word}`,
+    ]);
+    around.push(
+      (word) => `«${word}»`,
+      (word) => `"${word}"`,
+      (word) => `“${word}”.`,
+      (word) => `*${word}*`,
+      (word) => `(${word}) `,
+    );
+    for (const write of around) {
+      for (const word of ['إيقاف', 'ايقاف', 'stop', 'STOP']) {
+        expect(isOptOut(write(word)), write(word)).toBe(true);
+      }
+      expect(isOptIn(write('اشتراك')), write('اشتراك')).toBe(true);
+      // Neither is read as the other.
+      expect(isOptIn(write('إيقاف')), write('إيقاف')).toBe(false);
+      expect(isOptOut(write('اشتراك')), write('اشتراك')).toBe(false);
+    }
+    for (const said of [
+      'هل «إيقاف» توقف الرسائل؟',
+      'لا أريد إيقاف.',
+      'إيقاف، شكراً',
+      "don't stop!",
+      'stop. sorry',
+      '.',
+      '«»',
+    ]) {
+      expect(isOptOut(said), said).toBe(false);
+    }
+    expect(isOptIn('ما معنى «اشتراك»؟')).toBe(false);
+  });
+
   it('starts at «اشتراك», alone', () => {
     for (const word of ['اشتراك', 'إشتراك', ' اشتراك ']) expect(isOptIn(word), word).toBe(true);
     for (const word of ['اشتراكي', 'أريد اشتراك', 'إيقاف']) expect(isOptIn(word), word).toBe(false);
