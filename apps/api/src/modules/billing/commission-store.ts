@@ -2,11 +2,13 @@
 // A-06-07): the members holding a doctor role (in any branch or clinic-wide), the day each joined
 // in the clinic's zone, their rules newest first, the rule in force today, and, while none is,
 // what was collected on their invoices since they joined (allocations net of refunds, per
-// currency). Names come only in the owner's response bodies.
+// currency); and the last month whose statement is approved, before which no rule may start
+// (OD-318). Names come only in the owner's response bodies.
 import type { CommissionDoctor, CommissionRule, Money } from '@shifa/contracts';
 import {
   branch,
   commissionRule,
+  doctorStatement,
   invoice,
   membership,
   paymentAllocation,
@@ -99,6 +101,36 @@ export function rulesOf(tx: Tx, memberIds: readonly string[]): Promise<RuleRow[]
     .orderBy(desc(commissionRule.effectiveFrom));
 }
 
+/** The last month of each member whose statement is approved (`2026-11`), by member id. */
+async function approvedMonths(tx: Tx, memberIds: readonly string[]): Promise<Map<string, string>> {
+  if (memberIds.length === 0) return new Map();
+  const rows = await tx
+    .select({
+      memberId: doctorStatement.memberId,
+      month: sql<string>`max(${doctorStatement.month})`,
+    })
+    .from(doctorStatement)
+    .where(inArray(doctorStatement.memberId, [...memberIds]))
+    .groupBy(doctorStatement.memberId);
+  return new Map(rows.map((r) => [r.memberId, r.month]));
+}
+
+/** The first day of the month after `2026-11`. */
+function dayAfterMonth(month: string): string {
+  const [y = 0, m = 1] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+}
+
+/** The first day a rule may start on: joining, or the day after the last approved month (OD-318). */
+const earliestOf = (joinedAt: string, approvedThrough: string | null): string => {
+  const open = approvedThrough === null ? joinedAt : dayAfterMonth(approvedThrough);
+  return open > joinedAt ? open : joinedAt;
+};
+
+export async function earliestRuleDay(tx: Tx, d: DoctorRow): Promise<string> {
+  return earliestOf(d.joinedAt, (await approvedMonths(tx, [d.memberId])).get(d.memberId) ?? null);
+}
+
 /** What was collected on the member's invoices since `joinedAt`, net of refunds, per currency. */
 async function collectedSince(tx: Tx, memberId: string, joinedAt: string): Promise<Money[]> {
   const rows = await tx
@@ -140,10 +172,9 @@ export async function doctorsView(
   doctors: readonly DoctorRow[],
   today: string,
 ): Promise<CommissionDoctor[]> {
-  const rules = await rulesOf(
-    tx,
-    doctors.map((d) => d.memberId),
-  );
+  const ids = doctors.map((d) => d.memberId);
+  const rules = await rulesOf(tx, ids);
+  const approved = await approvedMonths(tx, ids);
   const names = await userNames(
     tx,
     rules.map((r) => r.createdBy),
@@ -152,6 +183,7 @@ export async function doctorsView(
   for (const d of doctors) {
     const mine = rules.filter((r) => r.memberId === d.memberId);
     const current = mine.find((r) => r.effectiveFrom <= today) ?? null;
+    const approvedThrough = approved.get(d.memberId) ?? null;
     out.push({
       memberId: d.memberId,
       name: d.name,
@@ -161,6 +193,8 @@ export async function doctorsView(
       joinedAt: d.joinedAt,
       current: current ? ruleWire(current, names) : null,
       history: mine.map((r) => ruleWire(r, names)),
+      approvedThrough,
+      earliestFrom: earliestOf(d.joinedAt, approvedThrough),
       collectedSinceJoin: current ? [] : await collectedSince(tx, d.memberId, d.joinedAt),
     });
   }

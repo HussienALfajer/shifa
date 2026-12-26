@@ -105,7 +105,7 @@ export const ValidationIssueReason = z
     // a refund line in a currency the branch or session lacks; a refund naming none or several
     // of a receipt, an invoice and a patient (or a receipt of several invoices); a percentage
     // outside 0–100 (the rule's or the lab's, or a lab percentage without `lab: percent`); a
-    // rule before the current month (or before joining); a member who is not a doctor; a second
+    // rule before joining or inside a month already approved; a member who is not a doctor; a second
     // rule on the same date
     'credit_over_due',
     'deposit_target',

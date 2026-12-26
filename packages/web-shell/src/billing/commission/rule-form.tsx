@@ -1,8 +1,9 @@
 // A doctor's new commission rule on «عمولة الأطباء» (slice A-06-10 checkpoint 4; `A06Commission`;
-// criteria 29, 53; gaps 59–62): the percentage of what was collected, from a date (the day the
-// doctor joined for a first rule, the month's first day or later for the next), the lab cost off,
-// in full or a part; the worked example on 1,000.00 dollars; a later rule says until when the
-// current one holds. Rules are never edited or deleted: a newer date replaces one.
+// criteria 29, 53; gaps 59–62; OD-318): the percentage of what was collected, from a date (the day
+// the doctor joined or later, after the last approved month; this month's start is offered for the
+// next rule), the lab cost off, in full or a part; the worked example on 1,000.00 dollars; a rule
+// beside others says until when each holds. Rules are never edited or deleted: from its date a rule
+// holds until the next one's.
 import { dec } from '@shifa/money';
 import {
   acceptedDecimal,
@@ -20,6 +21,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useShell } from '../../providers.tsx';
+import { monthText } from '../../reporting/format.ts';
 import { sendBilling } from '../errors.ts';
 import { outOfRange, PCT_RULES } from '../percent.ts';
 import { type CommissionDoctor, commissionKey } from '../setup-data.ts';
@@ -47,33 +49,50 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
   const current = doctor.current;
-  const min =
-    current === null
-      ? doctor.joinedAt
-      : monthStart > doctor.joinedAt
-        ? monthStart
-        : doctor.joinedAt;
+  const min = doctor.earliestFrom;
+  // The approved month that sets the first day, or null while the joining day does.
+  const approved = min > doctor.joinedAt ? doctor.approvedThrough : null;
   const [pctTyped, setPct] = useState(current?.pct ?? '');
-  const [from, setFrom] = useState<string | null>(min);
+  // A raise is for this month on unless an earlier day is chosen.
+  const [from, setFrom] = useState<string | null>(
+    current !== null && monthStart > min ? monthStart : min,
+  );
   const [lab, setLab] = useState<Lab>(current?.lab ?? 'off');
   const [labPctTyped, setLabPct] = useState(current?.labPct ?? '50');
   const pct = accepted(pctTyped);
   const labPct = accepted(labPctTyped);
-  const [fields, setFields] = useState<Map<Field, string>>(new Map());
+  /** The reason the server refused a field with, worded from the doctor as read since. */
+  const [refused, setRefused] = useState<string | null>(null);
   const [notice, setNotice] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
   const touched = () => {
-    setFields(new Map());
+    setRefused(null);
     setNotice(null);
   };
   const rangeError = text('rulePctError', { min: 0, max: 100 });
-  const pctError = outOfRange(pctTyped, PCT_RULES) ? rangeError : fields.get('pct');
-  const labError = outOfRange(labPctTyped, PCT_RULES) ? rangeError : fields.get('labPct');
+  const words: Record<string, [Field, string]> = {
+    pct_range: ['pct', rangeError],
+    lab_pct_range: ['labPct', rangeError],
+    before_month_start: [
+      'from',
+      approved === null
+        ? text('ruleBeforeJoin', { date: dayText(min) })
+        : text('ruleInApproved', { month: monthText(approved), date: dayText(min) }),
+    ],
+    rule_date_taken: ['from', text('ruleDateTaken')],
+  };
+  const refusal = refused === null ? undefined : words[refused];
+  const errorOf = (field: Field) => (refusal?.[0] === field ? refusal[1] : undefined);
+  const pctError = outOfRange(pctTyped, PCT_RULES) ? rangeError : errorOf('pct');
+  const labError = outOfRange(labPctTyped, PCT_RULES) ? rangeError : errorOf('labPct');
+  // The rules this one comes between (newest first in the history).
+  const before = from === null ? undefined : doctor.history.find((r) => r.effectiveFrom <= from);
+  const next = from === null ? undefined : doctor.history.findLast((r) => r.effectiveFrom > from);
   const same =
-    current !== null &&
-    equal(pct, current.pct) &&
-    lab === current.lab &&
-    (lab !== 'percent' || equal(labPct, current.labPct));
+    before !== undefined &&
+    equal(pct, before.pct) &&
+    lab === before.lab &&
+    (lab !== 'percent' || equal(labPct, before.labPct));
   const valid = pct !== null && from !== null && (lab !== 'percent' || labPct !== null);
   const shown = example(pct, lab, labPct);
   const labWords = (l: Lab, p: string | null) =>
@@ -114,15 +133,12 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
       );
       return;
     }
-    const words: Record<string, [Field, string]> = {
-      pct_range: ['pct', rangeError],
-      lab_pct_range: ['labPct', rangeError],
-      before_month_start: ['from', text('ruleBeforeMonth', { date: dayText(monthStart) })],
-      rule_date_taken: ['from', text('ruleDateTaken')],
-    };
-    const hit = f.reason === null ? undefined : words[f.reason];
-    if (hit) {
-      setFields(new Map([hit]));
+    if (f.reason !== null && words[f.reason] !== undefined) {
+      setRefused(f.reason);
+      // A month approved since this page was read: name it.
+      if (f.reason === 'before_month_start') {
+        void queryClient.invalidateQueries({ queryKey: commissionKey(tenantId) });
+      }
       return;
     }
     setNotice(
@@ -135,7 +151,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
     );
   }
 
-  const later = current !== null && from !== null && from > today && pct !== null;
+  const later = before !== undefined && from !== null && from > today && pct !== null;
   return (
     <section data-testid="commission-form" aria-label={doctor.name}>
       <Card>
@@ -178,7 +194,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
               label={text('ruleFrom2')}
               value={from}
               min={min}
-              error={fields.get('from')}
+              error={errorOf('from')}
               onValueChange={(v) => {
                 setFrom(v);
                 touched();
@@ -186,7 +202,9 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
             />
             {/* The rule for the date stays in sight: the field's own hint gives way to the date. */}
             <p className="m-0 -mt-2 text-caption text-text-muted">
-              {text(current === null ? 'ruleFromJoin' : 'ruleFromMonth')}
+              {approved === null
+                ? text('ruleFromJoin')
+                : text('ruleFromApproved', { month: monthText(approved), date: dayText(min) })}
             </p>
             <RadioGroup
               label={text('ruleLab')}
@@ -246,9 +264,18 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
             {later && (
               <p className="m-0 text-caption text-text-muted">
                 {text('ruleUntil', {
-                  old: current.pct,
+                  old: before.pct,
                   end: dayText(dayBefore(from)),
                   pct,
+                })}
+              </p>
+            )}
+            {next !== undefined && pct !== null && (
+              <p className="m-0 text-caption text-text-muted">
+                {text('ruleUntilNext', {
+                  pct,
+                  end: dayText(dayBefore(next.effectiveFrom)),
+                  next: next.pct,
                 })}
               </p>
             )}

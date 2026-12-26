@@ -52,6 +52,8 @@ export const BILLING_EXCEPTIONS: Readonly<Record<string, string>> = {
     'read: the settings name who saved last (contract row Read, `updatedByName`); a rate names its author (`authorName`, A-06-03); a service and its price changes name who saved (A-06-04a); a cash session names its cashier, approver and movement authors (A-06-05); a receipt names its cashier (A-06-06); the commission rules list doctors by name and the day they joined (A-06-07)',
   roleAssignment:
     'read: the commission rules list the members holding a doctor role and their branches (A-06-07 criterion 29)',
+  doctorStatement:
+    'read: a commission rule starts after the last approved month (A-06 criterion 53, OD-318)',
   memberDevice:
     'read: a cash session keeps the label of the registered reception device it was opened on (`deviceLabel`, A-06-05); a reception member takes money from a registered device only (`device_required`, OD-180, A-06-08)',
   queueCommand:
