@@ -16,6 +16,7 @@ import {
   RESTORE_LABEL,
   readEnv,
   STATE_DIR,
+  stackOf,
   writeEnv,
 } from './backup-env.mjs';
 
@@ -23,7 +24,7 @@ const CADDY_ROOT_CERT = '/data/caddy/pki/authorities/local/root.crt';
 /** Capacity Garage may use on this node (a layout needs one; the volume grows as needed). */
 const GARAGE_CAPACITY = '10G';
 
-const garage = (io, ...args) => compose(io, 'exec', '-T', 'garage', '/garage', ...args);
+const garage = (io, service, ...args) => compose(io, 'exec', '-T', service, '/garage', ...args);
 
 /** Key id and secret from `garage key create` / `garage key info --show-secret` output. */
 export function parseGarageKey(text) {
@@ -37,10 +38,10 @@ export function parseGarageKey(text) {
  * --owner, no bucket creation). Each step checks first, so a half-finished run can be repeated.
  * Returns the key, or undefined after printing what failed.
  */
-async function bootstrapGarage(io, env) {
+export async function bootstrapGarage(io, env, service = 'garage') {
   // Output is captured, never shown: `key info --show-secret` prints the secret.
   const quiet = { capture: true, captureErr: true, env: placeholders(env) };
-  const probe = (...args) => io.run('docker', garage(io, ...args), quiet);
+  const probe = (...args) => io.run('docker', garage(io, service, ...args), quiet);
   const step = async (what, args) => {
     const result = await probe(...args);
     if (result.code !== 0) io.out(`backup: Garage bootstrap failed at ${what}`);
@@ -77,21 +78,16 @@ async function bootstrapGarage(io, env) {
   return parsed;
 }
 
-/** Copies Caddy's root certificate to .state/ca.crt for pgBackRest (repo1-storage-ca-file). */
-async function copyCa(io) {
-  const cert = await io.run(
-    'docker',
-    compose(io, 'exec', '-T', 'garage-tls', 'cat', CADDY_ROOT_CERT),
-    {
-      capture: true,
-    },
-  );
+/** Caddy's root certificate, which pgBackRest verifies the repository with. */
+export async function readCa(io, service = 'garage-tls') {
+  const cert = await io.run('docker', compose(io, 'exec', '-T', service, 'cat', CADDY_ROOT_CERT), {
+    capture: true,
+  });
   if (cert.code !== 0 || !cert.stdout.includes('BEGIN CERTIFICATE')) {
-    io.out('backup: could not read the TLS root certificate from garage-tls');
-    return false;
+    io.out(`backup: could not read the TLS root certificate from ${service}`);
+    return undefined;
   }
-  io.writeFile(join(io.root, CA_PATH), cert.stdout, 0o644);
-  return true;
+  return cert.stdout;
 }
 
 export async function up(io) {
@@ -125,7 +121,9 @@ export async function up(io) {
     writeEnv(io, env);
     io.out(`backup: Garage bucket ${BUCKET} and key ${GARAGE_KEY_NAME} ready`);
   }
-  if (!(await copyCa(io))) return 1;
+  const ca = await readCa(io);
+  if (ca === undefined) return 1;
+  io.writeFile(join(io.root, CA_PATH), ca, 0o644);
   io.out('backup: starting PostgreSQL with pgBackRest (first run builds the image)');
   const started = await io.run('docker', compose(io, 'up', '-d', '--wait', '--build'));
   if (started.code !== 0) {
@@ -201,16 +199,24 @@ export async function reset(io, rest) {
   return 0;
 }
 
-/** `backup:full` / `backup:diff`: what the scheduler calls (infra/backup/schedule.json). */
+/**
+ * `full` / `diff`: what the scheduler calls (infra/backup/schedule.json). pgBackRest writes a backup
+ * to one repository at a time, so each gets its own; one that fails does not stop the next.
+ */
 export async function backup(io, type) {
+  const { envPath, setUp, repos, checkCommand } = stackOf(io);
   if (readEnv(io) === undefined) {
-    io.out(`backup: no ${ENV_PATH}; run pnpm backup:up first`);
+    io.out(`backup: no ${envPath}; run ${setUp} first`);
     return 1;
   }
-  const result = await io.run('docker', pgbackrest(io, `--type=${type}`, 'backup'));
-  if (result.code !== 0) {
-    io.out(`backup: ${type} backup failed (run pnpm backup:check for the reason)`);
-    return 1;
+  let code = 0;
+  for (const repo of repos) {
+    const only = repos.length > 1 ? [`--repo=${repo}`] : [];
+    const result = await io.run('docker', pgbackrest(io, ...only, `--type=${type}`, 'backup'));
+    if (result.code === 0) continue;
+    const where = repos.length > 1 ? ` to repository ${repo}` : '';
+    io.out(`backup: ${type} backup${where} failed (run ${checkCommand} for the reason)`);
+    code = 1;
   }
-  return 0;
+  return code;
 }

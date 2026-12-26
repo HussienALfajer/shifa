@@ -40,7 +40,7 @@ function ownerOnly(path, label) {
 export function createStackIo(root, label) {
   /**
    * Runs a child. `capture` collects stdout (and stderr with `captureErr`) instead of showing
-   * it; `env` adds variables to the child's environment only.
+   * it; `env` adds variables to the child's environment only; `input` is written to its stdin.
    */
   function run(cmd, args, options = {}) {
     const [program, argv] = resolve(cmd, args);
@@ -49,11 +49,16 @@ export function createStackIo(root, label) {
         cwd: root,
         env: { ...process.env, ...options.env },
         stdio: [
-          'ignore',
+          options.input === undefined ? 'ignore' : 'pipe',
           options.capture ? 'pipe' : 'inherit',
           options.captureErr ? 'pipe' : 'inherit',
         ],
       });
+      if (options.input !== undefined) {
+        // A child that ends before it read everything is told by its exit code.
+        child.stdin.on('error', () => undefined);
+        child.stdin.end(options.input);
+      }
       let stdout = '';
       let stderr = '';
       child.stdout?.on('data', (chunk) => (stdout += chunk.toString()));
@@ -82,6 +87,10 @@ export function createStackIo(root, label) {
       else if ((mode & 0o077) === 0) ownerOnly(path, label);
     },
     makeDir: (path) => mkdirSync(path, { recursive: true }),
+    /** Only the owner may enter `path`; on Windows its files are restricted one by one. */
+    closeDir: (path) => {
+      if (process.platform !== 'win32') chmodSync(path, 0o700);
+    },
     removeFile: (path) => rmSync(path, { force: true }),
     removeDir: (path) => rmSync(path, { force: true, recursive: true }),
   };

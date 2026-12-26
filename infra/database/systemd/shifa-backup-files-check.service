@@ -1,0 +1,11 @@
+# Installed as docs/process/production-database.md says.
+[Unit]
+Description=Shifa: is the copy of the clinics' files fresh
+Wants=network-online.target
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/shifa
+ExecStart=/usr/bin/env node scripts/files-backup.mjs check
+UMask=0077

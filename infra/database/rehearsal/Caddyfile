@@ -1,0 +1,12 @@
+# TLS in front of one rehearsal Garage: pgBackRest speaks HTTPS only. The rehearsal copies each
+# certificate authority into pgBackRest's folder.
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+https://{$SITE} {
+	tls internal
+	reverse_proxy {$GARAGE}
+}

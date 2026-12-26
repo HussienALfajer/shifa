@@ -28,10 +28,13 @@ const PGBACKREST_ERROR = /ERROR: \[(\d{3})\]: ([^\n]*)/;
  * One line for a failed pgBackRest or recovery run, or undefined when the output shows no
  * failure. Unknown errors pass through as pgBackRest's code and first message line, with
  * anything that looks like an option value cut off.
+ * `endpoint` names the repository; empty when there are several.
  */
-export function classifyFailure(output) {
+export function classifyFailure(output, endpoint = REPO_ENDPOINT) {
   const text = String(output ?? '');
-  if (UNREACHABLE_ERRORS.test(text)) return FAULT_MESSAGES['garage-down'];
+  if (UNREACHABLE_ERRORS.test(text)) {
+    return endpoint ? `repository unreachable at ${endpoint}` : 'a repository is unreachable';
+  }
   if (PASSPHRASE_ERRORS.test(text)) return FAULT_MESSAGES['wrong-passphrase'];
   if (RECOVERY_SHORT.test(text)) {
     const missing = [...text.matchAll(MISSING_SEGMENT)].map((m) => m[1]);

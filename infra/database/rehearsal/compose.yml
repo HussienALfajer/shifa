@@ -1,0 +1,37 @@
+# Added to ../compose.yml by `node scripts/database.mjs rehearse`, never in a deployment: the two
+# repositories a hosting would give, as two Garages behind TLS, so that either can be taken away.
+x-garage: &garage
+  image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
+  environment:
+    GARAGE_RPC_SECRET: ${REHEARSAL_RPC_SECRET:?run scripts/database.mjs rehearse}
+    GARAGE_ADMIN_TOKEN: ${REHEARSAL_ADMIN_TOKEN:?run scripts/database.mjs rehearse}
+  volumes:
+    - ../storage/garage.toml:/etc/garage.toml:ro
+  tmpfs: [/var/lib/garage/meta, /var/lib/garage/data]
+  networks: [offsite]
+  healthcheck:
+    test: [CMD, /garage, status]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+
+x-tls: &tls
+  image: caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+  volumes:
+    - ./rehearsal/Caddyfile:/etc/caddy/Caddyfile:ro
+  networks: [offsite]
+  healthcheck:
+    test: [CMD, test, -s, /data/caddy/pki/authorities/local/root.crt]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+
+services:
+  near-garage: *garage
+  far-garage: *garage
+  near:
+    <<: *tls
+    environment: { SITE: near, GARAGE: "near-garage:3900" }
+  far:
+    <<: *tls
+    environment: { SITE: far, GARAGE: "far-garage:3900" }

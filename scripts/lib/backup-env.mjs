@@ -30,6 +30,30 @@ export const POSTGRES_IMAGE_TAG = 'shifa/backup-postgres:18.6-2.60.0';
 /** Label on every restore container and volume, so `reset` finds them. */
 export const RESTORE_LABEL = 'shifa.backup.restore';
 
+/**
+ * The stack a command works on: `io.stack`, or the local one. A deployment's is made by
+ * lib/database-env.mjs. `repos` are pgBackRest's repository numbers, nearest first; `repoEnv` gives
+ * the settings a separate pgBackRest container needs, by the name pgBackRest reads.
+ */
+export const LOCAL_STACK = Object.freeze({
+  envPath: ENV_PATH,
+  composeFiles: [COMPOSE_PATH],
+  project: undefined,
+  network: NETWORK,
+  conf: PGBACKREST_CONF,
+  caDir: STATE_DIR,
+  repos: [1],
+  /** What an unreachable repository is called; several are told by their number. */
+  endpoint: REPO_ENDPOINT,
+  timeoutMinutes: 15,
+  setUp: 'pnpm backup:up',
+  fullCommand: 'pnpm backup:full',
+  checkCommand: 'pnpm backup:check',
+  repoEnv: (env) =>
+    Object.fromEntries(Object.entries(PGBACKREST_ENV).map(([name, key]) => [name, env[key]])),
+});
+export const stackOf = (io) => io.stack ?? LOCAL_STACK;
+
 /** Generated on the first `up` (32 random bytes each, hex); a value in the environment wins. */
 export const SECRET_KEYS = [
   'BACKUP_POSTGRES_PASSWORD',
@@ -61,12 +85,13 @@ function formatEnv(env) {
 }
 
 export function readEnv(io) {
-  const text = io.readFile(join(io.root, ENV_PATH));
+  const text = io.readFile(join(io.root, stackOf(io).envPath));
   return text === undefined ? undefined : parseEnv(String(text));
 }
 
 export function writeEnv(io, env) {
-  io.writeFile(join(io.root, ENV_PATH), formatEnv(env), 0o600);
+  const { envPath, formatEnv: format = formatEnv } = stackOf(io);
+  io.writeFile(join(io.root, envPath), format(env), 0o600);
 }
 
 /**
@@ -105,14 +130,17 @@ export function isDisposableStack(env) {
 }
 
 /** `docker compose` arguments for this stack. */
-export const compose = (io, ...args) => [
-  'compose',
-  '-f',
-  join(io.root, COMPOSE_PATH),
-  '--env-file',
-  join(io.root, ENV_PATH),
-  ...args,
-];
+export const compose = (io, ...args) => {
+  const { project, composeFiles, envPath } = stackOf(io);
+  return [
+    'compose',
+    ...(project ? ['-p', project] : []),
+    ...composeFiles.flatMap((file) => ['-f', join(io.root, file)]),
+    '--env-file',
+    join(io.root, envPath),
+    ...args,
+  ];
+};
 
 /**
  * Placeholders for keys the .env lacks (before the Garage bootstrap, or a lost .env), so compose

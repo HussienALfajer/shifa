@@ -1,0 +1,13 @@
+# Installed as docs/process/production-database.md says. The times are infra/backup/schedule.json's (a
+# script test compares them).
+[Unit]
+Description=Shifa: hourly check of the backups
+
+[Timer]
+OnCalendar=*-*-* *:30:00 UTC
+AccuracySec=1min
+# A run missed while the computer was off is made up at its next start.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

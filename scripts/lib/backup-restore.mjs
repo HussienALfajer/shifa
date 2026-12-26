@@ -4,25 +4,22 @@
 // separate `docker run` of the same image, so a restore works while the source is down.
 // The restored PostgreSQL starts with archive_mode=off: it must never push a new timeline into
 // the source's repository.
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { ARCHIVER_QUERY, backupsOf, parseArchiver } from './backup-check.mjs';
 import {
-  CA_PATH,
-  ENV_PATH,
-  NETWORK,
-  PGBACKREST_CONF,
-  PGBACKREST_ENV,
   POSTGRES_IMAGE_TAG,
   psql,
   RESTORE_LABEL,
   readEnv,
   STANZA,
+  stackOf,
 } from './backup-env.mjs';
-import { classifyFailure } from './backup-faults.mjs';
+import { classifyFailure as classify } from './backup-faults.mjs';
+
+const classifyFailure = (io, output) => classify(output, stackOf(io).endpoint);
 
 const TARGET = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)$/;
 const DATA_ROOT = '/var/lib/postgresql';
-const DEFAULT_TIMEOUT_MINUTES = 15;
 
 /** A target with an explicit zone → { text for pgBackRest, Date }, or undefined. */
 export function parseTarget(value) {
@@ -52,28 +49,33 @@ export function flagValue(argv, i) {
   return value === undefined || value === '' || value.startsWith('--') ? undefined : value;
 }
 
-export function parseRestoreArgs(argv) {
-  const options = { keep: false, json: false, timeoutMinutes: DEFAULT_TIMEOUT_MINUTES };
+export function parseRestoreArgs(argv, timeoutMinutes = 15) {
+  const options = { keep: false, json: false, yes: false, timeoutMinutes };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--keep') options.keep = true;
     else if (arg === '--json') options.json = true;
-    else if (arg === '--target-time' || arg === '--timeout-minutes') {
+    else if (arg === '--yes') options.yes = true;
+    else if (['--target-time', '--timeout-minutes', '--target-timeline'].includes(arg)) {
       // A missing value must never fall back to "latest": that could restore past the damage.
       const value = flagValue(argv, i++);
       if (value === undefined) return { error: `${arg} needs a value` };
       if (arg === '--target-time') options.targetTime = value;
+      else if (arg === '--target-timeline') options.timeline = value;
       else options.timeoutMinutes = Number(value);
     } else return { error: `unknown option ${arg}` };
   }
   if (options.targetTime !== undefined && !parseTarget(options.targetTime)) {
     return { error: 'give --target-time as an ISO time with a zone, e.g. 2026-11-11T14:00:00Z' };
   }
+  if (options.timeline !== undefined && !/^[1-9]\d{0,8}$/.test(options.timeline)) {
+    return { error: '--target-timeline must be a number, e.g. 1' };
+  }
   if (!(options.timeoutMinutes > 0)) return { error: '--timeout-minutes must be positive' };
   return { options };
 }
 
-const stamp = (date) =>
+export const stamp = (date) =>
   date
     .toISOString()
     .replace(/[-:]/g, '')
@@ -82,25 +84,25 @@ const stamp = (date) =>
 
 /** Bind mounts of the configuration and the CA, read-only; the data volume read-write. */
 function mounts(io, volume) {
+  const { conf, caDir } = stackOf(io);
   return [
     ...(volume ? ['--mount', `type=volume,source=${volume},target=${DATA_ROOT}`] : []),
     '--mount',
-    `type=bind,source=${join(io.root, PGBACKREST_CONF)},target=/etc/pgbackrest/pgbackrest.conf,readonly`,
+    `type=bind,source=${join(io.root, conf)},target=/etc/pgbackrest/pgbackrest.conf,readonly`,
     '--mount',
-    `type=bind,source=${join(io.root, CA_PATH, '..')},target=/etc/pgbackrest/ca,readonly`,
+    `type=bind,source=${isAbsolute(caDir) ? caDir : join(io.root, caDir)},target=/etc/pgbackrest/ca,readonly`,
   ];
 }
 
 /** `-e NAME` only: the values travel in the docker CLI's environment, never in argv. */
-const envNames = () => Object.keys(PGBACKREST_ENV).flatMap((name) => ['-e', name]);
+const envNames = (io) =>
+  Object.keys(stackOf(io).repoEnv(readEnv(io) ?? {})).flatMap((name) => ['-e', name]);
 
 /** The pgBackRest secrets for the child's environment. BACKUP_CIPHER_PASS from the caller wins. */
 function secretsEnv(io, env) {
   const values = { ...env };
   if (io.env?.BACKUP_CIPHER_PASS) values.BACKUP_CIPHER_PASS = io.env.BACKUP_CIPHER_PASS;
-  return Object.fromEntries(
-    Object.entries(PGBACKREST_ENV).map(([name, key]) => [name, values[key]]),
-  );
+  return stackOf(io).repoEnv(values);
 }
 
 /** `docker run --rm` of pgBackRest (on a data volume when given), attached to the stack network. */
@@ -109,10 +111,10 @@ export function pgbackrestRun(io, volume, args) {
     'run',
     '--rm',
     '--network',
-    NETWORK,
+    stackOf(io).network,
     '-u',
     'postgres',
-    ...envNames(),
+    ...envNames(io),
     ...mounts(io, volume),
     POSTGRES_IMAGE_TAG,
     'pgbackrest',
@@ -121,17 +123,20 @@ export function pgbackrestRun(io, volume, args) {
   ];
 }
 
-/** pgBackRest restore arguments for a target (or the latest point when none is given). */
-export function restoreArgs(target) {
-  return target
-    ? [
-        'restore',
-        '--type=time',
-        `--target=${target.text}`,
-        '--target-action=promote',
-        '--archive-mode=off',
-      ]
-    : ['restore', '--type=default', '--archive-mode=off'];
+/**
+ * pgBackRest restore arguments for a target (or the latest point when none is given). The restored
+ * server stays off the archive unless `primary`: then it takes the old one's place. A `timeline` is
+ * needed only after somebody went back to a database that `recover` had replaced.
+ */
+export function restoreArgs(target, { primary = false, timeline } = {}) {
+  return [
+    'restore',
+    ...(target
+      ? ['--type=time', `--target=${target.text}`, '--target-action=promote']
+      : ['--type=default']),
+    ...(timeline ? [`--target-timeline=${timeline}`] : []),
+    ...(primary ? [] : ['--archive-mode=off']),
+  ];
 }
 
 /** The `docker run -d` of the restored PostgreSQL. */
@@ -144,9 +149,9 @@ export function startArgs(io, name) {
     '--label',
     `${RESTORE_LABEL}=1`,
     '--network',
-    NETWORK,
+    stackOf(io).network,
     // restore_command (written by pgBackRest) fetches WAL with these during recovery.
-    ...envNames(),
+    ...envNames(io),
     ...mounts(io, name),
     '-p',
     '127.0.0.1::5432',
@@ -164,7 +169,7 @@ async function cleanup(io, name, withContainer) {
 }
 
 /** Waits until the restored server has promoted; returns undefined or the failure line. */
-async function waitForPromotion(io, name, timeoutMinutes) {
+export async function waitForPromotion(io, name, timeoutMinutes) {
   const deadline = io.now().getTime() + timeoutMinutes * 60_000;
   const quiet = { capture: true, captureErr: true };
   while (io.now().getTime() < deadline) {
@@ -172,7 +177,7 @@ async function waitForPromotion(io, name, timeoutMinutes) {
     if (state.stdout.trim() !== 'true') {
       const logs = await io.run('docker', ['logs', name], quiet);
       return (
-        classifyFailure(`${logs.stdout}\n${logs.stderr}`) ??
+        classifyFailure(io, `${logs.stdout}\n${logs.stderr}`) ??
         'restore failed: PostgreSQL stopped during recovery'
       );
     }
@@ -187,23 +192,12 @@ async function waitForPromotion(io, name, timeoutMinutes) {
   return `restore failed: not promoted within ${timeoutMinutes} min`;
 }
 
-export async function restore(io, argv) {
-  const parsed = parseRestoreArgs(argv);
-  if (parsed.error) {
-    io.out(`backup: ${parsed.error}`);
-    return 2;
-  }
-  const { options } = parsed;
-  const env = readEnv(io);
-  if (env === undefined) {
-    io.out(`backup: no ${ENV_PATH}; run pnpm backup:up first`);
-    return 1;
-  }
-  const started = io.now();
-  const name = `shifa-backup-restore-${stamp(started)}`;
+/**
+ * What can be restored, asked of the repositories (it works while the source is down) and, when it
+ * is up, of the source's archiver. Refuses a target outside the range. `{ code, line }` on failure.
+ */
+export async function planRestore(io, env, options) {
   const quiet = { capture: true, captureErr: true, env: secretsEnv(io, env) };
-
-  // The repository's view (works while the source is down); the source's archiver if it is up.
   const infoRun = await io.run(
     'docker',
     pgbackrestRun(io, undefined, ['info', '--output=json']),
@@ -215,13 +209,14 @@ export async function restore(io, argv) {
   } catch {
     info = undefined;
   }
-  const repoMessage = Array.isArray(info) ? (info[0]?.repo?.[0]?.status?.message ?? '') : '';
   const backups = backupsOf(info);
-  if (infoRun.code !== 0 || backups.length === 0) {
-    const reason = classifyFailure(`${repoMessage}\n${infoRun.stdout}\n${infoRun.stderr}`);
-    io.out(reason ?? 'restore failed: no backup in the repository');
-    await cleanup(io, name, false);
-    return 1;
+  // With two repositories one may be lost: the other's backups are enough.
+  const answered = infoRun.code === 0 || stackOf(io).repos.length > 1;
+  if (!answered || backups.length === 0) {
+    const repos = Array.isArray(info) ? (info[0]?.repo ?? []) : [];
+    const messages = repos.map((repo) => repo.status?.message ?? '').join('\n');
+    const reason = classifyFailure(io, `${messages}\n${infoRun.stdout}\n${infoRun.stderr}`);
+    return { code: 1, line: reason ?? 'restore failed: no backup in the repository' };
   }
   const archiverRun = await io.run('docker', psql(io, ARCHIVER_QUERY), {
     capture: true,
@@ -234,35 +229,74 @@ export async function restore(io, argv) {
     const to = range.toKnown
       ? range.to.toISOString()
       : `${range.to.toISOString()} (source down: now)`;
-    io.out(
-      `backup: target ${options.targetTime} is outside the valid range ${range.from.toISOString()} … ${to}`,
-    );
-    await cleanup(io, name, false);
-    return 2;
+    return {
+      code: 2,
+      line: `backup: target ${options.targetTime} is outside the valid range ${range.from.toISOString()} … ${to}`,
+    };
   }
+  return { code: 0, target, range };
+}
 
-  // A fresh volume; refuse before any restore call if it is not empty.
-  await io.run('docker', ['volume', 'create', '--label', `${RESTORE_LABEL}=1`, name], quiet);
+/**
+ * Restores into the new volume `name`; refuses before any restore call if it is not empty.
+ * `{ label, pgbackrestVersion }`, or `{ code, line }` on failure (the volume is then removed, unless
+ * it was not empty: then it is not ours).
+ */
+export async function fillVolume(io, env, name, args, volumeLabel = `${RESTORE_LABEL}=1`) {
+  const quiet = { capture: true, captureErr: true, env: secretsEnv(io, env) };
+  await io.run('docker', ['volume', 'create', '--label', volumeLabel, name], quiet);
   const listing = await io.run(
     'docker',
     ['run', '--rm', ...mounts(io, name), POSTGRES_IMAGE_TAG, 'ls', '-A', DATA_ROOT],
     quiet,
   );
   if (listing.code !== 0 || listing.stdout.trim() !== '') {
-    io.out(`backup: the target data directory (volume ${name}) is not empty; refusing to restore`);
-    return 2;
+    const line = `backup: the target data directory (volume ${name}) is not empty; refusing to restore`;
+    return { code: 2, line };
   }
-
-  const restored = await io.run('docker', pgbackrestRun(io, name, restoreArgs(target)), quiet);
+  const restored = await io.run('docker', pgbackrestRun(io, name, args), quiet);
   const output = `${restored.stdout}\n${restored.stderr}`;
   if (restored.code !== 0) {
-    io.out(classifyFailure(output) ?? 'restore failed: pgBackRest restore failed');
     await cleanup(io, name, false);
+    const line = classifyFailure(io, output) ?? 'restore failed: pgBackRest restore failed';
+    return { code: 1, line };
+  }
+  return {
+    code: 0,
+    label:
+      /restore backup set (\d{8}-\d{6}[FDI](?:_\d{8}-\d{6}[DI])?)/.exec(output)?.[1] ?? 'unknown',
+    repo: /repo(\d+): restore backup set/.exec(output)?.[1],
+    pgbackrestVersion: /command begin (\d+\.\d+(?:\.\d+)?)/.exec(output)?.[1] ?? 'unknown',
+  };
+}
+
+export async function restore(io, argv) {
+  const { envPath, setUp, timeoutMinutes } = stackOf(io);
+  const parsed = parseRestoreArgs(argv, timeoutMinutes);
+  if (parsed.error) {
+    io.out(`backup: ${parsed.error}`);
+    return 2;
+  }
+  const { options } = parsed;
+  const env = readEnv(io);
+  if (env === undefined) {
+    io.out(`backup: no ${envPath}; run ${setUp} first`);
     return 1;
   }
-  const label =
-    /restore backup set (\d{8}-\d{6}[FDI](?:_\d{8}-\d{6}[DI])?)/.exec(output)?.[1] ?? 'unknown';
-  const pgbackrestVersion = /command begin (\d+\.\d+(?:\.\d+)?)/.exec(output)?.[1] ?? 'unknown';
+  const started = io.now();
+  const name = `shifa-backup-restore-${stamp(started)}`;
+  const quiet = { capture: true, captureErr: true, env: secretsEnv(io, env) };
+  const plan = await planRestore(io, env, options);
+  if (plan.code !== 0) {
+    io.out(plan.line);
+    return plan.code;
+  }
+  const filled = await fillVolume(io, env, name, restoreArgs(plan.target, options));
+  if (filled.code !== 0) {
+    io.out(filled.line);
+    return filled.code;
+  }
+  const { label, pgbackrestVersion } = filled;
 
   const run = await io.run('docker', startArgs(io, name), quiet);
   const failure =
