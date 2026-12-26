@@ -58,14 +58,14 @@ Added with the drawings (ف = gap of A-13-01)
 20. «تجهيز العيادة» stands between the main button and «اليوم»; finished steps are one line (ف1).
 21. In «كل الفروع» «الدور اليوم» asks which branch, with who waits in each, then switches and opens it (ف2).
 22. «الصناديق» has «بانتظار الموافقة»: the drawers awaiting approval of any day, oldest first (ف3). «كشوف الأطباء» has the same for any ended month (ف4). Home and the strip of «التقارير» open these views.
-23. For a reader without a queue, a branch's line shows invoices not paid and open drawers. Items that belong to the whole clinic (statements, overdue unsigned visits) say «العيادة كلها», are in no branch's line, and the page says so (ف5).
+23. For the accountant, whose home has no queue, a branch's line shows invoices not paid and open drawers. Items that belong to the whole clinic (statements, overdue unsigned visits) say «العيادة كلها», are in no branch's line, and the page says so (ف5). A doctor's «بانتظار توقيعك» covers every branch they work in.
 24. An owner who is also a doctor sees «مرضاك أنت» first, then the branch as one line; their own appointments to move are inside the branch's item (ف6).
 25. «لا دوام اليوم» shows only with no shift today and nobody present; also in a branch's line (ف7).
 26. The notice of criterion 11 stays until it is closed or home is left; for a visit it says that it is saved in its branch (ف8).
 27. The doctor's «بانتظار توقيعك» counts visits past the clinic's hours and new addenda, not today's drafts and not empty ones (ف9).
 28. «فواتير اليوم لم تُدفع» includes today's drafts and says so (ف10).
-29. In a support session nothing switches: branch lines are plain rows, items open their page directly.
-30. A request the page makes by itself is marked and does not move the session's last activity on the server; the menu's own counts too (ف11).
+29. In a support session nothing switches: branch lines are plain rows, items open their page directly, and home does not refresh by itself.
+30. A refresh of home that nobody asked for, and the menu's own counts, are marked and do not move the session's last activity on the server; a chart or any other route ignores the mark (ف11).
 31. Each item shows the age of its oldest, or the nearest date of an appointment to move (improvement 1).
 32. The average wait stands under «في الانتظار» (one branch only) and the next appointment's time under «لم يحضروا بعد» (improvement 2).
 33. The shown amount hides by itself after two minutes (improvement 3).
@@ -77,7 +77,7 @@ Added with the drawings (ف = gap of A-13-01)
 - A support session sees the owner's page, read-only; steps and items open pages, nothing is written.
 
 ## Permissions
-No new key. The home answer is open to every signed-in member of a clinic and holds only the blocks their keys admit: `queue.view`, `queue.call`, `appointments.manage`, `booking.requests.decide`, `messages.send`, `clinical.notes.write`, `clinical.setup.manage`, `billing.view`, `billing.cash.session`, `billing.cash.approve`, `billing.rates.manage`, `reports.finance`, `commissions.approve`, `clinic.settings.manage`.
+No new key. The home answer is open to every signed-in member of a clinic and holds only the blocks their keys admit: `queue.view`, `queue.call`, `appointments.manage`, `booking.requests.decide`, `messages.send`, `clinical.notes.write`, `clinical.setup.manage`, `clinical.documents.print`, `billing.view`, `billing.cash.session`, `billing.cash.approve`, `billing.rates.manage`, `reports.finance`, `commissions.approve`, `clinic.settings.manage`.
 
 ## Money, abuse and privacy
 Tenant and branch scope come from the checked session. The page opens no chart, so it writes no read-audit row; a branch switch is audited as today. Never logged: amounts, counts by branch, the kept path. Risks: a return address used to send someone elsewhere (17, 18), a shared computer showing the last person's page (16, 17), a write in the wrong branch (12).
@@ -96,7 +96,7 @@ Tenant and branch scope come from the checked session. The page opens no chart, 
 | 14 | API test per step, missing then done |
 | 16–18 | Router tests: same and other person, 12 hours, second factor, chooser, sign-out by hand, foreign address; journey after an idle sign-out; `security-reviewer` |
 | 20–29, 31–33 | API tests for the figures, counts and the two views; component tests for what is shown; the journeys of 9 and 10–13 |
-| 30 | API test: a marked request leaves `lastActiveAt`, an unmarked one moves it; an expired session stays expired |
+| 30 | API test: a marked request leaves `lastActiveAt`, an unmarked one or a route that does not declare it moves it, in a support session too; an expired session stays expired |
 | Offline | Journey on a reception device with the network cut |
 
 ## Screens

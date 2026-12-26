@@ -41,6 +41,7 @@ By Claude, each undone by an edit of the drawing: the waiting figure is alone on
 ## Evidence
 - Every state rendered in light, with dark, tablet and phone samples, by a local renderer: nothing missing, no overflow, no script error. Not checked in the canvas's own viewer.
 - `critic`, one round: 15 claims, all answered on the boards (support session without a switch, the switcher on a phone and for a solo clinic, numbers that disagreed between states, clinic-wide items named, the hidden amount in one row, larger figures and touch targets on a phone, «ابقَ» as the main button, notices drawn).
+- `reviewer` on the contract against the code: 12 findings, all fixed in it (whose branch line shows what, the filters of «الأقساط», rates across branches, support sessions, where the background mark holds, the setup steps, dates per item).
 
 ## The owner's answer (2026-12-26)
 Everything approved: the drawings, the eleven gap answers and the three improvements; they are criteria 20–33 of the spec. Of the build he chose two slices instead of the three proposed: [A-13-02](A-13-02-home-answer-and-lists.md) (API), then [A-13-03](A-13-03-ui-home-and-branch-change.md) (all of the web, in two parts).

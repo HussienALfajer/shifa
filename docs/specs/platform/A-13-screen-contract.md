@@ -9,43 +9,51 @@ The rules of [A-06's contract](../billing/A-06-screen-contract.md) hold: one row
 ## Shared shapes
 - **`Home`**: `branchId` (null = every branch the reader covers), `day` (the branch's date; with several branches in different zones, the first one's), `timeZone`, `generatedAt`, `main` (`my_queue`, `queue`, `billing`), `second` (`reports`, `papers`, or null), `mine` (`HomeQueue` or null), `queue` (`HomeQueue` or null), `billing` (`HomeBilling` or null), `received` (boolean: «المقبوض اليوم» may be asked for), `waiting[]` (`HomeItem`), `branches[]` (`HomeBranch`; empty for one branch and for a solo clinic), `setup` (`HomeSetup` or null), `failed[]` (`mine`, `queue`, `billing`, `waiting`, `branches`, `setup`).
 - **`HomeQueue`**: `waiting`, `inRoom`, `toCome`, `done`, `noShow` (null in `mine`), `avgWaitMinutes` (null before anyone was called, and for several branches), `nextAt` (improvement 2; the next expected appointment's time, null when none), `working` (any shift today, or anyone present; gap 7).
-- **`HomeBilling`**: `unpaidToday` (today's drafts too, as `GET /billing/invoices?state=unpaid_today` lists; gap 10), `openSessions`.
-- **`HomeItem`**: `key`, `count` (never 0), `oldestAt` (improvement 1; null when it has none), `parts` (only `unsigned`: `overdue`, `addenda`; only `rates_stale`: `currencies[]`), `branches[]` (`branchId`, `count`; empty for what belongs to the clinic).
-- **`HomeBranch`**: `branchId`, `name`, `working`, `a`, `b` (waiting and done; for a reader without `queue.view`, unpaid invoices and open drawers; gap 5), `items` (the sum of `waiting[].branches` of this branch).
-- **`HomeSetup`**: `doctor`, `hours`, `appointmentType`, `pricedService`, `rates` (booleans), `missingRates[]` (currency codes). Null for anyone but an owner and once all are true.
+- **`HomeBilling`**: `unpaidToday` (today's drafts too, as `GET /billing/invoices?state=unpaid_today` lists; gap 10), `openSessions` (sessions `open` or `counting` now, those of an earlier day too).
+- **`HomeItem`**: `key`, `count` (never 0), `oldestAt` (improvement 1; its meaning per key is in the table below, null when it has none), `parts` (only `unsigned`: `overdue`, `addenda`; only `rates_stale`: `currencies[]`), `branches[]` (`branchId`, `count`; empty for what belongs to the clinic or to the doctor in every branch).
+- **`HomeBranch`**: `branchId`, `name`, `working`, `queue` (`waiting`, `done`) or `billing` (`unpaidToday`, `openSessions`), the other null, `items` (the sum of `waiting[].branches` of this branch). A line carries `queue` when the answer's own `queue` block is there, else `billing` (gap 5). The role decides: the accountant holds `queue.view` and has no queue block.
+- **`HomeSetup`**: five booleans and `missingRates[]` (currency codes). Null for anyone but an owner and once all are true. Each looks at the whole clinic, never at one branch:
+
+| Step | Done when | Opens |
+|---|---|---|
+| `doctor` | An active member has the doctor role | `/team` |
+| `hours` | An active doctor has a weekly shift in some branch | `/settings/scheduling/hours` |
+| `appointmentType` | An active appointment type exists | `/settings/scheduling/types` |
+| `pricedService` | An active service has a price | `/billing/services` |
+| `rates` | Every enabled currency but the base one has had a clinic rate, of any day; a rate only out of date is `rates_stale`, never a setup step | `/billing/rates` |
 
 No name of a patient, phone, file number, clinical word or amount is in `Home` (criterion 6): integers, ids, dates, codes and branch names.
 
 ## Waiting items
 `count` is the length of the list the page shows for the same reader and branch (criterion 3), and both read one shared query in the module that owns the list.
 
-| `key` | Who (role and key) | Counts | Opens |
-|---|---|---|---|
-| `own_drawer` | Reception, accountant · `billing.cash.session` | The reader's session opened on an earlier branch day and not closed | `/billing/drawer` |
-| `unsigned` | Doctor · `clinical.notes.write` | `overdue` and `newAddenda` of `GET /clinical/visits/unsigned`; not today's drafts, not empty ones (gap 9) | `/visits/unsigned` |
-| `own_moving` | Doctor · `appointments.manage` | The reader's rows of `GET /scheduling/needs-moving`; left out when `moving` is there (gap 6) | `/appointments/needs-moving` |
-| `drawers` | Accountant, owner · `billing.cash.approve` | Sessions `awaiting_approval` of any day (gap 3) | `/billing/sessions?view=waiting` |
-| `rates_stale` | Accountant · `billing.rates.manage` | Enabled currencies whose `GET /billing/rates/now` state is not `fresh` | `/billing/rates` |
-| `requests` | Reception, owner · `booking.requests.decide` | `GET /booking/requests/count` | `/appointments/requests` |
-| `moving` | Reception, assistant, owner · `appointments.manage` | `GET /scheduling/needs-moving/count` | `/appointments/needs-moving` |
-| `messages` | Reception · `messages.send` | `GET /messaging/tasks/count` | `/messages` |
-| `follow_ups` | Reception · `messages.send` | `GET /messaging/follow-ups` | `/messages/follow-ups` |
-| `overdue` | Accountant, owner · `billing.view` | Installments past due, as the report's `overdue` | `/reports/installments` |
-| `statements` | Owner · `commissions.approve` | Ended months not approved, of any doctor (gap 4) | `/reports/statements?view=waiting` |
-| `late_visits` | Owner · `clinical.setup.manage` | The sum of `GET /clinical/visits/unsigned/by-doctor` | `/visits/unsigned` |
+| `key` | Who (role and key) | Counts | `oldestAt` | Opens |
+|---|---|---|---|---|
+| `own_drawer` | Reception, accountant · `billing.cash.session` | The reader's session in state `not_closed` (open or counting on an earlier branch day); one already counted and awaiting approval is not | When it was opened | `/billing/drawer` |
+| `unsigned` | Doctor · `clinical.notes.write` | `overdue` and `newAddenda` of `GET /clinical/visits/unsigned`; not today's drafts, not empty ones (gap 9); the doctor's in every branch, as its page lists, so `branches[]` is empty | The oldest overdue visit's start, else the oldest addendum | `/visits/unsigned` |
+| `own_moving` | Doctor · `appointments.manage` | The reader's rows of `GET /scheduling/needs-moving`; left out when `moving` is there (gap 6) | The nearest appointment | `/appointments/needs-moving` |
+| `drawers` | Accountant, owner · `billing.cash.approve` | Sessions `awaiting_approval` of any day (gap 3) | When the oldest was counted | `/billing/sessions?view=waiting` |
+| `rates_stale` | Accountant · `billing.rates.manage` | Rates out of date (`GET /billing/rates/now` not `fresh`): a currency on the clinic's rate counts once and belongs to the clinic; a branch's own rate counts once in its branch | null | `/billing/rates` |
+| `requests` | Reception, owner · `booking.requests.decide` | `GET /booking/requests/count` | The oldest request | `/appointments/requests` |
+| `moving` | Reception, assistant, owner · `appointments.manage` | `GET /scheduling/needs-moving/count` | The nearest appointment | `/appointments/needs-moving` |
+| `messages` | Reception · `messages.send` | `GET /messaging/tasks/count` | The oldest task's creation | `/messages` |
+| `follow_ups` | Reception · `messages.send` | `GET /messaging/follow-ups` | The oldest due day | `/messages/follow-ups` |
+| `overdue` | Accountant, owner · `billing.view` | Installments past due, as the report's `overdue` | The oldest due day | `/reports/installments`, its filters reset first: overdue only, no doctor, home's branch or all, as the strip of «التقارير» does |
+| `statements` | Owner · `commissions.approve` | Ended months not approved, of any doctor (gap 4) | The oldest month | `/reports/statements?view=waiting` |
+| `late_visits` | Owner · `clinical.setup.manage` | The sum of `GET /clinical/visits/unsigned/by-doctor` | The oldest visit's start | `/visits/unsigned` |
 
 Order on the page: as in this table. The role chooses, the key admits: a key given to another role adds nothing here.
 
 ## Rows
 | Screen and state | Route | Answer used | Errors and what the screen does | Permission | Owner |
 |---|---|---|---|---|---|
-| Home, every role | `GET /home?branchId` (new; left out = the session's branch, or all) | `Home` | 403 `branch_not_held`: reads again without the id; 5xx or no answer on the first read: both parts say so with «إعادة المحاولة»; on a refresh the last figures stay with their time | Any signed-in member of the clinic; each block by its own key | A-13-02 |
+| Home, every role | `GET /home?branchId` (new; left out = the session's branch, or all) | `Home` | 403 `branch_not_held`: reads again without the id; 5xx or no answer on the first read: both parts say so with «إعادة المحاولة»; on a refresh the last figures stay with their time | Any signed-in member of the clinic; each block by its own key | A-13-02, A-13-03 |
 | Loading | same | none | Skeletons in the two parts; the main button is there at once, from the session's roles | | A-13-03 |
 | One part failed | same, 200 | `failed[]` | The part says so with «إعادة المحاولة», which reads the whole answer again; the others stay (criterion 5) | | A-13-02, A-13-03 |
 | Recovery-code and session-end notices (criterion 19) | as built | | Stand above the page's title | | A-13-03 |
 | Nothing waiting | same | `waiting: []` | «لا شيء ينتظرك الآن» | | A-13-03 |
 | No shifts | same | `working: false` | «لا دوام اليوم»; with `mine` also «أوقات عملي» | | A-13-03 |
-| Refresh | same, each 60 s while visible and on return to the page | | Sent with `x-shifa-background: 1`: the server answers and does not move the session's last activity (gap 11, criterion 4) | | A-13-02, A-13-03 |
+| Refresh | same, each 60 s while visible and on return to the page | | Sent with `x-shifa-background: 1`: the server answers and does not move the session's last activity (gap 11, criterion 4). None in a support session, which reads on entry and on «إعادة المحاولة»: each of its requests writes an audit row | | A-13-02, A-13-03 |
 | Amount: hidden | none | | Nothing is requested | `received: true` | A-13-03 |
 | Amount: shown | `GET /reports/revenue?period=today&branchIds=` (exists) | figure `received`: `value`, `own[]`; the query names no doctor, so the figure is there | 429, 5xx: «تعذّر تحميل المبلغ» with «إعادة المحاولة» | `reports.finance` | A-13-03 |
 | Amount: hides again | none | the value is dropped from memory | On leaving, a branch change, a hidden tab, the idle warning, and after two minutes (improvement 3) | | A-13-03 |
@@ -73,7 +81,7 @@ Order on the page: as in this table. The role chooses, the key admits: a key giv
 2. The drawers awaiting approval are listed for one day and counted for all; the doctors' statements are listed for one month and counted for all. The two `waiting` routes close both, and the strip of «التقارير» opens them too.
 3. `needs-moving/count`, `requests/count` and `tasks/count` need a branch each; `Home` sums them in one read inside the reader's branches.
 4. `QueueSummary` has no figure for those still to come; `HomeQueue.toCome` counts today's expected appointments that nobody marked present, cancelled or absent, as the board's «لم يحضروا بعد».
-5. Every request moves the session's `lastActiveAt` on the server (`sessions.service.ts`, `authenticate`), also one that no person made. A page that refreshes itself keeps a forgotten session alive there, and only the browser's own timer ends it. The header `x-shifa-background` marks such a request (gap 11); the counts the menu already refreshes send it too. It can only shorten a session's life, never lengthen it, so a client that sets it gains nothing.
+5. Every request moves the session's `lastActiveAt` on the server (`sessions.service.ts`, `authenticate`), also one that no person made. A page that refreshes itself keeps a forgotten session alive there, and only the browser's own timer ends it. The header `x-shifa-background` marks such a request (gap 11). It is honoured only on routes that declare it: `GET /home` and the menu's counts (`/scheduling/needs-moving/count`, `/booking/requests/count`, `/messaging/tasks/count`, `/me/notices/count`); anywhere else it is ignored, so nobody reads a chart without showing as active. `GET /auth/session` is never marked: the browser works out its clock from that answer. The limits are checked as always, in both places that move the activity: `sessions.service.ts` and `support-sessions.ts`.
 
 ## Routes of the feature
 New: `GET /home`, `GET /billing/sessions/waiting`, `GET /commissions/statements/waiting`. Used as they are: `POST /me/switch`, `GET /auth/session`, `GET /reports/revenue`. No route writes; no table, key or migration.
