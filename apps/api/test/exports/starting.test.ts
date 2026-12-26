@@ -100,6 +100,7 @@ describe('starting one', () => {
   it.each([
     ['too short', 'eleven char', 'archive_password_short'],
     ['of other letters', 'كلمة سر طويلة جداً', 'archive_password_letters'],
+    ['easy to guess', '111111111111', 'archive_password_easy'],
   ])('refuses an archive password %s', async (_, archivePassword, reason) => {
     const c = await w.clinic();
     const res = await startOf(w, c.owner, { archivePassword });

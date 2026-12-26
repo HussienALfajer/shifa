@@ -174,6 +174,15 @@ describe('the start', () => {
     await type(passwords(), 'jasmine');
     await type(repeat(), 'jasmine');
     expect(next().disabled).toBe(true);
+    // Long enough and still the first a guesser tries (A-12-04).
+    await type(passwords(), '111111111111');
+    await type(repeat(), '111111111111');
+    await act(async () => {
+      passwords().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(dialog().textContent).toContain('سهلة التخمين');
+    expect(next().disabled).toBe(true);
     await type(passwords(), 'jasmine-2026-aleppo');
     await type(repeat(), 'jasmine-2026-alepo!');
     expect(dialog().textContent).toContain('لا تطابق الكلمة الأولى');

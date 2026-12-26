@@ -1853,6 +1853,7 @@ export type ClinicExportKey =
   | 'partRefused'
   | 'partsText'
   | 'password'
+  | 'passwordEasy'
   | 'passwordHint'
   | 'passwordLetters'
   | 'passwordLong'

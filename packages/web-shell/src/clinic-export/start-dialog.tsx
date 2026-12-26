@@ -21,7 +21,7 @@ import { useShell } from '../providers.tsx';
 import { useCommandId, useOnce } from '../reporting/statements/dialog.tsx';
 import { useText } from '../text.ts';
 import { type ExportJob, type StartProblem, startExport } from './data.ts';
-import { type PasswordProblem, passwordProblem, suggestPassword } from './password.ts';
+import { type PasswordProblem, passwordProblem, saidAtOnce, suggestPassword } from './password.ts';
 import { type ExportText, useExportText } from './text.ts';
 
 const DIGITS = 6;
@@ -30,6 +30,7 @@ const PROBLEM: Record<PasswordProblem, ClinicExportKey> = {
   short: 'passwordShort',
   long: 'passwordLong',
   letters: 'passwordLetters',
+  easy: 'passwordEasy',
 };
 export const passwordWords = (text: ExportText, problem: PasswordProblem) =>
   text(PROBLEM[problem], LIMITS);
@@ -82,8 +83,7 @@ export function StartDialog({
   const [left, setLeft] = useState(false);
   const [sending, setSending] = useState(false);
   const problem = passwordProblem(archive);
-  // The letters are said at once, the length once the field is left.
-  const said = archive !== '' && problem !== null && (left || problem !== 'short') ? problem : null;
+  const said = archive !== '' && problem !== null && (left || saidAtOnce(problem)) ? problem : null;
   const differs = again !== '' && again !== archive && (left || again.length >= archive.length);
   return (
     <Dialog
