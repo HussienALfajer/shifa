@@ -59,6 +59,7 @@ Every slice and pull request carries a tier, the highest that applies. It sets t
 ## 6. Pull requests
 
 - One slice, one PR, usually 5,000 to 8,000 hand-written lines. Above 8,000 the plan names the parts and each reviewer runs once per part. CI warns above 8,000 and never fails (`scripts/check-pr-size.mjs`; generated files, lockfiles and binaries are not counted).
+- A PR that changes a screen adds to `## Test plan`: `Screens: <e2e-screens artifact link>, compared with <drawing>, differences: <none, or why>`.
 - Squash merge, conventional commit title. No PR only to record a CI result or a status: evidence that arrives late goes in the PR description.
 - A slice PR edits its own slice file and adds `docs/backlog/from-<slice-id>.md` when it leaves something. It does not edit the roadmap or other shared bookkeeping, except to remove or move a line it closes, or to add a question for the owner.
 - Conflict in a generated file: take main's copy and run the generator; never merge it by hand.

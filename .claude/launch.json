@@ -2,6 +2,11 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "shifa-clinic-web",
+      "url": "http://localhost:5173",
+      "port": 5173
+    },
+    {
       "name": "ui-storybook",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@shifa/ui", "storybook", "--no-open"],
