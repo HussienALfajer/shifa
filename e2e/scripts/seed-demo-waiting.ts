@@ -36,7 +36,7 @@ async function shortDrawer(reception: Page, branchId: string): Promise<void> {
     float: [{ currency: 'SYP', minor: '5000000' }],
   });
   await expectCall(reception, 200, 'POST', `/billing/sessions/${open.id}/count`, {
-    ...command(),
+    commandId: crypto.randomUUID(),
     counts: open.perCurrency.map(({ currency }) => ({
       currency,
       amount: currency === 'SYP' ? '4000000' : '0',
@@ -65,7 +65,12 @@ export async function seedWaiting(day: Day, reception: Page, prices: Prices): Pr
 
   const late = await visitOf(day, leave, 'تحليل دم صائم، ثم مراجعة.');
   await startedInThePast(late, 48);
-  const back = await visitOf(day, leave, 'مراجعة لقراءة التحليل.');
+  // Somebody without a booking to come: the one above has tomorrow's.
+  const seen = await book(day, 15, {
+    doctorId,
+    queue: { date: damascusDate(), shiftId: '00:00' },
+  });
+  const back = await visitOf(day, seen, 'مراجعة لقراءة التحليل.');
   await expectCall(day.doctor, 200, 'PUT', `/clinical/visits/${back}/follow-up`, {
     commandId: crypto.randomUUID(),
     interval: 'other',
