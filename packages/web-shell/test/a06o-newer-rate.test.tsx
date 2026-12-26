@@ -37,7 +37,7 @@ import { flush } from './render.tsx';
 import { json } from './support.ts';
 
 /** The rate the device holds for the Syrian pound (`offlineBilling`). */
-const HELD_RATE = must(ratesNow().rates[0]?.current).id;
+const HELD_RATE = must(ratesNow().rates[0]?.current);
 
 beforeEach(() => {
   atFixtureTime();
@@ -57,7 +57,9 @@ const PAYMENT: Schemas['OfflineCommand'] = {
     sessionId: SESSION_ID,
     provisionalNumber: 7,
     tenders: [],
-    ratesSeen: [{ rateId: HELD_RATE }],
+    ratesSeen: [
+      { rateId: HELD_RATE.id, receive: must(HELD_RATE.receive), give: must(HELD_RATE.give) },
+    ],
   },
   deviceTime: at('10:49'),
 };
