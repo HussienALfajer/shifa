@@ -207,6 +207,22 @@ describe('the chart a booking made (criterion 40)', () => {
     expect((await cancelOf(p, own)).statusCode).toBeLessThan(300);
   });
 
+  it('joined after reception wrote the old chart’s phone on it: the account is not linked', async () => {
+    const p = await w.patient();
+    const contactPhone = w.world.phone();
+    const { old, mine, chart } = await twins(p, '11:00', 14, { contactPhone });
+    const { updatedAt: expectedUpdatedAt } = ok(
+      await get(w.app, `/patients/${chart}`, w.owner),
+    ) as { updatedAt: string };
+    const change = { expectedUpdatedAt, contactPhone, acknowledgedCandidateIds: [old.id] };
+    ok(await patch(w.app, `/patients/${chart}`, change, w.owner));
+    const { version } = SimilarCharts.parse(ok(await similarOf(chart)));
+    ok(await online('join', chart, { intoPatientId: old.id, expectVersion: version }));
+    const links = await db().select().from(chartLink).where(eq(chartLink.patientId, old.id));
+    expect(links.filter((l) => l.endedAt === null)).toEqual([]);
+    expect((await listOf(p)).upcoming.map((a) => a.id)).toEqual([mine.id]);
+  });
+
   it('booked with a phone that another clinic’s reception confirmed: joined, the link ends', async () => {
     const elsewhere = randomUUID();
     const p = await signedIn(w, w.browser(), w.world.phone(), elsewhere);

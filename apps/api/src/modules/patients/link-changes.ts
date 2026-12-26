@@ -155,17 +155,24 @@ export async function settleMergedLinks(
 /**
  * Before the bookings of a chart that an online booking made join `existing`, or the two are merged: an
  * account goes on to that chart only where its number and birth year are the chart's (A-11b criterion
- * 8), whichever of the two stays. Two charts of the clinic's own may narrow a file to the
- * appointments; here even those would be somebody else's.
+ * 8), whichever of the two stays; a number that a member wrote on it later says nothing of the
+ * account's. Two charts of the clinic's own may narrow a file to the appointments; here even those
+ * would be somebody else's.
  */
 export async function endLinksOfOther(
   tx: Tx,
   actor: LinkActor,
   { online, existing }: { online: ChartRow; existing: ChartRow },
 ): Promise<void> {
-  if (sameHolder(online, existing)) return;
-  for (const link of await linksOfChart(tx, online.id, true)) await endLink(tx, actor, link);
+  const isSame = sameHolder(online, existing);
+  for (const link of await linksOfChart(tx, online.id, true)) {
+    if (!isSame || standsOnOldPhone(link)) await endLink(tx, actor, link);
+  }
 }
+
+/** Of an account that added the chart itself, by a number that is its own no more; nobody agreed since. */
+const standsOnOldPhone = (link: LinkRow): boolean =>
+  link.linkedBy === 'self' && link.phoneChangedAt !== null && link.consentAt === null;
 
 /** The tries that did not agree with the chart count no more. */
 export async function linkTriesOver(tx: Tx, patientId: string): Promise<void> {
