@@ -41,7 +41,7 @@ The `reviewer` agent: 2 blocking, 5 non-blocking.
 - B1 (fixed): two print sheets mounted at once (the board's and the walk-in's; the list's and the detail's) both printed. `PrintSheet` now names itself on `<body data-printing>` when it prints, and every other sheet hides itself on paper (`a05w-review-fixes.test.tsx`).
 - B2 (fixed): «تراجع: أعِده إلى الغرفة» showed on a visit done on another day. The API's detail now sends `dayRefusal: not_today` for such a visit (`queue-day.ts`, contract comment), and the button needs `dayRefusal` null.
 - N1 (partly fixed): 409 `command_id_taken` now says the earlier add may have been saved and re-reads the board; locking the inputs is in `docs/backlog.md`.
-- N2 (backlog): field errors and `possible_duplicate` from the walk-in's write.
+- N2 (fixed by the audit of phase A, 2026-12-26, PAT-02 to PAT-04): field errors and `possible_duplicate` from the walk-in's write are shown at their field and as similar charts.
 - N3 (fixed): a double «حضر» is one arrival (`useArrival` holds a pending set).
 - N4 (fixed): the device's clock is shown whenever the server sends it, with its date on another day.
 - N5 (done here): status, evidence, roadmap.
