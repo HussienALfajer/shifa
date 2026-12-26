@@ -23,6 +23,7 @@ class SessionCurrency {
     this.difference,
     this.expected,
     this.lateValue,
+    this.lateCounted,
     this.overThreshold,
     this.refundCount,
     this.refunds,
@@ -48,6 +49,8 @@ class SessionCurrency {
   /// The name has been replaced because it contains a keyword. Original name: `late`.
   @JsonKey(includeIfNull: false, name: 'late')
   final SessionLateCash? lateValue;
+  @JsonKey(includeIfNull: false)
+  final SessionLateCash? lateCounted;
   @JsonKey(includeIfNull: false)
   final bool? overThreshold;
   @JsonKey(includeIfNull: false)

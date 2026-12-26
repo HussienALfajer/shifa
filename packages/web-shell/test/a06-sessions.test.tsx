@@ -153,6 +153,29 @@ describe('the branch day', () => {
     expect(dialog().textContent).toContain('أُعيد بعد العدّ من المزامنة200.00');
   });
 
+  it('says cash of the sync that the new count holds apart from what is outside it', async () => {
+    const lateCounted = {
+      taken: { currency: 'SYP' as const, minor: '150000' },
+      given: { currency: 'SYP' as const, minor: '0' },
+    };
+    const even = { currency: 'SYP' as const, minor: '0' };
+    const recounted = day({
+      sessions: day().sessions.map((s) => ({
+        ...s,
+        perCurrency: s.perCurrency.map((c) => ({
+          ...c,
+          overThreshold: false,
+          ...(c.currency === 'SYP' ? { difference: even, lateCounted } : {}),
+        })),
+      })),
+    });
+    const root = await openPage(sessionsApi(recounted), SESSIONS);
+    expect(dayCards(root)[0]?.textContent).toContain('بانتظار الموافقة');
+    const row = rowOf(root, CASHIER);
+    expect(row.textContent).toContain('ضمن العدّ من المزامنة: قُبض 1,500.00 ل.س');
+    expect(row.textContent).not.toContain('بعد العدّ من المزامنة');
+  });
+
   it('says a day without sessions plainly', async () => {
     const root = await openPage(
       sessionsApi(day({ day: [], sessions: [], nonCash: { currency: 'SYP', minor: '0' } })),

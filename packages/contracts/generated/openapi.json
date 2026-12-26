@@ -40372,6 +40372,9 @@
           "late": {
             "$ref": "#/components/schemas/SessionLateCash"
           },
+          "lateCounted": {
+            "$ref": "#/components/schemas/SessionLateCash"
+          },
           "overThreshold": {
             "type": "boolean"
           },

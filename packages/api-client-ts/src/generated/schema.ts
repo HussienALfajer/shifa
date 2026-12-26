@@ -17056,6 +17056,7 @@ export interface components {
             float: components["schemas"]["Money"];
             floatAdjustments: components["schemas"]["Money"];
             late?: components["schemas"]["SessionLateCash"];
+            lateCounted?: components["schemas"]["SessionLateCash"];
             overThreshold?: boolean;
             refundCount?: number;
             refunds?: components["schemas"]["Money"];

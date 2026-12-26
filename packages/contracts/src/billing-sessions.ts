@@ -79,10 +79,12 @@ export const SessionCurrency = z
     /** The difference is above the clinic's threshold in this currency (criterion 24). */
     overThreshold: z.boolean().optional(),
     /**
-     * Cash the offline sync brought after a count, whether a later count includes it or not:
-     * absent without any, and before the count for the own cashier.
+     * Cash the offline sync brought after the count, which `expected` does not hold: absent
+     * without any, and before the count for the own cashier.
      */
     late: SessionLateCash.optional(),
+    /** The same, brought after an earlier count: `expected` holds it already. */
+    lateCounted: SessionLateCash.optional(),
   })
   .meta({ id: 'SessionCurrency' });
 export type SessionCurrency = z.infer<typeof SessionCurrency>;

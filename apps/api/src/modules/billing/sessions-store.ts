@@ -28,7 +28,7 @@ import { and, asc, count, desc, eq, inArray, isNull, lte, ne, or, sum } from 'dr
 import type { Clock } from '../../platform/clock.ts';
 import { photosOf } from './expense-photos.ts';
 import { expectedOf, isPastBranchDay } from './session-rules.ts';
-import { type LateCash, lateOf } from './sessions-late.ts';
+import { type LateCash, lateOf, type SessionLate } from './sessions-late.ts';
 
 export type SessionRow = typeof cashSession.$inferSelect;
 export type CurrencyRow = typeof cashSessionCurrency.$inferSelect;
@@ -363,10 +363,11 @@ function currencyView(
   c: CurrencyRow,
   t: Totals,
   live: bigint,
-  { full, late }: { full: boolean; late: LateCash | undefined },
+  { full, late }: { full: boolean; late: SessionLate | undefined },
 ): SessionCurrency {
   const cur = c.currency;
   const counted = c.countedMinor;
+  const lateView = (l: LateCash) => ({ taken: money(cur, l.taken), given: money(cur, l.given) });
   return {
     currency: cur,
     float: money(cur, c.floatMinor),
@@ -385,9 +386,8 @@ function currencyView(
           overThreshold: c.overThreshold ?? false,
         }
       : {}),
-    ...(full && late
-      ? { late: { taken: money(cur, late.taken), given: money(cur, late.given) } }
-      : {}),
+    ...(full && late?.after ? { late: lateView(late.after) } : {}),
+    ...(full && late?.counted ? { lateCounted: lateView(late.counted) } : {}),
   };
 }
 

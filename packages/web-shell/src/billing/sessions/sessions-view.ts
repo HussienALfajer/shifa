@@ -26,7 +26,7 @@ export function dayCardOf(
   // difference above the threshold or for cash the sync brought after a count.
   const badge: CardView['badge'] = awaiting.some((p) => p.overThreshold === true)
     ? { tone: 'warning', label: text('sessionsDayAwaiting') }
-    : awaiting.some((p) => p.late !== undefined)
+    : awaiting.some((p) => (p.late ?? p.lateCounted) !== undefined)
       ? { tone: 'warning', label: text('sessionAwaiting') }
       : // Only an earlier session's late cash is shown: nothing of this day to close.
         c.sessionCount === 0
@@ -91,9 +91,12 @@ export function hoursOf(text: BillingText, s: Session, { zone, today, viewed }: 
   return text('sessionsSince', { time: from });
 }
 
-/** «قُبض 1,500.00 ل.س · أُعيد 200.00 ل.س»: what the sync brought after a count; null without any. */
-function lateIn(text: BillingText, s: Session): string | null {
-  const moves = s.perCurrency.flatMap(({ late }) =>
+/**
+ * «قُبض 1,500.00 ل.س · أُعيد 200.00 ل.س»: what the sync brought after the count (`late`), or after
+ * an earlier one and so inside this one (`lateCounted`); null without any.
+ */
+function lateIn(text: BillingText, s: Session, part: 'late' | 'lateCounted'): string | null {
+  const moves = s.perCurrency.flatMap(({ [part]: late }) =>
     late === undefined
       ? []
       : [
@@ -105,17 +108,18 @@ function lateIn(text: BillingText, s: Session): string | null {
             : [text('syncReturned', { amount: amountText(text, late.given) })]),
         ],
   );
-  return moves.length === 0 ? null : text('sessionsLate', { moves: moves.join(' · ') });
+  if (moves.length === 0) return null;
+  return text(part === 'late' ? 'sessionsLate' : 'sessionsLateIn', { moves: moves.join(' · ') });
 }
 
 /** The second line: the device, the hours, the state, and cash the sync brought after a count. */
 export function detailsOf(text: BillingText, s: Session, days: Days): RecordListDetail[] {
-  const late = lateIn(text, s);
+  const late = [lateIn(text, s, 'lateCounted'), lateIn(text, s, 'late')];
   return [
     ...(s.deviceLabel === null ? [] : [{ text: s.deviceLabel }]),
     { text: hoursOf(text, s, days) },
     { badge: text(SESSION_STATE[s.state]), tone: STATE_TONE[s.state] },
-    ...(late === null ? [] : [{ text: late }]),
+    ...late.flatMap((line) => (line === null ? [] : [{ text: line }])),
   ];
 }
 

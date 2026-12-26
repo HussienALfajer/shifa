@@ -39,8 +39,11 @@ export function differenceText(text: BillingText, diff: WireMoney): string {
 export function cardOf(text: BillingText, c: SessionCurrency): CardView {
   const currency = c.currency;
   const name = text(CURRENCY_NAME[currency]);
-  // Shown only once there is any: cash the offline sync brought after a count (A-06-08).
+  // Shown only once there is any: cash the offline sync brought after an earlier count, which the
+  // expected amount holds now, and after this one, which it does not (A-06-08).
   const late = [
+    { label: text('drawerLateTakenIn'), sum: c.lateCounted?.taken },
+    { label: text('drawerLateGivenIn'), sum: c.lateCounted?.given },
     { label: text('drawerLateTaken'), sum: c.late?.taken },
     { label: text('drawerLateGiven'), sum: c.late?.given },
   ].flatMap(({ label, sum }) => (sum && !isEven(sum) ? [{ label, value: formatPrice(sum) }] : []));

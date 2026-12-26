@@ -3,11 +3,12 @@
 // time it was open; accounts see it on the day it arrives and on the session it went to; a count
 // it is part of is never closed without an approver. The clinic's log says which command was
 // refused, with what amount, and which receipt used a rate replaced meanwhile.
-import { type OfflineRateSeen, SessionDay } from '@shifa/contracts';
+import { type OfflineRateSeen, SessionDay, type SessionLateCash } from '@shifa/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 import { auditOf } from '../billing/credit-support.ts';
 import { issued, issuedFor, openSession, setKey } from '../billing/payments-support.ts';
-import { activeMember, registered } from '../queue/support.ts';
+import { activeMember, registered, ZONE } from '../queue/support.ts';
 import { get, post } from '../scheduling/support.ts';
 import {
   type CashWorld,
@@ -106,19 +107,26 @@ async function count(desk: Desk, syp: bigint) {
   return (await sessionRow(desk.session.id)).state;
 }
 
-const dateNow = () => w.day.clock.now().toISOString().slice(0, 10);
+/** Today in the branch's zone, which is not the UTC day at every hour the tests may run. */
+const dateNow = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(w.day.clock.now());
 
 /** «الصناديق» of a date as accounts read it: the pound's card and one session's late cash. */
 async function dayOf(date: string, sessionId: string) {
   const url = `/billing/sessions?branchId=${w.branchId}&date=${date}`;
-  const day = SessionDay.parse((await get(w.day.world.app, url, accounts.cookie)).json());
+  const res = await get(w.day.world.app, url, accounts.cookie);
+  expect(res.statusCode, res.body).toBe(200);
+  const day = SessionDay.parse(res.json());
   const card = day.day.find((c) => c.currency === 'SYP');
   const session = day.sessions.find((s) => s.id === sessionId);
-  const late = session?.perCurrency.find((c) => c.currency === 'SYP')?.late;
+  const syp = session?.perCurrency.find((c) => c.currency === 'SYP');
+  const said = (l: z.infer<typeof SessionLateCash> | undefined) =>
+    l && { taken: l.taken.minor, given: l.given.minor };
   return {
     late: card?.late.minor,
     counted: day.sessions.filter((s) => s.id !== sessionId).length === card?.sessionCount,
-    session: late && { taken: late.taken.minor, given: late.given.minor },
+    session: said(syp?.late),
+    inCount: said(syp?.lateCounted),
   };
 }
 
@@ -196,15 +204,18 @@ describe('a count that includes late cash', () => {
     expect(await dayOf(dateNow(), desk.session.id)).toMatchObject({
       late: `-${VISIT.toString()}`,
       session: late,
+      inCount: undefined,
     });
     const url = (what: string) => `/billing/sessions/${desk.session.id}/${what}`;
     const note = { note: 'راجع العدّ' };
     expect((await post(app, url('recount'), note, accounts.cookie)).statusCode).toBe(200);
     expect(await count(desk, FLOAT)).toBe('awaiting_approval');
-    expect((await dayOf(dateNow(), desk.session.id)).session).toEqual(late);
+    // Now inside the new count: said there, and no more as outside it.
+    const inside = { late: '0', session: undefined, inCount: late };
+    expect(await dayOf(dateNow(), desk.session.id)).toMatchObject(inside);
     expect((await post(app, url('approve'), note, accounts.cookie)).statusCode).toBe(200);
     expect((await sessionRow(desk.session.id)).state).toBe('closed');
-    expect((await dayOf(dateNow(), desk.session.id)).session).toEqual(late);
+    expect(await dayOf(dateNow(), desk.session.id)).toMatchObject(inside);
   });
 });
 

@@ -339,7 +339,7 @@ describe('a second count with cash from the sync', () => {
     even.perCurrency = even.perCurrency.map((c) => ({
       ...c,
       overThreshold: false,
-      ...(c.currency === 'SYP' ? { late } : {}),
+      ...(c.currency === 'SYP' ? { lateCounted: late } : {}),
     }));
     const api = drawerApi();
     api.answers[`/api/billing/sessions/${SESSION_ID}/count`] = () => json(200, even);
@@ -354,8 +354,10 @@ describe('a second count with cash from the sync', () => {
     expect(result.textContent).toContain('حركات وصلت من المزامنة بعد عدّ سابق');
     expect(result.textContent).toContain('أُرسل الإغلاق لموافقة المحاسبة');
     expect(result.textContent).not.toContain('أُغلق الصندوق');
-    expect(result.textContent).toContain('قُبض بعد العدّ من المزامنة1,500.00');
-    expect(result.textContent).not.toContain('أُعيد بعد العدّ');
+    // In this count already: said as part of what is expected, not as something to add to it.
+    expect(result.textContent).toContain('ضمن المتوقع: قُبض من المزامنة1,500.00');
+    expect(result.textContent).not.toContain('بعد العدّ من المزامنة');
+    expect(result.textContent).not.toContain('أُعيد من المزامنة');
   });
 });
 
