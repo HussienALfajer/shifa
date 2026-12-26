@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Clinic } from '../team/support.ts';
 import {
   chatOf,
+  HOUR,
   linkedClinic,
   linkPlatform,
   type MessagingWorld,
@@ -76,6 +77,42 @@ describe('POST /webhooks/whatsapp/:container', () => {
     expect(await written({ at: now - 10 * MINUTE - 1000 })).toMatchObject({ status: 401, made: 0 });
     expect(await written({ at: now + 10 * MINUTE + 1000 })).toMatchObject({ status: 401, made: 0 });
     expect(await written({ at: now - 9 * MINUTE })).toMatchObject({ status: 204, made: 1 });
+  });
+
+  it('hears a word written while the API was away for hours, once (audit M-2)', async () => {
+    const now = w.clock.now().getTime();
+    const [leaves, answers] = [w.phone(), w.phone()];
+    const late = { at: now - 5 * HOUR };
+    const stop = await w.clinics.inbound(
+      clinic.session,
+      { from: chatOf(leaves), body: 'إيقاف', timestamp: Math.floor(late.at / 1000) },
+      late,
+    );
+    expect(stop.status).toBe(204);
+    const kept = async () => (await optIns()).filter((r) => r.phoneE164 === leaves);
+    expect(await kept()).toMatchObject([
+      { state: 'stopped', askedOffAt: new Date(Math.floor(late.at / 1000) * 1000) },
+    ]);
+    // The answer to a reminder too: whose it is, and whether it came in time, is asked later.
+    const cancel = { from: chatOf(answers), body: 'إلغاء' };
+    expect((await w.clinics.inbound(clinic.session, cancel, late)).status).toBe(204);
+    // Captured and sent again, it does nothing.
+    const seen = (await su().select().from(whatsappSeen)).length;
+    expect((await w.clinics.deliver(stop.raw)).status).toBe(204);
+    expect((await su().select().from(whatsappSeen)).length).toBe(seen);
+    await w.settled();
+  });
+
+  it('hears no word older than twelve hours, or ahead of the clock: 401', async () => {
+    const now = w.clock.now().getTime();
+    const word = () => ({ from: chatOf(w.phone()), body: 'إيقاف' });
+    const before = (await optIns()).length;
+    for (const at of [now - 12 * HOUR - 1000, now + 10 * MINUTE + 1000]) {
+      expect((await w.clinics.inbound(clinic.session, word(), { at })).status).toBe(401);
+    }
+    const forged = { at: now - HOUR, hmacKey: 'x'.repeat(40) };
+    expect((await w.clinics.inbound(clinic.session, word(), forged)).status).toBe(401);
+    expect((await optIns()).length).toBe(before);
   });
 
   it('handles an event once, however often it comes', async () => {
@@ -162,6 +199,10 @@ describe('the platform’s container', () => {
     const message = { from: chatOf(w.phone()), body: 'مرحبا' };
     expect((await w.platform.inbound(PLATFORM_SESSION, message)).status).toBe(204);
     expect((await w.platform.inbound('platform2', message)).status).toBe(403);
+    // A code lives ten minutes: no word of this number is worth hearing later.
+    const late = { at: w.clock.now().getTime() - HOUR };
+    const word = { from: chatOf(w.phone()), body: 'إيقاف' };
+    expect((await w.platform.inbound(PLATFORM_SESSION, word, late)).status).toBe(401);
     expect((await stateOf(w, clinic)).state).toBe('linked');
   });
 });

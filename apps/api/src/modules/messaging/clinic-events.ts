@@ -111,7 +111,7 @@ export class ClinicEvents {
   /** Writes the event's receipt; false for one already handled. */
   async #firstTime(tx: Tx, tenantId: string, eventHash: string): Promise<boolean> {
     const now = this.clock.now();
-    // A webhook older than ten minutes is refused before this, so a day is more than enough.
+    // Kept longer than any event is believed (`LATE_WORD_MS`): a captured one never works twice.
     await tx.delete(whatsappSeen).where(lt(whatsappSeen.seenAt, new Date(now.getTime() - DAY)));
     const [added] = await tx
       .insert(whatsappSeen)

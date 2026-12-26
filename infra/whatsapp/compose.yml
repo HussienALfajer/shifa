@@ -115,6 +115,8 @@ services:
       WAHA_NAMESPACE: clinics
       WAHA_SESSION_NAMESPACE: clinics
       WHATSAPP_HOOK_URL: http://${WHATSAPP_WEBHOOK_HOST:?run pnpm whatsapp:up}/webhooks/whatsapp/clinics
+      # About nine hours of tries (4 s, 8 s, 16 s …): a patient's word written while the API is away.
+      WHATSAPP_HOOK_RETRIES_ATTEMPTS: "13"
       WAHA_API_KEY: ${WHATSAPP_CLINICS_API_KEY:?run pnpm whatsapp:up}
       WHATSAPP_HOOK_HMAC_KEY: ${WHATSAPP_CLINICS_HMAC_KEY:?run pnpm whatsapp:up}
       WHATSAPP_SESSIONS_POSTGRESQL_URL: postgres://waha:${WAHA_CLINICS_DB_PASSWORD}@db-clinics:5432/postgres?sslmode=disable
