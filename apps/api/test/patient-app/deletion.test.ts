@@ -89,8 +89,9 @@ async function deleted(app: App, appointments = 'keep') {
   return ended(app, await provenAtDesk(app.browser, `${OWN}/proof`), appointments);
 }
 /**
- * As if the phone had sent the code itself: a reception alone opens an account that is there a day later
- * (reception-proof.test.ts). After the first read, which notes the reception on the proof.
+ * As if the phone had sent the code itself: a reception alone opens an account that is there, or deletes
+ * it on the web, a day later (reception-proof.test.ts, deletion-wait.test.ts). After the first read,
+ * which notes the reception on the proof.
  */
 async function bySelf(proofId: string): Promise<void> {
   await db().update(phoneProof).set({ provenIn: null }).where(eq(phoneProof.id, proofId));
@@ -151,7 +152,7 @@ describe('in the app (criteria 6, 51)', () => {
     const later = await booked(w, app, slot('11:00', addDays(NEXT_DAY, 1)), sameAs(first));
     await bookedFor(w, app, slot('12:00', NEXT_DAY), 3);
     const plan = DeletionPlan.parse(await app.call('GET', OWN));
-    expect(plan).toEqual({ upcoming: 3, cancellable: 2, days: 14 });
+    expect(plan).toEqual({ upcoming: 3, cancellable: 2, days: 14, inOneClinic: false });
 
     const proofId = await provenAtDesk(app.browser, `${OWN}/proof`);
     const commandId = randomUUID();
@@ -223,6 +224,7 @@ describe('on the web (criteria 52, 69, 74)', () => {
       attemptsLeft: 3,
       plan: null,
     });
+    await bySelf(id);
     expect(said(await confirmRaw(b, id))).toEqual([409, 'proof_needed']);
     expect(attemptsLeft(await yearRaw(b, id, 1950))).toBe(2);
     const known = WebDeletion.parse(ok(await yearRaw(b, id, 1984)));
@@ -262,6 +264,8 @@ describe('on the web (criteria 52, 69, 74)', () => {
     const mine = await booked(w, app, slot('09:20', NEXT_DAY));
     const b = page();
     const id = await provenAtDesk(b, WEB, { phone: app.phone });
+    await readOf(b, id);
+    await bySelf(id);
     const known = WebDeletion.parse(ok(await yearRaw(b, id, 1980)));
     expect(known.next).toBe('appointments');
     const done = WebDeletion.parse(ok(await confirmRaw(b, id, randomUUID(), 'keep')));
@@ -287,6 +291,7 @@ describe('on the web (criteria 52, 69, 74)', () => {
     const body = { commandId: randomUUID(), ...LAILA, birthYear: 1984, idSeen: true };
     ok(await post(w.app, `/patients/identity-claims/${claimId}/confirm`, body, w.desk.cookie));
     expect((await readOf(b, id)).next).toBe('confirm');
+    await bySelf(id);
     expect(WebDeletion.parse(ok(await confirmRaw(b, id))).next).toBe('done');
   });
 

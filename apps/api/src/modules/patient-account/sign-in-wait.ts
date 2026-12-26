@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 import type { IdentityAudit, ProofRow } from '../identity/index.ts';
 import type { AccountRow } from './account-door.ts';
 import type { PatientSessions } from './patient-sessions.ts';
-import { heldUntil, recoveryWait } from './recovery-wait.ts';
+import { heldUntil, noteAsked, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
 
 export type SignInRow = typeof patientSignIn.$inferSelect;
 export interface Waits {
@@ -41,39 +41,59 @@ export async function mustWait(
   return proof.provenIn !== null && (names || (await sessions.isOpen(tx, account.id)));
 }
 
+/**
+ * What a member's word asks of the account since `now`: its next use is written at once, and the proof
+ * is kept for the wait. One that its holder refused a short while ago is stopped before it begins.
+ */
+export async function askByWord(
+  tx: Tx,
+  { proof, account, now }: { proof: ProofRow; account: AccountRow; now: Date },
+): Promise<RecoveryWait> {
+  await noteAsked(tx, account.id, now);
+  const wait = await recoveryWait(tx, { decidedAt: now, subjectId: account.id }, now, 'word');
+  // Nobody waits by this one: the holder's next use refuses nothing new.
+  if (wait.state === 'stopped') await noteAsked(tx, account.id, account.askedAt);
+  // What asks goes with its proof, which is deleted a day after this.
+  await tx.update(phoneProof).set({ expiresAt: wait.until }).where(eq(phoneProof.id, proof.id));
+  return wait;
+}
+
 /** Starts the wait, once. */
 export async function startWait(
   tx: Tx,
   audit: IdentityAudit,
-  of: { proof: ProofRow; account: AccountRow; as: SignInWaitsAs; now: Date; requestId: string },
-): Promise<Waits> {
-  const { proof, account, as, now } = of;
-  const waits = { since: now, account: account.id, as };
+  of: {
+    proof: ProofRow;
+    claimId: string | null;
+    account: AccountRow;
+    as: SignInWaitsAs;
+    now: Date;
+    requestId: string;
+  },
+): Promise<RecoveryWait> {
+  const { proof, claimId, account, as, now } = of;
   await tx
     .update(patientSignIn)
     .set({ waitsSince: now, waitsFor: account.id, waitsAs: as })
     .where(eq(patientSignIn.proofId, proof.id));
-  // The sign-in goes with its proof, which is deleted a day after this.
-  await tx
-    .update(phoneProof)
-    .set({ expiresAt: waitsUntil(waits) })
-    .where(eq(phoneProof.id, proof.id));
+  const wait = await askByWord(tx, { proof, account, now });
+  const state = wait.state === 'stopped' ? 'stopped' : 'waiting';
+  const data = { as, state, clinicId: proof.provenIn, claimId } as const;
   await audit.record(
-    { event: 'auth.patient_sign_in_waits', data: { as } },
+    { event: 'auth.patient_sign_in_waits', data },
     { actorId: null, targetId: account.id, requestId: of.requestId },
     tx,
   );
-  return waits;
+  return wait;
 }
 
 /** How it stands; `expired` as well when the number is another account's by now, or nobody's. */
 export async function waitStands(
   tx: Tx,
-  waits: Waits,
+  waits: Pick<Waits, 'since' | 'account'>,
   account: AccountRow | null,
   now: Date,
-): Promise<{ state: 'open' | 'waiting' | 'expired' | 'stopped'; opensAt: Date | null }> {
+): Promise<Pick<RecoveryWait, 'state' | 'opensAt'>> {
   if (account?.id !== waits.account) return { state: 'expired', opensAt: null };
-  const claim = { decidedAt: waits.since, subjectId: account.id };
-  return recoveryWait(tx, claim, now, { always: true });
+  return recoveryWait(tx, { decidedAt: waits.since, subjectId: account.id }, now, 'word');
 }

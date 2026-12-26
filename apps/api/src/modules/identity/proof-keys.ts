@@ -7,11 +7,12 @@ import { networkOf } from './screen-devices.ts';
 
 /** Ties a proof to the browser that asked for it; it opens nothing else. */
 export const PROOF_COOKIE = '__Host-shifa.proof';
-const DAY_SECONDS = 86_400;
+/** Three days: what reception alone confirmed waits one, and has one more to be opened in (ADR-0069). */
+const KEPT_SECONDS = 3 * 86_400;
 const SECRET = /^[A-Za-z0-9_-]{43}$/;
 
 export const proofCookieFor = (secret: string): string =>
-  `${PROOF_COOKIE}=${secret}; Max-Age=${String(DAY_SECONDS)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+  `${PROOF_COOKIE}=${secret}; Max-Age=${String(KEPT_SECONDS)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
 
 /** A patient's sign-out: the device forgets the proofs and the times it held (A-11a-04). */
 export const CLEAR_PROOF_COOKIE = `${PROOF_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
@@ -40,7 +41,7 @@ export const deviceSecretOf = (cookie: string | undefined): string | null =>
 
 export const newDeviceSecret = (): string => randomBytes(32).toString('base64url');
 
-type Kind = 'code' | 'claim' | 'device' | 'phone' | 'account' | 'network';
+type Kind = 'code' | 'claim' | 'device' | 'phone' | 'account' | 'network' | 'session';
 
 export class ProofKeys {
   readonly #keys: Readonly<Record<Kind, Buffer>>;
@@ -54,7 +55,17 @@ export class ProofKeys {
       phone: derive('shifa phone proof phone'),
       account: derive('shifa patient account asks'),
       network: derive('shifa phone proof network'),
+      session: derive('shifa phone proof session'),
     };
+  }
+
+  /**
+   * The session that a proof opens for its device, 32 bytes as base64url: made again from the device's
+   * secret, which is stored nowhere, when the answer that held it was lost (A-11a-04).
+   */
+  sessionOf(proofId: string, deviceSecret: string): string {
+    const hmac = createHmac('sha256', this.#keys.session);
+    return hmac.update(`${proofId}:${deviceSecret}`).digest('base64url');
   }
 
   /** The keyed hash of `value`, a code, a device's secret, an account's id or an E.164 number. */

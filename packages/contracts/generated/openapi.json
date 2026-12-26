@@ -11341,6 +11341,9 @@
             "minimum": 1,
             "type": "integer"
           },
+          "inOneClinic": {
+            "type": "boolean"
+          },
           "upcoming": {
             "maximum": 9007199254740991,
             "minimum": 0,
@@ -11350,7 +11353,8 @@
         "required": [
           "upcoming",
           "cancellable",
-          "days"
+          "days",
+          "inOneClinic"
         ],
         "type": "object"
       },
@@ -13692,6 +13696,7 @@
           "claim_stopped",
           "phone_in_use",
           "proof_needed",
+          "phone_unproven",
           "family_full",
           "is_holder",
           "no_match",
@@ -16154,7 +16159,9 @@
           "paper_ready",
           "access_changed",
           "chart_phone_changed",
-          "new_device"
+          "new_device",
+          "opening_asked",
+          "deletion_asked"
         ],
         "type": "string"
       },
@@ -48370,6 +48377,18 @@
               }
             ]
           },
+          "opensAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "plan": {
             "anyOf": [
               {
@@ -48390,6 +48409,7 @@
           "next",
           "birthYearOf",
           "attemptsLeft",
+          "opensAt",
           "plan",
           "deletion"
         ],
@@ -48433,6 +48453,8 @@
           "reception",
           "appointments",
           "confirm",
+          "waiting",
+          "stopped",
           "no_account",
           "done"
         ],
@@ -75535,6 +75557,16 @@
             },
             "description": "Forbidden"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -75716,6 +75748,16 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "410": {
             "content": {
@@ -85341,7 +85383,7 @@
             "description": "Gone"
           }
         },
-        "summary": "Delete the account in 14 days; the same command answers the same",
+        "summary": "Delete the account in 14 days, or start its wait; the same command answers the same",
         "x-public": true
       }
     },

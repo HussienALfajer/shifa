@@ -1371,6 +1371,10 @@
   "@patientAppDeleteNow": {
     "description": "patientApp.deleteNow"
   },
+  "patientAppDeleteOneClinic": "أكدت عيادة رقمك، فلا نعرض هنا إلا مواعيدها. مواعيدكم في غيرها تبقى محجوزة، وتلغونها بالاتصال بها.",
+  "@patientAppDeleteOneClinic": {
+    "description": "patientApp.deleteOneClinic"
+  },
   "patientAppDeleteOpen": "احذف حسابي",
   "@patientAppDeleteOpen": {
     "description": "patientApp.deleteOpen"
@@ -1607,6 +1611,10 @@
   "patientAppErrorTooMany": "محاولات كثيرة. جرّب بعد قليل.",
   "@patientAppErrorTooMany": {
     "description": "patientApp.errorTooMany"
+  },
+  "patientAppErrorUnproven": "أكدت العيادة رقمك، ويحتاج هذا إلى تأكيده من هاتفك. سجّل الخروج ثم ادخل برسالة واتساب.",
+  "@patientAppErrorUnproven": {
+    "description": "patientApp.errorUnproven"
   },
   "patientAppEveryone": "الكل",
   "@patientAppEveryone": {
@@ -2971,6 +2979,27 @@
       }
     }
   },
+  "patientAppNoticeDeletion": "طُلب حذف حسابك",
+  "@patientAppNoticeDeletion": {
+    "description": "patientApp.noticeDeletion"
+  },
+  "patientAppNoticeDeletionOn": "بدأ حذف حسابك",
+  "@patientAppNoticeDeletionOn": {
+    "description": "patientApp.noticeDeletionOn"
+  },
+  "patientAppNoticeDeletionOnText": "إن لم تطلب ذلك فسجّل الدخول من جديد لتسترجعه.",
+  "@patientAppNoticeDeletionOnText": {
+    "description": "patientApp.noticeDeletionOnText"
+  },
+  "patientAppNoticeDeletionText": "يمكن أن يبدأ الحذف {when}. إن لم يكن الطلب منك فافتح التطبيق، فاستعمال الحساب قبل ذلك يرفضه.",
+  "@patientAppNoticeDeletionText": {
+    "description": "patientApp.noticeDeletionText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppNoticeDevice": "دخل هاتف جديد إلى حسابك",
   "@patientAppNoticeDevice": {
     "description": "patientApp.noticeDevice"
@@ -3100,6 +3129,19 @@
   "@patientAppNoticeOpenPaper": {
     "description": "patientApp.noticeOpenPaper"
   },
+  "patientAppNoticeOpening": "هاتف جديد يطلب فتح حسابك",
+  "@patientAppNoticeOpening": {
+    "description": "patientApp.noticeOpening"
+  },
+  "patientAppNoticeOpeningText": "يُفتح له {when}. إن لم يكن الطلب منك فافتح التطبيق، فاستعمال الحساب قبل ذلك يرفضه.",
+  "@patientAppNoticeOpeningText": {
+    "description": "patientApp.noticeOpeningText",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "patientAppNoticePaper": "ورقة جديدة من العيادة",
   "@patientAppNoticePaper": {
     "description": "patientApp.noticePaper"
@@ -3216,6 +3258,21 @@
   "patientAppNoticeUnansweredText": "ولم يبقَ الوقت محجوزًا",
   "@patientAppNoticeUnansweredText": {
     "description": "patientApp.noticeUnansweredText"
+  },
+  "patientAppNoticeWhen": "يوم {weekday} {date} الساعة {time}",
+  "@patientAppNoticeWhen": {
+    "description": "patientApp.noticeWhen",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
   },
   "patientAppNoticesAlways": "التذكير والنداء يصلانك دائمًا ما دام لك موعد.",
   "@patientAppNoticesAlways": {
@@ -3501,7 +3558,7 @@
   "@patientAppOpensLateTitle": {
     "description": "patientApp.opensLateTitle"
   },
-  "patientAppOpensText": "أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا.",
+  "patientAppOpensText": "أكد الاستقبال رقمك، لكن على هذا الرقم حسابًا من قبل. ننتظر يومًا حمايةً لصاحبه، وإن استُعمل على هاتف آخر توقف فتحه هنا. ثم ترى ما يخص هذه العيادة وحدها، إلى أن تثبت رقمك من واتساب.",
   "@patientAppOpensText": {
     "description": "patientApp.opensText"
   },
@@ -3923,7 +3980,7 @@
   "@patientAppRecoverOpensStay": {
     "description": "patientApp.recoverOpensStay"
   },
-  "patientAppRecoverOpensText": "تأكد الاستقبال من هويتك، لكن حسابك ما زال مفتوحًا على هاتف آخر. ننتظر يومًا حمايةً له، وإن استُعمل هناك توقف النقل.",
+  "patientAppRecoverOpensText": "تأكد الاستقبال من هويتك. ننتظر يومًا حمايةً لصاحب الحساب، وإن استُعمل على هاتف آخر توقف النقل. ثم تُفتح أوراق هذه العيادة، ويفتح لك استقبال كل عيادة أخرى أوراقها.",
   "@patientAppRecoverOpensText": {
     "description": "patientApp.recoverOpensText"
   },
@@ -3931,11 +3988,11 @@
   "@patientAppRecoverPhone": {
     "description": "patientApp.recoverPhone"
   },
-  "patientAppRecoverScan": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا حالًا، أو بعد يوم إن كان مفتوحًا على هاتف آخر.",
+  "patientAppRecoverScan": "يكتب الموظف اسمك وسنة ميلادك من الهوية. إن طابقا حسابك القديم ينتقل إلى هنا بعد يوم، أو حالًا إن لم يبقَ مرتبطًا برقم.",
   "@patientAppRecoverScan": {
     "description": "patientApp.recoverScan"
   },
-  "patientAppRecoverText": "تعود عائلتك وأوراقك، ويُغلق الحساب عن الرقم القديم.",
+  "patientAppRecoverText": "تعود عائلتك ومواعيدك وأوراق العيادة التي ترى هويتك، ويُغلق الحساب عن الرقم القديم. أوراق العيادات الأخرى يفتحها استقبال كل منها.",
   "@patientAppRecoverText": {
     "description": "patientApp.recoverText"
   },

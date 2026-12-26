@@ -26,9 +26,12 @@ export {
 export { GATE_PORT, type GatePort } from './gates.ts';
 export {
   CurrentPatient,
+  isInReach,
   PATIENT_PORT,
   type PatientPort,
   type PatientPrincipal,
+  type PatientReach,
+  wholeAccount,
 } from './patient.port.ts';
 export { PermissionCheck } from './permission-check.ts';
 export type { PermissionKey } from './permissions.ts';

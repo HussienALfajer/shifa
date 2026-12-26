@@ -15,7 +15,7 @@ import {
 } from '@shifa/db';
 import { and, desc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { RequestScope } from '../../access/index.ts';
+import { isInReach, type PatientReach, type RequestScope } from '../../access/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { namesByMember, notAnAskedMove } from '../appointments/index.ts';
 import type { BookedPerson } from '../patient-account/index.ts';
@@ -34,12 +34,9 @@ import { phoneToCall } from '../public-page/index.ts';
 import { dayBounds, wallClockOf } from '../scheduling/index.ts';
 import { damascusDay } from '../usage/index.ts';
 
-export interface Booker {
-  accountId: string;
+export interface Booker extends PatientReach {
   /** The account's proven number. */
   phone: string;
-  /** The clinic whose reception confirmed that number; null: the phone itself proved it. */
-  provenIn: string | null;
   /** The accounts that number opened before: a new holder's limit is not a new one. */
   earlier: readonly string[];
   person: BookedPerson;
@@ -159,7 +156,7 @@ const ofPerson = (tx: Tx, of: { accountId: string; personId: string; patientId: 
 /** 409 `limit_reached` `same_day`: one active booking of a person with a doctor on a day. */
 export async function assertDayFree(
   tx: Tx,
-  who: { accountId: string; personId: string; patientId: string | null },
+  who: { reach: PatientReach; personId: string; patientId: string | null },
   at: DayOf,
 ): Promise<void> {
   const day = dayBounds(wallClockOf(at.startsAt, at.zone).date, at.zone);
@@ -168,7 +165,7 @@ export async function assertDayFree(
     .from(appointment)
     .where(
       and(
-        ofPerson(tx, who),
+        ofPerson(tx, { ...who, accountId: who.reach.accountId }),
         eq(appointment.memberId, at.memberId),
         gte(appointment.startsAt, day.start),
         lt(appointment.startsAt, day.end),
@@ -182,24 +179,24 @@ export async function assertDayFree(
     .orderBy(appointment.startsAt)
     .limit(1);
   if (!row) return;
-  const own = await ownOf(tx, who.accountId, row);
+  const own = await ownOf(tx, who.reach, row);
   throw ApiError.online('limit_reached', { bookingLimit: { kind: 'same_day', own } });
 }
 
-/** The booking in the way, for whom it is: null of one that the clinic made. */
+/** The booking in the way, for whom it is: null of one that the clinic made, or that is out of reach. */
 async function ownOf(
   tx: Tx,
-  accountId: string,
+  reach: PatientReach,
   row: typeof appointment.$inferSelect,
 ): Promise<z.infer<typeof BookingLimitOwn> | null> {
   const appointmentId = row.moveOfId ?? row.id;
+  const { accountId, sessionId } = onlineBooking;
   const [mine] = await tx
-    .select({ id: onlineBooking.appointmentId })
+    .select({ sessionId })
     .from(onlineBooking)
-    .where(
-      and(eq(onlineBooking.appointmentId, appointmentId), eq(onlineBooking.accountId, accountId)),
-    );
-  if (!mine) return null;
+    .where(and(eq(onlineBooking.appointmentId, appointmentId), eq(accountId, reach.accountId)));
+  const isTheirs = isInReach(reach, row.tenantId) || mine?.sessionId === reach.sessionId;
+  if (!mine || !isTheirs) return null;
   const names = await namesByMember(tx, [row.memberId]);
   return {
     appointmentId,
@@ -223,7 +220,7 @@ export async function assertWithinLimits(
 ): Promise<void> {
   const accountIds = [booker.accountId, ...booker.earlier];
   const who = { accountId: booker.accountId, personId: booker.person.id, patientId };
-  await assertDayFree(tx, who, at);
+  await assertDayFree(tx, { ...who, reach: booker }, at);
   const inClinic = await tx.$count(
     appointment,
     and(
@@ -270,8 +267,9 @@ export async function chartOfPlan(
     alike: plan.alike,
   });
   await tx.insert(onlineChart).values({ tenantId, patientId, similarId });
-  const { accountId, person, provenIn } = who;
-  const isProven = provenIn === null || provenIn === tenantId;
+  const { accountId, person } = who;
+  // Another clinic's word says nothing here of whose the number is (ADR-0069).
+  const isProven = isInReach(who, tenantId);
   await openLink(
     tx,
     { scope, requestId: of.requestId, now: of.now },
@@ -283,7 +281,7 @@ export async function chartOfPlan(
       phoneHmac: isProven ? linkPhoneKey(of.hashKey, who.phone) : null,
       relation: person.relation,
       // The chart says what they typed: it is their own, a child's, or another adult's.
-      why: opensAs(person, person, damascusDay(of.now)),
+      why: isProven ? opensAs(person, person, damascusDay(of.now)) : null,
       how: 'booking',
     },
   );

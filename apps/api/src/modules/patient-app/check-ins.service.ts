@@ -44,22 +44,23 @@ export class CheckIns {
 
   /** The same again answers the arrival there is. */
   async arrive(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     { code, appointmentIds }: CheckInRequest,
     requestId: string,
   ): Promise<CheckInResult> {
+    const { accountId } = patient;
     const now = this.clock.now();
     const max = PATIENT_DAY_RULES.checkInTries;
     const tryId = await this.db.withAccount(accountId, (tx) =>
       takeTry(tx, { accountId, kind: 'check_in', max, now }),
     );
-    const place = await this.#placeOf(accountId, this.codes.read(code), requestId);
+    const place = await this.#placeOf(patient, this.codes.read(code), requestId);
     // Of another clinic, of another day, or of none: nothing says which.
     if (!place) throw new ApiError(409, 'code_invalid');
     await forgetTry(this.db, accountId, tryId);
     const { clinicId } = place;
     const [mine, persons, found] = await Promise.all([
-      this.places.ahead(accountId, clinicId, { now }),
+      this.places.ahead(patient, clinicId, { now }),
       this.accounts.byId(accountId),
       this.copies.ofClinic(clinicId),
     ]);
@@ -85,9 +86,13 @@ export class CheckIns {
   }
 
   /** The branch of one of the account's clinics whose code of today this is. */
-  async #placeOf(accountId: string, code: string, requestId: string): Promise<Place | null> {
+  async #placeOf(
+    patient: PatientPrincipal,
+    code: string,
+    requestId: string,
+  ): Promise<Place | null> {
     const now = this.clock.now();
-    for (const clinicId of await this.places.clinics(accountId)) {
+    for (const clinicId of await this.places.visited(patient)) {
       const branches = await this.links.run(clinicId, requestId, (tx) =>
         tx
           .select({ id: branch.id, zone: branch.timeZone })

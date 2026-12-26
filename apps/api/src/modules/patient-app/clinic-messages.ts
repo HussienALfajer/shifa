@@ -21,6 +21,7 @@ import {
   PRIVATE_EVENTS,
 } from '../messaging/index.ts';
 import { reachOf, writeLine } from '../patient-account/index.ts';
+import { heardBy } from './followers.ts';
 
 type LinkRow = typeof chartLink.$inferSelect;
 
@@ -62,11 +63,11 @@ export class ClinicMessages implements PatientAppPort {
     );
     const phones = new Map(charts.map((c) => [c.patientId, c.phoneE164]));
     const found = new Map<string, AppDevice[]>();
-    for (const { patientId, accountId, access } of links) {
+    for (const { tenantId, patientId, accountId, access } of links) {
       const account = reach.get(accountId);
       if (!account) continue;
       const own = account.phoneE164 === phones.get(patientId);
-      const devices = account.devices.map(({ id, token, silent }) => ({
+      const devices = heardBy(account.devices, tenantId).map(({ id, token, silent }) => ({
         id,
         accountId,
         token,

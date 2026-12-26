@@ -62,6 +62,12 @@ export const patientAccount = pgTable(
     lastTravel: smallint('last_travel'),
     /** The accounts its number opened before it: their bookings to come count in its limit. */
     earlierIds: uuid('earlier_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    /**
+     * ADR-0069: when somebody last asked for it by a member's word or a paper, so that its next use is
+     * written at once; and when its holder's use last refused that.
+     */
+    askedAt: at('asked_at'),
+    refusedAt: at('refused_at'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -137,7 +143,7 @@ export const patientSession = pgTable(
     tokenHash: text('token_hash').notNull(),
     /** A-11b-04: a cookie is refused as a token, and the reverse. */
     client: text('client').$type<PatientClient>().notNull().default('web'),
-    /** The clinic whose reception confirmed its phone: it finds that clinic's charts alone. */
+    /** The clinic whose reception confirmed its phone: it reads that clinic's part of the account alone. */
     provenIn: uuid('proven_in'),
     createdAt: createdAt(),
     /** The app's moves on with its use; a cookie's does not. */

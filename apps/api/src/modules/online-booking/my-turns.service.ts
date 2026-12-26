@@ -48,8 +48,9 @@ export class MyTurns {
     @Inject(MyPlaces) private readonly places: MyPlaces,
   ) {}
 
-  async read({ accountId }: PatientPrincipal, id: string): Promise<MyTurn> {
-    const { clinicId, last } = await this.#open(accountId, id);
+  async read(patient: PatientPrincipal, id: string): Promise<MyTurn> {
+    const { accountId } = patient;
+    const { clinicId, last } = await this.#open(patient, id);
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
     const { turn, row, isStored } = await this.tenants.read(scope, (tx) =>
       this.#turn(tx, { accountId, clinicId, id, last }),
@@ -66,8 +67,9 @@ export class MyTurns {
     return turn;
   }
 
-  async save({ accountId }: PatientPrincipal, id: string, choice: SaveTurnAlerts): Promise<MyTurn> {
-    const { clinicId, last } = await this.#open(accountId, id);
+  async save(patient: PatientPrincipal, id: string, choice: SaveTurnAlerts): Promise<MyTurn> {
+    const { accountId } = patient;
+    const { clinicId, last } = await this.#open(patient, id);
     const scope = patientScope({ tenantId: clinicId, actor: 'patient' });
     const saved = await this.tenants.run(scope, async (tx) => {
       const { turn, row } = await this.#turn(tx, { accountId, clinicId, id, last });
@@ -88,8 +90,12 @@ export class MyTurns {
     return saved;
   }
 
-  async #open(accountId: string, id: string): Promise<{ clinicId: string; last: Remembered }> {
-    const clinicId = await this.places.clinicOf(accountId, id);
+  async #open(
+    patient: PatientPrincipal,
+    id: string,
+  ): Promise<{ clinicId: string; last: Remembered }> {
+    const { accountId } = patient;
+    const clinicId = await this.places.clinicOf(patient, id);
     if (clinicId === null) throw new NotFoundException();
     const [last] = await this.db.withAccount(accountId, (tx) =>
       tx

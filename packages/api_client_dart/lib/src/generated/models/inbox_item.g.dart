@@ -61,4 +61,6 @@ const _$InboxEventEnumMap = {
   InboxEvent.accessChanged: 'access_changed',
   InboxEvent.chartPhoneChanged: 'chart_phone_changed',
   InboxEvent.newDevice: 'new_device',
+  InboxEvent.openingAsked: 'opening_asked',
+  InboxEvent.deletionAsked: 'deletion_asked',
 };

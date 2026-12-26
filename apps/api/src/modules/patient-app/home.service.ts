@@ -51,7 +51,7 @@ export class Homes {
     const { accountId } = patient;
     const now = this.clock.now();
     // The links first: a child's file that closes today is closed for all that follows.
-    const { books, unavailable } = await this.links.all(accountId);
+    const { books, unavailable } = await this.links.all(patient);
     const { papers, unread } = await this.papers.over(accountId, books);
     const { upcoming, failed } = await this.appointments.list(patient, {});
     const today = upcoming.filter((a) => isTurn(a, now));
@@ -62,7 +62,7 @@ export class Homes {
       upcoming: upcoming.filter((a) => !today.includes(a)).slice(0, PATIENT_DAY_RULES.upcomingMax),
       total: upcoming.length,
       newPapers: countNew(papers),
-      unread: await unreadLines(this.db, accountId, now),
+      unread: await unreadLines(this.db, patient, now),
       consentNeeded: [...new Set(waiting.map((l) => l.row.personId))],
       unavailable: [...new Set([...unavailable, ...unread, ...failed.map((f) => f.name)])],
     };

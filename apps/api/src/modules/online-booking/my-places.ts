@@ -1,6 +1,8 @@
 // Which appointments are the signed-in patient's, by its booking or by a link to the chart (spec A-11a
-// criteria 21, 27, spec A-11b criterion 15; ADR-0063; slices A-11a-04, A-11b-04), asked as shifa_patient: the database shows this account's alone, one clinic at a time, so
-// another account's id finds nothing. What was found here is then read and changed in its clinic.
+// criteria 21, 27, spec A-11b criterion 15; ADR-0063; slices A-11a-04, A-11b-04), asked as shifa_patient:
+// the database shows this account's alone, one clinic at a time, so another account's id finds
+// nothing. What was found here is then read and changed in its clinic. A session that one reception's
+// word opened sees that clinic's and its own (`within`, ADR-0069).
 import { Inject, Injectable } from '@nestjs/common';
 import {
   appointment,
@@ -27,6 +29,7 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm';
+import { isInReach, type PatientReach, wholeAccount } from '../../access/index.ts';
 import { PATIENT_DB } from '../patient-account/index.ts';
 
 /** An appointment of the account, as far as the patient's role reads it. */
@@ -71,6 +74,19 @@ function ofPerson(tx: Tx, personId: string | undefined): SQL | undefined {
   return or(booked(eq(onlineBooking.personId, personId)), and(not(booked()), onTheirChart));
 }
 
+/** Outside its clinic, a phone that a reception confirmed sees what its own session booked. */
+function within(tx: Tx, reach: PatientReach, clinicId: string): SQL | undefined {
+  if (isInReach(reach, clinicId)) return undefined;
+  if (reach.sessionId === null) return sql`false`;
+  const isIts = eq(onlineBooking.sessionId, reach.sessionId);
+  return exists(
+    tx
+      .select({ one: sql`1` })
+      .from(onlineBooking)
+      .where(and(eq(onlineBooking.appointmentId, appointment.id), isIts)),
+  );
+}
+
 function read(tx: Tx, where: SQL | undefined, order: 'soonest' | 'latest', limit: number) {
   const by = order === 'soonest' ? asc : desc;
   return (
@@ -88,23 +104,39 @@ function read(tx: Tx, where: SQL | undefined, order: 'soonest' | 'latest', limit
 export class MyPlaces {
   constructor(@Inject(PATIENT_DB) private readonly db: PatientDb) {}
 
-  clinics(accountId: string): Promise<string[]> {
-    return this.db.withAccount(accountId, patientClinics);
+  /** Where the account's links and papers are read: its clinics, as far as `reach` goes. */
+  async clinics(reach: PatientReach): Promise<string[]> {
+    const all = await this.db.withAccount(reach.accountId, patientClinics);
+    return all.filter((id) => isInReach(reach, id));
+  }
+
+  /** Where its appointments are read: those, and any clinic where this very session booked. */
+  async visited(reach: PatientReach): Promise<string[]> {
+    const found: string[] = [];
+    for (const id of await this.clinics(wholeAccount(reach.accountId))) {
+      if (isInReach(reach, id) || (await this.#any(reach, id))) found.push(id);
+    }
+    return found;
   }
 
   /** The clinic where `id` is the account's, booked by it or on a linked chart; else null. */
-  async clinicOf(accountId: string, id: string): Promise<string | null> {
-    for (const clinicId of await this.clinics(accountId)) {
-      const [row] = await this.db.withAccountIn(accountId, clinicId, (tx) =>
-        read(tx, eq(appointment.id, id), 'soonest', 1),
-      );
-      if (row) return clinicId;
+  async clinicOf(reach: PatientReach, id: string): Promise<string | null> {
+    for (const clinicId of await this.clinics(wholeAccount(reach.accountId))) {
+      if (await this.#any(reach, clinicId, eq(appointment.id, id))) return clinicId;
     }
     return null;
   }
 
-  /** How many each person of the account has to come in a clinic. */
-  countAhead(accountId: string, clinicId: string, now: Date): Promise<Map<string, number>> {
+  /** Whether `reach` finds an appointment there, of `where`. */
+  async #any(reach: PatientReach, clinicId: string, where?: SQL): Promise<boolean> {
+    const found = await this.db.withAccountIn(reach.accountId, clinicId, (tx) =>
+      read(tx, and(within(tx, reach, clinicId), where), 'soonest', 1),
+    );
+    return found.length > 0;
+  }
+
+  /** How many each person of the account has to come in a clinic of its `clinics`. */
+  countAhead({ accountId }: PatientReach, clinicId: string, now: Date) {
     return this.db.withAccountIn(accountId, clinicId, async (tx) => {
       const rows = await tx
         .select({
@@ -134,12 +166,12 @@ export class MyPlaces {
 
   /** What is still to come in a clinic, and what was cancelled of it. */
   ahead(
-    accountId: string,
+    reach: PatientReach,
     clinicId: string,
     { now, personId }: { now: Date; personId?: string | undefined },
   ): Promise<MyPlace[]> {
-    return this.db.withAccountIn(accountId, clinicId, async (tx) => {
-      const ahead = and(toCome(now), ofPerson(tx, personId));
+    return this.db.withAccountIn(reach.accountId, clinicId, async (tx) => {
+      const ahead = and(within(tx, reach, clinicId), toCome(now), ofPerson(tx, personId));
       const [is, isNot] = [eq, ne].map((than) => than(appointment.status, 'cancelled'));
       const active = await read(tx, and(ahead, isNot), 'soonest', AHEAD_MAX);
       const ended = await read(tx, and(ahead, is), 'latest', AHEAD_MAX);
@@ -149,7 +181,7 @@ export class MyPlaces {
 
   /** The latest of what is over in a clinic, behind `after`. */
   over(
-    accountId: string,
+    reach: PatientReach,
     clinicId: string,
     of: {
       now: Date;
@@ -163,10 +195,11 @@ export class MyPlaces {
       after === null
         ? undefined
         : sql`(${appointment.startsAt}, ${appointment.id}) < (${after.at.toISOString()}::timestamptz, ${after.id}::uuid)`;
-    return this.db.withAccountIn(accountId, clinicId, (tx) =>
+    return this.db.withAccountIn(reach.accountId, clinicId, (tx) =>
       read(
         tx,
         and(
+          within(tx, reach, clinicId),
           lte(appointment.endsAt, now),
           notInArray(appointment.status, [...HERE]),
           behind,

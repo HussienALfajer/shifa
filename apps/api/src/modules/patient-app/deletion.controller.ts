@@ -43,7 +43,7 @@ export class AccountDeletionController {
   @Contract(patientDeletionPlan)
   @Get()
   plan(@CurrentPatient() patient: PatientPrincipal): Promise<DeletionPlan> {
-    return this.deletions.plan(patient.accountId);
+    return this.deletions.plan(patient);
   }
 
   @PatientOnly()

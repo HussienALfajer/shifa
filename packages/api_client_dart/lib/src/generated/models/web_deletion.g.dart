@@ -14,6 +14,9 @@ WebDeletion _$WebDeletionFromJson(Map<String, dynamic> json) => WebDeletion(
       : AccountDeletion.fromJson(json['deletion'] as Map<String, dynamic>),
   expiresAt: DateTime.parse(json['expiresAt'] as String),
   next: $enumDecodeNullable(_$WebDeletionNextEnumMap, json['next']),
+  opensAt: json['opensAt'] == null
+      ? null
+      : DateTime.parse(json['opensAt'] as String),
   plan: json['plan'] == null
       ? null
       : DeletionPlan.fromJson(json['plan'] as Map<String, dynamic>),
@@ -27,6 +30,7 @@ Map<String, dynamic> _$WebDeletionToJson(WebDeletion instance) =>
       'deletion': instance.deletion,
       'expiresAt': instance.expiresAt.toIso8601String(),
       'next': instance.next,
+      'opensAt': instance.opensAt?.toIso8601String(),
       'plan': instance.plan,
       'state': instance.state,
     };
@@ -41,6 +45,8 @@ const _$WebDeletionNextEnumMap = {
   WebDeletionNext.reception: 'reception',
   WebDeletionNext.appointments: 'appointments',
   WebDeletionNext.confirm: 'confirm',
+  WebDeletionNext.waiting: 'waiting',
+  WebDeletionNext.stopped: 'stopped',
   WebDeletionNext.noAccount: 'no_account',
   WebDeletionNext.done: 'done',
 };

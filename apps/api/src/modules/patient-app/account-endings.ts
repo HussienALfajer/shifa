@@ -3,7 +3,7 @@
 // fourteen days, on every device at once. What is past its deadline stays, and so does what a
 // relative's chart holds that this account neither booked nor is the parent of: it is not its to
 // cancel. The cancellations go first and each is known by the command, so one that broke off half way
-// is finished by asking again.
+// is finished by asking again. The account's other phones are told as their sessions end.
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type AccountDeletion,
@@ -20,13 +20,14 @@ import {
   phoneProof,
 } from '@shifa/db';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { patientScope, TenantDb } from '../../access/index.ts';
+import { type PatientReach, patientScope, TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { derivedId } from '../../platform/derived-id.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, IdentityAudit } from '../identity/index.ts';
 import { isDone, MyChanges, MyPlaces, minesOf, myViews } from '../online-booking/index.ts';
 import {
+  AccountPushes,
   accountOfNumber,
   isErased,
   PatientAccounts,
@@ -67,24 +68,26 @@ export class AccountEndings {
     @Inject(PublishedCopies) private readonly copies: PublishedCopies,
     @Inject(PatientSessions) private readonly sessions: PatientSessions,
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
+    @Inject(AccountPushes) private readonly pushes: AccountPushes,
   ) {}
 
-  async plan(accountId: string): Promise<DeletionPlan> {
-    const coming = (await this.#coming(accountId, null)).filter((c) => c.stands);
+  async plan(of: PatientReach): Promise<DeletionPlan> {
+    const coming = (await this.#coming(of, null)).filter((c) => c.stands);
     return {
       upcoming: coming.length,
       cancellable: coming.filter((c) => c.cancellable).length,
       days: PATIENT_APP_RULES.deletionDays,
+      inOneClinic: of.provenIn !== null,
     };
   }
 
   /** What an account that is being deleted was answered, with what became of its appointments. */
-  async standing(accountId: string): Promise<AccountDeletion | null> {
+  async standing(of: PatientReach): Promise<AccountDeletion | null> {
     const [account] = await this.authDb.withAuth((tx) =>
-      tx.select().from(patientAccount).where(eq(patientAccount.id, accountId)),
+      tx.select().from(patientAccount).where(eq(patientAccount.id, of.accountId)),
     );
     if (!account?.deletesOn) return null;
-    const coming = await this.#coming(accountId, account.deletionCommandId);
+    const coming = await this.#coming(of, account.deletionCommandId);
     return {
       deletesOn: account.deletesOn.toISOString(),
       cancelled: coming.filter((c) => c.cancelledHere).length,
@@ -92,20 +95,24 @@ export class AccountEndings {
     };
   }
 
-  /** The proof was checked by the caller; it is used up here. 409 `proof_needed` when it was. */
+  /**
+   * The proof was checked by the caller; it is used up here. 409 `proof_needed` when it was. Of the
+   * appointments it cancels those `patient` reaches: where a clinic's word alone opened it, its own.
+   */
   async end(of: {
-    accountId: string;
+    patient: PatientReach;
     ask: AskRow;
     commandId: string;
     appointments: DeletionAppointments;
     source: 'web' | 'app';
     requestId: string;
   }): Promise<AccountDeletion> {
-    const { accountId, ask, commandId, source, requestId } = of;
+    const { patient, ask, commandId, source, requestId } = of;
+    const { accountId } = patient;
     if (of.appointments === 'cancel') {
-      const coming = await this.#coming(accountId, commandId);
+      const coming = await this.#coming(patient, commandId);
       for (const { id } of coming.filter((c) => c.cancellable)) {
-        const change = { patient: { accountId }, id, source, requestId };
+        const change = { patient, id, source, requestId };
         try {
           await this.changes.cancelWithAccount(change, cancelOf(commandId, id));
         } catch (err) {
@@ -115,7 +122,9 @@ export class AccountEndings {
       }
     }
     const now = this.clock.now();
-    await this.authDb.withAuth(async (tx) => {
+    // Its phones as they are now: once their sessions end, nothing finds them.
+    const devices = await this.pushes.devicesOf(accountId);
+    const isNew = await this.authDb.withAuth(async (tx) => {
       const account = await accountOfNumber(tx, ask.phoneE164);
       const used = await tx
         .update(phoneProof)
@@ -134,7 +143,7 @@ export class AccountEndings {
         const deletesOn = new Date(now.getTime() + PATIENT_APP_RULES.deletionDays * DAY);
         await tx
           .update(patientAccount)
-          .set({ deletionAskedAt: now, deletesOn, deletionCommandId: commandId })
+          .set({ deletionAskedAt: now, deletesOn, deletionCommandId: commandId, askedAt: null })
           .where(eq(patientAccount.id, accountId));
       }
       await this.sessions.endAll(tx, accountId);
@@ -143,19 +152,27 @@ export class AccountEndings {
         { actorId: null, targetId: accountId, requestId },
         tx,
       );
+      return account.deletesOn === null;
     });
-    const standing = await this.standing(accountId);
+    if (isNew) {
+      const others = devices.filter((d) => d.id !== patient.sessionId);
+      // Apart from the line of the day it waited, which is the proof's.
+      const about = { sourceId: commandId, opensAt: null, devices: others };
+      this.pushes.asked(accountId, 'deletion_asked', about);
+    }
+    const standing = await this.standing(patient);
     if (!standing) throw new Error('a deletion not written');
     return standing;
   }
 
   /** What is ahead of those the account may cancel; a clinic that cannot be read fails it all. */
-  async #coming(accountId: string, commandId: string | null): Promise<Coming[]> {
+  async #coming(of: PatientReach, commandId: string | null): Promise<Coming[]> {
+    const { accountId } = of;
     const persons = await this.accounts.byId(accountId);
     const now = this.clock.now();
     const all: Coming[] = [];
-    for (const tenantId of await this.places.clinics(accountId)) {
-      const ids = (await this.places.ahead(accountId, tenantId, { now })).map((p) => p.id);
+    for (const tenantId of await this.places.visited(of)) {
+      const ids = (await this.places.ahead(of, tenantId, { now })).map((p) => p.id);
       if (ids.length === 0) continue;
       const found = await this.copies.ofClinic(tenantId);
       const scope = patientScope({ tenantId, actor: 'patient' });

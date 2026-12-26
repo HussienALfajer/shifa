@@ -15,7 +15,7 @@ import type { PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { cursorOf, pageEndOf } from '../online-booking/index.ts';
-import { inboxSince, PATIENT_DB, unreadLines } from '../patient-account/index.ts';
+import { inboxSince, linesIn, PATIENT_DB, unreadLines } from '../patient-account/index.ts';
 
 const PAGE = 30;
 
@@ -52,20 +52,21 @@ export class Inboxes {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async list({ accountId }: PatientPrincipal, cursor: string | undefined): Promise<InboxList> {
+  async list(patient: PatientPrincipal, cursor: string | undefined): Promise<InboxList> {
     const after = pageEndOf(cursor);
     if (after === undefined) {
       throw new RequestValidationError([{ path: 'query.cursor', code: 'invalid_format' }]);
     }
     const now = this.clock.now();
     const { at, id } = patientInbox;
-    const rows = await this.db.withAccount(accountId, (tx) =>
+    const rows = await this.db.withAccount(patient.accountId, (tx) =>
       tx
         .select()
         .from(patientInbox)
         .where(
           and(
             gt(at, inboxSince(now)),
+            linesIn(patient),
             after ? or(lt(at, after.at), and(eq(at, after.at), lt(id, after.id))) : undefined,
           ),
         )
@@ -77,18 +78,19 @@ export class Inboxes {
     return {
       items: page.map(itemOf),
       nextCursor: last && rows.length > PAGE ? cursorOf(last) : null,
-      unread: await unreadLines(this.db, accountId, now),
+      unread: await unreadLines(this.db, patient, now),
     };
   }
 
-  async read({ accountId }: PatientPrincipal, { ids }: ReadInbox): Promise<InboxUnread> {
+  async read(patient: PatientPrincipal, { ids }: ReadInbox): Promise<InboxUnread> {
     const now = this.clock.now();
-    await this.db.withAccount(accountId, (tx) =>
+    const { id, readAt } = patientInbox;
+    await this.db.withAccount(patient.accountId, (tx) =>
       tx
         .update(patientInbox)
         .set({ readAt: now })
-        .where(and(isNull(patientInbox.readAt), ids ? inArray(patientInbox.id, ids) : undefined)),
+        .where(and(isNull(readAt), linesIn(patient), ids ? inArray(id, ids) : undefined)),
     );
-    return { unread: await unreadLines(this.db, accountId, now) };
+    return { unread: await unreadLines(this.db, patient, now) };
   }
 }

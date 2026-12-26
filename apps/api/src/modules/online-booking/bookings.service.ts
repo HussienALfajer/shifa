@@ -161,14 +161,14 @@ export class OnlineBookings {
     this.#count(caller);
     const { accountId } = caller.patient;
     const hash = this.#hashOf(input);
-    const clinicId = await this.places.clinicOf(accountId, input.id);
+    const clinicId = await this.places.clinicOf(caller.patient, input.id);
     if (clinicId !== null) return this.#replay(accountId, clinicId, input.id, hash);
     let held: Held;
     try {
       held = await this.#held(caller, input.holdId);
     } catch (err) {
       // The hold may have become this very booking since: its first answer is still on the way.
-      const booked = await this.places.clinicOf(accountId, input.id);
+      const booked = await this.places.clinicOf(caller.patient, input.id);
       if (booked === null) throw err;
       return this.#replay(accountId, booked, input.id, hash);
     }
@@ -280,6 +280,7 @@ export class OnlineBookings {
       appointmentId: row.id,
       accountId: who.accountId,
       personId: who.person.id,
+      sessionId: who.sessionId,
       forSelf: who.person.relation === 'self',
       bookerName: of.bookerName,
       shownFee: shownFee(fee),
@@ -302,9 +303,11 @@ export class OnlineBookings {
     return row;
   }
 
-  async #account({ accountId, provenIn }: PatientPrincipal): Promise<Omit<Booker, 'person'>> {
+  async #account(patient: PatientPrincipal): Promise<Omit<Booker, 'person'>> {
+    const { accountId, sessionId, provenIn } = patient;
     const phone = await this.accounts.phone(accountId);
-    return { accountId, phone, provenIn, earlier: await this.accounts.earlier(accountId) };
+    const earlier = await this.accounts.earlier(accountId);
+    return { accountId, sessionId, provenIn, phone, earlier };
   }
 
   /** What is held while it is this device's, the page is up and the doctor takes bookings. */

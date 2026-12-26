@@ -10,6 +10,7 @@ import {
   MyAppointmentList,
   type NextFree,
   OnlineRequestList,
+  PATIENT_OWN_WORK_HEADER,
 } from '@shifa/contracts';
 import { patientAccount } from '@shifa/db';
 import { testAuthDb } from '@shifa/db/testing';
@@ -38,6 +39,8 @@ export class Browser {
   readonly jar = new Map<string, string>();
   readonly device = randomBytes(32).toString('base64url');
   token: string | undefined;
+  /** What the app does while nobody touches it, as when a push wakes it. */
+  isByItself = false;
   readonly #app: TestApp;
   readonly #client: 'app' | undefined;
 
@@ -67,6 +70,7 @@ export class Browser {
     return {
       'x-shifa-device': this.device,
       ...(this.token === undefined ? {} : { authorization: `Patient ${this.token}` }),
+      ...(this.isByItself ? { [PATIENT_OWN_WORK_HEADER]: '1' } : {}),
     };
   }
 

@@ -8,6 +8,7 @@ import {
   PATIENT_APP_HEADER,
   PATIENT_APP_RULES,
   PATIENT_APP_VERSION,
+  PATIENT_OWN_WORK_HEADER,
   PATIENT_RULES,
 } from '@shifa/contracts';
 import {
@@ -27,6 +28,7 @@ import { ApiError } from '../../platform/errors.ts';
 import { parseCookies, patientTokenOf, type RequestMeta } from '../../platform/request-meta.ts';
 import { AUTH_DB, IdentityAudit } from '../identity/index.ts';
 import { PATIENT_APP_OPTIONS, type PatientAppConfig } from './patient-app-options.ts';
+import { refuseAsked } from './recovery-wait.ts';
 import {
   newPatientToken,
   PATIENT_COOKIE,
@@ -57,6 +59,8 @@ export interface SessionClient {
   provenIn: string | null;
   model?: string | null;
   appVersion?: string | null;
+  /** One that its device can ask for again; else a random one. */
+  token?: string;
 }
 
 /** Of a new session, one of the two: the browser's Set-Cookie line, or the app's token. */
@@ -89,7 +93,11 @@ export class PatientSessions implements PatientPort {
       const cookie = parseCookies(request.headers.cookie).get(PATIENT_COOKIE);
       return this.find({ client: 'web', secret: cookie });
     }
-    const patient = await this.#read({ client: 'app', secret });
+    // What the app does by itself is no use of the account: a push that says somebody asks for it would
+    // refuse them, though its holder saw nothing (ADR-0069). The phone's own word is enough for that:
+    // only who holds the session sends it, and all it does is that a request refuses nobody.
+    const byItself = request.headers[PATIENT_OWN_WORK_HEADER] === '1';
+    const patient = await this.#read({ client: 'app', secret }, byItself);
     // One that is known no more went with its account, or ended long ago.
     if (patient === null || patient === 'ended') throw new ApiError(401, 'session_ended');
     if (patient === 'expired') throw new ApiError(401, 'session_expired');
@@ -106,10 +114,10 @@ export class PatientSessions implements PatientPort {
     return patient.deletesOn !== null && patient.deletesOn <= this.clock.now() ? null : patient;
   }
 
-  async #read({
-    client,
-    secret,
-  }: SessionCredential): Promise<PatientPrincipal | 'ended' | 'expired' | null> {
+  async #read(
+    { client, secret }: SessionCredential,
+    byItself = false,
+  ): Promise<PatientPrincipal | 'ended' | 'expired' | null> {
     const hash = tokenHashOf(secret);
     if (hash === null) return null;
     const now = this.clock.now();
@@ -124,16 +132,21 @@ export class PatientSessions implements PatientPort {
           lastUsedAt: patientSession.lastUsedAt,
           endedAt: patientSession.endedAt,
           deletesOn: patientAccount.deletesOn,
+          askedAt: patientAccount.askedAt,
         })
         .from(patientSession)
         .innerJoin(patientAccount, eq(patientAccount.id, patientSession.accountId))
         .where(and(eq(patientSession.tokenHash, hash), eq(patientSession.client, client)));
       if (!row) return null;
-      const { lastUsedAt, endedAt, ...patient } = row;
+      const { lastUsedAt, endedAt, askedAt, ...patient } = row;
       if (endedAt !== null) return 'ended';
       if (row.expiresAt <= now) return 'expired';
-      // Hourly is often enough, and spares a write on every request.
-      if (now.getTime() - lastUsedAt.getTime() < HOUR) return patient;
+      if (byItself) return patient;
+      // Hourly is often enough, and spares a write on every request; but the first use after somebody
+      // asked for the account refuses them, and is written at once.
+      const refuses = askedAt !== null && lastUsedAt <= askedAt;
+      if (!refuses && now.getTime() - lastUsedAt.getTime() < HOUR) return patient;
+      if (refuses) await refuseAsked(tx, row.accountId, now);
       const expiresAt = client === 'app' ? expiryOf(client, now) : row.expiresAt;
       await tx
         .update(patientSession)
@@ -149,7 +162,7 @@ export class PatientSessions implements PatientPort {
     await tx
       .delete(patientSession)
       .where(lte(patientSession.expiresAt, new Date(now.getTime() - REMEMBERED_DAYS * DAY)));
-    const token = newPatientToken();
+    const token = of.token ?? newPatientToken();
     const tokenHash = tokenHashOf(token);
     if (tokenHash === null) throw new Error('patient token malformed');
     const [made] = await tx
@@ -249,13 +262,11 @@ export class PatientSessions implements PatientPort {
   }
 
   /**
-   * The phone itself proved the account's number: what a reception's word alone had opened ends
-   * (ADR-0069), and `mine`, the session that proved it, is bound to no clinic any more.
+   * The phone itself proved the account's number: what a reception's word had opened ends, and what
+   * waits is refused (ADR-0069).
    */
-  async phoneSpoke(tx: Tx, accountId: string, mine?: string): Promise<void> {
-    if (mine !== undefined) {
-      await tx.update(patientSession).set({ provenIn: null }).where(eq(patientSession.id, mine));
-    }
+  async phoneSpoke(tx: Tx, accountId: string): Promise<void> {
+    await refuseAsked(tx, accountId, this.clock.now());
     const rows = await tx
       .select({ id: patientSession.id })
       .from(patientSession)

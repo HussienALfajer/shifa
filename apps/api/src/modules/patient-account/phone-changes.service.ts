@@ -1,7 +1,8 @@
 // A new number for a signed-in account (spec A-11b criterion 4; slice A-11b-04): proven by its own words
 // (NEW_PHONE_PHRASE), so that nobody is talked into giving a number away. Whether another account has
 // it is said only after the proof; then its holder may take it, and the other account loses it as with
-// «هذا الرقم جديد لي». Links stay, and each clinic is shown that its number differs.
+// «هذا الرقم جديد لي». Links stay, and each clinic is shown that its number differs. A phone that a
+// clinic's reception confirmed changes no number: it would leave that clinic's reach (ADR-0069).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { maskPhone, normalisePhone, type PhoneChange, type PhoneProof } from '@shifa/contracts';
 import { type AuthDb, patientAccount, patientAccountProof, phoneProof, type Tx } from '@shifa/db';
@@ -18,7 +19,7 @@ import {
   type ProofRow,
   usableUntil,
 } from '../identity/index.ts';
-import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
+import { accountOfNumber, assertPhoneProven, isErased, loseNumber } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PatientSessions } from './patient-sessions.ts';
 
@@ -38,10 +39,12 @@ export class PhoneChanges {
   ) {}
 
   async start(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     typed: string,
     request: ProofRequest,
   ): Promise<{ proof: PhoneProof; cookie: string }> {
+    assertPhoneProven(patient);
+    const { accountId } = patient;
     const phone = normalisePhone(typed);
     const bad = () => new RequestValidationError([{ path: 'body.phone', code: 'invalid_format' }]);
     if (!phone.ok) throw bad();
@@ -102,10 +105,12 @@ export class PhoneChanges {
   }
 
   async #own(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     id: string,
     device: string | undefined,
   ): Promise<{ proof: ProofRow; ask: AskRow }> {
+    assertPhoneProven(patient);
+    const { accountId } = patient;
     const proof = await this.proofs.find(id, PURPOSE, device);
     if (!proof) throw new NotFoundException();
     const [ask] = await this.authDb.withAuth((tx) =>
@@ -133,7 +138,7 @@ export class PhoneChanges {
   }
 
   #moved(
-    { accountId, sessionId }: PatientPrincipal,
+    { accountId }: PatientPrincipal,
     proof: ProofRow,
     ask: AskRow,
     of: { commandId: string; take: boolean; requestId: string },
@@ -170,7 +175,7 @@ export class PhoneChanges {
           earlierIds: [...new Set([...own.earlierIds, ...earlier])].filter((i) => i !== accountId),
         })
         .where(eq(patientAccount.id, accountId));
-      await this.sessions.phoneSpoke(tx, accountId, sessionId);
+      await this.sessions.phoneSpoke(tx, accountId);
       await tx
         .update(patientAccountProof)
         .set({ doneAt: now, commandId: of.commandId })

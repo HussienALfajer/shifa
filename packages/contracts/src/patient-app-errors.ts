@@ -4,7 +4,8 @@ export const PATIENT_APP_ERRORS = [
   // Its session: ended from another phone or with the account; an app older than the oldest (426);
   // an account being deleted, which only restoring answers, or erased. Getting an account back: this
   // one is in use; three identities did not agree today. A new number: another account has it.
-  // Deletion: the number is not proven for it
+  // Deletion: the number is not proven for it. A phone that a clinic's reception confirmed, where the
+  // phone's own proof is needed (ADR-0069)
   'session_ended',
   'app_too_old',
   'being_deleted',
@@ -13,6 +14,7 @@ export const PATIENT_APP_ERRORS = [
   'claim_stopped',
   'phone_in_use',
   'proof_needed',
+  'phone_unproven',
   // its family and charts: ten already; the holder; what was typed does not agree (with
   // `attemptsLeft`); three tries were wrong (with `clinicPhone`); no open chart of one's own to
   // agree for; the clinic's card: the tries were cleared, the patient is under 18

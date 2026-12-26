@@ -519,6 +519,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.claimStopped: 'claim_stopped',
   ErrorCode.phoneInUse: 'phone_in_use',
   ErrorCode.proofNeeded: 'proof_needed',
+  ErrorCode.phoneUnproven: 'phone_unproven',
   ErrorCode.familyFull: 'family_full',
   ErrorCode.isHolder: 'is_holder',
   ErrorCode.noMatch: 'no_match',

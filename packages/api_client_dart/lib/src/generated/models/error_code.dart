@@ -559,6 +559,8 @@ enum ErrorCode {
   phoneInUse('phone_in_use'),
   @JsonValue('proof_needed')
   proofNeeded('proof_needed'),
+  @JsonValue('phone_unproven')
+  phoneUnproven('phone_unproven'),
   @JsonValue('family_full')
   familyFull('family_full'),
   @JsonValue('is_holder')

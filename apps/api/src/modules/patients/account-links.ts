@@ -201,7 +201,7 @@ export async function setFile(
     closed?: boolean;
     consent?: { way: ConsentWay; from?: string; by?: string };
     commandId?: string;
-    because: 'stopped' | 'consent' | 'adult' | 'renamed' | 'corrected' | 'merged';
+    because: 'stopped' | 'consent' | 'adult' | 'renamed' | 'corrected' | 'merged' | 'recovered';
   },
 ): Promise<LinkRow> {
   const { why, consent, because } = to;

@@ -202,6 +202,12 @@ export class PhoneProofs {
     return secret === null ? null : this.#keys.of('device', secret);
   }
 
+  /** What a session that the proof opens on that device is known by; the same whenever it is asked. */
+  sessionToken(proofId: string, cookie: string | undefined): string | undefined {
+    const secret = deviceSecretOf(cookie);
+    return secret === null ? undefined : this.#keys.sessionOf(proofId, secret);
+  }
+
   /** The same, with the cookie to set: a device seen for the first time gets one. */
   device(cookie: string | undefined): { hmac: string; cookie: string } {
     const secret = deviceSecretOf(cookie) ?? newDeviceSecret();

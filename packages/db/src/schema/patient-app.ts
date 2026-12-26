@@ -96,18 +96,27 @@ export const patientAccountProof = pgTable(
     proofId: uuid('proof_id')
       .primaryKey()
       .references(() => phoneProof.id, { onDelete: 'cascade' }),
-    /** Null on the web, where nobody is signed in: the account is found once the phone is proven. */
+    /**
+     * Null on the web, where nobody is signed in: the account is found once the phone is proven, and
+     * kept here once its deletion waits (`waits_since`).
+     */
     accountId: uuid('account_id').references(() => patientAccount.id, { onDelete: 'cascade' }),
     phoneE164: text('phone_e164').notNull(),
     /** The reception's code for this number, where no message arrives (phone_claim). */
     claimId: uuid('claim_id'),
     /** The birth year was right, or a paper agreed: the web page may go on to the deletion. */
     identifiedAt: at('identified_at'),
+    /** Reception alone confirmed the number (ADR-0069): the deletion on the web waits its day since. */
+    waitsSince: at('waits_since'),
     doneAt: at('done_at'),
     commandId: uuid('command_id'),
   },
   (t) => [
     index('patient_account_proof_account_id_idx').on(t.accountId),
+    check(
+      'patient_account_proof_waits_check',
+      sql`${t.waitsSince} is null or ${t.accountId} is not null`,
+    ),
     check(
       'patient_account_proof_check',
       sql`${t.phoneE164} ~ ${sql.raw(E164_CHECK)} and (${t.doneAt} is null) = (${t.commandId} is null)`,

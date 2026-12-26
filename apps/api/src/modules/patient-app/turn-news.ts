@@ -17,7 +17,7 @@ import {
   nearTold,
 } from '../queue/index.ts';
 import { addAppNews } from '../realtime/index.ts';
-import { type Follower, followersOf } from './followers.ts';
+import { type Follower, followersOf, heardBy } from './followers.ts';
 
 const MINUTE = 60_000;
 /** Appointments looked at for their time to leave, in one clinic at once. */
@@ -48,7 +48,9 @@ export async function queuesMoved(
     const accounts = [...followers.values()].flat().map((f) => f.accountId);
     const reach = await pushes.reach(accounts);
     for (const [appointmentId, of] of followers) {
-      const devices = of.flatMap((f) => reach.get(f.accountId)?.devices ?? []);
+      const devices = of.flatMap((f) =>
+        heardBy(reach.get(f.accountId)?.devices ?? [], tenantId, f.sessionId),
+      );
       later.push(() => {
         pushes.hint(
           devices.filter((d) => d.liveTurn),

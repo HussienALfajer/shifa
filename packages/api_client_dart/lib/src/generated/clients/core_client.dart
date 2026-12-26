@@ -3482,7 +3482,7 @@ abstract class CoreClient {
   @POST('/public/account-deletion/{id}/claim')
   Future<ReceptionCode> webDeletionClaim({@Path('id') required String id});
 
-  /// Delete the account in 14 days; the same command answers the same
+  /// Delete the account in 14 days, or start its wait; the same command answers the same
   @POST('/public/account-deletion/{id}/confirm')
   Future<WebDeletion> webDeletionConfirm({
     @Path('id') required String id,

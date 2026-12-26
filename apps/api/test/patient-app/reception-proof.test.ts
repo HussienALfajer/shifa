@@ -3,9 +3,17 @@
 // that is there already nor takes its number: that account's phones are told, and it waits a day. The
 // phone's own message proves it everywhere, as before.
 import { createHmac, randomUUID } from 'node:crypto';
-import { PatientSignIn, PhoneClaim, PhoneProof, ReceptionCode } from '@shifa/contracts';
-import { auditEvent, patientAccount, patientSession } from '@shifa/db';
-import { and, eq } from 'drizzle-orm';
+import {
+  AccountRecovery,
+  AccountRecoveryRead,
+  InboxList,
+  PatientSignIn,
+  PhoneClaim,
+  PhoneProof,
+  ReceptionCode,
+} from '@shifa/contracts';
+import { patientAccount, patientSession, patientSignIn } from '@shifa/db';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ChartHashKey } from '../../src/modules/identity/index.ts';
 import { sessionCookie, signIn as staffSignIn } from '../identity/support.ts';
@@ -15,7 +23,7 @@ import { registered } from '../patients/support.ts';
 import { activeMember, type Clinic } from '../team/support.ts';
 import { writesTo } from '../verification/support.ts';
 import { type FakePush, reachable, startFakePush } from './push.ts';
-import { App, db, LAILA, ok, said, type Who } from './support.ts';
+import { App, auditOf, db, LAILA, linkRows, ok, said, type Who } from './support.ts';
 
 const HOUR = 3_600_000;
 let push: FakePush;
@@ -203,7 +211,14 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     const waiting = { state: 'verified', next: 'waiting', opensAt, token: null };
     expect(await signing.say({ year: 1984 })).toMatchObject(waiting);
     await w.settled();
-    expect(push.to(token).map((m) => m.data.event)).toEqual(['new_device']);
+    // Not a new device: one that asks, and until when it can be refused.
+    const [told] = push.to(token);
+    expect(told?.data.event).toBe('opening_asked');
+    app.browser.isByItself = true;
+    const lines = InboxList.parse(await app.call('GET', '/patient/inbox')).items;
+    expect(lines.filter((l) => l.id === told?.data.messageId)).toMatchObject([
+      { event: 'opening_asked', subject: { startsAt: opensAt }, target: null, clinicName: null },
+    ]);
     // Asked again, it is the same wait, and nobody is told twice.
     expect(await signing.say({ year: 1984 })).toMatchObject(waiting);
     expect(await signing.read()).toMatchObject(waiting);
@@ -217,16 +232,83 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     expect(open).toMatchObject({ next: 'open', opensAt: null });
     expect(open.token).not.toBeNull();
     expect((await signing.app()).accountId).toBe(app.accountId);
-    const said_ = await db()
+    // Both rows lead to the member's word: the clinic, and the claim that has who gave it.
+    const [row] = await db()
       .select()
-      .from(auditEvent)
-      .where(
-        and(
-          eq(auditEvent.targetId, app.accountId),
-          eq(auditEvent.event, 'auth.patient_sign_in_waits'),
-        ),
-      );
-    expect(said_).toHaveLength(1);
+      .from(patientSignIn)
+      .where(eq(patientSignIn.proofId, signing.id));
+    const by = { clinicId: here.clinic.clinicId, claimId: row?.claimId };
+    expect(by.claimId).toEqual(expect.any(String));
+    const written = await auditOf(app.accountId, 'auth.patient_sign');
+    expect(written.map((e) => [e.event, e.data])).toEqual([
+      ['auth.patient_signed_in', { newAccount: true, clinicId: null, claimId: null }],
+      ['auth.patient_sign_in_waits', { as: 'holder', state: 'waiting', ...by }],
+      ['auth.patient_signed_in', { newAccount: false, ...by }],
+    ]);
+  });
+
+  it('what the app does by itself refuses nobody, a use of its holder does', async () => {
+    const [idle, used] = [await holderOf(), await holderOf()];
+    const [one, two] = [
+      await byReception(here, idle.app.phone),
+      await byReception(here, used.app.phone),
+    ];
+    await one.say({ year: 1984 });
+    await two.say({ year: 1984 });
+    await w.settled();
+    // As the push wakes both phones: the receipt, the line it is about, and who it is of.
+    for (const { app, token } of [idle, used]) {
+      app.browser.isByItself = true;
+      const messageIds = push.to(token).map((m) => m.data.messageId);
+      ok(await app.raw('POST', '/patient/devices/receipts', { messageIds }));
+      ok(await app.raw('GET', '/patient/inbox'));
+      ok(await app.raw('GET', '/patient/persons'));
+      app.browser.isByItself = false;
+    }
+    expect((await one.read()).next).toBe('waiting');
+    expect((await two.read()).next).toBe('waiting');
+    // Minutes after it was told, though a use is written once an hour otherwise.
+    ok(await used.app.raw('GET', '/patient/home'));
+    expect((await two.read()).next).toBe('stopped');
+    await pass(24);
+    expect((await one.read()).next).toBe('open');
+    expect((await two.read()).next).toBe('stopped');
+  });
+
+  it('refused once, a reception’s word opens nothing for four weeks, and tells nobody', async () => {
+    const { app, token } = await holderOf();
+    const first = await byReception(here, app.phone);
+    await first.say({ year: 1984 });
+    await pass(1);
+    ok(await app.raw('GET', '/patient/home'));
+    expect((await first.read()).next).toBe('stopped');
+    await w.settled();
+    const told = push.to(token).length;
+
+    await pass(2);
+    const again = await byReception(there, app.phone);
+    expect(await again.say({ year: 1984 })).toMatchObject({ next: 'stopped', opensAt: null });
+    expect(await again.read()).toMatchObject({ next: 'stopped', token: null });
+    await w.settled();
+    expect(push.to(token)).toHaveLength(told);
+    await pass(27 * 24);
+    const late = await byReception(there, app.phone);
+    expect((await late.say({ year: 1984 })).next).toBe('stopped');
+    await pass(24);
+    const free = await byReception(there, app.phone);
+    expect((await free.say({ year: 1984 })).next).toBe('waiting');
+    // The number's own message is its holder's, whatever was refused.
+    const own = await byWhatsApp(app.phone);
+    expect((await own.say({ year: 1984 })).next).toBe('open');
+    expect((await free.read()).next).toBe('stopped');
+  });
+
+  it('a browser keeps the secret of its proof as long as it can wait', async () => {
+    const b = new Browser(w.app);
+    const res = await b.call('POST', '/patient/sign-in', { phone: w.phone(), privacyVersion: 1 });
+    const [line = ''] = [res.headers['set-cookie'] ?? []].flat();
+    const age = Number(/Max-Age=(\d+)/.exec(line)?.[1]);
+    expect(age * 1000).toBeGreaterThanOrEqual(2 * 24 * HOUR);
   });
 
   it('stays closed when its holder used it that day, or when nobody came for it', async () => {
@@ -309,5 +391,52 @@ describe('an account that is there already (A-11b criteria 1, 3)', () => {
     const { app } = await holderOf();
     const signing = await byWhatsApp(app.phone);
     expect((await signing.say({ year: 1984 })).next).toBe('open');
+  });
+});
+
+describe('an account that comes back by an identity paper (A-11b criteria 3, 74; OD-296)', () => {
+  it('opens the files of the clinic that read it, and no other’s until that one agrees', async () => {
+    const { app } = await holderOf();
+    const [mine, theirs] = [await chartAt(here, app.phone), await chartAt(there, app.phone)];
+    const [me] = await app.persons();
+    for (const chart of await app.found()) await app.link(chart, me?.id ?? '', 1984);
+    await pass(2);
+
+    const signing = await byWhatsApp(w.phone());
+    await signing.read();
+    const fresh = await signing.app();
+    const asked = { oldPhone: app.phone };
+    const { id, code } = AccountRecovery.parse(
+      await fresh.call('POST', '/patient/account/recovery', asked),
+    );
+    const claimId = await claimOf(here, code);
+    const paper = { commandId: randomUUID(), ...LAILA, birthYear: 1984, idSeen: true };
+    ok(
+      await call(w.app, 'POST', `/patients/identity-claims/${claimId}/confirm`, here.cookie, paper),
+    );
+    const read = async () =>
+      AccountRecoveryRead.parse(await fresh.call('GET', `/patient/account/recovery/${id}`));
+    expect((await read()).state).toBe('waiting');
+    expect((await linkRows(theirs.id))[0]).toMatchObject({ access: 'file' });
+    await pass(24);
+    const done = await read();
+    expect(done.state).toBe('done');
+    fresh.browser.token = done.token ?? undefined;
+    const filesOf = async (of: App) =>
+      new Map((await of.persons())[0]?.links.map((l) => [l.clinic.id, l.file]));
+    const expected = [
+      [here.clinic.clinicId, 'open'],
+      [there.clinic.clinicId, 'closed'],
+    ];
+    expect([...(await filesOf(fresh))].sort()).toEqual(expected.sort());
+    expect((await linkRows(mine.id))[0]).toMatchObject({ access: 'file', fileClosedAt: null });
+    expect((await auditOf(theirs.id, 'patient.app_')).at(-1)?.data).toMatchObject({
+      because: 'recovered',
+    });
+
+    // The new number's own message is no word of that clinic: it stays closed.
+    const again = await byWhatsApp(fresh.phone);
+    expect((await again.say({ year: 1984 })).next).toBe('open');
+    expect((await filesOf(await again.app())).get(there.clinic.clinicId)).toBe('closed');
   });
 });

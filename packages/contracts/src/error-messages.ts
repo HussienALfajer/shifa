@@ -263,6 +263,7 @@ export const CODE_MESSAGES: Readonly<Partial<Record<ErrorCode, string>>> = {
   claim_stopped: 'The identity did not agree three times; try again tomorrow',
   phone_in_use: 'Another account has this number',
   proof_needed: 'The number must be proven first',
+  phone_unproven: 'Only a clinic confirmed this phone; sign in again with its own message',
   family_full: 'The family has as many members as it can hold',
   is_holder: 'This is the holder of the account',
   no_match: 'What was given does not agree',

@@ -2,7 +2,8 @@
 // A-11b-04): six digits the adult makes on their own phone and reads out, typed once within ten
 // minutes, and what they show anybody can be taken back at once. The other account hears nothing of
 // the end, and a wrong code never says why it is wrong. A code opens charts that are the giver's own
-// and agree with the person it was typed for.
+// and agree with the person it was typed for. It reaches every clinic, so a phone that a reception
+// confirmed neither makes one nor types one (ADR-0069).
 import { createHmac } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -15,12 +16,18 @@ import {
 } from '@shifa/contracts';
 import { type AuthDb, type PatientDb, patientConsentCode, patientPerson, type Tx } from '@shifa/db';
 import { and, desc, eq, gt, isNull } from 'drizzle-orm';
-import type { PatientPrincipal } from '../../access/index.ts';
+import { type PatientPrincipal, wholeAccount } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, ChartHashKey } from '../identity/index.ts';
 import { MyPlaces } from '../online-booking/index.ts';
-import { PATIENT_DB, type PersonRow, personsIn, phoneIn } from '../patient-account/index.ts';
+import {
+  assertPhoneProven,
+  PATIENT_DB,
+  type PersonRow,
+  personsIn,
+  phoneIn,
+} from '../patient-account/index.ts';
 import {
   agrees,
   asciiDigits,
@@ -67,8 +74,10 @@ export class Consents {
   ) {}
 
   /** 409 `no_own_chart` without an open chart of one's own, or under 18. */
-  async give({ accountId }: PatientPrincipal, commandId: string): Promise<ConsentCode> {
-    const { books } = await this.links.all(accountId);
+  async give(patient: PatientPrincipal, commandId: string): Promise<ConsentCode> {
+    assertPhoneProven(patient);
+    const { accountId } = patient;
+    const { books } = await this.links.all(patient);
     if (!books.some((b) => b.links.some((l) => this.#isOwn(l)))) {
       throw new ApiError(409, 'no_own_chart');
     }
@@ -118,11 +127,13 @@ export class Consents {
 
   /** The same command goes on where it stopped; 409 `code_invalid` for every other reason. */
   async type(
-    { accountId }: PatientPrincipal,
+    patient: PatientPrincipal,
     personId: string,
     { commandId, code }: TypeConsentCode,
     requestId: string,
   ): Promise<AccountPerson> {
+    assertPhoneProven(patient);
+    const { accountId } = patient;
     const { person, tryId } = await this.#try(accountId, personId);
     const typed = asciiDigits(code).replace(/\D/gu, '');
     const found = await this.#find(typed, { accountId, personId, commandId });
@@ -142,11 +153,11 @@ export class Consents {
       );
     }
     await this.families.settle(accountId, person, requestId);
-    return this.families.one(accountId, personId);
+    return this.families.one(patient, personId);
   }
 
-  async viewers({ accountId }: PatientPrincipal): Promise<FileViewerList> {
-    const { all, unavailable } = await this.#viewings(accountId);
+  async viewers(patient: PatientPrincipal): Promise<FileViewerList> {
+    const { all, unavailable } = await this.#viewings(patient);
     const items: FileViewer[] = [];
     for (const [personId, of] of all) {
       const [first] = of.toSorted((a, b) => sinceOf(a) - sinceOf(b));
@@ -166,15 +177,15 @@ export class Consents {
   }
 
   /** How many see it, for «حسابي». */
-  async countViewers(accountId: string): Promise<number> {
-    return (await this.#viewings(accountId)).all.size;
+  async countViewers(patient: PatientPrincipal): Promise<number> {
+    return (await this.#viewings(patient)).all.size;
   }
 
   /** From the other account's next request on. The same again answers as things stand. */
   async end(patient: PatientPrincipal, id: string, requestId: string): Promise<FileViewerList> {
     const { accountId } = patient;
     const known = new Set<string>();
-    for (const clinicId of await this.places.clinics(accountId)) {
+    for (const clinicId of await this.places.clinics(patient)) {
       await this.links.run(clinicId, requestId, async (tx, actor) => {
         for (const own of await this.#own(tx, actor, accountId)) {
           const theirs = (await lastLinksOfChart(tx, own.row.patientId)).filter(
@@ -193,9 +204,10 @@ export class Consents {
   }
 
   /** Every open consent on a chart that is the account's own, by the person it was given for. */
-  async #viewings(accountId: string) {
+  async #viewings(patient: PatientPrincipal) {
+    const { accountId } = patient;
     const { books, unavailable } = await this.links.each(
-      await this.places.clinics(accountId),
+      await this.places.clinics(patient),
       async (clinicId) => {
         const name = await this.links.nameOf(clinicId);
         const viewing = await this.links.run(clinicId, 'patient-consents', async (tx, actor) => {
@@ -275,9 +287,10 @@ export class Consents {
     accountId: string,
     person: PersonRow,
   ): Promise<{ clinicId: string; patientId: string }[]> {
-    const { books } = await this.links.all(giver);
+    // Both phones proved themselves: neither code nor typing is a session's that a reception opened.
+    const { books } = await this.links.all(wholeAccount(giver));
     const taken = new Set(
-      (await this.links.all(accountId)).books.flatMap(({ links }) =>
+      (await this.links.all(wholeAccount(accountId))).books.flatMap(({ links }) =>
         links.filter((l) => l.row.personId !== person.id).map((l) => l.row.patientId),
       ),
     );

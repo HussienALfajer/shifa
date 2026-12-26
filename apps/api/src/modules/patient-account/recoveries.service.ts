@@ -2,8 +2,9 @@
 // criteria 3, 74; slice A-11b-04), and one that is being deleted by its holder's word (criteria 6, 52).
 // The person signs in on the number they have now, into an account that names nobody yet, and says the
 // old number. Nothing answers whether that number opened an account: a code is shown either way, and
-// reception learns only whether the paper agrees. Then the older account moves to the proven number,
-// the empty one goes, and every other device ends.
+// reception learns only whether the paper agrees. Then, a day after its phones were told while it still
+// has its number, the older account moves to the proven one, the empty one goes, and every other
+// device ends. Its medical files stay open in the clinic that read the paper alone (ADR-0069).
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AccountRecovery,
@@ -35,8 +36,8 @@ import { accountOfNumber, isErased, loseNumber } from './account-door.ts';
 import { AccountPushes } from './account-pushes.ts';
 import { PATIENT_DB } from './patient-accounts.ts';
 import { type OpenedSession, PatientSessions } from './patient-sessions.ts';
-import { type RecoveryWait, recoveryWait } from './recovery-wait.ts';
-import { receptionCode } from './sign-in.service.ts';
+import { noteAsked, type RecoveryWait, recoveryWait } from './recovery-wait.ts';
+import { receptionCode } from './sign-in-step.ts';
 
 @Injectable()
 export class Recoveries {
@@ -63,11 +64,17 @@ export class Recoveries {
     return { id: made.id, ...receptionCode(made) };
   }
 
-  /** `done` opens the older account here, once: the session that asked is over with its account. */
+  /**
+   * `done` opens the older account here, once: the session that asked is over with its account. The
+   * paper was read in one clinic, so `closeElsewhere` closes the account's files in every other one
+   * before it moves, until that clinic agrees too; were they closed after, a failure would leave them
+   * open to whoever has the account by then.
+   */
   async read(
     { accountId, sessionId, client, provenIn }: PatientPrincipal,
     id: string,
     requestId: string,
+    closeElsewhere: (accountId: string, clinicId: string | null) => Promise<void>,
   ): Promise<{ read: AccountRecoveryRead; cookie: string | null }> {
     const claim = await this.authDb.withAuth((tx) =>
       this.claims.latest(tx, { id, requesterId: accountId }),
@@ -98,6 +105,7 @@ export class Recoveries {
       const opensAt = wait.state === 'waiting' ? wait.opensAt : null;
       return answer(wait.state, wait.until, { opensAt });
     }
+    await closeElsewhere(claim.subjectId, claim.decidedIn);
     const by = { accountId, sessionId, client, provenIn, requestId };
     const opened = await this.#moveIn(claim, claim.subjectId, by);
     if (!opened) return answer('expired', wait.until);
@@ -109,12 +117,16 @@ export class Recoveries {
     return this.authDb.withAuth((tx) => recoveryWait(tx, claim, this.clock.now()));
   }
 
-  /** Reception agreed: the phones that have the account open hear of it before it opens elsewhere. */
+  /** Reception agreed: the account's phones hear of it before it opens elsewhere. */
   async agreed(claim: IdentityClaimRow): Promise<void> {
-    if (claim.purpose !== 'recovery' || claim.subjectId === null) return;
-    if ((await this.#waitOf(claim)).opensAt !== null) {
-      this.pushes.newDevice(claim.subjectId, claim.id);
-    }
+    const { subjectId } = claim;
+    if (claim.purpose !== 'recovery' || subjectId === null) return;
+    const { opensAt } = await this.authDb.withAuth(async (tx) => {
+      await noteAsked(tx, subjectId, this.clock.now());
+      return recoveryWait(tx, claim, this.clock.now());
+    });
+    if (opensAt === null) return;
+    this.pushes.asked(subjectId, 'opening_asked', { sourceId: claim.id, opensAt });
   }
 
   #moveIn(
@@ -153,6 +165,7 @@ export class Recoveries {
           phoneE164: asking.phone,
           retiredAt: null,
           yearMisses: 0,
+          askedAt: null,
           earlierIds: [
             ...new Set(
               [...subject.earlierIds, ...holder.earlierIds].filter((i) => i !== subjectId),

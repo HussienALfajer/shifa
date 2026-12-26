@@ -2,7 +2,8 @@
 // that proves the number, asks the birth year as a sign-in does, and closes the account for fourteen
 // days. It opens no session. Starting does the same for every number; that a number has no account
 // is said only to whoever proved it. Three wrong years are counted on the account with those of the
-// sign-in, and then only an identity paper at a reception goes on.
+// sign-in, and then only an identity paper at a reception goes on. A number that a reception alone
+// confirmed waits a day, and cancels at that clinic only (ADR-0069).
 import { Inject, Injectable } from '@nestjs/common';
 import {
   normalisePhone,
@@ -15,19 +16,25 @@ import {
 } from '@shifa/contracts';
 import { type AuthDb, patientAccountProof, type Tx } from '@shifa/db';
 import { eq } from 'drizzle-orm';
+import type { PatientReach } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { RequestValidationError } from '../../platform/contract/index.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { AUTH_DB, IdentityAudit, IdentityClaims, type ProofRequest } from '../identity/index.ts';
 import {
+  AccountPushes,
   type AccountRow,
   accountOfNumber,
+  askByWord,
   askedOf,
   forgetMisses,
   isErased,
   isRightYear,
   missedYear,
+  mustWait,
+  PatientSessions,
   receptionCode,
+  waitStands,
 } from '../patient-account/index.ts';
 import { AccountEndings } from './account-endings.ts';
 import { DeletionProofs, type OwnProof, type ProofDevice } from './deletion-proofs.ts';
@@ -35,6 +42,13 @@ import { DeletionProofs, type OwnProof, type ProofDevice } from './deletion-proo
 const PURPOSE = 'web_deletion';
 
 const expired = () => new ApiError(410, 'proof_expired');
+/** What is counted and cancelled: of a number that a reception confirmed, that clinic's alone. */
+const reachOf = ({ proof }: OwnProof, { id }: AccountRow): PatientReach => ({
+  accountId: id,
+  sessionId: null,
+  provenIn: proof.provenIn,
+});
+const waitOf = ({ ask }: OwnProof, since: Date) => ({ since, account: ask.accountId ?? '' });
 
 @Injectable()
 export class WebDeletions {
@@ -45,6 +59,8 @@ export class WebDeletions {
     @Inject(IdentityAudit) private readonly audit: IdentityAudit,
     @Inject(DeletionProofs) private readonly proofs: DeletionProofs,
     @Inject(AccountEndings) private readonly endings: AccountEndings,
+    @Inject(PatientSessions) private readonly sessions: PatientSessions,
+    @Inject(AccountPushes) private readonly pushes: AccountPushes,
   ) {}
 
   start(
@@ -109,19 +125,67 @@ export class WebDeletions {
     if (own.ask.doneAt !== null) throw new ApiError(409, 'proof_needed');
     const { state } = this.proofs.stateOf(own);
     if (state === 'expired') throw expired();
-    const account =
-      state === 'verified'
-        ? await this.authDb.withAuth(async (tx) => {
-            const found = await this.#account(tx, own);
-            return found && (await this.#identified(tx, own, found)) ? found : null;
-          })
-        : null;
-    if (!account) throw new ApiError(409, 'proof_needed');
+    if (state !== 'verified') throw new ApiError(409, 'proof_needed');
     const { requestId } = device;
-    const { ask } = own;
-    const of = { accountId: account.id, ask, commandId, appointments, requestId };
-    await this.endings.end({ ...of, source: 'web' });
+    const { account, waits, tell } = await this.authDb.withAuth(async (tx) => {
+      const found = await this.#account(tx, own);
+      if (!found || !(await this.#identified(tx, own, found))) {
+        throw new ApiError(409, 'proof_needed');
+      }
+      return { account: found, ...(await this.#wait(tx, own, found, requestId)) };
+    });
+    if (tell) {
+      const about = { sourceId: own.ask.proofId, opensAt: tell };
+      this.pushes.asked(account.id, 'deletion_asked', about);
+    }
+    if (!waits) {
+      const patient = reachOf(own, account);
+      const of = { patient, ask: own.ask, commandId, appointments, requestId };
+      await this.endings.end({ ...of, source: 'web' });
+    }
     return this.read(id, device);
+  }
+
+  /**
+   * A number that a reception alone confirmed deletes nobody's account at once (ADR-0069): its phones
+   * are told, and it waits a day as a sign-in does. `waits` while it does, or when its holder refused
+   * it; `tell`: when it opens, of a wait that begins now.
+   */
+  async #wait(
+    tx: Tx,
+    own: OwnProof,
+    account: AccountRow,
+    requestId: string,
+  ): Promise<{ waits: boolean; tell: Date | null }> {
+    const { proof, ask } = own;
+    if (proof.provenIn === null) return { waits: false, tell: null };
+    // It is being deleted already: the day that was said stands, and nothing of it is cancelled now.
+    if (account.deletesOn !== null) return { waits: true, tell: null };
+    const now = this.clock.now();
+    // Read under the number's lock: another request of this device may have started it.
+    const since = await this.proofs.waitsSince(tx, ask.proofId);
+    if (since) {
+      const { state } = await waitStands(tx, waitOf(own, since), account, now);
+      if (state === 'expired') throw expired();
+      return { waits: state !== 'open', tell: null };
+    }
+    const names = (await askedOf(tx, account.id)) !== null;
+    if (!(await mustWait(tx, this.sessions, { proof, account, names }))) {
+      return { waits: false, tell: null };
+    }
+    await tx
+      .update(patientAccountProof)
+      .set({ waitsSince: now, accountId: account.id })
+      .where(eq(patientAccountProof.proofId, ask.proofId));
+    const wait = await askByWord(tx, { proof, account, now });
+    const state = wait.state === 'stopped' ? 'stopped' : 'waiting';
+    const data = { state, clinicId: proof.provenIn, claimId: ask.claimId } as const;
+    await this.audit.record(
+      { event: 'auth.patient_deletion_waits', data },
+      { actorId: null, targetId: account.id, requestId },
+      tx,
+    );
+    return { waits: true, tell: state === 'waiting' ? wait.opensAt : null };
   }
 
   async #view(own: OwnProof): Promise<WebDeletion> {
@@ -133,14 +197,21 @@ export class WebDeletions {
       next: null,
       birthYearOf: null,
       attemptsLeft: null,
+      opensAt: null,
       plan: null,
       deletion: null,
     };
     if (!isDone && state !== 'verified') return view;
-    const { account, asked } = await this.authDb.withAuth(async (tx) => {
+    const { waitsSince } = own.ask;
+    const { account, asked, wait } = await this.authDb.withAuth(async (tx) => {
       const account = await this.#account(tx, own);
       const isKnown = account !== null && (isDone || (await this.#identified(tx, own, account)));
-      return { account, asked: account && !isKnown ? await askedOf(tx, account.id) : null };
+      const asked = account && !isKnown ? await askedOf(tx, account.id) : null;
+      const wait =
+        waitsSince && !isDone
+          ? await waitStands(tx, waitOf(own, waitsSince), account, this.clock.now())
+          : null;
+      return { account, asked, wait };
     });
     if (!account) return { ...view, next: isDone ? 'done' : 'no_account' };
     if (asked) {
@@ -149,10 +220,17 @@ export class WebDeletions {
       return { ...view, next, birthYearOf: asked.of, attemptsLeft };
     }
     // Asked for before, here or in the app: it goes on the day that was said then.
-    const deletion = await this.endings.standing(account.id);
+    const patient = reachOf(own, account);
+    const deletion = await this.endings.standing(patient);
     // Null after this very proof: restored since.
     if (deletion || isDone) return { ...view, next: 'done', deletion };
-    const plan = await this.endings.plan(account.id);
+    // The number is another account's by now.
+    if (wait?.state === 'expired') return { ...view, state: 'expired' };
+    if (wait?.state === 'stopped') return { ...view, next: 'stopped' };
+    if (wait?.state === 'waiting') {
+      return { ...view, next: 'waiting', opensAt: wait.opensAt?.toISOString() ?? null };
+    }
+    const plan = await this.endings.plan(patient);
     return { ...view, next: plan.upcoming > 0 ? 'appointments' : 'confirm', plan };
   }
 

@@ -4,6 +4,8 @@
 import { PATIENT_RULES } from '@shifa/contracts';
 import { patientAccount, patientPerson, type Tx } from '@shifa/db';
 import { eq, sql } from 'drizzle-orm';
+import type { PatientReach } from '../../access/index.ts';
+import { ApiError } from '../../platform/errors.ts';
 import type { IdentityAudit, IdentityClaimRow, ProofRow } from '../identity/index.ts';
 import { usableUntil } from '../identity/index.ts';
 import type { PatientSessions } from './patient-sessions.ts';
@@ -16,6 +18,14 @@ export type AccountRow = typeof patientAccount.$inferSelect;
 export interface Asked {
   of: 'holder' | 'family';
   matches: (year: number) => boolean;
+}
+
+/**
+ * 409 `phone_unproven` for a phone that a clinic's reception confirmed: a new number and a consent code
+ * reach every clinic, and need the phone's own proof of the number first (ADR-0069).
+ */
+export function assertPhoneProven({ provenIn }: Pick<PatientReach, 'provenIn'>): void {
+  if (provenIn !== null) throw new ApiError(409, 'phone_unproven');
 }
 
 /** One opening, move or deletion of a number at a time, until the transaction ends. */

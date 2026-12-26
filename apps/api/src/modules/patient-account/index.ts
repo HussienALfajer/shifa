@@ -3,6 +3,7 @@ export {
   type AccountRow,
   accountOfNumber,
   askedOf,
+  assertPhoneProven,
   forgetMisses,
   goesOnUntil,
   isErased,
@@ -19,6 +20,7 @@ export {
   type InboxLine,
   inboxSince,
   isShown,
+  linesIn,
   reachOf,
   unreadLines,
   writeLine,
@@ -44,10 +46,8 @@ export {
 } from './patient-sessions.ts';
 export { PhoneChanges } from './phone-changes.service.ts';
 export { Recoveries } from './recoveries.service.ts';
+export { heldUntil } from './recovery-wait.ts';
 export { CLEAR_PATIENT_COOKIE, PATIENT_COOKIE } from './session-cookie.ts';
-export {
-  PatientSignIns,
-  receptionCode,
-  type SignInDevice,
-  type SignInStep,
-} from './sign-in.service.ts';
+export { PatientSignIns } from './sign-in.service.ts';
+export { receptionCode, type SignInDevice, type SignInStep } from './sign-in-step.ts';
+export { askByWord, mustWait, waitStands } from './sign-in-wait.ts';

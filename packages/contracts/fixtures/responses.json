@@ -362,6 +362,59 @@
       }
     },
     {
+      "name": "notifications of an account that a new phone asks for, and one that is being deleted",
+      "schema": "InboxList",
+      "body": {
+        "items": [
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000e07",
+            "event": "opening_asked",
+            "personId": null,
+            "clinicName": null,
+            "at": "2026-12-25T07:00:00.000Z",
+            "subject": {
+              "startsAt": "2026-12-26T07:00:00.000Z",
+              "number": null,
+              "ahead": null,
+              "expectedAt": null,
+              "delayMinutes": null,
+              "destination": null
+            },
+            "also": [],
+            "target": null,
+            "readAt": null
+          },
+          {
+            "id": "0193a4c2-7d1e-7a00-8000-000000000e08",
+            "event": "deletion_asked",
+            "personId": null,
+            "clinicName": null,
+            "at": "2026-12-24T07:00:00.000Z",
+            "subject": null,
+            "also": [],
+            "target": null,
+            "readAt": null
+          }
+        ],
+        "nextCursor": null,
+        "unread": 2
+      }
+    },
+    {
+      "name": "a deletion on the web that waits a day after the reception’s word",
+      "schema": "WebDeletion",
+      "body": {
+        "state": "verified",
+        "expiresAt": "2026-12-27T07:00:00.000Z",
+        "next": "waiting",
+        "birthYearOf": null,
+        "attemptsLeft": null,
+        "opensAt": "2026-12-26T07:00:00.000Z",
+        "plan": null,
+        "deletion": null
+      }
+    },
+    {
       "name": "an account that is open on another phone waits a day to come back",
       "schema": "AccountRecoveryRead",
       "body": {

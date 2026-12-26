@@ -16,6 +16,8 @@ export type VisiblePush =
   | MessageEventKey
   | Exclude<AppNewsKind, 'turn' | 'turn_over'>
   | 'new_device'
+  | 'opening_asked'
+  | 'deletion_asked'
   | 'test';
 /** `turn`: the live turn moved; `turn_over`: take its notifications away. */
 export type SilentPush = 'turn' | 'turn_over';
@@ -74,10 +76,16 @@ const TITLES: Record<VisiblePush, string> = {
   access_changed: 'تغيّر الاطلاع على ملف',
   chart_phone_changed: 'تغيّر رقم ملف لدى العيادة',
   new_device: 'دخول من جهاز جديد',
+  opening_asked: 'هاتف جديد يطلب فتح حسابك',
+  deletion_asked: 'طُلب حذف حسابك',
   test: 'إشعار تجريبي',
 };
 const BODY = 'افتح التطبيق لقراءة التفاصيل.';
-const BODIES: Partial<Record<VisiblePush, string>> = { test: 'وصل الإشعار إلى هاتفك.' };
+const BODIES: Partial<Record<VisiblePush, string>> = {
+  opening_asked: 'إن لم تطلب ذلك فافتح التطبيق ليُرفض الطلب.',
+  deletion_asked: 'إن لم تطلب ذلك فافتح التطبيق.',
+  test: 'وصل الإشعار إلى هاتفك.',
+};
 
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 const DAY_S = 86_400;

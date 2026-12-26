@@ -2,9 +2,10 @@
 // screen contract's «Start» and «حسابي»). The app sends its session as `Authorization: Patient
 // <token>`, the secret of the phone that proves a number as `x-shifa-device`, and its version as
 // `x-shifa-app: android/<version>` on every request: an older one than the oldest answers 426
-// `app_too_old`. A proven phone alone never opens an account closed after three wrong years, nor one
-// that lost its number: reception types the name and birth year of an identity paper instead, and no
-// answer says before that whether such an account exists.
+// `app_too_old`; what it asks while nobody touches it carries `x-shifa-own-work: 1`. A proven phone
+// alone never opens an account closed after three wrong years, nor one that lost its number: reception
+// types the name and birth year of an identity paper instead, and no answer says before that whether
+// such an account exists.
 import { z } from 'zod';
 import { defineContract } from './define.ts';
 import { ErrorEnvelope } from './errors.ts';
@@ -25,6 +26,8 @@ export const PATIENT_DEVICE_SECRET = /^[A-Za-z0-9_-]{43}$/;
 /** `android/<version>`. */
 export const PATIENT_APP_HEADER = 'x-shifa-app';
 export const PATIENT_APP_VERSION = /^android\/(\d{1,4}\.\d{1,4}\.\d{1,4})$/;
+/** `1` on what the app asks of its own accord, a push that arrived: nobody used the account by it. */
+export const PATIENT_OWN_WORK_HEADER = 'x-shifa-own-work';
 
 export const PATIENT_APP_RULES = {
   /** Without use. */
@@ -86,7 +89,7 @@ export const AccountRecoveryRead = z
   .object({
     state: AccountRecoveryState,
     expiresAt: Stamp,
-    /** `waiting` after the paper agreed, while the older account is open on a phone: when it opens. */
+    /** `waiting` after the paper agreed, while the older account has its number: when it opens. */
     opensAt: Stamp.nullable(),
     /** Once, with `done`: the older account's session; the one that asked is over. */
     token: z.string().nullable(),
@@ -174,8 +177,9 @@ export const patientPhoneChange = defineContract({
   path: '/patient/phone-change',
   summary: 'Prove a new number of the holder’s',
   request: { body: PhoneChangeRequest },
-  // 400 a phone that is none, or the one in use.
-  responses: { 201: PhoneProof, 429: ErrorEnvelope, 503: ErrorEnvelope },
+  // 400 a phone that is none, or the one in use; 409 `phone_unproven`, here and below: a clinic alone
+  // confirmed this phone, and the number is the account's in every clinic (ADR-0069).
+  responses: { 201: PhoneProof, 409: ErrorEnvelope, 429: ErrorEnvelope, 503: ErrorEnvelope },
 });
 
 export const patientPhoneChangeRead = defineContract({
@@ -194,7 +198,7 @@ export const patientPhoneChangeTake = defineContract({
   path: '/patient/phone-change/:id/take',
   summary: 'Take the proven number from the other account, which loses it',
   request: { params: PhoneProofParams, body: PatientCommand },
-  responses: { 200: PhoneChange, 404: ErrorEnvelope, 410: ErrorEnvelope },
+  responses: { 200: PhoneChange, 404: ErrorEnvelope, 409: ErrorEnvelope, 410: ErrorEnvelope },
 });
 
 // Deletion, in the app.
@@ -206,6 +210,8 @@ export const DeletionPlan = z
     upcoming: z.int().min(0),
     cancellable: z.int().min(0),
     days: z.int().min(1),
+    /** A clinic alone confirmed the phone: these are its own, and the others stay booked. */
+    inOneClinic: z.boolean(),
   })
   .meta({ id: 'DeletionPlan' });
 export type DeletionPlan = z.infer<typeof DeletionPlan>;
@@ -279,9 +285,22 @@ export const WebDeletionRequest = z
   .strictObject({ phone: Phone, way: ProofWay.optional() })
   .meta({ id: 'WebDeletionRequest' });
 export type WebDeletionRequest = z.infer<typeof WebDeletionRequest>;
-/** `no_account`: said only after the proof. `reception`: three wrong years; its code goes on. */
+/**
+ * `no_account`: said only after the proof. `reception`: three wrong years; its code goes on. A number
+ * that reception alone confirmed waits a day once it is confirmed (`waiting`), then is asked again;
+ * `stopped`: the account was used meanwhile, or refused one like it a short while ago (ADR-0069).
+ */
 export const WebDeletionNext = z
-  .enum(['birth_year', 'reception', 'appointments', 'confirm', 'no_account', 'done'])
+  .enum([
+    'birth_year',
+    'reception',
+    'appointments',
+    'confirm',
+    'waiting',
+    'stopped',
+    'no_account',
+    'done',
+  ])
   .meta({ id: 'WebDeletionNext' });
 export const WebDeletion = z
   .object({
@@ -291,7 +310,9 @@ export const WebDeletion = z
     next: WebDeletionNext.nullable(),
     birthYearOf: BirthYearOf.nullable(),
     attemptsLeft: z.int().min(0).nullable(),
-    /** Null until it is known whose account it is. */
+    /** With `waiting`: from when this device may confirm it again, until `expiresAt`. */
+    opensAt: Stamp.nullable(),
+    /** Null until it is known whose account it is; of a number reception confirmed, that clinic's. */
     plan: DeletionPlan.nullable(),
     deletion: AccountDeletion.nullable(),
   })
@@ -367,7 +388,7 @@ export const webDeletionConfirm = defineContract({
   operationId: 'webDeletionConfirm',
   method: 'POST',
   path: '/public/account-deletion/:id/confirm',
-  summary: 'Delete the account in 14 days; the same command answers the same',
+  summary: 'Delete the account in 14 days, or start its wait; the same command answers the same',
   public: true,
   request: { params: PhoneProofParams, body: WebDeletionConfirm },
   // 409 `proof_needed`; 410 `proof_expired`.

@@ -80,7 +80,7 @@ export type IdentityEvent =
       data: { purpose: ProofPurpose; reason: ProofFailure };
     }
   // A-11a-04 (target: the patient's account; no actor: a patient is no user of the staff side).
-  | { event: 'auth.patient_signed_in'; data: { newAccount: boolean } }
+  | { event: 'auth.patient_signed_in'; data: { newAccount: boolean } & ByWord }
   | { event: 'auth.patient_year_wrong' }
   | { event: 'auth.patient_new_holder' }
   | { event: 'auth.patient_signed_out' }
@@ -93,8 +93,15 @@ export type IdentityEvent =
   | { event: 'auth.patient_deletion_asked' }
   | { event: 'auth.patient_restored' }
   | { event: 'auth.patient_erased' }
-  // ADR-0069 (target: the account that waits).
-  | { event: 'auth.patient_sign_in_waits'; data: { as: SignInWaitsAs } };
+  // ADR-0069 (target: the account that waits, or was refused before it did).
+  | {
+      event: 'auth.patient_sign_in_waits';
+      data: { as: SignInWaitsAs; state: 'waiting' | 'stopped' } & ByWord;
+    }
+  | { event: 'auth.patient_deletion_waits'; data: { state: 'waiting' | 'stopped' } & ByWord };
+
+/** The clinic whose reception confirmed the phone, and its claim; null: the phone proved itself. */
+type ByWord = Record<'clinicId' | 'claimId', string | null>;
 
 export interface AuditIds {
   actorId: string | null;

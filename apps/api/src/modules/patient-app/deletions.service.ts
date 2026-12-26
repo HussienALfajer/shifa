@@ -30,8 +30,9 @@ export class Deletions {
     @Inject(AccountEndings) private readonly endings: AccountEndings,
   ) {}
 
-  plan(accountId: string): Promise<DeletionPlan> {
-    return this.endings.plan(accountId);
+  /** Of what this session sees, as is what it cancels (ADR-0069). */
+  plan(patient: PatientPrincipal): Promise<DeletionPlan> {
+    return this.endings.plan(patient);
   }
 
   async prove(
@@ -68,15 +69,15 @@ export class Deletions {
     const own = await this.#own(patient, proofId, device).catch((err: unknown) => {
       throw err instanceof NotFoundException ? needed() : err;
     });
-    const { accountId, client: source } = patient;
     if (own.ask.commandId === commandId) {
-      const standing = await this.endings.standing(accountId);
+      const standing = await this.endings.standing(patient);
       if (standing) return standing;
     }
     if (own.proof.usedAt !== null || this.proofs.stateOf(own).state !== 'verified') throw needed();
     const { requestId } = device;
     const { ask } = own;
-    return this.endings.end({ accountId, ask, commandId, appointments, source, requestId });
+    const source = patient.client;
+    return this.endings.end({ patient, ask, commandId, appointments, source, requestId });
   }
 
   async #own({ accountId }: PatientPrincipal, id: string, device: ProofDevice): Promise<OwnProof> {

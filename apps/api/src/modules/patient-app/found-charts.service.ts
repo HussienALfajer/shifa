@@ -20,7 +20,7 @@ import {
   type Tx,
 } from '@shifa/db';
 import { and, eq, sql } from 'drizzle-orm';
-import type { PatientPrincipal } from '../../access/index.ts';
+import { isInReach, type PatientPrincipal } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { ChartHashKey } from '../identity/index.ts';
@@ -118,11 +118,11 @@ export class FoundCharts {
   }
 
   /** A number that a reception confirmed finds the charts of that clinic alone (A-09 criterion 44). */
-  #mine({ accountId, provenIn }: PatientPrincipal) {
-    return this.db.withAccount(accountId, async (tx) => ({
-      phone: await phoneIn(tx, accountId),
+  #mine(patient: PatientPrincipal) {
+    return this.db.withAccount(patient.accountId, async (tx) => ({
+      phone: await phoneIn(tx, patient.accountId),
       persons: await personsIn(tx),
-      clinicIds: (await chartsOnMyPhone(tx)).filter((id) => provenIn === null || id === provenIn),
+      clinicIds: (await chartsOnMyPhone(tx)).filter((id) => isInReach(patient, id)),
     }));
   }
 
