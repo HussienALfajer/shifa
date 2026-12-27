@@ -47,6 +47,17 @@ describe('Turns', () => {
     expect(await Promise.all(all)).toEqual(['a1', 'a2', 'a3', 'b1', 'b2', 'c1']);
   });
 
+  it('leaves places to wait for the other clinics', async () => {
+    const turns = new Turns({ all: 1, each: 1, waiting: 2 }, () => new Error('full'));
+    const h = held();
+    const first = turns.run('a', h.work('a1'));
+    const second = turns.run('a', () => Promise.resolve('a2'));
+    await expect(turns.run('a', h.work('a3'))).rejects.toThrow('full');
+    const other = turns.run('b', () => Promise.resolve('b1'));
+    h.let('a1');
+    expect(await Promise.all([first, second, other])).toEqual(['a1', 'a2', 'b1']);
+  });
+
   it('refuses past those who may wait, and a failure gives its place back', async () => {
     const turns = new Turns({ all: 1, each: 1, waiting: 1 }, () => new Error('full'));
     const h = held();

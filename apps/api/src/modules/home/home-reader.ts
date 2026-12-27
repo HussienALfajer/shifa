@@ -30,7 +30,8 @@ export interface Reader {
   who: Who;
   /** The branches answered for: the one asked, or each active one the member covers. */
   places: readonly Place[];
-  /** Archived branches: what waits in them is counted in «كل الفروع» only, and has no line. */
+  /** Archived branches: what waits in them is counted in «كل الفروع», or where one branch is left, and
+   * has no line. */
   archived: readonly Place[];
   /** The member; null for a support session. */
   me: string | null;

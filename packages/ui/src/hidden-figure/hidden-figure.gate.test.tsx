@@ -42,6 +42,34 @@ describe.each(['rtl', 'ltr'] as const)('Hidden figure in %s', (dir) => {
     await screen.unmount();
   });
 
+  it('keeps the focus on the button while the amount is on its way', async () => {
+    let arrive: () => void = nothing;
+    function Asked() {
+      const [state, setState] = useState<HiddenFigureState>({ kind: 'hidden' });
+      return (
+        <HiddenFigure
+          label="المقبوض اليوم"
+          state={state}
+          onShow={() => {
+            setState({ kind: 'loading' });
+            arrive = () => {
+              setState({ kind: 'shown', value: AMOUNT, lines: [] });
+            };
+          }}
+          onHide={nothing}
+        />
+      );
+    }
+    const screen = await renderDir(<Asked />, { dir });
+    await userEvent.keyboard('{Tab}{Enter}');
+    await expect.element(screen.getByRole('status', { name: 'جارٍ تحميل المبلغ' })).toBeVisible();
+    await expect.element(screen.getByRole('button')).toHaveFocus();
+    arrive();
+    await expect.element(screen.getByText(AMOUNT)).toBeVisible();
+    await expect.element(screen.getByRole('button', { name: /إخفاء/ })).toHaveFocus();
+    await screen.unmount();
+  });
+
   it('waits with its button off, and asks again after a failure', async () => {
     const show = vi.fn();
     const at = (state: HiddenFigureState) => (

@@ -38,7 +38,7 @@ import { Bell } from '../messaging/notices/bell.tsx';
 import { hasNotices, sendsMessages, useTaskCount } from '../messaging/reception-data.ts';
 import { useMessagingText } from '../messaging/text.ts';
 import { MessagingWatch } from '../messaging/watch.tsx';
-import { useRequestCount } from '../online-requests/data.ts';
+import { useRequestCounts } from '../online-requests/data.ts';
 import { useRequestText } from '../online-requests/text.ts';
 import { holds } from '../patients/data.ts';
 import { reportsAccess } from '../reporting/data.ts';
@@ -151,10 +151,14 @@ function MovingCount({ count }: { count: number }) {
   return <CountBadge tone="danger" count={count} label={text('navNeedsMovingCount', { count })} />;
 }
 
-function WaitingCount({ session }: { session: SessionView }) {
+function WaitingCount({ session, counts }: { session: SessionView; counts: boolean }) {
   const text = useMessagingText();
-  const { data } = useTaskCount(session.tenantId ?? '', useWorkingBranch(), sendsMessages(session));
-  const count = data?.count ?? 0;
+  const { data } = useTaskCount(
+    session.tenantId ?? '',
+    useWorkingBranch(),
+    counts && sendsMessages(session),
+  );
+  const count = counts ? (data?.count ?? 0) : 0;
   if (count === 0) return null;
   return <CountBadge tone="danger" count={count} label={text('tasksCount', { count })} />;
 }
@@ -208,10 +212,14 @@ export function AppFrame({
   const multiBranch = support ? (branchLimit?.used ?? 0) > 1 : clinic?.solo === false;
   const showNav = !phone || menu;
   const manages = session?.permissions.includes('appointments.manage') === true;
-  const moving = useNeedsMovingCount(session?.tenantId ?? '', useWorkingBranch(), manages);
-  const requests = useRequestCount(
+  // In «كل الفروع» each list opens on one branch: its number beside the home page's, of every branch,
+  // would read as the whole. The home page says how many wait and where (A-13 audit).
+  const counts = support || (session?.branchId ?? null) !== null || !multiBranch;
+  const working = useWorkingBranch();
+  const moving = useNeedsMovingCount(session?.tenantId ?? '', working, manages && counts);
+  const requests = useRequestCounts(
     session?.tenantId ?? '',
-    useWorkingBranch(),
+    counts ? (working === null ? [] : [working]) : (clinic?.branches ?? []).map((b) => b.id),
     // A support session looks at them, as it does on the page itself.
     holds(session, 'booking.requests.decide'),
   );
@@ -228,7 +236,7 @@ export function AppFrame({
     (place !== 'messages' || sendsMessages(session)) &&
     // «تحتاج نقلاً» with `appointments.manage` (A-04-07; screen contract `A04NeedsMoving`).
     (place !== 'needsMoving' || manages) &&
-    (place !== 'requests' || current === 'requests' || requests.data?.show === true) &&
+    (place !== 'requests' || current === 'requests' || requests.show) &&
     (place !== 'appointments' || session?.permissions.includes('appointments.view') === true) &&
     (place !== 'queue' || session?.permissions.includes('queue.view') === true) &&
     (place !== 'myQueue' || doctorCalls(session)) &&
@@ -274,12 +282,13 @@ export function AppFrame({
         <img
           src={logoColour}
           alt={text('appName')}
-          className="h-auto w-(--shifa-width-24) dark:hidden"
+          // On a phone the row is tight, and the name beside it would read as one phrase with it.
+          className={cn('h-auto w-(--shifa-width-24) dark:hidden', phone && 'me-2')}
         />
         <img
           src={logoReverse}
           alt={text('appName')}
-          className="hidden h-auto w-(--shifa-width-24) dark:block"
+          className={cn('hidden h-auto w-(--shifa-width-24) dark:block', phone && 'me-2')}
         />
         {session?.support ? (
           // No switching in a support session: the clinic it reads, named.
@@ -329,9 +338,13 @@ export function AppFrame({
               >
                 <Icon name={item.icon} />
                 <span className="flex-1">{text(item.key)}</span>
-                {item.place === 'needsMoving' && <MovingCount count={moving.data ?? 0} />}
-                {item.place === 'requests' && <RequestCount count={requests.data?.count ?? 0} />}
-                {item.place === 'messages' && session && <WaitingCount session={session} />}
+                {item.place === 'needsMoving' && (
+                  <MovingCount count={counts ? (moving.data ?? 0) : 0} />
+                )}
+                {item.place === 'requests' && <RequestCount count={counts ? requests.count : 0} />}
+                {item.place === 'messages' && session && (
+                  <WaitingCount session={session} counts={counts} />
+                )}
               </Link>
             ))}
             <span className="flex-1" />

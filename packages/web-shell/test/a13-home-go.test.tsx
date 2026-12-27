@@ -14,8 +14,9 @@ import {
   OWNER_ALL,
   openHome,
   rowNamed,
+  solo,
 } from './a13-home-support.ts';
-import { AZAZ, ID, named, SHAHBA, until } from './a13-support.tsx';
+import { AZAZ, ID, named, SHAHBA, switcher, until } from './a13-support.tsx';
 import { click, flush, type Rendered } from './render.tsx';
 import { errorAnswer, type FakeApi, SESSION } from './support.ts';
 
@@ -101,7 +102,8 @@ describe('an item in «كل الفروع»', () => {
     await until(() => api.calls.includes('POST /api/me/switch'), 'the switch asked for');
     await shown?.router.navigate({ to: '/account' });
     await untilAt('/account');
-    expect(isSwitchingHere()).toBe(false);
+    // The switch goes on, and the new page takes no word until it is answered (A-13 audit).
+    expect(isSwitchingHere()).toBe(true);
     send();
     await until(() => document.body.textContent.includes('أنت الآن في فرع اعزاز'), 'the switch');
     await flush(60);
@@ -128,6 +130,20 @@ describe('an item in «كل الفروع»', () => {
   });
 });
 
+describe('a clinic with one open branch', () => {
+  it('opens the drawers of every branch when some wait in an archived one', async () => {
+    const drawers = (count: number) =>
+      home({
+        waiting: [item('drawers', { count, branches: [{ branchId: SHAHBA.id, count: 1 }] })],
+      });
+    await open(solo(homeApi(drawers(3), ['owner'], SHAHBA.id)), 'صناديق بانتظار الموافقة');
+    expect(linkTo('/billing/sessions?view=waiting&branches=all')).not.toBeNull();
+    await shown?.unmount();
+    await open(solo(homeApi(drawers(1), ['owner'], SHAHBA.id)), 'صناديق بانتظار الموافقة');
+    expect(linkTo('/billing/sessions?view=waiting')).not.toBeNull();
+  });
+});
+
 describe('a line of «الفروع»', () => {
   it('goes to the branch and stays on the home page', async () => {
     const api = homeApi((branch) => (branch === null ? OWNER_ALL : home({ branchId: branch })));
@@ -136,6 +152,8 @@ describe('a line of «الفروع»', () => {
     await until(() => homeText().includes('· فرع اعزاز ·'), 'the new branch');
     expect(path()).toBe('/');
     expect(homeReads(api)).toEqual(['all', AZAZ.id]);
+    // The line is gone with «كل الفروع»: the focus is where the branch is named.
+    await until(() => document.activeElement === switcher(), 'the focus');
   });
 });
 

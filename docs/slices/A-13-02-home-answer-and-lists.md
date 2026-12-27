@@ -1,6 +1,6 @@
 # A-13-02 API: the home answer and the two waiting lists
 
-Status: In review · Tier: T0 (session activity; counts of money and patient work by role and branch) · PR: auto-merge · Branch: `claude/project-thread-4x4qo2`
+Status: Done (#379, 2026-12-26) · Tier: T0 (session activity; counts of money and patient work by role and branch) · PR: auto-merge · Branch: `claude/project-thread-4x4qo2`
 Spec: [A-13](../specs/platform/A-13-clinic-home.md), criteria 1–6, 9, 14, 22–25, 27–32 on the server · Requirements: PLT-03, PLT-42, PLT-43, PLT-45, SCH-31, SCH-33 · Decisions: ADR-0047, OD-326 to OD-329
 
 ## Goal

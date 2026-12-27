@@ -27,6 +27,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
+  useToast,
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
@@ -60,11 +61,15 @@ export const PROBLEM: Record<
   refused: { tone: 'warning', title: 'switchRefusedTitle', body: 'switchRefusedText' },
   unsaved: { tone: 'warning', title: 'switchUnsavedTitle', body: 'switchUnsavedText' },
   network: { tone: 'danger', title: 'switchNetworkTitle', body: 'switchNetworkText' },
+  unknown: { tone: 'danger', title: 'switchNetworkTitle', body: 'switchUnknownText' },
   server: { tone: 'danger', title: 'serverErrorTitle', body: 'serverErrorText' },
 };
 
 /** The switch drew the page afresh: the button that was pressed is there again, and has the focus. */
 let refocus = false;
+export const focusSwitcher = (): void => {
+  refocus = true;
+};
 
 interface Asked {
   tenantId: string;
@@ -89,6 +94,7 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const exportText = useExportText();
   const phone = useIsPhone();
   const nowIn = useNowIn();
+  const toast = useToast();
   const branchName = useBranchName();
   const navigate = useNavigate();
   const clinics = useMyClinics(session);
@@ -120,6 +126,17 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
       if (to) nowIn(to, branchId, tenantId === session.tenantId);
     },
   });
+
+  // The menu may be closed before the server answers, and what it says still holds.
+  const unknown = flow.problem === 'unknown';
+  useEffect(() => {
+    if (unknown)
+      toast.show({
+        type: 'warning',
+        title: text('switchNetworkTitle'),
+        description: text('switchUnknownText'),
+      });
+  }, [unknown, toast, text]);
 
   const ready = here !== undefined;
   useEffect(() => {
@@ -234,7 +251,9 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
             <div aria-hidden="true" className="p-1">
               <Callout
                 tone={problem.tone}
-                {...(flow.problem === 'network' ? { icon: 'wifi-slash' as const } : {})}
+                {...(flow.problem === 'network' || flow.problem === 'unknown'
+                  ? { icon: 'wifi-slash' as const }
+                  : {})}
                 title={text(problem.title)}
               >
                 {text(problem.body)}

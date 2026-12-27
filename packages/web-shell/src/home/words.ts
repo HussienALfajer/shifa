@@ -1,5 +1,6 @@
 // The home page in words (slice A-13-03; drawing `A13Home`): the `home` namespace of @shifa/i18n, what
 // each waiting item is called, and how long it has waited. Times are the branch's, digits Western.
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import type { HomeKey } from '@shifa/i18n';
 import type { IconName } from '@shifa/ui';
 import { useTranslation } from 'react-i18next';
@@ -90,7 +91,8 @@ export function ageOf(
     case 'overdue':
       return text('oldestDays', { count: Math.max(0, daysFrom(day, today)) });
     case 'statements':
-      return monthText(day);
+      // A month is the clinic's, never a branch's: its first instant is in the clinic's zone.
+      return monthText(dayIn(oldestAt, DEFAULT_TIME_ZONE));
     case 'drawers':
     case 'requests':
     case 'messages':

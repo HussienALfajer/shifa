@@ -38,6 +38,17 @@ import { bumpOccurrence } from './queue-store.ts';
 
 type Data = Record<string, string | number | boolean | null>;
 
+/** A doctor's queue of several branches: 0 at work, 1 with somebody there, 2 to come, 3 over, 4 none. */
+function rankOf({ card }: QueueMine): number {
+  if (card === null) return 4;
+  if (card.state !== 'before' && card.state !== 'ended') return 0;
+  if (card.inRoom !== null || card.waiting.length > 0) return 1;
+  return card.state === 'before' ? 2 : 3;
+}
+
+const startOf = ({ card, nextOccurrence }: QueueMine): number =>
+  Date.parse(card?.occurrence.start ?? nextOccurrence?.start ?? '9999-12-31');
+
 @Injectable()
 export class QueueDayService {
   constructor(
@@ -160,7 +171,7 @@ export class QueueDayService {
             : [];
       const now = this.clock.now();
       const unsigned = await unsignedCounts(tx, who, now);
-      let fallback: QueueMine | null = null;
+      const answers: QueueMine[] = [];
       for (const branch of branches) {
         const { here } = who.permissions.rolesGranting(who.principal, 'queue.call', branch);
         if (here.length === 0) {
@@ -177,7 +188,7 @@ export class QueueDayService {
           (me ? (day.occurrences.get(me) ?? []) : []).find(
             (o) => o.start.getTime() > now.getTime() && o.queueId !== card?.queueId,
           ) ?? null;
-        const answer: QueueMine = {
+        answers.push({
           timeZone: day.zone,
           now: now.toISOString(),
           card,
@@ -190,12 +201,13 @@ export class QueueDayService {
               }
             : null,
           ...unsigned,
-        };
-        if (card) return answer;
-        fallback ??= answer;
+        });
       }
+      // Where they work now; else where somebody is left, the shift to come, and one that is over last,
+      // so a morning that ended in one branch does not hide the other branch's (A-13 audit).
+      answers.sort((a, b) => rankOf(a) - rankOf(b) || startOf(a) - startOf(b));
       const none = { card: null, nextOccurrence: null };
-      return fallback ?? { timeZone: 'UTC', now: now.toISOString(), ...none, ...unsigned };
+      return answers[0] ?? { timeZone: 'UTC', now: now.toISOString(), ...none, ...unsigned };
     });
   }
 

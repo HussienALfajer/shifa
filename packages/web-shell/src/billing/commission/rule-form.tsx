@@ -20,6 +20,7 @@ import {
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import { monthText } from '../../reporting/format.ts';
 import { sendBilling } from '../errors.ts';
@@ -65,6 +66,9 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
   const [refused, setRefused] = useState<string | null>(null);
   const [notice, setNotice] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
+  const typed = JSON.stringify([pctTyped, from, lab, labPctTyped]);
+  const [settled, setSettled] = useState(typed);
+  useUnsaved({ unsaved: () => typed !== settled });
   const touched = () => {
     setRefused(null);
     setNotice(null);
@@ -119,6 +123,7 @@ export function RuleForm({ tenantId, doctor, today, monthStart }: Props) {
     setBusy(false);
     if (outcome.ok) {
       toast.show({ type: 'success', title: text('ruleSaved') });
+      setSettled(typed);
       queryClient.setQueryData<CommissionDoctor[]>(commissionKey(tenantId), (list) =>
         list?.map((d) => (d.memberId === outcome.data.memberId ? outcome.data : d)),
       );

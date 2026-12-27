@@ -7,7 +7,7 @@ export interface TurnLimits {
   all: number;
   /** At once for one clinic. */
   each: number;
-  /** Waiting in the process; one more is refused. */
+  /** Waiting in the process, half of them of one clinic at most; one more is refused. */
   waiting: number;
 }
 
@@ -29,7 +29,9 @@ export class Turns {
   async run<T>(owner: string, fn: () => Promise<T>): Promise<T> {
     if (this.#free(owner)) this.#take(owner);
     else {
-      if (this.#waiting.length >= this.limits.waiting) throw this.refusal();
+      const own = this.#waiting.filter((w) => w.owner === owner).length;
+      const { waiting } = this.limits;
+      if (this.#waiting.length >= waiting || own >= Math.ceil(waiting / 2)) throw this.refusal();
       await new Promise<void>((start) => this.#waiting.push({ owner, start }));
     }
     try {

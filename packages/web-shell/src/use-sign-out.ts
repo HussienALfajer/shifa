@@ -32,6 +32,7 @@ export function useSignOut(): () => Promise<void> {
     await navigate({
       to: '/sign-in',
       search: { reason: ended ? 'signed_out' : 'sign_out_failed' },
+      ignoreBlocker: true,
     });
   }, [shell, queryClient, navigate]);
 }

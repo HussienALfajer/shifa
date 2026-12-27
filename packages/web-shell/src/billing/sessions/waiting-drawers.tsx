@@ -1,7 +1,6 @@
 // «بانتظار الموافقة» of «الصناديق» (slice A-13-03; drawing `A13Drawers`, approved 2026-12-26; spec A-13
 // criterion 24): every counted drawer that waits for a decision, of any day, the oldest count first, over
 // the session's branch or every branch the reader approves in. The page's own dialogs decide.
-import type { Schemas } from '@shifa/api-client-ts';
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import {
   Badge,
@@ -32,27 +31,12 @@ import { cashierOf, hoursOf } from './sessions-view.ts';
 /** The reader approves in some branches only, and none of them is the one worked in. */
 class NotHere extends Error {}
 
-type WaitingSessions = Schemas['WaitingSessions'];
-
-async function readWaiting(api: ShellClient['api'], branchId: string | null) {
-  const { data, response } = await api.GET('/billing/sessions/waiting', {
-    params: { query: branchId === null ? {} : { branchId } },
-  });
+async function readWaiting(
+  api: ShellClient['api'],
+  query: { branchId?: string; branches?: 'all' },
+) {
+  const { data, response } = await api.GET('/billing/sessions/waiting', { params: { query } });
   return { data, status: response.status };
-}
-
-/** Every branch asked for by itself: a session in one branch reads the others only so. */
-async function readEach(api: ShellClient['api'], ids: readonly string[]): Promise<Session[]> {
-  const answers = await Promise.all(ids.map((id) => readWaiting(api, id)));
-  // A branch where they do not approve answers as if it did not exist.
-  const found = answers.flatMap(({ data, status }) => {
-    if (data) return [data];
-    if (status === 404) return [];
-    throw new Error('GET /billing/sessions/waiting failed');
-  });
-  return found
-    .flatMap((d: WaitingSessions) => d.sessions)
-    .sort((a, b) => Date.parse(a.countedAt ?? '') - Date.parse(b.countedAt ?? ''));
 }
 
 export interface WaitingScope {
@@ -67,9 +51,7 @@ export function useWaitingScope(place: BillingPlace): WaitingScope {
   const navigate = useNavigate();
   return {
     view: search['view'] === 'waiting' && place.access.approve ? 'waiting' : 'day',
-    all:
-      place.branches.length > 1 &&
-      (place.session.branchId === null || search['branches'] === 'all'),
+    all: search['branches'] === 'all' || place.session.branchId === null,
     show: (view) => {
       void navigate({
         to: '.',
@@ -85,19 +67,16 @@ export function useWaitingScope(place: BillingPlace): WaitingScope {
 
 function useWaitingDrawers(place: BillingPlace, all: boolean) {
   const { shell } = useShell();
-  const { tenantId, session, branches, branchId } = place;
-  const each = all && session.branchId !== null;
+  const { tenantId, session, branchId } = place;
+  // From a session in one branch every branch is asked for by name: an archived one's drawer, which
+  // the reports' strip counts, is in no other list.
+  const query = !all ? { branchId } : session.branchId === null ? {} : { branches: 'all' as const };
   // Which branches there are comes with the member's clinics.
   const { isPending } = useMyClinics(session);
   return useQuery({
-    queryKey: [...billingKey(tenantId), 'sessions', 'waiting', all ? 'all' : branchId, each],
+    queryKey: [...billingKey(tenantId), 'sessions', 'waiting', query],
     queryFn: async (): Promise<Session[]> => {
-      if (each)
-        return readEach(
-          shell.api,
-          branches.map((b) => b.id),
-        );
-      const { data, status } = await readWaiting(shell.api, all ? null : branchId);
+      const { data, status } = await readWaiting(shell.api, query);
       if (status === 403 || status === 404) throw new NotHere();
       if (!data) throw new Error('GET /billing/sessions/waiting failed');
       return data.sessions;
@@ -199,7 +178,11 @@ export function WaitingDrawers({ place, scope }: { place: BillingPlace; scope: W
               const name = cashierOf(text, session);
               const zone = zoneOf(session.branchId);
               const day = `${dayName(session.branchDay)} ${dayMonth(session.branchDay)}`;
-              const branch = place.branches.find((b) => b.id === session.branchId)?.name;
+              // Only an archived branch is in no list of the reader's.
+              const branch =
+                place.branches.find((b) => b.id === session.branchId)?.name ??
+                text('waitingArchivedBranch');
+              const oneBranch = place.branches.length === 1 && place.branchId === session.branchId;
               const { countedAt } = session;
               const countedOn = countedAt === null ? null : dayIn(countedAt, zone);
               // Never approved by its own cashier, still theirs to read.
@@ -217,7 +200,7 @@ export function WaitingDrawers({ place, scope }: { place: BillingPlace; scope: W
                     <span className="text-caption leading-body text-text-muted tabular-nums">
                       {[
                         day,
-                        ...(place.branches.length > 1 && branch !== undefined ? [branch] : []),
+                        ...(oneBranch ? [] : [branch]),
                         ...(countedAt === null || countedOn === null
                           ? []
                           : [

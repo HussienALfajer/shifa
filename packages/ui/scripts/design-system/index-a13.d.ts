@@ -50,7 +50,13 @@ export interface BranchLinesProps {
   /** The short name of the last figure on a phone. */
   waitingShort: string;
   /** Two figures, or one sentence in their place. */
-  lines: { name: string; figures: [string, string] | string; waiting: string }[];
+  lines: {
+    name: string;
+    figures: [string, string] | string;
+    waiting: string;
+    /** What this line's own figures are, where the lines are not of one kind. */
+    labels?: [string, string];
+  }[];
   /** Plain rows: nothing may be switched. */
   still?: boolean;
 }

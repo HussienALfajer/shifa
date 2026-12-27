@@ -181,8 +181,12 @@ export class SessionsService {
   /** The current session as the client sees it (criterion 9: when it ends). */
   async view(principal: Principal): Promise<SessionView> {
     const row = await this.own(principal);
-    const idleMinutes = (await tenantView(this.db, principal.userId, principal.tenantId, null))
-      .idleMinutes;
+    const { idleMinutes } = await tenantView(
+      this.db,
+      principal.userId,
+      principal.tenantId,
+      principal.branchId,
+    );
     const lastActive = row.lastActiveAt ?? row.createdAt;
     return {
       userId: principal.userId,

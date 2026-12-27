@@ -1,6 +1,6 @@
 # A-13-03 Clinic web: the home page and its lists
 
-Status: In review · Tier: T0 (an amount on a shared screen) · PR: auto-merge · Branch: `claude/project-thread-mpk8oa`
+Status: Done (#380, 2026-12-27) · Tier: T0 (an amount on a shared screen) · PR: auto-merge · Branch: `claude/project-thread-mpk8oa`
 Spec: [A-13](../specs/platform/A-13-clinic-home.md), criteria 1–9, 14, 15 and 19–33 on screen · Requirements: PLT-03, PLT-04, PLT-42, PLT-43, PLT-45, SCH-31, SCH-33 · Decisions: ADR-0040, ADR-0047, OD-326 to OD-329
 Needs: A-13-02, A-13-04.
 
@@ -31,7 +31,7 @@ Claude's, all reversible, under the owner's delegation of 2026-12-26:
 - **An item of several branches** opens in place; what waits in archived branches is the line «فروع مؤرشفة», which opens the list without a branch (that list holds them too).
 - **The amount** is component state: gone at «إخفاء», on leaving, a change of branch, a hidden tab, the idle warning, no connection and after two minutes.
 - **The setup steps** fold per person and clinic in `localStorage`; in memory only for a support session.
-- **The waiting lists** are `?view=waiting`; the page opened from the menu stays by day or by month. From the strip of «التقارير» every branch is asked for by itself, since a session in one branch may not read them at once.
+- **The waiting lists** are `?view=waiting`; the page opened from the menu stays by day or by month. The strip of «التقارير» opens the list over every branch (`branches=all` since the audit).
 - **Sign-out** is the menu's alone, on «حول التطبيق» too (criterion 19).
 - Small differences from the drawing: the weekday is followed by a comma, as every long date of the app; BranchLines is a component of its own, drawn in `A13Home` but not in the sheet; an average under a minute is said in words; the question of the branch has the dialog's «×» beside «إلغاء».
 
@@ -54,4 +54,4 @@ Claude's, all reversible, under the owner's delegation of 2026-12-26:
 
 `security-reviewer`: the page left during a switch (the same as above) and, in the first draft of those fixes, one clinic's amount seen on another clinic's page. Fixed: the page starts afresh for another person or clinic, and the target of a switch goes with the session; both tested. Its second look (f544f76e) found the first closed; fixed after it: the amount and the report's filters follow the branch of the figures when the member loses theirs, and the device's day is compared by the server's clock.
 
-Left: [from-A-13-03](../backlog/from-A-13-03.md).
+What it left was closed by the [audit](../audits/A-13-2026-12-27.md).

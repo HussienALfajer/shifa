@@ -96,7 +96,8 @@ function SessionsSubtitle({ place, scope }: { place: BillingPlace; scope: Scope 
   if (!place.access.approve) return place.branchName;
   if (waiting.view === 'waiting')
     return text('waitingSub', {
-      branch: waiting.all ? text('waitingAllBranches') : place.branchName,
+      branch:
+        waiting.all && place.branches.length > 1 ? text('waitingAllBranches') : place.branchName,
     });
   const date = longDate(s.date, s.today);
   return s.date === s.today

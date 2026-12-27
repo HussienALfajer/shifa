@@ -70,6 +70,7 @@ const PROBLEM: Record<
   refused: { tone: 'warning', title: 'switchRefusedTitle', body: 'switchRefusedText' },
   unsaved: { tone: 'warning', title: 'switchUnsavedTitle', body: 'switchUnsavedText', retry: true },
   network: { tone: 'danger', title: 'unreachableTitle', body: 'unreachableText', retry: true },
+  unknown: { tone: 'danger', title: 'switchNetworkTitle', body: 'switchUnknownText', retry: true },
   server: { tone: 'danger', title: 'serverErrorTitle', body: 'serverErrorText', retry: true },
 };
 
@@ -80,7 +81,7 @@ function ProblemCallout({ problem, onRetry }: { problem: SwitchProblem; onRetry:
     <Callout
       data-testid="switch-problem"
       tone={look.tone}
-      {...(problem === 'network' ? { icon: 'wifi-slash' as const } : {})}
+      {...(problem === 'network' || problem === 'unknown' ? { icon: 'wifi-slash' as const } : {})}
       title={text(look.title)}
       {...(look.retry
         ? {

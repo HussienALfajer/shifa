@@ -198,11 +198,25 @@ test('(4) reception without a connection: the device’s day, and back by itself
   await expect(coming).toContainText(`لم يحضروا بعد${String(world.bookings.length)}`);
   await expect(section(desk, 'ينتظرك')).toContainText('يحتاج هذا القسم إلى الإنترنت');
   await lookAtAll(desk, 'home-offline');
+  // An arrival written meanwhile is sent from the home page itself, and its figures then know it.
+  const [first] = world.bookings;
+  await desk.getByRole('link', { name: 'الدور اليوم' }).first().click();
+  await desk.getByRole('button', { name: `حضر: ${first?.patient.displayName ?? ''}` }).click();
+  await expect(desk.getByText('(مؤقت)').first()).toBeVisible();
+  await desk.getByRole('link', { name: 'الرئيسية' }).click();
+  await expect(section(desk, 'اليوم').locator('[data-slot="figure-tile"]').first()).toContainText(
+    'في الانتظار1',
+  );
+  const sent = desk.waitForResponse((r) => r.url().endsWith('/api/offline/commands'));
   await desk.context().setOffline(false);
   await desk.evaluate(() => {
     window.dispatchEvent(new Event('online'));
   });
+  expect((await sent).status()).toBe(200);
   await expect(home(desk)).toContainText('حُدّثت');
+  await expect(section(desk, 'اليوم').locator('[data-slot="figure-tile"]').first()).toContainText(
+    'في الانتظار1',
+  );
   await expect(
     section(desk, 'ينتظرك').getByRole('link', { name: /مواعيد تحتاج نقلاً/ }),
   ).toBeVisible();

@@ -218,9 +218,12 @@ export class StatementsService {
     });
   }
 
-  /** «بانتظار الموافقة» (A-13-02): every ended month not approved, the oldest first, then by name. */
+  /**
+   * «بانتظار الموافقة» (A-13-02): every ended month not approved, the oldest first, then by name.
+   * Seconds in a large clinic with months behind, so it waits its turn as a long report does.
+   */
   waiting(who: Who): Promise<WaitingStatements> {
-    return this.reads.asked(who.scope, false, async (tx) => {
+    return this.reads.asked(who.scope, true, async (tx) => {
       const l = await openLedger(tx, who, this.clock);
       const r = await readerOf(tx, who);
       const all = await waitingStatements(tx, l.scope.today);

@@ -16,7 +16,11 @@ export function Branches({
   onOpen: ((branchId: string) => void) | null;
 }) {
   const text = useHomeText();
+  const ofQueue = [text('queueWaiting'), text('done')] as const;
+  const ofMoney = [text('headUnpaid'), text('headDrawers')] as const;
   const queues = lines.some((line) => line.queue !== null);
+  // A member may have the queue of one branch and the accounts of another.
+  const mixed = queues && lines.some((line) => line.queue === null && line.billing !== null);
   const figures = ({ working, queue, billing }: HomeBranch): readonly [string, string] | string => {
     if (queue) return working ? [String(queue.waiting), String(queue.done)] : text('noShift');
     if (!billing) return [NONE, NONE];
@@ -31,9 +35,7 @@ export function Branches({
       aria-label={text('branches')}
       heads={{
         name: text('headBranch'),
-        figures: queues
-          ? [text('queueWaiting'), text('done')]
-          : [text('headUnpaid'), text('headDrawers')],
+        figures: mixed ? ['', ''] : queues ? ofQueue : ofMoney,
         waiting: text('headWaits'),
       }}
       waitingShort={text('headWaitsShort')}
@@ -41,6 +43,7 @@ export function Branches({
         key: line.branchId,
         name: line.name,
         figures: figures(line),
+        ...(mixed ? { labels: line.queue ? ofQueue : ofMoney } : {}),
         waiting: line.items === null ? NONE : String(line.items),
         ...(onOpen === null
           ? {}

@@ -10,8 +10,9 @@ const HEADS = {
   figures: ['في الانتظار', 'انتهى'],
   waiting: 'بنود تنتظرك',
 } as const;
+const HERE = { key: 's', name: 'فرع الشهباء', figures: ['6', '7'], waiting: '13' } as const;
 const lines = (onOpen?: () => void): BranchLine[] => [
-  { key: 's', name: 'فرع الشهباء', figures: ['6', '7'], waiting: '13', onOpen },
+  { ...HERE, onOpen },
   { key: 'z', name: 'فرع اعزاز', figures: 'لا دوام اليوم', waiting: '6', onOpen },
 ];
 
@@ -31,6 +32,35 @@ describe.each(['rtl', 'ltr'] as const)('Branch lines in %s', (dir) => {
     await expect
       .element(screen.getByRole('button', { name: /فرع اعزاز.*لا دوام اليوم.*تنتظرك: 6/ }))
       .toBeVisible();
+    await expectAxeClean(screen.container);
+    await screen.unmount();
+  });
+
+  it('says what each figure is on the page itself where the lines are not of one kind', async () => {
+    const mixed: BranchLine[] = [
+      { ...HERE, labels: HEADS.figures },
+      {
+        key: 'z',
+        name: 'فرع اعزاز',
+        figures: ['5', '1'],
+        labels: ['فواتير لم تُدفع', 'صناديق مفتوحة'],
+        waiting: '2',
+      },
+    ];
+    const screen = await renderDir(
+      <BranchLines
+        aria-label="الفروع"
+        heads={{ ...HEADS, figures: ['', ''] }}
+        waitingShort="تنتظرك"
+        lines={mixed}
+      />,
+      { dir },
+    );
+    // Seen, not only read: no head of the column names them here.
+    for (const words of ['في الانتظار:', 'فواتير لم تُدفع:']) {
+      const said = screen.getByText(words, { exact: true }).element();
+      expect(said.getBoundingClientRect().width).toBeGreaterThan(10);
+    }
     await expectAxeClean(screen.container);
     await screen.unmount();
   });

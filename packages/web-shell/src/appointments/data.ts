@@ -161,6 +161,8 @@ export function useNeedsMoving(
       if (!data) throw new Error('GET /scheduling/needs-moving failed');
       return data;
     },
+    // Not before the branch is known.
+    enabled: branchId !== '',
     staleTime: 0,
     ...QUIET,
   });

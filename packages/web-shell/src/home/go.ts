@@ -1,13 +1,14 @@
 // Going on from the home page (slice A-13-03; screen contract rows "An item of one branch", "«كل
 // الفروع»: lines"): the page of an item, and the change of branch that comes first in «كل الفروع».
 import { useRouter } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useActiveClinic } from '../account/data.ts';
 import { setOnward } from '../branch-change/onward.ts';
 import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switch.ts';
 import { isSupport } from '../guard.ts';
 import { presetFilters } from '../reporting/filters.ts';
 import type { SessionView } from '../session.ts';
+import { focusSwitcher } from '../switcher/clinic-switcher.tsx';
 import { useNowIn } from '../switcher/now-in.tsx';
 import type { HomeItemKey } from './data.ts';
 
@@ -42,9 +43,11 @@ const ownerOf = (session: SessionView) => ({
   support: isSupport(session),
 });
 
-/** The list an item counts, over what it counted. */
-export function pageOf(key: HomeItemKey, session: SessionView): Target {
+/** The list an item counts, over what it counted; `archived`: something of it is in an archived branch. */
+export function pageOf(key: HomeItemKey, session: SessionView, archived = false): Target {
   const page = ITEM_PAGE[key];
+  if (key === 'drawers' && archived && session.branchId !== null)
+    return { ...page, search: { ...page.search, branches: 'all' } };
   if (key !== 'overdue') return page;
   return {
     ...page,
@@ -91,25 +94,24 @@ export function useGoing(
     setOnward(null);
     reload();
   };
-  const { busy, problem, choose, clear, release } = useClinicSwitch({
+  const { busy, problem, choose, clear } = useClinicSwitch({
     stays: true,
     reload: refused,
     askBranch: refused,
     backToClinics: refused,
     onSwitched: (_tenantId, branchId) => {
+      // The row that was pressed is not there any more.
+      focusSwitcher();
       if (clinic) nowIn(clinic, branchId, true);
     },
   });
   useEffect(() => {
     if (problem !== undefined) setOnward(null);
   }, [problem]);
-  const letGo = useRef<() => void>(undefined);
-  letGo.current = release;
   useEffect(
     () => () => {
       // Another page was opened meanwhile: it is not left for the list.
       setOnward(null);
-      letGo.current?.();
     },
     [],
   );

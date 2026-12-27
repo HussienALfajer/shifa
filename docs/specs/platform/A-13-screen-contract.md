@@ -47,7 +47,7 @@ Order on the page: as in this table. The role chooses, the key admits: a key giv
 ## Rows
 | Screen and state | Route | Answer used | Errors and what the screen does | Permission | Owner |
 |---|---|---|---|---|---|
-| Home, every role | `GET /home?branchId` (new; left out = the session's branch, or all) | `Home` | 403 `branch_not_held`: reads again without the id; 5xx or no answer on the first read: both parts say so with «إعادة المحاولة»; on a refresh the last figures stay with their time | Any signed-in member of the clinic; each block by its own key | A-13-02, A-13-03 |
+| Home, every role | `GET /home?branchId` (new; left out = the session's branch, or all) | `Home` | 403 `branch_not_held`: reads again without the id (a member whose role in the session's branch was taken has no clinic in the session, and chooses again where to work); 5xx or no answer on the first read: both parts say so with «إعادة المحاولة»; on a refresh the last figures stay with their time | Any signed-in member of the clinic; each block by its own key | A-13-02, A-13-03 |
 | Loading | same | none | Skeletons in the two parts; the main button is there at once, from the session's roles | | A-13-03 |
 | One part failed | same, 200 | `failed[]` | The part says so with «إعادة المحاولة», which reads the whole answer again; the others stay (criterion 5) | | A-13-02, A-13-03 |
 | Recovery-code and session-end notices (criterion 19) | as built | | Stand above the page's title | | A-13-03 |
@@ -62,13 +62,15 @@ Order on the page: as in this table. The role chooses, the key admits: a key giv
 | An item of several branches | none | `HomeItem.branches[]` | Opens in place; a branch then works as the row above | | A-13-03 |
 | «الدور اليوم» in «كل الفروع» (gap 2) | `POST /me/switch` | `branches[]` | Asks which branch, then switches and opens | `queue.view` | A-13-03 |
 | Offline, reception's device | the device's day (A-05) | its own counts | Figures from the device with their time; «ينتظرك» says it needs the internet; no amount | | A-13-03 |
+| Changes reception wrote offline, once the line is back | the desk's sync (A-05) | its results | Sent from home too, with the banner of «الدور اليوم»; what the server refused, or answered with something to look at, leads to «العمل دون اتصال» | `queue.offline` | A-13 audit |
+| The menu's numbers | the three counts | | Of the session's branch; none in «كل الفروع», where home says how many wait and where. «طلبات الحجز» is in the menu when any branch takes requests | | A-13 audit |
 | Offline, another device | none | the last answer in memory, with its time | Branch lines stay and cannot be pressed; the amount's row says it needs the internet. Without an answer: no connection and no figures | | A-13-03 |
 | Support session | `GET /home` | as the owner's, every branch | Read-only and nothing switches: the bar names the clinic, branch lines are plain rows, an item and the main button open their page as the navigation does (a page of one branch on its first branch) | | A-13-02, A-13-03 |
 | «تجهيز العيادة» | `GET /home` | `setup` | Each step opens its page; folded is kept in this browser by clinic and member | Owner | A-13-02, A-13-03 |
-| «الصناديق», «بانتظار الموافقة» (gap 3) | `GET /billing/sessions/waiting?branchId` (new) | `sessions[]` (`Session`), oldest first | Empty, loading, failed as drawn | `billing.cash.approve` | A-13-02, A-13-03 |
+| «الصناديق», «بانتظار الموافقة» (gap 3) | `GET /billing/sessions/waiting?branchId&branches=all` (new; `all` = every branch where they approve, an archived one too) | `sessions[]` (`Session`), oldest first | Empty, loading, failed as drawn | `billing.cash.approve` | A-13-02, A-13-03 |
 | «كشوف الأطباء», «بانتظار الموافقة» (gap 4) | `GET /commissions/statements/waiting` (new) | `items[]` (`StatementHead`), oldest month first | same | `commissions.view` | A-13-02, A-13-03 |
 | «حسابي»: «حول التطبيق» | none | | A link to `/about` | | A-13-03 |
-| Branch change, same page | `POST /me/switch` (exists), `GET /auth/session` | the new session | Every cached answer of the old branch is dropped before the page is drawn again; dialogs close; filters that name a doctor, room or branch are dropped | | A-13-04 |
+| Branch change, same page | `POST /me/switch` (exists), `GET /auth/session` | the new session | The page takes no press and no word until the answer. After no answer or a 5xx the session says whether the switch was taken; with no answer there either, the page says that it is not known. Every cached answer of the old branch is dropped before the page is drawn again; dialogs close; filters that name a doctor, room or branch are dropped | | A-13-04 |
 | Branch change, unsaved typing | none before the answer | | «البقاء في فرع …» sends nothing; «انتقل دون حفظ» sends the switch | | A-13-04 |
 | Page not open in the new branch | as the change | the new role's rights | Home with the notice (gap 8), until it is closed or left | | A-13-04 |
 | A visit, a prescription, a report being written | as the change | | Settled first as today (A-07-16); then home with the notice that it stayed in its branch | | A-13-04 |

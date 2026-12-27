@@ -89,6 +89,9 @@ export function tenantView(
           .from(branch)
           .where(and(eq(branch.id, branchId), isNull(branch.archivedAt)))
       : [];
+    // Every role they hold is in another branch than the session's (one was taken, or its branch
+    // archived): no clinic until they choose where to work, not a refusal of every page (A-13 audit).
+    if (!roles.some((r) => r.branchId === null || r.branchId === current?.id)) return NONE;
     return {
       active: true,
       suspended: false,

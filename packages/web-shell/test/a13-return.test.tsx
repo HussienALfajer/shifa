@@ -65,7 +65,14 @@ const PAGE = `/patients/${PATIENT}`;
 /** The idle limit ended the session on `path`. */
 async function idleOn(path: string, ...keys: string[]) {
   const api = branchApi();
-  if (api.session) api.session.permissions = [...api.session.permissions, ...keys];
+  if (api.session)
+    api.session = {
+      ...api.session,
+      permissions: [...api.session.permissions, ...keys],
+      // The page is kept as of this hour (A-13 audit), so it is today's.
+      idleExpiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      absoluteExpiresAt: new Date(Date.now() + 12 * 3_600_000).toISOString(),
+    };
   const session = must(api.session);
   shown = await openAt(api, path);
   await until(() => switcher() !== null);

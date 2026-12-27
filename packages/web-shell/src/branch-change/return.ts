@@ -62,8 +62,15 @@ function read(): Kept | null {
   }
 }
 
-/** The idle limit is ending `state`'s session on the page now open. */
-export function keepReturn(router: AnyRouter, state: SessionState | undefined): void {
+/**
+ * The idle limit is ending `state`'s session on the page now open. The hours count from `endedAt`, when
+ * the limit was reached: a computer that slept says so only as it wakes.
+ */
+export function keepReturn(
+  router: AnyRouter,
+  state: SessionState | undefined,
+  endedAt?: number,
+): void {
   forgetReturn();
   if (state?.kind !== 'signed-in') return;
   const { userId, tenantId, branchId, support } = state.session;
@@ -77,7 +84,7 @@ export function keepReturn(router: AnyRouter, state: SessionState | undefined): 
     userId,
     tenantId,
     branchId: branchId ?? null,
-    at: Date.now(),
+    at: Math.min(Date.now(), endedAt ?? Date.parse(state.session.idleExpiresAt)),
   };
   try {
     sessionStorage.setItem(RETURN_KEY, JSON.stringify(kept));

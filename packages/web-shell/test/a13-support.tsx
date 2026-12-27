@@ -4,7 +4,7 @@
 import type { SessionView } from '@shifa/contracts';
 import { Button } from '@shifa/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useSearch } from '@tanstack/react-router';
+import { useBlocker, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../src/account/app-frame.tsx';
 import { useSignedIn } from '../src/account/data.ts';
@@ -88,6 +88,8 @@ export const probe = {
   settle: undefined as (() => Promise<boolean>) | undefined,
   draft: false,
   onDevice: false,
+  /** The page asks before it is left, as a form does. */
+  blocks: false,
   /** The branch of every answer that was drawn, in order. */
   drawn: [] as string[],
 };
@@ -119,6 +121,7 @@ function Probe() {
     draft: probe.draft,
     onDevice: probe.onDevice,
   });
+  useBlocker({ shouldBlockFn: () => probe.blocks && typed !== '', enableBeforeUnload: false });
   if (read.data !== undefined) probe.drawn.push(`${branch}:${read.data}`);
   return (
     <AppFrame current="home" title="صفحة" description="للتجربة">
@@ -222,6 +225,7 @@ export function clearProbe(): void {
   probe.settle = undefined;
   probe.draft = false;
   probe.onDevice = false;
+  probe.blocks = false;
   probe.drawn = [];
   sessionStorage.clear();
   localStorage.clear();

@@ -3,7 +3,9 @@
 // change; a new rate (one value, a split, later today), the guards (give above receive, the old
 // pound, a large change confirmed with a reason), the first rate, a branch rate and its end; the
 // guards card; offline, support and the receptionist's denied page.
+
 import { afterEach, describe, expect, it } from 'vitest';
+import { holdsUnsaved } from '../src/branch-change/unsaved.ts';
 import { chooseOption, radioNamed } from './a04-book-support.tsx';
 import { goOffline, typeTime } from './a04s-support.ts';
 import { until } from './a05o-bench.tsx';
@@ -58,6 +60,15 @@ async function enter(root: HTMLElement, receive: string): Promise<void> {
   await type(field(root, 'نقبض'), receive);
   await flush(20);
 }
+
+describe('a rate typed and not entered', () => {
+  it('would be lost by a change of branch', async () => {
+    const root = await openRates(billingApi());
+    expect(holdsUnsaved()).toBe(false);
+    await enter(root, '146');
+    expect(holdsUnsaved()).toBe(true);
+  });
+});
 
 describe('the history', () => {
   it('reads the clinic’s pound rates, newest first, with each change and who entered it', async () => {
