@@ -4,6 +4,7 @@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { holdSignOut } from '../../sign-out-guard.tsx';
 import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { useRxText } from './text.ts';
@@ -29,6 +30,7 @@ export function LeaveQuestion({
   online,
   words,
   kept,
+  draft = false,
 }: {
   saver: Leaves;
   view: { state: { kind: string } };
@@ -37,6 +39,8 @@ export function LeaveQuestion({
   words?: LeaveWords;
   /** Left out where nothing is kept on the device: a report is not. */
   kept?: KeptOnDevice;
+  /** A draft of a visit's or a chart's paper, for the words after a change of branch. */
+  draft?: boolean;
 }) {
   const text = useRxText();
   const { title, stay, go, ...said } = words ?? {
@@ -56,6 +60,7 @@ export function LeaveQuestion({
     }
     return done() || (kept?.persist() ?? false);
   }, [saver, online, kept]);
+  useUnsaved({ unsaved: () => saver.unsaved, settle: safe, draft });
   const blocker = useBlocker({
     // The session is over, or its end was agreed to below.
     shouldBlockFn: async ({ next }) => next.pathname !== '/sign-in' && !(await safe()),

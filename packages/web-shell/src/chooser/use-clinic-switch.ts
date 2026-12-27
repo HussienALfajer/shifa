@@ -9,11 +9,12 @@ import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
+import { switchingHere } from '../branch-change/unsaved.ts';
 import { errorFacts } from '../client.ts';
 import { useDevice } from '../clinical/device/provider.tsx';
 import { useClinicalText } from '../clinical/text.ts';
 import { useShell } from '../providers.tsx';
-import { fetchSession, sessionQueryKey, useSession } from '../session.ts';
+import { fetchSession, type SessionState, sessionQueryKey, useSession } from '../session.ts';
 import { announceSwitch } from '../tabs.ts';
 
 /** How long the words being typed may take to be saved before the switch. */
@@ -30,6 +31,11 @@ export type SwitchProblem =
   | 'network'
   | 'server';
 
+const placeOf = (state: SessionState | undefined): string =>
+  state?.kind === 'signed-in'
+    ? `${state.session.tenantId ?? ''}|${state.session.branchId ?? ''}`
+    : '';
+
 interface Choice {
   tenantId: string;
   branchId: string | null;
@@ -41,6 +47,8 @@ export interface ClinicSwitchOptions {
   backToClinics: () => void;
   /** After the session names the new clinic (the header switcher's «أنت الآن في …»). */
   onSwitched?: (tenantId: string, branchId: string | null) => void;
+  /** The header switcher: the page stays where a change of branch leaves it. */
+  stays?: boolean;
 }
 
 export function useClinicSwitch({
@@ -48,6 +56,7 @@ export function useClinicSwitch({
   askBranch,
   backToClinics,
   onSwitched,
+  stays = false,
 }: ClinicSwitchOptions) {
   const { shell } = useShell();
   const queryClient = useQueryClient();
@@ -72,6 +81,8 @@ export function useClinicSwitch({
     last.current = choice;
     setBusy(true);
     setProblem(undefined);
+    // Whoever is on the page was asked, or has nothing to lose: the router does not ask again.
+    const over = switchingHere();
     try {
       // What is being typed is saved, or kept here for this clinic, before it is left (A-07-16).
       const leaves = kept.current.tenantId !== choice.tenantId;
@@ -89,6 +100,7 @@ export function useClinicSwitch({
       if (data) {
         announceSwitch();
         const next = await fetchSession(shell);
+        const from = placeOf(queryClient.getQueryData<SessionState>(sessionQueryKey));
         queryClient.setQueryData(sessionQueryKey, next);
         onSwitched?.(choice.tenantId, choice.branchId);
         if (waits)
@@ -97,6 +109,8 @@ export function useClinicSwitch({
             title: text('keptSwitched'),
             description: text('keptSwitchedText'),
           });
+        // A change is the router's to follow: home, or the same page of another branch (A-13-04).
+        if (stays || placeOf(next) !== from) return;
         await navigate({ to: '/' });
         return;
       }
@@ -133,6 +147,7 @@ export function useClinicSwitch({
     } catch {
       setProblem('network');
     } finally {
+      over();
       running.current = false;
       setBusy(false);
     }

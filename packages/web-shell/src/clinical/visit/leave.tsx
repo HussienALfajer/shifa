@@ -4,6 +4,7 @@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import type { KeptOnDevice } from '../device/use-open-page.ts';
 import { useClinicalText } from '../text.ts';
 import type { NoteSaver, NoteView } from './note-saver.ts';
@@ -26,19 +27,21 @@ export function LeaveQuestion({
   view,
   online,
   kept,
+  writing,
 }: {
   saver: NoteSaver;
   view: NoteView;
   online: boolean;
   kept: KeptOnDevice;
+  /** A draft of one's own, found again in «بانتظار التوقيع». */
+  writing: boolean;
 }) {
   const text = useClinicalText();
+  const safe = async () => (online && (await saved(saver))) || (await kept.persist());
+  useUnsaved({ unsaved: () => saver.unsaved, settle: safe, draft: writing, onDevice: true });
   const blocker = useBlocker({
     shouldBlockFn: async ({ next }) =>
-      next.pathname !== '/sign-in' &&
-      saver.unsaved &&
-      !(online && (await saved(saver))) &&
-      !(await kept.persist()),
+      next.pathname !== '/sign-in' && saver.unsaved && !(await safe()),
     enableBeforeUnload: () => saver.unsaved && !kept.safe(),
     withResolver: true,
   });

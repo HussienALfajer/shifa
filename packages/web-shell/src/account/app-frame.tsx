@@ -249,7 +249,13 @@ export function AppFrame({
       )}
       {owner && !support && <ExportNotices />}
       <AnnouncementBanner />
-      <header className="relative flex h-(--shifa-size-row) shrink-0 items-center gap-3 border-b border-border-default bg-bg-surface px-4">
+      <header
+        className={cn(
+          'relative flex h-(--shifa-size-row) shrink-0 items-center border-b border-border-default bg-bg-surface',
+          // On a phone the room goes to the name of the branch.
+          phone ? 'gap-1 px-2' : 'gap-3 px-4',
+        )}
+      >
         {phone && (
           <IconButton
             icon="list"

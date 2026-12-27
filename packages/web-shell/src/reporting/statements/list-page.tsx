@@ -7,6 +7,7 @@ import { Link, Navigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { useKeptOverBranch } from '../../branch-change/rebuild.tsx';
 import { holds } from '../../patients/data.ts';
 import { todayIn } from '../../scheduling/format.ts';
 import { countText, moneyText, monthText, NONE, timeIn } from '../format.ts';
@@ -107,7 +108,7 @@ function Doctor({ head }: { head: StatementHead }) {
 function Statements({ place }: { place: ReportsPlace }) {
   const text = useStatementsText();
   const online = useOnline();
-  const [month, setMonth] = useState<string | null>(null);
+  const [month, setMonth] = useKeptOverBranch<string | null>('statements.month', null);
   const read = useStatements(place.tenantId, month);
   const { data } = read;
   const current = todayIn(DEFAULT_TIME_ZONE).slice(0, 7);

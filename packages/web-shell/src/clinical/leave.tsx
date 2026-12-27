@@ -2,9 +2,11 @@
 // never on the way to signing in.
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent } from '@shifa/ui';
 import { useBlocker } from '@tanstack/react-router';
+import { useUnsaved } from '../branch-change/unsaved.ts';
 import { useSetupText } from './setup/text.ts';
 
 export function Leave({ dirty }: { dirty: boolean }) {
+  useUnsaved({ unsaved: () => dirty });
   const blocker = useBlocker({
     shouldBlockFn: ({ next }) => dirty && next.pathname !== '/sign-in',
     enableBeforeUnload: () => dirty,

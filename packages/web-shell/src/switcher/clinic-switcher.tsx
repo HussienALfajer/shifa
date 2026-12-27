@@ -7,7 +7,8 @@
 // A clinic where the person holds roles in two or more branches and none tenant-wide asks for
 // the branch inside the menu. Choosing calls POST /me/switch (use-clinic-switch.ts): the menu stays
 // open with a spinner on the row until the server answers, then the session is re-read, the router
-// drops the previous clinic's cache and goes home, and a toast says «أنت الآن في …» (improvement
+// drops the previous clinic's cache and goes home, or draws the same page for the new branch
+// (A-13-04, which also asks first when something typed would be lost), and a toast says «أنت الآن في …» (improvement
 // c). A refusal is a Callout inside the menu. On a phone the same rows rise in a bottom sheet. One
 // clinic with one branch and no invitation: no switcher, the clinic named as text.
 //
@@ -28,9 +29,11 @@ import {
   MenuTrigger,
 } from '@shifa/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type MyClinic, useMyClinics } from '../account/data.ts';
 import { useIsPhone } from '../auth/media.ts';
+import { AskSwitch } from '../branch-change/ask-switch.tsx';
+import { wouldLose } from '../branch-change/unsaved.ts';
 import { exportsOnly } from '../chooser/chooser-cards.tsx';
 import { lastActive, listOf, ROLE_TEXT } from '../chooser/chooser-text.ts';
 import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switch.ts';
@@ -60,6 +63,17 @@ export const PROBLEM: Record<
   server: { tone: 'danger', title: 'serverErrorTitle', body: 'serverErrorText' },
 };
 
+/** The switch drew the page afresh: the button that was pressed is there again, and has the focus. */
+let refocus = false;
+
+interface Asked {
+  tenantId: string;
+  branchId: string | null;
+  value: string;
+  /** Where it goes, by name. */
+  to: string;
+}
+
 /** Roles in two or more branches and none tenant-wide: the branch step. */
 const needsBranch = (c: MyClinic) => !exportsOnly(c) && !c.tenantWide && c.branches.length > 1;
 
@@ -82,6 +96,11 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
   const [step, setStep] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
+  /** The switch that would lose what is typed on the page (A-13 criterion 12). */
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const [settling, setSettling] = useState(false);
+  const checking = useRef(false);
+  const button = useRef<HTMLSpanElement>(null);
   const list = clinics.data?.clinics ?? [];
   // One that ran out waits for nobody (the chooser says to ask for a new one).
   const invitations = (clinics.data?.invitations ?? []).filter((i) => !i.expired);
@@ -93,12 +112,21 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
     backToClinics: () => {
       setStep(null);
     },
+    stays: true,
     onSwitched: (tenantId, branchId) => {
+      refocus = true;
       setOpen(false);
       const to = list.find((c) => c.tenantId === tenantId);
-      if (to) nowIn(to, branchId);
+      if (to) nowIn(to, branchId, tenantId === session.tenantId);
     },
   });
+
+  const ready = here !== undefined;
+  useEffect(() => {
+    if (!ready || !refocus) return;
+    refocus = false;
+    button.current?.querySelector('button')?.focus();
+  }, [ready]);
 
   if (!here) return null;
   const options = branchOptions(here);
@@ -123,9 +151,26 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
     const seen = c.lastActiveAt === null ? [] : [lastActive(Date.parse(c.lastActiveAt), now)];
     return [roles(c), ...scope, ...seen.map((p) => text(p.key, p.values))].join(' · ');
   };
-  const choose = (tenantId: string, branchId: string | null, value: string) => {
+  const send = ({ tenantId, branchId, value }: Asked) => {
     setChoosing(value);
     flow.choose(tenantId, branchId);
+  };
+  const choose = async (choice: Asked) => {
+    if (checking.current) return;
+    checking.current = true;
+    setChoosing(choice.value);
+    setSettling(true);
+    try {
+      if (await wouldLose({ clinic: choice.tenantId !== here.tenantId })) {
+        setOpen(false);
+        setAsked(choice);
+        return;
+      }
+      send(choice);
+    } finally {
+      checking.current = false;
+      setSettling(false);
+    }
   };
   const pickClinic = (tenantId: string) => {
     if (flow.busy || tenantId === here.tenantId) return;
@@ -136,14 +181,15 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
       setStep(tenantId);
       return;
     }
-    choose(tenantId, null, tenantId);
+    void choose({ tenantId, branchId: null, value: tenantId, to: c.name });
   };
   const pickBranch = (value: string) => {
     if (flow.busy || value === (session.branchId ?? ALL)) return;
-    choose(here.tenantId, value === ALL ? null : value, value);
+    const branchId = value === ALL ? null : value;
+    void choose({ tenantId: here.tenantId, branchId, value, to: branchName(here, branchId) });
   };
   const stepClinic = step === null ? undefined : list.find((c) => c.tenantId === step);
-  const busy = (value: string) => flow.busy && choosing === value;
+  const busy = (value: string) => (flow.busy || settling) && choosing === value;
   const problem = flow.problem === undefined ? undefined : PROBLEM[flow.problem];
   const label = current === '' ? here.name : `${here.name} · ${current}`;
   const place = current === '' ? here.name : `${here.name}، ${current}`;
@@ -168,14 +214,21 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
           if (value === 'invitations') void navigate({ to: '/choose' });
         }}
       >
-        <MenuTrigger
-          variant="ghost"
-          size={phone ? 'sm' : 'md'}
-          aria-label={text('switcherLabel', { place })}
-          data-testid="clinic-switcher"
-        >
-          {phone ? here.name : label}
-        </MenuTrigger>
+        <span ref={button} className="contents">
+          <MenuTrigger
+            variant="ghost"
+            className={phone ? 'min-w-0 px-2' : 'min-w-0'}
+            size={phone ? 'sm' : 'md'}
+            aria-label={text('switcherLabel', { place })}
+            data-testid="clinic-switcher"
+          >
+            {/* A phone has room for one name: the branch, which is what changes (drawing `A13Branch`), or the
+                clinic for who works in several: every clinic has a «الفرع الرئيسي». */}
+            <span className="block truncate">
+              {phone && current !== '' && list.length === 1 ? current : phone ? here.name : label}
+            </span>
+          </MenuTrigger>
+        </span>
         <MenuContent title={text('switcherTitle')} closeLabel={text('switcherClose')}>
           {problem && (
             <div aria-hidden="true" className="p-1">
@@ -200,7 +253,9 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
                 label={text('switcherBranchesYours', { clinic: stepClinic.name })}
                 value={null}
                 onValueChange={(value) => {
-                  if (!flow.busy) choose(stepClinic.tenantId, value, value);
+                  if (flow.busy) return;
+                  const to = `${stepClinic.name} · ${branchName(stepClinic, value)}`;
+                  void choose({ tenantId: stepClinic.tenantId, branchId: value, value, to });
                 }}
               >
                 {stepClinic.branches
@@ -301,6 +356,20 @@ export function ClinicSwitcher({ session }: { session: SessionView }) {
           )}
         </MenuContent>
       </Menu>
+      <AskSwitch
+        from={asked?.tenantId === here.tenantId ? current : here.name}
+        to={asked?.to ?? null}
+        onStay={() => {
+          setAsked(null);
+        }}
+        onGo={() => {
+          if (asked === null) return;
+          // The menu again: it shows the wait, and a refusal.
+          setAsked(null);
+          setOpen(true);
+          send(asked);
+        }}
+      />
       <span role="alert" className="sr-only">
         {problem ? `${text(problem.title)}. ${text(problem.body)}` : ''}
       </span>
