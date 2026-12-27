@@ -9,9 +9,9 @@ import {
   entries,
   has,
   proposeUnits,
-  pushedAside,
   record,
   removeBridge,
+  sideEffect,
   spanOf,
   swapMilk,
   toggleSurfaces,
@@ -87,8 +87,10 @@ describe('the dental chart', () => {
   it('brings back what a mistaken press pushed aside', () => {
     const filled = toggleSurfaces(mouth, 16, 'existing', ['M', 'O'], 'filling');
     const gone = toggleWhole(filled, 16, 'existing', 'missing');
-    expect(pushedAside(filled, gone, [16])).toBe(1);
-    expect(record(toggleWhole(gone, 16, 'existing', 'missing'), 16)).toEqual(record(filled, 16));
+    expect(sideEffect(filled, gone, [16])).toBe('lost');
+    const back = toggleWhole(gone, 16, 'existing', 'missing');
+    expect(sideEffect(gone, back, [16])).toBe('restored');
+    expect(record(back, 16)).toEqual(record(filled, 16));
 
     const planned = toggleWhole(filled, 16, 'planned', 'crown');
     let out = toggleWhole(planned, 16, 'planned', 'extracted');
@@ -128,6 +130,26 @@ describe('the dental chart', () => {
     expect(removeBridge(built, built.bridges[0]?.id ?? -1).bridges).toEqual([]);
     expect(spanOf(c, [44, 46])).toBeUndefined();
     expect(spanOf(c, [11, 41])).toBeUndefined();
+  });
+
+  it('lets a failing abutment be planned out, and a planned gap be extracted', () => {
+    const units = [
+      { n: 46, role: 'abutment' },
+      { n: 45, role: 'pontic' },
+      { n: 44, role: 'abutment' },
+    ] as const;
+    const old = addBridge(toggleWhole(mouth, 45, 'existing', 'missing'), 'existing', units);
+    expect(whyNot(old, 46, 'planned', 'extracted')).toBeUndefined();
+    expect(whyNot(old, 46, 'existing', 'extracted')).toBeDefined();
+
+    const plan = addBridge(toggleWhole(mouth, 45, 'planned', 'extracted'), 'planned', units);
+    expect(plan.bridges).toHaveLength(1);
+    expect(whyNot(plan, 45, 'planned', 'extracted')).toBeDefined();
+    const done = toggleWhole(plan, 45, 'existing', 'extracted');
+    expect(has(record(done, 45).existing, 'extracted')).toBe(true);
+    expect(sideEffect(plan, done, [45])).toBeUndefined();
+    expect(whyNot(done, 45, 'existing', 'extracted')).toBeDefined();
+    expect(whyNot(plan, 44, 'planned', 'extracted')).toBeDefined();
   });
 
   it('swaps a milk tooth for the permanent one in its place and back', () => {

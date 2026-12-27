@@ -6,8 +6,10 @@ import {
   allTeeth,
   type Chart,
   clearTooth,
+  entries,
   type Layer,
-  pushedAside,
+  record,
+  sideEffect,
   type UnitRole,
 } from './model.ts';
 import { ToothPanel } from './tooth-panel.tsx';
@@ -23,6 +25,11 @@ function Key({ fill, children }: { fill: string; children: string }) {
     </span>
   );
 }
+
+const SAID = {
+  lost: 'أُزيل مع هذا التغيير شيء كان مسجّلًا. زر «تراجع» يعيده.',
+  restored: 'عاد ما كان مسجّلًا على السن من قبل.',
+} as const;
 
 export function DentalScreen({
   chart,
@@ -65,14 +72,19 @@ export function DentalScreen({
     setSurfaces(new Set());
     setRoles({});
   };
-  const change = (next: Chart) => {
+  /** `wipe`: the press itself removes everything, so any record that goes is told. */
+  const change = (next: Chart, wipe = false) => {
     // A milk tooth and the permanent one share a place: the choice follows the place.
     const [n] = still;
-    if (n !== undefined && !allTeeth(next).includes(n)) choose([n > 50 ? n - 40 : n + 40]);
+    const swapped = n !== undefined && !allTeeth(next).includes(n);
+    if (swapped) choose([n > 50 ? n - 40 : n + 40]);
     if (next === chart) return;
     if (next.bridges.length > chart.bridges.length) setRoles({});
-    const lost = pushedAside(chart, next, still);
-    setNotice(lost > 0 ? 'أُزيل مع هذا التغيير شيء كان مسجّلًا. زر «تراجع» يعيده.' : undefined);
+    const wiped = still.some(
+      (t) => entries(record(chart, t)).length > entries(record(next, t)).length,
+    );
+    const effect = (wipe || swapped) && wiped ? 'lost' : sideEffect(chart, next, still);
+    setNotice(effect && SAID[effect]);
     setSurfaces(new Set());
     setFresh(true);
     onChange(next);
@@ -91,7 +103,8 @@ export function DentalScreen({
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') choose([]);
-    else if (event.key === 'Delete' && still.length > 0) change(still.reduce(clearTooth, chart));
+    else if (event.key === 'Delete' && still.length > 0)
+      change(still.reduce(clearTooth, chart), true);
     else if (/^\d$/.test(event.key)) {
       const digits = typed + event.key;
       if (digits.length === 1) {

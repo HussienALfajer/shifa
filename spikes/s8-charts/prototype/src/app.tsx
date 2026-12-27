@@ -15,6 +15,7 @@ import { ChartDefs } from './dental/tooth-view.tsx';
 import { adultMouth, childMouth, halfExam, lastExam, toddlerMouth } from './examples.ts';
 import type { Exam } from './perio/model.ts';
 import { PerioScreen } from './perio/perio-screen.tsx';
+import type { Before } from './perio/use-entry.ts';
 
 type Start = 'example' | 'empty' | 'child' | 'toddler';
 interface Mouth {
@@ -53,6 +54,7 @@ const WIDE_FROM = 1000;
 export function App() {
   const [start, setStart] = useState<Start>('example');
   const [mouth, setMouth] = useState(() => begin('example'));
+  const [examPast, setExamPast] = useState<readonly Before[]>([]);
   const [tab, setTab] = useState('dental');
   const [size, setSize] = useState('full');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -96,6 +98,7 @@ export function App() {
               onValueChange={(v) => {
                 setStart(v as Start);
                 setMouth(begin(v as Start));
+                setExamPast([]);
               }}
             />
             <SegmentedControl
@@ -163,6 +166,8 @@ export function App() {
                     skipped={mouth.skipped}
                     wide={width >= WIDE_FROM && !touch}
                     touch={touch}
+                    past={examPast}
+                    onPast={setExamPast}
                     onExam={(exam) => {
                       setMouth({ ...mouth, exam });
                     }}

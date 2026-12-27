@@ -52,7 +52,11 @@
 }
 
 .chart-fit {
-  max-height: 78dvh;
+  /* Never taller than a full set of teeth, so the panel stays in sight for a child's few. */
+  max-height: min(78dvh, 64cqi);
+}
+[data-field] {
+  scroll-margin-block: 72px;
 }
 .chart-layout,
 .tooth-panel {

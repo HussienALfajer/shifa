@@ -15,16 +15,27 @@ import {
 } from './model.ts';
 
 type Cursor = SiteKey | 'end' | undefined;
+/** One press, as undo needs it: how things stood before, and the tooth it skipped or took back. */
+export interface Before {
+  exam: Exam;
+  at: Cursor;
+  last: SiteKey | undefined;
+  skipped?: number;
+}
 
 export function useEntry({
   exam,
   whole,
+  past,
+  onPast,
   onExam,
   onSkip,
 }: {
   exam: Exam;
   /** Every site that is measured, in the order of the entry. */
   whole: readonly SiteKey[];
+  past: readonly Before[];
+  onPast: (next: readonly Before[]) => void;
   onExam: (next: Exam) => void;
   onSkip: (n: number) => void;
 }) {
@@ -32,7 +43,6 @@ export function useEntry({
   const [cursor, setCursor] = useState<Cursor>(undefined);
   /** The site measured last, until another one is pressed: bleeding shows a moment after. */
   const [last, setLast] = useState<SiteKey | undefined>(undefined);
-  const [past, setPast] = useState<readonly { exam: Exam; at: Cursor }[]>([]);
   const [tens, setTens] = useState(false);
   const [minus, setMinus] = useState(false);
 
@@ -44,13 +54,16 @@ export function useEntry({
       : nextEmpty(whole, exam, field, undefined);
   const measured = last && whole.some((s) => sameSite(s, last)) ? last : undefined;
   const bleedAt = measured ?? at;
+  const again = at !== undefined && exam[keyOf(at)]?.[field] !== undefined;
+  /** While a number is being corrected: where the entry stopped. */
+  const resume = again ? nextEmpty(whole, exam, field, at) : undefined;
 
   const settle = () => {
     setTens(false);
     setMinus(false);
   };
   const change = (next: Exam) => {
-    setPast([...past, { exam, at: at ?? 'end' }]);
+    onPast([...past, { exam, at: at ?? 'end', last }]);
     onExam(next);
   };
   const go = (to: SiteKey | undefined) => {
@@ -65,6 +78,7 @@ export function useEntry({
     field,
     tens,
     minus,
+    resume,
     canUndo: past.length > 0,
     setTens,
     setMinus,
@@ -89,7 +103,10 @@ export function useEntry({
       change(next);
       settle();
       setLast(at);
-      setCursor(nextEmpty(whole, next, field, at) ?? 'end');
+      // Numbers are called in threes: a second measuring stays on the tooth's side to its end.
+      const beside = again ? step(whole, at, 1) : undefined;
+      const stay = beside?.n === at.n && beside.side === at.side;
+      setCursor(stay ? beside : (nextEmpty(whole, next, field, at) ?? 'end'));
     },
     /** Takes back the number under the cursor, or else the one before it. */
     back: () => {
@@ -123,16 +140,22 @@ export function useEntry({
       settle();
       setLast(undefined);
       setCursor(first ?? nextEmpty(rest, exam, field, undefined) ?? 'end');
+      onPast([...past, { exam, at: at ?? 'end', last, skipped: n }]);
+      onSkip(n);
+    },
+    takeBack: (n: number) => {
+      onPast([...past, { exam, at: at ?? 'end', last, skipped: n }]);
       onSkip(n);
     },
     undo: () => {
       const back = past.at(-1);
       if (!back) return;
       settle();
-      setLast(undefined);
-      setPast(past.slice(0, -1));
+      onPast(past.slice(0, -1));
+      setLast(back.last);
       setCursor(back.at);
-      onExam(back.exam);
+      if (back.skipped === undefined) onExam(back.exam);
+      else onSkip(back.skipped);
     },
   };
 }

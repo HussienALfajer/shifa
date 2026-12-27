@@ -90,6 +90,16 @@ function save(chart: Chart, n: number, next: ToothRecord): Chart {
   };
 }
 
+/** A bridge that needs the tooth, or its gap; a failing abutment may still be planned out. */
+function heldBy(chart: Chart, n: number, layer: Layer, off: boolean): string | undefined {
+  const held = bridgesAt(chart, n).some(({ bridge, role }) => {
+    if (role === 'abutment') return !off && (layer === 'existing' || bridge.layer === 'planned');
+    return off && (layer === 'existing' || bridge.layer === 'planned');
+  });
+  if (!held) return undefined;
+  return off ? 'هنا دمية جسر، احذف الجسر أولًا' : 'السن دعامة لجسر، احذف الجسر أولًا';
+}
+
 /** Why a press is not possible, in the doctor's words; undefined when it is. */
 export function whyNot(
   chart: Chart,
@@ -126,7 +136,7 @@ export function whyNot(
       if (!existing && gone) return 'السن غير موجود في الفم';
       if (existing && item === 'missing' && has(t.existing, 'extracted')) return 'مسجّل مقلوعًا';
       if (existing && item === 'extracted' && has(t.existing, 'missing')) return 'مسجّل مفقودًا';
-      return inBridge.length > 0 ? 'السن جزء من جسر، احذف الجسر أولًا' : undefined;
+      return heldBy(chart, n, layer, has(t[layer], item));
   }
 }
 
@@ -268,16 +278,27 @@ export function swapMilk(chart: Chart, n: number): Chart {
   };
 }
 
-/** How many records a change took off these teeth beyond the one that was pressed. */
-export function pushedAside(from: Chart, to: Chart, teeth: readonly number[]): number {
-  const keys = (c: Chart, n: number) => entries(record(c, n)).map((e) => e.key);
-  return teeth.reduce((sum, n) => {
-    const after = keys(to, n);
-    const before = keys(from, n);
-    const lost = before.filter((k) => !after.includes(k)).length;
-    const added = after.some((k) => !before.includes(k));
-    return sum + (added || lost > 1 ? lost : 0);
-  }, 0);
+const REPLACES: readonly Entry['item'][] = ['missing', 'extracted', 'implant'];
+/** What a change did beside the press itself: took records away, or brought them back. */
+export function sideEffect(
+  from: Chart,
+  to: Chart,
+  teeth: readonly number[],
+): 'lost' | 'restored' | undefined {
+  const effects = teeth.map((n) => {
+    const [old, now] = [entries(record(from, n)), entries(record(to, n))];
+    const lost = old.filter((e) => !now.some((x) => x.key === e.key));
+    const added = now.filter((e) => !old.some((x) => x.key === e.key));
+    if (added.some((e) => REPLACES.includes(e.item))) {
+      // A planned extraction that was carried out is done, not lost.
+      return lost.some((e) => e.key !== 'planned-extracted') ? 'lost' : undefined;
+    }
+    if (lost.length > 0 && added.length > 0) {
+      return lost.every((e) => REPLACES.includes(e.item)) ? 'restored' : 'lost';
+    }
+    return lost.length > 1 ? 'lost' : undefined;
+  });
+  return effects.includes('lost') ? 'lost' : effects.find((e) => e !== undefined);
 }
 
 export interface Entry {

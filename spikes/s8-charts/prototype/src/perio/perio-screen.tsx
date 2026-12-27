@@ -6,7 +6,7 @@ import { archTeeth, type Chart, isGone, record } from '../dental/model.ts';
 import { Keypad } from './keypad.tsx';
 import { type Exam, type Field, keyOf, path, summary, worse } from './model.ts';
 import { PerioGrid } from './perio-grid.tsx';
-import { useEntry } from './use-entry.ts';
+import { type Before, useEntry } from './use-entry.ts';
 import { place } from './words.ts';
 
 type Part = 'upper' | 'lower' | 'q1' | 'q2' | 'q3' | 'q4';
@@ -30,6 +30,8 @@ export function PerioScreen({
   skipped,
   wide,
   touch,
+  past,
+  onPast,
   onExam,
   onSkip,
 }: {
@@ -42,6 +44,8 @@ export function PerioScreen({
   wide: boolean;
   /** No keyboard at hand: the keypad is open. */
   touch: boolean;
+  past: readonly Before[];
+  onPast: (next: readonly Before[]) => void;
   onExam: (next: Exam) => void;
   onSkip: (n: number) => void;
 }) {
@@ -63,8 +67,8 @@ export function PerioScreen({
   const out = (n: number) => isGone(record(chart, n)) || skipped.includes(n);
   const wayOf = (p: Part) => path(teethOf(p).filter((n) => !out(n)));
   const whole = parts.flatMap((p) => wayOf(p.value));
-  const entry = useEntry({ exam, whole, onExam, onSkip });
-  const { at, bleedAt, field, tens, minus } = entry;
+  const entry = useEntry({ exam, whole, past, onPast, onExam, onSkip });
+  const { at, bleedAt, field, tens, minus, resume } = entry;
   const [looked, setLooked] = useState<Part | undefined>(undefined);
   // The part on the screen is the cursor's, unless all is measured and one is only looked at.
   const now =
@@ -94,6 +98,7 @@ export function PerioScreen({
     if (/^\d$/.test(event.key)) entry.enter(Number(event.key));
     else if (event.key === '+') entry.setTens(!tens);
     else if (event.key === '-' && field === 'margin') entry.setMinus(!minus);
+    else if (event.key === 'Enter' && !busy && resume) entry.go(resume);
     else if (event.key === 'Backspace') entry.back();
     else if (event.key === ' ' && !busy) entry.bleed();
     else if (event.key === 'ArrowRight' && !busy) entry.move(forward);
@@ -120,6 +125,17 @@ export function PerioScreen({
       window.removeEventListener('keydown', listen);
     };
   }, []);
+
+  // The keypad does not move the focus, so the page is moved to the cursor here.
+  const seen = at && keyOf(at);
+  const shown = useRef(seen);
+  useEffect(() => {
+    if (shown.current === seen) return;
+    shown.current = seen;
+    document
+      .querySelector<HTMLElement>('[data-field][aria-current]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [seen]);
 
   if (whole.length === 0) {
     return (
@@ -214,6 +230,17 @@ export function PerioScreen({
                   {`حافة اللثة 0 في ما بقي (${String(open.length)})`}
                 </Button>
               ) : null}
+              {resume ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    entry.go(resume);
+                  }}
+                >
+                  {`العودة إلى ${place(resume)}`}
+                </Button>
+              ) : null}
               {bleedAt ? (
                 <ToggleChip
                   pressed={exam[keyOf(bleedAt)]?.bleeding === true}
@@ -251,7 +278,7 @@ export function PerioScreen({
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    onSkip(n);
+                    entry.takeBack(n);
                   }}
                 >
                   {`إعادة السن ${String(n)}`}
