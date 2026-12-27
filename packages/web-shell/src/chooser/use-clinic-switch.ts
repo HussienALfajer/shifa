@@ -163,7 +163,7 @@ export function useClinicSwitch({
     choose: (tenantId: string, branchId: string | null) => {
       void send({ tenantId, branchId });
     },
-    /** The page that asked was left: what is typed since is asked about, or kept, as from another tab. */
+    /** The page that asked was left: whoever types on the next one was not asked, as in another tab. */
     release: () => agreed.current?.(),
     retry: () => {
       if (last.current) void send(last.current);

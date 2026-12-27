@@ -52,6 +52,6 @@ Claude's, all reversible, under the owner's delegation of 2026-12-26:
 - the amount was offered to a member without `reports.finance` when the first read failed;
 - the caption named the lost branch over every branch's figures; the installments list opened in a new tab on other filters.
 
-`security-reviewer`: the page left during a switch (the same as above: words typed on the other page were lost unasked) and, in the first draft of those fixes, one clinic's amount seen on another clinic's page. Fixed: the page starts afresh for another person or clinic, and the target of a switch goes with the session; both tested.
+`security-reviewer`: the page left during a switch (the same as above) and, in the first draft of those fixes, one clinic's amount seen on another clinic's page. Fixed: the page starts afresh for another person or clinic, and the target of a switch goes with the session; both tested. Its second look (f544f76e) found the first closed; fixed after it: the amount and the report's filters follow the branch of the figures when the member loses theirs, and the device's day is compared by the server's clock.
 
 Left: [from-A-13-03](../backlog/from-A-13-03.md).

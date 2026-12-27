@@ -46,7 +46,7 @@ const cut = (api: FakeApi) => {
 async function keptDay(pulledAt: number) {
   keepDevice(KEY, { deviceId: ID(80), label: 'الاستقبال' });
   const db = await openStore(KEY);
-  await putSnapshot(db, snapshot(), pulledAt);
+  await putSnapshot(db, { ...snapshot(), now: new Date(pulledAt).toISOString() }, pulledAt);
   db.close();
 }
 const today = snapshot();

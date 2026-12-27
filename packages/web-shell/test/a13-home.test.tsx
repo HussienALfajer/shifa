@@ -276,6 +276,8 @@ describe('a part that did not come', () => {
         : json(200, home({ queue: QUEUE }));
     await open(api, 'في الغرف');
     expect(homeReads(api)).toEqual([SHAHBA.id, 'all']);
+    // Every branch's figures are not said to be the lost one's.
+    expect(homeText()).toContain('· كل الفروع ·');
   });
 });
 

@@ -57,7 +57,10 @@ export async function readDeviceDay(
         nextAt: next.length === 0 ? null : new Date(Math.min(...next)).toISOString(),
         working: local.day.hasShiftsToday || waiting + inRoom + done > 0,
       },
-      until: Math.max(stored.meta.pulledAt, ...outbox.map((row) => row.queuedAt)),
+      // By the server's clock at the last pull: it is compared with the server's own answer.
+      until:
+        Math.max(stored.meta.pulledAt, ...outbox.map((row) => row.queuedAt)) +
+        (Date.parse(stored.meta.pulledNow) - stored.meta.pulledAt),
       day: date,
       timeZone,
     };

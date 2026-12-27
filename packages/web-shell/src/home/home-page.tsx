@@ -153,7 +153,7 @@ function Home({ session }: { session: SessionView }) {
   const solo = support
     ? (branchLimit?.used ?? home?.branches.length ?? 0) <= 1
     : clinic?.solo === true;
-  const going = useGoing(session, { solo, reload: retry });
+  const going = useGoing(session, { here: solo ? null : here, reload: retry });
 
   const all = here === null && !solo;
   const branches = clinic?.branches ?? [];
@@ -323,13 +323,14 @@ function Home({ session }: { session: SessionView }) {
             )}
             {money && (
               <Received
+                key={here ?? 'all'}
                 branchId={here}
                 scope={scope}
                 offline={offline}
                 onReport={
                   opensReport(session)
                     ? () => {
-                        going.open(receivedReport(session, solo));
+                        going.open(receivedReport(session, solo ? null : here));
                       }
                     : null
                 }

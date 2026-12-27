@@ -55,14 +55,15 @@ export function pageOf(key: HomeItemKey, session: SessionView): Target {
 }
 
 /** The report behind «المقبوض اليوم». */
-export const receivedReport = (session: SessionView, solo: boolean): Target => ({
+/** `here`: the branch of the figures, null for every branch. */
+export const receivedReport = (session: SessionView, here: string | null): Target => ({
   to: '/reports/revenue',
   before: () => {
     presetFilters(ownerOf(session), {
       period: 'today',
       from: null,
       to: null,
-      branchId: solo ? null : (session.branchId ?? null),
+      branchId: here,
       memberId: null,
       currency: null,
     });
@@ -81,7 +82,7 @@ export interface Going {
 
 export function useGoing(
   session: SessionView,
-  { solo, reload }: { solo: boolean; reload: () => void },
+  { here, reload }: { here: string | null; reload: () => void },
 ): Going {
   const router = useRouter();
   const clinic = useActiveClinic(session);
@@ -106,15 +107,14 @@ export function useGoing(
   letGo.current = release;
   useEffect(
     () => () => {
-      // Another page was opened meanwhile: it is not left for the list, nor is what is typed there.
+      // Another page was opened meanwhile: it is not left for the list.
       setOnward(null);
       letGo.current?.();
     },
     [],
   );
-  const here = session.branchId ?? null;
   const open = (target: Target) => {
-    target.before?.(solo ? null : here);
+    target.before?.(here);
     void router.navigate({ to: target.to, search: target.search ?? {} } as never);
   };
   return {

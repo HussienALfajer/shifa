@@ -149,6 +149,20 @@ describe('«المقبوض اليوم»', () => {
     expect(homeText()).not.toContain(TOTAL);
   });
 
+  it('goes with the branch it was asked for', async () => {
+    const api = moneyApi(SHAHBA.id);
+    const answer = api.answers['/api/home'];
+    await show(api);
+    // The branch was archived meanwhile: the answer is of every branch left.
+    api.answers['/api/home'] = (body, url) =>
+      url.searchParams.has('branchId')
+        ? json(403, { error: { code: 'branch_not_held', message: 'x' } })
+        : (answer?.(body, url) as Response);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await until(() => homeText().includes('· كل الفروع ·'), 'every branch');
+    expect(homeText()).not.toContain(TOTAL);
+  });
+
   it('goes at the idle warning', async () => {
     const api = moneyApi();
     await open(api);
