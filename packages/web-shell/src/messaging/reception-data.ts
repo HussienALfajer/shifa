@@ -3,6 +3,7 @@
 // filter only; names, phones and texts live in the answers and in component state.
 import type { Schemas } from '@shifa/api-client-ts';
 import { type QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { BACKGROUND } from '../background.ts';
 import { useShell } from '../providers.tsx';
 import type { SessionView } from '../session.ts';
 import { messagingKey, QUIET, useStillThisClinic } from './data.ts';
@@ -79,7 +80,7 @@ export function useTaskCount(tenantId: string, branchId: string | null, enabled:
     queryKey: taskCountKey(tenantId, branchId ?? ''),
     queryFn: async () => {
       const { data } = await shell.api.GET('/messaging/tasks/count', {
-        params: { query: { branchId: branchId ?? '' } },
+        params: { query: { branchId: branchId ?? '' }, header: BACKGROUND },
       });
       if (!data) throw new Error('GET /messaging/tasks/count failed');
       return data;
@@ -130,7 +131,9 @@ export function useNoticeCount(tenantId: string, userId: string, enabled: boolea
   return useQuery({
     queryKey: [...noticesKey(tenantId, userId), 'count'],
     queryFn: async () => {
-      const { data } = await shell.api.GET('/me/notices/count');
+      const { data } = await shell.api.GET('/me/notices/count', {
+        params: { header: BACKGROUND },
+      });
       if (!data) throw new Error('GET /me/notices/count failed');
       if (!(await stillThisClinic())) throw new Error('the answer may be of another clinic');
       return data;

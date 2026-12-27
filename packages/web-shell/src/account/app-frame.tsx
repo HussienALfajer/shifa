@@ -178,6 +178,7 @@ export function AppFrame({
   title,
   description,
   actions,
+  banner,
   children,
 }: {
   current: Place;
@@ -185,6 +186,8 @@ export function AppFrame({
   description: string;
   /** Beside the title, at the end of the line («مريض جديد», A-03-09). */
   actions?: ReactNode;
+  /** Above the bar, after the announcements: what is true of the whole page («غير متصل», A-13-03). */
+  banner?: ReactNode;
   children: ReactNode;
 }) {
   const text = useText();
@@ -249,6 +252,7 @@ export function AppFrame({
       )}
       {owner && !support && <ExportNotices />}
       <AnnouncementBanner />
+      {banner}
       <header
         className={cn(
           'relative flex h-(--shifa-size-row) shrink-0 items-center border-b border-border-default bg-bg-surface',

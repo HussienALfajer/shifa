@@ -1,13 +1,11 @@
 // The shell's pages. Sign-in, the setup link and MFA are the approved screens of A-01-07
-// (`auth/`); home, about and admin web are still the placeholders of A-01-06, which name the
-// page, who is signed in and the session's state so the journeys can check the shell, until
-// A-01-07's next checkpoint and A-01-08 replace them with the approved drawings.
+// (`auth/`), home is A-13-03's (`home/`); about and admin web are still the placeholders of A-01-06,
+// which name the page, who is signed in and the session's state so the journeys can check the shell.
 import type { CommonKey } from '@shifa/i18n';
 import { Button, Card, CardBody, SegmentedControl } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { AccountPage } from './account/account-page.tsx';
-import { AppFrame } from './account/app-frame.tsx';
 import { SettingsPage } from './account/settings-page.tsx';
 import { AnnouncementsPage } from './admin/announcements/announcements-page.tsx';
 import { ClinicPage } from './admin/clinic-page.tsx';
@@ -23,7 +21,6 @@ import { VerificationReviewPage } from './admin/verification/review-page.tsx';
 import { VoicePacksPage } from './admin/voice-packs/packs-page.tsx';
 import { CalendarPage } from './appointments/calendar/calendar-page.tsx';
 import { NeedsMovingPage } from './appointments/needs-moving/needs-moving-page.tsx';
-import { CodesLeftNotice } from './auth/codes-left-notice.tsx';
 import { ForgotPasswordPage } from './auth/forgot-password.tsx';
 import { MfaPage } from './auth/mfa.tsx';
 import { SetupLinkPage } from './auth/setup-link.tsx';
@@ -35,7 +32,6 @@ import { BillingRatesPage } from './billing/rates/rates-page.tsx';
 import { BillingServicesPage } from './billing/services/services-page.tsx';
 import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
-import { BranchChangeNotice } from './branch-change/notice.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { ClinicExportPage } from './clinic-export/export-page.tsx';
@@ -54,7 +50,7 @@ import { ClinicalSetupPage } from './clinical/setup/setup-page.tsx';
 import { TemplatesPage } from './clinical/templates/templates-page.tsx';
 import { UnsignedPage } from './clinical/unsigned/unsigned-page.tsx';
 import { VisitPage } from './clinical/visit/visit-page.tsx';
-import { SessionEndsNotice } from './idle-dialog.tsx';
+import { HomePage } from './home/home-page.tsx';
 import { EventsPage } from './messaging/events-page.tsx';
 import { FollowUpsPage } from './messaging/follow-ups/follow-ups-page.tsx';
 import { PosterPage } from './messaging/poster-page.tsx';
@@ -192,27 +188,16 @@ function CurrentSession() {
   return state?.kind === 'signed-in' ? <SessionSummary session={state.session} /> : null;
 }
 
-/**
- * Clinic web's home (A-01-08 checkpoint 2): inside the frame, so the header switcher is there
- * after every switch (the router goes home). Its content is still the placeholder of A-01-06
- * until the home screen is drawn; the journeys read the session summary.
- */
-function HomePage() {
+/** Back to «حسابي», where the page is opened from (A-13-03); a support session has none. */
+function AboutBack() {
   const text = useText();
-  return (
-    <AppFrame current="home" title={text('homeTitle')} description={text('homePending')}>
-      <SessionEndsNotice />
-      <BranchChangeNotice />
-      <CodesLeftNotice />
-      <Card>
-        <CardBody>
-          <div className="flex flex-col gap-4 text-body">
-            <CurrentSession />
-            <Link to="/about">{text('aboutTitle')}</Link>
-          </div>
-        </CardBody>
-      </Card>
-    </AppFrame>
+  const { shell } = useShell();
+  const state = useSession(shell);
+  if (state?.kind !== 'signed-in' || state.session.tenantId === null) return null;
+  return state.session.support ? (
+    <Link to="/">{text('homeTitle')}</Link>
+  ) : (
+    <Link to="/account">{text('aboutBack')}</Link>
   );
 }
 
@@ -241,6 +226,7 @@ function AboutPage() {
         </p>
       </div>
       <CurrentSession />
+      <AboutBack />
     </Page>
   );
 }

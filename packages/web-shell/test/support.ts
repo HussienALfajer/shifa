@@ -1,6 +1,6 @@
 // A fake API for the shell tests: answers GET /auth/session from a mutable state and records
 // every request, typed from the contracts so a contract change breaks the fixture.
-import type { SessionView, VisitRelease } from '@shifa/contracts';
+import type { Home, SessionView, VisitRelease } from '@shifa/contracts';
 
 export interface FakeApi {
   fetch: (input: Request) => Promise<Response>;
@@ -11,6 +11,8 @@ export interface FakeApi {
   calls: string[];
   /** Path and query string of every request, in order (ids and dates only, A-04). */
   requested: string[];
+  /** The path of every request marked as the page's own, not the person's (A-13-03). */
+  background: string[];
   /** Makes every request after this one answer 401 with this code. */
   endSession(code: string, reason?: string): void;
   /**
@@ -50,6 +52,24 @@ function deviceKeyOf(session: SessionView | null): Response {
   return json(200, { tenantId, userId, key: btoa(String.fromCharCode(...bytes)) });
 }
 
+/** The home page of a member for whom nothing is shown and nothing waits. */
+export const QUIET_HOME: Home = {
+  branchId: null,
+  day: '2026-12-03',
+  timeZone: 'Asia/Damascus',
+  generatedAt: '2026-12-03T07:49:00.000Z',
+  main: 'queue',
+  second: null,
+  mine: null,
+  queue: null,
+  billing: null,
+  received: false,
+  waiting: [],
+  branches: [],
+  setup: null,
+  failed: [],
+};
+
 const error = (code: string, reason?: string) =>
   json(401, { error: { code, message: 'Unauthorized', ...(reason ? { reason } : {}) } });
 
@@ -65,6 +85,7 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
     signedOutCode: 'unauthorized',
     calls: [],
     requested: [],
+    background: [],
     answers: {},
     bodies: {},
     endSession: (code, reason) => {
@@ -78,6 +99,7 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
       api.calls.push(`${request.method} ${path}`);
       const url = new URL(request.url);
       api.requested.push(`${url.pathname}${url.search}`);
+      if (request.headers.get('x-shifa-background') === '1') api.background.push(url.pathname);
       const text = request.method === 'GET' ? '' : await request.clone().text();
       const body: unknown = text ? JSON.parse(text) : undefined;
       if (body !== undefined) (api.bodies[path] ??= []).push(body);
@@ -93,6 +115,8 @@ export function fakeApi(session: SessionView | null = null): FakeApi {
           api.session ? json(200, api.session) : error(api.signedOutCode, endedReason),
         );
       }
+      // Every change of clinic or branch ends on the home page.
+      if (path === '/api/home') return Promise.resolve(json(200, QUIET_HOME));
       // The member's own key of what the device keeps (A-07-16); a page asks once per session.
       if (path === '/api/me/device-key') return Promise.resolve(deviceKeyOf(api.session));
       // Every chart asks who follows it from the app (A-11b-06): nobody, for a member without the key.

@@ -131,11 +131,12 @@ export const CLINIC_ROUTES = {
   '/billing/sessions': {
     name: 'billing:sessionsTitle',
     opens: (s) => billingAccess(s).view && billingAccess(s).approve,
+    keeps: ['view'],
   },
   '/reports': { name: 'reporting:title', opens: reads },
   '/reports/files': { name: 'reporting:tabFiles', opens: (s) => reportsAccess(s).export },
   '/reports/$key': { name: 'reporting:title', opens: reads },
-  '/reports/statements': { name: 'statements:title', opens: readsStatements },
+  '/reports/statements': { name: 'statements:title', opens: readsStatements, keeps: ['view'] },
   '/reports/statements/$memberId/$month': { name: 'statements:title', opens: readsStatements },
   '/reports/mine': { name: 'statements:mineTitle', opens: readsOwn },
   '/reports/mine/$month': { name: 'statements:mineTitle', opens: readsOwn },

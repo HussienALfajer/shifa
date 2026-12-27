@@ -51,6 +51,18 @@ export function useStatements(tenantId: string, month: string | null) {
   });
 }
 
+/** Those that wait for an approval, of any month that ended, the oldest first (A-13-02). */
+export function useWaitingStatements(tenantId: string) {
+  const { shell } = useShell();
+  return useQuery({
+    queryKey: [...listKey(tenantId), 'waiting'],
+    queryFn: async ({ signal }): Promise<StatementHead[]> =>
+      (await answered(shell.api.GET('/commissions/statements/waiting', { signal }))).items,
+    staleTime: 0,
+    ...QUIET,
+  });
+}
+
 export function useMyStatements(tenantId: string) {
   const { shell } = useShell();
   return useQuery({

@@ -16,7 +16,8 @@ export interface WaitingListPlace extends Opens {
 
 export interface WaitingListItem extends Opens {
   key: string;
-  icon: IconName;
+  /** Left out where the rows are of one kind (the branches of a question). */
+  icon?: IconName | undefined;
   name: string;
   /** The small line: where, and since when. */
   detail?: string | undefined;
@@ -41,7 +42,7 @@ const COUNT =
 function Words({ item }: { item: WaitingListItem }) {
   return (
     <>
-      <Icon name={item.icon} />
+      {item.icon !== undefined && <Icon name={item.icon} />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-medium wrap-anywhere">{item.name}</span>
         {item.detail !== undefined && (
@@ -83,7 +84,9 @@ function Spread({ item, places }: { item: WaitingListItem; places: readonly Wait
           <li key={key}>
             <OpenRow {...opens} className="min-h-(--shifa-size-control-lg)">
               {/* Under the name of the row above, past its icon. */}
-              <span aria-hidden="true" className="w-(--shifa-size-icon-md) shrink-0" />
+              {item.icon !== undefined && (
+                <span aria-hidden="true" className="w-(--shifa-size-icon-md) shrink-0" />
+              )}
               <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
               <span className={cn(COUNT, 'text-body leading-body')}>{count}</span>
               <Icon name="caret-forward" size="sm" />

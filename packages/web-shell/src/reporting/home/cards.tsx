@@ -6,6 +6,8 @@ import type { ReportingKey } from '@shifa/i18n';
 import { Icon, type IconName } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
+import { useSignedIn } from '../../account/data.ts';
+import { billingAccess } from '../../billing/data.ts';
 import { addDays } from '../../scheduling/format.ts';
 import type { ReportsHome } from '../data.ts';
 import type { Filters } from '../filters.ts';
@@ -110,7 +112,7 @@ const ATTENTION: Partial<Record<Attention['key'], { word: ReportingKey; icon: Ic
 /**
  * The strip counts what waits now in the whole clinic, whatever the reports last showed: its report
  * opens over the same days. Unbooked follow-ups are counted from 14 days back to 3 ahead (the
- * server's home); drawers of any day, so the last month of them is shown.
+ * server's home); drawers of any day, so the last month of them is shown to who does not approve them.
  */
 function countedOver(key: Attention['key'], today: string): Partial<Filters> {
   if (key === 'overdue') return { basis: 'overdue' };
@@ -130,6 +132,8 @@ export function AttentionStrip({
   const text = useReportingText();
   const statements = useStatementsText();
   const title = useId();
+  const access = billingAccess(useSignedIn());
+  const approves = access.view && access.approve;
   const shown = items.flatMap((item) => {
     const look = ATTENTION[item.key];
     return look && item.report !== null && item.count > 0
@@ -147,7 +151,7 @@ export function AttentionStrip({
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {waiting > 0 && (
           <li className="max-md:w-full">
-            <Link to="/reports/statements" className={CHIP}>
+            <Link to="/reports/statements" search={{ view: 'waiting' }} className={CHIP}>
               <Icon name="file-text" />
               {statements('attention', { count: waiting, n: countText(waiting) })}
             </Link>
@@ -155,17 +159,29 @@ export function AttentionStrip({
         )}
         {shown.map(({ key, word, icon, count, report }) => (
           <li key={key} className="max-md:w-full">
-            <Link
-              to="/reports/$key"
-              params={{ key: report }}
-              onClick={() => {
-                change({ branchId: null, memberId: null, ...countedOver(key, today) });
-              }}
-              className={CHIP}
-            >
-              <Icon name={icon} />
-              {text(word, { count, n: countText(count) })}
-            </Link>
+            {/* Who approves them goes to the drawers that wait, of every branch (A-13-03). */}
+            {key === 'session_difference' && approves ? (
+              <Link
+                to="/billing/sessions"
+                search={{ view: 'waiting', branches: 'all' }}
+                className={CHIP}
+              >
+                <Icon name={icon} />
+                {text(word, { count, n: countText(count) })}
+              </Link>
+            ) : (
+              <Link
+                to="/reports/$key"
+                params={{ key: report }}
+                onClick={() => {
+                  change({ branchId: null, memberId: null, ...countedOver(key, today) });
+                }}
+                className={CHIP}
+              >
+                <Icon name={icon} />
+                {text(word, { count, n: countText(count) })}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

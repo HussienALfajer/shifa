@@ -5,6 +5,7 @@
 import type { Schemas } from '@shifa/api-client-ts';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { appointmentsKey } from '../appointments/data.ts';
+import { BACKGROUND } from '../background.ts';
 import { isSupport } from '../guard.ts';
 import { QUIET } from '../messaging/data.ts';
 import { holds, patientsKey } from '../patients/data.ts';
@@ -60,7 +61,7 @@ export function useRequestCount(tenantId: string, branchId: string | null, enabl
     queryKey: [...requestsKey(tenantId), 'count', branchId],
     queryFn: async () => {
       const { data } = await shell.api.GET('/booking/requests/count', {
-        params: { query: { branchId: branchId ?? '' } },
+        params: { query: { branchId: branchId ?? '' }, header: BACKGROUND },
       });
       if (!data) throw new Error('GET /booking/requests/count failed');
       return data;

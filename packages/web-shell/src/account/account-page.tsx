@@ -15,9 +15,10 @@ import {
   Skeleton,
   SkeletonGroup,
   SkeletonText,
+  WaitingList,
 } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate } from '@tanstack/react-router';
+import { Navigate, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { clockTime, dayDate } from '../auth/dates.ts';
 import { listOf, ROLE_TEXT, type Role } from '../chooser/chooser-text.ts';
@@ -176,6 +177,7 @@ function PasswordCard({ tell }: { tell: Tell }) {
 
 export function AccountPage() {
   const text = useText();
+  const navigate = useNavigate();
   const [note, setNote] = useState<Note | null>(null);
   // A support session reads the clinic, never an account: home instead (A-02-10).
   if (isSupport(useSignedIn())) return <Navigate to="/" replace />;
@@ -212,6 +214,21 @@ export function AccountPage() {
         <MyPrintCard />
         <DevicesCard tell={setNote} />
       </div>
+      <WaitingList
+        aria-label={text('aboutTitle')}
+        items={[
+          {
+            key: 'about',
+            icon: 'info',
+            name: text('aboutTitle'),
+            detail: text('aboutRowText'),
+            href: '/about',
+            onOpen: () => {
+              void navigate({ to: '/about' });
+            },
+          },
+        ]}
+      />
     </AppFrame>
   );
 }
