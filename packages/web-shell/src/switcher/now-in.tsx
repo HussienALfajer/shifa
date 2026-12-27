@@ -25,16 +25,25 @@ export function useBranchName(): (c: MyClinic, id: string | null) => string {
 }
 
 /** Shows the toast that names the clinic, and its branch when there is one to name. */
-export function useNowIn(): (to: MyClinic, branchId: string | null) => void {
+export function useNowIn(): (
+  to: MyClinic,
+  branchId: string | null,
+  /** Only the branch changed: it is what is said. */
+  sameClinic?: boolean,
+) => void {
   const text = useText();
   const toast = useToast();
   const branchName = useBranchName();
-  return (to, branchId) => {
+  return (to, branchId, sameClinic = false) => {
     const branch = exportsOnly(to) ? '' : branchName(to, branchId);
     toast.show({
       type: 'success',
-      title: text('switcherNowIn', { clinic: to.name }),
-      ...(branch === '' ? {} : { description: branch }),
+      ...(sameClinic && branch !== ''
+        ? { title: text('switcherNowIn', { clinic: branch }) }
+        : {
+            title: text('switcherNowIn', { clinic: to.name }),
+            ...(branch === '' ? {} : { description: branch }),
+          }),
     });
   };
 }
@@ -75,7 +84,7 @@ export function HeardSwitch() {
   useEffect(() => {
     if (to === undefined || session === undefined) return;
     setFrom(null);
-    nowIn(to, session.branchId ?? null);
+    nowIn(to, session.branchId ?? null, from?.split('|')[1] === session.tenantId);
   });
   return null;
 }

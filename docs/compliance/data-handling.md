@@ -29,6 +29,7 @@ Purpose: define how personal and health data is handled across development, AI-a
 - Signed clinical notes are immutable; corrections are addenda. Payments and completed procedures are voided with a reason, never deleted.
 - Staff MFA (mandatory for owners and super admins), session timeouts, device sessions list.
 - On clinic computers: note text, vitals, diagnoses and files waiting for the line are kept in the browser's own storage, encrypted, one store per clinic and member, and removed once sent or when the member deletes them; after 30 days another member's store is deleted unread, and so are one's own rows that no longer open. The key is given by the server to that member's session only and is never written on the device ([ADR-0057](../adr/0057-device-key-for-what-waits-offline.md), OD-254).
+- After an idle sign-out a browser tab keeps, unencrypted, which page was open: the route's name, the ids in it (a patient's or a visit's among them) and the ids of the member, clinic and branch, no name or text. It is gone once used, at «خروج», when another person signs in, or with the tab, and is not followed after 12 hours (A-13-04).
 - Backups: point-in-time recovery, encrypted, off-provider, restore drills quarterly ([ADR-0022](../adr/0022-deployment-portable-hosting.md)); RPO 5 min, RTO 4 h ([ADR-0029](../adr/0029-backup-targets-and-local-operations-stack.md)). How backups, restores and the weekly CI drill work: [backups and restore](../process/backup-restore.md).
 - Verification target: OWASP ASVS 5.0 level appropriate to health data [RN-04 §6].
 

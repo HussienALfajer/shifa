@@ -20,6 +20,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useBelowDesktop } from '../../auth/media.ts';
+import { useKeptOverBranch } from '../../branch-change/rebuild.tsx';
 import { useShell } from '../../providers.tsx';
 import { clockIn, longDate, shortDate, todayIn } from '../../scheduling/format.ts';
 import { useBillingContext } from '../data.ts';
@@ -67,7 +68,14 @@ function useScope(place: BillingPlace, scope: Scope) {
 
 export function BillingSessionsPage() {
   const text = useBillingText();
-  const [scope, setScope] = useState<Scope>({ branchId: null, date: null });
+  const [branchId, setBranchId] = useState<string | null>(null);
+  // The day outlives a change of branch; the branch chosen here does not (A-13-04).
+  const [date, setDate] = useKeptOverBranch<string | null>('sessions.date', null);
+  const scope: Scope = { branchId, date };
+  const setScope = (next: Scope) => {
+    setBranchId(next.branchId);
+    setDate(next.date);
+  };
   return (
     <BillingFrame
       tab="sessions"

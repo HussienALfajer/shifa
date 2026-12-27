@@ -147,7 +147,7 @@ export function VisitView({
       <div className="flex flex-col gap-5">
         {gone}
         <UnsavedText view={view} kept={kept} />
-        <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />
+        <LeaveQuestion saver={saver} view={view} online={online} kept={kept} writing={writing} />
       </div>
     );
   return (
@@ -242,7 +242,7 @@ export function VisitView({
         problem={problem}
         next={next}
       />
-      <LeaveQuestion saver={saver} view={view} online={online} kept={kept} />
+      <LeaveQuestion saver={saver} view={view} online={online} kept={kept} writing={writing} />
     </div>
   );
 }

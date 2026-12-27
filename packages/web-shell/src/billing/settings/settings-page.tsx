@@ -23,6 +23,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useBlocker } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import { billingKey } from '../data.ts';
 import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
@@ -152,6 +153,7 @@ function SettingsForm({ place, read, carried, onCarry, reload }: FormProps) {
   const readOnly = place.access.support || !online;
   const { body, parts, invalid } = changesOf(draft, read);
   const dirty = parts.length > 0 && !place.access.support;
+  useUnsaved({ unsaved: () => dirty });
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
     enableBeforeUnload: () => dirty,

@@ -5,7 +5,8 @@ What `apps/clinic-web` and `apps/admin-web` share: the client, session, routing 
 ## Session and routing
 - `src/client.ts`, `createShellClient()`, is the only way to the app's own `/api`. A 401 `unauthorized` or `session_expired` (not a failed sign-in) emits `session-ended`; other 401 codes answer the request; nothing retries; deadlines are in `src/deadline.ts` (OD-242).
 - `decideRoute()` in `src/guard.ts` is the one decision of every route's `beforeLoad`. Do not decide in a page.
-- The router drops every cached query but the session when the person, session, clinic or branch changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`).
+- The router drops every cached query but the session when the person, session or clinic changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`). When only the branch changes the page stays and is mounted afresh (`src/branch-change/`).
+- A new clinic page needs its row in `branch-change/clinic-routes.ts`: who opens it, and whether it goes with its branch. A page with a question at leaving also calls `useUnsaved()`.
 - `IdleBoundary` at the root runs the idle timer for every page, on the server's clock; pages read `useIdleView()`.
 - Nothing but the person's own activity may refresh the session in the background (`refetchOnReconnect: false`).
 - «خروج» always goes through `useSignOut()`, which tells the other tabs.

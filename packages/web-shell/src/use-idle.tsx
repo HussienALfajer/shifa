@@ -6,7 +6,7 @@
 // and goes to sign-in with `reason=idle` (`absolute` when the 12-hour limit came first), unless a
 // refresh already found the session gone: then the 401 rule names the real reason.
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import {
   createContext,
   type ReactNode,
@@ -16,6 +16,8 @@ import {
   useRef,
   useState,
 } from 'react';
+import { keepReturn } from './branch-change/return.ts';
+import { forgetReturn } from './branch-change/return-kept.ts';
 import type { ShellClient } from './client.ts';
 import { DeviceProvider } from './clinical/device/provider.tsx';
 import { UploadsProvider } from './clinical/files/uploads.tsx';
@@ -95,8 +97,10 @@ const factsOf = (tracker: IdleTracker, now: number): Facts => {
 };
 
 export function useIdle(shell: ShellClient, session: SessionView | undefined): IdleView {
+  const { app } = useShell();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
   const [facts, setFacts] = useState<Facts>({
     state: { kind: 'active' },
     cause: 'idle',
@@ -220,6 +224,9 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         );
         return;
       }
+      // The same person comes back to this page (A-13 criterion 16); the 12-hour limit keeps nothing.
+      if (app === 'clinic' && reason === 'idle') keepReturn(router, known);
+      else forgetReturn();
       void signOut(shell, queryClient, reason).finally(() =>
         navigate({
           to: '/sign-in',
@@ -234,7 +241,7 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
       channel?.removeEventListener('message', onMessage);
       channel?.close();
     };
-  }, [start, shell, queryClient, navigate]);
+  }, [start, app, shell, queryClient, navigate, router]);
 
   // Every newer answer for this session reaches the tracker: after a switch the clinic's idle
   // setting applies at once, not from the next activity (only a later limit is taken).

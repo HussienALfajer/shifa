@@ -3,8 +3,10 @@
 // tickets and screens name (the doctor and the room, or the room only, with the privacy reason),
 // «حفظ» once something changed, and «طباعة تذكرة تجريبية» (I17, for the OD-39 printer gate): a
 // sample ticket with no patient, printed at the width chosen through the board's print sheet.
+
 import { Button, Callout, Radio, RadioGroup } from '@shifa/ui';
 import { useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import type { QueueTicket } from '../data.ts';
 import { TicketView } from '../ticket-view.tsx';
 import type { QueueSettings, TicketLabel, TicketWidth } from './setup-data.ts';
@@ -73,6 +75,7 @@ export function BranchCard({
   const dirty =
     draft.ticketWidth !== settings.branch.ticketWidth ||
     draft.ticketLabel !== settings.branch.ticketLabel;
+  useUnsaved({ unsaved: () => dirty && !readOnly });
   const words = { sample: text('sampleLabel') };
   const example = (label: TicketLabel) =>
     label === 'room' ? place.roomName : `${place.doctorName} · ${place.roomName}`;

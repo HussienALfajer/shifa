@@ -256,6 +256,7 @@ export function ReportEditor({ tenantId, read }: { tenantId: string; read: Repor
             saver={saver}
             view={view}
             online={online}
+            draft
             words={{
               title: text('leaveTitle'),
               text: text('leaveText'),

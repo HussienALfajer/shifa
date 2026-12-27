@@ -35,6 +35,7 @@ import { BillingRatesPage } from './billing/rates/rates-page.tsx';
 import { BillingServicesPage } from './billing/services/services-page.tsx';
 import { BillingSessionsPage } from './billing/sessions/sessions-page.tsx';
 import { BillingSettingsPage } from './billing/settings/settings-page.tsx';
+import { BranchChangeNotice } from './branch-change/notice.tsx';
 import { BranchesPage } from './branches/branches-page.tsx';
 import { ClinicChooserPage } from './chooser/clinic-chooser.tsx';
 import { ClinicExportPage } from './clinic-export/export-page.tsx';
@@ -201,6 +202,7 @@ function HomePage() {
   return (
     <AppFrame current="home" title={text('homeTitle')} description={text('homePending')}>
       <SessionEndsNotice />
+      <BranchChangeNotice />
       <CodesLeftNotice />
       <Card>
         <CardBody>

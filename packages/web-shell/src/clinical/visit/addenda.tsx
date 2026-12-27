@@ -25,6 +25,7 @@ import {
 import { useBlocker } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { useOnline } from '../../appointments/book/use-booking.ts';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import { type AddendumReason, clinicalResult, type Visit } from '../data.ts';
 import { Nothing, Panel } from '../panel.tsx';
@@ -158,6 +159,7 @@ function AddendumDialog({
   const body = form.body.trim();
   const other = form.other.trim();
   // Every way out asks, the menu and «رجوع» of the browser too; a session that ended does not.
+  useUnsaved({ unsaved: () => body !== '' });
   const blocker = useBlocker({
     shouldBlockFn: ({ next }) => next.pathname !== '/sign-in' && body !== '',
     enableBeforeUnload: () => body !== '',

@@ -209,6 +209,14 @@ function keep(owner: FilterOwner, filters: Filters): void {
   }
 }
 
+/** Another branch is worked in: the branch and the doctor chosen before are not of it (A-13-04). */
+export function dropPlaceFilters(owner: FilterOwner): void {
+  const kept = load(owner);
+  if (kept.branchId !== null || kept.memberId !== null) {
+    keep(owner, { ...kept, branchId: null, memberId: null });
+  }
+}
+
 /** The filters and their change; an unfinished period stays on the page and is not kept. */
 export function useFilters(owner: FilterOwner) {
   const [filters, setFilters] = useState(() => load(owner));
