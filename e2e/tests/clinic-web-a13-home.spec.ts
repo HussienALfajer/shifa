@@ -173,17 +173,25 @@ test('(3) the amount of the day is asked for only at «إظهار»', async () =
 });
 
 test('(4) reception without a connection: the device’s day, and back by itself', async () => {
-  const stored = desk.waitForResponse((r) => /\/api\/offline\/(snapshot|changes)/.test(r.url()));
+  const pulled = () =>
+    desk.waitForResponse((r) => /\/api\/offline\/(snapshot|changes)/.test(r.url()));
+  const stored = pulled();
   await desk.goto(`${base()}/queue`);
   await expect(desk.getByText(world.bookings[0]?.patient.displayName ?? '').first()).toBeVisible();
   expect((await stored).status()).toBe(200);
   await desk.getByRole('link', { name: 'الرئيسية' }).click();
   await expect(home(desk)).toContainText('حُدّثت');
   await lookAtAll(desk, 'home-desk');
+  // Back at the board, which hears of the day after the home page did; then the line is cut.
+  const again = pulled();
+  await desk.getByRole('link', { name: 'الدور اليوم' }).first().click();
+  expect((await again).status()).toBe(200);
+  await expect(desk.getByText(world.bookings[0]?.patient.displayName ?? '').first()).toBeVisible();
   await desk.context().setOffline(true);
   await desk.evaluate(() => {
     window.dispatchEvent(new Event('offline'));
   });
+  await desk.getByRole('link', { name: 'الرئيسية' }).click();
   await expect(home(desk)).toContainText('من هذا الجهاز، حتى');
   await expect(desk.getByText('الدور يعمل من هذا الجهاز')).toBeVisible();
   const coming = section(desk, 'اليوم').locator('[data-slot="figure-tile"]').nth(2);
