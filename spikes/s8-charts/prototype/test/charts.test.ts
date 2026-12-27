@@ -19,7 +19,7 @@ import {
   whyNoBridge,
   whyNot,
 } from '../src/dental/model.ts';
-import { adultMouth, halfExam, lastExam } from '../src/examples.ts';
+import { adultMouth, lastExam, openExam } from '../src/examples.ts';
 import {
   attachmentLoss,
   erase,
@@ -225,6 +225,6 @@ describe('the perio exam', () => {
     const chart = adultMouth();
     expect(lastExam(chart)).toEqual(lastExam(chart));
     expect(Object.keys(lastExam(chart))).toHaveLength(168);
-    expect(Object.keys(halfExam(chart)).length).toBeLessThan(168);
+    expect(Object.keys(openExam(chart)).length).toBeLessThan(168);
   });
 });

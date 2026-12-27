@@ -7,7 +7,7 @@ import {
   toggleSurfaces,
   toggleWhole,
 } from './dental/model.ts';
-import { type Exam, keyOf, path } from './perio/model.ts';
+import { type Exam, keyOf, path, type Side } from './perio/model.ts';
 
 const steps = (chart: Chart, ...all: ((c: Chart) => Chart)[]) => all.reduce((c, f) => f(c), chart);
 
@@ -78,7 +78,27 @@ function exam(chart: Chart, extra: number, part: number): Exam {
   );
 }
 export const lastExam = (chart: Chart) => exam(chart, 0, 1);
-export const halfExam = (chart: Chart) => exam(chart, 3, 0.36);
+/** Three teeth are still to be measured; the rest has a few pockets and some recession. */
+export function openExam(chart: Chart): Exam {
+  const set = (n: number, side: Side, numbers: string, margins = '000', bleeds = ''): Exam =>
+    Object.fromEntries(
+      (['D', 'C', 'M'] as const).map((site, i) => [
+        keyOf({ n, side, site }),
+        { depth: Number(numbers[i]), margin: Number(margins[i]), bleeding: bleeds.includes(site) },
+      ]),
+    );
+  const measured = Object.entries(lastExam(chart)).filter(([k]) => !/^4[567]-/.test(k));
+  return {
+    ...Object.fromEntries(measured),
+    ...set(17, 'buccal', '746', '000', 'DM'),
+    ...set(16, 'buccal', '534', '000', 'D'),
+    ...set(26, 'buccal', '335', '000', 'M'),
+    ...set(37, 'buccal', '633', '000', 'D'),
+    ...set(37, 'lingual', '533', '000', 'D'),
+    ...Object.assign({}, ...[31, 41].map((n) => set(n, 'buccal', '323', '232', 'M'))),
+    ...Object.assign({}, ...[32, 42].map((n) => set(n, 'buccal', '222', '111'))),
+  } as Exam;
+}
 
 export const toddlerMouth = (): Chart =>
   steps(

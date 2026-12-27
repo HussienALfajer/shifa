@@ -53,7 +53,7 @@ export function useEntry({
       ? undefined
       : nextEmpty(whole, exam, field, undefined);
   const measured = last && whole.some((s) => sameSite(s, last)) ? last : undefined;
-  const bleedAt = measured ?? at;
+  const bleedAt = measured ?? (at && exam[keyOf(at)]?.depth !== undefined ? at : undefined);
   const again = at !== undefined && exam[keyOf(at)]?.[field] !== undefined;
   /** While a number is being corrected: where the entry stopped. */
   const resume = again ? nextEmpty(whole, exam, field, at) : undefined;
