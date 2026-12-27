@@ -99,7 +99,7 @@ export function Received({
       lines: [
         // One currency, the clinic's own, says nothing more than the total.
         ...(own.some((m) => m.currency !== value.money?.currency)
-          ? [own.map((m) => moneyText({ money }, m)).join(' · ')]
+          ? [own.map((m) => moneyText({ money }, m)).join(' + ')]
           : []),
         text('receivedGoes', { scope }),
       ],

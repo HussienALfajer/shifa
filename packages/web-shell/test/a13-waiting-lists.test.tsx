@@ -184,6 +184,8 @@ describe('«حول التطبيق»', () => {
     await click(one('a[href="/about"]'));
     await flush(60);
     expect(routerOf().state.location.pathname).toBe('/about');
+    // «خروج» is the menu's; here it would be taken for the way back.
+    expect(hasButton(document, 'تسجيل الخروج')).toBe(false);
     await click(one('a[href="/account"]'));
     await flush(60);
     expect(routerOf().state.location.pathname).toBe('/account');

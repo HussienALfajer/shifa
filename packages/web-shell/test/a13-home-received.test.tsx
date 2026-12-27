@@ -92,7 +92,7 @@ describe('«المقبوض اليوم»', () => {
     await click(press());
     await until(() => homeText().includes(TOTAL), 'the amount');
     expect(asked(api)).toEqual([`${REPORT}?period=today`]);
-    expect(homeText()).toContain('1,000.00 دولار · 35,000.00 ل.س');
+    expect(homeText()).toContain('1,000.00 دولار + 35,000.00 ل.س');
     expect(homeText()).toContain('من كل الفروع · يختفي وحده بعد دقيقتين');
     // Nothing keeps it: neither the query cache nor the device.
     const cached = JSON.stringify(

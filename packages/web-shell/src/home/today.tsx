@@ -45,12 +45,15 @@ function Tiles({ tiles }: { tiles: readonly Tile[] }) {
   );
 }
 
+const averageOf = (text: HomeText, minutes: number) =>
+  minutes === 0 ? text('avgWaitShort') : text('avgWait', { n: minutes });
+
 function queueTiles(text: HomeText, q: HomeQueue, zone: string, own: boolean): Tile[] {
   return [
     {
       label: text('queueWaiting'),
       value: q.waiting,
-      note: q.avgWaitMinutes === null ? undefined : text('avgWait', { n: q.avgWaitMinutes }),
+      note: q.avgWaitMinutes === null ? undefined : averageOf(text, q.avgWaitMinutes),
     },
     { label: text(own ? 'inRoom' : 'inRooms'), value: q.inRoom },
     {

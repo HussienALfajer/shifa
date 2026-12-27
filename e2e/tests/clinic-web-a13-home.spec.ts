@@ -56,7 +56,10 @@ const section = (page: Page, name: string) => home(page).getByRole('region', { n
 const toAll = async (page: Page) => {
   await page.goto(`${base()}/`);
   await page.getByTestId('clinic-switcher').click();
-  await page.getByRole('menu').getByRole('menuitemradio', { name: 'كل الفروع', exact: true }).click();
+  await page
+    .getByRole('menu')
+    .getByRole('menuitemradio', { name: 'كل الفروع', exact: true })
+    .click();
   await expect(section(page, 'الفروع')).toBeVisible();
 };
 

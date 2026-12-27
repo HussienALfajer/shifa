@@ -2,7 +2,7 @@
 // (`auth/`), home is A-13-03's (`home/`); about and admin web are still the placeholders of A-01-06,
 // which name the page, who is signed in and the session's state so the journeys can check the shell.
 import type { CommonKey } from '@shifa/i18n';
-import { Button, Card, CardBody, SegmentedControl } from '@shifa/ui';
+import { Button, Card, CardBody, cn, Icon, SegmentedControl } from '@shifa/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { AccountPage } from './account/account-page.tsx';
@@ -122,10 +122,23 @@ export const LOINC_CREDIT = {
     'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.',
 } as const;
 
-function Page({ title, children }: { title: CommonKey; children: ReactNode }) {
+const LINK =
+  'rounded-control text-text-link outline-none hover:underline focus-visible:shadow-focus focus-visible:outline-2 focus-visible:outline-border-focus';
+
+function Page({
+  title,
+  back,
+  children,
+}: {
+  title: CommonKey;
+  /** The way back, above the title. */
+  back?: ReactNode;
+  children: ReactNode;
+}) {
   const text = useText();
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+      {back}
       <h1 className="text-heading-lg">{text(title)}</h1>
       <Card>
         <CardBody>
@@ -182,10 +195,13 @@ function SessionSummary({ session }: { session: SessionView }) {
   );
 }
 
+/** Where no menu holds «خروج»: a clinic's member signs out from the menu (spec A-13 criterion 19). */
 function CurrentSession() {
   const { shell } = useShell();
   const state = useSession(shell);
-  return state?.kind === 'signed-in' ? <SessionSummary session={state.session} /> : null;
+  return state?.kind === 'signed-in' && state.session.tenantId === null ? (
+    <SessionSummary session={state.session} />
+  ) : null;
 }
 
 /** Back to «حسابي», where the page is opened from (A-13-03); a support session has none. */
@@ -194,10 +210,15 @@ function AboutBack() {
   const { shell } = useShell();
   const state = useSession(shell);
   if (state?.kind !== 'signed-in' || state.session.tenantId === null) return null;
-  return state.session.support ? (
-    <Link to="/">{text('homeTitle')}</Link>
-  ) : (
-    <Link to="/account">{text('aboutBack')}</Link>
+  const { support } = state.session;
+  return (
+    <Link
+      to={support ? '/' : '/account'}
+      className={cn(LINK, 'inline-flex items-center gap-1 self-start text-data')}
+    >
+      <Icon name="arrow-back" size="sm" />
+      {text(support ? 'homeTitle' : 'aboutBack')}
+    </Link>
   );
 }
 
@@ -205,19 +226,24 @@ function AboutPage() {
   const text = useText();
   const { version } = useShell();
   return (
-    <Page title="aboutTitle">
+    <Page title="aboutTitle" back={<AboutBack />}>
       <p>{text('appName')}</p>
       <p data-testid="app-version">{text('aboutVersion', { version })}</p>
       <p data-testid="icon-credit">
         {text('aboutIcons', ICON_CREDIT)}{' '}
-        <a href={ICON_CREDIT.licenceUrl} rel="noreferrer noopener" target="_blank">
+        <a className={LINK} href={ICON_CREDIT.licenceUrl} rel="noreferrer noopener" target="_blank">
           {text('aboutLicence')}
         </a>
       </p>
       <div data-testid="loinc-credit" className="flex flex-col gap-2">
         <p className="m-0">
           {text('aboutCodes', { name: LOINC_CREDIT.name, owner: LOINC_CREDIT.owner })}{' '}
-          <a href={LOINC_CREDIT.licenceUrl} rel="noreferrer noopener" target="_blank">
+          <a
+            className={LINK}
+            href={LOINC_CREDIT.licenceUrl}
+            rel="noreferrer noopener"
+            target="_blank"
+          >
             {text('aboutLicence')}
           </a>
         </p>
@@ -226,7 +252,6 @@ function AboutPage() {
         </p>
       </div>
       <CurrentSession />
-      <AboutBack />
     </Page>
   );
 }

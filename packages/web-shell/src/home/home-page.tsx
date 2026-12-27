@@ -1,5 +1,5 @@
 // «الرئيسية» (slice A-13-03), as the owner approved it on 2026-12-26 ("Shifa Screens · Clinic web",
-// `A13Home`; docs/design/screen-contracts/a-13-home.md; spec A-13): the day's figures, what waits for the
+// `A13Home`; docs/specs/platform/A-13-screen-contract.md; spec A-13): the day's figures, what waits for the
 // member and, in «كل الفروع», each branch. The parts are the server's answer; the main button does not
 // wait for it. Without a connection the last answer stays with its hour, or reception's device says its day.
 import { Button, Callout, cn, PageBanner, WaitingNote } from '@shifa/ui';
@@ -144,14 +144,16 @@ function Home({ session }: { session: SessionView }) {
   const shown = ownDay
     ? { mine: null, queue: ownDay.queue, billing: null, timeZone: ownDay.timeZone }
     : home;
+  const old = home !== undefined && (offline || failed);
   const parts = home?.failed ?? [];
+  // «بقية الصفحة محدّثة» is said only when it is.
+  const fresh = parts.length === 1 && !old;
   const dayFailed = ownDay ? [] : TODAY.filter((part) => parts.includes(part));
   const blocks = shown !== undefined && (shown.mine ?? shown.queue ?? shown.billing) !== null;
   const looking = offline && home === undefined && device === undefined;
 
   const received = home?.received ?? has(session, 'owner', 'accountant');
   const money = received && !loading;
-  const old = home !== undefined && (offline || failed);
   const asOf = ownDay
     ? text('fromDevice', {
         time: wallClock(new Date(ownDay.until).toISOString(), ownDay.timeZone),
@@ -252,7 +254,9 @@ function Home({ session }: { session: SessionView }) {
           </Callout>
         )}
         {home?.setup && <Setup setup={home.setup} session={session} onOpen={going.open} />}
-        {parts.includes('setup') && <PartFailed title={text('setupFailed')} rest onRetry={retry} />}
+        {parts.includes('setup') && (
+          <PartFailed title={text('setupFailed')} rest={fresh} onRetry={retry} />
+        )}
         {showsToday && (
           <Section title={text('today')} aside={asOf}>
             {(loading || looking) && <TodaySkeleton tiles={TILES[mainKindOf(session)]} />}
@@ -263,7 +267,7 @@ function Home({ session }: { session: SessionView }) {
               <PartFailed title={text('todayFailed')} rest={false} onRetry={retry} />
             )}
             {dayFailed.length > 0 && (
-              <PartFailed title={text('todayFailed')} rest={!old} onRetry={retry} />
+              <PartFailed title={text('todayFailed')} rest={fresh} onRetry={retry} />
             )}
             {shown && blocks && (
               <TodayFigures
@@ -306,11 +310,7 @@ function Home({ session }: { session: SessionView }) {
           ) : loading ? (
             <WaitingSkeleton />
           ) : home === undefined || parts.includes('waiting') ? (
-            <PartFailed
-              title={text('waitingFailed')}
-              rest={home !== undefined && !old}
-              onRetry={retry}
-            />
+            <PartFailed title={text('waitingFailed')} rest={fresh} onRetry={retry} />
           ) : (
             <Waiting
               home={home}
@@ -328,7 +328,7 @@ function Home({ session }: { session: SessionView }) {
             aside={has(session, 'owner') ? text('branchesNote') : undefined}
           >
             {parts.includes('branches') ? (
-              <PartFailed title={text('branchesFailed')} rest={!old} onRetry={retry} />
+              <PartFailed title={text('branchesFailed')} rest={fresh} onRetry={retry} />
             ) : (
               <Branches
                 lines={home.branches}

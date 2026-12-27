@@ -155,6 +155,9 @@ test('(1) the owner opens the month, prints it and approves it', async () => {
   await expect(waiting).toHaveCount(2);
   await waiting.first().click();
   await expect(owner.getByRole('heading', { name: 'كشوف الأطباء', level: 1 })).toBeVisible();
+  // The strip opens what waits for the approval (A-13-03); the month's figures are beside it.
+  await expect(owner.getByRole('main').getByRole('listitem')).toContainText(DOCTOR);
+  await owner.getByRole('radio', { name: 'حسب الشهر' }).click();
   const row = owner.getByTestId('statements').getByRole('listitem').filter({ hasText: DOCTOR });
   await expect(row).toContainText('100.00 دولار');
   await expect(row).toContainText('40.00 دولار');

@@ -130,6 +130,10 @@ describe('«الدور اليوم» in «كل الفروع»', () => {
       'فرع الشهباءفي الانتظار 4',
       'فرع اعزازفي الانتظار 2',
     ]);
+    await click(named('إلغاء'));
+    await until(() => dialog() === null, 'the question closed');
+    expect(api.bodies['/api/me/switch']).toBeUndefined();
+    await click(named('الدور اليوم'));
     await click(at('[role="dialog"] [data-slot="open-row"]', 1));
     await untilAt('/queue');
     expect(api.bodies['/api/me/switch']).toEqual([{ tenantId: ID(1), branchId: AZAZ.id }]);

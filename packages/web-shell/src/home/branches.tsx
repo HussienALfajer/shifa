@@ -1,6 +1,6 @@
 // «الفروع» and «الدور اليوم في أي فرع؟» (slice A-13-03; spec A-13 criteria 17, 18, 28; drawing `A13Home`):
 // in «كل الفروع» each branch is a line that goes to it, and the board first asks for its branch.
-import { BranchLines, Dialog, DialogContent, WaitingList } from '@shifa/ui';
+import { BranchLines, Button, Dialog, DialogContent, WaitingList } from '@shifa/ui';
 import { useText } from '../text.ts';
 import type { HomeBranch } from './data.ts';
 import { useHomeText } from './words.ts';
@@ -93,6 +93,11 @@ export function AskBranch({
             },
           }))}
         />
+        <div className="mt-4 flex justify-end">
+          <Button variant="secondary" className="max-md:w-full" onClick={onClose}>
+            {text('cancel')}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

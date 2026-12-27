@@ -210,6 +210,14 @@ describe('«كل الفروع»', () => {
   });
 });
 
+describe('the average wait', () => {
+  it('under a minute is said in words, not as «0 د»', async () => {
+    const queue = { ...QUEUE, avgWaitMinutes: 0 };
+    await open(homeApi(home({ queue }), ['receptionist'], SHAHBA.id), 'أقل من دقيقة');
+    expect(homeText()).not.toContain('الانتظار 0 د');
+  });
+});
+
 describe('a part that did not come', () => {
   it('the day: said with its own retry, while the rest is there', async () => {
     let failed = true;
@@ -229,6 +237,13 @@ describe('a part that did not come', () => {
     await until(() => tilesOf(part('اليوم')).length === 5, 'the day');
     // «إعادة المحاولة» is the person's own request.
     expect(api.background).not.toContain('/api/home');
+  });
+
+  it('two parts: neither says that the rest came', async () => {
+    const api = homeApi(home({ failed: ['queue', 'waiting'] }), ['receptionist'], SHAHBA.id);
+    await open(api, 'تعذّر تحميل أرقام اليوم');
+    expect(homeText()).toContain('تعذّر تحميل ما ينتظرك');
+    expect(homeText()).not.toContain('بقية الصفحة محدّثة.');
   });
 
   it('nothing at all: both parts say it, the main button still works', async () => {

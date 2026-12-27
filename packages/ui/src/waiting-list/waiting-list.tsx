@@ -42,7 +42,7 @@ const COUNT =
 function Words({ item }: { item: WaitingListItem }) {
   return (
     <>
-      {item.icon !== undefined && <Icon name={item.icon} />}
+      {item.icon !== undefined && <Icon name={item.icon} size="md" />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-medium wrap-anywhere">{item.name}</span>
         {item.detail !== undefined && (
@@ -142,7 +142,7 @@ export function WaitingNote({ icon, children, action, className }: WaitingNotePr
         className,
       )}
     >
-      <Icon name={icon} />
+      <Icon name={icon} size="md" />
       <span className="min-w-0 flex-1">{children}</span>
       {action}
     </div>

@@ -85,7 +85,7 @@ export function SetupSteps({
             )}
           >
             <span className="inline-flex text-status-success-fg">
-              <Icon name="check-circle" />
+              <Icon name="check-circle" size="md" />
             </span>
             <span className="min-w-0">{done}</span>
           </div>

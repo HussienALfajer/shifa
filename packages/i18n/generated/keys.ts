@@ -4985,6 +4985,7 @@ export type HomeKey =
   | 'askTitle'
   | 'askWaiting'
   | 'avgWait'
+  | 'avgWaitShort'
   | 'branches'
   | 'branchesFailed'
   | 'branchesNote'
