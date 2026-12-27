@@ -18,7 +18,7 @@ import { stories } from './stories.ts';
 import { GumStrip, TeethStrip } from './strip.tsx';
 import { onSurface, type Tool, Tools } from './tools.tsx';
 import { ToothCard } from './tooth-card.tsx';
-import { Tour } from './tour.tsx';
+import { mouthStops, Tour } from './tour.tsx';
 import { gumKey, useHeight, useKeys, useRoom, useTyped } from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
 
@@ -345,8 +345,7 @@ export function MouthScreen({
         {tour ? (
           <Tour
             key={String(gums)}
-            gums={gums}
-            compared={beforeDate !== undefined}
+            stops={mouthStops(gums, beforeDate !== undefined)}
             onStop={phone ? setSheet : undefined}
             onEnd={() => {
               setTour(false);

@@ -1,6 +1,7 @@
 /* Shifa's tokens and components, plus the charts' own drawing colours. */
 @import "@shifa/ui/styles.css";
 @import "./mouth/mouth.css";
+@import "./skeleton/skeleton.css";
 @source "./";
 
 /* Proposed for `color.clinical` (spec 0.3-S8): they become locked tokens once approved. A tooth is

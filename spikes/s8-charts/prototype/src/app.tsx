@@ -1,4 +1,13 @@
-import { DirectionProvider, RecordHeader, SegmentedControl, ThemeProvider } from '@shifa/ui';
+import {
+  DirectionProvider,
+  RecordHeader,
+  SegmentedControl,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  ThemeProvider,
+} from '@shifa/ui';
 import { useEffect, useState } from 'react';
 import { type Chart, emptyChart } from './dental/model.ts';
 import { ChartDefs } from './dental/tooth-view.tsx';
@@ -6,6 +15,9 @@ import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from './exam
 import { MouthScreen } from './mouth/mouth-screen.tsx';
 import type { Exam } from './perio/model.ts';
 import type { Before } from './perio/use-entry.ts';
+import { boneFindings } from './skeleton/example.ts';
+import type { Finding } from './skeleton/model.ts';
+import { SkeletonScreen } from './skeleton/skeleton-screen.tsx';
 
 type Start = 'example' | 'empty' | 'child' | 'toddler';
 interface Mouth {
@@ -43,6 +55,8 @@ export function App() {
   const [start, setStart] = useState<Start>('example');
   const [mouth, setMouth] = useState(() => begin('example'));
   const [examPast, setExamPast] = useState<readonly Before[]>([]);
+  const [bones, setBones] = useState<readonly (readonly Finding[])[]>(() => [boneFindings()]);
+  const [tab, setTab] = useState('mouth');
   const [size, setSize] = useState('full');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   useEffect(() => {
@@ -72,6 +86,7 @@ export function App() {
                 setStart(v as Start);
                 setMouth(begin(v as Start));
                 setExamPast([]);
+                setBones([v === 'example' ? boneFindings() : []]);
               }}
             />
             <SegmentedControl
@@ -108,34 +123,61 @@ export function App() {
                 badges={[{ label: PATIENT[start].age }]}
               />
             </div>
-            <MouthScreen
-              key={start}
-              chart={mouth.chart}
-              canUndo={mouth.past.length > 0}
-              onChart={(chart) => {
-                setMouth({ ...mouth, chart, past: [...mouth.past, mouth.chart] });
-              }}
-              onUndo={() => {
-                const chart = mouth.past.at(-1);
-                if (chart) setMouth({ ...mouth, chart, past: mouth.past.slice(0, -1) });
-              }}
-              exam={mouth.exam}
-              before={mouth.before}
-              beforeDate={start === 'example' ? '12/06/2026' : undefined}
-              skipped={mouth.skipped}
-              examPast={examPast}
-              onExamPast={setExamPast}
-              onExam={(exam) => {
-                setMouth({ ...mouth, exam });
-              }}
-              onSkip={(n) => {
-                const { skipped } = mouth;
-                setMouth({
-                  ...mouth,
-                  skipped: skipped.includes(n) ? skipped.filter((s) => s !== n) : [...skipped, n],
-                });
-              }}
-            />
+            <Tabs value={tab} onValueChange={setTab}>
+              <TabList className="around" aria-label="مخططات المريض">
+                <Tab value="mouth">الأسنان واللثة</Tab>
+                <Tab value="bones">الهيكل العظمي</Tab>
+              </TabList>
+              <TabPanel value="mouth" className="pt-4">
+                {tab === 'mouth' ? (
+                  <MouthScreen
+                    key={start}
+                    chart={mouth.chart}
+                    canUndo={mouth.past.length > 0}
+                    onChart={(chart) => {
+                      setMouth({ ...mouth, chart, past: [...mouth.past, mouth.chart] });
+                    }}
+                    onUndo={() => {
+                      const chart = mouth.past.at(-1);
+                      if (chart) setMouth({ ...mouth, chart, past: mouth.past.slice(0, -1) });
+                    }}
+                    exam={mouth.exam}
+                    before={mouth.before}
+                    beforeDate={start === 'example' ? '12/06/2026' : undefined}
+                    skipped={mouth.skipped}
+                    examPast={examPast}
+                    onExamPast={setExamPast}
+                    onExam={(exam) => {
+                      setMouth({ ...mouth, exam });
+                    }}
+                    onSkip={(n) => {
+                      const { skipped } = mouth;
+                      setMouth({
+                        ...mouth,
+                        skipped: skipped.includes(n)
+                          ? skipped.filter((s) => s !== n)
+                          : [...skipped, n],
+                      });
+                    }}
+                  />
+                ) : null}
+              </TabPanel>
+              <TabPanel value="bones" className="pt-4">
+                {tab === 'bones' ? (
+                  <SkeletonScreen
+                    key={start}
+                    findings={bones.at(-1) ?? []}
+                    canUndo={bones.length > 1}
+                    onChange={(next) => {
+                      setBones([...bones, next]);
+                    }}
+                    onUndo={() => {
+                      if (bones.length > 1) setBones(bones.slice(0, -1));
+                    }}
+                  />
+                ) : null}
+              </TabPanel>
+            </Tabs>
           </main>
         </div>
       </ThemeProvider>
