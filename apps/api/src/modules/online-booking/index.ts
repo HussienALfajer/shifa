@@ -9,3 +9,4 @@ export { MyTurns } from './my-turns.service.ts';
 export { checkInOpens, myViews } from './my-view.ts';
 export { OnlineBookingModule } from './online-booking.module.ts';
 export { RequestSweep } from './request-sweep.ts';
+export { waitingRequests } from './requests.service.ts';

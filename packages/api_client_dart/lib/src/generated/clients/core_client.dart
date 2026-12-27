@@ -226,6 +226,7 @@ import '../models/history_item.dart';
 import '../models/history_review_result.dart';
 import '../models/history_revisions.dart';
 import '../models/hold.dart';
+import '../models/home.dart';
 import '../models/identity_match.dart';
 import '../models/inbox_list.dart';
 import '../models/inbox_unread.dart';
@@ -632,6 +633,8 @@ import '../models/voice_pack_change_request.dart';
 import '../models/voice_pack_head.dart';
 import '../models/voice_pack_list.dart';
 import '../models/void_invoice_request.dart';
+import '../models/waiting_sessions.dart';
+import '../models/waiting_statements.dart';
 import '../models/web_deletion.dart';
 import '../models/web_deletion_birth_year.dart';
 import '../models/web_deletion_confirm.dart';
@@ -1048,6 +1051,12 @@ abstract class CoreClient {
     @Query('branchId') required String branchId,
   });
 
+  /// The cash sessions awaiting approval, of any day, the oldest count first
+  @GET('/billing/sessions/waiting')
+  Future<WaitingSessions> billingSessionsWaiting({
+    @Query('branchId') String? branchId,
+  });
+
   /// Approve a session’s difference above the threshold; it closes
   @POST('/billing/sessions/{id}/approve')
   Future<Session> billingSessionApprove({
@@ -1167,6 +1176,7 @@ abstract class CoreClient {
   @GET('/booking/requests/count')
   Future<OnlineRequestsCount> onlineRequestsCount({
     @Query('branchId') required String branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
   });
 
   /// Accept a booking, or a move, whose old time is free at once
@@ -1899,6 +1909,10 @@ abstract class CoreClient {
   @GET('/commissions/statements')
   Future<StatementList> statementsList({@Query('month') StatementMonth? month});
 
+  /// The doctors’ statements of ended months that wait for approval, the oldest month first
+  @GET('/commissions/statements/waiting')
+  Future<WaitingStatements> statementsWaiting();
+
   /// One doctor’s statement of a month; 404 before they joined and for a month to come
   @GET('/commissions/statements/{memberId}/{month}')
   Future<Statement> statementRead({
@@ -1976,6 +1990,13 @@ abstract class CoreClient {
   /// Readiness probe
   @GET('/health/ready')
   Future<HealthStatus> healthReady();
+
+  /// The signed-in member’s home: the day’s figures and what waits for them, as counts
+  @GET('/home')
+  Future<Home> homeRead({
+    @Query('branchId') String? branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
+  });
 
   /// Accept an invitation as the signed-in person it was sent to
   @POST('/invitations/accept')
@@ -2063,7 +2084,9 @@ abstract class CoreClient {
 
   /// How many notices the member has not read
   @GET('/me/notices/count')
-  Future<NoticeCount> meNoticesCount();
+  Future<NoticeCount> meNoticesCount({
+    @Header('x-shifa-background') String? xShifaBackground,
+  });
 
   /// Mark notices read
   @POST('/me/notices/read')
@@ -2325,6 +2348,7 @@ abstract class CoreClient {
   @GET('/messaging/tasks/count')
   Future<TaskCount> messagingTasksCount({
     @Query('branchId') required String branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
   });
 
   /// The message is not sent
@@ -4014,6 +4038,7 @@ abstract class CoreClient {
   @GET('/scheduling/needs-moving/count')
   Future<NeedsMovingCount> schedulingNeedsMovingCount({
     @Query('branchId') required String branchId,
+    @Header('x-shifa-background') String? xShifaBackground,
   });
 
   /// A branch’s rooms, chairs and devices by order

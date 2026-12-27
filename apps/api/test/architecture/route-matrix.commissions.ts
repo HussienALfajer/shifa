@@ -24,6 +24,8 @@ const files: MatrixRow = { ...viewers, owner: 503, accountant: 503 };
 
 export const COMMISSION_ROWS: Matrix = {
   'GET /commissions/statements': viewers,
+  // A-13-02: the ended months not approved
+  'GET /commissions/statements/waiting': viewers,
   'GET /commissions/statements/:memberId/:month': ofNobody,
   'POST /commissions/statements/:memberId/:month/approve': approver,
   'POST /commissions/statements/:memberId/:month/payouts/preview': ofNobody,

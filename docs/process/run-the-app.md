@@ -24,6 +24,7 @@ All of it answers on this computer only. The desktop app's preview opens clinic 
 
 ## The demo
 - **«عيادات حلب التجريبية»:** two branches, five doctors, a week of appointments, and today's queue of one doctor with every state (done, with the doctor, waiting, emergency, no-show, cancelled, not arrived). Visits, one signed; invoices in pounds, dollars and lira: paid, part-paid, by installments, and one service not yet invoiced.
+- Something waits for each role there (`seed-demo-waiting.ts`): an unsigned visit, a drawer with a difference, an overdue installment, appointments to move, a follow-up nobody booked.
 - **«عيادة إعزاز التجريبية»:** one doctor, two patients waiting (`owner-2`).
 - The patient `app:up` prints has no booking of their own yet: «مواعيدي» is empty until you book online with that phone.
 - "Today" is the day it was started: start it again tomorrow for a new day.

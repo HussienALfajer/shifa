@@ -5,6 +5,7 @@
 // x-permission. No @nestjs/swagger and no documentation route.
 import type { INestApplication } from '@nestjs/common';
 import {
+  BACKGROUND_HEADER,
   BINARY_BODY,
   type Contract,
   defineContract,
@@ -94,6 +95,14 @@ function parameters(contract: Contract, components: Record<string, Json>): Json[
   };
   add('path', contract.request?.params, pathParameters(contract.path));
   add('query', contract.request?.query);
+  if (contract.background) {
+    out.push({
+      in: 'header',
+      name: BACKGROUND_HEADER,
+      required: false,
+      schema: { type: 'string' },
+    });
+  }
   return out;
 }
 

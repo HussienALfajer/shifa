@@ -86,6 +86,35 @@ export async function branchZone(tx: Tx, branchId: string): Promise<string> {
   return branch.timeZone;
 }
 
+/** The day's appointments of those doctors that the member may see, not cancelled, by start. */
+export async function dayRows(
+  tx: Tx,
+  branchId: string,
+  memberIds: readonly string[],
+  reach: Reach,
+  day: { start: Date; end: Date },
+): Promise<AppointmentRow[]> {
+  if (memberIds.length === 0) return [];
+  const rows = await tx
+    .select()
+    .from(appointment)
+    .where(
+      and(
+        inArray(appointment.memberId, [...memberIds]),
+        inArray(appointment.branchId, [branchId]),
+        ne(appointment.status, 'cancelled'),
+        // A-11a-04: a move asked for is no visit until it is accepted.
+        notAnAskedMove,
+        gte(appointment.startsAt, day.start),
+        lt(appointment.startsAt, day.end),
+      ),
+    )
+    .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
+  if (!reach.visible) return rows;
+  const shown = await reach.visible(rows.map((r) => r.patientId));
+  return rows.filter((r) => shown.has(r.patientId));
+}
+
 /** Today in the branch for the member's reach (`onlyMember` narrows to one doctor). */
 export async function loadDay(
   tx: Tx,
@@ -109,30 +138,13 @@ export async function loadDay(
       await occurrencesOn(tx, tenantId, d.memberId, branchId, zone, today),
     );
   }
-  const day = dayBounds(today, zone);
-  const ids = doctors.map((d) => d.memberId);
-  let rows =
-    ids.length === 0
-      ? []
-      : await tx
-          .select()
-          .from(appointment)
-          .where(
-            and(
-              inArray(appointment.memberId, ids),
-              inArray(appointment.branchId, [branchId]),
-              ne(appointment.status, 'cancelled'),
-              // A-11a-04: a move asked for is no visit until it is accepted.
-              notAnAskedMove,
-              gte(appointment.startsAt, day.start),
-              lt(appointment.startsAt, day.end),
-            ),
-          )
-          .orderBy(asc(appointment.startsAt), asc(appointment.queueNumber), asc(appointment.id));
-  if (reach.visible) {
-    const shown = await reach.visible(rows.map((r) => r.patientId));
-    rows = rows.filter((r) => shown.has(r.patientId));
-  }
+  const rows = await dayRows(
+    tx,
+    branchId,
+    doctors.map((d) => d.memberId),
+    reach,
+    dayBounds(today, zone),
+  );
   const hasShifts = [...occurrences.values()].some((list) => list.length > 0);
   const queueOf = new Map<string, string>();
   const entries = await entriesByAppointment(

@@ -25,6 +25,9 @@ export interface ContractRequest {
   binary?: { readonly maxBytes: number; readonly mediaType?: 'application/json' };
 }
 
+/** Sent as `1` with a request that no person made; see `Contract.background`. */
+export const BACKGROUND_HEADER = 'x-shifa-background';
+
 /** The media type of a `binary` request body. */
 export const BINARY_BODY = 'application/octet-stream';
 
@@ -37,6 +40,13 @@ export interface Contract {
   summary?: string;
   /** A public route (`@Public()`): no 401. Every other contract declares 401 (A-01-09). */
   public?: boolean;
+  /**
+   * A page may refresh this read by itself, marked `x-shifa-background: 1` (`BACKGROUND_HEADER`): the
+   * answer is the same, and the session's last activity stays where it was (spec A-13 criterion 30).
+   * On every other route the mark is ignored. A GET behind a permission only: the API's start-up
+   * check refuses it elsewhere.
+   */
+  background?: true;
   request?: ContractRequest;
   /** The success answer is bytes of one of these media types; its schema is then `null`. */
   produces?: readonly string[];

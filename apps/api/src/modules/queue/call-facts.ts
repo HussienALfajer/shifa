@@ -210,14 +210,17 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
     card.room = room ? { ...room, name: names.get(room.id)?.name ?? '' } : null;
   }
 
+  board.summary.avgWaitMinutes = avgWaitMinutes(day);
+}
+
+/** The average time from arrival to the call of those called today; null before the first. */
+export function avgWaitMinutes(day: Pick<Day, 'rows' | 'entries'>): number | null {
   const waits = day.rows.flatMap((r) => {
     const stored = day.entries.get(r.id);
     if (!stored?.arrivedAt || !stored.calledAt) return [];
     if (r.status !== 'in_room' && r.status !== 'done') return [];
     return [Math.max(0, stored.calledAt.getTime() - stored.arrivedAt.getTime())];
   });
-  board.summary.avgWaitMinutes =
-    waits.length === 0
-      ? null
-      : Math.round(waits.reduce((a, b) => a + b, 0) / waits.length / 60_000);
+  if (waits.length === 0) return null;
+  return Math.round(waits.reduce((a, b) => a + b, 0) / waits.length / 60_000);
 }

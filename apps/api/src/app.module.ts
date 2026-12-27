@@ -16,6 +16,7 @@ import { ExportsModule } from './modules/exports/index.ts';
 import { FilesModule } from './modules/files/index.ts';
 import { type FlagDefinition, FlagsModule } from './modules/flags/index.ts';
 import { HealthModule } from './modules/health/index.ts';
+import { HomeModule } from './modules/home/index.ts';
 import {
   BetterAuthAdapter,
   DEFAULT_CLINIC_WEB_URL,
@@ -193,6 +194,7 @@ export class AppModule {
           sendNews: whatsapp?.engine,
         }),
         reports,
+        HomeModule.register({ identity }),
         ExportsModule.register({ identity, reports }),
         AnnouncementsModule.register({ platformDb, identity }),
         UsageModule.register({ platformDb, identity }),

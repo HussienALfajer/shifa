@@ -7,6 +7,8 @@
 // @RequireEntitlement / @RequireFlag gates for that clinic (403 `feature_unavailable`, A-02-03).
 // A support session (A-02-05, ADR-0050) is audited first, refused every write but its own end
 // (403 `support_read_only`) and every platform route, and gets a READ ONLY scope.
+// A page's own refresh (`x-shifa-background: 1` on a route whose contract says `background`, A-13-02)
+// is authenticated without moving the session's last activity.
 // The principal is kept for @CurrentPrincipal(); the checked `{ tenant, branch, person }` for
 // @CurrentScope() (A-01b 8).
 import {
@@ -20,6 +22,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ModuleRef, Reflector } from '@nestjs/core';
+import { BACKGROUND_HEADER } from '@shifa/contracts';
 import type { FastifyRequest } from 'fastify';
 import { ApiError } from '../platform/errors.ts';
 import {
@@ -47,6 +50,7 @@ export { ROLE_GRANTS };
 type GuardRequest = Pick<FastifyRequest, 'log'> & {
   routeOptions?: { url?: string | undefined };
   method?: string;
+  headers?: FastifyRequest['headers'];
   params?: unknown;
   id?: string;
 };
@@ -93,7 +97,9 @@ export class AccessGuard implements CanActivate {
     if (access.isPublic) return true;
     if (access.patientOnly) return this.#patientRoute(request, access, { handler, route });
 
-    let principal = await this.auth.authenticate(request as FastifyRequest);
+    let principal = await this.auth.authenticate(request as FastifyRequest, {
+      background: access.background && request.headers?.[BACKGROUND_HEADER] === '1',
+    });
     if (principal === null) {
       // info, not warn: anonymous probes are routine and must not flood the warning stream.
       request.log.info({ status: 401, handler, route }, 'access denied');

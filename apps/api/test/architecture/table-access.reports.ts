@@ -49,3 +49,9 @@ export const REPORTS_EXCEPTIONS: Readonly<Record<string, string>> = {
   patientTreatingDoctor: VISITS,
   visitFollowUp: VISITS,
 };
+
+/** The home page owns no table and reads the other modules' lists through their surfaces (A-13-02). */
+export const HOME_EXCEPTIONS: Readonly<Record<string, string>> = {
+  branch:
+    'read: the branches a member covers, their names and zones, for the page’s lines and days (A-13 criteria 9, 23)',
+};

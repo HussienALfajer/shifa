@@ -47,10 +47,11 @@ export class NeedsMovingService {
   ) {}
 
   /**
-   * The entries the member may see in the branch. A member "my patients only" limits (a doctor not
+   * The entries the member may see in the branch, nearest first (what the list and its count hold;
+   * A-13-02: the home page's too). A member "my patients only" limits (a doctor not
    * an owner, whatever other roles) sees their own, as a doctor does (security review M1).
    */
-  async #entries(tx: Tx, who: Who, branchId: string): Promise<MovingEntry[]> {
+  async entriesIn(tx: Tx, who: Who, branchId: string): Promise<MovingEntry[]> {
     const reach = bookingReach(who.permissions, who.principal, branchId);
     if (!(await bookingBranch(tx, branchId))) throw new NotFoundException();
     const charts = await chartVisibility(tx, who.scope, rolesIn(who.principal, branchId));
@@ -62,13 +63,13 @@ export class NeedsMovingService {
 
   count(who: Who, branchId: string): Promise<NeedsMovingCount> {
     return this.tenants.run(who.scope, async (tx) => ({
-      count: (await this.#entries(tx, who, branchId)).length,
+      count: (await this.entriesIn(tx, who, branchId)).length,
     }));
   }
 
   list(who: Who, query: NeedsMovingRequest): Promise<NeedsMoving> {
     return this.tenants.run(who.scope, async (tx) => {
-      const all = await this.#entries(tx, who, query.branchId);
+      const all = await this.entriesIn(tx, who, query.branchId);
       const branch = await appointmentBranch(tx, query.branchId);
       const shown = all.filter(
         (e) =>

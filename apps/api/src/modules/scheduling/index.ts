@@ -25,6 +25,7 @@ export {
   branchClosures,
   branchDoctors,
   branchHasSchedule,
+  doctorsWithHours,
 } from './calendar-facts.ts';
 export { exceptionsFor, shiftsOf } from './day-plan.ts';
 export {
@@ -49,7 +50,12 @@ export {
   type ResolvedShift,
   resolveShifts,
 } from './resolve.ts';
-export { archiveLeftSchedules, memberOfUser, scheduleBranchesOf } from './schedule-store.ts';
+export {
+  anyHours,
+  archiveLeftSchedules,
+  memberOfUser,
+  scheduleBranchesOf,
+} from './schedule-store.ts';
 export { SchedulingModule } from './scheduling.module.ts';
 export {
   activeTypeLinks,

@@ -160,8 +160,8 @@ export interface NowInput {
   day: { start: Date; end: Date };
 }
 
-/** `RatesNow` of one branch (contract row «أسعار اليوم»). */
-export async function ratesNow(tx: Tx, input: NowInput): Promise<RatesNow> {
+/** The rate each enabled currency of the branch stands on now, and the rows it was chosen from. */
+export async function chosenNow(tx: Tx, input: NowInput) {
   const { values, now } = input;
   const rows = await rowsForBranch(tx, values.base, input.branchId, input.day.start);
   const currencies = input.enabled.filter((c) => c !== values.base);
@@ -175,17 +175,24 @@ export async function ratesNow(tx: Tx, input: NowInput): Promise<RatesNow> {
       staleHours: values.staleHours,
     }),
   }));
+  return { rows, currencies, chosen };
+}
+
+type ChosenNow = Awaited<ReturnType<typeof chosenNow>>['chosen'][number];
+
+/** The branch's own rate is what is in force, or was before today. */
+export const onOwnRate = (c: ChosenNow): boolean =>
+  [c.current, c.lastRateBeforeToday].some((r) => r !== null && r.branchId !== null);
+
+/** `RatesNow` of one branch (contract row «أسعار اليوم»). */
+export async function ratesNow(tx: Tx, input: NowInput): Promise<RatesNow> {
+  const { values, now } = input;
+  const { rows, currencies, chosen } = await chosenNow(tx, input);
   const used = chosen.flatMap((c) =>
     [c.current, c.clinicRate, c.lastRateBeforeToday].filter((r) => r !== null),
   );
   // A currency whose branch rate is in force takes no later clinic rate in this branch.
-  const ownRate = new Set(
-    chosen
-      .filter((c) =>
-        [c.current, c.lastRateBeforeToday].some((r) => r !== null && r.branchId !== null),
-      )
-      .map((c) => c.currency),
-  );
+  const ownRate = new Set(chosen.filter(onOwnRate).map((c) => c.currency));
   const next = rows
     .filter(
       (r) =>

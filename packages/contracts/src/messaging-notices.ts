@@ -93,6 +93,7 @@ export const meNoticesCount = defineContract({
   method: 'GET',
   path: '/me/notices/count',
   summary: 'How many notices the member has not read',
+  background: true,
   request: {},
   responses: { 200: NoticeCount, 403: ErrorEnvelope },
 });

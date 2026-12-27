@@ -73,6 +73,15 @@ export const StatementList = z
   .meta({ id: 'StatementList' });
 export type StatementList = z.infer<typeof StatementList>;
 
+/** «بانتظار الموافقة» (A-13-02): every ended month of any doctor not approved yet. */
+export const WaitingStatements = z
+  .object({
+    /** The oldest month first, then by name. */
+    items: z.array(StatementHead),
+  })
+  .meta({ id: 'WaitingStatements' });
+export type WaitingStatements = z.infer<typeof WaitingStatements>;
+
 export const ApproveStatementRequest = z
   .strictObject({
     commandId: z.uuid(),
@@ -177,6 +186,15 @@ export const statementsList = defineContract({
   summary: 'The doctors’ statements of a month (the last ended one when none is named)',
   request: { query: StatementsQuery },
   responses: { 200: StatementList, ...reads },
+});
+
+export const statementsWaiting = defineContract({
+  operationId: 'statementsWaiting',
+  method: 'GET',
+  path: '/commissions/statements/waiting',
+  summary: 'The doctors’ statements of ended months that wait for approval, the oldest month first',
+  request: {},
+  responses: { 200: WaitingStatements, ...reads },
 });
 
 export const statementRead = defineContract({

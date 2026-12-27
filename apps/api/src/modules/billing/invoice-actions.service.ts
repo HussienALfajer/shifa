@@ -18,14 +18,13 @@ import type {
 } from '@shifa/contracts';
 import { branch, invoice, invoiceLine, type Tx, tenant } from '@shifa/db';
 import { dec } from '@shifa/money';
-import { and, asc, eq, gte, lt, ne } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { TenantDb } from '../../access/index.ts';
 import { CLOCK, type Clock } from '../../platform/clock.ts';
 import { ApiError } from '../../platform/errors.ts';
 import { bookedCharts } from '../patients/index.ts';
 import { PrintBranding } from '../print/index.ts';
-import { dayBounds, todayIn } from '../scheduling/index.ts';
-import { reachIn, readReach, visibleCharts, type Who, writeReach } from './invoice-access.ts';
+import { readReach, type Who, writeReach } from './invoice-access.ts';
 import { storedDiscount } from './invoice-checks.ts';
 import { joinDraft, openDraftOf } from './invoice-drafts.ts';
 import {
@@ -54,6 +53,7 @@ import {
 } from './invoices-writes.ts';
 import { activeBranches } from './settings-store.ts';
 import { VISIT_INVOICES_PORT, type VisitInvoicesPort } from './visit-invoices-port.ts';
+import { unpaidTodayRows } from './waiting.ts';
 
 @Injectable()
 export class BillingInvoiceActionsService {
@@ -218,28 +218,8 @@ export class BillingInvoiceActionsService {
     return this.tenants.run(who.scope, async (tx) => {
       const place = (await activeBranches(tx)).find((b) => b.id === branchId);
       if (!place) throw new NotFoundException();
-      const reach = await reachIn(tx, who, branchId);
-      if (!reach) throw new NotFoundException();
-      const { start, end } = dayBounds(todayIn(place.timeZone, this.clock), place.timeZone);
-      const rows = await tx
-        .select()
-        .from(invoice)
-        .where(
-          and(
-            eq(invoice.branchId, branchId),
-            ne(invoice.state, 'voided'),
-            ne(invoice.state, 'paid'),
-            gte(invoice.createdAt, start),
-            lt(invoice.createdAt, end),
-          ),
-        )
-        .orderBy(asc(invoice.createdAt), asc(invoice.id));
-      const seen = await visibleCharts(
-        tx,
-        reach,
-        rows.map((r) => r.patientId),
-      );
-      const mine = rows.filter((r) => seen.has(r.patientId));
+      const mine = await unpaidTodayRows(tx, who, place, this.clock);
+      if (!mine) throw new NotFoundException();
       const m = await moneyOf(tx, who.scope.tenantId, branchId, this.clock);
       const charts = await bookedCharts(
         tx,

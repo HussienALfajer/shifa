@@ -6,12 +6,13 @@
 //   what the uncounted ones hold now, the safe deposits, and late cash the offline sync wrote after
 //   a count (A-06-08), also that of an earlier session when it arrived on the date (that session is
 //   listed after the day's own); a future date is refused;
+// * `waiting` (A-13-02): the drawers that wait for a decision, of any day;
 // * `remind`: only a session past its day (409 `not_not_closed`), stored and signalled;
 // * `zReport`: the own session or one in a branch the reader approves in, once counted (409
 //   `not_closed` before), with the frozen figures, the approval and its currencies, and the rates
 //   in force.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { SessionDay, ZReport } from '@shifa/contracts';
+import type { SessionDay, WaitingSessions, ZReport } from '@shifa/contracts';
 import { branch, cashSession, tenant } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { and, asc, eq, inArray, lt, or } from 'drizzle-orm';
@@ -35,6 +36,7 @@ import { lateOutside, sessionsReached } from './sessions-late.ts';
 import { expectedIn, factsOf, money, sessionPastDay, zoneOf } from './sessions-store.ts';
 import { saveSession } from './sessions-writes.ts';
 import { billingValues, enabledByBranch } from './settings-store.ts';
+import { awaitingSessions } from './waiting.ts';
 
 interface DaySums {
   closedExpected: bigint;
@@ -53,6 +55,24 @@ export class BillingSessionDayService {
     @Inject(TenantDb) private readonly tenants: TenantDb,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  /**
+   * «بانتظار الموافقة» (A-13-02): the counted drawers that wait for a decision, of any day, the
+   * oldest count first. In the branch named (404 where the reader does not approve), else in the
+   * session's, else wherever they approve, an archived branch too.
+   */
+  waiting(who: Who, asked: string | undefined): Promise<WaitingSessions> {
+    return this.tenants.run(who.scope, async (tx) => {
+      const branchId = asked ?? who.scope.branchId;
+      const known = await tx.select({ id: branch.id }).from(branch);
+      const ids = known
+        .map((b) => b.id)
+        .filter((id) => (branchId === null || id === branchId) && approverIn(who, id));
+      if (asked !== undefined && ids.length === 0) throw new NotFoundException();
+      const rows = await awaitingSessions(tx, ids);
+      return { sessions: await viewsFor(tx, who, null, rows, this.clock) };
+    });
+  }
 
   day(who: Who, branchId: string, date: string): Promise<SessionDay> {
     return this.tenants.run(who.scope, async (tx) => {

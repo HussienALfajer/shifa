@@ -13,6 +13,6 @@ export {
   ToldByPatient,
 } from './told-by-patient.ts';
 export { unbookedFollowUps } from './unbooked-follow-ups.ts';
-export { unsignedCounts } from './unsigned.ts';
+export { lateVisits, ownWaiting, unsignedCounts } from './unsigned.ts';
 export { signalInvoiceVisit } from './visit-invoices.ts';
 export { openVisitForAppointment } from './visit-open.ts';

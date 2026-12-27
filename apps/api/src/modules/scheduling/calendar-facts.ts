@@ -30,6 +30,30 @@ export async function branchHasSchedule(tx: Tx, branchId: string): Promise<boole
   return row !== undefined;
 }
 
+/** The doctors who may have a shift in the branch on `date`: with hours or an extra shift there. */
+export async function doctorsWithHours(
+  tx: Tx,
+  branchId: string,
+  date: string,
+): Promise<Set<string>> {
+  const planned = await tx
+    .select({ memberId: schedule.memberId })
+    .from(schedule)
+    .where(and(eq(schedule.branchId, branchId), isNull(schedule.archivedAt)));
+  const extra = await tx
+    .select({ memberId: scheduleException.memberId })
+    .from(scheduleException)
+    .where(
+      and(
+        eq(scheduleException.kind, 'extra'),
+        eq(scheduleException.branchId, branchId),
+        eq(scheduleException.dateFrom, date),
+        isNull(scheduleException.removedAt),
+      ),
+    );
+  return new Set([...planned, ...extra].flatMap((r) => (r.memberId ? [r.memberId] : [])));
+}
+
 /** The branch's closures meeting `from`–`to`, not removed. */
 export async function branchClosures(
   tx: Tx,

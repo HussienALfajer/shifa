@@ -2,6 +2,7 @@
 export { AccessModule } from './access.module.ts';
 export {
   AUTH_PORT,
+  type Authenticating,
   type AuthPort,
   SessionExpiredError,
   SupportEndedError,

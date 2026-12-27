@@ -139,15 +139,19 @@ const writes = (who: ClinicalWho) =>
   who.principal.support === undefined &&
   who.permissions.rolesGrantingInClinic(who.principal, 'clinical.notes.write').length > 0;
 
-/** «دوري»'s badge (criterion 21): nulls for who writes no notes. */
-export async function unsignedCounts(
+/**
+ * What waits for the member's signature or eyes (A-13-02: the home page's too): when each of their
+ * overdue drafts was started, and when each addendum they have not seen was written, the oldest
+ * first. Null for who writes no notes.
+ */
+export async function ownWaiting(
   tx: Tx,
   who: ClinicalWho,
   now: Date,
-): Promise<{ unsignedCount: number | null; newAddendaCount: number | null }> {
-  if (!writes(who)) return { unsignedCount: null, newAddendaCount: null };
+): Promise<{ overdue: Date[]; addenda: Date[] } | null> {
+  if (!writes(who)) return null;
   const me = await memberOfUser(tx, who.scope.userId);
-  if (me === null) return { unsignedCount: 0, newAddendaCount: 0 };
+  if (me === null) return { overdue: [], addenda: [] };
   const hours = await unsignedAfterHours(tx, who.scope.tenantId);
   const old = and(eq(visit.doctorMemberId, me), lte(visit.createdAt, cutoff(now, hours)));
   const drafts = await openable(
@@ -155,7 +159,23 @@ export async function unsignedCounts(
     who,
     (await draftsWhere(tx, old)).filter((d) => !d.empty),
   );
-  return { unsignedCount: drafts.length, newAddendaCount: (await unseen(tx, who, me)).length };
+  return {
+    overdue: drafts.map((d) => d.createdAt),
+    addenda: (await unseen(tx, who, me)).map((a) => a.at).reverse(),
+  };
+}
+
+/** «دوري»'s badge (criterion 21): nulls for who writes no notes. */
+export async function unsignedCounts(
+  tx: Tx,
+  who: ClinicalWho,
+  now: Date,
+): Promise<{ unsignedCount: number | null; newAddendaCount: number | null }> {
+  const own = await ownWaiting(tx, who, now);
+  return {
+    unsignedCount: own?.overdue.length ?? null,
+    newAddendaCount: own?.addenda.length ?? null,
+  };
 }
 
 export interface OwnUnsigned {
@@ -227,11 +247,20 @@ export interface DoctorCount {
   oldestHours: number;
 }
 
+/** The clinic's drafts past its hours, of any doctor, the oldest first. */
+async function overdueDrafts(tx: Tx, now: Date, hours: number): Promise<Draft[]> {
+  return (await draftsWhere(tx, lte(visit.createdAt, cutoff(now, hours)))).filter((d) => !d.empty);
+}
+
+/** When each of them was started, the oldest first (A-13-02: what the owner's home page counts). */
+export async function lateVisits(tx: Tx, tenantId: string, now: Date): Promise<Date[]> {
+  const hours = await unsignedAfterHours(tx, tenantId);
+  return (await overdueDrafts(tx, now, hours)).map((d) => d.createdAt);
+}
+
 /** The clinic's overdue drafts by doctor, most first, those who left too (gap 13). */
 export async function overdueByDoctor(tx: Tx, now: Date, hours: number): Promise<DoctorCount[]> {
-  const drafts = (await draftsWhere(tx, lte(visit.createdAt, cutoff(now, hours)))).filter(
-    (d) => !d.empty,
-  );
+  const drafts = await overdueDrafts(tx, now, hours);
   if (drafts.length === 0) return [];
   const byDoctor = Map.groupBy(drafts, (d) => d.doctorMemberId);
   const members = await tx

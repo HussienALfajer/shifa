@@ -1968,6 +1968,34 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<WaitingSessions> billingSessionsWaiting({String? branchId}) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'branchId': branchId};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<WaitingSessions>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/billing/sessions/waiting',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late WaitingSessions _value;
+    try {
+      _value = WaitingSessions.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<Session> billingSessionApprove({
     required String id,
     required ApprovalRequest body,
@@ -2494,10 +2522,13 @@ class _CoreClient implements CoreClient {
   @override
   Future<OnlineRequestsCount> onlineRequestsCount({
     required String branchId,
+    String? xShifaBackground,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'branchId': branchId};
-    final _headers = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'x-shifa-background': xShifaBackground};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<OnlineRequestsCount>(
       Options(method: 'GET', headers: _headers, extra: _extra)
@@ -6091,6 +6122,33 @@ class _CoreClient implements CoreClient {
   }
 
   @override
+  Future<WaitingStatements> statementsWaiting() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<WaitingStatements>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/commissions/statements/waiting',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late WaitingStatements _value;
+    try {
+      _value = WaitingStatements.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<Statement> statementRead({
     required String memberId,
     required String month,
@@ -6456,6 +6514,35 @@ class _CoreClient implements CoreClient {
     late HealthStatus _value;
     try {
       _value = HealthStatus.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Home> homeRead({String? branchId, String? xShifaBackground}) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'branchId': branchId};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'x-shifa-background': xShifaBackground};
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Home>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/home',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late Home _value;
+    try {
+      _value = Home.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -6888,10 +6975,12 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<NoticeCount> meNoticesCount() async {
+  Future<NoticeCount> meNoticesCount({String? xShifaBackground}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'x-shifa-background': xShifaBackground};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<NoticeCount>(
       Options(method: 'GET', headers: _headers, extra: _extra)
@@ -8186,10 +8275,15 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<TaskCount> messagingTasksCount({required String branchId}) async {
+  Future<TaskCount> messagingTasksCount({
+    required String branchId,
+    String? xShifaBackground,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'branchId': branchId};
-    final _headers = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'x-shifa-background': xShifaBackground};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<TaskCount>(
       Options(method: 'GET', headers: _headers, extra: _extra)
@@ -16404,10 +16498,13 @@ class _CoreClient implements CoreClient {
   @override
   Future<NeedsMovingCount> schedulingNeedsMovingCount({
     required String branchId,
+    String? xShifaBackground,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'branchId': branchId};
-    final _headers = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'x-shifa-background': xShifaBackground};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<NeedsMovingCount>(
       Options(method: 'GET', headers: _headers, extra: _extra)

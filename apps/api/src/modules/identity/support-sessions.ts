@@ -66,6 +66,7 @@ export class SupportSessions {
     now: Date,
     requestId: string,
     end: EndSession,
+    background = false,
   ): Promise<Principal> {
     const grantId = row.supportGrantId;
     const { grant, admin } = await this.authDb.withUser(row.userId, async (tx) => ({
@@ -107,9 +108,11 @@ export class SupportSessions {
       await end('idle');
       throw new SessionExpiredError('idle');
     }
-    await this.authDb.withUser(row.userId, (tx) =>
-      tx.update(session).set({ lastActiveAt: now }).where(eq(session.id, row.id)),
-    );
+    if (!background) {
+      await this.authDb.withUser(row.userId, (tx) =>
+        tx.update(session).set({ lastActiveAt: now }).where(eq(session.id, row.id)),
+      );
+    }
     return parsePrincipal({
       userId: row.userId,
       sessionId: row.id,

@@ -117,10 +117,19 @@ export interface ActiveMonth {
   left: boolean;
 }
 
-/** The months of each doctor of the clinic with something collected or given back, in order. */
-export async function monthsOf(tx: Tx): Promise<Map<string, ActiveMonth[]>> {
+/**
+ * The months of each doctor of the clinic with something collected or given back, in order; `left`:
+ * only what is in no statement yet, so what was approved over the years is not read again.
+ */
+export async function monthsOf(
+  tx: Tx,
+  { left = false }: { left?: boolean } = {},
+): Promise<Map<string, ActiveMonth[]>> {
+  const which = left
+    ? sql`not exists (select 1 from ${doctorStatementLine} f where f.allocation_id = pa.id)`
+    : sql`true`;
   const { rows } = await tx.execute<Raw>(sql`
-    with a as (${allocations(sql`true`)})
+    with a as (${allocations(which)})
     select a.doctor_member_id::text as member, to_char(a.day, 'YYYY-MM') as month,
       bool_or(f.allocation_id is null) as left_out
     from a left join (select distinct allocation_id from ${doctorStatementLine}) f

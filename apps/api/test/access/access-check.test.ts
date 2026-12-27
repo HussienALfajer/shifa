@@ -6,6 +6,7 @@ import {
   OpenWhenSuspended,
   Public,
   RequirePermission,
+  SignedIn,
 } from '../../src/access/decorators.ts';
 import { Contract } from '../../src/platform/contract/index.ts';
 import { buildTestApp, offlineDb, type TestApp, testContract } from '../support.ts';
@@ -79,6 +80,35 @@ afterEach(async () => {
   current = undefined;
 });
 
+/** `background` (A-13-02) is for a member's read behind a permission alone. */
+const refreshes = (method: 'GET' | 'POST', path: string) => ({
+  ...testContract(method, path),
+  background: true as const,
+});
+@Controller('__background')
+class BackgroundController {
+  @SignedIn()
+  @Contract(refreshes('GET', '/__background/session'))
+  @Get('session')
+  session(): string {
+    return 'never';
+  }
+
+  @RequirePermission(TEST_READ)
+  @Contract(refreshes('POST', '/__background/write'))
+  @Post('write')
+  write(): string {
+    return 'never';
+  }
+
+  @RequirePermission(TEST_READ)
+  @Contract(refreshes('GET', '/__background/read'))
+  @Get('read')
+  read(): string {
+    return 'ok';
+  }
+}
+
 describe('access check at start', () => {
   it('refuses to start and names every unannotated handler', async () => {
     const start = buildTestApp({ db: offlineDb(), controllers: [UnannotatedController] });
@@ -100,6 +130,17 @@ describe('access check at start', () => {
     });
     await expect(start).rejects.toThrow(/OpenWhenSuspendedController\.otherKey/);
     await expect(start).rejects.toThrow(/OpenWhenSuspendedController\.forSupport/);
+  });
+
+  it('refuses to start when anything but a permitted read may be asked for in the background', async () => {
+    const start = buildTestApp({
+      db: offlineDb(),
+      controllers: [BackgroundController],
+      permissions: TEST_PERMISSIONS,
+    });
+    await expect(start).rejects.toThrow(/BackgroundController\.session/);
+    await expect(start).rejects.toThrow(/BackgroundController\.write/);
+    await expect(start).rejects.not.toThrow(/BackgroundController\.read/);
   });
 
   it('starts when every handler is annotated', async () => {

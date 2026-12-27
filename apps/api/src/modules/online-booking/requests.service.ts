@@ -12,7 +12,7 @@ import type {
   OnlineRequestsCount,
 } from '@shifa/contracts';
 import { appointment, onlineChart, type Tx } from '@shifa/db';
-import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, min, sql } from 'drizzle-orm';
 import {
   type PermissionCheck,
   type Principal,
@@ -73,6 +73,19 @@ const waitingIn = (branchId: string, now: Date) =>
     gt(appointment.decideBy, now),
   );
 
+/** How many requests wait in the branch now, and since when the oldest does. */
+export async function waitingRequests(
+  tx: Tx,
+  branchId: string,
+  now: Date,
+): Promise<{ count: number; oldest: Date | null }> {
+  const [row] = await tx
+    .select({ count: count(), oldest: min(appointment.createdAt) })
+    .from(appointment)
+    .where(waitingIn(branchId, now));
+  return { count: row?.count ?? 0, oldest: row?.oldest ?? null };
+}
+
 /** Whole years on `today` (`YYYY-MM-DD`). */
 const yearsOn = (birthDate: string, today: string): number =>
   Number(today.slice(0, 4)) -
@@ -124,8 +137,8 @@ export class OnlineRequests {
     assertDecides(member, branchId);
     const now = this.clock.now();
     return this.tenants.read(member.scope, async (tx) => {
-      const count = await tx.$count(appointment, waitingIn(branchId, now));
-      return { count, show: count > 0 || (await approvesIn(tx, branchId, now)) };
+      const waiting = (await waitingRequests(tx, branchId, now)).count;
+      return { count: waiting, show: waiting > 0 || (await approvesIn(tx, branchId, now)) };
     });
   }
 

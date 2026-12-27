@@ -29,6 +29,7 @@ export const BILLING_PATHS = [
   '/billing/services/{id}',
   '/billing/sessions',
   '/billing/sessions/mine',
+  '/billing/sessions/waiting',
   '/billing/sessions/{id}/approve',
   '/billing/sessions/{id}/count',
   '/billing/sessions/{id}/expenses',

@@ -212,6 +212,7 @@ export const messagingTasksCount = defineContract({
   method: 'GET',
   path: '/messaging/tasks/count',
   summary: 'How many messages of the branch wait for a member',
+  background: true,
   request: { query: TaskBranchQuery },
   responses: { 200: TaskCount, 403: ErrorEnvelope },
 });

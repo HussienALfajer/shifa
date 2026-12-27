@@ -26,6 +26,7 @@ export const COMMISSION_PATHS = [
   '/commissions/mine/{month}',
   '/commissions/payouts/{id}/reverse',
   '/commissions/statements',
+  '/commissions/statements/waiting',
   '/commissions/statements/{memberId}/{month}',
   '/commissions/statements/{memberId}/{month}/approve',
   '/commissions/statements/{memberId}/{month}/payouts',
