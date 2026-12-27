@@ -4,6 +4,7 @@
 // approval of a difference above the threshold, a reminder for a session left open past its day,
 // the Z report of a closed one. The branch and the day are chosen here (today at most). A support
 // session reads with no action; a member without the key is told why. Online only (criterion 27).
+// «بانتظار الموافقة» (A-13-03, `waiting-drawers.tsx`) is the other view, by `?view=waiting`.
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import {
   Button,
@@ -37,6 +38,7 @@ import { DayCards } from './day-cards.tsx';
 import { ApproveDialog, DetailsDialog } from './session-dialogs.tsx';
 import { sessionWrites, useSessionDay } from './sessions-data.ts';
 import { cashierOf, detailsOf, hoursOf, receiptsOf, resultOf } from './sessions-view.ts';
+import { SessionsViews, useWaitingScope, WaitingDrawers } from './waiting-drawers.tsx';
 
 interface Scope {
   branchId: string | null;
@@ -82,7 +84,7 @@ export function BillingSessionsPage() {
       title={text('sessionsTitle')}
       subtitle={(place) => <SessionsSubtitle place={place} scope={scope} />}
     >
-      {(place) => <SessionsBody place={place} scope={scope} onScope={setScope} />}
+      {(place) => <SessionsViewed place={place} scope={scope} onScope={setScope} />}
     </BillingFrame>
   );
 }
@@ -90,22 +92,41 @@ export function BillingSessionsPage() {
 function SessionsSubtitle({ place, scope }: { place: BillingPlace; scope: Scope }) {
   const text = useBillingText();
   const s = useScope(place, scope);
+  const waiting = useWaitingScope(place);
   if (!place.access.approve) return place.branchName;
+  if (waiting.view === 'waiting')
+    return text('waitingSub', {
+      branch: waiting.all ? text('waitingAllBranches') : place.branchName,
+    });
   const date = longDate(s.date, s.today);
   return s.date === s.today
     ? text('sessionsSubToday', { branch: s.branchName, date, time: clockIn(s.zone) })
     : text('sessionsSubPast', { branch: s.branchName, date });
 }
 
-function SessionsBody({
-  place,
-  scope,
-  onScope,
-}: {
+interface BodyProps {
   place: BillingPlace;
   scope: Scope;
   onScope: (scope: Scope) => void;
-}) {
+}
+
+function SessionsViewed(props: BodyProps) {
+  const { place } = props;
+  const waiting = useWaitingScope(place);
+  if (!place.access.approve) return <SessionsBody {...props} />;
+  return (
+    <>
+      <SessionsViews place={place} scope={waiting} />
+      {waiting.view === 'waiting' ? (
+        <WaitingDrawers place={place} scope={waiting} />
+      ) : (
+        <SessionsBody {...props} />
+      )}
+    </>
+  );
+}
+
+function SessionsBody({ place, scope, onScope }: BodyProps) {
   const text = useBillingText();
   const { shell } = useShell();
   const queryClient = useQueryClient();

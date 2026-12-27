@@ -78,6 +78,7 @@ export const PARTS: Record<string, string> = {
   Sparkline: 'VitalTile',
   SoundResult: 'SoundState',
   NoticeBell: 'NoticeItem',
+  WaitingNote: 'WaitingList',
 };
 
 /** Cards of the design system that stand for a provider export, by the provider's name. */

@@ -72,6 +72,7 @@ import {
   TimeButton,
 } from './compound-a11.tsx';
 import { FigureTile, ReportChart, ReportTable } from './compound-a12.tsx';
+import { BranchLines, HiddenFigure, SetupSteps, WaitingList } from './compound-a13.tsx';
 import { CommandPalette } from './compound-command.tsx';
 import {
   Avatar,
@@ -179,6 +180,10 @@ const COMPONENTS = {
   FigureTile,
   ReportChart,
   ReportTable,
+  WaitingList,
+  HiddenFigure,
+  SetupSteps,
+  BranchLines,
 } as const;
 type Name = keyof typeof COMPONENTS;
 type Props = Record<string, unknown>;

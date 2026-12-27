@@ -8,6 +8,7 @@ What `apps/clinic-web` and `apps/admin-web` share: the client, session, routing 
 - The router drops every cached query but the session when the person, session or clinic changes, and goes home; it keeps them through the rotation after the second factor (`isMfaRotation`). When only the branch changes the page stays and is mounted afresh (`src/branch-change/`).
 - A new clinic page needs its row in `branch-change/clinic-routes.ts`: who opens it, and whether it goes with its branch. A page with a question at leaving also calls `useUnsaved()`.
 - `IdleBoundary` at the root runs the idle timer for every page, on the server's clock; pages read `useIdleView()`.
+- What a page reads again by itself carries `BACKGROUND` (`src/background.ts`), as the home page (`src/home/`) and the menu's counts do: it must not keep a session alive. To open a page in another branch: `useGoing()` (`home/go.ts`), which sets `branch-change/onward.ts`; never switch and navigate by hand.
 - Nothing but the person's own activity may refresh the session in the background (`refetchOnReconnect: false`).
 - «خروج» always goes through `useSignOut()`, which tells the other tabs.
 

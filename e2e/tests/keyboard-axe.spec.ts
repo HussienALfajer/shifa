@@ -55,7 +55,7 @@ test('setup, enrolment, codes, sign-in and challenge by keyboard, axe clean', as
   await tabTo(page, page.getByRole('button', { name: 'متابعة إلى العيادة' }));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${base}/`);
-  await tabTo(page, page.getByRole('button', { name: 'تسجيل الخروج' }), 30);
+  await tabTo(page, page.getByRole('button', { name: 'خروج', exact: true }), 30);
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(`${base}/sign-in?reason=signed_out`);

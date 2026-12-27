@@ -28,7 +28,7 @@ async function leaveUnheard(): Promise<FakeApi> {
   api.answers['/api/auth/sign-out'] = () => Promise.reject(new TypeError('Failed to fetch'));
   const shown = await renderShell('clinic', api, '/');
   unmount = shown.unmount;
-  await click(button(shown.container, 'تسجيل الخروج'));
+  await click(button(shown.container, 'خروج'));
   for (let i = 0; i < 50 && shown.router.state.location.pathname !== '/sign-in'; i += 1)
     await flush(20);
   expect(shown.router.state.location.search).toMatchObject({ reason: 'sign_out_failed' });
@@ -143,7 +143,7 @@ describe('a sign-out the server did not hear', () => {
     const api = fakeApi(SESSION);
     const shown = await renderShell('clinic', api, '/');
     unmount = shown.unmount;
-    await click(button(shown.container, 'تسجيل الخروج'));
+    await click(button(shown.container, 'خروج'));
     await flush(100);
     api.session = SESSION;
     expect(await ask(api)).toMatchObject({ kind: 'signed-in' });

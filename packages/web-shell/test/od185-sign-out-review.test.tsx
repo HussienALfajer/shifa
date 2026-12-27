@@ -89,7 +89,7 @@ function answering(result: (id: string) => CommandResult) {
 async function open(api = fakeApi(HERE)) {
   const shown = await renderShell('clinic', api, '/');
   unmount = shown.unmount;
-  await click(button(shown.container, 'تسجيل الخروج'));
+  await click(button(shown.container, 'خروج'));
   await flush(100);
   return { shown, api };
 }

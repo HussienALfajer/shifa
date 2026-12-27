@@ -74,6 +74,7 @@ export function useClinicSwitch({
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const last = useRef<Choice | null>(null);
   const running = useRef(false);
+  const agreed = useRef<() => void>(undefined);
 
   const send = async (choice: Choice) => {
     if (running.current) return;
@@ -83,6 +84,7 @@ export function useClinicSwitch({
     setProblem(undefined);
     // Whoever is on the page was asked, or has nothing to lose: the router does not ask again.
     const over = switchingHere();
+    agreed.current = over;
     try {
       // What is being typed is saved, or kept here for this clinic, before it is left (A-07-16).
       const leaves = kept.current.tenantId !== choice.tenantId;
@@ -161,6 +163,8 @@ export function useClinicSwitch({
     choose: (tenantId: string, branchId: string | null) => {
       void send({ tenantId, branchId });
     },
+    /** The page that asked was left: whoever types on the next one was not asked, as in another tab. */
+    release: () => agreed.current?.(),
     retry: () => {
       if (last.current) void send(last.current);
     },

@@ -64,7 +64,7 @@ describe('the way to the statements', () => {
     api.answers[REPORTS_API] = () => json(200, { ...HOME, statements: { waiting: 2 } });
     await openPage(api, '/reports');
     expect(tabs()).toEqual(['التقارير', 'كشوف الأطباء', 'ملفاتي']);
-    const links = [...document.querySelectorAll('a[href="/reports/statements"]')];
+    const links = [...document.querySelectorAll('a[href^="/reports/statements"]')];
     // The strip and the card.
     expect(links).toHaveLength(2);
     for (const link of links) expect(link.textContent).toContain('كشفا طبيبين ينتظران الموافقة');

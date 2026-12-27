@@ -125,7 +125,7 @@ describe('what needs attention', () => {
       s.textContent.startsWith('يحتاج انتباهك'),
     );
     expect(strip?.querySelectorAll('a')).toHaveLength(4);
-    expect(strip?.querySelector('a[href="/reports/statements"]')?.textContent).toBe(
+    expect(strip?.querySelector('a[href="/reports/statements?view=waiting"]')?.textContent).toBe(
       'كشفا طبيبين ينتظران الموافقة',
     );
     const overdue = [...(strip?.querySelectorAll('a') ?? [])].find((a) =>

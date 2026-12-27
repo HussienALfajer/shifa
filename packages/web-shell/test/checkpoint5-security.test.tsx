@@ -27,7 +27,7 @@ function remember() {
 async function signOutFromHome(api: FakeApi): Promise<Rendered> {
   shown = await renderShell('clinic', api, '/');
   await flush(20);
-  await click(button(shown.container, 'تسجيل الخروج'));
+  await click(button(shown.container, 'خروج'));
   for (let i = 0; i < 50 && shown.router.state.location.pathname !== '/sign-in'; i += 1) {
     await flush(20);
   }

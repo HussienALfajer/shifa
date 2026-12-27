@@ -160,9 +160,12 @@ describe('what the reviews found in a report', () => {
 });
 
 describe('what needs attention opens what it counted', () => {
-  const press = async (word: string) => {
+  const press = async (word: string, without?: string) => {
     kept({ branchId: SHAHBA, memberId: DOC_A, period: 'last_month' });
     const api = reportsApi();
+    api.answers['/api/billing/sessions/waiting'] = () => json(200, { sessions: [] });
+    const session = memberAs('owner');
+    api.session = { ...session, permissions: session.permissions.filter((p) => p !== without) };
     await openPage(api, '/reports');
     await click(
       [...document.querySelectorAll('a')].find((a) => a.textContent.includes(word)) as Element,
@@ -179,8 +182,15 @@ describe('what needs attention opens what it counted', () => {
     ]);
   });
 
-  it('the drawers up to today', async () => {
+  it('the drawers that wait, of every branch, to who approves them (A-13-03)', async () => {
     const api = await press('ينتظر الموافقة');
+    expect(routerOf().state.location.pathname).toBe('/billing/sessions');
+    expect(routerOf().state.location.search).toEqual({ view: 'waiting', branches: 'all' });
+    expect(asked(api, '/reports/sessions')).toEqual([]);
+  });
+
+  it('the drawers up to today, to who only reads', async () => {
+    const api = await press('ينتظر الموافقة', 'billing.cash.approve');
     expect(asked(api, '/reports/sessions')).toEqual([
       { period: 'custom', from: '2026-11-02', to: '2026-12-02' },
     ]);

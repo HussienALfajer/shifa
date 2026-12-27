@@ -161,6 +161,7 @@ export {
   type Translate,
   useShifaForm,
 } from './form/form.tsx';
+export * from './home.ts';
 export { IconButton, type IconButtonProps } from './icon-button/icon-button.tsx';
 export {
   DIRECTIONAL_ICONS,

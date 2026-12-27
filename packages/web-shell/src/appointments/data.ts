@@ -7,6 +7,7 @@
 // or `noAnswer` when nothing came back (the booking is sent again with the same id).
 import type { Schemas } from '@shifa/api-client-ts';
 import { useQuery } from '@tanstack/react-query';
+import { BACKGROUND } from '../background.ts';
 import { useShell } from '../providers.tsx';
 
 export type AppointmentCard = Schemas['AppointmentCard'];
@@ -128,7 +129,7 @@ export function useNeedsMovingCount(tenantId: string, branchId: string | null, o
     queryKey: needsMovingCountKey(tenantId, branchId ?? ''),
     queryFn: async () => {
       const { data } = await shell.api.GET('/scheduling/needs-moving/count', {
-        params: { query: { branchId: branchId ?? '' } },
+        params: { query: { branchId: branchId ?? '' }, header: BACKGROUND },
       });
       if (!data) throw new Error('GET /scheduling/needs-moving/count failed');
       return data.count;

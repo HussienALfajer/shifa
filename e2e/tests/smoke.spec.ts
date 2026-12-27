@@ -51,7 +51,7 @@ test('(c) a session that ran out sends the next request to sign-in with the reas
   await page.goto(`${urls().clinic}/sign-in`);
   await consumeSetupLink(page, owner.token, PASSWORD);
   await page.goto(`${urls().clinic}/about`);
-  await expect(page.getByTestId('signed-in')).toBeVisible();
+  await expect(page.getByRole('link', { name: /رجوع/ })).toBeVisible();
 
   // Mid-session: the next request the open page makes answers 401 session_expired.
   await expireSession((await sessionOf(page)).sessionId);

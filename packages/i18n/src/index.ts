@@ -10,6 +10,7 @@ export type {
   CommonKey,
   DocumentsKey,
   ErrorsKey,
+  HomeKey,
   MessageKeys,
   MessagingKey,
   MyQueueKey,

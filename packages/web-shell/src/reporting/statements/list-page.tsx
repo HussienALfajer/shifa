@@ -4,7 +4,7 @@
 import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import { Callout, Card, EmptyState, FigureTile, FigureTiles, Select } from '@shifa/ui';
 import { Link, Navigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useKeptOverBranch } from '../../branch-change/rebuild.tsx';
@@ -23,6 +23,7 @@ import {
 } from '../frame.tsx';
 import { type StatementHead, type StatementList, useStatements } from './data.ts';
 import { Fact, StatementRow, Unanswered } from './parts.tsx';
+import { StatementsViews, useStatementsView, WaitingStatements } from './waiting-list.tsx';
 import { isZero, ruleText, stateLook, useStatementsText } from './words.ts';
 
 export function StatementsPage() {
@@ -30,12 +31,26 @@ export function StatementsPage() {
     <ReportsPlaceGate>
       {(place) =>
         place.access.statements ? (
-          <Statements place={place} />
+          <Viewed place={place} />
         ) : (
           <Navigate to={firstPage(place.access)} replace />
         )
       }
     </ReportsPlaceGate>
+  );
+}
+
+function Viewed({ place }: { place: ReportsPlace }) {
+  const text = useStatementsText();
+  const [view, onView] = useStatementsView();
+  const views = <StatementsViews tenantId={place.tenantId} view={view} onView={onView} />;
+  return view === 'waiting' ? (
+    <ReportsFrame tab="statements" title={text('title')} text={text('waitingSub')} place={place}>
+      {views}
+      <WaitingStatements tenantId={place.tenantId} />
+    </ReportsFrame>
+  ) : (
+    <Statements place={place} views={views} />
   );
 }
 
@@ -105,7 +120,7 @@ function Doctor({ head }: { head: StatementHead }) {
   );
 }
 
-function Statements({ place }: { place: ReportsPlace }) {
+function Statements({ place, views }: { place: ReportsPlace; views: ReactNode }) {
   const text = useStatementsText();
   const online = useOnline();
   const [month, setMonth] = useKeptOverBranch<string | null>('statements.month', null);
@@ -124,6 +139,7 @@ function Statements({ place }: { place: ReportsPlace }) {
       : 0;
   return (
     <ReportsFrame tab="statements" title={text('title')} text={text('text')} place={place}>
+      {views}
       {offered.length > 0 && (
         <Select
           className="min-w-(--shifa-width-60) self-start max-md:self-stretch"

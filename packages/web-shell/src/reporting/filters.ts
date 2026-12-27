@@ -209,6 +209,11 @@ function keep(owner: FilterOwner, filters: Filters): void {
   }
 }
 
+/** What a page outside the reports opens one with (the home page, A-13-03); the rest stays as kept. */
+export function presetFilters(owner: FilterOwner, part: Partial<Filters>): void {
+  keep(owner, { ...load(owner), ...part });
+}
+
 /** Another branch is worked in: the branch and the doctor chosen before are not of it (A-13-04). */
 export function dropPlaceFilters(owner: FilterOwner): void {
   const kept = load(owner);

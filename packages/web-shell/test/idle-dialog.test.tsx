@@ -162,7 +162,7 @@ describe('sign-out across tabs', () => {
     const other = new BroadcastChannel(CHANNEL);
     const heard: unknown[] = [];
     other.addEventListener('message', (event) => heard.push(event.data));
-    await click(button(shown.container, 'تسجيل الخروج'));
+    await click(button(shown.container, 'خروج'));
     for (let i = 0; i < 50 && heard.length === 0; i += 1) await flush(20);
     other.close();
     expect(heard).toContainEqual({ type: 'signed-out', reason: 'signed_out' });

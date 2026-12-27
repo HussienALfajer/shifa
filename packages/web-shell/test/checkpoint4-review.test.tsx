@@ -75,7 +75,7 @@ describe('A-01-07 checkpoint 4 review', () => {
     };
     // The press: pointerdown (activity → a session read, held back here), then the click.
     globalThis.dispatchEvent(new Event('pointerdown'));
-    await click(button(r.container, 'تسجيل الخروج'));
+    await click(button(r.container, 'خروج'));
     for (let i = 0; i < 50 && r.router.state.location.pathname !== '/sign-in'; i += 1) {
       await flush(20);
     }

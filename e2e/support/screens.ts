@@ -110,8 +110,8 @@ export async function answerChallenge(page: Page, ask: () => Promise<string>): P
 export const passChallenge = (page: Page, key: string): Promise<void> =>
   answerChallenge(page, () => nextCode(key));
 
-/** «تسجيل الخروج» on the home placeholder; lands on sign-in with `reason=signed_out`. */
+/** «خروج» of the menu; lands on sign-in with `reason=signed_out`. */
 export async function signOutFromHome(page: Page, base: string): Promise<void> {
-  await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+  await page.getByRole('button', { name: 'خروج', exact: true }).click();
   await expect(page).toHaveURL(`${base}/sign-in?reason=signed_out`);
 }

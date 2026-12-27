@@ -116,7 +116,7 @@ test('(1) a new clinic: the owner opens the link, sets the password, enrols and 
   ownerA.key = enrolled.key;
   ownerA.codes = enrolled.codes;
   await expect(ownerPage).toHaveURL(`${urls().clinic}/`);
-  await expect(ownerPage.getByTestId('signed-in')).toBeVisible();
+  await expect(ownerPage.getByTestId('home')).toBeVisible();
   const session = await sessionOf(ownerPage);
   expect(session).toMatchObject({ tenantId: clinicA.id, mfa: 'verified' });
 });

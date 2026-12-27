@@ -6,6 +6,7 @@ import { dropPlaceFilters } from '../reporting/filters.ts';
 import type { SessionState, SessionView } from '../session.ts';
 import { afterBranchChange } from './clinic-routes.ts';
 import { setBranchNotice } from './notice.tsx';
+import { takeOnward } from './onward.ts';
 import { rebuildPage } from './rebuild.tsx';
 import { holdsSavedDraft, holdsUnsaved, isSwitchingHere } from './unsaved.ts';
 
@@ -66,7 +67,8 @@ export function changeBranch({
   const saved = holdsSavedDraft();
   const stays = next.to === 'stay' && !typedHere;
   const why = next.to === 'home' ? next.why : null;
-  void rebuildPage(stays, () => {
+  const onward = takeOnward(session.branchId ?? null);
+  void rebuildPage(stays && onward === null, () => {
     const { userId } = session;
     queryClient.removeQueries({
       predicate: ({ queryHash, queryKey }) =>
@@ -75,6 +77,7 @@ export function changeBranch({
     dropPlaceFilters({ tenantId: session.tenantId ?? '', userId, support: false });
     const branchId = previous.session.branchId ?? null;
     setBranchNotice(why?.kind === 'left' ? { ...why, branchId, saved } : why);
+    if (onward !== null && !typedHere) return onward.go(router);
     return stays
       ? router.navigate({
           to: '.',

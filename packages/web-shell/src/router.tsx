@@ -19,6 +19,7 @@ import {
   type SignedIn,
 } from './branch-change/follow.ts';
 import { setBranchNotice } from './branch-change/notice.tsx';
+import { setOnward } from './branch-change/onward.ts';
 import { BranchOutlet } from './branch-change/rebuild.tsx';
 import {
   followReturn,
@@ -423,6 +424,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
       identity = undefined;
       before = undefined;
       setBranchNotice(null);
+      setOnward(null);
       return;
     }
     if (event.type !== 'updated') return;
@@ -452,6 +454,7 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
     }
     // Another clinic or person: what was said of the last one is not true here.
     setBranchNotice(null);
+    setOnward(null);
     queryClient.removeQueries({ predicate: (q) => q.queryHash !== SESSION_HASH });
     // Another person: the former one never signs out here, so their offline stores go now.
     if (previous?.kind === 'signed-in' && previous.session.userId !== userId) {
