@@ -14,6 +14,7 @@
       "!**/migrations/*/snapshot.json",
       "!**/generated/**",
       "!packages/tokens/fonts/fonts.css",
+      "!design/screens/**",
       "!design/directions/a/**",
       "!design/directions/b/**",
       "!design/directions/c/**",

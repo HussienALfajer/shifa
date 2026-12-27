@@ -3,9 +3,9 @@
 Multi-tenant clinic platform for Syria (Aleppo, Azaz): clinic web, super admin, waiting-room display, public booking pages, Flutter patient app. This repository is public.
 
 ## Where things are
-- Docs map `docs/README.md` · what is next `docs/roadmap.md` · a slice's plan and status `docs/slices/` · decisions `docs/adr/README.md` · questions for the owner `docs/open-decisions.md`
+- Where work stands, read first: `docs/handover.md` · docs map `docs/README.md` · what is next `docs/roadmap.md` · a slice's plan and status `docs/slices/` · decisions `docs/adr/README.md` · questions for the owner `docs/open-decisions.md`
 - Risk tiers, what waits for the owner, definition of done: `docs/process/development-workflow.md`
-- Work runs in cloud Project threads (`docs/process/cloud-sessions.md`); emulator, phones and Windows-only work run locally (`docs/process/wsl2-setup.md`).
+- Work runs in cloud Project threads (`docs/process/cloud-sessions.md`, pitfalls `docs/process/cloud-pitfalls.md`), from two Claude accounts, one at a time; emulator, phones and Windows-only work run locally (`docs/process/wsl2-setup.md`).
 
 ## Commands
 - `pnpm install`; `pnpm env:check` prints the fix when tools misbehave. Dart and Flutter only through `node scripts/dart.mjs <dart|flutter> ...`.

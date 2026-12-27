@@ -1,0 +1,60 @@
+# Handover between the two Claude accounts
+
+Status: Living · Last updated: 2026-12-28 · Owner: product owner
+Sources: the owner's messages of 2026-12-23 to 2026-12-27, [roadmap](roadmap.md), [cloud sessions](process/cloud-sessions.md)
+
+The owner works on Shifa from two Claude accounts, one at a time. Conversations, Project memory and Project files stay in the account that made them, so what the other account must know stands here. Read this page first in every new session; it holds only what the roadmap, the slice files and the open decisions do not. It is public: no personal detail, no artifact link, no patient data.
+
+## Switching
+
+**Leaving an account** (the owner says «سأنتقل إلى الحساب الآخر»):
+1. Every running thread stops at a safe point, pushes its branch and writes "Stopped at" in its slice file. Nothing stays only in a container, in Project memory or in Project files.
+2. "Now", "Open branches" and "Words of the owner" below are brought up to date, in a docs-only pull request. The account is free once it has merged.
+3. The owner gets three lines: what was pushed, what waits for him, that he can go on in the other account.
+
+**Arriving in an account** (the owner says «أكمل شفا من ملف الحالة»):
+1. Read this page and the [roadmap](roadmap.md) on `origin/main`, then the open pull requests and the branches below.
+2. Where Project memory disagrees with this page, the newer date wins; correct the older one.
+3. If a branch got a commit in the last hour, the other account may still be at work: ask before touching it.
+4. Go on from "Now". A branch left by the other account is continued by its name, never started again.
+
+One account works at a time: two would edit the same files, and take the same decision and migration numbers.
+
+## Now
+
+- Phase A was accepted by the owner on 2026-12-27, without a full trial of his own: Claude walked 34 of the 38 journeys of the walkthrough. Not walked: the full booking with a WhatsApp proof, moving and cancelling under «مواعيدي», the app's first sign-in, a booking in the app.
+- Spike S8 ([slice S8b](slices/0.3-s8b-charts-session-mode.md)): the teeth, gum and skeleton charts, the session mode and its guide are approved. The owner runs sessions with 3 dentists and 2 orthopedic surgeons (codes D1 to D3, S1 and S2, never names) and pastes each result into the conversation of the account he is in. That session saves the result, without names, in the S8c slice file the same day. After the fifth: the report of S8c.
+- Do not start phase B. It waits for the result of S8 and the owner's word. Proposed to him, not confirmed: eight specs, in this order: chart in the visit; catalogue, treatment plans and installments; perio; endodontics, surgery, prosthodontics and lab cases; implants; orthodontics; paediatric, cosmetic, consents and recall; dental reports. Phase C is specified and drawn during the first two and built after them.
+- The [release blockers](release-blockers.md) and the backlog are not to be worked on now: on 2026-12-26 the owner limited the work to what completes phase A.
+
+## Open branches
+
+| Branch | What | State |
+|---|---|---|
+| `claude/project-thread-7nsvfw` | Production database, its roles and backups | Unfinished draft, stopped at the owner's request, no PR; do not delete. Its new commands never ran to the end. What is left: `docs/slices/0.5-02-production-backups-and-database-roles.md` on that branch |
+
+## Words of the owner
+
+They stand until he changes them. The merge rules are in the [Project instructions](process/project-instructions.md).
+
+- 2026-12-23: finished work is merged at once and its branch deleted; piled-up pull requests slow everything.
+- 2026-12-24 and later: full delegation. Decide what can be undone, start what can run side by side, report it.
+- Drawings are shown to him before code, always. Show a screen with a full and simple explanation, for someone who is not a dentist (2026-12-27).
+- 2026-12-26: the shortening of the checks is done; do not propose it again.
+- A-08 was cut to eight slices at his request (OD-264): prefer fewer, larger slices when he asks for speed.
+
+## Design canvases
+
+Approved drawings live in Claude artifacts, found by title with the artifact list ("shared with me" in the account that does not own them). Their links are never committed. A copy of the approved boards is in [design/screens](../design/screens/README.md) (ADR-0070); that page says which canvases are still missing there. The Arabic summaries the owner approved specs from, and the guide of the S8 sessions, are in `archive/owner-summaries/`.
+
+| Title | Holds |
+|---|---|
+| Shifa Design System | Tokens, fonts and components, synced from code |
+| Shifa Guide | The rules, drawn |
+| Shifa Components | One sheet per component |
+| Shifa Screens · Clinic web | Clinic web, the waiting-room display and the public site; boards are named by spec (`A07…` to `A13…`) |
+| Shifa Screens · Admin web | Super admin |
+| Shifa Screens · Patient app | The Flutter app (`A11b…`) |
+
+- To read a board: list the artifact's files, then read `project/<Name>.dc.html`. To add boards: publish in patch mode, and read `project/canvas.json` again just before; keep every key and never move another board.
+- In the account that does not own a canvas, check that it can be edited before drawing on it. If it cannot, draw the new spec on a new canvas and share it back.

@@ -1,0 +1,27 @@
+/* A-11b proposals (design slice A-11b-01): the clinic's side of the patient app. Tokens only. */
+.b11Links { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.b11Links > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-3); padding-block: var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.b11Links > li:first-child { border-top: 0; padding-top: 0; }
+.b11Links .t { flex: 1 1 calc(var(--shifa-width-60)); display: flex; flex-direction: column; min-width: 0; font-size: var(--shifa-text-size-data); line-height: 1.7; }
+.b11Links .t b { font-weight: var(--shifa-font-weight-semibold); }
+.b11Links .t small { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.b11Links .a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+.b11Phone { display: flex; flex-direction: column; gap: var(--shifa-space-4); width: 100%; max-width: var(--shifa-width-90); margin-inline: auto; padding: var(--shifa-space-5) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-overlay); background: var(--shifa-color-bg-app); font-size: var(--shifa-text-size-body); line-height: 1.8; }
+.b11Phone h3 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.b11Phone p { margin: 0; }
+.b11Qr { display: inline-flex; line-height: 0; padding: var(--shifa-space-3); background: var(--shifa-color-scan-bg); border-radius: var(--shifa-shape-radius-control); }
+.b11Points { margin: 0; padding-inline-start: var(--shifa-space-5); display: flex; flex-direction: column; gap: var(--shifa-space-2); line-height: 1.8; }
+.b11Stack { display: flex; flex-direction: column; gap: var(--shifa-space-4); }
+.phone .b11Links .a { width: 100%; }
+.phone .a9Cols > * { min-width: 0; }
+/* The check-in column of the waiting-room screen: its own place, so no number shrinks */
+.tvRow { flex: 1; display: flex; min-height: 0; }
+.tvRow .tvCols { flex: 1; min-width: 0; padding-inline-end: calc(var(--tvu) * 6); }
+.tvIn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--tvu) * 3); width: calc(var(--tvu) * 92); margin: calc(var(--tvu) * 5) 0; margin-inline-end: calc(var(--tvu) * 12); padding: calc(var(--tvu) * 4); border-radius: calc(var(--tvu) * 6); border: var(--shifa-border-width-thick) solid var(--shifa-color-brand-accent); font-size: calc(var(--tvu) * 9); font-weight: var(--shifa-font-weight-medium); line-height: 1.4; text-align: center; }
+.tvIn b { font-size: calc(var(--tvu) * 16); font-weight: var(--shifa-font-weight-bold); line-height: 1.2; }
+.tvIn .k { font-size: calc(var(--tvu) * 20); letter-spacing: 0.08em; }
+.tvIn .m { color: var(--shifa-color-text-muted); }
+.tvIn .q { display: inline-flex; line-height: 0; padding: calc(var(--tvu) * 3); background: var(--shifa-color-scan-bg); border-radius: var(--shifa-shape-radius-control); }
+.tvIn .q > * { zoom: 2.1; }
+.tv.s720 .tvIn .q > * { zoom: 1.4; }
+.tvRow .tvCol .next { gap: calc(var(--tvu) * 3.5); }

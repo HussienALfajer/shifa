@@ -1,12 +1,13 @@
 # Shifa documentation
 
-Status: Living · Last updated: 2026-12-25 · Owner: product owner
+Status: Living · Last updated: 2026-12-28 · Owner: product owner
 
 Map of the documentation. Each kind of information has exactly one home; link to it instead of repeating it.
 
 | Need | Go to |
 |---|---|
 | What Shifa is and for whom | [product/vision.md](product/vision.md) |
+| Where work stands, and switching between the two Claude accounts | [handover.md](handover.md) |
 | What Release 1 contains | [product/scope-release-1.md](product/scope-release-1.md) |
 | Design principles, from the decisions taken | [product/design-principles.md](product/design-principles.md) |
 | Arabic ↔ English terms | [product/glossary.md](product/glossary.md) |
@@ -23,6 +24,8 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | Start the whole product and look at it (`pnpm app:up`, demo data, accounts, screenshots) | [process/run-the-app.md](process/run-the-app.md) |
 | Set up the development machine (WSL2, `pnpm env:check`) | [process/wsl2-setup.md](process/wsl2-setup.md) |
 | Work in a Claude Code cloud session (what runs there, PRs without `gh`) | [process/cloud-sessions.md](process/cloud-sessions.md) |
+| What costs time on the cloud machine and in the checks | [process/cloud-pitfalls.md](process/cloud-pitfalls.md) |
+| The setup script of the cloud environment | [process/cloud-setup.sh](process/cloud-setup.sh) |
 | The text pasted into the cloud Project | [process/project-instructions.md](process/project-instructions.md) |
 | Traces, logs, metrics and errors locally (`pnpm obs:*`, PLT-52 scrubbing) | [process/observability.md](process/observability.md) |
 | Backups, point-in-time restore and the restore drill (`pnpm backup:*`, PLT-51) | [process/backup-restore.md](process/backup-restore.md) |
@@ -41,6 +44,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | System shape and technology | [architecture/overview.md](architecture/overview.md) |
 | What must stay true whatever fails | [architecture/invariants.md](architecture/invariants.md) |
 | Design system | [architecture/design-system.md](architecture/design-system.md) |
+| Approved screen drawings, a copy | [design/screens](../design/screens/README.md) |
 | Logo files and usage rules | [brand/logo.md](brand/logo.md) |
 | What we protect, from whom, accepted risks | [security/threat-model.md](security/threat-model.md) |
 | Architecture decisions | [adr/README.md](adr/README.md) |
