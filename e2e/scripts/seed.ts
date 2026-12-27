@@ -162,8 +162,10 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
     // its reception answers the requests (A-11a-05, public-booking-a11.spec.ts).
     // The patients of «عيادة رحلات مواعيد التطبيق» book and follow their turn in the app (A-11b-05,
     // patient-app-a11b05.spec.ts). The next one's patient reads their papers in the app, and deletes
-    // the account on the web (A-11b-06, patient-app-a11.spec.ts). In the last one a person works in
-    // two branches, with another role in each (A-13-04, clinic-web-a13-branch.spec.ts).
+    // the account on the web (A-11b-06, patient-app-a11.spec.ts). In the one after a person works in
+    // two branches, with another role in each (A-13-04, clinic-web-a13-branch.spec.ts). The last one's
+    // owner goes from the home page of every branch to a list of one, and its reception opens home
+    // without a connection (A-13-03, clinic-web-a13-home.spec.ts).
     const types: Record<string, 'multi_doctor' | 'multi_branch'> = {
       'عيادة الرحلات السادسة': 'multi_doctor',
       'عيادة الرحلات السابعة': 'multi_branch',
@@ -195,6 +197,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات مواعيد التطبيق': 'multi_doctor',
       'عيادة رحلات تطبيق المريض': 'multi_doctor',
       'عيادة رحلات الفرعين': 'multi_branch',
+      'عيادة رحلات الرئيسية': 'multi_branch',
     };
     for (const name of [
       'عيادة الرحلات الأولى',
@@ -235,6 +238,7 @@ export async function seed(urls: SeedUrls): Promise<Seeded> {
       'عيادة رحلات مواعيد التطبيق',
       'عيادة رحلات تطبيق المريض',
       'عيادة رحلات الفرعين',
+      'عيادة رحلات الرئيسية',
     ]) {
       const phone = name === MESSAGING_CLINIC ? MESSAGING_OWNER_PHONE : generatePhone(random, 'SY');
       const { token, hash } = newLinkToken();

@@ -29,6 +29,11 @@ async function open(api: FakeApi, words: string) {
   shown = await openHome(api);
   await until(() => homeText().includes(words), words);
 }
+const at = (selector: string, i: number): Element => {
+  const found = document.querySelectorAll(selector).item(i) as Element | null;
+  if (!found) throw new Error(`no ${selector}`);
+  return found;
+};
 const path = () => shown?.router.state.location.pathname;
 const untilAt = (to: string) => until(() => path() === to, to);
 
@@ -93,7 +98,7 @@ describe('an item in «كل الفروع»', () => {
     expect(path()).toBe('/');
     expect(homeReads(api).length).toBeGreaterThan(1);
     if (answer) api.answers['/api/me/switch'] = answer;
-    await click(document.querySelectorAll('[data-slot="branch-lines"] button')[1]!);
+    await click(at('[data-slot="branch-lines"] button', 1));
     await until(() => homeReads(api).at(-1) === AZAZ.id, 'home there');
     await flush(60);
     expect(path()).toBe('/');
@@ -104,8 +109,7 @@ describe('a line of «الفروع»', () => {
   it('goes to the branch and stays on the home page', async () => {
     const api = homeApi((branch) => (branch === null ? OWNER_ALL : home({ branchId: branch })));
     await open(api, 'بنود تنتظرك');
-    const lines = document.querySelectorAll('[data-slot="branch-lines"] button');
-    await click(lines[1]!);
+    await click(at('[data-slot="branch-lines"] button', 1));
     await until(() => homeText().includes('· فرع اعزاز ·'), 'the new branch');
     expect(path()).toBe('/');
     expect(homeReads(api)).toEqual(['all', AZAZ.id]);
@@ -126,7 +130,7 @@ describe('«الدور اليوم» in «كل الفروع»', () => {
       'فرع الشهباءفي الانتظار 4',
       'فرع اعزازفي الانتظار 2',
     ]);
-    await click(rows[1]!);
+    await click(at('[role="dialog"] [data-slot="open-row"]', 1));
     await untilAt('/queue');
     expect(api.bodies['/api/me/switch']).toEqual([{ tenantId: ID(1), branchId: AZAZ.id }]);
   });
