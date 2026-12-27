@@ -1,0 +1,68 @@
+/* A-09 proposals for admin web. Tokens only. Loaded after a07-admin.css. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+.board { display: flex; align-items: flex-start; gap: var(--shifa-space-6); padding: 0; background: var(--shifa-color-bg-app); font-family: var(--font-sans); color: var(--shifa-color-text-default); }
+.win { flex: none; display: flex; flex-direction: column; min-height: 960px; background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); overflow: hidden; position: relative; }
+.win.desktop { width: 1440px; }
+.win.tablet { width: 1024px; }
+.data { font-size: var(--shifa-text-size-data); line-height: 1.6; }
+.caption { font-size: var(--shifa-text-size-caption); line-height: 1.6; color: var(--shifa-color-text-muted); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-gap-inline); }
+.line .grow { flex: 1; }
+.panel { flex: none; width: var(--shifa-width-80); display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-4); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-surface); font-size: var(--shifa-text-size-data); }
+.panel h2 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.panel .group { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.panel .groupTitle { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-weight: var(--shifa-font-weight-medium); padding-top: var(--shifa-space-2); }
+.pick { display: block; width: 100%; text-align: start; padding: var(--shifa-space-1) var(--shifa-space-2); border: 0; border-radius: var(--shifa-shape-radius-mark); background: none; color: var(--shifa-color-text-default); font: inherit; cursor: pointer; }
+.pick:hover { background: var(--shifa-color-selection-subtle); }
+.pick:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.pick.on { background: var(--shifa-color-selection-default); font-weight: var(--shifa-font-weight-semibold); }
+.panel a { color: var(--shifa-color-brand-primary); }
+.win.phone { width: 390px; min-height: 844px; }
+.win.tall { min-height: 1400px; }
+.tagN { display: inline-flex; align-items: center; justify-content: center; min-width: var(--shifa-space-6); height: var(--shifa-space-6); padding-inline: var(--shifa-space-1); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-status-info-solid); color: var(--shifa-color-status-info-on-solid); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; vertical-align: middle; }
+.tagN.gap { background: var(--shifa-color-status-warning-solid); color: var(--shifa-color-status-warning-on-solid); }
+.pickRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-3); }
+.pickBtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--shifa-space-2); min-height: 96px; border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); cursor: pointer; }
+.pickBtn:hover { background: var(--shifa-color-selection-subtle); }
+.pickBtn:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.pickBtn span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.a9Stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); }
+.a9Stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.a9Stats > div { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-3) var(--shifa-space-4); border-inline-start: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); min-width: 0; }
+.a9Stats > div:first-child { border-inline-start: 0; }
+.a9Stats b { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.a9Stats > div > span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); line-height: 1.6; }
+.phone .a9Stats, .phone .a9Stats.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone .a9Stats > div:nth-child(odd) { border-inline-start: 0; }
+.phone .a9Stats > div:nth-child(n + 3) { border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.a9Steps { display: flex; flex-direction: column; gap: var(--shifa-space-4); margin: 0; padding: 0; list-style: none; counter-reset: st; }
+.a9Steps li { counter-increment: st; display: grid; grid-template-columns: var(--shifa-space-7) minmax(0, 1fr); gap: var(--shifa-space-3); align-items: start; font-size: var(--shifa-text-size-data); line-height: 1.8; }
+.a9Steps li::before { content: counter(st); display: grid; place-items: center; width: var(--shifa-space-7); height: var(--shifa-space-7); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-surface-raised); font-weight: var(--shifa-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.a9Steps b { font-weight: var(--shifa-font-weight-semibold); }
+.a9Steps p { margin: 0; }
+.a9Points { margin: 0; padding-inline-start: var(--shifa-space-5); display: flex; flex-direction: column; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-data); line-height: 1.8; }
+.qrPane { display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-5); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); text-align: center; }
+.qrPane .a9qr { padding: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-scan-bg); line-height: 0; }
+.qrPane .a9qr.big [data-slot='qr-code'] { width: calc(var(--shifa-space-16) * 4); height: calc(var(--shifa-space-16) * 4); }
+.qrPane .a9qr.stale { opacity: 0.25; }
+.qrPane .stack { position: relative; display: grid; place-items: center; }
+.qrPane .stack > .over { position: absolute; }
+.waitLine { display: flex; align-items: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-data); }
+.a9qr { display: inline-flex; }
+.win .aMain { flex: 1; }
+.phone .aTop nav { display: none; }
+.phone .aMain { padding: var(--shifa-space-4); }
+.phone .aRow { grid-template-columns: minmax(0, 1fr); }
+.phone .aTabs { flex-wrap: wrap; }
+.aCols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-5); align-items: start; }
+.phone .aCols { grid-template-columns: minmax(0, 1fr); }
+.aTop img { width: var(--shifa-width-24); }
+.tagN { flex: none; align-self: center; width: max-content; }
+/* The daily bars stand in for the system's UsageChart, which this project's bundle does not hold yet. */
+.dayBars { direction: ltr; display: flex; align-items: flex-end; gap: var(--shifa-space-1); height: var(--shifa-width-37-5); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.dayBars > span { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.dayBars i { display: block; width: 100%; border-radius: var(--shifa-shape-radius-mark) var(--shifa-shape-radius-mark) 0 0; background: var(--shifa-color-brand-primary); }
+.dayBars i.today { background: var(--shifa-color-brand-accent); }
+.dayBars i.none { background: var(--shifa-color-border-strong); }
+.dayAx { direction: ltr; display: flex; justify-content: space-between; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }

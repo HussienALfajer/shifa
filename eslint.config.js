@@ -18,6 +18,8 @@ export default defineConfig(
       'e2e/**',
       // Design-direction prototypes exported from the design project (slice 0.4-02).
       'design/directions/**',
+      // Copies of the approved screen drawings and their generators (ADR-0070).
+      'design/screens/**',
       'node_modules/**',
       '.turbo/**',
       '.verify/**',

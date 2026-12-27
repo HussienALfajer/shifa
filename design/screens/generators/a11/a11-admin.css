@@ -1,0 +1,34 @@
+/* A-11a proposals for admin web (design slice A-11-01). Tokens only. Loaded after a09-admin.css. */
+.qRow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-4); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+.qRow:first-child { border-top: 0; }
+.qRow .t { display: flex; flex-direction: column; align-items: flex-start; gap: var(--shifa-space-0-5); min-width: 0; line-height: 1.6; }
+.qRow .t small { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.phone .qRow { grid-template-columns: minmax(0, 1fr); }
+.pchip { display: inline-flex; align-items: center; gap: var(--shifa-space-2); min-height: var(--shifa-size-control-md); padding-inline: var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); cursor: pointer; }
+.pchip.on { background: var(--shifa-color-selection-strong); border-color: var(--shifa-color-brand-primary); font-weight: var(--shifa-font-weight-semibold); }
+.pchip:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.vCols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--shifa-space-5); align-items: start; }
+.phone .vCols { grid-template-columns: minmax(0, 1fr); }
+.vCols > div { display: flex; flex-direction: column; gap: var(--shifa-space-5); min-width: 0; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--shifa-space-2) var(--shifa-space-5); margin: 0; font-size: var(--shifa-text-size-data); line-height: 1.7; }
+.kv dt { color: var(--shifa-color-text-muted); }
+.kv dd { margin: 0; }
+.kv del { color: var(--shifa-color-text-muted); }
+.viewer { position: relative; display: grid; place-items: center; min-height: calc(var(--shifa-width-140) * 0.75); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); overflow: hidden; }
+.phone .viewer { min-height: calc(var(--shifa-width-90) * 0.75); }
+.fakeDoc { display: flex; flex-direction: column; gap: var(--shifa-space-3); width: min(80%, var(--shifa-width-100)); padding: var(--shifa-space-6); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-mark); font-size: var(--shifa-text-size-caption); line-height: 1.8; }
+.fakeDoc i { display: block; height: var(--shifa-space-2); border-radius: var(--shifa-shape-radius-mark); background: var(--shifa-color-border-default); }
+.fakeDoc i.s { width: 60%; }
+.fakeDoc.blur { filter: blur(var(--shifa-space-0-5)); }
+.papRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-inline-start: var(--shifa-border-width-thick) solid transparent; font-size: var(--shifa-text-size-data); }
+.papRow:first-child { border-top: 0; }
+.papRow.on { background: var(--shifa-color-selection-subtle); border-inline-start-color: var(--shifa-color-brand-primary); }
+.papRow .t { display: flex; flex-direction: column; align-items: flex-start; gap: var(--shifa-space-1); line-height: 1.6; }
+.papRow .w { grid-column: 1 / -1; }
+.mapBox { position: relative; min-height: calc(var(--shifa-width-60) * 1.5); border-radius: var(--shifa-shape-radius-control); overflow: hidden; background: var(--shifa-color-bg-surface-raised); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.mapBox svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapBox .land { fill: var(--shifa-color-bg-surface-raised); } .mapBox .park { fill: var(--shifa-color-status-success-bg); } .mapBox .blk { fill: var(--shifa-color-bg-surface); }
+.mapBox .road { stroke: var(--shifa-color-border-strong); fill: none; opacity: 0.45; } .mapBox .pinS { fill: var(--shifa-color-brand-primary); } .mapBox .pinD { fill: var(--shifa-color-brand-on-primary); }
+.mapBox .cr { position: absolute; inset-block-end: var(--shifa-space-1); inset-inline-end: var(--shifa-space-2); padding-inline: var(--shifa-space-1); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); background: var(--shifa-color-bg-surface); }
+.txtLink { color: var(--shifa-color-brand-primary); font-size: var(--shifa-text-size-data); }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }

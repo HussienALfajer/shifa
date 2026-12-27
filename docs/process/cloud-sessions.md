@@ -1,6 +1,6 @@
 # Working in the cloud: Project threads
 
-Status: Living · Last updated: 2026-12-25 · Owner: product owner
+Status: Living · Last updated: 2026-12-28 · Owner: product owner
 Sources: [Projects](https://code.claude.com/docs/en/claude-projects), [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web), [WSL2 setup](wsl2-setup.md), [workflow](development-workflow.md), OD-24, OD-49, OD-81, OD-83, OD-84
 
 Shifa is built mainly in a Claude Project: one conversation with the owner that starts threads, each a cloud session on this repository. WSL2 and Windows are for what the cloud cannot do ([setup](wsl2-setup.md)).
@@ -8,6 +8,7 @@ Shifa is built mainly in a Claude Project: one conversation with the owner that 
 ## 1. The Project
 - **Conversation (coordinator):** plans, starts threads and reports. It may not see this repository's skills, so its standing orders are in the Project's instructions; they say `/run-phase` in short.
 - **Thread:** one slice or one fix, on its own branch, one PR. It fixes its own CI and conflicts.
+- **Two accounts:** the owner uses two Claude accounts, one at a time, each with its own Project. What one must know from the other stands in the [handover](../handover.md).
 - **Memory and instructions** are set in the Project; the text is kept in [project-instructions](project-instructions.md). A rule every session needs belongs in this repository.
 - **Model and effort** are set in Project settings → General → Threads; `.claude/settings.json` may not apply there. High effort for T0 and schema slices, low for docs and T2.
 - **Limits:** at most three threads at once on independent areas; schema and contracts in one at a time. The plan's usage limit stops threads until it resets, so push work in progress.
@@ -24,7 +25,7 @@ Shifa is built mainly in a Claude Project: one conversation with the owner that 
 So in a thread nothing refuses a forbidden edit and nothing formats a file. Keep the rules of `CLAUDE.md` yourself and run `pnpm format` before `verify` and before the push; CI refuses changed merged migrations, archive files and accepted ADRs ([verify](verify.md#protected-files)), drift and formatting.
 
 ## 3. The environment
-- The cloud environment `shifa` is configured in claude.ai, not here. Its setup script installs Node 24, the pinned Flutter in `/opt/flutter`, the packages and the pinned Chromium, starts Docker behind the `mirror.gcr.io` mirror, and turns the Bash sandbox off through the git-ignored `.claude/settings.local.json` (OD-83).
+- The cloud environment `shifa` is configured in claude.ai, once in each Claude account. Its setup script is kept in [cloud-setup.sh](cloud-setup.sh): change it there, then paste it in both accounts. It installs Node 24, the pinned Flutter in `/opt/flutter`, the packages and the pinned Chromium, starts Docker behind the `mirror.gcr.io` mirror, and turns the Bash sandbox off through the git-ignored `.claude/settings.local.json` (OD-83).
 - Docker, Testcontainers, Playwright and `verify:full` run as on a local machine. Check with `pnpm env:check`; if it fails, start a new session so the container is rebuilt.
 - Network access is Full (OD-84). If it is ever limited, the work needs the package registries, `storage.googleapis.com`, `mirror.gcr.io` and `cdn.playwright.dev`.
 - The container is thrown away: what is not pushed is lost. A new Flutter version arrives with the next fresh container.

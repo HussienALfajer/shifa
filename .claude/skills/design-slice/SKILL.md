@@ -24,7 +24,7 @@ Design slice: $ARGUMENTS
 - Only the Shifa Design System (find it by name, read its README first) and the Shifa Guide rules: real components, tokens and type styles, no literal value, no other palette. How the canvases are laid out: `docs/architecture/design-system.md`, "Design workflow".
 - A missing component is drawn on its own sheet with every state and on the screens that need it, and approved with them. A missing token is added in `packages/tokens` first.
 - Prototypes: interactive in Play, flowing from screen to screen, Arabic RTL, light and dark, the sizes the spec names. Synthetic names from `packages/testing` only.
-- Artifact links are private: give them to the owner, never commit them.
+- Artifact links are private: give them to the owner, never commit them. The approved boards themselves are copied to `design/screens/` (ADR-0070, `design/screens/README.md`).
 
 ## Done
-The owner's answer is recorded in the slice file, the contract and the spec agree with the approved boards, the next slices have their files. Finish as `CLAUDE.md` says.
+The owner's answer is recorded in the slice file, `design/screens/` holds the approved boards, the contract and the spec agree with the approved boards, the next slices have their files. Finish as `CLAUDE.md` says.
