@@ -175,3 +175,11 @@ export function Again({
     </p>
   ));
 }
+
+/** What the marks mean, and whose bones these are. */
+export const Credit = () => (
+  <div className="quiet credit">
+    <p>الرقم على الرسم شدة الألم من 10، والنقطة علامة وُجدت عند الفحص دون ألم.</p>
+    <p dir="ltr">Skeleton: BodyParts3D, © The Database Center for Life Science, CC BY 4.0</p>
+  </div>
+);

@@ -1,5 +1,5 @@
 // The screen of teeth and gums: recorded in the clinic's light, explained in a dark room.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isPrimary } from '../art/tooth.ts';
 import { BridgeMaker } from '../dental/bridge-maker.tsx';
 import { addBridge, archTeeth, type Chart, isGone, record } from '../dental/model.ts';
@@ -19,7 +19,7 @@ import { GumStrip, TeethStrip } from './strip.tsx';
 import { onSurface, type Tool, Tools } from './tools.tsx';
 import { ToothCard } from './tooth-card.tsx';
 import { mouthStops, Tour } from './tour.tsx';
-import { gumKey, useHeight, useKeys, useRoom, useTyped } from './use-page.ts';
+import { gumKey, useDark, useHeight, useKeys, useRoom, useTyped } from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
 
 const NONE: Exam = {};
@@ -46,6 +46,8 @@ export function MouthScreen({
   onExamPast,
   onExam,
   onSkip,
+  opens = 'teeth',
+  onTour,
 }: {
   chart: Chart;
   canUndo: boolean;
@@ -59,17 +61,21 @@ export function MouthScreen({
   onExamPast: (next: readonly Before[]) => void;
   onExam: (next: Exam) => void;
   onSkip: (n: number) => void;
+  /** Where the screen opens. */
+  opens?: 'teeth' | 'gums';
+  /** The walk was asked for. */
+  onTour?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const room = useRoom(root);
   const phone = room === 'phone';
   const [explain, setExplain] = useState(false);
-  const [gums, setGums] = useState(false);
+  const [gums, setGums] = useState(opens === 'gums');
   const [shown, setShown] = useState<Shown>('all');
   const [compare, setCompare] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [tour, setTour] = useState(false);
-  const [metGums, setMetGums] = useState(false);
+  const [metGums, setMetGums] = useState(opens === 'gums');
   const [told, setTold] = useState<string | undefined>(undefined);
   const [look, setLook] = useState<Look>(FIRST_LOOK);
   const [over, setOver] = useState('');
@@ -136,12 +142,7 @@ export function MouthScreen({
     [explain, look, gums, n, teeth.span, at, story, lens, face, foot],
   );
 
-  useEffect(() => {
-    document.body.toggleAttribute('data-explaining', explain);
-    return () => {
-      document.body.removeAttribute('data-explaining');
-    };
-  }, [explain]);
+  useDark(explain);
 
   const tell = (id: string | undefined) => {
     setTold(id);
@@ -334,6 +335,7 @@ export function MouthScreen({
         onUndo={undo}
         onTour={() => {
           setSheet(false);
+          if (!tour) onTour?.();
           setTour(!tour);
         }}
       />

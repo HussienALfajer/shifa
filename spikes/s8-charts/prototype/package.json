@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
-    "test:spike": "vitest run"
+    "test:spike": "vitest run test",
+    "test:session": "vite build && playwright test"
   },
   "dependencies": {
     "@shifa/tokens": "workspace:*",
@@ -20,6 +21,7 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@shifa/eslint-config": "workspace:*",
     "@shifa/tsconfig": "workspace:*",
     "@tailwindcss/vite": "4.3.5",

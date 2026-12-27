@@ -7,5 +7,5 @@
     "moduleResolution": "bundler",
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "test", "*.config.ts"]
+  "include": ["src", "test", "e2e", "*.config.ts"]
 }

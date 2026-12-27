@@ -296,6 +296,11 @@ body[data-explaining] .around {
 .mouth .names [data-jaw="upper"] {
   left: 50%;
   top: 0;
+  height: 100%;
+}
+/* At the open end of the arch, where no tooth and no number stands. */
+.mouth .names [data-jaw="upper"] b {
+  align-self: flex-end;
 }
 .mouth .names [data-jaw="lower"] {
   left: 0;
