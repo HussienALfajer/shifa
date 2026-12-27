@@ -37,6 +37,11 @@ export {
   type CountBadgeTone,
 } from './badge/badge.tsx';
 export {
+  type BranchLine,
+  BranchLines,
+  type BranchLinesProps,
+} from './branch-lines/branch-lines.tsx';
+export {
   Button,
   type ButtonProps,
   type ButtonSize,
@@ -161,6 +166,12 @@ export {
   type Translate,
   useShifaForm,
 } from './form/form.tsx';
+export {
+  HiddenFigure,
+  type HiddenFigureProps,
+  type HiddenFigureState,
+  type HiddenFigureWords,
+} from './hidden-figure/hidden-figure.tsx';
 export { IconButton, type IconButtonProps } from './icon-button/icon-button.tsx';
 export {
   DIRECTIONAL_ICONS,
@@ -305,6 +316,11 @@ export {
 } from './segmented-control/segmented-control.tsx';
 export { Select, type SelectItem, type SelectProps } from './select/select.tsx';
 export {
+  type SetupStep,
+  SetupSteps,
+  type SetupStepsProps,
+} from './setup-steps/setup-steps.tsx';
+export {
   Skeleton,
   SkeletonGroup,
   type SkeletonGroupProps,
@@ -379,6 +395,14 @@ export {
   type UsageChartProps,
 } from './usage-chart/usage-chart.tsx';
 export * from './voice.ts';
+export {
+  WaitingList,
+  type WaitingListItem,
+  type WaitingListPlace,
+  type WaitingListProps,
+  WaitingNote,
+  type WaitingNoteProps,
+} from './waiting-list/waiting-list.tsx';
 export {
   WeekStrip,
   type WeekStripKind,

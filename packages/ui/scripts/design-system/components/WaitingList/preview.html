@@ -1,0 +1,29 @@
+<!-- @dsCard group="Data display" height=620 subtitle="Pages, one thing, several branches, nothing · RTL light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="rtl" lang="ar"></section>
+</div>
+<script>
+  var ITEMS = [
+    { icon: 'calendar-plus', name: 'طلبات الحجز', detail: 'أقدمها منذ 40 د', count: '2' },
+    { icon: 'archive', name: 'صندوقك ما زال مفتوحًا من يوم سابق', detail: 'فُتح الأربعاء 02/12 · عُدّه وأغلقه' },
+    { icon: 'clock', name: 'أقساط متأخرة', detail: 'أقدمها منذ 24 يومًا', count: '7', places: [{ name: 'فرع الشهباء', count: '5' }, { name: 'فرع اعزاز', count: '2' }] }
+  ];
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    window.Shifa.mount(panel, 'WaitingList', { 'aria-label': 'ينتظرك', items: ITEMS });
+  });
+</script>
+</body>
+</html>

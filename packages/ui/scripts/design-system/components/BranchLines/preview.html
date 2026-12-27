@@ -1,0 +1,27 @@
+<!-- @dsCard group="Data display" height=420 subtitle="Figures, a branch without a shift · RTL light, dark" -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+  .board { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .panel { padding: 16px; border-radius: 12px; border: 1px solid var(--shifa-color-border-default); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="panel" data-theme="light" dir="rtl" lang="ar"></section>
+  <section class="panel" data-theme="dark" dir="rtl" lang="ar"></section>
+</div>
+<script>
+  document.querySelectorAll('.panel').forEach(function (panel) {
+    window.Shifa.mount(panel, 'BranchLines', { 'aria-label': 'الفروع', heads: { name: 'الفرع', figures: ['في الانتظار', 'انتهى'], waiting: 'بنود تنتظرك' }, waitingShort: 'تنتظرك', lines: [
+      { name: 'فرع الشهباء', figures: ['6', '7'], waiting: '13' },
+      { name: 'فرع اعزاز', figures: 'لا دوام اليوم', waiting: '6' }
+    ] });
+  });
+</script>
+</body>
+</html>
