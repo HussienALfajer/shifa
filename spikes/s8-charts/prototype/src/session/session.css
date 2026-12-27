@@ -1,0 +1,228 @@
+/* The frame of a session around the charts. */
+.session {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-width: var(--frame-laptop);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 14px 16px 24px;
+  color: var(--shifa-color-text-default);
+  background: var(--shifa-color-bg-app);
+}
+.session > * {
+  min-width: 0;
+}
+.session-card {
+  display: grid;
+  gap: 18px;
+  width: min(720px, 100%);
+  margin: 8dvh auto 0;
+  padding: 32px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 24px;
+  background: var(--shifa-color-bg-surface);
+  font-size: 17px;
+}
+.session-card h1 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.session-card small,
+.session-bar small {
+  color: var(--shifa-color-text-muted);
+  font-size: 14px;
+}
+.session-card ul {
+  padding-inline-start: 22px;
+  list-style: disc;
+  line-height: 2;
+}
+.session-card fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.session-card legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.session-go,
+.session-quiet,
+.session-code,
+.session-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 24px;
+  background: var(--shifa-color-bg-surface);
+  font-size: 16px;
+  cursor: pointer;
+}
+.session-go {
+  border-color: var(--shifa-color-brand-primary);
+  background: var(--shifa-color-brand-primary);
+  color: var(--shifa-color-brand-on-primary);
+  font-weight: 700;
+}
+.session-card > .session-go,
+.session-card > .session-quiet {
+  justify-self: start;
+}
+.session-code {
+  min-width: 72px;
+  font-weight: 700;
+}
+.session-quiet[data-sure="true"] {
+  border-color: var(--shifa-color-signal-brick-600);
+  color: var(--shifa-color-signal-brick-600);
+  font-weight: 700;
+}
+:is(.session-go, .session-quiet, .session-code, .session-open):focus-visible {
+  outline: 3px solid var(--shifa-color-brand-primary);
+  outline-offset: 2px;
+}
+.session-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.session-note {
+  color: var(--shifa-color-text-muted);
+  font-size: 15px;
+}
+.session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 18px;
+  border: 2px solid var(--shifa-color-brand-primary);
+  border-radius: 18px;
+  background: var(--shifa-color-bg-surface);
+}
+.session-bar > div:first-child {
+  flex: 1 1 320px;
+}
+.session-bar p {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.session-bar {
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+}
+.session-bar .session-warn {
+  color: var(--shifa-color-signal-brick-600);
+  font-size: 15px;
+}
+.session-warn:empty {
+  display: none;
+}
+.session-runner {
+  padding-inline: 18px;
+  font-size: 15px;
+}
+.session-runner > .session-acts {
+  margin-block: 10px;
+}
+.session-tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.session-tick input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--shifa-color-brand-primary);
+}
+/* The drawing that stays beside a long record stays under the task. */
+.session .bones[data-room="wide"][data-mode="record"] .main {
+  top: 104px;
+}
+.session .stage {
+  scroll-margin-top: 104px;
+}
+.session summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.session-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.session-numbers > b {
+  flex: 1 1 100%;
+  font-size: 14px;
+}
+.session-numbers > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--shifa-color-bg-app);
+  font-weight: 700;
+  word-spacing: 4px;
+}
+.session-end {
+  margin-top: 0;
+}
+.session-end label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.session-end textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 12px;
+  background: var(--shifa-color-bg-app);
+  font: inherit;
+  font-weight: 400;
+}
+.session-end table {
+  width: 100%;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.session-end :is(th, td) {
+  padding: 8px 6px;
+  border-top: 1px solid var(--shifa-color-border-default);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+.session-end td b {
+  display: block;
+  color: var(--shifa-color-signal-brick-600);
+}
+.session-open {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .session-card {
+    margin-top: 0;
+    padding: 20px;
+  }
+  .session-card h1 {
+    font-size: 21px;
+  }
+}

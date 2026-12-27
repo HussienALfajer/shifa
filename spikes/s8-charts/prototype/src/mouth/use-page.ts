@@ -104,3 +104,13 @@ export function gumKey(
   else return;
   e.preventDefault();
 }
+
+/** The whole page goes dark while something is explained to the patient. */
+export function useDark(explain: boolean) {
+  useEffect(() => {
+    document.body.toggleAttribute('data-explaining', explain);
+    return () => {
+      document.body.removeAttribute('data-explaining');
+    };
+  }, [explain]);
+}

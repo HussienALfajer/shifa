@@ -15,6 +15,8 @@ import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from './exam
 import { MouthScreen } from './mouth/mouth-screen.tsx';
 import type { Exam } from './perio/model.ts';
 import type { Before } from './perio/use-entry.ts';
+import { kept } from './session/log.ts';
+import { SessionPage } from './session/session-page.tsx';
 import { boneFindings } from './skeleton/example.ts';
 import type { Finding } from './skeleton/model.ts';
 import { SkeletonScreen } from './skeleton/skeleton-screen.tsx';
@@ -51,7 +53,11 @@ const PATIENT = {
   toddler: { name: 'طفل صغير تجريبي', age: '4 سنوات' },
 } as const;
 
+/** A session goes on after a reload; the address `#session` opens it directly. */
+const inSession = () => location.hash === '#session' || kept() !== undefined;
+
 export function App() {
+  const [session, setSession] = useState(inSession);
   const [start, setStart] = useState<Start>('example');
   const [mouth, setMouth] = useState(() => begin('example'));
   const [examPast, setExamPast] = useState<readonly Before[]>([]);
@@ -63,6 +69,20 @@ export function App() {
     document.documentElement.dataset['theme'] = theme;
   }, [theme]);
 
+  if (session) {
+    return (
+      <DirectionProvider dir="rtl" lang="ar">
+        <ThemeProvider theme="light">
+          <SessionPage
+            onLeave={() => {
+              if (location.hash === '#session') location.hash = '';
+              setSession(false);
+            }}
+          />
+        </ThemeProvider>
+      </DirectionProvider>
+    );
+  }
   return (
     <DirectionProvider dir="rtl" lang="ar">
       <ThemeProvider theme={theme}>
@@ -72,6 +92,15 @@ export function App() {
             aria-label="خيارات المعاينة"
             className="around flex flex-wrap items-center gap-3 border-b border-border-default bg-bg-surface-raised p-3 text-caption"
           >
+            <button
+              type="button"
+              className="session-open"
+              onClick={() => {
+                setSession(true);
+              }}
+            >
+              جلسة مع طبيب
+            </button>
             <span className="text-text-muted">للمعاينة فقط:</span>
             <SegmentedControl
               aria-label="المثال"

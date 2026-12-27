@@ -1,7 +1,7 @@
 // The skeleton: where it hurts and what was found, recorded on the bones and shown to the patient.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Tour } from '../mouth/tour.tsx';
-import { useHeight, useKeys, useRoom } from '../mouth/use-page.ts';
+import { useDark, useHeight, useKeys, useRoom } from '../mouth/use-page.ts';
 import { BodyStage } from './body-stage.tsx';
 import { ExplainDock, storyYaw } from './explain.tsx';
 import {
@@ -23,6 +23,7 @@ import { areaOf, onBody, region } from './regions.ts';
 import {
   Again,
   AskCard,
+  Credit,
   Faces,
   recordFace,
   SavedList,
@@ -41,11 +42,17 @@ export function SkeletonScreen({
   canUndo,
   onChange,
   onUndo,
+  onUnsaved,
+  onTour,
 }: {
   findings: readonly Finding[];
   canUndo: boolean;
   onChange: (next: readonly Finding[]) => void;
   onUndo: () => void;
+  /** Whether a record is open that would be lost. */
+  onUnsaved?: (is: boolean) => void;
+  /** The walk was asked for. */
+  onTour?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const room = useRoom(root);
@@ -82,16 +89,17 @@ export function SkeletonScreen({
     () => ({ mode: explain ? 'explain' : 'record', area, at, face, yaw, foot }),
     [explain, area, at, face, yaw, foot],
   );
-  useEffect(() => {
-    document.body.toggleAttribute('data-explaining', explain);
-    return () => {
-      document.body.removeAttribute('data-explaining');
-    };
-  }, [explain]);
+  useDark(explain);
 
   useEffect(() => {
     if (covered) root.current?.querySelector('.stage')?.scrollIntoView({ block: 'start' });
   }, [covered]);
+
+  // A place that was only pressed is something begun as well.
+  const unsaved = draft !== undefined && (draft.id === undefined || isUnsaved(findings, draft));
+  useEffect(() => {
+    onUnsaved?.(unsaved);
+  }, [onUnsaved, unsaved]);
 
   const close = () => {
     setDraft(undefined);
@@ -331,6 +339,7 @@ export function SkeletonScreen({
               className="pill"
               aria-expanded={tour}
               onClick={() => {
+                if (!tour) onTour?.();
                 setTour(!tour);
               }}
             >
@@ -389,12 +398,7 @@ export function SkeletonScreen({
             onYaw={setYaw}
           />
         ) : (
-          <div className="quiet credit">
-            <p>الرقم على الرسم شدة الألم من 10، والنقطة علامة وُجدت عند الفحص دون ألم.</p>
-            <p dir="ltr">
-              Skeleton: BodyParts3D, © The Database Center for Life Science, CC BY 4.0
-            </p>
-          </div>
+          <Credit />
         )}
       </div>
       {explain ? null : phone && draft ? (

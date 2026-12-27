@@ -66,6 +66,7 @@ spikes/s6-voice/display/test-results/
 spikes/s6-voice/listening/test-set/
 spikes/s6-voice/listening/playwright-report/
 spikes/s6-voice/listening/test-results/
+spikes/s8-charts/prototype/test-results/
 
 # Spike 0.3-S7 push: run state and logs, the Firebase app config and the service-account key
 # (under any of the names the Firebase and Cloud consoles and flutterfire give them), builds
