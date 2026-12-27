@@ -11,6 +11,9 @@ const meta = {
   title: 'Components/SetupSteps',
   component: SetupSteps,
   parameters: {
+    // A region named by its title; the matrix draws it eight times. A page has one, checked in
+    // setup-steps.gate.test.tsx.
+    a11y: { config: { rules: [{ id: 'landmark-unique', enabled: false }] } },
     docs: {
       description: {
         component:

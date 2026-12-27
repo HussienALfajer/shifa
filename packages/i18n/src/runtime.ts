@@ -21,6 +21,8 @@ import common from './locales/ar/common.json' with { type: 'json' };
 // A-08-06: issuing, printing and reading an issued document.
 import documents from './locales/ar/documents.json' with { type: 'json' };
 import errors from './locales/ar/errors.json' with { type: 'json' };
+// A-13-03: the clinic's home page.
+import home from './locales/ar/home.json' with { type: 'json' };
 // A-09-05: the clinic's WhatsApp, its messages, proving a phone, and admin web's two screens.
 import messaging from './locales/ar/messaging.json' with { type: 'json' };
 // A-05-15: «دوري», the doctor's own queue.
@@ -75,6 +77,7 @@ const RESOURCES = {
     common,
     documents,
     errors,
+    home,
     messaging,
     myQueue,
     onlineRequests,
@@ -111,7 +114,6 @@ export const SHELL_KEYS = [
   'setupTitle',
   'setupPending',
   'homeTitle',
-  'homePending',
   'aboutTitle',
   'aboutVersion',
   'aboutIcons',
