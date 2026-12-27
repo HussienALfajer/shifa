@@ -114,8 +114,12 @@ export function useHome(session: SessionView, online: boolean): HomeRead {
     networkMode: 'always',
   });
   const { refetch } = read;
-  const unanswered = read.error instanceof HomeProblem && read.error.offline;
-  const offline = !online || (read.isError && unanswered);
+  // A read under way forgets the error of the one before it: what is known stays until this one ends.
+  const before = useRef<{ branchId: string | null; error: Error } | null>(null);
+  if (read.error !== null) before.current = { branchId, error: read.error };
+  else if (read.isSuccess || before.current?.branchId !== branchId) before.current = null;
+  const problem = before.current?.error ?? null;
+  const offline = !online || (problem instanceof HomeProblem && problem.offline);
   const kept = useRef(session);
   kept.current = session;
   useEffect(() => {
@@ -141,10 +145,14 @@ export function useHome(session: SessionView, online: boolean): HomeRead {
   }, [support, offline, refetch, client]);
   return {
     home: read.data,
-    loading: read.data === undefined && !read.isError && !offline,
-    failed: read.isError && !offline,
+    loading: read.data === undefined && problem === null && !offline,
+    failed: problem !== null && !offline,
     offline,
-    retry: () => void refetch(),
+    retry: () => {
+      // The person's own request shows that it is under way.
+      before.current = null;
+      void refetch();
+    },
   };
 }
 

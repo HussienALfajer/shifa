@@ -2,6 +2,7 @@
 // and the board are opened in a branch, which is switched to first; the list is then read there and only
 // there. A refusal leaves the member where they were, with the reason.
 import { afterEach, describe, expect, it } from 'vitest';
+import { isSwitchingHere } from '../src/branch-change/unsaved.ts';
 import {
   clearHome,
   home,
@@ -83,6 +84,28 @@ describe('an item in «كل الفروع»', () => {
     await untilAt('/reports/installments');
     const kept = localStorage.getItem(`shifa:reports:${ID(1)}:${SESSION.userId}`);
     expect(JSON.parse(kept ?? '{}')).toMatchObject({ basis: 'overdue', branchId: AZAZ.id });
+  });
+
+  it('another page opened meanwhile is not left for the list', async () => {
+    const api = homeApi(OWNER_ALL);
+    const answer = api.answers['/api/me/switch'];
+    let send: () => void = () => undefined;
+    api.answers['/api/me/switch'] = (body, url) =>
+      new Promise((done) => {
+        send = () => {
+          done(answer?.(body, url) as Response);
+        };
+      });
+    await open(api, 'طلبات الحجز');
+    await click(rowNamed('طلبات الحجز'));
+    await until(() => api.calls.includes('POST /api/me/switch'), 'the switch asked for');
+    await shown?.router.navigate({ to: '/account' });
+    await untilAt('/account');
+    expect(isSwitchingHere()).toBe(false);
+    send();
+    await until(() => document.body.textContent.includes('أنت الآن في فرع اعزاز'), 'the switch');
+    await flush(60);
+    expect(path()).toBe('/account');
   });
 
   it('refused: stays, says why, and a later switch from the header goes nowhere else', async () => {

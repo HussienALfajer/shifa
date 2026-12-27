@@ -1,6 +1,7 @@
 // Slice A-13-03: «المقبوض اليوم» (spec A-13 criteria 13 to 16): nothing asks for it before «إظهار», and it
 // goes at «إخفاء», when the tab is hidden, after two minutes, at the idle warning and with the branch.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type SessionView, sessionQueryKey } from '../src/session.ts';
 import {
   clearHome,
   home,
@@ -10,7 +11,7 @@ import {
   openHome,
   QUEUE,
 } from './a13-home-support.ts';
-import { AZAZ, ID, pick, SHAHBA, until } from './a13-support.tsx';
+import { AZAZ, ID, named, pick, SHAHBA, until } from './a13-support.tsx';
 import { click, flush, type Rendered } from './render.tsx';
 import { type FakeApi, json, SESSION } from './support.ts';
 
@@ -127,6 +128,27 @@ describe('«المقبوض اليوم»', () => {
     hidden.mockRestore();
   });
 
+  it('is never seen in another clinic, though its page did not come', async () => {
+    const api = moneyApi();
+    await open(api);
+    api.answers['/api/home'] = () => json(500, { error: { code: 'internal', message: 'x' } });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await until(() => homeText().includes('كما وصلت'), 'the failed refresh');
+    await click(press());
+    await until(() => homeText().includes(TOTAL), 'the amount');
+    api.answers['/api/home'] = () => new Promise(() => undefined);
+    const session = {
+      ...api.session,
+      tenantId: ID(2),
+      roles: [{ role: 'owner', tenantId: ID(2), branchId: null }],
+    } as SessionView;
+    api.session = session;
+    shown?.queryClient.setQueryData(sessionQueryKey, { kind: 'signed-in', session });
+    await flush(60);
+    expect(homeText()).not.toBe('');
+    expect(homeText()).not.toContain(TOTAL);
+  });
+
   it('goes at the idle warning', async () => {
     const api = moneyApi();
     await open(api);
@@ -181,10 +203,8 @@ describe('«المقبوض اليوم»', () => {
     if (answer) api.answers[REPORT] = answer;
     await click(press());
     await until(() => homeText().includes(TOTAL), 'the amount');
-    const link = document.querySelector('[data-slot="hidden-figure"] a');
-    expect(link?.textContent).toBe('افتح التقرير');
-    // The page itself is another slice's: only where it goes, and over what.
-    (link as HTMLElement).click();
+    // The page itself is another slice's: only over what it opens.
+    named('افتح التقرير').click();
     const kept = localStorage.getItem(`shifa:reports:${ID(1)}:${SESSION.userId}`);
     expect(JSON.parse(kept ?? '{}')).toMatchObject({ period: 'today', branchId: SHAHBA.id });
   });

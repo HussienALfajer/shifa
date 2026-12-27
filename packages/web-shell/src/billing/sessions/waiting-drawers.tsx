@@ -73,7 +73,10 @@ export function useWaitingScope(place: BillingPlace): WaitingScope {
     show: (view) => {
       void navigate({
         to: '.',
-        search: view === 'waiting' ? { view } : {},
+        search: {
+          ...(view === 'waiting' ? { view } : {}),
+          ...(search['branches'] === 'all' ? { branches: 'all' } : {}),
+        },
         replace: true,
       });
     },

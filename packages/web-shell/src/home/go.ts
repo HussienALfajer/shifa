@@ -1,7 +1,7 @@
 // Going on from the home page (slice A-13-03; screen contract rows "An item of one branch", "«كل
 // الفروع»: lines"): the page of an item, and the change of branch that comes first in «كل الفروع».
 import { useRouter } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useActiveClinic } from '../account/data.ts';
 import { setOnward } from '../branch-change/onward.ts';
 import { type SwitchProblem, useClinicSwitch } from '../chooser/use-clinic-switch.ts';
@@ -90,7 +90,7 @@ export function useGoing(
     setOnward(null);
     reload();
   };
-  const { busy, problem, choose, clear } = useClinicSwitch({
+  const { busy, problem, choose, clear, release } = useClinicSwitch({
     stays: true,
     reload: refused,
     askBranch: refused,
@@ -102,6 +102,16 @@ export function useGoing(
   useEffect(() => {
     if (problem !== undefined) setOnward(null);
   }, [problem]);
+  const letGo = useRef<() => void>(undefined);
+  letGo.current = release;
+  useEffect(
+    () => () => {
+      // Another page was opened meanwhile: it is not left for the list, nor is what is typed there.
+      setOnward(null);
+      letGo.current?.();
+    },
+    [],
+  );
   const here = session.branchId ?? null;
   const open = (target: Target) => {
     target.before?.(solo ? null : here);

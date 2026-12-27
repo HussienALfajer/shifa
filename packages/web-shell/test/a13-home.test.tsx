@@ -256,6 +256,18 @@ describe('a part that did not come', () => {
     expect(document.querySelector('[data-slot="figure-tile"]')).toBeNull();
   });
 
+  it('the amount is not offered to who lost its key, though nothing came', async () => {
+    const api = homeApi(home(), ['accountant'], SHAHBA.id);
+    if (api.session)
+      api.session = {
+        ...api.session,
+        permissions: api.session.permissions.filter((key) => key !== 'reports.finance'),
+      };
+    api.answers['/api/home'] = () => json(500, { error: { code: 'internal', message: 'x' } });
+    await open(api, 'تعذّر تحميل ما ينتظرك');
+    expect(homeText()).not.toContain('المقبوض اليوم');
+  });
+
   it('a role taken away since: what the member still covers', async () => {
     const api = homeApi(home({ queue: QUEUE }), ['receptionist'], SHAHBA.id);
     api.answers['/api/home'] = (_b, url) =>

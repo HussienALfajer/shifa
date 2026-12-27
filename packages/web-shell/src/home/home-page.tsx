@@ -14,6 +14,7 @@ import { BranchChangeNotice } from '../branch-change/notice.tsx';
 import { BRANCHES, useLimit } from '../capabilities.ts';
 import { isSupport } from '../guard.ts';
 import { SessionEndsNotice } from '../idle-dialog.tsx';
+import { holds } from '../patients/data.ts';
 import { longDate, todayIn } from '../scheduling/format.ts';
 import type { SessionView } from '../session.ts';
 import { PROBLEM } from '../switcher/clinic-switcher.tsx';
@@ -102,11 +103,32 @@ function Section({
   );
 }
 
-function Offline({ minutes, device }: { minutes: number; device: boolean }) {
+function Offline({
+  minutes,
+  device,
+  onRetry,
+}: {
+  minutes: number;
+  device: boolean;
+  /** Where the page does not ask by itself (a support session). */
+  onRetry: (() => void) | null;
+}) {
   const text = useHomeText();
+  const common = useText();
   return (
-    <PageBanner tone="warning" icon="wifi-slash" title={text('offlineFor', { count: minutes })}>
-      {text(device ? 'offlineDevice' : 'offlineRetry')}
+    <PageBanner
+      tone="warning"
+      icon="wifi-slash"
+      title={text('offlineFor', { count: minutes })}
+      action={
+        onRetry !== null && (
+          <Button size="sm" variant="secondary" onClick={onRetry}>
+            {common('retry')}
+          </Button>
+        )
+      }
+    >
+      {text(onRetry !== null ? 'tryAgain' : device ? 'offlineDevice' : 'offlineRetry')}
     </PageBanner>
   );
 }
@@ -125,7 +147,8 @@ function Home({ session }: { session: SessionView }) {
   const minutes = useMinutesSince(offline);
   const device = useDeviceDay(session, offline);
   const [asking, setAsking] = useState(false);
-  const here = session.branchId ?? null;
+  // The answer's own branch: every branch, when the member lost the one they worked in.
+  const here = home === undefined ? (session.branchId ?? null) : home.branchId;
   // A support session is no member: its clinic's plan counts the branches.
   const solo = support
     ? (branchLimit?.used ?? home?.branches.length ?? 0) <= 1
@@ -138,9 +161,14 @@ function Home({ session }: { session: SessionView }) {
     home?.branches.find((b) => b.branchId === id)?.name ??
     branches.find((b) => b.id === id)?.name ??
     '';
-  // The board's own day is newer than the last answer, where that answer has nothing more to say.
+  // The board's own day, unless the page's last answer is newer or has more to say.
   const ownDay =
-    offline && device && (home === undefined || (!home.mine && !home.billing)) ? device : null;
+    offline &&
+    device &&
+    (home === undefined ||
+      (!home.mine && !home.billing && device.until >= Date.parse(home.generatedAt)))
+      ? device
+      : null;
   const shown = ownDay
     ? { mine: null, queue: ownDay.queue, billing: null, timeZone: ownDay.timeZone }
     : home;
@@ -152,7 +180,8 @@ function Home({ session }: { session: SessionView }) {
   const blocks = shown !== undefined && (shown.mine ?? shown.queue ?? shown.billing) !== null;
   const looking = offline && home === undefined && device === undefined;
 
-  const received = home?.received ?? has(session, 'owner', 'accountant');
+  const received =
+    home?.received ?? (has(session, 'owner', 'accountant') && holds(session, 'reports.finance'));
   const money = received && !loading;
   const asOf = ownDay
     ? text('fromDevice', {
@@ -198,7 +227,11 @@ function Home({ session }: { session: SessionView }) {
       current="home"
       title=""
       description=""
-      banner={minutes !== null && <Offline minutes={minutes} device={Boolean(device)} />}
+      banner={
+        minutes !== null && (
+          <Offline minutes={minutes} device={Boolean(device)} onRetry={support ? retry : null} />
+        )
+      }
     >
       <SessionEndsNotice />
       <BranchChangeNotice />
@@ -363,5 +396,8 @@ function Home({ session }: { session: SessionView }) {
 export function HomePage() {
   const session = useSignedIn();
   // The guard let a signed-in member in; the answer is on its way at most.
-  return session ? <Home session={session} /> : null;
+  // Another person or clinic starts with nothing of the last one, above all its amount.
+  return session ? (
+    <Home key={`${session.userId} ${session.tenantId ?? ''}`} session={session} />
+  ) : null;
 }

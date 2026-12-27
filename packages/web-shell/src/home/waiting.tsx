@@ -35,7 +35,8 @@ function rowOf(
 ): WaitingListItem {
   const target = pageOf(item.key, session);
   const direct = {
-    href: hrefOf(target),
+    // A new tab would open it on the filters last kept: with something to set first, it is a button.
+    ...(target.before === undefined ? { href: hrefOf(target) } : {}),
     onOpen: () => {
       going.open(target);
     },

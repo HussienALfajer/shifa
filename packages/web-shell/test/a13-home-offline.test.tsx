@@ -6,11 +6,13 @@ import { onlineManager } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { keepDevice } from '../src/offline/device.ts';
 import { deleteStore, openStore, putSnapshot } from '../src/offline/store.ts';
+import { SUPPORT_SESSION } from './a02c-support.ts';
 import { snapshot } from './a05o-support.ts';
 import {
   clearHome,
   home,
   homeApi,
+  homeReads,
   homeText,
   item,
   linkTo,
@@ -21,11 +23,12 @@ import {
   QUEUE,
   tilesOf,
 } from './a13-home-support.ts';
-import { ID, SHAHBA, until } from './a13-support.tsx';
-import { flush, type Rendered } from './render.tsx';
+import { ID, named, SHAHBA, until } from './a13-support.tsx';
+import { click, flush, type Rendered } from './render.tsx';
 import { type FakeApi, SESSION } from './support.ts';
 
 const KEY = { tenantId: ID(1), branchId: SHAHBA.id, userId: SESSION.userId };
+const SUPPORT_AS = { platformAdmin: true, support: SUPPORT_SESSION.support } as const;
 let shown: Rendered | undefined;
 afterEach(async () => {
   vi.useRealTimers();
@@ -92,6 +95,44 @@ describe('without a connection', () => {
     expect(linkTo('/queue')).not.toBeNull();
   });
 
+  it('a probe under way does not blink back to loading, and the minutes go on', async () => {
+    const api = homeApi(OWNER_ALL, ['owner'], SHAHBA.id);
+    cut(api);
+    shown = await openHome(api);
+    await until(() => homeText().includes('ولا أرقام محفوظة على هذا الجهاز'), 'the note');
+    let fail: () => void = () => undefined;
+    api.answers['/api/home'] = () =>
+      new Promise((_done, reject) => {
+        fail = () => {
+          reject(new TypeError('Failed to fetch'));
+        };
+      });
+    const before = homeReads(api).length;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await until(() => homeReads(api).length > before, 'the probe');
+    await flush();
+    for (const when of ['under way', 'failed']) {
+      expect(homeText(), when).toContain('ولا أرقام محفوظة على هذا الجهاز');
+      expect(document.body.textContent, when).toContain('غير متصل منذ');
+      expect(document.querySelector('[data-slot="skeleton"]'), when).toBeNull();
+      fail();
+      await flush();
+    }
+  });
+
+  it('a support session asks again only at its press', async () => {
+    const api = homeApi(OWNER_ALL, ['owner']);
+    const answer = api.answers['/api/home'];
+    if (api.session) api.session = { ...api.session, ...SUPPORT_AS };
+    cut(api);
+    shown = await openHome(api);
+    await until(() => document.body.textContent.includes('غير متصل منذ'), 'the strip');
+    expect(document.body.textContent).not.toContain('نعيد المحاولة وحدنا');
+    if (answer) api.answers['/api/home'] = answer;
+    await click(named('إعادة المحاولة'));
+    await until(() => homeText().includes('طلبات الحجز'), 'the page');
+  });
+
   it('in «كل الفروع» the lines stay without a way to switch', async () => {
     const api = homeApi(OWNER_ALL);
     shown = await openHome(api);
@@ -125,6 +166,28 @@ describe('reception’s device', () => {
     const waiting = today.cards.reduce((n, c) => n + c.counts.waiting, 0);
     expect(tiles[0]).toBe(`في الانتظار${String(waiting)}`);
     for (const p of today.patients) expect(homeText()).not.toContain(p.displayName);
+  });
+
+  it('older than the page’s last answer: that answer stays', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: at });
+    await keptDay(at - 3 * 3_600_000);
+    const api = homeApi(
+      home({ queue: QUEUE, generatedAt: new Date(at - 60_000).toISOString() }),
+      ['receptionist'],
+      SHAHBA.id,
+    );
+    api.session = {
+      ...memberIn(SHAHBA.id, 'receptionist'),
+      idleExpiresAt: new Date(at + 15 * 60_000).toISOString(),
+      absoluteExpiresAt: new Date(at + 12 * 3_600_000).toISOString(),
+    };
+    shown = await openHome(api);
+    await until(() => tilesOf(part('اليوم')).length === 5, 'the day');
+    cut(api);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await until(() => document.body.textContent.includes('الدور يعمل من هذا الجهاز'), 'the device');
+    expect(homeText()).toContain('كما وصلت');
+    expect(homeText()).not.toContain('من هذا الجهاز، حتى');
   });
 
   it('a day that is over is not today’s', async () => {

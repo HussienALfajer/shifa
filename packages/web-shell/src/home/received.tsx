@@ -1,9 +1,8 @@
 // «المقبوض اليوم» (slice A-13-03; spec A-13 criteria 13 to 16; screen contract row "Amount"): asked for
 // at the press and at no other time, held here only and dropped at «إخفاء», when the page is left or
 // drawn for another branch, when the tab is hidden, when the idle warning comes, and after two minutes.
-import { cn, HiddenFigure, type HiddenFigureState } from '@shifa/ui';
+import { Button, HiddenFigure, type HiddenFigureState } from '@shifa/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { buttonLinkClass } from '../admin/button-link.tsx';
 import { useBillingText } from '../billing/text.ts';
 import { useShell } from '../providers.tsx';
 import { type Figure, moneyText } from '../reporting/format.ts';
@@ -114,19 +113,14 @@ export function Received({
       onHide={hide}
       action={
         onReport !== null && (
-          <a
-            href="/reports/revenue"
-            className={cn(
-              buttonLinkClass('ghost'),
-              'min-h-(--shifa-size-control-sm) max-lg:min-h-(--shifa-button-height)',
-            )}
-            onClick={(event) => {
-              event.preventDefault();
-              onReport();
-            }}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="max-lg:min-h-(--shifa-button-height)"
+            onClick={onReport}
           >
             {text('openReport')}
-          </a>
+          </Button>
         )
       }
     />
