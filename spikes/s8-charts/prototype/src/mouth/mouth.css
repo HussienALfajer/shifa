@@ -991,6 +991,8 @@ body[data-explaining] .around {
   display: none;
 }
 .mouth .sheet {
+  /* Not wholly opaque: Chromium cuts the wrong end of a canvas that lies under an opaque sheet. */
+  opacity: 0.999;
   position: fixed;
   inset-inline: 0;
   bottom: 0;

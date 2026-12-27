@@ -1,7 +1,7 @@
 // A short walk through the screen, one thing at a time, for whoever has not used it before.
 import { useEffect, useState } from 'react';
 
-interface Stop {
+export interface Stop {
   /** `data-tour` of what is lit. */
   at: string;
   title: string;
@@ -146,20 +146,20 @@ function Pockets() {
   );
 }
 
+/** `compared`: there is an exam to compare with. */
+export const mouthStops = (gums: boolean, compared: boolean): readonly Stop[] =>
+  gums ? GUMS.filter((s) => compared || s.at !== 'compare') : TEETH;
+
 export function Tour({
-  gums,
-  compared,
+  stops,
   onStop,
   onEnd,
 }: {
-  gums: boolean;
-  /** There is an exam to compare with. */
-  compared: boolean;
+  stops: readonly Stop[];
   /** On a phone: opens or closes the sheet for what is shown next. */
   onStop: ((sheet: boolean) => void) | undefined;
   onEnd: () => void;
 }) {
-  const stops = gums ? GUMS.filter((s) => compared || s.at !== 'compare') : TEETH;
   const [i, setI] = useState(0);
   const go = (to: number) => {
     setI(to);

@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: './',
+  assetsInclude: ['**/*.bin'],
   plugins: [react(), tailwindcss()],
   server: { port: 5190 },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },

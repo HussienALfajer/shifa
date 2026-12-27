@@ -1,0 +1,278 @@
+/* The skeleton uses the look of the mouth's screen; here is only what it has of its own. */
+.bones .stage {
+  height: clamp(520px, calc(100dvh - 250px), 860px);
+}
+.bones .faces {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  direction: rtl;
+  pointer-events: none;
+}
+.bones .faces[data-single="true"] {
+  grid-template-columns: 1fr;
+}
+.bones .faces > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 16px;
+  direction: ltr;
+  color: #55665f;
+  font-size: 13px;
+}
+.bones .faces span:not(:empty) {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.85);
+}
+.bones .faces b {
+  padding: 2px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.85);
+  color: #17332b;
+  font-size: 15px;
+}
+.bones .faces > div + div {
+  border-inline-start: 1px solid rgb(23 51 43 / 0.12);
+}
+.bones .faces > div:only-child {
+  border: 0;
+}
+.bones .out {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: #fff;
+  color: #17332b;
+}
+.bones .joint,
+.bones .pain-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+.bones .joint {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #17332b;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+  pointer-events: auto;
+}
+.bones .joint::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  .bones .joint:hover {
+    box-shadow: 0 0 0 4px rgb(32 110 90 / 0.35);
+  }
+}
+.bones .joint[aria-pressed="true"] {
+  background: var(--brand);
+  opacity: 1;
+}
+.bones .joint.bone,
+.bones .joint.level {
+  width: auto;
+  min-width: 46px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgb(23 51 43 / 0.25);
+  border-radius: 12px;
+  color: #17332b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 1;
+}
+.bones .joint.bone::after,
+.bones .joint.level::after {
+  inset: -2px -14px;
+}
+.bones .joint.bone[aria-pressed="true"],
+.bones .joint.level[aria-pressed="true"] {
+  color: var(--on-brand);
+}
+.bones .pain-badge {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 13px;
+  background: var(--hue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.bones .record section,
+.bones .record .ask {
+  display: grid;
+  gap: 8px;
+}
+.bones h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+.bones .record h2 small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+.bones .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bones .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 15px;
+}
+.bones .chip i,
+.bones .saved i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.bones .chip[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+.bones .chip[aria-pressed="true"] i {
+  box-shadow: 0 0 0 2px #fff;
+}
+.bones .ask {
+  padding: 12px;
+  border: 2px solid var(--brand);
+  border-radius: 14px;
+  font-weight: 600;
+}
+.bones .warn {
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid var(--shifa-color-signal-amber-600);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bones summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bones .scale10 {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+}
+.bones[data-room="wide"] .scale10 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.bones .scale10 button {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+  font-weight: 600;
+}
+.bones .scale10 [aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.bones .save {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  padding-block: 10px 4px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.bones[data-room="phone"] .save {
+  bottom: -18px;
+  padding-bottom: 18px;
+}
+.bones .saved li + li {
+  border-top: 1px solid var(--rule);
+}
+.bones .credit {
+  font-size: 12px;
+}
+.bones[data-room="middle"] .card > * {
+  grid-column: 1 / -1;
+}
+.bones[data-room="middle"][data-mode="record"] .stage {
+  height: 560px;
+}
+.bones[data-room="phone"][data-mode="record"] .stage {
+  height: 560px;
+  aspect-ratio: auto;
+}
+.bones[data-room="phone"] .sheet {
+  max-height: 52dvh;
+}
+.bones:focus {
+  outline: none;
+}
+/* The record can be longer than the window: the drawing stays beside it. */
+.bones[data-room="wide"][data-mode="record"] .main {
+  position: sticky;
+  top: 8px;
+  align-self: start;
+}
+.bones .joint.aside::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 44px;
+  border-top: 1px solid #17332b;
+}
+.bones[data-mode="explain"] .faces span:not(:empty),
+.bones[data-mode="explain"] .faces b {
+  background: rgb(8 17 22 / 0.7);
+  color: #cfe0dc;
+}
+.bones .stops button {
+  padding-inline: 14px;
+}
+.bones .again {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 8px;
+  font-size: 14px;
+}
+.bones .card.saved li button {
+  width: 44px;
+  height: 44px;
+}
+.bones .card.saved li button::after {
+  inset: 0;
+}
+.bones[data-room="phone"] .tour[data-at="stage"] {
+  top: auto;
+  bottom: 12px;
+}
