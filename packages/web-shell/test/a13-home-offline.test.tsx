@@ -5,9 +5,9 @@ import 'fake-indexeddb/auto';
 import { onlineManager } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { keepDevice } from '../src/offline/device.ts';
-import { deleteStore, openStore, putSnapshot } from '../src/offline/store.ts';
+import { clearOutbox, deleteStore, enqueue, openStore, putSnapshot } from '../src/offline/store.ts';
 import { SUPPORT_SESSION } from './a02c-support.ts';
-import { snapshot } from './a05o-support.ts';
+import { applied, changes, commandOf, snapshot } from './a05o-support.ts';
 import {
   clearHome,
   home,
@@ -25,7 +25,7 @@ import {
 } from './a13-home-support.ts';
 import { ID, named, SHAHBA, until } from './a13-support.tsx';
 import { click, flush, type Rendered } from './render.tsx';
-import { type FakeApi, SESSION } from './support.ts';
+import { type FakeApi, json, SESSION } from './support.ts';
 
 const KEY = { tenantId: ID(1), branchId: SHAHBA.id, userId: SESSION.userId };
 const SUPPORT_AS = { platformAdmin: true, support: SUPPORT_SESSION.support } as const;
@@ -204,5 +204,87 @@ describe('reception’s device', () => {
     shown = await openHome(api);
     await until(() => homeText().includes('ولا أرقام محفوظة على هذا الجهاز'), 'the note');
     expect(document.body.textContent).toContain('نعيد المحاولة وحدنا.');
+  });
+});
+
+describe('what reception wrote without a connection', () => {
+  const at = Date.parse(today.now);
+  const pending = async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: at });
+    await keptDay(at - 60_000);
+    const [first] = snapshot().appointments;
+    if (!first) throw new Error('no appointment');
+    const command = commandOf('arrive', { appointmentId: first.id });
+    const db = await openStore(KEY);
+    await enqueue(db, command, { number: null });
+    db.close();
+    const api = homeApi(home({ queue: QUEUE }), ['receptionist'], SHAHBA.id);
+    api.session = {
+      ...memberIn(SHAHBA.id, 'receptionist'),
+      idleExpiresAt: new Date(at + 15 * 60_000).toISOString(),
+      absoluteExpiresAt: new Date(at + 12 * 3_600_000).toISOString(),
+    };
+    api.answers['/api/offline/snapshot'] = () => json(200, snapshot());
+    api.answers['/api/offline/changes'] = () => json(200, changes([]));
+    return { api, command };
+  };
+
+  it('goes from the home page, and the day is read again after it', async () => {
+    const { api, command } = await pending();
+    api.answers['/api/offline/commands'] = () =>
+      json(200, { serverTime: today.now, results: [applied(command.commandId)] });
+    shown = await openHome(api);
+    await until(() => api.calls.includes('POST /api/offline/commands'), 'the sending');
+    expect(api.bodies['/api/offline/commands']).toMatchObject([
+      { commands: [{ commandId: command.commandId }] },
+    ]);
+    await until(() => homeReads(api).length > 1, 'the day after it');
+  });
+
+  it('sent by another tab meanwhile: the page stops asking', async () => {
+    const { api, command } = await pending();
+    const bind: { answer?: () => void } = {};
+    api.answers['/api/devices'] = (body) =>
+      new Promise((done) => {
+        bind.answer = () => {
+          done(json(200, body));
+        };
+      });
+    shown = await openHome(api);
+    await until(() => api.calls.includes('POST /api/devices'), 'the device asked for');
+    const db = await openStore(KEY);
+    await clearOutbox(db);
+    db.close();
+    bind.answer?.();
+    await until(() => homeReads(api).length > 1, 'the day after it');
+    await until(() => document.querySelector('[data-testid="offline-banner"]') === null, 'the end');
+    expect(api.bodies['/api/offline/commands']).toBeUndefined();
+    expect(command.commandId).not.toBe('');
+  });
+
+  it('a device the server does not know: asked for, and said while the changes wait', async () => {
+    const { api } = await pending();
+    api.answers['/api/devices'] = () =>
+      json(403, { error: { code: 'device_mismatch', message: 'x' } });
+    shown = await openHome(api);
+    const dialog = () => document.querySelector('[role="dialog"]');
+    await until(() => dialog() !== null, 'the question');
+    // A refresh of the page does not take the question away.
+    document.dispatchEvent(new Event('visibilitychange'));
+    await until(() => homeReads(api).length > 1, 'a refresh');
+    await flush(50);
+    expect(dialog()).not.toBeNull();
+    await click(named('لاحقًا'));
+    await until(() => document.body.textContent.includes('الجهاز غير مسجّل'), 'the words');
+  });
+
+  it('refused by the server: the home page says so and leads to them', async () => {
+    const { api } = await pending();
+    api.answers['/api/offline/commands'] = () =>
+      json(403, { error: { code: 'device_revoked', message: 'x' } });
+    shown = await openHome(api);
+    await until(() => document.body.textContent.includes('التفاصيل'), 'the words');
+    await click(named('التفاصيل'));
+    await until(() => shown?.router.state.location.pathname === '/queue/offline', 'the page');
   });
 });

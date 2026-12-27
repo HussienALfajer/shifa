@@ -980,6 +980,7 @@
   "sessionsViewDay": "حسب اليوم",
   "waitingSub": "كل صندوق عُدّ وينتظر قرارًا، من أي يوم · {branch}",
   "waitingAllBranches": "كل الفروع",
+  "waitingArchivedBranch": "فرع مؤرشف",
   "waitingDrawer": "صندوق {name}",
   "waitingCounted": "عُدّ {time}",
   "waitingCountedOn": "عُدّ {date} {time}",

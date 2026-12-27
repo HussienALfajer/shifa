@@ -19,6 +19,7 @@ import {
   Switch,
 } from '@shifa/ui';
 import { type ReactNode, useState } from 'react';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import { type BillingRefusal, figure, sendBilling, staleOf } from '../errors.ts';
 import { formatPrice, timeIn } from '../format.ts';
@@ -59,6 +60,8 @@ export function ServiceForm({ read, branches, types, readOnly, ...on }: Props) {
   const [fields, setFields] = useState<Map<ServiceField, ReactNode>>(new Map());
   const [notice, setNotice] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
+  const [asOpened] = useState(draft);
+  useUnsaved({ unsaved: () => !readOnly && JSON.stringify(draft) !== JSON.stringify(asOpened) });
   const change = (part: Partial<ServiceDraft>) => {
     setDraft((d) => ({ ...d, ...part }));
     setFields(new Map());

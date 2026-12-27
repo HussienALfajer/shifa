@@ -1,6 +1,7 @@
 // «بانتظار الموافقة» of «كشوف الأطباء» (slice A-13-03; drawing `A13Statements`, approved 2026-12-26; spec
 // A-13 criterion 24): every statement of a month that ended and nobody approved, the oldest first. Each
 // opens its own page, where it is approved.
+import { DEFAULT_TIME_ZONE } from '@shifa/contracts';
 import {
   Button,
   Callout,
@@ -14,7 +15,8 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { buttonLinkClass } from '../../admin/button-link.tsx';
 import { useOnline } from '../../appointments/book/use-booking.ts';
 import { useText } from '../../text.ts';
-import { monthText } from '../format.ts';
+import { monthText, timeIn } from '../format.ts';
+import { Offline } from '../frame.tsx';
 import { type StatementHead, useWaitingStatements } from './data.ts';
 import { StateBadge } from './parts.tsx';
 import { stateLook, useStatementsText } from './words.ts';
@@ -115,15 +117,21 @@ export function WaitingStatements({ tenantId }: { tenantId: string }) {
         </SkeletonGroup>
       </Card>
     );
-  if (read.data.length === 0)
-    return <WaitingNote icon="check-circle">{text('waitingNone')}</WaitingNote>;
+  const time = timeIn(new Date(read.dataUpdatedAt).toISOString(), DEFAULT_TIME_ZONE);
   return (
-    <Card className="overflow-hidden">
-      <ul aria-label={text('viewWaiting')} className="m-0 list-none p-0">
-        {read.data.map((head) => (
-          <Row key={`${head.memberId} ${head.month}`} head={head} />
-        ))}
-      </ul>
-    </Card>
+    <>
+      {!online && <Offline>{text('offline', { time })}</Offline>}
+      {read.data.length === 0 ? (
+        <WaitingNote icon="check-circle">{text('waitingNone')}</WaitingNote>
+      ) : (
+        <Card className="overflow-hidden">
+          <ul aria-label={text('viewWaiting')} className="m-0 list-none p-0">
+            {read.data.map((head) => (
+              <Row key={`${head.memberId} ${head.month}`} head={head} />
+            ))}
+          </ul>
+        </Card>
+      )}
+    </>
   );
 }

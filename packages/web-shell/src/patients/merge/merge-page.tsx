@@ -23,6 +23,7 @@ import { Link, Navigate, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AppFrame } from '../../account/app-frame.tsx';
 import { useSignedIn } from '../../account/data.ts';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { errorFacts } from '../../client.ts';
 import { isSupport } from '../../guard.ts';
 import { useShell } from '../../providers.tsx';
@@ -85,6 +86,8 @@ function Merge({ id, tenantId }: { id: string; tenantId: string }) {
   const [done, setDone] = useState<Done | null>(null);
   /** The chart this merge folded in, from the preview it was sent with (review B2). */
   const [mergedNumber, setMergedNumber] = useState(0);
+  // Chosen field by field over two charts: not to be lost by a change of branch without a question.
+  useUnsaved({ unsaved: () => done === null && Object.keys(choices).length > 0 });
 
   const preview = useQuery({
     queryKey: [...patientsKey(tenantId), 'merge-preview', id, other, keep],

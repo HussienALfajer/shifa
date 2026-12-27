@@ -1968,9 +1968,15 @@ class _CoreClient implements CoreClient {
   }
 
   @override
-  Future<WaitingSessions> billingSessionsWaiting({String? branchId}) async {
+  Future<WaitingSessions> billingSessionsWaiting({
+    String? branchId,
+    String? branches,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'branchId': branchId};
+    final queryParameters = <String, dynamic>{
+      r'branchId': branchId,
+      r'branches': branches,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

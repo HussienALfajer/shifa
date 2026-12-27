@@ -5,7 +5,7 @@
 // never refreshes: each of its requests writes a line of the clinic's record.
 import type { Schemas } from '@shifa/api-client-ts';
 import { onlineManager, type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { needsMovingCountKey } from '../appointments/data.ts';
 import { BACKGROUND } from '../background.ts';
 import { errorFacts, type ShellClient } from '../client.ts';
@@ -90,6 +90,8 @@ export interface HomeRead {
   offline: boolean;
   /** «إعادة المحاولة»: the person's own request. */
   retry: () => void;
+  /** Read again because something changed, not because the person asked. */
+  refresh: () => void;
 }
 
 export function useHome(session: SessionView, online: boolean): HomeRead {
@@ -122,15 +124,22 @@ export function useHome(session: SessionView, online: boolean): HomeRead {
   const offline = !online || (problem instanceof HomeProblem && problem.offline);
   const kept = useRef(session);
   kept.current = session;
+  // `anew`: one already under way was asked before the change, so it is not enough.
+  const again = useCallback(
+    (anew: boolean) => {
+      own.current = true;
+      void refetch({ cancelRefetch: anew });
+      // Taken at once by the read it started; one already under way is left as it was.
+      own.current = false;
+      refreshCounts(client, kept.current);
+    },
+    [client, refetch],
+  );
   useEffect(() => {
     if (support) return undefined;
     const refresh = () => {
       if (document.visibilityState === 'hidden' || !onlineManager.isOnline()) return;
-      own.current = true;
-      void refetch({ cancelRefetch: false });
-      // Taken at once by the read it started; one already under way is left as it was.
-      own.current = false;
-      refreshCounts(client, kept.current);
+      again(false);
     };
     const timer = setInterval(refresh, offline ? PROBE_MS : REFRESH_MS);
     const back = onlineManager.subscribe((on) => {
@@ -142,7 +151,7 @@ export function useHome(session: SessionView, online: boolean): HomeRead {
       back();
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [support, offline, refetch, client]);
+  }, [support, offline, again]);
   return {
     home: read.data,
     loading: read.data === undefined && problem === null && !offline,
@@ -152,6 +161,9 @@ export function useHome(session: SessionView, online: boolean): HomeRead {
       // The person's own request shows that it is under way.
       before.current = null;
       void refetch();
+    },
+    refresh: () => {
+      again(true);
     },
   };
 }

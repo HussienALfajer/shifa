@@ -36,11 +36,11 @@ import {
   askSessionAgain,
   cachedSupport,
   fetchSession,
+  readingSession,
   type SessionState,
   type SessionView,
   sessionQueryKey,
   signOut,
-  signOutCount,
   useSession,
 } from './session.ts';
 import { guardSignOut, SignOutWarning } from './sign-out-guard.tsx';
@@ -146,13 +146,15 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
       expiry: start.expiry,
       now,
       refresh: async () => {
-        const asked = signOutCount();
+        const reading = readingSession();
         const next = await fetchSession(shell);
         // A sign-out started meanwhile (the press that fired this refresh): its answer is stale
         // and must not put the ended session back in the cache (review finding 2).
-        if (next.kind !== 'signed-in' || signOutCount() !== asked) return null;
+        const since = reading();
+        if (next.kind !== 'signed-in' || since === 'signed-out') return null;
         offset = clockOffset(next.session, Date.now());
-        queryClient.setQueryData(sessionQueryKey, next);
+        // Asked before a switch: it may name the branch that was left, but its limits hold.
+        if (since === 'current') queryClient.setQueryData(sessionQueryKey, next);
         // Another session answers in this browser now: its limits are not this one's.
         if (next.session.sessionId !== start.sessionId) return null;
         return expiryOf(next.session);
@@ -225,12 +227,15 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         return;
       }
       // The same person comes back to this page (A-13 criterion 16); the 12-hour limit keeps nothing.
-      if (app === 'clinic' && reason === 'idle') keepReturn(router, known);
-      else forgetReturn();
+      if (app === 'clinic' && reason === 'idle') {
+        keepReturn(router, known, Date.now() - Math.max(0, now() - tracker.expiry().idleExpiresAt));
+      } else forgetReturn();
       void signOut(shell, queryClient, reason).finally(() =>
         navigate({
           to: '/sign-in',
           search: reason === 'idle' && ran !== undefined ? { reason, minutes: ran } : { reason },
+          // The session is over: no page may hold the way out.
+          ignoreBlocker: true,
         }),
       );
     }, 1000);
@@ -288,6 +293,7 @@ export function useIdle(shell: ShellClient, session: SessionView | undefined): I
         await navigate({
           to: '/sign-in',
           search: { reason: done ? 'signed_out' : 'sign_out_failed' },
+          ignoreBlocker: true,
         });
       },
     }),

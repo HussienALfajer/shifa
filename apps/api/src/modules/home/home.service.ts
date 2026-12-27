@@ -97,10 +97,12 @@ export class HomeService {
     const one = asked ?? who.scope.branchId;
     const places = one === null ? held : held.filter((b) => b.id === one);
     if (places.length === 0) throw new ApiError(403, 'branch_not_held');
+    // A clinic left with one active branch has no «كل الفروع»: what waits in the others is said here.
+    const every = one === null || known.filter((b) => !b.archived).length === 1;
     return {
       who,
       places,
-      archived: one === null ? known.filter((b) => b.archived) : [],
+      archived: every ? known.filter((b) => b.archived) : [],
       me: await memberOfUser(tx, who.scope.userId),
       now: this.clock.now(),
       clock: this.clock,

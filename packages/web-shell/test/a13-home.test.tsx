@@ -195,6 +195,39 @@ describe('«كل الفروع»', () => {
     expect(places.map((p) => p.textContent)).toEqual(['فرع الشهباء2', 'فروع مؤرشفة3']);
   });
 
+  it('the queue of one branch beside the money of another: each figure says what it is', async () => {
+    const api = homeApi({
+      ...OWNER_ALL,
+      branches: [
+        line(SHAHBA),
+        line(AZAZ, { queue: null, billing: { unpaidToday: 5, openSessions: 1 } }),
+      ],
+    });
+    await open(api, 'بنود تنتظرك');
+    const lines = [...(part('الفروع')?.querySelectorAll('button') ?? [])].map((b) => b.textContent);
+    expect(lines).toEqual([
+      'فرع الشهباءفي الانتظار: 4انتهى: 7تنتظرك: 3',
+      'فرع اعزازفواتير لم تُدفع: 5صناديق مفتوحة: 1تنتظرك: 3',
+    ]);
+  });
+
+  it('the menu gives no number of one branch there, and offers a list that any branch has', async () => {
+    const api = homeApi(OWNER_ALL);
+    if (api.session)
+      api.session = { ...api.session, permissions: [...api.session.permissions, 'queue.manage'] };
+    const count = (_body: unknown, url: URL) =>
+      json(200, { count: 9, show: url.searchParams.get('branchId') === AZAZ.id });
+    api.answers['/api/booking/requests/count'] = count;
+    api.answers['/api/scheduling/needs-moving/count'] = count;
+    api.answers['/api/messaging/tasks/count'] = count;
+    await open(api, 'بنود تنتظرك');
+    const menu = () => document.querySelector('nav')?.textContent ?? '';
+    await until(() => menu().includes('طلبات الحجز'), 'the entry');
+    await flush(50);
+    expect(menu()).toContain('تحتاج نقلاً');
+    expect(menu()).not.toContain('9');
+  });
+
   it('a branch without a shift says so, and what is not known is a dash', async () => {
     const api = homeApi({
       ...OWNER_ALL,

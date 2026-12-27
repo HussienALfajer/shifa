@@ -3,7 +3,7 @@
 // phones live in the answers. Comparing two charts is logged as both opened, so it is read once an
 // opening and never kept.
 import type { Schemas } from '@shifa/api-client-ts';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { appointmentsKey } from '../appointments/data.ts';
 import { BACKGROUND } from '../background.ts';
 import { isSupport } from '../guard.ts';
@@ -54,22 +54,32 @@ export function useRequests(tenantId: string, branchId: string | null) {
   });
 }
 
-/** How many wait, and whether the menu shows the page at all. */
-export function useRequestCount(tenantId: string, branchId: string | null, enabled: boolean) {
+/** How many wait in these branches, and whether the menu shows the page at all: one of them takes requests. */
+export function useRequestCounts(
+  tenantId: string,
+  branchIds: readonly string[],
+  enabled: boolean,
+): { count: number; show: boolean } {
   const { shell } = useShell();
-  return useQuery({
-    queryKey: [...requestsKey(tenantId), 'count', branchId],
-    queryFn: async () => {
-      const { data } = await shell.api.GET('/booking/requests/count', {
-        params: { query: { branchId: branchId ?? '' }, header: BACKGROUND },
-      });
-      if (!data) throw new Error('GET /booking/requests/count failed');
-      return data;
-    },
-    enabled: enabled && branchId !== null && tenantId !== '',
-    ...QUIET,
-    // The frame is drawn again on every page.
-    staleTime: 10_000,
+  return useQueries({
+    queries: branchIds.map((branchId) => ({
+      queryKey: [...requestsKey(tenantId), 'count', branchId],
+      queryFn: async () => {
+        const { data } = await shell.api.GET('/booking/requests/count', {
+          params: { query: { branchId }, header: BACKGROUND },
+        });
+        if (!data) throw new Error('GET /booking/requests/count failed');
+        return data;
+      },
+      enabled: enabled && tenantId !== '',
+      ...QUIET,
+      // The frame is drawn again on every page.
+      staleTime: 10_000,
+    })),
+    combine: (reads) => ({
+      count: reads.reduce((n, read) => n + (read.data?.count ?? 0), 0),
+      show: reads.some((read) => read.data?.show === true),
+    }),
   });
 }
 

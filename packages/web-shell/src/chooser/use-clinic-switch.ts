@@ -4,7 +4,8 @@
 // query and goes home. The server's refusals become what the page shows: 403 `clinic_suspended`
 // (the card turns suspended), 403 `branch_not_held` and 409 `branch_archived` (the list reloaded,
 // an archived branch leaves it at once), 400 `branch_required` (the branch step), 404 (the list
-// reloaded); no answer or a 5xx keeps the choice for «إعادة المحاولة». One switch at a time.
+// reloaded); after no answer or a 5xx the session says whether the switch was taken, and if not the
+// choice is kept for «إعادة المحاولة». One switch at a time.
 import { useToast } from '@shifa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -14,7 +15,14 @@ import { errorFacts } from '../client.ts';
 import { useDevice } from '../clinical/device/provider.tsx';
 import { useClinicalText } from '../clinical/text.ts';
 import { useShell } from '../providers.tsx';
-import { fetchSession, type SessionState, sessionQueryKey, useSession } from '../session.ts';
+import {
+  askUntilAnswered,
+  fetchSession,
+  noteSwitch,
+  type SessionState,
+  sessionQueryKey,
+  useSession,
+} from '../session.ts';
 import { announceSwitch } from '../tabs.ts';
 
 /** How long the words being typed may take to be saved before the switch. */
@@ -29,6 +37,8 @@ export type SwitchProblem =
   /** Words of an open visit are neither saved nor kept on this device (A-07-16). */
   | 'unsaved'
   | 'network'
+  /** Neither the switch nor the session after it was answered: nobody knows which place it is. */
+  | 'unknown'
   | 'server';
 
 const placeOf = (state: SessionState | undefined): string =>
@@ -74,7 +84,6 @@ export function useClinicSwitch({
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const last = useRef<Choice | null>(null);
   const running = useRef(false);
-  const agreed = useRef<() => void>(undefined);
 
   const send = async (choice: Choice) => {
     if (running.current) return;
@@ -84,7 +93,6 @@ export function useClinicSwitch({
     setProblem(undefined);
     // Whoever is on the page was asked, or has nothing to lose: the router does not ask again.
     const over = switchingHere();
-    agreed.current = over;
     try {
       // What is being typed is saved, or kept here for this clinic, before it is left (A-07-16).
       const leaves = kept.current.tenantId !== choice.tenantId;
@@ -98,13 +106,35 @@ export function useClinicSwitch({
         choice.branchId === null
           ? { tenantId: choice.tenantId }
           : { tenantId: choice.tenantId, branchId: choice.branchId };
-      const { data, error, response } = await shell.api.POST('/me/switch', { body });
-      if (data) {
+      // Another read of the session may name the new place before this answer comes.
+      const from = placeOf(queryClient.getQueryData<SessionState>(sessionQueryKey));
+      const answer = await shell.api.POST('/me/switch', { body }).catch(() => undefined);
+      const taken = answer?.data !== undefined;
+      // No answer is no refusal: the server may have moved the session before the answer was lost, so
+      // it says itself where the person is, here and in the other tabs (A-13 audit).
+      if (taken || answer === undefined || answer.response.status >= 500) {
         announceSwitch();
-        const next = await fetchSession(shell);
-        const from = placeOf(queryClient.getQueryData<SessionState>(sessionQueryKey));
-        queryClient.setQueryData(sessionQueryKey, next);
-        onSwitched?.(choice.tenantId, choice.branchId);
+        // What was asked before the switch still names the old branch.
+        noteSwitch();
+        await queryClient.cancelQueries({ queryKey: sessionQueryKey });
+        let next: SessionState;
+        try {
+          next = await fetchSession(shell);
+        } catch {
+          void askUntilAnswered(shell, queryClient);
+          setProblem('unknown');
+          return;
+        }
+        if (next.kind === 'signed-in') queryClient.setQueryData(sessionQueryKey, next);
+        const now = next.kind === 'signed-in' ? next.session : null;
+        const there =
+          now?.tenantId === choice.tenantId &&
+          (choice.branchId === null || now.branchId === choice.branchId);
+        if (!taken && (!there || placeOf(next) === from)) {
+          setProblem(answer === undefined ? 'network' : 'server');
+          return;
+        }
+        onSwitched?.(choice.tenantId, taken ? choice.branchId : (now?.branchId ?? null));
         if (waits)
           toast.show({
             type: 'warning',
@@ -116,7 +146,7 @@ export function useClinicSwitch({
         await navigate({ to: '/' });
         return;
       }
-      const { code } = errorFacts(error);
+      const { code } = errorFacts(answer.error);
       if (code === 'clinic_suspended') {
         setSuspended((s) => new Set([...s, choice.tenantId]));
         setProblem('suspended');
@@ -132,19 +162,15 @@ export function useClinicSwitch({
       } else if (code === 'branch_required') {
         askBranch(choice.tenantId);
         reload();
-      } else if (response.status === 404) {
+      } else if (answer.response.status === 404) {
         setProblem('gone');
         backToClinics();
         reload();
       } else {
         // Any other refusal (a 4xx no row of the table names) is not a lost connection: no retry
         // of the same request, the list reloaded (review finding 5).
-        if (response.status >= 500) {
-          setProblem('server');
-        } else {
-          setProblem('refused');
-          reload();
-        }
+        setProblem('refused');
+        reload();
       }
     } catch {
       setProblem('network');
@@ -163,8 +189,6 @@ export function useClinicSwitch({
     choose: (tenantId: string, branchId: string | null) => {
       void send({ tenantId, branchId });
     },
-    /** The page that asked was left: whoever types on the next one was not asked, as in another tab. */
-    release: () => agreed.current?.(),
     retry: () => {
       if (last.current) void send(last.current);
     },

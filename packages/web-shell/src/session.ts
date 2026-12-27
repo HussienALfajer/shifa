@@ -127,16 +127,54 @@ export function signOutCount(): number {
   return signOuts;
 }
 
+let switches = 0;
+
+/** This tab's switch of clinic or branch was taken by the server. */
+export function noteSwitch(): void {
+  switches += 1;
+}
+
+/** Whether a read that begins now is still the newest word when it ends: no sign-out, no switch since. */
+export function readingSession(): () => 'current' | 'signed-out' | 'switched' {
+  const [outs, moves] = [signOuts, switches];
+  return () => (signOuts !== outs ? 'signed-out' : switches !== moves ? 'switched' : 'current');
+}
+
 /**
  * Asks the server whose session this tab holds now, because another tab said that it changed: the
  * answer goes into the cache, where the router drops what was the previous session's; a 401 goes
  * through the client's session-ended rule. Rejects when no answer came.
  */
 export async function askSessionAgain(shell: ShellClient, queryClient: QueryClient): Promise<void> {
-  const asked = signOutCount();
+  const reading = readingSession();
   const state = await fetchSession(shell);
-  if (state.kind === 'signed-in' && signOutCount() === asked) {
+  if (state.kind === 'signed-in' && reading() === 'current') {
     queryClient.setQueryData(sessionQueryKey, state);
+  }
+}
+
+const ASK_AGAIN_MS = 500;
+const ASK_AGAIN_MAX_MS = 30_000;
+
+/**
+ * The same until an answer comes: the server may work in another place than the page shows, and a write
+ * would land there. Ends with a sign-out or a later switch, which ask for themselves.
+ */
+export async function askUntilAnswered(
+  shell: ShellClient,
+  queryClient: QueryClient,
+): Promise<void> {
+  const reading = readingSession();
+  for (let wait = ASK_AGAIN_MS; ; wait = Math.min(ASK_AGAIN_MAX_MS, wait * 2)) {
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
+    if (reading() !== 'current' || known?.kind !== 'signed-in') return;
+    try {
+      await askSessionAgain(shell, queryClient);
+      return;
+    } catch {
+      // No answer yet.
+    }
   }
 }
 

@@ -85,7 +85,7 @@ export class BillingSessionsController {
     @CurrentScope() scope: RequestScope,
     @CurrentPrincipal() principal: Principal,
   ): Promise<WaitingSessions> {
-    return this.days.waiting(this.#who(scope, principal), query.branchId);
+    return this.days.waiting(this.#who(scope, principal), query);
   }
 
   @RequirePermission('billing.cash.session')

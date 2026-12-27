@@ -127,7 +127,9 @@ export function HiddenFigure({
           variant="secondary"
           size="sm"
           className="max-lg:min-h-(--shifa-button-height)"
-          disabled={kind === 'loading' || kind === 'unavailable'}
+          // Loading, not disabled: a disabled button would let the focus go.
+          loading={kind === 'loading'}
+          disabled={kind === 'unavailable'}
           aria-label={`${press}: ${label}`}
           onClick={shown ? onHide : onShow}
         >

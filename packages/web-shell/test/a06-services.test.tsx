@@ -4,7 +4,9 @@
 // the drafts a new price leaves; a new service with a branch price and its types; the refusals
 // (name or code taken with «فتح الخدمة», a currency changed without a price, stale); an inactive
 // service never starts a type; the accountant's denied page, support, offline, empty.
+
 import { afterEach, describe, expect, it } from 'vitest';
+import { holdsUnsaved } from '../src/branch-change/unsaved.ts';
 import { chooseOption } from './a04-book-support.tsx';
 import { goOffline } from './a04s-support.ts';
 import {
@@ -115,6 +117,13 @@ describe('a service', () => {
     expect(text).toContain('من 1,250.00 إلى 1,500.00');
     expect(text).toContain('أُضيفت بـ 1,250.00');
     expect(text).toContain(OWNER);
+  });
+
+  it('says that a price typed and not saved would be lost by a change of branch', async () => {
+    await openConsult();
+    expect(holdsUnsaved()).toBe(false);
+    await type(field(form(), 'السعر'), '1750');
+    expect(holdsUnsaved()).toBe(true);
   });
 
   it('a new price sends the price only, and says the drafts keep the old one', async () => {

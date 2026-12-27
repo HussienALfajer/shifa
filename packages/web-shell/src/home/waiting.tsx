@@ -33,7 +33,8 @@ function rowOf(
   item: HomeItem,
   { home, session, going, solo, spread, nameOf }: WaitingProps,
 ): WaitingListItem {
-  const target = pageOf(item.key, session);
+  const rest = item.count - item.branches.reduce((sum, b) => sum + b.count, 0);
+  const target = pageOf(item.key, session, rest > 0);
   const direct = {
     // A new tab would open it on the filters last kept: with something to set first, it is a button.
     ...(target.before === undefined ? { href: hrefOf(target) } : {}),
@@ -45,7 +46,6 @@ function rowOf(
     going.change(branchId, target);
   };
   const [first] = item.branches;
-  const rest = item.count - item.branches.reduce((sum, b) => sum + b.count, 0);
   const only = spread && item.branches.length === 1 && rest === 0 ? first : undefined;
   const many = spread && first !== undefined && only === undefined;
   const place = only

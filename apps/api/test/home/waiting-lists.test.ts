@@ -1,7 +1,7 @@
 // The two lists the home page opens (spec A-13 criterion 22; slice A-13-02): the counted drawers that
 // wait for a decision and the doctors' statements of ended months not approved, of any day and month,
 // the oldest first; kept by branch, right and clinic.
-import type { Session } from '@shifa/contracts';
+import { type Session, WaitingSessions } from '@shifa/contracts';
 import { branch } from '@shifa/db';
 import { superuserDb, workerDatabaseName } from '@shifa/db/testing';
 import { eq } from 'drizzle-orm';
@@ -24,7 +24,7 @@ import {
   ruled,
   worked,
 } from '../reports/statements-support.ts';
-import { post } from '../scheduling/support.ts';
+import { get, post } from '../scheduling/support.ts';
 import { activeMember, errorCode } from '../team/support.ts';
 import {
   askWaitingSessions,
@@ -73,6 +73,10 @@ afterAll(async () => {
 });
 
 const app = () => w.day.world.app;
+const everywhere = async (cookie: string) =>
+  WaitingSessions.parse(
+    ok(await get(app(), '/billing/sessions/waiting?branches=all', cookie)),
+  ).sessions.map((s) => s.id);
 const idsOf = async (cookie: string, branchId?: string) =>
   (await waitingSessions(app(), cookie, branchId)).map((s) => s.id);
 
@@ -106,6 +110,23 @@ describe('the drawers', () => {
     expect(await idsOf(w.foreign.owner.cookie)).toEqual([]);
   });
 
+  it('of every branch from a session in one, only where the reader approves', async () => {
+    const [a, b, c] = drawers.map((d) => d.id);
+    const owner = await ownerOf(app(), w.owner);
+    await sessionIn(owner, w.branchId);
+    expect(await idsOf(w.owner)).toEqual([c, a]);
+    expect(await everywhere(w.owner)).toEqual([b, c, a]);
+    expect(await everywhere(accountant.cookie)).toEqual([c, a]);
+    expect(await everywhere(w.foreign.owner.cookie)).toEqual([]);
+    const desk = await get(app(), '/billing/sessions/waiting?branches=all', w.desk.cookie);
+    expect([desk.statusCode, errorCode(desk)]).toEqual([403, 'forbidden']);
+    const odd = await get(app(), '/billing/sessions/waiting?branches=some', w.owner);
+    expect(odd.statusCode).toBe(400);
+    // The branch has its own count while another is open too.
+    expect(itemOf(await homeOf(app(), w.owner), 'drawers')?.count).toBe(2);
+    await sessionIn(owner, null);
+  });
+
   it('leaves out what was decided, and keeps an archived branch’s', async () => {
     const [a, b, c] = drawers.map((d) => d.id);
     ok(
@@ -120,6 +141,13 @@ describe('the drawers', () => {
     const item = itemOf(await homeOf(app(), w.owner), 'drawers');
     // The archived branch has no line, so the sum of the lines says less than the count.
     expect(item).toMatchObject({ count: 2, branches: [{ branchId: w.branchId, count: 1 }] });
+    // One branch is left, so its people never see «كل الفروع»: the page of that branch says both.
+    const owner = await ownerOf(app(), w.owner);
+    await sessionIn(owner, w.branchId);
+    expect(itemOf(await homeOf(app(), w.owner), 'drawers')?.count).toBe(2);
+    expect(await idsOf(w.owner)).toEqual([c]);
+    expect(await everywhere(w.owner)).toEqual([b, c]);
+    await sessionIn(owner, null);
   });
 });
 

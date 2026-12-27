@@ -1055,6 +1055,7 @@ abstract class CoreClient {
   @GET('/billing/sessions/waiting')
   Future<WaitingSessions> billingSessionsWaiting({
     @Query('branchId') String? branchId,
+    @Query('branches') String? branches,
   });
 
   /// Approve a session’s difference above the threshold; it closes

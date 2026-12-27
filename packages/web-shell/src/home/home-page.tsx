@@ -33,6 +33,7 @@ import { AskBranch, type AskedBranch, Branches } from './branches.tsx';
 import { useHome, useMinutesSince } from './data.ts';
 import { useDeviceDay, zoneOf } from './device-day.ts';
 import { receivedReport, useGoing } from './go.ts';
+import { KeptChanges } from './kept-changes.tsx';
 import { Received } from './received.tsx';
 import { Setup } from './setup.tsx';
 import { PartFailed, TodayFigures, TodaySkeleton } from './today.tsx';
@@ -228,8 +229,10 @@ function Home({ session }: { session: SessionView }) {
       title=""
       description=""
       banner={
-        minutes !== null && (
+        minutes !== null ? (
           <Offline minutes={minutes} device={Boolean(device)} onRetry={support ? retry : null} />
+        ) : (
+          <KeptChanges key={session.branchId} session={session} onSent={read.refresh} />
         )
       }
     >

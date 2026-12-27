@@ -35,10 +35,12 @@ import { type AdminPages, adminRoutes } from './router-admin.ts';
 import { type ClinicPages, clinicRoutes } from './router-clinic.tsx';
 import {
   askSessionAgain,
+  askUntilAnswered,
   closeOfflineStores,
   closePersonStores,
   dropLeftBehind,
   fetchSession,
+  noteSwitch,
   type SessionState,
   sessionQuery,
   sessionQueryKey,
@@ -403,13 +405,15 @@ export function createShellRouter({ app, shell, queryClient, pages, history }: S
       });
   });
   // Another tab changed the clinic or the branch: the session, and with it every write, is there
-  // already. Unanswered, the session's own query asks again, with its retries.
+  // already, whatever a read begun before it says. Unanswered, it is asked again until it is.
   const offSwitch = onOtherTabSwitch(() => {
     const known = queryClient.getQueryData<SessionState>(sessionQueryKey);
     if (known?.kind === 'signed-in') {
-      void askSessionAgain(shell, queryClient).catch(() =>
-        queryClient.invalidateQueries({ queryKey: sessionQueryKey }),
-      );
+      noteSwitch();
+      void queryClient
+        .cancelQueries({ queryKey: sessionQueryKey })
+        .then(() => askSessionAgain(shell, queryClient))
+        .catch(() => askUntilAnswered(shell, queryClient));
     }
   });
   // Another person, session or clinic behind the same page (a switch or a sign-in in another

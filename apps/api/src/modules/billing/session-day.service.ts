@@ -12,7 +12,13 @@
 //   `not_closed` before), with the frozen figures, the approval and its currencies, and the rates
 //   in force.
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { SessionDay, WaitingSessions, ZReport } from '@shifa/contracts';
+import type {
+  billingSessionsWaiting,
+  RequestQuery,
+  SessionDay,
+  WaitingSessions,
+  ZReport,
+} from '@shifa/contracts';
 import { branch, cashSession, tenant } from '@shifa/db';
 import { CURRENCIES, type Currency } from '@shifa/money';
 import { and, asc, eq, inArray, lt, or } from 'drizzle-orm';
@@ -59,11 +65,12 @@ export class BillingSessionDayService {
   /**
    * «بانتظار الموافقة» (A-13-02): the counted drawers that wait for a decision, of any day, the
    * oldest count first. In the branch named (404 where the reader does not approve), else in the
-   * session's, else wherever they approve, an archived branch too.
+   * session's, else (or asked for `all`) wherever they approve, an archived branch too.
    */
-  waiting(who: Who, asked: string | undefined): Promise<WaitingSessions> {
+  waiting(who: Who, query: RequestQuery<typeof billingSessionsWaiting>): Promise<WaitingSessions> {
     return this.tenants.run(who.scope, async (tx) => {
-      const branchId = asked ?? who.scope.branchId;
+      const asked = query.branches === 'all' ? undefined : query.branchId;
+      const branchId = query.branches === 'all' ? null : (asked ?? who.scope.branchId);
       const known = await tx.select({ id: branch.id }).from(branch);
       const ids = known
         .map((b) => b.id)

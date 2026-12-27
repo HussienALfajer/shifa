@@ -154,7 +154,7 @@ export const SessionDayQuery = z
   .object({ branchId: z.uuid(), date: CalendarDate.refine(realDate) })
   .meta({ id: 'SessionDayQuery' });
 export const WaitingSessionsQuery = z
-  .object({ branchId: z.uuid().optional() })
+  .object({ branchId: z.uuid().optional(), branches: z.literal('all').optional() })
   .meta({ id: 'WaitingSessionsQuery' });
 export const ZReportQuery = z.object({ width: ZReportWidth }).meta({ id: 'ZReportQuery' });
 
@@ -276,8 +276,9 @@ export const billingSessionsWaiting = defineContract({
   method: 'GET',
   path: '/billing/sessions/waiting',
   summary: 'The cash sessions awaiting approval, of any day, the oldest count first',
-  // Without `branchId`: the session's branch, or every branch where the reader approves.
-  // 404 for a branch where they do not.
+  // Without `branchId`: the session's branch, or every branch where the reader approves; with
+  // `branches=all` every one also from a session in one branch, an archived branch's too.
+  // 404 for a branch where they do not; `branchId` is then not read.
   request: { query: WaitingSessionsQuery },
   responses: { 200: WaitingSessions, 404: ErrorEnvelope },
 });

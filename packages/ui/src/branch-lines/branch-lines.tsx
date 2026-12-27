@@ -11,6 +11,8 @@ export interface BranchLine {
   name: string;
   /** Two figures, ready to read, in the order of `heads`; or one sentence in their place. */
   figures: readonly [string, string] | string;
+  /** What its own two figures are, where the lines are not of one kind; `heads.figures` is then empty. */
+  labels?: readonly [string, string] | undefined;
   /** What waits there; ready to read. */
   waiting: string;
   /** Goes to the branch; without it the line is plain text. */
@@ -40,10 +42,12 @@ const ROW = cn(
 const CARET = 'inline-flex w-(--shifa-size-icon-md) shrink-0 justify-center';
 
 /** «في الانتظار: 6»; the words are under the column's head on a wide page, and still read there. */
-function Part({ label, value }: { label: string; value: string }) {
+function Part({ label, value, said = false }: { label: string; value: string; said?: boolean }) {
   return (
     <span className="tabular-nums max-md:whitespace-nowrap">
-      <span className="text-caption text-text-muted md:sr-only">{`${label}: `}</span>
+      <span
+        className={cn('text-caption text-text-muted', !said && 'md:sr-only')}
+      >{`${label}: `}</span>
       {value}
     </span>
   );
@@ -68,7 +72,9 @@ export function BranchLines({ heads, waitingShort, lines, className, ...props }:
         <span className={CARET} />
       </div>
       <ul aria-label={props['aria-label']} className="m-0 list-none p-0">
-        {lines.map(({ key, name, figures, waiting, onOpen }) => {
+        {lines.map(({ key, name, figures, labels, waiting, onOpen }) => {
+          const said = labels !== undefined;
+          const [one, two] = labels ?? heads.figures;
           const inside = (
             <>
               <span className={CELLS}>
@@ -79,8 +85,8 @@ export function BranchLines({ heads, waitingShort, lines, className, ...props }:
                   </span>
                 ) : (
                   <>
-                    <Part label={heads.figures[0]} value={figures[0]} />
-                    <Part label={heads.figures[1]} value={figures[1]} />
+                    <Part label={one} value={figures[0]} said={said} />
+                    <Part label={two} value={figures[1]} said={said} />
                   </>
                 )}
                 <Part label={waitingShort} value={waiting} />

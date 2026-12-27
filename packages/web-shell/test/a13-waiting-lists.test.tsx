@@ -85,18 +85,17 @@ describe('«الصناديق»: بانتظار الموافقة', () => {
 
   it('the strip of the reports counts every branch: so does the list it opens', async () => {
     const api = drawersApi('owner');
-    const answer = must(api.answers[WAITING_API]);
-    // One branch where they do not approve answers as if it did not exist.
     await openPage(api, `${WAITING}&branches=all`);
-    expect(requestsTo(api, '/billing/sessions/waiting')).toHaveLength(2);
+    // Asked for once, over every branch where they approve, an archived one too (A-13 audit).
+    expect(requestsTo(api, '/billing/sessions/waiting')).toEqual([`${WAITING_API}?branches=all`]);
     expect(document.querySelectorAll('ul[aria-label="بانتظار الموافقة"] li')).toHaveLength(2);
-    await closePage();
-    api.answers[WAITING_API] = (body, url) =>
-      url.searchParams.get('branchId') === AZAZ
-        ? json(404, { error: { code: 'not_found', message: 'x' } })
-        : answer(body, url);
+  });
+
+  it('a drawer of an archived branch is listed as one', async () => {
+    const api = drawersApi('owner');
+    api.answers[WAITING_API] = () => json(200, { sessions: [{ ...HERE, branchId: ID(77) }] });
     await openPage(api, `${WAITING}&branches=all`);
-    expect(document.querySelectorAll('ul[aria-label="بانتظار الموافقة"] li')).toHaveLength(1);
+    expect(one('ul[aria-label="بانتظار الموافقة"] li').textContent).toContain('فرع مؤرشف');
   });
 
   it('one’s own drawer is read and never approved', async () => {

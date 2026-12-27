@@ -3,7 +3,9 @@
 // what was collected since joining; a new rule (a percentage, from a date, the lab cost off, in
 // full or a part) with the worked example on 1,000.00 dollars; the earlier rules; the refusals;
 // the accountant's denied page, support, offline, none, the error.
+
 import { afterEach, describe, expect, it } from 'vitest';
+import { holdsUnsaved } from '../src/branch-change/unsaved.ts';
 import { radioNamed } from './a04-book-support.tsx';
 import { goOffline, typeTime } from './a04s-support.ts';
 import { BASEL, COMMISSION, HALA, SAMER, setupApi, YAZAN } from './a06-setup-support.ts';
@@ -90,6 +92,15 @@ describe('the worked example on 1,000.00 dollars', () => {
 });
 
 describe('a new rule', () => {
+  it('says that a rule typed and not saved would be lost by a change of branch', async () => {
+    const root = await openPage(setupApi(), COMMISSION);
+    await openDoctor(root, SAMER.name);
+    expect(holdsUnsaved()).toBe(false);
+    await type(field(form(), 'النسبة من المقبوض'), '45');
+    expect(holdsUnsaved()).toBe(true);
+    await type(field(form(), 'النسبة من المقبوض'), '40');
+  });
+
   it('saves a rule from a later date and says the current one holds until then', async () => {
     const api = setupApi();
     const root = await openPage(api, COMMISSION);
@@ -106,6 +117,7 @@ describe('a new rule', () => {
       lab: 'off',
     });
     expect(document.body.textContent).toContain('حُفظت القاعدة');
+    expect(holdsUnsaved()).toBe(false);
   });
 
   it('sends the part of the lab cost', async () => {

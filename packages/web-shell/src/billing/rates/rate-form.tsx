@@ -22,6 +22,7 @@ import {
 } from '@shifa/ui';
 import { useState } from 'react';
 import { instantOf } from '../../appointments/time.ts';
+import { useUnsaved } from '../../branch-change/unsaved.ts';
 import { useShell } from '../../providers.tsx';
 import type { BillingRate, EnterRateRequest, EnterRateResult } from '../data.ts';
 import { type BillingRefusal, figure, sendBilling } from '../errors.ts';
@@ -68,6 +69,8 @@ export function RateForm(props: RateFormProps) {
   const [jump, setJump] = useState<{ changePct: string; confirmPct: string } | null>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
+
+  useUnsaved({ unsaved: () => [receive, give, note].some((typed) => typed.trim() !== '') });
 
   const symbol = text(CURRENCY_SYMBOL[currency]);
   const unit = text(CURRENCY_UNIT[base]);

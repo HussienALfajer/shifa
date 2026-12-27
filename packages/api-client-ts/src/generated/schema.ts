@@ -22968,6 +22968,7 @@ export interface operations {
         parameters: {
             query?: {
                 branchId?: string;
+                branches?: "all";
             };
             header?: never;
             path?: never;

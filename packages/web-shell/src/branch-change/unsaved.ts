@@ -54,16 +54,29 @@ export async function wouldLose({ clinic }: { clinic: boolean }): Promise<boolea
 }
 
 let agreed = 0;
+const watchers = new Set<() => void>();
+
+function count(by: 1 | -1): void {
+  agreed += by;
+  for (const watcher of watchers) watcher();
+}
 
 /** This tab sends a switch: whoever is here was asked. Returns what ends it. */
 export function switchingHere(): () => void {
-  agreed += 1;
+  count(1);
   let over = false;
   return () => {
     if (over) return;
     over = true;
-    agreed -= 1;
+    count(-1);
   };
 }
 
 export const isSwitchingHere = (): boolean => agreed > 0;
+
+export function onSwitchingHere(watcher: () => void): () => void {
+  watchers.add(watcher);
+  return () => {
+    watchers.delete(watcher);
+  };
+}
