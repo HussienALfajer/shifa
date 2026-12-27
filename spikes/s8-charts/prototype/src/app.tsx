@@ -1,20 +1,10 @@
-import {
-  DirectionProvider,
-  RecordHeader,
-  SegmentedControl,
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-  ThemeProvider,
-} from '@shifa/ui';
-import { useEffect, useRef, useState } from 'react';
-import { DentalScreen } from './dental/dental-screen.tsx';
+import { DirectionProvider, RecordHeader, SegmentedControl, ThemeProvider } from '@shifa/ui';
+import { useEffect, useState } from 'react';
 import { type Chart, emptyChart } from './dental/model.ts';
 import { ChartDefs } from './dental/tooth-view.tsx';
-import { adultMouth, childMouth, halfExam, lastExam, toddlerMouth } from './examples.ts';
+import { adultMouth, childMouth, lastExam, openExam, toddlerMouth } from './examples.ts';
+import { MouthScreen } from './mouth/mouth-screen.tsx';
 import type { Exam } from './perio/model.ts';
-import { PerioScreen } from './perio/perio-screen.tsx';
 import type { Before } from './perio/use-entry.ts';
 
 type Start = 'example' | 'empty' | 'child' | 'toddler';
@@ -37,7 +27,7 @@ function begin(start: Start): Mouth {
   return {
     chart,
     past: [],
-    exam: example ? halfExam(chart) : {},
+    exam: example ? openExam(chart) : {},
     before: example ? lastExam(chart) : {},
     skipped: [],
   };
@@ -48,30 +38,13 @@ const PATIENT = {
   child: { name: 'طفل تجريبي', age: '8 سنوات' },
   toddler: { name: 'طفل صغير تجريبي', age: '4 سنوات' },
 } as const;
-/** From here on a whole arch fits with fingers' width to spare. */
-const WIDE_FROM = 1000;
 
 export function App() {
   const [start, setStart] = useState<Start>('example');
   const [mouth, setMouth] = useState(() => begin('example'));
   const [examPast, setExamPast] = useState<readonly Before[]>([]);
-  const [tab, setTab] = useState('dental');
   const [size, setSize] = useState('full');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [width, setWidth] = useState(WIDE_FROM);
-  const frame = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const box = frame.current;
-    if (!box) return undefined;
-    const watch = new ResizeObserver(() => {
-      setWidth(box.clientWidth);
-    });
-    watch.observe(box);
-    return () => {
-      watch.disconnect();
-    };
-  }, []);
-  const touch = size === 'tablet' || matchMedia('(pointer: coarse)').matches;
   useEffect(() => {
     document.documentElement.dataset['theme'] = theme;
   }, [theme]);
@@ -83,7 +56,7 @@ export function App() {
           <ChartDefs />
           <header
             aria-label="خيارات المعاينة"
-            className="flex flex-wrap items-center gap-3 border-b border-border-default bg-bg-surface-raised p-3 text-caption"
+            className="around flex flex-wrap items-center gap-3 border-b border-border-default bg-bg-surface-raised p-3 text-caption"
           >
             <span className="text-text-muted">للمعاينة فقط:</span>
             <SegmentedControl
@@ -123,67 +96,46 @@ export function App() {
             />
           </header>
           <main
-            ref={frame}
-            className="@container mx-auto flex flex-col gap-4 p-4"
+            className="mx-auto flex flex-col gap-4 p-4"
             style={{ maxWidth: size === 'tablet' ? 'var(--frame-tablet)' : 'var(--frame-laptop)' }}
           >
-            <RecordHeader
-              compact
-              title={PATIENT[start].name}
-              idLabel="ملف"
-              idValue="0000"
-              badges={[{ label: PATIENT[start].age }]}
+            <div className="around">
+              <RecordHeader
+                compact
+                title={PATIENT[start].name}
+                idLabel="ملف"
+                idValue="0000"
+                badges={[{ label: PATIENT[start].age }]}
+              />
+            </div>
+            <MouthScreen
+              key={start}
+              chart={mouth.chart}
+              canUndo={mouth.past.length > 0}
+              onChart={(chart) => {
+                setMouth({ ...mouth, chart, past: [...mouth.past, mouth.chart] });
+              }}
+              onUndo={() => {
+                const chart = mouth.past.at(-1);
+                if (chart) setMouth({ ...mouth, chart, past: mouth.past.slice(0, -1) });
+              }}
+              exam={mouth.exam}
+              before={mouth.before}
+              beforeDate={start === 'example' ? '12/06/2026' : undefined}
+              skipped={mouth.skipped}
+              examPast={examPast}
+              onExamPast={setExamPast}
+              onExam={(exam) => {
+                setMouth({ ...mouth, exam });
+              }}
+              onSkip={(n) => {
+                const { skipped } = mouth;
+                setMouth({
+                  ...mouth,
+                  skipped: skipped.includes(n) ? skipped.filter((s) => s !== n) : [...skipped, n],
+                });
+              }}
             />
-            <Tabs value={tab} onValueChange={setTab}>
-              <TabList aria-label="مخططات الأسنان">
-                <Tab value="dental">مخطط الأسنان</Tab>
-                <Tab value="perio">فحص اللثة</Tab>
-              </TabList>
-              <TabPanel value="dental" className="pt-4">
-                {tab === 'dental' ? (
-                  <DentalScreen
-                    key={start}
-                    chart={mouth.chart}
-                    canUndo={mouth.past.length > 0}
-                    onChange={(chart) => {
-                      setMouth({ ...mouth, chart, past: [...mouth.past, mouth.chart] });
-                    }}
-                    onUndo={() => {
-                      const chart = mouth.past.at(-1);
-                      if (chart) setMouth({ ...mouth, chart, past: mouth.past.slice(0, -1) });
-                    }}
-                  />
-                ) : null}
-              </TabPanel>
-              <TabPanel value="perio" className="pt-4">
-                {tab === 'perio' ? (
-                  <PerioScreen
-                    key={`${start} ${size}`}
-                    chart={mouth.chart}
-                    exam={mouth.exam}
-                    before={mouth.before}
-                    beforeDate={start === 'example' ? '12/06/2026' : undefined}
-                    skipped={mouth.skipped}
-                    wide={width >= WIDE_FROM && !touch}
-                    touch={touch}
-                    past={examPast}
-                    onPast={setExamPast}
-                    onExam={(exam) => {
-                      setMouth({ ...mouth, exam });
-                    }}
-                    onSkip={(n) => {
-                      const { skipped } = mouth;
-                      setMouth({
-                        ...mouth,
-                        skipped: skipped.includes(n)
-                          ? skipped.filter((s) => s !== n)
-                          : [...skipped, n],
-                      });
-                    }}
-                  />
-                ) : null}
-              </TabPanel>
-            </Tabs>
           </main>
         </div>
       </ThemeProvider>

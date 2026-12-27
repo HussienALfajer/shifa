@@ -1,0 +1,246 @@
+// The dark room: what is said to the patient, and the way from one thing to the next.
+import type { Turn } from '../jaw/pose.ts';
+import type { View } from '../jaw/stage.ts';
+import type { Story } from './stories.ts';
+
+type Time = View['time'];
+/** How the mouth is looked at while it is explained. */
+export interface Look {
+  time: Time;
+  turn: Turn;
+  /** The jaw was turned by hand, so no view is the chosen one. */
+  byHand: boolean;
+  /** The gum clear over the whole mouth, or one tooth opened. */
+  clear: boolean;
+  open: boolean;
+  pockets: boolean;
+}
+const FRONT: Turn = { yaw: 0, pitch: 3, jaw: 0 };
+export const FIRST_LOOK: Look = {
+  time: 'now',
+  turn: FRONT,
+  byHand: false,
+  clear: false,
+  open: false,
+  pockets: false,
+};
+const TIMES: readonly { value: Time; name: string }[] = [
+  { value: 'now', name: 'الآن' },
+  { value: 'both', name: 'قارن' },
+  { value: 'after', name: 'بعد العلاج' },
+];
+function Told({
+  story,
+  time,
+  open,
+  onTime,
+  onOpen,
+}: {
+  story: Story;
+  time: Time;
+  open: boolean;
+  onTime: (t: Time) => void;
+  onOpen: () => void;
+}) {
+  return (
+    <div className="told">
+      <div aria-live="polite">
+        <h2>
+          {story.title}
+          <small>{story.name}</small>
+        </h2>
+        {time === 'after' ? null : <p>{story.now}</p>}
+        {time === 'now' ? null : <p>{story.after}</p>}
+      </div>
+      <div className="told-tools">
+        {story.after ? (
+          <fieldset className="pair" aria-label="قبل وبعد">
+            {TIMES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                aria-pressed={time === t.value}
+                onClick={() => {
+                  onTime(t.value);
+                }}
+              >
+                {t.name}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
+        <button type="button" className="pill" aria-pressed={open} onClick={onOpen}>
+          {story.gum || story.roots ? 'الجذور والعظم' : 'داخل السن'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Play({
+  list,
+  story,
+  onStory,
+}: {
+  list: readonly Story[];
+  story: Story | undefined;
+  onStory: (s: Story | undefined) => void;
+}) {
+  if (list.length === 0) {
+    return <p className="told-none">لا شيء مسجّل يحتاج شرحًا. اسحب الفم لتديره.</p>;
+  }
+  const i = list.findIndex((s) => s.id === story?.id);
+  return (
+    <div className="play">
+      <button
+        type="button"
+        className="pill"
+        disabled={i <= 0}
+        onClick={() => {
+          onStory(list[i - 1]);
+        }}
+      >
+        السابق
+      </button>
+      <div className="stops">
+        {list.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            dir="ltr"
+            aria-label={`${s.title}، ${s.name}`}
+            aria-pressed={story?.id === s.id}
+            data-tone={s.tone}
+            onClick={() => {
+              onStory(s);
+            }}
+          >
+            {s.n}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="pill go"
+        onClick={() => {
+          onStory(list[i + 1]);
+        }}
+      >
+        {story === undefined ? 'ابدأ الشرح' : i === list.length - 1 ? 'انتهى' : 'التالي'}
+      </button>
+      {story ? (
+        <button
+          type="button"
+          className="pill"
+          onClick={() => {
+            onStory(undefined);
+          }}
+        >
+          الفم كله
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+const VIEWS: readonly { name: string; turn: Turn }[] = [
+  { name: 'أمام', turn: FRONT },
+  { name: 'يمين المريض', turn: { yaw: 62, pitch: 5, jaw: 0 } },
+  { name: 'يسار المريض', turn: { yaw: -62, pitch: 5, jaw: 0 } },
+  { name: 'فم مفتوح', turn: { yaw: 0, pitch: 4, jaw: 1 } },
+];
+function Views({
+  turn,
+  clear,
+  gums,
+  onTurn,
+  onClear,
+  onGums,
+}: {
+  /** Undefined once the jaw was turned by hand. */
+  turn: Turn | undefined;
+  clear: boolean;
+  gums: boolean | undefined;
+  onTurn: (t: Turn) => void;
+  onClear: () => void;
+  onGums: () => void;
+}) {
+  return (
+    <fieldset className="views" aria-label="زاوية النظر">
+      {VIEWS.map((v) => (
+        <button
+          key={v.name}
+          type="button"
+          className="pill"
+          aria-pressed={turn?.yaw === v.turn.yaw && turn.jaw === v.turn.jaw}
+          onClick={() => {
+            onTurn({ ...v.turn });
+          }}
+        >
+          {v.name}
+        </button>
+      ))}
+      <button type="button" className="pill" aria-pressed={clear} onClick={onClear}>
+        الجذور والعظم
+      </button>
+      {gums === undefined ? null : (
+        <button type="button" className="pill" aria-pressed={gums} onClick={onGums}>
+          جيوب اللثة
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
+/** What lies over the dark stage. */
+export function Dock({
+  dock,
+  list,
+  story,
+  look,
+  hasExam,
+  onStory,
+  onLook,
+}: {
+  dock: (el: HTMLElement | null) => void;
+  list: readonly Story[];
+  story: Story | undefined;
+  look: Look;
+  hasExam: boolean;
+  onStory: (s: Story | undefined) => void;
+  onLook: (change: Partial<Look>) => void;
+}) {
+  return (
+    <div className="dock" ref={dock}>
+      {story ? (
+        <Told
+          story={story}
+          time={look.time}
+          open={look.open}
+          onTime={(time) => {
+            onLook(story.inside && time !== 'now' ? { time, open: true } : { time });
+          }}
+          onOpen={() => {
+            onLook({ open: !look.open });
+          }}
+        />
+      ) : (
+        <Views
+          turn={look.byHand ? undefined : look.turn}
+          clear={look.clear}
+          gums={hasExam ? look.pockets : undefined}
+          onTurn={(turn) => {
+            onLook({ turn, byHand: false });
+          }}
+          onClear={() => {
+            onLook({ clear: !look.clear });
+          }}
+          onGums={() => {
+            onLook({ pockets: !look.pockets });
+          }}
+        />
+      )}
+      <Play list={list} story={story} onStory={onStory} />
+    </div>
+  );
+}

@@ -41,6 +41,23 @@ export function surfaceName(n: number, s: Surface): string {
   }
 }
 
+/** The same side in plain words, beside the dentist's own. */
+export function plainSurface(n: number, s: Surface): string {
+  const front = toothArt(n).kind === 'anterior';
+  switch (s) {
+    case 'M':
+      return 'نحو المنتصف';
+    case 'D':
+      return 'بعيدًا عنه';
+    case 'O':
+      return front ? 'حافة السن' : 'وجه المضغ';
+    case 'B':
+      return front ? 'جهة الشفة' : 'جهة الخد';
+    case 'L':
+      return isUpper(n) ? 'جهة الحنك' : 'جهة اللسان';
+  }
+}
+
 export const ITEM_NAME: Readonly<Record<SurfaceItem | Whole, string>> = {
   caries: 'نخر',
   filling: 'حشوة',

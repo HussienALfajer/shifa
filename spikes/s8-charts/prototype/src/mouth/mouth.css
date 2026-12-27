@@ -1,0 +1,1085 @@
+/* The screen of teeth and gums. Its own light: a clinic by day, and a dark room to explain in. */
+.mouth {
+  --ink: var(--shifa-color-text-default);
+  --soft: var(--shifa-color-text-muted);
+  --brand: var(--shifa-color-brand-primary);
+  --on-brand: var(--shifa-color-brand-on-primary);
+  --rule: var(--shifa-color-border-default);
+  --paper: var(--shifa-color-bg-surface);
+  --fine: #2f9e6b;
+  --deep: #f0a51f;
+  --very: #c3161c;
+  --veil: rgb(127 140 135 / 0.16);
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+}
+.mouth[data-mode="explain"] {
+  --ink: #eef5f3;
+  --soft: #a9bcbc;
+  --rule: rgb(255 255 255 / 0.16);
+  --paper: rgb(24 43 50 / 0.94);
+  --brand: #4de3b0;
+  --on-brand: #04231a;
+  --chart-planned: #a97bff;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 14px 20px 20px;
+  overflow-y: auto;
+  background: #081116;
+  animation: lights-down 0.7s ease-out;
+}
+@keyframes lights-down {
+  from {
+    background: #f3f8f6;
+  }
+}
+/* While the patient looks, nothing else of the record is on the screen or in reach of the keys. */
+body[data-explaining] {
+  overflow: hidden;
+}
+body[data-explaining] .around {
+  visibility: hidden;
+}
+.mouth > *,
+.mouth .main > * {
+  min-width: 0;
+}
+.mouth button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.mouth button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mouth button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.mouth fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.mouth .bar,
+.mouth .views,
+.mouth .acts,
+.mouth .told-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.mouth .mode,
+.mouth .pair {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--veil);
+}
+.mouth .mode button,
+.mouth .pair button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.mouth .mode button {
+  padding: 0 22px;
+  font-weight: 700;
+}
+.mouth .mode [aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.mouth .pair [aria-pressed="true"] {
+  background: var(--paper);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+}
+/* On a dark page a chosen part is lighter than its bed, not darker. */
+[data-theme="dark"] .mouth .pair [aria-pressed="true"]:not([data-planned="true"]),
+.mouth[data-mode="explain"] .pair [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  color: #0b1a17;
+}
+.mouth .pair [data-planned="true"][aria-pressed="true"] {
+  background: var(--chart-planned);
+  color: #fff;
+}
+.mouth .pill {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+.mouth .pill[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.mouth .pill.go {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+.mouth .line {
+  flex: 1 1 260px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.mouth .quiet {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* The sheet the mouth is drawn on */
+.mouth .stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(440px, calc(100dvh - 330px), 760px);
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  /* The light on the mouth is the same in both themes, and so is the sheet. */
+  color: #17332b;
+  background: radial-gradient(ellipse at 50% 35%, #fff 0, #f3f8f6 55%, #dfebe6 100%);
+}
+.mouth[data-mode="explain"] .main {
+  position: relative;
+  min-height: 0;
+}
+.mouth[data-mode="explain"] .stage {
+  height: 100%;
+  min-height: 420px;
+  color: var(--ink);
+  background: radial-gradient(ellipse 70% 60% at 50% 36%, #274650 0, #12252d 48%, #081318 100%);
+}
+.mouth .stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mouth .wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.mouth .numbers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mouth-number,
+.mouth-six,
+.mouth-dot,
+.mouth-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+.mouth .mouth-number {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+.mouth-number::after {
+  content: "";
+  position: absolute;
+  inset: -9px -7px;
+}
+.mouth .mouth-number[data-gone] {
+  color: #5d6e68;
+  font-weight: 400;
+}
+.mouth .mouth-number[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.mouth-six {
+  display: flex;
+  gap: 1px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.88);
+  color: #44544e;
+  font-size: 12px;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.mouth-six:empty {
+  display: none;
+}
+.mouth-six[data-fine]:empty {
+  display: block;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: var(--fine);
+}
+.mouth-six i {
+  min-width: 8px;
+  padding-inline: 1px;
+  border-radius: 4px;
+  font-style: normal;
+  text-align: center;
+}
+.mouth-six [data-deep] {
+  color: #8a4b00;
+  font-size: 14px;
+  font-weight: 800;
+}
+.mouth-six [data-deep="very"] {
+  color: var(--very);
+}
+.mouth-six i {
+  position: relative;
+}
+.mouth-six [data-worse]::after {
+  content: "▲";
+  position: absolute;
+  bottom: -9px;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  line-height: 9px;
+}
+.mouth-six [data-bleeding]::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 1px solid #fff;
+  border-radius: 0 50% 50% 50%;
+  background: #e3182a;
+  transform: rotate(45deg);
+}
+.mouth .mouth-six [data-here] {
+  background: var(--brand);
+  color: #fff;
+}
+.mouth .names > div {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  width: 50%;
+  padding: 10px 16px;
+  color: #55665f;
+  font-size: 13px;
+  pointer-events: none;
+}
+.mouth .names b {
+  color: #17332b;
+  font-size: 15px;
+}
+.mouth .names [data-jaw="upper"] {
+  left: 50%;
+  top: 0;
+}
+.mouth .names [data-jaw="lower"] {
+  left: 0;
+  top: 0;
+}
+.mouth-dot {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.mouth-tag {
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: #17332b;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+.mouth-tag[data-kind="deep"] {
+  background: var(--very);
+  color: #fff;
+  font-size: 20px;
+}
+
+/* One sign for each kind of record: on the mouth, in the list and in the key */
+.mouth li[data-tone]::before {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: var(--mark, var(--soft));
+}
+.mouth [data-tone="caries"] {
+  --mark: var(--chart-finding);
+}
+.mouth [data-tone="fill"] {
+  --mark: var(--chart-existing);
+}
+.mouth [data-tone="crown"] {
+  --mark: var(--chart-crown);
+}
+.mouth [data-tone="planned"] {
+  --mark: repeating-linear-gradient(45deg, var(--chart-planned) 0 3px, #fff 3px 5px);
+}
+.mouth .mouth-dot {
+  background: var(--mark);
+}
+.mouth .mouth-dot[data-tone="implant"],
+.mouth li[data-tone="implant"]::before {
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%231f5fc0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 3.5h6M7 6.5l4-1M6.8 9.2l4.4-1M7.2 11.9l3.6-1M9 14.6v-9'/%3E%3C/svg%3E")
+    center / contain;
+}
+.mouth li[data-tone="canal"]::before {
+  border: 4px solid var(--chart-existing);
+  border-radius: 50%;
+  background: #fff;
+}
+.mouth .mouth-dot[data-tone="extracted"],
+.mouth li[data-tone="extracted"]::before,
+.mouth li[data-tone="out"]::before {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--cross) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--cross) 43% 57%, transparent 57%);
+  --cross: #26343f;
+}
+.mouth li[data-tone="extracted"]::before {
+  --cross: var(--ink);
+}
+.mouth li[data-tone="out"]::before {
+  --cross: var(--chart-planned);
+}
+.mouth .mouth-dot[data-tone="missing"],
+.mouth li[data-tone="missing"]::before {
+  width: 18px;
+  height: 18px;
+  border: 2px dashed #5d6e68;
+  border-radius: 50%;
+  box-shadow: none;
+  background: rgb(255 255 255 / 0.55);
+}
+[data-theme="dark"] .mouth li[data-tone="missing"]::before {
+  border-color: #c4d2cd;
+  background: none;
+}
+
+/* Under the mouth */
+.mouth .strip,
+.mouth .gum-strip,
+.mouth .legend,
+.mouth .scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.mouth .legend {
+  color: var(--soft);
+  font-size: 14px;
+}
+.mouth .legend li,
+.mouth .scale li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mouth .pair.small button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.mouth .scale {
+  gap: 8px;
+}
+.mouth .scale li {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 14px;
+}
+.mouth .scale [data-tone="fine"] {
+  --mark: var(--fine);
+}
+.mouth .scale [data-tone="deep"] {
+  --mark: var(--deep);
+}
+.mouth .scale [data-tone="very"] {
+  --mark: var(--very);
+}
+.mouth .scale [data-tone="blood"]::before {
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg);
+  background: #e3182a;
+}
+.mouth .scale [data-tone="rise"]::before {
+  content: "▲";
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--shifa-color-status-danger-fg);
+  font-size: 13px;
+}
+.mouth .scale small {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--veil);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.mouth .worse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  width: 100%;
+  font-size: 14px;
+}
+.mouth .worse b {
+  color: var(--shifa-color-status-danger-fg);
+}
+
+/* Beside it: what is recorded */
+.mouth[data-mode="record"] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.mouth .bar {
+  grid-column: 1 / -1;
+}
+.mouth .main,
+.mouth aside,
+.mouth .tools {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.mouth[data-mode="explain"] .main {
+  align-content: stretch;
+}
+.mouth .card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.mouth .card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mouth .card header b {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 18px;
+}
+.mouth .card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mouth .lens {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  aspect-ratio: 1;
+  margin: 4px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff, #d9e6e1);
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    0 0 0 5px var(--veil);
+  cursor: pointer;
+}
+.mouth .gum-card .who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mouth .gum-card .lens {
+  grid-area: 1 / 2 / span 2;
+  margin: 0;
+  cursor: default;
+}
+.mouth .gum-card .where,
+.mouth .gum-card .enter {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.mouth .chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.mouth .chips button,
+.mouth .keys button {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.mouth .chips button {
+  padding: 4px 2px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.mouth .chips small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+.mouth .chips [aria-pressed="true"],
+.mouth .keys [aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.mouth .card li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 15px;
+}
+.mouth .card li span {
+  flex: 1;
+}
+.mouth .card li small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+.mouth .card li[data-tone] small[dir="ltr"] {
+  text-align: end;
+}
+.mouth .card li button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--veil);
+  font-size: 18px;
+  line-height: 1;
+}
+.mouth .card li button::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.mouth .tool-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.mouth .tool {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mouth .tool svg {
+  width: 100%;
+  height: 54px;
+}
+.mouth .tool[aria-pressed="true"] {
+  border-color: var(--brand);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+/* A new bridge */
+.mouth .unit {
+  flex: 1;
+  font-size: 18px;
+}
+.mouth .card li .pair button {
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: none;
+  font-size: 15px;
+}
+.mouth .card li .pair [aria-pressed="true"] {
+  background: var(--paper);
+}
+.mouth .card li .pair button::after {
+  content: none;
+}
+
+/* The gum: six places and the keys */
+.mouth .asked {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--shifa-color-selection-default);
+  font-size: 15px;
+}
+.mouth .asked b {
+  display: block;
+}
+.mouth .six {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.mouth .six b {
+  display: block;
+  color: var(--ink);
+}
+.mouth .six {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.mouth .heads,
+.mouth .sites {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.mouth .sites button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.mouth .sites small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.mouth .sites small[data-worse="true"] {
+  font-weight: 800;
+}
+.mouth .sites [data-deep="fine"] {
+  border-color: var(--fine);
+}
+.mouth .sites [data-deep="deep"] {
+  border-color: transparent;
+  background: var(--deep);
+  color: #2b1c00;
+}
+.mouth .sites [data-deep="very"] {
+  border-color: transparent;
+  background: var(--very);
+  color: #fff;
+}
+.mouth .sites [aria-current] {
+  outline: 3px solid var(--brand);
+  outline-offset: 1px;
+}
+.mouth .sites em {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #fff;
+  border-radius: 0 50% 50% 50%;
+  background: #e3182a;
+  transform: rotate(45deg);
+}
+.mouth .keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.mouth .keys button {
+  font-size: 18px;
+  font-weight: 600;
+}
+.mouth .keys .two {
+  grid-column: span 2;
+  font-size: 16px;
+}
+.mouth .keys .bleed {
+  color: var(--very);
+}
+.mouth .keys .bleed[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--very);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* The dark room */
+.mouth .twin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  pointer-events: none;
+}
+.mouth .twin::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: rgb(255 255 255 / 0.7);
+}
+.mouth .twin span {
+  align-self: start;
+  margin-top: 14px;
+  padding: 5px 16px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.94);
+  color: #17332b;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mouth .dock .views {
+  justify-content: center;
+}
+.mouth .dock {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: rgb(12 25 31 / 0.86);
+  backdrop-filter: blur(14px);
+}
+.mouth .told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.mouth .told > div:first-child {
+  flex: 1 1 320px;
+}
+.mouth .told h2 {
+  color: var(--brand);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mouth .told h2 small {
+  margin-inline-start: 10px;
+  color: var(--soft);
+  font-size: 17px;
+  font-weight: 500;
+}
+.mouth .told p {
+  font-size: 21px;
+  line-height: 1.6;
+}
+.mouth .told-none {
+  font-size: 18px;
+  text-align: center;
+}
+.mouth .play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.mouth .stops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.mouth .stops button {
+  min-width: 48px;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-bottom: 4px solid #a97bff;
+  border-radius: 14px;
+  font-weight: 700;
+}
+.mouth .stops [data-tone="caries"] {
+  border-bottom-color: #ff6a35;
+}
+.mouth .stops [data-tone="gum"] {
+  border-bottom-color: #ff5b62;
+}
+.mouth .stops [aria-pressed="true"] {
+  background: #fff;
+  color: #081116;
+}
+
+/* A walk through the screen */
+.mouth [data-lit] {
+  outline: 4px solid var(--shifa-color-signal-amber-600);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.mouth .tour {
+  position: sticky;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #17332b;
+  color: #fff;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.3);
+}
+.mouth .tour svg {
+  flex: none;
+  width: 230px;
+}
+.mouth .tour > [aria-live] {
+  flex: 1 1 340px;
+}
+.mouth .tour h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.mouth .tour p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.mouth .tour small {
+  color: #b9cfc7;
+}
+.mouth .tour .pill {
+  border-color: rgb(255 255 255 / 0.4);
+  background: none;
+}
+.mouth .tour .pill.go {
+  background: #fff;
+  color: #17332b;
+}
+
+/* A tablet held upright: the tools under the mouth in one row */
+.mouth[data-room="middle"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mouth[data-room="middle"][data-mode="record"] .stage {
+  height: 460px;
+}
+.mouth[data-room="middle"] .tool-row {
+  grid-template-columns: repeat(8, 1fr);
+}
+.mouth[data-room="middle"] .tooth-card {
+  grid-template-columns: 210px minmax(0, 1fr);
+  column-gap: 20px;
+}
+.mouth[data-room="middle"] .tooth-card > * {
+  grid-column: 2;
+}
+.mouth[data-room="middle"] .tooth-card > .lens {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+}
+/* The keys lie right under the mouth, and the summary below them. */
+.mouth[data-room="middle"][data-mode="record"] .main {
+  display: contents;
+}
+.mouth[data-room="middle"] .strip,
+.mouth[data-room="middle"] .gum-strip {
+  order: 1;
+}
+.mouth[data-room="middle"] .tour {
+  order: 2;
+}
+.mouth[data-room="middle"] .gum-card {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+}
+.mouth[data-room="middle"] .gum-card .who {
+  grid-row: 1;
+}
+.mouth[data-room="middle"] .gum-card .enter {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.mouth[data-room="middle"] .chips {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* A phone: a press opens the tooth, large, from below */
+.mouth[data-room="phone"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mouth[data-room="phone"][data-mode="record"] .stage {
+  height: auto;
+  aspect-ratio: 1 / 1.46;
+}
+.mouth[data-room="phone"][data-mode="record"][data-gums="true"] .stage {
+  aspect-ratio: 1 / 1.68;
+}
+.mouth[data-room="phone"] .mode button,
+.mouth[data-room="phone"] .pair button {
+  padding: 0 12px;
+}
+.mouth[data-room="phone"] .mouth-number {
+  min-width: 24px;
+  padding: 0 2px;
+  font-size: 13px;
+}
+.mouth[data-room="phone"] .names > div {
+  left: 0;
+  width: 100%;
+}
+.mouth[data-room="phone"] .names [data-jaw="lower"] {
+  top: auto;
+  bottom: 0;
+}
+.mouth[data-room="phone"] .names b {
+  display: none;
+}
+.mouth .sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding: 14px 14px 18px;
+  border-radius: 24px 24px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.3);
+}
+.mouth .sheet[data-open="false"] {
+  display: none;
+}
+.mouth .sheet .shut {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--veil);
+  font-size: 22px;
+}
+.mouth .sheet .line {
+  padding-inline-end: 52px;
+}
+.mouth .sheet .card {
+  padding: 0;
+  border: 0;
+}
+.mouth .sheet .card header {
+  padding-inline-end: 52px;
+}
+.mouth .sheet .lens {
+  max-width: 130px;
+}
+.mouth[data-mode="explain"]:not([data-room="wide"]) .main {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.mouth[data-mode="explain"]:not([data-room="wide"]) .dock {
+  position: static;
+}
+.mouth .sheet .gum-card .lens {
+  display: none;
+}
+.mouth .sheet .gum-card .who {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The walk stands at the top, or the sheet it explains would cover it. */
+.mouth[data-room="phone"] .tour {
+  position: fixed;
+  inset: 8px 8px auto;
+  z-index: 6;
+  padding: 12px 16px;
+}
+.mouth[data-room="phone"] .tour p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.mouth[data-room="phone"] .tour svg {
+  width: 170px;
+  margin-inline: auto;
+}
+.mouth[data-room="phone"][data-tour-on="true"] .sheet {
+  max-height: 58dvh;
+}
+.mouth[data-room="phone"] .told h2 {
+  font-size: 22px;
+}
+.mouth[data-room="phone"] .told h2 small {
+  display: block;
+  margin: 0;
+}
+.mouth[data-room="phone"] .told p {
+  font-size: 18px;
+}
+.mouth[data-room="phone"] .play {
+  flex-wrap: wrap;
+}
+.mouth[data-room="phone"] .stops {
+  order: -1;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mouth[data-mode="explain"] {
+    animation: none;
+  }
+}

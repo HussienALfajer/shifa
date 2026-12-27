@@ -1,7 +1,12 @@
-import { isUpper } from '../art/tooth.ts';
-import type { Side, SiteKey } from './model.ts';
+import { surfaceName } from '../words.ts';
+import type { Side, SiteKey, SiteName } from './model.ts';
 
-const SITE_WORD = { D: 'وحشي', C: 'وسط', M: 'إنسي' } as const;
-const sideWord = (side: Side, n: number) =>
-  side === 'buccal' ? 'دهليزي' : isUpper(n) ? 'حنكي' : 'لساني';
-export const place = (s: SiteKey) => `${String(s.n)} ${sideWord(s.side, s.n)} ${SITE_WORD[s.site]}`;
+export const SITE_WORD: Readonly<Record<SiteName, string>> = {
+  D: 'الوحشي',
+  C: 'الوسط',
+  M: 'الإنسي',
+};
+/** The same words as the surfaces of a tooth: one name for one side. */
+export const sideWord = (side: Side, n: number) => surfaceName(n, side === 'buccal' ? 'B' : 'L');
+export const place = (s: SiteKey) =>
+  `السن ${String(s.n)}، ${sideWord(s.side, s.n)}، ${SITE_WORD[s.site]}`;

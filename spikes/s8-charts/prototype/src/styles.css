@@ -1,5 +1,6 @@
 /* Shifa's tokens and components, plus the charts' own drawing colours. */
 @import "@shifa/ui/styles.css";
+@import "./mouth/mouth.css";
 @source "./";
 
 /* Proposed for `color.clinical` (spec 0.3-S8): they become locked tokens once approved. A tooth is
@@ -8,6 +9,7 @@
   --chart-finding: var(--shifa-color-signal-brick-600);
   --chart-existing: var(--shifa-color-signal-blue-600);
   --chart-planned: var(--shifa-color-signal-violet-600);
+  --chart-crown: #8fb4ea;
   --chart-metal: var(--shifa-color-signal-slate-200);
   --chart-enamel: #fffdf6;
   --chart-enamel-shade: #ddd0b3;
@@ -20,28 +22,6 @@
   --chart-planned: var(--shifa-color-signal-violet-400);
 }
 
-.chart-tooth {
-  cursor: pointer;
-  outline: none;
-}
-.chart-tooth:focus-visible .chart-focus {
-  stroke: var(--shifa-color-border-focus);
-  stroke-width: 5;
-}
-@media (hover: hover) {
-  .chart-tooth:hover .chart-focus {
-    fill: var(--shifa-color-selection-subtle);
-  }
-}
-.chart-surface {
-  cursor: pointer;
-  fill: transparent;
-}
-@media (hover: hover) {
-  .chart-surface:hover {
-    fill: rgb(31 111 92 / 0.2);
-  }
-}
 .chart-dash {
   stroke-dasharray: 8 6;
 }
@@ -49,87 +29,4 @@
 :root {
   --frame-laptop: 1440px;
   --frame-tablet: 800px;
-}
-
-.chart-fit {
-  /* Never taller than a full set of teeth, so the panel stays in sight for a child's few. */
-  max-height: min(78dvh, 64cqi);
-}
-[data-field] {
-  scroll-margin-block: 72px;
-}
-.chart-layout,
-.tooth-panel {
-  display: grid;
-  gap: 16px;
-  align-items: start;
-}
-.perio-grid {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-}
-
-/* A keypad under the grid, or beside it on a tablet held sideways, so both are in sight. */
-.perio-touch {
-  display: grid;
-  gap: 16px;
-  align-items: start;
-}
-.perio-keypad {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-@container (min-width: 60rem) {
-  .perio-touch {
-    grid-template-columns: minmax(0, 1fr) 300px;
-  }
-  .perio-touch > :last-child {
-    position: sticky;
-    top: 16px;
-  }
-  .perio-touch .perio-keypad {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* A tablet: the panel is under the chart, the tooth beside its presses. */
-@container (min-width: 40rem) and (max-width: 55.99rem) {
-  .tooth-panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    column-gap: 24px;
-  }
-  .tooth-panel-side {
-    grid-column: 1;
-  }
-  .tooth-panel-tools {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-  }
-}
-@container (min-width: 56rem) {
-  .chart-layout {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-}
-
-.chart-notice {
-  min-height: 24px;
-}
-/* The plan's own hatch around the line that says a plan is being recorded. */
-.chart-planned-note {
-  border-radius: 8px;
-  padding: 6px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--shifa-color-signal-violet-600) 0 6px,
-    transparent 6px 12px
-  );
-}
-.chart-planned-note > span {
-  display: block;
-  border-radius: 4px;
-  padding: 6px 10px;
-  background: var(--shifa-color-bg-surface);
 }

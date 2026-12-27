@@ -1,6 +1,10 @@
 // Several neighbouring teeth become a bridge: which hold it, and which it replaces.
-import { Button, Callout, SegmentedControl } from '@shifa/ui';
 import { type Chart, type Layer, proposeUnits, type UnitRole, whyNoBridge } from './model.ts';
+
+const ROLES = [
+  { value: 'abutment', name: 'دعامة' },
+  { value: 'pontic', name: 'دمية' },
+] as const;
 
 export function BridgeMaker({
   chart,
@@ -9,54 +13,59 @@ export function BridgeMaker({
   roles,
   onRole,
   onAdd,
+  onCancel,
 }: {
   chart: Chart;
-  span: readonly number[] | undefined;
+  span: readonly number[];
   layer: Layer;
   roles: Readonly<Record<number, UnitRole>>;
   onRole: (n: number, role: UnitRole) => void;
   onAdd: (units: { n: number; role: UnitRole }[]) => void;
+  onCancel: () => void;
 }) {
-  if (!span) {
-    return (
-      <Callout tone="info">الجسر يحتاج أسنانًا متجاورة في فك واحد، بلا فجوة في الاختيار.</Callout>
-    );
-  }
   const units = proposeUnits(chart, span).map((u) => ({ ...u, role: roles[u.n] ?? u.role }));
   const no = whyNoBridge(chart, layer, units);
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-border-default p-3">
-      <h3 className="text-label font-semibold">
-        {layer === 'planned' ? 'جسر مخطط له' : 'جسر موجود'}
-      </h3>
-      <ul className="flex flex-col gap-2">
+    <section className="card" aria-label="جسر جديد">
+      <h2>{layer === 'planned' ? 'جسر مخطط له' : 'جسر موجود'}</h2>
+      <p className="quiet">الدعامة سن يحمل الجسر، والدمية سن صناعي مكان المفقود.</p>
+      <ul>
         {units.map((u) => (
-          <li key={u.n} className="flex items-center justify-between gap-2">
-            <span className="text-label font-semibold tabular-nums">{u.n}</span>
-            <SegmentedControl
-              aria-label={`دور السن ${String(u.n)} في الجسر`}
-              items={[
-                { value: 'abutment', label: 'دعامة' },
-                { value: 'pontic', label: 'دمية' },
-              ]}
-              value={u.role}
-              onValueChange={(v) => {
-                onRole(u.n, v as UnitRole);
-              }}
-            />
+          <li key={u.n}>
+            <b className="unit">{u.n}</b>
+            <fieldset className="pair" aria-label={`دور السن ${String(u.n)} في الجسر`}>
+              {ROLES.map((r) => (
+                <button
+                  key={r.value}
+                  type="button"
+                  aria-pressed={u.role === r.value}
+                  onClick={() => {
+                    onRole(u.n, r.value);
+                  }}
+                >
+                  {r.name}
+                </button>
+              ))}
+            </fieldset>
           </li>
         ))}
       </ul>
-      {no ? <p className="text-caption text-text-muted">{no}</p> : null}
-      <Button
-        variant="primary"
-        disabled={no !== undefined}
-        onClick={() => {
-          onAdd(units);
-        }}
-      >
-        تسجيل الجسر
-      </Button>
+      {no ? <p className="quiet">{no}</p> : null}
+      <div className="acts">
+        <button
+          type="button"
+          className="pill go"
+          disabled={no !== undefined}
+          onClick={() => {
+            onAdd(units);
+          }}
+        >
+          سجّل الجسر
+        </button>
+        <button type="button" className="pill" onClick={onCancel}>
+          إلغاء
+        </button>
+      </div>
     </section>
   );
 }

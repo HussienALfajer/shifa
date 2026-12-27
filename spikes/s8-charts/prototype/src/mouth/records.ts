@@ -1,0 +1,136 @@
+// The record of a mouth as it is shown: the marks on each tooth, and the same mouth once treated.
+import { SURFACES, type Surface } from '../art/tooth.ts';
+import {
+  allTeeth,
+  bridgesAt,
+  type Chart,
+  has,
+  isGone,
+  record,
+  type SurfaceItem,
+  type ToothLayer,
+  type ToothRecord,
+} from '../dental/model.ts';
+import type { Along, Form } from '../jaw/types.ts';
+import { type Exam, type Field, keyOf, sitesOf } from '../perio/model.ts';
+
+export interface Marks {
+  fill: readonly Surface[];
+  caries: readonly Surface[];
+  planFill: readonly Surface[];
+  crown: boolean;
+  crownPlan: boolean;
+  canal: boolean;
+  canalPlan: boolean;
+  implant: boolean;
+  implantPlan: boolean;
+  pontic: boolean;
+  bridge: 'existing' | 'planned' | undefined;
+  /** No tooth stands here, and why. */
+  gone: 'missing' | 'extracted' | undefined;
+  /** To be extracted. */
+  out: boolean;
+}
+export type MouthMarks = Readonly<Record<number, Marks>>;
+
+export function marks(chart: Chart): MouthMarks {
+  return Object.fromEntries(
+    allTeeth(chart).map((n): [number, Marks] => {
+      const t = record(chart, n);
+      const { existing, planned } = t;
+      const units = bridgesAt(chart, n);
+      const layers = units.map((u) => u.bridge.layer);
+      const bridge = layers.includes('existing') ? 'existing' : layers[0];
+      const on = (layer: ToothLayer, item: SurfaceItem) =>
+        SURFACES.filter((s) => layer.surfaces[s]?.includes(item));
+      return [
+        n,
+        {
+          fill: on(existing, 'filling'),
+          caries: on(existing, 'caries'),
+          planFill: on(planned, 'filling'),
+          crown: has(existing, 'crown') || bridge === 'existing',
+          crownPlan: (has(planned, 'crown') && !isGone(t)) || layers.includes('planned'),
+          canal: has(existing, 'rootCanal'),
+          canalPlan: has(planned, 'rootCanal'),
+          implant: has(existing, 'implant'),
+          implantPlan: has(planned, 'implant'),
+          pontic: units.some((u) => u.role === 'pontic'),
+          bridge,
+          gone: has(existing, 'missing')
+            ? 'missing'
+            : has(existing, 'extracted')
+              ? 'extracted'
+              : undefined,
+          out: has(planned, 'extracted'),
+        },
+      ];
+    }),
+  );
+}
+
+/** An implant without a crown stands alone in the gum. */
+export const formOf = (all: MouthMarks): Record<number, Form> =>
+  Object.fromEntries(
+    Object.entries(all).map(([n, r]) => [
+      n,
+      {
+        gone: r.gone !== undefined || (r.implant && !r.crown && !r.crownPlan),
+        implant: r.implant,
+        implantPlan: r.implantPlan,
+        pontic: r.pontic,
+        bridge: r.bridge,
+      },
+    ]),
+  );
+
+/** The same mouth once everything planned has been done. */
+export function treated(chart: Chart): Chart {
+  const teeth = Object.entries(chart.teeth).map(([n, t]): [string, ToothRecord] => {
+    const { planned, existing } = t;
+    const surfaces = { ...existing.surfaces };
+    for (const s of SURFACES) if (planned.surfaces[s]) surfaces[s] = ['filling'];
+    let whole = [...new Set([...existing.whole, ...planned.whole])];
+    if (has(planned, 'implant')) whole = whole.filter((w) => w !== 'missing' && w !== 'extracted');
+    const covered = has(planned, 'crown') || has(planned, 'extracted') || has(planned, 'implant');
+    return [
+      n,
+      {
+        existing: { surfaces: covered ? {} : surfaces, whole },
+        planned: { surfaces: {}, whole: [] },
+      },
+    ];
+  });
+  return {
+    ...chart,
+    teeth: Object.fromEntries(teeth),
+    bridges: chart.bridges.map((b) => ({ ...b, layer: 'existing' })),
+  };
+}
+
+export type Shown = 'all' | 'existing' | 'planned';
+/** Only what is in the mouth, or only the plan on teeth as they stand. */
+export function only(chart: Chart, shown: Shown): Chart {
+  if (shown === 'all') return chart;
+  const none: ToothLayer = { surfaces: {}, whole: [] };
+  const teeth = Object.entries(chart.teeth).map(([n, t]): [string, ToothRecord] => {
+    if (shown === 'existing') return [n, { existing: t.existing, planned: none }];
+    const whole = t.existing.whole.filter((w) => w !== 'crown' && w !== 'rootCanal');
+    return [n, { existing: { surfaces: {}, whole }, planned: t.planned }];
+  });
+  return {
+    ...chart,
+    teeth: Object.fromEntries(teeth),
+    bridges: chart.bridges.filter((b) => b.layer === shown),
+  };
+}
+
+/** A value of the exam along a tooth, from one side to the other. */
+export function along(exam: Exam, field: Field): Along {
+  return (n, side, at) => {
+    const [a, b, c] = sitesOf(n).map((site) => exam[keyOf({ n, side, site })]?.[field] ?? 0);
+    const x = Math.max(-1, Math.min(1, at));
+    const mid = b ?? 0;
+    return mid + ((x < 0 ? (a ?? 0) : (c ?? 0)) - mid) * Math.abs(x);
+  };
+}
