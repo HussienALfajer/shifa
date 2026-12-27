@@ -214,7 +214,7 @@ export async function fillCalls(tx: Tx, day: Day, board: Board): Promise<void> {
 }
 
 /** The average time from arrival to the call of those called today; null before the first. */
-export function avgWaitMinutes(day: Day): number | null {
+export function avgWaitMinutes(day: Pick<Day, 'rows' | 'entries'>): number | null {
   const waits = day.rows.flatMap((r) => {
     const stored = day.entries.get(r.id);
     if (!stored?.arrivedAt || !stored.calledAt) return [];

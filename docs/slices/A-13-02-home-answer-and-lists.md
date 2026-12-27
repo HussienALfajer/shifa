@@ -31,12 +31,14 @@ Claude's, as drawn: one answer and not one request per block, so a page costs on
 - `HomeSetup.missingRates` names the currencies without a clinic rate against today's base currency; a rate dated later does not count yet.
 - `overdueParts` (also the strip of «التقارير») now reads only the invoices with an installment due, not every open one: home asks each minute.
 - **After the review:** `GET /home` takes 60 reads a minute for each member, then 429; a list that shows every branch at once (overdue, drawers awaiting approval) is counted wherever its key is held, once the role admits the item in one branch; an item to move over several branches is dated by the nearest to come, else the last missed; what an approved statement holds is not read to find the waiting ones.
+- **The day's figures do not place anybody in a queue.** They read the board's rows (`dayRows`), and ask for shifts only of doctors with hours there, until one has some: with the shifts of every doctor, the route matrix (a clinic of 108 branches) spent 117 s on `GET /home` for all its callers, now 12 s.
 
 ## Locked test changes
 The tests were written before the code and never run then. Corrected on the first run, no expectation loosened: an appointment asked for online needs `source: 'web'`; members and support grants are made before the clock moves (their rows are checked against the database's clock); the chart route of the ignored mark is `/patients/:id`; a member of two branches chooses one first.
 
 ## Evidence
 - Tests of the slice in `apps/api/test/home/` and the suites beside it (queue, billing, reports, clinical, messaging, online booking, appointments, identity, support access, architecture, contract).
+- `pnpm verify` on the final tree.
 - Demo clinic (`pnpm app:up`): `GET /home` answered 200 for owner, doctor, reception and accountant in 98 to 273 ms, each with something waiting.
 - A year of 45,000 visits (`year-speed.test.ts`): `GET /home` 0.8 s with no statement approved, its worst case.
 - Reviews of `6cf2cd60`: security, one low (no limit per member), fixed; correctness, nothing blocking, all fixed except what `docs/backlog/from-A-13-02.md` keeps.

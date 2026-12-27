@@ -19,7 +19,7 @@ import {
   slotAt,
   today,
 } from '../queue/support.ts';
-import { addException, leave } from '../scheduling/exception-support.ts';
+import { addException, closure, extraShift, leave } from '../scheduling/exception-support.ts';
 import { get } from '../scheduling/support.ts';
 import { addBranch } from '../team/support.ts';
 import { homeOf, sessionIn, slotIn, zoned } from './support.ts';
@@ -143,5 +143,21 @@ describe('across midnight (criterion 4)', () => {
       date: string;
     }>();
     expect((await home(w.desk, second)).day).toBe(zone.date);
+  });
+});
+
+describe('a branch whose only work today is an extra shift', () => {
+  it('is working, until a closure takes it away', async () => {
+    const third = await addBranch(w.clinic.clinicId, 'فرع الباب');
+    await zoned(w.world.app, w.owner, third);
+    const { day } = await home(w.desk, third);
+    const working = async () => (await home(w.desk, third)).queue?.working;
+    expect(await working()).toBe(false);
+    const app = w.world.app;
+    const { membershipId } = await w.member('doctor');
+    await addException(app, w.owner, extraShift(third, membershipId, day, '20:00', '21:00'));
+    expect(await working()).toBe(true);
+    await addException(app, w.owner, closure(third, day));
+    expect(await working()).toBe(false);
   });
 });

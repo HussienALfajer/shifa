@@ -25,6 +25,7 @@ export {
   branchClosures,
   branchDoctors,
   branchHasSchedule,
+  doctorsWithHours,
 } from './calendar-facts.ts';
 export { exceptionsFor, shiftsOf } from './day-plan.ts';
 export {
