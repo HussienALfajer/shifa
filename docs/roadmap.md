@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Living document · Last updated: 2026-12-26 · Owner: product owner
+Status: Living document · Last updated: 2026-12-27 · Owner: product owner
 
 Where the project stands and what comes next, on one page. A slice's status is the Status line of its file in [slices](slices/README.md): `node scripts/roadmap-status.mjs` prints them all, `node scripts/roadmap-status.mjs A-11b` those of one spec. This page changes when a phase, a spec or the order changes, never for a single slice, and stays under 6 KB. History: [archive](archive/roadmap-0-to-a.md), not read by sessions.
 
@@ -9,7 +9,7 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Phase | Content | Exit criteria | State |
 |---|---|---|---|
 | 0 Foundation | Docs, repository and CI, spikes, design system | Checklist green; every spike has a result and an ADR; Storybook with core components tested in CI | Done 2026-11-23. Left over: `/release` (now the end of phase A, OD-74), spike S8 (before phase B, OD-53) |
-| A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog. Open: the owner's walkthrough, `/release` and the first deployment, the [release blockers](release-blockers.md) |
+| A Core platform | Super admin, tenancy, patients, scheduling and queue, voice, billing in three currencies, clinical template, prescriptions, reports, messaging, patient app, public pages, offline reception | 10 pilot clinics run a full day without paper; phase audit passed | All twelve specs (A-01 to A-12) built and merged 2026-12-25; [audited](audits/A-2026-12-26.md) 2026-12-26, its findings fixed or in the backlog; accepted by the owner 2026-12-27. Open: `/release` and the first deployment, the [release blockers](release-blockers.md) |
 | B Dental | Full dental module ([domain](domain/dental.md)) | Pilot dental clinics use charting, perio, plans and installments daily; advisor sign-off (OD-17) | Not started |
 | Pilot gate | Closed pilot with dental and general clinics after A and B | 4 weeks of daily use; findings triaged | Waits for B, OD-01 and OD-03 |
 | C Orthopedics | Full orthopedics module, PROM engine, licensed content once signed ([domain](domain/orthopedics.md)) | Advisor sign-off; laterality safety tests green | Not started |
@@ -17,15 +17,13 @@ Where the project stands and what comes next, on one page. A slice's status is t
 | Release 1 | A to D complete ([scope](product/scope-release-1.md)) | The [release blockers](release-blockers.md) closed; Ministry of Health path progressed (OD-02); the owner's go | Not started |
 
 ## Now
-- The owner's walkthrough of phase A, with the page of its journeys ([audit](audits/A-2026-12-26.md)).
+- Spike S8, before phase B: [spec](specs/spikes/0.3-s8-charts.md), then prototypes of the dental chart, the perio entry and the skeleton chart, tried by 3 dentists and 2 orthopedic surgeons whom the owner recruits (OD-47, OD-53).
 - The clinic's home page: [spec A-13](specs/platform/A-13-clinic-home.md) is built (A-13-01 to A-13-04) and [audited](audits/A-13-2026-12-27.md).
 
 ## Next three
 1. The [release blockers](release-blockers.md) that need no answer from the owner, and the backlog items marked **now** ([backlog](backlog/README.md)).
-2. Spike S8: a new spec, then prototypes of the dental chart, the perio entry and the skeleton chart, tried by 3 dentists and 2 orthopedic surgeons (OD-47, OD-53).
-3. Phase B split into specs with `/spec`, the dental chart first.
-
-`/release` and the first deployment start as soon as OD-01 and OD-03 are answered.
+2. Phase B split into specs with `/spec`, the dental chart first. It starts after the result of S8 and the owner's word.
+3. `/release` and the first deployment, as soon as OD-01 and OD-03 are answered.
 
 ## Waiting for the owner
 
