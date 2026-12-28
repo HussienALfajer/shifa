@@ -4,13 +4,13 @@ import type { Surface } from '../art/tooth.ts';
 import { formOf, type MouthMarks } from '../mouth/records.ts';
 import type { Story } from '../mouth/stories.ts';
 import type { Exam, SiteKey } from '../perio/model.ts';
-import { openTooth, outline, type Undo } from './dress.ts';
+import { clearBehind, openTooth, outline, type Undo } from './dress.ts';
 import { createHands, toothAt } from './hands.ts';
 import { createLabels } from './labels.ts';
 import { copyTo, createLens, type Face } from './lens.ts';
 import { createLights } from './lights.ts';
 import { createMood } from './looks.ts';
-import { createMouth, type Mouth } from './mouth.ts';
+import { createMouth, type Mouth, pocketReach } from './mouth.ts';
 import {
   follow,
   LENS,
@@ -144,18 +144,33 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       if (m === later && !laterIsPast) m.paint(content.after, 'after');
       else m.paint(content.rec, explaining() ? 'patient' : 'dentist');
       m.hush(view.gums && !explaining());
-      m.gum.limit.value = explaining() && story?.gum ? 1 : 0;
+      m.gum.limit.value = explaining() && story?.gum && !story.implant ? 1 : 0;
+      m.gum.shallow.value = story?.implant ? 0 : 1;
       m.reveal(view.clear || view.open);
       const seat = m.seats.get((explaining() ? story?.n : view.chosen) ?? 0);
       if (!seat) continue;
       const coat = m.coats.get(seat.n);
+      /** The tooth as this mouth has it: before the treatment, or after. */
+      const shown = (m === later && !laterIsPast ? content.after : content.rec)[seat.n];
       const undo = !explaining()
         ? coat && outline(seat, coat.m)
-        : view.open && openTooth(m, seat, m === later && story?.inside === true, m === later);
+        : view.open &&
+          openTooth(m, seat, {
+            filled: shown?.canal === true,
+            solid: shown?.crown === true && !content.rec[seat.n]?.crown,
+            // Neither an implant nor a gap has one, with a bridge over it or without.
+            nerve: shown !== undefined && !shown.implant && !shown.gone,
+          });
       if (undo) worn.push(undo);
+      if (view.open && story?.implant && seat.n % 10 >= 4) clearBehind(m, seat);
       if (explaining() && story?.gum) {
         const depth = m === later ? (story.was ?? 0) : story.gum.depth;
-        const p = createProbe(seat, { ...story.gum, depth });
+        const p = createProbe(
+          seat,
+          { ...story.gum, depth },
+          !story.implant,
+          pocketReach(shown, seat),
+        );
         if (m === now) probe = p;
         seat.jaw.group.add(p.group);
         worn.push(() => p.group.removeFromParent());
@@ -316,6 +331,9 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       const at = toothAt(now, cam, canvas, e);
       canvas.style.cursor = at ? 'pointer' : 'default';
       on.hover(at);
+    },
+    left: () => {
+      if (!explaining()) on.hover(undefined);
     },
     started: () => {
       on.turned();

@@ -33,6 +33,8 @@ export const FIRST_LOOK: Look = {
   zoom: 1,
   spin: false,
 };
+/** The treatment is hidden until the tooth or the bone is made clear. */
+export const deepIn = (s: Story) => s.after !== undefined && (s.inside || s.implant);
 /** The side of the mouth where a tooth stands. */
 export const towards = (n: number): Turn => ({
   yaw: [1, 4].includes(Math.floor(n / 10)) ? 62 : -62,
@@ -73,7 +75,9 @@ function Told({
         <h2>
           {story.title} <small>{story.name}</small>
         </h2>
-        {time === 'after' ? null : <p>{then ? sinceThen(was, gum.depth, then) : story.now}</p>}
+        {time === 'after' ? null : (
+          <p>{then ? sinceThen(was, gum.depth, then, story.implant) : story.now}</p>
+        )}
         {time === 'now' || !story.after ? null : <p>{story.after}</p>}
       </div>
       <div className="told-tools">
@@ -299,7 +303,7 @@ export function Dock({
           open={look.open}
           date={news?.since?.date}
           onTime={(time) => {
-            onLook(story.inside && time !== 'now' ? { time, open: true } : { time });
+            onLook(time !== 'now' && deepIn(story) ? { time, open: true } : { time });
           }}
           onOpen={() => {
             onLook({ open: !look.open });

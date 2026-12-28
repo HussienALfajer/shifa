@@ -1,6 +1,6 @@
 # Spike S8: automated trial of the dental chart by simulated dentists
 
-Date: 2026-12-28 · Prototype: `spikes/s8-charts/prototype` after PRs 391 and 392 · Spec: [0.3-S8](../specs/spikes/0.3-s8-charts.md) · Slice: [S8b](../slices/0.3-s8b-charts-session-mode.md) · Status: findings only, nothing in the prototype was changed
+Date: 2026-12-28 · Prototype: `spikes/s8-charts/prototype` after PRs 391 and 392 · Spec: [0.3-S8](../specs/spikes/0.3-s8-charts.md) · Slice: [S8b](../slices/0.3-s8b-charts-session-mode.md) · Status: the 14 faults are fixed in the prototype ([what was changed](#after-the-trial-the-faults-are-fixed)); the rest is open
 
 **This is not one of the sessions with dentists.** The testers were AI agents. It finds unclear buttons, extra steps, wrong records and missing records. It cannot tell whether real dentists are fast with it, which words Syrian dentists use, or whether they would use it every day. S8c still has no result.
 
@@ -69,6 +69,28 @@ The line "recorded: tooth 36, caries, occlusal" after each step; MOD in one pres
 - The skeleton chart was left out (postponed by the owner).
 
 ## Proposed next
-1. Fix 1 and 2, with 3 to 6 and 8, in the prototype before a dentist sees it: they are small and would spoil a session.
+1. Fix the faults in the prototype before a dentist sees it. Done, see below.
 2. Take the missing records and "done today" into the specs of phase B.
 3. At least one real dentist tries the chart before any clinic uses it.
+
+## After the trial: the faults are fixed
+The owner chose the same day to have all 14 fixed. Each has a test in `test/trial.test.ts` or `e2e/trial.spec.ts`; the two touch tests fail on the old code.
+
+| # | Now |
+|---|---|
+| 1 | The drawing acts on the `click` of a tap, not on `pointerup`, so nothing follows on the changed page |
+| 2 | A button pressed with the mouse does not keep the keyboard focus; "skip tooth" gives it up after the keyboard too |
+| 3 | The record of a milk tooth stays, is shown on the card of the permanent one, and comes back with it. A tooth in a bridge does not change places |
+| 4 | A filling, a crown or a root canal recorded as existing ends its plan; a filling ends the caries on its surfaces and a crown all caries. The line names what ended and says which caries is still recorded. A plan that was carried out does not come back with a tooth that is kept after all. An existing bridge ends the planned one; an implant keeps the crown planned on it |
+| 5 | Bleeding is unknown until it is said. The percentage shows once it is known of every measured site; "no bleeding in the rest of what was measured" says it in one press, and the three states have three signs |
+| 6 | An implant without a crown is drawn, with its cap above the gum; its thread begins at the bone; the explanation of a planned one opens on the bone and shows today's mouth beside the treated one. A pocket at an implant is told as one, without the 3 mm limit of a natural tooth |
+| 7 | A bridge can be planned on planned implants, which it then holds; no record can be taken off that would leave it on an empty place |
+| 8 | The × or the dashed ring stays on the gap under a planned bridge, and a planned implant under it has its own sign |
+| 9 | An abutment is told as one. A tooth whose nerve was removed is drawn filled, and a second root canal is told as done again |
+| 10 | Undo names the site and the value it took back, and says when the tooth is hidden |
+| 11 | After one corrected number the entry goes back to where it stopped, past teeth left for later, and the line says "was 3, now 5". Measuring a whole tooth again runs along its side and then goes back too |
+| 12 | Pockets of 6 mm or more come first, then those that got worse, then the rest |
+| 13 | The view "plan" keeps existing crowns and bridges |
+| 14 | Digits of Arabic and Persian keyboards are read |
+
+For a dentist to confirm: that a new filling or crown means the caries is gone (4), and what depth is healthy at an implant (6). Still open: the touch faults on a real phone and tablet, everything under "Confusing" and "Missing", and the points where the patients lost trust, except the implant.

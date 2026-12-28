@@ -223,6 +223,7 @@ describe('a press on the drawing', () => {
       from: () => pose,
       press,
       over: vi.fn(),
+      left: vi.fn(),
       started: vi.fn(),
       turn,
       zoom,
@@ -234,6 +235,9 @@ describe('a press on the drawing', () => {
     const { sheet, press } = hold(false);
     sheet.dispatchEvent(at('pointerdown', 400));
     sheet.dispatchEvent(at('pointerup', 402));
+    // Not before the click of the same tap: it would land on whatever the press brought there.
+    expect(press).not.toHaveBeenCalled();
+    sheet.dispatchEvent(at('click', 402));
     expect(press).toHaveBeenCalledOnce();
   });
 
@@ -242,6 +246,7 @@ describe('a press on the drawing', () => {
     sheet.dispatchEvent(at('pointerdown', 400));
     sheet.dispatchEvent(at('pointermove', 450));
     sheet.dispatchEvent(at('pointerup', 450));
+    sheet.dispatchEvent(at('click', 450));
     expect(turn).toHaveBeenLastCalledWith(30, 5);
     expect(press).not.toHaveBeenCalled();
   });
@@ -254,10 +259,12 @@ describe('a press on the drawing', () => {
     expect(zoom).toHaveBeenLastCalledWith(2);
     sheet.dispatchEvent(at('pointerup', 600, 2));
     sheet.dispatchEvent(at('pointerup', 400, 1));
+    sheet.dispatchEvent(at('click', 400, 1));
     expect(turn).not.toHaveBeenCalled();
     expect(press).not.toHaveBeenCalled();
     sheet.dispatchEvent(at('pointerdown', 400, 1));
     sheet.dispatchEvent(at('pointerup', 400, 1));
+    sheet.dispatchEvent(at('click', 400, 1));
     expect(press).toHaveBeenCalledOnce();
   });
 });

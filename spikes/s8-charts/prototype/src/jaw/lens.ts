@@ -1,10 +1,24 @@
 // The enlarged tooth: a second eye close to the chosen one, drawn into a sheet of its own.
 import * as THREE from 'three';
+import type { Surface } from '../art/tooth.ts';
+import type { Side } from '../perio/model.ts';
 import { V } from './maths.ts';
 import type { Mouth } from './mouth.ts';
 import { LENS } from './pose.ts';
 
 export type Face = 'top' | 'cheek' | 'tongue';
+/** From where the chosen tooth is seen: the side that is worked on. */
+export function faceOf(
+  n: number | undefined,
+  surface: Surface | undefined,
+  /** The side whose gum is measured; undefined on the teeth. */
+  gum: Side | undefined,
+): Face {
+  if (gum) return gum === 'lingual' ? 'tongue' : 'cheek';
+  if (surface === 'L') return 'tongue';
+  const front = n !== undefined && n % 10 <= 3;
+  return surface === 'B' || (front && surface !== 'O') ? 'cheek' : 'top';
+}
 const TURN: Readonly<Record<Face, number>> = { top: 0, cheek: 68, tongue: -62 };
 const { degToRad: rad } = THREE.MathUtils;
 

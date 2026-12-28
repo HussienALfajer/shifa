@@ -100,8 +100,9 @@ function toothPlace(
     group.add(solid);
     return solid;
   };
-  const stands = !form.gone || form.pontic;
-  const rooted = !form.gone || form.implantPlan;
+  // A unit of a bridge has its crown, on a planned implant too.
+  const stands = !form.gone || form.bridge !== undefined;
+  const rooted = !form.gone || form.implant || form.implantPlan;
   return {
     group,
     crown: stands ? add(crown, mats.tooth(n, crown.height, shape.kind), true) : undefined,

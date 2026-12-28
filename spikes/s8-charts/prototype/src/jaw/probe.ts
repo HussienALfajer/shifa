@@ -44,11 +44,18 @@ function rod(depth: number): THREE.Group {
   return g;
 }
 
-export function createProbe(seat: Placed, { side, site, depth }: Pocket): Probe {
+/** `limit`: the healthy depth is written beside it; it holds for teeth, not for implants.
+ * `reach`: how much of the place is taken by what stands there. */
+export function createProbe(
+  seat: Placed,
+  { side, site, depth }: Pocket,
+  limit: boolean,
+  reach: number,
+): Probe {
   const { where, row, mesh } = seat.jaw.ridge;
   const p = mesh.geometry.getAttribute('position');
   const down = mesh.geometry.getAttribute('aGum');
-  const at = { D: -0.72, C: 0, M: 0.72 }[site] * (isRight(seat.n) ? 1 : -1);
+  const at = { D: -0.72, C: 0, M: 0.72 }[site] * reach * (isRight(seat.n) ? 1 : -1);
   let best = 0;
   let least = Number.POSITIVE_INFINITY;
   where.forEach(([n, d], k) => {
@@ -70,7 +77,9 @@ export function createProbe(seat: Placed, { side, site, depth }: Pocket): Probe 
     group,
     tags: [
       { text: `${String(depth)} مم`, kind: 'deep', at: beside(3.6, 0) },
-      { text: 'السليم حتى 3 مم', kind: 'fine', at: beside(6.2, depth - 3) },
+      ...(limit
+        ? [{ text: 'السليم حتى 3 مم', kind: 'fine' as const, at: beside(6.2, depth - 3) }]
+        : []),
     ],
   };
 }

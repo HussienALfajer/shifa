@@ -53,8 +53,10 @@ export function createHands(
     /** Whether a pull turns the jaw now, and from where. */
     turns: () => boolean;
     from: () => { yaw: number; pitch: number };
-    press: (e: PointerEvent) => void;
+    press: (e: MouseEvent) => void;
     over: (e: PointerEvent) => void;
+    /** The mouse is no longer over the drawing. */
+    left: () => void;
     started: () => void;
     turn: (yaw: number, pitch: number) => void;
     /** Two fingers or the wheel: so many times nearer. */
@@ -62,6 +64,9 @@ export function createHands(
   },
 ) {
   let grab: { x: number; y: number; yaw: number; pitch: number; moved: boolean } | undefined;
+  /** The finger was lifted where it was put down: a press, once the browser says `click`. Acting
+   * sooner changes the page under the finger, and the same tap then presses what came there. */
+  let pressed = false;
   const fingers = new Map<number, { x: number; y: number }>();
   /** How far apart two fingers are. */
   const apart = () => {
@@ -75,6 +80,7 @@ export function createHands(
   sheet.addEventListener(
     'pointerdown',
     (e) => {
+      pressed = false;
       if (on.turns()) {
         fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         // Its end has to be heard of, wherever the finger is lifted.
@@ -117,8 +123,23 @@ export function createHands(
     'pointerup',
     (e) => {
       fingers.delete(e.pointerId);
-      if (grab && !grab.moved && far(e) < 8) on.press(e);
+      pressed = grab !== undefined && !grab.moved && far(e) < 8;
       grab = undefined;
+    },
+    { signal },
+  );
+  sheet.addEventListener(
+    'click',
+    (e) => {
+      if (pressed) on.press(e);
+      pressed = false;
+    },
+    { signal },
+  );
+  sheet.addEventListener(
+    'pointerleave',
+    () => {
+      on.left();
     },
     { signal },
   );

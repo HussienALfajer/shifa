@@ -1,7 +1,7 @@
 // A whole mouth in solid form with its coats, built from the record.
 import * as THREE from 'three';
 import { isUpper } from '../art/tooth.ts';
-import { along, formOf, type MouthMarks } from '../mouth/records.ts';
+import { along, formOf, type Marks, type MouthMarks } from '../mouth/records.ts';
 import type { Exam, Side } from '../perio/model.ts';
 import { jawScale } from './arch.ts';
 import { buildJaw } from './build.ts';
@@ -70,8 +70,13 @@ function buildBone({ ridge }: Jaw, mat: THREE.Material): THREE.Mesh {
   return bone;
 }
 
+/** A pocket is as wide as what it surrounds: an implant without its crown is narrower than a tooth. */
+export const pocketReach = (r: Marks | undefined, seat: Seat) =>
+  r?.implant && !r.crown ? Math.min(1, 3 / seat.half) : 1;
+
 /** The depth of the pocket written along the gum, eased from tooth to tooth. */
-function writePockets({ ridge }: Jaw, exam: Exam, rec: MouthMarks) {
+function writePockets({ ridge, seats }: Jaw, exam: Exam, rec: MouthMarks) {
+  const reach = new Map(seats.map((s) => [s.n, pocketReach(rec[s.n], s)]));
   const depth = along(exam, 'depth');
   const { where, row, solid, clear } = ridge;
   const rows = where.length / row;
@@ -80,8 +85,10 @@ function writePockets({ ridge }: Jaw, exam: Exam, rec: MouthMarks) {
     const raw = Array.from({ length: rows }, (_, i) => {
       const [n, at] = where[i * row]!;
       // Past the last tooth the pocket runs out.
-      const end = i < 40 || i > rows - 40 ? Math.max(0, 1 - Math.max(0, Math.abs(at) - 1) * 4) : 1;
-      return rec[n]?.gone ? 0 : depth(n, side, at) * end;
+      const wide = reach.get(n) ?? 1;
+      const runs = i < 40 || i > rows - 40 || wide < 1;
+      const end = runs ? Math.max(0, 1 - Math.max(0, Math.abs(at) / wide - 1) * 4) : 1;
+      return rec[n]?.gone ? 0 : depth(n, side, at / wide) * end;
     });
     const [from, to] = side === 'buccal' ? [0, 32] : [32, row];
     for (let i = 0; i < rows; i++) {

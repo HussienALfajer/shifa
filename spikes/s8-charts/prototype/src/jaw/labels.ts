@@ -2,7 +2,7 @@
 // for what cannot be seen from above, and the tags of the probe.
 import type * as THREE from 'three';
 import { SURFACES, type Surface } from '../art/tooth.ts';
-import type { Marks, MouthMarks } from '../mouth/records.ts';
+import { type Marks, type MouthMarks, openGap } from '../mouth/records.ts';
 import {
   DEEP,
   type Exam,
@@ -93,7 +93,9 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
   /** What stands on a side is said beside the tooth; an implant and an empty place in its middle. */
   const dotOf = (r: Marks | undefined, s: Surface): string => {
     if (!r) return '';
-    if (s === 'O') return r.implant ? 'implant' : r.gone && !r.pontic ? r.gone : '';
+    // A bridge that is only planned does not fill the gap yet.
+    if (s === 'O' && r.implantPlan && r.bridge === 'planned') return 'implant-plan';
+    if (s === 'O') return r.implant ? 'implant' : openGap(r) ? (r.gone ?? '') : '';
     if (r.gone) return '';
     if (r.caries.includes(s)) return 'caries';
     if (r.planFill.includes(s)) return 'planned';
@@ -140,7 +142,7 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
         const { n } = l.seat;
         const r = w.rec[n];
         for (const d of l.dots) d.el.dataset['tone'] = dotOf(r, d.s);
-        const empty = r?.gone !== undefined && !r.pontic;
+        const empty = openGap(r);
         const why = r?.gone === 'extracted' ? '، مقلوع' : '، مفقود';
         const over = w.gums && w.skipped.includes(n);
         l.number.toggleAttribute('data-skipped', over);
@@ -180,7 +182,7 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
           seat.at.clone().addScaledVector(out, far).applyMatrix4(world);
         for (const { s, el } of dots) {
           const [x, y] = dotAt(seat, s);
-          const z = seat.height * (s === 'O' ? 1 : 0.6);
+          const z = seat.height * (s !== 'O' ? 0.6 : seat.jaw.teeth.get(seat.n)?.crown ? 1 : 0.4);
           const shown = basis && el.dataset['tone'] && w.flat && !(w.gums && s !== 'O');
           put(el, shown ? V(x, y, z).applyMatrix4(basis).applyMatrix4(world) : undefined, w);
         }

@@ -12,6 +12,7 @@ export interface SiteValue {
   depth?: number;
   /** The gum's edge from the enamel's edge: above 0 it has receded, below 0 it covers the crown. */
   margin?: number;
+  /** Undefined while nobody said whether it bled. */
   bleeding?: boolean;
 }
 export type Exam = Readonly<Record<string, SiteValue>>;
@@ -69,23 +70,38 @@ export interface Summary {
   total: number;
   deep: number;
   veryDeep: number;
-  /** Percent of the measured sites; undefined before the first value. */
+  bled: number;
+  /** Measured, and nobody said yet whether it bled. */
+  unasked: number;
+  /** Percent of the measured sites; undefined until it is known of every one of them. */
   bleeding: number | undefined;
 }
 export function summary(exam: Exam, way: readonly SiteKey[]): Summary {
   const values = way.map((s) => exam[keyOf(s)]).filter((v) => v?.depth !== undefined);
   const count = (test: (v: SiteValue) => boolean) => values.filter((v) => v && test(v)).length;
+  const bled = count((v) => v.bleeding === true);
+  const unasked = count((v) => v.bleeding === undefined);
   return {
     measured: values.length,
     total: way.length,
     deep: count((v) => (v.depth ?? 0) >= DEEP),
     veryDeep: count((v) => (v.depth ?? 0) >= VERY_DEEP),
+    bled,
+    unasked,
     bleeding:
-      values.length === 0
-        ? undefined
-        : Math.round((100 * count((v) => v.bleeding === true)) / values.length),
+      values.length === 0 || unasked > 0 ? undefined : Math.round((100 * bled) / values.length),
   };
 }
+
+/** The places two exams differ in. */
+export const changed = (a: Exam, b: Exam): SiteKey[] =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((key) => {
+    const [n, side, site] = key.split('-');
+    const same = (['depth', 'margin', 'bleeding'] as const).every(
+      (f) => a[key]?.[f] === b[key]?.[f],
+    );
+    return same ? [] : [{ n: Number(n), side: side as Side, site: site as SiteName }];
+  });
 
 /** The sites whose pocket is deeper by 2 mm or more than last time. */
 export const worse = (now: Exam, before: Exam, way: readonly SiteKey[]) =>

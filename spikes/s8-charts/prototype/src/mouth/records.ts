@@ -85,14 +85,19 @@ export const formOf = (all: MouthMarks): Record<number, Form> =>
     ]),
   );
 
+/** No tooth in the mouth, and nothing that fills its place. */
+export const openGap = (r: Marks | undefined) => r?.gone !== undefined && r.bridge !== 'existing';
+
 /** The same mouth once everything planned has been done. */
 export function treated(chart: Chart): Chart {
   const teeth = Object.entries(chart.teeth).map(([n, t]): [string, ToothRecord] => {
     const { planned, existing } = t;
     const surfaces = { ...existing.surfaces };
     for (const s of SURFACES) if (planned.surfaces[s]) surfaces[s] = ['filling'];
-    let whole = [...new Set([...existing.whole, ...planned.whole])];
-    if (has(planned, 'implant')) whole = whole.filter((w) => w !== 'missing' && w !== 'extracted');
+    // Nothing of the old tooth stands on its implant.
+    const whole = has(planned, 'implant')
+      ? planned.whole.filter((w) => w !== 'extracted')
+      : [...new Set([...existing.whole, ...planned.whole])];
     const covered = has(planned, 'crown') || has(planned, 'extracted') || has(planned, 'implant');
     return [
       n,
@@ -110,19 +115,20 @@ export function treated(chart: Chart): Chart {
 }
 
 export type Shown = 'all' | 'existing' | 'planned';
-/** Only what is in the mouth, or only the plan on teeth as they stand. */
+/** Only what is in the mouth, or only the plan on teeth as they stand: the crowns and bridges that
+ * are there stay, or a restored tooth would look untouched and a filled gap open. */
 export function only(chart: Chart, shown: Shown): Chart {
   if (shown === 'all') return chart;
   const none: ToothLayer = { surfaces: {}, whole: [] };
   const teeth = Object.entries(chart.teeth).map(([n, t]): [string, ToothRecord] => {
     if (shown === 'existing') return [n, { existing: t.existing, planned: none }];
-    const whole = t.existing.whole.filter((w) => w !== 'crown' && w !== 'rootCanal');
+    const whole = t.existing.whole.filter((w) => w !== 'rootCanal');
     return [n, { existing: { surfaces: {}, whole }, planned: t.planned }];
   });
   return {
     ...chart,
     teeth: Object.fromEntries(teeth),
-    bridges: chart.bridges.filter((b) => b.layer === shown),
+    bridges: chart.bridges.filter((b) => shown === 'planned' || b.layer === 'existing'),
   };
 }
 

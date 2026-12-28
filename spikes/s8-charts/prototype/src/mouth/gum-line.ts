@@ -16,6 +16,7 @@ export const depthTone = (v: number | undefined) =>
 export function gumLine(entry: Pick<Entering, 'last' | 'field' | 'note'>, exam: Exam): string {
   const { last, field, note } = entry;
   if (note === 'zero') return 'لم يُسجّل شيء: 0 ليس عمقًا. للعدد 10 اضغط 1 ثم 0.';
+  if (typeof note === 'object') return note.said;
   if (note !== undefined) return `تُخطّي السن ${String(note)}، وبقي ما سُجّل عليه محفوظًا.`;
   if (!last)
     return 'اكتب الأعماق بالترتيب، أو اضغط سنًا لتبدأ منه. الأرقام هنا أعماق، لا أرقام أسنان.';

@@ -1,13 +1,13 @@
 // The screen of teeth and gums: recorded in the clinic's light, explained in a dark room.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { archTeeth, type Chart } from '../dental/model.ts';
-import type { Face } from '../jaw/lens.ts';
+import { faceOf } from '../jaw/lens.ts';
 import type { Content, View } from '../jaw/stage.ts';
 import { better, type Exam, keyOf, sitesOf, worse } from '../perio/model.ts';
 import { type Before, useEntry } from '../perio/use-entry.ts';
 import { surfaceName } from '../words.ts';
 import { Bar, PHONE_LINE, PICKED_LINE, WIDE_LINE } from './bar.tsx';
-import { Dock, FIRST_LOOK, type Look, nearer, Turner, towards } from './explain.tsx';
+import { Dock, deepIn, FIRST_LOOK, type Look, nearer, Turner, towards } from './explain.tsx';
 import { GumCard } from './gum-card.tsx';
 import { gumLine } from './gum-line.ts';
 import { gumNews } from './gum-today.tsx';
@@ -19,7 +19,16 @@ import { GumStrip, TeethStrip } from './strip.tsx';
 import { TeethPanel } from './teeth-panel.tsx';
 import type { Tool } from './tools.tsx';
 import { mouthStops, Tour } from './tour.tsx';
-import { gumKey, useDark, useHeight, useInSight, useKeys, useRoom, useTyped } from './use-page.ts';
+import {
+  gumKey,
+  keepKeys,
+  useDark,
+  useHeight,
+  useInSight,
+  useKeys,
+  useRoom,
+  useTyped,
+} from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
 
 const NONE: Exam = {};
@@ -102,7 +111,8 @@ export function MouthScreen({
 
   const content = useMemo<Content>(
     () => ({
-      rec: marks(explain ? chart : only(chart, shown)),
+      // To the patient the mouth is as it is today; the plan is the other picture.
+      rec: marks(only(chart, explain ? 'existing' : shown)),
       after: marks(treated(chart)),
       exam,
       old: before,
@@ -111,17 +121,7 @@ export function MouthScreen({
     }),
     [chart, exam, before, deeper, skipped, shown, explain],
   );
-  const { site: at, surface } = { site: entry.at, surface: teeth.surfaces.at(-1) };
-  const front = n !== undefined && n % 10 <= 3;
-  const face: Face = gums
-    ? at?.side === 'lingual'
-      ? 'tongue'
-      : 'cheek'
-    : surface === 'B' || (front && surface !== 'O' && surface !== 'L')
-      ? 'cheek'
-      : surface === 'L'
-        ? 'tongue'
-        : 'top';
+  const face = faceOf(n, teeth.surfaces.at(-1), gums ? (entry.at?.side ?? 'buccal') : undefined);
   const foot = explain && room === 'wide' ? dockHeight + GAP : 0;
   const view = useMemo<View>(
     () => ({
@@ -130,7 +130,7 @@ export function MouthScreen({
       chosen: n,
       picked: teeth.surfaces,
       also: gums ? NO_TEETH : teeth.span,
-      site: at,
+      site: entry.at,
       story,
       clear: explain && !story && look.clear,
       open: story !== undefined && look.open,
@@ -142,7 +142,7 @@ export function MouthScreen({
       zoom: look.zoom,
       spin: look.spin,
     }),
-    [explain, look, gums, n, teeth.surfaces, teeth.span, at, story, lens, face, foot],
+    [explain, look, gums, n, teeth.surfaces, teeth.span, entry.at, story, lens, face, foot],
   );
 
   useDark(explain);
@@ -160,7 +160,7 @@ export function MouthScreen({
       turn: worst === undefined ? { ...FIRST_LOOK.turn } : towards(worst),
       pockets: look.pockets,
       time: both ? 'both' : 'now',
-      open: both && next.inside,
+      open: both && deepIn(next),
     });
   };
   const enter = (to: boolean, first?: string) => {
@@ -220,7 +220,7 @@ export function MouthScreen({
           entry.go(entry.resume);
         },
       });
-    else if (/^\d$/.test(e.key)) type(e.key);
+    else type(e.key);
   });
 
   const hands = {
@@ -265,7 +265,7 @@ export function MouthScreen({
     <p className="line" aria-live="polite">
       {typed === '' ? (
         gums ? (
-          over || gumLine(entry, exam)
+          (entry.note === undefined && !entry.last && over) || gumLine(entry, exam)
         ) : (
           teeth.said ||
           (teeth.surfaces.length > 0 ? PICKED_LINE[teeth.layer] : over) ||
@@ -323,6 +323,7 @@ export function MouthScreen({
         entry.pick(s, 'depth');
       }}
       onTakeBack={entry.takeBack}
+      onDry={entry.restIsDry}
     />
   ) : (
     <TeethStrip shown={shown} onShown={setShown} />
@@ -340,6 +341,7 @@ export function MouthScreen({
       data-gums={gums}
       data-tour-on={tour}
       data-theme={explain ? 'dark' : undefined}
+      onMouseDown={keepKeys}
     >
       <Bar
         explain={explain}

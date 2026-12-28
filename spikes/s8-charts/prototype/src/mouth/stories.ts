@@ -10,6 +10,7 @@ import {
   SITES,
   type Side,
   type SiteKey,
+  VERY_DEEP,
 } from '../perio/model.ts';
 
 export interface Pocket extends SiteKey {
@@ -32,6 +33,8 @@ export interface Story {
   gum: Pocket | undefined;
   /** The depth of the same place in the last exam. */
   was: number | undefined;
+  /** An implant stands here, or is planned: the bone is what there is to see. */
+  implant: boolean;
 }
 
 const FAMILY = [
@@ -69,19 +72,47 @@ function toothStory(chart: Chart, n: number): Story | undefined {
   const rot = SURFACES.filter((s) => t.existing.surfaces[s]?.includes('caries'));
   const fills = Object.keys(t.planned.surfaces).length > 0;
   const plan = (item: Parameters<typeof has>[1]) => has(t.planned, item);
-  const hangs = bridgesAt(chart, n).some(
-    (u) => u.bridge.layer === 'planned' && u.role === 'pontic',
-  );
+  const unit = bridgesAt(chart, n).find((u) => u.bridge.layer === 'planned');
+  const hangs = unit?.role === 'pontic';
+  const holds = unit?.role === 'abutment';
+  /** Two teeth beside the gap, or whatever else the bridge stands on. */
+  const onTeeth =
+    unit?.bridge.units.filter((u) => u.role === 'abutment').length === 2 &&
+    unit.bridge.units.every((u) => {
+      const x = record(chart, u.n);
+      return u.role === 'pontic' || !(has(x.planned, 'implant') || has(x.existing, 'implant'));
+    });
   if (rot.length === 0 && t.planned.whole.length === 0 && !fills && !hangs) return undefined;
+  const gone = isGone(t);
+  const stood = has(t.existing, 'implant');
   const steps = [
     plan('extracted') ? 'نقلع هذا السن.' : '',
-    plan('rootCanal') ? 'ننظّف داخل السن ونحشو جذوره.' : '',
+    plan('rootCanal')
+      ? has(t.existing, 'rootCanal')
+        ? 'نعيد تنظيف داخل السن وحشو جذوره.'
+        : 'ننظّف داخل السن ونحشو جذوره.'
+      : '',
     fills ? (rot.length > 0 ? 'نزيل النخر ونضع حشوة.' : 'نضع حشوة جديدة.') : '',
     plan('implant') ? 'نضع زرعة مكان السن المفقود.' : '',
-    plan('crown') ? (plan('implant') ? 'ثم نركّب عليها تاجًا.' : 'نغطي السن بتاج يحميه.') : '',
-    hangs ? 'نركّب جسرًا يستند إلى السنين المجاورين ويملأ الفراغ.' : '',
+    holds
+      ? plan('implant')
+        ? 'ثم نثبّت عليها جسرًا يملأ الفراغ المجاور.'
+        : 'نغطيه بتاج يحمل الجسر الذي يملأ الفراغ المجاور.'
+      : plan('crown')
+        ? plan('implant')
+          ? 'ثم نركّب عليها تاجًا.'
+          : stood
+            ? 'نركّب تاجًا على الزرعة.'
+            : 'نغطي السن بتاج يحميه.'
+        : plan('implant')
+          ? 'ويُركَّب عليها سن فيما بعد.'
+          : '',
+    hangs
+      ? onTeeth
+        ? 'نركّب جسرًا يستند إلى السنين المجاورين ويملأ الفراغ.'
+        : 'نركّب جسرًا يثبت على ما بجانبه ويملأ الفراغ.'
+      : '',
   ].filter((s) => s !== '');
-  const gone = isGone(t);
   /** Where there is something to see: the caries, or else the planned filling. */
   const worked = rot.length > 0 ? rot : SURFACES.filter((s) => t.planned.surfaces[s]);
   const places = [...new Set(rot.map((s) => plainPlace(n, s)))].join(' و');
@@ -103,21 +134,26 @@ function toothStory(chart: Chart, n: number): Story | undefined {
         ? `هنا نخر في السن، ${places}.`
         : gone
           ? 'هنا مكان سن مفقود.'
-          : 'هذا هو السن الآن.',
+          : stood
+            ? 'هنا زرعة مكان السن.'
+            : plan('rootCanal') && has(t.existing, 'rootCanal')
+              ? 'عولجت جذور هذا السن وحُشيت من قبل.'
+              : 'هذا هو السن الآن.',
     after: steps.join(' ') || undefined,
     view: !isFront(n) && worked.some((s) => s !== 'B') ? 'top' : 'cheek',
     inside: plan('rootCanal'),
     roots: plan('implant') || plan('extracted'),
     gum: undefined,
     was: undefined,
+    implant: plan('implant') || stood,
   };
 }
 
 const SIDES: readonly Side[] = ['buccal', 'lingual'];
 /** Not more pockets than a patient can take in. */
 export const MOST_POCKETS = 6;
-/** The deepest place of each tooth with a pocket. A tooth that got worse is never left out for a
- * deeper one that did not. */
+/** The deepest place of each tooth with a pocket. A very deep pocket is never left out for another;
+ * after those, a tooth that got worse goes before a deeper one that did not. */
 function gumStories(chart: Chart, exam: Exam, before: Exam, skipped: readonly number[]): Story[] {
   const rise = (p: Pocket) => p.depth - (before[keyOf(p)]?.depth ?? p.depth);
   const deeper = (a: Pocket, b: Pocket) => b.depth - a.depth || rise(b) - rise(a);
@@ -131,21 +167,28 @@ function gumStories(chart: Chart, exam: Exam, before: Exam, skipped: readonly nu
     const told = worst && worst.depth >= DEEP && !isGone(record(chart, n)) && !skipped.includes(n);
     return told ? [worst] : [];
   });
-  const worsened = (p: Pocket) => Number(rise(p) >= REAL_CHANGE);
-  return deepest
-    .toSorted((a, b) => worsened(b) - worsened(a) || deeper(a, b))
+  const rank = (p: Pocket) => (p.depth >= VERY_DEEP ? 2 : rise(p) >= REAL_CHANGE ? 1 : 0);
+  const onImplant = (p: Pocket) => has(record(chart, p.n).existing, 'implant');
+  const told = deepest
+    .toSorted((a, b) => rank(b) - rank(a) || deeper(a, b))
     .slice(0, MOST_POCKETS)
-    .toSorted(deeper)
-    .map((gum, i) => ({
+    .toSorted(deeper);
+  const first = told.find((p) => !onImplant(p));
+  return told.map((gum) => {
+    const implant = onImplant(gum);
+    return {
       id: `g${String(gum.n)}`,
       n: gum.n,
       tone: 'gum',
-      title: 'جيب في اللثة',
-      name: plainName(gum.n),
+      title: implant ? 'جيب حول زرعة' : 'جيب في اللثة',
+      name: implant ? `زرعة مكان ${plainName(gum.n)}` : plainName(gum.n),
       now: [
-        i === 0
-          ? `بين اللثة والسن جيب عمقه ${String(gum.depth)} مم. العمق السليم من 1 إلى 3 مم. في الجيب العميق تتجمع الجراثيم، ولا تصل إليه الفرشاة.`
-          : `هنا أيضًا جيب، عمقه ${String(gum.depth)} مم.`,
+        implant
+          ? // What is healthy around an implant is for the dentist to say, not one number.
+            `بين اللثة والزرعة جيب عمقه ${String(gum.depth)} مم. يحتاج متابعة، والطبيب يحدّد ما يلزم.`
+          : gum === first
+            ? `بين اللثة والسن جيب عمقه ${String(gum.depth)} مم. العمق السليم من 1 إلى 3 مم. في الجيب العميق تتجمع الجراثيم، ولا تصل إليه الفرشاة.`
+            : `هنا أيضًا جيب، عمقه ${String(gum.depth)} مم.`,
         exam[keyOf(gum)]?.bleeding ? 'ونزفت اللثة هنا عند القياس.' : '',
       ]
         .join(' ')
@@ -156,7 +199,9 @@ function gumStories(chart: Chart, exam: Exam, before: Exam, skipped: readonly nu
       roots: false,
       gum,
       was: before[keyOf(gum)]?.depth,
-    }));
+      implant,
+    };
+  });
 }
 export const stories = (
   chart: Chart,
@@ -169,7 +214,7 @@ export const stories = (
 ];
 
 /** What the two pictures side by side say: the pocket in the last exam, and now. */
-export function sinceThen(was: number, now: number, date: string): string {
+export function sinceThen(was: number, now: number, date: string, implant = false): string {
   const by = Math.abs(now - was);
   const change =
     by === 0
@@ -177,5 +222,6 @@ export function sinceThen(was: number, now: number, date: string): string {
       : by < REAL_CHANGE
         ? 'الفرق صغير'
         : `${now > was ? 'ازداد' : 'تحسّن'} ${String(by)} مم`;
-  return `في فحص ${date} كان العمق ${String(was)} مم، وهو الآن ${String(now)} مم: ${change}. الخط الأبيض هو الحد السليم، 3 مم.`;
+  const line = implant ? '' : ' الخط الأبيض هو الحد السليم، 3 مم.';
+  return `في فحص ${date} كان العمق ${String(was)} مم، وهو الآن ${String(now)} مم: ${change}.${line}`;
 }

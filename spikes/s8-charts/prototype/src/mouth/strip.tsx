@@ -1,7 +1,7 @@
 // Under the mouth: what the colours mean, and the exam in numbers.
 import { useState } from 'react';
 import { type Exam, keyOf, type SiteKey, summary } from '../perio/model.ts';
-import { place } from '../perio/words.ts';
+import { inPlaces, place, placesOf } from '../perio/words.ts';
 import type { Shown } from './records.ts';
 
 const KEYS = [
@@ -49,16 +49,6 @@ export function TeethStrip({ shown, onShown }: { shown: Shown; onShown: (s: Show
   );
 }
 
-/** So many places, as Arabic counts them. */
-export const placesOf = (n: number) =>
-  n === 0
-    ? 'لا شيء'
-    : n === 1
-      ? 'موضع واحد'
-      : n === 2
-        ? 'موضعان'
-        : `${String(n)} ${n <= 10 ? 'مواضع' : 'موضعًا'}`;
-
 /** So many worse places are named before the rest is asked for. */
 const FEW = 3;
 export function GumStrip({
@@ -73,6 +63,7 @@ export function GumStrip({
   onCompare,
   onSite,
   onTakeBack,
+  onDry,
 }: {
   exam: Exam;
   whole: readonly SiteKey[];
@@ -87,6 +78,8 @@ export function GumStrip({
   onCompare: () => void;
   onSite: (s: SiteKey) => void;
   onTakeBack: (n: number) => void;
+  /** Every measured place nobody spoke of did not bleed. */
+  onDry: () => void;
 }) {
   const sums = summary(exam, whole);
   const [all, setAll] = useState(false);
@@ -107,7 +100,11 @@ export function GumStrip({
         <li data-tone="blood">
           نزف
           <small>
-            {sums.bleeding === undefined ? '–' : `${String(sums.bleeding)}% من المواضع`}
+            {sums.bleeding !== undefined
+              ? `${String(sums.bleeding)}% من المواضع`
+              : sums.unasked === 0
+                ? '–'
+                : `${sums.bled > 0 ? `${placesOf(sums.bled)}، ` : ''}لم يُحدَّد ${inPlaces(sums.unasked)}`}
           </small>
         </li>
         {beforeDate && compare ? (
@@ -123,8 +120,13 @@ export function GumStrip({
           </>
         ) : null}
       </ul>
-      {beforeDate || skipped.length > 0 ? (
+      {beforeDate || skipped.length > 0 || sums.unasked > 0 ? (
         <div className="turns">
+          {sums.unasked > 0 ? (
+            <button type="button" className="pill" onClick={onDry}>
+              {`لا نزف في بقية ما قيس (${String(sums.unasked)})`}
+            </button>
+          ) : null}
           {beforeDate ? (
             <button type="button" className="pill" data-tour="compare" onClick={onCompare}>
               {`${compare ? 'أخفِ المقارنة بفحص' : 'قارن بفحص'} ${beforeDate}`}
