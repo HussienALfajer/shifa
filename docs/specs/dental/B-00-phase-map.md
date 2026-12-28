@@ -38,6 +38,7 @@ What each part of phase B holds and leaves out, their order, what depends on wha
 ### B-01 Dental chart in the visit
 - **In:** the chart approved in spike S8, rebuilt for the product: adult, child and mixed teeth, existing and planned apart (DEN-01 to DEN-11, DEN-15); filters and "chart as of a date" (DEN-12); history and a note per tooth (DEN-13); print (DEN-14); a diagnosis per tooth (DEN-24); visit note text from what was charted (DEN-25); photos tagged with a tooth (DEN-57); short connection loss (DEN-62); the chart appears for dentists only (CLN-33 to CLN-36).
 - **From the trial:** "done today" with its date; a note; fracture, root remnant, depth of caries, restoration material, impaction, partly erupted, mobility, veneer, post and core, denture, pulpotomy, steel crown, sealant, fluoride varnish, space maintainer; the points under "Confusing"; a reason beside every extraction in the explanation.
+- **Added by the owner (OD-334):** the patient sees the chart in the app when the dentist sends it.
 - **Out:** prices and charges. Until B-02 the dentist adds the service to the invoice by hand, as in phase A. The x-ray viewer and mounts (phase D). Voice charting (Later).
 - The largest part. Its spec may be cut in two: recording first, then history, print and explanation.
 
@@ -100,7 +101,7 @@ Every part also answers in its spec: clinic isolation; who may read and write; w
 ## To settle in the specs
 
 Not asked now. The owner's:
-- **B-01:** may an assistant record what the dentist dictates?
+- **B-01:** answered (OD-331 to OD-334): [recording](B-01a-dental-chart-recording.md), [reading](B-01b-dental-chart-reading.md).
 - **B-02:** is an accepted plan charged as a whole, or treatment by treatment as it is done? The documents pull apart: A-06 hangs installments on an issued invoice, DEN-31 charges at completion. Also a plan with prices in two currencies, while an invoice has one (BIL-13). Who reviews the consent texts.
 - **B-04:** the doctor's share by production: DEN-34 has it, BIL-32 and A-12 put it later. Recommendation: later.
 - **B-06:** what the QR code on the implant card opens, and to whom.
