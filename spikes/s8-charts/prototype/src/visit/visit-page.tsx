@@ -24,6 +24,7 @@ const CASES: readonly Case[] = [
   { id: 'signed', name: 'زيارة موقّعة', start: recordsMouth },
   { id: 'other', name: 'طبيب من اختصاص آخر يقرأ', start: recordsMouth },
   { id: 'chart', name: 'الأسنان في ملف المريض', start: recordsMouth },
+  { id: 'chart-empty', name: 'ملف مريض بلا سجلات أسنان', start: emptyMouth, patient: 'new' },
   { id: 'lapsed', name: 'العيادة بلا مخطط الأسنان', start: recordsMouth },
   { id: 'loading', name: 'يُفتح المخطط', start: emptyMouth },
   { id: 'error', name: 'تعذّر فتح المخطط', start: emptyMouth },
@@ -117,7 +118,12 @@ export function VisitPage({
       </header>
       <div className="v-frame" data-size={real ? 'real' : size}>
         <div className="v-scroll">
-          <Visit key={`${id}${String(turn)}`} found={found} flat={flat} />
+          <Visit
+            key={`${id}${String(turn)}`}
+            found={found}
+            flat={flat}
+            compact={size === 'phone'}
+          />
         </div>
       </div>
     </div>

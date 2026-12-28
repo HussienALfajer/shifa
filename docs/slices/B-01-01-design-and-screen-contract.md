@@ -29,10 +29,23 @@ The owner tries every screen of B-01 as a working prototype and approves it, wit
 
 ## Evidence
 - Weight of the solid mouth, same machine without a graphics card, tablet size, processor slowed four times (2026-12-28): a press on a tooth draws 0.43 million triangles in 77 calls, before 2.83 million in 205; opening draws 4.9 million, before 13.6 million; the longest block while opening is 2.4 s, before 3.2 s. The pictures look the same side by side. The shadow is drawn again only when something moves. `test:spike`: 98 passed.
-- Not checked: a real tablet.
+- Checkpoint 1 is built in `spikes/s8-charts/prototype/src/visit/` (`vite build --mode visit` gives one file; fifteen states in its list). A `critic` found 15 problems; all are fixed but those under "Left out of the drawings". `test:spike` 109 passed; `test:session` 19 passed, 1 skipped by its own rule.
+- Not checked: a real tablet or a finger on it, a screen reader, contrast by measure, the clinical rules by a dentist.
+
+## Left out of the drawings (checkpoint 1)
+- Splints, an extra tooth, sextants, a denture's own teeth and material: wait for a dentist to ask for them.
+- The assistant's switch on the team page, the entitlement and the dental lists in admin web: they follow the existing rows of those pages; the contract names them.
+- Shown wording: the surface V is «دهليزي»; a tooth that is not there is «غير موجود», extracted is «مقلوع».
+
+## Rules the drawings settled (they go into the contract)
+- Each event on a tooth is a record of its own with its own day, author and surfaces. A new caries beside an old one does not change the old one.
+- Taking off a record of today gives back what it had ended, with its own day and details.
+- «تم اليوم» on a crown over an old crown ends the old one, which stays readable. A choice in a conflict leaves the other version readable.
+- Signing waits until everything waiting on the device has been sent.
+- Extracting for a patient on an anticoagulant shows the warning inside the question.
 
 ## Locked test changes
 None.
 
 ## Stopped at
-Step 1, the solid mouth is lighter; the flat mouth and the screens are next.
+Step 2: checkpoint 1 is with the owner for approval; the reading screens and the patient app (step 3) are next.

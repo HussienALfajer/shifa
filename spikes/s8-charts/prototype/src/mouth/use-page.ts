@@ -52,9 +52,16 @@ export function useKeys(onKey: (e: KeyboardEvent) => void) {
 /** A tooth's number typed as two digits; the first is forgotten after a moment. */
 export function useTyped(onNumber: (n: number) => void): [string, (key: string) => void] {
   const [typed, setTyped] = useState('');
+  /** Two digits can come before the page is drawn again. */
+  const first = useRef('');
+  const keep = (digit: string) => {
+    first.current = digit;
+    setTyped(digit);
+  };
   useEffect(() => {
     if (typed === '') return undefined;
     const clock = setTimeout(() => {
+      first.current = '';
       setTyped('');
     }, 1500);
     return () => {
@@ -66,11 +73,9 @@ export function useTyped(onNumber: (n: number) => void): [string, (key: string) 
     (key) => {
       const digit = digitOf(key);
       if (digit === undefined) return;
-      if (typed === '') setTyped(digit);
-      else {
-        setTyped('');
-        onNumber(Number(typed + digit));
-      }
+      const before = first.current;
+      keep(before === '' ? digit : '');
+      if (before !== '') onNumber(Number(before + digit));
     },
   ];
 }

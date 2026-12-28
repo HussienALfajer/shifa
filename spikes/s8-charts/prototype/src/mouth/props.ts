@@ -5,6 +5,8 @@ import type { Before } from '../perio/use-entry.ts';
 import type { VisitParts } from '../visit/parts.ts';
 
 // One value for ever, so that what is remembered stays so.
+/** Room between the jaws and what lies over them, in pixels. */
+export const GAP = 24;
 export const NONE = {};
 export const NO_TEETH: readonly number[] = [];
 export const same = (chart: Chart) => chart;

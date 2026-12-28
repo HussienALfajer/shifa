@@ -1,11 +1,15 @@
 // No tooth is chosen: the plan of the whole mouth, and what belongs to an arch and not to a tooth.
 import { useState } from 'react';
+import { type Dentition, withDentition } from '../dental/model.ts';
+import type { Teeth } from '../mouth/use-teeth.ts';
 import {
   type Area,
   addWide,
   doneWide,
   dropWide,
+  type Fact,
   plansOf,
+  TODAY,
   WIDE_NAME,
   type Wide,
   wideFact,
@@ -13,17 +17,31 @@ import {
 import type { VisitState } from './use-visit.ts';
 
 const AREAS: readonly Area[] = ['الفم كله', 'الفك العلوي', 'الفك السفلي'];
-export function WholeMouth({
-  visit,
-  did,
-}: {
-  visit: VisitState;
-  /** Says it, so that undo can name it. */
-  did: (words: string, more?: string) => void;
-}) {
+const QUARTERS: readonly Area[] = [
+  'الربع العلوي الأيمن',
+  'الربع العلوي الأيسر',
+  'الربع السفلي الأيسر',
+  'الربع السفلي الأيمن',
+];
+const ASK = {
+  existing: { scaling: 'أُزيل اليوم، أين؟', denture: 'جهاز يلبسه الآن، أين؟' },
+  planned: { scaling: 'مخطط له، أين؟', denture: 'جهاز مخطط له، أين؟' },
+} as const;
+const KINDS: readonly { value: Dentition; name: string }[] = [
+  { value: 'permanent', name: 'دائمة' },
+  { value: 'mixed', name: 'مختلطة' },
+  { value: 'primary', name: 'لبنية' },
+];
+const wideStatus = (f: Fact | undefined, w: Wide) =>
+  w.layer === 'planned' ? 'مخطط له' : f?.done ? `تم هنا ${f.done}` : 'موجود في الفم';
+type Asked = Wide['item'] | 'kind';
+
+export function WholeMouth({ visit, teeth }: { visit: VisitState; teeth: Teeth }) {
   const { mouth, readOnly, save, fact, me } = visit;
+  const { did, layer } = teeth;
+  const { chart } = mouth;
   const plans = plansOf(mouth);
-  const [item, setItem] = useState<Wide['item'] | undefined>(undefined);
+  const [item, setItem] = useState<Asked | undefined>(undefined);
   return (
     <section className="card whole" aria-label="الفم كله">
       <header>
@@ -46,9 +64,7 @@ export function WholeMouth({
                 <div className="what">
                   <b>{WIDE_NAME[w.item]}</b>
                   <span>{w.area}</span>
-                  <small>
-                    {w.layer === 'planned' ? 'مخطط له' : `تم هنا ${wideFact(mouth, w)?.done ?? ''}`}
-                  </small>
+                  <small>{wideStatus(wideFact(mouth, w), w)}</small>
                 </div>
                 {readOnly ? null : (
                   <div className="does">
@@ -81,8 +97,15 @@ export function WholeMouth({
             ))}
             {plans.map((l) => (
               <li key={l.key} className="plan-line">
-                <b dir="ltr">{l.teeth ? l.teeth.join(' – ') : l.n}</b>
-                <span>{l.teeth ? 'جسر' : l.name}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    teeth.choose(l.n);
+                  }}
+                >
+                  <b dir="ltr">{l.teeth ? l.teeth.join(' – ') : l.n}</b>
+                  {l.teeth ? 'جسر' : l.name}
+                </button>
               </li>
             ))}
           </ul>
@@ -104,17 +127,68 @@ export function WholeMouth({
                 {WIDE_NAME[k]}
               </button>
             ))}
+            <button
+              type="button"
+              className="pill"
+              aria-expanded={item === 'kind'}
+              onClick={() => {
+                setItem(item === 'kind' ? undefined : 'kind');
+              }}
+            >
+              {`الأسنان: ${KINDS.find((k) => k.value === chart.dentition)?.name ?? ''}`}
+            </button>
           </div>
-          {item ? (
+          {item === 'kind' ? (
+            <fieldset className="answers" aria-label="نوع الأسنان">
+              {KINDS.map((k) => (
+                <button
+                  key={k.value}
+                  type="button"
+                  aria-pressed={chart.dentition === k.value}
+                  onClick={() => {
+                    const next = withDentition(chart, k.value);
+                    if (!next) teeth.say('لم يتغير شيء. على أسنان ستختفي سجلات، فغيّرها سنًا سنًا.');
+                    else {
+                      save({ ...mouth, chart: next });
+                      did(`أسنان المريض: ${k.name}`);
+                    }
+                    setItem(undefined);
+                  }}
+                >
+                  {k.name}
+                </button>
+              ))}
+              {chart.dentition === 'mixed' && !chart.sevens ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    save({ ...mouth, chart: { ...chart, sevens: true } });
+                    did('بزغت الأرحاء الثانية الدائمة');
+                    setItem(undefined);
+                  }}
+                >
+                  بزغت الأرحاء الثانية
+                </button>
+              ) : null}
+            </fieldset>
+          ) : item ? (
             <fieldset className="answers" aria-label={`${WIDE_NAME[item]}: أين`}>
-              <span>أين؟</span>
-              {AREAS.filter((a) => item === 'scaling' || a !== 'الفم كله').map((area) => (
+              <span>{ASK[layer][item === 'scaling' ? 'scaling' : 'denture']}</span>
+              {(item === 'scaling' ? [...AREAS, ...QUARTERS] : AREAS.slice(1)).map((area) => (
                 <button
                   key={area}
                   type="button"
                   onClick={() => {
-                    save(addWide(mouth, { item, area, layer: 'planned' }, fact()));
-                    did(`سُجّل: ${WIDE_NAME[item]}، ${area} (مخطط له)`);
+                    const today = item === 'scaling' && layer === 'existing';
+                    const said = today ? 'تم اليوم' : layer === 'planned' ? 'مخطط له' : 'موجود';
+                    save(
+                      addWide(
+                        mouth,
+                        { item, area, layer },
+                        { ...fact(), ...(today ? { done: TODAY } : {}) },
+                      ),
+                    );
+                    did(`سُجّل: ${WIDE_NAME[item]}، ${area} (${said})`);
                     setItem(undefined);
                   }}
                 >

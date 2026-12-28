@@ -14,7 +14,11 @@ export interface PanelParts {
 }
 export interface VisitParts {
   panel: (p: PanelParts) => ReactNode;
-  strip: (shown: Shown, onShown: (s: Shown) => void) => ReactNode;
+  strip: (
+    shown: Shown,
+    onShown: (s: Shown) => void,
+    parts: Pick<PanelParts, 'teeth' | 'phone'>,
+  ) => ReactNode;
   /** The chart as it is drawn, with what has no shape of its own in S8. */
   paint: (chart: Chart) => Chart;
   signs: SignsOf;

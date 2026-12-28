@@ -14,7 +14,7 @@ import { GumCard } from './gum-card.tsx';
 import { gumLine } from './gum-line.ts';
 import { gumNews } from './gum-today.tsx';
 import { Names, Twin } from './overlay.tsx';
-import { type MouthProps, NO_TEETH, NONE, same } from './props.ts';
+import { GAP, type MouthProps, NO_TEETH, NONE, same } from './props.ts';
 import { marks, measuredSites, only, type Shown, treated } from './records.ts';
 import { StageView } from './stage-view.tsx';
 import { stories } from './stories.ts';
@@ -33,9 +33,6 @@ import {
   useTyped,
 } from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
-
-/** Room between the jaws and what lies over them, in pixels. */
-const GAP = 24;
 
 export function MouthScreen({
   chart,
@@ -116,7 +113,8 @@ export function MouthScreen({
     () => ({
       mode: explain ? 'explain' : 'record',
       gums: explain ? look.pockets && !story : gums,
-      chosen: n,
+      // Of several teeth only those of the list are lit.
+      chosen: visit?.many ? undefined : n,
       picked: teeth.surfaces,
       also: gums ? NO_TEETH : (visit?.many ?? teeth.span),
       site: entry.at,
@@ -185,7 +183,8 @@ export function MouthScreen({
   };
   const [typed, type] = useTyped((number) => {
     const there = archTeeth(chart, true).concat(archTeeth(chart, false)).includes(number);
-    teeth.choose(there ? number : undefined);
+    if (there && visit?.many) visit.onMany(number);
+    else teeth.choose(there ? number : undefined);
     if (!there) teeth.say(`لا سن برقم ${String(number)} في هذا الفم.`);
   });
   useKeys((e) => {
@@ -314,7 +313,7 @@ export function MouthScreen({
       onDry={entry.restIsDry}
     />
   ) : visit ? (
-    visit.strip(shown, setShown)
+    visit.strip(shown, setShown, { teeth, phone })
   ) : (
     <TeethStrip shown={shown} onShown={setShown} />
   );
@@ -405,6 +404,7 @@ export function MouthScreen({
           phone={phone}
           open={sheet || making}
           line={line}
+          onUndo={!visit?.readOnly && canUndo && !gums ? undo : undefined}
           onShut={() => {
             setSheet(false);
             if (making) teeth.drop();

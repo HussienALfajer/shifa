@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { recordOn } from '../src/dental/done.ts';
 import { emptyChart } from '../src/dental/model.ts';
+import { signsOf } from '../src/visit/drawn.ts';
 import { DOCTOR, recordsMouth } from '../src/visit/examples.ts';
 import {
   addExtra,
@@ -11,7 +12,6 @@ import {
   lostLines,
   type Mouth,
   plansOf,
-  signsOf,
   startMouth,
   statusOf,
   TODAY,
@@ -22,7 +22,7 @@ import {
 
 const now: Fact = { by: DOCTOR, date: TODAY, now: true };
 const line = (m: Mouth, n: number, key: string) => {
-  const found = linesOf(m, n).find((l) => l.key === key);
+  const found = linesOf(m, n).find((l) => l.base === key);
   if (!found) throw new Error(`no ${key}`);
   return found;
 };
@@ -35,7 +35,7 @@ describe('a record of the visit', () => {
       recordOn(recordsMouth().chart, 47, 'existing', 'caries', ['O']),
       now,
     );
-    expect(line(m, 47, '47:existing-caries').fact).toEqual(now);
+    expect(line(m, 47, '47:existing-caries').fact).toMatchObject(now);
     expect(line(m, 46, '46:existing-caries').fact?.now).toBe(false);
   });
 
@@ -44,7 +44,7 @@ describe('a record of the visit', () => {
     const done = doneToday(m, line(m, 46, '46:planned-rootCanal'), DOCTOR);
     if (typeof done === 'string') throw new Error(done);
     expect(statusOf(line(done, 46, '46:existing-rootCanal'))).toBe(`تم هنا ${TODAY}`);
-    expect(plansOf(done).map((l) => l.key)).not.toContain('46:planned-rootCanal');
+    expect(plansOf(done).map((l) => l.base)).not.toContain('46:planned-rootCanal');
   });
 
   it('takes an earlier date', () => {
@@ -68,6 +68,44 @@ describe('a record of the visit', () => {
     const next = takeOff(m, line(m, 23, '23:existing-caries'), DOCTOR, 'السن المقصود 24');
     expect(linesOf(next, 23)).toEqual([]);
     expect(next.ended.at(-1)).toMatchObject({ n: 23, why: 'السن المقصود 24' });
+  });
+});
+
+describe('nothing changes silently', () => {
+  it('gives back what an extraction pushed aside, with its own day and signs', () => {
+    const m = recordsMouth();
+    const out = withChart(m, recordOn(m.chart, 46, 'existing', 'extracted', []), now);
+    const back = takeOff(out, line(out, 46, '46:existing-extracted'), DOCTOR);
+    const words = (x: Mouth) => linesOf(x, 46).map((l) => [l.base, l.fact?.date, l.fact?.detail]);
+    expect(words(back).toSorted()).toEqual(words(m).toSorted());
+  });
+
+  it('keeps new caries beside the old as an event of its own', () => {
+    const m = recordsMouth();
+    const next = withChart(m, recordOn(m.chart, 46, 'existing', 'caries', ['M']), now);
+    const caries = linesOf(next, 46).filter((l) => l.base === '46:existing-caries');
+    expect(caries.map((l) => [l.surfaces, l.fact?.now])).toEqual([
+      [['O'], false],
+      [['M'], true],
+    ]);
+    const without = takeOff(next, caries[1] ?? line(next, 46, ''), DOCTOR);
+    expect(linesOf(without, 46)).toEqual(linesOf(m, 46));
+  });
+
+  it('records a new crown over an old one, which stays readable', () => {
+    const m = recordsMouth();
+    const plan = withChart(m, recordOn(m.chart, 11, 'planned', 'crown', []), now);
+    const done = doneToday(plan, line(plan, 11, '11:planned-crown'), DOCTOR);
+    if (typeof done === 'string') throw new Error(done);
+    expect(linesOf(done, 11).map(statusOf)).toEqual([`تم هنا ${TODAY}`]);
+    expect(done.ended.at(-1)).toMatchObject({ n: 11, kind: 'replaced', date: '12/11/2026' });
+  });
+
+  it('done by the other doctor is not said to be done here', () => {
+    const m = recordsMouth();
+    const done = doneToday(m, line(m, 14, '14:planned-filling'), DOCTOR);
+    if (typeof done === 'string') throw new Error(done);
+    expect(statusOf(line(done, 14, '14:existing-filling'))).toBe(`تم عند طبيب آخر ${TODAY}`);
   });
 });
 

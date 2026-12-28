@@ -81,7 +81,7 @@
   bottom: 0;
   z-index: 3;
   margin-inline: -16px;
-  padding: 10px 16px;
+  padding: 6px 16px;
   border-top-width: 1px;
 }
 .v-bar span {
@@ -179,6 +179,11 @@
 }
 
 .v-slim {
+  /* Whose mouth it is, and what is dangerous to them, never scrolls away. */
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  opacity: 0.999;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -186,6 +191,16 @@
   padding: 8px 14px;
   border-width: 1px;
   border-radius: 14px;
+}
+/* No sheet of the mouth shows through its round corners. */
+.v-slim::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 14px;
+  box-shadow: 0 0 0 14px var(--shifa-color-bg-app);
+  clip-path: inset(0);
 }
 .v-slim h1 {
   font-size: 17px;
@@ -418,6 +433,7 @@
   font-size: 14px;
 }
 .mouth .plan-line b {
+  text-align: right;
   min-width: 34px;
 }
 
@@ -496,14 +512,14 @@
 /* What was just said, and undo, never leave the screen. */
 .v-visit .mouth:not([data-room="phone"]) .bar {
   position: sticky;
-  top: 0;
+  top: 54px;
   z-index: 3;
   padding-block: 4px;
   background: var(--shifa-color-bg-app);
 }
 .v-visit .mouth[data-room="wide"] .main {
   position: sticky;
-  top: 60px;
+  top: 118px;
   align-self: start;
 }
 .v-ends ul {
@@ -522,4 +538,41 @@
 }
 .v-visit .mouth[data-room="phone"] .flat-row {
   min-width: 680px;
+}
+
+/* The flat mouth lies on a white sheet in both themes. */
+.mouth .flat,
+.mouth svg.lens {
+  --shifa-color-bg-surface: #fff;
+  --shifa-color-border-strong: #7c8a85;
+  --shifa-color-text-default: #17332b;
+}
+.mouth .card li.plan-line button {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  width: auto;
+  height: auto;
+  min-height: 40px;
+  margin-inline: -6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  line-height: 1.3;
+  align-items: center;
+  text-align: start;
+}
+.mouth .card li.plan-line button:hover {
+  background: var(--veil);
+}
+.mouth .sheet-undo {
+  justify-self: start;
+}
+/* A finger, not a mouse. */
+.mouth:not([data-room="wide"]) :is(.record .pill, .record .answers button, .answers button, .link) {
+  min-height: 44px !important;
+}
+.mouth:not([data-room="wide"]) .tool kbd {
+  display: none;
 }

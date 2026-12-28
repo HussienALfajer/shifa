@@ -10,12 +10,22 @@ export function useVisit(
     readOnly,
     flat,
     listLive,
+    thins,
     onStep,
-  }: { me: string; readOnly: boolean; flat: boolean; listLive: boolean; onStep: () => void },
+  }: {
+    me: string;
+    readOnly: boolean;
+    flat: boolean;
+    listLive: boolean;
+    thins: string | undefined;
+    onStep: () => void;
+  },
 ) {
   const [steps, setSteps] = useState<readonly Mouth[]>([start]);
   const [many, setMany] = useState<readonly number[] | undefined>(undefined);
   const [favourites, setFavourites] = useState<readonly AnyItem[]>(FAVOURITES);
+  /** Words begun and not saved, each under its own tooth: they never move to another. */
+  const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   const mouth = steps.at(-1) ?? start;
   const fact = (): Fact => ({ by: me, date: TODAY, now: true });
   return {
@@ -24,11 +34,20 @@ export function useVisit(
     readOnly,
     flat,
     listLive,
+    /** A medicine against clotting, said again before a tooth is pulled. */
+    thins,
     fact,
     save: (next: Mouth) => {
       if (next === mouth) return;
       setSteps([...steps, next]);
       onStep();
+    },
+    drafts,
+    draft: (key: string, text: string | undefined) => {
+      setDrafts((old) => {
+        const rest = Object.entries(old).filter(([k]) => k !== key);
+        return Object.fromEntries(text === undefined ? rest : [...rest, [key, text]]);
+      });
     },
     canUndo: steps.length > 1,
     undo: () => {

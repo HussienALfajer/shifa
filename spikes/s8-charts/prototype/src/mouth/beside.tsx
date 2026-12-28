@@ -5,12 +5,15 @@ export function Beside({
   phone,
   open,
   line,
+  onUndo,
   onShut,
   children,
 }: {
   phone: boolean;
   open: boolean;
   line: ReactNode;
+  /** The sheet lies over the page's own undo. */
+  onUndo: (() => void) | undefined;
   onShut: () => void;
   children: ReactNode;
 }) {
@@ -21,6 +24,11 @@ export function Beside({
         ×
       </button>
       {line}
+      {onUndo ? (
+        <button type="button" className="pill sheet-undo" onClick={onUndo}>
+          تراجع
+        </button>
+      ) : null}
       {children}
     </section>
   );

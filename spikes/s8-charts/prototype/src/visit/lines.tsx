@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { entries, record, sharesPlace } from '../dental/model.ts';
 import { DETAIL, nameOf } from './catalogue.ts';
-import { type Line, type Mouth, statusOf, surfacesWords } from './mouth.ts';
+import { isTreatment, type Line, type Mouth, statusOf, surfacesWords } from './mouth.ts';
 
 const toneOf = (l: Line) => {
   if (l.layer === 'planned') return l.item === 'extracted' ? 'out' : 'planned';
@@ -25,9 +25,24 @@ const toneOf = (l: Line) => {
   );
 };
 export const NOTE_MAX = 300;
+/** A treatment recorded as in the mouth, by the day it was made. */
+export type When = 'today' | 'here' | 'else';
+export const WHEN: readonly { value: When; name: string }[] = [
+  { value: 'today', name: 'اليوم' },
+  { value: 'here', name: 'من قبل عندنا' },
+  { value: 'else', name: 'من قبل خارج العيادة' },
+];
+const asksWhen = (l: Line) =>
+  l.layer === 'existing' &&
+  l.fact?.now === true &&
+  isTreatment(l.item) &&
+  !l.fact.done &&
+  !l.fact.where;
 
 export interface Acts {
-  onDone: (l: Line) => void;
+  onDone: (l: Line, date?: string) => void;
+  /** When and where a treatment found in the mouth was made. */
+  onWhen: (l: Line, when: When) => void;
   onDetail: (l: Line, detail: string) => void;
   onOff: (l: Line) => void;
   onMore: (l: Line) => void;
@@ -38,6 +53,7 @@ export function Records({
   lines,
   readOnly,
   onDone,
+  onWhen,
   onDetail,
   onOff,
   onMore,
@@ -76,7 +92,7 @@ export function Records({
                       onDone(l);
                     }}
                   >
-                    تم اليوم
+                    {l.fact?.referred ? 'تم عنده' : 'تم اليوم'}
                   </button>
                 ) : null}
                 <button
@@ -103,6 +119,22 @@ export function Records({
                 )}
               </div>
             )}
+            {!readOnly && asksWhen(l) ? (
+              <fieldset className="answers" aria-label={`${l.name}: متى عُمل`}>
+                <span>{l.item === 'extracted' ? 'متى قُلع؟' : 'متى عُمل؟'}</span>
+                {WHEN.map((w) => (
+                  <button
+                    key={w.value}
+                    type="button"
+                    onClick={() => {
+                      onWhen(l, w.value);
+                    }}
+                  >
+                    {w.name}
+                  </button>
+                ))}
+              </fieldset>
+            ) : null}
             {!readOnly && detail && !said && l.fact?.now ? (
               <fieldset className="answers" aria-label={`${l.name}: ${detail.ask}`}>
                 <span>{`${detail.ask}؟`}</span>
@@ -128,6 +160,12 @@ export function Records({
 /** What is still to do, and what was recorded just now, stands right under the tooth. */
 export const isFresh = (l: Line) => l.layer === 'planned' || l.fact?.now === true;
 
+const ENDED = {
+  wrong: 'سُجّل خطأً',
+  replaced: 'حلّ محله ما بعده',
+  unchosen: 'لم يُختر عند التعارض',
+} as const;
+
 export function Lines({
   n,
   lines,
@@ -136,6 +174,8 @@ export function Lines({
   choices,
   swap,
   acts,
+  drafts,
+  onDraft,
   onNote,
   onDiagnosis,
 }: {
@@ -147,18 +187,30 @@ export function Lines({
   choices: readonly string[];
   swap: { words: string; go: () => void } | undefined;
   acts: Acts;
+  /** Begun and not saved, by `note:46` and `dx:46`. */
+  drafts: Readonly<Record<string, string>>;
+  onDraft: (key: string, text: string | undefined) => void;
   onNote: (text: string) => void;
   onDiagnosis: (d: string) => void;
 }) {
   const rest = lines.filter((l) => !isFresh(l));
-  const [open, setOpen] = useState<'note' | 'diagnosis' | undefined>(undefined);
+  const [open, setOpen] = useState<'note' | 'diagnosis' | undefined>(
+    // What was begun on this tooth is still open when one comes back to it.
+    drafts[`note:${String(n)}`] !== undefined
+      ? 'note'
+      : drafts[`dx:${String(n)}`]
+        ? 'diagnosis'
+        : undefined,
+  );
   const note = mouth.notes[n] ?? '';
-  const [text, setText] = useState(note);
-  const [own, setOwn] = useState('');
+  const [noteKey, ownKey] = [`note:${String(n)}`, `dx:${String(n)}`];
+  const text = drafts[noteKey] ?? note;
+  const own = drafts[ownKey] ?? '';
   const diagnoses = mouth.diagnoses[n] ?? [];
   const ended = mouth.ended.filter((e) => e.n === n);
   const other = sharesPlace(n);
-  const kept = mouth.chart.dentition === 'mixed' ? entries(record(mouth.chart, other)) : [];
+  const kept =
+    mouth.chart.dentition !== 'primary' && n % 10 <= 5 ? entries(record(mouth.chart, other)) : [];
   return (
     <section className="card recorded" aria-label={`المسجّل على السن ${String(n)}`}>
       {rest.length > 0 ? <Records n={n} lines={rest} readOnly={readOnly} {...acts} /> : null}
@@ -176,9 +228,9 @@ export function Lines({
         </p>
       ) : null}
       {ended.map((e) => (
-        <p key={e.words + e.why} className="said wrong">
+        <p key={`${e.words}${e.kind}${e.why}${e.date}`} className="said wrong">
           <s>{e.words}</s>
-          {` سُجّل خطأً: ${e.why} · ${e.by} · ${e.date}`}
+          {` ${ENDED[e.kind]}${e.why === '' ? '' : `: ${e.why}`} · ${e.by} · ${e.date}`}
         </p>
       ))}
       {kept.length > 0 ? (
@@ -195,7 +247,6 @@ export function Lines({
               className="pill"
               aria-expanded={open === k}
               onClick={() => {
-                setText(note);
                 setOpen(open === k ? undefined : k);
               }}
             >
@@ -217,7 +268,7 @@ export function Lines({
             maxLength={NOTE_MAX}
             value={text}
             onChange={(e) => {
-              setText(e.target.value);
+              onDraft(noteKey, e.target.value === note ? undefined : e.target.value);
             }}
           />
           <div className="acts">
@@ -227,6 +278,7 @@ export function Lines({
               disabled={text.trim() === note}
               onClick={() => {
                 onNote(text.trim());
+                onDraft(noteKey, undefined);
                 setOpen(undefined);
               }}
             >
@@ -262,7 +314,7 @@ export function Lines({
               placeholder="اكتب تشخيصًا آخر"
               value={own}
               onChange={(e) => {
-                setOwn(e.target.value);
+                onDraft(ownKey, e.target.value === '' ? undefined : e.target.value);
               }}
             />
             <button
@@ -271,7 +323,7 @@ export function Lines({
               disabled={own.trim() === ''}
               onClick={() => {
                 onDiagnosis(own.trim());
-                setOwn('');
+                onDraft(ownKey, undefined);
               }}
             >
               أضف

@@ -14,7 +14,7 @@ import {
   VERY_DEEP,
 } from '../perio/model.ts';
 import { SIGN } from '../visit/catalogue.ts';
-import type { Sign } from '../visit/mouth.ts';
+import type { Sign } from '../visit/drawn.ts';
 import { V } from './maths.ts';
 import type { Mouth, Placed } from './mouth.ts';
 import type { Tag } from './probe.ts';
@@ -162,7 +162,7 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
         const r = w.rec[n];
         for (const d of l.dots) d.el.dataset['tone'] = dotOf(r, d.s);
         const empty = openGap(r);
-        const why = r?.gone === 'extracted' ? '، مقلوع' : w.signs ? '، غير موجود' : '، مفقود';
+        const why = r?.gone === 'extracted' ? '، مقلوع' : '، غير موجود';
         const over = w.gums && w.skipped.includes(n);
         l.number.toggleAttribute('data-skipped', over);
         l.number

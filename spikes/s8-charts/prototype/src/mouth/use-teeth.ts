@@ -137,7 +137,12 @@ export function useTeeth(
     setAsked(undefined);
     setPicked([]);
     const treats = item === 'filling' || item === 'crown' || item === 'rootCanal';
-    if (next === chart) setSaid(`${words}: مسجّل من قبل. للحذف اضغط ×.`);
+    if (next === chart)
+      setSaid(
+        startsAnew && treats && layer === 'existing'
+          ? `${words}: مسجّل من قبل. إن جُدّد فخطّط له ثم اضغط «تم اليوم».`
+          : `${words}: مسجّل من قبل. للحذف اضغط ×.`,
+      );
     else if (treats && layer === 'existing')
       save(next, `سُجّل: ${words}`, [], layer, endedWords(chart, next, tooth));
     else save(next, `سُجّل: ${words}`, [tooth], layer);
@@ -188,7 +193,9 @@ export function useTeeth(
         setAsked(undefined);
         setBridging(on);
         setPicked([]);
-        setSaid(on ? 'جسر: اضغط أول سن فيه، ثم آخر سن. يجب أن يكون بينهما سن مفقود أو مقلوع.' : '');
+        setSaid(
+          on ? 'جسر: اضغط أول سن فيه، ثم آخر سن. يجب أن يكون بينهما سن غير موجود أو مقلوع.' : '',
+        );
         return;
       }
       dropBridge();

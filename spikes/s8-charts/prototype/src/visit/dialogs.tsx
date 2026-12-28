@@ -1,9 +1,10 @@
 // The questions that stop the work: why a tooth is extracted, what else is known of a record, and
 // what was recorded wrong in a signed visit.
-import { Button, Dialog, DialogContent } from '@shifa/ui';
+import { Button, Callout, DatePicker, Dialog, DialogContent } from '@shifa/ui';
 import { useState } from 'react';
-import { DETAIL, isFinding, REASONS } from './catalogue.ts';
-import { doneToday, type Line, type Mouth, setFact, statusOf, TODAY, takeOff } from './mouth.ts';
+import { DETAIL, REASONS } from './catalogue.ts';
+import { WHEN } from './lines.tsx';
+import { isTreatment, type Line, type Mouth, setFact, statusOf, TODAY, takeOff } from './mouth.ts';
 
 function Choices({
   label,
@@ -39,13 +40,24 @@ function Choices({
 export interface Waiting {
   title: string;
   action: string;
+  /** The tooth goes out, or has gone out: what makes it bleed is said again. */
+  out: boolean;
   /** What it would end, each in words. */
   ends: readonly string[];
   /** Its reason is asked for. */
   reason: boolean;
   finish: (reason?: string) => void;
 }
-export function Before({ wait, onClose }: { wait: Waiting; onClose: () => void }) {
+export function Before({
+  wait,
+  thins,
+  onClose,
+}: {
+  wait: Waiting;
+  /** A medicine of this patient against clotting. */
+  thins: string | undefined;
+  onClose: () => void;
+}) {
   const { ends } = wait;
   const [picked, setPicked] = useState('');
   const [own, setOwn] = useState('');
@@ -67,6 +79,11 @@ export function Before({ wait, onClose }: { wait: Waiting; onClose: () => void }
         closeLabel="إغلاق"
       >
         <div className="v-form">
+          {wait.out && thins ? (
+            <Callout tone="danger" title={`المريض يأخذ ${thins}`}>
+              مضاد تخثر: قد يطول النزف بعد القلع.
+            </Callout>
+          ) : null}
           {wait.reason ? (
             <>
               <Choices
@@ -125,23 +142,24 @@ export function More({
   line,
   mouth,
   me,
+  onDone,
   onSave,
   onClose,
 }: {
   line: Line;
   mouth: Mouth;
   me: string;
+  onDone: (l: Line, date: string) => void;
   onSave: (next: Mouth | string, words: string) => void;
   onClose: () => void;
 }) {
   const { fact } = line;
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState<string | null>(null);
   const [why, setWhy] = useState('');
   const detail = DETAIL[line.item];
   const before = fact !== undefined && !fact.now;
   // A signed record keeps its details; a plan is still being made.
   const open = !before || line.layer === 'planned';
-  const dated = /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date.trim());
   const where = `السن ${String(line.n)}، ${line.name}`;
   return (
     <Dialog
@@ -158,31 +176,27 @@ export function More({
               all={detail.answers}
               value={fact?.detail ?? ''}
               onValue={(v) => {
-                onSave(setFact(mouth, line.key, { detail: v }), `${where}: ${v}`);
+                onSave(setFact(mouth, line, { detail: v }), `${where}: ${v}`);
               }}
             />
           ) : null}
           {line.layer === 'planned' ? (
             <>
               <div className="v-field">
-                <span>تم في يوم آخر</span>
+                <DatePicker
+                  label="تم في يوم آخر"
+                  value={date}
+                  onValueChange={setDate}
+                  max="2026-12-28"
+                  maxMessage="لا يكون العلاج المنجز بعد اليوم"
+                />
                 <div className="v-acts">
-                  <input
-                    dir="ltr"
-                    aria-label="تاريخ العلاج"
-                    placeholder={TODAY}
-                    value={date}
-                    onChange={(e) => {
-                      setDate(e.target.value);
-                    }}
-                  />
                   <Button
-                    disabled={!dated}
+                    disabled={date === null || date > '2026-12-28'}
                     onClick={() => {
-                      onSave(
-                        doneToday(mouth, line, me, date.trim()),
-                        `تم في ${date.trim()}: ${where}`,
-                      );
+                      if (date === null) return;
+                      onClose();
+                      onDone(line, date.split('-').toReversed().join('/'));
                     }}
                   >
                     سجّله منجزًا
@@ -192,7 +206,7 @@ export function More({
               <Button
                 onClick={() => {
                   onSave(
-                    setFact(mouth, line.key, { referred: !fact?.referred }),
+                    setFact(mouth, line, { referred: !fact?.referred }),
                     `${where}: ${fact?.referred ? 'يُعالج عندنا' : 'محوّل إلى طبيب آخر'}`,
                   );
                 }}
@@ -201,14 +215,21 @@ export function More({
               </Button>
             </>
           ) : null}
-          {!before && line.layer === 'existing' && !isFinding(line.item) && !fact?.done ? (
+          {!before && line.layer === 'existing' && isTreatment(line.item) ? (
             <Choices
-              label="أين عُمل؟"
-              all={['خارج عيادتنا', 'في عيادتنا']}
-              value={fact?.here ? 'في عيادتنا' : 'خارج عيادتنا'}
+              label={line.item === 'extracted' ? 'متى قُلع؟' : 'متى عُمل؟'}
+              all={WHEN.map((w) => w.name)}
+              value={
+                WHEN.find((w) => (fact?.done ? w.value === 'today' : w.value === fact?.where))
+                  ?.name ?? ''
+              }
               onValue={(v) => {
+                const when = WHEN.find((w) => w.name === v)?.value;
                 onSave(
-                  setFact(mouth, line.key, { here: v === 'في عيادتنا' }),
+                  setFact(mouth, line, {
+                    done: when === 'today' ? TODAY : undefined,
+                    where: when === 'here' || when === 'else' ? when : undefined,
+                  }),
                   `${where}: عُمل ${v}`,
                 );
               }}

@@ -1,5 +1,5 @@
 import { SIGN } from './catalogue.ts';
-import type { Sign } from './mouth.ts';
+import type { Sign } from './drawn.ts';
 
 export function SignMark({ sign, planned }: Sign) {
   return (

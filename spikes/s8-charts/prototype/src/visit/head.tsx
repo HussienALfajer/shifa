@@ -46,12 +46,14 @@ export function Head({
   inFile,
   signed,
   slim,
+  compact,
 }: {
   patient: Patient;
   /** The patient's file, not a visit. */
   inFile: boolean;
   signed: boolean;
   slim: boolean;
+  compact: boolean;
 }) {
   const p = PATIENT[patient];
   const state = signed
@@ -65,7 +67,7 @@ export function Head({
           {`ملف ${p.file} · ${p.sex} · ${p.age}`}
         </span>
         {inFile ? null : <Badge tone={state.tone}>{state.label}</Badge>}
-        <Alerts patient={patient} compact={false} />
+        <Alerts patient={patient} compact={compact} />
       </section>
     );
   return (

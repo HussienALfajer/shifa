@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { BridgeMaker } from '../dental/bridge-maker.tsx';
 import { recordOn } from '../dental/done.ts';
-import { addBridge, sharesPlace, whyNot } from '../dental/model.ts';
+import { addBridge, type Chart, has, record, sharesPlace, whyNot } from '../dental/model.ts';
 import { Ask, Layers } from '../mouth/tools.tsx';
 import { CardHead, ToothCard } from '../mouth/tooth-card.tsx';
 import { surfaceName } from '../words.ts';
@@ -19,6 +19,8 @@ import {
   lostLines,
   type Mouth,
   setFact,
+  statusOf,
+  TODAY,
   takeOff,
   whyNotExtra,
   withChart,
@@ -29,6 +31,11 @@ import { WholeMouth } from './whole-mouth.tsx';
 
 const teethWords = (on: readonly number[]) =>
   `${on.length > 1 ? 'الأسنان' : 'السن'} ${on.join('، ')}`;
+const doneWords = (l: Line, date: string | undefined) =>
+  `تم ${l.fact?.referred ? 'عند طبيب آخر' : ''} ${date ? `في ${date}` : 'اليوم'}`.replace(
+    '  ',
+    ' ',
+  );
 const lineWords = (l: Line) => `${l.name}${l.layer === 'planned' ? ' (مخطط له)' : ''}`;
 const endedNote = (lost: readonly Line[]) =>
   lost.length === 0 ? '' : ` وانتهى بذلك: ${[...new Set(lost.map(lineWords))].join('، ')}.`;
@@ -37,6 +44,13 @@ const mustAsk = (lost: readonly Line[], item: AnyItem) =>
   lost
     .filter((l) => (l.item !== 'caries' || item === 'extracted') && l.item !== item)
     .map((l) => `السن ${String(l.n)}: ${lineWords(l)}`);
+
+/** A milk tooth can also stay where the permanent one never came. */
+const canSwap = (chart: Chart, n: number) =>
+  chart.dentition === 'mixed'
+    ? n > 50 || n % 10 <= 5
+    : chart.dentition === 'permanent' &&
+      (n > 50 || (n % 10 <= 5 && has(record(chart, n).existing, 'missing')));
 
 export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitState }) {
   const { teeth, lens, phone, takeTool } = parts;
@@ -97,7 +111,8 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
     if (reason || ends.length > 0)
       setWait({
         title: `${name}: ${teethWords(done)}`,
-        action: `سجّل ${name}`,
+        action: item === 'extracted' ? (reason ? 'خطّط للقلع' : 'سجّل السن مقلوعًا') : `سجّل ${name}`,
+        out: item === 'extracted',
         ends,
         reason,
         finish,
@@ -112,8 +127,7 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
     }
     if (many) {
       if (many.length === 0) teeth.say('اضغط الأسنان أولًا، ثم ما فيها.');
-      else if (onSurfaces(item) && teeth.surfaces.length === 0)
-        teeth.say('للنخر والحشوة اختر سنًا واحدًا ثم جهاته.');
+      else if (onSurfaces(item)) teeth.say('للنخر والحشوة اختر سنًا واحدًا ثم جهاته.');
       else start(item, many);
       return;
     }
@@ -125,33 +139,43 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
   const lines = n === undefined ? [] : linesOf(mouth, n);
   const asked = teeth.asked;
   const acts: Acts = {
-    onDone: (l) => {
-      const got = doneToday(mouth, l, visit.me);
+    onDone: (l, date) => {
+      const got = doneToday(mouth, l, visit.me, date);
       if (typeof got === 'string') {
         teeth.say(`لم يُسجَّل شيء. ${got}.`);
         return;
       }
-      const lost = lostLines(mouth, got, [l.n]).filter((x) => x.key !== l.key);
+      const lost = lostLines(mouth, got, [l.n]);
       const finish = () => {
         save(got);
         teeth.did(
-          `تم اليوم: السن ${String(n)}، ${l.name}`,
-          `${endedNote(lost)} أضف الخدمة إلى الفاتورة من «الملاحظة».`,
+          `${doneWords(l, date)}: السن ${String(l.n)}، ${l.name}`,
+          endedNote(lost.filter((x) => x.item !== l.item)) +
+            (l.fact?.referred ? '' : ' أضف الخدمة إلى الفاتورة من «الملاحظة».'),
         );
       };
       const ends = mustAsk(lost, l.item);
       if (ends.length > 0)
         setWait({
-          title: `تم اليوم: ${teethWords([l.n])}، ${l.name}`,
-          action: 'تم اليوم',
+          title: `${doneWords(l, date)}: ${teethWords([l.n])}، ${l.name}`,
+          action: 'سجّله منجزًا',
+          out: l.item === 'extracted',
           ends,
           reason: false,
           finish,
         });
       else finish();
     },
+    onWhen: (l, when) => {
+      const change = when === 'today' ? { done: TODAY } : { where: when };
+      save(setFact(mouth, l, change));
+      teeth.did(
+        `السن ${String(l.n)}، ${l.name}: ${statusOf({ ...l, fact: { ...fact(), ...change } })}`,
+        when === 'today' ? ' أضف الخدمة إلى الفاتورة من «الملاحظة».' : '',
+      );
+    },
     onDetail: (l, detail) => {
-      save(setFact(mouth, l.key, { detail }));
+      save(setFact(mouth, l, { detail }));
       teeth.did(`السن ${String(n)}، ${l.name}: ${detail}`);
     },
     onOff: (l) => {
@@ -196,7 +220,9 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
         <p className="quiet">ما تضغطه بعدها يُسجَّل عليها كلها دفعة واحدة، وتراجع واحد يلغيه.</p>
       </div>
     ) : n === undefined ? (
-      <WholeMouth visit={visit} did={teeth.did} />
+      phone ? null : (
+        <WholeMouth visit={visit} teeth={teeth} />
+      )
     ) : readOnly ? (
       <div className="card tooth-card">
         <CardHead n={n} />
@@ -219,18 +245,21 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
       {readOnly ? null : (
         <div className="top-row">
           <Layers layer={layer} onLayer={teeth.takeLayer} />
-          <button
-            type="button"
-            className="pill"
-            aria-pressed={many !== undefined}
-            onClick={() => {
-              if (many) visit.endMany();
-              else visit.startMany(n);
-              teeth.drop();
-            }}
-          >
-            عدة أسنان
-          </button>
+          {phone ? null : (
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={many !== undefined}
+              onClick={() => {
+                if (many) visit.endMany();
+                else visit.startMany(n);
+                teeth.drop();
+                teeth.pickAll([]);
+              }}
+            >
+              عدة أسنان
+            </button>
+          )}
         </div>
       )}
       {head}
@@ -266,6 +295,7 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
       {wait ? (
         <Before
           wait={wait}
+          thins={visit.thins}
           onClose={() => {
             setWait(undefined);
           }}
@@ -273,7 +303,10 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
       ) : null}
       {n === undefined || many ? null : (
         <Lines
+          key={n}
           n={n}
+          drafts={visit.drafts}
+          onDraft={visit.draft}
           lines={lines}
           mouth={mouth}
           readOnly={readOnly}
@@ -290,12 +323,12 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
           }}
           choices={visit.listLive ? DIAGNOSES : []}
           swap={
-            !readOnly && chart.dentition === 'mixed' && (n > 50 || n % 10 <= 5)
+            !readOnly && canSwap(chart, n)
               ? {
                   words:
                     n > 50
                       ? `بزغ الدائم ${String(sharesPlace(n))} مكانه`
-                      : `ما زال اللبني ${String(sharesPlace(n))} مكانه`,
+                      : `اللبني ${String(sharesPlace(n))} ما زال هنا`,
                   go: teeth.swap,
                 }
               : undefined
@@ -317,6 +350,7 @@ export function VisitPanel({ parts, visit }: { parts: PanelParts; visit: VisitSt
               teeth.did(words);
             }
           }}
+          onDone={acts.onDone}
           me={visit.me}
         />
       ) : null}

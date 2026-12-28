@@ -11,7 +11,7 @@ const KEYS = [
   ['canal', 'معالجة لبّية'],
   ['implant', 'زرعة'],
   ['extracted', 'مقلوع'],
-  ['missing', 'مفقود'],
+  ['missing', 'غير موجود'],
   ['planned', 'علاج مخطط له'],
   ['out', 'قلع مخطط له'],
 ] as const;

@@ -2,7 +2,8 @@
 import { allTeeth } from '../dental/model.ts';
 import type { Shown } from '../mouth/records.ts';
 import { type ExtraItem, isExtra, nameOf } from './catalogue.ts';
-import { linesOf, type Mouth, signsOf } from './mouth.ts';
+import { signsOf } from './drawn.ts';
+import { linesOf, type Mouth } from './mouth.ts';
 import { SignMark } from './sign.tsx';
 
 const SHOWN: readonly { value: Shown; name: string }[] = [

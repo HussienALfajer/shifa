@@ -2,13 +2,15 @@
 import { Button, Callout, EmptyState, Tab, TabList, TabPanel, Tabs } from '@shifa/ui';
 import { useEffect, useState } from 'react';
 import { MouthScreen } from '../mouth/mouth-screen.tsx';
+import { drawn, signsOf } from './drawn.ts';
 import { ASSISTANT, DOCTOR } from './examples.ts';
 import { Head, Mark, type Patient, patientName } from './head.tsx';
 import { VisitStrip } from './legend.tsx';
-import { drawn, type Mouth, signsOf, withChart } from './mouth.ts';
+import { type Mouth, withChart } from './mouth.ts';
 import { VisitPanel } from './panel.tsx';
 import { Compare, SignQuestion } from './questions.tsx';
 import { useVisit } from './use-visit.ts';
+import { WholeMouth } from './whole-mouth.tsx';
 
 export interface Case {
   id: string;
@@ -22,7 +24,16 @@ const GOOD = 'text-status-success-fg';
 const WARN = 'text-status-warning-fg';
 const PLAIN = 'text-text-muted';
 
-export function Visit({ found, flat }: { found: Case; flat: boolean }) {
+export function Visit({
+  found,
+  flat,
+  compact,
+}: {
+  found: Case;
+  flat: boolean;
+  /** A phone: the alerts take one short line. */
+  compact: boolean;
+}) {
   const { id } = found;
   const [signed, setSigned] = useState(id === 'signed');
   const [signing, setSigning] = useState(false);
@@ -34,13 +45,14 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
   const [tab, setTab] = useState('teeth');
   const [start] = useState(found.start);
   const assisting = id === 'assistant';
-  const inFile = id === 'chart' || id === 'denied';
-  const readOnly = signed || ['other', 'chart', 'lapsed'].includes(id);
+  const inFile = id.startsWith('chart') || id === 'denied';
+  const readOnly = signed || inFile || ['other', 'lapsed'].includes(id);
   const visit = useVisit(start, {
     me: assisting ? ASSISTANT : DOCTOR,
     readOnly,
     flat,
     listLive: false,
+    thins: found.patient ? undefined : 'وارفارين',
     onStep: () => {
       if (!online) setWaits((w) => w + 1);
     },
@@ -59,7 +71,6 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
     };
   }, [online, waits]);
 
-  const today = Object.values(mouth.facts).filter((f) => f.now);
   const mark = signed ? (
     <Mark icon="check-circle" words="وُقّعت 28/12/2026، 11:05" tone={GOOD} />
   ) : readOnly ? (
@@ -117,7 +128,12 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
         onUnsaved={setChosen}
         visit={{
           panel: (parts) => <VisitPanel parts={parts} visit={visit} />,
-          strip: (shown, onShown) => <VisitStrip mouth={mouth} shown={shown} onShown={onShown} />,
+          strip: (shown, onShown, { teeth, phone }) => (
+            <>
+              <VisitStrip mouth={mouth} shown={shown} onShown={onShown} />
+              {phone ? <WholeMouth visit={visit} teeth={teeth} /> : null}
+            </>
+          ),
           paint: (chart) => drawn({ ...mouth, chart }),
           signs: signsOf(mouth),
           many: visit.many,
@@ -139,7 +155,13 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
           </>
         )}
       </nav>
-      <Head patient={patient} inFile={inFile} signed={signed} slim={tab === 'teeth'} />
+      <Head
+        patient={patient}
+        inFile={inFile}
+        signed={signed}
+        slim={tab === 'teeth'}
+        compact={compact}
+      />
       {!online ? (
         <Callout
           tone="warning"
@@ -202,10 +224,9 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
               : 'هنا الشكوى والفحص والتشخيص والوصفة والخدمات كما هي في النظام الآن.'}
           </Callout>
         </TabPanel>
-        <TabPanel value="teeth" className="pt-0">
-          {tab === 'teeth' ? body : null}
-        </TabPanel>
       </Tabs>
+      {/* It stays while the note is read: the chosen tooth and the words begun are not lost. */}
+      <div hidden={tab !== 'teeth'}>{body}</div>
       {inFile ? null : (
         <section
           aria-label="إنهاء الزيارة"
@@ -216,7 +237,7 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
               variant="primary"
               size="lg"
               startIcon="check"
-              disabled={!online || clash}
+              disabled={!online || waits > 0 || clash}
               onClick={() => {
                 setSigning(true);
               }}
@@ -231,8 +252,8 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
                 ? `زيارة ${DOCTOR}`
                 : assisting
                   ? `ما تسجّلينه يحمل اسمك، وتؤكده ${DOCTOR} حين توقّع الزيارة.`
-                  : !online
-                    ? 'التوقيع يحتاج إلى الشبكة.'
+                  : !online || waits > 0
+                    ? 'التوقيع ينتظر وصول ما سجّلته.'
                     : clash
                       ? 'اختر أولًا ما يبقى على السن 47.'
                       : 'راجع ما سجّلته ثم وقّع. بعد التوقيع لا يُعدَّل.'}
@@ -242,8 +263,9 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
       {signing ? (
         <SignQuestion
           name={name}
-          today={today.length}
-          hers={today.filter((f) => f.by === ASSISTANT).length}
+          from={start}
+          mouth={mouth}
+          drafts={visit.drafts}
           waits={chosen}
           onClose={() => {
             setSigning(false);
@@ -261,7 +283,7 @@ export function Visit({ found, flat }: { found: Case; flat: boolean }) {
             setComparing(false);
           }}
           onKeep={(next) => {
-            if (next) visit.save(next);
+            visit.save(next);
             setClash(false);
             setComparing(false);
           }}

@@ -27,29 +27,38 @@ const now = (by: string): Fact => ({ by, date: TODAY, now: true });
 
 /** Every record of a chart, as an earlier signed visit left it. */
 function signed(m: Mouth): Mouth {
-  const facts: Record<string, Fact> = {};
-  for (const n of allTeeth(m.chart)) for (const l of linesOf(m, n)) facts[l.key] = before();
-  return { ...m, facts };
+  const facts: Record<string, readonly Fact[]> = {};
+  let id = m.next;
+  for (const n of allTeeth(m.chart))
+    for (const l of linesOf(m, n)) facts[l.base] = [{ ...before(), id: id++, on: l.surfaces }];
+  return { ...m, facts, next: id };
 }
 const old = (m: Mouth, n: number, item: ExtraItem, detail?: string, layer: Layer = 'existing') =>
   addExtra(m, n, layer, item, before(detail ? { detail } : {}));
+
+const say = (m: Mouth, base: string, change: Partial<Fact>): Mouth => {
+  const line = linesOf(m, Number(base.split(':')[0])).find((l) => l.base === base);
+  if (!line) throw new Error(`nothing at ${base}`);
+  return setFact(m, line, change);
+};
 
 export function recordsMouth(): Mouth {
   let m = signed(startMouth(adultMouth()));
   m = old(m, 37, 'mobility', '2');
   m = old(m, 17, 'watch');
   m = old(m, 46, 'apical');
-  m = setFact(m, '48:planned-extracted', { reason: 'انطمار' });
-  m = setFact(m, '46:existing-caries', { detail: 'عميق' });
-  m = setFact(m, '14:planned-filling', { referred: true });
-  m = setFact(m, '16:existing-filling', { detail: 'كومبوزيت', here: true });
-  m = setFact(m, '36:existing-implant', { here: true });
+  m = say(m, '48:planned-extracted', { reason: 'انطمار' });
+  m = say(m, '46:existing-caries', { detail: 'عميق' });
+  m = say(m, '14:planned-filling', { referred: true });
+  m = say(m, '16:existing-filling', { detail: 'كومبوزيت', where: 'here' });
+  m = say(m, '36:existing-implant', { where: 'here' });
   return {
     ...m,
     notes: { 46: 'ألم ليلي منذ أسبوع، يزداد مع البارد.' },
     diagnoses: { 46: ['التهاب لب غير ردود'] },
     ended: [
       {
+        kind: 'wrong',
         n: 26,
         words: 'نخر، إنسي',
         why: 'السن المقصود 16',
@@ -76,6 +85,6 @@ export const mixedMouth = (): Mouth => {
   m = old(m, 75, 'steel');
   m = old(m, 75, 'pulpotomy');
   m = old(m, 36, 'sealant');
-  return setFact(m, '74:planned-extracted', { reason: 'نخر لا يُرمَّم' });
+  return say(m, '74:planned-extracted', { reason: 'نخر لا يُرمَّم' });
 };
 export const primaryMouth = (): Mouth => signed(startMouth(toddlerMouth()));

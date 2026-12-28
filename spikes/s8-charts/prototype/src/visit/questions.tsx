@@ -9,31 +9,42 @@ import {
   DialogContent,
 } from '@shifa/ui';
 import { ASSISTANT, recordsMouth, theirs } from './examples.ts';
-import { linesOf, type Mouth, surfacesWords, TODAY, withChart } from './mouth.ts';
+import { added, endedLine, linesOf, type Mouth, surfacesWords, TODAY, withChart } from './mouth.ts';
 
 export function SignQuestion({
   name,
-  today,
-  hers,
+  from,
+  mouth,
+  drafts,
   waits,
   onClose,
   onSign,
 }: {
   name: string;
-  /** Records of this visit, and how many of them the assistant made. */
-  today: number;
-  hers: number;
+  /** The mouth when the visit was opened, and as it is now. */
+  from: Mouth;
+  mouth: Mouth;
+  drafts: Readonly<Record<string, string>>;
   /** Surfaces are chosen and nothing is recorded on them. */
   waits: boolean;
   onClose: () => void;
   onSign: () => void;
 }) {
-  const words = [
-    today === 0
-      ? 'لم يُسجَّل شيء جديد على الأسنان في هذه الزيارة.'
-      : `سجلات الأسنان في هذه الزيارة: ${String(today)}. بعد التوقيع لا تُعدَّل ولا تُحذف.`,
-    hers > 0 ? `منها بيد هبة: ${String(hers)}، وتوقيعك يؤكدها.` : '',
+  const { today, wrong, words } = added(from, mouth);
+  const hers = today.filter((f) => f.by === ASSISTANT).length;
+  const open = [...new Set(Object.keys(drafts).map((k) => k.split(':')[1] ?? ''))];
+  const counts = [
+    today.length > 0 ? `سجلات: ${String(today.length)}` : '',
+    wrong > 0 ? `سجلات أُنهيت لأنها خطأ: ${String(wrong)}` : '',
+    words > 0 ? `ملاحظات وتشخيصات: ${String(words)}` : '',
+  ].filter((w) => w !== '');
+  const parts = [
+    open.length > 0 ? `نص لم يُحفظ على السن ${open.join('، ')}، ولن يدخل في الزيارة.` : '',
     waits ? 'اخترت جهات على سن ولم تسجّل عليها شيئًا بعد.' : '',
+    counts.length === 0
+      ? 'لم يُسجَّل شيء جديد على الأسنان في هذه الزيارة.'
+      : `على الأسنان في هذه الزيارة: ${counts.join('، ')}. بعد التوقيع لا تُعدَّل ولا تُحذف.`,
+    hers > 0 ? `منها بيد هبة: ${String(hers)}، وتوقيعك يؤكدها.` : '',
   ];
   return (
     <AlertDialog
@@ -45,7 +56,7 @@ export function SignQuestion({
       <AlertDialogContent
         tone="info"
         title={`توقيع زيارة ${name}؟`}
-        description={words.filter((w) => w !== '').join(' ')}
+        description={parts.filter((w) => w !== '').join(' ')}
       >
         <AlertDialogCancel>رجوع</AlertDialogCancel>
         <AlertDialogAction
@@ -63,16 +74,21 @@ export function SignQuestion({
 }
 
 const N = 47;
-/** Hers alone: the tooth without what the dentist recorded on it meanwhile. */
+/** Hers alone: what the dentist recorded meanwhile is not chosen, and stays readable. */
 function onlyHers(m: Mouth): Mouth {
   const hers = theirs(recordsMouth()).chart.teeth[N];
   if (!hers) return m;
-  return withChart(
+  const next = withChart(
     m,
     { ...m.chart, teeth: { ...m.chart.teeth, [N]: hers } },
     { by: ASSISTANT, date: TODAY, now: true },
   );
+  return { ...next, ended: [...m.ended, ...linesOf(m, N).map((l) => endedLine(l, 'unchosen'))] };
 }
+const onlyMine = (m: Mouth): Mouth => ({
+  ...m,
+  ended: [...m.ended, ...linesOf(onlyHers(m), N).map((l) => endedLine(l, 'unchosen'))],
+});
 export function Compare({
   mouth,
   onClose,
@@ -80,8 +96,7 @@ export function Compare({
 }: {
   mouth: Mouth;
   onClose: () => void;
-  /** Nothing changes when one's own record stays. */
-  onKeep: (next: Mouth | undefined) => void;
+  onKeep: (next: Mouth) => void;
 }) {
   const side = (m: Mouth, title: string) => (
     <div>
@@ -100,7 +115,7 @@ export function Compare({
     >
       <DialogContent
         title={`السن ${String(N)}: ماذا يبقى؟`}
-        description="سجّلتما عليه في الوقت نفسه. ما لا تبقيه يظل مقروءًا في تاريخ السن."
+        description="سجّلتما عليه في الوقت نفسه. ما لا تبقيه يظل مقروءًا على السن."
         closeLabel="إغلاق"
       >
         <div className="v-form">
@@ -122,7 +137,7 @@ export function Compare({
             </Button>
             <Button
               onClick={() => {
-                onKeep(undefined);
+                onKeep(onlyMine(mouth));
               }}
             >
               أبقِ تسجيلي

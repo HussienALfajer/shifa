@@ -5,7 +5,6 @@ import { endPlanned, recordOn } from '../dental/done.ts';
 import {
   addBridge,
   allTeeth,
-  archTeeth,
   bridgesAt,
   type Chart,
   type Entry,
@@ -23,22 +22,28 @@ import {
   whyNot,
 } from '../dental/model.ts';
 import { surfaceName } from '../words.ts';
-import { type AnyItem, type ExtraItem, FACE, isFinding, nameOf } from './catalogue.ts';
+import { type AnyItem, type ExtraItem, isFinding, nameOf } from './catalogue.ts';
 
 export const TODAY = '28/12/2026';
+/** One event: who recorded what, and when. A tooth, layer and item can have several. */
 export interface Fact {
+  id?: number;
+  /** The surfaces it is about; none for what is on the whole tooth. */
+  on?: readonly Surface[];
   by: string;
   date: string;
   /** Recorded in the visit that is open: only this can still be taken off. */
   now: boolean;
   /** The day a treatment was done in this clinic. */
-  done?: string;
+  done?: string | undefined;
   detail?: string;
   /** Why a tooth is to be extracted. */
   reason?: string;
   referred?: boolean;
-  /** Its treatment was done in this clinic, though not by a plan. */
-  here?: boolean;
+  /** A treatment found in the mouth: made here before, or elsewhere. Undefined: not asked yet. */
+  where?: 'here' | 'else' | undefined;
+  /** Done by the doctor the patient was referred to. */
+  other?: boolean;
 }
 export interface Extra {
   id: number;
@@ -46,7 +51,14 @@ export interface Extra {
   item: ExtraItem;
   layer: Layer;
 }
-export type Area = 'الفم كله' | 'الفك العلوي' | 'الفك السفلي';
+export type Area =
+  | 'الفم كله'
+  | 'الفك العلوي'
+  | 'الفك السفلي'
+  | 'الربع العلوي الأيمن'
+  | 'الربع العلوي الأيسر'
+  | 'الربع السفلي الأيسر'
+  | 'الربع السفلي الأيمن';
 /** On an arch or the whole mouth: scaling, a denture. */
 export interface Wide {
   id: number;
@@ -54,7 +66,10 @@ export interface Wide {
   area: Area;
   layer: Layer;
 }
+/** Recorded wrong; replaced by a newer treatment; or not chosen when two wrote on one tooth. */
+export type Why = 'wrong' | 'replaced' | 'unchosen';
 export interface Ended {
+  kind: Why;
   n: number;
   words: string;
   why: string;
@@ -65,7 +80,10 @@ export interface Mouth {
   chart: Chart;
   extras: readonly Extra[];
   wide: readonly Wide[];
-  facts: Readonly<Record<string, Fact>>;
+  facts: Readonly<Record<string, readonly Fact[]>>;
+  /** What an extraction pushed aside comes back as it was when the extraction is taken off. */
+  kept: Readonly<Record<string, readonly Fact[]>>;
+  keptExtras: readonly Extra[];
   notes: Readonly<Record<number, string>>;
   diagnoses: Readonly<Record<number, readonly string[]>>;
   ended: readonly Ended[];
@@ -82,10 +100,13 @@ const bridgeKey = (id: number) => `b${String(id)}`;
 const extraKey = (id: number) => `x${String(id)}`;
 const wideKey = (id: number) => `w${String(id)}`;
 
+/** What is there now: each key with its surfaces. */
 const keysOf = (chart: Chart) =>
-  new Set([
-    ...Object.entries(chart.teeth).flatMap(([n, t]) => entries(t).map((e) => keyOf(Number(n), e))),
-    ...chart.bridges.map((b) => bridgeKey(b.id)),
+  new Map<string, readonly Surface[]>([
+    ...Object.entries(chart.teeth).flatMap(([n, t]) =>
+      entries(t).map((e) => [keyOf(Number(n), e), e.surfaces] as const),
+    ),
+    ...chart.bridges.map((b) => [bridgeKey(b.id), []] as const),
   ]);
 
 export const startMouth = (chart: Chart): Mouth => ({
@@ -93,28 +114,68 @@ export const startMouth = (chart: Chart): Mouth => ({
   extras: [],
   wide: [],
   facts: {},
+  kept: {},
+  keptExtras: [],
   notes: {},
   diagnoses: {},
   ended: [],
   next: 1,
 });
 
-/** The chart changed: what is new is signed with who and when; what went takes its facts along. */
-export function withChart(m: Mouth, chart: Chart, fact: Fact): Mouth {
+const cut = (all: readonly Fact[], gone: readonly Surface[]): Fact[] =>
+  all.flatMap((f) => {
+    if (!f.on || f.on.length === 0) return [f];
+    const on = f.on.filter((x) => !gone.includes(x));
+    return on.length > 0 ? [{ ...f, on }] : [];
+  });
+/** The chart changed: each thing new is an event of its own; what went is kept with its events.
+ * `back`: something was taken off, so what returns is what it was and not a new record. */
+export function withChart(m: Mouth, chart: Chart, fact: Fact, back = false): Mouth {
   const [old, now] = [keysOf(m.chart), keysOf(chart)];
-  const facts = Object.fromEntries(
-    Object.entries(m.facts).filter(([k]) => !old.has(k) || now.has(k)),
-  );
-  for (const k of now) if (!old.has(k)) facts[k] = fact;
-  // A sign says something of a tooth that is there; what was seen on an extracted one ends with it.
-  const left = (x: Extra) =>
-    isGone(record(m.chart, x.n)) || !isGone(record(chart, x.n)) || x.item === 'keeper';
-  return { ...m, chart, facts, extras: m.extras.filter(left) };
+  const facts: Record<string, readonly Fact[]> = { ...m.facts };
+  const kept: Record<string, readonly Fact[]> = { ...m.kept };
+  let { next } = m;
+  const sign = (on: readonly Surface[]): Fact => ({ ...fact, id: next++, on });
+  for (const [key, was] of old) {
+    const is = now.get(key);
+    const gone = is ? was.filter((x) => !is.includes(x)) : was;
+    if (is && gone.length === 0) continue;
+    kept[key] = facts[key] ?? [];
+    if (is) facts[key] = cut(facts[key] ?? [], gone);
+    else Reflect.deleteProperty(facts, key);
+  }
+  for (const [key, is] of now) {
+    const was = old.get(key);
+    const more = was ? is.filter((x) => !was.includes(x)) : is;
+    if (was && more.length === 0) continue;
+    const others = SURFACES.filter((x) => !more.includes(x));
+    const known = back ? cut(m.kept[key] ?? [], others) : [];
+    const said = new Set(known.flatMap((f) => f.on ?? []));
+    const left = more.filter((x) => !said.has(x));
+    const fresh = known.length === 0 || left.length > 0 ? [sign(left)] : [];
+    facts[key] = [...(was ? (facts[key] ?? []) : []), ...known, ...fresh];
+  }
+  // A sign says something of a tooth that is there; what was seen on an extracted one goes with it.
+  const goes = (x: Extra) =>
+    !isGone(record(m.chart, x.n)) && isGone(record(chart, x.n)) && x.item !== 'keeper';
+  const returns = (x: Extra) => back && !isGone(record(chart, x.n));
+  return {
+    ...m,
+    chart,
+    facts,
+    kept,
+    next,
+    extras: [...m.extras.filter((x) => !goes(x)), ...m.keptExtras.filter(returns)],
+    keptExtras: [...m.keptExtras.filter((x) => !returns(x)), ...m.extras.filter(goes)],
+  };
 }
 
 /** One line of what is recorded, whatever it is made of. */
 export interface Line {
+  /** Its own, also where one tooth has two events of the same kind. */
   key: string;
+  /** What the events are filed under. */
+  base: string;
   n: number;
   item: AnyItem;
   layer: Layer;
@@ -125,41 +186,47 @@ export interface Line {
   fact: Fact | undefined;
 }
 export function linesOf(m: Mouth, n: number): Line[] {
-  const bridges = bridgesAt(m.chart, n).map(({ bridge, role }): Line => {
-    const key = bridgeKey(bridge.id);
-    return {
-      key,
+  const each = (line: Omit<Line, 'key' | 'fact'>): Line[] => {
+    const all = m.facts[line.base] ?? [];
+    if (all.length === 0) return [{ ...line, key: line.base, fact: undefined }];
+    return all.map((fact) => ({
+      ...line,
+      key: `${line.base}#${String(fact.id)}`,
+      surfaces: line.surfaces.length > 0 ? (fact.on ?? line.surfaces) : [],
+      fact,
+    }));
+  };
+  const bridges = bridgesAt(m.chart, n).flatMap(({ bridge, role }) =>
+    each({
+      base: bridgeKey(bridge.id),
       n,
       item: 'bridge',
       layer: bridge.layer,
       name: role === 'pontic' ? 'دمية في جسر' : 'دعامة جسر',
       surfaces: [],
       teeth: bridge.units.map((u) => u.n),
-      fact: m.facts[key],
-    };
-  });
-  const core = entries(record(m.chart, n)).map(
-    (e): Line => ({
-      key: keyOf(n, e),
+    }),
+  );
+  const core = entries(record(m.chart, n)).flatMap((e) =>
+    each({
+      base: keyOf(n, e),
       n,
       item: e.item,
       layer: e.layer,
       name: nameOf(e.item, e.layer),
       surfaces: e.surfaces,
-      fact: m.facts[keyOf(n, e)],
     }),
   );
   const extra = m.extras
     .filter((x) => x.n === n)
-    .map(
-      (x): Line => ({
-        key: extraKey(x.id),
+    .flatMap((x) =>
+      each({
+        base: extraKey(x.id),
         n,
         item: x.item,
         layer: x.layer,
         name: nameOf(x.item, x.layer),
         surfaces: [],
-        fact: m.facts[extraKey(x.id)],
       }),
     );
   return [...bridges, ...core, ...extra];
@@ -170,14 +237,18 @@ export const lostLines = (from: Mouth, to: Mouth, on: readonly number[]): Line[]
     const left = new Set(linesOf(to, n).map((l) => l.key));
     return linesOf(from, n).filter((l) => !left.has(l.key));
   });
-export const wideFact = (m: Mouth, w: Wide) => m.facts[wideKey(w.id)];
+export const wideFact = (m: Mouth, w: Wide) => m.facts[wideKey(w.id)]?.[0];
 
+/** Something somebody did, so that when and where can be asked; the rest is only seen. */
+export const isTreatment = (item: AnyItem) => !isFinding(item);
 /** How a record stands, in the dentist's words (criterion 11). */
 export function statusOf(l: Pick<Line, 'item' | 'layer' | 'fact'>): string {
-  if (l.layer === 'planned') return l.fact?.referred ? 'مخطط له، محوّل إلى طبيب آخر' : 'مخطط له';
-  if (l.fact?.done) return `تم هنا ${l.fact.done}`;
-  if (isFinding(l.item) || l.item === 'extracted') return l.fact ? `سُجّل ${l.fact.date}` : '';
-  return l.fact?.here ? 'موجود، عُمل في عيادتنا' : 'موجود من قبل';
+  const { fact } = l;
+  if (l.layer === 'planned') return fact?.referred ? 'مخطط له، محوّل إلى طبيب آخر' : 'مخطط له';
+  if (fact?.done) return fact.other ? `تم عند طبيب آخر ${fact.done}` : `تم هنا ${fact.done}`;
+  if (!isTreatment(l.item)) return fact ? `سُجّل ${fact.date}` : '';
+  if (fact?.where === 'here') return 'موجود، عُمل في عيادتنا';
+  return fact?.where === 'else' ? 'موجود، عُمل خارج عيادتنا' : 'موجود من قبل';
 }
 
 export function whyNotExtra(
@@ -209,7 +280,7 @@ export function addExtra(m: Mouth, n: number, layer: Layer, item: ExtraItem, fac
   return {
     ...m,
     extras: [...extras, { id, n, item, layer }],
-    facts: { ...m.facts, [extraKey(id)]: fact },
+    facts: { ...m.facts, [extraKey(id)]: [{ ...fact, id }] },
     next: id + 1,
   };
 }
@@ -218,29 +289,66 @@ export function addWide(m: Mouth, w: Omit<Wide, 'id'>, fact: Fact): Mouth {
   return {
     ...m,
     wide: [...m.wide, { ...w, id }],
-    facts: { ...m.facts, [wideKey(id)]: fact },
+    facts: { ...m.facts, [wideKey(id)]: [{ ...fact, id }] },
     next: id + 1,
   };
 }
 
-export const setFact = (m: Mouth, key: string, change: Partial<Fact>): Mouth => {
-  const old = m.facts[key];
-  return old ? { ...m, facts: { ...m.facts, [key]: { ...old, ...change } } } : m;
-};
+export const setFact = (m: Mouth, l: Line, change: Partial<Fact>): Mouth => ({
+  ...m,
+  facts: {
+    ...m.facts,
+    [l.base]: (m.facts[l.base] ?? []).map((f) => (f.id === l.fact?.id ? { ...f, ...change } : f)),
+  },
+});
 
+const wordsOf = (l: Line) => {
+  const on = l.surfaces.map((s) => surfaceName(l.n, s)).join('، ');
+  return `${l.name}${l.layer === 'planned' ? ' مخطط له' : ''}${on === '' ? '' : `، ${on}`}`;
+};
+export const endedLine = (l: Line, kind: Why, why = ''): Ended => ({
+  kind,
+  n: l.n,
+  words: wordsOf(l),
+  why,
+  by: l.fact?.by ?? '',
+  date: l.fact?.date ?? '',
+});
+
+/** The newest treatment of a place takes over from the one before it, which stays readable. */
+function renew(from: Mouth, m: Mouth, l: Line, base: string, fact: Fact): Mouth {
+  const old = linesOf(from, l.n).filter((x) => x.base === base);
+  const covered = (x: Line) => x.surfaces.every((s) => l.surfaces.includes(s));
+  const rest = cut(from.facts[base] ?? [], l.surfaces).filter(() => l.surfaces.length > 0);
+  const id = m.next;
+  return {
+    ...m,
+    next: id + 1,
+    facts: { ...m.facts, [base]: [...rest, { ...fact, id, on: l.surfaces }] },
+    ended: [...m.ended, ...old.filter(covered).map((x) => endedLine(x, 'replaced'))],
+  };
+}
 /** «تم اليوم»: the plan becomes what is in the mouth, with its date; it is the same record. */
 export function doneToday(m: Mouth, l: Line, by: string, date = TODAY): Mouth | string {
-  const fact: Fact = { ...(l.fact ?? { by, date, now: true }), by, date, now: true, done: date };
-  if (l.key.startsWith('x')) {
-    const id = Number(l.key.slice(1));
+  const { referred, ...known } = l.fact ?? { by, date, now: true };
+  const fact: Fact = {
+    ...known,
+    by,
+    date: TODAY,
+    now: true,
+    done: date,
+    ...(referred ? { other: true } : {}),
+  };
+  if (l.base.startsWith('x')) {
+    const id = Number(l.base.slice(1));
     return {
       ...m,
       extras: m.extras.map((x) => (x.id === id ? { ...x, layer: 'existing' } : x)),
-      facts: { ...m.facts, [l.key]: fact },
+      facts: { ...m.facts, [l.base]: [{ ...fact, id }] },
     };
   }
-  if (l.key.startsWith('b')) {
-    const old = m.chart.bridges.find((b) => bridgeKey(b.id) === l.key);
+  if (l.base.startsWith('b')) {
+    const old = m.chart.bridges.find((b) => bridgeKey(b.id) === l.base);
     if (!old) return m;
     const why = whyNoBridge(m.chart, 'existing', old.units);
     if (why) return why;
@@ -252,14 +360,16 @@ export function doneToday(m: Mouth, l: Line, by: string, date = TODAY): Mouth | 
   if (why) return why;
   let next = recordOn(m.chart, l.n, 'existing', item, l.surfaces);
   const left = entries(record(next, l.n)).find((e) => e.key === `planned-${item}`);
-  if (left) next = off(next, l.n, left);
-  return withChart(m, next, fact);
+  const over = left?.surfaces.filter((s) => l.surfaces.includes(s)) ?? [];
+  if (left && (over.length > 0 || left.surfaces.length === 0))
+    next = off(next, l.n, { ...left, surfaces: over });
+  return renew(m, withChart(m, next, fact), l, `${String(l.n)}:existing-${item}`, fact);
 }
 export function doneWide(m: Mouth, id: number, by: string): Mouth {
   return {
     ...m,
     wide: m.wide.map((w) => (w.id === id ? { ...w, layer: 'existing' } : w)),
-    facts: { ...m.facts, [wideKey(id)]: { by, date: TODAY, now: true, done: TODAY } },
+    facts: { ...m.facts, [wideKey(id)]: [{ id, by, date: TODAY, now: true, done: TODAY }] },
   };
 }
 export const dropWide = (m: Mouth, id: number): Mouth => ({
@@ -274,48 +384,15 @@ const off = (chart: Chart, n: number, e: Pick<Entry, 'layer' | 'item' | 'surface
 
 /** Takes a line off. A record of a signed visit is never taken off: it is ended with a reason. */
 export function takeOff(m: Mouth, l: Line, by: string, why?: string): Mouth {
-  const on = l.surfaces.map((s) => surfaceName(l.n, s)).join('، ');
-  const words = `${l.name}${l.layer === 'planned' ? ' مخطط له' : ''}${on === '' ? '' : `، ${on}`}`;
-  const ended = why ? [...m.ended, { n: l.n, words, why, by, date: TODAY }] : m.ended;
-  if (l.key.startsWith('x'))
-    return { ...m, ended, extras: m.extras.filter((x) => extraKey(x.id) !== l.key) };
-  const chart = l.key.startsWith('b')
-    ? removeBridge(m.chart, Number(l.key.slice(1)))
+  const over: Ended[] = why ? [{ ...endedLine(l, 'wrong', why), by, date: TODAY }] : [];
+  const ended = [...m.ended, ...over];
+  if (l.base.startsWith('x'))
+    return { ...m, ended, extras: m.extras.filter((x) => extraKey(x.id) !== l.base) };
+  const chart = l.base.startsWith('b')
+    ? removeBridge(m.chart, Number(l.base.slice(1)))
     : off(m.chart, l.n, { layer: l.layer, item: l.item as SurfaceItem, surfaces: [...l.surfaces] });
-  return chart === m.chart ? m : { ...withChart(m, chart, { by, date: TODAY, now: true }), ended };
-}
-
-/** What the drawing shows for the extras: a steel crown is a crown, a veneer a covered face. */
-export function drawn(m: Mouth): Chart {
-  let { chart } = m;
-  const add = (n: number, layer: Layer, change: (c: Chart) => Chart) => {
-    if (!isGone(record(chart, n)) && !has(record(chart, n)[layer], 'crown')) chart = change(chart);
-  };
-  for (const x of m.extras) {
-    const face = FACE[x.item];
-    if (x.item === 'steel') add(x.n, x.layer, (c) => toggleWhole(c, x.n, x.layer, 'crown'));
-    if (face)
-      add(x.n, x.layer, (c) =>
-        record(c, x.n)[x.layer].surfaces.B?.includes('filling')
-          ? c
-          : toggleSurfaces(c, x.n, x.layer, face, 'filling'),
-      );
-  }
-  return chart;
-}
-
-export interface Sign {
-  sign: ExtraItem | 'note';
-  planned: boolean;
-}
-/** The small signs beside a tooth's number. */
-export function signsOf(m: Mouth): Readonly<Record<number, readonly Sign[]>> {
-  const out: Record<number, Sign[]> = {};
-  for (const x of m.extras)
-    (out[x.n] ??= []).push({ sign: x.item, planned: x.layer === 'planned' });
-  for (const [n, text] of Object.entries(m.notes))
-    if (text !== '') (out[Number(n)] ??= []).push({ sign: 'note', planned: false });
-  return out;
+  if (chart === m.chart) return m;
+  return { ...withChart(m, chart, { by, date: TODAY, now: true }, true), ended };
 }
 
 /** Every plan of the mouth, the teeth in the order of the arches. */
@@ -329,9 +406,21 @@ export const plansOf = (m: Mouth): Line[] => {
       return true;
     });
 };
-export const teethOfArea = (m: Mouth, area: Area) =>
-  area === 'الفم كله' ? allTeeth(m.chart) : archTeeth(m.chart, area === 'الفك العلوي');
 export const surfacesWords = (n: number, on: readonly Surface[]) =>
   SURFACES.filter((s) => on.includes(s))
     .map((s) => surfaceName(n, s))
     .join('، ');
+
+/** What the visit that is open has added, in numbers, for the question before it is signed. */
+export function added(from: Mouth, m: Mouth) {
+  const today = Object.values(m.facts)
+    .flat()
+    .filter((f) => f.now);
+  const count = <T>(now: Readonly<Record<number, T>>, old: Readonly<Record<number, T>>) =>
+    Object.keys(now).filter((n) => now[Number(n)] !== old[Number(n)]).length;
+  return {
+    today,
+    wrong: m.ended.filter((e) => e.kind === 'wrong' && !from.ended.includes(e)).length,
+    words: count(m.notes, from.notes) + count(m.diagnoses, from.diagnoses),
+  };
+}

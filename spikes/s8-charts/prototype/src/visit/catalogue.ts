@@ -73,7 +73,7 @@ export const isExtra = (item: AnyItem): item is ExtraItem =>
 /** What more can be said, in one press; nothing of it is asked before the record is made. */
 export const DETAIL: Partial<Record<AnyItem, { ask: string; answers: readonly string[] }>> = {
   caries: { ask: 'العمق', answers: ['سطحي', 'متوسط', 'عميق'] },
-  filling: { ask: 'المادة', answers: ['كومبوزيت', 'أملغم', 'زجاجية', 'مؤقتة'] },
+  filling: { ask: 'المادة', answers: ['كومبوزيت', 'أملغم', 'زجاجية (GIC)', 'مؤقتة'] },
   crown: { ask: 'المادة', answers: ['زيركون', 'خزف على معدن', 'إيماكس', 'معدن', 'مؤقت'] },
   bridge: { ask: 'المادة', answers: ['زيركون', 'خزف على معدن', 'معدن', 'مؤقت'] },
   veneer: { ask: 'المادة', answers: ['خزف', 'كومبوزيت'] },
@@ -105,7 +105,7 @@ export interface Group {
 }
 export const GROUPS: readonly Group[] = [
   { id: 'mine', name: 'مفضلتي' },
-  { id: 'found', name: 'ما يُرى' },
+  { id: 'found', name: 'المشاهدات' },
   { id: 'repair', name: 'ترميم وتعويض' },
   { id: 'child', name: 'أطفال ووقاية' },
 ];
