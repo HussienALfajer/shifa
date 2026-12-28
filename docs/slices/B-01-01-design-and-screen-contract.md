@@ -57,6 +57,9 @@ Approved by the owner on 2026-12-28 with both improvements: (1) a milk tooth has
 ## Checkpoint 2: answer
 Approved by the owner on 2026-12-28 with improvements 3 to 6 and the slice list. They had asked why some pictures did not look like the approved mouth: one had been taken in the flat mode of weak devices. The solid mouth is the default everywhere in the clinic; pictures shown to the owner are taken on it. Whether the app shows it too is OD-335.
 
+## Review of the contract
+`reviewer` at `ee8744dc`: 15 findings, 4 high (an old app would have lost its whole paper list; the print preview open to reception; history not expressible; a visit with only tooth records deletable as empty). All fixed in the contract and the slices.
+
 ## Locked test changes
 None.
 

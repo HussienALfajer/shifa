@@ -44,7 +44,7 @@ Kept from the drawings (owner, 2026-12-28)
 ## Edge cases
 - No records: the explanation says so and offers nothing to turn through. A date before the first record: an empty mouth with that sentence.
 - The mouth was sent and a record in it is later ended as wrong: the dentist is asked to send again or withdraw.
-- The app offline shows what A-11b keeps for released items; an app version too old for the mouth says to update.
+- The app offline shows what A-11b keeps for released items; an app too old for the mouth does not list it, and keeps showing the rest of the file; later versions say to update for a kind they do not know.
 - A hidden attachment (A-07 criterion 25) leaves the tooth's history too.
 - A visit recorded offline prints only after it was sent. Print follows `clinical.documents.print`.
 - A weak device gets the flat drawing of B-01a criterion 21 in the explanation as well.
