@@ -49,7 +49,7 @@ export function TaskBar({
   const [sureDone, askDone] = useSure();
   const [sureEnd, askEnd] = useSure();
   const [told, setTold] = useState(false);
-  const word = told && unsaved ? 'عندك تسجيل لم يُحفظ. احفظه أو ألغه، ثم أنهِ المهمة.' : '';
+  const word = told && unsaved ? 'عندك تسجيل لم يُحفظ. سجّله أو ألغه، ثم أنهِ المهمة.' : '';
   return (
     <>
       <section className="session-bar around" aria-label="المهمة">

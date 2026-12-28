@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PERMANENT, PRIMARY, SURFACES, toothArt } from '../src/art/tooth.ts';
 import {
   addBridge,
+  addSurfaces,
   allTeeth,
   archTeeth,
   clearTooth,
@@ -9,6 +10,7 @@ import {
   entries,
   has,
   proposeUnits,
+  pushedAside,
   record,
   removeBridge,
   sideEffect,
@@ -104,6 +106,33 @@ describe('the dental chart', () => {
     const c = toggleSurfaces(mouth, 14, 'existing', ['D'], 'caries');
     expect(toggleSurfaces(c, 14, 'existing', ['D'], 'caries').teeth).toEqual({});
     expect(clearTooth(c, 14).teeth).toEqual({});
+  });
+
+  it('records on several surfaces at once, and a second press takes nothing away', () => {
+    const one = addSurfaces(emptyChart('permanent'), 16, 'existing', ['O'], 'filling');
+    const three = addSurfaces(one, 16, 'existing', ['M', 'O', 'D'], 'filling');
+    const goal = toggleSurfaces(
+      emptyChart('permanent'),
+      16,
+      'existing',
+      ['M', 'O', 'D'],
+      'filling',
+    );
+    expect(three).toEqual(goal);
+    expect(addSurfaces(three, 16, 'existing', ['O'], 'filling')).toBe(three);
+  });
+
+  it('tells beforehand what a record on the whole tooth would take away', () => {
+    const rotten = addSurfaces(emptyChart('permanent'), 46, 'existing', ['O'], 'caries');
+    expect(pushedAside(rotten, 46, 'existing', 'extracted').map((e) => e.item)).toEqual(['caries']);
+    expect(pushedAside(rotten, 46, 'existing', 'crown')).toEqual([]);
+    expect(pushedAside(rotten, 36, 'existing', 'extracted')).toEqual([]);
+    const planned = toggleWhole(emptyChart('permanent'), 48, 'planned', 'extracted');
+    expect(pushedAside(planned, 48, 'existing', 'extracted')).toEqual([]);
+    const both = addSurfaces(planned, 48, 'existing', ['O'], 'caries');
+    expect(pushedAside(both, 48, 'existing', 'extracted').map((e) => e.key)).toEqual([
+      'existing-caries',
+    ]);
   });
 
   it('refuses what cannot be, and says why', () => {

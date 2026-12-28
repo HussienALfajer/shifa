@@ -22,27 +22,36 @@ const save = (page: Page) => button(page.locator('.record'), 'احفظ').click()
 
 const DENTIST: readonly ((page: Page) => Promise<void>)[] = [
   async (page) => {
-    await tool(page, 'نخر');
     await tooth(page, 36);
     await surface(page, 'الإطباقي');
+    await tool(page, 'نخر');
   },
   async (page) => {
-    await tool(page, 'حشوة');
     await tooth(page, 16);
     for (const s of ['الإنسي', 'الإطباقي', 'الوحشي']) await surface(page, s);
+    // All three stay lit, and one press records them.
+    await expect(page.locator('.chips [aria-pressed="true"]:not(.mod)')).toHaveCount(3);
+    // Pressed too early: the page says so and nothing is lost.
+    await button(page, 'أنهيت المهمة').click();
+    await expect(page.getByText('عندك تسجيل لم يُحفظ')).toBeVisible();
+    await tool(page, 'حشوة');
   },
   async (page) => {
-    await tool(page, 'مفقود');
     await tooth(page, 12);
+    await tool(page, 'مفقود');
   },
   async (page) => {
+    // The other order: nothing is recorded before it is confirmed.
     await tool(page, 'مقلوع');
     await tooth(page, 46);
+    await button(page, 'سجّل مقلوع').click();
+    // Looking at another tooth changes nothing.
+    await tooth(page, 36);
   },
   async (page) => {
     await button(page, 'علاج مخطط له').click();
-    await tool(page, 'تاج');
     await tooth(page, 26);
+    await tool(page, 'تاج');
   },
   async (page) => {
     await button(page, 'علاج مخطط له').click();
@@ -59,6 +68,7 @@ const DENTIST: readonly ((page: Page) => Promise<void>)[] = [
     await tool(page, 'نخر');
     await tooth(page, 75);
     await surface(page, 'الإطباقي');
+    await button(page, 'سجّل نخر').click();
   },
   async (page) => {
     await button(page, 'تخطَّ السن 48').click();

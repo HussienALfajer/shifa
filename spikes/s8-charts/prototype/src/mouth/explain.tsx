@@ -14,7 +14,13 @@ export interface Look {
   clear: boolean;
   open: boolean;
   pockets: boolean;
+  /** How many times nearer. */
+  zoom: number;
+  /** The jaw goes once round by itself. */
+  spin: boolean;
 }
+export const FAR = 3;
+export const nearer = (zoom: number, by: number) => Math.min(FAR, Math.max(1, zoom * by));
 const FRONT: Turn = { yaw: 0, pitch: 3, jaw: 0 };
 export const FIRST_LOOK: Look = {
   time: 'now',
@@ -23,6 +29,8 @@ export const FIRST_LOOK: Look = {
   clear: false,
   open: false,
   pockets: false,
+  zoom: 1,
+  spin: false,
 };
 const TIMES: readonly { value: Time; name: string }[] = [
   { value: 'now', name: 'الآن' },
@@ -46,8 +54,7 @@ function Told({
     <div className="told">
       <div aria-live="polite">
         <h2>
-          {story.title}
-          <small>{story.name}</small>
+          {story.title} <small>{story.name}</small>
         </h2>
         {time === 'after' ? null : <p>{story.now}</p>}
         {time === 'now' ? null : <p>{story.after}</p>}
@@ -147,6 +154,7 @@ const VIEWS: readonly { name: string; turn: Turn }[] = [
   { name: 'أمام', turn: FRONT },
   { name: 'يمين المريض', turn: { yaw: 62, pitch: 5, jaw: 0 } },
   { name: 'يسار المريض', turn: { yaw: -62, pitch: 5, jaw: 0 } },
+  { name: 'من الداخل', turn: { yaw: 180, pitch: 8, jaw: 0 } },
   { name: 'فم مفتوح', turn: { yaw: 0, pitch: 4, jaw: 1 } },
 ];
 function Views({
@@ -192,6 +200,60 @@ function Views({
   );
 }
 
+/** Turning, coming nearer and going back to the first look, always in reach. */
+export function Turner({ look, onLook }: { look: Look; onLook: (change: Partial<Look>) => void }) {
+  return (
+    <fieldset className="turner" aria-label="تدوير وتكبير">
+      <button
+        type="button"
+        className="pill"
+        aria-pressed={look.spin}
+        onClick={() => {
+          onLook({ spin: !look.spin, byHand: true });
+        }}
+      >
+        {look.spin ? (
+          'أوقف الدوران'
+        ) : (
+          <>
+            أدر الفم <bdi dir="ltr">360°</bdi>
+          </>
+        )}
+      </button>
+      <button
+        type="button"
+        className="pill"
+        disabled={look.zoom >= FAR}
+        onClick={() => {
+          onLook({ zoom: nearer(look.zoom, 1.35) });
+        }}
+      >
+        كبّر +
+      </button>
+      <button
+        type="button"
+        className="pill"
+        disabled={look.zoom <= 1}
+        onClick={() => {
+          onLook({ zoom: nearer(look.zoom, 1 / 1.35) });
+        }}
+      >
+        صغّر −
+      </button>
+      <button
+        type="button"
+        className="pill"
+        disabled={!look.byHand && look.zoom === 1}
+        onClick={() => {
+          onLook({ turn: { ...FRONT }, zoom: 1, spin: false, byHand: false });
+        }}
+      >
+        أعد الوضع
+      </button>
+    </fieldset>
+  );
+}
+
 /** What lies over the dark stage. */
 export function Dock({
   dock,
@@ -230,7 +292,7 @@ export function Dock({
           clear={look.clear}
           gums={hasExam ? look.pockets : undefined}
           onTurn={(turn) => {
-            onLook({ turn, byHand: false });
+            onLook({ turn, byHand: false, spin: false });
           }}
           onClear={() => {
             onLook({ clear: !look.clear });
