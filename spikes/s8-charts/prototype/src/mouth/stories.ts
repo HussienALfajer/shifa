@@ -35,6 +35,8 @@ export interface Story {
   was: number | undefined;
   /** An implant stands here, or is planned: the bone is what there is to see. */
   implant: boolean;
+  /** It never came through: the drawing leaves it under the gum. */
+  buried?: boolean;
 }
 
 const FAMILY = [
@@ -53,7 +55,7 @@ export function plainName(n: number): string {
   const family = isPrimary(n) ? (isFront(n) ? 'سن لبني' : 'ضرس لبني') : (FAMILY[n % 10] ?? '');
   return `${family} ${isUpper(n) ? 'فوق' : 'تحت'}، ${isRight(n) ? 'يمينك' : 'يسارك'}`;
 }
-function plainPlace(n: number, s: Surface): string {
+export function plainPlace(n: number, s: Surface): string {
   switch (s) {
     case 'O':
       return isFront(n) ? 'على حافة السن' : 'على وجه المضغ';
@@ -67,7 +69,7 @@ function plainPlace(n: number, s: Surface): string {
   }
 }
 
-function toothStory(chart: Chart, n: number): Story | undefined {
+export function toothStory(chart: Chart, n: number): Story | undefined {
   const t = record(chart, n);
   const rot = SURFACES.filter((s) => t.existing.surfaces[s]?.includes('caries'));
   const fills = Object.keys(t.planned.surfaces).length > 0;

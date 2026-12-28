@@ -9,6 +9,10 @@ import type { Along, Colours, Form, Ridge, Seat } from './types.ts';
 export const LENGTH = 900;
 const ACROSS = 65;
 const CREST = 32;
+/** The gum is worked out finely and drawn with every second line along the arch. */
+const EVERY = 2;
+/** Corners of the drawn ridge, without its two ends. */
+export const RIDGE_CORNERS = (LENGTH / EVERY) * (ACROSS - 1) * 6;
 /** Across, up from the edge, and how much of it is the darker lining. */
 type Station = readonly [number, number, number];
 
@@ -215,10 +219,10 @@ export function buildRidge(
   const base = rows.map((i) => at(i, 0));
   const inner = rows.map((i) => at(i, ACROSS - 1));
   const idx: number[] = [];
-  for (let i = 0; i < LENGTH; i++) {
+  for (let i = 0; i < LENGTH; i += EVERY) {
     for (let j = 0; j < ACROSS - 1; j++) {
       const a = i * ACROSS + j;
-      const b = a + ACROSS;
+      const b = a + ACROSS * EVERY;
       if (upper) idx.push(a, b, b + 1, a, b + 1, a + 1);
       else idx.push(a, b + 1, b, a, a + 1, b + 1);
     }

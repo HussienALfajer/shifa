@@ -20,6 +20,7 @@ import { SessionPage } from './session/session-page.tsx';
 import { boneFindings } from './skeleton/example.ts';
 import type { Finding } from './skeleton/model.ts';
 import { SkeletonScreen } from './skeleton/skeleton-screen.tsx';
+import { VisitPage } from './visit/visit-page.tsx';
 
 type Start = 'example' | 'empty' | 'child' | 'toddler';
 interface Mouth {
@@ -56,6 +57,9 @@ const PATIENT = {
 /** A session goes on after a reload; the address `#session` opens it directly. */
 const inSession = () => location.hash === '#session' || kept() !== undefined;
 
+/** The drawings of B-01: built with `vite build --mode visit`, or opened at `#visit`. */
+const inVisit = () => import.meta.env.MODE === 'visit' || location.hash === '#visit';
+
 export function App() {
   const [session, setSession] = useState(inSession);
   const [start, setStart] = useState<Start>('example');
@@ -69,6 +73,16 @@ export function App() {
     document.documentElement.dataset['theme'] = theme;
   }, [theme]);
 
+  if (inVisit()) {
+    return (
+      <DirectionProvider dir="rtl" lang="ar">
+        <ThemeProvider theme={theme}>
+          <ChartDefs />
+          <VisitPage theme={theme} onTheme={setTheme} />
+        </ThemeProvider>
+      </DirectionProvider>
+    );
+  }
   if (session) {
     return (
       <DirectionProvider dir="rtl" lang="ar">

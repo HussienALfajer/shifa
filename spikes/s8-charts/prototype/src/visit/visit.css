@@ -1,0 +1,595 @@
+/* The mouth in the visit. What stands around it uses the product's components; here is only the
+ * drawing's frame and what the mouth screen gains. */
+.v-demo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+.v-demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 2px dashed var(--shifa-color-border-default);
+  background: var(--shifa-color-bg-surface-raised);
+}
+.v-demo-case {
+  flex: 0 1 340px;
+}
+/* A fixed sheet stays inside the drawn phone. */
+.v-frame {
+  width: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  transform: translateZ(0);
+}
+.v-frame[data-size="laptop"] {
+  max-width: 1190px;
+}
+.v-frame[data-size="tablet"],
+.v-frame[data-size="phone"] {
+  border-inline: 1px solid var(--shifa-color-border-default);
+}
+.v-frame[data-size="tablet"] {
+  max-width: 800px;
+}
+.v-frame[data-size="phone"] {
+  max-width: 390px;
+}
+.v-scroll {
+  height: 100%;
+  overflow-y: auto;
+}
+.v-visit {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 100%;
+  padding: 10px 16px 0;
+}
+.v-visit > * {
+  min-width: 0;
+}
+.v-visit:not(:has(.v-bar)) {
+  padding-bottom: 16px;
+}
+/* On a tablet or a phone in the hand the drawing's own bar scrolls away. */
+@media (max-width: 999px) {
+  .v-demo {
+    display: block;
+    height: auto;
+  }
+  .v-frame {
+    transform: none;
+  }
+  .v-scroll {
+    overflow: visible;
+  }
+}
+.v-bar,
+.v-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.v-bar {
+  /* Not wholly opaque: Chromium cuts the wrong end of a canvas that lies under it. */
+  opacity: 0.999;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-inline: -16px;
+  padding: 6px 16px;
+  border-top-width: 1px;
+}
+.v-bar span {
+  flex: 1 1 200px;
+}
+.v-form,
+.v-field {
+  display: grid;
+  gap: 14px;
+}
+.v-field {
+  gap: 6px;
+  font-size: 15px;
+}
+.v-form input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.v-form input,
+.mouth .write input,
+.mouth .write textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--shifa-color-border-strong, var(--shifa-color-border-default));
+  border-radius: 10px;
+  background: var(--shifa-color-bg-surface);
+  color: inherit;
+  font: inherit;
+}
+.v-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.v-choices legend {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.v-choices button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 22px;
+  background: var(--shifa-color-bg-surface);
+  cursor: pointer;
+}
+.v-choices [aria-pressed="true"] {
+  border-color: var(--shifa-color-brand-primary);
+  background: var(--shifa-color-brand-primary);
+  color: var(--shifa-color-brand-on-primary);
+  font-weight: 700;
+}
+.v-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+.v-two > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--shifa-color-border-default);
+  border-radius: 12px;
+}
+.v-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 12px;
+}
+.v-loading i {
+  height: 460px;
+  border-radius: 22px;
+  background: var(--shifa-color-bg-surface-raised);
+  animation: v-wait 1.4s ease-in-out infinite alternate;
+}
+@keyframes v-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+.v-frame:not([data-size="laptop"]) .v-loading {
+  grid-template-columns: minmax(0, 1fr);
+}
+.v-frame:not([data-size="laptop"]) .v-loading i + i {
+  height: 160px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-loading i {
+    animation: none;
+  }
+}
+
+.v-slim {
+  /* Whose mouth it is, and what is dangerous to them, never scrolls away. */
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  opacity: 0.999;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  border-width: 1px;
+  border-radius: 14px;
+}
+/* No sheet of the mouth shows through its round corners. */
+.v-slim::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 14px;
+  box-shadow: 0 0 0 14px var(--shifa-color-bg-app);
+  clip-path: inset(0);
+}
+.v-slim h1 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.v-slim > :last-child {
+  margin-inline-start: auto;
+}
+/* On a phone: the name and what is dangerous, in one line; the rest is a press away in the file. */
+.v-slim[data-line="true"] {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 6px 12px;
+}
+.v-slim[data-line="true"] h1 {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-slim[data-line="true"] > :last-child {
+  flex-wrap: nowrap;
+}
+.v-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+/* The signs: on the mouth, in the key and on the buttons */
+.sign {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #44544e;
+  border-radius: 5px;
+  background: #fff;
+}
+.sign svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #17332b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign[data-planned="true"] {
+  border: 1px dashed var(--shifa-color-signal-violet-600);
+}
+.sign[data-planned="true"] svg {
+  stroke: var(--shifa-color-signal-violet-600);
+}
+.mouth-signs {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  display: flex;
+  gap: 1px;
+  transform: translateX(-50%);
+}
+.mouth-signs .sign {
+  width: 16px;
+  height: 16px;
+}
+.mouth-signs .sign svg {
+  width: 12px;
+  height: 12px;
+}
+.mouth .tool .sign {
+  width: 30px;
+  height: 30px;
+  margin: 6px;
+  border-radius: 9px;
+}
+.mouth .tool .sign svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* On a phone the numbers stand close: a sign goes outside its number, not under it. */
+.mouth[data-room="phone"] .mouth-signs {
+  inset: 50% auto auto 100%;
+  transform: translateY(-50%);
+}
+.mouth[data-room="phone"] [data-side="left"] .mouth-signs {
+  inset: 50% 100% auto auto;
+}
+.mouth[data-room="phone"] .mouth-signs .sign {
+  width: 14px;
+  height: 14px;
+}
+
+/* The panel */
+.mouth .top-row {
+  display: flex;
+  gap: 8px;
+}
+.mouth .top-row > :first-child {
+  flex: 1;
+}
+.mouth .top-row .pair button {
+  padding: 0 8px;
+}
+.mouth .top-row .pill {
+  padding: 0 12px;
+}
+.mouth .items {
+  display: grid;
+  gap: 8px;
+}
+.mouth .groups {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+}
+.mouth .groups button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border-bottom: 3px solid transparent;
+  color: var(--soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.mouth .groups [aria-selected="true"] {
+  border-color: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
+}
+.mouth .items .tool {
+  position: relative;
+  align-content: start;
+  min-height: 68px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.mouth .tool kbd {
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 4px;
+  border: 0;
+  padding: 0;
+  color: var(--soft);
+  font-size: 11px;
+}
+.mouth .link {
+  justify-self: start;
+  min-height: 32px;
+  color: var(--brand);
+  font-size: 14px;
+  text-decoration: underline;
+}
+.mouth .card li.record {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding-block: 5px;
+}
+.mouth .card li.record + li {
+  border-top: 1px solid var(--rule);
+}
+.mouth .card li.record::before {
+  margin-top: 5px;
+}
+.mouth .record .what {
+  display: flex;
+  flex: 1 1 130px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 8px;
+  min-width: 0;
+}
+.mouth .card .record .what span {
+  flex: 0 1 auto;
+}
+.mouth .record .what small {
+  flex: 1 0 100%;
+}
+.mouth .record .what span {
+  font-size: 14px;
+}
+.mouth .record .does {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mouth .card li.record .pill,
+.mouth .card li.record .answers button {
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-size: 14px;
+}
+.mouth .card li.record .pill.go {
+  background: var(--brand);
+}
+.mouth .answers {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.mouth .card .answers span {
+  flex: none;
+  color: var(--soft);
+}
+.mouth .answers button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.mouth .answers [aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.mouth .write {
+  display: grid;
+  gap: 8px;
+}
+.mouth .write input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.mouth .said {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mouth .said.wrong {
+  color: var(--soft);
+}
+.mouth .recorded .acts .pill,
+.mouth .whole .acts .pill {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.mouth .plan-line b {
+  text-align: right;
+  min-width: 34px;
+}
+
+/* The flat mouth */
+.mouth .flat {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: #f8fbfa;
+  color: #17332b;
+}
+.mouth .flat > p {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 6px;
+  color: #55665f;
+  font-size: 13px;
+}
+.mouth .flat-row {
+  display: flex;
+  gap: 2px;
+}
+.mouth .flat-tooth {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: auto 18px auto;
+  justify-items: center;
+  min-width: 0;
+  border-radius: 10px;
+}
+.mouth .flat-row:last-child .flat-tooth {
+  grid-template-rows: auto auto 18px;
+}
+.mouth .flat-row:last-child .flat-tooth svg:not(.sign svg) {
+  order: -1;
+}
+.mouth .flat-tooth[data-chosen="true"] {
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.mouth .flat-tooth > svg {
+  width: 100%;
+  cursor: pointer;
+}
+.mouth .flat-number {
+  min-width: 28px;
+  min-height: 30px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mouth .flat-number[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.mouth .flat-number[data-gone="true"]:not([aria-pressed="true"]) {
+  color: #5d6e68;
+  font-weight: 400;
+}
+.mouth .flat-signs {
+  display: flex;
+  gap: 1px;
+}
+.mouth .flat-signs .sign {
+  width: 16px;
+  height: 16px;
+}
+
+/* The mouth keeps its place; what is recorded scrolls beside it. */
+.v-visit .mouth[data-room="wide"] .stage {
+  height: clamp(400px, calc(100dvh - 400px), 640px);
+}
+/* What was just said, and undo, never leave the screen. */
+.v-visit .mouth:not([data-room="phone"]) .bar {
+  position: sticky;
+  top: 54px;
+  z-index: 3;
+  padding-block: 4px;
+  background: var(--shifa-color-bg-app);
+}
+.v-visit .mouth[data-room="wide"] .main {
+  position: sticky;
+  top: 118px;
+  align-self: start;
+}
+.v-ends ul {
+  margin-top: 4px;
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.v-visit .mouth[data-room="middle"] aside {
+  align-items: start;
+}
+.v-visit
+  .mouth[data-room="middle"]
+  aside
+  > :is(.tooth-card, .items, .fresh, .fresh + .items ~ .recorded) {
+  grid-column: auto;
+}
+.v-visit .mouth[data-room="phone"] .flat-row {
+  min-width: 680px;
+}
+
+/* The flat mouth lies on a white sheet in both themes. */
+.mouth .flat,
+.mouth svg.lens {
+  --shifa-color-bg-surface: #fff;
+  --shifa-color-border-strong: #7c8a85;
+  --shifa-color-text-default: #17332b;
+}
+.mouth .card li.plan-line button {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  width: auto;
+  height: auto;
+  min-height: 40px;
+  margin-inline: -6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  line-height: 1.3;
+  align-items: center;
+  text-align: start;
+}
+.mouth .card li.plan-line button:hover {
+  background: var(--veil);
+}
+.mouth .sheet-undo {
+  justify-self: start;
+}
+/* A finger, not a mouse. */
+.mouth:not([data-room="wide"]) :is(.record .pill, .record .answers button, .answers button, .link) {
+  min-height: 44px !important;
+}
+.mouth:not([data-room="wide"]) .tool kbd {
+  display: none;
+}

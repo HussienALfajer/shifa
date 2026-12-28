@@ -38,7 +38,7 @@ const DENTIST: readonly ((page: Page) => Promise<void>)[] = [
   },
   async (page) => {
     await tooth(page, 12);
-    await tool(page, 'مفقود');
+    await tool(page, 'غير موجود');
   },
   async (page) => {
     // The other order: nothing is recorded before it is confirmed.

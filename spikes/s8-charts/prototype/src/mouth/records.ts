@@ -114,11 +114,12 @@ export function treated(chart: Chart): Chart {
   };
 }
 
-export type Shown = 'all' | 'existing' | 'planned';
+/** `here`: what this clinic did; only the visit knows it, and paints it itself. */
+export type Shown = 'all' | 'existing' | 'planned' | 'here';
 /** Only what is in the mouth, or only the plan on teeth as they stand: the crowns and bridges that
  * are there stay, or a restored tooth would look untouched and a filled gap open. */
 export function only(chart: Chart, shown: Shown): Chart {
-  if (shown === 'all') return chart;
+  if (shown === 'all' || shown === 'here') return chart;
   const none: ToothLayer = { surfaces: {}, whole: [] };
   const teeth = Object.entries(chart.teeth).map(([n, t]): [string, ToothRecord] => {
     if (shown === 'existing') return [n, { existing: t.existing, planned: none }];

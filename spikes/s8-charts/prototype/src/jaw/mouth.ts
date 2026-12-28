@@ -17,6 +17,7 @@ import {
   type ToothCoat,
   toothCoat,
 } from './coats.ts';
+import { RIDGE_CORNERS } from './gum.ts';
 import { colours, type Mood, PAINT } from './looks.ts';
 import type { Jaw, Mats, Seat } from './types.ts';
 
@@ -61,7 +62,7 @@ function buildBone({ ridge }: Jaw, mat: THREE.Material): THREE.Mesh {
       p.setXYZ(k, x + dx * f, p.getY(k), z + dz * f);
     }
   }
-  b.setDrawRange(0, (rows - 1) * (row - 1) * 6);
+  b.setDrawRange(0, RIDGE_CORNERS);
   b.computeVertexNormals();
   b.setAttribute('aGum', ridge.clear.getAttribute('aGum'));
   const bone = new THREE.Mesh(b, mat);

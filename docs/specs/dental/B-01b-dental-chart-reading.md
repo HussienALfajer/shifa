@@ -35,10 +35,16 @@ The patient's app (OD-334)
 14. The app shows a flat drawing with a plain list under it, in «ملفي» of the person it belongs to. A press on a tooth tells what it has and what is planned. The drawing never stands alone: a screen reader and large text get everything from the list.
 15. The push says only that something new is in the file, without clinical words. A patient without an account gets it when one is linked, as summaries do.
 
+Kept from the drawings (owner, 2026-12-28)
+16. Signing says which tooth records are not in the note, and adds them with one press; the dentist may sign without them.
+17. A line of the note whose record was changed or taken off is pointed at, never rewritten.
+18. Before sending again the dentist sees what changed since the copy the patient has.
+19. The tooth's number stands beside its name in the app, so that it matches the paper.
+
 ## Edge cases
 - No records: the explanation says so and offers nothing to turn through. A date before the first record: an empty mouth with that sentence.
 - The mouth was sent and a record in it is later ended as wrong: the dentist is asked to send again or withdraw.
-- The app offline shows what A-11b keeps for released items; an app version too old for the mouth says to update.
+- The app offline shows what A-11b keeps for released items; an app too old for the mouth does not list it, and keeps showing the rest of the file; later versions say to update for a kind they do not know.
 - A hidden attachment (A-07 criterion 25) leaves the tooth's history too.
 - A visit recorded offline prints only after it was sent. Print follows `clinical.documents.print`.
 - A weak device gets the flat drawing of B-01a criterion 21 in the explanation as well.
@@ -54,6 +60,8 @@ The patient's app (OD-334)
 | 10 | No write route to the mouth; route matrix |
 | 11–13, 15 | API tests of send, send again, withdraw, unsigned visit, another dentist, no account; a test that a sent copy holds none of the excluded fields; isolation cases for both clinic and account |
 | 14 | Widget tests and screenshots of the app, large text and screen reader; journey from sending to reading on an emulator (runs locally) |
+| 16–18 | Browser journeys; API test that the note's text is never changed by the system |
+| 19 | Widget test |
 | Screens | Drawings and screen contract approved; built screens compared with them |
 | Clinical words | A real dentist reads the sentences and the note text before any clinic uses them; the advisor's review (OD-17) |
 
