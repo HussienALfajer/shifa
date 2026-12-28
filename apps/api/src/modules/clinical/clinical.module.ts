@@ -22,6 +22,7 @@ import { ChartService } from './chart.service.ts';
 import { ClinicDrugsService } from './clinic-drugs.service.ts';
 import { ClinicalSettingsController } from './clinical-settings.controller.ts';
 import { ClinicalSettingsService } from './clinical-settings.service.ts';
+import { DentalFavouritesService } from './dental-favourites.service.ts';
 import { DiagnosesController, DiagnosisFavouritesController } from './diagnoses.controller.ts';
 import { DiagnosesService } from './diagnoses.service.ts';
 import { DIAGNOSIS_LISTS } from './diagnosis-list.ts';
@@ -58,6 +59,8 @@ import { AllergyChecks } from './rx-safety.ts';
 import { RxTemplatesService } from './rx-templates.service.ts';
 import { SigningController } from './signing.controller.ts';
 import { SigningService } from './signing.service.ts';
+import { DentalFavouritesController, TeethController } from './teeth.controller.ts';
+import { TeethService } from './teeth.service.ts';
 import { TodaysPapersService } from './todays-papers.service.ts';
 import { ToldByPatient } from './told-by-patient.ts';
 import { UnbookedFollowUps } from './unbooked-follow-ups-port.ts';
@@ -119,6 +122,8 @@ export class ClinicalModule {
         VisitBundlesController,
         ReleasesController,
         PatientAppSettingsController,
+        TeethController,
+        DentalFavouritesController,
       ],
       providers: [
         VisitsService,
@@ -157,6 +162,8 @@ export class ClinicalModule {
         ReleasesService,
         ToldByPatient,
         AppPapers,
+        TeethService,
+        DentalFavouritesService,
         { provide: PATIENT_APP_SINCE, useValue: patientAppSince ?? null },
         { provide: ALLERGEN_LISTS, useValue: content.allergens },
         { provide: VITAL_RANGE_VERSIONS, useValue: content.vitalRanges },

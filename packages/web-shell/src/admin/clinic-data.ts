@@ -133,6 +133,7 @@ const KEY_WORD: Record<string, CommonKey> = {
   'public.booking': 'featurePublicBooking',
   'messaging.whatsapp': 'featureWhatsapp',
   'queue.voice': 'featureQueueVoice',
+  'pack.dental': 'featurePackDental',
   'session.idle_minutes': 'settingIdle',
 };
 

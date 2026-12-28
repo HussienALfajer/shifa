@@ -4,6 +4,7 @@ import { DAY_CODE_WORDS } from './words-codes-days.ts';
 import { MESSAGE_CODE_WORDS } from './words-codes-messages.ts';
 import { ONLINE_CODE_WORDS } from './words-online.ts';
 import { APP_CODE_WORDS } from './words-patient-app.ts';
+import { TEETH_CODE_WORDS } from './words-teeth.ts';
 
 type Words = Readonly<Record<string, string>>;
 
@@ -53,6 +54,7 @@ export const CODE_WORDS: Readonly<Record<string, Words>> = {
   ...DAY_CODE_WORDS,
   ...MESSAGE_CODE_WORDS,
   ...APP_CODE_WORDS,
+  ...TEETH_CODE_WORDS,
   ...ONLINE_CODE_WORDS,
   'visit_follow_up_plan.interval': { ...FOLLOW_UP, other: 'تاريخ اختاره الطبيب' },
   'appointment.status': {

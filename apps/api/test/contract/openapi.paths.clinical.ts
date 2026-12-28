@@ -39,6 +39,7 @@ export const CLINICAL_PATHS = [
   '/clinical/patients/{id}/last-prescription',
   '/clinical/patients/{id}/reports',
   '/clinical/patients/{id}/summary',
+  '/clinical/patients/{id}/teeth',
   '/clinical/patients/{id}/timeline',
   '/clinical/prescriptions/{id}',
   '/clinical/prescriptions/{id}/issue',
@@ -76,6 +77,7 @@ export const CLINICAL_PATHS = [
   '/clinical/visits/{id}/services/choices',
   '/clinical/visits/{id}/services/{invoiceLineId}',
   '/clinical/visits/{id}/sign',
+  '/clinical/visits/{id}/teeth',
   '/clinical/vitals',
   '/clinical/vitals/context',
   '/clinical/vitals/{id}',
@@ -96,8 +98,9 @@ export const FILE_PATHS = [
   '/files/uploads/{uploadId}/commit',
 ];
 
-/** A doctor's favourite diagnoses (A-07-04), own phrases (A-07-06) and print profile (A-08-02). */
+/** A dentist's favourites bar (B-01-02), a doctor's favourite diagnoses (A-07-04), own phrases (A-07-06) and print profile (A-08-02). */
 export const FAVOURITE_PATHS = [
+  '/me/dental-favourites',
   '/me/diagnosis-favourites',
   '/me/diagnosis-favourites/{code}',
   '/me/favourite-drugs',

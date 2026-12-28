@@ -2,7 +2,7 @@
 // 42; OD-234; gaps 8, 13, 14; slice A-07-07), read in the caller's transaction. A doctor's lists hold
 // only visits they may open: in branches where they read and write notes, of charts they may see.
 // What makes a draft empty is asked of its rows, never kept: nothing written, no vitals, no
-// diagnosis, no prescription, no report, no follow-up booked or meant, no file attached (a hidden one is none)
+// diagnosis, nothing on the dental chart, no prescription, no report, no follow-up booked or meant, no file attached (a hidden one is none)
 // and no service its doctor added.
 import type { AddendumNotice, UnsignedVisit } from '@shifa/contracts';
 import {
@@ -26,6 +26,7 @@ import { bookedCharts, chartVisibility } from '../patients/index.ts';
 import { memberOfUser, typeRefs } from '../scheduling/index.ts';
 import { clinicValues, UNSIGNED_AFTER_HOURS_KEY } from '../settings/index.ts';
 import { plannedFollowUps } from './follow-up-plans.ts';
+import { visitsWithTeeth } from './teeth-store.ts';
 import { type ClinicalWho, mayRead, mayWrite, rolesIn } from './visit-access.ts';
 import { CHIEF_COMPLAINT, standing, type VisitRow } from './visit-store.ts';
 
@@ -69,7 +70,15 @@ async function draftsWhere(tx: Tx, where: SQL | undefined): Promise<Draft[]> {
     tx,
     rows.filter((r) => r.empty),
   );
-  return rows.map((r) => ({ ...r, empty: r.empty && !served.has(r.id) }));
+  const charted = await visitsWithTeeth(
+    tx,
+    rows.flatMap((r) => (r.empty || !r.ready ? [r.id] : [])),
+  );
+  return rows.map((r) => ({
+    ...r,
+    ready: r.ready || charted.has(r.id),
+    empty: r.empty && !served.has(r.id) && !charted.has(r.id),
+  }));
 }
 
 /** Whether the visit holds nothing now; the caller holds its lock. */
