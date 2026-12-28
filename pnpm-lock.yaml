@@ -324,6 +324,9 @@ importers:
       '@shifa/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@shifa/dental-chart':
+        specifier: workspace:*
+        version: link:../../packages/dental-chart
       '@shifa/money':
         specifier: workspace:*
         version: link:../../packages/money
@@ -692,6 +695,9 @@ importers:
 
   packages/contracts:
     dependencies:
+      '@shifa/dental-chart':
+        specifier: workspace:*
+        version: link:../dental-chart
       re2js:
         specifier: 2.10.0
         version: 2.10.0

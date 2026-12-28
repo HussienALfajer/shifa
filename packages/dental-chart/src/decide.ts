@@ -68,9 +68,13 @@ function staleTeeth(mouth: Mouth, command: Command, teeth: readonly number[]): n
 
 function add(mouth: Mouth, command: CommandOf<'add'>, context: Context): Outcome {
   const { item, parts, groupId } = command;
-  const known = new Set(mouth.events.map((e) => e.recordId));
-  if (parts.some((p) => known.has(p.recordId))) return refused(impossible('id_taken'));
-  if (groupId !== null && mouth.records.some((r) => r.values.groupId === groupId)) {
+  // A bridge is named by its id as a record is, so neither takes the other's.
+  const known = new Set([
+    ...mouth.events.map((e) => e.recordId),
+    ...mouth.records.flatMap((r) => r.values.groupId ?? []),
+  ]);
+  const ids = [...parts.map((p) => p.recordId), ...(groupId === null ? [] : [groupId])];
+  if (ids.some((id) => known.has(id)) || new Set(ids).size !== ids.length) {
     return refused(impossible('id_taken'));
   }
   const status = command.said.status ?? (isFound(item) ? 'finding' : 'existing');

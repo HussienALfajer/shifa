@@ -2402,6 +2402,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinical/patients/{id}/teeth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The dental chart, ended records too (writes one `dental.chart_viewed` audit row) */
+        get: operations["clinicalMouth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/patients/{id}/timeline": {
         parameters: {
             query?: never;
@@ -3054,6 +3071,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinical/visits/{id}/teeth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record on the dental chart in a dentist’s draft visit: each command applied or refused */
+        post: operations["clinicalTeethWrite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinical/vitals": {
         parameters: {
             query?: never;
@@ -3541,6 +3575,24 @@ export interface paths {
         /** The signed-in person’s clinics and pending invitations (clinic chooser) */
         get: operations["meClinics"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/dental-favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member’s favourites bar in the active clinic; the usual ones until they choose */
+        get: operations["meDentalFavourites"];
+        /** Replace the favourites bar */
+        put: operations["meDentalFavouritesPut"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9506,6 +9558,11 @@ export interface components {
             followUp: components["schemas"]["PlannedFollowUp"] | null;
             name: string;
         };
+        AppliedToothCommand: {
+            /** Format: uuid */
+            commandId: string;
+            teeth: (0 | components["schemas"]["ToothNumber"])[];
+        };
         ApplyBundleRequest: {
             /** Format: uuid */
             bundleId: string;
@@ -10067,6 +10124,8 @@ export interface components {
             showAddress: boolean;
             showPhones: boolean;
         };
+        /** @enum {string} */
+        BridgeRole: "abutment" | "pontic" | "cantilever";
         BundleDiagnosis: {
             certainty: components["schemas"]["Certainty"];
             /** Format: uuid */
@@ -11341,6 +11400,41 @@ export interface components {
         DeletionProofRequest: {
             way?: components["schemas"]["ProofWay"];
         };
+        DentalFavourites: {
+            adult: components["schemas"]["ToothItem"][];
+            child: components["schemas"]["ToothItem"][];
+        };
+        DentalFavouritesInput: {
+            adult: components["schemas"]["ToothItem"][];
+            child: components["schemas"]["ToothItem"][];
+        };
+        /** @enum {string} */
+        Dentition: "primary" | "mixed" | "permanent";
+        /** @enum {string} */
+        DentitionBy: "age" | "dentist";
+        DentitionEvent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            command: components["schemas"]["ToothCommandKind"];
+            /** Format: uuid */
+            commandId: string;
+            day: string;
+            end: components["schemas"]["ToothEventEnd"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothEventKind"];
+            order: number;
+            undoes: string | null;
+            values: components["schemas"]["DentitionValues"] | null;
+            version: number;
+            /** Format: uuid */
+            visitId: string;
+        };
+        DentitionValues: {
+            dentition: components["schemas"]["Dentition"];
+            milkTeeth: components["schemas"]["ToothNumber"][];
+        };
         /** @enum {string} */
         DeviceBattery: "free" | "restricted" | "unknown";
         /** @enum {string} */
@@ -11830,6 +11924,8 @@ export interface components {
             total: number;
             withFiles: boolean;
         };
+        /** @enum {string} */
+        ExtractionReason: "unrestorable_caries" | "unrestorable_fracture" | "gum_mobility" | "impaction" | "orthodontic_request" | "milk_tooth_due";
         FailedClinic: {
             name: string;
         };
@@ -13021,6 +13117,58 @@ export interface components {
         Money: {
             currency: components["schemas"]["BillingCurrency"];
             minor: components["schemas"]["MinorUnits"];
+        };
+        Mouth: {
+            ageYears: number;
+            dentition: components["schemas"]["Dentition"];
+            dentitionBy: components["schemas"]["DentitionBy"];
+            dentitions: components["schemas"]["MouthDentition"][];
+            diagnoses: components["schemas"]["ToothDiagnosis"][];
+            milkTeeth: components["schemas"]["ToothNumber"][];
+            notes: components["schemas"]["ToothNote"][];
+            /** Format: uuid */
+            patientId: string;
+            records: components["schemas"]["ToothRecord"][];
+            timeZone: string;
+            today: string;
+            versions: components["schemas"]["ToothVersion"][];
+            writing: components["schemas"]["MouthWriting"] | null;
+        };
+        /** @enum {string} */
+        MouthArea: "mouth" | "upper" | "lower" | "q1" | "q2" | "q3" | "q4";
+        MouthDentition: {
+            allowed: components["schemas"]["ToothRecordAction"][];
+            dentition: components["schemas"]["Dentition"];
+            ended: components["schemas"]["ToothRecordEnded"] | null;
+            events: components["schemas"]["DentitionEvent"][];
+            /** Format: uuid */
+            id: string;
+            milkTeeth: components["schemas"]["ToothNumber"][];
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName: string | null;
+            since: string;
+            version: number;
+            visitCancelled: boolean;
+            /** Format: uuid */
+            visitId: string;
+            visitState: components["schemas"]["VisitState"];
+        };
+        MouthPart: {
+            dentition: components["schemas"]["Dentition"];
+            dentitionBy: components["schemas"]["DentitionBy"];
+            dentitions: components["schemas"]["MouthDentition"][];
+            diagnoses: components["schemas"]["ToothDiagnosis"][];
+            milkTeeth: components["schemas"]["ToothNumber"][];
+            notes: components["schemas"]["ToothNote"][];
+            records: components["schemas"]["ToothRecord"][];
+            versions: components["schemas"]["ToothVersion"][];
+        };
+        MouthWriting: {
+            by: components["schemas"]["ToothWriter"];
+            day: string;
+            /** Format: uuid */
+            visitId: string;
         };
         MoveMyAppointmentRequest: {
             /** Format: date-time */
@@ -16128,6 +16276,15 @@ export interface components {
         };
         /** @enum {string} */
         RefundTo: "cash" | "credit";
+        RefusedToothCommand: {
+            code: components["schemas"]["ToothRefusalCode"];
+            /** Format: uuid */
+            commandId: string;
+            reason: components["schemas"]["ToothImpossible"] | null;
+            recordIds: string[];
+            teeth: (0 | components["schemas"]["ToothNumber"])[];
+            tooth: components["schemas"]["ToothNumber"] | null;
+        };
         RegisterDeviceRequest: {
             /** Format: uuid */
             deviceId?: string;
@@ -17951,6 +18108,241 @@ export interface components {
         };
         /** @enum {string} */
         TodayState: "waiting" | "printed" | "cancelled";
+        ToothCommand: {
+            /** @default [] */
+            after: string[];
+            baseVersions: components["schemas"]["ToothVersion"][];
+            /** Format: uuid */
+            commandId: string;
+            dentition?: components["schemas"]["Dentition"];
+            detail?: components["schemas"]["ToothDetail"] | null;
+            detailText?: string | null;
+            /** Format: date-time */
+            deviceTime: string;
+            diagnosisKind?: components["schemas"]["ToothDiagnosisKind"];
+            doneOn?: string | null;
+            /** @default [] */
+            ends: string[];
+            groupId?: string | null;
+            item?: components["schemas"]["ToothItem"];
+            kind: components["schemas"]["ToothCommandKind"];
+            milkTeeth?: components["schemas"]["ToothNumber"][];
+            parts?: components["schemas"]["ToothPart"][];
+            reason?: components["schemas"]["ExtractionReason"] | null;
+            reasonText?: string | null;
+            /** Format: uuid */
+            recordId?: string;
+            referred?: boolean;
+            status?: components["schemas"]["ToothStatus"];
+            surfaces?: components["schemas"]["ToothSurface"][];
+            text?: string;
+            tooth?: components["schemas"]["ToothNumber"];
+            wrongReason?: string;
+        };
+        /** @enum {string} */
+        ToothCommandKind: "add" | "change" | "remove" | "mark_done" | "mark_wrong" | "note" | "diagnosis" | "dentition" | "undo";
+        /** @enum {string} */
+        ToothDetail: "shallow" | "medium" | "deep" | "composite" | "amalgam" | "glass_ionomer" | "temporary" | "zirconia" | "porcelain_metal" | "emax" | "metal" | "porcelain" | "in_crown" | "in_root" | "in_both" | "grade_1" | "grade_2" | "grade_3" | "in_bone" | "in_gum" | "fibre" | "cast_metal" | "full" | "partial";
+        ToothDiagnosis: {
+            allowed: components["schemas"]["ToothRecordAction"][];
+            ended: components["schemas"]["ToothRecordEnded"] | null;
+            events: components["schemas"]["ToothDiagnosisEvent"][];
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothDiagnosisKind"];
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName: string | null;
+            since: string;
+            text: string;
+            tooth: components["schemas"]["ToothNumber"];
+            version: number;
+            visitCancelled: boolean;
+            /** Format: uuid */
+            visitId: string;
+            visitState: components["schemas"]["VisitState"];
+        };
+        ToothDiagnosisEvent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            command: components["schemas"]["ToothCommandKind"];
+            /** Format: uuid */
+            commandId: string;
+            day: string;
+            end: components["schemas"]["ToothEventEnd"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothEventKind"];
+            order: number;
+            undoes: string | null;
+            values: components["schemas"]["ToothDiagnosisValues"] | null;
+            version: number;
+            /** Format: uuid */
+            visitId: string;
+        };
+        /** @enum {string} */
+        ToothDiagnosisKind: "pulp" | "apical" | "caries" | "gum";
+        ToothDiagnosisValues: {
+            kind: components["schemas"]["ToothDiagnosisKind"];
+            text: string;
+        };
+        /** @enum {string} */
+        ToothEndKind: "replaced" | "done" | "wrong" | "undone";
+        ToothEventEnd: {
+            byRecordId: string | null;
+            how: components["schemas"]["ToothEndKind"];
+            reason: string | null;
+            surfaces: components["schemas"]["ToothSurface"][] | null;
+        };
+        /** @enum {string} */
+        ToothEventKind: "added" | "changed" | "marked_done" | "ended" | "undone";
+        /** @enum {string} */
+        ToothImpossible: "no_tooth" | "implant_here" | "extraction_planned" | "plan_replacement_first" | "tooth_still_there" | "milk_tooth" | "canal_already_treated" | "no_space" | "already_recorded" | "needs_surfaces" | "needs_detail" | "not_for_dentition" | "not_beside" | "not_plannable" | "wrong_place" | "wrong_status" | "wrong_detail" | "tooth_in_bridge" | "needs_two_teeth" | "not_adjacent" | "no_gap" | "no_abutment" | "gap_is_abutment" | "tooth_is_pontic" | "implant_not_placed" | "wrong_role" | "still_needed" | "unknown_record" | "id_taken" | "not_allowed" | "nothing_to_undo" | "changed_elsewhere" | "recorded_tooth_lost";
+        /** @enum {string} */
+        ToothItem: "caries" | "fracture" | "root_remnant" | "periapical_lesion" | "mobility" | "impacted" | "partly_erupted" | "watch" | "missing" | "extracted" | "filling" | "crown" | "steel_crown" | "veneer" | "root_canal" | "post_core" | "implant" | "bridge" | "denture" | "pulpotomy" | "sealant" | "fluoride_varnish" | "space_maintainer" | "scaling";
+        ToothNote: {
+            allowed: components["schemas"]["ToothRecordAction"][];
+            ended: components["schemas"]["ToothRecordEnded"] | null;
+            events: components["schemas"]["ToothNoteEvent"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName: string | null;
+            since: string;
+            text: string;
+            tooth: components["schemas"]["ToothNumber"];
+            version: number;
+            visitCancelled: boolean;
+            /** Format: uuid */
+            visitId: string;
+            visitState: components["schemas"]["VisitState"];
+        };
+        ToothNoteEvent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            command: components["schemas"]["ToothCommandKind"];
+            /** Format: uuid */
+            commandId: string;
+            day: string;
+            end: components["schemas"]["ToothEventEnd"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothEventKind"];
+            order: number;
+            undoes: string | null;
+            values: components["schemas"]["ToothNoteValues"] | null;
+            version: number;
+            /** Format: uuid */
+            visitId: string;
+        };
+        ToothNoteValues: {
+            text: string;
+        };
+        ToothNumber: number;
+        ToothPart: {
+            /** @default null */
+            area: components["schemas"]["MouthArea"] | null;
+            /** @default false */
+            beside: boolean;
+            /** Format: uuid */
+            recordId: string;
+            /** @default null */
+            role: components["schemas"]["BridgeRole"] | null;
+            /** @default null */
+            tooth: components["schemas"]["ToothNumber"] | null;
+        };
+        ToothRecord: {
+            allowed: components["schemas"]["ToothRecordAction"][];
+            area: components["schemas"]["MouthArea"] | null;
+            beside: boolean;
+            detail: components["schemas"]["ToothDetail"] | null;
+            detailText: string | null;
+            doneOn: string | null;
+            ended: components["schemas"]["ToothRecordEnded"] | null;
+            events: components["schemas"]["ToothRecordEvent"][];
+            groupId: string | null;
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["ToothItem"];
+            reason: components["schemas"]["ExtractionReason"] | null;
+            reasonText: string | null;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName: string | null;
+            referred: boolean;
+            role: components["schemas"]["BridgeRole"] | null;
+            since: string;
+            status: components["schemas"]["ToothStatus"];
+            surfaces: components["schemas"]["ToothSurface"][];
+            tooth: components["schemas"]["ToothNumber"] | null;
+            version: number;
+            visitCancelled: boolean;
+            /** Format: uuid */
+            visitId: string;
+            visitState: components["schemas"]["VisitState"];
+        };
+        /** @enum {string} */
+        ToothRecordAction: "change" | "remove" | "mark_done" | "mark_wrong";
+        ToothRecordEnded: {
+            byName: string | null;
+            byRecordId: string | null;
+            how: components["schemas"]["ToothEndKind"];
+            on: string;
+            reason: string | null;
+        };
+        ToothRecordEvent: {
+            /** Format: date-time */
+            at: string;
+            byName: string | null;
+            command: components["schemas"]["ToothCommandKind"];
+            /** Format: uuid */
+            commandId: string;
+            day: string;
+            end: components["schemas"]["ToothEventEnd"] | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ToothEventKind"];
+            order: number;
+            undoes: string | null;
+            values: components["schemas"]["ToothValues"] | null;
+            version: number;
+            /** Format: uuid */
+            visitId: string;
+        };
+        /** @enum {string} */
+        ToothRefusalCode: "stale_tooth" | "would_end" | "impossible" | "missing_reason" | "future_date" | "already_ended" | "earlier_refused" | "visit_signed" | "forbidden" | "command_id_taken";
+        /** @enum {string} */
+        ToothStatus: "finding" | "planned" | "done_here" | "existing" | "here_before" | "elsewhere";
+        /** @enum {string} */
+        ToothSurface: "M" | "O" | "D" | "B" | "L" | "V";
+        ToothValues: {
+            detail: components["schemas"]["ToothDetail"] | null;
+            detailText: string | null;
+            doneOn: string | null;
+            groupId: string | null;
+            item: components["schemas"]["ToothItem"];
+            reason: components["schemas"]["ExtractionReason"] | null;
+            reasonText: string | null;
+            referred: boolean;
+            role: components["schemas"]["BridgeRole"] | null;
+            status: components["schemas"]["ToothStatus"];
+            surfaces: components["schemas"]["ToothSurface"][];
+        };
+        ToothVersion: {
+            tooth: 0 | components["schemas"]["ToothNumber"];
+            version: number;
+        };
+        ToothWriteVisit: {
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+            writtenOn: number | null;
+        };
+        /** @enum {string} */
+        ToothWriter: "dentist" | "assistant";
         TotpChallenge: {
             code: string;
             method: components["schemas"]["TotpChallengeMethod"];
@@ -18922,6 +19314,15 @@ export interface components {
             /** Format: uuid */
             commandId: string;
             expectVersion: number;
+        };
+        WriteTeethRequest: {
+            commands: components["schemas"]["ToothCommand"][];
+        };
+        WriteTeethResult: {
+            applied: components["schemas"]["AppliedToothCommand"][];
+            mouth: components["schemas"]["MouthPart"];
+            refused: components["schemas"]["RefusedToothCommand"][];
+            visit: components["schemas"]["ToothWriteVisit"];
         };
         ZReport: {
             approval: components["schemas"]["ZReportApproval"] | null;
@@ -28683,6 +29084,66 @@ export interface operations {
             };
         };
     };
+    clinicalMouth: {
+        parameters: {
+            query?: {
+                visitId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mouth"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalChartTimeline: {
         parameters: {
             query?: {
@@ -31535,6 +31996,68 @@ export interface operations {
             };
         };
     };
+    clinicalTeethWrite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteTeethRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteTeethResult"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     clinicalVitalsRecord: {
         parameters: {
             query?: never;
@@ -33413,6 +33936,95 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    meDentalFavourites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalFavourites"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    meDentalFavouritesPut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DentalFavouritesInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalFavourites"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

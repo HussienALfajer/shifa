@@ -19,6 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@shifa/dental-chart": "workspace:*",
     "re2js": "2.10.0",
     "zod": "4.6.7"
   },
