@@ -31,7 +31,7 @@ export function BridgeMaker({
   return (
     <section className="card" aria-label="جسر جديد">
       <h2>{layer === 'planned' ? 'جسر مخطط له' : 'جسر موجود'}</h2>
-      <p className="quiet">الدعامة سن أو زرعة تحمل الجسر، والدمية سن صناعي مكان المفقود.</p>
+      <p className="quiet">الدعامة سن أو زرعة تحمل الجسر، والدمية سن صناعي مكان الغائب.</p>
       <ul>
         {units.map((u) => (
           <li key={u.n}>

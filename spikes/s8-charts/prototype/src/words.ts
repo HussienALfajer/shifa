@@ -65,7 +65,7 @@ export const ITEM_NAME: Readonly<Record<SurfaceItem | Whole, string>> = {
   rootCanal: 'معالجة لبّية',
   implant: 'زرعة',
   extracted: 'مقلوع',
-  missing: 'مفقود',
+  missing: 'غير موجود',
 };
 /** As the plan says it: a thing to do, not a state. */
 export const plannedName = (item: SurfaceItem | Whole) =>

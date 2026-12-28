@@ -1,6 +1,6 @@
 # Open decisions
 
-Status: Living document · Last updated: 2026-12-26 · Owner: product owner
+Status: Living document · Last updated: 2026-12-28 · Owner: product owner
 
 What waits for the owner or an outside expert, and nothing else. Closed rows are in `docs/decisions/`.
 
@@ -38,6 +38,7 @@ Also waiting: ADR-0045 (sign-in codes and super admins), ADR-0050 and ADR-0051 (
 | OD-193 | Who may enter a clinic-wide exchange rate | `POST /billing/rates` without a branch writes the rate every branch uses; any member holding `billing.rates.manage` in one branch (the accountant by default) may enter it, while a branch rate needs the key in that branch | Slice A-06-03 (security review) | Owner | Keep as built: the accountant enters the clinic rate; a branch with its own rate is unaffected | Open |
 | OD-199 | What a count after a send-back may do | The first count shows the cashier the expected balance and the difference; a send-back clears that count, and no movement happens meanwhile, so the second count can type the expected figure and close with no difference and no approver, and the first count's figures are gone (A-06-05 security review M1). The audit row keeps only the currencies that were over, no amounts | Slice A-06-05 (as built: a recount within the threshold closes) | Owner | A count after a send-back always goes to «بانتظار الموافقة», and every count is kept in an append-only history that the approver and the Z report show | Open |
 | OD-203 | Whether the payment preview's `drawerShort[]` may hint at the own drawer before the count | `drawerShort[]` is currency codes only, but repeated previews with growing tenders show when the drawer stops covering the change, so a cashier can bisect their own expected balance to within one cash unit; the spec hides the own expected balance before the count (gap 30) (A-06-06 security review N1) | Slice A-06-06 (as built: no limit, no audit of previews) | Owner | Keep the warning (criterion 17) and count previews per session that answered a short drawer, shown to the approver beside the difference; no throttling | Open |
+| OD-335 | How the mouth looks in the patient's app (B-01b criterion 14) | The clinic shows the solid mouth, the approved drawings of the app a simple flat one, chosen for cheap phones; the owner noticed the difference | Slice B-01-08 only | Owner | A still picture of the solid mouth whose teeth can be pressed, without turning, drawn and shown to the owner first; without an answer the approved flat drawing is built | Open, asked 2026-12-28 |
 
 ## Before launch or a later phase
 

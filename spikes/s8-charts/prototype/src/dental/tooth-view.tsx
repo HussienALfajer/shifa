@@ -269,3 +269,76 @@ export function CheekView({ art, tooth, units = [], view = 'all' }: Props) {
     </g>
   );
 }
+
+/** The chewing side with its five surfaces, each of which can be pressed. */
+export function TopView({
+  art,
+  tooth,
+  units = [],
+  view = 'all',
+  picked = [],
+  onSurface,
+}: Props & { picked?: readonly Surface[]; onSurface?: (s: Surface) => void }) {
+  const { existing, planned } = tooth;
+  const id = `top-${String(art.n)}`;
+  const size = art.half * 0.75;
+  if (isGone(tooth) && units.length === 0) {
+    return (
+      <g fill="none">
+        <Gone tooth={tooth} paths={[art.occlusal]} />
+        {has(existing, 'extracted') ? (
+          <Cross w={size} top={-size} bottom={size} planned={false} />
+        ) : null}
+        {has(planned, 'implant') && view !== 'existing' ? (
+          <circle r={size * 0.7} fill="url(#planned)" />
+        ) : null}
+      </g>
+    );
+  }
+  return (
+    <g fill="none">
+      <clipPath id={id}>
+        <path d={art.occlusal} />
+      </clipPath>
+      <path d={art.occlusal} fill="url(#enamel)" />
+      <g clipPath={`url(#${id})`}>
+        <SurfaceMarks tooth={tooth} paths={art.surfaces} view={view} soft={0.9} id={id} />
+        {picked.map((s) => (
+          <path key={s} d={art.surfaces[s]} fill="var(--brand)" fillOpacity=".45" />
+        ))}
+        {SURFACES.map((s) => (
+          // biome-ignore lint/a11y/noStaticElementInteractions: the same surfaces are buttons beside it
+          <path
+            key={s}
+            d={art.surfaces[s]}
+            fill="transparent"
+            stroke="var(--chart-line-soft)"
+            strokeWidth="1.6"
+            onClick={
+              onSurface
+                ? () => {
+                    onSurface(s);
+                  }
+                : undefined
+            }
+          />
+        ))}
+      </g>
+      {LAYERS.filter((l) => shown(view, l)).map((layer) =>
+        has(tooth[layer], 'crown') || units.some((u) => u.layer === layer) ? (
+          <CrownMark key={layer} d={art.occlusal} layer={layer} />
+        ) : null,
+      )}
+      {has(existing, 'rootCanal') && shown(view, 'existing') ? (
+        <circle r="9" fill="#fff" stroke={COLOUR.existing} strokeWidth="6" />
+      ) : null}
+      {has(planned, 'rootCanal') && shown(view, 'planned') ? (
+        <circle r="9" fill="#fff" stroke={COLOUR.planned} strokeWidth="6" className="chart-dash" />
+      ) : null}
+      <path d={art.occlusal} stroke="var(--chart-line)" strokeWidth="2.2" />
+      {has(planned, 'extracted') && shown(view, 'planned') ? (
+        <Cross w={size} top={-size} bottom={size} planned />
+      ) : null}
+    </g>
+  );
+}

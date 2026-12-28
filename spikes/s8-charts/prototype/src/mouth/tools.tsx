@@ -85,6 +85,9 @@ function BridgeSample({ layer }: { layer: Layer }) {
   );
 }
 
+export const ToolPicture = ({ tool, layer }: { tool: Tool; layer: Layer }) =>
+  tool === 'bridge' ? <BridgeSample layer={layer} /> : <Sample tool={tool} layer={layer} />;
+
 export function Layers({ layer, onLayer }: { layer: Layer; onLayer: (l: Layer) => void }) {
   return (
     <fieldset className="pair layers" aria-label="ماذا تسجّل" data-tour="layer">

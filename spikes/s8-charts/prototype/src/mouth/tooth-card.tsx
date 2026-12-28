@@ -47,6 +47,7 @@ export function ToothCard({
   n,
   surfaces,
   lens,
+  picture,
   onPick,
   onPickAll,
   onExplain,
@@ -55,10 +56,12 @@ export function ToothCard({
   n: number | undefined;
   surfaces: readonly Surface[];
   lens: Ref<HTMLCanvasElement>;
+  /** In place of the solid tooth, on a device that draws the mouth flat. */
+  picture?: ReactNode;
   onPick: (s: Surface) => void;
   onPickAll: (all: readonly Surface[]) => void;
-  /** Undefined when there is nothing to tell the patient about it. */
-  onExplain: (() => void) | undefined;
+  /** Undefined when there is nothing to tell the patient about it; null where nobody explains. */
+  onExplain: (() => void) | undefined | null;
 }) {
   if (n === undefined) {
     return (
@@ -77,12 +80,12 @@ export function ToothCard({
           <button type="button" className="pill tell" onClick={onExplain}>
             اشرح هذا السن
           </button>
-        ) : entries(t).length > 0 ? (
+        ) : entries(t).length > 0 && onExplain !== null ? (
           <small className="tell-none">لا مشكلة تُشرح هنا</small>
         ) : null}
       </CardHead>
       <div className="near">
-        <canvas ref={lens} className="lens" aria-hidden="true" />
+        {picture ?? <canvas ref={lens} className="lens" aria-hidden="true" />}
         {gone ? (
           <p className="quiet">لا سن هنا، فلا جهات تُختار.</p>
         ) : (

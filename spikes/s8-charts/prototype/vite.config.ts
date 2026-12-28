@@ -37,5 +37,10 @@ export default defineConfig({
   assetsInclude: ['**/*.bin'],
   plugins: [react(), tailwindcss(), oneFile()],
   server: { port: 5190 },
-  build: { assetsInlineLimit: 5_000_000, chunkSizeWarningLimit: 4000 },
+  build: {
+    assetsInlineLimit: 5_000_000,
+    chunkSizeWarningLimit: 4000,
+    // A component that loads its part later would leave a second file beside the page.
+    rolldownOptions: { output: { codeSplitting: false } },
+  },
 });

@@ -6,7 +6,7 @@ import type { Story } from '../mouth/stories.ts';
 import type { Exam, SiteKey } from '../perio/model.ts';
 import { clearBehind, openTooth, outline, type Undo } from './dress.ts';
 import { createHands, toothAt } from './hands.ts';
-import { createLabels } from './labels.ts';
+import { createLabels, type SignsOf } from './labels.ts';
 import { copyTo, createLens, type Face } from './lens.ts';
 import { createLights } from './lights.ts';
 import { createMood } from './looks.ts';
@@ -34,6 +34,7 @@ export interface Content {
   old: Exam;
   worse: ReadonlySet<string>;
   skipped: readonly number[];
+  signs?: SignsOf;
 }
 export interface View {
   mode: 'record' | 'explain';
@@ -83,6 +84,8 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // A tap changes colours, not shapes: the shadow is drawn again only when something moved.
+  renderer.shadowMap.autoUpdate = false;
   renderer.autoClear = false;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -130,6 +133,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     for (const undo of worn) undo();
     worn = [];
     probe = undefined;
+    if (explaining()) renderer.shadowMap.needsUpdate = true;
     if (!content) return;
     const { story } = view;
     for (const m of [now, later]) {
@@ -196,9 +200,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     if (!content) return;
     labels.write({
       ...content,
-      chosen: explaining()
-        ? []
-        : [...view.also, ...(view.chosen === undefined ? [] : [view.chosen])],
+      chosen: explaining() ? [] : [...view.also, ...[view.chosen ?? []].flat()],
       site: explaining() || !view.gums ? undefined : view.site,
       gums: view.gums,
       narrow: sheet.w < 900,
@@ -241,6 +243,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
       if (round >= 360) on.spun();
     }
     let moving = follow(pose, goal, passed, calm) || spinning;
+    if (moving) renderer.shadowMap.needsUpdate = true;
     mood.set(pose.mood);
     const { w, h, foot } = sheet;
     const down = (-foot / 2 / h) * pose.fit * pose.fold;
@@ -312,6 +315,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     worn = [];
     now?.end();
     now = createMouth(mood, content.rec, content.exam);
+    renderer.shadowMap.needsUpdate = true;
     rig.add(now.group);
     now.pockets(content.exam, content.rec);
     labels.build(now);

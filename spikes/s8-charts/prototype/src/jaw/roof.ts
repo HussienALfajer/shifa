@@ -5,7 +5,9 @@ import { LENGTH } from './gum.ts';
 import { clamp, mix, smooth } from './maths.ts';
 import type { Colours } from './types.ts';
 
-const WIDTH = 80;
+const WIDTH = 40;
+/** The roof is smooth: every third line across it is enough. */
+const EVERY = 3;
 const HALF = LENGTH / 2;
 
 function solid(pos: number[], col: number[], idx: number[], size: 3 | 4, mat: THREE.Material) {
@@ -63,7 +65,8 @@ export function buildRoof(
   mat: THREE.Material,
 ): THREE.Mesh {
   const [pos, col, idx]: [number[], number[], number[]] = [[], [], []];
-  for (let i = 0; i <= HALF; i++) {
+  for (let row = 0; row <= HALF / EVERY; row++) {
+    const i = row * EVERY;
     const [a, b] = [inner[i]!, inner[LENGTH - i]!];
     const forward = i / HALF;
     const rise = (upper ? 8.5 : -4.5) * smooth(2, 34, Math.abs(b.x - a.x));
@@ -81,7 +84,7 @@ export function buildRoof(
       if (folds > 0) c.lerp(C.gumPale, folds);
       col.push(c.r, c.g, c.b, upper ? 1 : smooth(0, 0.22, forward));
       if (i === HALF || j === WIDTH) continue;
-      const q = i * (WIDTH + 1) + j;
+      const q = row * (WIDTH + 1) + j;
       const r = q + WIDTH + 1;
       if (upper) idx.push(q, q + 1, r + 1, q, r + 1, r);
       else idx.push(q, r + 1, q + 1, q, r, r + 1);
@@ -91,7 +94,7 @@ export function buildRoof(
 }
 
 export function buildTongue(scale: number, C: Colours, mat: THREE.Material): THREE.Mesh {
-  const g = new THREE.SphereGeometry(1, 120, 80);
+  const g = new THREE.SphereGeometry(1, 64, 40);
   const q = g.getAttribute('position');
   const col: number[] = [];
   for (let i = 0; i < q.count; i++) {

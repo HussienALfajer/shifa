@@ -27,8 +27,10 @@ export interface Bridge {
 export type Dentition = 'permanent' | 'primary' | 'mixed';
 export interface Chart {
   dentition: Dentition;
-  /** In a mixed dentition: the permanent numbers whose milk tooth is still there. */
+  /** The permanent numbers whose milk tooth is still there, in an adult too. */
   milk: readonly number[];
+  /** In a mixed dentition: the second permanent molars are through. */
+  sevens?: boolean;
   teeth: Readonly<Record<number, ToothRecord>>;
   bridges: readonly Bridge[];
   nextBridge: number;
@@ -59,7 +61,8 @@ const permanentOf = (n: number) => n - 40;
 export function archTeeth(chart: Chart, upper: boolean): number[] {
   const right = upper ? 1 : 4;
   const left = upper ? 2 : 3;
-  const last = chart.dentition === 'permanent' ? 8 : chart.dentition === 'mixed' ? 6 : 5;
+  const last =
+    chart.dentition === 'permanent' ? 8 : chart.dentition === 'mixed' ? (chart.sevens ? 7 : 6) : 5;
   const seat = (q: number, p: number) => {
     const n = q * 10 + p;
     return chart.dentition === 'primary' || chart.milk.includes(n) ? milkOf(n) : n;
@@ -141,7 +144,7 @@ export function whyNot(
     case 'implant':
       if (isPrimary(n)) return 'لا زرعة مكان سن لبني';
       if (!existing && implant) return 'فيه زرعة';
-      if (!existing && !gone && !taken) return 'سجّل السن مفقودًا أو مقلوعًا، أو خطّط لقلعه أولًا';
+      if (!existing && !gone && !taken) return 'سجّل السن «غير موجود» أو «مقلوع»، أو خطّط لقلعه أولًا';
       if (!existing && has(t.planned, 'implant') && holdsPlanned(chart, n))
         return 'الزرعة دعامة لجسر، احذف الجسر أولًا';
       if (existing && implant && losesHold(chart, n)) return 'الزرعة دعامة لجسر، احذف الجسر أولًا';
@@ -153,7 +156,7 @@ export function whyNot(
       if (implant) return 'مكان السن زرعة';
       if (!existing && gone) return 'السن غير موجود في الفم';
       if (existing && item === 'missing' && has(t.existing, 'extracted')) return 'مسجّل مقلوعًا';
-      if (existing && item === 'extracted' && has(t.existing, 'missing')) return 'مسجّل مفقودًا';
+      if (existing && item === 'extracted' && has(t.existing, 'missing')) return 'مسجّل «غير موجود»';
       return heldBy(chart, n, layer, has(t[layer], item));
   }
 }
@@ -266,7 +269,7 @@ export function whyNoBridge(
   layer: Layer,
   units: readonly { n: number; role: UnitRole }[],
 ): string | undefined {
-  if (units.length < 3) return 'اختر ثلاثة أسنان متجاورة على الأقل';
+  if (units.length < 2) return 'اختر سنين متجاورين على الأقل';
   if (units.some((u) => isPrimary(u.n))) return 'لا جسر على أسنان لبنية';
   if (!units.some((u) => u.role === 'pontic')) return 'لا فراغ بين الأسنان المختارة ليعوّضه الجسر';
   if (!units.some((u) => u.role === 'abutment')) return 'الجسر يحتاج دعامة واحدة على الأقل';
@@ -280,7 +283,7 @@ export function whyNoBridge(
     if (role === 'pontic' && !absent)
       return layer === 'planned' && has(t.planned, 'implant')
         ? `مكان السن ${String(n)} زرعة مخطط لها، فهو دعامة`
-        : `السن ${String(n)} موجود. سجّله مفقودًا أو مقلوعًا قبل أن يكون دمية`;
+        : `السن ${String(n)} موجود. سجّله «غير موجود» أو «مقلوع» قبل أن يكون دمية`;
     if (bridgeOf(chart, n).some((b) => b.layer === layer)) return `السن ${String(n)} في جسر آخر`;
   }
   return undefined;
@@ -305,13 +308,22 @@ export const removeBridge = (chart: Chart, id: number): Chart => ({
   bridges: chart.bridges.filter((b) => b.id !== id),
 });
 
+/** The kind of teeth is changed by the dentist. Undefined where a tooth with a record would vanish. */
+export function withDentition(chart: Chart, dentition: Dentition): Chart | undefined {
+  const milk = chart.dentition === 'mixed' && dentition === 'permanent' ? chart.milk : undefined;
+  const next = { ...chart, dentition, milk: milk ?? emptyChart(dentition).milk };
+  const here = new Set(allTeeth(next).flatMap((n) => [n, sharesPlace(n)]));
+  const held = allTeeth(chart).filter((n) => entries(record(chart, n)).length > 0);
+  return held.every((n) => here.has(n)) ? next : undefined;
+}
+
 /** The milk tooth of a permanent one, or the other way round: they share a place. */
 export const sharesPlace = (n: number) => (isPrimary(n) ? permanentOf(n) : milkOf(n));
 /** In a mixed dentition: the milk tooth fell, or the permanent one is not through yet. What was
  * recorded on the one that goes stays its history. A tooth in a bridge does not change. */
 export function swapMilk(chart: Chart, n: number): Chart {
   const permanent = isPrimary(n) ? permanentOf(n) : n;
-  if (chart.dentition !== 'mixed' || permanent % 10 > 5) return chart;
+  if (chart.dentition === 'primary' || permanent % 10 > 5) return chart;
   if (bridgeOf(chart, n).length > 0) return chart;
   const there = chart.milk.includes(permanent);
   return {
