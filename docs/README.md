@@ -44,6 +44,7 @@ Map of the documentation. Each kind of information has exactly one home; link to
 | System shape and technology | [architecture/overview.md](architecture/overview.md) |
 | What must stay true whatever fails | [architecture/invariants.md](architecture/invariants.md) |
 | Design system | [architecture/design-system.md](architecture/design-system.md) |
+| The dental chart: events, one way to write, access | [architecture/dental-chart.md](architecture/dental-chart.md) |
 | Approved screen drawings, a copy | [design/screens](../design/screens/README.md) |
 | Logo files and usage rules | [brand/logo.md](brand/logo.md) |
 | What we protect, from whom, accepted risks | [security/threat-model.md](security/threat-model.md) |

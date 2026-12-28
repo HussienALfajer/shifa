@@ -70,6 +70,8 @@ export const PERMISSION_WORD: Record<string, CommonKey> = {
   'clinical.documents.print': 'permDocumentsPrint',
   // A-11b-03: what the patient sees of one's own papers and visits (OD-276)
   'clinical.release': 'permClinicalRelease',
+  // B-01-02: recording on the dental chart for the dentist (OD-331)
+  'dental.chart.assist': 'permDentalChartAssist',
   // A-12-02: the money reports (spec A-12 Permissions)
   'reports.finance': 'permReportsFinance',
   // A-12-03: report files, paying the doctors, a doctor's live figures

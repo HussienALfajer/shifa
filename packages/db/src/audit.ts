@@ -473,6 +473,12 @@ export const TENANT_EVENTS = [
   'public_page.profile_changed',
   'booking.online_rules_changed',
   'booking.bring_changed',
+  // B-01-02 (spec B-01a, Permissions): the dental chart read (the chart is the target; the visit it was
+  // opened in, role keys, branch and a support session's grant id), and written in a visit (the
+  // visit is the target; the chart, who for, the new version, and the ids of the commands and of
+  // the records they touched); never a tooth, an item or a word
+  'dental.chart_viewed',
+  'dental.chart_written',
   // A-12-03 (spec A-12 criteria 17–19, 28, 42): a doctor's month approved (the statement is the target;
   // the member's id and the month), a payment to them made or undone (the payment is the target;
   // the member's id, the month, its source and currency, and of a reversal the payment it undoes),
@@ -558,6 +564,7 @@ export const CHART_READ_EVENTS = [
   'clinical.chart_viewed',
   'clinical.attachment_opened',
   'clinical.document_opened',
+  'dental.chart_viewed',
 ] as const;
 
 export type AuditEventName =

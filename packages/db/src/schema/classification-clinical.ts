@@ -78,6 +78,10 @@ export const CLINICAL_TABLES = {
   patient_release: { kind: 'tenant', roleAccess: RELEASE_ACCESS },
   patient_release_version: { kind: 'tenant', access: 'append-only' },
   patient_app_setup: { kind: 'tenant' },
+  // B-01-02: every event of the dental chart (append-only; a trigger refuses a change to everyone),
+  // and each member's favourites bar.
+  tooth_event: { kind: 'tenant', access: 'append-only' },
+  dental_favourite: { kind: 'tenant' },
   doctor_phrase: {
     kind: 'global',
     reason:

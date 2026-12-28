@@ -93,6 +93,10 @@ const EXPECTED_COLUMN_GRANTS = [
   'shifa_app clinical_list_review.reviewed_on SELECT',
   'shifa_app clinical_list_review.reviewer_name SELECT',
   'shifa_app clinical_list_review.version SELECT',
+  // B-01-02: a member's favourites bar of the dental chart
+  'shifa_app dental_favourite.adult UPDATE',
+  'shifa_app dental_favourite.child UPDATE',
+  'shifa_app dental_favourite.updated_at UPDATE',
   // A-08-02: a favourite drug's usual dose
   'shifa_app doctor_drug_favourite.dose UPDATE',
   'shifa_app doctor_drug_favourite.updated_at UPDATE',

@@ -12,6 +12,7 @@ import { plannedFollowUpOf } from './follow-up-plans.ts';
 import { hasFollowUp } from './follow-ups.ts';
 import { prescriptionsOf } from './prescription-store.ts';
 import { hasReport } from './reports-store.ts';
+import { hasTeeth } from './teeth-store.ts';
 import { emptyVisits } from './unsigned.ts';
 import {
   isUnwritten,
@@ -31,7 +32,8 @@ export async function isWritten(tx: Tx, held: VisitRow): Promise<boolean> {
     (await hasVisitServices(tx, held)) ||
     (await hasFollowUp(tx, held.id)) ||
     (await plannedFollowUpOf(tx, held.id)) !== null ||
-    (await prescriptionsOf(tx, held.id)).length > 0
+    (await prescriptionsOf(tx, held.id)).length > 0 ||
+    (await hasTeeth(tx, held.id))
   );
 }
 

@@ -38,6 +38,7 @@
     "@shifa/clinical-templates": "workspace:*",
     "@shifa/contracts": "workspace:*",
     "@shifa/db": "workspace:*",
+    "@shifa/dental-chart": "workspace:*",
     "@shifa/money": "workspace:*",
     "@shifa/print-templates": "workspace:*",
     "@shifa/storage": "workspace:*",

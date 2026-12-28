@@ -67,6 +67,7 @@ export const CLINICAL_COMMAND_KINDS = [
   'release_attachment',
   'release_summary',
   'release_withdraw',
+  'teeth_write',
 ] as const;
 export type ClinicalCommandKind = (typeof CLINICAL_COMMAND_KINDS)[number];
 
@@ -271,6 +272,15 @@ export interface ClinicalCommandResult {
   readonly sections?: Readonly<Record<string, number>>;
   /** The sections refused as stale (linkIds). */
   readonly stale?: readonly string[];
+  /** A command on the dental chart (B-01-02): the teeth it wrote on, or why it was refused. */
+  readonly teeth?: readonly number[];
+  readonly refused?: {
+    readonly code: string;
+    readonly reason?: string;
+    readonly tooth?: number;
+    readonly teeth?: readonly number[];
+    readonly recordIds?: readonly string[];
+  };
 }
 
 export const clinicalCommand = pgTable(

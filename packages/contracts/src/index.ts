@@ -47,6 +47,8 @@ export * from './clinical-services.ts';
 export * from './clinical-settings.ts';
 export * from './clinical-shapes.ts';
 export * from './clinical-signing.ts';
+export * from './clinical-teeth.ts';
+export * from './clinical-teeth-shapes.ts';
 export * from './clinical-visits.ts';
 export * from './clinical-vital-shapes.ts';
 export * from './clinical-vitals.ts';

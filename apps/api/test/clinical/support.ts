@@ -152,14 +152,14 @@ export async function treating(patientId: string): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
-/** Waits until another session waits for a row lock (one a test holds). */
-export async function lockAwaited(): Promise<void> {
+/** Waits until another session, or `count` of them, wait for a lock (one a test holds). */
+export async function lockAwaited(count = 1): Promise<void> {
   const deadline = Date.now() + 10_000;
   for (;;) {
     const { rows } = await db().execute(
       sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
     );
-    if (rows.length > 0) return;
+    if (rows.length >= count) return;
     if (Date.now() > deadline) throw new Error('nothing waited for the lock');
     await new Promise((resolve) => setTimeout(resolve, 20));
   }

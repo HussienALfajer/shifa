@@ -1,0 +1,1276 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "60e6d14b-bb21-4285-b8c4-97f93aee3583",
+  "prevIds": [
+    "d1e5e1fc-3eb1-4076-b68e-f9811dd640ec"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_favourite"
+      ],
+      "writes": [
+        "s|tbl|public.dental_favourite",
+        "n|tbl|public.dental_favourite",
+        "e|tbl|public.dental_favourite",
+        "n|rel|public.dental_favourite",
+        "n|type|public.dental_favourite",
+        "n|rel|public.dental_favourite_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tooth_event"
+      ],
+      "writes": [
+        "s|tbl|public.tooth_event",
+        "n|tbl|public.tooth_event",
+        "e|tbl|public.tooth_event",
+        "n|rel|public.tooth_event",
+        "n|type|public.tooth_event",
+        "n|rel|public.tooth_event_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_event",
+        "audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "e|idx|public.audit_event_tenant_id_target_id_at_chart_viewed_idx",
+        "n|rel|public.audit_event_tenant_id_target_id_at_chart_viewed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_event",
+        "n|sch|public",
+        "n|col|public.audit_event.tenant_id",
+        "n|col|public.audit_event.target_id",
+        "n|col|public.audit_event.at"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "a1266dd5667f9eeb"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "dental_favourite",
+        "dental_favourite_tenant_id_member_id_key"
+      ],
+      "writes": [
+        "s|idx|public.dental_favourite_tenant_id_member_id_key",
+        "n|idx|public.dental_favourite_tenant_id_member_id_key",
+        "e|idx|public.dental_favourite_tenant_id_member_id_key",
+        "n|rel|public.dental_favourite_tenant_id_member_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.dental_favourite",
+        "n|sch|public",
+        "n|col|public.dental_favourite.tenant_id",
+        "n|col|public.dental_favourite.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tooth_event",
+        "tooth_event_tenant_id_record_id_version_key"
+      ],
+      "writes": [
+        "s|idx|public.tooth_event_tenant_id_record_id_version_key",
+        "n|idx|public.tooth_event_tenant_id_record_id_version_key",
+        "e|idx|public.tooth_event_tenant_id_record_id_version_key",
+        "n|rel|public.tooth_event_tenant_id_record_id_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tooth_event.record_id",
+        "n|col|public.tooth_event.version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tooth_event",
+        "tooth_event_tenant_id_visit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.tooth_event_tenant_id_visit_id_idx",
+        "n|idx|public.tooth_event_tenant_id_visit_id_idx",
+        "e|idx|public.tooth_event_tenant_id_visit_id_idx",
+        "n|rel|public.tooth_event_tenant_id_visit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tooth_event.visit_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_favourite"
+      ],
+      "writes": [
+        "s|fk|public.dental_favourite.dental_favourite_tenant_id_tenant_id_fkey",
+        "n|fk|public.dental_favourite.dental_favourite_tenant_id_tenant_id_fkey",
+        "e|fk|public.dental_favourite.dental_favourite_tenant_id_tenant_id_fkey",
+        "n|con|public.dental_favourite.dental_favourite_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.dental_favourite",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.dental_favourite.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "dental_favourite"
+      ],
+      "writes": [
+        "s|fk|public.dental_favourite.dental_favourite_member_fk",
+        "n|fk|public.dental_favourite.dental_favourite_member_fk",
+        "e|fk|public.dental_favourite.dental_favourite_member_fk",
+        "n|con|public.dental_favourite.dental_favourite_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.dental_favourite",
+        "n|sch|public",
+        "n|tbl|public.membership",
+        "n|sch|public",
+        "n|col|public.dental_favourite.tenant_id",
+        "n|col|public.dental_favourite.member_id",
+        "n|col|public.membership.tenant_id",
+        "n|col|public.membership.id",
+        "e|uniqueness|public.membership.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tooth_event"
+      ],
+      "writes": [
+        "s|fk|public.tooth_event.tooth_event_tenant_id_tenant_id_fkey",
+        "n|fk|public.tooth_event.tooth_event_tenant_id_tenant_id_fkey",
+        "e|fk|public.tooth_event.tooth_event_tenant_id_tenant_id_fkey",
+        "n|con|public.tooth_event.tooth_event_tenant_id_tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|tbl|public.tenant",
+        "n|sch|public",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tenant.id",
+        "e|uniqueness|public.tenant.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tooth_event"
+      ],
+      "writes": [
+        "s|fk|public.tooth_event.tooth_event_visit_fk",
+        "n|fk|public.tooth_event.tooth_event_visit_fk",
+        "e|fk|public.tooth_event.tooth_event_visit_fk",
+        "n|con|public.tooth_event.tooth_event_visit_fk"
+      ],
+      "reads": [
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|tbl|public.visit",
+        "n|sch|public",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tooth_event.visit_id",
+        "n|col|public.visit.tenant_id",
+        "n|col|public.visit.id",
+        "e|uniqueness|public.visit.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tooth_event"
+      ],
+      "writes": [
+        "s|fk|public.tooth_event.tooth_event_undoes_fk",
+        "n|fk|public.tooth_event.tooth_event_undoes_fk",
+        "e|fk|public.tooth_event.tooth_event_undoes_fk",
+        "n|con|public.tooth_event.tooth_event_undoes_fk"
+      ],
+      "reads": [
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|tbl|public.tooth_event",
+        "n|sch|public",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tooth_event.undoes",
+        "n|col|public.tooth_event.tenant_id",
+        "n|col|public.tooth_event.id",
+        "e|uniqueness|public.tooth_event.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "clinical_command"
+      ],
+      "writes": [
+        "s|ck|public.clinical_command.clinical_command_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.clinical_command",
+        "n|sch|public",
+        "n|col|public.clinical_command.kind",
+        "e|col|public.clinical_command.kind"
+      ],
+      "sqlHash": "c4a67b1bedd638e5"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dental_favourite",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tooth_event",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "adult",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "child",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "visit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "command_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "command",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "subject",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "record_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "beside",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "area",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "item",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "surfaces",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "detail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "detail_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "reason_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "referred",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "done_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "diagnosis_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "dentition",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "milk_teeth",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "ended_how",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "ended_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "ended_surfaces",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "ended_by_record_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "undoes",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "written_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "written_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "dental_favourite_tenant_id_member_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_tenant_id_record_id_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_tenant_id_visit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "visit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "dental_favourite_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "dental_favourite_member_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "membership",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_tenant_id_tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_visit_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "visit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "visit",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_undoes_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "undoes"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tooth_event",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "dental_favourite_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_pkey",
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dental_favourite",
+        "name": "dental_favourite_check",
+        "value": "cardinality(\"adult\") <= 9 and cardinality(\"child\") <= 9 and array_to_string(\"adult\" || \"child\", ' ', '?') ~ '^[a-z0-9_ ]*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_words_check",
+        "value": "\"command\" in ('add', 'change', 'remove', 'mark_done', 'mark_wrong', 'note', 'diagnosis', 'dentition', 'undo') and \"subject\" in ('tooth', 'note', 'diagnosis', 'dentition') and \"kind\" in ('added', 'changed', 'marked_done', 'ended', 'undone') and \"position\" >= 0 and \"version\" >= 1 and (\"version\" = 1) = (\"kind\" = 'added')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_place_check",
+        "value": "(\"tooth\" is null or (\"tooth\" / 10 between 1 and 8 and \"tooth\" % 10 between 1 and case when \"tooth\" > 50 then 5 else 8 end)) and (\"area\" is null or \"area\" in ('mouth', 'upper', 'lower', 'q1', 'q2', 'q3', 'q4')) and case \"subject\" when 'tooth' then (\"tooth\" is null) <> (\"area\" is null) when 'dentition' then \"tooth\" is null and \"area\" is null else \"tooth\" is not null and \"area\" is null end and (not \"beside\" or (\"subject\" = 'tooth' and \"tooth\" is not null))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_values_check",
+        "value": "(\"item\" is not null) = (\"subject\" = 'tooth' and \"kind\" in ('added', 'changed', 'marked_done')) and (\"item\" is null) = (\"status\" is null) and (\"item\" is null) = (\"surfaces\" is null) and (\"item\" is null) = (\"referred\" is null) and (\"item\" is not null or (\"detail\" is null and \"detail_text\" is null and \"reason\" is null and \"reason_text\" is null and \"group_id\" is null and \"role\" is null and \"done_on\" is null)) and (\"group_id\" is null) = (\"role\" is null) and (\"text\" is not null) = (\"subject\" in ('note', 'diagnosis') and \"kind\" in ('added', 'changed')) and (\"diagnosis_kind\" is not null) = (\"subject\" = 'diagnosis' and \"kind\" in ('added', 'changed')) and (\"dentition\" is not null) = (\"subject\" = 'dentition' and \"kind\" = 'added') and (\"dentition\" is null) = (\"milk_teeth\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_shape_check",
+        "value": "(\"item\" is null or \"item\" ~ '^[a-z][a-z0-9_]{0,39}$') and (\"status\" is null or \"status\" in ('finding', 'planned', 'done_here', 'existing', 'here_before', 'elsewhere')) and (\"surfaces\" is null or \"surfaces\" <@ array['M', 'O', 'D', 'B', 'L', 'V']::text[]) and (\"detail\" is null or \"detail\" ~ '^[a-z][a-z0-9_]{0,39}$') and (\"detail_text\" is null or char_length(\"detail_text\") between 1 and 80) and (\"reason\" is null or \"reason\" ~ '^[a-z][a-z0-9_]{0,39}$') and (\"reason_text\" is null or char_length(\"reason_text\") between 1 and 80) and (\"role\" is null or \"role\" in ('abutment', 'pontic', 'cantilever')) and (\"text\" is null or char_length(\"text\") between 1 and 300) and (\"diagnosis_kind\" is null or \"diagnosis_kind\" in ('pulp', 'apical', 'caries', 'gum')) and (\"dentition\" is null or \"dentition\" in ('primary', 'mixed', 'permanent')) and (\"milk_teeth\" is null or cardinality(\"milk_teeth\") <= 20)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tooth_event",
+        "name": "tooth_event_end_check",
+        "value": "(\"ended_how\" is not null) = (\"kind\" = 'ended') and (\"ended_how\" is null or \"ended_how\" in ('replaced', 'done', 'wrong')) and (\"ended_how\" is not null or (\"ended_reason\" is null and \"ended_surfaces\" is null and \"ended_by_record_id\" is null)) and (\"ended_reason\" is null or char_length(\"ended_reason\") between 1 and 200) and (\"ended_surfaces\" is null or \"ended_surfaces\" <@ array['M', 'O', 'D', 'B', 'L', 'V']::text[]) and (\"undoes\" is not null) = (\"kind\" = 'undone')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"audit_event_tenant_id_target_id_at_chart_viewed_idx\"]",
+      "set": {
+        "where": "\"event\" in ('patient.chart_viewed', 'clinical.visit_viewed', 'clinical.chart_viewed', 'clinical.attachment_opened', 'clinical.document_opened', 'dental.chart_viewed')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"clinical_command\",\"clinical_command_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('visit_open', 'note_save', 'vitals_record', 'vitals_correct', 'diagnosis_add', 'service_add', 'phrase_used', 'addendum_add', 'attachment_add', 'clinic_drug_add', 'prescription_add', 'prescription_save', 'prescription_issue', 'document_cancel', 'document_recover', 'rx_template_add', 'report_add', 'report_issue', 'bundle_add', 'bundle_copy', 'bundle_apply', 'follow_up_plan', 'release_document', 'release_attachment', 'release_summary', 'release_withdraw', 'teeth_write')"
+      }
+    }
+  ]
+}

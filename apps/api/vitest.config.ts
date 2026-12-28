@@ -126,6 +126,8 @@ const telemetry = [
   'test/telemetry/calendar-leak.test.ts',
   'test/telemetry/field-values-leak.test.ts',
   'test/telemetry/release-leak.test.ts',
+  // B-01-02: the dental chart's items, words and reasons.
+  'test/telemetry/teeth-leak.test.ts',
 ];
 
 // The identity tests sign in up to 30 times per case, and every attempt verifies a scrypt hash on

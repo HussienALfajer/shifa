@@ -1,0 +1,23 @@
+{
+  "name": "@shifa/dental-chart",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The rules of the dental chart (spec B-01a criteria 5–7, 11–16): teeth, items, what a record ends, what is refused and why, and the mouth its events make, now or on a day. Pure, shared by the API and the clinic web.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@shifa/eslint-config": "workspace:*",
+    "@shifa/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

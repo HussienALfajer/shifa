@@ -107,6 +107,15 @@ export const documentOpenedRow = (
     ...(part ? { part } : {}),
   });
 
+/** The row of one reading of the dental chart, whole or in part, in a visit or not (B-01-02). */
+export const mouthViewRow = (
+  who: ClinicalWho,
+  chartId: string,
+  visitId: string | null,
+  requestId: string,
+): ReadAudit =>
+  readRow(who, chartId, requestId, 'dental.chart_viewed', visitId === null ? {} : { visitId });
+
 function readRow(
   who: ClinicalWho,
   chartId: string,

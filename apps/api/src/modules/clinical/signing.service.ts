@@ -1,6 +1,6 @@
 // Signing, addenda and deleting empty drafts (spec A-07 criteria 13, 19, 20, 38, 42; OD-228, OD-234;
 // slice A-07-07; the screen contract's «الزيارة», «الملحق» and «بانتظار التوقيع» rows). Only the
-// visit's doctor signs it, at the version they read, with a chief complaint or a diagnosis; one
+// visit's doctor signs it, at the version they read, with a chief complaint, a diagnosis or a tooth record; one
 // transaction extracts its content, adds to the problem list and locks it, and the database refuses
 // any later change (visit_guard). Any doctor who may view the chart writes an addendum, which
 // tells the visit's doctor. An empty draft is deleted by its doctor: the row stays, marked, and no
@@ -32,6 +32,7 @@ import { DIAGNOSIS_LISTS, type DiagnosisLists } from './diagnosis-list.ts';
 import { prescriptionsOf } from './prescription-store.ts';
 import { draftHeads } from './prescription-view.ts';
 import { addProblems, extract, servicesVersion } from './signing-store.ts';
+import { hasTeeth } from './teeth-store.ts';
 import { isEmptyVisit } from './unsigned.ts';
 import {
   assertOwn,
@@ -101,7 +102,10 @@ export class SigningService {
       }
       const complaint = (await sectionsOf(tx, id)).get(CHIEF_COMPLAINT)?.text ?? '';
       const diagnoses = await diagnosesOf(tx, id);
-      if (complaint.trim() === '' && diagnoses.length === 0) throw invalid('body', 'empty_visit');
+      // What a dentist recorded on teeth says why the patient came as well as a diagnosis does.
+      if (complaint.trim() === '' && diagnoses.length === 0 && !(await hasTeeth(tx, id))) {
+        throw invalid('body', 'empty_visit');
+      }
       const branch = await appointmentBranch(tx, row.branchId);
       if (!branch) throw new Error('a visit without its branch');
       const actor = this.#actor(who, requestId);

@@ -98,6 +98,8 @@ export const TABLE_WORDS: Readonly<Record<string, string>> = {
   visit_condition: 'الحالات الموقّعة: تشخيصات الزيارة كما وُقّعت',
   visit_addendum: 'الإضافات بعد التوقيع: ما أُضيف إلى زيارة موقّعة',
   visit_addendum_notice: 'إشعارات الإضافات: من يجب أن يرى إضافة ومتى رآها',
+  tooth_event: 'مخطط الأسنان: كل ما كُتب عن كل سن بترتيب كتابته، سطر لكل تغيير',
+  dental_favourite: 'مفضلة مخطط الأسنان: ما يظهر أولاً لكل طبيب أسنان',
   attachment: 'المرفقات: ملفات كل مريض ونوعها وتاريخها',
   prescription: 'الوصفات: وصفة كل زيارة',
   prescription_line: 'أدوية الوصفات: كل دواء وجرعته ومدته',
