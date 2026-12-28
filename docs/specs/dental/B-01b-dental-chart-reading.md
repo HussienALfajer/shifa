@@ -1,6 +1,6 @@
 # Spec B-01b: dental chart in the visit — history, print, explanation and the patient's app
 
-Status: Draft; the owner's questions are answered (2026-12-28), his approval of the spec is awaited · Date: 2026-12-28 · Risk tier: T0 (clinical content leaves the clinic for the patient's app; the rest T1) · Owner: product owner
+Status: Approved (owner, 2026-12-28) · Date: 2026-12-28 · Risk tier: T0 (clinical content leaves the clinic for the patient's app; the rest T1) · Owner: product owner
 Second half of part B-01 of the [phase map](B-00-phase-map.md); built after [B-01a](B-01a-dental-chart-recording.md), whose records, permissions and privacy rules it uses. Builds on [A-07](../clinical/A-07-visit-and-clinical-record.md) (attachments, note) and [A-08](../clinical/A-08-prescriptions-reports-printing.md) (issued documents), and [A-11b](../patient-app/A-11b-patient-app.md) (what a clinic releases to the app). Decision: OD-334.
 
 ## Goal

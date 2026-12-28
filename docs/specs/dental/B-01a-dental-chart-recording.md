@@ -1,6 +1,6 @@
 # Spec B-01a: dental chart in the visit — recording
 
-Status: Draft; the owner's questions are answered (2026-12-28), his approval of the spec is awaited · Date: 2026-12-28 · Risk tier: T0 (clinical records, RLS, permission keys, patient data waiting on a device) · Owner: product owner
+Status: Approved (owner, 2026-12-28) · Date: 2026-12-28 · Risk tier: T0 (clinical records, RLS, permission keys, patient data waiting on a device) · Owner: product owner
 Part B-01 of the [phase map](B-00-phase-map.md), cut in two by Claude: this spec records; [B-01b](B-01b-dental-chart-reading.md) reads back, prints, explains and sends it to the patient's app. Builds on [A-07](../clinical/A-07-visit-and-clinical-record.md) and [A-02](../platform/A-02-settings-entitlements-console.md). Sources: [dental domain](../../domain/dental.md), [automated trial](../../spikes/s8-automated-trial.md), [slice S8b](../../slices/0.3-s8b-charts-session-mode.md). Decisions: ADR-0009, ADR-0031, ADR-0047, ADR-0057, OD-17, OD-330.
 
 ## Goal
