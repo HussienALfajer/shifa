@@ -1,6 +1,6 @@
 # Phase B map: the dental module in nine parts
 
-Status: Draft, waits for the owner's approval · Date: 2026-12-28 · Owner: product owner
+Status: Approved (owner, 2026-12-28); building waits for the owner's word · Date: 2026-12-28 · Owner: product owner
 Sources: [dental domain](../../domain/dental.md), [scope](../../product/scope-release-1.md) §3, [billing domain](../../domain/billing-multicurrency.md), specs [A-06](../billing/A-06-billing-three-currencies.md), [A-07](../clinical/A-07-visit-and-clinical-record.md) and [A-08](../clinical/A-08-prescriptions-reports-printing.md), [automated trial of the chart](../../spikes/s8-automated-trial.md), [slice S8b](../../slices/0.3-s8b-charts-session-mode.md), RN-07
 
 What each part of phase B holds and leaves out, their order, what depends on what, and the data they share. It is not a spec: every part still gets its own (`/spec`), then drawings the owner approves, then its slices.
