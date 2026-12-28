@@ -49,7 +49,7 @@ None.
 Built. Its pull request waits for the owner's click. B-01-03 and B-01-04 start when he says so.
 
 ## Evidence
-- `verify`: VERIFYLINE
+- `verify` on the final code: all steps but one test of 4,028 in the API, a missing row of the chart's read in the support matrix. Added (not a locked test) and run again; then the packages the gate had not reached (the web apps, the journeys' package, the patient app), alone.
 - Reviewed at `78f7741a` (package; database and API; security), fixes at `6aa30743`. Fixed, each with a test: corrections that ended later records, surfaces lost by an undo, a bridge taken apart by one unit, a draft finished on the next day, two notes on one tooth, an older day drawn with later words, a wrong mark that an undo hid, a command refused while the one it follows was being written, refusals that left no trace of the read, one rule for whose chart is read and written, a leak test that did not see queries, and presses that could hold up every clinic (hence the limits). The second look's last findings are fixed and tested, without a third look.
 - 3,000 mouths pressed at random, 40 presses each: no conflict, and all taken back leaves the mouth as it was.
 - Left: [backlog](../backlog/from-B-01-02.md).
