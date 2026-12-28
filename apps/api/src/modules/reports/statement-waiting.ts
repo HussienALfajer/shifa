@@ -62,14 +62,15 @@ export async function waitingStatements(
 const MONTHS_AT_ONCE = 6;
 
 /**
- * The statements of `wanted`, by month, the oldest first. Months that follow each other are read
- * together, only so many at once: a year of a large clinic's lines is too much to hold in memory.
+ * The statements of `wanted`, a month at a time, the oldest first. Months that follow each other are
+ * read together, only so many at once, and a month is let go once its reader has what it needs: years
+ * of a large clinic's lines are too much to hold in memory.
  */
-export async function buildMonths(
+export async function* buildMonths(
   tx: Tx,
   l: Ledger,
   wanted: readonly WaitingMonth[],
-): Promise<BuiltStatement[][]> {
+): AsyncGenerator<BuiltStatement[]> {
   const membersOf = new Map(
     [...Map.groupBy(wanted, (w) => w.month)]
       .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -86,7 +87,6 @@ export async function buildMonths(
     }
   }
   const behind = await settlements(tx, l, [...new Set(wanted.map((w) => w.memberId))]);
-  const out: BuiltStatement[][] = [];
   for (const run of runs) {
     const live = new Map(run.map((m) => [m, new Set(liveIn(l, m, membersOf.get(m) ?? []))]));
     const [first = '', last = first] = [run[0], run.at(-1)];
@@ -98,14 +98,11 @@ export async function buildMonths(
     const priced = await pricedOf(tx, rows);
     const byMonth = Map.groupBy(rows, (r) => monthOf(r.day));
     for (const month of run) {
-      out.push(
-        monthFrom(l, month, membersOf.get(month) ?? [], {
-          rows: byMonth.get(month) ?? [],
-          priced,
-          behind,
-        }),
-      );
+      yield monthFrom(l, month, membersOf.get(month) ?? [], {
+        rows: byMonth.get(month) ?? [],
+        priced,
+        behind,
+      });
     }
   }
-  return out;
 }

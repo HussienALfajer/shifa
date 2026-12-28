@@ -227,7 +227,7 @@ export class StatementsService {
       const r = await readerOf(tx, who);
       const all = await waitingStatements(tx, l.scope.today, l.active);
       const items: StatementHead[] = [];
-      for (const month of await buildMonths(tx, l, all)) {
+      for await (const month of buildMonths(tx, l, all)) {
         const heads = await headsOf(tx, l, r, month);
         items.push(...heads.sort((a, b) => byName.compare(a.name, b.name)));
       }
