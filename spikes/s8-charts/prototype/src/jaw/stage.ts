@@ -30,6 +30,8 @@ export interface Content {
   rec: MouthMarks;
   after: MouthMarks;
   exam: Exam;
+  /** The exam it is compared with. */
+  old: Exam;
   worse: ReadonlySet<string>;
   skipped: readonly number[];
 }
@@ -99,8 +101,9 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
 
   let content: Content | undefined;
   let now: Mouth | undefined;
-  /** The treated mouth, built when it is first asked for. */
+  /** The treated mouth, or the gum of the last exam: built when it is first asked for. */
   let later: Mouth | undefined;
+  let laterIsPast = false;
   let view = first;
   let sheet: Sheet = { w: 1, h: 1, foot: first.foot };
   let worn: Undo[] = [];
@@ -114,7 +117,9 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   let rest: ReturnType<typeof setTimeout> | undefined;
 
   const explaining = () => view.mode === 'explain';
-  const compared = () => explaining() && view.time !== 'now' && view.story?.after !== undefined;
+  const past = () => view.story?.was !== undefined;
+  const compared = () =>
+    explaining() && view.time !== 'now' && (view.story?.after !== undefined || past());
   const sideBySide = () => compared() && view.time === 'both';
   const narrow = () => sheet.w <= 640;
   const draw = () => {
@@ -136,7 +141,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
         c.pick(!explaining() && !view.gums && n === view.chosen ? view.picked : []);
       }
       m.gum.perio.value = view.gums || story?.gum ? 1 : 0;
-      if (m === later) m.paint(content.after, 'after');
+      if (m === later && !laterIsPast) m.paint(content.after, 'after');
       else m.paint(content.rec, explaining() ? 'patient' : 'dentist');
       m.hush(view.gums && !explaining());
       m.gum.limit.value = explaining() && story?.gum ? 1 : 0;
@@ -148,9 +153,10 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
         ? coat && outline(seat, coat.m)
         : view.open && openTooth(m, seat, m === later && story?.inside === true, m === later);
       if (undo) worn.push(undo);
-      if (explaining() && story?.gum && m === now) {
-        const p = createProbe(seat, story.gum);
-        probe = p;
+      if (explaining() && story?.gum) {
+        const depth = m === later ? (story.was ?? 0) : story.gum.depth;
+        const p = createProbe(seat, { ...story.gum, depth });
+        if (m === now) probe = p;
         seat.jaw.group.add(p.group);
         worn.push(() => p.group.removeFromParent());
       }
@@ -179,6 +185,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
         ? []
         : [...view.also, ...(view.chosen === undefined ? [] : [view.chosen])],
       site: explaining() || !view.gums ? undefined : view.site,
+      gums: view.gums,
       narrow: sheet.w < 900,
     });
   };
@@ -236,8 +243,14 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     renderer.clear();
     renderer.setScissorTest(true);
     const split = later && compared() ? (sideBySide() ? Math.round(w / 2) : w) : 0;
-    if (later) show(later, 0, split);
-    show(now, split, w);
+    // Read from the right: what was before, then what is now.
+    if (later && laterIsPast && split) {
+      show(later, split, w);
+      show(now, 0, split);
+    } else {
+      if (later) show(later, 0, split);
+      show(now, split, w);
+    }
     stand(now, rig, pose, sheet, view.gums, explaining() ? view.story : undefined);
     now.group.visible = true;
     rig.updateMatrixWorld(true);
@@ -255,7 +268,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
         clear: view.clear,
         near,
       },
-      probe && view.story
+      probe && view.story && !sideBySide()
         ? {
             tags: probe.tags,
             from: now.seats.get(view.story.n)?.jaw.group.matrixWorld ?? new THREE.Matrix4(),
@@ -267,9 +280,15 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
   }
 
   const ready = () => {
+    if (later && laterIsPast !== past()) {
+      later.end();
+      later = undefined;
+    }
     if (!compared() || later || !content) return;
-    later = createMouth(mood, content.after, content.exam);
-    later.pockets(content.exam, content.after);
+    laterIsPast = past();
+    const [rec, exam] = laterIsPast ? [content.rec, content.old] : [content.after, content.exam];
+    later = createMouth(mood, rec, exam);
+    later.pockets(exam, rec);
     rig.add(later.group);
   };
   const build = () => {

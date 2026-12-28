@@ -1,7 +1,8 @@
 // The dark room: what is said to the patient, and the way from one thing to the next.
 import type { Turn } from '../jaw/pose.ts';
 import type { View } from '../jaw/stage.ts';
-import type { Story } from './stories.ts';
+import { type GumNews, GumToday } from './gum-today.tsx';
+import { type Story, sinceThen } from './stories.ts';
 
 type Time = View['time'];
 /** How the mouth is looked at while it is explained. */
@@ -32,6 +33,16 @@ export const FIRST_LOOK: Look = {
   zoom: 1,
   spin: false,
 };
+/** The side of the mouth where a tooth stands. */
+export const towards = (n: number): Turn => ({
+  yaw: [1, 4].includes(Math.floor(n / 10)) ? 62 : -62,
+  pitch: 5,
+  jaw: 0,
+});
+const PAST: readonly { value: Time; name: string }[] = [
+  { value: 'now', name: 'الآن' },
+  { value: 'both', name: 'قارن بالفحص السابق' },
+];
 const TIMES: readonly { value: Time; name: string }[] = [
   { value: 'now', name: 'الآن' },
   { value: 'both', name: 'قارن' },
@@ -41,28 +52,34 @@ function Told({
   story,
   time,
   open,
+  date,
   onTime,
   onOpen,
 }: {
   story: Story;
   time: Time;
+  /** Of the last gum exam. */
+  date: string | undefined;
   open: boolean;
   onTime: (t: Time) => void;
   onOpen: () => void;
 }) {
+  const times = story.after ? TIMES : story.was === undefined ? undefined : PAST;
+  const { gum, was } = story;
+  const then = time === 'both' && gum && was !== undefined && date;
   return (
     <div className="told">
       <div aria-live="polite">
         <h2>
           {story.title} <small>{story.name}</small>
         </h2>
-        {time === 'after' ? null : <p>{story.now}</p>}
-        {time === 'now' ? null : <p>{story.after}</p>}
+        {time === 'after' ? null : <p>{then ? sinceThen(was, gum.depth, then) : story.now}</p>}
+        {time === 'now' || !story.after ? null : <p>{story.after}</p>}
       </div>
       <div className="told-tools">
-        {story.after ? (
+        {times ? (
           <fieldset className="pair" aria-label="قبل وبعد">
-            {TIMES.map((t) => (
+            {times.map((t) => (
               <button
                 key={t.value}
                 type="button"
@@ -260,7 +277,7 @@ export function Dock({
   list,
   story,
   look,
-  hasExam,
+  news,
   onStory,
   onLook,
 }: {
@@ -268,7 +285,8 @@ export function Dock({
   list: readonly Story[];
   story: Story | undefined;
   look: Look;
-  hasExam: boolean;
+  /** What the gum exam says; undefined without one. */
+  news: GumNews | undefined;
   onStory: (s: Story | undefined) => void;
   onLook: (change: Partial<Look>) => void;
 }) {
@@ -279,6 +297,7 @@ export function Dock({
           story={story}
           time={look.time}
           open={look.open}
+          date={news?.since?.date}
           onTime={(time) => {
             onLook(story.inside && time !== 'now' ? { time, open: true } : { time });
           }}
@@ -287,20 +306,23 @@ export function Dock({
           }}
         />
       ) : (
-        <Views
-          turn={look.byHand ? undefined : look.turn}
-          clear={look.clear}
-          gums={hasExam ? look.pockets : undefined}
-          onTurn={(turn) => {
-            onLook({ turn, byHand: false, spin: false });
-          }}
-          onClear={() => {
-            onLook({ clear: !look.clear });
-          }}
-          onGums={() => {
-            onLook({ pockets: !look.pockets });
-          }}
-        />
+        <>
+          {news && look.pockets ? <GumToday news={news} /> : null}
+          <Views
+            turn={look.byHand ? undefined : look.turn}
+            clear={look.clear}
+            gums={news ? look.pockets : undefined}
+            onTurn={(turn) => {
+              onLook({ turn, byHand: false, spin: false });
+            }}
+            onClear={() => {
+              onLook({ clear: !look.clear });
+            }}
+            onGums={() => {
+              onLook({ pockets: !look.pockets });
+            }}
+          />
+        </>
       )}
       <Play list={list} story={story} onStory={onStory} />
     </div>
