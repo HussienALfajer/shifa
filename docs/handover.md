@@ -27,7 +27,7 @@ One account works at a time: two would edit the same files, and take the same de
 - The owner asked for an easier dental chart and chose to change the prototype before the sessions (2026-12-28). He accepted the changed teeth part and asked for the same on the gum part, which is changed too and waits for him ([slice S8b](slices/0.3-s8b-charts-session-mode.md)); the sessions with the dentists wait until he says it is good. A session file saved before that day is the old version.
 - On 2026-12-28 the owner said that work goes on with the teeth, that the skeleton chart is postponed, and its sessions with the orthopedic surgeons (S1, S2) with it, and that he has no dentists available at the moment. So no S8 session is running and S8c has no result yet; who tries the dental chart is still open.
 - The same day he asked for a trial of the dental and gum charts by AI agents playing dentists. It is done ([result](spikes/s8-automated-trial.md)): 60 of 60 tasks right, and 14 faults, two of which change a record without the doctor asking. It does not count as a session with a dentist. He then chose to have all 14 fixed, which is done in the prototype; the confusing points and the missing records it lists are untouched and wait for the specs of phase B or his word.
-- **Phase B has started** (owner, 2026-12-28, OD-330), by its [map](specs/dental/B-00-phase-map.md) and without waiting for the S8 sessions, because no dentist is available. Condition: at least one real dentist tries the chart before any clinic uses it. Now: the spec of B-01, the dental chart in the visit; then its drawings, which the owner approves before any code. Phase C: its chart is postponed, and its specs wait for his word.
+- **Phase B has started** (owner, 2026-12-28, OD-330), by its [map](specs/dental/B-00-phase-map.md) and without waiting for the S8 sessions, because no dentist is available. Condition: at least one real dentist tries the chart before any clinic uses it. Now: the spec of B-01, the dental chart in the visit, drafted in two halves ([recording](specs/dental/B-01a-dental-chart-recording.md), [reading](specs/dental/B-01b-dental-chart-reading.md)); his four questions are answered (OD-331 to OD-334), and he has not yet approved the two specs; then its drawings, which the owner approves before any code. Phase C: its chart is postponed, and its specs wait for his word.
 - The [release blockers](release-blockers.md) and the backlog are not to be worked on now: on 2026-12-26 the owner limited the work to what completes phase A.
 
 ## Open branches
@@ -44,6 +44,7 @@ They stand until he changes them. The merge rules are in the [Project instructio
 - 2026-12-24 and later: full delegation. Decide what can be undone, start what can run side by side, report it.
 - Drawings are shown to him before code, always. Show a screen with a full and simple explanation, for someone who is not a dentist (2026-12-27).
 - 2026-12-26: the shortening of the checks is done; do not propose it again.
+- 2026-12-28: the patient app is there for patients to see everything that concerns them, and to book. A new clinical part plans its view in the app, sent by the doctor.
 - A-08 was cut to eight slices at his request (OD-264): prefer fewer, larger slices when he asks for speed.
 
 ## Design canvases
