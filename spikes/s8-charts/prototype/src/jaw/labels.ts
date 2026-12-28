@@ -31,6 +31,7 @@ export interface Written {
   /** Sites that became deeper since the last exam. */
   worse: ReadonlySet<string>;
   skipped: readonly number[];
+  gums: boolean;
   narrow: boolean;
 }
 /** Where a place in the scene is on the sheet, in pixels. */
@@ -141,7 +142,12 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
         for (const d of l.dots) d.el.dataset['tone'] = dotOf(r, d.s);
         const empty = r?.gone !== undefined && !r.pontic;
         const why = r?.gone === 'extracted' ? '، مقلوع' : '، مفقود';
-        l.number.setAttribute('aria-label', `السن ${String(n)}${empty ? why : ''}`);
+        const over = w.gums && w.skipped.includes(n);
+        l.number.toggleAttribute('data-skipped', over);
+        l.number.setAttribute(
+          'aria-label',
+          `السن ${String(n)}${empty ? why : over ? '، متخطّى' : ''}`,
+        );
         l.number.setAttribute('aria-pressed', String(w.chosen.includes(n)));
         l.number.toggleAttribute('data-gone', empty);
         for (const { side, el } of l.six) {

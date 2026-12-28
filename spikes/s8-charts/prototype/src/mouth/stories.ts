@@ -6,10 +6,10 @@ import {
   DEEP,
   type Exam,
   keyOf,
+  REAL_CHANGE,
   SITES,
   type Side,
   type SiteKey,
-  VERY_DEEP,
 } from '../perio/model.ts';
 
 export interface Pocket extends SiteKey {
@@ -30,6 +30,8 @@ export interface Story {
   inside: boolean;
   roots: boolean;
   gum: Pocket | undefined;
+  /** The depth of the same place in the last exam. */
+  was: number | undefined;
 }
 
 const FAMILY = [
@@ -107,41 +109,73 @@ function toothStory(chart: Chart, n: number): Story | undefined {
     inside: plan('rootCanal'),
     roots: plan('implant') || plan('extracted'),
     gum: undefined,
+    was: undefined,
   };
 }
 
 const SIDES: readonly Side[] = ['buccal', 'lingual'];
-/** The deepest place of each tooth, deepest teeth first; not more than a patient can take in. */
-function gumStories(chart: Chart, exam: Exam): Story[] {
+/** Not more pockets than a patient can take in. */
+export const MOST_POCKETS = 6;
+/** The deepest place of each tooth with a pocket. A tooth that got worse is never left out for a
+ * deeper one that did not. */
+function gumStories(chart: Chart, exam: Exam, before: Exam, skipped: readonly number[]): Story[] {
+  const rise = (p: Pocket) => p.depth - (before[keyOf(p)]?.depth ?? p.depth);
+  const deeper = (a: Pocket, b: Pocket) => b.depth - a.depth || rise(b) - rise(a);
   const deepest = allTeeth(chart).flatMap((n) => {
-    const all = SIDES.flatMap((side) =>
+    const [worst] = SIDES.flatMap((side) =>
       SITES.map((site): Pocket => {
         const at = { n, side, site };
         return { ...at, depth: exam[keyOf(at)]?.depth ?? 0 };
       }),
-    ).toSorted((a, b) => b.depth - a.depth);
-    const [worst] = all;
-    return worst && worst.depth > DEEP && !isGone(record(chart, n)) ? [worst] : [];
+    ).toSorted(deeper);
+    const told = worst && worst.depth >= DEEP && !isGone(record(chart, n)) && !skipped.includes(n);
+    return told ? [worst] : [];
   });
+  const worsened = (p: Pocket) => Number(rise(p) >= REAL_CHANGE);
   return deepest
-    .toSorted((a, b) => b.depth - a.depth)
-    .filter((p, i) => i < 2 || p.depth >= VERY_DEEP)
-    .slice(0, 5)
-    .map((gum) => ({
+    .toSorted((a, b) => worsened(b) - worsened(a) || deeper(a, b))
+    .slice(0, MOST_POCKETS)
+    .toSorted(deeper)
+    .map((gum, i) => ({
       id: `g${String(gum.n)}`,
       n: gum.n,
       tone: 'gum',
       title: 'جيب في اللثة',
       name: plainName(gum.n),
-      now: `بين اللثة والسن جيب عمقه ${String(gum.depth)} مم. العمق السليم من 1 إلى 3 مم. في الجيب العميق تتجمع الجراثيم، ولا تصل إليه الفرشاة.`,
+      now: [
+        i === 0
+          ? `بين اللثة والسن جيب عمقه ${String(gum.depth)} مم. العمق السليم من 1 إلى 3 مم. في الجيب العميق تتجمع الجراثيم، ولا تصل إليه الفرشاة.`
+          : `هنا أيضًا جيب، عمقه ${String(gum.depth)} مم.`,
+        exam[keyOf(gum)]?.bleeding ? 'ونزفت اللثة هنا عند القياس.' : '',
+      ]
+        .join(' ')
+        .trim(),
       after: undefined,
       view: gum.side === 'lingual' ? 'tongue' : 'cheek',
       inside: false,
       roots: false,
       gum,
+      was: before[keyOf(gum)]?.depth,
     }));
 }
-export const stories = (chart: Chart, exam: Exam): Story[] => [
+export const stories = (
+  chart: Chart,
+  exam: Exam,
+  before: Exam = {},
+  skipped: readonly number[] = [],
+): Story[] => [
   ...allTeeth(chart).flatMap((n) => toothStory(chart, n) ?? []),
-  ...gumStories(chart, exam),
+  ...gumStories(chart, exam, before, skipped),
 ];
+
+/** What the two pictures side by side say: the pocket in the last exam, and now. */
+export function sinceThen(was: number, now: number, date: string): string {
+  const by = Math.abs(now - was);
+  const change =
+    by === 0
+      ? 'لم يتغيّر'
+      : by < REAL_CHANGE
+        ? 'الفرق صغير'
+        : `${now > was ? 'ازداد' : 'تحسّن'} ${String(by)} مم`;
+  return `في فحص ${date} كان العمق ${String(was)} مم، وهو الآن ${String(now)} مم: ${change}. الخط الأبيض هو الحد السليم، 3 مم.`;
+}

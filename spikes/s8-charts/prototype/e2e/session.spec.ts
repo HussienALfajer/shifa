@@ -73,6 +73,13 @@ const DENTIST: readonly ((page: Page) => Promise<void>)[] = [
   async (page) => {
     await button(page, 'تخطَّ السن 48').click();
     const rows = await page.locator('.session-numbers bdi').allTextContents();
+    // 0 is no depth, and 1 with a 0 after it is ten: neither leaves a wrong number behind.
+    await page.keyboard.press('0');
+    await expect(page.getByText('لم يُسجّل شيء')).toBeVisible();
+    await page.keyboard.press('1');
+    await page.keyboard.press('0');
+    await expect(page.getByRole('button', { name: /10 مم/ })).toHaveCount(1);
+    await page.keyboard.press('Backspace');
     for (const depth of rows.flatMap((r) => r.split(' '))) {
       if (depth === '10') await button(page, 'عشرة فأكثر').click();
       await page.keyboard.press(depth === '10' ? '0' : depth);

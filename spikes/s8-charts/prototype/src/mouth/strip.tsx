@@ -1,4 +1,5 @@
 // Under the mouth: what the colours mean, and the exam in numbers.
+import { useState } from 'react';
 import { type Exam, keyOf, type SiteKey, summary } from '../perio/model.ts';
 import { place } from '../perio/words.ts';
 import type { Shown } from './records.ts';
@@ -49,7 +50,7 @@ export function TeethStrip({ shown, onShown }: { shown: Shown; onShown: (s: Show
 }
 
 /** So many places, as Arabic counts them. */
-const placesOf = (n: number) =>
+export const placesOf = (n: number) =>
   n === 0
     ? 'لا شيء'
     : n === 1
@@ -58,6 +59,8 @@ const placesOf = (n: number) =>
         ? 'موضعان'
         : `${String(n)} ${n <= 10 ? 'مواضع' : 'موضعًا'}`;
 
+/** So many worse places are named before the rest is asked for. */
+const FEW = 3;
 export function GumStrip({
   exam,
   whole,
@@ -65,6 +68,7 @@ export function GumStrip({
   beforeDate,
   compare,
   deeper,
+  lighter,
   skipped,
   onCompare,
   onSite,
@@ -77,12 +81,15 @@ export function GumStrip({
   compare: boolean;
   /** Deeper by 2 mm or more since the last exam. */
   deeper: readonly SiteKey[];
+  /** How many are shallower by as much. */
+  lighter: number;
   skipped: readonly number[];
   onCompare: () => void;
   onSite: (s: SiteKey) => void;
   onTakeBack: (n: number) => void;
 }) {
   const sums = summary(exam, whole);
+  const [all, setAll] = useState(false);
   return (
     <div className="gum-strip">
       <ul className="scale" data-tour="scale" aria-label="معنى الأرقام">
@@ -103,30 +110,44 @@ export function GumStrip({
             {sums.bleeding === undefined ? '–' : `${String(sums.bleeding)}% من المواضع`}
           </small>
         </li>
-        {beforeDate && compare ? <li data-tone="rise">أعمق من الفحص السابق</li> : null}
+        {beforeDate && compare ? (
+          <>
+            <li data-tone="rise">
+              ازداد
+              <small>{placesOf(deeper.length)}</small>
+            </li>
+            <li data-tone="fall">
+              تحسّن
+              <small>{placesOf(lighter)}</small>
+            </li>
+          </>
+        ) : null}
       </ul>
-      <p className="quiet">{`قيس ${String(sums.measured)} من ${String(sums.total)} موضعًا`}</p>
-      {beforeDate ? (
-        <button type="button" className="pill" data-tour="compare" onClick={onCompare}>
-          {`${compare ? 'أخفِ المقارنة بفحص' : 'قارن بفحص'} ${beforeDate}`}
-        </button>
+      {beforeDate || skipped.length > 0 ? (
+        <div className="turns">
+          {beforeDate ? (
+            <button type="button" className="pill" data-tour="compare" onClick={onCompare}>
+              {`${compare ? 'أخفِ المقارنة بفحص' : 'قارن بفحص'} ${beforeDate}`}
+            </button>
+          ) : null}
+          {skipped.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className="pill"
+              onClick={() => {
+                onTakeBack(n);
+              }}
+            >
+              {`أعد قياس السن ${String(n)}`}
+            </button>
+          ))}
+        </div>
       ) : null}
-      {skipped.map((n) => (
-        <button
-          key={n}
-          type="button"
-          className="pill"
-          onClick={() => {
-            onTakeBack(n);
-          }}
-        >
-          {`أعد السن ${String(n)}`}
-        </button>
-      ))}
       {deeper.length > 0 ? (
         <div className="worse">
-          <p>{`ازداد العمق 2 مم أو أكثر في ${String(deeper.length)} من المواضع:`}</p>
-          {deeper.map((s) => (
+          <p>ازداد العمق 2 مم أو أكثر:</p>
+          {(all ? deeper : deeper.slice(0, FEW)).map((s) => (
             <button
               key={keyOf(s)}
               type="button"
@@ -139,8 +160,25 @@ export function GumStrip({
               <b>{`كان ${String(before[keyOf(s)]?.depth)} وصار ${String(exam[keyOf(s)]?.depth)}`}</b>
             </button>
           ))}
+          {deeper.length > FEW ? (
+            <button
+              type="button"
+              className="pill"
+              aria-expanded={all}
+              onClick={() => {
+                setAll(!all);
+              }}
+            >
+              {all ? 'اعرض أقل' : `اعرض الكل (${String(deeper.length)})`}
+            </button>
+          ) : null}
         </div>
       ) : null}
+      <p className="quiet">{`قيس ${String(sums.measured)} من ${String(sums.total)} موضعًا`}</p>
+      <p className="quiet by-keys">
+        من لوحة المفاتيح: الأرقام، و<kbd>B</kbd> نزف، و<kbd>+</kbd> لعشرة فأكثر، و
+        <kbd>Backspace</kbd> مسح.
+      </p>
     </div>
   );
 }

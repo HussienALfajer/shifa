@@ -98,11 +98,18 @@ export function gumKey(
   else if (e.key === '-' && entry.field === 'margin') entry.setMinus(!entry.minus);
   else if (e.key === 'Enter' && !busy && entry.resume) entry.goOn();
   else if (e.key === 'Backspace') entry.back();
-  else if (e.key === ' ' && !busy) entry.bleed();
+  else if (e.code === 'KeyB' || (e.key === ' ' && !busy)) entry.bleed();
   else if (e.key === 'ArrowRight' && !busy) entry.move(forward);
   else if (e.key === 'ArrowLeft' && !busy) entry.move(forward === 1 ? -1 : 1);
   else return;
   e.preventDefault();
+}
+
+/** Brings a part of the page to the top of the window when it is needed as a whole. */
+export function useInSight(box: RefObject<HTMLElement | null>, when: boolean) {
+  useEffect(() => {
+    if (when) box.current?.scrollIntoView({ block: 'start' });
+  }, [box, when]);
 }
 
 /** The whole page goes dark while something is explained to the patient. */

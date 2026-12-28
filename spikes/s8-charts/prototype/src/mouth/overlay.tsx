@@ -13,11 +13,24 @@ export function Names() {
   );
 }
 /** `foot` is what lies over the sheet's lower edge, in pixels. */
-export function Twin({ foot }: { foot: number }) {
+export function Twin({
+  foot,
+  was,
+  now,
+}: {
+  foot: number;
+  /** Depths of a pocket then and now; without them it is before and after the treatment. */
+  was: number | undefined;
+  now: number | undefined;
+}) {
+  const [left, right] =
+    was === undefined
+      ? ['بعد العلاج', 'الآن']
+      : [`الآن: ${String(now)} مم`, `الفحص السابق: ${String(was)} مم`];
   return (
     <div className="twin" style={{ bottom: foot }}>
-      <span>بعد العلاج</span>
-      <span>الآن</span>
+      <span>{left}</span>
+      <span>{right}</span>
     </div>
   );
 }
