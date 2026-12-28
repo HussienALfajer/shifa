@@ -58,6 +58,8 @@ export function useTeeth(
   chart: Chart,
   /** `at`: the layer something was recorded on. */
   onChart: (next: Chart, at?: Layer) => void,
+  /** In the visit the next tooth starts again from what is in the mouth (B-01a criterion 9). */
+  startsAnew = false,
 ) {
   const [chosen, setChosen] = useState<number | undefined>(undefined);
   /** The surfaces of the chosen tooth the next record goes on. */
@@ -80,6 +82,7 @@ export function useTeeth(
     if (next !== undefined && next === n) return;
     setChosen(next);
     setPicked([]);
+    if (startsAnew && n !== undefined && !bridging) setLayer('existing');
     // What was asked for one tooth is never carried over to another.
     if (n !== undefined) setAsked(undefined);
     setSaid(
@@ -156,6 +159,13 @@ export function useTeeth(
     roles,
     said,
     say: setSaid,
+    /** A step made outside this list: said, and undone by its own words. */
+    did: (words: string, more = '') => {
+      setSaid(`${words}.${more}`);
+      setSteps([...steps, { n, words }]);
+      setPicked([]);
+      setAsked(undefined);
+    },
     choose,
     dropBridge,
     pick,

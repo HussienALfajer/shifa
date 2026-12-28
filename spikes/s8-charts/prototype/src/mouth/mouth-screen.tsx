@@ -1,17 +1,20 @@
 // The screen of teeth and gums: recorded in the clinic's light, explained in a dark room.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { archTeeth, type Chart } from '../dental/model.ts';
+import { archTeeth } from '../dental/model.ts';
 import { faceOf } from '../jaw/lens.ts';
 import type { Content, View } from '../jaw/stage.ts';
-import { better, type Exam, keyOf, sitesOf, worse } from '../perio/model.ts';
-import { type Before, useEntry } from '../perio/use-entry.ts';
+import { better, keyOf, sitesOf, worse } from '../perio/model.ts';
+import { useEntry } from '../perio/use-entry.ts';
+import { FlatMouth } from '../visit/flat-mouth.tsx';
 import { surfaceName } from '../words.ts';
-import { Bar, PHONE_LINE, PICKED_LINE, WIDE_LINE } from './bar.tsx';
-import { Dock, deepIn, FIRST_LOOK, type Look, nearer, Turner, towards } from './explain.tsx';
+import { Bar, Line, teethLine } from './bar.tsx';
+import { Beside } from './beside.tsx';
+import { Dock, FIRST_LOOK, type Look, lookAt, nearer, Turner } from './explain.tsx';
 import { GumCard } from './gum-card.tsx';
 import { gumLine } from './gum-line.ts';
 import { gumNews } from './gum-today.tsx';
 import { Names, Twin } from './overlay.tsx';
+import { type MouthProps, NO_TEETH, NONE, same } from './props.ts';
 import { marks, measuredSites, only, type Shown, treated } from './records.ts';
 import { StageView } from './stage-view.tsx';
 import { stories } from './stories.ts';
@@ -31,8 +34,6 @@ import {
 } from './use-page.ts';
 import { useTeeth } from './use-teeth.ts';
 
-const NONE: Exam = {};
-const NO_TEETH: readonly number[] = [];
 /** Room between the jaws and what lies over them, in pixels. */
 const GAP = 24;
 
@@ -52,26 +53,8 @@ export function MouthScreen({
   opens = 'teeth',
   onTour,
   onUnsaved,
-}: {
-  chart: Chart;
-  canUndo: boolean;
-  onChart: (next: Chart) => void;
-  onUndo: () => void;
-  exam: Exam;
-  before: Exam;
-  beforeDate: string | undefined;
-  skipped: readonly number[];
-  examPast: readonly Before[];
-  onExamPast: (next: readonly Before[]) => void;
-  onExam: (next: Exam) => void;
-  onSkip: (n: number) => void;
-  /** Where the screen opens. */
-  opens?: 'teeth' | 'gums';
-  /** The walk was asked for. */
-  onTour?: () => void;
-  /** Something is chosen or asked for, and not recorded. */
-  onUnsaved?: (is: boolean) => void;
-}) {
+  visit,
+}: MouthProps) {
   const root = useRef<HTMLDivElement>(null);
   const room = useRoom(root);
   const phone = room === 'phone';
@@ -87,11 +70,15 @@ export function MouthScreen({
   const [lens, setLens] = useState<HTMLCanvasElement | null>(null);
   const [dock, dockHeight] = useHeight();
 
-  const teeth = useTeeth(chart, (next, at) => {
-    // What was just recorded is never hidden by the filter under the mouth.
-    if (at && shown !== 'all' && shown !== at) setShown('all');
-    onChart(next);
-  });
+  const teeth = useTeeth(
+    chart,
+    (next, at) => {
+      // What was just recorded is never hidden by the filter under the mouth.
+      if (at && shown !== 'all' && shown !== at) setShown('all');
+      onChart(next);
+    },
+    visit !== undefined,
+  );
   const waits = teeth.asked !== undefined || teeth.surfaces.length > 0 || teeth.span.length > 0;
   useEffect(() => {
     onUnsaved?.(waits);
@@ -109,17 +96,19 @@ export function MouthScreen({
   }, [chart, exam, before, skipped, gums]);
   const story = explain ? list.find((s) => s.id === told) : undefined;
 
+  const paint = visit?.paint ?? same;
   const content = useMemo<Content>(
     () => ({
       // To the patient the mouth is as it is today; the plan is the other picture.
-      rec: marks(only(chart, explain ? 'existing' : shown)),
-      after: marks(treated(chart)),
+      rec: marks(only(paint(chart), explain ? 'existing' : shown)),
+      ...(visit ? { signs: visit.signs } : {}),
+      after: marks(treated(paint(chart))),
       exam,
       old: before,
       worse: new Set(deeper.map(keyOf)),
       skipped,
     }),
-    [chart, exam, before, deeper, skipped, shown, explain],
+    [chart, exam, before, deeper, skipped, shown, explain, paint, visit?.signs],
   );
   const face = faceOf(n, teeth.surfaces.at(-1), gums ? (entry.at?.side ?? 'buccal') : undefined);
   const foot = explain && room === 'wide' ? dockHeight + GAP : 0;
@@ -129,7 +118,7 @@ export function MouthScreen({
       gums: explain ? look.pockets && !story : gums,
       chosen: n,
       picked: teeth.surfaces,
-      also: gums ? NO_TEETH : teeth.span,
+      also: gums ? NO_TEETH : (visit?.many ?? teeth.span),
       site: entry.at,
       story,
       clear: explain && !story && look.clear,
@@ -142,26 +131,27 @@ export function MouthScreen({
       zoom: look.zoom,
       spin: look.spin,
     }),
-    [explain, look, gums, n, teeth.surfaces, teeth.span, entry.at, story, lens, face, foot],
+    [
+      explain,
+      look,
+      gums,
+      n,
+      teeth.surfaces,
+      teeth.span,
+      visit?.many,
+      entry.at,
+      story,
+      lens,
+      face,
+      foot,
+    ],
   );
 
   useDark(explain);
 
   const tell = (id: string | undefined) => {
     setTold(id);
-    // The way the jaw is turned is asked anew each time.
-    const next = list.find((s) => s.id === id);
-    // With nothing wrong to show now, the plan is what there is to see.
-    const both = next?.after !== undefined && next.tone === 'planned';
-    // The whole mouth is first seen from the side of its deepest pocket.
-    const worst = gums && next === undefined ? list.find((s) => s.gum)?.n : undefined;
-    setLook({
-      ...FIRST_LOOK,
-      turn: worst === undefined ? { ...FIRST_LOOK.turn } : towards(worst),
-      pockets: look.pockets,
-      time: both ? 'both' : 'now',
-      open: both && deepIn(next),
-    });
+    setLook(lookAt(list, id, gums, look.pockets));
   };
   const enter = (to: boolean, first?: string) => {
     setExplain(to);
@@ -199,6 +189,9 @@ export function MouthScreen({
     if (!there) teeth.say(`لا سن برقم ${String(number)} في هذا الفم.`);
   });
   useKeys((e) => {
+    // A note is being written, or a question is open: the keys belong to it.
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [role$="dialog"]'))
+      return;
     if (e.key === 'Escape') {
       if (tour) setTour(false);
       else if (explain) enter(false);
@@ -230,13 +223,17 @@ export function MouthScreen({
         if (next) tell(next.id);
         return;
       }
+      if (visit?.many) {
+        visit.onMany(tooth);
+        return;
+      }
       if (gums && !toTooth(tooth)) return;
       // A tooth on a phone is smaller than a finger: the press only opens it, large.
-      if (!gums) teeth.press(tooth, phone ? undefined : s);
+      if (!gums) teeth.press(tooth, phone || visit?.readOnly ? undefined : s);
       if (phone && !teeth.bridging) setSheet(true);
     },
     near: (s: Parameters<typeof teeth.pick>[0]) => {
-      if (!gums) teeth.pick(s);
+      if (!gums && !visit?.readOnly) teeth.pick(s);
     },
     hover: (
       found: { n: number; surface: Parameters<typeof teeth.pick>[0] | undefined } | undefined,
@@ -261,21 +258,10 @@ export function MouthScreen({
   };
   const tale = gums ? undefined : list.find((s) => s.n === n);
 
-  const line = (
-    <p className="line" aria-live="polite">
-      {typed === '' ? (
-        gums ? (
-          (entry.note === undefined && !entry.last && over) || gumLine(entry, exam)
-        ) : (
-          teeth.said ||
-          (teeth.surfaces.length > 0 ? PICKED_LINE[teeth.layer] : over) ||
-          (phone ? PHONE_LINE[sheet ? 'open' : 'shut'] : WIDE_LINE)
-        )
-      ) : (
-        <b dir="ltr">{`${typed}_`}</b>
-      )}
-    </p>
-  );
+  const words = gums
+    ? (entry.note === undefined && !entry.last && over) || gumLine(entry, exam)
+    : teeth.said || teethLine(teeth, over, phone ? sheet : undefined, visit?.readOnly);
+  const line = <Line typed={typed}>{words}</Line>;
   const panel = gums ? (
     <GumCard
       n={n}
@@ -291,6 +277,8 @@ export function MouthScreen({
         enter(true);
       }}
     />
+  ) : visit ? (
+    visit.panel({ teeth, lens: setLens, phone, takeTool })
   ) : (
     <TeethPanel
       chart={chart}
@@ -325,6 +313,8 @@ export function MouthScreen({
       onTakeBack={entry.takeBack}
       onDry={entry.restIsDry}
     />
+  ) : visit ? (
+    visit.strip(shown, setShown)
   ) : (
     <TeethStrip shown={shown} onShown={setShown} />
   );
@@ -345,9 +335,10 @@ export function MouthScreen({
     >
       <Bar
         explain={explain}
-        gums={chart.dentition === 'primary' ? undefined : gums}
+        bare={visit !== undefined}
+        gums={visit || chart.dentition === 'primary' ? undefined : gums}
         line={phone && sheet ? null : line}
-        canUndo={gums ? entry.canUndo : canUndo}
+        canUndo={!visit?.readOnly && (gums ? entry.canUndo : canUndo)}
         tour={tour}
         onExplain={enter}
         onGums={toGums}
@@ -359,10 +350,19 @@ export function MouthScreen({
         }}
       />
       <div className="main">
-        <StageView content={content} view={view} hands={hands}>
-          {explain ? null : <Names />}
-          {split ? <Twin foot={foot} was={story.was} now={story.gum?.depth} /> : null}
-        </StageView>
+        {visit?.flat ? (
+          <FlatMouth
+            chart={paint(only(chart, shown))}
+            view={view}
+            signs={visit.signs}
+            press={hands.press}
+          />
+        ) : (
+          <StageView content={content} view={view} hands={hands}>
+            {explain ? null : <Names />}
+            {split ? <Twin foot={foot} was={story.was} now={story.gum?.depth} /> : null}
+          </StageView>
+        )}
         {explain && !(split && room === 'wide') ? (
           <Turner
             look={look}
@@ -400,24 +400,18 @@ export function MouthScreen({
           strip
         )}
       </div>
-      {explain ? null : phone ? (
-        <section className="sheet" data-open={sheet || making} aria-label="السن المختار">
-          <button
-            type="button"
-            className="shut"
-            aria-label="إغلاق"
-            onClick={() => {
-              setSheet(false);
-              if (making) teeth.drop();
-            }}
-          >
-            ×
-          </button>
-          {line}
+      {explain ? null : (
+        <Beside
+          phone={phone}
+          open={sheet || making}
+          line={line}
+          onShut={() => {
+            setSheet(false);
+            if (making) teeth.drop();
+          }}
+        >
           {panel}
-        </section>
-      ) : (
-        <aside>{panel}</aside>
+        </Beside>
       )}
     </div>
   );

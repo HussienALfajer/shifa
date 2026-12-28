@@ -34,13 +34,33 @@ export const FIRST_LOOK: Look = {
   spin: false,
 };
 /** The treatment is hidden until the tooth or the bone is made clear. */
-export const deepIn = (s: Story) => s.after !== undefined && (s.inside || s.implant);
+const deepIn = (s: Story) => s.after !== undefined && (s.inside || s.implant);
 /** The side of the mouth where a tooth stands. */
-export const towards = (n: number): Turn => ({
+const towards = (n: number): Turn => ({
   yaw: [1, 4].includes(Math.floor(n / 10)) ? 62 : -62,
   pitch: 5,
   jaw: 0,
 });
+/** Where a story opens; the way the jaw is turned is asked anew each time. */
+export function lookAt(
+  list: readonly Story[],
+  id: string | undefined,
+  gums: boolean,
+  pockets: boolean,
+): Look {
+  const next = list.find((s) => s.id === id);
+  // With nothing wrong to show now, the plan is what there is to see.
+  const both = next?.after !== undefined && next.tone === 'planned';
+  // The whole mouth is first seen from the side of its deepest pocket.
+  const worst = gums && next === undefined ? list.find((s) => s.gum)?.n : undefined;
+  return {
+    ...FIRST_LOOK,
+    turn: worst === undefined ? { ...FIRST_LOOK.turn } : towards(worst),
+    pockets,
+    time: both ? 'both' : 'now',
+    open: both && deepIn(next),
+  };
+}
 const PAST: readonly { value: Time; name: string }[] = [
   { value: 'now', name: 'الآن' },
   { value: 'both', name: 'قارن بالفحص السابق' },

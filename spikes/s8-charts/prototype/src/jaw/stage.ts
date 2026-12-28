@@ -6,7 +6,7 @@ import type { Story } from '../mouth/stories.ts';
 import type { Exam, SiteKey } from '../perio/model.ts';
 import { clearBehind, openTooth, outline, type Undo } from './dress.ts';
 import { createHands, toothAt } from './hands.ts';
-import { createLabels } from './labels.ts';
+import { createLabels, type SignsOf } from './labels.ts';
 import { copyTo, createLens, type Face } from './lens.ts';
 import { createLights } from './lights.ts';
 import { createMood } from './looks.ts';
@@ -34,6 +34,7 @@ export interface Content {
   old: Exam;
   worse: ReadonlySet<string>;
   skipped: readonly number[];
+  signs?: SignsOf;
 }
 export interface View {
   mode: 'record' | 'explain';
@@ -199,9 +200,7 @@ export function createStage(host: HTMLElement, layer: HTMLElement, first: View, 
     if (!content) return;
     labels.write({
       ...content,
-      chosen: explaining()
-        ? []
-        : [...view.also, ...(view.chosen === undefined ? [] : [view.chosen])],
+      chosen: explaining() ? [] : [...view.also, ...[view.chosen ?? []].flat()],
       site: explaining() || !view.gums ? undefined : view.site,
       gums: view.gums,
       narrow: sheet.w < 900,

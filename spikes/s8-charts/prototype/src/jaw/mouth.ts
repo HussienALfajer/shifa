@@ -5,7 +5,6 @@ import { along, formOf, type Marks, type MouthMarks } from '../mouth/records.ts'
 import type { Exam, Side } from '../perio/model.ts';
 import { jawScale } from './arch.ts';
 import { buildJaw } from './build.ts';
-import { RIDGE_CORNERS } from './gum.ts';
 import {
   boneCoat,
   glassOf,
@@ -18,6 +17,7 @@ import {
   type ToothCoat,
   toothCoat,
 } from './coats.ts';
+import { RIDGE_CORNERS } from './gum.ts';
 import { colours, type Mood, PAINT } from './looks.ts';
 import type { Jaw, Mats, Seat } from './types.ts';
 

@@ -13,9 +13,13 @@ import {
   sitesOf,
   VERY_DEEP,
 } from '../perio/model.ts';
+import { SIGN } from '../visit/catalogue.ts';
+import type { Sign } from '../visit/mouth.ts';
 import { V } from './maths.ts';
 import type { Mouth, Placed } from './mouth.ts';
 import type { Tag } from './probe.ts';
+
+export type SignsOf = Readonly<Record<number, readonly Sign[]>>;
 
 interface Label {
   seat: Placed;
@@ -33,6 +37,7 @@ export interface Written {
   skipped: readonly number[];
   gums: boolean;
   narrow: boolean;
+  signs?: SignsOf;
 }
 /** Where a place in the scene is on the sheet, in pixels. */
 export type Project = (p: THREE.Vector3) => { x: number; y: number };
@@ -54,6 +59,19 @@ const make = <K extends 'button' | 'span' | 'i'>(tag: K, name: string) => {
   el.className = name;
   return el;
 };
+const SVG = 'http://www.w3.org/2000/svg';
+function signOf({ sign, planned }: Sign): Element {
+  const box = make('i', 'sign');
+  box.dataset['sign'] = sign;
+  if (planned) box.dataset['planned'] = 'true';
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  const path = document.createElementNS(SVG, 'path');
+  path.setAttribute('d', SIGN[sign]);
+  svg.append(path);
+  box.append(svg);
+  return box;
+}
 const isFront = (seat: Placed) => seat.kind === 'anterior';
 
 /** Where the dot of a surface stands, on the tooth's own axes: x to mesial, y to the cheek. The dots
@@ -120,7 +138,7 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
       labels = [...m.seats.values()].map((seat) => {
         const number = make('button', 'mouth-number');
         number.type = 'button';
-        number.textContent = String(seat.n);
+        number.append(String(seat.n), make('span', 'mouth-signs'));
         number.dataset['tooth'] = String(seat.n);
         number.addEventListener('click', () => {
           press(seat.n);
@@ -143,9 +161,12 @@ export function createLabels(layer: HTMLElement, press: (n: number) => void) {
         const r = w.rec[n];
         for (const d of l.dots) d.el.dataset['tone'] = dotOf(r, d.s);
         const empty = openGap(r);
-        const why = r?.gone === 'extracted' ? '، مقلوع' : '، مفقود';
+        const why = r?.gone === 'extracted' ? '، مقلوع' : w.signs ? '، غير موجود' : '، مفقود';
         const over = w.gums && w.skipped.includes(n);
         l.number.toggleAttribute('data-skipped', over);
+        l.number
+          .querySelector('.mouth-signs')
+          ?.replaceChildren(...(w.signs?.[n] ?? []).map(signOf));
         l.number.setAttribute(
           'aria-label',
           `السن ${String(n)}${empty ? why : over ? '، متخطّى' : ''}`,
