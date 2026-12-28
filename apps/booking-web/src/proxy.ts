@@ -8,6 +8,7 @@ import { ask, clinicPath, doctorPath } from './lib/ask.ts';
 import { env } from './lib/env.ts';
 import { HANDOVER, handOver } from './lib/handover.ts';
 import { askAsPatient, isPatientRoute } from './lib/patient-api.ts';
+import { reach } from './lib/reach.ts';
 import { placeOf } from './lib/site.ts';
 
 export const config = {
@@ -64,12 +65,10 @@ async function toApi(request: NextRequest, path: string): Promise<NextResponse> 
   const allowed = (method === 'GET' && READS.test(path)) || (method === 'POST' && VISIT.test(path));
   if (!allowed) return new NextResponse(null, { status: 404 });
   try {
-    const answer = await fetch(`${env().api}${path}`, {
+    const answer = await reach(`${env().api}${path}`, {
       method,
       headers: picked(request.headers, ASKED),
-      redirect: 'manual',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(PATIENCE),
+      patience: PATIENCE,
     });
     const body = answer.status === 204 ? null : await answer.arrayBuffer();
     return new NextResponse(body, {

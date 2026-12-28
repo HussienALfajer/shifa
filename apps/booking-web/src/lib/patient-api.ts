@@ -3,6 +3,7 @@
 // both ways on these routes and nowhere else: no page sees them, and no other cookie passes. A
 // request that changes something comes from this very address, with a small JSON body or none.
 import { env } from './env.ts';
+import { reach } from './reach.ts';
 
 const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const SLUG = '[a-z0-9-]{1,40}';
@@ -122,12 +123,10 @@ export async function askAsPatient(
   if (cookie !== '') headers.set('cookie', cookie);
   if (body !== undefined) headers.set('content-type', 'application/json');
   const query = queryOf(route, new URL(request.url).searchParams, address);
-  const answer = await fetch(`${env().api}${path}${query}`, {
+  const answer = await reach(`${env().api}${path}${query}`, {
     method,
     headers,
-    redirect: 'manual',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(PATIENCE),
+    patience: PATIENCE,
     ...(body === undefined ? {} : { body }),
   });
   const none = answer.status === 204 || answer.status === 304;

@@ -2,6 +2,7 @@
 // that moved says where to; one nobody has is null; anything else is thrown, and the visitor sees
 // that the page could not be opened (a 5xx, so a search engine keeps what it knew).
 import { env } from './env.ts';
+import { reach } from './reach.ts';
 
 /** The server gives up before the visitor does. */
 const PATIENCE = 8000;
@@ -29,11 +30,9 @@ const MOVED = /^\/public\/clinics\/([a-z0-9-]{1,63})$/;
 
 export async function ask(path: string, asked: Headers): Promise<Read<unknown>> {
   const url = `${env().api}${path}`;
-  const response = await fetch(url, {
+  const response = await reach(url, {
     headers: visitor(asked),
-    redirect: 'manual',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(PATIENCE),
+    patience: PATIENCE,
   });
   if (response.status === 200) return { found: (await response.json()) as unknown };
   // 409 `online_off`: nothing to book, as for a page that is not there.

@@ -47,6 +47,18 @@ describe('the way in and out', () => {
     expect(await back.evaluate(() => Object.keys(localStorage))).toEqual([]);
   });
 
+  it('opens although the API closed the line once under a read', async () => {
+    const { page, world } = await site.visit('/my', {
+      world: (w) => {
+        mine(of())(w);
+        w.lose.add('GET /patient/session').add('GET /patient/appointments');
+      },
+    });
+    await reads(page, 'القادمة', HOLDER.name.given);
+    expect(asked(world, 'GET /patient/session')).toHaveLength(2);
+    expect(asked(world, 'GET /patient/appointments')).toHaveLength(2);
+  });
+
   it('asks to take back an account that is being deleted (A-11b criterion 6)', async () => {
     const { page, world } = await site.visit('/my');
     await page.getByLabel('رقم الهاتف الذي حجزت به').fill('0930 000 123');

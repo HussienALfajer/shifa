@@ -4,6 +4,7 @@ import { call } from '../src/client/call.ts';
 import { calendarFile } from '../src/client/ics.ts';
 import { asksBooker, blankWho, errorsOf, savedOf, type Who, whomOf } from '../src/client/who.ts';
 import { bookHref, browserLink, isInApp, readBookLink } from '../src/lib/links.ts';
+import { reach } from '../src/lib/reach.ts';
 import { CHILD, HOLDER } from './fake-patient.ts';
 
 const typed = (choice: 'me' | 'other', relation: 'self' | 'child'): Who => {
@@ -87,6 +88,50 @@ describe('a line that breaks', () => {
     );
     expect(await answerOf('GET')).toEqual({ kind: 'lost' });
     expect(fetched).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the site’s own line to the API', () => {
+  const fetched = vi.fn<typeof fetch>();
+  const reset = () => Promise.reject(new TypeError('fetch failed'));
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetched);
+  });
+  afterEach(() => {
+    fetched.mockReset();
+    vi.unstubAllGlobals();
+  });
+  const to = (method: string, patience = 5000) =>
+    reach('http://api.invalid/', { method, patience });
+
+  it('asks a read once more when the line broke, and no more than that', async () => {
+    fetched.mockImplementationOnce(reset).mockResolvedValueOnce(new Response('here'));
+    expect(await (await to('GET')).text()).toBe('here');
+    fetched.mockReset().mockImplementation(reset);
+    await expect(to('GET')).rejects.toThrow('fetch failed');
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['POST', 'DELETE'])('never sends a change again (%s)', async (method) => {
+    fetched.mockImplementation(reset);
+    await expect(to(method)).rejects.toThrow('fetch failed');
+    expect(fetched).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes an answer as it is, and gives up once its patience ran out', async () => {
+    fetched.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    expect((await to('GET')).status).toBe(503);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    fetched.mockReset().mockImplementation(
+      (_, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('late', 'TimeoutError'));
+          });
+        }),
+    );
+    await expect(to('GET', 50)).rejects.toThrow('late');
+    expect(fetched).toHaveBeenCalledTimes(1);
   });
 });
 
