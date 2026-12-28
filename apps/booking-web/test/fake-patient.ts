@@ -110,8 +110,10 @@ export function newWorld() {
     morePast: null as string | null,
     /** Answers once in place of the route: `POST /patient/bookings`. */
     refuse: new Map<string, Refused>(),
-    /** Done, and its answer lost on the way, once. */
+    /** Done, and its answer lost on the way, once: the site asks a read again by itself. */
     lose: new Set<string>(),
+    /** The same each time it is asked. */
+    cut: new Set<string>(),
     /** No answer at all, until taken away. */
     down: false,
     /** When the account goes, once it was asked to. */
@@ -383,5 +385,5 @@ export function answerPatient(
   world.refuse.delete(key);
   if (refused) return refusal(refused);
   const answered = route(world, place, asked, id);
-  return world.lose.delete(key) ? 'lost' : answered;
+  return world.lose.delete(key) || world.cut.has(key) ? 'lost' : answered;
 }
