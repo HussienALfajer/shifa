@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>توثيق الأطباء · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<link rel="stylesheet" href="a09/a09-admin.css">
+<link rel="stylesheet" href="a11/a11-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a09/a09-admin.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<header class="aTop"><strong>إدارة شفاء</strong><nav aria-label="التنقل"><span>العيادات</span><span class="on" aria-current="page">توثيق الأطباء</span><span>واتساب المنصة</span><span>الميزات التجريبية</span><span>الإعلانات</span><span>المدن والمناطق</span><span>القوائم السريرية</span></nav><span class="aGrow"></span><x-import component-from-global-scope="Shifa.Avatar" name="رامي الحلبي" size="sm"></x-import></header><main class="aMain"><div class="aHead"><div class="titles"><h1 class="title-md">توثيق الأطباء</h1><span class="aCap">الأقدم أولًا. نرد خلال يومي عمل.</span></div></div><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.six }}"></x-import></section></sc-if><sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر التحميل" description="لم يصل الرد من الخادم. لم يتغير شيء." actions="{{ retryActions }}"></x-import></section></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}">
+<div class="aLine" role="group" aria-label="القائمة"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" class="{{ t.cls }}" onClick="{{ t.pick }}">{{ t.l }}</button></sc-for></div>
+<sc-if value="{{ is.empty }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.EmptyState" icon="check-circle" title="لا طلبات تنتظر" description="آخر طلب رُد عليه اليوم في ⁦09:12⁩."></x-import></section></sc-if>
+<sc-if value="{{ some }}" hint-placeholder-val="{{ false }}"><section class="aCard"><div class="aRows"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="3"><div class="qRow"><span class="t"><b>{{ r.n }}</b><small>{{ r.m }}</small></span><span class="t"><span>{{ r.k }}</span><small>{{ r.kd }}</small></span><span class="t"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.tone }}" icon="{{ r.ic }}" children="{{ r.w }}"></x-import></span><a href="{{ r.h }}.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" aria-label="{{ r.aria }}" children="{{ r.b }}"></x-import></a></div></sc-for></div></section><span class="aCap">{{ foot }}</span></sc-if></sc-if></main>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>توثيق الأطباء · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">صفحة جديدة لإدارة شفاء، خلف التحقق بخطوتين.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A11VerifyOne.dc.html">طلب واحد</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "queue", "label": "تنتظر المراجعة"}, {"value": "places", "label": "عناوين الفروع"}, {"value": "licences", "label": "تراخيص تنتهي"}, {"value": "doneL", "label": "كل الأطباء"}, {"value": "empty", "label": "لا طلبات"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "queue"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1000}}'>
+const GROUPS = [{"title": "القوائم", "items": [["queue", "تنتظر المراجعة"], ["places", "عناوين الفروع"], ["licences", "تراخيص تنتهي"], ["doneL", "كل الأطباء"], ["empty", "لا طلبات"]]}, {"title": "حالات أخرى", "items": [["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'queue';
+
+const init = (view) => ({});
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'رامي الحلبي');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const R = (n, m, k, kd, tone, ic, w, h, b) => ({ n, m, k, kd, tone, ic, w, h: h || 'A11VerifyOne', b: b || 'راجع', aria: (b || 'راجع') + ' ' + n });
+ const Q = [R('منى إبراهيم زيدان', 'مجمع النجار الطبي · حلب', 'طلب أول', 'طب عام · 3 أوراق', 'warning', 'clock', 'تنتظر منذ يومين و3 س'), R('زياد مروان الحموي', 'مركز المصري الطبي · حلب', 'ورقة أُعيد إرسالها', 'ترخيص المزاولة وحده', 'neutral', 'clock', 'تنتظر منذ 6 س'), R('دلال محمد الأسعد', 'مركز دلال لطب الأسنان · اعزاز', 'تغيير في الاسم', 'تبقى موثّقة أثناء المراجعة', 'neutral', 'clock', 'تنتظر منذ 4 س')];
+ const A = [R('فرع الجميلية', 'مجمع النجار الطبي · حلب', 'دبوس أول', 'يظهر للمرضى الآن', 'neutral', 'clock', 'منذ يوم و4 س'), R('فرع الشهباء', 'مجمع النجار الطبي · حلب', 'عنوان ودبوس جديدان', 'يظهران للمرضى الآن', 'neutral', 'clock', 'منذ 22 س')];
+ const L = [R('وليد حسن المصري', 'مركز المصري الطبي · حلب', 'ينتهي الترخيص ' + iso('2/1/2027'), 'أُبلغ الطبيب 3/12/2026', 'warning', 'warning', 'بعد 10 أيام', '', 'افتح'), R('هناء علي سلوم', 'مركز المصري الطبي · حلب', 'ينتهي الترخيص ' + iso('18/1/2027'), 'أُبلغت الطبيبة 19/12/2026', 'neutral', 'clock', 'بعد 26 يومًا', '', 'افتح')];
+ const D = [R('لينا نبيل العلي', 'مجمع النجار الطبي · حلب', 'أسنان', 'موثّقة منذ 14/12/2026', 'success', 'check-circle', 'موثّقة', '', 'افتح'), R('باسل أنور الخطيب', 'مجمع النجار الطبي · حلب', 'عظمية', 'موثّق منذ 12/12/2026', 'success', 'check-circle', 'موثّق', '', 'افتح'), R('نادر سمير عطية', 'مركز المصري الطبي · حلب', 'طب عام', 'أُوقف 1/12/2026', 'danger', 'x-circle', 'موقوف', '', 'افتح')];
+ return { tabs: [['queue', 'تنتظر المراجعة · 3'], ['places', 'عناوين الفروع · 2'], ['licences', 'تراخيص تنتهي · 2'], ['doneL', 'كل الأطباء']].map(([id, l]) => ({ l: on('empty') && id === 'queue' ? 'تنتظر المراجعة · 0' : l, cls: view === id || (on('empty') && id === 'queue') ? 'pchip on' : 'pchip', pick: c.go[id] })), some: !on('empty'), rows: on('places') ? A : on('licences') ? L : on('doneL') ? D : Q, foot: on('licences') ? 'انتهاء الترخيص لا يخفي أحدًا وحده. القرار لك.' : on('places') ? 'العنوان ظاهر للمرضى قبل المراجعة. أعده بملاحظة إن كان خاطئًا.' : on('doneL') ? '3 من 41 طبيبًا' : 'كل فتح لورقة يُسجَّل باسمك.' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win  {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<div class="pub"><header class="pubTop"><x-import component-from-global-scope="Shifa.Avatar" name="مجمع النجار الطبي" size="sm"></x-import><strong>مجمع النجار الطبي</strong><span class="grow"></span><a href="A11My.dc.html">مواعيدي</a></header><main class="pubMain"><sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="لا اتصال بالإنترنت:" text="{{ offT }}"></x-import></sc-if><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" avatar="{{ yes }}" lines="{{ n.four }}"></x-import></div><div class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.three }}"></x-import></div></sc-if><sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح الصفحة" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل، أو اتصل بالعيادة على ⁦021 212 3456⁩." actions="{{ retryActions }}"></x-import></sc-if>
+<sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" size="page" icon="magnifying-glass" title="لا صفحة بهذا العنوان" description="تأكد من كتابة العنوان، أو امسح رمز العيادة مرة أخرى."></x-import></sc-if>
+<sc-if value="{{ stop }}" hint-placeholder-val="{{ false }}"><section class="card"><h1>مجمع النجار الطبي</h1><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="صفحة العيادة متوقفة الآن." text="المواعيد المحجوزة باقية. للحجز أو السؤال اتصل بالعيادة على ⁦021 212 3456⁩."></x-import><div class="acts col"><a class="noUl" href="tel:0212123456"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="phone" children="اتصل بالعيادة"></x-import></a><a class="noUl" href="A11My.dc.html"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="calendar" children="مواعيدي"></x-import></a></div></section></sc-if>
+<sc-if value="{{ show }}" hint-placeholder-val="{{ false }}"><div class="sect"><h1>مجمع النجار الطبي</h1><div class="metaLine"><span><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="sm"></x-import>{{ brT }}</span><span><x-import component-from-global-scope="Shifa.Icon" name="clock" size="sm"></x-import>{{ openT }}</span></div>
+<div class="acts"><a class="noUl" href="tel:0212123456"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="phone" children="اتصل"></x-import></a><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="share" children="شارك"></x-import> <span class="tagN" title="تحسين 3">3</span></div></div>
+<sc-if value="{{ off }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="phone" title="الحجز هنا بالهاتف." text="لا تستقبل العيادة حجوزات من الإنترنت الآن. اتصل على ⁦021 212 3456⁩ في أوقات الدوام."></x-import></sc-if>
+<section class="sect" aria-label="الأطباء"><div class="line" style="justify-content: space-between;"><h2>الأطباء <span class="tagN gap" title="فجوة 1">ف1</span></h2><sc-if value="{{ manyBr }}" hint-placeholder-val="{{ false }}"><div class="chipsRow" role="group" aria-label="الفرع"><sc-for list="{{ brs }}" as="b" hint-placeholder-count="3"><button type="button" class="{{ b.cls }}" onClick="{{ b.pick }}">{{ b.l }}</button></sc-for></div></sc-if></div>
+<div class="docs"><sc-for list="{{ docs }}" as="d" hint-placeholder-count="3"><article class="docCard"><div class="docTop"><x-import component-from-global-scope="Shifa.Avatar" name="{{ d.a }}" size="lg"></x-import><div class="t"><strong>{{ d.n }}</strong><span class="sub">{{ d.s }} <x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="موثّق"></x-import></span><span class="caption">{{ d.br }}</span></div></div>
+<sc-if value="{{ d.wait }}" hint-placeholder-val="{{ false }}"><div class="nextUp"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل أقرب موعد" lines="{{ n.two }}"></x-import></div></sc-if><sc-if value="{{ d.has }}" hint-placeholder-val="{{ false }}"><div class="nextUp"><span>{{ d.k }}</span><b>{{ d.v }}</b></div></sc-if>
+<div class="foot"><span>{{ d.fee }}</span><a href="A11Doctor.dc.html"><x-import component-from-global-scope="Shifa.Button" variant="{{ d.bv }}" aria-label="{{ d.aria }}" children="{{ d.b }}"></x-import></a></div></article></sc-for></div></section>
+<section class="card"><h2>العنوان والدوام</h2><div class="pubCols"><div><sc-for list="{{ places }}" as="p" hint-placeholder-count="3"><div class="placeBox"><ul class="facts"><li><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="sm"></x-import><span class="b"><b>{{ p.n }}</b><span>{{ p.a }}</span><small>{{ p.near }} <sc-if value="{{ p.tag }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 1">1</span></sc-if></small></span></li><li><x-import component-from-global-scope="Shifa.Icon" name="phone" size="sm"></x-import><span class="b"><a href="tel:0212123456" class="ltr">{{ p.tel }}</a></span></li></ul><div class="hours"><span class="now">{{ p.h1 }}</span><span class="now">{{ p.t1 }}</span><span>{{ p.h2 }}</span><span>{{ p.t2 }}</span></div><div><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="arrow-forward" aria-label="{{ p.dir }}" children="الاتجاهات"></x-import></div></div></sc-for></div>
+<div><sc-if value="{{ mapOff }}" hint-placeholder-val="{{ false }}"><div class="mapBox"><div class="ask"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.map }}" children="أظهر الخريطة"></x-import><span>تُحمَّل الخريطة عند الطلب فقط، توفيرًا للإنترنت.</span></div></div></sc-if><sc-if value="{{ mapOn }}" hint-placeholder-val="{{ false }}"><div class="mapBox tall"><svg class="map" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="land" width="600" height="300"/><g class="blk"><rect x="20" y="16" width="120" height="70" rx="4"/><rect x="164" y="16" width="86" height="70" rx="4"/><rect x="20" y="110" width="70" height="80" rx="4"/><rect x="112" y="110" width="138" height="80" rx="4"/><rect x="290" y="16" width="150" height="52" rx="4"/><rect x="464" y="16" width="116" height="110" rx="4"/><rect x="290" y="150" width="90" height="70" rx="4"/><rect x="404" y="150" width="176" height="40" rx="4"/><rect x="20" y="214" width="230" height="70" rx="4"/><rect x="404" y="214" width="176" height="70" rx="4"/></g><rect class="park" x="290" y="90" width="150" height="40" rx="8"/><g class="road"><path d="M0 98H600" stroke-width="10"/><path d="M270 0V300" stroke-width="14"/><path d="M0 202H600" stroke-width="8"/><path d="M452 0V300" stroke-width="8"/></g><path class="pinS" d="M300 92c-17 0-30 13-30 29 0 22 30 47 30 47s30-25 30-47c0-16-13-29-30-29z"/><circle class="pinD" cx="300" cy="121" r="10"/></svg><span class="cr">© OpenStreetMap</span></div></sc-if></div></div></section></sc-if></main><footer class="pubFoot"><a href="A11Privacy.dc.html">الخصوصية</a><span>تعمل هذه الصفحة على شفاء</span></footer></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>صفحة العيادة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">أول ما يراه المريض من الرابط أو الرمز. إن تغيّر العنوان فالقديم يحوّل الزائر إلى هنا وحده، دون شاشة.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A11Doctor.dc.html">صفحة الطبيب</a><a href="A11My.dc.html">مواعيدي</a><a href="A11Poster.dc.html">الملصق</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "الأطباء"}, {"value": "slow", "label": "خط بطيء"}, {"value": "map", "label": "الخريطة مفتوحة"}, {"value": "off", "label": "الحجز بالهاتف فقط"}, {"value": "stopped", "label": "الصفحة متوقفة"}, {"value": "notFound", "label": "عنوان خاطئ"}, {"value": "loading", "label": "تحميل"}, {"value": "offline", "label": "دون اتصال"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1240}}'>
+const GROUPS = [{"title": "الصفحة", "items": [["list", "الأطباء"], ["slow", "خط بطيء"], ["map", "الخريطة مفتوحة"], ["off", "الحجز بالهاتف فقط"]]}, {"title": "لا صفحة", "items": [["stopped", "الصفحة متوقفة"], ["notFound", "عنوان خاطئ"]]}, {"title": "حالات أخرى", "items": [["loading", "تحميل"], ["offline", "دون اتصال"], ["error", "خطأ"]]}];
+const DEF = 'list';
+
+const init = (view) => ({ br: 'all' });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const yes = true; const br = this.state.br, all = [
+ { n: 'د. باسل الخطيب', a: 'باسل الخطيب', s: 'عظمية', br: 'فرع الشهباء', k: 'الدور اليوم', v: 'الآن 12 · التالي في الحجز 31', fee: 'السعر في العيادة', b: 'خذ رقمًا', id: 'sh' },
+ { n: 'د. سامر حداد', a: 'سامر حداد', s: 'طب عام', br: 'فرع الشهباء', k: 'أقرب موعد', v: 'غدًا الخميس ' + iso('09:15'), fee: 'المعاينة 150,000 ل.س', b: 'احجز', id: 'sh' },
+ { n: 'د. لينا العلي', a: 'لينا العلي', s: 'أسنان', br: 'فرع الشهباء وفرع الجميلية', k: 'أقرب موعد', v: 'السبت ' + iso('26/12') + '، ' + iso('11:30'), fee: 'المعاينة ' + iso('15 $'), b: 'احجز', id: 'sh jm' }];
+ const off = on('off'); const docs = all.filter((d) => br === 'all' || d.id.includes(br)).map((d) => ({ ...d, wait: on('slow'), has: !on('slow') && !off, b: off ? 'التفاصيل' : d.b, bv: off ? 'secondary' : 'primary', aria: (off ? 'تفاصيل ' : d.b + ' عند ') + d.n }));
+ const PL = [{ id: 'sh', n: 'فرع الشهباء', a: 'حلب، الشهباء، شارع النيل، بناء الياسمين، الطابق 2', near: 'قرب صيدلية النيل', tag: true, tel: '021 212 3456', h1: 'السبت إلى الأربعاء', t1: '09:00–13:00، 17:00–20:00', h2: 'الخميس', t2: '09:00–13:00' }, { id: 'jm', n: 'فرع الجميلية', a: 'حلب، الجميلية، شارع إسكندرون، بناء 14', near: 'مقابل الحديقة', tel: '021 228 7070', h1: 'السبت إلى الأربعاء', t1: '10:00–14:00، 16:00–20:00', h2: 'الخميس والجمعة', t2: 'مغلق' }].filter((p) => br === 'all' || p.id === br).map((p) => ({ ...p, dir: 'الاتجاهات إلى ' + p.n }));
+ return { yes, places: PL, gone: on('notFound'), stop: on('stopped'), off, show: on('list', 'off', 'slow', 'map', 'offline'), mapOn: on('map'), mapOff: !on('map'), docs, manyBr: !off, brT: br === 'jm' ? 'فرع الجميلية، حلب' : 'فرع الشهباء وفرع الجميلية، حلب', openT: 'مفتوح الآن حتى ' + iso('13:00'), brs: [['all', 'كل الفروع'], ['sh', 'الشهباء'], ['jm', 'الجميلية']].map(([id, l]) => ({ l, cls: br === id ? 'pchip on' : 'pchip', pick: () => this.setState({ br: id }) })), offT: 'هذه آخر نسخة وصلت. الأوقات تحتاج اتصالًا.', retryActions: [{ label: 'أعد المحاولة', onAction: c.go.list, variant: 'primary' }] }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

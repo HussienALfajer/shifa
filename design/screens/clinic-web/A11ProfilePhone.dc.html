@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ظهور الطبيب للمرضى · phone · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A11Profile" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1600px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "live", "label": "يظهر"}, {"value": "off", "label": "مخفي"}, {"value": "offAsk", "label": "إخفاء"}, {"value": "why", "label": "لماذا لا أظهر"}, {"value": "notV", "label": "قبل التوثيق"}, {"value": "edit", "label": "تعديل"}, {"value": "photo", "label": "فحص الصورة"}, {"value": "badText", "label": "رقم في النص"}, {"value": "saved", "label": "حُفظ"}, {"value": "hidden", "label": "أخفتها العيادة"}, {"value": "noPerm", "label": "بلا صلاحية"}, {"value": "support", "label": "دخول الدعم"}, {"value": "offline", "label": "دون اتصال"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "live"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1600}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'live', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

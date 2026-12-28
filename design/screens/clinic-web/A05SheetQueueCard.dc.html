@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>QueueCard · ورقة المكوّن</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet4" dir="rtl" lang="ar">
+  <div class="sheet4-intro">
+    <h1 class="title-lg">QueueCard «بطاقة دور الطبيب» · مكوّن مقترح</h1>
+    <p class="paragraph-md" style="margin: 0;">دور طبيب واحد في فترته الحالية على «الدور اليوم». الرأس: الصورة الرمزية، الطبيب، الفترة وطريقتها، الغرفة، عدد المنتظرين، شارة حالة، وقائمة البطاقة (الغرفة اليوم، التأخير، «أعِد المريض الحالي للانتظار»، طباعة قائمة الطبيب). سطر التأخير بلون التحذير. «في الغرفة»: الرقم كبيرًا بألوان حالة «في الغرفة» المقفلة، والاسم ومنذ متى. «التالي: 13» يسمّي الرقم الذي سيُنادى، ومشغول أثناء رد الخادم. المنتظرون بترتيب الخادم: الرقم في حبة «في الانتظار»، الاسم، الملف، النوع، الوصول، والعلامات كلمات مع أيقونة (طارئ بخط على البداية، فوق السعة، متأخر عن موعده، لم يحضر 3 مرات، بانتظار المزامنة)، والوقت المتوقع بـ«~». «لم يحضروا بعد» بزر «حضر»، و«لم يحضر» بتراجع.</p>
+    <p class="caption" style="margin: 0;">السلوك (في الكود): قائمة مرتبة واحدة؛ أزرار الصف في ترتيب Tab؛ «التالي» Enter، واختصار F1–F4 بترتيب البطاقات (تحسين 7). تتحدّث البطاقة من الإشارة الفورية دون أن تقفز: صف جديد يظهر بلا حركة تحت تقليل الحركة. الكثافة المضغوطة: صفوف 44 بكسل بدل 48. بلا لون وحده: كل حالة كلمة.</p>
+  </div>
+  <div class="sheet4-grid three">
+    <div class="spec"><span class="tag">في الفترة · فاتح · مريح</span><dc-import name="A05QueueCard" hint-size="100%,760px"></dc-import></div>
+    <div class="spec" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">داكن · طبيب متأخر · طارئ</span><dc-import name="A05QueueCard" card="{{ delayed }}" hint-size="100%,640px"></dc-import></div>
+    <div class="spec"><span class="tag">«التالي» ينتظر الخادم</span><dc-import name="A05QueueCard" card="{{ delayed }}" busy="{{ yes }}" hint-size="100%,640px"></dc-import></div>
+    <div class="spec"><span class="tag">قبل الفترة · بأرقام الدور</span><dc-import name="A05QueueCard" card="{{ before }}" hint-size="100%,520px"></dc-import></div>
+    <div class="spec"><span class="tag">لا أحد ينتظر</span><dc-import name="A05QueueCard" card="{{ empty }}" hint-size="100%,420px"></dc-import></div>
+    <div class="spec"><span class="tag">انتهت الفترة · لم يحضر تلقائيًا وتراجعه</span><dc-import name="A05QueueCard" card="{{ ended }}" hint-size="100%,360px"></dc-import></div>
+    <div class="spec"><span class="tag">قراءة فقط (المحاسبة، جلسة دعم)</span><dc-import name="A05QueueCard" read-only="{{ yes }}" hint-size="100%,700px"></dc-import></div>
+    <div class="spec" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">داكن · مضغوط</span><dc-import name="A05QueueCard" density="compact" hint-size="100%,640px"></dc-import></div>
+    <div class="spec" dir="ltr" lang="en"><span class="tag">English LTR</span><dc-import name="A05QueueCard" lang="en" card="{{ english }}" hint-size="100%,520px"></dc-import></div>
+    <div class="spec"><span class="tag">عرض 358 (هاتف)</span><div class="narrow358"><dc-import name="A05QueueCard" card="{{ delayed }}" hint-size="100%,640px"></dc-import></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1600, "height": 3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const delayed = {
+      doctor: 'د. باسل الخطيب', avatar: 'باسل الخطيب', shift: '10:00–14:00 · بالوقت', room: 'العيادة 2', waitingCount: 3, delay: 'متأخر 15 د · تأخّر في البدء · سُجّل 10:05',
+      inRoom: { n: 3, name: 'محمود عدنان الإدلبي', sub: 'استشارة جديدة · في الغرفة منذ 10:36 (4 د)' },
+      waiting: [
+        { n: 6, name: 'مريم فراس الحمصي', file: '10790', type: 'مراجعة', arr: 'حضرت 10:38', eta: '10:55', urgent: true, marks: [{ badge: 'طارئ: إصابة', tone: 'danger' }] },
+        { n: 4, name: 'خالد عمر النجار', file: '10288', type: 'مراجعة', arr: 'حضر 10:01', eta: '11:10' },
+        { n: 5, name: 'سارة يحيى الخطيب', file: '10701', type: 'استشارة جديدة', arr: 'حضرت 10:25', eta: '11:30', marks: [{ badge: 'بدون موعد', tone: 'neutral' }, { badge: 'بانتظار المزامنة', tone: 'info' }] }
+      ],
+      booked: [{ t: '11:00', name: 'زينب سليم العلي', file: '10301', type: 'مراجعة' }], done: 2, noShow: 0, foot: 'آخر نداء 10:36'
+    };
+    return {
+      yes: true, delayed,
+      before: { doctor: 'د. ديما الأحمد', avatar: 'ديما الأحمد', shift: '11:00–15:00 · بأرقام الدور (20)', room: 'العيادة 4', waitingCount: 1, badge: { label: 'تبدأ 11:00', tone: 'info' }, roomEmpty: 'لم تبدأ الفترة بعد.', waiting: [{ n: 1, name: 'إيمان صالح الحسن', file: '10611', type: 'استشارة', arr: 'حضرت 10:32', eta: '11:00' }], booked: [{ n: 2, t: '~11:12', name: 'بتول جمال المصري', file: '10660', type: 'استشارة' }], bookedTitle: 'لم يحضروا بعد · 5 (يظهر 1)', done: 0, noShow: 0, foot: '6 من 20 محجوز' },
+      empty: { doctor: 'د. لينا العلي', avatar: 'لينا العلي', shift: '09:00–13:00 · بالوقت', room: 'العيادة 1', waitingCount: 0, roomEmpty: 'الغرفة فارغة.', waiting: [], waitEmpty: 'لا أحد في الانتظار الآن.', booked: [{ t: '11:00', name: 'رهف وليد الجاسم', file: '10455', type: 'مراجعة' }], done: 11, noShow: 0, foot: '' },
+      ended: { state: 'ended', doctor: 'د. لينا العلي', avatar: 'لينا العلي', shift: '09:00–13:00', room: 'العيادة 1', badge: { label: 'انتهت الفترة', tone: 'neutral' }, roomEmpty: 'انتهت الفترة. لم يبقَ أحد في الانتظار.', waiting: [], booked: [{ t: '12:40', name: 'طارق بلال الشيخ', file: '10520', type: 'إجراء صغير', noshow: true, marks: [{ badge: 'لم يحضر · تلقائيًا 14:00', tone: 'queue-no-show' }] }], bookedTitle: 'خرجوا بـ«لم يحضر» · 1', done: 18, noShow: 1, foot: 'التراجع ممكن اليوم' },
+      english: { doctor: 'Dr. Samer Haddad', avatar: 'Samer Haddad', shift: '09:00–13:00 · by time', room: 'Room 3', waitingCount: 2, inRoom: { n: 12, name: 'Hiba Khaled Al-Shami', sub: 'Follow-up · in room since 10:31 (9 min)' }, waiting: [{ n: 13, name: 'Reem Ahmad Al-Ali', file: '10233', type: 'Follow-up', arr: 'arrived 10:12', eta: '10:45' }, { n: 15, name: 'Jana Omar Al-Hasan', file: '10871', type: 'New visit', arr: 'arrived 10:20', eta: '11:00', marks: [{ badge: 'Walk-in', tone: 'neutral' }] }], booked: [{ t: '10:45', name: 'Omar Saleh Al-Ahmad', file: '10390', type: 'Follow-up' }], done: 9, noShow: 1, foot: 'last call 10:31', menu: [{ value: 'delay', label: 'Doctor delay…', icon: 'clock' }] }
+    };
+  }
+}
+</script>
+</body>
+</html>

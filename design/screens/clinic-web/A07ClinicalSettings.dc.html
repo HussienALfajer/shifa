@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات السريرية · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="جلسة دعم للقراءة فقط:" text="فتحها فريق شفاء بإذن المالك حتى 13:00."></x-import></sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ v.me }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="stethoscope" size="md"></x-import><span class="label">السجل السريري</span></span>
+      <a class="navItem current" aria-current="page" href="A07ClinicalSettings.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></a>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><span>الإعدادات</span><span>›</span><span>الإعدادات السريرية</span></div>
+      <div class="pageHead"><div class="titles"><h1 class="title-md">الإعدادات السريرية</h1><p class="data muted" style="margin: 0;">مجالات العلامات الحيوية لكل فئة عمر، ومدة «بانتظار التوقيع». لكل فروع العيادة.</p></div></div>
+      <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل الإعدادات" description="لم يصل الرد من الخادم." actions="{{ retryActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.denied }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="للمالك" description="الإعدادات السريرية يغيّرها من يملك «إعداد السجل السريري». القيم الحالية تعمل في الزيارات كما هي."></x-import></section></sc-if>
+      <sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ v.newVersion }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="افتراضيات شفاء 2027.1 متاحة:" text="غيّرت مجال نبض الأطفال إلى 70–120. ما عدّلتَه بنفسك يبقى كما هو؛ الباقي يتبع الإصدار الجديد بعد موافقتك." action="{{ applyAction }}"></x-import><span class="tagN gap" title="فجوة 26">ف26</span></div></sc-if>
+        <section class="card" aria-label="مجالات العلامات الحيوية">
+          <div class="cardHead"><div class="titles"><h2 class="title-sm">مجالات العلامات الحيوية</h2><span class="caption">ما خرج عنها يظهر «مرتفع ↑» أو «منخفض ↓». حدود المعقول ثابتة لا تُعدَّل (مثل الحرارة 25–45).</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="clock" children="سجل التغييرات"></x-import><span class="tagN" title="تحسين 22">22</span></div>
+          <sc-if value="{{ v.pending }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="مجالات الأطفال تنتظر مراجعة المستشار السريري:" text="القيم المعروضة أمثلة من الرسم. لا تُعلَّم قيم الأطفال حتى تُراجَع أو تضع العيادة قيمها."></x-import></sc-if>
+          <div class="rgTable" role="table" aria-label="المجالات لكل فئة عمر">
+            <div class="h" role="columnheader">العلامة</div><div class="h" role="columnheader">أقل من سنة</div><div class="h" role="columnheader">1–17 سنة</div><div class="h" role="columnheader">18 سنة وأكثر</div>
+            <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="6">
+              <div class="k" role="rowheader"><b>{{ r.label }}</b><span>{{ r.unit }}</span></div>
+              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3">
+                <div class="vf {{ c.cls }}" role="cell">
+                  <span class="pair7"><span class="box sm {{ c.boxCls }}">{{ c.lo }}</span><span class="slash">–</span><span class="box sm {{ c.boxCls }}">{{ c.hi }}</span></span>
+                  <span class="src">{{ c.src }}</span>
+                  <sc-if value="{{ c.hasErr }}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{ c.err }}</span></sc-if>
+                  <sc-if value="{{ c.custom }}" hint-placeholder-val="{{ false }}"><span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="استعد الافتراضي"></x-import></span></sc-if>
+                </div>
+              </sc-for>
+            </sc-for>
+          </div>
+          <div class="line"><span class="caption">مثال كما يظهر للطبيب:</span><div class="vt high" style="min-width: 160px;"><span class="k">الحرارة</span><span class="val"><b>37.9</b><span class="u">°C</span></span><span class="mk"><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="مرتفع ↑"></x-import></span></div><span class="tagN" title="تحسين 21">21</span></div>
+          <span class="caption">التغيير يسري على القياسات الجديدة. علامة القياس القديم تبقى كما سُجّلت. <span class="tagN gap" title="فجوة 25">ف25</span></span>
+        </section>
+        <section class="card" aria-label="بانتظار التوقيع">
+          <div class="cardHead"><div class="titles"><h2 class="title-sm">بانتظار التوقيع</h2><span class="caption">بعد كم ساعة تظهر المسودة في قائمة الطبيب وتُحسب على «دوري».</span></div></div>
+          <div class="vf" style="max-width: 280px;"><span class="lbl">المدة</span><span class="box {{ v.hoursCls }}"><span>{{ v.hours }}</span><span class="unit">ساعة</span></span><sc-if value="{{ v.hoursErr }}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">بين 4 و72 ساعة.</span></sc-if><span class="hint">الافتراضي 24.</span></div>
+        </section>
+      </sc-if>
+      <sc-if value="{{ v.dirty }}" hint-placeholder-val="{{ false }}"><div class="saveBar"><span class="data">{{ v.dirtyText }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="تجاهل"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" disabled="{{ v.saveOff }}" loading="{{ v.saving }}" children="احفظ"></x-import></div></sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الإعدادات السريرية · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">للمالك (<span class="code">clinical.setup.manage</span>). القيم بحقل الأرقام العشرية. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Vitals.dc.html">العلامات الحيوية</a><a href="A07Unsigned.dc.html">بانتظار التوقيع</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "defaults", "label": "الافتراضيات"}, {"value": "edited", "label": "عُدّل: لم يُحفظ"}, {"value": "invalid", "label": "قيم خاطئة"}, {"value": "saving", "label": "حفظ"}, {"value": "saved", "label": "حُفظ"}, {"value": "custom", "label": "قيم العيادة"}, {"value": "newVersion", "label": "إصدار افتراضيات جديد"}, {"value": "denied", "label": "دون إذن"}, {"value": "support", "label": "جلسة دعم"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "defaults"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1600}}'>
+const GROUPS = [
+  { title: 'التعديل', items: [['defaults', 'افتراضيات شفاء'], ['edited', 'عُدّل ولم يُحفظ'], ['invalid', 'الأدنى أكبر من الأعلى · 80 ساعة'], ['saving', 'حفظ'], ['saved', 'حُفظ'], ['custom', 'قيم العيادة مع «استعد»'], ['newVersion', 'إصدار افتراضيات جديد']] },
+  { title: 'حالات', items: [['denied', 'مدير دون إذن'], ['support', 'جلسة دعم'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const BASE = [
+  ['الضغط الانقباضي', 'mmHg', [['65', '100'], ['90', '120'], ['90', '129']]],
+  ['الضغط الانبساطي', 'mmHg', [['35', '65'], ['55', '80'], ['60', '84']]],
+  ['النبض', '/min', [['100', '160'], ['70', '120'], ['60', '100']]],
+  ['الحرارة', '°C', [['36.5', '37.5'], ['36.0', '37.7'], ['36.0', '37.5']]],
+  ['تشبّع الأكسجين', '%', [['95', '100'], ['95', '100'], ['95', '100']]],
+  ['مؤشر كتلة الجسم', 'kg/m²', [['—', '—'], ['—', '—'], ['18.5', '24.9']]]
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'defaults', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'defaults' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const edited = is('edited', 'invalid', 'saving');
+    const ranges = BASE.map(([label, unit, cells], ri) => ({ label, unit, cells: cells.map(([lo, hi], ci) => {
+      const kid = ci < 2 && ri < 6 && lo !== '—';
+      let c = { lo, hi, src: lo === '—' ? 'لا يُصنَّف لهذه الفئة' : kid ? 'افتراضي شفاء · ينتظر المراجعة' : 'افتراضي شفاء 2026.1', cls: '', boxCls: '', err: '', custom: false };
+      if (ri === 0 && ci === 2 && (edited || is('saved', 'custom'))) c = { ...c, hi: '139', src: is('saved', 'custom') ? 'قيمة العيادة · هالة النجار 16/12' : 'عُدّل · لم يُحفظ', cls: edited ? 'changed' : '', custom: is('custom') };
+      if (ri === 3 && ci === 2 && is('invalid')) c = { ...c, lo: '38.0', hi: '37.5', boxCls: 'bad', err: 'الأدنى أكبر من الأعلى.' };
+      if (ri === 2 && ci === 1 && is('newVersion')) c = { ...c, src: 'افتراضي 2026.1 · الجديد 70–120' };
+      return { ...c, hasErr: !!c.err };
+    }) }));
+    const ok = !is('loading', 'error', 'denied');
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, six: 6, mounted: !this.state.flash, groups, ranges,
+      switcherItems: [{ group: 'العيادة', value: 'c1', radios: [{ value: 'c1', label: 'مجمع النجار الطبي', description: 'فرعان' }] }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      applyAction: { label: 'راجع واعتمد', variant: 'secondary' },
+      toasts: [{ type: 'success', title: 'حُفظت الإعدادات السريرية', description: 'تسري على القياسات من الآن.' }],
+      v: {
+        me: is('denied') ? 'ماهر سعيد' : 'هالة النجار', support: is('support'), loading: is('loading'), error: is('error'), denied: is('denied'), body: ok,
+        pending: ok, newVersion: is('newVersion'),
+        hours: is('invalid') ? '80' : edited ? '36' : '24', hoursCls: is('invalid') ? 'bad' : '', hoursErr: is('invalid'),
+        dirty: edited, dirtyText: is('invalid') ? 'خطآن يمنعان الحفظ' : 'تغييران لم يُحفظا', saveOff: is('invalid'), saving: is('saving'), toast: is('saved')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

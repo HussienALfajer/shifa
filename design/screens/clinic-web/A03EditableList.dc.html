@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>EditableList · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="el" role="group" aria-label="{{ label }}" data-density="{{ density }}">
+  <div class="el-head"><span class="el-label">{{ label }}</span><span class="el-grow"></span><span class="el-count {{ countCls }}">{{ countText }}</span></div>
+  <div class="el-list" role="list">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+      <div class="el-row {{ r.cls }}" role="listitem">
+        <span class="el-num">{{ r.num }}</span>
+        <sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Input" label="{{ r.editLabel }}" default-value="{{ r.label }}" error="{{ r.error }}"></x-import></sc-if>
+        <sc-if value="{{ r.plain }}" hint-placeholder-val="{{ true }}"><span class="el-text"><span>{{ r.label }}</span><sc-if value="{{ r.hasUse }}" hint-placeholder-val="{{ false }}"><span class="el-count">{{ r.use }}</span></sc-if><sc-if value="{{ r.archivedFlag }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="archive" children="{{ archivedLabel }}"></x-import></sc-if></span></sc-if>
+        <span class="el-tools">
+          <sc-if value="{{ r.active }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="Shifa.IconButton" icon="caret-up" label="{{ r.upLabel }}" variant="ghost" size="sm" disabled="{{ r.first }}"></x-import>
+            <x-import component-from-global-scope="Shifa.IconButton" icon="caret-down" label="{{ r.downLabel }}" variant="ghost" size="sm" disabled="{{ r.last }}"></x-import>
+            <x-import component-from-global-scope="Shifa.IconButton" icon="pencil" label="{{ r.renameLabel }}" variant="ghost" size="sm" disabled="{{ readOnly }}"></x-import>
+            <x-import component-from-global-scope="Shifa.IconButton" icon="archive" label="{{ r.archiveLabel }}" variant="ghost" size="sm" tooltip="{{ yes }}" disabled="{{ readOnly }}"></x-import>
+          </sc-if>
+          <sc-if value="{{ r.archivedFlag }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="{{ restoreLabel }}" disabled="{{ readOnly }}"></x-import></sc-if>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ canAdd }}" hint-placeholder-val="{{ true }}">
+    <div class="el-add">
+      <x-import component-from-global-scope="Shifa.Input" label="{{ addLabel }}" placeholder="{{ addPlaceholder }}" default-value="{{ addValue }}" error="{{ addError }}"></x-import>
+      <x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="plus" children="{{ addButton }}" disabled="{{ full }}"></x-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasFoot }}" hint-placeholder-val="{{ true }}"><div class="el-foot">{{ foot }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items": {"editor": null}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "readOnly": {"editor": "boolean", "default": false}, "$preview": {"width": 520, "height": 480}}'>
+// EditableList (proposed, A-03-01): a short list a person edits in place, such as a custom field's
+// choices: each row numbered, renamed in place (an Input with its error), moved up or down, archived
+// (never deleted) or restored; how many charts hold it; an add line; a count against the maximum.
+const DEMO = [
+  { label: 'طبيب آخر', use: 'في 41 ملفًا' }, { label: 'صيدلية', use: 'في 12 ملفًا' }, { label: 'الأهل والمعارف', use: 'في 96 ملفًا', editing: true },
+  { label: 'وسائل التواصل', use: 'في 30 ملفًا' }, { label: 'جريدة', use: 'في ملفين', archived: true }
+];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const items = p.items ?? DEMO;
+    const active = items.filter((i) => !i.archived);
+    const max = p.max ?? 250;
+    const full = active.length >= max;
+    let n = 0;
+    const rows = items.map((it, idx) => {
+      const isActive = !it.archived; if (isActive) n += 1;
+      const pos = n;
+      return {
+        num: isActive ? String(pos) : '', label: it.label, editing: !!it.editing && isActive, plain: !(it.editing && isActive), error: it.error,
+        editLabel: p.editLabel ?? 'اسم الخيار', hasUse: !!it.use, use: it.use ?? '',
+        active: isActive && !p.readOnly, archivedFlag: !isActive, cls: isActive ? '' : 'archived',
+        first: pos === 1, last: pos === active.length,
+        upLabel: 'نقل «' + it.label + '» للأعلى', downLabel: 'نقل «' + it.label + '» للأسفل', renameLabel: 'إعادة تسمية «' + it.label + '»', archiveLabel: 'أرشفة «' + it.label + '»'
+      };
+    });
+    const archivedCount = items.length - active.length;
+    return {
+      label: p.label ?? 'الخيارات', density: p.density ?? 'comfortable', readOnly: !!p.readOnly,
+      rows, full, canAdd: !p.readOnly,
+      countText: (p.countText ?? `${active.length} من ${max}`), countCls: full ? 'full' : '',
+      addLabel: p.addLabel ?? 'خيار جديد', addPlaceholder: p.addPlaceholder ?? 'اكتب الخيار ثم «إضافة»', addValue: p.addValue ?? '', addError: full ? (p.fullText ?? `وصلت إلى ${max} خيارًا. أرشف خيارًا لا يُستعمل لتضيف غيره.`) : p.addError, addButton: p.addButton ?? 'إضافة',
+      archivedLabel: p.archivedLabel ?? 'مؤرشف', restoreLabel: p.restoreLabel ?? 'استعادة',
+      hasFoot: archivedCount > 0 || !!p.foot, foot: p.foot ?? `${archivedCount === 1 ? 'خيار مؤرشف يبقى' : archivedCount + ' خيارات مؤرشفة تبقى'} على الملفات التي تحمله ولا يُعرض للاختيار. لا يُحذف خيار أبدًا.`,
+      yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

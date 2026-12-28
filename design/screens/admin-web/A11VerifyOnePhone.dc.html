@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طلب توثيق واحد · phone · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<link rel="stylesheet" href="a09/a09-admin.css">
+<link rel="stylesheet" href="a11/a11-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a09/a09-admin.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A11VerifyOne" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1600px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "review", "label": "مراجعة الأوراق"}, {"value": "back", "label": "إعادة ورقة"}, {"value": "returned", "label": "أُعيدت"}, {"value": "approve", "label": "الموافقة والاختصاص"}, {"value": "verified", "label": "وُثّق"}, {"value": "dup", "label": "ترخيص مستعمل"}, {"value": "other", "label": "زميل فتح الطلب"}, {"value": "change", "label": "تغيير في الاسم"}, {"value": "refuseAsk", "label": "إيقاف طلب"}, {"value": "refused", "label": "طلب موقوف"}, {"value": "stopAsk", "label": "إيقاف"}, {"value": "stopped", "label": "موقوف"}, {"value": "place", "label": "عنوان ودبوس"}, {"value": "placeBack", "label": "إعادة بملاحظة"}, {"value": "placeOk", "label": "رُد عليه"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "review"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1600}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'review', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

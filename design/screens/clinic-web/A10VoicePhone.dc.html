@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصوت · A-10 · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 734px;"><dc-import name="A10Voice" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="734px,3600px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"off","label":"متوقف: أول مرة"},{"value":"on","label":"يعمل"},{"value":"noScreen","label":"لا شاشة تتكلّم"},{"value":"noPack","label":"لا حزمة صوت منشورة"},{"value":"noPhrase","label":"غرف بلا عبارة"},{"value":"same","label":"عبارة واحدة لغرفتين"},{"value":"renamed","label":"غرفة تغيّر اسمها"},{"value":"periods","label":"أربع فترات"},{"value":"overlap","label":"فترتان متداخلتان"},{"value":"two","label":"شاشتان تتكلّمان"},{"value":"quiet","label":"الآن وقت هادئ"},{"value":"dirty","label":"تغييرات لم تُحفظ"},{"value":"saving","label":"يُحفظ"},{"value":"saved","label":"حُفظ"},{"value":"stale","label":"عدّلها غيرك"},{"value":"saveError","label":"تعذّر الحفظ"},{"value":"support","label":"دخول الدعم: قراءة"},{"value":"offline","label":"غير متصل"},{"value":"denied","label":"دون صلاحية"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"on"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":734,"height":3600}}'>
+class Component extends DCLogic { renderVals() { return { start: this.props.start ?? 'on', theme: this.props.theme ?? 'light' }; } }
+</script>
+</body>
+</html>

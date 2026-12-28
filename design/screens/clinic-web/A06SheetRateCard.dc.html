@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>RateCard · ورقة المكوّن</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet" dir="rtl" lang="ar" data-theme="light" style="width: 1600px;">
+  <div class="stackTight">
+    <h1 class="title-md">RateCard «بطاقة أسعار اليوم» · مكوّن مقترح</h1>
+    <p class="data muted" style="margin: 0;">بطاقة كاملة في «الحسابات» وشريط من سطر في «الدور اليوم». حالاتها: محدّثة، سعر لاحق، قديمة، لا سعر اليوم، دون اتصال، سعر الفرع، التحويل السريع، ومن A-06-10 (OD-210): حالة لكل عملة (يوم مختلط: عملة محدّثة وأخرى قديمة أو بلا سعر اليوم، وحالة البطاقة أسوأ حالات عملاتها) وسعر العيادة بجانب «سعر الفرع» في المربّع نفسه؛ فاتح وداكن، عربي وإنجليزي، كثافتان، وعرض 358 px. المصدر: A06RateCard.</p>
+  </div>
+  <h2>البطاقة · فاتح · مريح</h2>
+  <div class="sheetGrid">
+    <sc-for list="{{ cards }}" as="c" hint-placeholder-count="9">
+      <div class="spec"><span class="caption">{{ c.label }}</span><dc-import name="A06RateCard" variant="card" rates="{{ c.rates }}" hint-size="100%,360px"></dc-import></div>
+    </sc-for>
+  </div>
+  <h2>الشريط · فاتح</h2>
+  <div class="stack">
+    <sc-for list="{{ strips }}" as="c" hint-placeholder-count="4">
+      <div class="spec"><span class="caption">{{ c.label }}</span><dc-import name="A06RateCard" variant="strip" rates="{{ c.rates }}" hint-size="100%,52px"></dc-import></div>
+    </sc-for>
+  </div>
+  <h2>مضغوط · English LTR · 358 px</h2>
+  <div class="sheetGrid">
+    <div class="spec"><span class="caption">مضغوط (أجهزة المؤشر)</span><dc-import name="A06RateCard" variant="card" density="compact" rates="{{ fresh }}" hint-size="100%,320px"></dc-import></div>
+    <div class="spec" dir="ltr"><span class="caption">English, left to right</span><dc-import name="A06RateCard" variant="card" lang="en" rates="{{ english }}" hint-size="100%,360px"></dc-import><dc-import name="A06RateCard" variant="strip" lang="en" rates="{{ english }}" hint-size="100%,52px"></dc-import></div>
+    <div class="spec narrow"><span class="caption">عرض 358 px</span><dc-import name="A06RateCard" variant="card" rates="{{ fresh }}" hint-size="358px,620px"></dc-import><dc-import name="A06RateCard" variant="strip" rates="{{ fresh }}" hint-size="358px,96px"></dc-import></div>
+  </div>
+  <div class="sheetDark" data-theme="dark">
+    <h2>داكن</h2>
+    <div class="sheetGrid">
+      <sc-for list="{{ darkCards }}" as="c" hint-placeholder-count="2">
+        <div class="spec"><span class="caption">{{ c.label }}</span><dc-import name="A06RateCard" variant="card" rates="{{ c.rates }}" hint-size="100%,360px"></dc-import></div>
+      </sc-for>
+    </div>
+    <div class="stack">
+      <sc-for list="{{ strips }}" as="c" hint-placeholder-count="4">
+        <dc-import name="A06RateCard" variant="strip" rates="{{ c.rates }}" hint-size="100%,52px"></dc-import>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1600, "height": 3400}}'>
+const FOOT = 'تُدخلها المحاسبة يدويًا، عدة مرات في اليوم إن لزم. الباقي يُعطى بسعر «نعطي».';
+const SYP = { name: 'ليرة سورية جديدة', sym: 'ل.س', receive: '145.25', give: '144.50', split: true, when: 'من 09:05 اليوم · غادة السيد' };
+const TRY = { name: 'ليرة تركية', sym: 'ل.ت', receive: '41.80', give: '41.80', split: false, when: 'من 09:05 اليوم · غادة السيد' };
+const FRESH = { branch: 'فرع الشهباء', asOf: 'الآن 10:40', tone: '', badge: true, badgeTone: 'success', badgeLabel: 'محدّثة', canConvert: true, canManage: false, hasCross: true, cross: '3.47', foot: FOOT, stripMeta: 'من 09:05 · غادة السيد', stripAction: true, stripActionLabel: 'التفاصيل', rows: [SYP, TRY] };
+const NEXT = { ...FRESH, canManage: true, rows: [{ ...SYP, next: 'سعر جديد من الساعة 12:30، نقبض 146.00 ونعطي 145.20' }, TRY], stripMeta: 'من 09:05 · سعر جديد 12:30' };
+const STALE = { ...FRESH, asOf: 'الآن 17:20', tone: 'warn', badgeTone: 'warning', badgeLabel: 'السعر قديم', msg: true, msgTone: 'warning', msgTitle: 'آخر سعر منذ 8 ساعات:', msgText: 'تجاوز حد العيادة (8 ساعات، دوام واحد). الدفع يعمل بهذا السعر؛ تأكّد منه قبل قبض مبلغ كبير.', stripMeta: 'من 09:05 · منذ 8 س' };
+const NONE = { ...FRESH, asOf: 'الآن 08:40', tone: 'block', badgeTone: 'danger', badgeLabel: 'لا سعر اليوم', canManage: true, manageLabel: 'أدخل سعر اليوم', manageVariant: 'primary', msg: true, msgTone: 'danger', msgTitle: 'لا سعر لليوم بعد:', msgText: 'القبض بالليرة السورية والتركية موقوف حتى يُدخَل سعر اليوم؛ القبض بالدولار يعمل.', hasCross: false, rows: [{ ...SYP, unusable: true, split: false, when: 'آخر سعر: أمس 17:40 · لا يُستعمل اليوم' }, { ...TRY, unusable: true, when: 'آخر سعر: أمس 17:40 · لا يُستعمل اليوم' }], stripMeta: 'آخر سعر أمس 17:40', stripActionLabel: 'أدخل سعر اليوم' };
+const OFFLINE = { ...FRESH, asOf: 'دون اتصال · آخر مزامنة 10:28', tone: 'warn', badgeTone: 'warning', badgeLabel: 'دون اتصال', msg: true, msgTone: 'info', msgTitle: 'يعمل البيع دون اتصال بآخر سعر وصل لهذا الجهاز:', msgText: 'سعر 09:05. يُطبع على الإيصال «دون اتصال · سعر آخر مزامنة 09:05».', stripMeta: 'دون اتصال · سعر الساعة 09:05' };
+const AZAZ = { ...FRESH, branch: 'فرع اعزاز', hasCross: false, rows: [{ ...TRY, receive: '41.50', give: '41.30', split: true, override: true, clinicRate: '41.80', when: 'سعر خاص بالفرع من 08:50 · غادة السيد' }], stripMeta: 'سعر الفرع من 08:50' };
+const MIXED = { ...FRESH, tone: 'warn', badgeTone: 'warning', badgeLabel: 'السعر قديم', msg: true, msgTone: 'warning', msgTitle: 'سعر الليرة التركية قديم:', msgText: 'آخر سعر منذ 9 ساعات. سعر الليرة السورية محدّث.', rows: [SYP, { ...TRY, state: 'stale', when: 'من 08:10 اليوم · غادة السيد' }], stripMeta: 'ل.ت منذ 9 س' };
+const MIXED_NONE = { ...NONE, msgText: 'القبض بالليرة التركية موقوف حتى يُدخَل سعرها اليوم؛ الليرة السورية والدولار يعملان.', hasCross: false, rows: [SYP, { ...TRY, state: 'none', unusable: true, when: 'آخر سعر: أمس 17:40 · لا يُستعمل اليوم' }] };
+const CONV = { ...FRESH, conv: true, convAmount: 1500, convOut: [{ v: '10.33', sym: 'دولار' }, { v: '431.67', sym: 'ل.ت' }], foot: 'التحويل بسعر القبض، للاطلاع فقط. المبلغ المطلوب نقدًا يُقرَّب في نافذة الدفع.' };
+const EN = { branch: 'Al-Shahba branch', asOf: 'now 10:40', tone: '', badge: true, badgeTone: 'success', badgeLabel: 'Up to date', canConvert: true, canManage: true, manageLabel: 'Edit rates', hasCross: true, cross: '3.47', foot: 'Entered by hand by accounts, several times a day if needed. Change is given at the “give” rate.', stripMeta: 'from 09:05 · Ghada Al-Sayed', stripAction: true, stripActionLabel: 'Details', rows: [{ name: 'New Syrian pound', sym: 'SYP', receive: '145.25', give: '144.50', split: true, when: 'from 09:05 today · Ghada Al-Sayed' }, { name: 'Turkish lira', sym: 'TRY', receive: '41.80', give: '41.80', split: false, when: 'from 09:05 today · Ghada Al-Sayed' }] };
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      fresh: FRESH, english: EN,
+      cards: [
+        { label: 'محدّثة · الاستقبال', rates: FRESH },
+        { label: 'سعر يبدأ لاحقًا · المحاسبة', rates: NEXT },
+        { label: 'السعر قديم', rates: STALE },
+        { label: 'لا سعر اليوم · المحاسبة', rates: NONE },
+        { label: 'دون اتصال', rates: OFFLINE },
+        { label: 'سعر الفرع (اعزاز) · سعر العيادة بجانبه (OD-210)', rates: AZAZ },
+        { label: 'يوم مختلط: ل.س محدّثة ول.ت قديمة (OD-210)', rates: MIXED },
+        { label: 'يوم مختلط: ل.ت بلا سعر اليوم (OD-210)', rates: MIXED_NONE },
+        { label: 'تحويل سريع', rates: CONV }
+      ],
+      strips: [
+        { label: 'محدّثة', rates: FRESH },
+        { label: 'قديمة', rates: STALE },
+        { label: 'دون اتصال', rates: OFFLINE },
+        { label: 'لا سعر اليوم', rates: NONE }
+      ],
+      darkCards: [{ label: 'محدّثة', rates: FRESH }, { label: 'لا سعر اليوم', rates: NONE }, { label: 'يوم مختلط', rates: MIXED }, { label: 'سعر الفرع', rates: AZAZ }]
+    };
+  }
+}
+</script>
+</body>
+</html>

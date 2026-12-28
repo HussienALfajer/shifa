@@ -1,0 +1,167 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>QueueCard · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section class="qc {{ cls }}" data-density="{{ density }}" aria-label="{{ aria }}">
+  <header class="qcHead">
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ c.avatar }}" size="md"></x-import>
+    <div class="who">
+      <h3>{{ c.doctor }}</h3>
+      <div class="meta"><span>{{ c.shift }}</span><span>·</span><span>{{ c.room }}</span><sc-if value="{{ hasCounts }}" hint-placeholder-val="{{ true }}"><span>·</span><span>{{ L.waiting }} <b class="num">{{ c.waitingCount }}</b></span></sc-if></div>
+    </div>
+    <sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ badge.tone }}" children="{{ badge.label }}"></x-import></sc-if>
+    <sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="{{ menuLabel }}" items="{{ cardMenu }}"></x-import></sc-if>
+  </header>
+  <sc-if value="{{ hasDelay }}" hint-placeholder-val="{{ false }}">
+    <div class="qcDelay" role="status"><x-import component-from-global-scope="Shifa.Icon" name="clock"></x-import><span>{{ c.delay }}</span><span class="grow"></span><sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="{{ L.edit }}"></x-import></sc-if></div>
+  </sc-if>
+  <sc-if value="{{ hasRoom }}" hint-placeholder-val="{{ true }}">
+    <div class="qcRoom" aria-label="{{ L.inRoom }}">
+      <div class="bigN"><small>{{ L.inRoom }}</small>{{ room.n }}</div>
+      <div class="info"><strong>{{ room.name }}</strong><span>{{ room.sub }}</span></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasHeard }}" hint-placeholder-val="{{ false }}"><div class="heard" role="status"><span class="ic10 mute " aria-hidden="true"></span><span class="tx"><b>{{ heard.title }}</b><span>{{ heard.why }}</span></span><sc-if value="{{ canCall }}" hint-placeholder-val="{{ true }}"><span class="act"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="bell" children="{{ recallLabel }}" on-click="{{ heard.recall }}"></x-import></span></sc-if></div></sc-if>
+  <sc-if value="{{ roomEmpty }}" hint-placeholder-val="{{ false }}"><div class="qcRoom empty">{{ c.roomEmpty }}</div></sc-if>
+  <sc-if value="{{ canCall }}" hint-placeholder-val="{{ true }}">
+    <div class="qcActions">
+      <div class="next"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" end-icon="arrow-forward" loading="{{ busy }}" disabled="{{ nextOff }}" children="{{ nextLabel }}"></x-import></div>
+      <x-import component-from-global-scope="Shifa.IconButton" icon="bell" variant="secondary" label="{{ recallLabel }}" tooltip="{{ yes }}" disabled="{{ recallOff }}"></x-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasWaiting }}" hint-placeholder-val="{{ true }}">
+    <div class="qcSec"><span>{{ L.order }}</span><span class="grow"></span><span>{{ L.eta }}</span></div>
+    <ol class="qcList" aria-label="{{ waitLabel }}">
+      <sc-for list="{{ waiting }}" as="w" hint-placeholder-count="4">
+        <li class="qcRow {{ w.cls }}">
+          <span class="n" aria-label="{{ w.nAria }}">{{ w.n }}</span>
+          <span class="who"><strong>{{ w.name }}</strong><span class="sub"><sc-for list="{{ w.bits }}" as="b" hint-placeholder-count="2"><sc-if value="{{ b.isText }}" hint-placeholder-val="{{ true }}"><span>{{ b.text }}</span></sc-if><sc-if value="{{ b.isBadge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" children="{{ b.badge }}"></x-import></sc-if></sc-for></span></span>
+          <span class="end"><span class="eta"><b>{{ w.eta }}</b><span>{{ w.etaSub }}</span></span><sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="{{ w.menuLabel }}" items="{{ w.menu }}"></x-import></sc-if></span>
+        </li>
+      </sc-for>
+    </ol>
+    <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}"><div class="qcMore">{{ c.more }}</div></sc-if>
+  </sc-if>
+  <sc-if value="{{ waitEmpty }}" hint-placeholder-val="{{ false }}"><div class="qcEmpty">{{ c.waitEmpty }}</div></sc-if>
+  <sc-if value="{{ hasBooked }}" hint-placeholder-val="{{ true }}">
+    <div class="qcSec"><span>{{ bookedTitle }}</span><span class="grow"></span><span>{{ L.appt }}</span></div>
+    <ol class="qcList" aria-label="{{ bookedTitle }}">
+      <sc-for list="{{ booked }}" as="w" hint-placeholder-count="2">
+        <li class="qcRow {{ w.cls }}">
+          <span class="n" aria-label="{{ w.nAria }}">{{ w.n }}</span>
+          <span class="who"><strong>{{ w.name }}</strong><span class="sub"><sc-for list="{{ w.bits }}" as="b" hint-placeholder-count="2"><sc-if value="{{ b.isText }}" hint-placeholder-val="{{ true }}"><span>{{ b.text }}</span></sc-if><sc-if value="{{ b.isBadge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" children="{{ b.badge }}"></x-import></sc-if></sc-for></span></span>
+          <span class="end"><sc-if value="{{ w.arrive }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="check" aria-label="{{ w.arriveLabel }}" children="{{ L.arrive }}"></x-import></sc-if><sc-if value="{{ w.undo }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" aria-label="{{ w.undoLabel }}" children="{{ L.undo }}"></x-import></sc-if><sc-if value="{{ w.time }}" hint-placeholder-val="{{ false }}"><span class="eta"><b>{{ w.t }}</b></span></sc-if></span>
+        </li>
+      </sc-for>
+    </ol>
+  </sc-if>
+  <footer class="qcFoot"><span>{{ L.done }} <b>{{ c.done }}</b></span><span>·</span><span>{{ L.noShow }} <b>{{ c.noShow }}</b></span><span class="grow"></span><span>{{ c.foot }}</span></footer>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"card": {"editor": null}, "readOnly": {"editor": "boolean", "default": false}, "busy": {"editor": "boolean", "default": false}, "lang": {"editor": "enum", "options": [{"value": "ar", "label": "العربية"}, {"value": "en", "label": "English"}], "default": "ar"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "$preview": {"width": 440, "height": 760}}'>
+// QueueCard (proposed, A-05-01): one doctor's queue of today's shift on «الدور اليوم».
+// Head: avatar, doctor, shift and mode, room, waiting count, a state badge, the card menu
+// (room, delay, «أعِده للانتظار», print the day sheet). The delay line (criterion 12). In room:
+// the number large, name, since when (criterion 9). «التالي» (one press calls one patient; busy
+// while the server answers) and «إعادة نداء». The waiting list in the server's order (number,
+// name, file number, type, arrival, marks: «طارئ», «فوق السعة», «متأخر عن موعده», «لم يحضر 3
+// مرات»; expected time). «لم يحضروا بعد»: today's booked patients with «حضر», and the exits.
+const LABELS = {
+  ar: { inRoom: 'في الغرفة', waiting: 'انتظار', order: 'في الانتظار · بالترتيب', eta: 'الوقت المتوقع', appt: 'الموعد', arrive: 'حضر', undo: 'تراجع: حضر', edit: 'تعديل', done: 'انتهى', noShow: 'لم يحضر', next: 'التالي', finish: 'إنهاء الحالي', recall: 'إعادة نداء', notYet: 'لم يحضروا بعد', first: 'التالي', expected: 'متوقع' },
+  en: { inRoom: 'In room', waiting: 'Waiting', order: 'Waiting · in order', eta: 'Expected', appt: 'Time', arrive: 'Arrived', undo: 'Undo: arrived', edit: 'Edit', done: 'Done', noShow: 'No-show', next: 'Next', finish: 'Finish current', recall: 'Call again', notYet: 'Not arrived yet', first: 'Next', expected: 'expected' }
+};
+const DEMO = {
+  doctor: 'د. سامر حداد', avatar: 'سامر حداد', shift: '09:00–13:00 · بالوقت', room: 'العيادة 3', waitingCount: 4,
+  inRoom: { n: 12, name: 'هبة خالد الشامي', sub: 'مراجعة · في الغرفة منذ 10:31 (9 د)' },
+  waiting: [
+    { n: 13, name: 'ريم أحمد العلي', file: '10233', type: 'مراجعة', arr: 'حضر 10:12', eta: '10:45', first: true },
+    { n: 15, name: 'جنى عمر الحسن', file: '10871', type: 'استشارة جديدة', arr: 'حضرت 10:20', eta: '11:00', marks: [{ badge: 'بدون موعد', tone: 'neutral' }] },
+    { n: 14, name: 'يوسف مصطفى النجار', file: '10012', type: 'مراجعة', arr: 'حضر 10:26 · موعده 10:00', eta: '11:15', marks: [{ badge: 'متأخر عن موعده', tone: 'warning' }] },
+    { n: 16, name: 'سلمى رياض الحداد', file: '10544', type: 'استشارة جديدة', arr: 'حضرت 10:35', eta: '11:30', marks: [{ badge: 'لم يحضر 3 مرات', tone: 'neutral' }] }
+  ],
+  booked: [
+    { t: '10:45', name: 'عمر صالح الأحمد', file: '10390', type: 'مراجعة' },
+    { t: '11:15', name: 'ليلى غسان المصري', file: '10466', type: 'استشارة جديدة' }
+  ],
+  done: 9, noShow: 1, foot: 'آخر نداء 10:31'
+};
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const c = p.card ?? DEMO;
+    const L = LABELS[p.lang === 'en' ? 'en' : 'ar'];
+    const ro = !!p.readOnly || !!c.readOnly;
+    const live = (c.state ?? 'live') === 'live';
+    const bits = (w) => {
+      const out = [];
+      if (w.file) out.push({ isText: true, text: w.file });
+      if (w.type) out.push({ isText: true, text: w.type });
+      if (w.arr) out.push({ isText: true, text: w.arr });
+      for (const m of w.marks ?? []) out.push({ isBadge: true, badge: m.badge, tone: m.tone ?? 'neutral' });
+      return out;
+    };
+    const rowMenu = (w) => [
+      { value: 'call', label: `نادِ ${w.n} الآن`, icon: 'bell' },
+      { value: 'urgent', label: 'طارئ: إلى أول الدور', icon: 'warning' },
+      { value: 'move', label: 'تقديم أو تأخير…', icon: 'caret-up' },
+      { value: 'skip', label: 'تخطٍّ: بعد التالي', icon: 'caret-down' },
+      { value: 'ticket', label: 'إعادة طباعة التذكرة', icon: 'printer' },
+      { separator: true },
+      { value: 'noshow', label: 'لم يحضر', icon: 'x-circle', danger: true }
+    ];
+    const waiting = (c.waiting ?? []).map((w, i) => ({
+      ...w, bits: bits(w), cls: [i === 0 ? 'first' : '', w.urgent ? 'urgent' : ''].join(' '),
+      nAria: `الرقم ${w.n}`, etaSub: i === 0 ? L.first : (w.etaSub ?? L.expected), eta: w.eta ? `~${w.eta}` : '',
+      menuLabel: `إجراءات ${w.name}`, menu: rowMenu(w)
+    }));
+    const booked = (c.booked ?? []).map((w) => ({
+      ...w, n: w.n ?? w.t, bits: bits(w), cls: ['booked', w.noshow ? 'noshow' : ''].join(' '),
+      nAria: w.noshow ? 'لم يحضر' : `الموعد ${w.t}`, arrive: !ro && !w.noshow && !w.noArrive, undo: !ro && !!w.noshow, time: ro,
+      arriveLabel: `حضر: ${w.name}`, undoLabel: `تراجع عن «لم يحضر»: ${w.name}`
+    }));
+    return {
+      L, c, room: c.inRoom ?? {}, badge: c.badge ?? {}, density: p.density ?? 'comfortable', yes: true, busy: !!p.busy,
+      cls: [c.delay ? 'delayed' : '', live ? '' : 'off'].join(' '),
+      aria: `دور ${c.doctor}`, menuLabel: `إجراءات دور ${c.doctor}`,
+      hasCounts: c.waitingCount != null, hasBadge: !!c.badge, hasDelay: !!c.delay,
+      canAct: !ro && live && !c.noMenu, canCall: !ro && live,
+      hasHeard: !!c.heard && !!c.inRoom, heard: c.heard ?? {}, hasRoom: !!c.inRoom, roomEmpty: !c.inRoom && !!c.roomEmpty,
+      nextLabel: c.nextLabel ?? (waiting.length ? `${L.next}: ${waiting[0].n}` : c.inRoom ? L.finish : L.next),
+      nextOff: !c.inRoom && !waiting.length, recallOff: !c.inRoom,
+      recallLabel: c.inRoom ? `${L.recall} ${c.inRoom.n}` : L.recall,
+      hasWaiting: waiting.length > 0, waitEmpty: !waiting.length && !!c.waitEmpty, hasMore: !!c.more,
+      waitLabel: `في الانتظار عند ${c.doctor}`, waiting,
+      hasBooked: booked.length > 0, bookedTitle: c.bookedTitle ?? `${L.notYet} · ${booked.length}`, booked,
+      cardMenu: c.menu ?? [
+        { group: 'الغرفة اليوم', value: 'r3', radios: [{ value: 'r1', label: 'العيادة 1' }, { value: 'r2', label: 'العيادة 2' }, { value: 'r3', label: 'العيادة 3' }] },
+        { separator: true },
+        { value: 'walkin', label: 'مراجع بدون موعد لهذا الطبيب', icon: 'plus' },
+        { value: 'delay', label: 'تأخير الطبيب…', icon: 'clock' },
+        { value: 'back', label: 'أعِد المريض الحالي للانتظار', icon: 'arrow-back', disabled: !c.inRoom },
+        { value: 'print', label: 'طباعة قائمة الطبيب', icon: 'printer' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

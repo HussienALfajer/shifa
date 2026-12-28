@@ -1,0 +1,239 @@
+/* A-06 proposals (slice A-06-01): billing in three currencies. Tokens only; local variables
+   are named --rc-*. Loaded after a02.css, a03.css, a04.css and a05.css. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Amounts and rates are left-to-right runs inside Arabic text, tabular Western digits (OD-20). */
+.num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+
+/* ---- RateCard «أسعار اليوم» (proposed component, source A06RateCard) ---- */
+.rc { display: flex; flex-direction: column; min-width: 0; background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); border-radius: var(--shifa-card-radius); box-shadow: var(--shifa-card-shadow); color: var(--shifa-color-text-default); font-family: var(--font-sans); overflow: hidden; }
+.rc.warn { border-color: var(--shifa-color-status-warning-border); }
+.rc.block { border-color: var(--shifa-color-status-danger-border); }
+.rcHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-4) var(--shifa-space-5) var(--shifa-space-3); }
+.rcHead .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.rcHead h2, .rcHead h3 { margin: 0; font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); line-height: 1.4; }
+.rcHead .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rcMsg { margin-inline: var(--shifa-space-5); margin-bottom: var(--shifa-space-3); }
+.rcTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--shifa-width-60), 100%), 1fr)); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.rcTile { display: flex; flex-direction: column; gap: var(--shifa-space-2); min-width: 0; padding: var(--shifa-space-4) var(--shifa-space-5); border-inline-start: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.rcTile:first-child { border-inline-start: 0; }
+.rcTile.off { background: var(--shifa-color-bg-surface-raised); }
+.rcTile .cur { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); }
+.rcTile .cur .grow { flex: 1; }
+.rcTile .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--shifa-space-2); }
+.rcTile .big b { font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); line-height: 1.1; }
+.rcTile.off .big b { color: var(--shifa-color-text-muted); text-decoration: line-through; text-decoration-thickness: var(--shifa-border-width-thin); }
+.rcTile .big span { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.rcTile .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-2); }
+.rcTile .pair div { display: flex; flex-direction: column; gap: 0; padding: var(--shifa-space-1) var(--shifa-space-2); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface-raised); }
+.rcTile .pair span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rcTile .pair b { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.rcTile .when { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rcTile .next { font-size: var(--shifa-text-size-caption); padding: var(--shifa-space-1) var(--shifa-space-2); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-status-info-bg); color: var(--shifa-color-status-info-fg); }
+.rcFoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-4); padding: var(--shifa-space-3) var(--shifa-space-5); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface-raised); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rcFoot b { color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-medium); }
+.rcFoot .grow { flex: 1; }
+
+/* The quick converter inside the card (improvement): one amount, its value in every enabled currency. */
+.rcConv { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 2fr); align-items: end; gap: var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-5) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.rcConv .out { display: flex; flex-wrap: wrap; gap: var(--shifa-space-2); align-self: center; }
+.rcConv .out span { padding: var(--shifa-space-1) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-selection-subtle); font-size: var(--shifa-text-size-data); }
+.tablet .rcConv, .narrow .rcConv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tablet .rcConv .out, .narrow .rcConv .out { grid-column: 1 / -1; }
+
+/* The strip on the reception board: one line, the full card one click away. */
+.rcStrip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-4); min-height: var(--shifa-size-control-md); padding: var(--shifa-space-2) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-default); font-family: var(--font-sans); }
+.rcStrip.warn { background: var(--shifa-color-status-warning-bg); border-color: var(--shifa-color-status-warning-border); }
+.rcStrip.block { background: var(--shifa-color-status-danger-bg); border-color: var(--shifa-color-status-danger-border); }
+.rcStrip .lbl { display: inline-flex; align-items: center; gap: var(--shifa-space-2); font-weight: var(--shifa-font-weight-semibold); }
+.rcStrip .it { display: inline-flex; align-items: baseline; gap: var(--shifa-space-1); }
+.rcStrip .it b { font-weight: var(--shifa-font-weight-semibold); }
+.rcStrip .it s { color: var(--shifa-color-text-muted); }
+.rcStrip .sep { color: var(--shifa-color-text-muted); }
+.rcStrip .meta { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rcStrip .grow { flex: 1; }
+
+/* ---- The billing home «الحسابات» ---- */
+.bhGrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--shifa-space-5); align-items: start; }
+.tablet .bhGrid { grid-template-columns: minmax(0, 1fr); gap: var(--shifa-space-4); }
+.drawerMini { display: flex; flex-direction: column; gap: var(--shifa-space-3); }
+.drawerMini .rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--shifa-space-1) var(--shifa-space-4); font-size: var(--shifa-text-size-data); }
+.drawerMini .rows span { color: var(--shifa-color-text-muted); }
+.eq { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* Compact density (pointer devices): tighter padding, same type. */
+.rc[data-density="compact"] .rcHead { padding: var(--shifa-space-3) var(--shifa-space-4) var(--shifa-space-2); }
+.rc[data-density="compact"] .rcTile { padding: var(--shifa-space-3) var(--shifa-space-4); gap: var(--shifa-space-1); }
+.rc[data-density="compact"] .rcFoot { padding: var(--shifa-space-2) var(--shifa-space-4); }
+.rcStrip[data-density="compact"] { min-height: var(--shifa-size-control-sm); padding: var(--shifa-space-1) var(--shifa-space-3); }
+
+/* ---- Component sheets ---- */
+.sheet { display: flex; flex-direction: column; gap: var(--shifa-space-6); padding: var(--shifa-space-8); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); }
+.sheet h1 { margin: 0; }
+.sheet h2 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); }
+.sheetGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-6); align-items: start; }
+.spec { display: flex; flex-direction: column; gap: var(--shifa-space-2); min-width: 0; }
+.spec.narrow { width: 358px; }
+.sheetDark { display: flex; flex-direction: column; gap: var(--shifa-space-6); padding: var(--shifa-space-6); border-radius: var(--shifa-card-radius); background: var(--shifa-color-bg-app); }
+
+/* ---- Invoice drawer «فاتورة» (A06Invoice): the wide drawer of a03 ---- */
+.invDrawer { width: calc(var(--shifa-size-drawer) + var(--shifa-width-60)); }
+.invHeadMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.invLines { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); }
+.invLine { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.invLine:first-child { border-top: 0; }
+.invLine .what { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.invLine .what strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.invLine .what .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.invLine .what .conv { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-status-info-fg); }
+.invLine .amt { display: flex; flex-direction: column; align-items: flex-end; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-data); white-space: nowrap; }
+.invLine .amt b { font-weight: var(--shifa-font-weight-semibold); }
+.invLine .amt s { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.invLine .amt .disc { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-status-success-fg); }
+.invLine.warnLine { background: var(--shifa-color-status-warning-bg); }
+.invAdd { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--shifa-space-2); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--shifa-space-2); }
+.chip { display: inline-flex; align-items: center; gap: var(--shifa-space-1); min-height: var(--shifa-size-control-sm); padding: var(--shifa-space-1) var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); cursor: pointer; }
+.chip:hover { background: var(--shifa-color-selection-subtle); }
+.chip:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.chip span { color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-caption); }
+.discRow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--shifa-space-3); }
+.invTotals { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-2) var(--shifa-space-4); padding: var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); font-size: var(--shifa-text-size-data); }
+.invTotals > span { color: var(--shifa-color-text-muted); }
+.invTotals > b { text-align: end; font-weight: var(--shifa-font-weight-medium); white-space: nowrap; }
+.invTotals .grand { color: var(--shifa-color-text-default); font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); padding-top: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.invTotals b.grand { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-bold); }
+.invTotals .eqLine { grid-column: 1 / -1; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.invTotals .due { color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-semibold); }
+.invTotals b.due { color: var(--shifa-color-status-warning-fg); font-weight: var(--shifa-font-weight-bold); }
+.payList { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.payRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-1) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); font-size: var(--shifa-text-size-data); }
+.payRow .meta { grid-column: 1 / -1; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.payRow.planned { border-style: dashed; }
+.voidBox { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); font-size: var(--shifa-text-size-data); }
+.invVoided .invLines, .invVoided .invTotals { opacity: 0.72; }
+.curRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); font-size: var(--shifa-text-size-data); }
+.curRow .grow { flex: 1; }
+.tablet .invDrawer { width: calc(var(--shifa-size-drawer) + var(--shifa-width-37-5)); }
+
+/* ---- Payment dialog «الدفع» (A06Pay) and the proposed TenderRow ---- */
+.payDlg { width: calc(var(--shifa-width-140) * 2); padding: 0; gap: 0; }
+.tablet .payDlg { width: calc(var(--shifa-width-140) + var(--shifa-width-100) + var(--shifa-width-37-5)); }
+.payDlg .pdHead { display: flex; align-items: flex-start; gap: var(--shifa-space-3); padding: var(--shifa-space-5) var(--shifa-space-6); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.payDlg .pdHead .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.payDlg .pdHead h2 { margin: 0; font-size: var(--shifa-text-size-heading-sm); }
+.pdBody { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--shifa-space-6); padding: var(--shifa-space-5) var(--shifa-space-6); }
+.pdCol { display: flex; flex-direction: column; gap: var(--shifa-space-4); min-width: 0; }
+.pdFoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-gap-inline); padding: var(--shifa-space-4) var(--shifa-space-6); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface-raised); border-end-start-radius: var(--shifa-shape-radius-overlay); border-end-end-radius: var(--shifa-shape-radius-overlay); }
+.pdFoot .grow { flex: 1; }
+.tender { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); }
+.tender.filled { border-color: var(--shifa-color-brand-primary); }
+.tender.blocked { background: var(--shifa-color-bg-surface-raised); }
+.tender.override { border-color: var(--shifa-color-status-warning-border); }
+.tender .tHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--shifa-space-1) var(--shifa-space-3); }
+.tender .tHead strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.tender .tHead .rate { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.tender .tHead .grow { flex: 1; }
+.tender .tHead .eqv { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-default); }
+.tender .tBody { display: grid; grid-template-columns: minmax(0, var(--shifa-width-60)) minmax(0, 1fr); align-items: end; gap: var(--shifa-space-3); }
+.tender .block { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-status-danger-fg); }
+.noteBtns { display: flex; flex-wrap: wrap; gap: var(--shifa-space-1); }
+.noteBtn { min-width: var(--shifa-size-control-sm); min-height: var(--shifa-size-control-sm); padding: 0 var(--shifa-space-2); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); font-variant-numeric: tabular-nums; cursor: pointer; }
+.noteBtn:hover { background: var(--shifa-color-selection-subtle); }
+.noteBtn:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.noteBtn.full { border-color: var(--shifa-color-brand-primary); color: var(--shifa-color-brand-primary); font-weight: var(--shifa-font-weight-medium); }
+.noteBtn[aria-disabled="true"] { color: var(--shifa-color-text-disabled); cursor: not-allowed; background: var(--shifa-color-bg-surface-raised); }
+.ovBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--shifa-space-3); padding-top: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) dashed var(--shifa-color-status-warning-border); }
+.ovBox .caption { grid-column: 1 / -1; }
+.remain { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); }
+.remain .rLabel { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.remain .rMain { font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; }
+.remain.owe .rMain { color: var(--shifa-color-status-warning-fg); }
+.remain.over .rMain { color: var(--shifa-color-status-info-fg); }
+.remain.done .rMain { color: var(--shifa-color-status-success-fg); }
+.remain .rOthers { display: flex; flex-wrap: wrap; gap: var(--shifa-space-1) var(--shifa-space-3); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-default); }
+.sumGrid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-2) var(--shifa-space-4); font-size: var(--shifa-text-size-data); }
+.sumGrid > span { color: var(--shifa-color-text-muted); }
+.sumGrid > b { text-align: end; font-weight: var(--shifa-font-weight-medium); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sumGrid .strong { color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-semibold); }
+.changeBox { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-status-info-border); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-status-info-bg); }
+.changeBox h3 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.changeLine { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-1) var(--shifa-space-3); font-size: var(--shifa-text-size-data); }
+.changeLine b { font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-bold); white-space: nowrap; }
+.changeLine .how { grid-column: 1 / -1; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.paySaved { display: flex; flex-direction: column; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-8) var(--shifa-space-6); text-align: center; }
+.paySaved .big { font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); }
+.paySaved .giveBack { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-4) var(--shifa-space-6); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-status-info-bg); color: var(--shifa-color-status-info-fg); font-size: var(--shifa-text-size-body); }
+.paySaved .giveBack b { font-size: var(--shifa-text-size-heading-md); }
+
+/* ---- Installment plan, refund and void dialogs (A06Plan) ---- */
+.planDlg { width: calc(var(--shifa-width-140) + var(--shifa-width-100)); padding: 0; gap: 0; }
+.planDlg .pdBody { grid-template-columns: minmax(0, 1fr); }
+.planTable { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); }
+.planRow { display: grid; grid-template-columns: var(--shifa-width-37-5) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.planRow:first-child { border-top: 0; }
+.planRow .no { align-self: center; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.planRow.locked { background: var(--shifa-color-bg-surface-raised); }
+.planRow.view { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.planRow.view .when { display: flex; flex-direction: column; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-data); }
+.planRow.view .when span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.planRow.view b { font-size: var(--shifa-text-size-data); white-space: nowrap; }
+.planRow.late { background: var(--shifa-color-status-warning-bg); }
+.planCheck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); font-size: var(--shifa-text-size-data); }
+.planCheck.ok { color: var(--shifa-color-status-success-fg); }
+.planCheck.bad { color: var(--shifa-color-status-danger-fg); }
+.planCheck .grow { flex: 1; }
+.refundLine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--shifa-width-60)); align-items: end; gap: var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); }
+.refundLine .what { display: flex; flex-direction: column; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-data); }
+.refundLine .what span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* ---- Patient balance card in the chart (A06Balance) ---- */
+.balOwe { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.balCur { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--shifa-space-1) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-status-warning-bg); }
+.balCur.credit { background: var(--shifa-color-status-success-bg); }
+.balCur .k { font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-default); }
+.balCur b { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-bold); white-space: nowrap; color: var(--shifa-color-status-warning-fg); }
+.balCur.credit b { color: var(--shifa-color-status-success-fg); }
+.balCur .eqv { grid-column: 1 / -1; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.balTotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); }
+.balTotal b { color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-semibold); }
+.balClear { display: flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); font-size: var(--shifa-text-size-data); }
+
+/* ---- «صندوقي» cash session (A06Drawer) ---- */
+.curGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.tablet .curGrid { grid-template-columns: minmax(0, 1fr); }
+.curCard { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-4) var(--shifa-space-5); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-card-radius); background: var(--shifa-color-bg-surface); }
+.curCard h3 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.curCard .big { font-size: var(--shifa-text-size-heading-md); font-weight: var(--shifa-font-weight-bold); font-variant-numeric: tabular-nums; }
+.curCard.short { border-color: var(--shifa-color-status-warning-border); }
+.curCard.short .big { color: var(--shifa-color-status-warning-fg); }
+.curCard.even .big { color: var(--shifa-color-status-success-fg); }
+.countGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.noteCount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); }
+.noteCount span { color: var(--shifa-color-text-muted); white-space: nowrap; }
+.drawerDlg { width: calc(var(--shifa-width-140) + var(--shifa-width-60)); }
+.drawerDlg.wide { width: calc(var(--shifa-width-140) * 2); }
+
+/* ---- Receipt, invoice and Z report (proposed component «Receipt», source A06Receipt) ----
+   Built on a05's .tk paper: ink on white in both themes. A5 = 148 mm ≈ 560 px, A4 = 210 mm ≈ 794 px. */
+.rcp { align-items: stretch; gap: var(--shifa-space-1); text-align: start; }
+.rcp.a5 { --tk-w: calc(var(--shifa-space-1) * 140); padding: var(--shifa-space-6); gap: var(--shifa-space-2); }
+.rcp.a4 { --tk-w: calc(var(--shifa-space-1) * 198.5); padding: var(--shifa-space-8); gap: var(--shifa-space-2); }
+.rcp .rHead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--shifa-space-1); }
+.rcp .rTitle { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-bold); text-align: center; }
+.rcp .rKv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); line-height: 1.45; }
+.rcp .rKv b { font-weight: var(--shifa-font-weight-semibold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rcp .rKv.strong { font-size: var(--shifa-text-size-data); }
+.rcp .rKv.strong b { font-weight: var(--shifa-font-weight-bold); }
+.rcp .rSub { font-size: var(--shifa-text-size-caption); padding-inline-start: var(--shifa-space-3); line-height: 1.4; }
+.rcp .rSec { font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-bold); margin-top: var(--shifa-space-1); }
+.rcp .rNote { font-size: var(--shifa-text-size-caption); line-height: 1.45; text-align: center; }
+.rcp .rBanner { padding: var(--shifa-space-1); background: var(--shifa-color-scan-fg); color: var(--shifa-color-scan-bg); font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-bold); text-align: center; }
+.rcp.a5 .rKv, .rcp.a4 .rKv, .rcp.a5 .rSub, .rcp.a4 .rSub, .rcp.a5 .rNote, .rcp.a4 .rNote { font-size: var(--shifa-text-size-data); }
+.rcp .rGrid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); font-size: var(--shifa-text-size-caption); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-scan-fg); }
+.rcp.a4 .rGrid { font-size: var(--shifa-text-size-data); }
+.rcp .rGrid > span { padding: var(--shifa-space-1); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-scan-fg); font-variant-numeric: tabular-nums; text-align: end; }
+.rcp .rGrid > span.h { font-weight: var(--shifa-font-weight-bold); }
+.rcp .rGrid > span.k { text-align: start; }
+.rcpGrid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--shifa-space-6); }
+.rcpGrid .spec { flex: none; }

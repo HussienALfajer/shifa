@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أوراق التقارير · A-08</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div dir="rtl" lang="ar" data-theme="{{ theme }}" style="padding: var(--shifa-space-8); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans);"><div class="shGrid"><div class="shCell"><h2>إجازة مرضية</h2><p class="caption">أصل، وتوقيع باليد. التشخيص لا يُطبع إلا إن اختاره الطبيب</p><dc-import name="A08ReportPaper" type="leave"></dc-import></div><div class="shCell"><h2>إجازة ملغاة</h2><p class="caption">العلامة مكتوبة ومائلة</p><dc-import name="A08ReportPaper" type="leave" mark="cancelled"></dc-import></div><div class="shCell"><h2>إجازة بديلة</h2><p class="caption">تذكر رقم الملغاة. موجّهة إلى جهة عمل، ومع التشخيص</p><dc-import name="A08ReportPaper" type="leave" number="⁦2026-000124⁩" replaces="⁦2026-000123⁩" vals="{{ repl }}" sign="image"></dc-import></div><div class="shCell"><h2>تقرير طبي</h2><p class="caption">الأقسام الفارغة لا تُطبع</p><dc-import name="A08ReportPaper" type="report"></dc-import></div><div class="shCell"><h2>رسالة إحالة</h2><p class="caption">الأدوية والحساسية تُطبع دائمًا</p><dc-import name="A08ReportPaper" type="referral" sign="image"></dc-import></div><div class="shCell"><h2>نسخة</h2><p class="caption">كل طباعة بعد الأولى، ومعها وقتها</p><dc-import name="A08ReportPaper" type="report" mark="copy"></dc-import></div><div class="shCell"><h2>تقرير طويل · صفحة 1 من 2</h2><p class="caption">تتكرر الترويسة وسطر المريض، ولا ينقسم سطر بين صفحتين</p><dc-import name="A08ReportPaper" type="report" vals="{{ long }}" page="{{ one }}" pages="{{ two }}" from="{{ zero }}" to="{{ two }}"></dc-import></div><div class="shCell"><h2>تقرير طويل · صفحة 2 من 2</h2><p class="caption">التوقيع في آخر صفحة</p><dc-import name="A08ReportPaper" type="report" vals="{{ long }}" page="{{ two }}" pages="{{ two }}" from="{{ two }}"></dc-import></div><div class="shCell"><h2>ورق مطبوع مسبقًا · مع حقل مخصص</h2><p class="caption">تُترك أعلى الورقة وأسفلها، ويُطبع حقل اختاره المالك لهذا النوع</p><dc-import name="A08ReportPaper" type="leave" header="paper" extra="00-0000"></dc-import></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 2560, "height": 3700}}'>
+const LONG = 'نص تجريبي طويل يبيّن كيف ينتقل التقرير إلى صفحة ثانية دون أن تنقسم جملة أو يضيع سطر. تراجع المريضة منذ أسابيع لألم بلعوم متكرر مع حرارة، وتتحسن بين النوبات. ';
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light', zero: 0, one: 1, two: 2, long: { history: LONG.repeat(5), findings: LONG.repeat(4), rec: LONG.repeat(3) }, repl: { days: 5, employer: 'شركة تجريبية للنسيج', dx: true } }; }
+}
+</script>
+</body>
+</html>

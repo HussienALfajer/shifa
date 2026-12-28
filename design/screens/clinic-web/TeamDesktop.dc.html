@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الفريق · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Team" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"List","label":"كل الأعضاء"},{"value":"Loading","label":"تحميل الفريق"},{"value":"LoadFailed","label":"تعذّر تحميل الفريق"},{"value":"OnlyOwner","label":"المالك وحده"},{"value":"Pending","label":"تصفية: بانتظار القبول"},{"value":"NoMatch","label":"بحث بلا نتيجة"},{"value":"Branch","label":"فريق فرع واحد"},{"value":"Active","label":"درج عضو فعّال"},{"value":"NoMfa","label":"درج عضو بلا تحقق بخطوتين"},{"value":"PendingMember","label":"درج عضو بانتظار القبول"},{"value":"Expired","label":"درج عضو انتهى رابطه"},{"value":"Deactivated","label":"درج عضو موقوف"},{"value":"Self","label":"درج المالك نفسه"},{"value":"MemberLoading","label":"تحميل العضو"},{"value":"DeactivateAsk","label":"سؤال قبل إيقاف الحساب"},{"value":"ResetMfaAsk","label":"سؤال قبل إعادة ضبط التحقق"},{"value":"LinkIssued","label":"رابط جديد: نسخ أو واتساب"},{"value":"LinkLeave","label":"إغلاق قبل نسخ الرابط"},{"value":"RolesSaved","label":"تعديل الأدوار والصلاحيات"},{"value":"FixPhone","label":"تصحيح رقم عضو بانتظار القبول"},{"value":"FixPhoneInvalid","label":"تصحيح الرقم: رقم غير صالح"},{"value":"FixPhoneInTeam","label":"تصحيح الرقم: الرقم لعضو آخر"},{"value":"Add","label":"إضافة موظف"},{"value":"AddMissing","label":"إضافة: حقول ناقصة"},{"value":"AddFilled","label":"إضافة: الاسم والرقم والدور والفرع"},{"value":"AddInTeam","label":"إضافة: الرقم لعضو في الفريق"},{"value":"AddOffline","label":"إضافة: انقطع الاتصال"},{"value":"Added","label":"أُضيف الموظف: رابطه"},{"value":"MemberLoadFailed","label":"تعذّر تحميل العضو"},{"value":"MemberGone","label":"العضو لم يعد في الفريق"},{"value":"ChoicesFailed","label":"تعذّر تحميل الصلاحيات"},{"value":"AddChoicesFailed","label":"إضافة: تعذّر تحميل الصلاحيات"},{"value":"NoneInStatus","label":"فرع بلا موقوفين"},{"value":"ArchivedRole","label":"درج عضو له دور في فرع مؤرشف"},{"value":"CancelInviteAsk","label":"سؤال قبل إلغاء الدعوة"},{"value":"ReactivateAsk","label":"سؤال قبل إعادة التفعيل"},{"value":"PasswordLinkAsk","label":"سؤال قبل رابط كلمة مرور جديدة"},{"value":"DeactivateDone","label":"أُوقف الحساب"},{"value":"ReactivateDone","label":"أُعيد تفعيل الحساب"},{"value":"ResetMfaDone","label":"أُعيد ضبط التحقق بخطوتين"},{"value":"PasswordLinkIssued","label":"رابط كلمة مرور جديدة"},{"value":"ActionOffline","label":"إيقاف: لا اتصال"},{"value":"ActionLastOwner","label":"إيقاف مرفوض: المالك الأخير"},{"value":"ActionServerError","label":"إيقاف: خطأ في الخادم"},{"value":"ActionGone","label":"إيقاف: العضو لم يعد في الفريق"},{"value":"AlreadyDeactivated","label":"إيقاف: أُوقف من مكان آخر"},{"value":"NotDeactivated","label":"إعادة التفعيل: أُعيد من مكان آخر"},{"value":"AccountShared","label":"رابط كلمة المرور: الحساب مشترك بعيادة أخرى"},{"value":"MfaGone","label":"إعادة ضبط التحقق: لم يعد مربوطًا"},{"value":"SelfAction","label":"إجراء على الحساب نفسه: مرفوض"},{"value":"Saved","label":"حُفظ التعديل"},{"value":"Saving","label":"جارٍ الحفظ"},{"value":"RemoveAllAsk","label":"سؤال قبل إزالة كل الأدوار"},{"value":"NameMissing","label":"الاسم فارغ عند الحفظ"},{"value":"SaveOffline","label":"الحفظ: لا اتصال"},{"value":"SaveLastOwner","label":"الحفظ مرفوض: المالك الأخير"},{"value":"SaveOwnerProtected","label":"الحفظ مرفوض: دور المالك محمي"},{"value":"SaveBranchArchived","label":"الحفظ مرفوض: الفرع أُرشف"},{"value":"SaveServerError","label":"الحفظ: خطأ في الخادم"},{"value":"SaveGone","label":"الحفظ: العضو لم يعد في الفريق"},{"value":"AddScopeMissing","label":"إضافة: دور بلا فرع"},{"value":"AddPhoneInvalid","label":"إضافة: رقم غير صالح"},{"value":"AddSending","label":"إضافة: جارٍ الإرسال"},{"value":"AddBranchArchived","label":"إضافة مرفوضة: الفرع أُرشف"},{"value":"AddServerError","label":"إضافة: خطأ في الخادم"},{"value":"FixPhoneIssued","label":"تصحيح الرقم: رابط جديد"},{"value":"FixPhoneAccepted","label":"تصحيح الرقم: العضو قبل الدعوة"},{"value":"FixPhoneDeactivated","label":"تصحيح الرقم: الدعوة أُلغيت"},{"value":"FixPhoneOffline","label":"تصحيح الرقم: لا اتصال"},{"value":"FixPhoneServerError","label":"تصحيح الرقم: خطأ في الخادم"},{"value":"FixPhoneGone","label":"تصحيح الرقم: العضو لم يعد في الفريق"},{"value":"DoctorsFull","label":"إضافة موظف: حد الأطباء ممتلئ"},{"value":"DoctorLimitRefused","label":"إضافة طبيب: امتلأ الحد في الأثناء، لم يُحفظ شيء"},{"value":"ReactivateFull","label":"إعادة تفعيل طبيب: الحد ممتلئ"},{"value":"ReactivateLimitRefused","label":"إعادة تفعيل طبيب: امتلأ الحد في الأثناء"}],"default":"List"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'List', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

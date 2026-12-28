@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة العيادة · الاشتراك والحدود · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="ClinicLimits" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Limits","label":"الخطة والحدود"},{"value":"Loading","label":"تحميل الحدود"},{"value":"Failed","label":"تعذّر تحميل الحدود"},{"value":"OverrideEdit","label":"تعديل تجاوز الأطباء"},{"value":"OverrideAdd","label":"تجاوز جديد لحد الفروع"},{"value":"OverrideReasonMissing","label":"التجاوز دون سبب"},{"value":"OverrideSaving","label":"جارٍ حفظ التجاوز"},{"value":"OverrideSaved","label":"حُفظ التجاوز"},{"value":"OverrideRefused","label":"رفض الخادم تاريخ الانتهاء"},{"value":"OverrideServerError","label":"لم يُحفظ التجاوز: خطأ في الخادم"},{"value":"OverrideOffline","label":"لم يصل الرد: لا نعرف إن حُفظ"},{"value":"OverrideGone","label":"تغيّرت الحدود في الأثناء"},{"value":"RemoveAsk","label":"إزالة التجاوز: سؤال"},{"value":"Removed","label":"أُزيل التجاوز"},{"value":"RemoveFailed","label":"لم يُزل التجاوز: خطأ في الخادم"},{"value":"History","label":"سجل حد الأطباء"},{"value":"HistoryEmpty","label":"سجل بلا تغييرات"},{"value":"HistoryLoading","label":"تحميل السجل"},{"value":"TypeAsk","label":"تغيير النوع: الفروع فوق الحد الجديد"},{"value":"TypeLoading","label":"تغيير النوع: جارٍ حساب الحدود"},{"value":"TypeSaved","label":"تغيّر النوع إلى عيادة فردية"},{"value":"TypeServerError","label":"لم يتغيّر النوع: خطأ في الخادم"},{"value":"TypeOffline","label":"لم يصل الرد: لا نعرف إن تغيّر النوع"}],"default":"Limits"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Limits', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

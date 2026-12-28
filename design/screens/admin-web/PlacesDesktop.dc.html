@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المدن والمناطق · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 913px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Places" width="1440" height="913" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Aleppo","label":"حلب ومناطقها"},{"value":"Azaz","label":"مدينة بلا مناطق"},{"value":"Archived","label":"عرض المؤرشفة"},{"value":"Restored","label":"استُعيدت منطقة مؤرشفة"},{"value":"RestoreServerError","label":"الاستعادة: خطأ في الخادم"},{"value":"RestoreOffline","label":"الاستعادة: لا اتصال"},{"value":"Search","label":"بحث عربي: «الشهبا» يجد «الشهباء»"},{"value":"SearchNone","label":"لا مدينة ولا منطقة بهذا الاسم"},{"value":"Empty","label":"لا مدن بعد"},{"value":"Loading","label":"تحميل المدن"},{"value":"Offline","label":"تعذّر التحميل: لا اتصال"},{"value":"ServerError","label":"تعذّر التحميل: خطأ في الخادم"},{"value":"CityAdded","label":"أُضيفت مدينة"},{"value":"AreaAdded","label":"أُضيفت منطقة لحلب"},{"value":"AddEmpty","label":"إضافة دون اسم"},{"value":"AddTaken","label":"اسم موجود: «الجميليه» هي «الجميلية»"},{"value":"AddInvalid","label":"اسم لا يقرؤه الخادم: مرفوض"}],"default":"Aleppo"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":913}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Aleppo', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

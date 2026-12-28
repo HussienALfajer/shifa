@@ -1,0 +1,180 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عمولة الأطباء · A-06</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="6 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والفواتير والإيصالات تعمل؛ الأسعار والإعدادات والإلغاء تحتاج اتصالًا." action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person_name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem {{ navQueue }}" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem {{ navCal }}" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem {{ navChart }}"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A06Rates.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="archive" size="md"></x-import><span class="label">الحسابات</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><a href="A06Rates.dc.html">الحسابات</a><span>/</span><span>عمولة الأطباء</span></div>
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">عمولة الأطباء</h1><p class="data muted" style="margin: 0;">{{ s.sub }}</p></div>
+      </div>
+      <sc-for list="{{ s.callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for>
+      <sc-if value="{{ s.denied }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" size="page" title="عمولة الأطباء للمالك" description="يضع المالك قاعدة كل طبيب. كشف العمولة يأتي مع التقارير."></x-import></section></sc-if>
+      <sc-if value="{{ s.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل القواعد" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ s.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" size="page" title="تعذّر تحميل القواعد" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retry }}"></x-import></section></sc-if>
+      <sc-if value="{{ s.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="users" size="page" title="لا أطباء في العيادة بعد" description="يُضاف الأطباء من «الفريق»، ثم توضع لكل طبيب قاعدة عمولته هنا."></x-import></section></sc-if>
+
+      <sc-if value="{{ s.shown }}" hint-placeholder-val="{{ true }}">
+      <div class="chartCols">
+        <div class="colStack">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">الأطباء</h2><p class="data muted" style="margin: 0;">نسبة من المقبوض فعلًا على خدمات الطبيب، بعد الاسترداد.</p></div></div>
+            <x-import component-from-global-scope="Shifa.RecordList" aria-label="الأطباء وقواعدهم" layout="{{ layout }}" title-header="الطبيب" columns="{{ cols }}" items="{{ s.items }}"></x-import>
+          </section>
+        </div>
+        <sc-if value="{{ s.edit }}" hint-placeholder-val="{{ true }}">
+        <div class="colStack">
+          <section class="card" aria-label="{{ s.formTitle }}">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ s.formTitle }}</h2><p class="data muted" style="margin: 0;">{{ s.formSub }}</p></div></div>
+            <x-import component-from-global-scope="Shifa.NumberInput" label="النسبة من المقبوض" unit="بالمئة" default-value="{{ s.pct }}" min="{{ zero }}" step="{{ one }}" hint="لا قيمة مسبقة؛ يضعها المالك لكل طبيب." error="{{ s.pctError }}"></x-import>
+            <x-import component-from-global-scope="Shifa.DatePicker" label="يسري من" default-value="{{ s.from }}" min="{{ s.fromMin }}" hint="{{ s.fromHint }}" error="{{ s.fromError }}"></x-import>
+            <x-import component-from-global-scope="Shifa.RadioGroup" label="تكلفة المخبر" items="{{ labItems }}" default-value="{{ s.lab }}"></x-import>
+            <sc-if value="{{ s.labPart }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.NumberInput" label="يُخصم من المقبوض قبل النسبة" unit="بالمئة من تكلفة المخبر" default-value="{{ fifty }}" min="{{ zero }}" step="{{ one }}"></x-import></sc-if>
+            <div class="sumGrid"><span>مثال: قُبض على خدمات الطبيب</span><b>1,000.00 دولار</b><sc-if value="{{ s.labShown }}" hint-placeholder-val="{{ true }}"><span>تكلفة المخبر</span><b>{{ s.labCost }}</b></sc-if><span>حصة الطبيب</span><b>{{ s.share }}</b></div>
+            <div class="line"><span class="caption">{{ s.preview }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ s.saveDisabled }}" children="{{ s.saveLabel }}"></x-import></div>
+          </section>
+          <sc-if value="{{ s.hasHist }}" hint-placeholder-val="{{ true }}">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">قواعد سابقة</h2><p class="data muted" style="margin: 0;">لا تُحذف قاعدة؛ تحلّ محلها قاعدة بتاريخ أحدث.</p></div></div>
+            <div class="sumGrid"><sc-for list="{{ s.hist }}" as="h" hint-placeholder-count="2"><span>{{ h.k }}</span><b>{{ h.v }}</b></sc-for></div>
+          </section>
+          </sc-if>
+        </div>
+        </sc-if>
+      </div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>عمولة الأطباء · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر الحالة. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات في المواصفة (في ملف الشريحة). كشف العمولة في A-12.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة وقاعدة طبيب"}, {"value": "noRule", "label": "طبيب بلا قاعدة"}, {"value": "labFull", "label": "خصم المخبر كاملًا"}, {"value": "labPart", "label": "خصم جزء من المخبر"}, {"value": "future", "label": "قاعدة تبدأ لاحقًا"}, {"value": "back", "label": "تاريخ قبل الشهر"}, {"value": "pctBad", "label": "نسبة فوق 100"}, {"value": "none", "label": "لا أطباء"}, {"value": "offline", "label": "دون اتصال"}, {"value": "support", "label": "جلسة دعم"}, {"value": "denied", "label": "بلا صلاحية"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1300}}'>
+const GROUPS = [
+  { title: 'القواعد', items: [['list', 'القائمة وقاعدة طبيب'], ['noRule', 'طبيب بلا قاعدة'], ['labFull', 'خصم تكلفة المخبر كاملة'], ['labPart', 'خصم جزء من تكلفة المخبر'], ['future', 'قاعدة تبدأ الشهر القادم'], ['back', 'تاريخ قبل بداية الشهر'], ['pctBad', 'نسبة فوق 100'], ['none', 'لا أطباء']] },
+  { title: 'الاتصال والأشخاص', items: [['offline', 'دون اتصال'], ['support', 'جلسة دعم: قراءة'], ['denied', 'المحاسبة: بلا صلاحية'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const D = (id, name, detail, rule, from, lab, badge) => ({ id, title: name, avatarName: name, details: [{ text: detail }], cells: [{ text: rule }, { text: from, kind: 'muted' }, { text: lab, kind: 'muted' }], ...(badge ? { badge } : {}) });
+const ITEMS = [
+  D('d1', 'د. سامر حداد', 'طب عام · فرع الشهباء', '40 بالمئة', 'من 01/09/2026', 'المخبر: لا يُخصم'),
+  D('d2', 'د. باسل الخطيب', 'أسنان · فرع الشهباء', '35 بالمئة', 'من 01/11/2026', 'المخبر: يُخصم كاملًا'),
+  D('d3', 'د. هالة منصور', 'أسنان · فرع اعزاز', '30 بالمئة', 'من 01/10/2026', 'المخبر: يُخصم 50 بالمئة'),
+  D('d4', 'د. يزن العمر', 'أطفال · الفرعان', 'بلا قاعدة', 'انضم 20/11/2026', '', { label: 'بلا قاعدة', tone: 'warning' })
+];
+function view(id) {
+  const is = (...n) => n.includes(id);
+  const s = { sub: 'مجمع النجار الطبي · 4 أطباء · واحد بلا قاعدة', callouts: [], denied: false, loading: false, error: false, none: false, shown: true, edit: true, items: ITEMS,
+    formTitle: 'قاعدة جديدة لـ د. سامر حداد', formSub: 'المعمول بها: 40 بالمئة من 01/09/2026، المخبر لا يُخصم.', pct: 40, pctError: '', from: '2026-12-01', fromMin: '2026-12-01', fromHint: 'من بداية هذا الشهر أو بعدها.', fromError: '',
+    lab: 'off', labPart: false, labShown: false, labCost: '', share: '400.00 دولار', preview: '', saveLabel: 'حفظ القاعدة', saveDisabled: true,
+    hasHist: true, hist: [{ k: 'من 01/09/2026 · المالك', v: '40 بالمئة · المخبر لا يُخصم' }, { k: 'من 01/06/2026 · المالك', v: '35 بالمئة · المخبر لا يُخصم' }] };
+  const lab = (k, pct, cost, share) => Object.assign(s, { lab: k, labPart: k === 'part', labShown: true, labCost: cost, share, pct });
+  if (is('noRule')) Object.assign(s, { formTitle: 'قاعدة لـ د. يزن العمر', formSub: 'لا قاعدة بعد: يُحسب ما قُبض على خدماته منذ انضمامه، وحصته صفر حتى توضع قاعدة.', pct: null, from: '2026-11-20', fromMin: '2026-11-20', fromHint: 'تبدأ من يوم انضمامه أو بعده.', share: 'تُحسب بعد إدخال النسبة', hasHist: false, callouts: [{ tone: 'warning', title: 'د. يزن العمر بلا قاعدة عمولة:', text: 'قُبض على خدماته 620.00 دولار منذ 20/11. ضع قاعدته لتدخل في الكشف.' }] });
+  if (is('labFull')) { Object.assign(s, { formTitle: 'قاعدة د. باسل الخطيب', formSub: 'المعمول بها: 35 بالمئة من 01/11/2026.', hist: [{ k: 'من 01/11/2026 · المالك', v: '35 بالمئة · المخبر يُخصم كاملًا' }] }); lab('full', 35, '200.00 دولار', '280.00 دولار'); s.share = '280.00 دولار (35 بالمئة من 800.00)'; }
+  if (is('labPart')) { Object.assign(s, { formTitle: 'قاعدة د. هالة منصور', formSub: 'المعمول بها: 30 بالمئة من 01/10/2026.', hist: [{ k: 'من 01/10/2026 · المالك', v: '30 بالمئة · المخبر يُخصم 50 بالمئة' }] }); lab('part', 30, '200.00 دولار، يُخصم نصفها', '270.00 دولار (30 بالمئة من 900.00)'); }
+  if (is('future')) Object.assign(s, { pct: 45, from: '2027-01-01', preview: 'تبقى 40 بالمئة حتى 31/12/2026، ثم 45 بالمئة.', share: '450.00 دولار من 01/01/2027', saveDisabled: false });
+  if (is('back')) Object.assign(s, { pct: 45, from: '2026-11-01', fromError: 'لا تسري قاعدة قبل بداية هذا الشهر (01/12/2026)؛ ما قبله قد دخل في كشف.', saveDisabled: true });
+  if (is('pctBad')) Object.assign(s, { pct: 140, pctError: 'النسبة من 0 إلى 100.', share: '', saveDisabled: true });
+  if (is('none')) Object.assign(s, { shown: false, none: true, sub: 'مجمع النجار الطبي · لا أطباء' });
+  if (is('offline')) Object.assign(s, { edit: false, callouts: [{ tone: 'warning', title: 'القواعد تحتاج اتصالًا:', text: 'تظهر كما وصلت في آخر مزامنة 10:28.' }] });
+  if (is('support')) Object.assign(s, { edit: false, callouts: [{ tone: 'info', title: 'جلسة دعم: قراءة فقط', text: 'لا يغيّر الدعم الفني قواعد العمولة.' }] });
+  if (is('denied')) Object.assign(s, { shown: false, denied: true });
+  if (is('loading')) Object.assign(s, { shown: false, loading: true });
+  if (is('error')) Object.assign(s, { shown: false, error: true });
+  return s;
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(patch) { this.setState({ flash: true }); setTimeout(() => this.setState({ ...patch, flash: false }), 0); }
+  renderVals() {
+    const id = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const who = id === 'denied' ? ['غادة السيد', 'غادة السيد · المحاسبة'] : id === 'support' ? ['دعم شفاء', 'الدعم الفني · جلسة دعم'] : ['عمر النجار', 'عمر النجار · المالك'];
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([k, label]) => ({ label, cls: k === id ? 'on' : '', pick: () => this.go({ view: k }) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, zero: 0, one: 1, fifty: 50, six: 6, mounted: !this.state.flash, groups, s: view(id),
+      person: who[1], person_name: who[0], layout: device === 'tablet' ? 'stack' : 'table',
+      v: { offline: id === 'offline' }, navQueue: '', navCal: '', navChart: '',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      cols: [{ header: 'النسبة', weight: 0.6 }, { header: 'يسري', weight: 0.7 }, { header: 'المخبر', weight: 0.9 }],
+      labItems: [{ value: 'off', label: 'لا تُخصم' }, { value: 'full', label: 'تُخصم كاملة' }, { value: 'part', label: 'يُخصم جزء منها' }],
+      retry: [{ label: 'إعادة المحاولة', variant: 'primary' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

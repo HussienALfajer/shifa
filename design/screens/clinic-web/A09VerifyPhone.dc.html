@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>توثيق رقم المريض · A-09</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ مجمع النجار الطبي حتى 12:10. لا يُرسل شيء ولا يُغيَّر، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="{{ offlineText }}"></x-import></sc-if><header class="top"><sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if><sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ false }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if><sc-if value="{{ notPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if><span class="grow"></span><a class="bell" href="A09Bell.dc.html" aria-label="الإشعارات"><x-import component-from-global-scope="Shifa.IconButton" icon="bell" label="الإشعارات" variant="ghost"></x-import><sc-if value="{{ bellN }}" hint-placeholder-val="{{ false }}"><span class="bellN"><x-import component-from-global-scope="Shifa.CountBadge" label="إشعارات غير مقروءة" count="{{ bellN }}" tone="danger"></x-import></span></sc-if></a><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header><div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span><span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span><sc-if value="{{ hasMsgNav }}" hint-placeholder-val="{{ false }}"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="share" size="md"></x-import><span class="label">الرسائل</span><sc-if value="{{ navN }}" hint-placeholder-val="{{ false }}"><span class="navCount"><x-import component-from-global-scope="Shifa.CountBadge" label="رسائل بانتظار الإرسال" count="{{ navN }}" tone="danger"></x-import></span></sc-if></span></sc-if><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav><main class="main"><div class="vPage"><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.six }}"></x-import></div></sc-if>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="{{ errT }}" description="لم يصل الرد من الخادم. لم يتغير شيء؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></sc-if>
+<sc-if value="{{ noPerm }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="{{ npT }}" description="{{ npD }}"></x-import></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="crumbs"><span>المرضى</span><span>›</span><span>توثيق رقم</span></div><div class="pageHead"><div class="titles"><h1 class="a9Title">توثيق رقم المريض</h1><span class="caption">لمن لم يستطع التوثيق بواتساب. يثبت أن الهاتف لصاحبه، ولا يفتح له ملفًا.</span></div></div>
+<section class="card vfBox">
+<sc-if value="{{ entry }}" hint-placeholder-val="{{ false }}"><h2 class="title-sm">الرمز من تطبيق المريض</h2><div class="a9Cols even"><div class="scanFrame">{{ camT }}</div><div class="a9Stack"><x-import component-from-global-scope="Shifa.Input" label="أو اكتب الرمز" value="{{ st.code }}" on-value-change="{{ set.code }}" placeholder="K7M4PX" dir="ltr" autocomplete="off" error="{{ codeErr }}" hint="6 أحرف وأرقام، تظهر تحت الرمز في التطبيق." disabled="{{ offline }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ noCode }}" on-click="{{ go.one }}" children="تحقق"></x-import></div></div><span class="caption">يفتح المريض تطبيق شفاء، ثم «أثبت رقمي في العيادة».</span></sc-if>
+<sc-if value="{{ match }}" hint-placeholder-val="{{ false }}"><div class="cardHead"><div class="titles"><h2 class="title-sm">الرقم <span class="ltr">0930 000 345</span></h2><span class="caption">الرمز صالح حتى 10:52</span></div><x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="رمز صحيح"></x-import></div>
+<span class="data">{{ matchT }}</span><div class="phRows"><sc-for list="{{ charts }}" as="p" hint-placeholder-count="3"><div class="phRow"><div class="t"><p>{{ p.n }}</p><span>{{ p.m }}</span></div></div></sc-for></div>
+<x-import component-from-global-scope="Shifa.Callout" tone="info" icon="user" title="تأكد أن صاحب الهاتف أمامك." text="{{ askT }}"></x-import>
+<x-import component-from-global-scope="Shifa.Checkbox" checked="{{ st.seen }}" on-checked-change="{{ setSeen }}" children="الشخص أمامي والهاتف بيده"></x-import>
+<div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.start }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ noSeen }}" start-icon="check" on-click="{{ go.done }}" children="وثّق الرقم"></x-import></div></sc-if>
+<sc-if value="{{ is.none }}" hint-placeholder-val="{{ false }}"><div class="cardHead"><div class="titles"><h2 class="title-sm">لا ملف بهذا الرقم في العيادة</h2><span class="caption">الرقم <span class="ltr">0930 000 999</span> · الرمز صحيح</span></div></div><span class="data">أنشئ ملفًا للمريض، أو أضف هذا الرقم إلى ملفه إن كان مسجّلًا برقم آخر، ثم وثّقه.</span><div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.start }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="magnifying-glass" children="ابحث عن ملفه"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" children="ملف جديد"></x-import></div></sc-if>
+<sc-if value="{{ is.expired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="انتهت صلاحية الرمز." text="يصلح الرمز 10 دقائق ولمرة واحدة. اطلب من المريض أن يضغط «رمز جديد» في تطبيقه."></x-import><div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="primary" on-click="{{ go.start }}" children="جرّب رمزًا آخر"></x-import></div></sc-if>
+<sc-if value="{{ is.done }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="وُثّق الرقم ⁦0930 000 345⁩." text="يكمل المريض الآن من هاتفه. سُجّل باسمك في 10:44."></x-import><div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.start }}" children="وثّق رقمًا آخر"></x-import></div></sc-if>
+</section></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>توثيق رقم المريض · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">يعمل مع تطبيق المريض في A-11. اكتب أي 6 أحرف ثم «تحقق».</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A09Messages.dc.html">بطاقة الرسائل</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "start", "label": "كتابة أو قارئ"}, {"value": "scan", "label": "بكاميرا اللوحي"}, {"value": "wrong", "label": "رمز خاطئ"}, {"value": "expired", "label": "انتهى الرمز"}, {"value": "one", "label": "ملف واحد"}, {"value": "many", "label": "أكثر من ملف"}, {"value": "none", "label": "لا ملف"}, {"value": "done", "label": "وُثّق"}, {"value": "noPerm", "label": "دون صلاحية"}, {"value": "support", "label": "دخول الدعم"}, {"value": "offline", "label": "دون اتصال"}], "default": "start"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1000}}'>
+const GROUPS = [{"title": "الرمز", "items": [["start", "كتابة أو قارئ"], ["scan", "بكاميرا اللوحي"], ["wrong", "رمز خاطئ"], ["expired", "انتهى الرمز"]]}, {"title": "المطابقة", "items": [["one", "ملف واحد"], ["many", "أكثر من ملف"], ["none", "لا ملف"], ["done", "وُثّق"]]}, {"title": "حالات أخرى", "items": [["noPerm", "دون صلاحية"], ["support", "دخول الدعم"], ["offline", "دون اتصال"]]}];
+const DEF = 'start';
+
+const init = (view) => ({ code: view === 'wrong' ? 'K7M4PA' : '', seen: false });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'سمر قدور');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const code = this.state.code.trim(); return { entry: on('start','scan','wrong','offline','support'), match: on('one','many'), camT: on('scan') ? 'وجّه الكاميرا إلى الرمز على هاتف المريض' : 'وجّه قارئ الرموز إلى هاتف المريض، أو افتح الصفحة على جهاز فيه كاميرا', codeErr: on('wrong') ? 'لا رمز بهذه الأحرف. تأكد منها مع المريض.' : undefined, noCode: code.length < 6 || c.st.view === 'offline' || c.st.view === 'support', matchT: on('many') ? 'على هذا الرقم ثلاثة ملفات في العيادة:' : 'على هذا الرقم ملف واحد في العيادة:', charts: [{ n: 'ريم أحمد العلي', m: 'ملف 10233 · أنثى · 34 سنة' }, ...(on('many') ? [{ n: 'سارة خالد السيد', m: 'ملف 10234 · أنثى · 8 سنوات' }, { n: 'كريم خالد السيد', m: 'ملف 10235 · ذكر · 5 سنوات' }] : [])], askT: on('many') ? 'اسأله عن اسمه وعمره. التوثيق للهاتف نفسه، ويخدم الملفات الثلاثة (ف12).' : 'اسأله عن اسمه وعمره وقارنهما بالملف.', setSeen: (v) => this.setState({ seen: v }), noSeen: !this.state.seen, npT: 'توثيق الأرقام للاستقبال', npD: 'اطلب من مالك العيادة صلاحية «توثيق رقم المريض».', offlineText: 'التوثيق يحتاج اتصالًا.' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

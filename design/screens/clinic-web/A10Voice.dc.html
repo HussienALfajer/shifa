@@ -1,0 +1,157 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصوت · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+<sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ عيادة مجمع النجار الطبي حتى 12:10. لا يُغيَّر شيء، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="{{ v.offText }}"></x-import></sc-if><header class="top">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if><sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+<span class="grow"></span><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import>
+</header>
+<div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><a class="navItem" href="A10Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span><span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></span></nav><main class="main">
+<div class="v10">
+<div class="pageHead"><div class="titles"><h1 class="title-md">الصوت</h1><p class="data muted" style="margin: 0;">نداء الأرقام في شاشات الانتظار · فرع الشهباء</p></div></div>
+<nav class="setTabs" aria-label="إعدادات المواعيد والدور"><a href="#">أوقات العمل</a><a href="#">الإجازات والاستثناءات</a><a href="#">أنواع المواعيد</a><a href="#">الغرف والكراسي</a><a href="#">إعدادات الدور</a><a href="A10Screens.dc.html">الشاشات</a><span class="on" aria-current="page">الصوت</span></nav>
+<sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if>
+<sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح إعدادات الصوت" description="لم يصل الرد من الخادم. الشاشات تعمل بآخر إعداد وصلها. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+<sc-if value="{{ v.denied }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="إعدادات الصوت للمالك" description="يغيّرها من يملك «إعداد الدور». تستطيع اختبار الصوت من «الشاشات» في «الدور اليوم»."></x-import></section></sc-if>
+<sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for>
+<sc-if value="{{ v.stale }}" hint-placeholder-val="{{ false }}"><section class="card" role="alert"><b>غيّر سليم النجار إعدادات الصوت 10:38، وعدّلتها أنت أيضًا</b><dl class="dl" style="margin: 0;"><span class="k first">الصوت العام</span><span class="first">عنده 60% · عندك {{ cfg.vol }}%</span><span class="k">«غرفة الأشعة»</span><span>عنده «غرفة التصوير» · عندك دون تغيير</span></dl><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" on-click="{{ keepMine }}" children="أبقِ تعديلي في الصوت العام"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ takeTheirs }}" children="خذ تعديله كله"></x-import></div><span class="caption">في الحالتين يبقى ما غيّره ولم تلمسه أنت.</span></section></sc-if>
+<section class="card" aria-label="النداء الصوتي">
+<div class="cardHead"><div class="titles"><h2>النداء الصوتي <span class="tagN gap" title="فجوة 1">ف1</span></h2><span class="caption">جرس، ثم الرقم، ثم الوجهة. لا يُنطق اسم مريض ولا طبيب ولا اختصاص.</span></div><x-import component-from-global-scope="Shifa.Switch" checked="{{ cfg.on }}" on-checked-change="{{ set.on }}" disabled="{{ v.lockOn }}" children="{{ v.onLabel }}"></x-import></div>
+<sc-if value="{{ v.setup }}" hint-placeholder-val="{{ true }}">
+<div class="v10Top"><div>
+<div class="v10F"><span class="lbl">كل نداء يُقال</span><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="كل نداء يُقال" items="{{ timesItems }}" value="{{ cfg.times }}" on-value-change="{{ set.times }}" disabled="{{ v.lock }}"></x-import></div>
+<div class="v10F"><span class="lbl">الصوت العام</span><div class="vol {{ v.volCls }}"><span class="ic10 small " aria-hidden="true"></span><input type="range" min="10" max="100" step="5" value="{{ cfg.vol }}" onChange="{{ set.vol }}" aria-label="الصوت العام" style="{{ cfg.volCss }}" disabled="{{ v.lock }}"><output>{{ cfg.vol }}%</output></div></div>
+</div>
+<div class="stackTight" style="display: flex; flex-direction: column; gap: var(--shifa-space-3);">
+<div class="v10Say"><span class="ic10 loud " aria-hidden="true"></span><q>{{ v.sample }}</q></div>
+<div class="line"><button type="button" class="ply {{ v.fullCls }}" onClick="{{ playFull }}" disabled="{{ v.noPlay }}"><span class="ic10 {{ v.fullIc }} " aria-hidden="true"></span><span>{{ v.fullLabel }}</span></button><span class="tagN" title="تحسين 1">1</span><span class="caption">يُسمع من هذا الجهاز بالصوت الذي اخترته.</span></div>
+</div></div>
+<p class="caption" style="margin: 0;">الصوت مولَّد بالحاسوب، راجعه مستمع عربي رقمًا رقمًا قبل أن يصل إليك.</p></sc-if>
+</section>
+<sc-if value="{{ v.setup }}" hint-placeholder-val="{{ true }}">
+<section class="card" aria-label="أوقات بصوت مختلف">
+<div class="cardHead"><div class="titles"><h2>أوقات بصوت مختلف</h2><span class="caption">كل يوم، حتى أربع فترات. ما عداها يأخذ الصوت العام. في الفترة الصامتة يظهر الرقم ملء الشاشة دون صوت.</span></div><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="plus" children="أضف فترة" on-click="{{ addPeriod }}" disabled="{{ v.noAdd }}"></x-import></div>
+<sc-if value="{{ v.noPeriods }}" hint-placeholder-val="{{ false }}"><p class="data muted" style="margin: 0;">لا فترات خاصة: الصوت العام طوال اليوم.</p></sc-if>
+<sc-for list="{{ periods }}" as="p" hint-placeholder-count="2"><div class="v10Per {{ p.cls }}"><x-import component-from-global-scope="Shifa.TimeInput" label="من" value="{{ p.from }}" on-value-change="{{ p.setFrom }}" disabled="{{ v.lock }}"></x-import><x-import component-from-global-scope="Shifa.TimeInput" label="إلى" value="{{ p.to }}" on-value-change="{{ p.setTo }}" disabled="{{ v.lock }}"></x-import><div class="ctl"><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ p.mute }}" on-checked-change="{{ p.setMute }}" disabled="{{ v.lock }}" children="صامت"></x-import><sc-if value="{{ p.loud }}" hint-placeholder-val="{{ true }}"><div class="vol"><span class="ic10 small " aria-hidden="true"></span><input type="range" min="10" max="100" step="5" value="{{ p.vol }}" onChange="{{ p.setVol }}" aria-label="{{ p.volLabel }}" style="{{ p.css }}" disabled="{{ v.lock }}"><output>{{ p.vol }}%</output></div></sc-if></div><div class="del"><x-import component-from-global-scope="Shifa.IconButton" icon="trash" label="{{ p.delLabel }}" variant="ghost" on-click="{{ p.del }}" disabled="{{ v.lock }}"></x-import></div><sc-if value="{{ p.bad }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><span>{{ p.badText }}</span></p></sc-if></div></sc-for>
+<div><div class="line" style="margin-bottom: var(--shifa-space-2);"><span class="tagN" title="تحسين 2">2</span><span class="data">الآن <bdi>10:40</bdi>: <b>{{ v.nowText }}</b></span></div><div class="dayBar" role="img" aria-label="{{ v.barLabel }}"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><span class="{{ b.cls }}" style="{{ b.css }}"></span></sc-for><i style="{{ v.nowCss }}"></i></div><div class="dayTicks" aria-hidden="true"><bdi>00:00</bdi><bdi>06:00</bdi><bdi>12:00</bdi><bdi>18:00</bdi><bdi>24:00</bdi></div></div>
+</section>
+<section class="card" aria-label="ما يُقال لكل غرفة">
+<div class="cardHead"><div class="titles"><h2>ما يُقال لكل غرفة <span class="tagN gap" title="فجوة 2">ف2</span></h2><span class="caption">من قائمة جاهزة من 64 عبارة: عيادات وغرف وكراسٍ مرقّمة، وأماكن مثل «المختبر». العبارة التي لا تجدها تُكتب على الشاشة ولا تُنطق.</span></div>
+<sc-if value="{{ v.hasSug }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="check" children="{{ v.sugLabel }}" on-click="{{ applySug }}" disabled="{{ v.lock }}"></x-import><span class="tagN" title="تحسين 3">3</span></div></sc-if></div>
+<div><sc-for list="{{ rooms }}" as="r" hint-placeholder-count="5"><div class="v10R {{ r.cls }}"><span class="who"><b>{{ r.name }}</b><span class="caption">{{ r.who }}</span></span><x-import component-from-global-scope="Shifa.Combobox" label="{{ r.fieldLabel }}" items="{{ phraseItems }}" value="{{ r.phrase }}" on-value-change="{{ r.set }}" placeholder="اختر العبارة" empty-message="لا عبارة بهذا الاسم" disabled="{{ v.lock }}"></x-import><button type="button" class="ply {{ r.playCls }}" onClick="{{ r.play }}" disabled="{{ r.noPlay }}" aria-label="{{ r.playLabel }}"><span class="ic10 {{ r.playIc }} " aria-hidden="true"></span><span>استمع</span></button><span class="st"><sc-if value="{{ r.none }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="warning" children="بلا عبارة صوتية"></x-import></sc-if><sc-if value="{{ r.hasSug }}" hint-placeholder-val="{{ false }}"><span>مقترح: «{{ r.sugText }}» <span class="tagN gap" title="فجوة 3">ف3</span></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" on-click="{{ r.takeSug }}" children="استخدم المقترح" disabled="{{ v.lock }}"></x-import></sc-if><sc-if value="{{ r.check }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="warning" children="تغيّر اسم الغرفة"></x-import><span>كانت «{{ r.old }}»</span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" on-click="{{ r.keep }}" children="العبارة صحيحة" disabled="{{ v.lock }}"></x-import></sc-if><sc-if value="{{ r.dup }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="warning" icon="warning" children="{{ r.dupText }}"></x-import></sc-if><span>{{ r.note }}</span></span></div></sc-for></div>
+</section>
+<section class="card" aria-label="الشاشات التي تتكلّم">
+<div class="cardHead"><div class="titles"><h2>الشاشات التي تتكلّم <span class="tagN gap" title="فجوة 4">ف4</span></h2><span class="caption">التصحيح يعوّض شاشة أضعف أو أقوى من غيرها <span class="tagN gap" title="فجوة 5">ف5</span>. الرقم الأخير هو ما تسمعه الصالة الآن.</span></div><a href="A10Screens.dc.html">الشاشات والربط</a></div>
+<sc-if value="{{ v.noneShown }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" art="star" title="لا شاشة في هذا الفرع بعد" description="اربط شاشة من «الشاشات»، أو افتح «شاشة الانتظار» نافذةً ثانية على جهاز الاستقبال."></x-import></sc-if>
+<div><sc-for list="{{ screens }}" as="s" hint-placeholder-count="3"><div class="v10S"><span class="who"><b>{{ s.name }}</b><span class="snd {{ s.snd.cls }}"><span class="ic10 {{ s.snd.ic }} sm" aria-hidden="true"></span>{{ s.snd.label }}</span></span><x-import component-from-global-scope="Shifa.Switch" checked="{{ s.speaks }}" on-checked-change="{{ s.setSpeaks }}" disabled="{{ v.lock }}" children="{{ s.switchLabel }}"></x-import><x-import component-from-global-scope="Shifa.NumberInput" label="تصحيح الصوت" unit="%" min="{{ minus50 }}" max="{{ plus50 }}" step="{{ ten }}" value="{{ s.fix }}" on-value-change="{{ s.setFix }}" disabled="{{ s.noFix }}"></x-import><span class="data"><bdi>{{ s.heard }}</bdi><sc-if value="{{ s.window }}" hint-placeholder-val="{{ false }}"><span class="caption">تتكلّم وحدها إذا انقطع الإنترنت <span class="tagN gap" title="فجوة 12">ف12</span></span></sc-if></span></div></sc-for></div>
+</section>
+<section class="card" aria-label="قبل أول يوم"><h2>قبل أول يوم</h2><ol class="v10Steps"><li>ارفع صوت التلفاز نفسه إلى أكثر من نصفه. شفاء لا يستطيع رفعه عنك.</li><li>على Fully Kiosk فعّل «البدء مع تشغيل الجهاز»، ليعود الصوت وحده بعد انقطاع الكهرباء.</li><li>على متصفح Chrome اضغط «اضغط لتفعيل الصوت» على الشاشة مرة بعد كل تشغيل، أو فعّل خيار التشغيل التلقائي للصوت كما في الدليل.</li><li>قف آخر الصالة واضغط «اختبار الصوت» من <a href="A10Screens.dc.html">الشاشات</a>.</li></ol></section></sc-if>
+<sc-if value="{{ v.bar }}" hint-placeholder-val="{{ false }}"><div class="saveBar" role="region" aria-label="الحفظ"><span class="data">{{ v.barText }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" on-click="{{ drop }}" children="تجاهل" disabled="{{ v.saving }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="check" on-click="{{ save }}" children="احفظ" disabled="{{ v.saveOff }}" loading="{{ v.saving }}"></x-import></div></sc-if>
+</sc-if>
+</div>
+</main></div>
+</div><aside class="panel" dir="rtl" aria-label="الحالات">
+<h2>الصوت · {{ deviceName }}</h2>
+<p class="caption" style="margin: 0;">للمالك. كل مفتاح ومنزلق وفترة يعمل. «استمع» صامت في الرسم. الكهرمانية فجوات في المواصفة، والزرقاء تحسينات.</p>
+<div class="line"><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+<div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A10Screens.dc.html">الشاشات</a><a href="A10Board.dc.html">الدور اليوم</a><a href="A10Tv.dc.html">شاشة الانتظار</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"off","label":"متوقف: أول مرة"},{"value":"on","label":"يعمل"},{"value":"noScreen","label":"لا شاشة تتكلّم"},{"value":"noPack","label":"لا حزمة صوت منشورة"},{"value":"noPhrase","label":"غرف بلا عبارة"},{"value":"same","label":"عبارة واحدة لغرفتين"},{"value":"renamed","label":"غرفة تغيّر اسمها"},{"value":"periods","label":"أربع فترات"},{"value":"overlap","label":"فترتان متداخلتان"},{"value":"two","label":"شاشتان تتكلّمان"},{"value":"quiet","label":"الآن وقت هادئ"},{"value":"dirty","label":"تغييرات لم تُحفظ"},{"value":"saving","label":"يُحفظ"},{"value":"saved","label":"حُفظ"},{"value":"stale","label":"عدّلها غيرك"},{"value":"saveError","label":"تعذّر الحفظ"},{"value":"support","label":"دخول الدعم: قراءة"},{"value":"offline","label":"غير متصل"},{"value":"denied","label":"دون صلاحية"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"on"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"device":{"editor":"enum","options":[{"value":"desktop","label":"حاسوب"},{"value":"tablet","label":"لوحي"},{"value":"phone","label":"هاتف"}],"default":"desktop"},"$preview":{"width":1784,"height":2200}}'>
+const GROUPS = [{"title":"التشغيل","items":[["off","متوقف: أول مرة"],["on","يعمل"],["noScreen","لا شاشة تتكلّم"],["noPack","لا حزمة صوت منشورة"]]},{"title":"الغرف","items":[["noPhrase","غرف بلا عبارة"],["same","عبارة واحدة لغرفتين"],["renamed","غرفة تغيّر اسمها"]]},{"title":"الأوقات والشاشات","items":[["periods","أربع فترات"],["overlap","فترتان متداخلتان"],["two","شاشتان تتكلّمان"],["quiet","الآن وقت هادئ"]]},{"title":"الحفظ","items":[["dirty","تغييرات لم تُحفظ"],["saving","يُحفظ"],["saved","حُفظ"],["stale","عدّلها غيرك"],["saveError","تعذّر الحفظ"]]},{"title":"حالات أخرى","items":[["support","دخول الدعم: قراءة"],["offline","غير متصل"],["denied","دون صلاحية"],["loading","تحميل"],["error","خطأ"]]}];
+const ROOMS = [
+  { id: 'a', name: 'العيادة 1', who: 'د. لينا العلي', sug: 'c1' }, { id: 'b', name: 'العيادة 2', who: 'د. باسل الخطيب', sug: 'c2' },
+  { id: 'c', name: 'العيادة 3', who: 'د. سامر حداد', sug: 'c3' }, { id: 'd', name: 'العيادة 4', who: 'د. ديما الأحمد', sug: 'c4' }, { id: 'f', name: 'كرسي 1', who: 'لا طبيب اليوم', sug: 'k1' }, { id: 'e', name: 'غرفة الأشعة', who: 'لا طبيب اليوم', sug: null }
+];
+const P = (from, to, vol, mute) => ({ from, to, vol, mute: !!mute });
+function init(view) {
+  const first = view === 'off', none = ['noPhrase', 'off', 'noPack'].includes(view);
+  const ph = none ? { a: null, b: null, c: null, d: null, f: null, e: null } : { a: 'c1', b: 'c2', c: view === 'same' ? 'c2' : 'c3', d: 'c4', f: 'k1', e: null };
+  if (view === 'noPhrase') ph.a = 'c1';
+  const screens = view === 'noScreen' ? [] : [
+    { id: 's1', name: 'شاشة الصالة', speaks: true, fix: 0, state: 'on' }, { id: 's2', name: 'شاشة الطابق الثاني', speaks: view === 'two', fix: view === 'two' ? 20 : 0, state: 'on' }, { id: 's0', name: 'نافذة الاستقبال', speaks: view === 'two' ? false : true, fix: 0, state: 'closed' } ];
+  if (view !== 'two' && screens.length) screens[2].speaks = false;
+  const periods = view === 'periods' ? [P('07:00', '09:00', 50), P('13:00', '15:00', 0, true), P('20:00', '22:00', 40), P('22:00', '07:00', 0, true)] : view === 'overlap' ? [P('13:00', '15:00', 0, true), P('14:30', '17:00', 60)] : view === 'quiet' ? [P('10:30', '11:00', 0, true), P('20:00', '08:00', 40)] : first ? [] : [P('20:00', '08:00', 40)];
+  return { cfg: { on: !first && view !== 'noPack', times: 'once', vol: 80, periods, ph, screens }, dirty: ['dirty', 'overlap', 'same', 'saving', 'saveError', 'stale'].includes(view), play: null, checked: view !== 'renamed', saved: view === 'saved' };
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? 'on'; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? 'on'); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(view) { clearTimeout(this.t); this.setState({ view, ...init(view) }); }
+  play(id) { clearTimeout(this.t); if (this.state.play === id) return this.setState({ play: null }); this.setState({ play: id }); this.t = setTimeout(() => this.setState({ play: null }), 2400); }
+  renderVals() {
+    const A = window.A10, st = this.state, view = st.view, is = (...n) => n.includes(view), cfg = st.cfg, c = A.common(this, GROUPS, is('support') ? 'دعم شفاء' : is('denied') ? 'سمر قدور' : 'أحمد النجار');
+    const lock = is('support', 'offline', 'saving'), noPack = is('noPack'), put = (patch) => this.setState((s) => ({ cfg: { ...s.cfg, ...patch(s.cfg) }, dirty: true, saved: false }));
+    const css = (v, off) => '--p: ' + ((v - 10) / 90) * 100 + '%;', num = (e) => Number(e && e.target ? e.target.value : e);
+    const setP = (i, patch) => put((f) => ({ periods: f.periods.map((p, k) => (k === i ? { ...p, ...patch } : p)) }));
+    const setS = (id, patch) => put((f) => ({ screens: f.screens.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
+    const bad = A.clash(cfg.periods), now = A.at(cfg, '10:40'), cur = cfg.periods.find((p) => A.at({ vol: -1, periods: [p] }, '10:40') !== -1);
+    const cuts = [...new Set([0, 1440, ...cfg.periods.flatMap((p) => [A.mins(p.from), A.mins(p.to)])])].sort((a, b) => a - b);
+    const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const bars = cuts.slice(0, -1).map((a, i) => { const v = A.at(cfg, hm(a)); return { cls: v ? '' : 'mute', css: 'width: ' + ((cuts[i + 1] - a) / 1440) * 100 + '%; height: ' + v + '%;' }; });
+    const used = {}; ROOMS.forEach((r) => { const p = cfg.ph[r.id]; if (p) (used[p] ??= []).push(r); });
+    const rooms = ROOMS.map((r) => { const p = cfg.ph[r.id], dup = p && used[p].length > 1, on = st.play === r.id, check = is('renamed') && r.id === 'c' && !st.checked;
+      return { ...r, name: check ? 'العيادة 5' : is('renamed') && r.id === 'c' ? 'العيادة 5' : r.name, old: 'العيادة 3', phrase: p, cls: p ? '' : 'none', none: !p, hasSug: !p && !!r.sug, sugText: r.sug ? A.phrase(r.sug).label : '', takeSug: () => put((f) => ({ ph: { ...f.ph, [r.id]: r.sug } })), set: (v) => put((f) => ({ ph: { ...f.ph, [r.id]: v || null } })), check, keep: () => this.setState({ checked: true }), dup, dupText: dup ? 'العبارة نفسها لـ«' + used[p].find((x) => x.id !== r.id).name + '»' : '',
+        fieldLabel: 'العبارة', note: !p && !r.sug ? 'يُقال: «الرقم …، انظر إلى الشاشة»' : '', play: () => this.play(r.id), playCls: on ? 'on' : '', playIc: on ? 'stop' : 'play', noPlay: !p || noPack, playLabel: 'استمع إلى عبارة ' + r.name }; });
+    const sug = ROOMS.filter((r) => !cfg.ph[r.id] && r.sug), noPh = rooms.filter((r) => r.none).length, speaking = cfg.screens.filter((s) => s.speaks);
+    const local = (s) => s.state === 'closed';
+    const screens = cfg.screens.map((s) => { const v = Math.min(100, Math.max(10, now + s.fix)); return { ...s, window: s.id === 's0', snd: !s.speaks ? A.sound('show') : !cfg.on ? A.sound('off') : local(s) ? A.sound('unknown', 'النافذة مغلقة الآن') : now ? A.sound('on') : A.sound('quiet'), switchLabel: s.speaks ? 'تتكلّم' : 'تعرض فقط', setSpeaks: (x) => setS(s.id, { speaks: x }), setFix: (x) => setS(s.id, { fix: Math.min(50, Math.max(-50, Number(x) || 0)) }), noFix: lock || !s.speaks, heard: !s.speaks || !cfg.on ? '' : now ? 'تُسمع الآن ' + v + '%' : 'صامتة الآن' }; });
+    const call = (tone, icon, title, text) => ({ tone, icon, title, text });
+    const hasBad = bad.size > 0, full = st.play === 'full';
+    return { ...c, cfg: { ...cfg, volCss: css(cfg.vol) }, timesItems: [{ value: 'once', label: 'مرة' }, { value: 'twice', label: 'مرتين' }],
+      set: { on: (x) => put(() => ({ on: x })), times: (x) => put(() => ({ times: x })), vol: (e) => put(() => ({ vol: num(e) })) },
+      phraseItems: A.PHRASES.map((p) => ({ value: p.value, label: p.label })), rooms, screens, bars,
+      periods: cfg.periods.map((p, i) => ({ ...p, cls: bad.has(i) ? 'bad' : '', bad: bad.has(i) && i === Math.max(...bad), badText: 'تتداخل مع فترة أخرى. لكل ساعة صوت واحد: قدّم إحداهما أو أخّرها.', loud: !p.mute, volLabel: 'صوت الفترة ' + (i + 1), delLabel: 'احذف الفترة ' + (i + 1), css: css(p.vol || 40), vol: p.vol || 40, setFrom: (x) => setP(i, { from: x }), setTo: (x) => setP(i, { to: x }), setMute: (x) => setP(i, { mute: x, vol: p.vol || 40 }), setVol: (e) => setP(i, { vol: num(e) }), del: () => put((f) => ({ periods: f.periods.filter((_, k) => k !== i) })) })),
+      addPeriod: () => put((f) => ({ periods: [...f.periods, P('12:00', '13:00', 50)] })), applySug: () => put((f) => ({ ph: { ...f.ph, ...Object.fromEntries(sug.map((r) => [r.id, r.sug])) } })),
+      playFull: () => this.play('full'), save: () => { this.setState({ dirty: false, saved: true, view: is('stale', 'saving', 'saveError', 'dirty', 'overlap', 'same') ? 'on' : view }); }, drop: () => this.go('on'), keepMine: () => this.setState({ view: 'dirty' }), takeTheirs: () => this.setState((s) => ({ view: 'on', dirty: false, cfg: { ...s.cfg, vol: 60, ph: { ...s.cfg.ph, e: 'p6' } } })),
+      callouts: [
+        st.saved && call('success', 'check-circle', 'حُفظ', 'وصل التغيير إلى الشاشات المتصلة خلال ثوانٍ، دون إعادة تشغيلها. غير المتصلة تأخذه عند عودتها.'),
+        is('saveError') && call('danger', 'warning', 'لم يُحفظ', 'لم يصل الرد من الخادم. تغييراتك باقية هنا؛ اضغط «احفظ» مرة أخرى.'),
+        noPack && call('info', 'info', 'الأصوات قيد المراجعة عند شفاء', 'لم تُنشر حزمة الصوت بعد. جهّز الغرف من الآن؛ التشغيل والاستماع يُفتحان فور نشرها.'),
+        cfg.on && !speaking.length && !noPack && call('warning', 'warning', 'لا شاشة تتكلّم', 'النداء الصوتي مشغّل، ولن يسمعه أحد. اختر شاشة من «الشاشات التي تتكلّم» أو اربط واحدة.'),
+        speaking.length > 1 && call('warning', 'warning', 'شاشتان تتكلّمان في هذا الفرع', 'إن كانتا في صالة واحدة سُمع الصوت صدى. أبقِ واحدة تتكلّم في كل صالة، والأخرى تعرض فقط.'),
+        is('noPhrase') && noPh && call('warning', 'warning', noPh + ' غرف بلا عبارة صوتية', 'نداؤها يقول «الرقم …، انظر إلى الشاشة»، والوجهة تظهر مكتوبة.')
+      ].filter(Boolean),
+      v: { body: !is('loading', 'error', 'denied'), loading: is('loading'), error: is('error'), denied: is('denied'), support: is('support'), offline: is('offline'), offText: 'التعديل والحفظ يحتاجان اتصالًا. نافذة الاستقبال، إن كانت مفتوحة، تتكلّم وحدها.', stale: is('stale'),
+        lock, lockOn: lock || noPack, onLabel: cfg.on ? 'يعمل' : 'متوقف', setup: true, noPlay: noPack, volCls: '', sample: A.say(12, cfg.ph.c) + (cfg.times === 'twice' ? ' (مرتين)' : ''), fullCls: full ? 'on' : '', fullIc: full ? 'stop' : 'play', fullLabel: full ? 'أوقفه' : 'استمع إلى نداء كامل',
+        noPeriods: !cfg.periods.length, noAdd: lock || cfg.periods.length >= 4, nowText: now ? now + '%' + (cur ? ' (فترة خاصة)' : ' (الصوت العام)') : 'صامت حتى ' + (cur ? cur.to : ''), nowCss: 'inset-inline-start: ' + (640 / 1440) * 100 + '%;', barLabel: 'صوت اليوم من منتصف الليل إلى منتصف الليل',
+        hasSug: sug.length > 1, sugLabel: 'استخدم المقترحات (' + sug.length + ')', noneShown: !cfg.screens.length, bar: st.dirty && !is('stale'), barText: hasBad ? 'صحّح الفترتين المتداخلتين قبل الحفظ' : is('saving') ? 'يُحفظ…' : 'لديك تغييرات لم تُحفظ', saving: is('saving'), saveOff: lock || hasBad } };
+  }
+}
+</script>
+</body>
+</html>

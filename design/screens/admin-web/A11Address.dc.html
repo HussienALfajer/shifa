@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عنوان الصفحة العامة لعيادة · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<link rel="stylesheet" href="a09/a09-admin.css">
+<link rel="stylesheet" href="a11/a11-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a09/a09-admin.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<header class="aTop"><strong>إدارة شفاء</strong><nav aria-label="التنقل"><span class="on" aria-current="page">العيادات</span><span>توثيق الأطباء</span><span>واتساب المنصة</span><span>الميزات التجريبية</span><span>الإعلانات</span><span>المدن والمناطق</span><span>القوائم السريرية</span></nav><span class="aGrow"></span><x-import component-from-global-scope="Shifa.Avatar" name="رامي الحلبي" size="sm"></x-import></header><main class="aMain"><span class="aCap"><span class="txtLink">العيادات</span> › مجمع النجار الطبي</span><div class="aHead"><div class="titles"><h1 class="title-md">مجمع النجار الطبي</h1><span class="aCap">متعددة الفروع · أُنشئت 25/10/2026</span></div><x-import component-from-global-scope="Shifa.Badge" tone="success" icon="check-circle" children="فعّالة"></x-import></div>
+<div class="aLine" aria-label="أقسام العيادة"><span class="pchip on">العيادة</span><span class="pchip">الاشتراك والحدود</span><span class="pchip">الإعدادات</span><span class="pchip">دخول الدعم</span><span class="pchip">الاستخدام</span></div>
+<div style="display: flex; flex-direction: column; gap: var(--shifa-space-5); max-width: var(--shifa-width-140);">
+<section class="aCard" style="opacity: 0.6;"><h2 class="title-sm" style="margin: 0;">الحالة والاشتراك</h2><span class="aCap">البطاقة المعتمدة كما هي.</span></section>
+<section class="aCard" style="opacity: 0.6;"><h2 class="title-sm" style="margin: 0;">المالك</h2><span class="aCap">البطاقة المعتمدة كما هي.</span></section>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.three }}"></x-import></section></sc-if><sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><section class="aCard"><h2 class="title-sm" style="margin: 0;">عنوان الصفحة العامة</h2><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر التحميل" description="لم يصل الرد من الخادم. لم يتغير شيء." actions="{{ retryActions }}"></x-import></section></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><section class="aCard"><div class="aCardHead"><div class="titles"><h2 class="title-sm">عنوان الصفحة العامة</h2><span class="aCap">{{ cap }}</span></div></div>
+<sc-if value="{{ stale }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="غيّر مشرف آخر هذا العنوان للتو." text="هذا هو العنوان الآن. راجعه قبل أن تغيّره."></x-import></sc-if><sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="تغيّر العنوان." text="{{ redirT }}"></x-import></sc-if>
+<sc-if value="{{ has }}" hint-placeholder-val="{{ false }}"><div class="line" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--shifa-space-3);"><span style="display: inline-flex; flex-wrap: wrap; gap: var(--shifa-space-2);"><span class="aCap">العنوان الآن:</span><b class="ltr" style="{{ addrW }}">{{ addr }}</b></span><sc-if value="{{ view1 }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.edit }}" children="غيّر العنوان"></x-import></sc-if></div></sc-if>
+<sc-if value="{{ redir }}" hint-placeholder-val="{{ false }}"><span class="aCap">{{ redirT }}</span></sc-if>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Input" label="الاسم الجديد بالإنكليزية" dir="ltr" value="{{ st.name }}" on-value-change="{{ set.name }}" error="{{ nameE }}" hint="{{ nameH }}"></x-import><sc-if value="{{ good }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: var(--shifa-space-2);"><span class="aCap">سيكون العنوان:</span><b class="ltr">{{ next }}</b></div></sc-if><x-import component-from-global-scope="Shifa.Textarea" label="السبب" value="{{ st.why }}" on-value-change="{{ set.why }}" required="" error="{{ whyE }}" hint="{{ whyH }}"></x-import><div class="aLine"><x-import component-from-global-scope="Shifa.Button" variant="primary" on-click="{{ go.ask }}" children="متابعة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" on-click="{{ go.view }}" children="رجوع"></x-import></div></sc-if></section></sc-if></div></main><sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><div class="aOverlay"><div class="aModal" role="dialog" aria-modal="true" aria-label="تغيير عنوان الصفحة"><h2 class="title-sm">تغيير عنوان الصفحة</h2><span class="aCap">مجمع النجار الطبي</span><dl class="kv"><dt>الآن</dt><dd><span class="ltr">najjar.shifa.example</span></dd><dt>الجديد</dt><dd><b class="ltr">{{ next }}</b></dd></dl><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="القديم يحوّل الزائر 12 شهرًا." text="الملصقات المعلّقة تعمل حتى ⁦24/12/2027⁩. على المالك أن يطبع ملصقًا جديدًا قبل هذا التاريخ."></x-import><sc-if value="{{ is.failed }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="لم يصل الرد." text="ما كتبته باقٍ. أعد المحاولة."></x-import></sc-if><div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.edit }}" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" loading="{{ is.saving }}" on-click="{{ go.done }}" children="غيّر العنوان"></x-import></div></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>عنوان الصفحة العامة لعيادة · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">بطاقة ثالثة في تبويب «العيادة» من صفحة العيادة المعتمدة. البطاقتان الباهتتان كما هما. «مأخوذ» يُعرف بعد التأكيد: تُغلق النافذة ويعود إلى الحقل.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A11VerifyQueue.dc.html">توثيق الأطباء</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "view", "label": "العنوان الآن"}, {"value": "empty", "label": "فتح التغيير"}, {"value": "edit", "label": "مكتوب"}, {"value": "ask", "label": "تأكيد"}, {"value": "saving", "label": "يُحفظ"}, {"value": "done", "label": "تغيّر الآن"}, {"value": "later", "label": "بعد التغيير"}, {"value": "ended", "label": "انتهى التحويل"}, {"value": "taken", "label": "مأخوذ"}, {"value": "reserved", "label": "محجوز"}, {"value": "bad", "label": "غير صالح"}, {"value": "same", "label": "الاسم نفسه"}, {"value": "noWhy", "label": "دون سبب"}, {"value": "failed", "label": "لم يصل الرد"}, {"value": "stale", "label": "غيّره مشرف آخر"}, {"value": "none", "label": "لم تُنشر الصفحة"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "view"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1000}}'>
+const GROUPS = [{"title": "العنوان", "items": [["view", "العنوان الآن"], ["empty", "فتح التغيير"], ["edit", "مكتوب"], ["ask", "تأكيد"], ["saving", "يُحفظ"], ["done", "تغيّر الآن"], ["later", "بعد التغيير"], ["ended", "انتهى التحويل"]]}, {"title": "لا يقبل", "items": [["taken", "مأخوذ"], ["reserved", "محجوز"], ["bad", "غير صالح"], ["same", "الاسم نفسه"], ["noWhy", "دون سبب"], ["failed", "لم يصل الرد"], ["stale", "غيّره مشرف آخر"]]}, {"title": "حالات أخرى", "items": [["none", "لم تُنشر الصفحة"], ["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'view';
+
+const init = (view) => ({ name: view === 'taken' ? 'shahba' : view === 'reserved' ? 'admin' : view === 'bad' ? '-najjar' : view === 'same' ? 'najjar' : view === 'empty' ? '' : 'najjar-medical', why: view === 'empty' || view === 'noWhy' ? '' : 'طلب المالك اسمًا أوضح.' });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, A11 = window.A11, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'رامي الحلبي');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, reqN: on('noPerm') ? null : 3, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const s = this.state, d = on('done', 'later', 'ended', 'stale'), badName = on('taken', 'reserved', 'bad', 'same'); return { addr: d ? 'najjar-medical.shifa.example' : 'najjar.shifa.example', next: (s.name || '…') + '.shifa.example', has: !on('none'), addrW: on('view', 'done', 'later', 'ended', 'stale') ? '' : 'font-weight: 400;', view1: on('view', 'done', 'later', 'ended', 'stale'), stale: on('stale'), asking: on('ask', 'saving', 'failed'), good: !badName && s.name.length > 2, done: on('done'), redir: on('later', 'ended'), redirT: on('ended') ? 'انتهى تحويل العنوان السابق في ' + iso('24/12/2027') + '.' : 'العنوان السابق يحوّل الزائر إلى الجديد حتى ' + iso('24/12/2027') + '.', editing: on('edit', 'empty', 'noWhy', 'ask', 'saving', 'failed') || badName, cap: on('none') ? 'لم تنشر العيادة صفحتها بعد. يختار المالك العنوان عند أول نشر، ثم يمكنك تغييره من هنا.' : 'لا يغيّره بعد النشر إلا إدارة شفاء.', nameE: on('taken') ? 'هذا الاسم لعيادة أخرى. اختر اسمًا آخر.' : on('reserved') ? 'هذا الاسم محجوز للمنصة. اختر اسمًا آخر.' : on('same') ? 'هذا هو العنوان الحالي.' : on('bad') ? 'من 3 إلى 30: أحرف إنكليزية وأرقام، ويمكن وضع شرطة واحدة بين حرفين أو رقمين.' : undefined, nameH: badName ? undefined : 'من 3 إلى 30: أحرف إنكليزية وأرقام، ويمكن وضع شرطة واحدة بين حرفين أو رقمين.', whyE: on('noWhy') ? 'اكتب سبب التغيير.' : undefined, whyH: on('noWhy') ? undefined : 'لا يقرؤه المالك. 500 حرف على الأكثر.', retryActions: [{ label: 'أعد المحاولة', onAction: () => c.go.view(), variant: 'secondary' }] }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

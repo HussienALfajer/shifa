@@ -1,0 +1,162 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>من فتح هذا الملف · A-03</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" title="جلسة دعم:" text="تقرأ مجمع النجار الطبي للقراءة فقط، بطلب «لا يظهر مريض في البحث» · حتى 14:12" action="إنهاء الدخول"></x-import></sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="عدنان دلال" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="md"></x-import><span class="label">الفروع</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">إعدادات العيادة</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="arrow-back" children="ملف ريم أحمد الحلبي"></x-import></div>
+      <div class="pageHead">
+        <div class="titles">
+          <h1 class="title-md">من فتح هذا الملف</h1>
+          <p class="data muted" style="margin: 0;">ريم أحمد الحلبي · ملف 1043 · كل فتح لملخص الملف، الأحدث أولًا. البحث وفحص التشابه لا يُسجَّلان.</p>
+        </div>
+        <sc-if value="{{ v.filter }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="من" items="{{ filters }}" default-value="{{ v.filterValue }}"></x-import></sc-if>
+      </div>
+      <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="eye" text="أنت في جلسة دعم: فتحك لهذا الملف سُجّل باسمك وعليه «الدعم الفني»، ويراه المالك هنا."></x-import></sc-if>
+      <section class="card">
+        <sc-if value="{{ v.table }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="Shifa.DataTable" aria-label="من فتح هذا الملف" columns="{{ cols }}" rows="{{ rows }}" loading="{{ v.loading }}" loading-rows="{{ eight }}" total-rows="{{ v.total }}" empty-title="{{ v.emptyTitle }}" empty-description="{{ v.emptyText }}" empty-icon="{{ v.emptyIcon }}" empty-actions="{{ v.emptyActions }}"></x-import>
+        </sc-if>
+        <sc-if value="{{ v.paged }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Pagination" total-items="{{ v.total }}" page-size="{{ fifty }}" page-sizes="{{ sizes }}" default-page="{{ v.page }}" label="صفحات السجل"></x-import></sc-if>
+      </section>
+      <p class="caption" style="margin: 0;">لا يُحذف شيء من هذا السجل، ولا يظهر فيه ما فُتح من الملف: فقط من فتحه ومتى. «مع الحقول الحساسة» تعني أن الفاتح يرى حقلًا حساسًا من حقول العيادة.</p>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>من فتح هذا الملف (المالك) · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">يُفتح من «السجل كاملًا» في ملف المريض. 50 صفًا في الصفحة.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A03Chart.dc.html">ملف المريض</a>
+    <a href="A03Merge.dc.html">دمج ملفين</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "الصفحة الأولى"}, {"value": "last", "label": "الصفحة الأخيرة"}, {"value": "supportOnly", "label": "الدعم الفني فقط"}, {"value": "loading", "label": "تحميل"}, {"value": "empty", "label": "لا قراءات بعد"}, {"value": "error", "label": "خطأ"}, {"value": "support", "label": "جلسة دعم تقرأ السجل"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1450}}'>
+const GROUPS = [
+  { title: 'السجل', items: [['list', 'الصفحة الأولى (1–50 من 127)'], ['last', 'الصفحة الأخيرة'], ['supportOnly', 'الدعم الفني فقط (تحسين 6)']] },
+  { title: 'حالات', items: [['loading', 'تحميل'], ['empty', 'لا قراءات بعد (احتياط)'], ['error', 'خطأ'], ['support', 'جلسة دعم تقرأ السجل']] }
+];
+const DEFAULT_VIEW = 'list';
+const PEOPLE = [
+  ['عدنان دلال', 'المالك', 'كل الفروع', 'نعم'], ['سمر قدور', 'موظفة استقبال', 'فرع الشهباء', '—'], ['د. لينا العلي', 'طبيبة', 'فرع الشهباء', '—'],
+  ['هبة شيخو', 'محاسبة', 'فرع الجميلية', '—'], ['د. فراس الحمصي', 'طبيب', 'فرع الجميلية', '—'], ['رنا الخطيب', 'مساعدة', 'فرع الشهباء', '—']
+];
+const pad = (n) => String(n).padStart(2, '0');
+const makeRows = (from, count, supportOnly) => {
+  const rows = [];
+  for (let i = 0; i < count; i++) {
+    const k = from + i; const day = 27 - Math.floor(k / 5); const h = 18 - (k % 5) * 2; const m = (k * 7) % 60;
+    const support = supportOnly || k === 7 || k === 61;
+    const p = PEOPLE[k % PEOPLE.length];
+    rows.push(support
+      ? { who: 'مريم قدور (الدعم الفني)', role: 'فريق شفاء، في جلسة دعم', branch: '—', at: pad(day) + '/11/2026 ' + pad(h) + ':' + pad(m), sens: 'نعم' }
+      : { who: p[0], role: p[1], branch: p[2], at: pad(day) + '/11/2026 ' + pad(h) + ':' + pad(m), sens: p[3] });
+  }
+  return rows;
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? DEFAULT_VIEW, theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? DEFAULT_VIEW });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  pageVals(view) {
+    const is = (...n) => n.includes(view);
+    const supportOnly = is('supportOnly');
+    const total = is('empty', 'error') ? 0 : supportOnly ? 3 : 127;
+    const rows = is('empty', 'error', 'loading') ? [] : supportOnly ? makeRows(0, 3, true) : is('last') ? makeRows(100, 27) : makeRows(0, 50);
+    return {
+      cols: [{ id: 'who', header: 'من' }, { id: 'role', header: 'الدور' }, { id: 'branch', header: 'الفرع' }, { id: 'at', header: 'الوقت', kind: 'latin' }, { id: 'sens', header: 'مع الحقول الحساسة' }],
+      rows, filters: [{ value: 'all', label: 'الكل', count: 127 }, { value: 'support', label: 'الدعم الفني', count: 3 }],
+      sizes: [50], fifty: 50, eight: 8,
+      v: {
+        support: is('support'), loading: is('loading'), table: true, total,
+        paged: total > 50, page: is('last') ? 3 : 1, filter: !is('empty', 'error', 'loading'), filterValue: supportOnly ? 'support' : 'all',
+        emptyTitle: is('error') ? 'تعذّر تحميل السجل' : 'لا قراءات بعد',
+        emptyText: is('error') ? 'لم يصل الرد من الخادم.' : 'حين يفتح أحد هذا الملف يظهر هنا: من، ودوره، وفرعه، ومتى.',
+        emptyIcon: is('error') ? 'warning' : 'eye',
+        emptyActions: is('error') ? [{ label: 'إعادة المحاولة', variant: 'primary' }] : []
+      }
+    };
+  }
+  renderVals() {
+    const view = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet', isPhone: device === 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      groups, mounted: !this.state.flash, yes: true,
+      switcherItems: [{ group: 'العيادة', value: 'c1', radios: [{ value: 'c1', label: 'مجمع النجار الطبي', description: 'فرع الشهباء' }] }],
+      ...this.pageVals(view)
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الفرع: المنطقة الزمنية · A-04</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="عدنان دلال" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+      <span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="md"></x-import><span class="label">الفروع</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="clock" size="md"></x-import><span class="label">إعدادات المواعيد</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ v.page }}" hint-placeholder-val="{{ true }}">
+      <div class="pageHead">
+        <div class="titles">
+          <h1 class="title-md">الفروع</h1>
+          <p class="data muted" style="margin: 0;">شاشة A-02 كما هي. A-04 يضيف المنطقة الزمنية إلى كل بطاقة وإلى نموذج الفرع.</p>
+        </div>
+      </div>
+      <sc-if value="{{ v.saved }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="صارت المنطقة الزمنية لفرع الشهباء: إسطنبول (UTC+3)" text="الفرق عن دمشق صفر اليوم، فلم تتغيّر ساعة أي موعد. إن غيّرت إحدى الدولتين توقيتها لاحقًا تتبع الشاشات منطقة الفرع وحدها."></x-import></sc-if>
+      <div class="cols wide" style="align-items: start;">
+        <sc-for list="{{ branches }}" as="b" hint-placeholder-count="2">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ b.name }}</h2><p class="data muted" style="margin: 0;">{{ b.place }}</p></div>
+              <sc-if value="{{ v.canEdit }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="pencil" children="تعديل" on-click="{{ goEdit }}"></x-import></sc-if>
+            </div>
+            <x-import component-from-global-scope="Shifa.DescriptionList" aria-label="{{ b.name }}" sections="{{ b.sections }}"></x-import>
+          </section>
+        </sc-for>
+      </div>
+      <span class="annot">تحسين 36 · المنطقة والساعة الآن على بطاقة الفرع</span>
+      <p class="caption" style="margin: 0;">{{ v.foot }}</p>
+      </sc-if>
+
+      <sc-if value="{{ v.form }}" hint-placeholder-val="{{ false }}">
+      <div class="{{ shellCls }}">
+        <section class="drawer formDrawer" role="dialog" aria-modal="true" aria-label="تعديل فرع الشهباء">
+          <div class="fdHead">
+            <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="arrow-back" label="رجوع" variant="ghost" on-click="{{ goList }}"></x-import></sc-if>
+            <div class="titles"><h2 class="title-sm">تعديل فرع الشهباء</h2><p class="caption" style="margin: 0;">الاسم والهاتف والمدينة والمنطقة كما في A-02</p></div>
+            <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost" on-click="{{ goList }}"></x-import></sc-if>
+          </div>
+          <div class="fdBody">
+            <section class="fsec" aria-label="الفرع">
+              <div class="fsecHead"><h3>الفرع</h3></div>
+              <x-import component-from-global-scope="Shifa.Input" label="اسم الفرع" default-value="فرع الشهباء" required="{{ yes }}"></x-import>
+              <x-import component-from-global-scope="Shifa.Input" label="هاتف الفرع" type="tel" dir="ltr" default-value="021 225 4410"></x-import>
+              <div class="pair">
+                <x-import component-from-global-scope="Shifa.Input" label="المدينة" default-value="حلب"></x-import>
+                <x-import component-from-global-scope="Shifa.Input" label="المنطقة" default-value="الشهباء الجديدة"></x-import>
+              </div>
+            </section>
+            <section class="fsec" aria-label="الوقت">
+              <div class="fsecHead"><h3>الوقت</h3><span class="grow"></span><span class="annot">نقص 36 · قائمة قصيرة وبحث</span></div>
+              <x-import component-from-global-scope="Shifa.Combobox" label="المنطقة الزمنية" items="{{ zoneItems }}" default-value="{{ f.zone }}" default-open="{{ f.open }}" default-input-value="{{ f.query }}" placeholder="ابحث باسم مدينة" empty-message="لا منطقة بهذا الاسم" hint="دمشق افتراضيًا. تُعرض بها كل ساعات هذا الفرع، وبها تُفهم أوقات العمل الأسبوعية"></x-import>
+              <div class="stackTight">
+                <x-import component-from-global-scope="Shifa.DescriptionList" aria-label="الساعة الآن" sections="{{ nowSections }}"></x-import>
+                <span class="annot">نقص 37 · الساعة الآن للتأكد</span>
+              </div>
+              <sc-if value="{{ f.diff }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="بيروت متأخرة ساعة عن دمشق في الشتاء" text="المواعيد المحجوزة تبقى في لحظتها، فيُعرض موعد 10:00 بتوقيت دمشق 09:00 بتوقيت بيروت (38 موعدًا قادمًا). أوقات العمل الأسبوعية تبقى بالساعة نفسها (09:00 تبقى 09:00) فيصير بعض المحجوز خارجها، وهذا يظهر في «تحتاج نقلاً»."></x-import></sc-if>
+              <sc-if value="{{ f.same }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" text="إسطنبول ودمشق على UTC+3 طوال السنة اليوم، فلا تتغيّر ساعة أي موعد. الفرق يظهر فقط إن غيّرت إحداهما توقيتها لاحقًا."></x-import></sc-if>
+            </section>
+          </div>
+          <div class="fdFoot">
+            <span class="grow caption">تغيير المنطقة يُسجَّل في سجل التدقيق</span>
+            <x-import component-from-global-scope="Shifa.Button" variant="ghost" children="إلغاء" on-click="{{ goList }}"></x-import>
+            <x-import component-from-global-scope="Shifa.Button" variant="primary" children="حفظ" on-click="{{ goAsk }}"></x-import>
+          </div>
+        </section>
+      </div>
+      </sc-if>
+      <sc-if value="{{ v.ask }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="حفظ" default-open="{{ yes }}" tone="info" title="تغيير منطقة فرع الشهباء إلى بيروت؟" description="38 موعدًا قادمًا يتغيّر عرض ساعتها ساعة واحدة في الشتاء، ولا تتغيّر لحظتها. 6 منها تصير خارج أوقات العمل وتظهر في «تحتاج نقلاً». أبلغ المرضى إن لزم." cancel-label="رجوع" action-label="تغيير المنطقة" action-variant="primary"></x-import></div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الفرع: المنطقة الزمنية · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر حالة. المالك وحده (branches.manage).</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A04Hours.dc.html">أوقات العمل</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "cards", "label": "بطاقات الفروع"}, {"value": "edit", "label": "نموذج الفرع"}, {"value": "search", "label": "البحث عن منطقة"}, {"value": "same", "label": "منطقة بالفرق نفسه"}, {"value": "diff", "label": "منطقة بفرق آخر"}, {"value": "ask", "label": "سؤال التغيير"}, {"value": "saved", "label": "حُفظ"}, {"value": "readOnly", "label": "غير المالك"}], "default": "edit"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1000}}'>
+const GROUPS = [
+  { title: 'المالك', items: [['cards', 'بطاقات الفروع'], ['edit', 'نموذج الفرع: دمشق'], ['search', 'البحث: «بير»'], ['same', 'إسطنبول: الفرق صفر'], ['diff', 'بيروت: فرق ساعة'], ['ask', 'سؤال التغيير'], ['saved', 'حُفظ']] },
+  { title: 'غيره', items: [['readOnly', 'غير المالك: يرى ولا يعدّل']] }
+];
+const DEFAULT_VIEW = 'edit';
+const ZONES = [
+  { value: 'Asia/Damascus', label: 'دمشق · سوريا (UTC+3)' },
+  { value: 'Europe/Istanbul', label: 'إسطنبول · تركيا (UTC+3)' },
+  { value: 'Asia/Amman', label: 'عمّان · الأردن (UTC+3)' },
+  { value: 'Asia/Baghdad', label: 'بغداد · العراق (UTC+3)' },
+  { value: 'Asia/Riyadh', label: 'الرياض · السعودية (UTC+3)' },
+  { value: 'Asia/Beirut', label: 'بيروت · لبنان (UTC+2، صيفًا +3)' },
+  { value: 'Asia/Dubai', label: 'دبي · الإمارات (UTC+4)' },
+  { value: 'Europe/Berlin', label: 'برلين · ألمانيا (UTC+1، صيفًا +2)' }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? DEFAULT_VIEW, theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? DEFAULT_VIEW });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  pageVals(view) {
+    const is = (...n) => n.includes(view);
+    const formOn = is('edit', 'search', 'same', 'diff', 'ask');
+    const zone = is('same', 'saved') ? 'Europe/Istanbul' : is('diff', 'ask') ? 'Asia/Beirut' : 'Asia/Damascus';
+    const zl = ZONES.find((z) => z.value === zone).label;
+    const now = is('diff', 'ask') ? '09:40' : '10:40';
+    return {
+      zoneItems: ZONES,
+      nowSections: [{ rows: [{ label: 'الساعة الآن في الفرع', value: `الاثنين 30 تشرين الثاني · ${now}` }, { label: 'المعروض في الشاشات', value: is('diff', 'ask') ? 'بتوقيت بيروت' : is('same') ? 'بتوقيت إسطنبول' : 'بتوقيت دمشق' }] }],
+      branches: [
+        { name: 'فرع الشهباء', place: 'حلب · الشهباء الجديدة', sections: [{ rows: [{ label: 'الهاتف', value: '021 225 4410' }, { label: 'المنطقة الزمنية', value: is('saved') ? 'إسطنبول (UTC+3)' : 'دمشق (UTC+3)' }, { label: 'الساعة الآن', value: '10:40' }] }] },
+        { name: 'فرع الجميلية', place: 'حلب · الجميلية', sections: [{ rows: [{ label: 'الهاتف', value: '021 211 0937' }, { label: 'المنطقة الزمنية', value: 'دمشق (UTC+3)' }, { label: 'الساعة الآن', value: '10:40' }] }] }
+      ],
+      v: {
+        page: !(formOn && this.props.device === 'phone'), form: formOn, ask: is('ask'), saved: is('saved'),
+        canEdit: !is('readOnly'),
+        foot: is('readOnly') ? 'الاستقبال والأطباء يرون منطقة الفرع وساعته ولا يغيّرونها.' : 'لماذا الحقل وسوريا منطقة واحدة؟ لفرع خارجها، ولأن التوقيت يتغيّر بقرار: ألغت سوريا التوقيت الشتوي في تشرين الأول 2022 وثبتت على UTC+3.'
+      },
+      f: { zone, zl, open: is('search'), query: is('search') ? 'بير' : '', diff: is('diff', 'ask'), same: is('same') }
+    };
+  }
+  renderVals() {
+    const view = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const vals = this.pageVals(view);
+    if (this.state.flash) { vals.v.page = false; vals.v.form = false; }
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet', isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, groups,
+      shellCls: device === 'phone' ? 'phoneForm' : 'overlay drawerOverlay',
+      goEdit: () => this.go('edit'), goList: () => this.go('cards'), goAsk: () => this.go('ask'),
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع الجميلية', description: 'حلب' }] }],
+      ...vals
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة الدور العامة · A-05</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<main class="qp" dir="rtl" data-theme="{{ theme }}" aria-label="دورك">
+  <div class="qpHead">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء" style="width: var(--shifa-width-24); align-self: center;"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء" style="width: var(--shifa-width-24); align-self: center;"></sc-if>
+    <strong>مجمع النجار الطبي</strong>
+    <span>فرع الشهباء · د. سامر حداد · العيادة 3</span>
+  </div>
+
+  <sc-if value="{{ v.waiting }}" hint-placeholder-val="{{ true }}">
+    <div class="qpHero" aria-live="polite">
+      <div class="qpTile mine"><span>رقمك</span><b>14</b></div>
+      <div class="qpTile"><span>الآن</span><b>{{ v.now }}</b></div>
+      <div class="qpTile"><span>قبلك</span><b>{{ v.ahead }}</b></div>
+    </div>
+    <div class="qpTile" style="flex-direction: row; justify-content: center; gap: var(--shifa-space-3);"><span>الوقت المتوقع تقريبًا</span><b style="font-size: var(--shifa-text-size-heading-sm);">~{{ v.eta }}</b></div>
+    <sc-if value="{{ v.delay }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" text="الطبيب متأخر 15 دقيقة. الوقت أعلاه محسوب مع التأخير."></x-import></sc-if>
+    <sc-if value="{{ v.temp }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" text="رقمك من تذكرة «مؤقت». إن تغيّر بعد عودة اتصال العيادة، تعطيك الاستقبال تذكرة جديدة."></x-import></sc-if>
+  </sc-if>
+
+  <sc-if value="{{ v.called }}" hint-placeholder-val="{{ false }}">
+    <div class="qpHero" role="alert"><div class="qpTile called"><span>حان دورك</span><b>14</b><span>توجّه إلى العيادة 3</span></div></div>
+  </sc-if>
+
+  <sc-if value="{{ v.endState }}" hint-placeholder-val="{{ false }}">
+    <section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="{{ v.endIcon }}" title="{{ v.endTitle }}" description="{{ v.endText }}"></x-import></section>
+  </sc-if>
+
+  <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل دورك" lines="{{ four }}"></x-import></section></sc-if>
+  <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="تعذّر التحديث" text="نعيد المحاولة كل 20 ثانية. الأرقام أدناه من 10:38." action="تحديث"></x-import></sc-if>
+
+  <sc-if value="{{ v.meta }}" hint-placeholder-val="{{ true }}">
+    <div class="qpMeta" role="status"><span>{{ v.updated }}</span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="تحديث"></x-import></div>
+  </sc-if>
+
+  <div class="qpFoot">
+    <sc-if value="{{ v.contact }}" hint-placeholder-val="{{ true }}"><div class="line" style="justify-content: center;"><a href="tel:+963212223344" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="phone" children="اتصال بالعيادة"></x-import></a><span class="tagN" title="تحسين 22">22</span></div></sc-if>
+    <span>احتفظ بالتذكرة حتى دورك. هذه الصفحة لا تحمل اسمك ولا بياناتك.</span>
+    <span>شفاء</span>
+  </div>
+</main>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>صفحة الدور العامة · هاتف</h2>
+  <p class="caption" style="margin: 0;">بلا تسجيل دخول، من رمز QR على التذكرة. تتحدّث كل 20 ث. noindex، محدودة لكل عنوان.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+    <div class="group"><span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A05SheetTicket.dc.html">التذكرة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "waiting", "label": "في الانتظار"}, {"value": "delayed", "label": "الطبيب متأخر"}, {"value": "next", "label": "أنت التالي"}, {"value": "called", "label": "حان دورك"}, {"value": "done", "label": "انتهى دورك"}, {"value": "cancelled", "label": "أُلغي"}, {"value": "expired", "label": "انتهت صلاحية الرابط"}, {"value": "notSynced", "label": "لم تتم المزامنة"}, {"value": "temp", "label": "رقم مؤقت تمت مزامنته"}, {"value": "error", "label": "تعذّر التحديث"}, {"value": "loading", "label": "تحميل"}], "default": "waiting"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 734, "height": 900}}'>
+const GROUPS = [{ title: 'الحالات', items: [['waiting', 'في الانتظار'], ['delayed', 'الطبيب متأخر'], ['next', 'أنت التالي'], ['called', 'حان دورك'], ['done', 'انتهى دورك'], ['cancelled', 'أُلغي'], ['expired', 'انتهت صلاحية الرابط'], ['notSynced', 'لم تتم المزامنة بعد'], ['temp', 'رقم من تذكرة «مؤقت»'], ['error', 'تعذّر التحديث'], ['loading', 'تحميل']] }];
+const END = {
+  done: ['check-circle', 'انتهى دورك', 'نتمنى لك الشفاء. هذا الرابط يبقى حتى نهاية يوم العيادة.'],
+  cancelled: ['x-circle', 'تم إلغاء هذا الدور', 'إن كان خطأً فراجع الاستقبال.'],
+  expired: ['clock', 'انتهت صلاحية الرابط', 'تنتهي الروابط بنهاية يوم العيادة. لدور جديد خذ تذكرة جديدة.'],
+  notSynced: ['wifi-slash', 'لم تتم المزامنة بعد', 'طُبعت تذكرتك والعيادة دون اتصال. يظهر دورك هنا حين يعود اتصال العيادة؛ رقمك على التذكرة صالح في الصالة.']
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'waiting', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'waiting' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const e = END[view] ?? ['info', '', ''];
+    const waiting = is('waiting', 'delayed', 'next', 'temp', 'error');
+    return {
+      theme, dark: theme === 'dark', light: theme !== 'dark', groups, four: 4,
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      v: {
+        waiting: waiting && !this.state.flash, called: is('called'), delay: is('delayed'), temp: is('temp'),
+        now: is('next') ? 13 : 12, ahead: is('next') ? 'أنت التالي' : 2, eta: is('delayed') ? '10:55' : is('next') ? '10:45' : '10:40',
+        endState: !!END[view], endIcon: e[0], endTitle: e[1], endText: e[2],
+        loading: is('loading'), error: is('error'), meta: waiting || is('called'),
+        updated: is('error') ? 'آخر تحديث ناجح 10:38' : 'آخر تحديث قبل 8 ث', contact: !is('expired', 'loading')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+/* A-07 proposals (slice A-07-01): the visit and the clinical record. Tokens only; local variables
+   are named --v-*. Loaded after a02.css, a03.css, a04.css, a05.css and a06.css. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---- The visit page «الزيارة» ---- */
+.vPage { display: flex; flex-direction: column; gap: var(--shifa-space-4); min-width: 0; }
+.vHeadRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); }
+.vHeadRow .grow { flex: 1; }
+.vAlerts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+.vAlerts .lbl { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-weight: var(--shifa-font-weight-medium); }
+.vCols { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--shifa-space-5); align-items: start; }
+.tablet .vCols { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--shifa-space-4); }
+.phone .vCols { grid-template-columns: minmax(0, 1fr); gap: var(--shifa-space-4); }
+.vCol { display: flex; flex-direction: column; gap: var(--shifa-space-4); min-width: 0; }
+
+/* Save state beside the header: never colour alone (icon and word). */
+.saveState { display: inline-flex; align-items: center; gap: var(--shifa-space-1); min-height: var(--shifa-size-control-sm); padding-inline: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-pill); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.saveState.saved { color: var(--shifa-color-status-success-fg); border-color: var(--shifa-color-status-success-border); background: var(--shifa-color-status-success-bg); }
+.saveState.local { color: var(--shifa-color-status-warning-fg); border-color: var(--shifa-color-status-warning-border); background: var(--shifa-color-status-warning-bg); font-weight: var(--shifa-font-weight-semibold); }
+.saveState.bad { color: var(--shifa-color-status-danger-fg); border-color: var(--shifa-color-status-danger-border); background: var(--shifa-color-status-danger-bg); font-weight: var(--shifa-font-weight-semibold); }
+
+/* ---- AlertChip (proposed component, source A07AlertChip): a clinical alert on every clinical
+   header. Locked clinical-alert colours, an icon and a word; critical is the only red. ---- */
+.ac { display: inline-flex; align-items: center; gap: var(--shifa-space-1); min-height: var(--shifa-size-control-sm); padding: var(--shifa-space-0-5) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-pill); border: var(--shifa-border-width-thin) solid; font-family: var(--font-sans); font-size: var(--shifa-text-size-data); line-height: 1.4; white-space: nowrap; }
+.ac b { font-weight: var(--shifa-font-weight-semibold); }
+.ac .acSub { font-size: var(--shifa-text-size-caption); opacity: 0.92; }
+.ac.critical { background: var(--shifa-color-alert-critical-bg); color: var(--shifa-color-alert-critical-fg); border-color: var(--shifa-color-alert-critical-border); }
+.ac.warning { background: var(--shifa-color-alert-warning-bg); color: var(--shifa-color-alert-warning-fg); border-color: var(--shifa-color-alert-warning-border); }
+.ac.info { background: var(--shifa-color-alert-info-bg); color: var(--shifa-color-alert-info-fg); border-color: var(--shifa-color-alert-info-border); }
+.ac.none { background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-muted); border-color: var(--shifa-color-border-strong); border-style: dashed; }
+.ac.selfReported { border-style: dashed; }
+.ac[data-density="compact"] { min-height: var(--shifa-space-6); padding-inline: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); }
+
+/* ---- NoteSection (proposed component, source A07NoteSection): one section of the note with its
+   tools, the text, and the phrase chips. ---- */
+.ns { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding-block: var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); min-width: 0; }
+.ns:first-child { border-top: 0; padding-top: 0; }
+.nsHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); }
+.nsHead h3 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.nsHead .req { color: var(--shifa-color-status-danger-fg); }
+.nsHead .grow { flex: 1; }
+.nsCopied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); padding: var(--shifa-space-1) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-input); border: var(--shifa-border-width-thin) dashed var(--shifa-color-status-info-border); background: var(--shifa-color-status-info-bg); color: var(--shifa-color-status-info-fg); font-size: var(--shifa-text-size-caption); }
+.nsCopied .grow { flex: 1; }
+.nsHint { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.nsChips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); }
+.nsChips .grpLbl { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.pchip { display: inline-flex; align-items: center; gap: var(--shifa-space-1); min-height: var(--shifa-size-control-sm); padding: var(--shifa-space-0-5) var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); cursor: pointer; }
+.pchip:hover { background: var(--shifa-color-selection-subtle); }
+.pchip:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); box-shadow: var(--shifa-shadow-focus); }
+.pchip.mine { border-color: var(--shifa-color-brand-accent); background: var(--shifa-color-brand-accent-soft); }
+.pchip[aria-disabled="true"] { color: var(--shifa-color-text-disabled); cursor: not-allowed; background: var(--shifa-color-bg-surface-raised); }
+.noteRead { margin: 0; font-size: var(--shifa-text-size-body); line-height: 1.8; white-space: pre-wrap; }
+.noteRead.empty { color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-data); }
+
+/* The conflict: both texts of a section side by side, nothing merged silently. */
+.cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-3); }
+.phone .cmp { grid-template-columns: minmax(0, 1fr); }
+.cmpSide { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-control); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-strong); background: var(--shifa-color-bg-surface); }
+.cmpSide.mine { border-color: var(--shifa-color-status-warning-border); background: var(--shifa-color-status-warning-bg); }
+.cmpSide h4 { margin: 0; font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); }
+.cmpSide p { margin: 0; font-size: var(--shifa-text-size-data); line-height: 1.7; }
+.cmpSide del { text-decoration-color: var(--shifa-color-status-danger-fg); }
+.cmpSide ins { text-decoration: none; background: var(--shifa-color-status-success-bg); color: var(--shifa-color-status-success-fg); border-radius: var(--shifa-shape-radius-mark); padding-inline: var(--shifa-space-0-5); }
+
+/* ---- Diagnoses, services and follow-up inside the visit ---- */
+.dxList, .svList { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); }
+.dxRow, .svRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.dxRow:first-child, .svRow:first-child { border-top: 0; }
+.dxRow .what, .svRow .what { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.dxRow .what strong, .svRow .what strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.dxRow .what .meta, .svRow .what .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.code { direction: ltr; unicode-bidi: isolate; font-family: var(--shifa-font-family-mono); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-default); padding: 0 var(--shifa-space-1); border-radius: var(--shifa-shape-radius-mark); background: var(--shifa-color-bg-surface-raised); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.en { direction: ltr; unicode-bidi: isolate; }
+.svRow .price { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); white-space: nowrap; }
+.fuRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); }
+.fuRow .grow { flex: 1; }
+.fuWhen { display: flex; flex-direction: column; gap: var(--shifa-space-0-5); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); font-size: var(--shifa-text-size-data); }
+.fuWhen b { font-size: var(--shifa-text-size-body); font-weight: var(--shifa-font-weight-semibold); }
+.fuWhen span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* ---- VitalTile (proposed component, source A07VitalTile): a value, its unit, the range mark ---- */
+.vtGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-2); }
+.phone .vtGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vt { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-2) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-input); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface); min-width: 0; }
+.vt.high, .vt.low { border-color: var(--shifa-color-status-warning-border); }
+.vt .k { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.vt .val { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--shifa-space-1); }
+.vt .val b { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-bold); line-height: 1.2; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.vt .val .u { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); direction: ltr; unicode-bidi: isolate; }
+.vt .mk { align-self: flex-start; }
+.vtMeta { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* ---- Side cards: what the chart says, the visit's files ---- */
+.sumRows { display: flex; flex-direction: column; }
+.sumRow { display: grid; grid-template-columns: var(--shifa-width-24) minmax(0, 1fr); gap: var(--shifa-space-3); padding-block: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+.sumRow:first-child { border-top: 0; }
+.sumRow .k { color: var(--shifa-color-text-muted); }
+.sumRow .v { display: flex; flex-direction: column; gap: var(--shifa-space-0-5); min-width: 0; }
+.sumRow .v span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.attRow { display: grid; grid-template-columns: var(--shifa-size-control-lg) minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-3); padding-block: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.attRow:first-child { border-top: 0; }
+.attThumb { display: inline-flex; align-items: center; justify-content: center; width: var(--shifa-size-control-lg); height: var(--shifa-size-control-lg); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface-raised); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); color: var(--shifa-color-text-muted); }
+.attRow .what { display: flex; flex-direction: column; gap: var(--shifa-space-0-5); min-width: 0; font-size: var(--shifa-text-size-data); }
+.attRow .what span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+
+/* ---- Signed: the lock line and the addenda under the original ---- */
+.signLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface-raised); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+.signLine .grow { flex: 1; }
+.adList { display: flex; flex-direction: column; gap: var(--shifa-space-3); }
+.ad { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-inline-start: var(--shifa-border-width-thick) solid var(--shifa-color-brand-accent); background: var(--shifa-color-bg-surface); }
+.ad .adHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.ad p { margin: 0; font-size: var(--shifa-text-size-data); line-height: 1.7; }
+
+/* ---- The bar at the bottom of the visit: sign, next patient, the save state ---- */
+.vBar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-card-radius); box-shadow: var(--shifa-shadow-dropdown); }
+.vBar .grow { flex: 1; }
+.vBar .why { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.phone .vBar { border-radius: 0; margin-inline: calc(var(--shifa-space-4) * -1); border-inline: 0; }
+.phone .vBar .grow { display: none; }
+.phone .vBar .why { flex: 1 1 100%; }
+
+/* ---- Component sheet ---- */
+.sheet7 { display: flex; flex-direction: column; gap: var(--shifa-space-6); padding: var(--shifa-space-8); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); }
+.sheet7 h1, .sheet7 h2, .sheet7 h3 { margin: 0; }
+.sheet7 h2 { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); }
+.sheet7Grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-5); align-items: start; }
+.sheet7 .spec7 { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-5); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-surface); background: var(--shifa-color-bg-surface); min-width: 0; }
+.sheet7 .spec7 .tag { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-weight: var(--shifa-font-weight-medium); }
+.sheet7 .row7 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+
+/* ---- Diagnosis picker «أضف تشخيصًا» (A07DiagnosisPicker) ---- */
+.dxPanel { width: calc(var(--shifa-width-140) + var(--shifa-width-100)); max-height: calc(100% - var(--shifa-space-16)); padding: 0; gap: 0; overflow: hidden; }
+.phone .dxPanel { width: 100%; max-width: 100%; max-height: 100%; border-radius: 0; }
+.phone .overlay:has(.dxPanel) { padding: 0; }
+.dxTop { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-5) var(--shifa-space-6) var(--shifa-space-3); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.phone .dxTop, .phone .dxBody, .phone .dxFoot { padding-inline: var(--shifa-space-4); }
+.dxBody { display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-4) var(--shifa-space-6); overflow-y: auto; min-height: 0; }
+.dxFoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-gap-inline); padding: var(--shifa-space-4) var(--shifa-space-6); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: var(--shifa-color-bg-surface-raised); }
+.dxFoot .grow { flex: 1; }
+.dxGroup { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.dxGroup h3 { margin: 0; display: flex; align-items: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); }
+.dxOpts { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); overflow: hidden; }
+.dxOpt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-3); min-height: var(--shifa-size-row); padding: var(--shifa-space-2) var(--shifa-space-4); border: 0; border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); background: none; color: var(--shifa-color-text-default); font: inherit; text-align: start; cursor: pointer; }
+.dxOpt:first-child { border-top: 0; }
+.dxOpt:hover { background: var(--shifa-color-selection-subtle); }
+.dxOpt.active { background: var(--shifa-color-selection-default); }
+.dxOpt:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: calc(var(--shifa-border-width-thick) * -1); }
+.dxOpt[aria-disabled="true"] { cursor: default; color: var(--shifa-color-text-muted); background: var(--shifa-color-bg-surface-raised); }
+.dxOpt .t { display: flex; flex-direction: column; gap: var(--shifa-space-0-5); min-width: 0; }
+.dxOpt .t strong { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); }
+.dxOpt .t strong b { font-weight: var(--shifa-font-weight-bold); }
+.dxOpt .t span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.dxOpt .side { display: flex; align-items: center; gap: var(--shifa-space-2); }
+.dxOpt.free { border-style: dashed; }
+.dxChosen { display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-4); border: var(--shifa-border-width-thick) solid var(--shifa-color-brand-primary); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-selection-subtle); }
+.dxChosen .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--shifa-space-4); }
+.dxChosen .row > div { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.dxChosen .row .lbl { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); }
+.probRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding-block: var(--shifa-space-2); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+.probRow:first-child { border-top: 0; }
+.probRow .t { display: flex; flex-direction: column; gap: var(--shifa-space-0-5); min-width: 0; }
+.probRow .t span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.probRow.resolved .t strong { color: var(--shifa-color-text-muted); }
+
+/* ---- «عباراتي» (A07Phrases) ---- */
+.phLayout { display: grid; grid-template-columns: var(--shifa-width-60) minmax(0, 1fr); gap: var(--shifa-space-5); align-items: start; }
+.tablet .phLayout, .phone .phLayout { grid-template-columns: minmax(0, 1fr); }
+.phSecs { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-2); background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); border-radius: var(--shifa-card-radius); }
+.tablet .phSecs, .phone .phSecs { flex-direction: row; overflow-x: auto; }
+.phSec { display: flex; align-items: center; gap: var(--shifa-space-2); min-height: var(--shifa-size-control-md); padding-inline: var(--shifa-space-3); border: 0; border-radius: var(--shifa-shape-radius-input); background: none; color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); text-align: start; cursor: pointer; white-space: nowrap; }
+.phSec:hover { background: var(--shifa-color-selection-subtle); }
+.phSec.on { background: var(--shifa-color-selection-default); font-weight: var(--shifa-font-weight-semibold); }
+.phSec:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.phSec .grow { flex: 1; }
+.phRows { display: flex; flex-direction: column; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); }
+.phRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-2) var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.phRow:first-child { border-top: 0; }
+.phRow .t { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.phRow .t p { margin: 0; font-size: var(--shifa-text-size-data); line-height: 1.6; }
+.phRow .t span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.phRow.editing { background: var(--shifa-color-selection-subtle); grid-template-columns: minmax(0, 1fr); }
+.phRow.hiddenRow .t p { color: var(--shifa-color-text-muted); text-decoration: line-through; }
+.phRow .tools { display: flex; align-items: center; gap: var(--shifa-space-1); }
+
+/* ---- «بانتظار التوقيع» (A07Unsigned) and shared bits ---- */
+.phPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.phone .phPair { grid-template-columns: minmax(0, 1fr); }
+.usTabs { display: flex; gap: var(--shifa-space-1); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.usTabs span { padding: var(--shifa-space-2) var(--shifa-space-4); font-size: var(--shifa-text-size-data); color: var(--shifa-color-text-muted); border-bottom: var(--shifa-border-width-thick) solid transparent; }
+.usTabs span.on { color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-semibold); border-bottom-color: var(--shifa-color-brand-primary); }
+.usDrawerWrap { position: absolute; inset: 0; display: flex; justify-content: flex-start; background: var(--shifa-color-bg-overlay); z-index: 20; }
+.usDrawer { display: flex; flex-direction: column; width: min(100%, var(--shifa-width-120)); height: 100%; background: var(--shifa-color-bg-surface); box-shadow: var(--shifa-shadow-modal); }
+.phone .usDrawer { width: 100%; }
+.usDrawer > header, .usDrawer > footer { display: flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-4) var(--shifa-space-5); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.usDrawer > footer { border-bottom: 0; border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); flex-wrap: wrap; }
+.usDrawer > header .titles { flex: 1; }
+.usDrawer > div { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-5); }
+
+/* ---- «العلامات الحيوية» (A07Vitals) ---- */
+.vfGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4) var(--shifa-space-5); }
+.phone .vfGrid { grid-template-columns: minmax(0, 1fr); }
+.vf { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.vf.wide { grid-column: 1 / -1; }
+.vf .lbl { font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-default); }
+.vf .row { display: flex; align-items: center; gap: var(--shifa-space-2); }
+.vf .box { display: flex; align-items: center; gap: var(--shifa-space-2); min-height: var(--shifa-size-control-md); padding-inline: var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface); direction: ltr; font-variant-numeric: tabular-nums; font-size: var(--shifa-text-size-data); }
+.vf .box.empty { color: var(--shifa-color-text-muted); }
+.vf .box.bad { border-color: var(--shifa-color-status-danger-border); border-width: var(--shifa-border-width-thick); }
+.vf .box.focus { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: 1px; }
+.vf .box .unit { margin-inline-start: auto; color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-caption); }
+.vf .slash { color: var(--shifa-color-text-muted); }
+.vf .mark { display: inline-flex; align-items: center; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); }
+.vf .mark.high, .vf .mark.low { color: var(--shifa-color-alert-warning-fg); }
+.vf .prev { display: flex; align-items: center; gap: var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.vf .err { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-status-danger-fg); }
+.spark { width: 64px; height: 18px; flex: none; }
+.spark polyline { fill: none; stroke: var(--shifa-color-text-muted); stroke-width: 1.5; }
+.spark circle { fill: var(--shifa-color-brand-primary); }
+.bmiLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-app); font-size: var(--shifa-text-size-data); }
+.bmiLine b { font-variant-numeric: tabular-nums; direction: ltr; }
+
+/* ---- Component sheet: DecimalField, GroupedPicker, VitalTile trend ---- */
+.sheetGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--shifa-space-5); }
+.sheetCell { display: flex; flex-direction: column; gap: var(--shifa-space-2); min-width: 0; }
+.sheetCell > .caption:first-child { font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-default); }
+.vf .box .pre { color: var(--shifa-color-text-muted); font-size: var(--shifa-text-size-caption); }
+.vf .box.dis { background: var(--shifa-color-bg-app); color: var(--shifa-color-text-muted); }
+.vf .box.ro { border-style: dashed; }
+.vf .box.sm { min-height: var(--shifa-size-control-sm); }
+.vf .hint { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.vf .caret { display: inline-block; width: 1px; height: 1.1em; background: var(--shifa-color-text-default); }
+.vt .spark { margin-top: var(--shifa-space-1); }
+
+/* ---- «ملف المريض» (A07Chart) ---- */
+.trend { width: 100%; height: 96px; }
+.trend polyline { fill: none; stroke: var(--shifa-color-brand-primary); stroke-width: 2; }
+.trend line { stroke: var(--shifa-color-border-default); stroke-dasharray: 3 3; }
+.trend circle { fill: var(--shifa-color-bg-surface); stroke: var(--shifa-color-brand-primary); stroke-width: 2; }
+.trend circle.out { fill: var(--shifa-color-alert-warning-solid); stroke: var(--shifa-color-alert-warning-solid); }
+.trend text { font-size: 10px; fill: var(--shifa-color-text-muted); }
+.tlRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-4); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.tlRow:first-child { border-top: 0; }
+.tlRow .ic { display: grid; place-items: center; width: var(--shifa-size-control-sm); height: var(--shifa-size-control-sm); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-selection-subtle); color: var(--shifa-color-text-default); }
+.tlRow .t { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.tlRow .t > span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-1) var(--shifa-space-2); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.tlRow .t p { margin: 0; font-size: var(--shifa-text-size-data); }
+.tlRow.open { background: var(--shifa-color-selection-subtle); }
+.tlMonth { padding: var(--shifa-space-2) var(--shifa-space-4); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); color: var(--shifa-color-text-muted); background: var(--shifa-color-bg-app); }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--shifa-space-3); }
+
+/* ---- «التاريخ المرضي» (A07History) ---- */
+.hxGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); align-items: start; }
+.tablet .hxGrid, .phone .hxGrid { grid-template-columns: minmax(0, 1fr); }
+.phRow.ended .t p { color: var(--shifa-color-text-muted); }
+.phRow.self { border-inline-start: var(--shifa-border-width-thick) dashed var(--shifa-color-border-strong); }
+.hxVers { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-app); font-size: var(--shifa-text-size-caption); }
+.hxVers div { display: flex; flex-wrap: wrap; gap: var(--shifa-space-2); }
+.hxVers s { color: var(--shifa-color-text-muted); }
+.chipRow { display: flex; flex-wrap: wrap; gap: var(--shifa-space-2); }
+
+/* ---- «إرفاق ملف» (A07Attach): UploadRow ---- */
+.pickRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-3); }
+.pickBtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--shifa-space-2); min-height: 96px; border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; font-size: var(--shifa-text-size-data); cursor: pointer; }
+.pickBtn:hover { background: var(--shifa-color-selection-subtle); }
+.pickBtn:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.pickBtn span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.upList { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.upRow { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); }
+.upRow.bad { border-color: var(--shifa-color-status-danger-border); }
+.upRow.wait { border-style: dashed; }
+.upThumb { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-muted); overflow: hidden; }
+.upRow .t { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.upRow .t b { font-size: var(--shifa-text-size-data); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: end; }
+.upRow .t span { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.upRow .t .err { color: var(--shifa-color-status-danger-fg); }
+.bar { height: 6px; border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-app); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--shifa-color-brand-primary); border-radius: inherit; }
+.bar.paused i { background: var(--shifa-color-alert-warning-solid); }
+.upTray { display: inline-flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-1) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-selection-subtle); font-size: var(--shifa-text-size-caption); }
+
+/* ---- «المعرض والعارض» (A07Gallery): AttachmentThumb, viewer ---- */
+.galGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--shifa-space-3); }
+.gThumb { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: 0; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); font: inherit; text-align: start; cursor: pointer; overflow: hidden; }
+.gThumb:hover { border-color: var(--shifa-color-border-strong); }
+.gThumb:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); outline-offset: 2px; }
+.gThumb .pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--shifa-color-bg-app); color: var(--shifa-color-text-muted); }
+.gThumb .pic .pg { position: absolute; inset-block-end: var(--shifa-space-1); inset-inline-start: var(--shifa-space-1); }
+.gThumb .meta { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-2) var(--shifa-space-3) var(--shifa-space-3); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.gThumb .meta b { color: var(--shifa-color-text-default); font-size: var(--shifa-text-size-data); }
+.gThumb.hiddenItem { border-style: dashed; }
+.gThumb.hiddenItem .pic { opacity: 0.5; }
+.gThumb.sel { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.viewer { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) var(--shifa-width-80); background: var(--shifa-color-bg-overlay); }
+.tablet .viewer, .phone .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.viewer .stage { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.viewer .bar7 { display: flex; align-items: center; gap: var(--shifa-space-2); padding: var(--shifa-space-3) var(--shifa-space-4); background: var(--shifa-color-bg-surface); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.viewer .canvas7 { flex: 1; display: grid; place-items: center; overflow: hidden; padding: var(--shifa-space-5); }
+.viewer .paper { display: flex; flex-direction: column; gap: var(--shifa-space-2); width: min(100%, 520px); aspect-ratio: 3 / 4; padding: var(--shifa-space-5); background: var(--shifa-color-bg-surface); border-radius: var(--shifa-shape-radius-input); box-shadow: var(--shifa-shadow-modal); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.viewer .paper.zoom { transform: scale(1.6); transform-origin: top center; }
+.viewer .paper i { display: block; height: 8px; border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-app); }
+.viewer .side7 { display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-5); background: var(--shifa-color-bg-surface); border-inline-start: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); overflow: auto; }
+.tablet .viewer .side7, .phone .viewer .side7 { border-inline-start: 0; border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); max-height: 40%; }
+
+/* ---- «الإعدادات السريرية» (A07ClinicalSettings) ---- */
+.rgTable { display: grid; grid-template-columns: minmax(140px, 1.2fr) repeat(3, minmax(0, 1fr)); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-control); overflow: hidden; }
+.phone .rgTable { grid-template-columns: minmax(0, 1fr); }
+.rgTable > div { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-3); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-inline-start: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); min-width: 0; font-size: var(--shifa-text-size-data); }
+.rgTable > .h { background: var(--shifa-color-bg-app); font-size: var(--shifa-text-size-caption); font-weight: var(--shifa-font-weight-semibold); border-top: 0; }
+.rgTable > .k b { font-weight: var(--shifa-font-weight-semibold); }
+.rgTable > .k span, .rgTable .src { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.rgTable .pair7 { display: flex; align-items: center; gap: var(--shifa-space-1); direction: ltr; font-variant-numeric: tabular-nums; }
+.rgTable .pair7 .box { flex: 1; min-height: var(--shifa-size-control-sm); }
+.rgTable .changed .box { border-color: var(--shifa-color-border-focus); }
+.saveBar { position: sticky; bottom: 0; display: flex; align-items: center; gap: var(--shifa-space-3); padding: var(--shifa-space-3) var(--shifa-space-5); background: var(--shifa-color-bg-surface); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); box-shadow: var(--shifa-shadow-raised); }

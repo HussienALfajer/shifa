@@ -1,0 +1,158 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>القوائم السريرية · A-07 · مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a07/a07-admin.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="aBoard" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="aWin {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <header class="aTop">
+    <strong>إدارة شفاء</strong>
+    <nav aria-label="التنقل"><span>العيادات</span><span>الميزات التجريبية</span><span>الإعلانات</span><span>المدن والمناطق</span><span class="on" aria-current="page">القوائم السريرية</span></nav>
+    <span class="aGrow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="رامي الحلبي" size="sm"></x-import>
+  </header>
+  <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+  <main class="aMain">
+    <div class="aHead"><div class="titles"><h1 class="title-md">القوائم السريرية</h1><p class="data" style="margin: 0; color: var(--shifa-color-text-muted);">قوائم المنصة التي تظهر للأطباء. تصل كل نسخة من الشيفرة مع بيانات مراجعتها، وتُفعَّل من هنا بعد مراجعة المستشار السريري. <span class="aTag gap" title="فجوة 29">ف29</span></p></div></div>
+    <div class="aTabs" role="tablist" aria-label="القوائم"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><span class="{{ t.cls }}" role="tab" aria-selected="{{ t.sel }}">{{ t.label }}</span></sc-for></div>
+    <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ six }}"></x-import></section></sc-if>
+    <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="aCard"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل القوائم" description="لم يصل الرد من الخادم." actions="{{ retryActions }}"></x-import></section></sc-if>
+    <sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+      <section class="aCard" aria-label="الحال في العيادات">
+        <div class="aCardHead"><div class="titles"><h2 class="title-sm">{{ v.listTitle }}</h2><span class="aCap">{{ v.listSub }}</span></div><x-import component-from-global-scope="Shifa.Badge" tone="{{ v.liveTone }}" icon="{{ v.liveIcon }}" children="{{ v.live }}"></x-import></div>
+        <sc-if value="{{ v.hiddenNote }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="القائمة مخفية في كل العيادات:" text="الأطباء يكتبون التشخيص نصًا حرًا ويختارون من مفضلتهم حتى تُفعَّل نسخة مراجَعة."></x-import></sc-if>
+      </section>
+      <section class="aCard" aria-label="النسخ">
+        <div class="aCardHead"><div class="titles"><h2 class="title-sm">النسخ</h2><span class="aCap">الأحدث أولًا. نسخة واحدة مفعّلة في كل وقت لكل العيادات. <span class="aTag gap" title="فجوة 30">ف30</span></span></div></div>
+        <div class="aRows">
+          <sc-for list="{{ versions }}" as="r" hint-placeholder-count="3">
+            <div class="aRow {{ r.cls }}">
+              <span class="t"><p><b class="aCode">{{ r.ver }}</b> · {{ r.count }}</p>
+                <span><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.tone }}" icon="{{ r.icon }}" children="{{ r.state }}"></x-import><span>{{ r.source }}</span></span>
+                <span>{{ r.review }}</span></span>
+              <span class="tools">
+                <sc-if value="{{ r.canDiff }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="ما تغيّر"></x-import><span class="aTag" title="تحسين 24">24</span></sc-if>
+                <sc-if value="{{ r.canReview }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="pencil" children="سجّل المراجعة"></x-import></sc-if>
+                <sc-if value="{{ r.canEnable }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="sm" start-icon="check" children="فعّلها للعيادات"></x-import></sc-if>
+                <x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="eye" children="تصفّح"></x-import>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ v.diff }}" hint-placeholder-val="{{ false }}">
+          <div class="aDiff">
+            <div><span>أُضيف</span><b>14</b><span>منها «التهاب الأذن الوسطى القيحي المزمن · H66.3»</span></div>
+            <div><span>تغيّر اسمه العربي</span><b>6</b><span>«التهاب البلعوم الحاد» كان «التهاب حلق حاد» · J02.9</span></div>
+            <div><span>أُزيل</span><b>2</b><span>يبقى في الزيارات القديمة بنسخته؛ لا يظهر في البحث</span></div>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+  <sc-if value="{{ v.reviewDlg }}" hint-placeholder-val="{{ false }}">
+    <div class="aOverlay" role="presentation">
+      <section class="aModal" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+        <div class="titles"><h2 id="rvTitle" class="title-sm">مراجعة النسخة 2026.2</h2><span class="aCap">تُحفظ مع النسخة وتظهر للأطباء تحت القائمة (CLN-37).</span></div>
+        <x-import component-from-global-scope="Shifa.Input" label="المراجِع" default-value="د. ليلى المصري" hint="المستشار السريري"></x-import>
+        <x-import component-from-global-scope="Shifa.DatePicker" label="تاريخ المراجعة" default-value="2026-12-15"></x-import>
+        <x-import component-from-global-scope="Shifa.Textarea" label="ملاحظة" default-value="راجعتُ الأسماء العربية الـ 14 الجديدة والـ 6 المعدّلة." error="{{ v.rvErr }}"></x-import>
+        <div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" children="احفظ المراجعة"></x-import></div>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ v.enableDlg }}" hint-placeholder-val="{{ false }}">
+    <div class="aOverlay" role="presentation">
+      <section class="aModal" role="alertdialog" aria-modal="true" aria-labelledby="enTitle">
+        <div class="titles"><h2 id="enTitle" class="title-sm">{{ v.enTitle }}</h2><span class="aCap">{{ v.enText }}</span></div>
+        <x-import component-from-global-scope="Shifa.Textarea" label="السبب (10 أحرف على الأقل)" default-value="{{ v.enReason }}" error="{{ v.enErr }}"></x-import>
+        <div class="aActions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" loading="{{ v.saving }}" children="{{ v.enGo }}"></x-import></div>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+  </sc-if>
+</div>
+
+<aside class="aPanel" dir="rtl" aria-label="الحالات">
+  <h2>القوائم السريرية · {{ deviceName }}</h2>
+  <p class="aCap" style="margin: 0;">مقترح A-07-01 لم يُبنَ بعد، مرسوم باليد من مكوّنات شفاء. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات (ترقيم مشروع العيادة).</p>
+  <div class="aLine"><button type="button" class="aPick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="aPick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div style="display: flex; flex-direction: column; gap: 6px;"><span class="aGroupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="aPick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+    </div>
+  </sc-for>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "none", "label": "لم تُفعَّل بعد"}, {"value": "pending", "label": "نسخة تنتظر المراجعة"}, {"value": "review", "label": "تسجيل المراجعة"}, {"value": "reviewed", "label": "مراجَعة جاهزة"}, {"value": "enable", "label": "تفعيل: السؤال"}, {"value": "enabled", "label": "مفعّلة"}, {"value": "diff", "label": "ما تغيّر بين نسختين"}, {"value": "upgrade", "label": "تفعيل نسخة أحدث"}, {"value": "hide", "label": "إخفاء القائمة"}, {"value": "allergens", "label": "مواد الحساسية"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "pending"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1804, "height": 960}}'>
+const GROUPS = [
+  { title: 'التشخيصات', items: [['none', 'لم تُفعَّل أي نسخة'], ['pending', 'نسخة تنتظر المراجعة'], ['review', 'تسجيل المراجعة'], ['reviewed', 'مراجَعة: جاهزة للتفعيل'], ['enable', 'السؤال قبل التفعيل'], ['enabled', 'مفعّلة للعيادات'], ['diff', 'ما تغيّر بين نسختين'], ['upgrade', 'تفعيل نسخة أحدث'], ['hide', 'إخفاء القائمة']] },
+  { title: 'قوائم أخرى وحالات', items: [['allergens', 'مواد الحساسية الشائعة'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'pending', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'pending' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const live = is('enabled', 'diff', 'upgrade', 'hide');
+    const allergens = is('allergens');
+    const V = (ver, count, state, tone, icon, source, review, extra) => ({ ver, count, state, tone, icon, source, review, cls: '', canDiff: false, canReview: false, canEnable: false, ...extra });
+    let versions;
+    if (allergens) versions = [V('2026.1', '18 مادة', 'تنتظر المراجعة', 'warning', 'clock', 'قائمة أولية من فريق شفاء', 'لم تُراجَع بعد. حتى تُفعَّل يكتب الطبيب المادة نصًا حرًا.', { canReview: true })];
+    else if (is('none', 'pending', 'review')) versions = [V('2026.1', '312 تشخيصًا', 'تنتظر المراجعة', 'warning', 'clock', 'ICD-10 2019 (WHO) · الأسماء العربية من فريق شفاء', 'لم تُراجَع بعد', { canReview: true, cls: is('review') ? 'on' : '' })];
+    else {
+      const v2 = V('2026.2', '324 تشخيصًا', is('upgrade') ? 'مفعّلة' : 'مراجَعة', is('upgrade') ? 'success' : 'brand', is('upgrade') ? 'check-circle' : 'check', 'ICD-10 2019 (WHO) · الأسماء العربية من فريق شفاء', 'راجعتها د. ليلى المصري 15/12/2026', { canDiff: true, canEnable: !is('upgrade') && live, cls: is('diff') ? 'on' : '' });
+      const v1 = V('2026.1', '312 تشخيصًا', live && !is('upgrade') ? 'مفعّلة' : is('upgrade') ? 'سابقة' : 'مراجَعة', live && !is('upgrade') ? 'success' : is('upgrade') ? 'neutral' : 'brand', live && !is('upgrade') ? 'check-circle' : 'archive', 'ICD-10 2019 (WHO)', 'راجعتها د. ليلى المصري 01/12/2026', { canEnable: is('reviewed', 'enable') });
+      versions = live ? [v2, v1] : [v1];
+    }
+    const hiddenNow = !live || is('hide');
+    return {
+      theme, device, deviceName: device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, six: 6, mounted: !this.state.flash, groups, versions,
+      tabs: [['التشخيصات', !allergens], ['مواد الحساسية', allergens], ['عبارات شفاء', false], ['مجالات العلامات', false]].map(([label, on]) => ({ label, cls: on ? 'on' : '', sel: on ? 'true' : 'false' })),
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      toasts: [is('upgrade') ? { type: 'success', title: 'فُعّلت النسخة 2026.2', description: 'البحث في كل العيادات يستعملها الآن. التشخيصات المحفوظة تبقى بنسختها.' } : { type: 'success', title: 'فُعّلت قائمة التشخيصات 2026.1', description: 'تظهر للأطباء في كل العيادات الآن.' }],
+      v: {
+        loading: is('loading'), error: is('error'), body: !is('loading', 'error'),
+        listTitle: allergens ? 'مواد الحساسية الشائعة' : 'قائمة التشخيصات العامة',
+        listSub: allergens ? 'أزرار المواد في محرّر الحساسية (تحسين 15).' : 'تظهر في منتقي التشخيص بالعربية والإنجليزية والرمز.',
+        live: is('hide') ? 'مخفية' : live ? `مفعّلة: ${is('upgrade') ? '2026.2' : '2026.1'}` : 'مخفية في العيادات',
+        liveTone: live && !is('hide') ? 'success' : 'neutral', liveIcon: live && !is('hide') ? 'check-circle' : 'eye-slash',
+        hiddenNote: hiddenNow && !allergens, diff: is('diff'),
+        reviewDlg: is('review'), rvErr: '',
+        enableDlg: is('enable', 'hide'),
+        enTitle: is('hide') ? 'إخفاء قائمة التشخيصات في كل العيادات؟' : 'تفعيل النسخة 2026.1 في كل العيادات؟',
+        enText: is('hide') ? 'يعود الأطباء إلى النص الحر والمفضلة. التشخيصات المحفوظة لا تتغيّر.' : 'تظهر للأطباء فورًا في منتقي التشخيص. راجعتها د. ليلى المصري 01/12/2026.',
+        enReason: is('hide') ? 'خطأ في أسماء عربية' : 'اعتمدها المستشار السريري', enErr: is('hide') ? 'السبب 10 أحرف على الأقل.' : '',
+        enGo: is('hide') ? 'أخفِها' : 'فعّلها', saving: false,
+        toast: is('enabled', 'upgrade')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

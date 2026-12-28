@@ -1,0 +1,188 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحضور في المواعيد · A-05</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="سمر قدور" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem current" aria-current="page" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">المواعيد</h1><p class="data muted" style="margin: 0;">قائمة · الأربعاء 2 كانون الأول · فرع الشهباء · الآن 10:40</p></div>
+        <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="العرض" items="{{ viewItems }}" default-value="list"></x-import>
+      </div>
+      <section class="listGroup" aria-label="د. سامر حداد">
+        <h2 class="title-sm" style="margin: 0;">د. سامر حداد · 09:00–13:00 · العيادة 3</h2>
+        <x-import component-from-global-scope="Shifa.RecordList" aria-label="مواعيد د. سامر حداد" layout="{{ v.layout }}" title-header="المريض" columns="{{ columns }}" items="{{ rows }}"></x-import>
+      </section>
+      <p class="caption" style="margin: 0;">قائمة A-04 (تحسين 6 فيها) تكسب في A-05 عمود الحضور: «حضر» لمن لم يصل، والحالة ورقم الدور والوقت المتوقع لمن وصل، وأيقونة التذكرة. «لم يحضر» وتراجعه في التفاصيل. من فات موعدُه أكثر من 10 د يُرتَّب حسب وصوله (معيار 5).</p>
+
+      <sc-if value="{{ v.detail }}" hint-placeholder-val="{{ false }}">
+      <div class="{{ shellCls }}">
+        <section class="drawer" role="dialog" aria-modal="true" aria-label="تفاصيل الموعد" style="padding: 0; gap: 0;">
+          <div class="fdHead">
+            <div class="titles"><h2 class="title-sm">تفاصيل الموعد</h2><p class="caption" style="margin: 0;">د. سامر حداد · العيادة 3</p></div>
+            <x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost"></x-import>
+          </div>
+          <div class="fdBody">
+            <sc-if value="{{ v.notToday }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="calendar" title="الموعد يوم الخميس 3 كانون الأول" text="«حضر» يُسجَّل في يوم الموعد فقط. إن جاءت اليوم بدل الغد، انقل الموعد إلى اليوم أو أضفها «مراجع بدون موعد»."></x-import></sc-if>
+            <sc-if value="{{ v.late }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="حضر بعد موعده بـ 26 دقيقة" text="موعده 10:00 وحضر 10:26، فدخل الدور حسب وصوله لا حسب موعده (أكثر من 10 د تأخير)."></x-import></sc-if>
+            <div class="apHead">
+              <div class="line" style="gap: var(--shifa-space-3);">
+                <x-import component-from-global-scope="Shifa.Avatar" name="{{ p.name }}" size="md"></x-import>
+                <div class="titles" style="flex: 1; min-width: 0;"><strong>{{ p.name }}</strong><span class="caption">{{ p.sub }}</span></div>
+              </div>
+              <div class="line">
+                <x-import component-from-global-scope="Shifa.Badge" tone="{{ v.statusTone }}" children="{{ v.statusLabel }}" size="md"></x-import>
+                <sc-if value="{{ v.hasNoShows }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="x-circle" children="{{ v.noShows }}" size="md"></x-import></sc-if>
+              </div>
+              <div class="apWhen"><span class="data">{{ v.whenDay }}</span><b>{{ v.whenTime }}</b><sc-if value="{{ v.hasEta }}" hint-placeholder-val="{{ false }}"><span class="caption">{{ v.eta }}</span></sc-if></div>
+            </div>
+            <div class="line">
+              <sc-if value="{{ v.canArrive }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" children="حضر" disabled="{{ v.notToday }}"></x-import></sc-if>
+              <sc-if value="{{ v.canTicket }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="printer" children="إعادة طباعة التذكرة"></x-import></sc-if>
+              <sc-if value="{{ v.canUndo }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" children="حضر الآن (تراجع عن «لم يحضر»)"></x-import></sc-if>
+              <sc-if value="{{ v.canReopen }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="arrow-back" children="تراجع: أعِده إلى الغرفة"></x-import></sc-if>
+              <sc-if value="{{ v.canNoShow }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="x-circle" children="لم يحضر" disabled="{{ v.notToday }}"></x-import></sc-if>
+            </div>
+            <x-import component-from-global-scope="Shifa.DescriptionList" aria-label="الموعد" sections="{{ sections }}"></x-import>
+            <section class="fsec" aria-label="سجل الموعد">
+              <div class="fsecHead"><h3>سجل الموعد</h3><span class="grow"></span><span class="caption">الوقت · من · الجهاز</span></div>
+              <ol class="apHist">
+                <sc-for list="{{ hist }}" as="h" hint-placeholder-count="3">
+                  <li><span class="dot2" aria-hidden="true"></span><span><span>{{ h.what }}</span><br><span class="when2">{{ h.when }}</span></span></li>
+                </sc-for>
+              </ol>
+            </section>
+          </div>
+        </section>
+      </div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الحضور في المواعيد · {{ deviceName }}</h2>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A05Board.dc.html">الدور اليوم</a>
+    <a href="A04Detail.dc.html">تفاصيل الموعد (A-04)</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة"}, {"value": "booked", "label": "محجوز: حضر"}, {"value": "waiting", "label": "في الانتظار والسجل"}, {"value": "late", "label": "حضر متأخرًا"}, {"value": "done", "label": "انتهى"}, {"value": "noShow", "label": "لم يحضر والتراجع"}, {"value": "autoNoShow", "label": "لم يحضر تلقائيًا"}, {"value": "notToday", "label": "ليس اليوم"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1100}}'>
+const GROUPS = [{ title: 'الحالات', items: [['list', 'القائمة مع الحضور'], ['booked', 'التفاصيل: محجوز، «حضر»'], ['waiting', 'في الانتظار: الرقم والسجل'], ['late', 'حضر بعد موعده بأكثر من 10 د'], ['done', 'انتهى: السجل كاملًا'], ['noShow', 'لم يحضر: التراجع اليوم'], ['autoNoShow', 'لم يحضر تلقائيًا بعد نهاية الفترة'], ['notToday', 'موعد غدٍ: «حضر» معطّل (409 not_today)']] }];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const phone = device === 'phone';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const R = (id, t, name, file, type, st) => ({ id, title: name, avatarName: name, details: [{ text: `ملف ${file}` }, { text: type }], cells: [{ text: t, kind: 'number' }, { text: st.cell ?? '', kind: st.muted ? 'muted' : 'text' }], badge: st.badge, action: st.action, tools: st.tools });
+    const rows = [
+      R('a1', '09:15', 'نزار عمر السيد', '10102', 'مراجعة', { badge: { label: 'انتهى', tone: 'queue-done' }, cell: 'دخل 09:21 · خرج 09:36', muted: true }),
+      R('a2', '10:00', 'يوسف مصطفى النجار', '10012', 'مراجعة', { badge: { label: 'في الانتظار · 14', tone: 'queue-waiting' }, cell: 'حضر 10:26 · ~11:15', tools: [{ icon: 'printer', label: 'إعادة طباعة تذكرة يوسف مصطفى النجار' }] }),
+      R('a3', '10:15', 'هشام نزار الحسن', '10188', 'مراجعة', { badge: { label: 'لم يحضر', tone: 'queue-no-show' }, cell: 'سُجّل 10:27', muted: true }),
+      R('a4', '10:15', 'هبة خالد الشامي', '10301', 'مراجعة', { badge: { label: 'في الغرفة · 12', tone: 'queue-in-room' }, cell: 'منذ 10:31' }),
+      R('a5', '10:30', 'ريم أحمد العلي', '10233', 'مراجعة', { badge: { label: 'في الانتظار · 13', tone: 'queue-waiting' }, cell: 'حضرت 10:12 · ~10:45', tools: [{ icon: 'printer', label: 'إعادة طباعة تذكرة ريم أحمد العلي' }] }),
+      R('a6', '10:45', 'عمر صالح الأحمد', '10390', 'مراجعة', { badge: { label: 'مؤكد', tone: 'queue-confirmed' }, cell: 'لم يحضر بعد', muted: true, action: { label: 'حضر', variant: 'secondary' } }),
+      R('a7', '11:15', 'ليلى غسان المصري', '10466', 'استشارة جديدة', { badge: { label: 'محجوز', tone: 'queue-booked' }, cell: 'لم تحضر بعد', muted: true, action: { label: 'حضر', variant: 'secondary' } })
+    ];
+    const P = is('late', 'waiting') ? { name: 'يوسف مصطفى النجار', sub: 'ملف 10012 · ذكر · 52 سنة · 0930 000 222' } : is('noShow', 'autoNoShow') ? { name: 'هشام نزار الحسن', sub: 'ملف 10188 · ذكر · 38 سنة · 0930 000 188' } : is('done') ? { name: 'نزار عمر السيد', sub: 'ملف 10102 · ذكر · 61 سنة · 0930 000 102' } : { name: 'عمر صالح الأحمد', sub: 'ملف 10390 · ذكر · 29 سنة · 0930 000 390' };
+    const H = {
+      booked: [['أكّده: سمر قدور · هاتف', '01/12 · 17:10 · استقبال-1'], ['حجزه: سمر قدور · هاتف', '28/11 · 12:02 · استقبال-1']],
+      waiting: [['حضر: سمر قدور · الرقم 14', '10:26 · استقبال-1'], ['أكّده: سمر قدور', '01/12 · 17:12 · استقبال-1'], ['حجزه: ديما الأحمد (الطبيبة) · حضوري', '24/11 · 13:40 · هاتف الطبيبة']],
+      done: [['انتهى: د. سامر حداد بـ«التالي»', '09:36 · لوحي العيادة 3'], ['دخل الغرفة: سمر قدور بـ«التالي» · الرقم 3', '09:21 · استقبال-1'], ['حضر: سمر قدور · الرقم 3', '09:08 · استقبال-1'], ['حجزه: سمر قدور · هاتف', '20/11 · 10:15 · استقبال-1']],
+      noShow: [['لم يحضر: سمر قدور (يدويًا)', '10:27 · استقبال-1'], ['حجزه: سمر قدور · هاتف', '25/11 · 09:30 · استقبال-1']],
+      autoNoShow: [['لم يحضر: تلقائيًا بعد نهاية الفترة بساعة', '14:00 · النظام'], ['حجزه: سمر قدور · هاتف', '25/11 · 09:30 · استقبال-1']],
+      notToday: [['حجزه: سمر قدور · هاتف', '30/11 · 11:00 · استقبال-1']]
+    };
+    const hk = is('late') ? 'waiting' : is('list') ? 'booked' : view;
+    const st = is('waiting', 'late') ? ['queue-waiting', 'في الانتظار · الرقم 14'] : is('done') ? ['queue-done', 'انتهى'] : is('noShow', 'autoNoShow') ? ['queue-no-show', 'لم يحضر'] : ['queue-confirmed', 'مؤكد'];
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : phone ? 'هاتف' : 'سطح المكتب',
+      isPhone: phone, dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      mounted: !this.state.flash, groups,
+      shellCls: phone ? 'phoneForm' : 'overlay drawerOverlay',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }] }],
+      viewItems: [{ value: 'list', label: 'قائمة' }, { value: 'day', label: 'يوم' }, { value: 'week', label: 'أسبوع' }, { value: 'month', label: 'شهر' }],
+      columns: [{ header: 'الموعد', weight: 0.5 }, { header: 'الحضور', weight: 1.2 }],
+      rows, p: P,
+      sections: [{ id: 'd', rows: [{ id: 't', label: 'النوع', value: is('done') ? 'مراجعة' : 'مراجعة' }, { id: 'r', label: 'الغرفة', value: 'العيادة 3' }, { id: 's', label: 'المصدر', value: 'هاتف' }] }],
+      hist: (H[hk] ?? H.booked).map(([what, when]) => ({ what, when })),
+      v: {
+        layout: phone ? 'stack' : 'table', detail: !is('list'),
+        notToday: is('notToday'), late: is('late'),
+        statusTone: st[0], statusLabel: st[1],
+        hasNoShows: true, noShows: is('noShow', 'autoNoShow') ? 'لم يحضر 3 مرات' : is('late', 'waiting') ? 'لم يحضر مرة واحدة' : 'لم يحضر مرتين',
+        whenDay: is('notToday') ? 'الخميس 3 كانون الأول' : 'الأربعاء 2 كانون الأول', whenTime: is('late', 'waiting') ? '10:00' : is('noShow', 'autoNoShow') ? '10:15' : is('done') ? '09:15' : '10:45',
+        hasEta: is('waiting', 'late'), eta: 'قبله 3 · متوقَّع نحو 11:15',
+        canArrive: is('booked', 'notToday'), canNoShow: is('booked', 'notToday'), canTicket: is('waiting', 'late'), canUndo: is('noShow', 'autoNoShow'), canReopen: is('done')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

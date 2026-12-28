@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أوراق المكوّنات: DecimalField · GroupedPicker · VitalTile · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" lang="ar" data-theme="{{ theme }}" style="background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); padding: var(--shifa-space-6); display: flex; flex-direction: column; gap: var(--shifa-space-6); min-height: 100%;">
+  <div class="line">
+    <h1 class="title-md" style="margin: 0;">أوراق المكوّنات الناقصة · A-07</h1>
+    <span class="grow"></span>
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+
+  <section class="card" aria-label="DecimalField">
+    <div class="cardHead"><div class="titles"><h2 class="title-sm">DecimalField · حقل الأرقام العشرية (OD-214)</h2><span class="caption">القيمة نص عشري دقيق («37.9»، «12.50»)، لا رقم JavaScript. يقبل الأرقام العربية الهندية والفاصلة العربية ويحوّلها. للعلامات الحيوية وللفوترة (النسب والمبالغ).</span></div></div>
+    <div class="sheetGrid">
+      <sc-for list="{{ dec }}" as="d" hint-placeholder-count="12">
+        <div class="sheetCell vf">
+          <span class="caption">{{ d.state }}</span>
+          <span class="lbl">{{ d.label }}</span>
+          <span class="box {{ d.cls }}"><sc-if value="{{ d.hasPre }}" hint-placeholder-val="{{ false }}"><span class="pre">{{ d.pre }}</span></sc-if><span>{{ d.val }}</span><sc-if value="{{ d.caret }}" hint-placeholder-val="{{ false }}"><span class="caret"></span></sc-if><span class="unit">{{ d.unit }}</span></span>
+          <sc-if value="{{ d.hasErr }}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{ d.err }}</span></sc-if>
+          <sc-if value="{{ d.hasHint }}" hint-placeholder-val="{{ false }}"><span class="hint">{{ d.hint }}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <p class="caption" style="margin: 0;">الخصائص: <span class="code">value: string</span>، <span class="code">onValueChange(text)</span>، <span class="code">scale</span> (عدد الخانات بعد الفاصلة)، <span class="code">min</span> و<span class="code">max</span> نصًا، <span class="code">unit</span> أو <span class="code">prefix</span>، <span class="code">allowNegative</span>، <span class="code">size</span> sm|md، <span class="code">disabled</span>، <span class="code">readOnly</span>، <span class="code">label</span>، <span class="code">hint</span>، <span class="code">error</span>. لوحة الهاتف رقمية عشرية (<span class="code">inputmode="decimal"</span>). فواصل الآلاف تظهر بعد الخروج من الحقل فقط. لا تقريب صامت: خانة زائدة خطأ يُرى.</p>
+  </section>
+
+  <section class="card" aria-label="GroupedPicker">
+    <div class="cardHead"><div class="titles"><h2 class="title-sm">GroupedPicker · قائمة اختيار بمجموعات</h2><span class="caption">لمنتقي التشخيص، وبعده لكل اختيار من قائمة طويلة بمجموعات (أدوية A-08، خدمات). نافذة على الحاسوب واللوح، شاشة كاملة على الهاتف.</span></div></div>
+    <div class="sheetGrid">
+      <div class="sheetCell">
+        <span class="caption">مجموعات، وخيار نشط، ومطابقة بخط عريض</span>
+        <div class="dxGroup"><h3>من القائمة · 3</h3><div class="dxOpts" role="listbox" aria-label="من القائمة">
+          <button type="button" class="dxOpt active" role="option" aria-selected="true"><span class="t"><strong><b>التهاب البلع</b>وم الحاد</strong><span><span class="code">J02.9</span><span class="en">Acute pharyngitis</span></span></span><span class="side"><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="مفضلتي"></x-import></span></button>
+          <button type="button" class="dxOpt" role="option" aria-selected="false"><span class="t"><strong><b>التهاب البلع</b>وم العقدي</strong><span><span class="code">J02.0</span><span class="en">Streptococcal pharyngitis</span></span></span><span class="side"></span></button>
+        </div></div>
+      </div>
+      <div class="sheetCell">
+        <span class="caption">خيار معطّل مع سبب، وصف النص الحر</span>
+        <div class="dxOpts" role="listbox" aria-label="مثال">
+          <button type="button" class="dxOpt" role="option" aria-selected="false" aria-disabled="true"><span class="t"><strong>التهاب البلعوم الحاد</strong><span><span class="code">J02.9</span><span>· في الزيارة</span></span></span><span class="side"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="check" children="في الزيارة"></x-import></span></button>
+          <button type="button" class="dxOpt free"><span class="t"><strong>أضف «التهاب بلعوم مع حرارة» نصًا حرًا</strong><span>يظهر بعلامة «نص حر»</span></span><span class="side"><x-import component-from-global-scope="Shifa.Icon" name="plus"></x-import></span></button>
+        </div>
+      </div>
+      <div class="sheetCell">
+        <span class="caption">تحميل، ولا نتيجة، ودون اتصال</span>
+        <x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ البحث" lines="{{ three }}"></x-import>
+        <x-import component-from-global-scope="Shifa.EmptyState" icon="magnifying-glass" title="لا نتيجة" description="جرّب اسمًا آخر أو أضفه نصًا حرًا."></x-import>
+        <x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="دون اتصال:" text="المجموعات المحفوظة على الجهاز فقط."></x-import>
+      </div>
+    </div>
+    <p class="caption" style="margin: 0;">الخصائص: <span class="code">groups[{id,title,items}]</span>، عنصر <span class="code">{value,label,highlight,secondary,code,en,badges,disabled,disabledReason}</span>، <span class="code">query</span> و<span class="code">onQueryChange</span>، <span class="code">freeText</span> (نص الصف الأخير أو لا شيء)، <span class="code">loading</span>، <span class="code">emptyState</span>، <span class="code">onSelect</span>. لوحة المفاتيح: ↑ ↓ تعبر المجموعات، Home و End، Enter يختار، Esc يغلق؛ <span class="code">aria-activedescendant</span> على حقل البحث، والمجموعة بعنوانها كـ<span class="code">group</span>. المطابقة بخط عريض لا بلون.</p>
+  </section>
+
+  <section class="card" aria-label="VitalTile trend">
+    <div class="cardHead"><div class="titles"><h2 class="title-sm">VitalTile · مع خط الاتجاه</h2><span class="caption">إضافة على ورقة VitalTile الموافق عليها: خط آخر خمس قيم، النقطة الأخيرة بارزة، وبلا محاور، ولا معنى فيه باللون وحده. يُخفى بأقل من قيمتين.</span></div></div>
+    <div class="sheetGrid">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="6">
+        <div class="sheetCell">
+          <span class="caption">{{ t.state }}</span>
+          <div class="vt {{ t.cls }}"><span class="k">{{ t.k }}</span><span class="val"><b>{{ t.v }}</b><span class="u">{{ t.u }}</span></span><sc-if value="{{ t.hasMk }}" hint-placeholder-val="{{ false }}"><span class="mk"><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="{{ t.mk }}"></x-import></span></sc-if><sc-if value="{{ t.hasSpark }}" hint-placeholder-val="{{ true }}"><svg class="spark" viewBox="0 0 64 18" role="img" aria-label="{{ t.aria }}"><polyline points="{{ t.pts }}"></polyline><circle cx="62" cy="{{ t.lastY }}" r="2.5"></circle></svg></sc-if><span class="vtMeta">{{ t.meta }}</span></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 1200, "height": 1500}}'>
+const pts = (a) => { const mn = Math.min(...a), mx = Math.max(...a), r = mx - mn || 1; return a.map((x, i) => `${2 + i * (60 / (a.length - 1))},${(16 - ((x - mn) / r) * 14).toFixed(1)}`).join(' '); };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null }; }
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const D = (state, label, val, unit, extra) => ({ state, label, val, unit, cls: '', pre: '', hasPre: false, caret: false, err: '', hasErr: false, hint: '', hasHint: false, ...extra, hasPre: !!(extra && extra.pre), hasErr: !!(extra && extra.err), hasHint: !!(extra && extra.hint) });
+    const dec = [
+      D('فارغ', 'الحرارة', '', '°C', { cls: 'empty', hint: 'رقم عشري واحد' }),
+      D('مملوء', 'الحرارة', '37.9', '°C'),
+      D('تركيز أثناء الكتابة', 'الوزن', '64.', 'kg', { cls: 'focus', caret: true, hint: 'الفاصلة في آخر النص مقبولة أثناء الكتابة' }),
+      D('أرقام عربية هندية', 'الحرارة', '37.9', '°C', { hint: 'كُتب «٣٧٫٩» وحُفظ «37.9»' }),
+      D('فاصلة بدل النقطة', 'الوزن', '64.5', 'kg', { hint: 'كُتب «64,5» وحُفظ «64.5»' }),
+      D('خانة زائدة', 'الحرارة', '37.95', '°C', { cls: 'bad', err: 'رقم عشري واحد فقط: 37.9 أو 38.0' }),
+      D('خارج الحدود', 'الحرارة', '52', '°C', { cls: 'bad', err: 'الحرارة بين 25 و45' }),
+      D('بادئة عملة', 'المبلغ', '1,250,000', '', { pre: 'ل.س', hint: 'فواصل الآلاف بعد الخروج من الحقل' }),
+      D('نسبة', 'عمولة الطبيب', '12.50', '%', { hint: 'خانتان بعد الفاصلة' }),
+      D('سالب مرفوض', 'الخصم', '-5', '%', { cls: 'bad', err: 'لا قيم سالبة هنا' }),
+      D('معطّل', 'الطول', '160', 'cm', { cls: 'dis', hint: 'الزيارة موقّعة' }),
+      D('للقراءة فقط · صغير', 'الوزن', '64.0', 'kg', { cls: 'ro sm' })
+    ];
+    const T = (state, k, v, u, arr, extra) => { const p = arr.length > 1 ? pts(arr) : ''; return { state, k, v, u, cls: '', mk: '', hasMk: false, meta: '', ...extra, hasMk: !!(extra && extra.mk), hasSpark: arr.length > 1, pts: p, lastY: p ? p.split(' ').pop().split(',')[1] : '9', aria: arr.length > 1 ? `آخر ${arr.length} قيم: ${arr.join('، ')}` : '' }; };
+    const tiles = [
+      T('ضمن المجال، صاعد قليلًا', 'النبض', '88', '/min', [76, 80, 84, 78, 88], { meta: 'آخر 5 زيارات' }),
+      T('مرتفع', 'الحرارة', '37.9', '°C', [36.7, 36.9, 36.6, 37.0, 37.9], { cls: 'high', mk: 'مرتفع ↑', meta: 'آخر 5 زيارات' }),
+      T('منخفض', 'الأكسجة', '91', 'SpO₂ %', [98, 97, 98, 96, 91], { cls: 'low', mk: 'منخفض ↓', meta: 'آخر 5 زيارات' }),
+      T('ثابت', 'الطول', '160', 'cm', [160, 160, 160, 160, 160], { meta: 'آخر 5 زيارات' }),
+      T('قيمتان فقط', 'الوزن', '64.0', 'kg', [64.5, 64], { meta: 'آخر زيارتين' }),
+      T('قيمة واحدة: بلا خط', 'الضغط', '130/85', 'mmHg', [130], { cls: 'high', mk: 'مرتفع ↑', meta: 'أول قياس' })
+    ];
+    return {
+      theme, dec, tiles, three: 3,
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

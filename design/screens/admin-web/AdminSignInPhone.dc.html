@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل الدخول · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 844px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="AdminSignIn" width="390" height="844" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Empty","label":"فارغة"},{"value":"Missing","label":"حقلان فارغان عند الإرسال"},{"value":"Wrong","label":"رقم أو كلمة مرور خاطئة"},{"value":"Sending","label":"جارٍ الدخول"},{"value":"CapsLock","label":"تنبيه: الأحرف الكبيرة مفعّلة"},{"value":"ArabicLetters","label":"تنبيه: لوحة المفاتيح عربية"},{"value":"PhoneLocked","label":"الرقم مقفل مؤقتًا (عدّ تنازلي)"},{"value":"IpBlocked","label":"عنوان الشبكة محظور مؤقتًا"},{"value":"Offline","label":"لا اتصال بالخادم"},{"value":"ServerError","label":"خطأ في الخادم"},{"value":"Invalid","label":"رقم بصيغة لا يقبلها الخادم"},{"value":"RateLimited","label":"طلبات كثيرة (429 دون قفل)"},{"value":"Retrying","label":"إعادة المحاولة بعد خطأ"},{"value":"ReasonIdle","label":"خرجت لعدم النشاط (15 دقيقة)"},{"value":"ReasonIdleServer","label":"خرجت لعدم النشاط (من الخادم)"},{"value":"ReasonAbsolute","label":"انتهت الساعات الاثنتا عشرة"},{"value":"ReasonEnded","label":"انتهت الجلسة من مكان آخر"},{"value":"ReasonExpired","label":"انتهت الجلسة"},{"value":"ReasonSignedOut","label":"خرجت بنجاح"},{"value":"ReasonSignOutFailed","label":"ربما لم يكتمل الخروج"},{"value":"NotAdmin","label":"دخول بحساب ليس مدير منصة"},{"value":"ReasonNotAdmin","label":"ليس مدير منصة"}],"default":"Empty"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Empty', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

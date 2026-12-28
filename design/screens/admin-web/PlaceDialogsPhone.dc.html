@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إعادة تسمية مكان وأرشفته · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 2637px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="PlaceDialogs" width="390" height="2637" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Rename","label":"إعادة التسمية"},{"value":"RenameNone","label":"إعادة تسمية مكان لا تحمله فروع"},{"value":"RenameEmpty","label":"اسم فارغ"},{"value":"RenameTaken","label":"اسم موجود في المدينة"},{"value":"RenameInvalid","label":"اسم لا يقرؤه الخادم"},{"value":"RenameSaving","label":"جارٍ الحفظ"},{"value":"RenameOffline","label":"لم يصل الرد: يبقى الاسم"},{"value":"Renamed","label":"تغيّر الاسم"},{"value":"RenameGone","label":"لم يعد المكان: يُغلق ويُذكر"},{"value":"ArchiveAsk","label":"الأرشفة: السؤال"},{"value":"ArchiveOffline","label":"الأرشفة: لم يصل الرد"},{"value":"Archived","label":"أُرشفت المنطقة"},{"value":"ArchivedMeanwhile","label":"أُرشفت في الأثناء"}],"default":"Rename"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":2637}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Rename', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

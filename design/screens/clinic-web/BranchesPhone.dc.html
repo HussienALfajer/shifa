@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الفروع · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 1586px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Branches" width="390" height="1586" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"List","label":"الفروع الفعّالة والمؤرشفة"},{"value":"Loading","label":"تحميل الفروع"},{"value":"LoadFailed","label":"تعذّر تحميل الفروع"},{"value":"NoArchived","label":"لا فروع مؤرشفة"},{"value":"Add","label":"إضافة فرع"},{"value":"AddSending","label":"إضافة فرع: جارٍ الحفظ"},{"value":"AddOffline","label":"إضافة فرع: لا اتصال"},{"value":"AddServerError","label":"إضافة فرع: خطأ في الخادم"},{"value":"AddMissing","label":"إضافة فرع: الاسم فارغ"},{"value":"AddPhoneInvalid","label":"إضافة فرع: رقم غير صالح"},{"value":"Added","label":"أُضيف الفرع"},{"value":"Edit","label":"تعديل فرع"},{"value":"EditGone","label":"تعديل فرع أُرشف للتو"},{"value":"EditSaved","label":"حُفظ تعديل الفرع"},{"value":"EditPhoneInvalid","label":"تعديل فرع: رقم غير صالح"},{"value":"EditNotFound","label":"تعديل فرع: لم يعد موجودًا"},{"value":"EditOffline","label":"تعديل فرع: لا اتصال"},{"value":"ArchiveAsk","label":"أرشفة فرع: تنتهي جلسات من يعمل فيه وحده"},{"value":"ArchiveNobody","label":"أرشفة فرع: لا جلسات تنتهي"},{"value":"ArchiveReading","label":"أرشفة فرع: قراءة ما ينتهي"},{"value":"ArchivePreviewFailed","label":"أرشفة فرع: تعذّرت القراءة"},{"value":"Archived","label":"أُرشف الفرع"},{"value":"ArchiveOffline","label":"أرشفة فرع: انقطع الاتصال"},{"value":"Archiving","label":"أرشفة فرع: جارٍ الأرشفة"},{"value":"ArchiveLastRefused","label":"أرشفة مرفوضة: آخر فرع فعّال"},{"value":"ArchiveAlready","label":"أرشفة: أُرشف من مكان آخر"},{"value":"ArchiveGone","label":"أرشفة: الفرع لم يعد موجودًا"},{"value":"ArchiveServerError","label":"أرشفة: خطأ في الخادم"},{"value":"PreviewAlready","label":"أرشفة: الفرع أُرشف قبل القراءة"},{"value":"LastBranch","label":"فرع فعّال واحد: لا أرشفة"},{"value":"ArchiveLast","label":"أرشفة مرفوضة: صار آخر فرع فعّال"},{"value":"Restored","label":"استُعيد الفرع"},{"value":"Restoring","label":"استعادة: جارٍ الاستعادة"},{"value":"RestoreOffline","label":"استعادة: لا اتصال"},{"value":"RestoreGone","label":"استعادة: الفرع لم يعد موجودًا"},{"value":"RestoreServerError","label":"استعادة: خطأ في الخادم"},{"value":"RestoreRefused","label":"استعادة مرفوضة: الفرع فعّال الآن"},{"value":"BranchesFull","label":"حد الفروع ممتلئ: «إضافة فرع» معطّل"},{"value":"AddLimitRefused","label":"إضافة فرع: امتلأ الحد في الأثناء"},{"value":"RestoreLimitRefused","label":"استعادة فرع: حد الفروع ممتلئ"},{"value":"PlaceCityTyping","label":"إضافة فرع: البحث عن المدينة"},{"value":"PlaceAreaTyping","label":"إضافة فرع: المنطقة بعد المدينة"},{"value":"PlaceAreaNone","label":"مدينة بلا مناطق بعد"},{"value":"PlaceEdit","label":"تعديل فرع: مدينته ومنطقته"},{"value":"PlaceArchivedHeld","label":"منطقة مؤرشفة يحملها الفرع: تبقى"},{"value":"PlaceArchivedCard","label":"بطاقة فرع بمنطقة مؤرشفة"},{"value":"PlaceSaved","label":"حُفظت منطقة الفرع"},{"value":"PlaceArchivedRefused","label":"رفض الخادم: أُرشفت المنطقة في الأثناء"},{"value":"PlaceNotInCity","label":"رفض الخادم: المنطقة ليست في المدينة"}],"default":"List"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":1586}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'List', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

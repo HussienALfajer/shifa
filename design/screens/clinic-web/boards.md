@@ -1,0 +1,409 @@
+# Boards of this canvas, as exported on 2026-12-28
+
+### Clinic Web Screens
+
+- `SignInDesktop.dc.html` — تسجيل الدخول · سطح المكتب · 22 حالة
+- `SignInPhone.dc.html` — تسجيل الدخول · هاتف · 22 حالة
+- `SetupLinkDesktop.dc.html` — رابط الإعداد · سطح المكتب · 20 حالة
+- `SetupLinkPhone.dc.html` — رابط الإعداد · هاتف · 20 حالة
+- `InvitationDesktop.dc.html` — دعوة إلى عيادة · سطح المكتب · 16 حالة
+- `InvitationPhone.dc.html` — دعوة إلى عيادة · هاتف · 16 حالة
+- `MfaChallengeDesktop.dc.html` — التحقق بخطوتين · طلب الرمز · سطح المكتب · 12 حالة
+- `MfaChallengePhone.dc.html` — التحقق بخطوتين · طلب الرمز · هاتف · 12 حالة
+- `MfaEnrolDesktop.dc.html` — التحقق بخطوتين · الربط · سطح المكتب · 16 حالة
+- `MfaEnrolPhone.dc.html` — التحقق بخطوتين · الربط · هاتف · 17 حالة
+- `ChooserDesktop.dc.html` — اختيار العيادة · سطح المكتب · 20 حالة
+- `ChooserPhone.dc.html` — اختيار العيادة · هاتف · 20 حالة
+- `HomeDesktop.dc.html` — الرئيسية والإطار · سطح المكتب · 9 حالات
+- `HomePhone.dc.html` — الرئيسية والإطار · هاتف · 10 حالات
+- `SwitcherDesktop.dc.html` — مبدّل العيادة والفرع · سطح المكتب · 14 حالة
+- `SwitcherPhone.dc.html` — مبدّل العيادة والفرع · هاتف · 14 حالة
+- `TeamDesktop.dc.html` — الفريق · سطح المكتب · 75 حالة
+- `TeamPhone.dc.html` — الفريق · هاتف · 75 حالة
+- `BranchesDesktop.dc.html` — الفروع · سطح المكتب · 49 حالة
+- `BranchesPhone.dc.html` — الفروع · هاتف · 49 حالة
+- `AccountDesktop.dc.html` — حسابي · سطح المكتب · 59 حالة
+- `AccountPhone.dc.html` — حسابي · هاتف · 59 حالة
+- `SettingsDesktop.dc.html` — إعدادات العيادة · سطح المكتب · 17 حالة
+- `SettingsPhone.dc.html` — إعدادات العيادة · هاتف · 17 حالة
+- `AnnouncementsDesktop.dc.html` — إعلانات شفاء · سطح المكتب · 11 حالة
+- `AnnouncementsPhone.dc.html` — إعلانات شفاء · هاتف · 11 حالة
+- `OwnerSupportDesktop.dc.html` — دخول الدعم: ما يراه المالك · سطح المكتب · 11 حالة
+- `OwnerSupportPhone.dc.html` — دخول الدعم: ما يراه المالك · هاتف · 11 حالة
+- `SupportSessionDesktop.dc.html` — دخول الدعم · للقراءة فقط · سطح المكتب · 18 حالة
+- `SupportSessionPhone.dc.html` — دخول الدعم · للقراءة فقط · هاتف · 19 حالة
+- `OtherPagesDesktop.dc.html` — صفحات أخرى · سطح المكتب · 4 حالات
+- `OtherPagesPhone.dc.html` — صفحات أخرى · هاتف · 4 حالات
+
+### Proposals
+
+- `A03Search.dc.html` — المرضى · البحث · سطح المكتب
+- `A03SearchTablet.dc.html` — المرضى · البحث · جهاز لوحي
+- `A03SearchPhone.dc.html` — المرضى · البحث · هاتف
+- `A03Register.dc.html` — مريض جديد / تعديل · سطح المكتب
+- `A03RegisterTablet.dc.html` — مريض جديد / تعديل · جهاز لوحي
+- `A03RegisterPhone.dc.html` — مريض جديد / تعديل · هاتف
+- `A03Chart.dc.html` — ملف المريض · سطح المكتب
+- `A03ChartTablet.dc.html` — ملف المريض · جهاز لوحي
+- `A03ChartPhone.dc.html` — ملف المريض · هاتف
+- `A03RecordList.dc.html` — RecordList · المصدر الذي تستعمله الشاشات والورقة
+- `A03RecordHeader.dc.html` — RecordHeader · المصدر الذي تستعمله الشاشات والورقة
+- `A03DescriptionList.dc.html` — DescriptionList · المصدر الذي تستعمله الشاشات والورقة
+- `A03Merge.dc.html` — دمج ملفين (المالك) · سطح المكتب
+- `A03MergeTablet.dc.html` — دمج ملفين (المالك) · جهاز لوحي
+- `A03MergePhone.dc.html` — دمج ملفين (المالك) · هاتف
+- `A03ReadLog.dc.html` — من فتح هذا الملف · سطح المكتب
+- `A03ReadLogTablet.dc.html` — من فتح هذا الملف · جهاز لوحي
+- `A03ReadLogPhone.dc.html` — من فتح هذا الملف · هاتف
+- `A03Fields.dc.html` — حقول ملف المريض · سطح المكتب
+- `A03FieldsTablet.dc.html` — حقول ملف المريض · جهاز لوحي
+- `A03FieldsPhone.dc.html` — حقول ملف المريض · هاتف
+- `A03MyPatients.dc.html` — إعدادات العيادة · سطح المكتب
+- `A03MyPatientsTablet.dc.html` — إعدادات العيادة · جهاز لوحي
+- `A03MyPatientsPhone.dc.html` — إعدادات العيادة · هاتف
+- `A03EditableList.dc.html` — EditableList · المصدر الذي تستعمله الشاشة والورقة
+- `A04Calendar.dc.html` — المواعيد · سطح المكتب
+- `A04CalendarTablet.dc.html` — المواعيد · جهاز لوحي
+- `A04CalendarPhone.dc.html` — المواعيد · هاتف
+- `A04Book.dc.html` — موعد جديد / نقل · سطح المكتب
+- `A04BookTablet.dc.html` — موعد جديد / نقل · جهاز لوحي
+- `A04BookPhone.dc.html` — موعد جديد / نقل · هاتف
+- `A04Detail.dc.html` — تفاصيل الموعد · سطح المكتب
+- `A04DetailTablet.dc.html` — تفاصيل الموعد · جهاز لوحي
+- `A04DetailPhone.dc.html` — تفاصيل الموعد · هاتف
+- `A04NeedsMoving.dc.html` — مواعيد تحتاج نقلاً · سطح المكتب
+- `A04NeedsMovingTablet.dc.html` — مواعيد تحتاج نقلاً · جهاز لوحي
+- `A04NeedsMovingPhone.dc.html` — مواعيد تحتاج نقلاً · هاتف
+- `A04ChartCard.dc.html` — بطاقة المواعيد في ملف المريض · سطح المكتب
+- `A04ChartCardTablet.dc.html` — بطاقة المواعيد في ملف المريض · جهاز لوحي
+- `A04ChartCardPhone.dc.html` — بطاقة المواعيد في ملف المريض · هاتف
+- `A04CalendarGrid.dc.html` — CalendarGrid · المصدر الذي تستعمله الشاشات والورقة
+- `A04SlotPicker.dc.html` — SlotPicker · المصدر الذي تستعمله الشاشة والورقة
+- `A04SheetCalendarGrid.dc.html` — متجاوزة (A-04-06): ورقة CalendarGrid المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»
+- `A04SheetSlotPicker.dc.html` — متجاوزة (A-04-06): ورقة SlotPicker المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»
+- `A04Hours.dc.html` — أوقات العمل · سطح المكتب
+- `A04HoursTablet.dc.html` — أوقات العمل · جهاز لوحي
+- `A04HoursPhone.dc.html` — أوقات العمل · هاتف
+- `A04Exceptions.dc.html` — الإجازات والاستثناءات · سطح المكتب
+- `A04ExceptionsTablet.dc.html` — الإجازات والاستثناءات · جهاز لوحي
+- `A04ExceptionsPhone.dc.html` — الإجازات والاستثناءات · هاتف
+- `A04Types.dc.html` — أنواع المواعيد · سطح المكتب
+- `A04TypesTablet.dc.html` — أنواع المواعيد · جهاز لوحي
+- `A04TypesPhone.dc.html` — أنواع المواعيد · هاتف
+- `A04Rooms.dc.html` — الغرف والكراسي · سطح المكتب
+- `A04RoomsTablet.dc.html` — الغرف والكراسي · جهاز لوحي
+- `A04RoomsPhone.dc.html` — الغرف والكراسي · هاتف
+- `A04BranchZone.dc.html` — الفرع: المنطقة الزمنية · سطح المكتب
+- `A04BranchZoneTablet.dc.html` — الفرع: المنطقة الزمنية · جهاز لوحي
+- `A04BranchZonePhone.dc.html` — الفرع: المنطقة الزمنية · هاتف
+- `A04SwatchPicker.dc.html` — SwatchPicker · المصدر الذي تستعمله الشاشات
+- `A04WeekStrip.dc.html` — WeekStrip · المصدر الذي تستعمله الشاشات
+- `A04SheetSwatchPicker.dc.html` — متجاوزة (A-04-06): ورقة SwatchPicker المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»
+- `A04SheetWeekStrip.dc.html` — متجاوزة (A-04-06): ورقة WeekStrip المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»
+- `A05Board.dc.html` — A05Board · الدور اليوم
+- `A05BoardTablet.dc.html` — A05BoardTablet
+- `A05BoardPhone.dc.html` — A05BoardPhone
+- `A05QueueCard.dc.html` — A05QueueCard · مصدر
+- `A05Ticket.dc.html` — A05Ticket · مصدر
+- `A05WalkIn.dc.html` — A05WalkIn · مراجع بدون موعد
+- `A05WalkInTablet.dc.html` — A05WalkInTablet
+- `A05WalkInPhone.dc.html` — A05WalkInPhone
+- `A05Arrival.dc.html` — A05Arrival · الحضور في المواعيد
+- `A05ArrivalTablet.dc.html` — A05ArrivalTablet
+- `A05ArrivalPhone.dc.html` — A05ArrivalPhone
+- `A05Sync.dc.html` — A05Sync · بعد المزامنة
+- `A05SyncTablet.dc.html` — A05SyncTablet
+- `A05SyncPhone.dc.html` — A05SyncPhone
+- `A05SheetQueueCard.dc.html` — A05SheetQueueCard
+- `A05SheetTicket.dc.html` — A05SheetTicket
+- `A05MyQueue.dc.html` — A05MyQueue · دوري (هاتف)
+- `A05MyQueueTablet.dc.html` — A05MyQueueTablet
+- `A05QueueSettings.dc.html` — A05QueueSettings · إعدادات الدور
+- `A05QueueSettingsTablet.dc.html` — A05QueueSettingsTablet
+- `A05QueueSettingsPhone.dc.html` — A05QueueSettingsPhone
+- `A05Screens.dc.html` — A05Screens · الشاشات
+- `A05ScreensTablet.dc.html` — A05ScreensTablet
+- `A05ScreensPhone.dc.html` — A05ScreensPhone
+- `A05Tv.dc.html` — A05Tv · شاشة الانتظار 1920×1080
+- `A05Tv720.dc.html` — A05Tv720 · 1280×720
+- `A05Qr.dc.html` — A05Qr · صفحة الدور العامة
+- `A05SheetTv.dc.html` — A05SheetTv
+- `A06Rates.dc.html` — A06Rates · أسعار اليوم
+- `A06RatesTablet.dc.html` — A06RatesTablet
+- `A06RateCard.dc.html` — A06RateCard · مصدر
+- `A06SheetRateCard.dc.html` — A06SheetRateCard
+- `A06Invoice.dc.html` — A06Invoice · الفاتورة
+- `A06InvoiceTablet.dc.html` — A06InvoiceTablet
+- `A06Pay.dc.html` — A06Pay · الدفع
+- `A06PayTablet.dc.html` — A06PayTablet
+- `A06TenderRow.dc.html` — A06TenderRow · مصدر
+- `A06SheetTenderRow.dc.html` — A06SheetTenderRow
+- `A06Plan.dc.html` — A06Plan · التقسيط والاسترداد والإلغاء
+- `A06PlanTablet.dc.html` — A06PlanTablet
+- `A06Balance.dc.html` — A06Balance · حساب المريض
+- `A06BalanceTablet.dc.html` — A06BalanceTablet
+- `A06Drawer.dc.html` — A06Drawer · صندوقي
+- `A06DrawerTablet.dc.html` — A06DrawerTablet
+- `A06SheetReceipt.dc.html` — A06SheetReceipt · الإيصال والفاتورة وتقرير Z
+- `A06Receipt.dc.html` — A06Receipt · مصدر
+- `A06Sync.dc.html` — A06Sync · دون اتصال وبعد المزامنة
+- `A06SyncTablet.dc.html` — A06SyncTablet
+- `A06Sessions.dc.html` — A06Sessions · الصناديق
+- `A06SessionsTablet.dc.html` — A06SessionsTablet
+- `A06RateAdmin.dc.html` — A06RateAdmin · أسعار الصرف
+- `A06RateAdminTablet.dc.html` — A06RateAdminTablet
+- `A06PriceList.dc.html` — A06PriceList · الأسعار والخدمات
+- `A06PriceListTablet.dc.html` — A06PriceListTablet
+- `A06Settings.dc.html` — A06Settings · إعدادات الفوترة
+- `A06SettingsTablet.dc.html` — A06SettingsTablet
+- `A06Commission.dc.html` — A06Commission · عمولة الأطباء
+- `A06CommissionTablet.dc.html` — A06CommissionTablet
+- `A07Visit.dc.html` — A07Visit · الزيارة
+- `A07VisitTablet.dc.html` — A07VisitTablet
+- `A07VisitPhone.dc.html` — A07VisitPhone
+- `A07SheetAlertChip.dc.html` — A07SheetAlertChip · AlertChip وVitalTile وNoteSection
+- `A07Addendum.dc.html` — A07Addendum · الملحق
+- `A07AddendumTablet.dc.html` — A07AddendumTablet
+- `A07AddendumPhone.dc.html` — A07AddendumPhone
+- `A07DiagnosisPicker.dc.html` — A07DiagnosisPicker · منتقي التشخيص
+- `A07DiagnosisPickerTablet.dc.html` — A07DiagnosisPickerTablet
+- `A07DiagnosisPickerPhone.dc.html` — A07DiagnosisPickerPhone
+- `A07Phrases.dc.html` — A07Phrases · عباراتي
+- `A07PhrasesTablet.dc.html` — A07PhrasesTablet
+- `A07PhrasesPhone.dc.html` — A07PhrasesPhone
+- `A07Unsigned.dc.html` — A07Unsigned · بانتظار التوقيع
+- `A07UnsignedTablet.dc.html` — A07UnsignedTablet
+- `A07UnsignedPhone.dc.html` — A07UnsignedPhone
+- `A07Vitals.dc.html` — A07Vitals · العلامات الحيوية
+- `A07VitalsTablet.dc.html` — A07VitalsTablet
+- `A07VitalsPhone.dc.html` — A07VitalsPhone
+- `A07SheetDecimal.dc.html` — A07SheetDecimal · أوراق المكوّنات
+- `A07Chart.dc.html` — A07Chart · ملف المريض
+- `A07ChartTablet.dc.html` — A07ChartTablet
+- `A07ChartPhone.dc.html` — A07ChartPhone
+- `A07History.dc.html` — A07History · التاريخ المرضي
+- `A07HistoryTablet.dc.html` — A07HistoryTablet
+- `A07HistoryPhone.dc.html` — A07HistoryPhone
+- `A07Attach.dc.html` — A07Attach · إرفاق ملف
+- `A07AttachTablet.dc.html` — A07AttachTablet
+- `A07AttachPhone.dc.html` — A07AttachPhone
+- `A07Gallery.dc.html` — A07Gallery · المعرض والعارض
+- `A07GalleryTablet.dc.html` — A07GalleryTablet
+- `A07GalleryPhone.dc.html` — A07GalleryPhone
+- `A07SheetUpload.dc.html` — A07SheetUpload · أوراق المرفقات
+- `A07ClinicalSettings.dc.html` — A07ClinicalSettings · الإعدادات السريرية
+- `A07ClinicalSettingsTablet.dc.html` — A07ClinicalSettingsTablet
+- `A07ClinicalSettingsPhone.dc.html` — A07ClinicalSettingsPhone
+- `A07Extras.dc.html` — A07Extras · صورة المصروف وتحذير الخروج
+- `A07ExtrasTablet.dc.html` — A07ExtrasTablet
+- `A07ExtrasPhone.dc.html` — A07ExtrasPhone
+- `A08Prescription.dc.html` — A08Prescription · كتابة الوصفة
+- `A08PrescriptionTablet.dc.html` — A08PrescriptionTablet
+- `A08PrescriptionPhone.dc.html` — A08PrescriptionPhone
+- `A08Issue.dc.html` — A08Issue · إصدار الوصفة
+- `A08IssueTablet.dc.html` — A08IssueTablet
+- `A08IssuePhone.dc.html` — A08IssuePhone
+- `A08Sheets.dc.html` — A08Sheets · الأوراق المطبوعة
+- `A08Paper.dc.html` — A08Paper · مصدر الورقة
+- `A08IssueDialog.dc.html` — A08IssueDialog · مصدر النافذة
+- `A08Templates.dc.html` — A08Templates · قوالبي وباقاتي
+- `A08TemplatesTablet.dc.html` — A08TemplatesTablet · قوالبي وباقاتي · لوحي
+- `A08TemplatesPhone.dc.html` — A08TemplatesPhone · قوالبي وباقاتي · هاتف
+- `A08ApplyBundle.dc.html` — A08ApplyBundle · تطبيق باقة
+- `A08ApplyBundleTablet.dc.html` — A08ApplyBundleTablet · تطبيق باقة · لوحي
+- `A08ApplyBundlePhone.dc.html` — A08ApplyBundlePhone · تطبيق باقة · هاتف
+- `A08Report.dc.html` — A08Report · كتابة تقرير طبي
+- `A08ReportTablet.dc.html` — A08ReportTablet · كتابة تقرير طبي · لوحي
+- `A08ReportPhone.dc.html` — A08ReportPhone · كتابة تقرير طبي · هاتف
+- `A08ReportSheets.dc.html` — A08ReportSheets · أوراق التقارير
+- `A08ReportPaper.dc.html` — A08ReportPaper · مصدر ورقة التقرير
+- `A08Documents.dc.html` — A08Documents · المستندات في الملف
+- `A08DocumentsTablet.dc.html` — A08DocumentsTablet · المستندات في الملف · لوحي
+- `A08DocumentsPhone.dc.html` — A08DocumentsPhone · المستندات في الملف · هاتف
+- `A08Branding.dc.html` — A08Branding · هوية العيادة والطباعة
+- `A08BrandingTablet.dc.html` — A08BrandingTablet · هوية العيادة والطباعة · لوحي
+- `A08BrandingPhone.dc.html` — A08BrandingPhone · هوية العيادة والطباعة · هاتف
+- `A08MyPrint.dc.html` — A08MyPrint · طباعتي
+- `A08MyPrintTablet.dc.html` — A08MyPrintTablet · طباعتي · لوحي
+- `A08MyPrintPhone.dc.html` — A08MyPrintPhone · طباعتي · هاتف
+- `A08ClinicDrugs.dc.html` — A08ClinicDrugs · أدوية العيادة
+- `A08ClinicDrugsTablet.dc.html` — A08ClinicDrugsTablet · أدوية العيادة · لوحي
+- `A08ClinicDrugsPhone.dc.html` — A08ClinicDrugsPhone · أدوية العيادة · هاتف
+- `A08Today.dc.html` — A08Today · أوراق اليوم
+- `A08TodayTablet.dc.html` — A08TodayTablet · أوراق اليوم · لوحي
+- `A08TodayPhone.dc.html` — A08TodayPhone · أوراق اليوم · هاتف
+- `A08Receipts.dc.html` — A08Receipts · الفاتورة والإيصال بالشعار
+- `A08Receipt.dc.html` — A08Receipt · الإيصال · مصدر
+- `A08SheetComponents.dc.html` — A08SheetComponents · مكوّنات جديدة بكل حالاتها
+- `A10Voice.dc.html` — A10Voice · الصوت
+- `A10VoiceTablet.dc.html` — A10VoiceTablet · الصوت · لوحي
+- `A10VoicePhone.dc.html` — A10VoicePhone · الصوت · هاتف
+- `A10Board.dc.html` — A10Board · الدور اليوم
+- `A10BoardTablet.dc.html` — A10BoardTablet · الدور اليوم · لوحي
+- `A10BoardPhone.dc.html` — A10BoardPhone · الدور اليوم · هاتف
+- `A10MyQueue.dc.html` — A10MyQueue · دوري · هاتف
+- `A10MyQueueTablet.dc.html` — A10MyQueueTablet · دوري · لوحي
+- `A10QueueCard.dc.html` — A10QueueCard · بطاقة الدور · مصدر
+- `A10Screens.dc.html` — A10Screens · الشاشات
+- `A10ScreensTablet.dc.html` — A10ScreensTablet · الشاشات · لوحي
+- `A10ScreensPhone.dc.html` — A10ScreensPhone · الشاشات · هاتف
+- `A10CallLog.dc.html` — A10CallLog · سجل النداءات
+- `A10CallLogTablet.dc.html` — A10CallLogTablet · سجل النداءات · لوحي
+- `A10CallLogPhone.dc.html` — A10CallLogPhone · سجل النداءات · هاتف
+- `A10Tv.dc.html` — A10Tv · شاشة الانتظار 1920×1080
+- `A10Tv720.dc.html` — A10Tv720 · شاشة الانتظار 1280×720
+- `A10SheetComponents.dc.html` — A10SheetComponents · مكوّنات النداء الصوتي
+- `A09WhatsApp.dc.html` — A09WhatsApp · واتساب العيادة
+- `A09WhatsAppTablet.dc.html` — A09WhatsAppTablet · واتساب العيادة · لوحي
+- `A09WhatsAppPhone.dc.html` — A09WhatsAppPhone · واتساب العيادة · هاتف
+- `A09Poster.dc.html` — A09Poster · الملصق والبطاقة
+- `A09PosterTablet.dc.html` — A09PosterTablet · الملصق والبطاقة · لوحي
+- `A09Events.dc.html` — A09Events · الرسائل والتذكيرات
+- `A09EventsTablet.dc.html` — A09EventsTablet · الرسائل والتذكيرات · لوحي
+- `A09Tasks.dc.html` — A09Tasks · رسائل بانتظار الإرسال
+- `A09TasksTablet.dc.html` — A09TasksTablet · رسائل بانتظار الإرسال · لوحي
+- `A09TasksPhone.dc.html` — A09TasksPhone · رسائل بانتظار الإرسال · هاتف
+- `A09FollowUps.dc.html` — A09FollowUps · متابعات لم تُحجز
+- `A09FollowUpsTablet.dc.html` — A09FollowUpsTablet · متابعات لم تُحجز · لوحي
+- `A09Delay.dc.html` — A09Delay · إبلاغ المرضى بالتأخير
+- `A09DelayTablet.dc.html` — A09DelayTablet · إبلاغ المرضى بالتأخير · لوحي
+- `A09Replies.dc.html` — A09Replies · ردود المرضى
+- `A09RepliesTablet.dc.html` — A09RepliesTablet · ردود المرضى · لوحي
+- `A09Messages.dc.html` — A09Messages · بطاقة الرسائل
+- `A09MessagesTablet.dc.html` — A09MessagesTablet · بطاقة الرسائل · لوحي
+- `A09Papers.dc.html` — A09Papers · التذكرة والإيصال
+- `A09Plan.dc.html` — A09Plan · «لا تذكّر» في خطة التقسيط
+- `A09Bell.dc.html` — A09Bell · الإشعارات
+- `A09BellPhone.dc.html` — A09BellPhone · الإشعارات · هاتف
+- `A09VerifyPhone.dc.html` — A09VerifyPhone · توثيق رقم المريض
+- `A09VerifyPhoneTablet.dc.html` — A09VerifyPhoneTablet · توثيق رقم المريض · لوحي
+- `A09Forgot.dc.html` — A09Forgot · نسيت كلمة المرور
+- `A09ForgotPhone.dc.html` — A09ForgotPhone · نسيت كلمة المرور · هاتف
+- `A09Account.dc.html` — A09Account · حسابي · توثيق رقمي
+- `A09AccountPhone.dc.html` — A09AccountPhone · حسابي · توثيق رقمي · هاتف
+- `A09Chooser.dc.html` — A09Chooser · اختيار العيادة · قبول الدعوة
+- `A09ChooserPhone.dc.html` — A09ChooserPhone · اختيار العيادة · قبول الدعوة · هاتف
+- `A09SheetComponents.dc.html` — A09SheetComponents · مكوّنات جديدة
+- `A12Home.dc.html` — A12Home · التقارير
+- `A12HomeTablet.dc.html` — A12HomeTablet · التقارير · لوحي
+- `A12HomePhone.dc.html` — A12HomePhone · التقارير · هاتف
+- `A12Report.dc.html` — A12Report · صفحة التقرير
+- `A12ReportTablet.dc.html` — A12ReportTablet · صفحة التقرير · لوحي
+- `A12ReportPhone.dc.html` — A12ReportPhone · صفحة التقرير · هاتف
+- `A12Files.dc.html` — A12Files · ملفاتي
+- `A12FilesTablet.dc.html` — A12FilesTablet · ملفاتي · لوحي
+- `A12FilesPhone.dc.html` — A12FilesPhone · ملفاتي · هاتف
+- `A12Statements.dc.html` — A12Statements · كشوف الأطباء
+- `A12StatementsTablet.dc.html` — A12StatementsTablet · كشوف الأطباء · لوحي
+- `A12StatementsPhone.dc.html` — A12StatementsPhone · كشوف الأطباء · هاتف
+- `A12MyStatement.dc.html` — A12MyStatement · كشفي
+- `A12MyStatementTablet.dc.html` — A12MyStatementTablet · كشفي · لوحي
+- `A12MyStatementPhone.dc.html` — A12MyStatementPhone · كشفي · هاتف
+- `A12Export.dc.html` — A12Export · تصدير بيانات العيادة
+- `A12ExportTablet.dc.html` — A12ExportTablet · تصدير بيانات العيادة · لوحي
+- `A12ExportPhone.dc.html` — A12ExportPhone · تصدير بيانات العيادة · هاتف
+- `A12Sheets.dc.html` — A12Sheets · الملفات والأوراق
+- `A12SheetComponents.dc.html` — A12SheetComponents · مكوّنات جديدة
+- `A11Clinic.dc.html` — A11Clinic · صفحة العيادة
+- `A11ClinicPhone.dc.html` — A11ClinicPhone · صفحة العيادة · هاتف
+- `A11Doctor.dc.html` — A11Doctor · صفحة الطبيب
+- `A11DoctorPhone.dc.html` — A11DoctorPhone · صفحة الطبيب · هاتف
+- `A11Book.dc.html` — A11Book · الحجز من الإنترنت
+- `A11BookPhone.dc.html` — A11BookPhone · الحجز من الإنترنت · هاتف
+- `A11My.dc.html` — A11My · مواعيدي
+- `A11MyPhone.dc.html` — A11MyPhone · مواعيدي · هاتف
+- `A11Privacy.dc.html` — A11Privacy · الخصوصية
+- `A11PrivacyPhone.dc.html` — A11PrivacyPhone · الخصوصية · هاتف
+- `A11PublicPage.dc.html` — A11PublicPage · الصفحة العامة
+- `A11PublicPageTablet.dc.html` — A11PublicPageTablet · الصفحة العامة · لوحي
+- `A11PublicPagePhone.dc.html` — A11PublicPagePhone · الصفحة العامة · هاتف
+- `A11Poster.dc.html` — A11Poster · الملصق
+- `A11Online.dc.html` — A11Online · الحجز عبر الإنترنت
+- `A11OnlineTablet.dc.html` — A11OnlineTablet · الحجز عبر الإنترنت · لوحي
+- `A11OnlinePhone.dc.html` — A11OnlinePhone · الحجز عبر الإنترنت · هاتف
+- `A11Requests.dc.html` — A11Requests · طلبات الحجز
+- `A11RequestsTablet.dc.html` — A11RequestsTablet · طلبات الحجز · لوحي
+- `A11RequestsPhone.dc.html` — A11RequestsPhone · طلبات الحجز · هاتف
+- `A11Marks.dc.html` — A11Marks · علامات حجز الإنترنت
+- `A11MarksTablet.dc.html` — A11MarksTablet · علامات حجز الإنترنت · لوحي
+- `A11MarksPhone.dc.html` — A11MarksPhone · علامات حجز الإنترنت · هاتف
+- `A11Pin.dc.html` — A11Pin · مكان الفرع على الخريطة
+- `A11PinPhone.dc.html` — A11PinPhone · مكان الفرع على الخريطة · هاتف
+- `A11Verify.dc.html` — A11Verify · توثيق حسابي
+- `A11VerifyTablet.dc.html` — A11VerifyTablet · توثيق حسابي · لوحي
+- `A11VerifyPhone.dc.html` — A11VerifyPhone · توثيق حسابي · هاتف
+- `A11Profile.dc.html` — A11Profile · ظهور الطبيب للمرضى
+- `A11ProfileTablet.dc.html` — A11ProfileTablet · ظهور الطبيب للمرضى · لوحي
+- `A11ProfilePhone.dc.html` — A11ProfilePhone · ظهور الطبيب للمرضى · هاتف
+- `A11SheetComponents.dc.html` — A11SheetComponents · المكونات الجديدة
+- `A11bAccount.dc.html` — حساب المريض
+- `A11bAccountTablet.dc.html` — حساب المريض · لوحي
+- `A11bAccountPhone.dc.html` — حساب المريض · هاتف
+- `A11bRelease.dc.html` — ما يراه المريض من الزيارة
+- `A11bReleaseTablet.dc.html` — ما يراه المريض من الزيارة · لوحي
+- `A11bReleasePhone.dc.html` — ما يراه المريض من الزيارة · هاتف
+- `A11bIssue.dc.html` — العلامة عند الإصدار
+- `A11bIssueTablet.dc.html` — العلامة عند الإصدار · لوحي
+- `A11bIssuePhone.dc.html` — العلامة عند الإصدار · هاتف
+- `A11bIssueDialog.dc.html` — نافذة الإصدار وحدها
+- `A11bAppSettings.dc.html` — إعدادات تطبيق المريض
+- `A11bAppSettingsTablet.dc.html` — إعدادات تطبيق المريض · لوحي
+- `A11bAppSettingsPhone.dc.html` — إعدادات تطبيق المريض · هاتف
+- `A11bDelete.dc.html` — حذف الحساب من الموقع
+- `A11bDeletePhone.dc.html` — حذف الحساب من الموقع · هاتف
+- `A11bArrival.dc.html` — وصول سجّله المريض بنفسه
+- `A11bArrivalPhone.dc.html` — وصول سجّله المريض بنفسه · هاتف
+- `A11bIdentity.dc.html` — إثبات صاحب الحساب من هويته
+- `A11bIdentityPhone.dc.html` — إثبات صاحب الحساب من هويته · هاتف
+- `A11bTv.dc.html` — رمز الوصول على شاشة الانتظار
+- `A13Home.dc.html` — A13Home · الرئيسية
+- `A13HomeTablet.dc.html` — A13HomeTablet · الرئيسية، لوحي
+- `A13HomePhone.dc.html` — A13HomePhone · الرئيسية، هاتف
+- `A13Branch.dc.html` — A13Branch · تغيير الفرع
+- `A13BranchTablet.dc.html` — A13BranchTablet · تغيير الفرع، لوحي
+- `A13BranchPhone.dc.html` — A13BranchPhone · تغيير الفرع، هاتف
+- `A13Drawers.dc.html` — A13Drawers · الصناديق، بانتظار الموافقة
+- `A13DrawersPhone.dc.html` — A13DrawersPhone · الصناديق، هاتف
+- `A13Statements.dc.html` — A13Statements · كشوف الأطباء، بانتظار الموافقة
+- `A13StatementsPhone.dc.html` — A13StatementsPhone · كشوف الأطباء، هاتف
+- `A13SheetComponents.dc.html` — A13SheetComponents · مكوّنات A-13
+
+### Other files
+
+- `a02/a02.css`
+- `a03/a03.css`
+- `a03/components.css`
+- `a04/a04.css`
+- `a05/a05.css`
+- `a06/a06.css`
+- `a07/a07.css`
+- `a08/a08.css`
+- `a08/a08.js`
+- `a09/a09.css`
+- `a09/a09.js`
+- `a10/a10.css`
+- `a10/a10.js`
+- `a11/a11.css`
+- `a11/a11.js`
+- `a12/a12-data.js`
+- `a12/a12.css`
+- `a12/a12.js`
+- `a13/a13.css`
+- `a13/a13.js`
+- `b11/clinic.css`
+- `canvas.json` — the canvas: its pages, where each artboard sits, its notes and shapes
+- `ds/shifa/components/bundle.css`
+- `ds/shifa/components/bundle.js`
+- `ds/shifa/fonts/ibm-plex-sans-arabic-400.ttf`
+- `ds/shifa/fonts/ibm-plex-sans-arabic-500.ttf`
+- `ds/shifa/fonts/ibm-plex-sans-arabic-600.ttf`
+- `ds/shifa/fonts/ibm-plex-sans-arabic-700.ttf`
+- `ds/shifa/fonts/noto-naskh-arabic-400.ttf`
+- `ds/shifa/fonts/noto-naskh-arabic-700.ttf`
+- `ds/shifa/tokens.css`
+- `ds/shifa/tokens.json`
+- `screens/screens.css`
+- `screens/screens.js`
+- `assets/` — files uploaded to the design (images, fonts, media)
+- `_runtime/` — what runs the pages in a browser; not part of the design
+

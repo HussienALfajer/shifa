@@ -1,0 +1,320 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أسعار اليوم · A-06</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="support" title="جلسة دعم:" text="تقرأ مجمع النجار الطبي للقراءة فقط، بطلب «سعر الصرف لا يظهر في الاستقبال» · حتى 11:40" action="إنهاء الدخول"></x-import>
+  </sc-if>
+  <sc-if value="{{ v.netBanner }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="{{ v.netText }}" action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="{{ v.switcherLabel }}" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person.name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem {{ navQueue }}" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <span class="navItem {{ navBilling }}"><x-import component-from-global-scope="Shifa.Icon" name="archive" size="md"></x-import><span class="label">الحسابات</span><span class="tagN gap" title="فجوة 1">ف1</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+
+      <sc-if value="{{ atQueue }}" hint-placeholder-val="{{ true }}">
+        <div class="pageHead">
+          <div class="titles">
+            <h1 class="title-md">الدور اليوم</h1>
+            <p class="data muted" style="margin: 0;">{{ v.subtitle }}</p>
+          </div>
+          <sc-if value="{{ v.canAct }}" hint-placeholder-val="{{ true }}">
+            <div class="qHeadBar">
+              <a href="A05WalkIn.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" children="مراجع بدون موعد"></x-import></a>
+              <x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="share" children="شاشة الانتظار"></x-import>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ v.ratesShown }}" hint-placeholder-val="{{ true }}">
+          <div class="line" style="gap: var(--shifa-space-2); align-items: flex-start;">
+            <span class="tagN gap" title="فجوة 2">ف2</span>
+            <div style="flex: 1; min-width: 0;"><dc-import name="A06RateCard" variant="strip" rates="{{ rates }}" hint-size="100%,52px"></dc-import></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل أسعار اليوم" lines="{{ one }}"></x-import></sc-if>
+        <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" title="تعذّر تحميل أسعار اليوم:" text="الدور يعمل. الدفع بغير الدولار ينتظر الأسعار؛ أعد المحاولة بعد قليل."></x-import></sc-if>
+        <div class="qGrid">
+          <sc-for list="{{ cards }}" as="k" hint-placeholder-count="3">
+            <dc-import name="A05QueueCard" card="{{ k }}" read-only="{{ v.readOnly }}" hint-size="100%,520px"></dc-import>
+          </sc-for>
+        </div>
+        <p class="caption" style="margin: 0;">الشريط سطر واحد فوق بطاقات الأطباء: سعر كل عملة مفعّلة مقابل الدولار ووقته. «التفاصيل» يفتح «الحسابات». يصير كهرمانيًا حين يقدم السعر، وأحمر حين لا سعر لليوم.</p>
+      </sc-if>
+
+      <sc-if value="{{ atBilling }}" hint-placeholder-val="{{ false }}">
+        <div class="pageHead">
+          <div class="titles">
+            <h1 class="title-md">الحسابات</h1>
+            <p class="data muted" style="margin: 0;">{{ v.subtitle }}</p>
+          </div>
+          <sc-if value="{{ v.canAct }}" hint-placeholder-val="{{ true }}">
+            <div class="qHeadBar">
+              <x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="plus" children="عربون دون فاتورة"></x-import>
+              <x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="wallet-money" children="فاتورة جديدة"></x-import>
+              <span class="tagN gap" title="A-06-13 · OD-225">OD-225</span>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}">
+          <div class="bhGrid">
+            <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل أسعار اليوم" lines="{{ five }}"></x-import></section>
+            <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الصندوق" lines="{{ three }}"></x-import></section>
+          </div>
+        </sc-if>
+        <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل أسعار اليوم" description="لم يصل الرد من الخادم. ما سُجّل لم يضِع؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+        <sc-if value="{{ v.ratesShown }}" hint-placeholder-val="{{ true }}">
+          <div class="bhGrid">
+            <div class="stackTight">
+              <div class="line" style="gap: var(--shifa-space-2);">
+                <span class="tagN" title="تحسين 1">1</span><span class="caption">التركية بالسورية عبر الدولار</span>
+                <span class="tagN" title="تحسين 2">2</span><span class="caption">تحويل سريع</span>
+                <span class="tagN gap" title="فجوات 3 إلى 7">ف3–ف7</span><span class="caption">لا سعر اليوم، دون اتصال، الأساسية، سعر لاحق، سعر الفرع</span>
+              </div>
+              <dc-import name="A06RateCard" variant="card" rates="{{ rates }}" hint-size="100%,380px"></dc-import>
+            </div>
+            <div class="stack">
+              <section class="card drawerMini" aria-label="صندوقي">
+                <div class="cardHead"><div class="titles"><h2 class="title-sm">صندوقي</h2><p class="caption" style="margin: 0;">{{ v.drawerLine }}</p></div><x-import component-from-global-scope="Shifa.Badge" tone="{{ v.drawerTone }}" children="{{ v.drawerState }}"></x-import></div>
+                <div class="rows"><span>إيصالات اليوم</span><b class="num">{{ v.receipts }}</b><span>آخر إيصال</span><b class="num">{{ v.lastReceipt }}</b></div>
+                <div class="line"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="فتح «صندوقي»"></x-import></div>
+              </section>
+              <sc-if value="{{ v.history }}" hint-placeholder-val="{{ false }}">
+                <section class="card" aria-label="سجل الأسعار اليوم">
+                  <div class="cardHead"><div class="titles"><h2 class="title-sm">أسعار اليوم بالترتيب</h2><p class="caption" style="margin: 0;">كل سعر يبقى في السجل؛ الإيصال يحفظ السعر الذي استُعمل.</p></div></div>
+                  <x-import component-from-global-scope="Shifa.RecordList" aria-label="سجل الأسعار" layout="stack" title-header="الوقت" columns="{{ histCols }}" items="{{ histItems }}"></x-import>
+                </section>
+              </sc-if>
+            </div>
+          </div>
+          <section class="card" aria-label="بانتظار الدفع اليوم">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">بانتظار الدفع اليوم</h2><p class="caption" style="margin: 0;">فواتير صادرة اليوم لم تُدفع كلها. المبلغ بعملة الفاتورة، وما يعادله بسعر الآن.</p></div></div>
+            <x-import component-from-global-scope="Shifa.RecordList" aria-label="بانتظار الدفع" layout="{{ v.layout }}" title-header="المريض" columns="{{ dueCols }}" items="{{ v.dueItems }}"></x-import>
+          </section>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ v.newInv }}" hint-placeholder-val="{{ false }}">
+      <div class="overlay">
+        <section class="modal payDlg" role="dialog" aria-modal="true" aria-label="فاتورة جديدة" style="max-width: 600px;">
+          <div class="pdHead"><div class="titles"><h2>فاتورة جديدة</h2><span class="caption">لمريض من مرضى اليوم في فرع الشهباء</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost"></x-import></div>
+          <div class="pdBody" style="grid-template-columns: minmax(0, 1fr);">
+            <div class="pdCol">
+              <sc-if value="{{ v.newInvOffline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" title="دون اتصال:" text="تُصدر الفاتورة على هذا الجهاز برقم مؤقت وبأسعار آخر مزامنة 09:05، وتُرسل حين يعود الاتصال. المرضى من دور اليوم المحفوظ على الجهاز."></x-import></sc-if>
+              <x-import component-from-global-scope="Shifa.Combobox" label="المريض" placeholder="ابحث في مرضى اليوم بالاسم أو رقم الملف" empty-message="لا مريض بهذا الاسم بين مرضى اليوم. فاتورة لمريض آخر تُفتح من ملفه أو موعده." items="{{ todayPatients }}" default-value="p1"></x-import>
+              <x-import component-from-global-scope="Shifa.Select" label="الطبيب" items="{{ doctorItems }}" default-value="samer" required="{{ yes }}"></x-import>
+              <p class="caption" style="margin: 0;">الطبيب طبيب زيارة اليوم، وخدمة نوع الموعد أول بند. غيّر الطبيب إن كانت الفاتورة لطبيب آخر.</p>
+            </div>
+          </div>
+          <div class="pdFoot"><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="إلغاء"></x-import><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="primary" children="فتح الفاتورة"></x-import></div>
+        </section>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ v.toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>أسعار اليوم · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر المكان والشخص والحالة. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات في المواصفة (في ملف الشريحة).</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <div class="group">
+    <span class="groupTitle">المكان</span>
+    <sc-for list="{{ places }}" as="s" hint-placeholder-count="2"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+  </div>
+  <div class="group">
+    <span class="groupTitle">الشخص</span>
+    <sc-for list="{{ roles }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A06SheetRateCard.dc.html">ورقة بطاقة الأسعار</a>
+    <a href="A05Board.dc.html">الدور اليوم (A-05)</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "fresh", "label": "محدّثة"}, {"value": "next", "label": "سعر يبدأ لاحقًا"}, {"value": "changed", "label": "سعر جديد الآن"}, {"value": "stale", "label": "السعر قديم"}, {"value": "none", "label": "لا سعر اليوم"}, {"value": "noneOld", "label": "لا سعر منذ 3 أيام"}, {"value": "offline", "label": "دون اتصال"}, {"value": "offlineNone", "label": "دون اتصال بلا سعر اليوم"}, {"value": "newInvoice", "label": "فاتورة جديدة"}, {"value": "newInvoiceOffline", "label": "فاتورة جديدة دون اتصال"}, {"value": "azaz", "label": "فرع اعزاز"}, {"value": "conv", "label": "تحويل سريع"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "fresh"}, "place": {"editor": "enum", "options": [{"value": "queue", "label": "لوحة الاستقبال"}, {"value": "billing", "label": "الحسابات"}], "default": "queue"}, "role": {"editor": "enum", "options": [{"value": "reception", "label": "الاستقبال"}, {"value": "accountant", "label": "المحاسبة"}, {"value": "support", "label": "جلسة دعم"}], "default": "reception"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [
+  { title: 'السعر', items: [['fresh', 'محدّثة · 10:40'], ['next', 'سعر يبدأ 12:30 (أُدخل مسبقًا)'], ['changed', 'سعر جديد الآن · 12:31'], ['stale', 'السعر قديم · 17:20'], ['none', 'لا سعر اليوم · 08:40'], ['noneOld', 'لا سعر منذ 3 أيام'], ['azaz', 'فرع اعزاز: سعر الفرع']] },
+  { title: 'الاتصال', items: [['offline', 'دون اتصال: آخر سعر وصل'], ['offlineNone', 'دون اتصال وبلا سعر اليوم']] },
+  { title: 'فاتورة جديدة (A-06-13, OD-225)', items: [['newInvoice', 'فاتورة جديدة: مريض من مرضى اليوم'], ['newInvoiceOffline', 'فاتورة جديدة دون اتصال']] },
+  { title: 'الأفعال والعامة', items: [['conv', 'تحويل سريع: 1,500 ل.س'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const PEOPLE = {
+  reception: { name: 'سمر قدور', label: 'سمر قدور · الاستقبال (دون إدارة الأسعار)' },
+  accountant: { name: 'غادة السيد', label: 'غادة السيد · المحاسبة (تدير الأسعار)' },
+  support: { name: 'دعم شفاء', label: 'دعم شفاء · قراءة فقط' }
+};
+const FOOT = 'تُدخلها المحاسبة يدويًا، عدة مرات في اليوم إن لزم. الباقي يُعطى بسعر «نعطي».';
+const SYP = { name: 'ليرة سورية جديدة', sym: 'ل.س', receive: '145.25', give: '144.50', split: true, when: 'من 09:05 اليوم · غادة السيد' };
+const TRY = { name: 'ليرة تركية', sym: 'ل.ت', receive: '41.80', give: '41.80', split: false, when: 'من 09:05 اليوم · غادة السيد' };
+const CARDS = [
+  { doctor: 'د. لينا العلي', avatar: 'لينا العلي', shift: '09:00–13:00 · بالوقت', room: 'العيادة 1', waitingCount: 2,
+    inRoom: { n: 8, name: 'فاطمة علي الحسن', sub: 'مراجعة · في الغرفة منذ 10:34 (6 د)' },
+    waiting: [{ n: 9, name: 'عبد الله ماهر السيد', file: '10201', type: 'مراجعة', arr: 'حضر 10:05', eta: '10:46', first: true }, { n: 10, name: 'نور حسن الحلبي', file: '10612', type: 'استشارة جديدة', arr: 'حضرت 09:52', eta: '11:02', marks: [{ badge: 'بدون موعد', tone: 'neutral' }] }],
+    booked: [{ t: '11:00', name: 'رهف وليد الجاسم', file: '10455', type: 'مراجعة' }], done: 11, noShow: 0, foot: 'آخر نداء 10:34' },
+  { doctor: 'د. باسل الخطيب', avatar: 'باسل الخطيب', shift: '10:00–14:00 · بالوقت', room: 'العيادة 2', waitingCount: 2,
+    inRoom: { n: 3, name: 'محمود عدنان الإدلبي', sub: 'استشارة جديدة · منذ 10:36 (4 د)' },
+    waiting: [{ n: 4, name: 'خالد عمر النجار', file: '10288', type: 'مراجعة', arr: 'حضر 10:01', eta: '10:55', first: true }, { n: 5, name: 'سارة يحيى الخطيب', file: '10701', type: 'استشارة جديدة', arr: 'حضرت 10:25', eta: '11:10' }],
+    booked: [], done: 2, noShow: 0, foot: 'آخر نداء 10:36' },
+  { doctor: 'د. سامر حداد', avatar: 'سامر حداد', shift: '09:00–13:00 · بالوقت', room: 'العيادة 3', waitingCount: 2,
+    inRoom: { n: 12, name: 'هبة خالد الشامي', sub: 'مراجعة · في الغرفة منذ 10:31 (9 د)' },
+    waiting: [{ n: 13, name: 'ريم أحمد العلي', file: '10233', type: 'مراجعة', arr: 'حضرت 10:12', eta: '10:45', first: true }, { n: 15, name: 'جنى عمر الحسن', file: '10871', type: 'استشارة جديدة', arr: 'حضرت 10:20', eta: '11:00' }],
+    booked: [], done: 9, noShow: 1, foot: 'آخر نداء 10:31' }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'fresh', place: props.place ?? 'queue', role: props.role ?? 'reception', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'fresh' });
+    if (prev.place !== this.props.place) this.setState({ place: this.props.place ?? 'queue' });
+    if (prev.role !== this.props.role) this.setState({ role: this.props.role ?? 'reception' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(patch) { this.setState({ flash: true }); setTimeout(() => this.setState({ ...patch, flash: false }), 0); }
+  ratesFor(view, role) {
+    const is = (...n) => n.includes(view);
+    const manage = role === 'accountant' && !is('offline', 'offlineNone');
+    const base = { branch: 'فرع الشهباء', asOf: 'الآن 10:40', tone: '', badge: true, badgeTone: 'success', badgeLabel: 'محدّثة', canConvert: role !== 'support', canManage: manage, hasCross: true, cross: '3.47', foot: FOOT, stripMeta: 'من 09:05 · غادة السيد', stripAction: true, stripActionLabel: 'التفاصيل', rows: [SYP, TRY] };
+    if (is('next')) return { ...base, asOf: 'الآن 11:05', rows: [{ ...SYP, next: 'سعر جديد من الساعة 12:30، نقبض 146.00 ونعطي 145.20 · أدخلته غادة السيد 10:58' }, TRY], stripMeta: 'من 09:05 · سعر جديد 12:30' };
+    if (is('changed')) return { ...base, asOf: 'الآن 12:31', cross: '3.49', rows: [{ ...SYP, receive: '146.00', give: '145.20', when: 'من 12:30 اليوم · غادة السيد' }, TRY], stripMeta: 'من 12:30 · غادة السيد' };
+    if (is('stale')) return { ...base, asOf: 'الآن 17:20', tone: 'warn', badgeTone: 'warning', badgeLabel: 'السعر قديم', msg: true, msgTone: 'warning', msgTitle: 'آخر سعر منذ 8 ساعات:', msgText: 'تجاوز حد العيادة (8 ساعات، دوام واحد). الدفع يعمل بهذا السعر؛ تأكّد منه قبل قبض مبلغ كبير.', manageLabel: 'سعر جديد', manageVariant: 'primary', stripMeta: 'من 09:05 · منذ 8 س' };
+    if (is('none', 'noneOld', 'offlineNone')) {
+      const old = is('noneOld');
+      const off = is('offlineNone');
+      const when = old ? 'آخر سعر: الأحد 6 كانون الأول 17:40 · لا يُستعمل اليوم' : 'آخر سعر: أمس 17:40 · لا يُستعمل اليوم';
+      const ask = role === 'accountant' && !off ? 'أدخل سعر اليوم.' : off ? 'إدخال السعر يحتاج اتصالًا.' : 'اطلب من المحاسبة إدخاله.';
+      return { ...base, asOf: off ? 'دون اتصال · آخر مزامنة 08:31' : 'الآن 08:40', tone: 'block', badgeTone: 'danger', badgeLabel: old ? 'لا سعر اليوم · قديم 3 أيام' : 'لا سعر اليوم', msg: true, msgTone: 'danger', msgTitle: 'لا سعر لليوم بعد:', msgText: `القبض بالليرة السورية والتركية موقوف حتى يُدخَل سعر اليوم؛ القبض بالدولار يعمل. ${ask}`, hasCross: false, manageLabel: 'أدخل سعر اليوم', manageVariant: 'primary', rows: [{ ...SYP, unusable: true, split: false, when, next: null }, { ...TRY, unusable: true, when }], stripMeta: old ? 'آخر سعر قبل 3 أيام' : 'آخر سعر أمس 17:40', stripActionLabel: role === 'accountant' && !off ? 'أدخل سعر اليوم' : 'التفاصيل' };
+    }
+    if (is('offline')) return { ...base, asOf: 'دون اتصال · آخر مزامنة 10:28', tone: 'warn', badgeTone: 'warning', badgeLabel: 'دون اتصال', msg: true, msgTone: 'info', msgTitle: 'يعمل البيع دون اتصال بآخر سعر وصل لهذا الجهاز:', msgText: 'سعر 09:05. يُطبع على الإيصال «دون اتصال · سعر آخر مزامنة 09:05». إدخال سعر جديد يحتاج اتصالًا.', stripMeta: 'دون اتصال · سعر الساعة 09:05' };
+    if (is('azaz')) return { ...base, branch: 'فرع اعزاز', hasCross: false, rows: [{ ...TRY, receive: '41.50', give: '41.30', split: true, override: true, when: 'سعر خاص بالفرع من 08:50 · غادة السيد · سعر العيادة 41.80' }], stripMeta: 'سعر الفرع من 08:50' };
+    if (is('conv')) return { ...base, conv: true, convAmount: 1500, convOut: [{ v: '10.33', sym: 'دولار' }, { v: '431.67', sym: 'ل.ت' }], foot: 'التحويل بسعر القبض، للاطلاع فقط. المبلغ المطلوب نقدًا يُقرَّب في نافذة الدفع.' };
+    return base;
+  }
+  renderVals() {
+    const view = this.state.view;
+    const place = this.state.place;
+    const role = this.state.role;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go({ view: id }) })) }));
+    const places = [['queue', 'لوحة الاستقبال: شريط'], ['billing', 'الحسابات: البطاقة']].map(([id, label]) => ({ label, cls: id === place ? 'on' : '', pick: () => this.go({ place: id }) }));
+    const roles = Object.entries(PEOPLE).map(([id, p]) => ({ label: p.label, cls: id === role ? 'on' : '', pick: () => this.go({ role: id }) }));
+    const ro = role === 'support';
+    const newInv = is('newInvoice', 'newInvoiceOffline');
+    const offline = is('offline', 'offlineNone', 'newInvoiceOffline');
+    const azaz = is('azaz');
+    const dueAll = [
+      { id: 'd1', title: 'ريم أحمد العلي', avatarName: 'ريم أحمد العلي', details: [{ text: 'ملف 10233' }, { text: 'معاينة · د. سامر حداد' }], cells: [{ text: '1,500 ل.س' }, { text: '≈ 10.33 دولار · 431.67 ل.ت', kind: 'muted' }, { text: 'صادرة' }], action: ro ? null : { label: 'دفع', variant: 'secondary' } },
+      { id: 'd2', title: 'خالد عمر النجار', avatarName: 'خالد عمر النجار', details: [{ text: 'ملف 10288' }, { text: 'زرعة · د. باسل الخطيب' }], cells: [{ text: 'الباقي 200 دولار من 400' }, { text: '≈ 29,050 ل.س · 8,360 ل.ت', kind: 'muted' }, { text: 'مدفوعة جزئيًا' }], action: ro ? null : { label: 'دفع', variant: 'secondary' } },
+      { id: 'd3', title: 'نور حسن الحلبي', avatarName: 'نور حسن الحلبي', details: [{ text: 'ملف 10612' }, { text: 'حشوة · د. لينا العلي' }], cells: [{ text: '1,200 ل.ت' }, { text: '≈ 28.71 دولار · 4,170 ل.س', kind: 'muted' }, { text: 'صادرة' }], action: ro ? null : { label: 'دفع', variant: 'secondary' } }
+    ];
+    const blocked = is('none', 'noneOld', 'offlineNone');
+    const dueItems = blocked ? dueAll.map((d) => ({ ...d, cells: [d.cells[0], { text: 'لا معادل: لا سعر اليوم', kind: 'muted' }, d.cells[2]] })) : dueAll;
+    const toasts = is('changed') ? [{ type: 'info', title: 'سعر جديد لليرة السورية من الساعة 12:30', description: 'نقبض 146.00 · نعطي 145.20 لكل دولار. أدخلته غادة السيد. دفعة مفتوحة الآن تسأل مرة واحدة قبل الحفظ.' }] : [];
+    const subtitleTime = is('stale') ? '17:20' : is('none', 'noneOld', 'offlineNone') ? '08:40' : is('changed') ? '12:31' : is('next') ? '11:05' : '10:40';
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, one: 1, three: 3, five: 5, mounted: !this.state.flash, groups, places, roles,
+      person: PEOPLE[role],
+      atQueue: place === 'queue' && !newInv, atBilling: place === 'billing' || newInv,
+      navQueue: place === 'queue' && !newInv ? 'current' : '', navBilling: place === 'billing' || newInv ? 'current' : '',
+      todayPatients: [
+        { value: 'p1', label: 'ريم أحمد العلي', description: 'ملف 10233 · د. سامر حداد · حضرت 10:12' },
+        { value: 'p2', label: 'خالد عمر النجار', description: 'ملف 10288 · د. باسل الخطيب · حضر 10:01' },
+        { value: 'p3', label: 'فاطمة علي الحسن', description: 'ملف 10190 · د. لينا العلي · في الغرفة' },
+        { value: 'p4', label: 'هبة خالد الشامي', description: 'ملف 10302 · د. سامر حداد · انتهت 10:40' }
+      ],
+      doctorItems: [{ value: 'samer', label: 'د. سامر حداد' }, { value: 'basel', label: 'د. باسل الخطيب' }, { value: 'lina', label: 'د. لينا العلي' }],
+      switcherItems: [{ group: 'الفرع', value: azaz ? 'b2' : 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب · ل.س، ل.ت، دولار' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز · ل.ت، دولار' }] }],
+      rates: this.ratesFor(view, role),
+      cards: CARDS,
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      dueCols: [{ header: 'المبلغ', weight: 1 }, { header: 'يعادل الآن', weight: 1.2 }, { header: 'الحالة', weight: 0.8 }],
+      histCols: [{ header: 'السعر', weight: 1.4 }],
+      histItems: [
+        { id: 'h1', title: '12:30 · غادة السيد', details: [{ text: 'مقرر' }], cells: [{ text: 'الليرة السورية: نقبض 146.00، نعطي 145.20' }] },
+        { id: 'h2', title: '09:05 · غادة السيد', details: [{ text: 'المعمول به الآن' }], cells: [{ text: 'السورية: نقبض 145.25، نعطي 144.50 · التركية 41.80' }] }
+      ],
+      v: {
+        subtitle: `${is('noneOld') ? 'الأربعاء 9' : 'الأربعاء 2'} كانون الأول 2026 · ${azaz ? 'فرع اعزاز' : 'فرع الشهباء'} · الآن ${subtitleTime}`,
+        switcherLabel: `مجمع النجار الطبي · ${azaz ? 'فرع اعزاز' : 'فرع الشهباء'}`,
+        support: ro, readOnly: ro, canAct: !ro,
+        netBanner: offline,
+        newInv, newInvOffline: is('newInvoiceOffline'),
+        netText: '6 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والفواتير والإيصالات تعمل؛ الأسعار والإعدادات تحتاج اتصالًا.',
+        loading: is('loading'), error: is('error'), ratesShown: !is('loading', 'error'),
+        history: is('next', 'changed') && role !== 'reception',
+        layout: device === 'tablet' ? 'stack' : 'table',
+        dueItems,
+        drawerLine: role === 'support' ? 'لا صندوق لجلسة الدعم' : offline ? 'مفتوح منذ 08:32 · العمل دون اتصال' : 'مفتوح منذ 08:32 · فرع الشهباء',
+        drawerTone: offline ? 'warning' : 'success', drawerState: offline ? 'دون اتصال' : 'مفتوح',
+        receipts: is('none', 'noneOld', 'offlineNone') ? '0' : '14', lastReceipt: is('none', 'noneOld', 'offlineNone') ? '—' : '10:31',
+        toast: toasts.length > 0, toasts
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

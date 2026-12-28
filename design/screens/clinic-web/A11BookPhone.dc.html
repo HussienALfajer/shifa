@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحجز من الإنترنت · phone · A-11</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<link rel="stylesheet" href="a11/a11.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+<script src="a11/a11.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div style="width: 760px;">
+<dc-import name="A11Book" device="phone" start="{{ start }}" theme="{{ theme }}" hint-size="760px,1900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "type", "label": "نوع الموعد"}, {"value": "time", "label": "اليوم والوقت"}, {"value": "number", "label": "رقم في الدور"}, {"value": "noTimes", "label": "لا وقت لهذا النوع"}, {"value": "who", "label": "أول مرة"}, {"value": "family", "label": "من العائلة المحفوظة"}, {"value": "newMember", "label": "فرد جديد"}, {"value": "whoErr", "label": "حقول ناقصة"}, {"value": "soon", "label": "الوقت يوشك أن ينتهي"}, {"value": "phone", "label": "الرقم والموافقة"}, {"value": "phoneErr", "label": "رقم ناقص"}, {"value": "inApp", "label": "داخل فيسبوك"}, {"value": "code", "label": "الرمز"}, {"value": "late", "label": "تأخرت الرسالة"}, {"value": "hidden", "label": "رقم مخفي"}, {"value": "other", "label": "من رقم آخر"}, {"value": "expired", "label": "انتهى الرمز"}, {"value": "many", "label": "محاولات كثيرة"}, {"value": "birth", "label": "جهاز جديد: سنة الميلاد"}, {"value": "birthNo", "label": "سنة لا تطابق"}, {"value": "review", "label": "المراجعة"}, {"value": "reviewQueue", "label": "دور بأرقام"}, {"value": "reviewFollow", "label": "نوع بلا سعر"}, {"value": "known", "label": "هاتف مثبت من قبل"}, {"value": "reconsent", "label": "نص خصوصية جديد"}, {"value": "reviewAsk", "label": "يحتاج موافقة"}, {"value": "saving", "label": "جارٍ الحجز"}, {"value": "fail", "label": "لم يصل الرد"}, {"value": "ended", "label": "انتهى الوقت"}, {"value": "taken", "label": "حُجز للتو"}, {"value": "limit", "label": "موعد في اليوم نفسه"}, {"value": "limit3", "label": "3 مواعيد في العيادة"}, {"value": "limit10", "label": "10 مواعيد في الحساب"}, {"value": "callUs", "label": "يحجز بالهاتف"}, {"value": "done", "label": "تم"}, {"value": "doneQueue", "label": "رقم في الدور"}, {"value": "pending", "label": "بانتظار العيادة"}, {"value": "pendingQueue", "label": "دور ينتظر الموافقة"}, {"value": "loading", "label": "تحميل"}, {"value": "offline", "label": "دون اتصال"}, {"value": "error", "label": "خطأ"}], "default": "time"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 760, "height": 1900}}'>
+class Component extends DCLogic {
+  renderVals() { return { start: this.props.start ?? 'time', theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

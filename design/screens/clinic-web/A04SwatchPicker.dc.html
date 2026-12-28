@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>SwatchPicker · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="swp" data-density="{{ density }}">
+  <span class="lbl" id="swpLbl">{{ label }}</span>
+  <div class="palPick" role="radiogroup" aria-labelledby="swpLbl" aria-disabled="{{ disabled }}">
+    <sc-for list="{{ items }}" as="p" hint-placeholder-count="8">
+      <button type="button" role="radio" class="hue-{{ p.id }} {{ p.cls }}" aria-checked="{{ p.on }}" aria-label="{{ p.aria }}" aria-disabled="{{ disabled }}" onClick="{{ p.pick }}">{{ p.name }}<span class="used">{{ p.used }}</span></button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ hasHint }}" hint-placeholder-val="{{ true }}"><span class="caption">{{ hint }}</span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 520, "height": 200}}'>
+const AR = { teal: 'فيروزي', blue: 'أزرق', indigo: 'نيلي', plum: 'برقوقي', rose: 'وردي', amber: 'كهرماني', olive: 'زيتوني', slate: 'رمادي' };
+const EN = { teal: 'Teal', blue: 'Blue', indigo: 'Indigo', plum: 'Plum', rose: 'Rose', amber: 'Amber', olive: 'Olive', slate: 'Slate' };
+const KEYS = ['teal', 'blue', 'indigo', 'plum', 'rose', 'amber', 'olive', 'slate'];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { value: props.value ?? null }; }
+  componentDidUpdate(prev) { if (prev.value !== this.props.value) this.setState({ value: this.props.value ?? null }); }
+  renderVals() {
+    const p = this.props;
+    const en = p.lang === 'en';
+    const names = en ? EN : AR;
+    const counts = p.counts ?? {};
+    const items = KEYS.map((id) => {
+      const n = counts[id] ?? 0;
+      const on = this.state.value === id;
+      return {
+        id, name: names[id], on: on ? 'true' : 'false', cls: p.focus === id ? 'focus' : '',
+        used: n ? String(n) : '',
+        aria: n ? (en ? `${names[id]}, used by ${n}` : `${names[id]}، يستعمله ${n}`) : names[id],
+        pick: () => { if (!p.disabled) this.setState({ value: id }); }
+      };
+    });
+    return {
+      label: p.label ?? (en ? 'Colour' : 'اللون'), density: p.density ?? 'comfortable',
+      disabled: !!p.disabled, items, hint: p.hint ?? '', hasHint: !!p.hint
+    };
+  }
+}
+</script>
+</body>
+</html>

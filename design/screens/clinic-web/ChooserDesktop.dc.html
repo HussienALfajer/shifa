@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختيار العيادة · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 972px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Chooser" width="1440" height="972" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"List","label":"العيادات والدعوات"},{"value":"Loading","label":"تحميل العيادات"},{"value":"LoadFailed","label":"تعذّر تحميل العيادات"},{"value":"ListServerError","label":"تحميل العيادات: خطأ في الخادم"},{"value":"NoName","label":"دون اسم الشخص (تعذّرت قراءته)"},{"value":"Trial","label":"عيادة في فترة التجربة"},{"value":"OnlyInvitations","label":"دعوات فقط، بلا عيادة بعد"},{"value":"SessionEnds","label":"تنتهي الساعات الاثنتا عشرة قريبًا"},{"value":"NoClinic","label":"لا عيادة ولا دعوة"},{"value":"Branch","label":"اختيار الفرع"},{"value":"Opening","label":"جارٍ فتح العيادة"},{"value":"Suspended","label":"العيادة موقوفة الآن"},{"value":"Archived","label":"الفرع أُرشف للتو"},{"value":"NotHeld","label":"لم يعد لك دور في الفرع"},{"value":"Gone","label":"لم تعد العيادة من عياداتك"},{"value":"BranchRequired","label":"الخادم يطلب اختيار الفرع"},{"value":"Refused","label":"تبديل مرفوض لسبب آخر"},{"value":"BranchOffline","label":"خطوة الفرع: لا اتصال"},{"value":"Offline","label":"لا اتصال بالخادم"},{"value":"ServerError","label":"خطأ في الخادم"}],"default":"List"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":972}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'List', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

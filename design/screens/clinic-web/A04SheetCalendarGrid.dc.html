@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>CalendarGrid · ورقة المكوّن</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet4" dir="rtl" lang="ar">
+  <div class="sheet4-intro">
+    <h1 class="title-lg">CalendarGrid «شبكة التقويم» · مكوّن مقترح</h1>
+    <p class="paragraph-md" style="margin: 0;">ساعات في صفوف، وعمود لكل طبيب (يوم) أو لكل يوم (أسبوع). أوقات العمل بيضاء وتفتح «موعد جديد»، وما خارجها أغمق. الموعد كتلة بلون نوعه (ألوان الصور الرمزية الستة، الفجوة 1 في المواصفة) فيها الوقت والاسم والنوع، وعلامة «إضافي» بحدّ متقطع، وعلامة صح للمؤكد؛ موعدان في وقت واحد يتجاوران. الدور بأرقام كتلة واحدة «13 من 30» بأرقامها بالترتيب. الإجازة والإغلاق مخطَّطان مع كلمة. خط الآن أخضر. الأوقات بتوقيت الفرع وبأرقام غربية من اليسار إلى اليمين.</p>
+    <p class="caption" style="margin: 0;">عرض الشهر (التحسين 9): خانة لكل يوم من السبت، بعددها وعلاماتها؛ الضغط يفتح ذلك اليوم. أعمدة الغرف (التحسين 7): أيقونة النوع بدل الصورة. السلوك (في الكود): العمود مجموعة باسم الطبيب أو اليوم؛ كل موعد رابط يُقرأ «10:15 ماهر يوسف قباني، استشارة جديدة، حجز إضافي، مؤكد»؛ Tab يمرّ على المواعيد بترتيب الوقت، والأسهم بين الأعمدة والصفوف؛ يتمرّر أفقيًا حين لا تتسع الأعمدة (150 بكسل لكل عمود على الأقل). الكثافة المضغوطة: الساعة 48 بكسل بدل 64.</p>
+  </div>
+  <div class="sheet4-grid">
+    <div class="spec wide"><span class="tag">لوحة ألوان الحجز (رموز مقترحة booking-*، تُضاف إلى packages/tokens في A-04-02): ثمانية ألوان، النص على الخلفية ≥ 6.1:1، الحد على السطح ≥ 3:1، فاتح</span>
+      <div class="palRow"><div class="palSw hue-teal"><b>أزرق مخضرّ</b><span>booking-teal</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-blue"><b>أزرق</b><span>booking-blue</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-indigo"><b>نيلي</b><span>booking-indigo</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-plum"><b>بنفسجي</b><span>booking-plum</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-rose"><b>وردي</b><span>booking-rose</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-amber"><b>كهرماني</b><span>booking-amber</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-olive"><b>زيتوني</b><span>booking-olive</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-slate"><b>رمادي مزرق</b><span>booking-slate</span><span>10:15 ريم أحمد الحلبي</span></div></div>
+    </div>
+    <div class="spec wide" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">لوحة ألوان الحجز · داكن</span>
+      <div class="palRow"><div class="palSw hue-teal"><b>أزرق مخضرّ</b><span>booking-teal</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-blue"><b>أزرق</b><span>booking-blue</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-indigo"><b>نيلي</b><span>booking-indigo</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-plum"><b>بنفسجي</b><span>booking-plum</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-rose"><b>وردي</b><span>booking-rose</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-amber"><b>كهرماني</b><span>booking-amber</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-olive"><b>زيتوني</b><span>booking-olive</span><span>10:15 ريم أحمد الحلبي</span></div><div class="palSw hue-slate"><b>رمادي مزرق</b><span>booking-slate</span><span>10:15 ريم أحمد الحلبي</span></div></div>
+    </div>
+  </div>
+  <div class="sheet4-grid">
+    <div class="spec wide"><span class="tag">يوم · ثلاثة أطباء · فاتح · مريح · خط الآن 10:40</span>
+      <dc-import name="A04CalendarGrid" columns="{{ day }}" from="{{ h9 }}" to="{{ h14 }}" now="10:40" hint-size="100%,400px"></dc-import>
+    </div>
+    <div class="spec wide" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">يوم · داكن · دور مسائي «12 من 30» وآخر ممتلئ</span>
+      <dc-import name="A04CalendarGrid" columns="{{ evening }}" from="{{ h17 }}" to="{{ h21 }}" hint-size="100%,300px"></dc-import>
+    </div>
+    <div class="spec wide"><span class="tag">أسبوع طبيب واحد · اليوم مميَّز · يوم إجازة ويوم بلا دوام · مضغوط</span>
+      <dc-import name="A04CalendarGrid" columns="{{ week }}" from="{{ h9 }}" to="{{ h13 }}" density="compact" hint-size="100%,260px"></dc-import>
+    </div>
+    <div class="spec wide"><span class="tag">عمود لكل غرفة أو كرسي أو جهاز (أيقونة النوع بدل الصورة)، والطبيب في سطر الموعد</span>
+      <dc-import name="A04CalendarGrid" columns="{{ rooms }}" from="{{ h9 }}" to="{{ h12 }}" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec wide"><span class="tag">شهر · اليوم مميَّز · العدد في كل يوم · إجازة وعطلة رسمية · الجمعة بلا دوام · شريط امتلاء الدور · خارج الشهر باهت</span>
+      <dc-import name="A04CalendarGrid" view="month" weeks="{{ month }}" hint-size="100%,560px"></dc-import>
+    </div>
+    <div class="spec" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">شهر · داكن</span>
+      <dc-import name="A04CalendarGrid" view="month" weeks="{{ month }}" hint-size="100%,560px"></dc-import>
+    </div>
+    <div class="spec" dir="ltr" lang="en"><span class="tag">English LTR · month</span>
+      <dc-import name="A04CalendarGrid" view="month" weeks="{{ enMonth }}" weekdays="{{ enDays }}" aria-label="December 2026" hint-size="100%,560px"></dc-import>
+    </div>
+    <div class="spec" dir="ltr" lang="en"><span class="tag">English LTR · light</span>
+      <dc-import name="A04CalendarGrid" columns="{{ english }}" from="{{ h9 }}" to="{{ h12 }}" over-label="Extra" confirmed-label="Confirmed" of-label="of" aria-label="Calendar" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec" dir="ltr" lang="en" data-theme="dark" style="background: var(--shifa-color-bg-app);"><span class="tag">English LTR · dark · compact</span>
+      <dc-import name="A04CalendarGrid" columns="{{ english }}" from="{{ h9 }}" to="{{ h12 }}" density="compact" over-label="Extra" confirmed-label="Confirmed" of-label="of" aria-label="Calendar" hint-size="100%,200px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">للقراءة فقط (المحاسبة، جلسة دعم): أوقات العمل لا تفتح الحجز</span>
+      <dc-import name="A04CalendarGrid" columns="{{ one }}" from="{{ h9 }}" to="{{ h12 }}" read-only="{{ yes }}" hint-size="100%,240px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">عرض 358 · عمود واحد (هاتف الطبيب)</span>
+      <div class="narrow358"><dc-import name="A04CalendarGrid" columns="{{ one }}" from="{{ h9 }}" to="{{ h12 }}" now="10:40" hint-size="100%,240px"></dc-import></div>
+    </div>
+    <div class="spec"><span class="tag">تحميل</span>
+      <dc-import name="A04CalendarGrid" loading="{{ yes }}" hint-size="100%,200px"></dc-import>
+    </div>
+    <div class="spec"><span class="tag">فارغ: لا أوقات عمل بعد</span>
+      <dc-import name="A04CalendarGrid" empty-title="لم تُضبط أوقات العمل بعد" empty-description="لا يُحجز موعد قبل أن تُضبط أوقات عمل الأطباء في هذا الفرع." empty-actions="{{ emptyActions }}" hint-size="100%,300px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1600, "height": 4300}}'>
+const LINA = { avatar: 'لينا العلي', title: 'د. لينا العلي', sub: 'باطنية', work: [{ from: '09:00', to: '13:00' }], blocks: [
+  { from: '09:00', to: '09:20', title: 'ريم أحمد الحلبي', sub: 'استشارة جديدة', hue: 'teal', confirmed: true },
+  { from: '09:30', to: '09:45', title: 'خالد عمر الشامي', sub: 'مراجعة', hue: 'blue' },
+  { from: '10:15', to: '10:35', title: 'ماهر يوسف قباني', sub: 'استشارة جديدة', hue: 'teal', lane: 0 },
+  { from: '10:15', to: '10:30', title: 'سلمى حسن عيسى', sub: 'مراجعة', hue: 'blue', over: true, lane: 1 },
+  { from: '11:00', to: '11:45', title: 'نور الهدى سليم', sub: 'إجراء صغير', hue: 'amber' }
+] };
+const BASEL = { avatar: 'باسل الخطيب', title: 'د. باسل الخطيب', sub: 'أطفال', work: [{ from: '10:00', to: '14:00' }], shades: [{ from: '12:00', to: '14:00', label: 'إجازة' }], blocks: [{ from: '10:00', to: '10:45', title: 'يوسف أحمد الحلبي', sub: 'إجراء صغير', hue: 'amber' }] };
+const SAMER = { avatar: 'سامر حداد', title: 'د. سامر حداد', sub: 'قلبية', work: [{ from: '09:00', to: '13:00' }], blocks: [{ from: '09:00', to: '09:30', title: 'أمل فؤاد الزين', sub: 'تخطيط قلب', hue: 'plum' }, { from: '11:30', to: '12:00', title: 'كنان رامز', sub: 'فحص', hue: 'olive' }, { from: '12:15', to: '12:45', title: 'ليلى عمار', sub: 'جلسة', hue: 'rose' }] };
+const ROWS = [{ n: 1, t: 'عمر خالد النجار' }, { n: 2, t: 'لمى فادي حمدان' }, { n: 3, t: 'جود سامي الأحمد' }, { n: 4, t: 'حسن علي البيك' }, { n: 5, t: 'رهف ماجد السقا' }];
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.vals();
+    return { ...v, enMonth: v.month.map((w) => w.map((d) => ({ ...d, count: d.count ? d.count.replace(' موعدًا', ' appts') : d.count, marks: d.marks ? d.marks.map((m) => ({ ...m, t: m.t === 'لا دوام' ? 'Closed' : m.t === 'عطلة رسمية' ? 'Public holiday' : 'Dr Basel on leave' })) : d.marks }))) };
+  }
+  vals() {
+    return {
+      day: [LINA, BASEL, SAMER],
+      evening: [
+        { avatar: 'سامر حداد', title: 'د. سامر حداد', sub: 'الأربعاء', work: [{ from: '17:00', to: '21:00' }], queues: [{ from: '17:00', to: '21:00', label: 'دور مسائي', taken: 12, cap: 30, rows: ROWS, more: '+ 7 أرقام أخرى' }] },
+        { avatar: 'منى زيدان', title: 'د. منى زيدان', sub: 'الأربعاء', work: [{ from: '17:00', to: '20:00' }], queues: [{ from: '17:00', to: '20:00', label: 'دور مسائي', taken: 20, cap: 20, rows: ROWS.slice(0, 3).concat([{ n: 21, t: 'ميار حسان (إضافي)', over: true }]), more: '+ 17 رقمًا' }] }
+      ],
+      week: [
+        { dayNum: '28', title: 'السبت', sub: '28/11', work: [{ from: '09:00', to: '13:00' }], blocks: [{ from: '09:15', to: '09:35', title: 'منيرة سعيد', sub: 'استشارة', hue: 'teal' }] },
+        { dayNum: '29', title: 'الأحد', sub: '29/11', work: [{ from: '09:00', to: '13:00' }], blocks: [{ from: '10:00', to: '10:15', title: 'رامي عادل', hue: 'blue' }] },
+        { dayNum: '1', title: 'الثلاثاء', sub: '01/12', shades: [{ from: '09:00', to: '13:00', label: 'إجازة' }] },
+        { dayNum: '2', title: 'الأربعاء', sub: '02/12', today: true, work: [{ from: '09:00', to: '13:00' }], blocks: [{ from: '09:00', to: '09:30', title: 'أمل فؤاد الزين', sub: 'تخطيط قلب', hue: 'plum' }] },
+        { dayNum: '4', title: 'الجمعة', sub: '04/12', offLabel: 'لا دوام' }
+      ],
+      english: [
+        { avatar: 'Lina Ali', title: 'Dr. Lina Ali', sub: 'Internal', work: [{ from: '09:00', to: '12:00' }], blocks: [{ from: '09:00', to: '09:20', title: 'Reem Al-Halabi', sub: 'New consultation', hue: 'teal', confirmed: true }, { from: '10:15', to: '10:35', title: 'Maher Kabbani', sub: 'New consultation', hue: 'teal', lane: 0 }, { from: '10:15', to: '10:30', title: 'Salma Issa', sub: 'Follow-up', hue: 'blue', over: true, lane: 1 }] },
+        { avatar: 'Basel Khatib', title: 'Dr. Basel Khatib', sub: 'Children', work: [{ from: '10:00', to: '12:00' }], shades: [{ from: '11:00', to: '12:00', label: 'Leave' }], blocks: [{ from: '10:00', to: '10:45', title: 'Yousef Al-Halabi', sub: 'Minor procedure', hue: 'amber' }] }
+      ],
+      one: [LINA],
+      rooms: [
+        { icon: 'house', title: 'غرفة 1', sub: 'غرفة', work: [{ from: '09:00', to: '12:00' }], blocks: [{ from: '09:00', to: '09:20', title: 'ريم أحمد الحلبي', sub: 'د. لينا العلي', hue: 'teal' }, { from: '10:15', to: '10:35', title: 'ماهر يوسف قباني', sub: 'د. لينا العلي', hue: 'teal' }] },
+        { icon: 'syringe', title: 'غرفة الإجراءات', sub: 'غرفة', work: [{ from: '09:00', to: '12:00' }], blocks: [{ from: '10:00', to: '11:00', title: 'يوسف أحمد الحلبي', sub: 'د. باسل الخطيب · إجراء صغير', hue: 'amber' }] },
+        { icon: 'heart-organ', title: 'جهاز التخطيط', sub: 'جهاز', work: [{ from: '09:00', to: '12:00' }], blocks: [{ from: '09:00', to: '09:30', title: 'أمل فؤاد الزين', sub: 'د. سامر حداد', hue: 'plum' }] }
+      ],
+      month: (() => { const w = []; for (let r = 0; r < 5; r++) { const row = []; for (let c = 0; c < 7; c++) { const i = r * 7 + c; const inM = i >= 3 && i < 34; const n = i < 3 ? 28 + i : i < 34 ? i - 2 : 1; const d = { n: String(n), out: !inM }; if (c === 6) { d.off = true; d.marks = [{ t: 'لا دوام' }]; } else if (inM && n === 6) { d.closed = true; d.marks = [{ t: 'عطلة رسمية', kind: 'closure' }]; } else if (inM || i < 3) { d.count = `${(i * 7) % 13 + 2} موعدًا`; } if (inM && n === 1) d.marks = [{ t: 'إجازة د. باسل', kind: 'leave' }]; if (inM && n === 2) { d.today = true; d.fill = '40%'; } if (inM && n === 7) d.fill = '100%'; row.push(d); } w.push(row); } return w; })(),
+      enMonth: null,
+      enDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+      h9: 9, h12: 12, h13: 13, h14: 14, h17: 17, h21: 21, yes: true,
+      emptyActions: [{ label: 'اضبط أوقات العمل', variant: 'primary' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

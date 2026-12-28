@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>RecordList · مكوّن مقترح</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="rl {{ cls }}" role="list" aria-label="{{ ariaLabel }}" data-density="{{ density }}">
+  <sc-if value="{{ showHead }}" hint-placeholder-val="{{ false }}">
+    <div class="rl-head" aria-hidden="true" style="grid-template-columns: {{ tpl }};">
+      <span></span><span>{{ titleHeader }}</span>
+      <sc-for list="{{ heads }}" as="h" hint-placeholder-count="3"><span class="{{ h.cls }}">{{ h.text }}</span></sc-for>
+      <sc-if value="{{ trailCol }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+    <div class="rl-loading">
+      <sc-for list="{{ skeletons }}" as="k" hint-placeholder-count="3">
+        <x-import component-from-global-scope="Shifa.Skeleton" label="{{ loadingLabel }}" avatar="{{ yes }}" lines="{{ two }}"></x-import>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <div class="rl-empty"><x-import component-from-global-scope="Shifa.EmptyState" icon="{{ emptyIcon }}" title="{{ emptyTitle }}" description="{{ emptyDescription }}"></x-import></div>
+  </sc-if>
+  <div class="rl-body">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+      <sc-if value="{{ r.isLink }}" hint-placeholder-val="{{ true }}">
+        <a class="rl-row {{ r.cls }}" role="listitem" href="{{ r.href }}" style="grid-template-columns: {{ r.tpl }};">
+          <sc-if value="{{ r.hasIcon }}" hint-placeholder-val="{{ false }}"><span class="rl-lock rl-icontile"><x-import component-from-global-scope="Shifa.Icon" name="{{ r.icon }}"></x-import></span></sc-if>
+          <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><x-import class="rl-avatar" component-from-global-scope="Shifa.Avatar" name="{{ r.name }}" size="{{ avatarSize }}"></x-import></sc-if>
+          <span class="rl-main">
+            <span class="rl-title {{ r.titleCls }}"><sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.hit }}" hint-placeholder-val="{{ false }}"><b>{{ p.t }}</b></sc-if><sc-if value="{{ p.miss }}" hint-placeholder-val="{{ true }}"><span>{{ p.t }}</span></sc-if></sc-for></span>
+            <sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ true }}"><span class="rl-sub"><sc-for list="{{ r.sub }}" as="s" hint-placeholder-count="2"><sc-if value="{{ s.badge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ s.tone }}" icon="{{ s.icon }}" children="{{ s.t }}"></x-import></sc-if><sc-if value="{{ s.text }}" hint-placeholder-val="{{ true }}"><span class="{{ s.cls }}">{{ s.t }}</span></sc-if></sc-for></span></sc-if>
+          </span>
+          <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><sc-if value="{{ c.icon }}" hint-placeholder-val="{{ false }}"><span class="rl-cell withIcon"><x-import component-from-global-scope="Shifa.Icon" name="{{ c.icon }}"></x-import>{{ c.text }}</span></sc-if><sc-if value="{{ c.noIcon }}" hint-placeholder-val="{{ true }}"><span class="rl-cell {{ c.kind }}">{{ c.text }}</span></sc-if></sc-for>
+          <sc-if value="{{ chevron }}" hint-placeholder-val="{{ true }}"><span class="rl-trail"><x-import component-from-global-scope="Shifa.Icon" name="caret-forward"></x-import></span></sc-if>
+        </a>
+      </sc-if>
+      <sc-if value="{{ r.isPlain }}" hint-placeholder-val="{{ false }}">
+        <div class="rl-row {{ r.cls }}" role="listitem" style="grid-template-columns: {{ r.tpl }};">
+          <sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}"><span class="rl-lock"><x-import component-from-global-scope="Shifa.Icon" name="eye-slash" label="{{ r.lockLabel }}"></x-import></span></sc-if>
+          <sc-if value="{{ r.hasIcon }}" hint-placeholder-val="{{ false }}"><span class="rl-lock rl-icontile"><x-import component-from-global-scope="Shifa.Icon" name="{{ r.icon }}"></x-import></span></sc-if><sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><x-import class="rl-avatar" component-from-global-scope="Shifa.Avatar" name="{{ r.name }}" size="{{ avatarSize }}"></x-import></sc-if>
+          <span class="rl-main">
+            <span class="rl-title {{ r.titleCls }}"><sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.hit }}" hint-placeholder-val="{{ false }}"><b>{{ p.t }}</b></sc-if><sc-if value="{{ p.miss }}" hint-placeholder-val="{{ true }}"><span>{{ p.t }}</span></sc-if></sc-for></span>
+            <sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ true }}"><span class="rl-sub"><sc-for list="{{ r.sub }}" as="s" hint-placeholder-count="2"><sc-if value="{{ s.badge }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ s.tone }}" icon="{{ s.icon }}" children="{{ s.t }}"></x-import></sc-if><sc-if value="{{ s.text }}" hint-placeholder-val="{{ true }}"><span class="{{ s.cls }}">{{ s.t }}</span></sc-if></sc-for></span></sc-if>
+          </span>
+          <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><sc-if value="{{ c.icon }}" hint-placeholder-val="{{ false }}"><span class="rl-cell withIcon"><x-import component-from-global-scope="Shifa.Icon" name="{{ c.icon }}"></x-import>{{ c.text }}</span></sc-if><sc-if value="{{ c.noIcon }}" hint-placeholder-val="{{ true }}"><span class="rl-cell {{ c.kind }}">{{ c.text }}</span></sc-if></sc-for>
+          <sc-if value="{{ r.hasTools }}" hint-placeholder-val="{{ false }}"><span class="rl-trail rl-tools"><sc-for list="{{ r.tools }}" as="t" hint-placeholder-count="2"><x-import component-from-global-scope="Shifa.IconButton" icon="{{ t.icon }}" label="{{ t.label }}" variant="ghost" size="sm" disabled="{{ t.disabled }}" tooltip="{{ yes }}"></x-import></sc-for><sc-if value="{{ r.hasAction }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="{{ r.actionVariant }}" size="sm" children="{{ r.actionLabel }}"></x-import></sc-if></span></sc-if>
+          <sc-if value="{{ r.actionOnly }}" hint-placeholder-val="{{ false }}"><span class="rl-trail"><x-import component-from-global-scope="Shifa.Button" variant="{{ r.actionVariant }}" size="sm" children="{{ r.actionLabel }}"></x-import></span></sc-if>
+          <sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="rl-trail"><x-import component-from-global-scope="Shifa.Badge" tone="{{ r.trailTone }}" icon="{{ r.trailIcon }}" children="{{ r.trailBadge }}"></x-import></span></sc-if>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+  <sc-if value="{{ hasFooter }}" hint-placeholder-val="{{ false }}"><div class="rl-foot">{{ footer }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items": {"editor": null}, "columns": {"editor": null}, "titleHeader": {"editor": null}, "layout": {"editor": "enum", "options": [{"value": "table", "label": "جدول"}, {"value": "stack", "label": "سطران"}, {"value": "tiles", "label": "بطاقات"}], "default": "table"}, "size": {"editor": "enum", "options": [{"value": "md", "label": "md"}, {"value": "sm", "label": "sm"}], "default": "md"}, "density": {"editor": "enum", "options": [{"value": "comfortable", "label": "مريح"}, {"value": "compact", "label": "مضغوط"}], "default": "comfortable"}, "framed": {"editor": "boolean", "default": true}, "chevron": {"editor": "boolean", "default": true}, "loading": {"editor": "boolean", "default": false}, "$preview": {"width": 960, "height": 320}}'>
+// RecordList (proposed, A-03-01): rows of people or records. Each item: name (avatar), title,
+// marks (indexes of title words matched, shown bold), sub (badges and short texts), cells (one per
+// column: text, kind number|latin|muted, icon), href (a link row) or action (a button), locked
+// (a record the viewer may not see: no avatar, no name), dim (archived), current (selected).
+const DEMO = [
+  { name: 'ريم أحمد الحلبي', title: 'ريم أحمد الحلبي', marks: [0, 1], sub: [{ t: 'الاسم' }], cells: [{ text: '1043', kind: 'number' }, { text: 'أنثى · 34 سنة' }, { text: '0930 000 345', kind: 'latin' }], href: '#' },
+  { name: 'ريما أحمد الحلبي', title: 'ريما أحمد الحلبي', marks: [1], sub: [{ t: 'الاسم بتهجئة قريبة' }], cells: [{ text: '1187', kind: 'number' }, { text: 'أنثى · ~9 سنوات' }, { text: '0930 000 345', kind: 'latin' }], href: '#' },
+  { name: 'ريم أحمد السيد', title: 'ريم أحمد السيد', marks: [0, 1], sub: [{ badge: true, tone: 'neutral', icon: 'archive', t: 'مؤرشف' }, { t: 'الاسم' }], cells: [{ text: '214', kind: 'number' }, { text: 'أنثى · 70 سنة' }, { text: '0930 000 870', kind: 'latin' }], href: '#', dim: true }
+];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const layout = p.layout ?? 'table';
+    const size = p.size ?? 'md';
+    const items = p.items ?? DEMO;
+    const columns = p.columns ?? ['رقم الملف', 'الجنس والعمر', 'هاتف التواصل'];
+    const weights = p.weights ?? columns.map(() => 1);
+    const chevron = p.chevron ?? true;
+    const table = layout === 'table';
+    const hasAction = items.some((i) => i.action || i.trailBadge || (i.tools && i.tools.length));
+    const avatar = size === 'sm' ? 'var(--shifa-size-avatar-sm)' : 'var(--shifa-size-avatar-md)';
+    const trail = chevron && !hasAction ? ' var(--shifa-size-icon-sm)' : hasAction ? ' auto' : '';
+    const tpl = table ? `${avatar} minmax(0, 2.6fr) ${weights.map((w) => `minmax(0, ${w}fr)`).join(' ')}${trail}` : `${avatar} minmax(0, 1fr)${trail}`;
+    const rows = items.map((it) => {
+      const marks = it.marks ?? [];
+      const words = String(it.title ?? '').split(' ');
+      const parts = words.map((t, i) => ({ t, hit: marks.includes(i), miss: !marks.includes(i) }));
+      const cells = (it.cells ?? []).map((c) => ({ text: c.text, kind: c.kind ?? '', icon: c.icon ?? '', noIcon: !c.icon }));
+      let sub = (it.sub ?? []).map((s) => ({ ...s, badge: !!s.badge, text: !s.badge, cls: s.kind === 'latin' ? 'rl-latin' : '' }));
+      if (!table) sub = sub.concat(cells.map((c) => ({ t: c.text, badge: false, text: true, cls: c.kind === 'latin' ? 'rl-latin' : '' })));
+      const withSeps = [];
+      sub.forEach((s, i) => { if (i > 0 && s.text && sub[i - 1].text) withSeps.push({ t: '·', text: true, badge: false, cls: 'sep' }); withSeps.push(s); });
+      const locked = !!it.locked;
+      const isLink = !!it.href && !locked && !it.action && !it.tools;
+      return {
+        isLink, isPlain: !isLink, href: it.href ?? '#', name: it.name ?? it.title, parts, titleCls: marks.length ? '' : 'plain',
+        sub: withSeps, hasSub: withSeps.length > 0, cells: table ? cells : [],
+        locked, open: !locked && !it.icon, hasIcon: !!it.icon && !locked, icon: it.icon, lockLabel: it.lockLabel ?? 'مخفي عنك',
+        hasTools: !!(it.tools && it.tools.length), tools: (it.tools ?? []).map((t) => ({ disabled: false, ...t })), actionOnly: !!it.action && !(it.tools && it.tools.length), hasAction: !!it.action, actionLabel: it.action?.label ?? '', actionVariant: it.action?.variant ?? 'secondary',
+        hasBadge: !!it.trailBadge && !it.action, trailBadge: it.trailBadge ?? '', trailTone: it.trailTone ?? 'neutral', trailIcon: it.trailIcon,
+        cls: [it.dim ? 'dim' : '', it.current ? 'current' : '', it.focus ? 'focus' : ''].join(' '),
+        tpl: table ? tpl : tpl
+      };
+    });
+    const loading = !!p.loading;
+    return {
+      cls: [p.framed ?? true ? 'framed' : '', size === 'sm' ? 'sm' : '', layout === 'tiles' ? 'tiles' : ''].join(' '),
+      ariaLabel: p.ariaLabel ?? 'السجلات', density: p.density ?? 'comfortable',
+      showHead: table && (p.showHead ?? true) && !(p.emptyTitle && items.length === 0), titleHeader: p.titleHeader ?? 'المريض',
+      heads: columns.map((t, i) => ({ text: t, cls: (items[0]?.cells?.[i]?.kind === 'latin') ? 'latin' : '' })),
+      tpl, trailCol: trail !== '', chevron: chevron && !hasAction,
+      rows: loading ? [] : rows, loading, skeletons: Array.from({ length: p.loadingRows ?? 3 }, (_, i) => ({ i })), loadingLabel: p.loadingLabel ?? 'جارٍ التحميل',
+      empty: !loading && items.length === 0 && !!p.emptyTitle, emptyTitle: p.emptyTitle ?? '', emptyDescription: p.emptyDescription ?? '', emptyIcon: p.emptyIcon ?? 'magnifying-glass',
+      avatarSize: size === 'sm' ? 'sm' : 'md',
+      hasFooter: !!p.footer && !loading, footer: p.footer ?? '',
+      yes: true, two: 2
+    };
+  }
+}
+</script>
+</body>
+</html>

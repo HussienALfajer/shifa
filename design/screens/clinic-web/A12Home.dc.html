@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التقارير · A-12</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a12/a12.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a12/a12-data.js"></script>
+<script src="a12/a12.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-for list="{{ v.banners }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.PageBanner" tone="{{ b.tone }}" icon="{{ b.icon }}" title="{{ b.title }}" text="{{ b.text }}"></x-import></sc-for><header class="top">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+<sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="{{ clinicName }}" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+<span class="grow"></span><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header>
+<div class="body"><sc-if value="{{ v.nav }}" hint-placeholder-val="{{ true }}"><nav class="nav" aria-label="التنقل"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="8"><a class="navItem {{ n.cls }}" href="{{ n.href }}"><sc-if value="{{ n.chart }}" hint-placeholder-val="{{ false }}"><svg class="chartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"></path></svg></sc-if><sc-if value="{{ n.ds }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ n.icon }}" size="md"></x-import></sc-if><span class="label">{{ n.label }}</span></a></sc-for></nav></sc-if><main class="main"><div class="vPage"><div class="cardHead"><div class="titles"><h1 class="title-md">التقارير</h1><span class="caption">{{ v.sub }} <span class="tagN gap" title="فجوة 1">ف1</span></span></div></div><sc-if value="{{ v.tabs }}" hint-placeholder-val="{{ true }}"><nav class="rpTabs" aria-label="أقسام التقارير"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><a class="{{ t.cls }}" href="{{ t.href }}">{{ t.label }}</a></sc-for></nav></sc-if>
+<sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if>
+<sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح التقارير" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+<sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="لا تقارير مفتوحة لك" description="يفتحها المالك من صفحتك في «الفريق»: تقارير المال، أو تقارير النشاط."></x-import></section></sc-if>
+<sc-if value="{{ v.fresh }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="calendar" title="لا بيانات بعد" description="تظهر الأرقام بعد أول فاتورة وأول موعد. افتح الصندوق وسجّل أول زيارة."></x-import></section></sc-if>
+<sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}"><div class="rpFilters"><sc-if value="{{ v.money }}" hint-placeholder-val="{{ true }}"><div class="f"><x-import component-from-global-scope="Shifa.Select" label="المدة" items="{{ perItems }}" value="{{ per }}" on-value-change="{{ setPer }}"></x-import></div><div class="f"><x-import component-from-global-scope="Shifa.Select" label="العملة" items="{{ curItems }}" value="{{ cur }}" on-value-change="{{ setCur }}"></x-import></div></sc-if><sc-if value="{{ v.plain }}" hint-placeholder-val="{{ false }}"><div class="f"><x-import component-from-global-scope="Shifa.Select" label="المدة" items="{{ perItems }}" value="{{ per }}" on-value-change="{{ setPer }}"></x-import></div></sc-if></div><span class="rpSum">{{ v.perNote }} <span class="tagN gap" title="فجوة 2">ف2</span></span>
+<sc-if value="{{ v.attn }}" hint-placeholder-val="{{ true }}"><section class="homeSec" aria-label="يحتاج انتباهك"><h2>يحتاج انتباهك <span class="tagN" title="تحسين 1">1</span></h2><div class="attn"><sc-for list="{{ attn }}" as="a" hint-placeholder-count="3"><a href="{{ a.href }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ a.icon }}" size="sm"></x-import><span>{{ a.t }}</span></a></sc-for></div></section></sc-if>
+<sc-for list="{{ secs }}" as="s" hint-placeholder-count="3"><section class="homeSec"><h2>{{ s.t }}</h2><div class="homeGrid"><sc-for list="{{ s.cards }}" as="c" hint-placeholder-count="3"><a class="homeCard" href="{{ c.href }}"><span class="k">{{ c.t }}<x-import component-from-global-scope="Shifa.Icon" name="caret-forward" size="sm"></x-import></span><span class="val">{{ c.v }}</span><span class="s">{{ c.s }}</span></a></sc-for></div></section></sc-for></sc-if></div></main></div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+<h2>التقارير · {{ deviceName }}</h2><p class="caption" style="margin: 0;">كل بطاقة تفتح تقريرها، وتغيير المدة والعملة يعمل. الأرقام محسوبة من بيانات تجريبية واحدة.</p>
+<div class="line"><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+<div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A12Report.dc.html">صفحة التقرير</a><a href="A12Statements.dc.html">كشوف الأطباء</a><a href="A12Files.dc.html">ملفاتي</a><a href="A12Export.dc.html">تصدير بيانات العيادة</a><a href="A12SheetComponents.dc.html">المكوّنات الجديدة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"owner","label":"المالك"},{"value":"acc","label":"المحاسبة"},{"value":"desk","label":"الاستقبال: دون مجاميع"},{"value":"doc","label":"طبيب: مرضاه وحدهم"},{"value":"support","label":"دخول الدعم"},{"value":"month","label":"هذا الشهر بالليرة السورية"},{"value":"fresh","label":"عيادة جديدة دون بيانات"},{"value":"none","label":"دون صلاحية"},{"value":"offline","label":"غير متصل"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"owner"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"device":{"editor":"enum","options":[{"value":"desktop","label":"حاسوب"},{"value":"tablet","label":"لوحي"},{"value":"phone","label":"هاتف"}],"default":"desktop"},"$preview":{"width":1784,"height":1400}}'>
+const GROUPS = [{"title":"من يفتحها","items":[["owner","المالك"],["acc","المحاسبة"],["desk","الاستقبال: دون مجاميع"],["doc","طبيب: مرضاه وحدهم"],["support","دخول الدعم"]]},{"title":"حالات أخرى","items":[["month","هذا الشهر بالليرة السورية"],["fresh","عيادة جديدة دون بيانات"],["none","دون صلاحية"],["offline","غير متصل"],["loading","تحميل"],["error","خطأ"]]}];
+const DEF = 'owner';
+function init(view) { return { per: view === 'month' ? 'month' : 'last', cur: view === 'month' ? 'SYP' : 'USD' }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A12, st = this.state, view = st.view, is = (...n) => n.includes(view), who = is('acc', 'desk', 'doc', 'support') ? view : 'owner', W = A.WHO[who], c = A.common(this, GROUPS, is('none') ? 'desk' : who), o = { who, per: st.per, cur: st.cur }, body = !is('loading', 'error', 'none', 'fresh');
+    const card = (k) => { const r = A.report(k, o), f = r.figs[0], g = r.figs[1]; let v = f ? f.v : r.count, s = f && f.was ? `${f.l} · ${f.d.t}، وكان ${f.was}` : f ? `${f.l}${f.s ? ' · ' + f.s : ''}` : 'بعملة كل فاتورة، دون مجموع للعيادة';
+      if (k === 'revenue') s = `التحصيل · والإيراد ${f.v}`, v = g.v; if (k === 'plans' && f) { v = r.figs[2].v; s = `متأخرة حتى اليوم · ${r.count}`; } if (k === 'fx') { v = f.v; s = `صافي التقريب · وفرق الصرف ${g.v}`; } if (k === 'sessions') { v = A.plural(r.diffs, 'إغلاق واحد فيه فرق', 'إغلاقان فيهما فرق', 'إغلاقات فيها فرق', 'إغلاقًا فيها فرق'); s = `من ${A.report(k, { ...o, by: 'all' }).rows} في المدة`; } if (k === 'visits') { v = r.figs[2].v; s = `نسبة عدم الحضور · من ${f.v} موعدًا`; } if (k === 'follow') { v = `${r.figs[3].v} لم تُحجز`; s = f.s; }
+      return { t: A.LIST[k][0], v, s, href: 'A12Report.dc.html' }; };
+    const st11 = A.DOCS.filter((d) => d.rules.length).map((d) => A.statement(d.id, '2026-11')), docs = who === 'doc' ? { t: 'كشفي', v: A.money(A.statement('samer', '2026-10').total, 'USD'), s: 'تشرين الأول 2026 · دُفع كاملًا', href: 'A12MyStatement.dc.html' } : { t: 'كشوف الأطباء', v: A.money(A.sum(st11, (s) => s.total), 'USD'), s: 'تشرين الثاني 2026 · 3 كشوف جاهزة للموافقة', href: 'A12Statements.dc.html' };
+    const secs = body ? [['المال', W.can.filter((k) => A.LIST[k][2] === 'money').map(card)], ['الأطباء', who === 'desk' ? [] : [docs]], ['النشاط', W.can.filter((k) => A.LIST[k][2] === 'act').map(card)]].filter((s) => s[1].length).map(([t, cards]) => ({ t, cards })) : [];
+    const late = A.report('plans', { who }), bad = A.report('sessions', { per: st.per }), attn = [who === 'owner' && { icon: 'file-text', t: '3 كشوف أطباء تنتظر موافقتك', href: 'A12Statements.dc.html' }, W.can.includes('plans') && who !== 'doc' && { icon: 'phone', n: late.rows, t: late.count, href: 'A12Report.dc.html' }, W.can.includes('sessions') && { icon: 'archive', n: bad.diffs, t: A.plural(bad.diffs, 'إغلاق صندوق واحد فيه فرق', 'إغلاقا صندوق فيهما فرق', 'إغلاقات صناديق فيها فرق', 'إغلاقًا فيها فرق'), href: 'A12Report.dc.html' }, W.can.includes('follow') && { icon: 'calendar', n: A.report('follow', o).figs[3].n, t: A.report('follow', o).figs[3].v + ' متابعات لم تُحجز', href: 'A12Report.dc.html' }].filter((a) => a && a.n !== 0);
+    const p = A.period(st.per);
+    return { ...c, nav: A.nav(is('none') ? 'desk' : who, 'reports'), tabs: A.tabs(who, 'home'), secs, attn, per: st.per, setPer: (per) => this.setState({ per }), cur: st.cur, setCur: (cur) => this.setState({ cur }), perItems: [{ value: 'last', label: 'الشهر الماضي' }, { value: 'month', label: 'هذا الشهر' }], curItems: A.curItems,
+      v: { nav: true, tabs: !is('none'), body, money: W.totals, plain: !W.totals, attn: attn.length > 0, loading: is('loading'), error: is('error'), none: is('none'), fresh: is('fresh'), banners: A.banners(is('support'), is('offline')),
+        sub: { desk: 'ما يخص عملك في فرع الشهباء.', doc: 'أرقام مرضاك وحدهم.' }[who] ?? 'كل فروع العيادة: الشهباء واعزاز.', perNote: `من ${A.date(p.from)} إلى ${A.date(p.to)}. حتى يوم 5 من الشهر تفتح الصفحة على الشهر الماضي.` } };
+  }
+}
+</script>
+</body>
+</html>

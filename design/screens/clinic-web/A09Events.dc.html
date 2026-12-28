@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرسائل والتذكيرات · A-09</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a09/a09.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+<script src="a09/a09.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ مجمع النجار الطبي حتى 12:10. لا يُرسل شيء ولا يُغيَّر، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="{{ offlineText }}"></x-import></sc-if><header class="top"><sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if><sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ false }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if><sc-if value="{{ notPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if><span class="grow"></span><a class="bell" href="A09Bell.dc.html" aria-label="الإشعارات"><x-import component-from-global-scope="Shifa.IconButton" icon="bell" label="الإشعارات" variant="ghost"></x-import><sc-if value="{{ bellN }}" hint-placeholder-val="{{ false }}"><span class="bellN"><x-import component-from-global-scope="Shifa.CountBadge" label="إشعارات غير مقروءة" count="{{ bellN }}" tone="danger"></x-import></span></sc-if></a><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import></header><div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="stethoscope" size="md"></x-import><span class="label">السجل السريري</span></span><span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></span></nav><main class="main"><div class="vPage"><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ n.six }}"></x-import></div></sc-if>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="{{ errT }}" description="لم يصل الرد من الخادم. لم يتغير شيء؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></sc-if>
+<sc-if value="{{ noPerm }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="{{ npT }}" description="{{ npD }}"></x-import></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="crumbs"><span>الإعدادات</span><span>›</span><span>الرسائل والتذكيرات</span></div><div class="pageHead"><div class="titles"><h1 class="a9Title">الرسائل والتذكيرات</h1><span class="caption">ما يصل المرضى من العيادة ومتى. لا يُذكر فيها نوع الموعد ولا الخدمة ولا أي مبلغ.</span></div></div><nav class="a9Tabs" aria-label="صفحات الرسائل"><a class="pchip" href="A09WhatsApp.dc.html">واتساب العيادة</a><a class="pchip on" href="A09Events.dc.html">الرسائل والتذكيرات</a><a class="pchip" href="A09Poster.dc.html">الملصق والبطاقة</a></nav>
+<sc-if value="{{ notLinked }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="لم يُربط واتساب بعد." text="ما تفعّله هنا يصير مهام عند الاستقبال حتى تربط الرقم."></x-import></sc-if>
+<div class="a9Cols"><div class="a9Stack"><div class="a9Rows">
+<sc-for list="{{ groups2 }}" as="g" hint-placeholder-count="3"><div class="a9Sec">{{ g.t }}</div><sc-for list="{{ g.items }}" as="e" hint-placeholder-count="3"><div class="{{ e.cls }}"><div class="t"><b>{{ e.name }}</b><span>{{ e.when }}</span></div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="pencil" on-click="{{ e.edit }}" children="النصوص"></x-import><div><sc-if value="{{ e.sw }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Switch" aria-label="{{ e.name }}" checked="{{ e.on }}" on-checked-change="{{ e.flip }}" disabled="{{ lock }}" children="{{ e.word }}"></x-import></sc-if><sc-if value="{{ e.fixed }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="check" children="دائمًا"></x-import></sc-if></div></div></sc-for></sc-for></div>
+<sc-if value="{{ st.flipped }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="{{ flipT }}" text="{{ flipD }}"></x-import></sc-if></div>
+<div class="a9Stack"><section class="card"><div class="cardHead"><div class="titles"><h2 class="title-sm">ماذا يصل المريض <span class="tagN" title="تحسين 4">4</span></h2><span class="caption">مثال: حجزت ريم اليوم موعدًا الأحد 27/12 الساعة 10:15</span></div></div><ul class="tline"><sc-for list="{{ line }}" as="l" hint-placeholder-count="3"><li><span>{{ l.at }}</span><div>{{ l.t }}</div></li></sc-for></ul></section>
+<section class="card"><h2 class="title-sm">أوقات الإرسال</h2><ul class="a9Points"><li>لا يُرسل شيء بين 21:00 و08:00 بتوقيت الفرع. تذكير وقع في الليل يُرسل في المساء الذي قبله.</li><li>تخرج الرسائل متباعدة، وبعدد محدود كل ساعة، لحماية الرقم. تضبطه إدارة شفاء.</li></ul></section></div></div></sc-if></div></main></div><sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><div class="overlay"><div class="modal wideDlg edDlg" role="dialog" aria-modal="true" aria-label="نصوص الرسالة"><div class="cardHead"><div class="titles"><h2 class="title-sm">نصوص «{{ edName }}»</h2><span class="caption">أربع صيغ للمعنى نفسه، ترسل شفاء واحدة منها كل مرة. تنوّعها يحمي الرقم من الحظر.</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost" on-click="{{ go.list }}"></x-import></div>
+<div class="chipLine"><sc-for list="{{ forms }}" as="f" hint-placeholder-count="3"><button type="button" class="pchip {{ f.cls }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for></div>
+<div class="a9Cols even"><div class="a9Stack"><x-import component-from-global-scope="Shifa.Textarea" label="{{ taLabel }}" value="{{ text }}" on-value-change="{{ setText }}" rows="{{ n.six }}" error="{{ err }}" hint="{{ count }}" dir="auto"></x-import>
+<span class="caption">اضغط لإضافة ما تملؤه شفاء. المعلَّم بنجمة لازم.</span><div class="phSlots"><sc-for list="{{ slots }}" as="p" hint-placeholder-count="3"><button type="button" class="pchip {{ p.cls }}" onClick="{{ p.add }}">{{ p.label }}</button></sc-for></div></div>
+<div class="bubPane"><span class="caption">كما تصل إلى المريض · بيانات تجريبية</span><div class="bub"><p>{{ sample }}</p><span class="bt">10:15</span></div></div></div>
+<sc-if value="{{ is.saved }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="حُفظت الصيغة." text="تُستعمل من الرسالة القادمة. ما أُرسل قبلها لا يتغير."></x-import></sc-if>
+<sc-if value="{{ is.restore }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="تعيد صيغ شفاء الأصلية؟" text="تُستبدل صيغك الأربع لهذه الرسالة وحدها."></x-import><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" on-click="{{ go.edit }}" children="أبقِ صيغي"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" size="sm" on-click="{{ doRestore }}" children="أعد الأصلية"></x-import></div></sc-if>
+<sc-if value="{{ notRestore }}" hint-placeholder-val="{{ false }}"><div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="ghost" on-click="{{ go.restore }}" children="أعد نصوص شفاء"></x-import><span style="flex: 1;"></span><x-import component-from-global-scope="Shifa.Button" variant="secondary" on-click="{{ go.list }}" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ bad }}" on-click="{{ go.saved }}" children="احفظ"></x-import></div></sc-if></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الرسائل والتذكيرات · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">المفاتيح والمحرر يعملان: عدّل النص فتتغير الرسالة التجريبية ويُرفض الناقص والرابط.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="3"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A09WhatsApp.dc.html">واتساب العيادة</a><a href="A09Tasks.dc.html">رسائل بانتظار الإرسال</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة"}, {"value": "offOne", "label": "إيقاف رسالة"}, {"value": "notLinked", "label": "واتساب غير مربوط"}, {"value": "edit", "label": "تحرير الصيغ"}, {"value": "missing", "label": "ينقصه لازم"}, {"value": "link", "label": "فيه رابط"}, {"value": "long", "label": "أطول من 500"}, {"value": "restore", "label": "استعادة الأصل"}, {"value": "saved", "label": "حُفظت"}, {"value": "noPerm", "label": "دون صلاحية"}, {"value": "support", "label": "دخول الدعم"}, {"value": "offline", "label": "دون اتصال"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [{"title": "الأحداث", "items": [["list", "القائمة"], ["offOne", "إيقاف رسالة"], ["notLinked", "واتساب غير مربوط"]]}, {"title": "نصوص الرسائل", "items": [["edit", "تحرير الصيغ"], ["missing", "ينقصه لازم"], ["link", "فيه رابط"], ["long", "أطول من 500"], ["restore", "استعادة الأصل"], ["saved", "حُفظت"]]}, {"title": "حالات أخرى", "items": [["noPerm", "دون صلاحية"], ["support", "دخول الدعم"], ["offline", "دون اتصال"], ["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'list';
+const REM = ['تذكير: موعد {الاسم} {اليوم} {الوقت} مع {الطبيب} في {العيادة}، {الفرع}. للتأكيد أرسل: تأكيد. للإلغاء أرسل: إلغاء. الهاتف {هاتف الفرع}.', 'مرحبًا، موعد {الاسم} مع {الطبيب} {اليوم} الساعة {الوقت} محجوز باسمكم في {العيادة}، {الفرع}. أرسل «تأكيد» إن كنتم قادمين، أو «إلغاء» ليستفيد مريض آخر. {هاتف الفرع}', 'نذكّركم بموعد {الاسم} {اليوم} {الوقت}. الطبيب: {الطبيب}. المكان: {العيادة}، {الفرع}. الرد بكلمة «تأكيد» أو «إلغاء» يكفي. {هاتف الفرع}', '{العيادة}، {الفرع}: ينتظركم {الطبيب} {اليوم} {الوقت} (موعد {الاسم}). أرسل «تأكيد» أو «إلغاء». للاستفسار {هاتف الفرع}'];
+const BADS = { missing: 'تذكير: موعد {الاسم} {اليوم} مع {الطبيب} في {العيادة}، {الفرع}. للتأكيد أرسل: تأكيد.', link: REM[0] + ' موقعنا www.example.com' };
+const DATA = { 'الاسم': 'ريم', 'اليوم': 'غدًا الخميس 24/12', 'الوقت': '10:15', 'الطبيب': 'د. سامر حداد', 'العيادة': 'مجمع النجار الطبي', 'الفرع': 'فرع الشهباء', 'هاتف الفرع': '\u2066021 000 0000\u2069' };
+const NEED = ['الاسم', 'اليوم', 'الوقت', 'الطبيب', 'العيادة', 'الفرع', 'هاتف الفرع'];
+const EV = [{ t: 'المواعيد', items: [['booked', 'تأكيد الحجز', 'فور الحجز', true], ['moved', 'نقل الموعد', 'فور النقل', null], ['cancelled', 'إلغاء من العيادة', 'فور الإلغاء', null], ['rem24', 'تذكير قبل الموعد بيوم', 'قبله بـ 24 ساعة، ويطلب «تأكيد» أو «إلغاء»', true], ['rem2', 'تذكير قبل الموعد بساعتين', 'قبله بساعتين', false], ['delay', 'تأخّر الطبيب', 'حين يرسله الاستقبال من «الدور اليوم»', true]] }, { t: 'بعد الزيارة', items: [['follow', 'المتابعة مستحقة', 'حين يرسله الاستقبال من «متابعات لم تُحجز»', true], ['inst', 'قسط مستحق', 'قبل موعده بيوم، يذكر التاريخ دون المبلغ', true]] }];
+const init = (view) => ({ ev: { booked: true, rem24: true, rem2: view === 'flipped2', delay: true, follow: true, inst: view !== 'offOne' }, flipped: view === 'offOne' ? 'inst' : null, ed: 'rem24', f: 0, text: BADS[view] ?? (view === 'long' ? REM[1] + ' نرجو الحضور قبل الموعد بعشر دقائق وإحضار الأوراق السابقة إن وجدت.'.repeat(6) : REM[0]) });
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A9 = window.A09, view = this.state.view, on = (...ids) => ids.includes(view), iso = A9.iso;
+    const c = A9.base(this, GROUPS, on('support') ? 'دعم شفاء' : on('noPerm') ? 'ديما الأحمد' : 'هالة النجار');
+    const common = { loading: on('loading'), error: on('error'), noPerm: on('noPerm'), support: on('support'), offline: on('offline'), ok: !on('loading', 'error', 'noPerm'), lock: on('support', 'offline'), offlineText: 'تقرأ ما وصل قبل الانقطاع. الإرسال والتغيير يحتاجان اتصالًا.', errT: 'تعذّر التحميل', npT: 'هذه الصفحة لمالك العيادة', npD: 'اطلب من مالك العيادة ما تحتاجه منها.', navN: on('noPerm') ? null : 7, hasMsgNav: !on('noPerm'), bellN: on('noPerm') ? null : 3 };
+    const extra = (() => { const st = this.state, editing = on('edit','missing','link','long','saved','restore'), text = st.text;
+ const miss = NEED.filter((k) => !text.includes('{' + k + '}')), link = /(https?:|www\.|\.com|\.sy)/.test(text), long = text.length > 500;
+ const err = long ? 'النص أطول من 500 حرف.' : link ? 'احذف الرابط. الروابط ممنوعة لأنها تعرّض الرقم للحظر.' : miss.length ? 'ينقص النص: ' + miss.join('، ') : undefined;
+ const flip = (id) => (v) => this.setState((s) => ({ ev: { ...s.ev, [id]: v }, flipped: v ? null : id }));
+ const NAMES = Object.fromEntries(EV.flatMap((g) => g.items.map((i) => [i[0], i[1]])));
+ return { notRestore: !on('restore'), notLinked: on('notLinked'), editing, bad: !!err, err, text, setText: (v) => this.setState({ text: v && v.target ? v.target.value : v }), count: `${text.length} من 500 حرف`, edName: NAMES[st.ed], taLabel: 'الصيغة ' + (st.f + 1),
+  forms: REM.map((_, i) => ({ label: 'الصيغة ' + (i + 1), cls: i === st.f ? 'on' : '', pick: () => this.setState({ f: i, text: REM[i], view: 'edit' }) })), slots: Object.keys(DATA).map((k) => ({ label: k + (NEED.includes(k) ? ' *' : ''), cls: text.includes('{' + k + '}') ? 'on' : '', add: () => this.setState((s) => ({ text: s.text + ' {' + k + '}' })) })),
+  sample: text.replace(/\{([^}]+)\}/g, (m, k) => DATA[k] ?? m), doRestore: () => this.setState({ view: 'edit', f: 0, text: REM[0] }),
+  groups2: EV.map((g) => ({ t: g.t, items: g.items.map(([id, name, when, d]) => ({ name, when, cls: 'evRow', sw: d !== null, fixed: d === null, on: st.ev[id], word: st.ev[id] ? 'مفعّل' : 'متوقف', flip: flip(id), edit: () => this.setState({ view: 'edit', ed: id, f: 0, text: REM[0] }) })) })),
+  flipT: st.flipped ? `أُوقف «${NAMES[st.flipped]}».` : '', flipD: 'ما كان ينتظر منه لا يُرسل ولا يصير مهمة (ف3). الاستقبال يستطيع المراسلة بيده من الموعد.',
+  line: [st.ev.booked && { at: 'اليوم 10:42', t: 'تأكيد الحجز' }, st.ev.rem24 && { at: 'السبت 26/12 10:15', t: 'تذكير قبل يوم، ويطلب التأكيد' }, st.ev.rem2 && { at: 'الأحد 27/12 08:15', t: 'تذكير قبل ساعتين' }, { at: 'إن تأخر الطبيب', t: st.ev.delay ? 'رسالة بالوقت المتوقع الجديد' : 'لا شيء، الرسالة متوقفة' }].filter(Boolean),
+  npT: 'هذه الصفحة لمن يدير الرسائل', npD: 'اطلب من مالك العيادة صلاحية «إعداد الرسائل».', errT: 'تعذّر تحميل الرسائل', offlineText: 'ترى آخر ما وصل. التعديل يحتاج اتصالًا.' }; })() || {};
+    return { ...c, ...common, ...extra };
+  }
+}
+</script>
+</body>
+</html>

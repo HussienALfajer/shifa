@@ -1,0 +1,208 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أسعار الصرف · A-06</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="6 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والفواتير والإيصالات تعمل؛ الأسعار والإعدادات والإلغاء تحتاج اتصالًا." action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person_name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem {{ navQueue }}" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem {{ navCal }}" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem {{ navChart }}"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A06Rates.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="archive" size="md"></x-import><span class="label">الحسابات</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><a href="A06Rates.dc.html">الحسابات</a><span>/</span><span>أسعار الصرف</span></div>
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">أسعار الصرف</h1><p class="data muted" style="margin: 0;">{{ s.sub }}</p></div>
+        <span class="grow"></span>
+        <sc-if value="{{ s.hasTools }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="العملة" items="{{ curs }}" default-value="{{ s.cur }}"></x-import>
+          <x-import component-from-global-scope="Shifa.Select" label="أين" items="{{ scopes }}" default-value="{{ s.scope }}"></x-import>
+        </sc-if>
+      </div>
+      <sc-for list="{{ s.callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for>
+      <sc-if value="{{ s.denied }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" size="page" title="إدخال الأسعار للمحاسبة والمالك" description="سعر اليوم ظاهر لك في «أسعار اليوم» على لوحة الدور."></x-import></section></sc-if>
+      <sc-if value="{{ s.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل الأسعار" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ s.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" size="page" title="تعذّر تحميل الأسعار" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retry }}"></x-import></section></sc-if>
+
+      <sc-if value="{{ s.shown }}" hint-placeholder-val="{{ true }}">
+      <div class="chartCols">
+        <div class="colStack">
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">السجل</h2><p class="data muted" style="margin: 0;">{{ s.histSub }}</p></div><span class="tagN" title="تحسين 19">19</span></div>
+            <sc-if value="{{ s.hasHist }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.DataTable" aria-label="سجل الأسعار" columns="{{ histCols }}" rows="{{ s.hist }}" total-rows="{{ s.histCount }}"></x-import></sc-if>
+            <sc-if value="{{ s.noHist }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="clock" title="لا سعر بعد" description="أول سعر يُدخل هنا؛ حتى ذلك الحين يُقبض بعملة الفاتورة فقط."></x-import></sc-if>
+          </section>
+        </div>
+        <div class="colStack">
+          <section class="card" aria-label="{{ s.formTitle }}">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ s.formTitle }}</h2><p class="data muted" style="margin: 0;">{{ s.formSub }}</p></div></div>
+            <sc-if value="{{ s.canEdit }}" hint-placeholder-val="{{ true }}">
+              <x-import component-from-global-scope="Shifa.NumberInput" label="{{ s.receiveLabel }}" unit="{{ s.unit }}" default-value="{{ s.receive }}" min="{{ zero }}" step="{{ step }}" hint="{{ s.receiveHint }}" error="{{ s.receiveError }}"></x-import>
+              <x-import component-from-global-scope="Shifa.Checkbox" default-checked="{{ s.split }}" description="الباقي يُعطى بسعر «نعطي»، ولا يكون أعلى من «نقبض»." children="سعر بيع مختلف"></x-import>
+              <sc-if value="{{ s.split }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.NumberInput" label="نعطي" unit="{{ s.unit }}" default-value="{{ s.give }}" min="{{ zero }}" step="{{ step }}" error="{{ s.giveError }}"></x-import></sc-if>
+              <x-import component-from-global-scope="Shifa.RadioGroup" label="يبدأ" orientation="horizontal" items="{{ whenItems }}" default-value="{{ s.when }}"></x-import>
+              <sc-if value="{{ s.later }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.TimeInput" label="الساعة اليوم" default-value="12:30" hint="الدفعات المفتوحة قبلها تبقى بالسعر الحالي."></x-import></sc-if>
+              <x-import component-from-global-scope="Shifa.Input" label="ملاحظة (اختيارية)" default-value="{{ s.note }}" hint="مثل: سعر سوق الصرافة صباحًا." dir="auto"></x-import>
+              <div class="line"><span class="caption">{{ s.preview }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="primary" disabled="{{ s.saveDisabled }}" children="{{ s.saveLabel }}"></x-import></div>
+            </sc-if>
+            <sc-if value="{{ s.readOnly }}" hint-placeholder-val="{{ false }}"><div class="sumGrid"><span>المعمول به</span><b>{{ s.current }}</b><span>منذ</span><b>09:05 · غادة السيد</b></div></sc-if>
+          </section>
+          <section class="card">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">الحمايات</h2><p class="data muted" style="margin: 0;">من «إعدادات الفوترة».</p></div></div>
+            <div class="sumGrid"><span>يُعدّ السعر قديمًا بعد</span><b>8 ساعات</b><span>يُطلب تأكيد إذا تغيّر أكثر من</span><b>10 بالمئة</b><span>يُرفض إذا كان نحو 100 ضعف أو جزءًا من 100</span><b>دائمًا</b><span>سعر آخر للدفعة، حتى</span><b>3 بالمئة</b></div>
+          </section>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ s.dlg }}" hint-placeholder-val="{{ false }}">
+      <div class="overlay">
+        <section class="modal" role="alertdialog" aria-modal="true" aria-label="تغيّر كبير في السعر">
+          <h2 class="title-sm">تغيّر السعر 12.5 بالمئة</h2>
+          <p class="data" style="margin: 0;">السعر السابق 145.25 ل.س لكل دولار، والجديد 163.40. هذا أكثر من 10 بالمئة. تأكّد منه قبل الحفظ؛ يُحفظ مع ملاحظتك ومن أدخله.</p>
+          <x-import component-from-global-scope="Shifa.Input" label="سبب التغيّر الكبير" default-value="ارتفاع في السوق صباحًا" required="{{ yes }}" dir="auto"></x-import>
+          <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="تعديل السعر"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="حفظ 163.40"></x-import></div>
+        </section>
+      </div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>أسعار الصرف · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر الحالة. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات في المواصفة (في ملف الشريحة). العملة الأساسية الدولار؛ كل سعر بوحدات العملة لكل دولار.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A06Rates.dc.html">أسعار اليوم</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "السجل والإدخال"}, {"value": "split", "label": "سعر بيع مختلف"}, {"value": "later", "label": "يبدأ لاحقًا اليوم"}, {"value": "jump", "label": "تغيّر أكثر من 10 بالمئة"}, {"value": "x100", "label": "بالليرة القديمة"}, {"value": "giveAbove", "label": "نعطي أعلى من نقبض"}, {"value": "turkish", "label": "الليرة التركية"}, {"value": "override", "label": "سعر خاص بفرع اعزاز"}, {"value": "first", "label": "أول سعر"}, {"value": "offline", "label": "دون اتصال"}, {"value": "support", "label": "جلسة دعم"}, {"value": "denied", "label": "بلا صلاحية"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [
+  { title: 'الإدخال', items: [['list', 'السجل والإدخال'], ['split', 'سعر بيع مختلف'], ['later', 'يبدأ لاحقًا اليوم'], ['jump', 'تغيّر أكثر من 10 بالمئة: تأكيد'], ['x100', 'بالليرة القديمة: رفض'], ['giveAbove', '«نعطي» أعلى من «نقبض»'], ['turkish', 'الليرة التركية'], ['override', 'سعر خاص بفرع اعزاز'], ['first', 'أول سعر']] },
+  { title: 'الاتصال والأشخاص', items: [['offline', 'دون اتصال'], ['support', 'جلسة دعم: قراءة'], ['denied', 'الاستقبال: بلا صلاحية'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const H = (at, receive, give, change, by, where, note = '') => ({ at, receive, give, change, by, where, note });
+const SYP_HIST = [
+  H('02/12/2026 09:05', '145.25', '144.50', 'ارتفع 0.52 بالمئة', 'غادة السيد', 'العيادة', 'سوق الصرافة صباحًا'),
+  H('01/12/2026 17:40', '144.50', '144.00', 'ارتفع 0.35 بالمئة', 'غادة السيد', 'العيادة'),
+  H('01/12/2026 09:10', '144.00', '143.50', 'انخفض 0.17 بالمئة', 'غادة السيد', 'العيادة'),
+  H('30/11/2026 09:00', '144.25', '143.75', 'لا تغيّر', 'المالك', 'العيادة')
+];
+const TRY_HIST = [
+  H('02/12/2026 08:50', '41.50', '41.30', 'انخفض 0.72 بالمئة عن سعر العيادة', 'هبة يوسف', 'فرع اعزاز', 'صرافة اعزاز'),
+  H('02/12/2026 09:05', '41.80', '41.80', 'ارتفع 0.24 بالمئة', 'غادة السيد', 'العيادة'),
+  H('01/12/2026 17:40', '41.70', '41.70', 'لا تغيّر', 'غادة السيد', 'العيادة')
+];
+function view(id) {
+  const is = (...n) => n.includes(id);
+  const s = { sub: 'مجمع النجار الطبي · الأربعاء 2 كانون الأول 2026 · الآن 10:40', cur: 'SYP', scope: 'clinic', hasTools: true, callouts: [], denied: false, loading: false, error: false, shown: true, dlg: false,
+    hist: SYP_HIST, histCount: 46, histSub: 'الليرة السورية الجديدة · الأحدث أولًا · لا يُحذف سعر ولا يُعدَّل', formTitle: 'سعر جديد', formSub: 'الليرة السورية الجديدة لكل دولار · للعيادة كلها',
+    canEdit: true, readOnly: false, receiveLabel: 'نقبض', unit: 'ل.س لكل دولار', receive: null, receiveHint: 'المعمول به الآن 145.25، من 09:05.', receiveError: '', split: false, give: null, giveError: '', when: 'now', later: false, note: '',
+    preview: 'يحلّ محل 145.25 فور الحفظ.', saveLabel: 'حفظ السعر', saveDisabled: true, current: '145.25 ل.س · نعطي 144.50' };
+  if (is('split')) Object.assign(s, { receive: 146, split: true, give: 145.2, preview: 'يبدأ الآن · فرق القبض والإعطاء 0.55 بالمئة.', saveDisabled: false });
+  if (is('later')) Object.assign(s, { receive: 146, split: true, give: 145.2, when: 'later', later: true, preview: 'يبقى 145.25 معمولًا به حتى 12:30.', saveLabel: 'حفظ لـ 12:30', saveDisabled: false });
+  if (is('jump')) Object.assign(s, { receive: 163.4, receiveHint: 'أعلى من المعمول به بـ 12.5 بالمئة.', preview: '', saveDisabled: false, dlg: true });
+  if (is('x100')) Object.assign(s, { receive: 14525, receiveError: 'هل أدخلت السعر بالليرة القديمة؟ 14,525 تعادل نحو 100 ضعف السعر الحالي (145.25). الليرة الجديدة: اقسم على 100.', preview: '', saveDisabled: true });
+  if (is('giveAbove')) Object.assign(s, { receive: 146, split: true, give: 146.5, giveError: '«نعطي» لا يكون أعلى من «نقبض» (146.00)، وإلا خسرت العيادة في كل باقٍ.', saveDisabled: true, preview: '' });
+  if (is('turkish', 'override')) Object.assign(s, { cur: 'TRY', hist: TRY_HIST, histCount: 31, histSub: 'الليرة التركية · العيادة وفرع اعزاز · الأحدث أولًا', formSub: 'الليرة التركية لكل دولار · للعيادة كلها', unit: 'ل.ت لكل دولار', receiveHint: 'المعمول به الآن 41.80، من 09:05.', current: '41.80 ل.ت' });
+  if (is('override')) Object.assign(s, { scope: 'azaz', formTitle: 'سعر خاص بفرع اعزاز', formSub: 'يُعمل به في فرع اعزاز بدل سعر العيادة (41.80)', receive: 41.5, split: true, give: 41.3, preview: 'أقل من سعر العيادة بـ 0.72 بالمئة.', saveDisabled: false, callouts: [{ tone: 'info', title: 'لفرع اعزاز سعر خاص منذ 08:50:', text: 'يبقى ساريًا حتى يُدخل سعر غيره أو «العودة إلى سعر العيادة». الفروع الأخرى تأخذ سعر العيادة.' }] });
+  if (is('first')) Object.assign(s, { hist: [], histCount: 0, callouts: [{ tone: 'warning', title: 'لا سعر لليرة السورية بعد:', text: 'حتى يُدخل أول سعر يُقبض بعملة الفاتورة فقط. الحمايات تبدأ من السعر الثاني.' }], receiveHint: 'أول سعر: لا مقارنة بسعر سابق.' });
+  if (is('offline')) Object.assign(s, { canEdit: false, readOnly: true, callouts: [{ tone: 'warning', title: 'إدخال الأسعار يحتاج اتصالًا:', text: 'حتى لا يعمل جهازان بسعرين مختلفين. السجل من آخر مزامنة 10:28.' }] });
+  if (is('support')) Object.assign(s, { canEdit: false, readOnly: true, callouts: [{ tone: 'info', title: 'جلسة دعم: قراءة فقط', text: 'لا يُدخل الدعم الفني سعرًا للعيادة.' }] });
+  if (is('denied')) Object.assign(s, { shown: false, denied: true, hasTools: false });
+  if (is('loading')) Object.assign(s, { shown: false, loading: true });
+  if (is('error')) Object.assign(s, { shown: false, error: true });
+  s.hasHist = s.hist.length > 0; s.noHist = !s.hasHist;
+  return s;
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(patch) { this.setState({ flash: true }); setTimeout(() => this.setState({ ...patch, flash: false }), 0); }
+  renderVals() {
+    const id = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const who = id === 'denied' ? ['سمر قدور', 'سمر قدور · الاستقبال'] : id === 'support' ? ['دعم شفاء', 'الدعم الفني · جلسة دعم'] : ['غادة السيد', 'غادة السيد · المحاسبة'];
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([k, label]) => ({ label, cls: k === id ? 'on' : '', pick: () => this.go({ view: k }) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, zero: 0, six: 6, step: 0.05, mounted: !this.state.flash, groups, s: view(id),
+      person: who[1], person_name: who[0],
+      v: { offline: id === 'offline' }, navQueue: '', navCal: '', navChart: '',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      curs: [{ value: 'SYP', label: 'ليرة سورية' }, { value: 'TRY', label: 'ليرة تركية' }],
+      scopes: [{ value: 'clinic', label: 'العيادة كلها' }, { value: 'shahba', label: 'فرع الشهباء' }, { value: 'azaz', label: 'فرع اعزاز' }],
+      whenItems: [{ value: 'now', label: 'الآن' }, { value: 'later', label: 'لاحقًا اليوم' }],
+      histCols: [{ id: 'at', header: 'من', kind: 'latin' }, { id: 'receive', header: 'نقبض', kind: 'latin' }, { id: 'give', header: 'نعطي', kind: 'latin' }, { id: 'change', header: 'التغيّر', wrap: true }, { id: 'where', header: 'أين' }, { id: 'by', header: 'من أدخله' }, { id: 'note', header: 'ملاحظة', wrap: true }],
+      retry: [{ label: 'إعادة المحاولة', variant: 'primary' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

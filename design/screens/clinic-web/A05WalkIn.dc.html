@@ -1,0 +1,247 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجع بدون موعد · A-05</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="دون اتصال منذ 12 د:" text="7 تغييرات محفوظة على هذا الجهاز بانتظار المزامنة. الدور والتذاكر تعمل؛ الحجز والإعدادات تحتاج اتصالًا." action="طباعة قائمة اليوم"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="سمر قدور" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem current" aria-current="page" href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}">
+        <div class="behind" aria-hidden="true">
+          <div class="pageHead"><div class="titles"><h1 class="title-md">الدور اليوم</h1><p class="data muted" style="margin: 0;">الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 10:40</p></div></div>
+          <div class="qGrid"><dc-import name="A05QueueCard" hint-size="100%,640px"></dc-import></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="{{ shellCls }}">
+        <section class="drawer formDrawer" role="dialog" aria-modal="true" aria-label="مراجع بدون موعد">
+          <div class="fdHead">
+            <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><a href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.IconButton" icon="arrow-back" label="رجوع إلى الدور اليوم" variant="ghost"></x-import></a></sc-if>
+            <div class="titles">
+              <h2 class="title-sm">مراجع بدون موعد</h2>
+              <p class="caption" style="margin: 0;">{{ v.sub }}</p>
+            </div>
+            <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><a href="A05Board.dc.html"><x-import component-from-global-scope="Shifa.IconButton" icon="x" label="إغلاق" variant="ghost"></x-import></a></sc-if>
+          </div>
+
+          <sc-if value="{{ v.saved }}" hint-placeholder-val="{{ false }}">
+            <div class="fdBody">
+              <x-import component-from-global-scope="Shifa.Callout" tone="{{ v.savedTone }}" icon="{{ v.savedIcon }}" title="{{ v.savedTitle }}" text="{{ v.savedText }}"></x-import>
+              <div class="savedTicket">
+                <div class="stack">
+                  <div class="placeBig"><span class="data">رقم الدور</span><span class="bn">{{ v.savedN }}</span><span class="data">د. سامر حداد · العيادة 3 · قبله 4 · ~11:45</span></div>
+                  <x-import component-from-global-scope="Shifa.DescriptionList" aria-label="المراجع" sections="{{ savedSections }}"></x-import>
+                </div>
+                <dc-import name="A05Ticket" width="80" variant="{{ v.ticketVariant }}" ticket="{{ savedTicket }}" hint-size="272px,600px"></dc-import>
+              </div>
+            </div>
+            <div class="fdFoot">
+              <x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="plus" children="مراجع آخر"></x-import>
+              <span class="grow"></span>
+              <x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="printer" children="إعادة طباعة"></x-import>
+              <a href="A05Board.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="primary" children="تم"></x-import></a>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ v.form }}" hint-placeholder-val="{{ true }}">
+            <div class="fdBody">
+              <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="يُضاف على هذا الجهاز برقم مؤقت" text="الرقم ورقم الملف الجديد مؤقتان حتى يعود الاتصال، ثم يثبّتهما الخادم. إن تغيّر الرقم تظهر التذكرة في «بعد المزامنة» لإعادة طباعتها."></x-import></sc-if>
+              <sc-if value="{{ v.shiftGone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" title="انتهت فترة د. لينا العلي قبل الحفظ" text="لا يُضاف مراجع لطبيب ليس في فترة الآن. اختر طبيبًا آخر من القائمة، أو أضف فترة إضافية من «الإجازات والاستثناءات»."></x-import></sc-if>
+
+              <section class="fsec" aria-label="المريض">
+                <div class="fsecHead"><h3>المريض</h3><span class="grow"></span><sc-if value="{{ v.patientChosen }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="تغيير"></x-import></sc-if></div>
+                <sc-if value="{{ v.patientChosen }}" hint-placeholder-val="{{ true }}">
+                  <div class="bkPatient">
+                    <x-import component-from-global-scope="Shifa.Avatar" name="عيسى رياض الحمصي" size="md"></x-import>
+                    <span class="who"><strong>عيسى رياض الحمصي</strong><span>ملف 10955 · ذكر · 41 سنة · <span class="latin">0930 000 512</span></span></span>
+                    <x-import component-from-global-scope="Shifa.Badge" tone="neutral" children="لم يحضر مرتين"></x-import>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ v.search }}" hint-placeholder-val="{{ false }}">
+                  <x-import component-from-global-scope="Shifa.Input" type="search" label="ابحث عن المريض" hint="بالاسم أو آخر أرقام الهاتف أو رقم الملف." start-icon="magnifying-glass" default-value="8512" dir="auto"></x-import>
+                  <x-import component-from-global-scope="Shifa.RecordList" aria-label="نتائج البحث" layout="stack" size="sm" items="{{ resultItems }}"></x-import>
+                  <div class="line"><span class="caption">لم تجده؟</span><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="plus" children="تسجيل سريع"></x-import></div>
+                </sc-if>
+                <sc-if value="{{ v.quick }}" hint-placeholder-val="{{ false }}">
+                  <div class="qr">
+                    <x-import component-from-global-scope="Shifa.Input" label="الاسم الأول" default-value="عيسى" required="{{ yes }}"></x-import>
+                    <x-import component-from-global-scope="Shifa.Input" label="الكنية" default-value="الحمصي" required="{{ yes }}"></x-import>
+                    <x-import component-from-global-scope="Shifa.Input" label="هاتف التواصل" type="tel" dir="ltr" default-value="0930 000 512" required="{{ yes }}"></x-import>
+                    <x-import component-from-global-scope="Shifa.NumberInput" label="العمر بالسنوات" default-value="{{ fortyOne }}" min="{{ zero }}" max="{{ oneTwenty }}" unit="سنة"></x-import>
+                    <x-import component-from-global-scope="Shifa.RadioGroup" label="الجنس" orientation="horizontal" items="{{ sexItems }}" default-value="m" required="{{ yes }}"></x-import>
+                    <x-import component-from-global-scope="Shifa.Input" label="اسم الأب" hint="اختياري" default-value="رياض"></x-import>
+                    <sc-if value="{{ v.dup }}" hint-placeholder-val="{{ false }}"><div class="full2"><x-import component-from-global-scope="Shifa.Callout" tone="warning" title="ملف مشابه: عيسى رياض الحمصي · 0930 000 512" text="ملف 10955، آخر زيارة 14/11. إن كان هو، فاختره بدل تسجيل ملف جديد." action="اختيار هذا الملف"></x-import></div></sc-if>
+                    <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><div class="full2"><p class="hint5" style="margin: 0;">يُسجَّل الملف برقم مؤقت «م-0012». فحص الملفات المشابهة يجري عند المزامنة، وما يشتبه به يذهب إلى المالك للدمج.</p></div></sc-if>
+                  </div>
+                </sc-if>
+              </section>
+
+              <section class="fsec" aria-label="الطبيب">
+                <div class="fsecHead"><h3>الطبيب</h3><span class="grow"></span><span class="caption">من في فترة عمل الآن</span></div>
+                <sc-if value="{{ v.noShift }}" hint-placeholder-val="{{ false }}">
+                  <x-import component-from-global-scope="Shifa.EmptyState" icon="clock" title="لا طبيب في فترة عمل الآن" description="الفترة التالية 17:00 مع د. سامر حداد. لإضافة مراجع الآن أضف فترة إضافية من «الإجازات والاستثناءات»." actions="{{ noShiftActions }}"></x-import>
+                </sc-if>
+                <sc-if value="{{ v.doctorsShown }}" hint-placeholder-val="{{ true }}">
+                  <div class="docNow" role="radiogroup" aria-label="الطبيب">
+                    <sc-for list="{{ doctors }}" as="d" hint-placeholder-count="4">
+                      <button type="button" role="radio" aria-checked="{{ d.on }}" aria-disabled="{{ d.off }}" class="docNowOpt {{ d.cls }}">
+                        <span class="radio" aria-hidden="true"></span>
+                        <span class="dn"><strong>{{ d.name }}</strong><span>{{ d.sub }}</span></span>
+                        <span class="place"><b>{{ d.place }}</b><span>{{ d.placeSub }}</span></span>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ v.placeLine }}" hint-placeholder-val="{{ true }}"><p class="hint5" style="margin: 0;"><span class="tagN" title="تحسين 13">13</span> يدخل بعد ريم أحمد العلي ويوسف مصطفى النجار ثم محجوزَين (القاعدة: مراجع بعد كل 2 محجوزين). الرقم من عدّاد الفترة نفسه.</p></sc-if>
+                </sc-if>
+                <div class="pair">
+                  <x-import component-from-global-scope="Shifa.Select" label="نوع الزيارة" items="{{ typeItems }}" default-value="new"></x-import>
+                  <sc-if value="{{ v.over }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" text="الدور ممتلئ (30 من 30). يُضاف فوق السعة برقم 31، معلَّمًا «فوق السعة»."></x-import></sc-if>
+                </div>
+              </section>
+            </div>
+            <div class="fdFoot">
+              <span class="caption">{{ v.footLine }}</span>
+              <span class="grow"></span>
+              <a href="A05Board.dc.html" style="text-decoration: none;"><x-import component-from-global-scope="Shifa.Button" variant="ghost" children="إلغاء"></x-import></a>
+              <x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إضافة دون طباعة" disabled="{{ v.saveOff }}"></x-import>
+              <x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="printer" children="{{ v.saveLabel }}" loading="{{ v.saving }}" disabled="{{ v.saveOff }}"></x-import>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>مراجع بدون موعد · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">لوحة عريضة فوق «الدور اليوم»، وصفحة على الهاتف. هدف البحث: مراجع جديد برقمه وتذكرته في أقل من 30 ثانية [RN-11 §3].</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A05Board.dc.html">الدور اليوم</a>
+    <a href="A05Sync.dc.html">بعد المزامنة</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "search", "label": "البحث"}, {"value": "chosen", "label": "مريض مختار"}, {"value": "quick", "label": "تسجيل سريع"}, {"value": "dup", "label": "ملف مشابه"}, {"value": "over", "label": "فوق السعة"}, {"value": "saving", "label": "جارٍ الحفظ"}, {"value": "saved", "label": "أُضيف"}, {"value": "noShift", "label": "لا طبيب في فترة"}, {"value": "shiftGone", "label": "انتهت الفترة قبل الحفظ"}, {"value": "offline", "label": "دون اتصال"}, {"value": "savedOffline", "label": "أُضيف برقم مؤقت"}], "default": "chosen"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1300}}'>
+const GROUPS = [
+  { title: 'الخطوات', items: [['search', 'البحث: آخر أرقام الهاتف'], ['chosen', 'مريض مختار والطبيب'], ['quick', 'تسجيل سريع'], ['dup', 'تسجيل سريع: ملف مشابه'], ['over', 'دور بالأرقام: فوق السعة'], ['saving', 'جارٍ الحفظ'], ['saved', 'أُضيف: الرقم والتذكرة']] },
+  { title: 'حالات', items: [['noShift', 'لا طبيب في فترة عمل الآن'], ['shiftGone', 'انتهت الفترة قبل الحفظ (409)'], ['offline', 'دون اتصال: رقم مؤقت'], ['savedOffline', 'أُضيف دون اتصال: تذكرة «مؤقت»']] }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'chosen', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'chosen' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const offline = is('offline', 'savedOffline');
+    const pick = is('over') ? 'samer' : is('shiftGone') ? 'lina' : 'samer';
+    const docs = is('over') ? [
+      { id: 'samer', name: 'د. سامر حداد', sub: '17:00–21:00 · بأرقام الدور · العيادة 3', place: 'الرقم 31', placeSub: 'فوق السعة · ~19:08' }
+    ] : [
+      { id: 'lina', name: 'د. لينا العلي', sub: is('shiftGone') ? 'انتهت فترتها 13:00' : '09:00–13:00 · العيادة 1', place: is('shiftGone') ? '—' : 'قبله 3', placeSub: is('shiftGone') ? 'لا فترة الآن' : '~11:20', off: is('shiftGone') },
+      { id: 'basel', name: 'د. باسل الخطيب', sub: '10:00–14:00 · العيادة 2 · متأخر 15 د', place: 'قبله 3', placeSub: '~11:40' },
+      { id: 'samer', name: 'د. سامر حداد', sub: '09:00–13:00 · العيادة 3', place: 'قبله 4', placeSub: '~11:45' },
+      { id: 'dima', name: 'د. ديما الأحمد', sub: 'تبدأ فترتها 11:00', place: '—', placeSub: 'لا فترة الآن', off: true }
+    ];
+    const doctors = docs.map((d) => { const on = !d.off && d.id === pick && !is('shiftGone'); return { ...d, on, off: !!d.off, cls: on ? 'on' : '' }; });
+    const saved = is('saved', 'savedOffline');
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isPhone: device === 'phone', notPhone: device !== 'phone', dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      mounted: !this.state.flash, groups, yes: true, zero: 0, fortyOne: 41, oneTwenty: 120,
+      shellCls: device === 'phone' ? 'phoneForm' : 'overlay drawerOverlay',
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع الجميلية', description: 'حلب' }] }],
+      sexItems: [{ value: 'f', label: 'أنثى' }, { value: 'm', label: 'ذكر' }],
+      typeItems: [{ value: 'new', label: 'استشارة جديدة' }, { value: 'follow', label: 'مراجعة' }, { value: 'proc', label: 'إجراء صغير' }],
+      noShiftActions: [{ label: 'الإجازات والاستثناءات', variant: 'secondary' }],
+      resultItems: [
+        { id: 'r1', title: 'عيسى رياض الحمصي', avatarName: 'عيسى رياض الحمصي', details: [{ text: '0930 000 512', kind: 'latin' }, { text: 'ملف 10955' }, { text: 'آخر زيارة 14/11' }], action: { label: 'اختيار', variant: 'secondary' } },
+        { id: 'r2', title: 'غادة محمود الحمصي', avatarName: 'غادة محمود الحمصي', details: [{ text: '0930 000 512', kind: 'latin' }, { text: 'ملف 10120' }], action: { label: 'اختيار', variant: 'secondary' } }
+      ],
+      doctors,
+      savedSections: [{ id: 's', rows: [{ id: 'p', label: 'المريض', value: 'عيسى رياض الحمصي' }, { id: 'f', label: 'رقم الملف', value: offline ? 'م-0012 (مؤقت)' : '10955' }, { id: 't', label: 'النوع', value: 'استشارة جديدة' }, { id: 'src', label: 'المصدر', value: 'بدون موعد' }] }],
+      savedTicket: { n: offline ? 17 : 17, ahead: 4, eta: '11:45', printed: '02/12/2026 · 10:41' },
+      v: {
+        offline, saved, form: !saved, savedN: 17,
+        savedTone: offline ? 'warning' : 'success', savedIcon: offline ? 'wifi-slash' : 'check-circle',
+        savedTitle: offline ? 'أُضيف على هذا الجهاز برقم مؤقت 17' : 'أُضيف عيسى رياض الحمصي إلى دور د. سامر حداد',
+        savedText: offline ? 'طُبعت التذكرة «مؤقت». عند عودة الاتصال يثبّت الخادم الرقم أو يغيّره، وتظهر أي تذكرة تغيّرت في «بعد المزامنة».' : 'طُبعت التذكرة. يظهر في البطاقة الآن «بدون موعد».',
+        ticketVariant: offline ? 'temp' : 'online',
+        sub: offline ? 'دون اتصال: يُضاف على هذا الجهاز ويُرسل عند عودة الاتصال.' : 'يدخل دور الطبيب حسب قاعدة العيادة، ويأخذ رقمًا وتذكرة.',
+        patientChosen: is('chosen', 'over', 'saving', 'shiftGone', 'offline'), search: is('search', 'noShift'), quick: is('quick', 'dup'), dup: is('dup'),
+        noShift: is('noShift'), doctorsShown: !is('noShift'), placeLine: is('chosen', 'saving', 'offline'),
+        over: is('over'), shiftGone: is('shiftGone'), saving: is('saving'),
+        saveOff: is('search', 'noShift', 'shiftGone'),
+        saveLabel: offline ? 'إضافة وطباعة تذكرة مؤقتة' : 'إضافة وطباعة التذكرة',
+        footLine: is('search') ? 'اختر المريض أولًا' : is('shiftGone') ? 'اختر طبيبًا في فترة الآن' : ''
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

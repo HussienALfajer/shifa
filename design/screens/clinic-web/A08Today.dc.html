@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أوراق اليوم · A-08</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+<sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ عيادة مجمع النجار الطبي حتى 12:10. لا يُكتب شيء ولا يُطبع، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="القائمة كما وصلت آخر مرة 10:49. طباعة الأوراق الصادرة تحتاج اتصالًا، والورقة الفارغة تعمل."></x-import></sc-if><header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import>
+  </header>
+<div class="body"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span><span class="navItem current" aria-current=page><x-import component-from-global-scope="Shifa.Icon" name="printer" size="md"></x-import><span class="label">أوراق اليوم</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav><main class="main"><div class="vPage"><div class="cardHead"><div class="titles"><h1 class="title-sm">أوراق اليوم</h1><span class="caption">الوصفات والتقارير الصادرة اليوم في فرع الشهباء. لا يظهر هنا ما كُتب فيها. <span class="tagN gap" title="فجوة 17">ف17</span></span></div><sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="printer" on-click="{{ openBlank }}" disabled="{{ v.noBlank }}" children="ورقة وصفة فارغة"></x-import></sc-if></div><sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ التحميل" lines="{{ eight }}"></x-import></section></sc-if><sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر فتح أوراق اليوم" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if><sc-if value="{{ v.noPerm }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="eye-slash" title="طباعة الأوراق الطبية ليست مفعّلة لك" description="يفعّلها المالك من صفحتك في «الفريق»: «طباعة الوصفات والتقارير»."></x-import></section></sc-if><sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ v.callouts }}" as="c" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Callout" tone="{{ c.tone }}" icon="{{ c.icon }}" title="{{ c.title }}" text="{{ c.text }}"></x-import></sc-for><section class="card"><div class="tlTools"><div class="grow"><x-import component-from-global-scope="Shifa.Input" label="ابحث باسم المريض أو رقم ملفه" value="{{ q }}" on-value-change="{{ setQ }}"></x-import></div><x-import component-from-global-scope="Shifa.Select" label="الطبيب" items="{{ docItems }}" value="{{ who }}" on-value-change="{{ setWho }}"></x-import></div><div class="rxQuick"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button type="button" class="pchip {{ f.cls }}" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for></div><sc-if value="{{ v.empty }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="printer" title="{{ v.emptyT }}" description="{{ v.emptyD }}"></x-import></sc-if><sc-if value="{{ v.has }}" hint-placeholder-val="{{ true }}"><div class="phRows"><sc-for list="{{ groups2 }}" as="g" hint-placeholder-count="3"><div class="tdGroup"><div class="tdHead"><b>{{ g.name }}</b><span class="caption">ملف {{ g.file }}</span><span class="grow"></span><sc-if value="{{ g.many }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="printer" on-click="{{ g.all }}" disabled="{{ v.lock }}" children="{{ g.allLabel }}"></x-import><span class="tagN" title="تحسين 18">18</span></sc-if><sc-if value="{{ g.allSent }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="sm" start-icon="check" on-click="{{ g.allYes }}" children="خرجت كلها"></x-import></sc-if></div><sc-for list="{{ g.papers }}" as="r" hint-placeholder-count="2"><div class="phRow"><span class="t"><p><b>{{ r.type }}</b></p><span><sc-for list="{{ r.badges }}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="Shifa.Badge" tone="{{ b.tone }}" children="{{ b.label }}"></x-import></sc-for><span>{{ r.meta }}</span></span></span><span class="tools"><sc-if value="{{ r.sent }}" hint-placeholder-val="{{ false }}"><b class="data">هل خرجت؟</b><x-import component-from-global-scope="Shifa.Button" variant="primary" size="sm" start-icon="check" on-click="{{ r.yes }}" children="نعم"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="printer" on-click="{{ r.go }}" disabled="{{ v.lock }}" children="اطبع ثانية"></x-import></sc-if><sc-if value="{{ r.can }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="{{ r.variant }}" size="sm" start-icon="printer" on-click="{{ r.go }}" disabled="{{ v.lock }}" children="{{ r.label }}"></x-import></sc-if><sc-if value="{{ r.back }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="check" on-click="{{ r.gotBack }}" children="استُردّت"></x-import><span class="tagN" title="تحسين 20">20</span></sc-if></span></div></sc-for></div></sc-for></div></sc-if></section></sc-if></div></main></div>
+<sc-if value="{{ v.blank }}" hint-placeholder-val="{{ false }}"><div class="overlay"><div class="modal wideDlg" role="dialog" aria-modal="true" aria-labelledby="blT"><div class="cardHead"><div class="titles"><h2 id="blT" class="title-sm">ورقة وصفة فارغة</h2><span class="caption">لانقطاع الكهرباء أو الشبكة. دون بيانات مريض ودون صورة توقيع، وبمقاس وصفات العيادة وترويستها.</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق" on-click="{{ close }}"></x-import></div><div class="fTwo"><x-import component-from-global-scope="Shifa.Select" label="باسم الطبيب" items="{{ blankDocs }}" value="{{ bd }}" on-value-change="{{ setBd }}"></x-import><x-import component-from-global-scope="Shifa.NumberInput" label="عدد الأوراق" value="{{ copies }}" min="{{ one }}" max="{{ n50 }}" on-value-change="{{ setCopies }}"></x-import></div><div class="rpPrev" style="position: static;"><div style="{{ prevBox }}"><div style="{{ prevScale }}"><dc-import name="A08Paper" size="a5" kind="blank" doctor="{{ bd }}" spec="{{ bSpec }}" lic="{{ bLic }}"></dc-import></div></div></div><span class="caption">اطبع منها قبل أن تحتاجها: بعد انقطاع الكهرباء لا تعمل الطابعة.</span><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" start-icon="printer" on-click="{{ printBlank }}" children="اطبع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="md" on-click="{{ close }}" children="رجوع"></x-import></div></div></div></sc-if>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>أوراق اليوم · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">لمن أعطاه المالك «طباعة الوصفات والتقارير». الطباعة والتصفية تعملان.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A08Documents.dc.html">المستندات في الملف</a><a href="A08Sheets.dc.html">الأوراق المطبوعة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة"}, {"value": "newOne", "label": "وصلت ورقة الآن"}, {"value": "printAsk", "label": "بعد الطباعة"}, {"value": "done", "label": "طُبعت كلها"}, {"value": "recover", "label": "أُلغيت بعد طباعتها"}, {"value": "pdfLater", "label": "النسخة المحفوظة تتأخر"}, {"value": "busy", "label": "يوم مزدحم وأسماء طويلة"}, {"value": "empty", "label": "لا أوراق بعد"}, {"value": "blank", "label": "ورقة وصفة فارغة"}, {"value": "offline", "label": "غير متصل"}, {"value": "noPerm", "label": "دون صلاحية الطباعة"}, {"value": "support", "label": "دخول الدعم"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "حاسوب"}, {"value": "tablet", "label": "لوحي"}, {"value": "phone", "label": "هاتف"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1400}}'>
+const GROUPS = [{"title": "أوراق اليوم", "items": [["list", "القائمة"], ["newOne", "وصلت ورقة الآن"], ["printAsk", "بعد الطباعة"], ["done", "طُبعت كلها"], ["recover", "أُلغيت بعد طباعتها"], ["pdfLater", "النسخة المحفوظة تتأخر"], ["busy", "يوم مزدحم وأسماء طويلة"], ["empty", "لا أوراق بعد"]]}, {"title": "ورقة فارغة", "items": [["blank", "ورقة وصفة فارغة"]]}, {"title": "حالات أخرى", "items": [["offline", "غير متصل"], ["noPerm", "دون صلاحية الطباعة"], ["support", "دخول الدعم"], ["loading", "تحميل"], ["error", "خطأ"]]}];
+const DEF = 'list';
+const S1 = 'د. سامر حداد', S2 = 'د. باسل الخطيب';
+const SEED = [
+  { id: 1, name: 'ريم أحمد العلي', file: '10233', type: 'وصفة', no: '⁦2026-000431⁩', by: S1, at: '10:52' }, { id: 2, name: 'ريم أحمد العلي', file: '10233', type: 'إجازة مرضية', no: '⁦2026-000123⁩', by: S1, at: '10:55' },
+  { id: 3, name: 'خالد يوسف السيد', file: '10418', type: 'وصفة', no: '⁦2026-000430⁩', by: S2, at: '10:31' }, { id: 4, name: 'منى سليم المصري', file: '10077', type: 'رسالة إحالة', no: '⁦2026-000016⁩', by: S2, at: '10:12', printed: '10:14' }, { id: 5, name: 'زياد فادي الحسن', file: '10502', type: 'وصفة', no: '⁦2026-000429⁩', by: S1, at: '09:48', off: '09:50' }];
+function init(view) { let items = SEED;
+  if (view === 'done') items = SEED.map((x) => (x.off ? x : { ...x, printed: x.printed ?? '10:58' }));
+  if (view === 'recover') items = SEED.map((x) => (x.id === 3 ? { ...x, printed: '10:33', off: '10:47' } : x));
+  if (view === 'newOne') items = [{ id: 9, name: 'رهف فادي الأحمد', file: '10611', type: 'وصفة', no: '⁦2026-000432⁩', by: S1, at: '11:02', fresh: true }, ...SEED];
+  if (view === 'printAsk') items = SEED.map((x) => (x.id === 1 ? { ...x, sent: '11:04' } : x));
+  if (view === 'busy') items = [...SEED, ...Array.from({ length: 12 }, (_, i) => ({ id: 20 + i, name: ['عبد الرحمن عبد القادر حاجي أوغلو', 'فاطمة عبد الكريم طرابيشي', 'مصطفى إبراهيم الإدلبي', 'آمنة عبد الله قره أوغلو'][i % 4] + (i > 3 ? ' ' + ['الأول', 'الثاني'][i > 7 ? 1 : 0] : ''), file: String(10700 + i), type: ['وصفة', 'تقرير طبي', 'وصفة'][i % 3], no: '2026-000' + (400 + i), by: i % 2 ? S1 : S2, at: '09:' + (10 + i), printed: i % 3 ? '09:' + (14 + i) : undefined }))];
+  if (view === 'empty') items = [];
+  return { items, q: '', who: 'all', show: 'all', blankSent: 0, blank: view === 'blank', bd: S1, copies: 5 }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? DEF; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? DEF); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  go(view) { this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A08, st = this.state, c = A.common(this, GROUPS, st.view === 'support' ? 'دعم شفاء' : 'سمر قدور'), view = c.view, is = (...n) => n.includes(view), lock = is('offline', 'support');
+    const wait = (x) => !x.printed && !x.off && !x.sent, upd = (ids, fn) => () => this.setState((s) => ({ items: s.items.map((x) => (ids.includes(x.id) ? { ...x, ...fn(x) } : x)) })), print = (ids) => upd(ids, () => ({ sent: '11:04' })), yes = (ids) => upd(ids, (x) => ({ sent: null, printed: x.off ? x.printed : x.printed ?? '11:04', mine: true }));
+    const F = { all: () => true, wait, printed: (x) => !!x.printed && !x.off, off: (x) => !!x.off }, seen = st.items.filter((x) => F[st.show](x) && (st.who === 'all' || x.by === st.who) && (x.name + x.file).includes(st.q.trim()));
+    const by = [...new Set(seen.map((x) => x.file))].map((file) => { const xs = seen.filter((x) => x.file === file), w = xs.filter(wait), sn = xs.filter((x) => x.sent);
+      return { file, name: xs[0].name, many: w.length > 1, allLabel: w.length === 2 ? 'اطبع الورقتين' : `اطبع ${w.length} أوراق`, all: print(w.map((x) => x.id)), allSent: sn.length > 1, allYes: yes(sn.map((x) => x.id)),
+        papers: xs.map((x) => { return { type: x.type + ' \u2066' + x.no + '\u2069', meta: `${x.by} · صدرت ${x.at}`, can: !is('support') && !x.sent, sent: !!x.sent, yes: yes([x.id]), back: !!(x.off && x.printed && !x.got && !x.sent), gotBack: upd([x.id], () => ({ got: true })), go: print([x.id]), variant: wait(x) ? 'primary' : 'ghost', label: x.off ? 'اطبع وعليها «ملغاة»' : x.mine ? 'اطبع ثانية' : x.printed ? 'اطبع نسخة' : 'اطبع',
+          badges: [x.sent ? { label: `أُرسلت إلى الطابعة ${x.sent}`, tone: 'info' } : null, x.off ? { label: `ملغاة ${x.off}`, tone: 'danger' } : x.printed ? { label: `طُبعت ${x.printed}`, tone: 'success' } : x.sent ? null : { label: 'لم تُطبع', tone: 'warning' }, x.off && x.printed ? (x.got ? { label: 'استُردّت الورقة', tone: 'neutral' } : { label: 'استردّ الورقة من المريض', tone: 'danger' }) : null, x.fresh ? { label: 'وصلت الآن', tone: 'info' } : null].filter(Boolean) }; }) }; });
+    const cnt = (k) => st.items.filter(F[k]).length, backs = st.items.filter((x) => x.off && x.printed && !x.got), back = backs[0], DOCS = { [S1]: ['اختصاصي طب الأسرة', '00000'], [S2]: ['اختصاصي أنف وأذن وحنجرة', '11111'] }, scale = c.isPhone ? 0.55 : 0.6;
+    return { ...c, n50: 50, groups2: by, q: st.q, setQ: (v) => this.setState({ q: v }), who: st.who, setWho: (v) => this.setState({ who: v }), docItems: [{ value: 'all', label: 'كل الأطباء' }, { value: S1, label: S1 }, { value: S2, label: S2 }], blankDocs: [{ value: S1, label: S1 }, { value: S2, label: S2 }], bd: st.bd, setBd: (v) => this.setState({ bd: v }), copies: st.copies, setCopies: (v) => this.setState({ copies: v }),
+      filters: [['all', 'الكل'], ['wait', 'لم تُطبع'], ['printed', 'طُبعت'], ['off', 'ملغاة']].map(([k, label]) => ({ label: `${label} ${cnt(k)}`, on: String(st.show === k), cls: st.show === k ? 'on' : '', pick: () => this.setState({ show: k }) })),
+      openBlank: () => this.setState({ blank: true }), close: () => this.setState({ blank: false }), printBlank: () => this.setState({ blank: false, blankSent: st.copies }), bSpec: DOCS[st.bd][0], bLic: DOCS[st.bd][1],
+      prevBox: `width: calc(148mm * ${scale}); height: calc(210mm * ${scale}); overflow: hidden;`, prevScale: `transform: scale(${scale}); transform-origin: top right; width: 148mm;`,
+      v: { body: !is('loading', 'error', 'noPerm'), noPerm: is('noPerm'), loading: is('loading'), error: is('error'), offline: is('offline'), support: is('support'), lock, noBlank: is('support'), blank: st.blank,
+        callouts: [back && { tone: 'danger', icon: 'warning', title: backs.length > 1 ? `أُلغيت ${backs.length} أوراق بعد طباعتها (ف16)` : `أُلغيت ${back.type} ${back.name} بعد طباعتها (ف16)`, text: backs.length > 1 ? 'استردّها من أصحابها، ثم اضغط «استُردّت» عند كل ورقة.' : `ألغاها ${back.by} ${back.off}. إن كان المريض هنا فاستردّ الورقة منه، ثم اضغط «استُردّت».` }, st.blankSent > 0 && { tone: 'success', icon: 'check-circle', title: `أُرسلت أوراق فارغة إلى الطابعة: ${st.blankSent}`, text: 'تحمل اسم الطبيب وترويسة العيادة فقط.' }, is('done') && { tone: 'success', icon: 'check-circle', title: 'طُبعت كل أوراق اليوم', text: 'تظهر الأوراق الجديدة هنا وحدها.' }, is('pdfLater') && { tone: 'info', icon: 'clock', title: 'النسخ المحفوظة تتأخر', text: 'الطباعة من المتصفح تعمل كالمعتاد.' }].filter(Boolean),
+        has: by.length > 0, empty: !by.length, emptyT: st.items.length ? 'لا أوراق بهذا الاختيار' : 'لا أوراق بعد', emptyD: st.items.length ? 'غيّر البحث أو التصفية.' : 'حين يُصدر طبيب وصفة أو تقريرًا تظهر هنا وحدها.' } };
+  }
+}
+</script>
+</body>
+</html>

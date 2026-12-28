@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رابط الإعداد · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 844px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="AdminSetupLink" width="390" height="844" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Admin","label":"رابط مدير المنصة"},{"value":"Reading","label":"قراءة الرابط"},{"value":"Invalid","label":"رابط غير صالح أو مستخدم"},{"value":"NoToken","label":"فُتح دون رمز"},{"value":"Offline","label":"لا اتصال بالخادم"},{"value":"ServerError","label":"خطأ في الخادم"},{"value":"Typing","label":"قاعدة الطول محققة أثناء الكتابة"},{"value":"Empty","label":"حفظ دون كلمة مرور"},{"value":"Mismatch","label":"التكرار لا يطابق"},{"value":"TooShort","label":"رفض الخادم: قصيرة"},{"value":"Common","label":"رفض الخادم: شائعة"},{"value":"AccountExists","label":"يوجد حساب بهذا الرقم"},{"value":"Saving","label":"جارٍ الحفظ"},{"value":"SaveInvalid","label":"انتهى الرابط أثناء الكتابة"},{"value":"SaveServerError","label":"تعذّر الحفظ: خطأ في الخادم"},{"value":"SaveOffline","label":"تعذّر الإرسال: لا اتصال"},{"value":"ContainsPhone","label":"رفض الخادم: تحتوي رقم الهاتف"},{"value":"Saved","label":"حُفظت كلمة المرور: ربط التحقق بخطوتين"}],"default":"Admin"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Admin', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

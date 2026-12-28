@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سجل النداءات · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+<sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" icon="eye" title="دخول الدعم · للقراءة فقط:" text="دعم شفاء يقرأ عيادة مجمع النجار الطبي حتى 12:10. لا يُغيَّر شيء، وكل فتح يُسجَّل."></x-import></sc-if><sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="{{ v.offText }}"></x-import></sc-if><header class="top">
+<sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if><sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if><sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+<sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+<span class="grow"></span><x-import component-from-global-scope="Shifa.Avatar" name="{{ person }}" size="sm"></x-import>
+</header>
+<div class="body"><sc-if value="{{ v.asDoctor }}" hint-placeholder-val="{{ false }}"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav></sc-if><sc-if value="{{ v.asDesk }}" hint-placeholder-val="{{ true }}"><nav class="nav" aria-label="التنقل"><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span><a class="navItem" href="A10Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span><span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span></nav></sc-if><main class="main">
+<div class="v10 {{ v.pageCls }}">
+<div class="crumbs"><a href="{{ v.backHref }}">{{ v.back }}</a><span>›</span><span>{{ v.title }}</span></div>
+<div class="pageHead"><div class="titles"><h1 class="title-md">{{ v.title }}</h1><p class="data muted" style="margin: 0;">{{ v.sub }}</p></div></div>
+<sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل السجل" lines="{{ eight }}"></x-import></section></sc-if>
+<sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل السجل" description="لم يصل الرد من الخادم. النداء نفسه يعمل كالمعتاد. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+<sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="نداءات هذا الجهاز فقط" text="انقطع الاتصال 10:39. نداءات الأجهزة الأخرى ونتائج شاشاتها تظهر بعد عودته."></x-import></sc-if>
+<sc-if value="{{ v.voiceOff }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="النداء الصوتي متوقف في هذا الفرع" text="السجل يعرض ما ظهر على الشاشات. يشغّل المالك الصوت من «الإعدادات»، «الصوت»."></x-import></sc-if>
+<div class="sum10"><sc-for list="{{ sums }}" as="s" hint-placeholder-count="3"><div><b>{{ s.n }}</b><span>{{ s.t }}</span></div></sc-for></div>
+<div class="line"><sc-if value="{{ v.asDesk }}" hint-placeholder-val="{{ true }}"><div style="width: var(--shifa-width-60); max-width: 100%;"><x-import component-from-global-scope="Shifa.Select" label="الطبيب" items="{{ docItems }}" value="{{ doc }}" on-value-change="{{ setDoc }}"></x-import></div></sc-if><sc-if value="{{ v.canIssues }}" hint-placeholder-val="{{ true }}"><div style="align-self: flex-end;" class="line"><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ only }}" on-checked-change="{{ setOnly }}" children="ما لم يُسمع فقط"></x-import><span class="tagN" title="تحسين 6">6</span></div></sc-if><span class="grow"></span><span class="caption" style="align-self: flex-end;">الأحدث أولًا · نداءات اليوم فقط <span class="tagN gap" title="فجوة 9">ف9</span></span></div>
+<sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" art="jasmine" title="{{ v.noneTitle }}" description="{{ v.noneText }}"></x-import></section></sc-if>
+<sc-if value="{{ v.rows }}" hint-placeholder-val="{{ true }}"><div class="clog" role="table" aria-label="النداءات"><div class="clogR hd" role="row"><span role="columnheader">الوقت</span><span role="columnheader">الرقم</span><span role="columnheader">إلى</span><sc-if value="{{ v.asDesk }}" hint-placeholder-val="{{ true }}"><span role="columnheader">الطبيب</span></sc-if><span role="columnheader">من نادى</span><span role="columnheader">النتيجة على كل شاشة</span></div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6"><div class="clogR {{ r.cls }}" role="row"><span class="tm" role="cell"><bdi>{{ r.at }}</bdi></span><span class="n" role="cell"><bdi>{{ r.n }}</bdi></span><span class="kind" role="cell"><span class="to">{{ r.to }}</span><sc-if value="{{ r.tag }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" children="{{ r.tag }}"></x-import></sc-if></span><sc-if value="{{ r.hasDoc }}" hint-placeholder-val="{{ true }}"><span class="doc" role="cell">{{ r.doc }}</span></sc-if><span class="by" role="cell">{{ r.by }}</span><span class="rs10" role="cell"><sc-for list="{{ r.res }}" as="x" hint-placeholder-count="1"><span><span class="snd {{ x.cls }}"><span class="ic10 {{ x.ic }} sm" aria-hidden="true"></span>{{ x.label }}</span><span class="sm">{{ x.screen }}</span></span></sc-for><sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span class="sm">{{ r.note }}</span></sc-if></span></div></sc-for></div></sc-if>
+<sc-if value="{{ v.more }}" hint-placeholder-val="{{ true }}"><p class="caption" style="margin: 0;">{{ v.moreText }}</p></sc-if>
+<p class="caption" style="margin: 0;">بلا أسماء مرضى. لمعرفة صاحب الرقم افتح بطاقة الطبيب في «الدور اليوم».</p>
+</sc-if>
+</div>
+</main></div>
+</div><aside class="panel" dir="rtl" aria-label="الحالات">
+<h2>سجل النداءات · {{ deviceName }}</h2>
+<p class="caption" style="margin: 0;">من شريط الشاشات و«المزيد» في «الدور اليوم»، وللطبيب من «دوري». التصفية تعمل.</p>
+<div class="line"><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><div class="group"><span class="groupTitle">{{ g.title }}</span><sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for></div></sc-for>
+<div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A10Board.dc.html">الدور اليوم</a><a href="A10MyQueue.dc.html">دوري</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":[{"value":"list","label":"نداءات اليوم"},{"value":"doctor","label":"نداءات طبيب واحد"},{"value":"issues","label":"ما لم يُسمع فقط"},{"value":"voiceOff","label":"الصوت متوقف في الفرع"},{"value":"empty","label":"لا نداءات بعد"},{"value":"noMatch","label":"لا نتيجة بهذه التصفية"},{"value":"mine","label":"نداءاتي"},{"value":"offline","label":"غير متصل"},{"value":"support","label":"دخول الدعم: قراءة"},{"value":"loading","label":"تحميل"},{"value":"error","label":"خطأ"}],"default":"list"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"device":{"editor":"enum","options":[{"value":"desktop","label":"حاسوب"},{"value":"tablet","label":"لوحي"},{"value":"phone","label":"هاتف"}],"default":"desktop"},"$preview":{"width":1784,"height":1500}}'>
+const GROUPS = [{"title":"الاستقبال","items":[["list","نداءات اليوم"],["doctor","نداءات طبيب واحد"],["issues","ما لم يُسمع فقط"],["voiceOff","الصوت متوقف في الفرع"],["empty","لا نداءات بعد"],["noMatch","لا نتيجة بهذه التصفية"]]},{"title":"الطبيب","items":[["mine","نداءاتي"]]},{"title":"حالات أخرى","items":[["offline","غير متصل"],["support","دخول الدعم: قراءة"],["loading","تحميل"],["error","خطأ"]]}];
+const L = 'شاشة الصالة', F = 'شاشة الطابق الثاني', W = 'نافذة الاستقبال', SAMAR = 'سمر قدور', C = (d) => ({ lina: ['د. لينا العلي', 'العيادة 1'], basel: ['د. باسل الخطيب', 'العيادة 2'], samer: ['د. سامر حداد', 'العيادة 3'], dima: ['د. ديما الأحمد', 'العيادة 4'] }[d]);
+const row = (at, n, d, by, res, x) => ({ at, n, d, by, res, ...x });
+const ROWS = [
+  row('10:41', 13, 'samer', SAMAR, [['voice', L]], { recall: true }), row('10:40', 13, 'samer', SAMAR, [['none', L]], { note: 'لم ترد الشاشة خلال 15 ثانية' }), row('10:36', 3, 'basel', 'د. باسل الخطيب', [['voice', L]], { recall: true }),
+  row('10:34', 8, 'lina', SAMAR, [['voice', L]]), row('10:33', 9, 'lina', SAMAR, [['show', L]], { undone: true, note: 'أُلغي قبل أن يُنطق' }), row('10:31', 12, 'samer', 'د. سامر حداد', [['voice', L]]),
+  row('10:22', 3, 'basel', 'د. باسل الخطيب', [['silent', L]], { note: 'المتصفح منع الصوت حتى ضُغطت الشاشة' }), row('10:18', 7, 'lina', SAMAR, [['chime', L]], { note: 'لم ينزل صوت هذا الرقم بعد' }), row('10:12', 11, 'samer', 'د. سامر حداد', [['partial', L]], { note: 'لم ينزل صوت الوجهة بعد' }), row('10:05', 2, 'basel', SAMAR, [['missed', L]], { note: 'عاد اتصال الشاشة بعد 74 ثانية من النداء' }), row('09:58', 10, 'samer', 'د. سامر حداد', [['voice', L], ['show', W]])
+];
+const HEARD = ['voice', 'partial'], BAD = ['none', 'silent', 'chime', 'missed'];
+function init(view) { return { doc: view === 'doctor' ? 'samer' : view === 'noMatch' ? 'dima' : 'all', only: view === 'issues' }; }
+class Component extends DCLogic {
+  constructor(props) { super(props); const view = props.start ?? 'list'; this.state = { view, theme: null, ...init(view) }; }
+  componentDidUpdate(prev) { if (prev.start !== this.props.start) this.go(this.props.start ?? 'list'); if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(view) { clearTimeout(this.t); this.setState({ view, ...init(view) }); }
+  renderVals() {
+    const A = window.A10, st = this.state, view = st.view, is = (...n) => n.includes(view), mine = is('mine'), c = A.common(this, GROUPS, mine ? 'سامر حداد' : is('support') ? 'دعم شفاء' : 'سمر قدور');
+    const off = is('voiceOff'), offline = is('offline');
+    const all = is('empty') ? [] : offline ? [row('10:40', 13, 'samer', SAMAR, [['voice', W]], { note: 'يُرسل عند عودة الاتصال' }), ...ROWS.filter((r) => r.by === SAMAR && r.at < '10:39')] : ROWS;
+    const scope = all.filter((r) => (mine ? r.d === 'samer' : st.doc === 'all' || r.d === st.doc)), bad = (r) => !r.undone && r.res.some(([k]) => BAD.includes(k)) && !r.res.some(([k]) => HEARD.includes(k));
+    const rows = scope.filter((r) => !st.only || bad(r)).map((r) => ({ ...r, to: C(r.d)[1], doc: C(r.d)[0], hasDoc: !mine, cls: r.undone ? 'undone' : '', tag: r.undone ? 'تراجع' : r.recall ? 'إعادة نداء' : '', hasNote: !!r.note && !off, res: r.res.map(([k, screen]) => ({ ...A.result(off ? 'show' : k), screen })) }));
+    const live = scope.filter((r) => !r.undone), nBad = scope.filter(bad).length;
+    const DAY = { all: [29, 25, 4, 3], samer: [12, 11, 1, 1], basel: [4, 2, 2, 1], lina: [13, 12, 1, 1], dima: [0, 0, 0, 0] }, T = offline || is('empty') ? [live.length, live.length - nBad, nBad, live.filter((r) => r.recall).length] : DAY[mine ? 'samer' : st.doc];
+    return { ...c, rows, doc: st.doc, setDoc: (v) => this.setState({ doc: v }), only: st.only, setOnly: (v) => this.setState({ only: v }),
+      docItems: [{ value: 'all', label: 'كل الأطباء' }, { value: 'lina', label: 'د. لينا العلي' }, { value: 'basel', label: 'د. باسل الخطيب' }, { value: 'samer', label: 'د. سامر حداد' }, { value: 'dima', label: 'د. ديما الأحمد' }],
+      sums: off ? [{ n: T[0], t: 'نداءات اليوم' }, { n: T[3], t: 'منها إعادة نداء' }] : [{ n: T[0], t: 'نداءات اليوم' }, { n: T[1], t: 'سُمعت' }, { n: T[2], t: 'لم تُسمع أو لم تُؤكَّد' }, { n: T[3], t: 'منها إعادة نداء' }],
+      v: { loading: is('loading'), error: is('error'), body: !is('loading', 'error'), offline, offText: 'النداء يعمل من هذا الجهاز ومن نافذته الثانية.', support: is('support'), voiceOff: off, asDoctor: mine, asDesk: !mine, canIssues: !off, more: !st.only && !offline && live.length > 0 && T[0] > live.length, moreText: 'يظهر ' + live.length + ' من ' + T[0] + '؛ الباقي يُحمّل عند النزول.', pageCls: mine ? 'mineLog' : '',
+        title: mine ? 'سجل نداءاتي' : 'سجل النداءات', back: mine ? 'دوري' : 'الدور اليوم', backHref: mine ? 'A10MyQueue.dc.html' : 'A10Board.dc.html', sub: 'الأربعاء 2 كانون الأول 2026 · فرع الشهباء · الآن 10:41',
+        none: !rows.length, rows: rows.length > 0, noneTitle: is('empty') ? 'لا نداءات اليوم بعد' : st.only ? 'كل النداءات سُمعت' : 'لا نداءات لهذا الطبيب اليوم', noneText: is('empty') ? 'يظهر هنا كل «التالي» و«إعادة نداء»، ومعه ما حدث على كل شاشة.' : st.only ? 'لا نداء دون صوت أو دون تأكيد في هذه التصفية.' : 'اختر طبيبًا آخر أو «كل الأطباء».' } };
+  }
+}
+</script>
+</body>
+</html>

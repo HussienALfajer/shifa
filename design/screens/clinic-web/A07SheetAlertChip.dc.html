@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AlertChip وVitalTile وNoteSection · مكوّنات مقترحة</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet7" dir="rtl" data-theme="{{ theme }}">
+  <div class="line"><h1 class="title-md">مكوّنات مقترحة للزيارة</h1><span class="grow"></span><button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button><button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button></div>
+  <p class="data muted" style="margin: 0;">من رموز نظام شفاء فقط. التنبيه الحرج هو الأحمر الوحيد؛ كل حالة بأيقونة وكلمة، لا باللون وحده. تُبنى في packages/ui بعد الموافقة (A-07-13).</p>
+
+  <div class="sheet7Grid">
+    <section class="spec7">
+      <h2>AlertChip · شارة تنبيه سريري</h2>
+      <span class="tag">الدرجات: حرج (حساسية شديدة) · تحذير (مزمن، مضاد تخثر، حمل) · معلومة · لا معروف</span>
+      <div class="row7">
+        <span class="ac critical"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>حساسية:</b><span>بنسلين</span><span class="acSub">· شديدة</span></span>
+        <span class="ac warning"><x-import component-from-global-scope="Shifa.Icon" name="heart-organ"></x-import><b>مزمن:</b><span>ارتفاع ضغط الدم</span></span>
+        <span class="ac warning"><x-import component-from-global-scope="Shifa.Icon" name="blood-drop"></x-import><b>مضاد تخثر:</b><span>وارفارين</span></span>
+        <span class="ac info"><x-import component-from-global-scope="Shifa.Icon" name="info"></x-import><b>ملاحظة:</b><span>يخاف من الإبر</span></span>
+      </div>
+      <span class="tag">الحساسية: «لا حساسية معروفة» قرار سُجّل؛ «لم تُسجَّل» لم يسأل أحد بعد</span>
+      <div class="row7">
+        <span class="ac info"><x-import component-from-global-scope="Shifa.Icon" name="check-circle"></x-import><b>لا حساسية معروفة</b><span class="acSub">· د. سامر حداد 03/2025</span></span>
+        <span class="ac none"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>لم تُسجَّل الحساسية</b></span>
+        <span class="ac critical selfReported"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>حساسية:</b><span>سلفا</span><span class="acSub">· قالها المريض، لم تُؤكَّد</span></span>
+      </div>
+      <span class="tag">مضغوط (لوح الطبيب والهاتف) · أكثر من ثلاث: «+2» يفتح القائمة</span>
+      <div class="row7">
+        <span class="ac critical" data-density="compact"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import><b>بنسلين</b></span>
+        <span class="ac warning" data-density="compact"><x-import component-from-global-scope="Shifa.Icon" name="heart-organ"></x-import><b>ضغط</b></span>
+        <x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="+2"></x-import>
+      </div>
+      <p class="caption" style="margin: 0;">لا تُغلق ولا تختفي، ولا نافذة منبثقة: تبقى في رأس كل صفحة سريرية. القارئ يقرأ «حساسية: بنسلين، شديدة» كاملة.</p>
+    </section>
+
+    <section class="spec7">
+      <h2>VitalTile · قيمة حيوية</h2>
+      <span class="tag">القيمة والوحدة، والعلامة بكلمة وسهم حين تخرج عن الحدود</span>
+      <div class="vtGrid">
+        <div class="vt high"><span class="k">الضغط</span><span class="val"><b>130/85</b><span class="u">mmHg</span></span><span class="mk"><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="مرتفع ↑"></x-import></span></div>
+        <div class="vt low"><span class="k">الأكسجة</span><span class="val"><b>91</b><span class="u">SpO₂ %</span></span><span class="mk"><x-import component-from-global-scope="Shifa.Badge" tone="warning" children="منخفض ↓"></x-import></span></div>
+        <div class="vt"><span class="k">النبض</span><span class="val"><b>88</b><span class="u">/min</span></span></div>
+        <div class="vt"><span class="k">الحرارة</span><span class="val"><b>—</b><span class="u">°C</span></span></div>
+      </div>
+      <p class="caption" style="margin: 0;">«—» لم تُقَس. حدود «مرتفع» و«منخفض» من فئة العمر وتعديل العيادة؛ أرقام الأطفال تنتظر توقيع المستشار السريري.</p>
+    </section>
+
+    <section class="spec7" style="grid-column: 1 / -1;">
+      <h2>NoteSection · قسم من الملاحظة</h2>
+      <span class="tag">العنوان (مع * إن كان لازمًا للتوقيع) · «نفس الزيارة السابقة» · النص · عباراتي ثم عبارات شفاء</span>
+      <div class="ns">
+        <div class="nsHead"><h3>الفحص</h3><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="copy" children="نفس الزيارة السابقة"></x-import></div>
+        <div class="nsCopied"><x-import component-from-global-scope="Shifa.Icon" name="copy"></x-import><span>منسوخ من زيارة 18/11/2026 · د. سامر حداد · راجعه قبل التوقيع.</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="تراجع عن النسخ"></x-import></div>
+        <x-import component-from-global-scope="Shifa.Textarea" label="الفحص" default-value="البلعوم طبيعي. لا عقد رقبية. الصدر نظيف."></x-import>
+        <div class="nsChips"><span class="grpLbl">عباراتي:</span><button type="button" class="pchip mine">فحص قلبي وعائي طبيعي</button><span class="grpLbl">عبارات شفاء:</span><button type="button" class="pchip">فحص طبيعي</button><button type="button" class="pchip">احمرار البلعوم</button><button type="button" class="pchip" aria-disabled="true">الصدر نظيف</button></div>
+      </div>
+      <span class="tag">للقراءة (موقّعة أو لغير الكاتب)</span>
+      <div class="ns" style="border-top: 0; padding-top: 0;"><div class="nsHead"><h3>الخطة</h3></div><p class="noteRead">سوائل دافئة وراحة. خافض حرارة عند اللزوم.</p></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "$preview": {"width": 1200, "height": 1250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null }; }
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme) this.setState({ theme: null }); }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    return {
+      theme, lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أوقات العمل · A-04</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.PageBanner" tone="support" title="جلسة دعم:" text="تقرأ مجمع النجار الطبي للقراءة فقط · حتى 14:12" action="إنهاء الدخول"></x-import></sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person.name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <a class="navItem" href="A04Calendar.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">المواعيد</span></a>
+      <a class="navItem" href="A04NeedsMoving.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="warning" size="md"></x-import><span class="label">تحتاج نقلاً</span><span class="navCount"><x-import component-from-global-scope="Shifa.CountBadge" label="مواعيد تحتاج نقلاً" count="{{ v.needs }}" tone="danger"></x-import></span></a>
+      <sc-if value="{{ v.ownerNav }}" hint-placeholder-val="{{ true }}">
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="md"></x-import><span class="label">الفروع</span></span>
+      </sc-if>
+      <span class="navItem {{ v.setNavCls }}"><x-import component-from-global-scope="Shifa.Icon" name="clock" size="md"></x-import><span class="label">{{ v.setNavLabel }}</span></span>
+      <span class="navItem {{ v.accNavCls }}"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><span>{{ v.crumb }}</span><span>/</span><span>{{ v.title }}</span></div>
+      <div class="pageHead">
+        <div class="titles">
+          <h1 class="title-md">{{ v.title }}</h1>
+          <p class="data muted" style="margin: 0;">{{ v.subtitle }}</p>
+        </div>
+      </div>
+      <nav class="setTabs" aria-label="إعدادات المواعيد">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><a class="{{ t.cls }}" href="{{ t.href }}" aria-current="{{ t.cur }}">{{ t.label }}</a></sc-for>
+      </nav>
+      <span class="annot">نقص 19 · مكان الإعدادات: «إعدادات المواعيد» بأربعة تبويبات، و«أوقات عملي» و«إجازاتي» للطبيب من «حسابي»</span>
+
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل أوقات العمل" description="لم يصل الرد من الخادم. لم يتغيّر شيء؛ أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.noDoctors }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="users" title="لا أطباء في فرع الشهباء بعد" description="أوقات العمل لكل طبيب في كل فرع. أضف طبيبًا إلى الفرع من «الفريق»، ثم اضبط أسبوعه هنا." actions="{{ teamActions }}"></x-import></section></sc-if>
+
+      <sc-if value="{{ v.page }}" hint-placeholder-val="{{ true }}">
+      <div class="hrLayout">
+        <sc-if value="{{ v.docList }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ notPhoneOrTablet }}" hint-placeholder-val="{{ true }}">
+            <div class="stackTight">
+              <div class="docPick" role="list" aria-label="الأطباء في فرع الشهباء">
+                <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+                  <a class="dp {{ d.cls }}" role="listitem" href="#" aria-current="{{ d.cur }}">
+                    <x-import component-from-global-scope="Shifa.Avatar" name="{{ d.name }}" size="sm"></x-import>
+                    <span class="who"><strong>{{ d.name }}</strong><span>{{ d.sum }}</span></span>
+                    <x-import component-from-global-scope="Shifa.Badge" tone="{{ d.tone }}" children="{{ d.badge }}"></x-import>
+                  </a>
+                </sc-for>
+              </div>
+              <span class="caption">الأطباء في الفرع النشط فقط. الفرع من مبدّل العيادة في الأعلى.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ phoneOrTablet }}" hint-placeholder-val="{{ false }}">
+            <div class="ctl"><x-import component-from-global-scope="Shifa.Select" label="الطبيب" items="{{ docItems }}" default-value="{{ v.doc }}"></x-import></div>
+          </sc-if>
+        </sc-if>
+
+        <section class="card" aria-label="{{ v.cardLabel }}">
+          <div class="cardHead">
+            <x-import component-from-global-scope="Shifa.Avatar" name="{{ v.docName }}" size="md"></x-import>
+            <div class="titles"><h2 class="title-sm">{{ v.docName }} · فرع الشهباء</h2><p class="data muted" style="margin: 0;">{{ v.cardSub }}</p></div>
+            <sc-if value="{{ v.weekBadge }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Badge" tone="{{ v.weekTone }}" icon="clock" children="{{ v.weekBadgeText }}"></x-import></sc-if>
+          </div>
+
+          <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Skeleton" lines="{{ eight }}" label="جارٍ تحميل الأسبوع"></x-import></sc-if>
+
+          <sc-if value="{{ v.notSet }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="Shifa.Callout" tone="info" icon="clock" title="لم تُضبط أوقات د. منى زيدان في هذا الفرع" text="لا تظهر في «المواعيد» ولا يُحجز لها حتى يُحفظ أسبوعها. ابدأ من قالب ثم عدّله، أو أضف الأيام واحدًا واحدًا أدناه."></x-import>
+            <span class="annot">نقص 23 · طبيب بلا أوقات · تحسين 24 · بداية من قالب أو من طبيب آخر</span>
+            <div class="tplGrid">
+              <button type="button" class="tpl" onClick="{{ goWeek }}"><strong>صباحي</strong><span>السبت–الخميس <span class="latin">09:00–13:00</span> · بالوقت، كل 15 د</span></button>
+              <button type="button" class="tpl" onClick="{{ goWeek }}"><strong>مسائي بأرقام الدور</strong><span>السبت–الخميس <span class="latin">17:00–21:00</span> · 30 رقمًا</span></button>
+              <button type="button" class="tpl" onClick="{{ goWeek }}"><strong>نسخ أسبوع طبيب آخر</strong><span>تختار الطبيب فيُنسخ أسبوعه في هذا الفرع، ثم تعدّله قبل الحفظ</span></button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ v.editor }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ v.scheduled }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Callout" tone="info" icon="calendar" title="تغيير مجدول يسري من السبت 2 كانون الثاني 2027" text="يصير الصباح 09:00–12:00 ويُضاف مساء الخميس. حتى ذلك اليوم يبقى الأسبوع الحالي. تغيير واحد مجدول لكل طبيب في كل فرع؛ حفظ تغيير جديد يحلّ محله." action="إلغاء التغيير المجدول"></x-import>
+              <div class="verRow"><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="أي أسبوع" items="{{ verItems }}" default-value="now"></x-import><span class="annot">نقص 21 · تغيير مجدول واحد</span></div>
+            </sc-if>
+            <sc-if value="{{ v.temporary }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Callout" tone="info" icon="calendar" title="أسبوع مؤقت: رمضان، من 8 شباط حتى 9 آذار 2027" text="بعد 9 آذار يعود الأسبوع المعتاد وحده، فلا يُنسى. التواريخ تقديرية حسب رؤية الهلال؛ عدّلها عند الإعلان."></x-import>
+              <div class="verRow"><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="أي أسبوع" items="{{ tempItems }}" default-value="temp"></x-import><span class="annot">تحسين 25 · أسبوع مؤقت بتاريخ نهاية</span></div>
+            </sc-if>
+            <sc-if value="{{ v.branchOverlap }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" title="لم يُحفظ الأسبوع: فترة الثلاثاء تتداخل مع فرع آخر" text="د. سامر حداد يعمل الثلاثاء 17:00–20:00 في فرع الجميلية. لا يعمل الطبيب في فرعين في الوقت نفسه. غيّر الفترة، أو عدّل أسبوعه في فرع الجميلية أولًا."></x-import></sc-if>
+            <sc-if value="{{ v.saved }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="حُفظ أسبوع د. سامر حداد، يسري من الاثنين 7 كانون الأول" text="3 مواعيد محجوزة صارت خارج الأوقات الجديدة. بقيت في وقتها، وهي الآن في «مواعيد تحتاج نقلاً»." action="عرض المواعيد الثلاثة"></x-import></sc-if>
+            <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="لا اتصال بالإنترنت" text="لا يُحفظ الأسبوع دون اتصال، ولا يُحفظ لاحقًا من تلقاء نفسه. تبقى تعديلاتك هنا؛ احفظ حين يعود الاتصال."></x-import></sc-if>
+            <sc-if value="{{ v.readOnly }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="eye" text="للقراءة فقط: جلسة الدعم ترى الأسبوع ولا تغيّره."></x-import></sc-if>
+
+            <div class="hrSet">
+              <x-import component-from-global-scope="Shifa.Select" label="خطوة المواعيد" items="{{ stepItems }}" default-value="15" disabled="{{ v.ro }}" hint="لفترات «بالوقت» في هذا الفرع"></x-import>
+              <div class="stackTight">
+                <x-import component-from-global-scope="Shifa.NumberInput" label="الحجز الإضافي في كل فترة" default-value="{{ two }}" min="{{ zero }}" max="{{ ten }}" unit="موعد" hint="صفر: لا حجز إضافي. يراه من يملك صلاحيته فقط" disabled="{{ v.ro }}"></x-import>
+                <span class="annot">نقص 20 · حدّ الحجز الإضافي</span>
+              </div>
+              <x-import component-from-global-scope="Shifa.DatePicker" label="يسري من" default-value="{{ v.from }}" min="2026-11-30" hint="اليوم افتراضيًا. المحجوز قبله لا يتغيّر" disabled="{{ v.ro }}"></x-import>
+              <x-import component-from-global-scope="Shifa.DatePicker" label="حتى (اختياري)" default-value="{{ v.until }}" min="2026-11-30" hint="لأسبوع مؤقت كرمضان. فارغ: دائم" disabled="{{ v.ro }}"></x-import>
+            </div>
+
+            <div class="stackTight" aria-label="الأسبوع في لمحة">
+              <div class="sectionTitle">الأسبوع في لمحة<span class="grow"></span><span class="annot">تحسين 22 · فرعه الآخر ظاهر</span></div>
+              <dc-import name="A04WeekStrip" week="{{ weekStrip }}" title="{{ no }}" sum="{{ v.weekSum }}" narrow="{{ isPhone }}" hint-size="100%,220px"></dc-import>
+            </div>
+
+            <div class="hrWeek" role="list" aria-label="أيام الأسبوع">
+              <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+                <div class="hrDay" role="listitem">
+                  <div class="dayName">
+                    <x-import component-from-global-scope="Shifa.Switch" children="{{ d.name }}" default-checked="{{ d.on }}" disabled="{{ v.ro }}"></x-import>
+                    <span class="caption">{{ d.cap }}</span>
+                  </div>
+                  <div class="hrShifts">
+                    <sc-if value="{{ d.off }}" hint-placeholder-val="{{ false }}"><span class="off">لا عمل · {{ d.offNote }}</span></sc-if>
+                    <sc-for list="{{ d.shifts }}" as="s" hint-placeholder-count="1">
+                      <div class="hrShift {{ s.cls }}">
+                        <div class="tIn"><x-import component-from-global-scope="Shifa.TimeInput" label="من" default-value="{{ s.from }}" disabled="{{ v.ro }}"></x-import></div>
+                        <div class="tIn"><x-import component-from-global-scope="Shifa.TimeInput" label="إلى" default-value="{{ s.to }}" disabled="{{ v.ro }}"></x-import></div>
+                        <div class="modeCtl"><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="{{ s.modeAria }}" items="{{ modeItems }}" default-value="{{ s.mode }}"></x-import></div>
+                        <sc-if value="{{ s.queue }}" hint-placeholder-val="{{ false }}"><div class="nIn"><x-import component-from-global-scope="Shifa.NumberInput" label="السعة" default-value="{{ s.capN }}" min="{{ one }}" max="{{ threeHundred }}" unit="رقمًا" disabled="{{ v.ro }}"></x-import></div></sc-if>
+                        <span class="push"></span>
+                        <sc-if value="{{ v.editable }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.IconButton" icon="trash" label="{{ s.del }}" variant="ghost" size="sm"></x-import></sc-if>
+                        <sc-if value="{{ s.slot }}" hint-placeholder-val="{{ true }}"><span class="cap"><b>{{ s.count }}</b><span>{{ s.note }}</span></span></sc-if>
+                        <sc-if value="{{ s.queue }}" hint-placeholder-val="{{ false }}"><span class="cap"><b>{{ s.qnote }}</b></span></sc-if>
+                        <sc-if value="{{ s.err }}" hint-placeholder-val="{{ false }}"><span class="errMsg" role="alert"><x-import component-from-global-scope="Shifa.Icon" name="warning" size="sm"></x-import>{{ s.errText }}</span></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ v.editable }}" hint-placeholder-val="{{ true }}">
+                    <div class="dayTools">
+                      <x-import component-from-global-scope="Shifa.IconButton" icon="plus" label="{{ d.addLabel }}" variant="ghost" size="sm" tooltip="{{ yes }}"></x-import>
+                      <x-import component-from-global-scope="Shifa.IconButton" icon="copy" label="{{ d.copyLabel }}" variant="ghost" size="sm" tooltip="{{ yes }}"></x-import>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <span class="annot">نقص 22 · تحقق الفترات (لا تداخل، النهاية بعد البداية وحتى 24:00) · تحسين 23 · نسخ يوم إلى أيام أخرى · تحسين 26 · سعة كل فترة وساعات الأسبوع</span>
+
+            <sc-if value="{{ v.editable }}" hint-placeholder-val="{{ true }}">
+              <div class="saveBar">
+                <span class="grow caption">{{ v.saveNote }}</span>
+                <span class="annot">تحسين 27 · قبل الحفظ: كم موعدًا يتأثر</span>
+                <x-import component-from-global-scope="Shifa.Button" variant="ghost" children="تراجع عن التعديلات" disabled="{{ v.clean }}"></x-import>
+                <x-import component-from-global-scope="Shifa.Button" variant="primary" children="حفظ الأسبوع" loading="{{ v.saving }}" disabled="{{ v.clean }}" on-click="{{ goAffected }}"></x-import>
+              </div>
+            </sc-if>
+          </sc-if>
+        </section>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ v.affected }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="حفظ" default-open="{{ yes }}" tone="info" title="3 مواعيد محجوزة تصير خارج الأوقات الجديدة" description="من الاثنين 7 كانون الأول ينتهي مساء الاثنين عند 20:00. مواعيد 7/12 و14/12 بعد 20:00 تبقى في وقتها ولا تُلغى، وتظهر في «مواعيد تحتاج نقلاً» لينقلها الاستقبال." cancel-label="رجوع" action-label="حفظ والانتقال لاحقًا" action-variant="primary"></x-import></div>
+      </sc-if>
+      <p class="caption" style="margin: 0;">{{ v.foot }}</p>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>{{ v.title }} · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر حالة.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person.label }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A04Exceptions.dc.html">الإجازات والاستثناءات</a>
+    <a href="A04NeedsMoving.dc.html">مواعيد تحتاج نقلاً</a>
+    <a href="A04Calendar.dc.html">المواعيد</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "week", "label": "أسبوع طبيب (المالك)"}, {"value": "edited", "label": "تعديل قبل الحفظ"}, {"value": "sameDay", "label": "فترتان متداخلتان"}, {"value": "branchOverlap", "label": "تداخل مع فرع آخر"}, {"value": "affected", "label": "سؤال: مواعيد تتأثر"}, {"value": "saved", "label": "حُفظ"}, {"value": "scheduled", "label": "تغيير مجدول"}, {"value": "temporary", "label": "أسبوع مؤقت (رمضان)"}, {"value": "notSet", "label": "طبيب بلا أوقات"}, {"value": "noDoctors", "label": "لا أطباء"}, {"value": "own", "label": "أوقات عملي (الطبيب)"}, {"value": "reception", "label": "الاستقبال"}, {"value": "support", "label": "جلسة دعم"}, {"value": "offline", "label": "لا اتصال"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "week"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1900}}'>
+const GROUPS = [
+  { title: 'الأسبوع', items: [['week', 'أسبوع د. سامر حداد'], ['edited', 'تعديل لم يُحفظ'], ['sameDay', 'فترتان متداخلتان في يوم'], ['branchOverlap', 'رفض: تداخل مع فرع آخر'], ['affected', 'سؤال: 3 مواعيد تتأثر'], ['saved', 'حُفظ ونُقلت المتأثرة إلى القائمة'], ['scheduled', 'تغيير مجدول من 2/1'], ['temporary', 'أسبوع مؤقت: رمضان']] },
+  { title: 'البداية', items: [['notSet', 'طبيب بلا أوقات: قوالب'], ['noDoctors', 'لا أطباء في الفرع']] },
+  { title: 'من يرى', items: [['own', 'الطبيب: أوقات عملي'], ['reception', 'الاستقبال'], ['support', 'جلسة دعم: قراءة']] },
+  { title: 'الشبكة', items: [['offline', 'لا اتصال'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const DEFAULT_VIEW = 'week';
+const PEOPLE = {
+  owner: { name: 'عدنان دلال', label: 'عدنان دلال · المالك' },
+  reception: { name: 'سمر قدور', label: 'سمر قدور · موظفة الاستقبال' },
+  doctor: { name: 'باسل الخطيب', label: 'د. باسل الخطيب · طبيب' },
+  support: { name: 'دعم شفاء', label: 'جلسة دعم · قراءة فقط' }
+};
+const H0 = 8, H1 = 24;
+const pos = (t) => { const [h, m] = t.split(':').map(Number); return ((h + m / 60 - H0) / (H1 - H0) * 100).toFixed(2) + '%'; };
+const span = (a, b) => { const [h1, m1] = a.split(':').map(Number); const [h2, m2] = b.split(':').map(Number); return ((h2 + m2 / 60 - h1 - m1 / 60) / (H1 - H0) * 100).toFixed(2) + '%'; };
+const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+function weekFor(view) {
+  const am = (to) => ({ from: '09:00', to: to ?? '13:00', mode: 'slot' });
+  const pm = (to) => ({ from: '17:00', to: to ?? '21:00', mode: 'queue', cap: 30 });
+  const w = [[am()], [am()], [am(), pm()], [am()], [am(), pm()], [am()], []];
+  if (view === 'edited' || view === 'affected' || view === 'saved') w[2][1] = pm('20:00');
+  if (view === 'sameDay') w[3] = [am(), { from: '12:00', to: '15:00', mode: 'slot', err: 'تتداخل مع فترة 09:00–13:00 في اليوم نفسه. اجعلها تبدأ 13:00 أو بعدها.' }];
+  if (view === 'branchOverlap') w[3] = [am(), { from: '16:00', to: '20:00', mode: 'queue', cap: 25, err: 'تتداخل مع 17:00–20:00 في فرع الجميلية (409). لا يعمل الطبيب في فرعين في الوقت نفسه.' }];
+  if (view === 'temporary') return [[{ from: '10:00', to: '14:00', mode: 'slot' }], [{ from: '10:00', to: '14:00', mode: 'slot' }], [{ from: '20:30', to: '23:30', mode: 'queue', cap: 20 }], [{ from: '10:00', to: '14:00', mode: 'slot' }], [{ from: '20:30', to: '23:30', mode: 'queue', cap: 20 }], [{ from: '10:00', to: '14:00', mode: 'slot' }], []];
+  return w;
+}
+const mins = (a, b) => { const [h1, m1] = a.split(':').map(Number); const [h2, m2] = b.split(':').map(Number); return (h2 * 60 + m2) - (h1 * 60 + m1); };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? DEFAULT_VIEW, theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? DEFAULT_VIEW });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  pageVals(view) {
+    const is = (...n) => n.includes(view);
+    const role = is('own') ? 'doctor' : is('reception') ? 'reception' : is('support') ? 'support' : 'owner';
+    const ro = role === 'support';
+    const own = role === 'doctor';
+    const docName = own ? 'د. باسل الخطيب' : is('notSet') ? 'د. منى زيدان' : 'د. سامر حداد';
+    const week = weekFor(own ? 'week' : view);
+    const other = own ? [] : [[], [], [], [{ from: '17:00', to: '20:00' }], [], [{ from: '16:00', to: '19:00' }], []];
+    const step = 15;
+    let hours = 0;
+    const days = DAYS.map((name, i) => {
+      const shifts = (is('notSet') ? [] : week[i]).map((s, j) => {
+        const m = mins(s.from, s.to); hours += m / 60;
+        const queue = s.mode === 'queue';
+        return {
+          from: s.from, to: s.to, mode: s.mode, queue, slot: !queue, capN: s.cap ?? 30,
+          count: queue ? '' : `${Math.floor(m / step)} موعدًا`,
+          note: queue ? '' : `كل ${step} د · نوع 20 د يأخذ خطوتين`, qnote: queue ? `الرقم التالي متوقَّع كل ~${Math.round(m / (s.cap ?? 30))} د · حجز إضافي حتى 2 بعد الامتلاء` : '',
+          modeAria: `طريقة فترة ${name} ${j + 1}`, del: `حذف فترة ${name} ${s.from}–${s.to}`,
+          err: !!s.err, errText: s.err ?? '', cls: s.err ? 'err' : ''
+        };
+      });
+      const on = shifts.length > 0;
+      const qs = shifts.filter((s) => s.queue);
+      const qsrc = week[i].find((s) => s.mode === 'queue');
+      const count = shifts.length === 1 ? 'فترة واحدة' : `${shifts.length} فترات`;
+      const cap = !on ? '' : qs.length ? `${count} · ~${Math.round(mins(qsrc.from, qsrc.to) / qsrc.cap)} د للرقم` : count;
+      return {
+        name, on, off: !on, shifts, cap,
+        offNote: i === 6 ? 'عطلة الأسبوع' : 'أضف فترة بزر +',
+        addLabel: `إضافة فترة يوم ${name}`, copyLabel: `نسخ فترات ${name} إلى أيام أخرى`
+      };
+    });
+    const strip = DAYS.map((day, i) => {
+      const segs = (is('notSet') ? [] : week[i]).map((s) => ({ cls: s.err ? 'bad' : s.mode === 'queue' ? 'q' : '', start: pos(s.from), width: span(s.from, s.to), title: `${s.from}–${s.to}` }))
+        .concat((other[i] ?? []).map((s) => ({ cls: 'other', start: pos(s.from), width: span(s.from, s.to), title: `فرع الجميلية ${s.from}–${s.to}` })));
+      return { day, segs, aria: `${day}: ${segs.map((s) => s.title).join('، ') || 'لا عمل'}` };
+    });
+    const weekStrip = DAYS.map((d, i) => (is('notSet') ? [] : week[i]).map((s) => ({ from: s.from, to: s.to, kind: s.err ? 'bad' : s.mode === 'queue' ? 'queue' : 'slot' })).concat((other[i] ?? []).map((s) => ({ from: s.from, to: s.to, kind: 'other' }))));
+    const ticks = (this.props.device === 'phone' ? [8, 12, 16, 20, 24] : [8, 10, 12, 14, 16, 18, 20, 22, 24]).map((h) => ({ t: String(h).padStart(2, '0'), pos: pos(`${h}:00`) }));
+    const docs = [
+      { name: 'د. سامر حداد', sum: '6 أيام · 32 ساعة', badge: 'مضبوط', tone: 'success', id: 'samer' },
+      { name: 'د. لينا العلي', sum: '5 أيام · 25 ساعة', badge: 'مضبوط', tone: 'success', id: 'lina' },
+      { name: 'د. باسل الخطيب', sum: '4 أيام · 20 ساعة', badge: 'مجدول 2/1', tone: 'info', id: 'basel' },
+      { name: 'د. منى زيدان', sum: 'لا تظهر في المواعيد', badge: 'لم تُضبط', tone: 'warning', id: 'mona' }
+    ].map((d) => ({ ...d, cls: d.name === docName ? 'on' : '', cur: d.name === docName ? 'true' : 'false' }));
+    const tabsAll = [['hours', 'أوقات العمل', 'A04Hours.dc.html'], ['exc', 'الإجازات والاستثناءات', 'A04Exceptions.dc.html'], ['types', 'أنواع المواعيد', 'A04Types.dc.html'], ['rooms', 'الغرف والكراسي', 'A04Rooms.dc.html']];
+    const tabs = tabsAll.filter(([id]) => role === 'owner' || role === 'support' || id === 'hours' || id === 'exc')
+      .map(([id, label, href]) => ({ label: own && id === 'hours' ? 'أوقات عملي' : own && id === 'exc' ? 'إجازاتي' : label, href, cls: id === 'hours' ? 'on' : '', cur: id === 'hours' ? 'page' : 'false' }));
+    const dirty = is('edited', 'affected', 'sameDay', 'branchOverlap', 'offline');
+    return {
+      person: PEOPLE[role], days, strip, ticks, weekStrip, docs, tabs,
+      docItems: docs.map((d) => ({ value: d.id, label: `${d.name} · ${d.badge}` })),
+      stepItems: [5, 10, 15, 20, 30].map((n) => ({ value: String(n), label: `${n} دقيقة` })),
+      modeItems: [{ value: 'slot', label: 'بالوقت' }, { value: 'queue', label: 'بأرقام الدور' }],
+      verItems: [{ value: 'now', label: 'الحالي' }, { value: 'next', label: 'من 2/1/2027' }],
+      tempItems: [{ value: 'usual', label: 'المعتاد' }, { value: 'temp', label: 'رمضان 8/2–9/3' }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      teamActions: [{ label: 'الفريق', variant: 'primary' }],
+      v: {
+        title: own ? 'أوقات عملي' : 'أوقات العمل',
+        crumb: own ? 'حسابي' : 'إعدادات المواعيد',
+        subtitle: own ? 'أسبوعك في كل فرع تعمل فيه · بتوقيت دمشق. إجازاتك في «إجازاتي».' : 'أسبوع كل طبيب في فرع الشهباء · بتوقيت دمشق. المحجوز لا يتغيّر وقته أبدًا.',
+        ownerNav: role === 'owner' || role === 'support',
+        setNavLabel: own ? 'أوقات عملي' : 'إعدادات المواعيد', setNavCls: own ? '' : 'current', accNavCls: own ? 'current' : '',
+        needs: is('saved') ? 7 : 4,
+        support: ro, ro, readOnly: ro, editable: !ro,
+        error: is('error'), noDoctors: is('noDoctors'), page: !is('error', 'noDoctors'),
+        docList: !own, doc: is('notSet') ? 'mona' : 'samer', docName,
+        cardLabel: `أسبوع ${docName}`,
+        cardSub: own ? 'فرع الشهباء · فرعك الآخر: الجميلية (الثلاثاء والخميس مساءً)' : is('notSet') ? 'لا أيام بعد' : 'يعمل أيضًا في فرع الجميلية: الثلاثاء والخميس مساءً',
+        weekBadge: !is('notSet', 'loading'), weekTone: is('scheduled') ? 'info' : is('temporary') ? 'warning' : 'success',
+        weekBadgeText: is('scheduled') ? 'تغيير مجدول 2/1' : is('temporary') ? 'مؤقت حتى 9/3' : 'سارٍ منذ 1 أيلول',
+        loading: is('loading'), notSet: is('notSet'), editor: !is('loading', 'notSet'),
+        scheduled: is('scheduled'), temporary: is('temporary'), branchOverlap: is('branchOverlap'), saved: is('saved'), offline: is('offline'),
+        affected: is('affected'),
+        from: is('temporary') ? '2027-02-08' : is('edited', 'affected', 'saved', 'branchOverlap', 'sameDay', 'offline') ? '2026-12-07' : '2026-11-30',
+        until: is('temporary') ? '2027-03-09' : '',
+        weekSum: is('notSet') ? 'لا ساعات بعد' : `${days.filter((d) => d.on).length} أيام · ${Math.round(hours)} ساعة في الأسبوع`,
+        clean: !dirty && !is('saved'), saving: false,
+        saveNote: dirty ? 'تعديلات لم تُحفظ · تسري من الاثنين 7 كانون الأول' : 'لا تعديلات. أي تغيير يسري من «يسري من».',
+        foot: own ? 'يرى الطبيب أوقاته وحده ويعدّلها (schedules.manage_own). المالك والاستقبال يعدّلون أوقات كل الأطباء.' : 'خطوة المواعيد لكل طبيب في كل فرع، والطريقة لكل فترة. الفترة تنتهي عند 24:00 على الأكثر. فترات الطبيب لا تتداخل في اليوم نفسه، ولا مع فرع آخر في العيادة.'
+      }
+    };
+  }
+  renderVals() {
+    const view = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet', isPhone: device === 'phone',
+      phoneOrTablet: device !== 'desktop', notPhoneOrTablet: device === 'desktop',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, no: false, mounted: !this.state.flash, groups,
+      zero: 0, one: 1, two: 2, ten: 10, eight: 8, threeHundred: 300,
+      goWeek: () => this.go('edited'), goAffected: () => this.go('affected'),
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع الجميلية', description: 'حلب' }] }],
+      ...this.pageVals(view)
+    };
+  }
+}
+</script>
+</body>
+</html>

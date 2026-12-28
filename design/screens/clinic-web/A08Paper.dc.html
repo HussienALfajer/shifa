@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ورقة الوصفة · مصدر</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="paper {{ size }} {{ pre }} {{ bigCls }}" dir="rtl" lang="ar" data-theme="light">
+  <sc-if value="{{ letterhead }}" hint-placeholder-val="{{ true }}">
+  <div class="pHead {{ headCls }}">
+    <sc-if value="{{ hasLogo }}" hint-placeholder-val="{{ true }}"><svg class="pLogo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z" fill="none" stroke="currentColor" stroke-width="3"></path><path d="M24 14v20M14 24h20" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path></svg></sc-if>
+    <div class="pClinic"><b>{{ clinic }}</b><span>{{ line2 }}</span></div>
+    <div class="pDoc"><b>{{ doctor }}</b><span>{{ spec }}</span><sc-if value="{{ hasLic }}" hint-placeholder-val="{{ true }}"><span>{{ licLabel }} <span class="ltr" style="display: inline;">{{ lic }}</span></span></sc-if></div>
+  </div>
+  </sc-if>
+  <sc-if value="{{ preprinted }}" hint-placeholder-val="{{ false }}"><div class="pBlank" style="{{ topH }}">{{ topText }}</div><div class="pDocLine"><b>{{ doctor }}</b> · {{ spec }}<sc-if value="{{ hasLic }}" hint-placeholder-val="{{ true }}"> · {{ licLabel }} <span class="ltr">{{ lic }}</span></sc-if></div></sc-if>
+  <sc-if value="{{ hasWho }}" hint-placeholder-val="{{ true }}">
+  <div class="pWho">
+    <div><span class="k">الاسم:</span><b>{{ patient }}</b></div>
+    <div><span class="k">العمر:</span><b>{{ age }}</b></div><div><span class="k">الجنس:</span><b>أنثى</b></div><sc-if value="{{ hasFile }}" hint-placeholder-val="{{ true }}"><div><span class="k">الملف:</span><b>{{ file }}</b></div></sc-if>
+    <div><span class="k">التاريخ:</span><b class="ltr">{{ date }}</b></div><div><span class="k">رقم الوصفة:</span><b class="ltr">{{ number }}</b></div><sc-if value="{{ hasRepl }}" hint-placeholder-val="{{ false }}"><div><span class="k">بديل عن رقم:</span><b class="ltr">{{ replaces }}</b></div></sc-if><sc-if value="{{ hasDx }}" hint-placeholder-val="{{ false }}"><div style="flex: 1 1 100%;"><span class="k">التشخيص:</span><b>{{ diagnosis }}</b></div></sc-if>
+  </div>
+  </sc-if>
+  <sc-if value="{{ blank }}" hint-placeholder-val="{{ false }}">
+  <div class="pWho"><div><span class="k">الاسم:</span><span class="pRule" style="flex: 1; height: 7mm;"></span></div><div style="flex: 1;"><span class="k">العمر:</span><span class="pRule" style="flex: 1; height: 7mm;"></span></div><div style="flex: 1;"><span class="k">الجنس:</span><span class="pRule" style="flex: 1; height: 7mm;"></span></div><div style="flex: 1.4;"><span class="k">التاريخ:</span><span class="pRule" style="flex: 1; height: 7mm;"></span></div></div>
+  </sc-if>
+  <sc-if value="{{ hasMark }}" hint-placeholder-val="{{ false }}"><div class="pMark">{{ markText }}</div></sc-if>
+  <div class="pRx" aria-hidden="true">℞</div>
+  <sc-if value="{{ hasWho }}" hint-placeholder-val="{{ true }}">
+  <ol class="pLines">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+      <li><span class="n">{{ r.n }}.</span><span class="d"><bdi class="{{ r.nameCls }}">{{ r.name }} <span class="nb ltr">{{ r.strength }}</span></bdi><span class="f"> {{ r.form }}</span></span><span class="q">{{ r.qty }}</span><span class="s">{{ r.sig }}</span><sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span class="nt">ملاحظة: {{ r.note }}</span></sc-if></li>
+    </sc-for>
+  </ol><div class="pEnd"><span>{{ endText }}</span><span>{{ endMore }}</span></div>
+  </sc-if>
+  <sc-if value="{{ blank }}" hint-placeholder-val="{{ false }}"><div style="padding-inline-start: 7mm;"><sc-for list="{{ rules }}" as="x" hint-placeholder-count="9"><div class="pRule"></div></sc-for></div></sc-if>
+  <sc-if value="{{ hasAdvice }}" hint-placeholder-val="{{ true }}"><div class="pAdvice"><b>نصائح:</b><p>{{ advice }}</p></div></sc-if>
+  <span class="pGrow"></span>
+  <sc-if value="{{ hasSign }}" hint-placeholder-val="{{ true }}">
+  <div class="pSign"><div class="box">
+    <sc-if value="{{ image }}" hint-placeholder-val="{{ false }}"><div class="area">
+      <svg viewBox="0 0 200 72" style="height: 20mm;" class="pInk {{ sgCls }}" role="img" aria-label="توقيع وختم تجريبيان"><rect class="pInkBg" x="2" y="2" width="112" height="68"></rect><g class="pInkSig" fill="none" stroke="var(--shifa-color-status-info-fg)"><path d="M14 46c10-28 20-32 22-14s-8 26-2 12 18-22 22-8 6 10 14-4 12-6 14 2 14 4 24-6" stroke="var(--shifa-color-text-default)" stroke-width="2.4" stroke-linecap="round"></path></g><sc-if value="{{ hasStamp }}" hint-placeholder-val="{{ true }}"><g fill="none" stroke="var(--shifa-color-status-info-fg)"><circle cx="150" cy="36" r="32" stroke-width="2"></circle><circle cx="150" cy="36" r="24" stroke-width="1"></circle></g><text x="150" y="33" text-anchor="middle" font-size="9" font-weight="700" fill="var(--shifa-color-status-info-fg)">{{ doctor }}</text><text x="150" y="46" text-anchor="middle" font-size="8" fill="var(--shifa-color-status-info-fg)">ختم تجريبي</text></sc-if></svg>
+    </div></sc-if>
+    <sc-if value="{{ hand }}" hint-placeholder-val="{{ true }}"><div class="area hand"></div></sc-if>
+    <span>توقيع الطبيب وختمه</span>
+  </div></div>
+  </sc-if>
+  <sc-if value="{{ letterhead }}" hint-placeholder-val="{{ true }}"><div class="pFoot"><span>{{ foot }}</span><span>صفحة {{ page }} من {{ pages }}</span></div></sc-if>
+  <sc-if value="{{ preprinted }}" hint-placeholder-val="{{ false }}"><div class="pPage">صفحة {{ page }} من {{ pages }}</div><sc-if value="{{ hasBot }}" hint-placeholder-val="{{ true }}"><div class="pBlank" style="{{ botH }}">{{ botText }}</div></sc-if></sc-if>
+  <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}"><div class="pCancel"><span>ملغاة</span></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["a5","a4"],"default":"a5"},"mark":{"editor":"enum","options":["none","copy","cancelled"],"default":"none"},"sign":{"editor":"enum","options":["hand","image"],"default":"hand"},"header":{"editor":"enum","options":["system","paper"],"default":"system"},"$preview":{"width":560,"height":794}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const A = window.A08;
+    const blank = p.kind === 'blank';
+    const size = p.size ?? 'a5';
+    const mark = p.mark ?? 'none';
+    const page = p.page ?? 1, pages = p.pages ?? 1, from = p.from ?? 0;
+    const lines = (p.lines ?? (A ? A.base() : [])).slice(from, p.to ?? 99);
+    const last = page === pages;
+    const system = (p.header ?? 'system') === 'system';
+    const advice = p.advice ?? 'سوائل دافئة وراحة. مراجعة فورية إن ظهر ضيق نفس أو استمرت الحرارة أكثر من 3 أيام.';
+    return {
+      size, pre: system ? '' : 'pre', blank, hasWho: !blank, letterhead: system, preprinted: !system,
+      ...A.brand(p),
+      patient: p.patient ?? 'ريم أحمد العلي', licLabel: p.licLabel ?? 'رقم الترخيص', sgCls: p.ink ?? '', doctor: p.doctor ?? 'د. سامر حداد', spec: p.spec ?? 'اختصاصي طب الأسرة', file: p.file ?? '10233', date: p.date ?? '16/12/2026', number: p.number ?? '⁦2026-000431⁩', page, pages,
+      hasMark: mark !== 'none' || page > 1, cancelled: mark === 'cancelled',
+      markText: mark === 'copy' ? 'نسخة · طُبعت 16/12/2026 الساعة 11:32' : mark === 'cancelled' ? 'ملغاة · لا تُصرف · ' + (p.markAt ?? '16/12/2026 الساعة 12:05') : 'تابع الوصفة',
+      rows: lines.map((l, i) => ({ n: from + i + 1, name: l.name, strength: l.strength, nameCls: l.free || l.src === 'clinic' ? '' : 'ltr', form: l.free ? '' : A.form(l), qty: l.qty ? 'العدد: ' + l.qty : '', sig: A.sig(l), hasNote: !!l.note, note: l.note })),
+      age: p.age ?? '34 سنة', hasRepl: !!p.replaces, replaces: p.replaces, hasDx: !!p.diagnosis, diagnosis: p.diagnosis,
+      endText: 'عدد الأدوية: ' + (p.lines ?? A.base()).length, endMore: last ? 'انتهت الأدوية' : 'يتبع في الصفحة ' + (page + 1),
+      rules: Array.from({ length: size === 'a4' ? 15 : 9 }, (_, i) => i),
+      hasAdvice: !blank && last && !!advice, advice,
+      hasSign: last, image: p.sign === 'image' && !blank, hand: p.sign !== 'image' || blank
+    };
+  }
+}
+</script>
+</body>
+</html>

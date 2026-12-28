@@ -1,0 +1,5417 @@
+{
+  "artboards": [
+    {
+      "file": "A03Search.dc.html",
+      "x": 0,
+      "y": 660,
+      "w": 1784,
+      "h": 1100,
+      "title": "المرضى · البحث · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03SearchTablet.dc.html",
+      "x": 1864,
+      "y": 660,
+      "w": 1368,
+      "h": 1100,
+      "title": "المرضى · البحث · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03SearchPhone.dc.html",
+      "x": 3312,
+      "y": 660,
+      "w": 734,
+      "h": 1150,
+      "title": "المرضى · البحث · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03Register.dc.html",
+      "x": 0,
+      "y": 2280,
+      "w": 1784,
+      "h": 1500,
+      "title": "مريض جديد / تعديل · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03RegisterTablet.dc.html",
+      "x": 1864,
+      "y": 2280,
+      "w": 1368,
+      "h": 1500,
+      "title": "مريض جديد / تعديل · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03RegisterPhone.dc.html",
+      "x": 3312,
+      "y": 2280,
+      "w": 734,
+      "h": 2950,
+      "title": "مريض جديد / تعديل · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03Chart.dc.html",
+      "x": 0,
+      "y": 5710,
+      "w": 1784,
+      "h": 2050,
+      "title": "ملف المريض · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03ChartTablet.dc.html",
+      "x": 1864,
+      "y": 5710,
+      "w": 1368,
+      "h": 2250,
+      "title": "ملف المريض · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03ChartPhone.dc.html",
+      "x": 3312,
+      "y": 5710,
+      "w": 734,
+      "h": 2800,
+      "title": "ملف المريض · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03RecordList.dc.html",
+      "x": 0,
+      "y": 12270,
+      "w": 960,
+      "h": 320,
+      "title": "RecordList · المصدر الذي تستعمله الشاشات والورقة",
+      "page": "proposals"
+    },
+    {
+      "file": "A03RecordHeader.dc.html",
+      "x": 1040,
+      "y": 12270,
+      "w": 1100,
+      "h": 260,
+      "title": "RecordHeader · المصدر الذي تستعمله الشاشات والورقة",
+      "page": "proposals"
+    },
+    {
+      "file": "A03DescriptionList.dc.html",
+      "x": 2220,
+      "y": 12270,
+      "w": 560,
+      "h": 360,
+      "title": "DescriptionList · المصدر الذي تستعمله الشاشات والورقة",
+      "page": "proposals"
+    },
+    {
+      "file": "A03Merge.dc.html",
+      "x": 0,
+      "y": 13660,
+      "w": 1784,
+      "h": 2050,
+      "title": "دمج ملفين (المالك) · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03MergeTablet.dc.html",
+      "x": 1864,
+      "y": 13660,
+      "w": 1368,
+      "h": 2100,
+      "title": "دمج ملفين (المالك) · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03MergePhone.dc.html",
+      "x": 3312,
+      "y": 13660,
+      "w": 734,
+      "h": 2900,
+      "title": "دمج ملفين (المالك) · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03ReadLog.dc.html",
+      "x": 0,
+      "y": 17040,
+      "w": 1784,
+      "h": 1450,
+      "title": "من فتح هذا الملف · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03ReadLogTablet.dc.html",
+      "x": 1864,
+      "y": 17040,
+      "w": 1368,
+      "h": 1450,
+      "title": "من فتح هذا الملف · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03ReadLogPhone.dc.html",
+      "x": 3312,
+      "y": 17040,
+      "w": 734,
+      "h": 1700,
+      "title": "من فتح هذا الملف · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03Fields.dc.html",
+      "x": 0,
+      "y": 19220,
+      "w": 1784,
+      "h": 1900,
+      "title": "حقول ملف المريض · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03FieldsTablet.dc.html",
+      "x": 1864,
+      "y": 19220,
+      "w": 1368,
+      "h": 1900,
+      "title": "حقول ملف المريض · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03FieldsPhone.dc.html",
+      "x": 3312,
+      "y": 19220,
+      "w": 734,
+      "h": 2550,
+      "title": "حقول ملف المريض · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03MyPatients.dc.html",
+      "x": 0,
+      "y": 22250,
+      "w": 1784,
+      "h": 1450,
+      "title": "إعدادات العيادة · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03MyPatientsTablet.dc.html",
+      "x": 1864,
+      "y": 22250,
+      "w": 1368,
+      "h": 1450,
+      "title": "إعدادات العيادة · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03MyPatientsPhone.dc.html",
+      "x": 3312,
+      "y": 22250,
+      "w": 734,
+      "h": 1450,
+      "title": "إعدادات العيادة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A03EditableList.dc.html",
+      "x": 1680,
+      "y": 24180,
+      "w": 520,
+      "h": 480,
+      "title": "EditableList · المصدر الذي تستعمله الشاشة والورقة",
+      "page": "proposals"
+    },
+    {
+      "file": "SignInDesktop.dc.html",
+      "x": 0,
+      "y": 700,
+      "w": 1804,
+      "h": 900,
+      "title": "تسجيل الدخول · سطح المكتب · 22 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SignInPhone.dc.html",
+      "x": 1884,
+      "y": 700,
+      "w": 754,
+      "h": 844,
+      "title": "تسجيل الدخول · هاتف · 22 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SetupLinkDesktop.dc.html",
+      "x": 0,
+      "y": 2080,
+      "w": 1804,
+      "h": 900,
+      "title": "رابط الإعداد · سطح المكتب · 20 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SetupLinkPhone.dc.html",
+      "x": 1884,
+      "y": 2080,
+      "w": 754,
+      "h": 907,
+      "title": "رابط الإعداد · هاتف · 20 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "InvitationDesktop.dc.html",
+      "x": 0,
+      "y": 3467,
+      "w": 1804,
+      "h": 900,
+      "title": "دعوة إلى عيادة · سطح المكتب · 16 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "InvitationPhone.dc.html",
+      "x": 1884,
+      "y": 3467,
+      "w": 754,
+      "h": 844,
+      "title": "دعوة إلى عيادة · هاتف · 16 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "MfaChallengeDesktop.dc.html",
+      "x": 0,
+      "y": 4847,
+      "w": 1804,
+      "h": 900,
+      "title": "التحقق بخطوتين · طلب الرمز · سطح المكتب · 12 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "MfaChallengePhone.dc.html",
+      "x": 1884,
+      "y": 4847,
+      "w": 754,
+      "h": 844,
+      "title": "التحقق بخطوتين · طلب الرمز · هاتف · 12 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "MfaEnrolDesktop.dc.html",
+      "x": 0,
+      "y": 6227,
+      "w": 1804,
+      "h": 900,
+      "title": "التحقق بخطوتين · الربط · سطح المكتب · 16 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "MfaEnrolPhone.dc.html",
+      "x": 1884,
+      "y": 6227,
+      "w": 754,
+      "h": 1015,
+      "title": "التحقق بخطوتين · الربط · هاتف · 17 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ChooserDesktop.dc.html",
+      "x": 0,
+      "y": 7722,
+      "w": 1804,
+      "h": 972,
+      "title": "اختيار العيادة · سطح المكتب · 20 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "ChooserPhone.dc.html",
+      "x": 1884,
+      "y": 7722,
+      "w": 754,
+      "h": 1157,
+      "title": "اختيار العيادة · هاتف · 20 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "HomeDesktop.dc.html",
+      "x": 0,
+      "y": 9359,
+      "w": 1804,
+      "h": 900,
+      "title": "الرئيسية والإطار · سطح المكتب · 9 حالات",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "HomePhone.dc.html",
+      "x": 1884,
+      "y": 9359,
+      "w": 754,
+      "h": 844,
+      "title": "الرئيسية والإطار · هاتف · 10 حالات",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SwitcherDesktop.dc.html",
+      "x": 0,
+      "y": 10739,
+      "w": 1804,
+      "h": 900,
+      "title": "مبدّل العيادة والفرع · سطح المكتب · 14 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SwitcherPhone.dc.html",
+      "x": 1884,
+      "y": 10739,
+      "w": 754,
+      "h": 844,
+      "title": "مبدّل العيادة والفرع · هاتف · 14 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "TeamDesktop.dc.html",
+      "x": 0,
+      "y": 12119,
+      "w": 1804,
+      "h": 900,
+      "title": "الفريق · سطح المكتب · 75 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "TeamPhone.dc.html",
+      "x": 1884,
+      "y": 12119,
+      "w": 754,
+      "h": 1384,
+      "title": "الفريق · هاتف · 75 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "BranchesDesktop.dc.html",
+      "x": 0,
+      "y": 13983,
+      "w": 1804,
+      "h": 1022,
+      "title": "الفروع · سطح المكتب · 49 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "BranchesPhone.dc.html",
+      "x": 1884,
+      "y": 13983,
+      "w": 754,
+      "h": 1586,
+      "title": "الفروع · هاتف · 49 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AccountDesktop.dc.html",
+      "x": 0,
+      "y": 16049,
+      "w": 1804,
+      "h": 1048,
+      "title": "حسابي · سطح المكتب · 59 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AccountPhone.dc.html",
+      "x": 1884,
+      "y": 16049,
+      "w": 754,
+      "h": 1584,
+      "title": "حسابي · هاتف · 59 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SettingsDesktop.dc.html",
+      "x": 0,
+      "y": 18113,
+      "w": 1804,
+      "h": 1218,
+      "title": "إعدادات العيادة · سطح المكتب · 17 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SettingsPhone.dc.html",
+      "x": 1884,
+      "y": 18113,
+      "w": 754,
+      "h": 1844,
+      "title": "إعدادات العيادة · هاتف · 17 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AnnouncementsDesktop.dc.html",
+      "x": 0,
+      "y": 20437,
+      "w": 1804,
+      "h": 900,
+      "title": "إعلانات شفاء · سطح المكتب · 11 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "AnnouncementsPhone.dc.html",
+      "x": 1884,
+      "y": 20437,
+      "w": 754,
+      "h": 1465,
+      "title": "إعلانات شفاء · هاتف · 11 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OwnerSupportDesktop.dc.html",
+      "x": 0,
+      "y": 22382,
+      "w": 1804,
+      "h": 1096,
+      "title": "دخول الدعم: ما يراه المالك · سطح المكتب · 11 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OwnerSupportPhone.dc.html",
+      "x": 1884,
+      "y": 22382,
+      "w": 754,
+      "h": 1843,
+      "title": "دخول الدعم: ما يراه المالك · هاتف · 11 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SupportSessionDesktop.dc.html",
+      "x": 0,
+      "y": 24705,
+      "w": 1804,
+      "h": 900,
+      "title": "دخول الدعم · للقراءة فقط · سطح المكتب · 18 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "SupportSessionPhone.dc.html",
+      "x": 1884,
+      "y": 24705,
+      "w": 754,
+      "h": 1537,
+      "title": "دخول الدعم · للقراءة فقط · هاتف · 19 حالة",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OtherPagesDesktop.dc.html",
+      "x": 0,
+      "y": 26722,
+      "w": 1804,
+      "h": 900,
+      "title": "صفحات أخرى · سطح المكتب · 4 حالات",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "OtherPagesPhone.dc.html",
+      "x": 1884,
+      "y": 26722,
+      "w": 754,
+      "h": 844,
+      "title": "صفحات أخرى · هاتف · 4 حالات",
+      "page": "screens",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Calendar.dc.html",
+      "x": 0,
+      "y": 26260,
+      "w": 1784,
+      "h": 1500,
+      "title": "المواعيد · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04CalendarTablet.dc.html",
+      "x": 1864,
+      "y": 26260,
+      "w": 1368,
+      "h": 1600,
+      "title": "المواعيد · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04CalendarPhone.dc.html",
+      "x": 3312,
+      "y": 26260,
+      "w": 734,
+      "h": 1700,
+      "title": "المواعيد · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Book.dc.html",
+      "x": 0,
+      "y": 28520,
+      "w": 1784,
+      "h": 1600,
+      "title": "موعد جديد / نقل · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04BookTablet.dc.html",
+      "x": 1864,
+      "y": 28520,
+      "w": 1368,
+      "h": 1700,
+      "title": "موعد جديد / نقل · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04BookPhone.dc.html",
+      "x": 3312,
+      "y": 28520,
+      "w": 734,
+      "h": 2600,
+      "title": "موعد جديد / نقل · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Detail.dc.html",
+      "x": 0,
+      "y": 31680,
+      "w": 1784,
+      "h": 1400,
+      "title": "تفاصيل الموعد · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04DetailTablet.dc.html",
+      "x": 1864,
+      "y": 31680,
+      "w": 1368,
+      "h": 1400,
+      "title": "تفاصيل الموعد · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04DetailPhone.dc.html",
+      "x": 3312,
+      "y": 31680,
+      "w": 734,
+      "h": 1700,
+      "title": "تفاصيل الموعد · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04NeedsMoving.dc.html",
+      "x": 0,
+      "y": 33940,
+      "w": 1784,
+      "h": 1000,
+      "title": "مواعيد تحتاج نقلاً · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04NeedsMovingTablet.dc.html",
+      "x": 1864,
+      "y": 33940,
+      "w": 1368,
+      "h": 1000,
+      "title": "مواعيد تحتاج نقلاً · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04NeedsMovingPhone.dc.html",
+      "x": 3312,
+      "y": 33940,
+      "w": 734,
+      "h": 1300,
+      "title": "مواعيد تحتاج نقلاً · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04ChartCard.dc.html",
+      "x": 0,
+      "y": 35800,
+      "w": 1784,
+      "h": 1100,
+      "title": "بطاقة المواعيد في ملف المريض · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04ChartCardTablet.dc.html",
+      "x": 1864,
+      "y": 35800,
+      "w": 1368,
+      "h": 1200,
+      "title": "بطاقة المواعيد في ملف المريض · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04ChartCardPhone.dc.html",
+      "x": 3312,
+      "y": 35800,
+      "w": 734,
+      "h": 1900,
+      "title": "بطاقة المواعيد في ملف المريض · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04CalendarGrid.dc.html",
+      "x": 0,
+      "y": 38220,
+      "w": 960,
+      "h": 520,
+      "title": "CalendarGrid · المصدر الذي تستعمله الشاشات والورقة",
+      "page": "proposals"
+    },
+    {
+      "file": "A04SlotPicker.dc.html",
+      "x": 1040,
+      "y": 38220,
+      "w": 520,
+      "h": 360,
+      "title": "SlotPicker · المصدر الذي تستعمله الشاشة والورقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04SheetCalendarGrid.dc.html",
+      "x": 0,
+      "y": 39040,
+      "w": 1600,
+      "h": 4300,
+      "title": "متجاوزة (A-04-06): ورقة CalendarGrid المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»",
+      "page": "proposals"
+    },
+    {
+      "file": "A04SheetSlotPicker.dc.html",
+      "x": 1680,
+      "y": 39040,
+      "w": 1600,
+      "h": 1500,
+      "title": "متجاوزة (A-04-06): ورقة SlotPicker المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Hours.dc.html",
+      "x": 0,
+      "y": 44760,
+      "w": 1784,
+      "h": 1900,
+      "title": "أوقات العمل · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04HoursTablet.dc.html",
+      "x": 1864,
+      "y": 44760,
+      "w": 1368,
+      "h": 2000,
+      "title": "أوقات العمل · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04HoursPhone.dc.html",
+      "x": 3312,
+      "y": 44760,
+      "w": 734,
+      "h": 3600,
+      "title": "أوقات العمل · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Exceptions.dc.html",
+      "x": 0,
+      "y": 49120,
+      "w": 1784,
+      "h": 1200,
+      "title": "الإجازات والاستثناءات · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04ExceptionsTablet.dc.html",
+      "x": 1864,
+      "y": 49120,
+      "w": 1368,
+      "h": 1300,
+      "title": "الإجازات والاستثناءات · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04ExceptionsPhone.dc.html",
+      "x": 3312,
+      "y": 49120,
+      "w": 734,
+      "h": 1500,
+      "title": "الإجازات والاستثناءات · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Types.dc.html",
+      "x": 0,
+      "y": 51380,
+      "w": 1784,
+      "h": 1300,
+      "title": "أنواع المواعيد · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04TypesTablet.dc.html",
+      "x": 1864,
+      "y": 51380,
+      "w": 1368,
+      "h": 1500,
+      "title": "أنواع المواعيد · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04TypesPhone.dc.html",
+      "x": 3312,
+      "y": 51380,
+      "w": 734,
+      "h": 2600,
+      "title": "أنواع المواعيد · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04Rooms.dc.html",
+      "x": 0,
+      "y": 54740,
+      "w": 1784,
+      "h": 1100,
+      "title": "الغرف والكراسي · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04RoomsTablet.dc.html",
+      "x": 1864,
+      "y": 54740,
+      "w": 1368,
+      "h": 1100,
+      "title": "الغرف والكراسي · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04RoomsPhone.dc.html",
+      "x": 3312,
+      "y": 54740,
+      "w": 734,
+      "h": 1500,
+      "title": "الغرف والكراسي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04BranchZone.dc.html",
+      "x": 0,
+      "y": 57000,
+      "w": 1784,
+      "h": 1000,
+      "title": "الفرع: المنطقة الزمنية · سطح المكتب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04BranchZoneTablet.dc.html",
+      "x": 1864,
+      "y": 57000,
+      "w": 1368,
+      "h": 1000,
+      "title": "الفرع: المنطقة الزمنية · جهاز لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04BranchZonePhone.dc.html",
+      "x": 3312,
+      "y": 57000,
+      "w": 734,
+      "h": 1500,
+      "title": "الفرع: المنطقة الزمنية · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04SwatchPicker.dc.html",
+      "x": 0,
+      "y": 59260,
+      "w": 520,
+      "h": 200,
+      "title": "SwatchPicker · المصدر الذي تستعمله الشاشات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04WeekStrip.dc.html",
+      "x": 600,
+      "y": 59260,
+      "w": 760,
+      "h": 300,
+      "title": "WeekStrip · المصدر الذي تستعمله الشاشات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04SheetSwatchPicker.dc.html",
+      "x": 0,
+      "y": 59800,
+      "w": 1600,
+      "h": 1100,
+      "title": "متجاوزة (A-04-06): ورقة SwatchPicker المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A04SheetWeekStrip.dc.html",
+      "x": 1680,
+      "y": 59800,
+      "w": 1600,
+      "h": 1700,
+      "title": "متجاوزة (A-04-06): ورقة WeekStrip المقترحة. الورقة الحية بالمكوّن الحقيقي على «Shifa Components»",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Board.dc.html",
+      "x": 0,
+      "y": 62400,
+      "w": 1784,
+      "h": 2250,
+      "title": "A05Board · الدور اليوم",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05BoardTablet.dc.html",
+      "x": 1864,
+      "y": 62400,
+      "w": 1368,
+      "h": 2000,
+      "title": "A05BoardTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05BoardPhone.dc.html",
+      "x": 3312,
+      "y": 62400,
+      "w": 734,
+      "h": 3800,
+      "title": "A05BoardPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05QueueCard.dc.html",
+      "x": 0,
+      "y": 74830,
+      "w": 440,
+      "h": 760,
+      "title": "A05QueueCard · مصدر",
+      "page": "proposals"
+    },
+    {
+      "file": "A05Ticket.dc.html",
+      "x": 520,
+      "y": 74830,
+      "w": 300,
+      "h": 640,
+      "title": "A05Ticket · مصدر",
+      "page": "proposals"
+    },
+    {
+      "file": "A05WalkIn.dc.html",
+      "x": 0,
+      "y": 66840,
+      "w": 1784,
+      "h": 1300,
+      "title": "A05WalkIn · مراجع بدون موعد",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05WalkInTablet.dc.html",
+      "x": 1864,
+      "y": 66840,
+      "w": 1368,
+      "h": 1300,
+      "title": "A05WalkInTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05WalkInPhone.dc.html",
+      "x": 3312,
+      "y": 66840,
+      "w": 734,
+      "h": 2400,
+      "title": "A05WalkInPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Arrival.dc.html",
+      "x": 0,
+      "y": 69620,
+      "w": 1784,
+      "h": 1100,
+      "title": "A05Arrival · الحضور في المواعيد",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05ArrivalTablet.dc.html",
+      "x": 1864,
+      "y": 69620,
+      "w": 1368,
+      "h": 1100,
+      "title": "A05ArrivalTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05ArrivalPhone.dc.html",
+      "x": 3312,
+      "y": 69620,
+      "w": 734,
+      "h": 2050,
+      "title": "A05ArrivalPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Sync.dc.html",
+      "x": 0,
+      "y": 72050,
+      "w": 1784,
+      "h": 1400,
+      "title": "A05Sync · بعد المزامنة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05SyncTablet.dc.html",
+      "x": 1864,
+      "y": 72050,
+      "w": 1368,
+      "h": 1400,
+      "title": "A05SyncTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05SyncPhone.dc.html",
+      "x": 3312,
+      "y": 72050,
+      "w": 734,
+      "h": 2400,
+      "title": "A05SyncPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05SheetQueueCard.dc.html",
+      "x": 0,
+      "y": 75710,
+      "w": 1600,
+      "h": 3300,
+      "title": "A05SheetQueueCard",
+      "page": "proposals"
+    },
+    {
+      "file": "A05SheetTicket.dc.html",
+      "x": 1680,
+      "y": 75710,
+      "w": 1600,
+      "h": 1700,
+      "title": "A05SheetTicket",
+      "page": "proposals"
+    },
+    {
+      "file": "A05MyQueue.dc.html",
+      "x": 0,
+      "y": 80160,
+      "w": 734,
+      "h": 1100,
+      "title": "A05MyQueue · دوري (هاتف)",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05MyQueueTablet.dc.html",
+      "x": 814,
+      "y": 80160,
+      "w": 1368,
+      "h": 1100,
+      "title": "A05MyQueueTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05QueueSettings.dc.html",
+      "x": 0,
+      "y": 81640,
+      "w": 1784,
+      "h": 1850,
+      "title": "A05QueueSettings · إعدادات الدور",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05QueueSettingsTablet.dc.html",
+      "x": 1864,
+      "y": 81640,
+      "w": 1368,
+      "h": 2450,
+      "title": "A05QueueSettingsTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05QueueSettingsPhone.dc.html",
+      "x": 3312,
+      "y": 81640,
+      "w": 734,
+      "h": 3600,
+      "title": "A05QueueSettingsPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Screens.dc.html",
+      "x": 0,
+      "y": 85620,
+      "w": 1784,
+      "h": 1100,
+      "title": "A05Screens · الشاشات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05ScreensTablet.dc.html",
+      "x": 1864,
+      "y": 85620,
+      "w": 1368,
+      "h": 1200,
+      "title": "A05ScreensTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05ScreensPhone.dc.html",
+      "x": 3312,
+      "y": 85620,
+      "w": 734,
+      "h": 2000,
+      "title": "A05ScreensPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Tv.dc.html",
+      "x": 0,
+      "y": 88000,
+      "w": 2264,
+      "h": 1080,
+      "title": "A05Tv · شاشة الانتظار 1920×1080",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Tv720.dc.html",
+      "x": 2344,
+      "y": 88000,
+      "w": 1624,
+      "h": 720,
+      "title": "A05Tv720 · 1280×720",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05Qr.dc.html",
+      "x": 0,
+      "y": 89460,
+      "w": 734,
+      "h": 900,
+      "title": "A05Qr · صفحة الدور العامة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A05SheetTv.dc.html",
+      "x": 0,
+      "y": 90740,
+      "w": 1600,
+      "h": 2300,
+      "title": "A05SheetTv",
+      "page": "proposals"
+    },
+    {
+      "file": "A06Rates.dc.html",
+      "x": 0,
+      "y": 94400,
+      "w": 1784,
+      "h": 1500,
+      "title": "A06Rates · أسعار اليوم",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06RatesTablet.dc.html",
+      "x": 1864,
+      "y": 94400,
+      "w": 1368,
+      "h": 1700,
+      "title": "A06RatesTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06RateCard.dc.html",
+      "x": 0,
+      "y": 96520,
+      "w": 880,
+      "h": 420,
+      "title": "A06RateCard · مصدر",
+      "page": "proposals"
+    },
+    {
+      "file": "A06SheetRateCard.dc.html",
+      "x": 960,
+      "y": 96520,
+      "w": 1600,
+      "h": 3400,
+      "title": "A06SheetRateCard",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Invoice.dc.html",
+      "x": 0,
+      "y": 100360,
+      "w": 1784,
+      "h": 1500,
+      "title": "A06Invoice · الفاتورة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06InvoiceTablet.dc.html",
+      "x": 1864,
+      "y": 100360,
+      "w": 1368,
+      "h": 1500,
+      "title": "A06InvoiceTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Pay.dc.html",
+      "x": 0,
+      "y": 102320,
+      "w": 1784,
+      "h": 1300,
+      "title": "A06Pay · الدفع",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06PayTablet.dc.html",
+      "x": 1864,
+      "y": 102320,
+      "w": 1368,
+      "h": 1300,
+      "title": "A06PayTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06TenderRow.dc.html",
+      "x": 0,
+      "y": 103720,
+      "w": 560,
+      "h": 200,
+      "title": "A06TenderRow · مصدر",
+      "page": "proposals"
+    },
+    {
+      "file": "A06SheetTenderRow.dc.html",
+      "x": 640,
+      "y": 103720,
+      "w": 1400,
+      "h": 2400,
+      "title": "A06SheetTenderRow",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Plan.dc.html",
+      "x": 0,
+      "y": 106560,
+      "w": 1784,
+      "h": 1300,
+      "title": "A06Plan · التقسيط والاسترداد والإلغاء",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06PlanTablet.dc.html",
+      "x": 1864,
+      "y": 106560,
+      "w": 1368,
+      "h": 1300,
+      "title": "A06PlanTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Balance.dc.html",
+      "x": 0,
+      "y": 108320,
+      "w": 1784,
+      "h": 1400,
+      "title": "A06Balance · حساب المريض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06BalanceTablet.dc.html",
+      "x": 1864,
+      "y": 108320,
+      "w": 1368,
+      "h": 1500,
+      "title": "A06BalanceTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Drawer.dc.html",
+      "x": 0,
+      "y": 110320,
+      "w": 1784,
+      "h": 1400,
+      "title": "A06Drawer · صندوقي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06DrawerTablet.dc.html",
+      "x": 1864,
+      "y": 110320,
+      "w": 1368,
+      "h": 1700,
+      "title": "A06DrawerTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06SheetReceipt.dc.html",
+      "x": 0,
+      "y": 112520,
+      "w": 1800,
+      "h": 4200,
+      "title": "A06SheetReceipt · الإيصال والفاتورة وتقرير Z",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Receipt.dc.html",
+      "x": 1880,
+      "y": 112520,
+      "w": 320,
+      "h": 900,
+      "title": "A06Receipt · مصدر",
+      "page": "proposals"
+    },
+    {
+      "file": "A06Sync.dc.html",
+      "x": 0,
+      "y": 117160,
+      "w": 1784,
+      "h": 1400,
+      "title": "A06Sync · دون اتصال وبعد المزامنة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06SyncTablet.dc.html",
+      "x": 1864,
+      "y": 117160,
+      "w": 1368,
+      "h": 1600,
+      "title": "A06SyncTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Sessions.dc.html",
+      "x": 0,
+      "y": 119520,
+      "w": 1784,
+      "h": 1500,
+      "title": "A06Sessions · الصناديق",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06SessionsTablet.dc.html",
+      "x": 1864,
+      "y": 119520,
+      "w": 1368,
+      "h": 1900,
+      "title": "A06SessionsTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06RateAdmin.dc.html",
+      "x": 0,
+      "y": 121960,
+      "w": 1784,
+      "h": 1400,
+      "title": "A06RateAdmin · أسعار الصرف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06RateAdminTablet.dc.html",
+      "x": 1864,
+      "y": 121960,
+      "w": 1368,
+      "h": 1700,
+      "title": "A06RateAdminTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06PriceList.dc.html",
+      "x": 0,
+      "y": 124160,
+      "w": 1784,
+      "h": 1500,
+      "title": "A06PriceList · الأسعار والخدمات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06PriceListTablet.dc.html",
+      "x": 1864,
+      "y": 124160,
+      "w": 1368,
+      "h": 1900,
+      "title": "A06PriceListTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Settings.dc.html",
+      "x": 0,
+      "y": 126660,
+      "w": 1784,
+      "h": 1600,
+      "title": "A06Settings · إعدادات الفوترة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06SettingsTablet.dc.html",
+      "x": 1864,
+      "y": 126660,
+      "w": 1368,
+      "h": 2200,
+      "title": "A06SettingsTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06Commission.dc.html",
+      "x": 0,
+      "y": 129460,
+      "w": 1784,
+      "h": 1300,
+      "title": "A06Commission · عمولة الأطباء",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A06CommissionTablet.dc.html",
+      "x": 1864,
+      "y": 129460,
+      "w": 1368,
+      "h": 1700,
+      "title": "A06CommissionTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Visit.dc.html",
+      "x": 0,
+      "y": 132900,
+      "w": 1784,
+      "h": 2300,
+      "title": "A07Visit · الزيارة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07VisitTablet.dc.html",
+      "x": 1864,
+      "y": 132900,
+      "w": 1368,
+      "h": 2300,
+      "title": "A07VisitTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07VisitPhone.dc.html",
+      "x": 3312,
+      "y": 132900,
+      "w": 760,
+      "h": 4200,
+      "title": "A07VisitPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07SheetAlertChip.dc.html",
+      "x": 0,
+      "y": 137600,
+      "w": 1200,
+      "h": 1250,
+      "title": "A07SheetAlertChip · AlertChip وVitalTile وNoteSection",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Addendum.dc.html",
+      "x": 0,
+      "y": 139360,
+      "w": 1784,
+      "h": 1700,
+      "title": "A07Addendum · الملحق",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07AddendumTablet.dc.html",
+      "x": 1864,
+      "y": 139360,
+      "w": 1368,
+      "h": 1700,
+      "title": "A07AddendumTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07AddendumPhone.dc.html",
+      "x": 3312,
+      "y": 139360,
+      "w": 760,
+      "h": 2600,
+      "title": "A07AddendumPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07DiagnosisPicker.dc.html",
+      "x": 0,
+      "y": 142460,
+      "w": 1784,
+      "h": 1500,
+      "title": "A07DiagnosisPicker · منتقي التشخيص",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07DiagnosisPickerTablet.dc.html",
+      "x": 1864,
+      "y": 142460,
+      "w": 1368,
+      "h": 1500,
+      "title": "A07DiagnosisPickerTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07DiagnosisPickerPhone.dc.html",
+      "x": 3312,
+      "y": 142460,
+      "w": 760,
+      "h": 2200,
+      "title": "A07DiagnosisPickerPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Phrases.dc.html",
+      "x": 0,
+      "y": 145160,
+      "w": 1784,
+      "h": 1600,
+      "title": "A07Phrases · عباراتي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07PhrasesTablet.dc.html",
+      "x": 1864,
+      "y": 145160,
+      "w": 1368,
+      "h": 1700,
+      "title": "A07PhrasesTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07PhrasesPhone.dc.html",
+      "x": 3312,
+      "y": 145160,
+      "w": 760,
+      "h": 2600,
+      "title": "A07PhrasesPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Unsigned.dc.html",
+      "x": 0,
+      "y": 148160,
+      "w": 1784,
+      "h": 1500,
+      "title": "A07Unsigned · بانتظار التوقيع",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07UnsignedTablet.dc.html",
+      "x": 1864,
+      "y": 148160,
+      "w": 1368,
+      "h": 1500,
+      "title": "A07UnsignedTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07UnsignedPhone.dc.html",
+      "x": 3312,
+      "y": 148160,
+      "w": 760,
+      "h": 2400,
+      "title": "A07UnsignedPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Vitals.dc.html",
+      "x": 0,
+      "y": 151020,
+      "w": 1784,
+      "h": 1400,
+      "title": "A07Vitals · العلامات الحيوية",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07VitalsTablet.dc.html",
+      "x": 1864,
+      "y": 151020,
+      "w": 1368,
+      "h": 1400,
+      "title": "A07VitalsTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07VitalsPhone.dc.html",
+      "x": 3312,
+      "y": 151020,
+      "w": 760,
+      "h": 2200,
+      "title": "A07VitalsPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07SheetDecimal.dc.html",
+      "x": 0,
+      "y": 153720,
+      "w": 1200,
+      "h": 1500,
+      "title": "A07SheetDecimal · أوراق المكوّنات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Chart.dc.html",
+      "x": 0,
+      "y": 155660,
+      "w": 1784,
+      "h": 1700,
+      "title": "A07Chart · ملف المريض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ChartTablet.dc.html",
+      "x": 1864,
+      "y": 155660,
+      "w": 1368,
+      "h": 1900,
+      "title": "A07ChartTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ChartPhone.dc.html",
+      "x": 3312,
+      "y": 155660,
+      "w": 760,
+      "h": 3200,
+      "title": "A07ChartPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07History.dc.html",
+      "x": 0,
+      "y": 159180,
+      "w": 1784,
+      "h": 1700,
+      "title": "A07History · التاريخ المرضي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07HistoryTablet.dc.html",
+      "x": 1864,
+      "y": 159180,
+      "w": 1368,
+      "h": 2000,
+      "title": "A07HistoryTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07HistoryPhone.dc.html",
+      "x": 3312,
+      "y": 159180,
+      "w": 760,
+      "h": 3200,
+      "title": "A07HistoryPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Attach.dc.html",
+      "x": 0,
+      "y": 162700,
+      "w": 1784,
+      "h": 1400,
+      "title": "A07Attach · إرفاق ملف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07AttachTablet.dc.html",
+      "x": 1864,
+      "y": 162700,
+      "w": 1368,
+      "h": 1400,
+      "title": "A07AttachTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07AttachPhone.dc.html",
+      "x": 3312,
+      "y": 162700,
+      "w": 760,
+      "h": 2200,
+      "title": "A07AttachPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Gallery.dc.html",
+      "x": 0,
+      "y": 165220,
+      "w": 1784,
+      "h": 1400,
+      "title": "A07Gallery · المعرض والعارض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07GalleryTablet.dc.html",
+      "x": 1864,
+      "y": 165220,
+      "w": 1368,
+      "h": 1400,
+      "title": "A07GalleryTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07GalleryPhone.dc.html",
+      "x": 3312,
+      "y": 165220,
+      "w": 760,
+      "h": 2200,
+      "title": "A07GalleryPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07SheetUpload.dc.html",
+      "x": 4152,
+      "y": 165220,
+      "w": 1200,
+      "h": 1400,
+      "title": "A07SheetUpload · أوراق المرفقات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ClinicalSettings.dc.html",
+      "x": 0,
+      "y": 167740,
+      "w": 1784,
+      "h": 1600,
+      "title": "A07ClinicalSettings · الإعدادات السريرية",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ClinicalSettingsTablet.dc.html",
+      "x": 1864,
+      "y": 167740,
+      "w": 1368,
+      "h": 1700,
+      "title": "A07ClinicalSettingsTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ClinicalSettingsPhone.dc.html",
+      "x": 3312,
+      "y": 167740,
+      "w": 760,
+      "h": 3000,
+      "title": "A07ClinicalSettingsPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07Extras.dc.html",
+      "x": 0,
+      "y": 171060,
+      "w": 1784,
+      "h": 1200,
+      "title": "A07Extras · صورة المصروف وتحذير الخروج",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ExtrasTablet.dc.html",
+      "x": 1864,
+      "y": 171060,
+      "w": 1368,
+      "h": 1200,
+      "title": "A07ExtrasTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A07ExtrasPhone.dc.html",
+      "x": 3312,
+      "y": 171060,
+      "w": 760,
+      "h": 1800,
+      "title": "A07ExtrasPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Prescription.dc.html",
+      "x": 0,
+      "y": 174900,
+      "w": 1784,
+      "h": 2600,
+      "title": "A08Prescription · كتابة الوصفة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08PrescriptionTablet.dc.html",
+      "x": 1864,
+      "y": 174900,
+      "w": 1368,
+      "h": 2800,
+      "title": "A08PrescriptionTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08PrescriptionPhone.dc.html",
+      "x": 3312,
+      "y": 174900,
+      "w": 760,
+      "h": 4100,
+      "title": "A08PrescriptionPhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Issue.dc.html",
+      "x": 0,
+      "y": 179500,
+      "w": 1784,
+      "h": 1200,
+      "title": "A08Issue · إصدار الوصفة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08IssueTablet.dc.html",
+      "x": 1864,
+      "y": 179500,
+      "w": 1368,
+      "h": 1200,
+      "title": "A08IssueTablet",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08IssuePhone.dc.html",
+      "x": 3312,
+      "y": 179500,
+      "w": 760,
+      "h": 1200,
+      "title": "A08IssuePhone",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Sheets.dc.html",
+      "x": 0,
+      "y": 181200,
+      "w": 2500,
+      "h": 3060,
+      "title": "A08Sheets · الأوراق المطبوعة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Paper.dc.html",
+      "x": 2600,
+      "y": 181200,
+      "w": 560,
+      "h": 800,
+      "title": "A08Paper · مصدر الورقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08IssueDialog.dc.html",
+      "x": 3260,
+      "y": 181200,
+      "w": 1100,
+      "h": 1000,
+      "title": "A08IssueDialog · مصدر النافذة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Templates.dc.html",
+      "x": 0,
+      "y": 185200,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08Templates · قوالبي وباقاتي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08TemplatesTablet.dc.html",
+      "x": 1864,
+      "y": 185200,
+      "w": 1368,
+      "h": 1400,
+      "title": "A08TemplatesTablet · قوالبي وباقاتي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08TemplatesPhone.dc.html",
+      "x": 3312,
+      "y": 185200,
+      "w": 760,
+      "h": 2000,
+      "title": "A08TemplatesPhone · قوالبي وباقاتي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ApplyBundle.dc.html",
+      "x": 0,
+      "y": 187600,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08ApplyBundle · تطبيق باقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ApplyBundleTablet.dc.html",
+      "x": 1864,
+      "y": 187600,
+      "w": 1368,
+      "h": 1400,
+      "title": "A08ApplyBundleTablet · تطبيق باقة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ApplyBundlePhone.dc.html",
+      "x": 3312,
+      "y": 187600,
+      "w": 760,
+      "h": 1500,
+      "title": "A08ApplyBundlePhone · تطبيق باقة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Report.dc.html",
+      "x": 0,
+      "y": 189500,
+      "w": 1784,
+      "h": 1500,
+      "title": "A08Report · كتابة تقرير طبي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ReportTablet.dc.html",
+      "x": 1864,
+      "y": 189500,
+      "w": 1368,
+      "h": 1500,
+      "title": "A08ReportTablet · كتابة تقرير طبي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ReportPhone.dc.html",
+      "x": 3312,
+      "y": 189500,
+      "w": 760,
+      "h": 2500,
+      "title": "A08ReportPhone · كتابة تقرير طبي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ReportSheets.dc.html",
+      "x": 0,
+      "y": 192400,
+      "w": 2560,
+      "h": 3700,
+      "title": "A08ReportSheets · أوراق التقارير",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ReportPaper.dc.html",
+      "x": 2660,
+      "y": 192400,
+      "w": 794,
+      "h": 1123,
+      "title": "A08ReportPaper · مصدر ورقة التقرير",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Documents.dc.html",
+      "x": 0,
+      "y": 196500,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08Documents · المستندات في الملف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08DocumentsTablet.dc.html",
+      "x": 1864,
+      "y": 196500,
+      "w": 1368,
+      "h": 1400,
+      "title": "A08DocumentsTablet · المستندات في الملف · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08DocumentsPhone.dc.html",
+      "x": 3312,
+      "y": 196500,
+      "w": 760,
+      "h": 2100,
+      "title": "A08DocumentsPhone · المستندات في الملف · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Branding.dc.html",
+      "x": 0,
+      "y": 199620,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08Branding · هوية العيادة والطباعة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08BrandingTablet.dc.html",
+      "x": 1864,
+      "y": 199620,
+      "w": 1368,
+      "h": 1400,
+      "title": "A08BrandingTablet · هوية العيادة والطباعة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08BrandingPhone.dc.html",
+      "x": 3312,
+      "y": 199620,
+      "w": 760,
+      "h": 2300,
+      "title": "A08BrandingPhone · هوية العيادة والطباعة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08MyPrint.dc.html",
+      "x": 0,
+      "y": 202440,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08MyPrint · طباعتي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08MyPrintTablet.dc.html",
+      "x": 1864,
+      "y": 202440,
+      "w": 1368,
+      "h": 1500,
+      "title": "A08MyPrintTablet · طباعتي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08MyPrintPhone.dc.html",
+      "x": 3312,
+      "y": 202440,
+      "w": 760,
+      "h": 2500,
+      "title": "A08MyPrintPhone · طباعتي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ClinicDrugs.dc.html",
+      "x": 0,
+      "y": 205460,
+      "w": 1784,
+      "h": 1300,
+      "title": "A08ClinicDrugs · أدوية العيادة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ClinicDrugsTablet.dc.html",
+      "x": 1864,
+      "y": 205460,
+      "w": 1368,
+      "h": 1300,
+      "title": "A08ClinicDrugsTablet · أدوية العيادة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08ClinicDrugsPhone.dc.html",
+      "x": 3312,
+      "y": 205460,
+      "w": 760,
+      "h": 1700,
+      "title": "A08ClinicDrugsPhone · أدوية العيادة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Today.dc.html",
+      "x": 0,
+      "y": 207680,
+      "w": 1784,
+      "h": 1400,
+      "title": "A08Today · أوراق اليوم",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08TodayTablet.dc.html",
+      "x": 1864,
+      "y": 207680,
+      "w": 1368,
+      "h": 1400,
+      "title": "A08TodayTablet · أوراق اليوم · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08TodayPhone.dc.html",
+      "x": 3312,
+      "y": 207680,
+      "w": 760,
+      "h": 1900,
+      "title": "A08TodayPhone · أوراق اليوم · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Receipts.dc.html",
+      "x": 0,
+      "y": 210100,
+      "w": 2560,
+      "h": 1200,
+      "title": "A08Receipts · الفاتورة والإيصال بالشعار",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08Receipt.dc.html",
+      "x": 2660,
+      "y": 210100,
+      "w": 560,
+      "h": 800,
+      "title": "A08Receipt · الإيصال · مصدر",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A08SheetComponents.dc.html",
+      "x": 0,
+      "y": 211820,
+      "w": 2560,
+      "h": 3800,
+      "title": "A08SheetComponents · مكوّنات جديدة بكل حالاتها",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10Voice.dc.html",
+      "x": 0,
+      "y": 216620,
+      "w": 1784,
+      "h": 2600,
+      "title": "A10Voice · الصوت",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10VoiceTablet.dc.html",
+      "x": 1864,
+      "y": 216620,
+      "w": 1368,
+      "h": 3000,
+      "title": "A10VoiceTablet · الصوت · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10VoicePhone.dc.html",
+      "x": 3312,
+      "y": 216620,
+      "w": 760,
+      "h": 4400,
+      "title": "A10VoicePhone · الصوت · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10Board.dc.html",
+      "x": 0,
+      "y": 221540,
+      "w": 1784,
+      "h": 2200,
+      "title": "A10Board · الدور اليوم",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10BoardTablet.dc.html",
+      "x": 1864,
+      "y": 221540,
+      "w": 1368,
+      "h": 2300,
+      "title": "A10BoardTablet · الدور اليوم · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10BoardPhone.dc.html",
+      "x": 3312,
+      "y": 221540,
+      "w": 760,
+      "h": 4200,
+      "title": "A10BoardPhone · الدور اليوم · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10MyQueue.dc.html",
+      "x": 0,
+      "y": 226260,
+      "w": 760,
+      "h": 1400,
+      "title": "A10MyQueue · دوري · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10MyQueueTablet.dc.html",
+      "x": 840,
+      "y": 226260,
+      "w": 1368,
+      "h": 1400,
+      "title": "A10MyQueueTablet · دوري · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10QueueCard.dc.html",
+      "x": 2288,
+      "y": 226260,
+      "w": 760,
+      "h": 900,
+      "title": "A10QueueCard · بطاقة الدور · مصدر",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10Screens.dc.html",
+      "x": 0,
+      "y": 228180,
+      "w": 1784,
+      "h": 1400,
+      "title": "A10Screens · الشاشات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10ScreensTablet.dc.html",
+      "x": 1864,
+      "y": 228180,
+      "w": 1368,
+      "h": 1400,
+      "title": "A10ScreensTablet · الشاشات · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10ScreensPhone.dc.html",
+      "x": 3312,
+      "y": 228180,
+      "w": 760,
+      "h": 1500,
+      "title": "A10ScreensPhone · الشاشات · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10CallLog.dc.html",
+      "x": 0,
+      "y": 230200,
+      "w": 1784,
+      "h": 1400,
+      "title": "A10CallLog · سجل النداءات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10CallLogTablet.dc.html",
+      "x": 1864,
+      "y": 230200,
+      "w": 1368,
+      "h": 1400,
+      "title": "A10CallLogTablet · سجل النداءات · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10CallLogPhone.dc.html",
+      "x": 3312,
+      "y": 230200,
+      "w": 760,
+      "h": 2400,
+      "title": "A10CallLogPhone · سجل النداءات · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10Tv.dc.html",
+      "x": 0,
+      "y": 233120,
+      "w": 2264,
+      "h": 1100,
+      "title": "A10Tv · شاشة الانتظار 1920×1080",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10Tv720.dc.html",
+      "x": 2344,
+      "y": 233120,
+      "w": 1624,
+      "h": 1100,
+      "title": "A10Tv720 · شاشة الانتظار 1280×720",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A10SheetComponents.dc.html",
+      "x": 0,
+      "y": 234740,
+      "w": 1400,
+      "h": 2000,
+      "title": "A10SheetComponents · مكوّنات النداء الصوتي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09WhatsApp.dc.html",
+      "x": 0,
+      "y": 239100,
+      "w": 1784,
+      "h": 1300,
+      "title": "A09WhatsApp · واتساب العيادة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09WhatsAppTablet.dc.html",
+      "x": 1864,
+      "y": 239100,
+      "w": 1368,
+      "h": 1300,
+      "title": "A09WhatsAppTablet · واتساب العيادة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09WhatsAppPhone.dc.html",
+      "x": 3312,
+      "y": 239100,
+      "w": 760,
+      "h": 1700,
+      "title": "A09WhatsAppPhone · واتساب العيادة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Poster.dc.html",
+      "x": 0,
+      "y": 241320,
+      "w": 1784,
+      "h": 1300,
+      "title": "A09Poster · الملصق والبطاقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09PosterTablet.dc.html",
+      "x": 1864,
+      "y": 241320,
+      "w": 1368,
+      "h": 1300,
+      "title": "A09PosterTablet · الملصق والبطاقة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Events.dc.html",
+      "x": 0,
+      "y": 243140,
+      "w": 1784,
+      "h": 1400,
+      "title": "A09Events · الرسائل والتذكيرات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09EventsTablet.dc.html",
+      "x": 1864,
+      "y": 243140,
+      "w": 1368,
+      "h": 1400,
+      "title": "A09EventsTablet · الرسائل والتذكيرات · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Tasks.dc.html",
+      "x": 0,
+      "y": 245060,
+      "w": 1784,
+      "h": 1300,
+      "title": "A09Tasks · رسائل بانتظار الإرسال",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09TasksTablet.dc.html",
+      "x": 1864,
+      "y": 245060,
+      "w": 1368,
+      "h": 1300,
+      "title": "A09TasksTablet · رسائل بانتظار الإرسال · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09TasksPhone.dc.html",
+      "x": 3312,
+      "y": 245060,
+      "w": 760,
+      "h": 1700,
+      "title": "A09TasksPhone · رسائل بانتظار الإرسال · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09FollowUps.dc.html",
+      "x": 0,
+      "y": 247280,
+      "w": 1784,
+      "h": 1100,
+      "title": "A09FollowUps · متابعات لم تُحجز",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09FollowUpsTablet.dc.html",
+      "x": 1864,
+      "y": 247280,
+      "w": 1368,
+      "h": 1100,
+      "title": "A09FollowUpsTablet · متابعات لم تُحجز · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Delay.dc.html",
+      "x": 0,
+      "y": 248900,
+      "w": 1784,
+      "h": 1200,
+      "title": "A09Delay · إبلاغ المرضى بالتأخير",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09DelayTablet.dc.html",
+      "x": 1864,
+      "y": 248900,
+      "w": 1368,
+      "h": 1200,
+      "title": "A09DelayTablet · إبلاغ المرضى بالتأخير · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Replies.dc.html",
+      "x": 0,
+      "y": 250620,
+      "w": 1784,
+      "h": 1250,
+      "title": "A09Replies · ردود المرضى",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09RepliesTablet.dc.html",
+      "x": 1864,
+      "y": 250620,
+      "w": 1368,
+      "h": 1250,
+      "title": "A09RepliesTablet · ردود المرضى · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Messages.dc.html",
+      "x": 0,
+      "y": 252390,
+      "w": 1784,
+      "h": 1200,
+      "title": "A09Messages · بطاقة الرسائل",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09MessagesTablet.dc.html",
+      "x": 1864,
+      "y": 252390,
+      "w": 1368,
+      "h": 1200,
+      "title": "A09MessagesTablet · بطاقة الرسائل · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Papers.dc.html",
+      "x": 0,
+      "y": 254110,
+      "w": 1784,
+      "h": 1000,
+      "title": "A09Papers · التذكرة والإيصال",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Plan.dc.html",
+      "x": 0,
+      "y": 255630,
+      "w": 1784,
+      "h": 1000,
+      "title": "A09Plan · «لا تذكّر» في خطة التقسيط",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Bell.dc.html",
+      "x": 0,
+      "y": 257150,
+      "w": 1784,
+      "h": 1100,
+      "title": "A09Bell · الإشعارات",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09BellPhone.dc.html",
+      "x": 1864,
+      "y": 257150,
+      "w": 760,
+      "h": 1500,
+      "title": "A09BellPhone · الإشعارات · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09VerifyPhone.dc.html",
+      "x": 0,
+      "y": 259170,
+      "w": 1784,
+      "h": 1000,
+      "title": "A09VerifyPhone · توثيق رقم المريض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09VerifyPhoneTablet.dc.html",
+      "x": 1864,
+      "y": 259170,
+      "w": 1368,
+      "h": 1000,
+      "title": "A09VerifyPhoneTablet · توثيق رقم المريض · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Forgot.dc.html",
+      "x": 0,
+      "y": 260690,
+      "w": 1784,
+      "h": 950,
+      "title": "A09Forgot · نسيت كلمة المرور",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09ForgotPhone.dc.html",
+      "x": 1864,
+      "y": 260690,
+      "w": 760,
+      "h": 1350,
+      "title": "A09ForgotPhone · نسيت كلمة المرور · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Account.dc.html",
+      "x": 0,
+      "y": 262560,
+      "w": 1784,
+      "h": 950,
+      "title": "A09Account · حسابي · توثيق رقمي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09AccountPhone.dc.html",
+      "x": 1864,
+      "y": 262560,
+      "w": 760,
+      "h": 1350,
+      "title": "A09AccountPhone · حسابي · توثيق رقمي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09Chooser.dc.html",
+      "x": 0,
+      "y": 264430,
+      "w": 1784,
+      "h": 900,
+      "title": "A09Chooser · اختيار العيادة · قبول الدعوة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09ChooserPhone.dc.html",
+      "x": 1864,
+      "y": 264430,
+      "w": 760,
+      "h": 1300,
+      "title": "A09ChooserPhone · اختيار العيادة · قبول الدعوة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A09SheetComponents.dc.html",
+      "x": 0,
+      "y": 266250,
+      "w": 2130,
+      "h": 1500,
+      "title": "A09SheetComponents · مكوّنات جديدة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Home.dc.html",
+      "x": 0,
+      "y": 269150,
+      "w": 1784,
+      "h": 1400,
+      "title": "A12Home · التقارير",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12HomeTablet.dc.html",
+      "x": 1864,
+      "y": 269150,
+      "w": 1368,
+      "h": 1400,
+      "title": "A12HomeTablet · التقارير · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12HomePhone.dc.html",
+      "x": 3312,
+      "y": 269150,
+      "w": 760,
+      "h": 2032,
+      "title": "A12HomePhone · التقارير · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Report.dc.html",
+      "x": 0,
+      "y": 271702,
+      "w": 1784,
+      "h": 1582,
+      "title": "A12Report · صفحة التقرير",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12ReportTablet.dc.html",
+      "x": 1864,
+      "y": 271702,
+      "w": 1368,
+      "h": 2061,
+      "title": "A12ReportTablet · صفحة التقرير · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12ReportPhone.dc.html",
+      "x": 3312,
+      "y": 271702,
+      "w": 760,
+      "h": 3325,
+      "title": "A12ReportPhone · صفحة التقرير · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Files.dc.html",
+      "x": 0,
+      "y": 275547,
+      "w": 1784,
+      "h": 1400,
+      "title": "A12Files · ملفاتي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12FilesTablet.dc.html",
+      "x": 1864,
+      "y": 275547,
+      "w": 1368,
+      "h": 1400,
+      "title": "A12FilesTablet · ملفاتي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12FilesPhone.dc.html",
+      "x": 3312,
+      "y": 275547,
+      "w": 760,
+      "h": 1400,
+      "title": "A12FilesPhone · ملفاتي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Statements.dc.html",
+      "x": 0,
+      "y": 277467,
+      "w": 1784,
+      "h": 1400,
+      "title": "A12Statements · كشوف الأطباء",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12StatementsTablet.dc.html",
+      "x": 1864,
+      "y": 277467,
+      "w": 1368,
+      "h": 1400,
+      "title": "A12StatementsTablet · كشوف الأطباء · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12StatementsPhone.dc.html",
+      "x": 3312,
+      "y": 277467,
+      "w": 760,
+      "h": 1443,
+      "title": "A12StatementsPhone · كشوف الأطباء · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12MyStatement.dc.html",
+      "x": 0,
+      "y": 279430,
+      "w": 1784,
+      "h": 1400,
+      "title": "A12MyStatement · كشفي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12MyStatementTablet.dc.html",
+      "x": 1864,
+      "y": 279430,
+      "w": 1368,
+      "h": 1400,
+      "title": "A12MyStatementTablet · كشفي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12MyStatementPhone.dc.html",
+      "x": 3312,
+      "y": 279430,
+      "w": 760,
+      "h": 1400,
+      "title": "A12MyStatementPhone · كشفي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Export.dc.html",
+      "x": 0,
+      "y": 281350,
+      "w": 1784,
+      "h": 1400,
+      "title": "A12Export · تصدير بيانات العيادة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12ExportTablet.dc.html",
+      "x": 1864,
+      "y": 281350,
+      "w": 1368,
+      "h": 1400,
+      "title": "A12ExportTablet · تصدير بيانات العيادة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12ExportPhone.dc.html",
+      "x": 3312,
+      "y": 281350,
+      "w": 760,
+      "h": 1444,
+      "title": "A12ExportPhone · تصدير بيانات العيادة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12Sheets.dc.html",
+      "x": 0,
+      "y": 283314,
+      "w": 2700,
+      "h": 1972,
+      "title": "A12Sheets · الملفات والأوراق",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A12SheetComponents.dc.html",
+      "x": 0,
+      "y": 285806,
+      "w": 2200,
+      "h": 1798,
+      "title": "A12SheetComponents · مكوّنات جديدة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Clinic.dc.html",
+      "x": 0,
+      "y": 289964,
+      "w": 1784,
+      "h": 1240,
+      "title": "A11Clinic · صفحة العيادة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11ClinicPhone.dc.html",
+      "x": 1864,
+      "y": 289964,
+      "w": 760,
+      "h": 1640,
+      "title": "A11ClinicPhone · صفحة العيادة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Doctor.dc.html",
+      "x": 0,
+      "y": 292124,
+      "w": 1784,
+      "h": 1240,
+      "title": "A11Doctor · صفحة الطبيب",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11DoctorPhone.dc.html",
+      "x": 1864,
+      "y": 292124,
+      "w": 760,
+      "h": 1640,
+      "title": "A11DoctorPhone · صفحة الطبيب · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Book.dc.html",
+      "x": 0,
+      "y": 294284,
+      "w": 1784,
+      "h": 1500,
+      "title": "A11Book · الحجز من الإنترنت",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11BookPhone.dc.html",
+      "x": 1864,
+      "y": 294284,
+      "w": 760,
+      "h": 1900,
+      "title": "A11BookPhone · الحجز من الإنترنت · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11My.dc.html",
+      "x": 0,
+      "y": 296704,
+      "w": 1784,
+      "h": 1200,
+      "title": "A11My · مواعيدي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11MyPhone.dc.html",
+      "x": 1864,
+      "y": 296704,
+      "w": 760,
+      "h": 1600,
+      "title": "A11MyPhone · مواعيدي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Privacy.dc.html",
+      "x": 0,
+      "y": 298824,
+      "w": 1784,
+      "h": 1100,
+      "title": "A11Privacy · الخصوصية",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11PrivacyPhone.dc.html",
+      "x": 1864,
+      "y": 298824,
+      "w": 760,
+      "h": 1500,
+      "title": "A11PrivacyPhone · الخصوصية · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11PublicPage.dc.html",
+      "x": 0,
+      "y": 300844,
+      "w": 1784,
+      "h": 1500,
+      "title": "A11PublicPage · الصفحة العامة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11PublicPageTablet.dc.html",
+      "x": 1864,
+      "y": 300844,
+      "w": 1368,
+      "h": 1500,
+      "title": "A11PublicPageTablet · الصفحة العامة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11PublicPagePhone.dc.html",
+      "x": 3312,
+      "y": 300844,
+      "w": 760,
+      "h": 1900,
+      "title": "A11PublicPagePhone · الصفحة العامة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Poster.dc.html",
+      "x": 0,
+      "y": 303264,
+      "w": 1784,
+      "h": 1560,
+      "title": "A11Poster · الملصق",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Online.dc.html",
+      "x": 0,
+      "y": 305344,
+      "w": 1784,
+      "h": 1400,
+      "title": "A11Online · الحجز عبر الإنترنت",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11OnlineTablet.dc.html",
+      "x": 1864,
+      "y": 305344,
+      "w": 1368,
+      "h": 1400,
+      "title": "A11OnlineTablet · الحجز عبر الإنترنت · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11OnlinePhone.dc.html",
+      "x": 3312,
+      "y": 305344,
+      "w": 760,
+      "h": 1800,
+      "title": "A11OnlinePhone · الحجز عبر الإنترنت · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Requests.dc.html",
+      "x": 0,
+      "y": 307664,
+      "w": 1784,
+      "h": 1100,
+      "title": "A11Requests · طلبات الحجز",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11RequestsTablet.dc.html",
+      "x": 1864,
+      "y": 307664,
+      "w": 1368,
+      "h": 1100,
+      "title": "A11RequestsTablet · طلبات الحجز · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11RequestsPhone.dc.html",
+      "x": 3312,
+      "y": 307664,
+      "w": 760,
+      "h": 1500,
+      "title": "A11RequestsPhone · طلبات الحجز · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Marks.dc.html",
+      "x": 0,
+      "y": 309684,
+      "w": 1784,
+      "h": 1000,
+      "title": "A11Marks · علامات حجز الإنترنت",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11MarksTablet.dc.html",
+      "x": 1864,
+      "y": 309684,
+      "w": 1368,
+      "h": 1000,
+      "title": "A11MarksTablet · علامات حجز الإنترنت · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11MarksPhone.dc.html",
+      "x": 3312,
+      "y": 309684,
+      "w": 760,
+      "h": 1400,
+      "title": "A11MarksPhone · علامات حجز الإنترنت · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Pin.dc.html",
+      "x": 0,
+      "y": 311604,
+      "w": 1784,
+      "h": 1000,
+      "title": "A11Pin · مكان الفرع على الخريطة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11PinPhone.dc.html",
+      "x": 1864,
+      "y": 311604,
+      "w": 760,
+      "h": 1400,
+      "title": "A11PinPhone · مكان الفرع على الخريطة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Verify.dc.html",
+      "x": 0,
+      "y": 313524,
+      "w": 1784,
+      "h": 1300,
+      "title": "A11Verify · توثيق حسابي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyTablet.dc.html",
+      "x": 1864,
+      "y": 313524,
+      "w": 1368,
+      "h": 1300,
+      "title": "A11VerifyTablet · توثيق حسابي · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11VerifyPhone.dc.html",
+      "x": 3312,
+      "y": 313524,
+      "w": 760,
+      "h": 1700,
+      "title": "A11VerifyPhone · توثيق حسابي · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11Profile.dc.html",
+      "x": 0,
+      "y": 315744,
+      "w": 1784,
+      "h": 1200,
+      "title": "A11Profile · ظهور الطبيب للمرضى",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11ProfileTablet.dc.html",
+      "x": 1864,
+      "y": 315744,
+      "w": 1368,
+      "h": 1200,
+      "title": "A11ProfileTablet · ظهور الطبيب للمرضى · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11ProfilePhone.dc.html",
+      "x": 3312,
+      "y": 315744,
+      "w": 760,
+      "h": 1600,
+      "title": "A11ProfilePhone · ظهور الطبيب للمرضى · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11SheetComponents.dc.html",
+      "x": 0,
+      "y": 317864,
+      "w": 1784,
+      "h": 2300,
+      "title": "A11SheetComponents · المكونات الجديدة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAccount.dc.html",
+      "x": 0,
+      "y": 322524,
+      "w": 1784,
+      "h": 1400,
+      "title": "حساب المريض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAccountTablet.dc.html",
+      "x": 1864,
+      "y": 322524,
+      "w": 1368,
+      "h": 1400,
+      "title": "حساب المريض · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAccountPhone.dc.html",
+      "x": 3312,
+      "y": 322524,
+      "w": 760,
+      "h": 1800,
+      "title": "حساب المريض · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bRelease.dc.html",
+      "x": 0,
+      "y": 324844,
+      "w": 1784,
+      "h": 1400,
+      "title": "ما يراه المريض من الزيارة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bReleaseTablet.dc.html",
+      "x": 1864,
+      "y": 324844,
+      "w": 1368,
+      "h": 1400,
+      "title": "ما يراه المريض من الزيارة · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bReleasePhone.dc.html",
+      "x": 3312,
+      "y": 324844,
+      "w": 760,
+      "h": 1800,
+      "title": "ما يراه المريض من الزيارة · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIssue.dc.html",
+      "x": 0,
+      "y": 327164,
+      "w": 1784,
+      "h": 1400,
+      "title": "العلامة عند الإصدار",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIssueTablet.dc.html",
+      "x": 1864,
+      "y": 327164,
+      "w": 1368,
+      "h": 1400,
+      "title": "العلامة عند الإصدار · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIssuePhone.dc.html",
+      "x": 3312,
+      "y": 327164,
+      "w": 760,
+      "h": 1800,
+      "title": "العلامة عند الإصدار · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIssueDialog.dc.html",
+      "x": 4152,
+      "y": 327164,
+      "w": 1100,
+      "h": 1000,
+      "title": "نافذة الإصدار وحدها",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAppSettings.dc.html",
+      "x": 0,
+      "y": 329484,
+      "w": 1784,
+      "h": 1400,
+      "title": "إعدادات تطبيق المريض",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAppSettingsTablet.dc.html",
+      "x": 1864,
+      "y": 329484,
+      "w": 1368,
+      "h": 1400,
+      "title": "إعدادات تطبيق المريض · لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bAppSettingsPhone.dc.html",
+      "x": 3312,
+      "y": 329484,
+      "w": 760,
+      "h": 1800,
+      "title": "إعدادات تطبيق المريض · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bDelete.dc.html",
+      "x": 0,
+      "y": 331804,
+      "w": 1784,
+      "h": 1400,
+      "title": "حذف الحساب من الموقع",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bDeletePhone.dc.html",
+      "x": 1864,
+      "y": 331804,
+      "w": 760,
+      "h": 1800,
+      "title": "حذف الحساب من الموقع · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bArrival.dc.html",
+      "x": 0,
+      "y": 334124,
+      "w": 1784,
+      "h": 1400,
+      "title": "وصول سجّله المريض بنفسه",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bArrivalPhone.dc.html",
+      "x": 1864,
+      "y": 334124,
+      "w": 760,
+      "h": 1800,
+      "title": "وصول سجّله المريض بنفسه · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIdentity.dc.html",
+      "x": 0,
+      "y": 336444,
+      "w": 1784,
+      "h": 1400,
+      "title": "إثبات صاحب الحساب من هويته",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bIdentityPhone.dc.html",
+      "x": 1864,
+      "y": 336444,
+      "w": 760,
+      "h": 1800,
+      "title": "إثبات صاحب الحساب من هويته · هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A11bTv.dc.html",
+      "x": 0,
+      "y": 338764,
+      "w": 2264,
+      "h": 1080,
+      "title": "رمز الوصول على شاشة الانتظار",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13Home.dc.html",
+      "x": 0,
+      "y": 341444,
+      "w": 1710,
+      "h": 1340,
+      "title": "A13Home · الرئيسية",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13HomeTablet.dc.html",
+      "x": 1790,
+      "y": 341444,
+      "w": 1112,
+      "h": 1360,
+      "title": "A13HomeTablet · الرئيسية، لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13HomePhone.dc.html",
+      "x": 2982,
+      "y": 341444,
+      "w": 734,
+      "h": 1560,
+      "title": "A13HomePhone · الرئيسية، هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13Branch.dc.html",
+      "x": 0,
+      "y": 343524,
+      "w": 1710,
+      "h": 800,
+      "title": "A13Branch · تغيير الفرع",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13BranchTablet.dc.html",
+      "x": 1790,
+      "y": 343524,
+      "w": 1112,
+      "h": 1060,
+      "title": "A13BranchTablet · تغيير الفرع، لوحي",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13BranchPhone.dc.html",
+      "x": 2982,
+      "y": 343524,
+      "w": 734,
+      "h": 1430,
+      "title": "A13BranchPhone · تغيير الفرع، هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13Drawers.dc.html",
+      "x": 0,
+      "y": 345474,
+      "w": 1710,
+      "h": 800,
+      "title": "A13Drawers · الصناديق، بانتظار الموافقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13DrawersPhone.dc.html",
+      "x": 1790,
+      "y": 345474,
+      "w": 734,
+      "h": 1430,
+      "title": "A13DrawersPhone · الصناديق، هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13Statements.dc.html",
+      "x": 2604,
+      "y": 345474,
+      "w": 1710,
+      "h": 800,
+      "title": "A13Statements · كشوف الأطباء، بانتظار الموافقة",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13StatementsPhone.dc.html",
+      "x": 4394,
+      "y": 345474,
+      "w": 734,
+      "h": 1430,
+      "title": "A13StatementsPhone · كشوف الأطباء، هاتف",
+      "page": "proposals",
+      "is_interactive": true
+    },
+    {
+      "file": "A13SheetComponents.dc.html",
+      "x": 0,
+      "y": 347424,
+      "w": 1600,
+      "h": 1700,
+      "title": "A13SheetComponents · مكوّنات A-13",
+      "page": "proposals",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "a03-title-A03Search",
+      "x": 0,
+      "y": 400,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المرضى · البحث بالاسم والهاتف ورقم الملف",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-intro",
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "text": "A-03 Proposals, clinic web (slice A-03-01, checkpoint 1): reception and charts, drawn before the API (ADR-0047). Each row: the desktop board (1440) with its state panel, then tablet (1024, reception) and phone (390). Real Shifa components from the bundle; three proposed components (RecordList, RecordHeader, DescriptionList) and the Drawer «wide» change are drawn from Shifa tokens, mounted from one source each (A03RecordList, A03RecordHeader, A03DescriptionList) and shown on their sheets below. Synthetic names and phones only. Contract: docs/specs/patients/A-03-screen-contract.md.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03Register",
+      "x": 0,
+      "y": 2020,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مريض جديد وتعديل الملف: العائلة على الهاتف، الملفات المشابهة، الحفظ",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03Chart",
+      "x": 0,
+      "y": 5450,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ملف المريض: الهوية، العائلة، الأطباء المعالجون، حقول العيادة، من فتح الملف",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-sheets",
+      "x": 0,
+      "y": 8730,
+      "w": 240,
+      "maxW": 6640,
+      "text": "مكوّنات مقترحة لـ A-03: أوراقها (كل حالة، فاتح وداكن، عربي وإنجليزي، كثافتان)",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-sources",
+      "x": 0,
+      "y": 12010,
+      "w": 240,
+      "maxW": 6640,
+      "text": "المكوّنات المقترحة نفسها: مصدر واحد تستعمله الشاشات والأوراق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-intro2",
+      "x": 0,
+      "y": 13000,
+      "w": 1400,
+      "text": "A-03 Proposals, checkpoint 2 (slice A-03-01): the owner's tools and settings: merge, the full read log, the clinic's patient fields and «مرضاي فقط». Same rules as checkpoint 1; the fourth proposed component, EditableList (a field's choices), has its sheet at the bottom.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03Merge",
+      "x": 0,
+      "y": 13400,
+      "w": 240,
+      "maxW": 4046,
+      "text": "دمج ملفين (المالك): الاختيار، المقارنة، الدمج",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03ReadLog",
+      "x": 0,
+      "y": 16780,
+      "w": 240,
+      "maxW": 4046,
+      "text": "من فتح هذا الملف: السجل الكامل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03Fields",
+      "x": 0,
+      "y": 18960,
+      "w": 240,
+      "maxW": 4046,
+      "text": "حقول ملف المريض: القائمة، الحقل الجديد، الخيارات، الحدود",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-A03MyPatients",
+      "x": 0,
+      "y": 21990,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إعدادات العيادة: مرضاي فقط وحقول ملف المريض",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a03-title-sheet2",
+      "x": 0,
+      "y": 23920,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّن مقترح للمرحلة 2: EditableList «قائمة قابلة للتحرير»",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "intro",
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "text": "Clinic Web Screens. One sheet per screen: the screen on a desktop window and on a phone. Select a board and open Tweaks to choose the state it opens at (every state the screen can show and every answer of the server) and the light or dark theme; in Play, the panel at the right of each board restarts the app at any state or theme without changing Tweaks, and «Reset» goes back to them. Every board is clinic web itself (packages/web-shell: the same pages, router and Shifa components), opened at that state with a fake server that answers as the API's contracts say, with synthetic data; nothing is drawn by hand. In Play: password Shifa-2026, code 123456; anything else is refused as the server would. Rebuilt from the code by packages/web-shell/scripts/screens (ADR-0049).",
+      "size": 24,
+      "fill": "green",
+      "page": "screens"
+    },
+    {
+      "id": "title-SignIn",
+      "x": 0,
+      "y": 440,
+      "w": 240,
+      "maxW": 3278,
+      "text": "تسجيل الدخول · /sign-in · 22",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-SignIn",
+      "x": 2718,
+      "y": 700,
+      "w": 560,
+      "text": "Sign-in: empty and remembered phone, empty fields, wrong password, sending, the keyboard warnings, the phone and address locks with their countdown, no network and a server error, and every reason a person is sent here (`?reason=`). Code: src/auth/sign-in.tsx, src/auth/sign-in-notice.tsx, src/auth/auth-layout.tsx, src/auth/lock.ts, src/auth/remembered-phone.ts.",
+      "page": "screens"
+    },
+    {
+      "id": "title-SetupLink",
+      "x": 0,
+      "y": 1820,
+      "w": 240,
+      "maxW": 3278,
+      "text": "رابط الإعداد · /setup#token · 20",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-SetupLink",
+      "x": 2718,
+      "y": 2080,
+      "w": 560,
+      "text": "The setup link: reading it, an invalid or used link, no network and a server error; a member’s and an owner’s link; the password rules while typing; every refusal of the server (empty, mismatch, too short, common, contains the phone, owner not set up yet, an account that exists) and a failed send. Code: src/auth/setup-link.tsx, src/auth/auth-layout.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Invitation",
+      "x": 0,
+      "y": 3207,
+      "w": 240,
+      "maxW": 3278,
+      "text": "دعوة إلى عيادة · /setup#token · 16",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Invitation",
+      "x": 2718,
+      "y": 3467,
+      "w": 560,
+      "text": "An invitation to join another clinic, on its setup link: read while signed out (sign in first) or signed in; the decline question; accepted and declined; another person’s phone; reading it, an invalid link and a failed answer. Code: src/auth/invitation.tsx, src/auth/setup-link.tsx, src/auth/held-invitation.ts.",
+      "page": "screens"
+    },
+    {
+      "id": "title-MfaChallenge",
+      "x": 0,
+      "y": 4587,
+      "w": 240,
+      "maxW": 3278,
+      "text": "التحقق بخطوتين · طلب الرمز · /mfa · 12",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-MfaChallenge",
+      "x": 2718,
+      "y": 4847,
+      "w": 560,
+      "text": "The challenge after the password: the code from the app (greeting the person by name), a wrong code, sending, the lock after too many codes, a recovery code instead (empty, wrong), no network and a server error. Code: src/auth/mfa.tsx, src/auth/mfa-challenge.tsx, src/auth/me.ts, src/auth/lock.ts, src/auth/lock-callout.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-MfaEnrol",
+      "x": 0,
+      "y": 5967,
+      "w": 240,
+      "maxW": 3278,
+      "text": "التحقق بخطوتين · الربط · /mfa · 17",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-MfaEnrol",
+      "x": 2718,
+      "y": 6227,
+      "w": 560,
+      "text": "Enrolment, required of owners: step 1 the app, step 2 the QR code and the key (folded on a phone), step 3 the code; the key that failed to load, a wrong code, the device clock off, the lock; then the ten recovery codes, shown once, to copy or print, and the box that lets the person go on. Code: src/auth/mfa.tsx, src/auth/mfa-enrol.tsx, src/auth/recovery-codes.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Chooser",
+      "x": 0,
+      "y": 7462,
+      "w": 240,
+      "maxW": 3278,
+      "text": "اختيار العيادة · /choose · 20",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Chooser",
+      "x": 2718,
+      "y": 7722,
+      "w": 560,
+      "text": "After sign-in without a clinic: the person’s clinics (last used first, a suspended one listed but off) and pending invitations, the branch step for roles in two or more branches, opening a clinic, no clinic at all, and every refusal of the switch (suspended, branch archived, branch not held, clinic gone, no network, server error). Code: src/chooser/clinic-chooser.tsx, src/chooser/chooser-cards.tsx, src/chooser/use-clinic-switch.ts.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Home",
+      "x": 0,
+      "y": 9099,
+      "w": 240,
+      "maxW": 3278,
+      "text": "الرئيسية والإطار · / · 10",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Home",
+      "x": 2718,
+      "y": 9359,
+      "w": 560,
+      "text": "The frame of every signed-in page (header with the switcher, the codes badge and the avatar; the navigation; on a phone behind its menu) around the home page, whose content is still the A-01-06 placeholder; for an owner, a member and a solo clinic; with the recovery codes left after a recovery-code sign-in, the 12-hour notice and the idle warning. Code: src/pages.tsx, src/account/app-frame.tsx, src/auth/codes-left-notice.tsx, src/idle-dialog.tsx, src/use-idle.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Switcher",
+      "x": 0,
+      "y": 10479,
+      "w": 240,
+      "maxW": 3278,
+      "text": "مبدّل العيادة والفرع · header · 14",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Switcher",
+      "x": 2718,
+      "y": 10739,
+      "w": 560,
+      "text": "The switcher in the header of every signed-in page: closed, open (clinics, the branches of this clinic, invitations), the branch step, switching, the «you are now in» toast, and a refused switch; a person with one clinic and one branch sees the clinic’s name only. Code: src/switcher/clinic-switcher.tsx, src/chooser/use-clinic-switch.ts, src/account/app-frame.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Team",
+      "x": 0,
+      "y": 11859,
+      "w": 240,
+      "maxW": 3278,
+      "text": "الفريق · /team · 75",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Team",
+      "x": 2718,
+      "y": 12119,
+      "w": 560,
+      "text": "The owner’s team: all members with role, branch, status and last activity, filtered by status or searched, or one branch’s team; loading, failed, only the owner; the drawer of each kind of member (active, pending, expired link, deactivated, the owner), its account actions and their questions, a new link with copy and WhatsApp and the guard before leaving it unsent; the phone fix; adding a member with every refusal. A-02-10: at a full doctors’ limit the doctor role is disabled with its Callout and a deactivated doctor is not reactivated; an add or a reactivation refused with `limit_reached` after the limit filled meanwhile, nothing saved. Code: src/team/team-page.tsx, src/team/team-rows.tsx, src/team/member-drawer.tsx, src/team/member-form.tsx, src/team/member-account.tsx, src/team/roles-field.tsx, src/team/permissions-field.tsx, src/team/add-member.tsx, src/team/member-phone-dialog.tsx, src/team/panel.tsx, src/admin/link-shown.tsx, src/team/limit-parts.tsx, src/capabilities.ts.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Branches",
+      "x": 0,
+      "y": 13723,
+      "w": 240,
+      "maxW": 3278,
+      "text": "الفروع · /branches · 49",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Branches",
+      "x": 2718,
+      "y": 13983,
+      "w": 560,
+      "text": "The owner’s branches: active cards (address, phone, members, the team of a branch) and archived ones; loading; the branch dialog to add or edit with its refusals; archiving, which first reads whose sessions end, and its failures; the last active branch; restoring; the notes after each action. A-02-10: each card’s city and area («حلب · الفرقان», an archived area’s badge, «لم تُحدَّد المدينة»); the dialog’s city and area (searched with the Arabic fold, the area after its city, a city without areas, an archived area the branch holds kept with its note, saved, refused as a field error); the branches’ limit full («إضافة فرع» disabled with its Callout) and an add or a restore refused with `limit_reached`. Code: src/branches/branches-page.tsx, src/branches/branch-dialog.tsx, src/branches/archive-dialog.tsx, src/branches/branch-note.tsx, src/branches/place-fields.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Account",
+      "x": 0,
+      "y": 15789,
+      "w": 240,
+      "maxW": 3278,
+      "text": "حسابي · /account · 59",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Account",
+      "x": 2718,
+      "y": 16049,
+      "w": 560,
+      "text": "My account: the person (name, phone), devices and sessions (this one, others, unknown device) with ending one or all others, the second factor (codes left, low, renewing them, moving it to a new phone; for staff without it, enrolling), the password with its rules and refusals; loading and failure. Code: src/account/account-page.tsx, src/account/devices-card.tsx, src/account/mfa-card.tsx, src/account/password-dialog.tsx, src/account/codes-dialog.tsx, src/account/reenrol-dialog.tsx, src/account/codes-once.tsx, src/account/totp-key.tsx, src/account/load-failed.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Settings",
+      "x": 0,
+      "y": 17853,
+      "w": 240,
+      "maxW": 3278,
+      "text": "إعدادات العيادة · /settings · 17",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Settings",
+      "x": 2718,
+      "y": 18113,
+      "w": 560,
+      "text": "The owner’s clinic settings: the idle limit (15, 30 or 60 minutes; super admins keep 15), saving it and its failure; the branches card (or the solo clinic’s line); loading. A-02-10: «الاشتراك» (plan, status, end, each limit’s use with a meter; full limits; the end within 14 days; loading, failed) and the idle limit’s source and the super admin’s lock (a lock set meanwhile refuses the save); «سجل دخول الدعم» is on the OwnerSupport sheet. Code: src/account/settings-page.tsx, src/branches/settings-branches.tsx, src/account/subscription-card.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-Announcements",
+      "x": 0,
+      "y": 20177,
+      "w": 240,
+      "maxW": 3278,
+      "text": "إعلانات شفاء · / · 11",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-Announcements",
+      "x": 2718,
+      "y": 20437,
+      "w": 560,
+      "text": "An announcement from Shifa above every page, for every member: a warning or a piece of information; several in the server’s order (the warning first) with «1 من 3», previous and next; «إخفاء الإعلان» shows the next one, the last one hidden leaves none; one that ended meanwhile is dropped; on another page, for a member who is not the owner, under the owner’s support banner; in a support session the hide is refused (403 `support_read_only`) and the announcement stays. Code: src/announcement-banner.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-OwnerSupport",
+      "x": 0,
+      "y": 22122,
+      "w": 240,
+      "maxW": 3278,
+      "text": "دخول الدعم: ما يراه المالك · / · /settings · 11",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-OwnerSupport",
+      "x": 2718,
+      "y": 22382,
+      "w": 560,
+      "text": "The owner while a super admin reads the clinic: the warning banner above every page with who, why, until when and the minutes left (two at once, one per super admin), «إنهاء الدخول» asked first, ended (the banner gone, «أنهيت دخول الدعم»), refused because it ran out meanwhile (read again, no banner), a server error kept in the question. «سجل دخول الدعم» on the clinic’s settings: every grant, newest first, with «السبب» whole (open, ran out, ended by the owner); empty, loading, failed. Code: src/support/owner-support.tsx, src/admin/support-log.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "title-SupportSession",
+      "x": 0,
+      "y": 24445,
+      "w": 240,
+      "maxW": 3278,
+      "text": "دخول الدعم · للقراءة فقط · /support#token · /support/ended · 19",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-SupportSession",
+      "x": 2718,
+      "y": 24705,
+      "w": 560,
+      "text": "A super admin reading the clinic from admin web’s «فتح دخول الدعم»: the hand-off (opening, opened, a link already used or older than two minutes, no token, a failure); the solid support banner above every page (the clinic, the reason, until when and the minutes left, ending soon), the clinic named without a switcher and no «حسابي»; the team, its drawer, the branches and the settings as the owner sees them with every write disabled «للقراءة فقط» («الاشتراك» and the log hidden); a write the server refused; «إنهاء» asked first; «انتهى دخول الدعم» ended here, by the owner, at its expiry or by another super admin, and «العودة إلى إدارة شفاء» in a tab the browser will not close. Code: src/support/support-banner.tsx, src/support/handoff-page.tsx, src/support/ended-page.tsx, src/support/state.ts, src/support/time-left.ts.",
+      "page": "screens"
+    },
+    {
+      "id": "title-OtherPages",
+      "x": 0,
+      "y": 26462,
+      "w": 240,
+      "maxW": 3278,
+      "text": "صفحات أخرى · /about · /admin-web · * · 4",
+      "kind": "title1",
+      "page": "screens"
+    },
+    {
+      "id": "about-OtherPages",
+      "x": 2718,
+      "y": 26722,
+      "w": 560,
+      "text": "The shell’s remaining pages, still the A-01-06 placeholders: about (version, icon credit, theme choice), the page that sends a super admin to admin web, and an address that does not exist. Code: src/pages.tsx.",
+      "page": "screens"
+    },
+    {
+      "id": "a04-intro",
+      "x": 0,
+      "y": 25600,
+      "w": 1400,
+      "text": "A-04 Proposals, clinic web (slice A-04-01, checkpoint 1): reception and doctors: the calendar «المواعيد», booking «موعد جديد» / «نقل», the appointment detail, «مواعيد تحتاج نقلاً» and the chart card «المواعيد». Arabic RTL, light and dark (state panel beside each desktop board), desktop 1440, tablet 1024, phone 390. Proposed components: CalendarGrid and SlotPicker (sheets at the end). Times in the branch zone (Asia/Damascus). Synthetic names only.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Calendar",
+      "x": 0,
+      "y": 26000,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المواعيد: يوم الفرع بعمود لكل طبيب، أسبوع طبيب، الإجازة والإغلاق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Book",
+      "x": 0,
+      "y": 28260,
+      "w": 240,
+      "maxW": 4046,
+      "text": "موعد جديد ونقل: المريض، الأوقات المتاحة أو رقم الدور، الغرفة، الحفظ الآمن",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Detail",
+      "x": 0,
+      "y": 31420,
+      "w": 240,
+      "maxW": 4046,
+      "text": "تفاصيل الموعد: التأكيد، النقل، الإلغاء بسبب، السجل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04NeedsMoving",
+      "x": 0,
+      "y": 33680,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مواعيد تحتاج نقلاً: السبب، «نقل» و«إلغاء»",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04ChartCard",
+      "x": 0,
+      "y": 35540,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ملف المريض: بطاقة «المواعيد»",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-sources",
+      "x": 0,
+      "y": 37960,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات مقترحة لـ A-04: المصدر الذي تستعمله الشاشات، وأوراقها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-intro2",
+      "x": 0,
+      "y": 44000,
+      "w": 1400,
+      "text": "A-04 Proposals, checkpoint 2 (slice A-04-01): settings. «أوقات العمل» (and the doctor's «أوقات عملي»), «الإجازات والاستثناءات», «أنواع المواعيد» with the booking palette, «الغرف والكراسي», and the branch form's time zone. Drawn under ADR-0053: research first, every spec gap (نقص 19–37) and improvement (تحسين 22–37) drawn at once and marked with a blue tag on the board, for the owner to keep, drop or change one screen at a time. Same rules as checkpoint 1.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Hours",
+      "x": 0,
+      "y": 44500,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أوقات العمل: أسبوع كل طبيب في كل فرع، الفترات، الطريقة، السريان",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Exceptions",
+      "x": 0,
+      "y": 48860,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الإجازات والاستثناءات: إجازة، فترة إضافية، إغلاق الفرع، غياب طارئ",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Types",
+      "x": 0,
+      "y": 51120,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أنواع المواعيد: المدة، الفاصل، اللون من لوحة الحجز، الأطباء والغرف",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04Rooms",
+      "x": 0,
+      "y": 54480,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الغرف والكراسي: لكل فرع، الترتيب، الأرشفة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-A04BranchZone",
+      "x": 0,
+      "y": 56740,
+      "w": 240,
+      "maxW": 4046,
+      "text": "نموذج الفرع: المنطقة الزمنية",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a04-title-sources2",
+      "x": 0,
+      "y": 59000,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنان مقترحان للإعدادات: المصدر الذي تستعمله الشاشات، وأوراقهما",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-intro",
+      "x": 0,
+      "y": 93500,
+      "w": 1784,
+      "text": "A-06 Proposals, clinic web (slice A-06-01, checkpoint 1): billing in three currencies, drawn before the API (ADR-0047, ADR-0053). One screen at a time for the owner: first «أسعار اليوم» (the strip on «الدور اليوم» and the card on the new «الحسابات» home). Arabic RTL, light and dark (state panel beside each desktop board), desktop 1440 and the reception tablet 1024. Synthetic data only: مجمع النجار الطبي, فرع الشهباء (SYP, TRY, USD) and فرع اعزاز (TRY, USD), base USD. Blue numbers are improvements, amber «ف» numbers spec gaps (slice file).",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Rates",
+      "x": 0,
+      "y": 94140,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أسعار اليوم: الشريط في الاستقبال، البطاقة في «الحسابات»، قديم، لا سعر، دون اتصال",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-sources",
+      "x": 0,
+      "y": 96260,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّن مقترح لـ A-06: بطاقة أسعار اليوم، مصدرها وورقتها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Invoice",
+      "x": 0,
+      "y": 100100,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الفاتورة: درج من الدور أو الموعد أو الملف؛ مسودة، خصم، عملة، رصيد، بعد الإصدار، دون اتصال",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Pay",
+      "x": 0,
+      "y": 102060,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الدفع: سطر لكل عملة، ما يبقى بالعملات الثلاث، الباقي بعملة أو عملتين، تقريب أو رصيد، عربون، لا سعر، دون اتصال",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Plan",
+      "x": 0,
+      "y": 106300,
+      "w": 240,
+      "maxW": 4046,
+      "text": "التقسيط والاسترداد والإلغاء: خطة بلا فوائد وقسط متأخر، استرداد بعملات الدفع أو رصيدًا، إلغاء بسبب",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Balance",
+      "x": 0,
+      "y": 108060,
+      "w": 240,
+      "maxW": 4046,
+      "text": "حساب المريض في ملفه: عليه بكل عملة، له رصيد، الأقساط، الفواتير المفتوحة والحركات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Drawer",
+      "x": 0,
+      "y": 110060,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صندوقي: فتح بالرصيد الافتتاحي، مصروف، إيداع في الخزنة، عدّ دون رؤية المتوقع، موافقة، مغلق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Receipt",
+      "x": 0,
+      "y": 112260,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الطباعة: الإيصال (80 و58 مم، نسخة، دون اتصال)، الدفع الجزئي، الاسترداد، الفاتورة A5، تقرير Z (80 مم وA4)",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Sync",
+      "x": 0,
+      "y": 116900,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الفوترة دون اتصال وبعد المزامنة: أرقام صارت نهائية، دفع من جهازين، تعارضات، سعر جديد أثناء الانقطاع",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-cp2-intro",
+      "x": 0,
+      "y": 119000,
+      "w": 240,
+      "maxW": 4046,
+      "text": "نقطة التفتيش 2: شاشات المالك والمحاسبة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Sessions",
+      "x": 0,
+      "y": 119260,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الصناديق: إغلاق اليوم بكل عملة، صناديق الفرع، الموافقة على فرق، لم يُغلق، اعزاز، دعم، بلا صلاحية",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06RateAdmin",
+      "x": 0,
+      "y": 121700,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أسعار الصرف: السجل، سعر جديد بحقل واحد، سعر بيع مختلف، يبدأ لاحقًا، تأكيد فوق 10 بالمئة، رفض الليرة القديمة، سعر فرع اعزاز",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06PriceList",
+      "x": 0,
+      "y": 123900,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الأسعار والخدمات: القائمة، تعديل خدمة، سعر الفرع، تغيير السعر والعملة، خدمة جديدة، اسم مكرر، إيقاف، لا خدمات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Settings",
+      "x": 0,
+      "y": 126400,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إعدادات الفوترة: العملات في كل فرع، وحدة النقد، العملة الأساسية وقفلها، العرض بالليرة السورية، الحدود، فئات المصروف",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a06-title-A06Commission",
+      "x": 0,
+      "y": 129200,
+      "w": 240,
+      "maxW": 4046,
+      "text": "عمولة الأطباء: قاعدة كل طبيب، يسري من، خصم تكلفة المخبر، طبيب بلا قاعدة، قاعدة لاحقة، تاريخ قبل الشهر",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-intro",
+      "x": 0,
+      "y": 132000,
+      "w": 1784,
+      "text": "A-07 Proposals, clinic web (slice A-07-01, checkpoint 1): the doctor's visit and clinical record, drawn before the API (ADR-0047, ADR-0053). One screen at a time for the owner: first «الزيارة» (note sections with phrases and «نفس الزيارة السابقة», diagnosis, services, follow-up, vitals, alerts, sign, offline, conflict, signed with an addendum). Desktop 1440, the doctor's tablet 1024, phone 390, light and dark. Blue numbers are improvements, amber «ف» numbers spec gaps (slice file). Synthetic data: مجمع النجار الطبي, فرع الشهباء, Wednesday 16 December 2026, 10:48.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Visit",
+      "x": 0,
+      "y": 132640,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الزيارة: الملاحظة، التشخيص، الخدمات، المتابعة، العلامات الحيوية، التنبيهات، التوقيع، دون اتصال، التعارض، الملحق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-sources",
+      "x": 0,
+      "y": 137340,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات مقترحة لـ A-07: شارة التنبيه، القيمة الحيوية، قسم الملاحظة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Addendum",
+      "x": 0,
+      "y": 139100,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الملحق: السبب، القسم، النص، تحت الأصل، طبيب آخر، دون اتصال، بلا صلاحية",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07DiagnosisPicker",
+      "x": 0,
+      "y": 142200,
+      "w": 240,
+      "maxW": 4046,
+      "text": "منتقي التشخيص: تشخيصات المريض، مفضلتي، الأخيرة، البحث المطبّع، النص الحر، الجهة والتأكيد، المشكلات النشطة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Phrases",
+      "x": 0,
+      "y": 144900,
+      "w": 240,
+      "maxW": 4046,
+      "text": "عباراتي: لكل قسم، من نص محدد أو جديدة، الترتيب، التعديل والحذف، إخفاء عبارات شفاء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Unsigned",
+      "x": 0,
+      "y": 147900,
+      "w": 240,
+      "maxW": 4046,
+      "text": "بانتظار التوقيع: العدد على «دوري»، الأقدم أولًا، مراجعة سريعة وتوقيع، المالك لكل طبيب",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Vitals",
+      "x": 0,
+      "y": 150760,
+      "w": 240,
+      "maxW": 4046,
+      "text": "العلامات الحيوية: الحقل العشري، مرتفع ومنخفض بفئة العمر، غير المعقول، مؤشر الكتلة، الاتجاه",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07SheetDecimal",
+      "x": 0,
+      "y": 153460,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أوراق المكوّنات: DecimalField وGroupedPicker وخط الاتجاه في VitalTile",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Chart",
+      "x": 0,
+      "y": 155400,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المرحلة 2 · ملف المريض: التنبيهات، المشكلات، الأدوية، الاتجاه، الخط الزمني بمرشّحاته",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07History",
+      "x": 0,
+      "y": 158920,
+      "w": 240,
+      "maxW": 4046,
+      "text": "التاريخ المرضي: الحساسية، المزمن، الأدوية، العمليات، العائلي، الحمل، السجل والإنهاء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Attach",
+      "x": 0,
+      "y": 162440,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إرفاق ملف: الكاميرا أو ملف، التصغير، التقدم، الانقطاع والاستئناف، الطابور، الأخطاء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Gallery",
+      "x": 0,
+      "y": 164960,
+      "w": 240,
+      "maxW": 5352,
+      "text": "المعرض والعارض: التكبير، صفحات PDF، أُضيف بعد التوقيع، أُرفق خطأً، المخفية للمالك · وورقة UploadRow وAttachmentThumb",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07ClinicalSettings",
+      "x": 0,
+      "y": 167480,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المرحلة 3 · الإعدادات السريرية: المجالات لكل فئة عمر ومدة «بانتظار التوقيع»",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a07-title-A07Extras",
+      "x": 0,
+      "y": 170800,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صورة إيصال المصروف في «صندوقي»، وتحذير الخروج مع ما لم يُرسل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-intro",
+      "x": 0,
+      "y": 174200,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-08 الوصفات والتقارير والطباعة · نقطة الموافقة 1: الوصفة وإصدارها وورقتها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Prescription",
+      "x": 0,
+      "y": 174640,
+      "w": 240,
+      "maxW": 4046,
+      "text": "كتابة الوصفة: البحث، محرر السطر، المفضلة والنسخ، تنبيه الحساسية، ما لم يُفحص، دون اتصال، نسختان، صادرة وملغاة. الشاشة تعمل: ابحث وأضف وأصدر",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Issue",
+      "x": 0,
+      "y": 179240,
+      "w": 240,
+      "maxW": 4046,
+      "text": "نافذة الإصدار: التوقيع والختم باليد أو بالصورة، الأدوية الحالية، التشخيص، الرفض بسبب حساسية جديدة، انقطاع التأكيد، سؤال الورقة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Sheets",
+      "x": 0,
+      "y": 180940,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الأوراق المطبوعة: A5 و A4، نسخة، ملغاة، بديلة، صفحتان، ورق مطبوع مسبقًا، ورقة فارغة، بلا شعار",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-intro2",
+      "x": 0,
+      "y": 184440,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-08 · نقطة الموافقة 2: القوالب والباقات والتقارير وعارض المستندات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Templates",
+      "x": 0,
+      "y": 184940,
+      "w": 240,
+      "maxW": 4046,
+      "text": "قوالبي وباقاتي: المفضلة والقوالب والباقات والمشتركة وقوالب شفاء، والمحرر، والحذف، ودواء لم يعد متاحًا",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08ApplyBundle",
+      "x": 0,
+      "y": 187340,
+      "w": 240,
+      "maxW": 4046,
+      "text": "تطبيق باقة في الزيارة: علامة لكل جزء، ودواء يطابق الحساسية، والتراجع",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Report",
+      "x": 0,
+      "y": 189240,
+      "w": 240,
+      "maxW": 4046,
+      "text": "التقارير الطبية: إجازة وتقرير وإحالة، والورقة تتبع ما تكتبه",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08ReportSheets",
+      "x": 0,
+      "y": 192140,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أوراق التقارير: أصل، ملغاة، بديلة، إحالة، نسخة، صفحتان، ورق مطبوع مسبقًا",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Documents",
+      "x": 0,
+      "y": 196240,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المستندات في ملف المريض: السجل، والعارض، والطباعة ثانية، والإلغاء والبديل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-intro3",
+      "x": 0,
+      "y": 198860,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-08 · نقطة الموافقة 3: هوية العيادة، وطباعتي، وأدوية العيادة، وأوراق اليوم",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Branding",
+      "x": 0,
+      "y": 199360,
+      "w": 240,
+      "maxW": 4046,
+      "text": "هوية العيادة والطباعة: كل اختيار يظهر فورًا على الورقة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08MyPrint",
+      "x": 0,
+      "y": 202180,
+      "w": 240,
+      "maxW": 4046,
+      "text": "طباعتي: اسم الطبيب ورقمه وتوقيعه وختمه",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08ClinicDrugs",
+      "x": 0,
+      "y": 205200,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أدوية العيادة: ما يضيفه الأطباء وليس في قائمة شفاء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Today",
+      "x": 0,
+      "y": 207420,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أوراق اليوم: الاستقبال تطبع دون أن ترى ما كُتب",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08Receipts",
+      "x": 0,
+      "y": 209840,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الفاتورة A5 والإيصال الحراري بشعار العيادة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a08-title-A08SheetComponents",
+      "x": 0,
+      "y": 211560,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ثلاثة مكوّنات جديدة: سطر الدواء، ومعاينة الورقة، وحقل الصورة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-intro",
+      "x": 0,
+      "y": 216060,
+      "w": 1200,
+      "text": "A-10 · النداء الصوتي. شغّل أي لوحة من Play، واختر الحالة من اللوحة الجانبية. الشارات الكهرمانية «ف» أجوبة مقترحة لما لم تقله المواصفة، والأرقام الزرقاء تحسينات تبقيها أو تحذفها. الرسوم صامتة: النص يقول ما ستسمعه الصالة. حزم الصوت لمشرف المنصة في Shifa Screens · Admin web.",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10Voice",
+      "x": 0,
+      "y": 216360,
+      "w": 240,
+      "maxW": 4046,
+      "text": "«الصوت»: المالك يضبط ما يُقال وأين وبأي صوت",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10Board",
+      "x": 0,
+      "y": 221280,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الدور اليوم: الاستقبال ترى إن سُمع كل نداء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10MyQueue",
+      "x": 0,
+      "y": 226000,
+      "w": 240,
+      "maxW": 4046,
+      "text": "«دوري» للطبيب، وبطاقة الدور المصدر",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10Screens",
+      "x": 0,
+      "y": 227920,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الشاشات: حال الصوت على كل شاشة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10CallLog",
+      "x": 0,
+      "y": 229940,
+      "w": 240,
+      "maxW": 4046,
+      "text": "سجل النداءات: ما حدث لكل نداء على كل شاشة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10Tv",
+      "x": 0,
+      "y": 232860,
+      "w": 240,
+      "maxW": 4046,
+      "text": "شاشة الانتظار الناطقة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a10-title-A10SheetComponents",
+      "x": 0,
+      "y": 234480,
+      "w": 240,
+      "maxW": 4046,
+      "text": "أربعة مكوّنات جديدة وثماني أيقونات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-head",
+      "x": 0,
+      "y": 238140,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-09 · الرسائل وواتساب وتوثيق الهواتف · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09WhatsApp",
+      "x": 0,
+      "y": 238840,
+      "w": 240,
+      "maxW": 4046,
+      "text": "واتساب العيادة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Poster",
+      "x": 0,
+      "y": 241060,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الملصق والبطاقة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Events",
+      "x": 0,
+      "y": 242880,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الرسائل والتذكيرات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Tasks",
+      "x": 0,
+      "y": 244800,
+      "w": 240,
+      "maxW": 4046,
+      "text": "رسائل بانتظار الإرسال",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09FollowUps",
+      "x": 0,
+      "y": 247020,
+      "w": 240,
+      "maxW": 4046,
+      "text": "متابعات لم تُحجز",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Delay",
+      "x": 0,
+      "y": 248640,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إبلاغ المرضى بالتأخير",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Replies",
+      "x": 0,
+      "y": 250360,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ردود المرضى",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Messages",
+      "x": 0,
+      "y": 252130,
+      "w": 240,
+      "maxW": 4046,
+      "text": "بطاقة الرسائل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Papers",
+      "x": 0,
+      "y": 253850,
+      "w": 240,
+      "maxW": 4046,
+      "text": "التذكرة والإيصال",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Plan",
+      "x": 0,
+      "y": 255370,
+      "w": 240,
+      "maxW": 4046,
+      "text": "«لا تذكّر» في خطة التقسيط",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Bell",
+      "x": 0,
+      "y": 256890,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الإشعارات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09VerifyPhone",
+      "x": 0,
+      "y": 258910,
+      "w": 240,
+      "maxW": 4046,
+      "text": "توثيق رقم المريض",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Forgot",
+      "x": 0,
+      "y": 260430,
+      "w": 240,
+      "maxW": 4046,
+      "text": "نسيت كلمة المرور",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Account",
+      "x": 0,
+      "y": 262300,
+      "w": 240,
+      "maxW": 4046,
+      "text": "حسابي · توثيق رقمي",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09Chooser",
+      "x": 0,
+      "y": 264170,
+      "w": 240,
+      "maxW": 4046,
+      "text": "اختيار العيادة · قبول الدعوة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a09-title-A09SheetComponents",
+      "x": 0,
+      "y": 265990,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات جديدة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-intro",
+      "x": 0,
+      "y": 268450,
+      "w": 1200,
+      "text": "A-12 · التقارير والتصدير. شغّل أي لوحة من Play، واختر الحالة من اللوحة الجانبية. اضغط أي رقم في تقرير لترى الصفوف التي تصنعه. الشارات الكهرمانية «ف» أجوبة مقترحة لما لم تقله المواصفة، والأرقام الزرقاء تحسينات تبقيها أو تحذفها. كل الأرقام من عيادة تجريبية واحدة.",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Home",
+      "x": 0,
+      "y": 268890,
+      "w": 240,
+      "maxW": 4046,
+      "text": "التقارير",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Report",
+      "x": 0,
+      "y": 271442,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صفحة التقرير",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Files",
+      "x": 0,
+      "y": 275287,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ملفاتي",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Statements",
+      "x": 0,
+      "y": 277207,
+      "w": 240,
+      "maxW": 4046,
+      "text": "كشوف الأطباء",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12MyStatement",
+      "x": 0,
+      "y": 279170,
+      "w": 240,
+      "maxW": 4046,
+      "text": "كشفي",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Export",
+      "x": 0,
+      "y": 281090,
+      "w": 240,
+      "maxW": 4046,
+      "text": "تصدير بيانات العيادة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12Sheets",
+      "x": 0,
+      "y": 283054,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الملفات والأوراق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a12-title-A12SheetComponents",
+      "x": 0,
+      "y": 285546,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات جديدة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-head",
+      "x": 0,
+      "y": 289004,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-11a · توثيق الأطباء والصفحة العامة والحجز · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Clinic",
+      "x": 0,
+      "y": 289704,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صفحة العيادة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Doctor",
+      "x": 0,
+      "y": 291864,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صفحة الطبيب",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Book",
+      "x": 0,
+      "y": 294024,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الحجز من الإنترنت",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11My",
+      "x": 0,
+      "y": 296444,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مواعيدي",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Privacy",
+      "x": 0,
+      "y": 298564,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الخصوصية",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11PublicPage",
+      "x": 0,
+      "y": 300584,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الصفحة العامة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Poster",
+      "x": 0,
+      "y": 303004,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الملصق",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Online",
+      "x": 0,
+      "y": 305084,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الحجز عبر الإنترنت",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Requests",
+      "x": 0,
+      "y": 307404,
+      "w": 240,
+      "maxW": 4046,
+      "text": "طلبات الحجز",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Marks",
+      "x": 0,
+      "y": 309424,
+      "w": 240,
+      "maxW": 4046,
+      "text": "علامات حجز الإنترنت",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Pin",
+      "x": 0,
+      "y": 311344,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكان الفرع على الخريطة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Verify",
+      "x": 0,
+      "y": 313264,
+      "w": 240,
+      "maxW": 4046,
+      "text": "توثيق حسابي",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11Profile",
+      "x": 0,
+      "y": 315484,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ظهور الطبيب للمرضى",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a11-title-A11SheetComponents",
+      "x": 0,
+      "y": 317604,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المكونات الجديدة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-head",
+      "x": 0,
+      "y": 321564,
+      "w": 240,
+      "maxW": 4046,
+      "text": "A-11b · ما يضيفه تطبيق المريض إلى العيادة · للاعتماد",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bAccount",
+      "x": 0,
+      "y": 322264,
+      "w": 240,
+      "maxW": 4046,
+      "text": "حساب المريض",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bRelease",
+      "x": 0,
+      "y": 324584,
+      "w": 240,
+      "maxW": 4046,
+      "text": "ما يراه المريض من الزيارة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bIssue",
+      "x": 0,
+      "y": 326904,
+      "w": 240,
+      "maxW": 4046,
+      "text": "العلامة عند الإصدار",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bAppSettings",
+      "x": 0,
+      "y": 329224,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إعدادات تطبيق المريض",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bDelete",
+      "x": 0,
+      "y": 331544,
+      "w": 240,
+      "maxW": 4046,
+      "text": "حذف الحساب من الموقع",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bArrival",
+      "x": 0,
+      "y": 333864,
+      "w": 240,
+      "maxW": 4046,
+      "text": "وصول سجّله المريض بنفسه",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bIdentity",
+      "x": 0,
+      "y": 336184,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إثبات صاحب الحساب من هويته",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "b11-title-A11bTv",
+      "x": 0,
+      "y": 338504,
+      "w": 240,
+      "maxW": 4046,
+      "text": "رمز الوصول على شاشة الانتظار",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a13-intro",
+      "x": 0,
+      "y": 340744,
+      "w": 1200,
+      "text": "A-13 · الرئيسية حسب الدور\nاضغط ▶ على أي لوحة، ثم اختر الشخص والحالة من اللوح الجانبي. الأصفر «ف» جواب عن نقص في المواصفة، والأزرق رقم تحسين مقترح. كلها أسماء وأرقام مصطنعة.",
+      "page": "proposals"
+    },
+    {
+      "id": "a13-t-home",
+      "x": 0,
+      "y": 341184,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الرئيسية: ما يراه كل دور، وكل حالاتها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a13-t-branch",
+      "x": 0,
+      "y": 343264,
+      "w": 240,
+      "maxW": 4046,
+      "text": "تغيير الفرع: يبقى في صفحته، أو يعود إلى الرئيسية مع السبب",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a13-t-lists",
+      "x": 0,
+      "y": 345214,
+      "w": 240,
+      "maxW": 4046,
+      "text": "قائمتان يفتحهما «ينتظرك»: الصناديق والكشوف بانتظار الموافقة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a13-t-sheet",
+      "x": 0,
+      "y": 347164,
+      "w": 240,
+      "maxW": 4046,
+      "text": "المكوّنات الجديدة بكل حالاتها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-intro",
+      "x": 0,
+      "y": 61500,
+      "w": 1784,
+      "text": "A-05 Proposals, clinic web (slice A-05-01, checkpoint 1): the reception day. «الدور اليوم» (a card per doctor, «التالي», arrival, emergency, delay, order, no-show, the screens strip, offline and sync banners), «مراجع بدون موعد», arrival in A-04's list and detail, «بعد المزامنة», the 58 and 80 mm ticket. Blue numbers are improvements, amber ones spec gaps (slice file). Synthetic data; Wednesday 2 December 2026, 10:40, فرع الشهباء.",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Board",
+      "x": 0,
+      "y": 62140,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الدور اليوم: بطاقة لكل طبيب، «التالي»، الحضور، الطارئ، التأخير، الشاشات",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-sources",
+      "x": 0,
+      "y": 74570,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات مقترحة لـ A-05: المصدر الذي تستعمله الشاشات، وأوراقها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05WalkIn",
+      "x": 0,
+      "y": 66580,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مراجع بدون موعد: المريض، طبيب في فترة الآن، الرقم والتذكرة",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Arrival",
+      "x": 0,
+      "y": 69360,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الحضور في قائمة المواعيد وتفاصيل الموعد: «حضر»، «لم يحضر» وتراجعه، السجل",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Sync",
+      "x": 0,
+      "y": 71790,
+      "w": 240,
+      "maxW": 4046,
+      "text": "دون اتصال وبعد المزامنة: ما ينتظر، الأرقام المتغيّرة، التعارضات، المكرر",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-intro2",
+      "x": 0,
+      "y": 79300,
+      "w": 1784,
+      "text": "A-05 Proposals, checkpoint 2 (slice A-05-01): the doctor's «دوري» (phone, tablet), «إعدادات الدور» and «الشاشات» (owner), the waiting-room TV (1920×1080 and 1280×720, dark) and the public QR page. Blue numbers are improvements (slice file).",
+      "size": 24,
+      "fill": "green",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05MyQueue",
+      "x": 0,
+      "y": 79900,
+      "w": 240,
+      "maxW": 4046,
+      "text": "دوري: الطبيب ينادي من هاتفه أو لوحه",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05QueueSettings",
+      "x": 0,
+      "y": 81380,
+      "w": 240,
+      "maxW": 4046,
+      "text": "إعدادات الدور: قاعدة المراجع، الغرفة، عرض التذكرة، ما يُكتب عليها",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Screens",
+      "x": 0,
+      "y": 85360,
+      "w": 240,
+      "maxW": 4046,
+      "text": "الشاشات: القائمة، الربط برمز من 6 أرقام، إلغاء الربط",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Tv",
+      "x": 0,
+      "y": 87740,
+      "w": 240,
+      "maxW": 4046,
+      "text": "شاشة الانتظار: الأرقام، النداء، آخر النداءات، الربط، الانقطاع",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-A05Qr",
+      "x": 0,
+      "y": 89200,
+      "w": 240,
+      "maxW": 4046,
+      "text": "صفحة الدور العامة من رمز QR: رقمك، الآن، قبلك، الوقت المتوقع",
+      "kind": "title1",
+      "page": "proposals"
+    },
+    {
+      "id": "a05-title-sources2",
+      "x": 0,
+      "y": 90480,
+      "w": 240,
+      "maxW": 4046,
+      "text": "مكوّنات الشاشة المقترحة: العمود، النداء، رمز الربط",
+      "kind": "title1",
+      "page": "proposals"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "screens",
+      "name": "Clinic Web Screens"
+    },
+    {
+      "id": "proposals",
+      "name": "Proposals"
+    }
+  ]
+}

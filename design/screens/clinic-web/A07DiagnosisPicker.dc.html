@@ -1,0 +1,252 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>منتقي التشخيص · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="ما تكتبه يُحفظ على هذا الجهاز ويُرسل وحده عند عودة الاتصال."></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem current" aria-current="page" href="A07Visit.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></a>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="vPage">
+        <div class="crumbs"><a href="A07Visit.dc.html">الزيارة</a><span>›</span><span>ريم أحمد العلي</span></div>
+        <x-import component-from-global-scope="Shifa.RecordHeader" title="ريم أحمد العلي" avatar-name="ريم أحمد العلي" id-label="ملف" id-value="10233" compact="{{ yes }}" badges="{{ badges }}" meta="مراجعة · د. سامر حداد · في الغرفة 10:40"></x-import>
+        <div class="vCols">
+          <div class="vCol">
+            <section class="card" aria-label="التشخيص">
+              <div class="cardHead"><div class="titles"><h2 class="title-sm">التشخيص</h2><span class="caption">{{ v.listLine }}</span></div><x-import component-from-global-scope="Shifa.Button" variant="secondary" start-icon="plus" children="أضف تشخيصًا"></x-import></div>
+              <div class="dxList">
+                <sc-for list="{{ v.visitDx }}" as="d" hint-placeholder-count="1">
+                  <div class="dxRow">
+                    <div class="what"><strong>{{ d.name }}</strong><span class="meta"><sc-if value="{{ d.hasCode }}" hint-placeholder-val="{{ true }}"><span class="code">{{ d.code }}</span><span class="en">{{ d.en }}</span></sc-if><sc-if value="{{ d.free }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="outline" children="نص حر"></x-import></sc-if><sc-if value="{{ d.hasSide }}" hint-placeholder-val="{{ false }}"><span>· {{ d.side }}</span></sc-if></span></div>
+                    <x-import component-from-global-scope="Shifa.Badge" tone="{{ d.certTone }}" children="{{ d.cert }}"></x-import>
+                    <x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="خيارات التشخيص" items="{{ dxMenu }}"></x-import>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+          <div class="vCol">
+            <section class="card" aria-label="المشكلات النشطة">
+              <div class="cardHead"><div class="titles"><h2 class="title-sm">المشكلات النشطة</h2><span class="caption">تُضاف عند التوقيع. تُحلّ بتاريخ ولا تُحذف.</span></div></div>
+              <div>
+                <sc-for list="{{ v.problems }}" as="p" hint-placeholder-count="2">
+                  <div class="probRow {{ p.cls }}"><span class="t"><strong>{{ p.name }}</strong><span>{{ p.sub }}</span></span><x-import component-from-global-scope="Shifa.Badge" tone="{{ p.tone }}" children="{{ p.state }}"></x-import><sc-if value="{{ p.canResolve }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="حُلّت"></x-import></sc-if><sc-if value="{{ p.done }}" hint-placeholder-val="{{ false }}"><span></span></sc-if></div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <sc-if value="{{ v.picker }}" hint-placeholder-val="{{ true }}">
+        <div class="overlay" role="presentation">
+          <section class="modal dxPanel" role="dialog" aria-modal="true" aria-labelledby="dxTitle">
+            <div class="dxTop">
+              <div class="cardHead"><div class="titles"><h2 id="dxTitle" class="title-sm">أضف تشخيصًا</h2><span class="caption">{{ v.listLine }}</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق"></x-import></div>
+              <x-import component-from-global-scope="Shifa.Input" label="ابحث" default-value="{{ v.q }}" placeholder="{{ v.ph }}" hint="{{ v.qHint }}"></x-import>
+              <sc-if value="{{ v.hidden }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="قائمة شفاء العامة لم تُفعَّل بعد:" text="تنتظر مراجعة المستشار السريري. اكتب التشخيص كما تريده، أو اختر من مفضلتك وآخر ما استعملت. يمكن ربطه برمز لاحقًا."></x-import><span class="tagN gap" title="فجوة 6 (موافق عليها)">ف6</span></sc-if>
+              <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="wifi-slash" title="البحث في القائمة يحتاج اتصالًا:" text="مفضلتك وآخر ما استعملت محفوظة على الجهاز، والنص الحر يعمل. ما تضيفه يبقى في المسودة على الجهاز."></x-import><span class="tagN gap" title="فجوة 9">ف9</span></div></sc-if>
+            </div>
+            <div class="dxBody">
+              <sc-if value="{{ v.dup }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="«التهاب البلعوم الحاد» في هذه الزيارة:" text="أُضيف قبل قليل. لا يُضاف التشخيص مرتين في زيارة؛ غيّر التأكيد أو الجهة من سطره."></x-import></sc-if>
+              <sc-if value="{{ v.chosen }}" hint-placeholder-val="{{ false }}">
+                <div class="dxChosen">
+                  <div class="line"><strong class="data">{{ v.chosenName }}</strong><span class="code">{{ v.chosenCode }}</span><span class="en caption">{{ v.chosenEn }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" children="تغيير"></x-import></div>
+                  <div class="row">
+                    <div><span class="lbl">التأكيد</span><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="التأكيد" items="{{ certItems }}" default-value="confirmed"></x-import></div>
+                    <sc-if value="{{ v.lateral }}" hint-placeholder-val="{{ true }}"><div><span class="lbl">الجهة <span class="tagN" title="تحسين 6">6</span></span><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="الجهة" items="{{ sideItems }}" default-value="right"></x-import></div></sc-if>
+                  </div>
+                  <sc-if value="{{ v.notLateral }}" hint-placeholder-val="{{ false }}"><span class="caption">لا جهة لهذا التشخيص. تظهر «الجهة» لما له جهة فقط (أذن، عين، طرف). <span class="tagN" title="تحسين 6">6</span></span></sc-if>
+                </div>
+              </sc-if>
+              <sc-for list="{{ v.groups }}" as="g" hint-placeholder-count="3">
+                <div class="dxGroup">
+                  <h3>{{ g.title }}<sc-if value="{{ g.hasTag }}" hint-placeholder-val="{{ false }}"><span class="tagN" title="تحسين 5">5</span></sc-if></h3>
+                  <div class="dxOpts" role="listbox" aria-label="{{ g.title }}">
+                    <sc-for list="{{ g.items }}" as="o" hint-placeholder-count="3">
+                      <button type="button" class="dxOpt {{ o.cls }}" role="option" aria-selected="{{ o.sel }}" aria-disabled="{{ o.dis }}">
+                        <span class="t"><strong><b>{{ o.hit }}</b>{{ o.rest }}</strong><span><sc-if value="{{ o.hasCode }}" hint-placeholder-val="{{ true }}"><span class="code">{{ o.code }}</span><span class="en">{{ o.en }}</span></sc-if><sc-if value="{{ o.free }}" hint-placeholder-val="{{ false }}"><span>نص حر</span></sc-if><sc-if value="{{ o.hasNote }}" hint-placeholder-val="{{ false }}"><span>· {{ o.note }}</span></sc-if></span></span>
+                        <span class="side"><sc-if value="{{ o.inVisit }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="neutral" icon="check" children="في الزيارة"></x-import></sc-if><sc-if value="{{ o.fav }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="مفضلتي"></x-import></sc-if></span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="magnifying-glass" title="لا تشخيص بهذا الاسم في القائمة" description="جرّب اسمًا آخر أو الرمز، أو أضفه نصًا حرًا كما كتبته."></x-import></sc-if>
+              <sc-if value="{{ v.freeRow }}" hint-placeholder-val="{{ true }}">
+                <div class="dxOpts"><button type="button" class="dxOpt free"><span class="t"><strong>أضف «{{ v.q }}» نصًا حرًا</strong><span>يظهر بعلامة «نص حر»، ويُحفظ في آخر ما استعملت</span></span><span class="side"><x-import component-from-global-scope="Shifa.Icon" name="plus"></x-import></span></button></div>
+              </sc-if>
+            </div>
+            <div class="dxFoot">
+              <span class="caption">↑ ↓ للتنقل · Enter للاختيار · Esc للإغلاق</span>
+              <span class="grow"></span>
+              <x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إلغاء"></x-import>
+              <x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" disabled="{{ v.addOff }}" children="أضف إلى الزيارة"></x-import>
+            </div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.resolve }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+            <div class="cardHead"><div class="titles"><h2 id="rsTitle" class="title-sm">حُلّت: التهاب المعدة</h2><span class="caption">تبقى في الملف بتاريخها، وتخرج من «المشكلات النشطة».</span></div></div>
+            <x-import component-from-global-scope="Shifa.DatePicker" label="تاريخ الحل" default-value="2026-12-16"></x-import>
+            <x-import component-from-global-scope="Shifa.Input" label="ملاحظة (اختياري)" placeholder="مثلًا: تحسّن بعد العلاج"></x-import>
+            <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" children="حُلّت"></x-import></div>
+          </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>منتقي التشخيص · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">من «أضف تشخيصًا» في الزيارة. البحث بالعربية مطبَّعًا (أ إ آ ا، ة ه، ى ي) وبالإنجليزية والرمز. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Visit.dc.html">الزيارة</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "open", "label": "مفتوح فارغ"}, {"value": "arabic", "label": "بحث عربي"}, {"value": "normal", "label": "تطبيع الحروف"}, {"value": "code", "label": "بحث بالرمز"}, {"value": "english", "label": "بحث إنجليزي"}, {"value": "chosen", "label": "اختير: له جهة"}, {"value": "chosenNoSide", "label": "اختير: بلا جهة"}, {"value": "none", "label": "لا نتيجة"}, {"value": "dup", "label": "موجود في الزيارة"}, {"value": "hidden", "label": "القائمة غير مفعّلة"}, {"value": "offline", "label": "غير متصل"}, {"value": "added", "label": "أُضيف"}, {"value": "resolve", "label": "حلّ مشكلة"}, {"value": "resolved", "label": "حُلّت"}], "default": "arabic"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح الطبيب 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1500}}'>
+const GROUPS = [
+  { title: 'البحث', items: [['open', 'مفتوح: تشخيصاتها، مفضلتي، الأخيرة'], ['arabic', 'بحث عربي «التهاب بلع»'], ['normal', 'تطبيع «التهاب الاذن» ← الأذن'], ['code', 'بالرمز «J02»'], ['english', 'بالإنجليزية «otitis»'], ['none', 'لا نتيجة: نص حر']] },
+  { title: 'الاختيار', items: [['chosen', 'اختير: التأكيد والجهة'], ['chosenNoSide', 'اختير: بلا جهة'], ['dup', 'موجود في الزيارة'], ['added', 'أُضيف إلى الزيارة']] },
+  { title: 'حالات أخرى', items: [['hidden', 'القائمة غير مفعّلة'], ['offline', 'غير متصل'], ['resolve', 'حلّ مشكلة نشطة'], ['resolved', 'حُلّت']] }
+];
+const L = (name, code, en, extra) => ({ name, code, en, hasCode: true, free: false, ...extra });
+const PAT = [L('ارتفاع ضغط الدم الأساسي', 'I10', 'Essential hypertension', { note: 'مشكلة نشطة منذ 2019', inVisit: false }), L('التهاب المعدة', 'K29.7', 'Gastritis, unspecified', { note: 'مشكلة نشطة منذ 05/2026' })];
+const FAV = [L('ارتفاع ضغط الدم الأساسي', 'I10', 'Essential hypertension', { fav: true }), L('التهاب البلعوم الحاد', 'J02.9', 'Acute pharyngitis, unspecified', { fav: true }), L('عدوى تنفسية علوية حادة', 'J06.9', 'Acute upper respiratory infection', { fav: true })];
+const RECENT = [L('التهاب الأذن الوسطى الحاد', 'H66.9', 'Otitis media, unspecified', { note: 'أمس' }), { name: 'ألم عضلي بعد جهد', free: true, hasCode: false, note: 'أمس' }];
+const split = (name, hit) => name.startsWith(hit) ? { hit, rest: name.slice(hit.length) } : { hit: '', rest: name };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'arabic', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'arabic' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const hidden = is('hidden');
+    const offline = is('offline');
+    const q = { arabic: 'التهاب بلع', normal: 'التهاب الاذن', code: 'J02', english: 'otitis', none: 'التهاب الجيب الفكي المزمن الأيمن', dup: 'التهاب بلع', hidden: 'التهاب بلعوم', chosen: 'التهاب الأذن', chosenNoSide: 'التهاب بلع', offline: '' }[view] ?? '';
+    const opt = (o, i, hit) => ({ fav: false, inVisit: false, note: '', ...o, ...split(o.name, hit ?? ''), hasNote: !!o.note, cls: i === 0 && hit !== undefined ? 'active' : '', sel: i === 0 && hit !== undefined ? 'true' : 'false', dis: 'false', code: o.code ?? '', en: o.en ?? '' });
+    let lists = [];
+    if (is('open', 'resolve', 'resolved', 'added')) lists = [
+      { title: 'تشخيصات هذه المريضة', items: PAT, tag: true }, { title: 'مفضلتي', items: FAV }, { title: 'آخر ما استعملت', items: RECENT }];
+    if (offline) lists = [{ title: 'مفضلتي · على الجهاز', items: FAV }, { title: 'آخر ما استعملت · على الجهاز', items: RECENT }];
+    if (hidden) lists = [{ title: 'مفضلتي', items: [{ name: 'التهاب بلعوم حاد', free: true, hasCode: false, fav: true }, { name: 'ارتفاع ضغط الدم', free: true, hasCode: false, fav: true }] }, { title: 'آخر ما استعملت', items: [{ name: 'التهاب بلعوم مع حرارة', free: true, hasCode: false, note: 'أمس' }] }];
+    if (is('arabic', 'dup', 'chosenNoSide')) lists = [{ title: 'من القائمة · 3', items: [
+      { ...L('التهاب البلعوم الحاد', 'J02.9', 'Acute pharyngitis, unspecified', { fav: true, inVisit: is('dup') }), hitKey: 'التهاب البلع' },
+      L('التهاب البلعوم العقدي', 'J02.0', 'Streptococcal pharyngitis'), L('التهاب البلعوم المزمن', 'J31.2', 'Chronic pharyngitis')] }];
+    if (is('normal', 'chosen', 'english')) lists = [{ title: 'من القائمة · 3', items: [
+      L('التهاب الأذن الوسطى الحاد', 'H66.9', 'Otitis media, unspecified', { note: 'له جهة' }), L('التهاب الأذن الخارجية', 'H60.9', 'Otitis externa, unspecified', { note: 'له جهة' }), L('التهاب الأذن الوسطى القيحي المزمن', 'H66.3', 'Other chronic suppurative otitis media', { note: 'له جهة' })] }];
+    if (is('code')) lists = [{ title: 'من القائمة · 4 برمز يبدأ بـ J02', items: [
+      L('التهاب البلعوم الحاد', 'J02.9', 'Acute pharyngitis, unspecified', { fav: true }), L('التهاب البلعوم العقدي', 'J02.0', 'Streptococcal pharyngitis'), L('التهاب البلعوم الحاد بأحياء أخرى', 'J02.8', 'Acute pharyngitis due to other organisms')] }];
+    const hitWord = is('arabic', 'dup', 'chosenNoSide') ? 'التهاب البلع' : is('normal', 'chosen') ? 'التهاب الأذن' : undefined;
+    const vgroups = lists.map((g) => ({ title: g.title, hasTag: !!g.tag, items: g.items.map((o, i) => opt(o, i, hitWord)) }));
+    const pickerStates = ['open', 'arabic', 'normal', 'code', 'english', 'chosen', 'chosenNoSide', 'none', 'dup', 'hidden', 'offline'];
+    const visitDx = is('added', 'dup', 'resolve', 'resolved')
+      ? [{ name: 'التهاب البلعوم الحاد', code: 'J02.9', en: 'Acute pharyngitis, unspecified', hasCode: true, free: false, cert: 'مؤكد', certTone: 'success', hasSide: false, side: '' }]
+      : [];
+    if (is('added')) visitDx.push({ name: 'التهاب الأذن الوسطى الحاد', code: 'H66.9', en: 'Otitis media, unspecified', hasCode: true, free: false, cert: 'مبدئي', certTone: 'warning', hasSide: true, side: 'الأذن اليمنى' });
+    const problems = [
+      { name: 'ارتفاع ضغط الدم الأساسي · I10', sub: 'منذ 2019 · د. سامر حداد', state: 'نشطة', tone: 'warning', canResolve: true },
+      is('resolved')
+        ? { name: 'التهاب المعدة · K29.7', sub: 'منذ 05/2026 · حُلّت 16/12/2026 بيد د. سامر حداد', state: 'حُلّت', tone: 'success', canResolve: false, done: true, cls: 'resolved' }
+        : { name: 'التهاب المعدة · K29.7', sub: 'منذ 05/2026 · من زيارة 12/05/2026', state: 'نشطة', tone: 'warning', canResolve: true }
+    ].map((p) => ({ cls: '', done: false, ...p }));
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح الطبيب', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, mounted: !this.state.flash, groups,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      badges: [{ label: 'أنثى', tone: 'neutral' }, { label: '34 سنة', tone: 'neutral', icon: 'calendar' }, { label: 'مسودة', tone: 'warning', icon: 'pencil' }],
+      dxMenu: [{ value: 'cert', label: 'مؤكد / مبدئي' }, { value: 'side', label: 'الجهة' }, { value: 'fav', label: 'إلى مفضلتي', icon: 'plus' }, { separator: true }, { value: 'remove', label: 'حذف من الزيارة', danger: true }],
+      certItems: [{ value: 'confirmed', label: 'مؤكد' }, { value: 'provisional', label: 'مبدئي' }],
+      sideItems: [{ value: 'right', label: 'يمين' }, { value: 'left', label: 'يسار' }, { value: 'both', label: 'الجهتان' }],
+      toasts: is('resolved')
+        ? [{ type: 'success', title: 'حُلّت «التهاب المعدة»', description: 'تبقى في الملف بتاريخ 16/12/2026.' }]
+        : [{ type: 'success', title: 'أُضيف «التهاب الأذن الوسطى الحاد»', description: 'مبدئي · الأذن اليمنى. يُضاف إلى المشكلات النشطة عند التوقيع.' }],
+      v: {
+        offline, hidden, picker: pickerStates.includes(view), resolve: is('resolve'), toast: is('added', 'resolved'),
+        listLine: hidden ? 'القائمة العامة غير مفعّلة: نص حر ومفضلتك' : 'قائمة شفاء العامة · الإصدار 2026.1 · ICD-10 2019 · راجعها المستشار السريري',
+        q, ph: hidden ? 'اكتب التشخيص كما تريده' : 'اسم عربي أو إنجليزي أو رمز مثل J02',
+        qHint: is('normal') ? 'يطابق «الاذن» «الأذن»: لا فرق بين أ إ آ ا، ولا بين ة ه، ولا بين ى ي.' : '',
+        groups: vgroups, none: is('none'), freeRow: is('none', 'hidden', 'arabic', 'normal', 'offline') && q !== '',
+        dup: is('dup'), chosen: is('chosen', 'chosenNoSide'),
+        chosenName: is('chosen') ? 'التهاب الأذن الوسطى الحاد' : 'التهاب البلعوم الحاد', chosenCode: is('chosen') ? 'H66.9' : 'J02.9',
+        chosenEn: is('chosen') ? 'Otitis media, unspecified' : 'Acute pharyngitis, unspecified',
+        lateral: is('chosen'), notLateral: is('chosenNoSide'),
+        addOff: !is('chosen', 'chosenNoSide'),
+        visitDx, problems
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

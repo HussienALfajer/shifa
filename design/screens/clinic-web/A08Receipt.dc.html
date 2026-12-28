@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>A-08 · Receipt · مصدر</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="tk rcp {{ wCls }}" dir="rtl" lang="ar" role="document" aria-label="{{ aria }}">
+  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+    <sc-if value="{{ r.isHead }}" hint-placeholder-val="{{ false }}"><div class="rHead"><sc-if value="{{ r.logoOn }}" hint-placeholder-val="{{ true }}"><svg class="rLogo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z" fill="none" stroke="currentColor" stroke-width="3"></path><path d="M24 14v20M14 24h20" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path></svg></sc-if><span class="tkClinic">{{ r.clinic }}</span><span class="tkBranch">{{ r.v }}</span></div></sc-if>
+    <sc-if value="{{ r.isBanner }}" hint-placeholder-val="{{ false }}"><div class="rBanner">{{ r.v }}</div></sc-if>
+    <sc-if value="{{ r.isTitle }}" hint-placeholder-val="{{ false }}"><div class="rTitle">{{ r.v }}</div></sc-if>
+    <sc-if value="{{ r.isRule }}" hint-placeholder-val="{{ false }}"><div class="tkRule"></div></sc-if>
+    <sc-if value="{{ r.isSec }}" hint-placeholder-val="{{ false }}"><div class="rSec">{{ r.v }}</div></sc-if>
+    <sc-if value="{{ r.isKv }}" hint-placeholder-val="{{ true }}"><div class="rKv {{ r.cls }}"><span>{{ r.k }}</span><b>{{ r.v }}</b></div></sc-if>
+    <sc-if value="{{ r.isSub }}" hint-placeholder-val="{{ false }}"><div class="rSub">{{ r.v }}</div></sc-if>
+    <sc-if value="{{ r.isNote }}" hint-placeholder-val="{{ false }}"><div class="rNote">{{ r.v }}</div></sc-if>
+    <sc-if value="{{ r.isGrid }}" hint-placeholder-val="{{ false }}"><div class="rGrid" style="grid-template-columns: {{ r.cols }};"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="8"><span class="{{ c.cls }}">{{ c.v }}</span></sc-for></div></sc-if>
+  </sc-for>
+  <div class="tkTear"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"doc": {"editor": "enum", "options": [{"value": "receipt", "label": "إيصال"}, {"value": "partial", "label": "إيصال دفع جزئي"}, {"value": "refund", "label": "إيصال استرداد"}, {"value": "invoice", "label": "فاتورة"}, {"value": "z", "label": "تقرير Z"}], "default": "receipt"}, "width": {"editor": "enum", "options": [{"value": "80", "label": "80 مم"}, {"value": "58", "label": "58 مم"}, {"value": "a5", "label": "A5"}, {"value": "a4", "label": "A4"}], "default": "80"}, "copy": {"editor": "boolean", "default": false}, "offline": {"editor": "boolean", "default": false}, "$preview": {"width": 320, "height": 900}}'>
+const T = (t, v = '', k = '', cls = '') => ({ t, v, k, cls });
+const RATES = 'أسعار الساعة 09:05: الدولار، نقبض 145.25 ل.س ونعطي 144.50؛ التركية 41.80 لكل دولار.';
+function rowsFor(doc, wide, copy, offline) {
+  const rows = [T('head', 'فرع الشهباء · حلب')];
+  if (copy) rows.push(T('banner', 'نسخة · طُبعت 11:20'));
+  if (offline) rows.push(T('banner', 'دون اتصال · سعر آخر مزامنة 09:05'));
+  const who = T('kv', 'ريم أحمد العلي · ملف 10233', 'المريضة');
+  if (doc === 'receipt' || doc === 'partial') {
+    rows.push(T('title', offline ? 'إيصال مؤقت 7' : (doc === 'partial' ? 'إيصال ⁦2026-000186⁩' : 'إيصال ⁦2026-000185⁩')), T('kv', offline ? 'فاتورة مؤقتة 12' : '⁦2026-000184⁩', 'الفاتورة'), T('kv', '2 كانون الأول 2026 · 10:52', 'التاريخ'), T('kv', 'سمر قدور', 'الكاشير'), who, T('rule'));
+    rows.push(T('kv', '1,500.00 ل.س', 'معاينة'), T('kv', '726.25 ل.س', 'صورة شعاعية ذروية'), T('sub', '5.00 دولار بسعر القبض 145.25'), T('kv', '2,226.25 ل.س', 'المجموع', 'strong'), T('rule'), T('sec', 'المقبوض'));
+    if (doc === 'receipt') rows.push(T('kv', '10 دولار', 'دولار أمريكي'), T('sub', 'بسعر 145.25، يعادل 1,452.50 ل.س'), T('kv', '800 ل.س', 'ليرة سورية'), T('kv', '30 ل.س', 'الباقي المُعطى'), T('kv', '3.75 ل.س', 'فرق تقريب'), T('kv', 'لا شيء', 'المتبقي على الفاتورة', 'strong'));
+    else rows.push(T('kv', '1,500 ل.س', 'ليرة سورية'), T('kv', '726.25 ل.س', 'المتبقي على الفاتورة', 'strong'), T('sub', 'يعادل الآن 5.00 دولار · 209.00 ل.ت'), T('kv', '2 كانون الثاني 2027', 'القسط القادم'));
+  }
+  if (doc === 'refund') rows.push(T('title', 'إيصال استرداد ⁦2026-000188⁩'), T('kv', '⁦2026-000184⁩', 'الفاتورة'), T('kv', '2 كانون الأول 2026 · 11:40', 'التاريخ'), T('kv', 'غادة السيد', 'من أعاد'), who, T('kv', 'خدمة لم تُقدَّم', 'السبب'), T('rule'), T('sec', 'المُعاد'), T('kv', '10 دولار', 'دولار أمريكي'), T('kv', '770 ل.س', 'ليرة سورية'), T('kv', '15.30 دولار', 'يعادل', 'strong'), T('sub', 'كل ما دُفع على الفاتورة بعد الباقي.'));
+  if (doc === 'invoice') rows.push(T('title', 'فاتورة ⁦2026-000171⁩'), T('kv', '2 كانون الأول 2026', 'التاريخ'), T('kv', 'خالد عمر النجار · ملف 10288', 'المريض'), T('kv', 'د. باسل الخطيب', 'الطبيب'), T('rule'),
+    T('grid', '', '', ''), T('rule'), T('kv', '400.00 دولار', 'المجموع', 'strong'), T('kv', '200.00 دولار', 'مدفوع'), T('kv', '200.00 دولار', 'الباقي', 'strong'), T('sub', 'يعادل الآن 29,050.00 ل.س · 8,360.00 ل.ت. يبقى الدين بالدولار.'), T('sec', 'خطة التقسيط'), T('kv', '200.00 دولار · مقبوضة', 'دفعة أولى · 2 كانون الأول'), T('kv', '200.00 دولار · قادم', 'القسط 1 · 2 كانون الثاني 2027'));
+  if (doc === 'z') rows.push(T('title', 'تقرير Z · صندوق سمر قدور'), T('kv', '2 كانون الأول 2026 · 08:32 حتى 17:52', 'المدة'), T('kv', 'غادة السيد · فرق الليرة التركية', 'الموافقة'), T('rule'), T('grid', '', 'z'), T('rule'), T('kv', '12.40 ل.س على العيادة', 'فروق التقريب'), T('kv', '2,226.25 ل.س', 'تحويل / محفظة (خارج النقد)'), T('kv', '23', 'عدد الإيصالات'));
+  rows.push(T('rule'), T('note', RATES));
+  if (doc !== 'z') rows.push(T('note', 'شكرًا لزيارتكم.'));
+  return rows;
+}
+const c = (v, cls = '') => ({ v, cls });
+const INV_GRID = { cols: 'minmax(0, 1.6fr) repeat(2, minmax(0, 1fr))', cells: [c('الخدمة', 'h k'), c('السعر', 'h'), c('المبلغ', 'h'), c('زرعة سنية', 'k'), c('400.00 دولار'), c('400.00 دولار')] };
+const Z_GRID = { cols: 'minmax(0, 1.4fr) repeat(3, minmax(0, 1fr))', cells: [
+  c('', 'h k'), c('ل.س', 'h'), c('دولار', 'h'), c('ل.ت', 'h'),
+  c('الافتتاحي', 'k'), c('5,000.00'), c('50.00'), c('500.00'),
+  c('المبيعات', 'k'), c('14,220.00'), c('230.00'), c('1,700.00'),
+  c('الاسترداد', 'k'), c('730.00'), c('10.00'), c('0.00'),
+  c('المصروف', 'k'), c('1,500.00'), c('0.00'), c('0.00'),
+  c('إلى الخزنة', 'k'), c('10,000.00'), c('200.00'), c('0.00'),
+  c('المتوقع', 'k'), c('6,990.00'), c('70.00'), c('2,200.00'),
+  c('المعدود', 'k'), c('6,980.00'), c('70.00'), c('2,180.00'),
+  c('الفرق', 'h k'), c('ناقص 10.00', 'h'), c('0.00', 'h'), c('ناقص 20.00', 'h')] };
+class Component extends DCLogic {
+  renderVals() {
+    const doc = this.props.doc ?? 'receipt';
+    const width = this.props.width ?? '80';
+    const rows = rowsFor(doc, width === 'a5' || width === 'a4', !!this.props.copy, !!this.props.offline).map((r) => {
+      const g = r.t === 'grid' ? (doc === 'z' ? Z_GRID : INV_GRID) : { cols: '', cells: [] };
+      return { clinic: this.props.clinic ?? 'مجمع النجار الطبي', logoOn: this.props.logo !== false, ...r, ...g, isHead: r.t === 'head', isBanner: r.t === 'banner', isTitle: r.t === 'title', isRule: r.t === 'rule', isSec: r.t === 'sec', isKv: r.t === 'kv', isSub: r.t === 'sub', isNote: r.t === 'note', isGrid: r.t === 'grid' };
+    });
+    return { rows, wCls: { '58': 'w58', '80': 'w80', a5: 'a5', a4: 'a4' }[width] ?? 'w80', aria: { receipt: 'إيصال', partial: 'إيصال', refund: 'إيصال استرداد', invoice: 'فاتورة', z: 'تقرير Z' }[doc] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نافذة الإصدار مع تطبيق المريض · A-11b</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<link rel="stylesheet" href="a08/a08.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a08/a08.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="overlay" style="{{ pos }}"><div class="modal isModal" role="dialog" aria-modal="true" aria-labelledby="isT">
+  <div class="isHead"><div class="titles"><h2 id="isT" class="title-sm">{{ title }}</h2><span class="caption">{{ sub }}</span></div><x-import component-from-global-scope="Shifa.IconButton" icon="x" variant="ghost" label="إغلاق" on-click="{{ close }}"></x-import></div>
+  <div class="isGrid">
+    <div class="isOpts">
+      <sc-if value="{{ choose }}" hint-placeholder-val="{{ true }}"><div class="isPart"><div class="vAlerts" role="group" aria-label="تنبيهات المريضة"><sc-for list="{{ alerts }}" as="a" hint-placeholder-count="2"><span class="ac {{ a.tone }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ a.icon }}"></x-import><b>{{ a.word }}</b><span>{{ a.text }}</span></span></sc-for></div><sc-if value="{{ hasPoints }}" hint-placeholder-val="{{ false }}"><ul class="chk" aria-label="قبل أن تصدر"><sc-for list="{{ points }}" as="c" hint-placeholder-count="3"><li class="{{ c.cls }}"><x-import component-from-global-scope="Shifa.Icon" name="{{ c.icon }}"></x-import><span>{{ c.text }}</span></li></sc-for></ul></sc-if></div><sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><div class="isPart"><h3>ما ستُصدره</h3><ol class="isSum"><sc-for list="{{ sum }}" as="x" hint-placeholder-count="3"><li><b><bdi>{{ x.name }}</bdi></b><br>{{ x.sig }}</li></sc-for></ol><div><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="md" start-icon="eye" on-click="{{ toggleSheet }}" children="{{ sheetLabel }}"></x-import></div></div></sc-if></sc-if>
+      <sc-if value="{{ refused }}" hint-placeholder-val="{{ false }}"><div class="rxAlert critical" role="alert"><span class="ttl"><x-import component-from-global-scope="Shifa.Icon" name="warning"></x-import>لم تصدر: سُجّلت حساسية بعد أن كتبت الوصفة</span><p>سجّلت لينا سعيد 10:50 «حساسية: كلورهيكسيدين». السطر 2 يطابقها ولم تُقرّ به بعد. لم يُصدر شيء ولم يُستهلك رقم.</p><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="md" on-click="{{ close }}" children="عُد إلى السطر"></x-import></div></div></sc-if>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="{{ doneTone }}" icon="{{ doneIcon }}" title="{{ doneTitle }}" text="{{ doneText }}"></x-import><sc-if value="{{ gap6 }}" hint-placeholder-val="{{ false }}"><span class="tagN gap" title="فجوة 6">ف6</span></sc-if></sc-if>
+      <sc-if value="{{ netErr }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" icon="warning" title="لم يصل تأكيد الإصدار" text="أعد المحاولة: إن كانت صدرت فستعود بالرقم نفسه، ولن تصدر مرتين."></x-import></sc-if>
+      <sc-if value="{{ choose }}" hint-placeholder-val="{{ true }}"><div class="isPart" role="group" aria-label="التوقيع والختم"><h3>التوقيع والختم</h3>
+        <x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="التوقيع والختم" items="{{ signItems }}" value="{{ sign }}" on-value-change="{{ setSign }}"></x-import>
+        <span class="caption">{{ signText }}</span><sc-if value="{{ noImage }}" hint-placeholder-val="{{ false }}"><a href="A08MyPrint.dc.html">ارفع توقيعك من «طباعتي»</a></sc-if></div>
+      <div class="isPart" role="group" aria-label="أضف إلى الأدوية الحالية"><h3>أضف إلى «الأدوية الحالية» في ملفها</h3><span class="caption">للأدوية التي ستستمر عليها. لا شيء محدد مسبقًا.</span><sc-for list="{{ meds }}" as="m" hint-placeholder-count="3"><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ m.on }}" on-checked-change="{{ m.set }}" children="{{ m.label }}"></x-import></sc-for></div>
+      <div class="isPart" role="group" aria-label="تطبيق المريض"><h3>تطبيق المريض</h3><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ appOn }}" on-checked-change="{{ setApp }}" children="تظهر في تطبيق المريض"></x-import><span class="caption">{{ appText }}</span></div>
+      <div class="isPart"><h3>الورقة</h3><x-import component-from-global-scope="Shifa.Checkbox" checked="{{ dx }}" on-checked-change="{{ setDx }}" children="اطبع التشخيص: التهاب البلعوم الحاد"></x-import><span class="caption">A5 · ترويسة مطبوعة من النظام. يضبطه المالك في «هوية العيادة والطباعة».</span></div>
+      <x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="بعد الإصدار لا تُعدَّل الوصفة" text="يُصحَّح الخطأ بإلغائها وإصدار بديل برقم جديد. توقيع الزيارة خطوة منفصلة."></x-import></sc-if>
+    </div>
+    <sc-if value="{{ showSheet }}" hint-placeholder-val="{{ true }}"><div class="isPrev"><span class="caption">{{ prevText }}</span><div style="{{ prevBox }}"><div style="{{ prevScale }}"><dc-import name="A08Paper" size="a5" sign="{{ sign }}" number="{{ number }}" lines="{{ page1 }}" pages="{{ pages }}" page="{{ page }}" from="{{ from }}" to="{{ to }}" advice="{{ advice }}" diagnosis="{{ dxText }}"></dc-import></div></div><sc-if value="{{ many }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" on-click="{{ prevPage }}" disabled="{{ onFirst }}" children="السابقة"></x-import><span class="caption">صفحة {{ page }} من {{ pages }}</span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" on-click="{{ nextPage }}" disabled="{{ onLast }}" children="التالية"></x-import></div></sc-if></div></sc-if>
+  </div>
+  <div class="isFoot"><sc-if value="{{ choose }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="primary" size="lg" start-icon="printer" on-click="{{ issuePrint }}" disabled="{{ busy }}" loading="{{ busyPrint }}" children="إصدار وطباعة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="lg" start-icon="check" on-click="{{ issueOnly }}" disabled="{{ busy }}" children="إصدار فقط"></x-import><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="lg" on-click="{{ close }}" disabled="{{ busy }}" children="رجوع إلى التعديل"></x-import></sc-if><sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Button" variant="{{ printVar }}" size="lg" start-icon="printer" on-click="{{ reprint }}" children="{{ printLabel }}"></x-import><x-import component-from-global-scope="Shifa.Button" variant="{{ endVar }}" size="lg" on-click="{{ finish }}" children="{{ endLabel }}"></x-import></sc-if><sc-if value="{{ refused }}" hint-placeholder-val="{{ false }}"><span class="caption">يُعاد فحص الحساسية على الخادم عند كل إصدار.</span></sc-if></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app": {"editor": "enum", "options": ["on", "off", "kindOff", "noAcc"], "default": "on"}, "phase": {"editor": "enum", "options": ["ready", "image", "noImage", "issuing", "netErr", "refused", "points", "issued", "issuedOnly", "pdfLater", "long"], "default": "ready"}, "device": {"editor": "enum", "options": ["desktop", "tablet", "phone"], "default": "desktop"}, "$preview": {"width": 1100, "height": 900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { app: props.app === 'on' || props.app === 'noAcc' || !props.app, phase: props.phase ?? 'ready', sign: props.phase === 'image' ? 'image' : 'hand', meds: {}, page: 1, dx: false, sheet: false }; }
+  componentDidUpdate(prev) { if (prev.app !== this.props.app) this.setState({ app: ['on', 'noAcc'].includes(this.props.app) }); if (prev.phase !== this.props.phase) this.setState({ phase: this.props.phase, sign: this.props.phase === 'image' ? 'image' : 'hand', page: 1, meds: {} }); }
+  componentDidMount() { }
+  run(next) { this.setState({ phase: next === 'issued' ? 'issuing' : 'issuingOnly' }); setTimeout(() => this.setState({ phase: next }), 900); }
+  renderVals() {
+    const A = window.A08, p = this.props, ph = this.state.phase, is = (...n) => n.includes(ph);
+    const lines = p.lines ?? (ph === 'long' ? A.long() : ph === 'points' ? [A.line('par500'), A.line('cfx500'), { ...A.FREE }] : A.base());
+    const phone = p.device === 'phone';
+    const points = p.points ?? (ph === 'points' ? [{ cls: 'warn', icon: 'warning', text: 'السطر 2: تنبيه حساسية أقررتَ به. السبب: تناولته المريضة سابقًا دون تفاعل' }, { cls: 'warn', icon: 'warning', text: 'السطر 3: لم تُفحص الحساسية تلقائيًا' }] : []);
+    const per = 6, pages = lines.length > 7 ? Math.ceil(lines.length / per) : 1, page = Math.min(this.state.page, pages);
+    const done = is('issued', 'issuedOnly', 'pdfLater');
+    const noImage = is('noImage');
+    const scale = p.device === 'phone' ? 0.6 : p.device === 'tablet' ? 0.72 : 0.8;
+    const D = {
+      issued: ['success', 'check-circle', 'صدرت الوصفة ⁦2026-000431⁩. هل خرجت الورقة؟', 'إن لم تخرج فاطبع ثانية: خلال 10 دقائق من أول طباعة تبقى أصلًا، لا نسخة. لا تُصدرها مرة أخرى.'],
+      issuedOnly: ['success', 'check-circle', 'صدرت الوصفة ⁦2026-000431⁩', 'لم تُطبع بعد. تطبعها الآن، أو يطبعها الاستقبال من «أوراق اليوم».'],
+      pdfLater: ['info', 'clock', 'صدرت الوصفة ⁦2026-000431⁩ · النسخة المحفوظة قيد الإنشاء', 'الطباعة من المتصفح تعمل. تُحفظ نسخة PDF وحدها عندما تعود خدمتها.']
+    }[ph] ?? ['info', 'info', '', ''];
+    const appOn = this.state.app, appText = p.app === 'kindOff' && !appOn ? 'أوقف مالك العيادة ظهور الوصفات. تستطيع إظهار هذه وحدها.' : !appOn ? 'لن تراها المريضة في تطبيقها. الورقة المطبوعة تبقى معها.' : p.app === 'noAcc' ? 'لم تربط ريم حسابًا بعد. تظهر لها حين تربط ملفها.' : 'تصلها حين تصدر. تستطيع إخفاءها لاحقًا من وثائق الزيارة.';
+    const finish = () => (p.onIssued ? p.onIssued(ph !== 'issuedOnly') : this.setState({ phase: 'ready' }));
+    return {
+      appOn, appText, setApp: (v) => this.setState({ app: v }),
+      pos: '',
+      endLabel: ph === 'issued' ? 'نعم، أنهِ' : 'أنهِ', dx: this.state.dx, setDx: (v) => this.setState({ dx: v }), dxText: this.state.dx ? 'التهاب البلعوم الحاد' : '',
+      alerts: p.alerts ?? [{ tone: 'critical', icon: 'warning', word: 'حساسية: بنسلين', text: 'شديدة · طفح وضيق نفس' }], hasPoints: points.length > 0, points,
+      phone, sum: lines.map((l) => ({ name: [l.name, l.strength].filter(Boolean).join(' '), sig: A.sig(l) })), showSheet: !phone || this.state.sheet || done, sheetLabel: this.state.sheet ? 'أخفِ الورقة' : 'اعرض الورقة', toggleSheet: () => this.setState({ sheet: !this.state.sheet }),
+      title: done ? 'الوصفة صادرة' : 'إصدار الوصفة', sub: 'ريم أحمد العلي · ملف 10233 · ' + A.words(lines.length),
+      close: () => (done ? finish() : p.onClose ? p.onClose() : null), refused: is('refused'), gap6: is('issued'), netErr: is('netErr'), done, choose: !done && !is('refused'),
+      doneTone: D[0], doneIcon: D[1], doneTitle: D[2], doneText: D[3],
+      noImage, signItems: [{ value: 'hand', label: 'توقيع وختم باليد' }, { value: 'image', label: 'توقيع وختم بالصورة', disabled: noImage }], sign: this.state.sign, setSign: (v) => this.setState({ sign: v }),
+      signText: noImage ? 'لم ترفع صورة توقيعك بعد، فالخيار الثاني غير متاح.' : this.state.sign === 'image' ? 'يُطبع توقيعك وختمك على الورقة. يبقى الخيار محفوظًا مع هذه الوصفة.' : 'تُترك مساحة فارغة توقّع فيها وتختم بيدك.',
+      meds: lines.map((l) => ({ label: [l.name, l.strength].filter(Boolean).join(' '), on: !!this.state.meds[l.key], set: (v) => this.setState((s) => ({ meds: { ...s.meds, [l.key]: v } })) })),
+      number: done ? '⁦2026-000431⁩' : 'يُعطى عند الإصدار', page1: lines, pages, page, from: (page - 1) * per, to: pages === 1 ? 99 : page * per, advice: p.advice,
+      many: pages > 1, onFirst: page === 1, onLast: page === pages, prevPage: () => this.setState({ page: page - 1 }), nextPage: () => this.setState({ page: page + 1 }),
+      prevText: done ? 'كما صدرت' : 'معاينة كما ستُطبع · ليست أصلًا', prevBox: `width: calc(148mm * ${scale}); height: calc(210mm * ${scale}); overflow: hidden;`, prevScale: `transform: scale(${scale}); transform-origin: top right; width: 148mm;`,
+      busy: is('issuing', 'issuingOnly'), busyPrint: is('issuing'), issuePrint: () => this.run('issued'), issueOnly: () => this.run('issuedOnly'),
+      printLabel: ph === 'issued' ? 'لا، اطبع ثانية' : 'اطبع الأصل الآن', printVar: ph === 'issued' ? 'secondary' : 'primary', endVar: ph === 'issued' ? 'primary' : 'ghost', reprint: () => this.setState({ phase: 'issued' }), finish
+    };
+  }
+}
+</script>
+</body>
+</html>

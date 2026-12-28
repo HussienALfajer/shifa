@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>TenderRow · ورقة المكوّن</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a06/a06.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="sheet" dir="rtl" lang="ar" data-theme="light" style="width: 1400px;">
+  <div class="stackTight">
+    <h1 class="title-md">TenderRow «سطر القبض» · مكوّن مقترح</h1>
+    <p class="data muted" style="margin: 0;">سطر لكل عملة في نافذة الدفع: الاسم وسعر القبض، حقل المبلغ، أزرار الفئات وزر «كاملًا»، والمعادل بعملة الفاتورة. حالاته: فارغ، مملوء، موقوف بلا سعر، سعر آخر لهذه الدفعة، تحويل أو محفظة برقم العملية؛ فاتح وداكن، وعرض 358 px. المصدر: A06TenderRow.</p>
+  </div>
+  <h2>فاتح</h2>
+  <div class="sheetGrid">
+    <sc-for list="{{ rows }}" as="c" hint-placeholder-count="6">
+      <div class="spec"><span class="caption">{{ c.label }}</span><dc-import name="A06TenderRow" tender="{{ c.t }}" hint-size="100%,170px"></dc-import></div>
+    </sc-for>
+  </div>
+  <h2>عرض 358 px</h2>
+  <div class="sheetGrid">
+    <div class="spec narrow"><span class="caption">مملوء</span><dc-import name="A06TenderRow" tender="{{ filled }}" hint-size="358px,260px"></dc-import></div>
+    <div class="spec narrow"><span class="caption">سعر آخر</span><dc-import name="A06TenderRow" tender="{{ override }}" hint-size="358px,400px"></dc-import></div>
+  </div>
+  <div class="sheetDark" data-theme="dark">
+    <h2>داكن</h2>
+    <div class="sheetGrid">
+      <sc-for list="{{ rows }}" as="c" hint-placeholder-count="6">
+        <div class="spec"><span class="caption">{{ c.label }}</span><dc-import name="A06TenderRow" tender="{{ c.t }}" hint-size="100%,170px"></dc-import></div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1400, "height": 2400}}'>
+const USD = { name: 'دولار أمريكي', sym: 'دولار', rateText: 'نقبض 145.25 ل.س لكل دولار', notes: [1, 5, 10, 20, 50, 100], step: 1, full: 'كاملًا 16', value: null, eqv: '', state: '' };
+const FILLED = { ...USD, value: 10, eqv: 'يعادل 1,452.50 ل.س', state: 'filled' };
+const OVERRIDE = { ...FILLED, eqv: 'يعادل 1,465.00 ل.س', state: 'override', ovRate: 146.5, ovHint: 'أعلى من سعر اليوم بـ 0.86 بالمئة؛ الحد 3 بالمئة.' };
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      filled: FILLED, override: OVERRIDE,
+      rows: [
+        { label: 'فارغ', t: USD },
+        { label: 'مملوء', t: FILLED },
+        { label: 'عملة الفاتورة', t: { name: 'ليرة سورية جديدة', sym: 'ل.س', rateText: 'عملة الفاتورة', notes: [50, 100, 200, 500], step: 10, full: 'كاملًا 2,230', value: 800, eqv: 'يعادل 800.00 ل.س', state: 'filled' } },
+        { label: 'موقوف: لا سعر اليوم', t: { ...USD, state: 'blocked', blockText: 'موقوف: لا سعر لليوم.' } },
+        { label: 'سعر آخر لهذه الدفعة (المحاسبة)', t: OVERRIDE },
+        { label: 'تحويل / محفظة', t: { name: 'تحويل / محفظة', sym: 'ل.س', rateText: 'بالليرة السورية، دون تقريب', notes: [], step: 0.25, value: 2226.25, eqv: 'المبلغ كما هو', state: 'filled', ref: 'محفظة · 4471' } }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

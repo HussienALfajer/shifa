@@ -1,0 +1,166 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشاشات · A-10</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a10/a10.css">
+<script src="ds/shifa/components/bundle.js"></script>
+<script src="a10/a10.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="أحمد النجار" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <a class="navItem" href="A10Board.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الدور اليوم</span></a>
+      <a class="navItem current" aria-current="page" href="A05QueueSettings.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">الإعدادات</span></a>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">الشاشات</h1><p class="data muted" style="margin: 0;">شاشات الانتظار في فرع الشهباء · أرقام وتسميات غرف فقط، بلا أسماء، كتابةً وصوتًا</p></div>
+        <x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" children="إضافة شاشة"></x-import>
+      </div>
+      <nav class="setTabs" aria-label="إعدادات المواعيد والدور">
+        <a href="A04Hours.dc.html">أوقات العمل</a><a href="A04Exceptions.dc.html">الإجازات والاستثناءات</a><a href="A04Types.dc.html">أنواع المواعيد</a><a href="A04Rooms.dc.html">الغرف والكراسي</a><a href="A05QueueSettings.dc.html">إعدادات الدور</a><span class="on" aria-current="page">الشاشات</span><a href="A10Voice.dc.html">الصوت</a>
+      </nav>
+      <x-import component-from-global-scope="Shifa.Callout" tone="info" text="شاشة على جهاز الاستقبال نفسه (كابل HDMI) لا تحتاج ربطًا: «شاشة الانتظار» في «الدور اليوم» تفتحها نافذةً ثانية، وتعمل دون اتصال. الربط هنا لجهاز مستقل (علبة Android TV أو تلفاز بمتصفح Fully Kiosk)."></x-import>
+      <sc-if value="{{ v.revoked }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" text="أُلغي ربط «شاشة الطابق الثاني». عادت الشاشة إلى رمز الربط، ولم يعد رمزها القديم يقرأ شيئًا."></x-import></sc-if>
+      <sc-if value="{{ v.none }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" art="star" title="لا شاشات مربوطة بعد" description="افتح صفحة الربط على جهاز التلفاز فيظهر عليه رمز من 6 أرقام، ثم اضغط «إضافة شاشة» هنا واكتبه." actions="{{ addActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.list }}" hint-placeholder-val="{{ true }}">
+        <div class="scrCards">
+          <sc-for list="{{ screens }}" as="s" hint-placeholder-count="2">
+            <section class="scrCard" aria-label="{{ s.name }}">
+              <div class="head"><x-import component-from-global-scope="Shifa.Icon" name="share" size="md"></x-import><h3>{{ s.name }}</h3><x-import component-from-global-scope="Shifa.Badge" tone="{{ s.tone }}" children="{{ s.state }}"></x-import><x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="{{ s.menuLabel }}" items="{{ screenMenu }}"></x-import></div>
+              <div class="line"><span class="snd {{ s.snd.cls }}"><span class="ic10 {{ s.snd.ic }} sm" aria-hidden="true"></span>{{ s.snd.label }}</span><span class="caption">{{ s.help }}</span><sc-if value="{{ s.g4 }}" hint-placeholder-val="{{ false }}"><span class="tagN gap" title="فجوة 4">ف4</span></sc-if></div>
+              <x-import component-from-global-scope="Shifa.DescriptionList" aria-label="{{ s.name }}" sections="{{ s.dl }}"></x-import>
+              <div class="line"><button type="button" class="ply" onClick="{{ s.test }}" disabled="{{ s.noTest }}"><span class="ic10 loud " aria-hidden="true"></span><span>اختبار الصوت</span></button><span class="caption">{{ s.testNote }}</span><sc-if value="{{ s.g8 }}" hint-placeholder-val="{{ false }}"><span class="tagN gap" title="فجوة 8">ف8</span></sc-if></div>
+            </section>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.dlg }}" hint-placeholder-val="{{ false }}">
+        <div class="overlay" role="presentation">
+          <section class="modal qDlg" role="dialog" aria-modal="true" aria-label="إضافة شاشة">
+            <div class="dlgHead"><h2>إضافة شاشة</h2><div class="steps"><span class="{{ v.s1 }}">1 الاسم وما تعرضه</span><span>·</span><span class="{{ v.s2 }}">2 رمز الشاشة</span><span>·</span><span class="{{ v.s3 }}">3 تم</span></div></div>
+            <sc-if value="{{ v.step1 }}" hint-placeholder-val="{{ true }}">
+              <x-import component-from-global-scope="Shifa.Input" label="اسم الشاشة" default-value="شاشة الصالة" required="{{ yes }}"></x-import>
+              <x-import component-from-global-scope="Shifa.RadioGroup" label="تعرض" orientation="horizontal" items="{{ byItems }}" default-value="doctor"></x-import>
+              <x-import component-from-global-scope="Shifa.MultiCombobox" label="الأطباء" items="{{ docItems }}" default-value="{{ docPicked }}" empty-message="لا طبيب بهذا الاسم" hint="حتى 4 أعمدة على الشاشة؛ أكثر من ذلك تتناوب كل 10 ثوانٍ."></x-import>
+              <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="التالي: الرمز"></x-import></div>
+            </sc-if>
+            <sc-if value="{{ v.step2 }}" hint-placeholder-val="{{ false }}">
+              <p class="data" style="margin: 0;">اكتب الرمز الظاهر على شاشة التلفاز. صالح 10 دقائق من ظهوره، ولخمس محاولات.</p>
+              <x-import component-from-global-scope="Shifa.OtpInput" label="رمز الشاشة" length="{{ six }}" default-value="{{ v.code }}" error="{{ v.codeError }}"></x-import>
+              <sc-if value="{{ v.expired }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="clock" title="انتهت صلاحية الرمز" text="مرّت 10 دقائق على ظهوره. على التلفاز اضغط «رمز جديد» واكتب الرمز الجديد هنا."></x-import></sc-if>
+              <sc-if value="{{ v.locked }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="danger" title="أُغلق هذا الرمز بعد 5 محاولات" text="للأمان لا يُقبل بعد الآن. اطلب رمزًا جديدًا من التلفاز."></x-import></sc-if>
+              <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="رجوع"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="ربط الشاشة" loading="{{ v.pairing }}" disabled="{{ v.codeOff }}"></x-import></div>
+            </sc-if>
+            <sc-if value="{{ v.step3 }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="Shifa.Callout" tone="success" icon="check-circle" title="رُبطت «شاشة الصالة»" text="ستعرض أرقام د. لينا العلي ود. باسل الخطيب ود. سامر حداد خلال ثوانٍ. حالتها تظهر في «الدور اليوم»."></x-import>
+              <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="اختبار الشاشة"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" children="تم"></x-import></div>
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+      <sc-if value="{{ v.revokeAsk }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="إلغاء الربط" default-open="{{ yes }}" tone="danger" title="إلغاء ربط «شاشة الطابق الثاني»؟" description="تتوقف الشاشة عن عرض الأرقام فورًا وتعود إلى رمز الربط. لإعادتها تُربط من جديد برمز جديد." cancel-label="رجوع" action-label="إلغاء الربط" action-variant="danger"></x-import></div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>الشاشات · {{ deviceName }}</h2>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <div class="group"><span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button></sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A10Voice.dc.html">الصوت</a><a href="A10Tv.dc.html">شاشة الانتظار</a><a href="A05Screens.dc.html">الربط (المعتمد في A-05)</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor":"enum","options":[{"value":"list","label":"تعمل، وأخرى للعرض"},{"value":"blocked","label":"الصوت غير مفعّل"},{"value":"downloading","label":"تنزّل الأصوات"},{"value":"quiet","label":"وقت هادئ"},{"value":"offlineOne","label":"غير متصلة"},{"value":"old","label":"أصوات قديمة: تُحدَّث وحدها"},{"value":"test","label":"اختبار الصوت"},{"value":"testQuiet","label":"اختبار في وقت هادئ"},{"value":"paired","label":"شاشة رُبطت للتو"},{"value":"voiceOff","label":"الصوت متوقف في الفرع"},{"value":"none","label":"لا شاشات بعد"}],"default":"list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1100}}'>
+const GROUPS = [{"title":"الصوت على الشاشات","items":[["list","تعمل، وأخرى للعرض"],["blocked","الصوت غير مفعّل"],["downloading","تنزّل الأصوات"],["quiet","وقت هادئ"],["offlineOne","غير متصلة"],["old","أصوات قديمة: تُحدَّث وحدها"],["test","اختبار الصوت"],["testQuiet","اختبار في وقت هادئ"],["paired","شاشة رُبطت للتو"],["voiceOff","الصوت متوقف في الفرع"]]},{"title":"حالات أخرى","items":[["none","لا شاشات بعد"]]}];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const row = (id, label, value) => ({ id, label, value });
+    const A = window.A10, off = is('voiceOff'), quiet = is('quiet', 'testQuiet'), testing = is('test', 'testQuiet');
+    const K = is('blocked') ? 'blocked' : is('downloading') ? 'down' : is('offlineOne') ? 'unknown' : quiet ? 'quiet' : off ? 'off' : 'on';
+    const lobby = { name: 'شاشة الصالة', tone: is('offlineOne') ? 'warning' : 'success', state: is('offlineOne') ? 'غير متصلة' : 'متصلة', snd: is('test') ? A.sound('on', 'تختبر الآن…') : A.sound(K, quiet ? 'صامتة حتى 11:00' : undefined),
+      help: { blocked: 'اضغط على الشاشة مرة واحدة لتفعيله.', down: 'بقي نحو دقيقة. الأرقام التي وصلت تُنطق.', unknown: 'آخر ما عُرف 10:36: الصوت يعمل.', quiet: 'وقت هادئ من «الصوت».', off: 'يشغّله المالك من «الصوت».', on: '' }[K],
+      g8: is('testQuiet'), noTest: is('offlineOne') || off, testNote: is('test') ? 'جرس، ثم «الرقم واحد». تظهر كلمة «اختبار» على الشاشة، ولا يُسجَّل نداءً.' : is('testQuiet') ? 'يُسمع بالصوت العام مع أن الوقت هادئ، لأنك أمام الشاشة.' : '',
+      dl: [{ id: 'a', rows: [row('w', 'تعرض', 'د. لينا العلي، د. باسل الخطيب، د. سامر حداد، د. ديما الأحمد'), row('l', 'آخر ظهور', is('offlineOne') ? '10:36 · تحاول وحدها كل 15 ث' : 'الآن'), row('c', 'آخر نداء', '\u206613\u2069 إلى العيادة 3، 10:40 · ' + (is('blocked') || quiet ? 'ظهر دون صوت' : off ? 'ظهر على الشاشة' : is('offlineOne') ? 'لا تأكيد' : 'سُمع')), row('p', 'الأصوات على الجهاز', is('downloading') ? '639 من 1065 صوتًا' : is('old') ? 'نسخة سابقة · تنزل الجديدة ثم تُستعمل عند أول هدوء' : 'كاملة · تعمل إن انقطع الإنترنت لحظات'), row('d', 'الجهاز', 'Android TV · رُبطت 28/11')] }] };
+    const floor = { name: 'شاشة الطابق الثاني', tone: 'success', state: 'متصلة', snd: off ? A.sound('off') : A.sound('show'), help: is('paired') ? 'رُبطت للتو. تعرض فقط لأن «شاشة الصالة» تتكلّم؛ غيّره من «الصوت».' : 'غيّره من «الصوت».', g4: is('paired'), noTest: off, testNote: '', dl: [{ id: 'b', rows: [row('w', 'تعرض', 'العيادة 4 (تسمية الغرفة)'), row('l', 'آخر ظهور', 'الآن'), row('c', 'آخر نداء', 'لا نداء اليوم بعد'), row('p', 'الأصوات على الجهاز', 'كاملة'), row('d', 'الجهاز', is('paired') ? 'Fully Kiosk · رُبطت الآن' : 'Fully Kiosk · رُبطت 30/11')] }] };
+    const S = is('paired') ? [floor, lobby] : [lobby, floor];
+    const dlg = false;
+    const step2 = is('code', 'wrong', 'expired', 'locked');
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isPhone: device === 'phone', dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      mounted: !this.state.flash, groups, yes: true, six: 6,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }] }],
+      addActions: [{ label: 'إضافة شاشة', variant: 'primary' }],
+      screenMenu: [{ value: 'rename', label: 'إعادة التسمية', icon: 'pencil' }, { value: 'choose', label: 'ما تعرضه…', icon: 'users' }, { value: 'voice', label: 'إعدادات الصوت', icon: 'gear' }, { separator: true }, { value: 'revoke', label: 'إلغاء الربط', icon: 'x-circle', danger: true }],
+      byItems: [{ value: 'doctor', label: 'أطباء' }, { value: 'room', label: 'غرف' }],
+      docItems: [{ value: 'lina', label: 'د. لينا العلي' }, { value: 'basel', label: 'د. باسل الخطيب' }, { value: 'samer', label: 'د. سامر حداد' }, { value: 'dima', label: 'د. ديما الأحمد' }],
+      docPicked: ['lina', 'basel', 'samer'],
+      screens: S.map((s) => ({ ...s, menuLabel: `إجراءات ${s.name}`, test: () => this.go(is('quiet', 'testQuiet') ? 'testQuiet' : 'test') })),
+      v: {
+        none: is('none'), list: !is('none'), revoked: is('revoked'), revokeAsk: is('revokeAsk'),
+        dlg, step1: is('add'), step2, step3: is('paired'),
+        s1: is('add') ? 'on' : '', s2: step2 ? 'on' : '', s3: is('paired') ? 'on' : '',
+        code: is('code') ? '' : '482913', codeError: is('wrong') ? 'الرمز غير صحيح. بقيت 3 محاولات.' : undefined,
+        expired: is('expired'), locked: is('locked'), pairing: false, codeOff: is('expired', 'locked', 'code')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

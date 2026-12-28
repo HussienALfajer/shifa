@@ -1,0 +1,226 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عباراتي · A-07</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a04/a04.css">
+<link rel="stylesheet" href="a05/a05.css">
+<link rel="stylesheet" href="a06/a06.css">
+<link rel="stylesheet" href="a07/a07.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}" style="position: relative;">
+  <sc-if value="{{ v.offline }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="warning" icon="wifi-slash" title="غير متصل منذ 2 د:" text="عباراتك تعمل في الزيارة من الجهاز. حفظها وتعديلها يحتاج اتصالًا."></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import></sc-if>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="سامر حداد" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">دوري</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="calendar" size="md"></x-import><span class="label">مواعيدي</span></span>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">مرضاي</span></span>
+      <a class="navItem current" aria-current="page" href="A07Phrases.dc.html"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></a>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div class="crumbs"><span>حسابي</span><span>›</span><span>عباراتي</span></div>
+      <div class="pageHead">
+        <div class="titles"><h1 class="title-md">عباراتي</h1><p class="data muted" style="margin: 0;">عبارات تكتبها كثيرًا، تظهر أولًا تحت كل قسم في الزيارة. لك وحدك، في كل عياداتك. <span class="tagN gap" title="فجوة 11">ف11</span></p></div>
+        <x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="plus" disabled="{{ v.netOff }}" children="عبارة جديدة"></x-import>
+      </div>
+      <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ تحميل عباراتك" lines="{{ six }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}"><section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" title="تعذّر تحميل عباراتك" description="لم يصل الرد من الخادم. ما زالت عباراتك تعمل في الزيارة من الجهاز." actions="{{ retryActions }}"></x-import></section></sc-if>
+      <sc-if value="{{ v.body }}" hint-placeholder-val="{{ true }}">
+      <div class="phLayout">
+        <div class="phSecs" role="tablist" aria-label="الأقسام">
+          <sc-for list="{{ secs }}" as="s" hint-placeholder-count="6">
+            <button type="button" class="phSec {{ s.cls }}" role="tab" aria-selected="{{ s.sel }}"><span>{{ s.label }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.CountBadge" tone="neutral" count="{{ s.n }}" label="{{ s.countLabel }}"></x-import></button>
+          </sc-for>
+        </div>
+        <div class="vCol">
+          <sc-if value="{{ v.addOpen }}" hint-placeholder-val="{{ false }}">
+            <section class="card" aria-label="عبارة جديدة">
+              <div class="cardHead"><div class="titles"><h2 class="title-sm">{{ v.addTitle }}</h2><span class="caption">{{ v.addSub }}</span></div></div>
+              <div class="phPair">
+                <x-import component-from-global-scope="Shifa.Select" label="القسم" items="{{ secItems }}" default-value="{{ v.addSec }}"></x-import>
+                <x-import component-from-global-scope="Shifa.Input" label="اسم قصير (اختياري)" default-value="{{ v.addShort }}" hint="يظهر على الزر بدل النص الطويل."></x-import>
+              </div>
+              <x-import component-from-global-scope="Shifa.Textarea" label="النص" default-value="{{ v.addText }}" error="{{ v.addErr }}" hint="{{ v.addHint }}"></x-import>
+              <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" start-icon="check" disabled="{{ v.addOff }}" loading="{{ v.saving }}" children="احفظ في عباراتي"></x-import></div>
+            </section>
+          </sc-if>
+
+          <section class="card" aria-label="عباراتي في الخطة">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">الخطة · عباراتي {{ v.mineCount }}</h2><span class="caption">بالترتيب الذي تظهر به في الزيارة. <span class="tagN" title="تحسين 8">8</span></span></div><x-import component-from-global-scope="Shifa.SegmentedControl" aria-label="الترتيب" items="{{ orderItems }}" default-value="{{ v.order }}"></x-import></div>
+            <x-import component-from-global-scope="Shifa.Input" label="ابحث في عباراتك" default-value="{{ v.q }}" placeholder="كلمة من النص"></x-import>
+            <sc-if value="{{ v.limit }}" hint-placeholder-val="{{ false }}"><div class="line"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="warning" title="50 عبارة في هذا القسم، وهو الحد:" text="احذف عبارة لا تستعملها لتضيف غيرها. الترتيب «الأكثر استعمالًا» يكشف ما لا يُستعمل."></x-import><span class="tagN gap" title="فجوة 12">ف12</span></div></sc-if>
+            <sc-if value="{{ v.empty }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" art="jasmine" title="لا عبارات لك في الخطة" description="حدّد نصًا في قسم «الخطة» أثناء الزيارة واختر «احفظ في عباراتي»، أو أضف عبارة هنا." actions="{{ addActions }}"></x-import></sc-if>
+            <sc-if value="{{ v.hasRows }}" hint-placeholder-val="{{ true }}">
+              <div class="phRows">
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+                  <div class="phRow {{ r.cls }}">
+                    <sc-if value="{{ r.edit }}" hint-placeholder-val="{{ false }}">
+                      <x-import component-from-global-scope="Shifa.Textarea" label="تعديل العبارة" default-value="{{ r.text }}" hint="التعديل لا يغيّر ما كُتب في زيارات سابقة."></x-import>
+                      <div class="actions"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" children="إلغاء"></x-import><x-import component-from-global-scope="Shifa.Button" variant="primary" size="sm" children="احفظ"></x-import></div>
+                    </sc-if>
+                    <sc-if value="{{ r.view }}" hint-placeholder-val="{{ true }}">
+                      <span class="t"><p>{{ r.text }}</p><span><sc-if value="{{ r.hasShort }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Badge" tone="brand" children="{{ r.short }}"></x-import></sc-if><span>{{ r.meta }}</span></span></span>
+                      <span class="tools">
+                        <x-import component-from-global-scope="Shifa.IconButton" icon="caret-up" variant="ghost" label="{{ r.upLabel }}" disabled="{{ r.upOff }}"></x-import>
+                        <x-import component-from-global-scope="Shifa.IconButton" icon="caret-down" variant="ghost" label="{{ r.downLabel }}" disabled="{{ r.downOff }}"></x-import>
+                        <x-import component-from-global-scope="Shifa.Menu" trigger-icon="dots" trigger-variant="ghost" trigger-size="sm" aria-label="{{ r.menuLabel }}" items="{{ rowMenu }}"></x-import>
+                      </span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </section>
+
+          <section class="card" aria-label="عبارات شفاء في الخطة">
+            <div class="cardHead"><div class="titles"><h2 class="title-sm">عبارات شفاء · الخطة</h2><span class="caption">من مكتبة شفاء، راجعها المستشار السريري · الإصدار 2026.1. أخفِ ما لا تستعمله من اقتراحاتك. <span class="tagN" title="تحسين 7">7</span></span></div></div>
+            <div class="phRows">
+              <sc-for list="{{ platform }}" as="r" hint-placeholder-count="3">
+                <div class="phRow {{ r.cls }}"><span class="t"><p>{{ r.text }}</p><span>{{ r.meta }}</span></span><span class="tools"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="{{ r.icon }}" disabled="{{ v.netOff }}" children="{{ r.action }}"></x-import></span></div>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ v.delAsk }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="حذف" default-open="{{ yes }}" tone="danger" title="حذف «سوائل دافئة وراحة»؟" description="تختفي من اقتراحاتك في كل الأقسام. ما كُتب بها في زيارات سابقة يبقى كما هو." cancel-label="رجوع" action-label="احذف العبارة" action-variant="danger"></x-import></div>
+      </sc-if>
+      <sc-if value="{{ v.toast }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Toast" toasts="{{ toasts }}" show-on-mount="{{ yes }}"></x-import></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>عباراتي · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">من «حسابي» ومن «عباراتي ← إدارة عباراتي…» في الزيارة. د. سامر حداد. الأرقام الزرقاء تحسينات، والكهرمانية «ف» فجوات.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group"><span class="groupTitle">لوحات أخرى</span><a href="A07Visit.dc.html">الزيارة (عباراتي مفتوحة)</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "list", "label": "القائمة"}, {"value": "fromVisit", "label": "من نص محدد في الزيارة"}, {"value": "add", "label": "عبارة جديدة"}, {"value": "dup", "label": "مكررة"}, {"value": "saved", "label": "حُفظت"}, {"value": "edit", "label": "تعديل"}, {"value": "used", "label": "الأكثر استعمالًا"}, {"value": "search", "label": "بحث"}, {"value": "delAsk", "label": "سؤال الحذف"}, {"value": "deleted", "label": "حُذفت مع تراجع"}, {"value": "hidden", "label": "عبارة شفاء مخفية"}, {"value": "limit", "label": "الحد"}, {"value": "empty", "label": "لا عبارات"}, {"value": "offline", "label": "غير متصل"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "list"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "لوح الطبيب 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 1600}}'>
+const GROUPS = [
+  { title: 'القائمة', items: [['list', 'عباراتي في «الخطة»'], ['used', 'مرتبة بالأكثر استعمالًا'], ['search', 'بحث «ضغط»'], ['empty', 'لا عبارات في القسم'], ['limit', 'الحد: 50 في القسم']] },
+  { title: 'الكتابة', items: [['fromVisit', 'من نص محدد في الزيارة'], ['add', 'عبارة جديدة'], ['dup', 'مكررة'], ['saved', 'حُفظت'], ['edit', 'تعديل عبارة'], ['delAsk', 'سؤال الحذف'], ['deleted', 'حُذفت: تراجع'], ['hidden', 'إخفاء عبارة من شفاء']] },
+  { title: 'حالات أخرى', items: [['offline', 'غير متصل'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const MINE = [
+  { text: 'تعديل نمط الحياة: ملح أقل ومشي يومي 30 دقيقة.', short: 'نمط الحياة', uses: 42, last: 'اليوم' },
+  { text: 'سوائل دافئة وراحة. خافض حرارة عند اللزوم.', short: '', uses: 87, last: 'اليوم' },
+  { text: 'إعادة قياس الضغط بعد أسبوعين في الجلوس، مع سجل منزلي صباحًا ومساءً.', short: 'قياس الضغط', uses: 35, last: 'أمس' },
+  { text: 'متابعة وظائف الكلية والشوارد بعد شهر من بدء الدواء.', short: '', uses: 4, last: '02/11/2026' }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? 'list', theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? 'list' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  renderVals() {
+    const view = this.state.view;
+    const is = (...n) => n.includes(view);
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    const offline = is('offline');
+    let mine = MINE.slice();
+    if (is('used')) mine.sort((a, b) => b.uses - a.uses);
+    if (is('search')) mine = mine.filter((r) => r.text.includes('ضغط'));
+    if (is('deleted')) mine = mine.filter((r) => !r.text.startsWith('سوائل'));
+    if (is('saved')) mine = [{ text: 'تجنّب البنسلين ومشتقاته (حساسية مسجّلة).', short: '', uses: 0, last: 'حُفظت الآن', fresh: true }, ...mine];
+    if (is('empty')) mine = [];
+    const rows = mine.map((r, i, a) => ({
+      ...r, hasShort: !!r.short, edit: is('edit') && i === 1, view: !(is('edit') && i === 1),
+      cls: is('edit') && i === 1 ? 'editing' : '',
+      meta: r.fresh ? 'حُفظت الآن من زيارة ريم أحمد العلي' : `استُعملت ${r.uses} مرة · آخرها ${r.last}`,
+      upLabel: `أعلى: ${r.short || r.text.slice(0, 20)}`, downLabel: `أسفل: ${r.short || r.text.slice(0, 20)}`,
+      upOff: i === 0 || offline || is('used'), downOff: i === a.length - 1 || offline || is('used'),
+      menuLabel: `خيارات العبارة ${i + 1}`
+    }));
+    const counts = { cc: 3, hpi: 0, exam: 5, assess: 1, plan: rows.length, advice: 2 };
+    if (is('limit')) counts.plan = 50;
+    const secs = [['cc', 'الشكوى الرئيسية'], ['hpi', 'القصة المرضية'], ['exam', 'الفحص'], ['assess', 'التقييم'], ['plan', 'الخطة'], ['advice', 'نصائح المتابعة']]
+      .map(([k, label]) => ({ label, n: counts[k], cls: k === 'plan' ? 'on' : '', sel: k === 'plan' ? 'true' : 'false', countLabel: `${counts[k]} عبارة` }));
+    const addOpen = is('fromVisit', 'add', 'dup');
+    const platform = [
+      { text: 'سوائل وراحة', meta: 'تظهر في اقتراحاتك', action: 'أخفِ', icon: 'eye-slash' },
+      { text: 'خافض حرارة عند اللزوم', meta: 'تظهر في اقتراحاتك', action: 'أخفِ', icon: 'eye-slash' },
+      is('hidden') ? { text: 'إعادة قياس الضغط', meta: 'أخفيتها 16/12/2026 · لا تظهر في الزيارة', action: 'أظهِر', icon: 'eye', cls: 'hiddenRow' } : { text: 'إعادة قياس الضغط', meta: 'تظهر في اقتراحاتك', action: 'أخفِ', icon: 'eye-slash' }
+    ].map((p) => ({ cls: '', ...p }));
+    const toasts = is('deleted')
+      ? [{ type: 'success', title: 'حُذفت «سوائل دافئة وراحة»', description: 'ما كُتب بها في زيارات سابقة يبقى.', actionLabel: 'تراجع' }]
+      : is('hidden') ? [{ type: 'success', title: 'أُخفيت «إعادة قياس الضغط»', description: 'لن تظهر تحت «الخطة» في زياراتك.', actionLabel: 'تراجع' }]
+      : [{ type: 'success', title: 'حُفظت في عباراتي', description: 'تظهر أولًا تحت «الخطة» في زياراتك.' }];
+    return {
+      theme, device, deviceName: { desktop: 'سطح المكتب', tablet: 'لوح الطبيب', phone: 'هاتف' }[device],
+      isPhone: device === 'phone', notPhone: device !== 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, six: 6, mounted: !this.state.flash, groups, secs, rows, platform, toasts,
+      switcherItems: [{ group: 'الفرع', value: 'b1', radios: [{ value: 'b1', label: 'فرع الشهباء', description: 'حلب' }, { value: 'b2', label: 'فرع اعزاز', description: 'اعزاز' }] }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      addActions: [{ label: 'عبارة جديدة', variant: 'primary' }],
+      secItems: [{ value: 'cc', label: 'الشكوى الرئيسية' }, { value: 'hpi', label: 'القصة المرضية' }, { value: 'exam', label: 'الفحص' }, { value: 'assess', label: 'التقييم' }, { value: 'plan', label: 'الخطة' }, { value: 'advice', label: 'نصائح المتابعة' }],
+      orderItems: [{ value: 'mine', label: 'ترتيبي' }, { value: 'used', label: 'الأكثر استعمالًا' }],
+      rowMenu: [{ value: 'edit', label: 'تعديل', icon: 'pencil' }, { value: 'move', label: 'نقل إلى قسم آخر…' }, { separator: true }, { value: 'delete', label: 'حذف', icon: 'trash', danger: true }],
+      v: {
+        offline, netOff: offline, loading: is('loading'), error: is('error'), body: !is('loading', 'error'),
+        addOpen, addTitle: is('fromVisit') ? 'احفظ النص المحدد في عباراتي' : 'عبارة جديدة',
+        addSub: is('fromVisit') ? 'من زيارة ريم أحمد العلي · قسم «الخطة». لا يُحفظ اسم المريض ولا شيء من ملفه.' : 'تظهر تحت القسم الذي تختاره.',
+        addSec: 'plan', addShort: '', addText: is('fromVisit') ? 'تجنّب البنسلين ومشتقاته (حساسية مسجّلة).' : is('dup') ? 'سوائل دافئة وراحة. خافض حرارة عند اللزوم.' : '',
+        addErr: is('dup') ? 'هذه العبارة في «الخطة» من قبل.' : '', addHint: 'حتى 500 حرف.', addOff: is('add') || offline, saving: false,
+        mineCount: `· ${is('limit') ? 50 : rows.length}`, order: is('used') ? 'used' : 'mine', q: is('search') ? 'ضغط' : '',
+        limit: is('limit'), empty: is('empty'), hasRows: rows.length > 0,
+        delAsk: is('delAsk'), toast: is('saved', 'deleted', 'hidden')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

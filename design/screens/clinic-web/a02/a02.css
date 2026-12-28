@@ -1,0 +1,239 @@
+/* A-02-01 proposals: layout of admin web's frame and pages, from the Shifa Design System's tokens
+   only. The components inside are the system's own (Shifa.*); this file lays them out, as the
+   frame and page classes of packages/web-shell do in code. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+
+/* The board: the app window, and the state panel beside it (outside the frame). */
+.board { display: flex; align-items: flex-start; gap: var(--shifa-space-6); padding: 0; background: var(--shifa-color-bg-app); font-family: var(--font-sans); color: var(--shifa-color-text-default); }
+.win { flex: none; display: flex; flex-direction: column; min-height: 960px; background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); overflow: hidden; position: relative; }
+.win.desktop { width: 1440px; }
+.win.tablet { width: 1024px; }
+
+/* Admin frame (src/admin/admin-frame.tsx). */
+.top { display: flex; align-items: center; gap: var(--shifa-space-3); height: var(--shifa-size-row); padding-inline: var(--shifa-space-4); background: var(--shifa-color-bg-surface); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); flex: none; }
+.top img { width: var(--shifa-width-24); height: auto; display: block; }
+.top .app { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); }
+.top .grow { flex: 1; }
+.body { display: flex; flex: 1; min-height: 0; }
+.nav { display: flex; flex-direction: column; gap: var(--shifa-space-1); width: var(--shifa-width-60); flex: none; padding: var(--shifa-space-4) var(--shifa-space-3); background: var(--shifa-color-bg-surface); border-inline-end: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.tablet .nav { width: var(--shifa-width-14); padding-inline: var(--shifa-space-2); }
+.tablet .nav .label { display: none; }
+.navItem { display: flex; align-items: center; gap: var(--shifa-space-3); height: var(--shifa-size-control-md); padding-inline: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-control); color: var(--shifa-color-text-default); font-weight: var(--shifa-font-weight-medium); text-decoration: none; }
+.navItem:hover { background: var(--shifa-color-selection-subtle); color: var(--shifa-color-text-default); }
+.navItem.current { background: var(--shifa-color-selection-default); font-weight: var(--shifa-font-weight-semibold); }
+.navItem svg { width: var(--shifa-size-icon-md); height: var(--shifa-size-icon-md); flex: none; }
+.nav .grow { flex: 1; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-5); padding: var(--shifa-space-7) var(--shifa-space-8); }
+.tablet .main { padding: var(--shifa-space-6); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--shifa-space-3); }
+.head .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.head h1 { margin: 0; }
+.muted { color: var(--shifa-color-text-muted); }
+.data { font-size: var(--shifa-text-size-data); line-height: 1.6; }
+.caption { font-size: var(--shifa-text-size-caption); line-height: 1.6; color: var(--shifa-color-text-muted); }
+.latin { direction: ltr; unicode-bidi: isolate; font-family: var(--shifa-font-family-mono); font-size: var(--shifa-text-size-data); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* A surface with the Card's tokens, for content the bundle's Card cannot hold (components). */
+.card { display: flex; flex-direction: column; gap: var(--shifa-gap-stack); padding: var(--shifa-card-padding); background: var(--shifa-card-bg); border: var(--shifa-border-width-thin) solid var(--shifa-card-border); border-radius: var(--shifa-card-radius); box-shadow: var(--shifa-card-shadow); }
+.card h2, .card h3 { margin: 0; }
+.cardHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-3); }
+.cardHead .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.stack { display: flex; flex-direction: column; gap: var(--shifa-gap-stack); }
+.stackTight { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-gap-inline); }
+.line .grow { flex: 1; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-5); }
+.tablet .cols { grid-template-columns: minmax(0, 1fr); }
+.narrow { max-width: var(--shifa-width-140); }
+.wide { max-width: calc(var(--shifa-width-140) * 2); }
+
+/* Rows of a list inside a card (each row holds badges and buttons). */
+.rows { display: flex; flex-direction: column; }
+.rowItem { display: grid; gap: var(--shifa-space-4); align-items: center; padding-block: var(--shifa-space-3); border-top: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.rowItem:first-child { border-top: 0; }
+.rowHead { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-weight: var(--shifa-font-weight-medium); padding-block: var(--shifa-space-2); }
+.ent { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) var(--shifa-width-60); }
+.tablet .ent { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr) var(--shifa-width-60); }
+.tablet .ent .used { display: none; }
+.set { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 2fr) var(--shifa-width-37-5); }
+.flag { grid-template-columns: minmax(0, 2.6fr) minmax(0, 2fr) minmax(0, 2fr) var(--shifa-width-22); align-items: start; }
+.tablet .flag { grid-template-columns: minmax(0, 1fr) var(--shifa-width-22); }
+.tablet .flag .hideTablet { display: none; }
+.ann { grid-template-columns: var(--shifa-width-22) minmax(0, 3fr) minmax(0, 1.6fr) minmax(0, 1.2fr) var(--shifa-width-37-5); align-items: start; }
+.tablet .ann { grid-template-columns: var(--shifa-width-22) minmax(0, 1fr) var(--shifa-width-37-5); }
+.tablet .ann .hideTablet { display: none; }
+.place { grid-template-columns: minmax(0, 1fr) var(--shifa-width-14); }
+.cell { display: flex; flex-direction: column; gap: var(--shifa-space-1); min-width: 0; }
+.cellLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); }
+.strike { text-decoration: line-through; color: var(--shifa-color-text-muted); }
+.selectedRow { background: var(--shifa-color-selection-default); border-radius: var(--shifa-shape-radius-input); padding-inline: var(--shifa-space-3); }
+.rowButton { display: grid; width: 100%; text-align: start; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding-inline: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-input); }
+.rowButton:hover { background: var(--shifa-color-selection-subtle); }
+.rowButton:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); box-shadow: var(--shifa-shadow-focus); }
+
+/* Usage figures. */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.tablet .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding: var(--shifa-space-4); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-surface); background: var(--shifa-color-bg-surface); }
+.stat .value { font-size: var(--shifa-font-size-600); font-weight: var(--shifa-font-weight-semibold); line-height: 1.3; font-variant-numeric: tabular-nums; }
+
+/* The 30-day chart (proposed component «UsageChart», sheet A02SheetUsageChart). */
+.chart { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.plot { position: relative; display: flex; align-items: flex-end; gap: var(--shifa-space-1); height: calc(var(--shifa-width-100) / 2); padding-block-start: var(--shifa-space-4); border-bottom: var(--shifa-border-width-thin) solid var(--shifa-color-border-strong); background-image: linear-gradient(to top, var(--shifa-color-border-default) var(--shifa-border-width-thin), transparent var(--shifa-border-width-thin)); background-size: 100% 25%; direction: ltr; }
+.bar { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.bar span { display: block; background: var(--shifa-color-brand-primary); border-radius: var(--shifa-shape-radius-mark) var(--shifa-shape-radius-mark) 0 0; min-height: var(--shifa-space-0-5); }
+.bar.today span { background: var(--shifa-color-brand-accent); }
+.bar.zero span { background: var(--shifa-color-border-strong); }
+.bar:hover span { background: var(--shifa-color-brand-primary-hover); }
+.axis { display: flex; justify-content: space-between; direction: ltr; font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--shifa-space-4); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.swatch { display: inline-block; width: var(--shifa-space-3); height: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-mark); background: var(--shifa-color-brand-primary); vertical-align: middle; margin-inline-end: var(--shifa-space-1); }
+.swatch.today { background: var(--shifa-color-brand-accent); }
+.tip { align-self: flex-start; padding: var(--shifa-space-2) var(--shifa-space-3); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface-raised); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); font-size: var(--shifa-text-size-data); }
+
+/* A modal panel over the page, from the Dialog's tokens, holding real fields (the bundle's Dialog
+   takes a title and a description only). */
+.overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--shifa-space-16); background: var(--shifa-color-bg-overlay); }
+.modal { width: var(--shifa-size-dialog); max-width: calc(100% - var(--shifa-space-8)); display: flex; flex-direction: column; gap: var(--shifa-gap-stack); padding: var(--shifa-space-6); background: var(--shifa-color-bg-surface); border-radius: var(--shifa-shape-radius-overlay); box-shadow: var(--shifa-shadow-modal); }
+.modal.wideModal { width: calc(var(--shifa-width-80) * 2); }
+.modal h2 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--shifa-gap-inline); }
+
+/* The state panel, outside the app window (as on "Admin Web Screens"). */
+.panel { flex: none; width: var(--shifa-width-80); display: flex; flex-direction: column; gap: var(--shifa-space-4); padding: var(--shifa-space-4); background: var(--shifa-color-bg-surface); border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-surface); font-size: var(--shifa-text-size-data); }
+.panel h2 { margin: 0; font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-semibold); }
+.panel .group { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.panel .groupTitle { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-weight: var(--shifa-font-weight-medium); padding-top: var(--shifa-space-2); }
+.pick { display: block; width: 100%; text-align: start; padding: var(--shifa-space-1) var(--shifa-space-2); border: 0; border-radius: var(--shifa-shape-radius-mark); background: none; color: var(--shifa-color-text-default); font: inherit; cursor: pointer; }
+.pick:hover { background: var(--shifa-color-selection-subtle); }
+.pick:focus-visible { outline: var(--shifa-border-width-thick) solid var(--shifa-color-border-focus); }
+.pick.on { background: var(--shifa-color-selection-default); font-weight: var(--shifa-font-weight-semibold); }
+.panel a { color: var(--shifa-color-brand-primary); }
+
+/* A clinic picker with several choices (proposed component «MultiCombobox», sheet A02SheetMultiCombobox). */
+.multi { display: flex; flex-direction: column; gap: var(--shifa-space-2); }
+.multiLabel { font-size: var(--shifa-text-size-data); font-weight: var(--shifa-font-weight-medium); }
+.multiBox { display: flex; flex-wrap: wrap; align-items: center; gap: var(--shifa-space-2); min-height: var(--shifa-size-control-md); padding: var(--shifa-space-1) var(--shifa-space-3); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface); }
+.multiBox.focus { border-color: var(--shifa-color-border-focus); box-shadow: var(--shifa-shadow-focus); }
+.multiBox.error { border: var(--shifa-border-width-thick) solid var(--shifa-color-status-danger-border); }
+.multiBox.disabled { background: var(--shifa-color-bg-surface-raised); color: var(--shifa-color-text-disabled); }
+.chip { display: inline-flex; align-items: center; gap: var(--shifa-space-1); height: var(--shifa-space-7); padding-inline: var(--shifa-space-2) var(--shifa-space-1); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-selection-default); font-size: var(--shifa-text-size-data); }
+.chip button { display: inline-flex; align-items: center; justify-content: center; width: var(--shifa-space-5); height: var(--shifa-space-5); padding: 0; border: 0; border-radius: var(--shifa-shape-radius-mark); background: none; color: inherit; cursor: pointer; }
+.chip button:hover { background: var(--shifa-color-selection-strong); }
+.multiInput { flex: 1; min-width: var(--shifa-width-37-5); border: 0; outline: 0; background: none; font: inherit; color: inherit; height: var(--shifa-space-8); }
+.multiList { display: flex; flex-direction: column; padding: var(--shifa-space-1); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-surface); box-shadow: var(--shifa-shadow-dropdown); }
+.option { display: flex; align-items: center; gap: var(--shifa-space-2); min-height: var(--shifa-size-control-md); padding-inline: var(--shifa-space-3); border-radius: var(--shifa-shape-radius-mark); }
+.option.active { background: var(--shifa-color-selection-subtle); }
+.option .tick { width: var(--shifa-size-icon-sm); height: var(--shifa-size-icon-sm); display: inline-flex; color: var(--shifa-color-brand-primary); }
+.option mark { background: none; color: inherit; font-weight: var(--shifa-font-weight-bold); }
+.hint { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.errorText { display: flex; align-items: center; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-data); color: var(--shifa-color-status-danger-fg); }
+
+/* Sheets of proposed components. */
+.sheet { display: flex; flex-direction: column; gap: var(--shifa-space-6); padding: var(--shifa-space-8); background: var(--shifa-color-bg-app); color: var(--shifa-color-text-default); font-family: var(--font-sans); }
+.sheetGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-5); }
+.specimen { color: var(--shifa-color-text-default); display: flex; flex-direction: column; gap: var(--shifa-space-3); padding: var(--shifa-space-5); border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); border-radius: var(--shifa-shape-radius-surface); background: var(--shifa-color-bg-surface); }
+.specimen .tag { font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.showTablet { display: none; }
+.tablet .showTablet { display: flex; }
+.cell .latin, .stackTight .latin { align-self: flex-start; }
+
+/* Round 2 (owner, 2026-11-27). Numbers start-aligned under their headers in every list. */
+.rowItem > * { justify-self: stretch; text-align: start; }
+.grant { grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.3fr); align-items: start; }
+.tablet .grant { grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 1.3fr); }
+.wrapText { white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
+
+/* Usage chart, round 2: figures, a y-axis, the average line, bars that are Tooltip triggers. */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--shifa-space-4); padding-block: var(--shifa-space-2); border-block: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.tablet .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding-block: var(--shifa-space-2); }
+.kpiValue { font-size: var(--shifa-text-size-heading-sm); font-weight: var(--shifa-font-weight-semibold); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.plotWrap { display: grid; grid-template-columns: var(--shifa-space-8) minmax(0, 1fr); gap: var(--shifa-space-2); direction: ltr; }
+.yAxis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; height: calc(var(--shifa-width-100) / 2); padding-block-start: var(--shifa-space-4); margin-block-end: calc(var(--shifa-space-2) * -1); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); font-variant-numeric: tabular-nums; }
+.yAxis span { transform: translateY(50%); }
+.yAxis span:first-child { transform: translateY(-50%); }
+.xAxis { margin-inline-start: calc(var(--shifa-space-8) + var(--shifa-space-2)); }
+.avgLine { position: absolute; inset-inline: 0; border-top: var(--shifa-border-width-thick) dashed var(--shifa-color-brand-accent); pointer-events: none; z-index: 1; }
+.avgLine span { position: absolute; inset-inline-end: 0; transform: translateY(-110%); padding-inline: var(--shifa-space-1); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); background: var(--shifa-color-bg-surface); }
+.swatch.avg { height: 0; border-top: var(--shifa-border-width-thick) dashed var(--shifa-color-brand-accent); border-radius: 0; background: none; }
+.bar { position: relative; }
+.barFill { display: flex; min-height: var(--shifa-space-0-5); }
+.barFill button[data-slot="button"] { flex: 1; width: 100%; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: var(--shifa-shape-radius-mark) var(--shifa-shape-radius-mark) 0 0; background: var(--shifa-color-brand-primary); cursor: default; transform: none; }
+.bar.today .barFill button[data-slot="button"] { background: var(--shifa-color-brand-accent); }
+.bar.zero .barFill button[data-slot="button"] { background: var(--shifa-color-border-strong); }
+.barFill button[data-slot="button"]:hover { background: var(--shifa-color-brand-primary-hover); }
+.barFill button[data-slot="label"], .barFill [data-slot="label"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A side panel with the Drawer's tokens holding real components (the bundle's Drawer takes fields only). */
+.drawerOverlay { align-items: stretch; justify-content: flex-end; padding: 0; }
+.drawer { width: var(--shifa-size-drawer); max-width: 100%; display: flex; flex-direction: column; gap: var(--shifa-gap-stack); padding: var(--shifa-space-6); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); border-start-start-radius: var(--shifa-shape-radius-overlay); border-end-start-radius: var(--shifa-shape-radius-overlay); box-shadow: var(--shifa-shadow-modal); overflow-y: auto; }
+[dir="rtl"] .drawerOverlay { justify-content: flex-end; }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.event { display: flex; flex-direction: column; gap: var(--shifa-space-1); padding-block: var(--shifa-space-3); padding-inline-start: var(--shifa-space-4); border-inline-start: var(--shifa-border-width-thick) solid var(--shifa-color-border-default); }
+
+/* Round 2b: the plot has no inner padding, so its grid lines (every quarter, the top one too) and
+   the y-axis labels share one scale; the average's label sits at the oldest days. */
+.plotWrap { margin-block-start: var(--shifa-space-4); }
+.plotWrap .plot { padding-block-start: 0; box-shadow: inset 0 var(--shifa-border-width-thin) 0 var(--shifa-color-border-default); }
+.yAxis { position: relative; display: block; padding: 0; margin: 0; }
+.yAxis span, .yAxis span:first-child { position: absolute; inset-inline-end: 0; transform: translateY(50%); }
+.avgLine span { inset-inline-end: auto; inset-inline-start: 0; }
+.titles .latin { align-self: flex-start; }
+
+/* Banner preview in the announcement form (improvement 4); the banner component of checkpoint 2
+   replaces the Callout drawn here. */
+.preview { display: flex; flex-direction: column; gap: var(--shifa-space-2); padding: var(--shifa-space-3); border: var(--shifa-border-width-thin) dashed var(--shifa-color-border-strong); border-radius: var(--shifa-shape-radius-input); background: var(--shifa-color-bg-app); }
+.overlay { overflow-y: auto; padding-bottom: var(--shifa-space-8); }
+
+/* DataTable's accepted change, drawn on the real component until it is built: rows measured, not
+   48 px apart, and the wrapping column (colN) on as many lines as its text needs. */
+.dtWrap [role="grid"] { width: 100%; }
+.dtWrap [role="grid"] > [role="presentation"] { height: auto !important; }
+.dtWrap [role="row"]:not([aria-rowindex="1"]) { position: static; transform: none !important; }
+.dtWrap [role="gridcell"] { height: auto; min-height: var(--shifa-table-row-height); align-items: flex-start; padding-block: var(--shifa-space-3); }
+.dtWrap.col1 [role="gridcell"][data-col="1"], .dtWrap.col2 [role="gridcell"][data-col="2"] { white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
+/* The wrapping column takes the room the others leave: short columns fit their content (dates,
+   status), the wrapping one grows; the table shows all its rows in the sheet. */
+.dtWrap [data-slot="data-table-scroll"] { max-height: none; }
+.dtWrap.col1 [role="row"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 3.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1.4fr) !important; }
+.dtWrap.col2 [role="row"] { grid-template-columns: var(--shifa-size-control-md) minmax(0, 1.2fr) minmax(0, 3.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1.4fr) !important; }
+
+/* ---- Clinic web (A-02-01 checkpoint 2) ---- */
+.win.phone { width: 390px; min-height: 844px; }
+.phone .nav { display: none; }
+.phone .main { padding: var(--shifa-space-5) var(--shifa-space-4); }
+.phone .cols, .phone .stats, .phone .kpis { grid-template-columns: minmax(0, 1fr); }
+.phone .hideTablet, .tablet .hideTablet { display: none; }
+.phone .showTablet { display: flex; }
+.phone .top { gap: var(--shifa-space-2); padding-inline: var(--shifa-space-2); }
+.phone .top img { width: var(--shifa-width-20); }
+.navItem { cursor: pointer; }
+.disabledNav { opacity: 0.5; }
+
+/* PageBanner (proposed component; sheet A02cSheetPageBanner): a strip across the page under the
+   top bar (or above it for the support session), a status tone, its icon, the text, at most one
+   action, the pager for several, and a named close. */
+.pbanner { display: flex; align-items: center; gap: var(--shifa-space-3); min-height: var(--shifa-size-control-md); padding: var(--shifa-space-2) var(--shifa-space-4); border-bottom: var(--shifa-border-width-thin) solid; font-size: var(--shifa-text-size-data); line-height: 1.5; flex: none; }
+.pbanner .pbText { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: var(--shifa-space-2); }
+.pbanner .pbText strong { font-weight: var(--shifa-font-weight-semibold); }
+.pbanner .pbIcon { display: inline-flex; flex: none; }
+.pbanner .pbPager { display: inline-flex; align-items: center; gap: var(--shifa-space-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pbanner.info { background: var(--shifa-color-status-info-bg); color: var(--shifa-color-status-info-fg); border-color: var(--shifa-color-status-info-border); }
+.pbanner.warning { background: var(--shifa-color-status-warning-bg); color: var(--shifa-color-status-warning-fg); border-color: var(--shifa-color-status-warning-border); }
+.pbanner.support { background: var(--shifa-color-status-info-solid); color: var(--shifa-color-status-info-on-solid); border-color: var(--shifa-color-status-info-solid); }
+.phone .pbanner { flex-wrap: wrap; padding-inline: var(--shifa-space-3); }
+.readonlyNote { display: inline-flex; align-items: center; gap: var(--shifa-space-1); font-size: var(--shifa-text-size-caption); color: var(--shifa-color-text-muted); }
+.limitLine { display: flex; flex-direction: column; gap: var(--shifa-space-1); }
+.meter { height: var(--shifa-space-2); border-radius: var(--shifa-shape-radius-pill); background: var(--shifa-color-bg-surface-raised); overflow: hidden; border: var(--shifa-border-width-thin) solid var(--shifa-color-border-default); }
+.meter span { display: block; height: 100%; background: var(--shifa-color-brand-primary); border-radius: var(--shifa-shape-radius-pill); }
+.meter.full span { background: var(--shifa-color-status-warning-solid); }
+.drawerPanel { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 4; width: var(--shifa-size-drawer); max-width: 100%; display: flex; flex-direction: column; gap: var(--shifa-gap-stack); padding: var(--shifa-space-6); background: var(--shifa-color-bg-surface); color: var(--shifa-color-text-default); box-shadow: var(--shifa-shadow-modal); border-start-start-radius: var(--shifa-shape-radius-overlay); border-end-start-radius: var(--shifa-shape-radius-overlay); overflow-y: auto; }
+.branchCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--shifa-space-4); }
+.phone .branchCards { grid-template-columns: minmax(0, 1fr); }
+/* On a phone the log keeps readable widths and scrolls sideways in its box, as DataTable does. */
+.phone .dtWrap [role="grid"] { width: max-content; }
+.phone .dtWrap.col1 [role="row"] { grid-template-columns: var(--shifa-width-24) var(--shifa-width-60) var(--shifa-width-37-5) var(--shifa-width-37-5) var(--shifa-width-37-5) !important; }
+.phone .pbanner .pbText { flex-basis: calc(100% - var(--shifa-space-8)); }

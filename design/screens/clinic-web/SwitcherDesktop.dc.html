@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مبدّل العيادة والفرع · سطح المكتب</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 1804px; min-height: 900px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Switcher" width="1440" height="900" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Open","label":"القائمة مفتوحة"},{"value":"BranchStep","label":"خطوة الفرع في عيادة أخرى"},{"value":"Switching","label":"جارٍ التبديل"},{"value":"Switched","label":"أنت الآن في … (إشعار)"},{"value":"Refused","label":"تبديل مرفوض: العيادة موقوفة"},{"value":"Archived","label":"تبديل مرفوض: الفرع أُرشف"},{"value":"NotHeld","label":"تبديل مرفوض: لم يعد لك دور في الفرع"},{"value":"BranchRequired","label":"الخادم يطلب اختيار الفرع"},{"value":"Gone","label":"تبديل مرفوض: العيادة لم تعد لك"},{"value":"Other","label":"تبديل مرفوض لسبب آخر"},{"value":"ServerError","label":"تبديل: خطأ في الخادم"},{"value":"Offline","label":"تبديل: لا اتصال"},{"value":"OneClinicBranches","label":"عيادة واحدة بعدة فروع"},{"value":"OneClinic","label":"عيادة واحدة وفرع واحد: الاسم فقط"}],"default":"Open"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":1804,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Open', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

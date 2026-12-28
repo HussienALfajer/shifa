@@ -1,0 +1,269 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملف المريض · A-03</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/shifa/tokens.css">
+<link rel="stylesheet" href="ds/shifa/components/bundle.css">
+<link rel="stylesheet" href="a02/a02.css">
+<link rel="stylesheet" href="a03/a03.css">
+<link rel="stylesheet" href="a03/components.css">
+<script src="ds/shifa/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--shifa-color-brand-primary)}a:hover{color:var(--shifa-color-brand-primary-hover)}
+</style>
+</helmet>
+<div class="board" dir="ltr" lang="ar" data-theme="{{ theme }}">
+<div class="win tall {{ device }}" dir="rtl" data-theme="{{ theme }}">
+  <sc-if value="{{ v.support }}" hint-placeholder-val="{{ false }}">
+    <x-import component-from-global-scope="Shifa.PageBanner" tone="support" title="جلسة دعم:" text="تقرأ مجمع النجار الطبي للقراءة فقط، بطلب «لا يظهر مريض في البحث» · حتى 14:12" action="إنهاء الدخول"></x-import>
+  </sc-if>
+  <header class="top">
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" icon="list" label="القائمة" variant="ghost"></x-import></sc-if>
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="./assets/7a09d700ffe87093fde95a8e51ecdc26.svg" alt="شفاء"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="./assets/c2a52a664bbe6455eb7e81c723d899ed.svg" alt="شفاء"></sc-if>
+    <x-import component-from-global-scope="Shifa.Menu" trigger-label="مجمع النجار الطبي · فرع الشهباء" trigger-variant="ghost" trigger-size="sm" aria-label="العيادة والفرع" items="{{ switcherItems }}"></x-import>
+    <span class="grow"></span>
+    <x-import component-from-global-scope="Shifa.Avatar" name="{{ person.name }}" size="sm"></x-import>
+  </header>
+  <div class="body">
+    <nav class="nav" aria-label="التنقل">
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="house" size="md"></x-import><span class="label">الرئيسية</span></span>
+      <span class="navItem current" aria-current="page"><x-import component-from-global-scope="Shifa.Icon" name="file-text" size="md"></x-import><span class="label">المرضى</span></span>
+      <sc-if value="{{ person.owner }}" hint-placeholder-val="{{ true }}">
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="users" size="md"></x-import><span class="label">الفريق</span></span>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="buildings" size="md"></x-import><span class="label">الفروع</span></span>
+        <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="gear" size="md"></x-import><span class="label">إعدادات العيادة</span></span>
+      </sc-if>
+      <span class="navItem"><x-import component-from-global-scope="Shifa.Icon" name="user" size="md"></x-import><span class="label">حسابي</span></span>
+      <span class="grow"></span>
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" start-icon="sign-out" children="خروج"></x-import></sc-if>
+      <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.IconButton" variant="ghost" icon="sign-out" label="خروج" tooltip="{{ yes }}"></x-import></sc-if>
+    </nav>
+    <main class="main">
+      <sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}">
+      <div><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="arrow-back" children="المرضى"></x-import></div>
+
+      <sc-if value="{{ v.notFound }}" hint-placeholder-val="{{ false }}">
+        <section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="magnifying-glass" size="page" title="لا يوجد هذا الملف" description="قد يكون الرابط خاطئًا، أو الملف ليس من الملفات التي تراها. ابحث عن المريض من «المرضى»." actions="{{ backActions }}"></x-import></section>
+      </sc-if>
+      <sc-if value="{{ v.error }}" hint-placeholder-val="{{ false }}">
+        <section class="card"><x-import component-from-global-scope="Shifa.EmptyState" icon="warning" size="page" title="تعذّر فتح الملف" description="لم يصل الرد من الخادم. أعد المحاولة بعد قليل." actions="{{ retryActions }}"></x-import></section>
+      </sc-if>
+
+      <sc-if value="{{ v.loading }}" hint-placeholder-val="{{ false }}">
+        <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ فتح الملف" avatar="{{ yes }}" lines="{{ three }}"></x-import></section>
+        <div class="chartCols">
+          <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ فتح الملف" lines="{{ four }}"></x-import></section>
+          <section class="card"><x-import component-from-global-scope="Shifa.Skeleton" label="جارٍ فتح الملف" lines="{{ three }}"></x-import></section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.shown }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ v.archived }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="warning" icon="archive" title="هذا الملف مؤرشف" text="{{ v.archivedText }}" action="{{ v.restoreLabel }}"></x-import></sc-if>
+        <sc-if value="{{ v.merged }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.Callout" tone="info" title="دُمج هذا الملف في الملف 1043" text="الملف 1077 للقراءة فقط ولا يُحذف. كل ما يُضاف من الآن يُضاف إلى الملف 1043، ورقم 1077 في البحث يقود إليه." action="فتح الملف 1043"></x-import></sc-if>
+
+        <dc-import name="A03RecordHeader" person="{{ p.name }}" title="{{ p.name }}" id-value="{{ p.file }}" state="{{ v.hdrState }}" badges="{{ hdrBadges }}" facts="{{ hdrFacts }}" meta="آخر تعديل 20/11/2026 بيد سمر قدور" actions="{{ hdrActions }}" note="{{ v.roNote }}" hint-size="100%,240px"></dc-import>
+
+        <div class="chartCols">
+          <div class="colStack">
+            <section class="card {{ v.roCls }}">
+              <div class="cardHead">
+                <div class="titles"><h2 class="title-sm">العائلة</h2><p class="data muted" style="margin: 0;">على هاتف <span class="latin">0930 000 345</span> · {{ p.relation }}</p></div>
+                <sc-if value="{{ v.canEdit }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="secondary" size="sm" start-icon="plus" children="إضافة فرد من العائلة"></x-import></sc-if>
+              </div>
+              <sc-if value="{{ v.familyShown }}" hint-placeholder-val="{{ true }}">
+                <dc-import name="A03RecordList" items="{{ familyItems }}" layout="stack" size="sm" aria-label="العائلة" hint-size="100%,180px"></dc-import>
+              </sc-if>
+              <sc-if value="{{ v.noFamily }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="users" title="لا أحد غيرها على هذا الهاتف" description="من يُسجَّل على الرقم نفسه يظهر هنا، مع صلته بصاحب الهاتف."></x-import></sc-if>
+            </section>
+
+            <section class="card {{ v.roCls }}">
+              <div class="cardHead"><div class="titles"><h2 class="title-sm">حقول العيادة</h2><p class="data muted" style="margin: 0;">حقول إدارية أضافها المالك، بأقسامها.</p></div></div>
+              <dc-import name="A03DescriptionList" sections="{{ sections }}" columns="{{ dlColumns }}" hint-size="100%,300px"></dc-import>
+            </section>
+
+            <x-import component-from-global-scope="Shifa.Callout" tone="info" icon="info" title="مكان البطاقات القادمة" text="تُضاف هنا في هذا الإطار نفسه: التنبيهات والزيارات (A-07)، المواعيد (A-04)، الرصيد (A-06). هذه الملاحظة في الرسم فقط."></x-import>
+          </div>
+
+          <div class="colStack">
+            <section class="card {{ v.roCls }}">
+              <div class="cardHead">
+                <div class="titles"><h2 class="title-sm">الأطباء المعالجون</h2></div>
+                <sc-if value="{{ v.canEdit }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" start-icon="pencil" children="تغيير"></x-import></sc-if>
+              </div>
+              <sc-if value="{{ v.doctorsShown }}" hint-placeholder-val="{{ true }}">
+                <dc-import name="A03RecordList" items="{{ doctorItems }}" layout="stack" size="sm" framed="{{ no }}" aria-label="الأطباء المعالجون" hint-size="100%,120px"></dc-import>
+              </sc-if>
+              <sc-if value="{{ v.noDoctors }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Shifa.EmptyState" icon="stethoscope" title="لا طبيب معالج بعد" description="يُضاف الطبيب حين يسجّل ملفًا أو يُختار في «تعديل»."></x-import></sc-if>
+            </section>
+
+          </div>
+        </div>
+        <sc-if value="{{ v.logCard }}" hint-placeholder-val="{{ true }}">
+          <section class="card">
+            <div class="cardHead">
+              <div class="titles"><h2 class="title-sm">من فتح هذا الملف</h2><p class="data muted" style="margin: 0;">كل فتح لهذا الملف، الأحدث أولًا. يراه المالك وحده.</p></div>
+            </div>
+            <x-import component-from-global-scope="Shifa.DataTable" aria-label="من فتح هذا الملف" columns="{{ readCols }}" rows="{{ readRows }}" total-rows="{{ thirtyEight }}"></x-import>
+            <div class="line"><span class="caption">{{ v.logCount }}</span><span class="grow"></span><x-import component-from-global-scope="Shifa.Button" variant="ghost" size="sm" end-icon="arrow-forward" children="السجل كاملًا"></x-import></div>
+          </section>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ v.archiveAsk }}" hint-placeholder-val="{{ false }}">
+        <div style="display: none;"><x-import component-from-global-scope="Shifa.AlertDialog" trigger-label="أرشفة الملف" default-open="{{ yes }}" title="أرشفة ملف ريم أحمد الحلبي (1043)؟" description="لا يُحذف شيء. يختفي الملف من البحث ولا يُعدَّل حتى تستعيده، ويبقى رقمه 1043 له وحده." cancel-label="رجوع" action-label="أرشفة الملف" action-variant="danger"></x-import></div>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" dir="rtl" aria-label="الحالات">
+  <h2>ملف المريض · {{ deviceName }}</h2>
+  <p class="caption" style="margin: 0;">خارج الإطار: اختر حالة. في Play يفتح أفراد العائلة ملفاتهم، و«المرضى» البحث.</p>
+  <div class="line">
+    <button type="button" class="pick {{ lightCls }}" style="width: auto;" onClick="{{ toLight }}">فاتح</button>
+    <button type="button" class="pick {{ darkCls }}" style="width: auto;" onClick="{{ toDark }}">داكن</button>
+  </div>
+  <p class="caption" style="margin: 0;">الشخص: {{ person.label }}</p>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div class="group">
+      <span class="groupTitle">{{ g.title }}</span>
+      <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="4">
+        <button type="button" class="pick {{ s.cls }}" onClick="{{ s.pick }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div class="group">
+    <span class="groupTitle">لوحات أخرى</span>
+    <a href="A03Register.dc.html">تعديل الملف (النموذج)</a>
+    <a href="A03Search.dc.html">المرضى (البحث)</a>
+  </div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": [{"value": "owner", "label": "المالك"}, {"value": "reception", "label": "الاستقبال"}, {"value": "doctor", "label": "الطبيب"}, {"value": "accountant", "label": "المحاسبة"}, {"value": "support", "label": "جلسة دعم"}, {"value": "menu", "label": "قائمة المالك مفتوحة"}, {"value": "approx", "label": "عمر تقريبي"}, {"value": "noFamily", "label": "وحدها على الهاتف"}, {"value": "noDoctors", "label": "بلا طبيب معالج"}, {"value": "archiveAsk", "label": "سؤال الأرشفة"}, {"value": "archived", "label": "مؤرشف (المالك)"}, {"value": "archivedOther", "label": "مؤرشف (الاستقبال)"}, {"value": "merged", "label": "مدموج"}, {"value": "notFound", "label": "غير موجود أو مخفي"}, {"value": "loading", "label": "تحميل"}, {"value": "error", "label": "خطأ"}], "default": "owner"}, "theme": {"editor": "enum", "options": [{"value": "light", "label": "فاتح"}, {"value": "dark", "label": "داكن"}], "default": "light"}, "device": {"editor": "enum", "options": [{"value": "desktop", "label": "سطح المكتب 1440"}, {"value": "tablet", "label": "جهاز لوحي 1024"}, {"value": "phone", "label": "هاتف 390"}], "default": "desktop"}, "$preview": {"width": 1784, "height": 2050}}'>
+const GROUPS = [
+  { title: 'من يفتحه', items: [['owner', 'المالك: كل البطاقات وسجل القراءة'], ['menu', 'المالك: قائمة «المزيد» مفتوحة'], ['reception', 'الاستقبال'], ['doctor', 'طبيب و«مرضاي فقط»: بلا الحقل الحساس ولا غير مرضاه'], ['accountant', 'المحاسبة: قراءة فقط'], ['support', 'جلسة دعم: للقراءة فقط']] },
+  { title: 'محتوى الملف', items: [['approx', 'عمر تقريبي «~»'], ['noFamily', 'وحدها على الهاتف'], ['noDoctors', 'بلا طبيب معالج']] },
+  { title: 'حالة الملف', items: [['archiveAsk', 'سؤال الأرشفة'], ['archived', 'مؤرشف: المالك يستعيده'], ['archivedOther', 'مؤرشف: غير المالك'], ['merged', 'مدموج: يقود إلى الملف الباقي'], ['notFound', 'غير موجود أو مخفي (صفحة واحدة)'], ['loading', 'تحميل'], ['error', 'خطأ']] }
+];
+const DEFAULT_VIEW = 'owner';
+const PEOPLE = {
+  owner: { name: 'عدنان دلال', label: 'عدنان دلال · المالك', owner: true },
+  reception: { name: 'سمر قدور', label: 'سمر قدور · موظفة الاستقبال', owner: false },
+  doctor: { name: 'باسل الخطيب', label: 'د. باسل الخطيب · طبيب', owner: false },
+  accountant: { name: 'هبة شيخو', label: 'هبة شيخو · المحاسبة', owner: false },
+  support: { name: 'مريم قدور', label: 'مريم قدور · فريق شفاء (جلسة دعم)', owner: true }
+};
+const READS = [
+  { who: 'عدنان دلال', role: 'المالك · كل الفروع', t: '27/11/2026 11:02', support: false },
+  { who: 'سمر قدور', role: 'موظفة استقبال · فرع الشهباء', t: '27/11/2026 10:42', support: false },
+  { who: 'د. لينا العلي', role: 'طبيبة · فرع الشهباء', t: '26/11/2026 18:15', support: false },
+  { who: 'مريم قدور', role: 'فريق شفاء، في جلسة دعم', t: '26/11/2026 13:20', support: true },
+  { who: 'هبة شيخو', role: 'محاسبة · فرع الجميلية', t: '24/11/2026 09:05', support: false }
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: props.start ?? DEFAULT_VIEW, theme: null }; }
+  componentDidUpdate(prev) {
+    if (prev.start !== this.props.start) this.setState({ view: this.props.start ?? DEFAULT_VIEW });
+    if (prev.theme !== this.props.theme) this.setState({ theme: null });
+  }
+  // Islands keep their own state: unmount them for a tick so a new state starts fresh.
+  go(view) { this.setState({ flash: true }); setTimeout(() => this.setState({ view, flash: false }), 0); }
+  pageVals(view) {
+    const is = (...n) => n.includes(view);
+    const role = is('reception', 'archivedOther') ? 'reception' : is('doctor') ? 'doctor' : is('accountant') ? 'accountant' : is('support') ? 'support' : 'owner';
+    const owner = role === 'owner';
+    const archived = is('archived', 'archivedOther');
+    const merged = is('merged');
+    const readOnly = is('accountant', 'support') || merged;
+    const sensitiveVisible = owner || role === 'support';
+    const name = merged ? 'ريم أحمد الحلبي' : 'ريم أحمد الحلبي';
+    const sections = [
+      { title: 'الإحالة', rows: [{ k: 'جهة الإحالة', v: 'طبيب آخر' }] },
+      { title: 'التأمين', rows: [{ k: 'شركة التأمين', v: 'تأمين الشمال' }, { k: 'رقم بطاقة التأمين', v: '40017733' }] },
+      { title: 'التواصل', rows: [{ k: 'رسائل التذكير على واتساب', v: 'نعم' }, { k: 'أفضل وقت للاتصال', v: '—', vcls: 'empty' }] }
+    ];
+    if (sensitiveVisible) sections.push({ title: 'الإعفاء', rows: [{ k: 'سبب الإعفاء من الرسوم', v: 'حالة اجتماعية', sensitive: true }] });
+    const dlSections = sections.map((s) => ({ title: s.title, rows: s.rows.map((r) => ({ label: r.k, value: r.v === '—' ? '' : r.v, kind: r.k === 'رقم بطاقة التأمين' ? 'latin' : '', badge: r.sensitive ? 'حساس' : undefined, badgeTone: 'warning', badgeIcon: 'eye' })) }));
+    const shown = !is('notFound', 'error', 'loading');
+    return {
+      person: PEOPLE[role],
+      p: { name, file: merged ? '1077' : '1043', sex: 'أنثى', age: is('approx') ? '~ 40 سنة' : '34 سنة', exact: !is('approx'), approx: is('approx'), relation: 'زوجة صاحب الهاتف' },
+      family: is('doctor') ? [{ name: 'أحمد خالد الحلبي', rel: 'صاحب الهاتف', file: '1012', age: '41 سنة' }] : [
+        { name: 'أحمد خالد الحلبي', rel: 'صاحب الهاتف', file: '1012', age: '41 سنة' },
+        { name: 'ريما أحمد الحلبي', rel: 'ابنة', file: '1187', age: '~ 9 سنوات' },
+        { name: 'يوسف أحمد الحلبي', rel: 'ابن', file: '1188', age: '14 شهرًا' }
+      ],
+      doctors: [
+        { name: 'لينا العلي', label: 'د. لينا العلي', note: 'أُضيفت عند التسجيل', inactive: false },
+        { name: 'منى زيدان', label: 'د. منى زيدان', note: 'لم تعد في الفريق · تبقى على الملف', inactive: true }
+      ],
+      sections: dlSections, dlColumns: 'one', reads: READS,
+      hdrBadges: [{ label: 'أنثى' }].concat(is('approx') ? [{ label: '~40 سنة', tip: 'عمر تقريبي: سُجّل العمر دون تاريخ الميلاد.' }] : [{ label: '34 سنة', icon: 'calendar' }]).concat(archived ? [{ label: 'مؤرشف', icon: 'archive' }] : []).concat(merged ? [{ label: 'مدموج', tone: 'info' }] : []),
+      hdrFacts: [{ label: 'هاتف التواصل', value: '0930 000 345', kind: 'latin' }, { label: 'هاتف ثانٍ', value: '0930 000 720', kind: 'latin' }, { label: 'رقم الملف السابق', value: 'A-1180', kind: 'latin' }, { label: 'سُجّل في', value: 'فرع الشهباء · 12/03/2026' }],
+      hdrActions: (!readOnly && !archived && role !== 'accountant' ? [{ label: 'تعديل', icon: 'pencil' }] : []).concat(owner && !archived && !merged ? [{ label: 'المزيد', icon: 'dots', menuLabel: 'إجراءات الملف', open: is('menu'), presentation: this.props.device === 'desktop' || !this.props.device ? 'popover' : 'sheet', items: [{ value: 'merge', label: 'دمج مع ملف آخر', icon: 'users' }, { value: 'print', label: 'طباعة البطاقة', icon: 'printer', disabled: true, hint: 'لاحقًا (A-08)' }, { separator: true }, { value: 'archive', label: 'أرشفة الملف', icon: 'archive', danger: true }] }] : []),
+      familyItems: (is('doctor') ? [{ name: 'أحمد خالد الحلبي', rel: 'صاحب الهاتف', file: '1012', age: '41 سنة' }] : [
+        { name: 'أحمد خالد الحلبي', rel: 'صاحب الهاتف', file: '1012', age: '41 سنة' },
+        { name: 'ريما أحمد الحلبي', rel: 'ابنة', file: '1187', age: '~9 سنوات' },
+        { name: 'يوسف أحمد الحلبي', rel: 'ابن', file: '1188', age: '14 شهرًا' }
+      ]).map((m) => ({ name: m.name, title: m.name, sub: [{ t: m.rel }, { t: 'ملف ' + m.file }, { t: m.age }], href: 'A03Chart.dc.html' })),
+      doctorItems: [
+        { name: 'لينا العلي', title: 'د. لينا العلي', sub: [{ t: 'أُضيفت عند التسجيل' }] },
+        { name: 'منى زيدان', title: 'د. منى زيدان', sub: [{ t: 'لم تعد في الفريق · تبقى على الملف' }], trailBadge: 'غير نشطة', dim: true }
+      ],
+      readCols: [{ id: 'who', header: 'من' }, { id: 'role', header: 'الدور والفرع', wrap: true }, { id: 'at', header: 'الوقت', kind: 'latin' }],
+      readRows: READS.map((r) => ({ who: r.support ? r.who + ' (الدعم الفني)' : r.who, role: r.role, at: r.t })),
+      thirtyEight: 38, no: false,
+      ownerItems: [{ value: 'merge', label: 'دمج مع ملف آخر', icon: 'users' }, { value: 'print', label: 'طباعة البطاقة', icon: 'printer', disabled: true, hint: 'لاحقًا (A-08)' }, { separator: true }, { value: 'archive', label: 'أرشفة الملف', icon: 'archive', danger: true }],
+      backActions: [{ label: 'العودة إلى المرضى', variant: 'primary' }],
+      retryActions: [{ label: 'إعادة المحاولة', variant: 'primary' }],
+      three: 3, four: 4,
+      v: {
+        hdrState: readOnly || archived ? 'muted' : 'active', roNote: readOnly || archived ? 'للقراءة فقط' : '',
+        crumb: is('notFound') ? 'ملف غير موجود' : is('error', 'loading') ? 'ملف المريض' : merged ? 'الملف 1077 (مدموج)' : name,
+        notFound: is('notFound'), error: is('error'), loading: is('loading'), shown,
+        support: is('support'), archived, merged, readOnly: readOnly || is('archivedOther'),
+        roCls: readOnly || archived ? 'readOnly' : '',
+        canEdit: !readOnly && !archived && role !== 'accountant',
+        ownerMenu: owner && !archived && !merged, menuOpen: is('menu'),
+        archivedText: is('archivedOther') ? 'لا يظهر في البحث ولا يُعدَّل. إن عاد المريض فاطلب من مالك العيادة استعادة الملف، ولا تسجّل له ملفًا جديدًا.' : 'أرشفته في 02/09/2026. لا يظهر في البحث ولا يُعدَّل حتى تستعيده.',
+        restoreLabel: is('archived') ? 'استعادة الملف' : undefined,
+        familyShown: !is('noFamily'), noFamily: is('noFamily'),
+        doctorsShown: !is('noDoctors'), noDoctors: is('noDoctors'),
+        logCard: owner, logCount: '38 فتحًا منذ التسجيل',
+        archiveAsk: is('archiveAsk')
+      }
+    };
+  }
+  renderVals() {
+    const view = this.state.view;
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const device = this.props.device ?? 'desktop';
+    const groups = GROUPS.map((g) => ({ title: g.title, items: g.items.map(([id, label]) => ({ label, cls: id === view ? 'on' : '', pick: () => this.go(id) })) }));
+    return {
+      theme, device, deviceName: device === 'tablet' ? 'جهاز لوحي' : device === 'phone' ? 'هاتف' : 'سطح المكتب',
+      isDesktop: device === 'desktop', isTablet: device === 'tablet', isPhone: device === 'phone',
+      dark: theme === 'dark', light: theme !== 'dark',
+      lightCls: theme !== 'dark' ? 'on' : '', darkCls: theme === 'dark' ? 'on' : '',
+      toLight: () => this.setState({ theme: 'light' }), toDark: () => this.setState({ theme: 'dark' }),
+      yes: true, groups, mounted: !this.state.flash,
+      switcherItems: [{ group: 'العيادة', value: 'c1', radios: [{ value: 'c1', label: 'مجمع النجار الطبي', description: 'فرع الشهباء' }] }],
+      ...this.pageVals(view)
+    };
+  }
+}
+</script>
+</body>
+</html>

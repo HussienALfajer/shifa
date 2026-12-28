@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إعلانات شفاء · هاتف</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="screens/screens.css">
+<script src="screens/screens.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+html,body{margin:0}
+</style>
+</helmet>
+<div style="width: 754px; min-height: 1465px;">
+  <x-import component-from-global-scope="ShifaScreens.Board" sheet="Announcements" width="390" height="1465" state="{{state}}" theme="{{theme}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":[{"value":"Warning","label":"تنبيه"},{"value":"Info","label":"معلومة"},{"value":"Several","label":"ثلاثة إعلانات: 1 من 3"},{"value":"Next","label":"الإعلان التالي: 2 من 3"},{"value":"Hidden","label":"أُخفي الأول: يظهر التالي"},{"value":"LastHidden","label":"أُخفي الأخير: لا إعلان"},{"value":"EndedMeanwhile","label":"انتهى الإعلان في الأثناء: يُسقط"},{"value":"OnTeam","label":"فوق صفحة الفريق"},{"value":"Member","label":"موظف (طبيب في فرع)"},{"value":"WithSupport","label":"تحت شريط دخول الدعم"},{"value":"SupportHideRefused","label":"دخول الدعم: الإخفاء مرفوض (للقراءة فقط)"}],"default":"Warning"},"theme":{"editor":"enum","options":[{"value":"light","label":"فاتح"},{"value":"dark","label":"داكن"}],"default":"light"},"$preview":{"width":754,"height":1465}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { state: this.props.state ?? 'Warning', theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>
