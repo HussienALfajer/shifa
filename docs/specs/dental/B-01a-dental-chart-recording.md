@@ -56,6 +56,11 @@ Weak connection
 Speed
 21. On the cheapest supported tablet a press on a tooth answers within 200 ms and the chart opens within 3 s. The solid mouth is made lighter to meet this, or a flat drawing takes its place on weak devices with the same records and presses. A device without WebGL gets the flat drawing.
 
+Kept from the drawings (owner, 2026-12-28)
+22. A milk tooth has a favourites bar of its own, children's items first.
+23. On a phone the patient's name and alerts take one line above the mouth.
+24. Splints, sextants and an extra tooth on the drawing wait until a dentist asks for them; an extra tooth can be stored (`beside`).
+
 ## Edge cases
 - Merge of two charts: the kept patient holds both histories; teeth on which they disagree are listed for a dentist to settle.
 - «مرضاي فقط» applies to the mouth as to visits. A dentist who left: their records stay.
@@ -84,6 +89,7 @@ Every table: `tenant_id`, FORCE RLS, isolation case, a row in the clinic's expor
 | 5–7, 11–16 | Table-driven tests of the pure chart package, used by the screen and the server; the 14 faults of the trial as cases |
 | 8–10, 17, 18 | Contract tests; browser journeys of the ten S8 tasks and of «تم اليوم» |
 | 19, 20 | Browser tests with the network cut; API test of two writers |
+| 22, 23 | Browser journey on a child and on a phone, compared with the drawings |
 | 21 | Measured on a real cheap tablet, the numbers in the slice file; CPU-limited browser check in CI |
 | Screens | Drawings and screen contract approved; each contract row has a contract test; built screens compared with the drawings |
 | Clinical words | A real dentist's trial before `pack.dental` is given to any clinic; the advisor's review (OD-17) |

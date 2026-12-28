@@ -1,6 +1,6 @@
 # B-01-01 Design slice: the dental chart in the visit, drawn and with its contract
 
-Status: In progress · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-wcutts`
+Status: In review · Tier: T1 (it fixes the API contract; no product code) · PR: auto-merge after the owner's approval · Branch: `claude/project-thread-wcutts`
 Specs: [B-01a](../specs/dental/B-01a-dental-chart-recording.md), [B-01b](../specs/dental/B-01b-dental-chart-reading.md) · Requirements: DEN-01 to DEN-15, DEN-24, DEN-25, DEN-49, DEN-57, DEN-62, CLN-33 to CLN-36, PAT-25
 
 ## Goal
@@ -16,16 +16,18 @@ The owner tries every screen of B-01 as a working prototype and approves it, wit
 ## Decisions
 - **The drawings are the S8 prototype, carried on**, with the real `@shifa/ui` components and tokens, not boards on the canvas: the solid mouth has to be pressed to be judged, and the canvases belong to the other account. Approved states are copied to `design/screens/` as pictures. To reverse: draw boards from the same states.
 
-## Slices that follow (estimates until the drawings are approved)
+## Slices that follow (approved with checkpoint 2)
+In this order, one at a time: they share the schema, the contract and the chart package. Each has its file.
+
 | Slice | What a clinic gets | Tier | Lines |
 |---|---|---|---|
-| B-01-02 API: chart core | records, rules, signing, permission key, entitlement; its PR waits for the owner (permission model) | T0 | 7,000 |
-| B-01-03 API: weak connection, conflicts, merge, export, dental lists | nothing lost or overwritten | T0 | 5,000 |
-| B-01-04 Components: the mouth, solid and flat, and the tooth card | the drawing itself | T1 | 6,000 |
-| B-01-05 Screens: recording in the visit, admin web and team | dentists record | T0 (records wait on the device) | 7,000 |
-| B-01-06 API: history, tags, note text, print, release to the app | | T0 | 6,000 |
-| B-01-07 Screens: reading, print, explanation, sending | | T1 | 6,000 |
-| B-01-08 Patient app: «مخطط أسناني» | patients see their mouth | T1 | 4,000 |
+| [B-01-02](B-01-02-chart-core.md) API: chart core | records, rules, signing, permission key, entitlement; its PR waits for the owner (permission model) | T0 | 7,000 |
+| [B-01-03](B-01-03-weak-connection-and-conflicts.md) API: late sending, conflicts, merge, export, dental lists | nothing lost or overwritten | T0 | 5,000 |
+| [B-01-04](B-01-04-mouth-components.md) Components: the mouth, solid and flat, and the tooth card | the drawing itself | T1 | 6,000 |
+| [B-01-05](B-01-05-ui-recording.md) Screens: recording in the visit, admin web and team | dentists record | T0 | 7,000 |
+| [B-01-06](B-01-06-history-print-and-release.md) API: photo tags, note text, print, release to the app | | T0 | 6,000 |
+| [B-01-07](B-01-07-ui-reading-and-explaining.md) Screens: reading, print, explanation, sending | | T1 | 6,000 |
+| [B-01-08](B-01-08-ui-patient-app.md) Patient app: «مخطط أسناني» | patients see their mouth | T1 | 4,000 |
 
 ## Evidence
 - Weight of the solid mouth, same machine without a graphics card, tablet size, processor slowed four times (2026-12-28): a press on a tooth draws 0.43 million triangles in 77 calls, before 2.83 million in 205; opening draws 4.9 million, before 13.6 million; the longest block while opening is 2.4 s, before 3.2 s. The pictures look the same side by side. The shadow is drawn again only when something moves. `test:spike`: 98 passed.
@@ -52,8 +54,11 @@ Approved by the owner on 2026-12-28 with both improvements: (1) a milk tooth has
 - Added beyond the spec, shown to the owner as improvements 3 to 6: (3) signing says which tooth records are not in the note and adds them with one press; (4) a line of the note whose record was changed or taken off is pointed at, never rewritten; (5) before sending again the dentist sees what changed since the copy the patient has; (6) the tooth's number stands beside its name in the app, so that it matches the paper.
 - Gaps: an impacted tooth lies under the gum in the flat drawing only, the solid one shows it as come through; the app shows no history of a tooth and no x-ray (spec, out of scope).
 
+## Checkpoint 2: answer
+Approved by the owner on 2026-12-28 with improvements 3 to 6 and the slice list. They had asked why some pictures did not look like the approved mouth: one had been taken in the flat mode of weak devices. The solid mouth is the default everywhere in the clinic; pictures shown to the owner are taken on it. Whether the app shows it too is OD-335.
+
 ## Locked test changes
 None.
 
 ## Stopped at
-Step 3: checkpoint 2 is with the owner for approval, with the slice list. Then: kept items into the specs, pictures into `design/screens/`, the slice files, the PR.
+Done when this merges. Next: B-01-02.

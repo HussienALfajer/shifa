@@ -1,7 +1,7 @@
 # B-01 screen-to-API contract
 
-Status: Draft, waits for the owner's approval of the drawings · Date: 2026-12-28 · Owner: product owner
-Companion of [B-01a](B-01a-dental-chart-recording.md) and [B-01b](B-01b-dental-chart-reading.md). Drawn in [B-01-01](../../slices/B-01-01-design-and-screen-contract.md). After approval a row changes only in the slice that owns it, with the drawing updated and the owner told.
+Status: Final (drawings approved by the owner, 2026-12-28) · Date: 2026-12-28 · Owner: product owner
+Companion of [B-01a](B-01a-dental-chart-recording.md) and [B-01b](B-01b-dental-chart-reading.md). Drawn in [B-01-01](../../slices/B-01-01-design-and-screen-contract.md). A row changes only in the slice that owns it, with the drawing updated and the owner told.
 
 ## How to read and use it
 The rules of [A-07's contract](../clinical/A-07-screen-contract.md) hold: one row per screen and state, keys not Arabic text, server time, `commandId` on every write, and the shared answers (401, 403 `forbidden`, 403 `support_read_only`, 404, 5xx), which are not repeated. What B-01 adds:
@@ -17,7 +17,7 @@ The rules of [A-07's contract](../clinical/A-07-screen-contract.md) hold: one ro
 - **`MouthCopy`** (what the patient gets; b 13): `takenOn`, `doctorName`, `clinicName`, `to` (`self`, `son`, `daughter`), `teeth[]` (`tooth`, `place`, `marks` for the drawing, `found[]`, `has[]`, `plan[]`, `words`), `whole[]` (scaling, dentures); a referred treatment says that another dentist does it. The sentences are written into the copy when it is sent, so a later change of wording changes no sent copy.
 
 ## Drawings
-The prototype `spikes/s8-charts/prototype` (`vite build --mode visit`, one file; clinic and patient app in one bar). Approved states are pictures in `design/screens/`.
+The prototype `spikes/s8-charts/prototype` (`vite build --mode visit`, one file; clinic and patient app in one bar). Approved states are pictures in [`design/screens/dental-chart/`](../../../design/screens/dental-chart/README.md).
 
 ## Contract
 
